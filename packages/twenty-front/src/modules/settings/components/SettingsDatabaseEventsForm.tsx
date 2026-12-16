@@ -14,24 +14,20 @@ const ACTION_DROPDOWN_WIDTH = 240;
 const OBJECT_MOBILE_WIDTH = 150;
 const ACTION_MOBILE_WIDTH = 140;
 
-const StyledFilterRow = styled.div<{ isMobile: boolean }>`
+const StyledFilterRow = styled.div<{
+  isMobile: boolean;
+  hasRemoveColumn: boolean;
+}>`
   align-items: center;
   display: grid;
   gap: ${themeCssVariables.spacing[2]};
-  grid-template-columns: ${({ isMobile }) =>
-    isMobile
-      ? `minmax(${OBJECT_MOBILE_WIDTH}px, 1fr) ${ACTION_MOBILE_WIDTH}px ${
-          themeCssVariables.spacing[8]
-        }`
-      : `minmax(${OBJECT_DROPDOWN_WIDTH}px, 1fr) ${ACTION_DROPDOWN_WIDTH}px ${
-          themeCssVariables.spacing[8]
-        }`};
+  grid-template-columns: ${({ isMobile, hasRemoveColumn }) =>
+    [
+      `minmax(${isMobile ? OBJECT_MOBILE_WIDTH : OBJECT_DROPDOWN_WIDTH}px, 1fr)`,
+      `${isMobile ? ACTION_MOBILE_WIDTH : ACTION_DROPDOWN_WIDTH}px`,
+      hasRemoveColumn ? themeCssVariables.spacing[8] : '',
+    ].join(' ')};
   margin-bottom: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledPlaceholder = styled.div`
-  height: ${themeCssVariables.spacing[8]};
-  width: ${themeCssVariables.spacing[8]};
 `;
 
 export const SettingsDatabaseEventsForm = ({
@@ -70,10 +66,19 @@ export const SettingsDatabaseEventsForm = ({
     ];
   };
 
+  const isRemovable = (operation: (typeof events)[number]) =>
+    isDefined(operation.object) && !disabled;
+
+  const hasRemoveColumn = events.some(isRemovable);
+
   return (
     <>
       {events.map((operation, index) => (
-        <StyledFilterRow key={index} isMobile={isMobile}>
+        <StyledFilterRow
+          key={index}
+          isMobile={isMobile}
+          hasRemoveColumn={hasRemoveColumn}
+        >
           <WebhookEntitySelect
             dropdownId={`object-webhook-type-select-${index}`}
             value={operation.object}
@@ -92,7 +97,7 @@ export const SettingsDatabaseEventsForm = ({
             fullWidth
             disabled={disabled}
           />
-          {isDefined(operation.object) && !disabled ? (
+          {isRemovable(operation) && (
             <IconButton
               variant="ghost"
               size="md"
@@ -101,8 +106,6 @@ export const SettingsDatabaseEventsForm = ({
             >
               <IconTrash />
             </IconButton>
-          ) : (
-            <StyledPlaceholder />
           )}
         </StyledFilterRow>
       ))}

@@ -21,6 +21,7 @@ export const extractTeamsSetUserLinkInput = (
   workspaceMemberId: string | undefined;
   teamsUserAadObjectId: string | undefined;
   name: string | undefined;
+  email: string | undefined;
 } => {
   const source = isRoutePayload(payload) ? (payload.body ?? {}) : payload;
 
@@ -28,5 +29,6 @@ export const extractTeamsSetUserLinkInput = (
     workspaceMemberId: readOptionalString(source.workspaceMemberId),
     teamsUserAadObjectId: readOptionalString(source.teamsUserAadObjectId),
     name: readOptionalString(source.name),
+    email: readOptionalString(source.email),
   };
 };

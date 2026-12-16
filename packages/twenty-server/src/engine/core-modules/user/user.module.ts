@@ -1,9 +1,10 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { EmailVerificationModule } from 'src/engine/core-modules/email-verification/email-verification.module';
+import { EventLogEmitterModule } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.module';
 import { FileModule } from 'src/engine/core-modules/file/file.module';
 import { OnboardingModule } from 'src/engine/core-modules/onboarding/onboarding.module';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -21,11 +22,13 @@ import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { TwoFactorAuthenticationModule } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication.module';
 
 import { UserService } from './services/user.service';
 
 @Module({
   imports: [
+    forwardRef(() => TwoFactorAuthenticationModule),
     TypeOrmModule.forFeature([UserEntity]),
     FileModule,
     WorkspaceModule,
@@ -38,6 +41,7 @@ import { UserService } from './services/user.service';
     AgentHistoryModule,
     PermissionsModule,
     EmailVerificationModule,
+    EventLogEmitterModule,
     WorkspaceDomainsModule,
     WorkspaceCacheModule,
     CoreEntityCacheModule,

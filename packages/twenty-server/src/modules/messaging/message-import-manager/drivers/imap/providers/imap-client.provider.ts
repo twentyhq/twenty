@@ -41,7 +41,7 @@ export class ImapClientProvider {
       return await this.createConnection(connectedAccount);
     } catch (error) {
       this.logger.error(
-        `Failed to establish IMAP connection for ${connectedAccount.handle}: ${error.message}`,
+        `Failed to establish IMAP connection for connected account ${connectedAccount.id}: ${error.message}`,
         error.stack,
       );
 
@@ -120,7 +120,7 @@ export class ImapClientProvider {
     // ImapFlow is long-lived EventEmitter — missing 'error' listener crashes process on socket timeout.
     client.on('error', (error) => {
       this.logger.error(
-        `IMAP client error for ${connectedAccount.handle}: ${error.message}`,
+        `IMAP client error for connected account ${connectedAccount.id}: ${error.message}`,
         error.stack,
       );
     });
@@ -129,7 +129,7 @@ export class ImapClientProvider {
       await client.connect();
 
       this.logger.log(
-        `Connected to IMAP server for ${connectedAccount.handle}`,
+        `Connected to IMAP server for connected account ${connectedAccount.id}`,
       );
 
       return client;

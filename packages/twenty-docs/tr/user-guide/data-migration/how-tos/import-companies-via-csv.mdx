@@ -3,13 +3,13 @@ title: CSV ile Şirketleri İçe Aktarın
 description: Twenty'ye şirketleri içe aktarmaya yönelik eksiksiz, adım adım kılavuz.
 ---
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu kılavuz, şirketlerinizi Twenty'ye içe aktarma sürecinde size yol gösterir. **Önce Şirketler içe aktarılmalıdır** çünkü Kişiler ve Fırsatlar Şirketlerle ilişkilendirilir.
 
-## Başlamadan Önce
+## Başlamadan Önce {#before-you-start}
 
-### Ön Koşul Kontrol Listesi
+### Ön Koşul Kontrol Listesi {#prerequisites-checklist}
 
 <Check>
 Dosyanız CSV, XLSX veya XLS biçiminde
@@ -31,9 +31,9 @@ Tüm özel alanlar **Ayarlar → Veri Modeli**'nde mevcut
 10.000'den fazla şirketi içe aktarmanız mı gerekiyor? Birden çok dosyaya bölün veya [API ile içe aktarma](/tr/user-guide/data-migration/how-tos/import-data-via-api) kullanın.
 </Note>
 
-## Adım 1: Şirket Verinizi Hazırlayın
+## Adım 1: Şirket Verinizi Hazırlayın {#step-1-prepare-your-company-data}
 
-### Zorunlu ve Önerilen Alanlar
+### Zorunlu ve Önerilen Alanlar {#required-and-recommended-fields}
 
 | Alan             | Zorunlu mu?  | Biçim                | Notlar                        |
 | ---------------- | ------------ | -------------------- | ----------------------------- |
@@ -43,7 +43,7 @@ Tüm özel alanlar **Ayarlar → Veri Modeli**'nde mevcut
 | **Çalışanlar**   | İsteğe bağlı | Sayı                 | Çalışan sayısı                |
 | **Özel Alanlar** | İsteğe bağlı | Değişir              | Veri Modeli'nde mevcut olmalı |
 
-### Alan Adı Biçimi
+### Alan Adı Biçimi {#domain-format}
 
 <Warning>
 **Alan adları için `https://domain.com` biçimini kullanın.**
@@ -56,7 +56,7 @@ Bu, Şirketler e-posta/takvim eşitlemesinden otomatik olarak oluşturulduğunda
 * **Domain / Domain Label**: `acme.com`
 * **Domain / Domain URL**: `https://acme.com`
 
-### Adres Biçimi
+### Adres Biçimi {#address-format}
 
 Adres, birden çok sütuna sahip iç içe bir alandır:
 
@@ -65,7 +65,7 @@ Address / Address 1,Address / City,Address / State,Address / Country,Address / P
 123 Main Street,San Francisco,CA,USA,94105
 ```
 
-### Örnek CSV Yapısı
+### Örnek CSV Yapısı {#sample-csv-structure}
 
 ```csv
 name,Domain / Domain URL,Domain / Domain Label,Address / City,Address / Country,employees
@@ -77,7 +77,7 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 **İpucu:** İçe aktarma sırasında **Örnek dosyayı indir**'i tıklayın ve Twenty'nin beklediği tam sütun adlarını görün.
 </Note>
 
-## Adım 2: İçe Aktarma Özelliğine Erişin
+## Adım 2: İçe Aktarma Özelliğine Erişin {#step-2-access-the-import-feature}
 
 **Seçenek 1: Şirketler görünümünden**
 
@@ -92,13 +92,13 @@ Widget Co,https://widgets.co,widgets.co,New York,USA,50
 3. **Kayıtları İçe Aktar**'ı seçin
 4. **Şirketler**'i seçin
 
-## Adım 3: Dosyanızı Yükleyin
+## Adım 3: Dosyanızı Yükleyin {#step-3-upload-your-file}
 
 1. **Dosya seç**'e tıklayın
 2. CSV, XLSX veya XLS dosyanızı seçin
 3. Twenty'nin dosyanızı analiz etmesini bekleyin
 
-## Adım 4: Sütunlarınızı Eşleyin
+## Adım 4: Sütunlarınızı Eşleyin {#step-4-map-your-columns}
 
 Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözden geçirin ve ayarlayın:
 
@@ -106,7 +106,7 @@ Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözde
 2. **Yanlış eşlemeleri düzeltin** — doğru alanı seçmek için açılır menüye tıklayın
 3. **Sütunları atlayın** — içe aktarmak istemediğiniz sütunlar için **Do not map** seçeneğini seçin
 
-### Önemli Eşleme Kuralları
+### Önemli Eşleme Kuralları {#important-mapping-rules}
 
 * **Alan Adı**: **Domain / Domain URL**'ye eşleyin (Domain Label değil)
 * **Adres**: Her bir bölümü ilgili özel sütununa eşleyin (Şehir, Eyalet vb.)
@@ -114,7 +114,7 @@ Twenty, sütunlarınızı alanlarla eşleştirmeyi otomatik olarak dener. Gözde
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-## Adım 5: Seçim Alanı Değerlerini Eşleyin
+## Adım 5: Seçim Alanı Değerlerini Eşleyin {#step-5-map-select-field-values}
 
 Seçim veya Çoklu Seçim alanlarınız varsa:
 
@@ -126,7 +126,7 @@ Seçim veya Çoklu Seçim alanlarınız varsa:
 Seçim alanı seçenekleri, görüntü etiketlerini değil, **API adlarını** kullanır. API adlarını görmek için **Settings → Data Model** → **Advanced mode**'u etkinleştirin.
 </Note>
 
-## Adım 6: Hataları Gözden Geçirin ve Düzeltin
+## Adım 6: Hataları Gözden Geçirin ve Düzeltin {#step-6-review-and-fix-errors}
 
 İçe aktarmayı tamamlamadan önce Twenty verilerinizi doğrular:
 
@@ -135,7 +135,7 @@ Seçim alanı seçenekleri, görüntü etiketlerini değil, **API adlarını** k
 3. **Hataları doğrudan düzeltin** — bir hücreye tıklayın ve değeri düzenleyin
 4. **Sorunlu satırları kaldırın** — o satırı atlamak için X'e tıklayın
 
-### Yaygın Şirket İçe Aktarma Hataları
+### Yaygın Şirket İçe Aktarma Hataları {#common-company-import-errors}
 
 | Hata                         | Neden                           | Çözüm                                           |
 | ---------------------------- | ------------------------------- | ----------------------------------------------- |
@@ -143,14 +143,14 @@ Seçim alanı seçenekleri, görüntü etiketlerini değil, **API adlarını** k
 | **Geçersiz alan adı biçimi** | Yanlış biçim                    | `https://domain.com` kullanın                   |
 | **Gerekli alan eksik**       | Gerekli alan boş                | Değeri doldurun veya satırı kaldırın            |
 
-## Adım 7: İçe Aktarmayı Tamamlayın
+## Adım 7: İçe Aktarmayı Tamamlayın {#step-7-complete-the-import}
 
 1. İçe aktarma özetini gözden geçirin
 2. İçe aktarmak için **Onayla**'ya tıklayın
 3. İçe aktarmanın tamamlanmasını bekleyin
 4. Birkaç kaydı kontrol ederek doğrulayın
 
-## Şirketleri İçe Aktardıktan Sonra
+## Şirketleri İçe Aktardıktan Sonra {#after-importing-companies}
 
 Artık Şirketlere bağlanan kayıtları içe aktarabilirsiniz:
 
@@ -158,7 +158,7 @@ Artık Şirketlere bağlanan kayıtları içe aktarabilirsiniz:
 2. **Fırsatları içe aktarın** — bunları Şirketlerle ilişkilendirin
 3. **İçe aktarmayı doğrulayın** — verilerin doğru olduğundan emin olmak için birkaç kaydı rastgele kontrol edin
 
-## Mevcut Şirketleri Güncelleme
+## Mevcut Şirketleri Güncelleme {#updating-existing-companies}
 
 Yeni şirketler oluşturmak yerine şirketleri güncellemek için:
 
@@ -168,7 +168,7 @@ Yeni şirketler oluşturmak yerine şirketleri güncellemek için:
 
 Ayrıntılar için [Mevcut Kayıtlar Nasıl Güncellenir](/tr/user-guide/data-migration/how-tos/update-existing-records-via-import) bölümüne bakın.
 
-## SSS
+## SSS {#faq}
 
 <AccordionGroup>
   <Accordion title="Neden iki Şirketin alan adı aynı olamaz?">
@@ -192,7 +192,7 @@ Ayrıntılar için [Mevcut Kayıtlar Nasıl Güncellenir](/tr/user-guide/data-mi
   </Accordion>
 </AccordionGroup>
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 Sorun mu yaşıyorsunuz? Şunları kontrol edin:
 

@@ -1,65 +1,145 @@
 import { act, renderHook } from '@testing-library/react';
-import { createStore, Provider as JotaiProvider } from 'jotai';
+import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
 
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
-import { aiChatNewThreadChannelIdState } from '@/ai-chat/composer/states/aiChatNewThreadChannelIdState';
+import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
+import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/composer/states/aiChatNewThreadRecipientFieldShouldFocusFamilyState';
+import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
+import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 
-const CHANNEL_ID = '20202020-0000-4000-8000-0000000000cc';
+const NEW_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
+const mockOpenAiChatThread = jest.fn();
 
-jest.mock('@/ai-chat/hooks/useSelectAiChatThread', () => ({
-  useSelectAiChatThread: () => ({ selectAiChatThread: jest.fn() }),
+jest.mock('@/ai-chat/hooks/useOpenAiChatThread', () => ({
+  useOpenAiChatThread: () => ({ openAiChatThread: mockOpenAiChatThread }),
 }));
 
-jest.mock('@/ai-chat/hooks/useNavigateToAiChatPage', () => ({
-  useNavigateToAiChatPage: () => ({ navigateToAiChatPage: jest.fn() }),
-}));
-
-jest.mock('@/side-panel/hooks/useOpenAskAiPageInSidePanel', () => ({
-  useOpenAskAiPageInSidePanel: () => ({ openAskAiPage: jest.fn() }),
-}));
-
-const switchToNewChatAt = (pathname: string) => {
+const setUpStore = () => {
   const store = createStore();
 
-  store.set(aiChatNewThreadChannelIdState.atom, CHANNEL_ID);
-  window.history.pushState({}, '', pathname);
-
-  const { result } = renderHook(() => useSwitchToNewAiChat(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <JotaiProvider store={store}>{children}</JotaiProvider>
-    ),
-  });
-
-  act(() => {
-    result.current.switchToNewChat();
-  });
+  store.set(newAiChatThreadIdState.atom, NEW_THREAD_ID);
+  store.set(
+    aiChatComposerNewThreadRecipientsFamilyState.atomFamily(NEW_THREAD_ID),
+    {
+      channelId: 'channel-id',
+      isAssistantParticipant: true,
+      recipientWorkspaceMemberIds: ['previous-member'],
+    },
+  );
 
   return store;
 };
 
-describe('useSwitchToNewAiChat', () => {
-  afterEach(() => {
-    window.history.pushState({}, '', '/');
+const switchWith = ({
+  store,
+  directMessageWorkspaceMemberIds,
+}: {
+  store: ReturnType<typeof createStore>;
+  directMessageWorkspaceMemberIds?: string[];
+}) => {
+  const { result } = renderHook(() => useSwitchToNewAiChat(), {
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <Provider store={store}>{children}</Provider>
+    ),
   });
 
-  it('starts a new chat outside the inbox in no channel', () => {
-    const store = switchToNewChatAt(
-      getAppPath(AppPath.RecordIndexPage, {
-        objectNamePlural: 'companies',
+  act(() => {
+    result.current.switchToNewAiChat({ directMessageWorkspaceMemberIds });
+  });
+
+  return {
+    recipients: store.get(
+      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(NEW_THREAD_ID),
+    ),
+    isRecipientFieldFocused: store.get(
+      aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
+        threadId: NEW_THREAD_ID,
       }),
-    );
+    ),
+    isComposerFocused: store.get(
+      aiChatComposerShouldFocusFamilyState.atomFamily({
+        threadId: NEW_THREAD_ID,
+      }),
+    ),
+  };
+};
 
-    expect(store.get(aiChatNewThreadChannelIdState.atom)).toBeNull();
+describe('useSwitchToNewAiChat', () => {
+  beforeEach(() => {
+    mockOpenAiChatThread.mockClear();
   });
 
-  it('leaves the channel of a new chat started in the inbox to the inbox', () => {
-    const store = switchToNewChatAt(
-      getAppPath(AppPath.AiChatInbox, { threadId: null }),
+  it('opens an empty direct message draft with the To field focused', () => {
+    const { recipients, isRecipientFieldFocused, isComposerFocused } =
+      switchWith({
+        store: setUpStore(),
+        directMessageWorkspaceMemberIds: [],
+      });
+
+    expect(recipients).toEqual({
+      channelId: null,
+      isAssistantParticipant: false,
+      recipientWorkspaceMemberIds: [],
+    });
+    expect(isRecipientFieldFocused).toBe(true);
+    expect(isComposerFocused).toBe(false);
+    expect(mockOpenAiChatThread).toHaveBeenCalledWith({
+      threadId: NEW_THREAD_ID,
+      shouldOpenInFullPage: false,
+    });
+  });
+
+  it('opens a draft to one teammate without the assistant and focuses the composer', () => {
+    const { recipients, isRecipientFieldFocused, isComposerFocused } =
+      switchWith({
+        store: setUpStore(),
+        directMessageWorkspaceMemberIds: ['teammate-id'],
+      });
+
+    expect(recipients).toEqual({
+      channelId: null,
+      isAssistantParticipant: false,
+      recipientWorkspaceMemberIds: ['teammate-id'],
+    });
+    expect(isRecipientFieldFocused).toBe(false);
+    expect(isComposerFocused).toBe(true);
+  });
+
+  it('keeps the current recipients when no direct message is requested', () => {
+    const { recipients, isRecipientFieldFocused, isComposerFocused } =
+      switchWith({ store: setUpStore() });
+
+    expect(recipients).toEqual({
+      channelId: null,
+      isAssistantParticipant: true,
+      recipientWorkspaceMemberIds: ['previous-member'],
+    });
+    expect(isRecipientFieldFocused).toBe(false);
+    expect(isComposerFocused).toBe(true);
+  });
+
+  it('addresses the assistant again when the current draft is a direct message', () => {
+    const store = setUpStore();
+
+    store.set(
+      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(NEW_THREAD_ID),
+      {
+        channelId: null,
+        isAssistantParticipant: false,
+        recipientWorkspaceMemberIds: ['teammate-id'],
+      },
     );
 
-    expect(store.get(aiChatNewThreadChannelIdState.atom)).toBe(CHANNEL_ID);
+    const { recipients, isRecipientFieldFocused, isComposerFocused } =
+      switchWith({ store });
+
+    expect(recipients).toEqual({
+      channelId: null,
+      isAssistantParticipant: true,
+      recipientWorkspaceMemberIds: [],
+    });
+    expect(isRecipientFieldFocused).toBe(false);
+    expect(isComposerFocused).toBe(true);
   });
 });

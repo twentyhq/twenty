@@ -1,7 +1,10 @@
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { NavigationMenuItemIconWithOverlay } from '@/navigation-menu-item/display/components/NavigationMenuItemIconWithOverlay';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import {
+  type NativePageKey,
+  NavigationMenuItemType,
+} from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { getIconTileColorShades } from 'twenty-ui/components/data-display';
 import {
@@ -18,6 +21,7 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { getNavigationMenuItemColor } from '@/navigation-menu-item/common/utils/getNavigationMenuItemColor';
 import { recordIdentifierToObjectRecordIdentifier } from '@/navigation-menu-item/common/utils/recordIdentifierToObjectRecordIdentifier';
 import { NavigationMenuItemAgentIcon } from '@/navigation-menu-item/display/automation/components/NavigationMenuItemAgentIcon';
+import { CoreAgentRowIcon } from '@/object-core/agents/components/CoreAgentRowIcon';
 import { NavigationMenuItemWorkflowIcon } from '@/navigation-menu-item/display/automation/components/NavigationMenuItemWorkflowIcon';
 import { LinkIconWithLinkOverlay } from '@/navigation-menu-item/display/link/components/LinkIconWithLinkOverlay';
 import { getNavigationMenuItemObjectNameSingular } from '@/navigation-menu-item/display/object/utils/getNavigationMenuItemObjectNameSingular';
@@ -127,6 +131,15 @@ export const NavigationMenuItemIcon = ({
   }
 
   if (navigationMenuItem.type === NavigationMenuItemType.NATIVE_PAGE) {
+    if (
+      navigationMenuItem.nativePageKey === ('agents' satisfies NativePageKey) &&
+      !isDefined(navigationMenuItem.icon)
+    ) {
+      return (
+        <CoreAgentRowIcon avatarColor={navigationMenuItem.color} size={16} />
+      );
+    }
+
     const nativePageConfig =
       getNativePageNavigationMenuItemConfig(navigationMenuItem);
 

@@ -5,6 +5,7 @@ import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { ApplicationManifestModule } from 'src/engine/core-modules/application/application-manifest/application-manifest.module';
 import { PreInstalledAppsModule } from 'src/engine/core-modules/application/pre-installed-apps/pre-installed-apps.module';
+import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { EventLogRetentionModule } from 'src/engine/core-modules/event-logs/retention/event-log-retention.module';
 import { CompanyEnrichmentModule } from 'src/engine/core-modules/company-enrichment/company-enrichment.module';
@@ -41,8 +42,11 @@ import { ViewModule } from 'src/engine/metadata-modules/view/view.module';
 import { WorkspaceCacheStorageModule } from 'src/engine/workspace-cache-storage/workspace-cache-storage.module';
 import { WorkspaceDataSourceModule } from 'src/engine/workspace-datasource/workspace-datasource.module';
 import { WorkspaceManagerModule } from 'src/engine/workspace-manager/workspace-manager.module';
+import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { StandardObjectsPrefillModule } from 'src/engine/workspace-manager/standard-objects-prefill-data/standard-objects-prefill.module';
+import { InboxThreadAccessModule } from 'src/engine/permissions/inbox-thread-access/inbox-thread-access.module';
+import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 
 @Module({
   imports: [
@@ -55,10 +59,13 @@ import { StandardObjectsPrefillModule } from 'src/engine/workspace-manager/stand
     MetricsModule,
     StandardObjectsPrefillModule,
     BillingModule,
+    CacheLockModule,
     EventLogRetentionModule,
     FileModule,
     UserWorkspaceModule,
     WorkspaceManagerModule,
+    ChannelVisibilityModule,
+    InboxThreadAccessModule,
     FeatureFlagModule,
     WorkspaceDataSourceModule,
     PermissionsModule,
@@ -67,6 +74,7 @@ import { StandardObjectsPrefillModule } from 'src/engine/workspace-manager/stand
     RoleAssignmentModule,
     AiAgentModule,
     DnsManagerModule,
+    EmailingDomainModule,
     WorkspaceDomainsModule,
     SubdomainManagerModule,
     CustomDomainManagerModule,

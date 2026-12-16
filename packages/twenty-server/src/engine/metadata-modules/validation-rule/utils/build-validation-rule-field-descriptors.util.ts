@@ -3,7 +3,7 @@
 import {
   FieldMetadataType,
   RelationType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -64,7 +64,7 @@ const findFlatFieldMetadatasOfObject = ({
 
 const toScalarFieldDescriptor = (
   flatFieldMetadata: OrmFlatFieldMetadata,
-): ValidationRuleFieldDescriptor => ({
+): ExpressionFieldDescriptor => ({
   name: flatFieldMetadata.name,
   type: flatFieldMetadata.type,
   universalIdentifier: flatFieldMetadata.universalIdentifier,
@@ -72,7 +72,7 @@ const toScalarFieldDescriptor = (
 
 export const buildValidationRuleFieldDescriptors = (
   args: BuildValidationRuleFieldDescriptorsArgs,
-): ValidationRuleFieldDescriptor[] =>
+): ExpressionFieldDescriptor[] =>
   findFlatFieldMetadatasOfObject(args).map((flatFieldMetadata) => {
     if (
       !isFlatFieldMetadataOfType(flatFieldMetadata, FieldMetadataType.RELATION)

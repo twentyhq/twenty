@@ -21,7 +21,7 @@ const getViewQueryParamsInputSchema = z.object({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_READ_ACCESS_POLICY,
   description:
-    'Get filter and sort parameters from a view. Use these parameters with find_* tools to query records matching the view.',
+    'Get the filter and sort of a view, to query the records it shows: pass objectNameSingular as objectName, with filter and orderBy, to find_records (or find_many_<objects>).',
 })
 export class GetViewQueryParametersTool extends BaseTool<
   typeof getViewQueryParamsInputSchema
@@ -34,7 +34,7 @@ export class GetViewQueryParametersTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, actorMetadata },
+    context: { workspaceId, actorMetadata },
   }: ToolExecuteArgs<
     typeof getViewQueryParamsInputSchema
   >): Promise<ToolOutput> {
@@ -46,7 +46,6 @@ export class GetViewQueryParametersTool extends BaseTool<
         viewId: input.viewId,
         workspaceId,
         currentWorkspaceMemberId,
-        currentUserWorkspaceId: userWorkspaceId,
       });
 
     return {

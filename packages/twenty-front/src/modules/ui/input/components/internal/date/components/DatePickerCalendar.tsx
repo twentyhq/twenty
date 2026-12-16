@@ -1,4 +1,5 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { getDatePickerWeekdayLabels } from '@/localization/utils/getDatePickerWeekdayLabels';
 import { getDatePickerWeekStartOrThrow } from '@/ui/input/components/internal/date/utils/getDatePickerWeekStartOrThrow';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useState } from 'react';
@@ -13,6 +14,7 @@ type DatePickerCalendarProps = {
   onChange?: (date: string) => void;
   onSelect?: (date: string) => void;
   highlightedRange?: { start: string; end: string };
+  viewedDate?: string | null;
   readOnly?: boolean;
   isGridHidden?: boolean;
   today?: string;
@@ -27,6 +29,7 @@ export const DatePickerCalendar = ({
   onChange,
   onSelect,
   highlightedRange,
+  viewedDate,
   readOnly,
   isGridHidden,
   today,
@@ -37,10 +40,12 @@ export const DatePickerCalendar = ({
 }: DatePickerCalendarProps) => {
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
+  const userLocale = currentWorkspaceMember?.locale ?? SOURCE_LOCALE;
   const currentToday = today ?? Temporal.Now.plainDateISO().toString();
-  const referenceDate = highlightedRange?.start ?? value ?? currentToday;
+  const referenceDate =
+    viewedDate ?? highlightedRange?.start ?? value ?? currentToday;
   const referenceKey = isDefined(highlightedRange)
-    ? `${highlightedRange.start}-${highlightedRange.end}`
+    ? `${viewedDate ?? ''}-${highlightedRange.start}-${highlightedRange.end}`
     : referenceDate;
   const [calendarState, setCalendarState] = useState({
     referenceKey,
@@ -65,7 +70,8 @@ export const DatePickerCalendar = ({
         weekStart ??
         getDatePickerWeekStartOrThrow(currentWorkspaceMember?.calendarStartDay)
       }
-      locale={SOURCE_LOCALE}
+      locale={userLocale}
+      weekdayLabels={getDatePickerWeekdayLabels(userLocale)}
       previousMonthLabel={t`Previous`}
       nextMonthLabel={t`Next`}
       monthLabel={t`Month`}

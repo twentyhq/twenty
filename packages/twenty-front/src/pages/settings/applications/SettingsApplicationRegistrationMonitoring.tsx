@@ -1,4 +1,5 @@
 import { useQuery } from '@apollo/client/react';
+import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -69,7 +70,7 @@ export const SettingsApplicationRegistrationMonitoring = () => {
       href: getSettingsPath(SettingsPath.General),
     },
     {
-      children: t`Developers`,
+      children: t(SETTINGS_DEVELOPERS_PAGE.label),
       href: getSettingsPath(
         SettingsPath.Developers,
         undefined,

@@ -18,6 +18,7 @@ const StyledContainer = styled(StyledWidgetContentContainer)`
 `;
 
 const StyledSection = styled(Section.Root)`
+  align-items: flex-start;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -66,8 +67,12 @@ export const EmailsCardContent = ({
     <StyledContainer>
       <StyledSection>
         <ActivityList isScrollable>
-          {timelineThreads.map((thread) => (
-            <EmailThreadPreview key={thread.id} thread={thread} divider />
+          {timelineThreads.map((thread, index) => (
+            <EmailThreadPreview
+              key={thread.id}
+              thread={thread}
+              divider={index < timelineThreads.length - 1}
+            />
           ))}
           <CustomResolverFetchMoreLoader
             loading={isFetchingMore}

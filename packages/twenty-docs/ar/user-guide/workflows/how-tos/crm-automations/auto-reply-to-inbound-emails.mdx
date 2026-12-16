@@ -5,23 +5,23 @@ description: أنشئ سير عمل يستخدم الذكاء الاصطناعي
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استجب لرسائل البريد الإلكتروني الواردة خلال ثوانٍ — وليس ساعات. يستخدم سير العمل هذا وكيل AI لتصفية الضوضاء (الرسائل الإخبارية، الرسائل غير المرغوب فيها، الردود التلقائية) وصياغة استجابة مخصصة للرسائل الحقيقية. ثم تقوم منظمة العفو الدولية بإرسالها كرد متسلل داخل المحادثة الأصلية.
 
-## كيف يعمل تسلسل رسائل البريد الإلكتروني
+## كيف يعمل تسلسل رسائل البريد الإلكتروني {#how-email-threading-works}
 
 تحمل كل رسالة بريد إلكتروني ترويسة `Message-ID` مخفية — بصمة فريدة يعيّنها خادم بريد المرسل. عند الرد على بريد إلكتروني، يقوم عميل البريد لديك بتعيين ترويسة `In-Reply-To` التي تُشير إلى تلك البصمة. بهذه الطريقة يقوم Gmail وOutlook وكل عميل آخر بتجميع الرسائل في سلاسل المحادثات.
 
 في Twenty، تُخزَّن تلك البصمة كـ `headerMessageId` على كائن Message. يلتقطه سير العمل لديك ويمرّره إلى حقل In-Reply-To لإجراء Send Email.
 
-## بناء سير العمل
+## بناء سير العمل {#building-the-workflow}
 
-### الخطوة 1: إنشاء سير عمل جديد
+### الخطوة 1: إنشاء سير عمل جديد {#step-1-create-a-new-workflow}
 
 توجّه إلى **Settings -> Workflows** وانقر **+ New Workflow**.
 
-### الخطوة 2: التشغيل عند الرسائل الواردة
+### الخطوة 2: التشغيل عند الرسائل الواردة {#step-2-trigger-on-incoming-messages}
 
 اختر **When a Record is Created** ثم **Messages**.
 
@@ -29,7 +29,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 <img src="/images/user-guide/workflows/auto-reply/workflow-overview.png" style={{width:'100%'}} />
 
-### الخطوة 3: البحث عن المُرسِل
+### الخطوة 3: البحث عن المُرسِل {#step-3-look-up-who-sent-it}
 
 أضِف إجراء **Search Records**.
 
@@ -46,7 +46,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 <img src="/images/user-guide/workflows/auto-reply/find-sender.png" style={{width:'100%'}} />
 
-### الخطوة 4: التكرار وصياغة رد مع الذكاء الاصطناعي
+### الخطوة 4: التكرار وصياغة رد مع الذكاء الاصطناعي {#step-4-triage-and-draft-a-reply-with-ai}
 
 أضِف إجراء **AI Agent**. تقوم هذه الخطوة الواحدة بأمرين: تقرر ما إذا كان البريد الإلكتروني يستحق الرد، وإن كان كذلك، تصوغ ردًا.
 
@@ -75,7 +75,7 @@ Respond with only the reply text, no subject line or greeting prefix.
 
 <img src="/images/user-guide/workflows/auto-reply/ai-triage.png" style={{width:'100%'}} />
 
-### الخطوة 5: التفريع بناءً على قرار الذكاء الاصطناعي
+### الخطوة 5: التفريع بناءً على قرار الذكاء الاصطناعي {#step-5-branch-on-the-ai-decision}
 
 أضِف إجراء **If/Else** للتحقق مما إذا كان الذكاء الاصطناعي قرر الرد أم التخطي.
 
@@ -89,7 +89,7 @@ Respond with only the reply text, no subject line or greeting prefix.
 
 <img src="/images/user-guide/workflows/auto-reply/should-reply.png" style={{width:'100%'}} />
 
-### الخطوة 6: إرسال رد ضمن سلسلة المحادثة
+### الخطوة 6: إرسال رد ضمن سلسلة المحادثة {#step-6-send-a-threaded-reply}
 
 أضِف إجراء **Send Email** على فرع "if true". انقر **Advanced options** ثم **Add In-Reply-To**.
 
@@ -112,13 +112,13 @@ Respond with only the reply text, no subject line or greeting prefix.
 يستخدم Gmail سطر الموضوع لتجميع الرسائل في سلاسل المحادثات. يجب أن يبدأ الموضوع بـ `Re:` (بما في ذلك النقطتان والمسافة) ليعرض Gmail الرد داخل سلسلة المحادثة الأصلية. بدون ذلك، سيظهر الرد كمحادثة منفصلة — حتى إذا تم تعيين ترويسة In-Reply-To بشكل صحيح.
 </Warning>
 
-### الخطوة 7: الاختبار والتفعيل
+### الخطوة 7: الاختبار والتفعيل {#step-7-test-and-activate}
 
 اضغط **Test**، ثم تحقّق من عميل البريد لديك. يجب أن يظهر الرد متداخلًا تحت الرسالة الأصلية.
 
 فعِّل عندما تكون راضيًا عنه.
 
-## أفكار للبناء عليها
+## أفكار للبناء عليها {#ideas-to-build-on}
 
 * **الرد على كبار الشخصيات فقط** — أضِف فرعًا يتحقق من مجال المُرسِل أو مما إذا كان موجودًا كجهة اتصال في Twenty
 * **التوجيه حسب النية** — استخدم موجهات AI Agent منفصلة للتعامل مع استفسارات المبيعات بشكل مختلف عن طلبات الدعم

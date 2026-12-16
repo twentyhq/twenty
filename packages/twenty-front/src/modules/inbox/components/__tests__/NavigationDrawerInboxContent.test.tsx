@@ -3,14 +3,14 @@ import { I18nProvider } from '@lingui/react';
 import { render, within } from '@testing-library/react';
 import { atom, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { NavigationDrawerInboxContent } from '@/inbox/components/NavigationDrawerInboxContent';
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type InboxThreadListItemData } from '@/inbox/types/InboxThreadListItemData';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { type DirectMessageSidebarItem } from '@/inbox/types/DirectMessageSidebarItem';
+import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import {
@@ -25,7 +25,7 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -37,13 +37,12 @@ const DIRECT_MESSAGE_PEER_ID = 'peer-member';
 
 const buildDirectMessageThread = (id: string): AiChatThreadRecord => ({
   ...buildThread(id, 'Direct message'),
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
   directMessageFirstWorkspaceMemberId: mockedWorkspaceMemberData.id,
   directMessageSecondWorkspaceMemberId: DIRECT_MESSAGE_PEER_ID,
 });
 
 const mockFavoriteThreadsAtom = atom<InboxThreadListItemData[]>([]);
-const mockFavoriteChannelsAtom = atom<AiChatChannel[]>([]);
 let mockThreads: AiChatThreadRecord[] = [];
 
 jest.mock('@/inbox/states/selectors/inboxFavoriteThreadsSelector', () => ({
@@ -52,16 +51,6 @@ jest.mock('@/inbox/states/selectors/inboxFavoriteThreadsSelector', () => ({
     key: 'inboxFavoriteThreadsSelector',
     get atom() {
       return mockFavoriteThreadsAtom;
-    },
-  },
-}));
-
-jest.mock('@/inbox/states/selectors/inboxFavoriteChannelsSelector', () => ({
-  inboxFavoriteChannelsSelector: {
-    type: 'Selector',
-    key: 'inboxFavoriteChannelsSelector',
-    get atom() {
-      return mockFavoriteChannelsAtom;
     },
   },
 }));
@@ -78,16 +67,20 @@ jest.mock('@/inbox/components/NavigationDrawerInboxChannelItem', () => ({
   }) => <div>{channel.name}</div>,
 }));
 
-jest.mock('@/inbox/components/NavigationDrawerDirectMessageItem', () => ({
-  NavigationDrawerDirectMessageItem: ({
+jest.mock('@/inbox/components/NavigationDrawerInboxDirectMessageItem', () => ({
+  NavigationDrawerInboxDirectMessageItem: ({
     directMessage,
   }: {
-    directMessage: DirectMessageSidebarItem;
+    directMessage: InboxDirectMessageSidebarItem;
   }) => <div>{directMessage.peer?.name}</div>,
 }));
 
-jest.mock('@/inbox/components/OpenDirectMessageButton', () => ({
-  OpenDirectMessageButton: () => null,
+jest.mock('@/inbox/components/InboxNewDirectMessageButton', () => ({
+  InboxNewDirectMessageButton: () => null,
+}));
+
+jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
+  useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
 }));
 
 jest.mock('@/inbox/components/NavigationDrawerInboxThreadItem', () => ({
@@ -111,6 +104,13 @@ jest.mock(
   }),
 );
 
+jest.mock('@/inbox/hooks/useInboxAttention', () => ({
+  useInboxAttention: () => ({
+    directMessages: [],
+    getDirectMessageAttentionLevel: () => 'NONE',
+  }),
+}));
+
 jest.mock('@/inbox/hooks/useInboxThreadList', () => ({
   useInboxThreadList: () => ({ threads: mockThreads, isLoading: false }),
 }));
@@ -132,12 +132,6 @@ jest.mock(
 
 jest.mock('@/inbox/components/NavigationDrawerInboxTriageSection', () => ({
   NavigationDrawerInboxTriageSection: () => <nav aria-label="Triage" />,
-}));
-
-let mockIsDirectMessageEnabled = true;
-
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => mockIsDirectMessageEnabled,
 }));
 
 jest.mock('@/inbox/components/NavigationDrawerInboxChannelsSection', () => ({
@@ -172,7 +166,6 @@ const renderContent = () =>
 describe('NavigationDrawerInboxContent', () => {
   beforeEach(() => {
     resetJotaiStore();
-    mockIsDirectMessageEnabled = true;
     mockThreads = [
       buildThread('chat-1', 'Pipeline review'),
       buildThread('chat-2', 'Quarterly plan'),
@@ -192,35 +185,6 @@ describe('NavigationDrawerInboxContent', () => {
     expect(within(favorites).getByText('Quarterly plan')).toBeInTheDocument();
     expect(within(recents).getByText('Pipeline review')).toBeInTheDocument();
     expect(within(recents).queryByText('Quarterly plan')).toBeNull();
-  });
-
-  it('lists favorite channels before favorite chats', () => {
-    jotaiStore.set(mockFavoriteChannelsAtom, [
-      {
-        __typename: 'AgentChatChannel',
-        id: 'channel-1',
-        name: 'Support',
-        icon: null,
-        color: null,
-        position: 1,
-        roleIds: [],
-        applicationId: 'workspace-custom-application-id',
-        isAccessible: true,
-      },
-    ]);
-    jotaiStore.set(mockFavoriteThreadsAtom, [
-      { id: 'chat-2', title: 'Quarterly plan', deletedAt: null },
-    ]);
-
-    const { getByRole } = renderContent();
-
-    const favorites = getByRole('region', { name: 'Favorites' });
-
-    expect(
-      within(favorites)
-        .getAllByText(/Support|Quarterly plan/)
-        .map((element) => element.textContent),
-    ).toEqual(['Support', 'Quarterly plan']);
   });
 
   it('shows the triage section', () => {
@@ -273,21 +237,7 @@ describe('NavigationDrawerInboxContent', () => {
     expect(within(recents).queryByText('Direct message')).toBeNull();
   });
 
-  it('keeps direct messages in Recent while direct messages are off', () => {
-    mockIsDirectMessageEnabled = false;
-    mockThreads = [buildDirectMessageThread('direct-message')];
-
-    const { getByRole, queryByRole } = renderContent();
-
-    expect(queryByRole('region', { name: 'Direct messages' })).toBeNull();
-    expect(
-      within(getByRole('region', { name: 'Recent' })).getByText(
-        'Direct message',
-      ),
-    ).toBeVisible();
-  });
-
-  it('shows no Favorites section without favorite chats or channels', () => {
+  it('shows no Favorites section without favorite chats', () => {
     jotaiStore.set(mockFavoriteThreadsAtom, []);
 
     const { queryByRole } = renderContent();

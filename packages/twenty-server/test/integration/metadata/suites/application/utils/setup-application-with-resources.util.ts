@@ -6,9 +6,11 @@ import { seedBuiltFrontComponentSharedDependenciesFile } from 'test/integration/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { v4 as uuidv4 } from 'uuid';
 
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 export type ApplicationWithResources = {
@@ -17,6 +19,7 @@ export type ApplicationWithResources = {
   applicationRegistrationId: string;
   logicFunctionId: string;
   workflowActionLogicFunctionId: string;
+  workflowActionOptionsLogicFunctionId: string;
   frontComponentId: string;
   agentId: string;
   skillId: string;
@@ -79,6 +82,7 @@ export const setupApplicationWithResources = async ({
   const roleUniversalIdentifier = uuidv4();
   const logicFunctionUniversalIdentifier = uuidv4();
   const workflowActionLogicFunctionUniversalIdentifier = uuidv4();
+  const workflowActionOptionsLogicFunctionUniversalIdentifier = uuidv4();
   const frontComponentUniversalIdentifier = uuidv4();
   const agentUniversalIdentifier = uuidv4();
   const skillUniversalIdentifier = uuidv4();
@@ -156,7 +160,31 @@ export const setupApplicationWithResources = async ({
             sourceHandlerPath: 'src/workflow-action.ts',
             builtHandlerPath: 'dist/workflow-action.mjs',
             builtHandlerChecksum: 'workflow-action-checksum',
-            workflowActionTriggerSettings: { label: `${name} action` },
+            workflowActionTriggerSettings: {
+              label: `${name} action`,
+              inputSchema: [
+                {
+                  type: 'object',
+                  properties: {
+                    target: {
+                      type: 'string',
+                      optionsLogicFunctionUniversalIdentifier:
+                        workflowActionOptionsLogicFunctionUniversalIdentifier,
+                    },
+                  },
+                },
+              ],
+            },
+          },
+          {
+            universalIdentifier:
+              workflowActionOptionsLogicFunctionUniversalIdentifier,
+            name: `${slug}-workflow-action-options`,
+            description: 'Lists the options of a workflow step input',
+            handlerName: 'handler',
+            sourceHandlerPath: 'src/workflow-action-options.ts',
+            builtHandlerPath: 'dist/workflow-action-options.mjs',
+            builtHandlerChecksum: 'workflow-action-options-checksum',
           },
         ],
         frontComponents: [
@@ -233,10 +261,14 @@ export const setupApplicationWithResources = async ({
      WHERE id = $3`,
     [SHARED_DEPENDENCIES_BUILT_PATH, 'a'.repeat(64), application.id],
   );
+  await getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatApplicationMaps']);
 
   const [
     logicFunctionId,
     workflowActionLogicFunctionId,
+    workflowActionOptionsLogicFunctionId,
     frontComponentId,
     agentId,
     skillId,
@@ -248,6 +280,11 @@ export const setupApplicationWithResources = async ({
     findIdByUniversalIdentifier({
       table: 'logicFunction',
       universalIdentifier: workflowActionLogicFunctionUniversalIdentifier,
+    }),
+    findIdByUniversalIdentifier({
+      table: 'logicFunction',
+      universalIdentifier:
+        workflowActionOptionsLogicFunctionUniversalIdentifier,
     }),
     findIdByUniversalIdentifier({
       table: 'frontComponent',
@@ -269,6 +306,7 @@ export const setupApplicationWithResources = async ({
     applicationRegistrationId: application.applicationRegistrationId,
     logicFunctionId,
     workflowActionLogicFunctionId,
+    workflowActionOptionsLogicFunctionId,
     frontComponentId,
     agentId,
     skillId,

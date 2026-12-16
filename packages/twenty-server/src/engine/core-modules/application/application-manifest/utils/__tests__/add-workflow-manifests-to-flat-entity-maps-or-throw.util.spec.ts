@@ -1,6 +1,8 @@
 import { type UniversalFlatWorkflow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-workflow.type';
+import { type FlatEventMetadata } from 'src/engine/metadata-modules/flat-event-metadata/types/flat-event-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
+import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { addWorkflowManifestsToFlatEntityMapsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/add-workflow-manifests-to-flat-entity-maps-or-throw.util';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -123,6 +125,51 @@ describe('application workflow manifest updates', () => {
     expect(after.flatWorkflowMaps.byUniversalIdentifier).toEqual({});
   });
 
+  it("refuses an app event trigger on another application's event", () => {
+    const eventUniversalIdentifier = '77777777-7777-4777-8777-777777777777';
+    const existing = createEmptyAllFlatEntityMaps();
+    const otherApplicationEvent: FlatEventMetadata = {
+      ...fromEventManifestToUniversalFlatEventMetadata({
+        eventManifest: {
+          universalIdentifier: eventUniversalIdentifier,
+          name: 'messageReceived',
+          label: 'Message received',
+        },
+        applicationUniversalIdentifier: '99999999-9999-4999-8999-999999999999',
+        now: '2026-12-04T00:00:00.000Z',
+      }),
+      id: 'other-application-event-id',
+      workspaceId: 'workspace-id',
+      applicationId: 'other-application-id',
+    };
+
+    existing.flatEventMetadataMaps.byUniversalIdentifier[
+      eventUniversalIdentifier
+    ] = otherApplicationEvent;
+    const [workflow] = MANIFEST.workflows ?? [];
+
+    expect(() =>
+      compute({
+        fromAllFlatEntityMaps: existing,
+        workflows: [
+          {
+            ...workflow,
+            version: {
+              ...workflow.version,
+              trigger: {
+                ...workflow.version.trigger,
+                type: 'APP_EVENT',
+                settings: { eventUniversalIdentifier },
+              },
+            },
+          },
+        ],
+      }),
+    ).toThrow(
+      `Workflow trigger is triggered by event "${eventUniversalIdentifier}", which this application does not declare`,
+    );
+  });
+
   it('rejects unknown record fields and update selections in one error', () => {
     const objectUniversalIdentifier = '88888888-8888-4888-8888-888888888888';
     const existing = createEmptyAllFlatEntityMaps();
@@ -174,7 +221,6 @@ describe('application workflow manifest updates', () => {
       ] = {
         ...workflow,
         versionDefinitionHash: null,
-        lastPublishedVersionId: 'legacy-workflow-version-id',
         workspaceWorkflowId: LEGACY_WORKFLOW_ID,
       };
 
@@ -197,7 +243,6 @@ describe('application workflow manifest updates', () => {
 
       expect(workflow).toMatchObject({
         versionDefinitionHash: null,
-        lastPublishedVersionId: 'legacy-workflow-version-id',
         lastPublishedCoreWorkflowVersionId: version?.id,
       });
       expect(workflow.flatUniversalWorkflowVersion).toEqual(version);
@@ -231,7 +276,6 @@ describe('application workflow manifest updates', () => {
         workflow.flatUniversalWorkflowVersion?.universalIdentifier,
       ).not.toBe(version?.universalIdentifier);
       expect(workflow).toMatchObject({
-        lastPublishedVersionId: null,
         lastPublishedCoreWorkflowVersionId:
           workflow.flatUniversalWorkflowVersion?.id,
       });

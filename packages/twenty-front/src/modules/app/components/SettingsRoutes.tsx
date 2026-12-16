@@ -60,7 +60,8 @@ const LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH =
 type LegacySettingsPathRedirectProps = {
   to:
     | (typeof LEGACY_DEVELOPERS_SETTINGS_PATHS)[number]['to']
-    | SettingsPath.ApplicationRegistrationDetail;
+    | SettingsPath.ApplicationRegistrationDetail
+    | SettingsPath.ObjectNewFieldConfigure;
 };
 
 const getLegacySettingsPathRedirectPathname = (
@@ -79,6 +80,10 @@ const getLegacySettingsPathRedirectPathname = (
     case SettingsPath.ApplicationRegistrationDetail:
       return getSettingsPath(SettingsPath.ApplicationRegistrationDetail, {
         applicationRegistrationId: params.applicationRegistrationId ?? null,
+      });
+    case SettingsPath.ObjectNewFieldConfigure:
+      return getSettingsPath(SettingsPath.ObjectNewFieldConfigure, {
+        objectNamePlural: params.objectNamePlural ?? null,
       });
     case SettingsPath.Developers:
     case SettingsPath.NewApiKey:
@@ -587,14 +592,6 @@ const SettingsAiMcpServerDetail = lazy(() =>
   })),
 );
 
-const SettingsObjectNewFieldSelect = lazy(() =>
-  import('~/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect').then(
-    (module) => ({
-      default: module.SettingsObjectNewFieldSelect,
-    }),
-  ),
-);
-
 const SettingsObjectNewFieldConfigure = lazy(() =>
   import('~/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure').then(
     (module) => ({
@@ -607,6 +604,14 @@ const SettingsObjectNewIndex = lazy(() =>
   import('~/pages/settings/data-model/new-index/SettingsObjectNewIndex').then(
     (module) => ({
       default: module.SettingsObjectNewIndex,
+    }),
+  ),
+);
+
+const SettingsObjectValidationRuleNew = lazy(() =>
+  import('~/pages/settings/data-model/validation-rules/SettingsObjectValidationRuleNew').then(
+    (module) => ({
+      default: module.SettingsObjectValidationRuleNew,
     }),
   ),
 );
@@ -916,11 +921,6 @@ const createSettingsRouteElements = ({
         path={SettingsPath.WorkspaceBlocklist}
         element={<SettingsWorkspaceBlocklist />}
       />
-      <Route path={SettingsPath.Billing} element={<SettingsBilling />} />
-      <Route
-        path={SettingsPath.BillingPlans}
-        element={<SettingsBillingPlans />}
-      />
       <Route path={SettingsPath.Usage} element={<SettingsUsage />} />
       <Route
         path={SettingsPath.UsageUserDetail}
@@ -959,6 +959,19 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.LegalDpaNew}
         element={<SettingsLegalDpaNew />}
+      />
+    </Route>
+    <Route
+      element={
+        <SettingsProtectedRouteWrapper
+          settingsPermission={PermissionFlagType.BILLING}
+        />
+      }
+    >
+      <Route path={SettingsPath.Billing} element={<SettingsBilling />} />
+      <Route
+        path={SettingsPath.BillingPlans}
+        element={<SettingsBillingPlans />}
       />
     </Route>
     <Route
@@ -1046,7 +1059,11 @@ const createSettingsRouteElements = ({
       />
       <Route
         path={SettingsPath.ObjectNewFieldSelect}
-        element={<SettingsObjectNewFieldSelect />}
+        element={
+          <LegacySettingsPathRedirect
+            to={SettingsPath.ObjectNewFieldConfigure}
+          />
+        }
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
       <Route
@@ -1057,6 +1074,11 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.ObjectNewIndex}
         element={<SettingsObjectNewIndex />}
+        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
+      />
+      <Route
+        path={SettingsPath.ObjectValidationRuleNew}
+        element={<SettingsObjectValidationRuleNew />}
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
       <Route

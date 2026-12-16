@@ -18,7 +18,7 @@ import {
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
@@ -27,7 +27,9 @@ import { v4 as uuidv4 } from 'uuid';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { buildInboxMessageIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-message-ids.util';
+import { buildInboxMessageToolCallId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-message-tool-call-id.util';
 import { buildInboxThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-id.util';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
@@ -54,6 +56,19 @@ const QUESTION = {
   question: 'Do you want to share it with the other attendees?',
   options: [{ label: 'Draft a recap email' }, { label: 'Not now' }],
 };
+
+const proposeEmail = (subject: string) => ({
+  toolName: 'propose_tool_call',
+  input: {
+    toolName: 'send_email',
+    arguments: {
+      recipients: { to: 'team@acme.com', cc: '', bcc: '' },
+      subject,
+      body: { type: 'text', text: 'Thanks for your time today.' },
+    },
+    summary: subject,
+  },
+});
 
 // The model is not called here: the resumed stream is only checked for being
 // queued.
@@ -95,18 +110,18 @@ describe('Sending an inbox message as an application', () => {
       token,
     );
 
-  const readPendingQuestionMessageId = async () =>
+  const readPendingQuestionMessageId = async (id = threadId) =>
     (
       await global.testDataSource.query(
-        `SELECT "pendingQuestionMessageId" FROM "${schema}"."agentChatThread" WHERE id = $1`,
-        [threadId],
+        `SELECT "pendingQuestionMessageId" FROM "${schema}"."inboxThread" WHERE id = $1`,
+        [id],
       )
     )[0].pendingQuestionMessageId as string | null;
 
   const readMessages = (id: string) =>
     global.testDataSource.query(
       `SELECT id, role, "senderWorkspaceMemberId", "senderApplicationId"
-       FROM "${schema}"."agentMessage" WHERE "threadId" = $1
+       FROM "${schema}"."inboxMessage" WHERE "threadId" = $1
        ORDER BY "processedAt" ASC, "createdAt" ASC`,
       [id],
     );
@@ -169,7 +184,7 @@ describe('Sending an inbox message as an application', () => {
         ),
         variables: { threadId },
       });
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await cleanupApplicationAndAppRegistration({
@@ -202,7 +217,7 @@ describe('Sending an inbox message as an application', () => {
   it('opens a conversation for the member that starts with the application message', async () => {
     const [thread] = await global.testDataSource.query(
       `SELECT title, "workspaceMemberId", "pendingQuestionMessageId"
-       FROM "${schema}"."agentChatThread" WHERE id = $1`,
+       FROM "${schema}"."inboxThread" WHERE id = $1`,
       [threadId],
     );
     const messages = await readMessages(threadId);
@@ -274,11 +289,45 @@ describe('Sending an inbox message as an application', () => {
     expect(response.body.data.sendInboxMessage.threadId).toBe(threadId);
     expect(
       await global.testDataSource.query(
-        `SELECT "isSubscribed" FROM "${schema}"."agentChatThreadParticipant"
+        `SELECT "isSubscribed" FROM "${schema}"."inboxThreadParticipant"
          WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
         [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
       ),
     ).toEqual([{ isSubscribed: true }]);
+  });
+
+  it('gives a new conversation to the first member listed as its owner, and assigns no one', async () => {
+    const response = await sendInboxMessage(applicationToken, {
+      workspaceMemberIds: [
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      ],
+      threadKey: `inbox-thread-${uuidv4()}`,
+      toolCall: null,
+    });
+
+    expect(response.body.errors).toBeUndefined();
+
+    const sharedThreadId = response.body.data.sendInboxMessage.threadId;
+
+    try {
+      expect(
+        await global.testDataSource.query(
+          `SELECT "workspaceMemberId", "assigneeId" FROM "${schema}"."inboxThread" WHERE id = $1`,
+          [sharedThreadId],
+        ),
+      ).toEqual([
+        {
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          assigneeId: null,
+        },
+      ]);
+    } finally {
+      await destroyInboxThread({
+        threadId: sharedThreadId,
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+    }
   });
 
   it('refuses a member who cannot have the conversation', async () => {
@@ -315,7 +364,7 @@ describe('Sending an inbox message as an application', () => {
       expect(await readMessages(concurrentThreadId)).toHaveLength(2);
     } finally {
       if (concurrentThreadId !== undefined) {
-        await destroyAgentChatThread({ threadId: concurrentThreadId });
+        await destroyInboxThread({ threadId: concurrentThreadId });
       }
     }
   });
@@ -332,7 +381,7 @@ describe('Sending an inbox message as an application', () => {
         () =>
           Object.getPrototypeOf(
             workspaceOrmManager.getRepositoryWithoutPermissionChecks(
-              'agentMessagePart',
+              'inboxMessagePart',
             ),
           ),
         buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
@@ -354,7 +403,7 @@ describe('Sending an inbox message as an application', () => {
 
         // The opener's parts come first, then the application message's.
         if (
-          tableShape.nameSingular === 'agentMessagePart' &&
+          tableShape.nameSingular === 'inboxMessagePart' &&
           ++partWriteCount === 2
         ) {
           return Promise.reject(new Error('Message parts write failed'));
@@ -383,7 +432,7 @@ describe('Sending an inbox message as an application', () => {
       expect(
         (
           await global.testDataSource.query(
-            `SELECT "pendingQuestionMessageId" FROM "${schema}"."agentChatThread" WHERE id = $1`,
+            `SELECT "pendingQuestionMessageId" FROM "${schema}"."inboxThread" WHERE id = $1`,
             [failedThreadId],
           )
         )[0].pendingQuestionMessageId,
@@ -394,7 +443,7 @@ describe('Sending an inbox message as an application', () => {
       });
       const messages = await readMessages(failedThreadId);
       const [assistantParts] = await global.testDataSource.query(
-        `SELECT COUNT(*)::int AS count FROM "${schema}"."agentMessagePart" WHERE "messageId" = $1`,
+        `SELECT COUNT(*)::int AS count FROM "${schema}"."inboxMessagePart" WHERE "messageId" = $1`,
         [messages[1]?.id],
       );
 
@@ -405,7 +454,7 @@ describe('Sending an inbox message as an application', () => {
       expect(messages).toHaveLength(2);
       expect(assistantParts.count).toBe(2);
     } finally {
-      await destroyAgentChatThread({ threadId: failedThreadId });
+      await destroyInboxThread({ threadId: failedThreadId });
     }
   });
 
@@ -428,6 +477,127 @@ describe('Sending an inbox message as an application', () => {
       }),
       expect.anything(),
     );
+  });
+
+  it('stacks several calls in one message and resumes the chat only after the last answer', async () => {
+    const threadKey = `inbox-thread-${uuidv4()}`;
+    const idempotencyKey = 'call-recap';
+    const { threadId: stackThreadId, messageId } = buildInboxMessageIds({
+      senderKey: `application:${application.id}`,
+      threadKey,
+      idempotencyKey,
+    });
+    const [followUpCallId, pricingCallId, questionCallId] = [0, 1, 2].map(
+      (position) => buildInboxMessageToolCallId({ messageId, position }),
+    );
+    const findStackStreamJobs = () =>
+      enqueueStream.mock.calls.filter(
+        ([, jobData]) => jobData?.threadId === stackThreadId,
+      );
+    const answer = ({
+      toolCallId,
+      response,
+    }: {
+      toolCallId: string;
+      response: Record<string, unknown>;
+    }) =>
+      answerToolCall({
+        toolCall: { threadId: stackThreadId, toolCallId },
+        response,
+      });
+
+    try {
+      const response = await sendInboxMessage(applicationToken, {
+        threadKey,
+        idempotencyKey,
+        toolCall: null,
+        toolCalls: [
+          proposeEmail('Follow-up'),
+          proposeEmail('Pricing'),
+          { toolName: 'ask_question', input: QUESTION },
+        ],
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(
+        await global.testDataSource.query(
+          `SELECT type, "toolCallId" FROM "${schema}"."inboxMessagePart"
+           WHERE "messageId" = $1 ORDER BY "orderIndex" ASC`,
+          [messageId],
+        ),
+      ).toEqual([
+        { type: 'text', toolCallId: null },
+        { type: 'tool-propose_tool_call', toolCallId: followUpCallId },
+        { type: 'tool-propose_tool_call', toolCallId: pricingCallId },
+        { type: 'tool-ask_question', toolCallId: questionCallId },
+      ]);
+      expect(await readPendingQuestionMessageId(stackThreadId)).toBe(messageId);
+
+      for (const toolCallId of [followUpCallId, pricingCallId]) {
+        const answerResponse = await answer({
+          toolCallId,
+          response: { decision: 'reject' },
+        });
+
+        expect(answerResponse.body.errors).toBeUndefined();
+        expect(await readPendingQuestionMessageId(stackThreadId)).toBe(
+          messageId,
+        );
+      }
+
+      expect(findStackStreamJobs()).toHaveLength(0);
+
+      const lastAnswerResponse = await answer({
+        toolCallId: questionCallId,
+        response: { selectedOptionIndices: [0] },
+      });
+
+      expect(lastAnswerResponse.body.errors).toBeUndefined();
+      expect(await readPendingQuestionMessageId(stackThreadId)).toBeNull();
+      expect(findStackStreamJobs()).toHaveLength(1);
+    } finally {
+      await makeMetadataApiRequest({
+        query: parse(
+          'mutation Stop($threadId: UUID!) { stopAgentChatStream(threadId: $threadId) }',
+        ),
+        variables: { threadId: stackThreadId },
+      });
+      await destroyInboxThread({ threadId: stackThreadId });
+    }
+  });
+
+  it.each([
+    [
+      'toolCall and toolCalls together',
+      { toolCalls: [proposeEmail('Follow-up')] },
+    ],
+    [
+      'more than ten calls',
+      {
+        toolCall: null,
+        toolCalls: Array.from({ length: 11 }, (_, index) =>
+          proposeEmail(`Email ${index}`),
+        ),
+      },
+    ],
+  ])('refuses %s without opening a conversation', async (_, overrides) => {
+    const threadKey = `inbox-thread-${uuidv4()}`;
+    const response = await sendInboxMessage(applicationToken, {
+      threadKey,
+      ...overrides,
+    });
+
+    expect(JSON.stringify(response.body.errors)).toContain(
+      'Invalid inbox message tool calls',
+    );
+    expect(
+      await readMessages(
+        buildInboxThreadId({
+          senderKey: `application:${application.id}`,
+          threadKey,
+        }),
+      ),
+    ).toHaveLength(0);
   });
 
   describe('with members mentioned in its text', () => {
@@ -491,7 +661,7 @@ describe('Sending an inbox message as an application', () => {
         ).toEqual(['created', 'created', 'updated']);
       } finally {
         eventSpy.mockRestore();
-        await destroyAgentChatThread({ threadId: mentionThreadId });
+        await destroyInboxThread({ threadId: mentionThreadId });
       }
     });
 
@@ -540,7 +710,7 @@ describe('Sending an inbox message as an application', () => {
           new Date(resolvedParticipant!.mentionsResolvedAt!).getTime(),
         );
       } finally {
-        await destroyAgentChatThread({ threadId: mentionThreadId });
+        await destroyInboxThread({ threadId: mentionThreadId });
       }
     });
 
@@ -559,8 +729,129 @@ describe('Sending an inbox message as an application', () => {
         expect(response.body.errors).toBeUndefined();
         expect(await readMessages(mentionThreadId)).toHaveLength(2);
       } finally {
-        await destroyAgentChatThread({ threadId: mentionThreadId });
+        await destroyInboxThread({ threadId: mentionThreadId });
       }
+    });
+  });
+
+  describe('with an assignee', () => {
+    const { JONY, TIM } = WORKSPACE_MEMBER_DATA_SEED_IDS;
+
+    const sendAssigned = (
+      threadKey: string,
+      overrides: Record<string, unknown> = {},
+    ) =>
+      sendInboxMessage(applicationToken, {
+        threadKey,
+        toolCall: null,
+        assigneeWorkspaceMemberId: TIM,
+        ...overrides,
+      });
+
+    const buildThreadId = (threadKey: string) =>
+      buildInboxThreadId({
+        senderKey: `application:${application.id}`,
+        threadKey,
+      });
+
+    const readAssigneeId = async (id: string) =>
+      (
+        await global.testDataSource.query<{ assigneeId: string | null }[]>(
+          `SELECT "assigneeId" FROM "${schema}"."inboxThread" WHERE id = $1`,
+          [id],
+        )
+      )[0]?.assigneeId;
+
+    it('assigns the conversation it opens to a member it does not list, who follows it unread', async () => {
+      const threadKey = `inbox-thread-${uuidv4()}`;
+      const assignedThreadId = buildThreadId(threadKey);
+
+      try {
+        const response = await sendAssigned(threadKey);
+
+        expect(response.body.errors).toBeUndefined();
+
+        const [thread] = await global.testDataSource.query(
+          `SELECT "assigneeId", "writerWorkspaceMemberIds" FROM "${schema}"."inboxThread" WHERE id = $1`,
+          [assignedThreadId],
+        );
+
+        expect(thread.assigneeId).toBe(TIM);
+        expect(thread.writerWorkspaceMemberIds).toContain(TIM);
+        expect(
+          await global.testDataSource.query(
+            `SELECT "isSubscribed", "archivedAt", "lastReadAt" FROM "${schema}"."inboxThreadParticipant"
+             WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+            [assignedThreadId, TIM],
+          ),
+        ).toEqual([{ isSubscribed: true, archivedAt: null, lastReadAt: null }]);
+      } finally {
+        await destroyInboxThread({ threadId: assignedThreadId });
+      }
+    });
+
+    it('leaves the assignee alone on a later send', async () => {
+      const threadKey = `inbox-thread-${uuidv4()}`;
+      const assignedThreadId = buildThreadId(threadKey);
+
+      try {
+        await sendAssigned(threadKey);
+
+        const response = await sendAssigned(threadKey, {
+          idempotencyKey: 'follow-up',
+          assigneeWorkspaceMemberId: JONY,
+        });
+
+        expect(response.body.errors).toBeUndefined();
+        expect(await readAssigneeId(assignedThreadId)).toBe(TIM);
+        expect(await readMessages(assignedThreadId)).toHaveLength(3);
+      } finally {
+        await destroyInboxThread({ threadId: assignedThreadId });
+      }
+    });
+
+    it('assigns the conversation when the message that failed to open it is retried', async () => {
+      const threadKey = `inbox-thread-${uuidv4()}`;
+      const assignedThreadId = buildThreadId(threadKey);
+      const failAssignmentSpy = jest
+        .spyOn(
+          getAppProviderByClassName<InboxThreadService>('InboxThreadService'),
+          'setAssigneeOrThrow',
+        )
+        .mockRejectedValueOnce(new Error('Assignment failed'));
+
+      let failedResponse;
+
+      try {
+        failedResponse = await sendAssigned(threadKey);
+      } finally {
+        failAssignmentSpy.mockRestore();
+      }
+
+      try {
+        expect(failedResponse.body.errors).toBeDefined();
+        expect(await readAssigneeId(assignedThreadId)).toBeNull();
+
+        const retryResponse = await sendAssigned(threadKey);
+
+        expect(retryResponse.body.errors).toBeUndefined();
+        expect(await readAssigneeId(assignedThreadId)).toBe(TIM);
+      } finally {
+        await destroyInboxThread({ threadId: assignedThreadId });
+      }
+    });
+
+    it('refuses an assignee who cannot reply, and writes nothing', async () => {
+      const threadKey = `inbox-thread-${uuidv4()}`;
+
+      const response = await sendAssigned(threadKey, {
+        assigneeWorkspaceMemberId: uuidv4(),
+      });
+
+      expect(JSON.stringify(response.body.errors)).toContain(
+        'CHAT_THREAD_ASSIGNEE_CANNOT_REPLY',
+      );
+      expect(await readAssigneeId(buildThreadId(threadKey))).toBeUndefined();
     });
   });
 });
@@ -605,7 +896,7 @@ describe('Proposing a record call as an application', () => {
     );
 
     if (threadId !== undefined) {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await cleanupApplicationAndAppRegistration({
@@ -642,8 +933,8 @@ describe('Proposing a record call as an application', () => {
     threadId = response.body.data.sendInboxMessage.threadId;
 
     const [part] = await global.testDataSource.query(
-      `SELECT part."toolOutput" FROM "${schema}"."agentMessagePart" part
-       JOIN "${schema}"."agentMessage" message ON message.id = part."messageId"
+      `SELECT part."toolOutput" FROM "${schema}"."inboxMessagePart" part
+       JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
        WHERE message."threadId" = $1 AND part."toolName" = 'propose_tool_call'`,
       [threadId],
     );

@@ -5,7 +5,7 @@ description: Sincroniza los datos del catálogo de productos desde un almacén d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Estructura del flujo de trabajo
+## Estructura del flujo de trabajo {#workflow-structure}
 
 1. **Disparador**: Según una programación
 2. **Code**: Consultar tu almacén de datos
@@ -15,7 +15,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## Paso 1: Programar el disparador
+## Paso 1: Programar el disparador {#step-1-schedule-the-trigger}
 
 Configura el flujo de trabajo para ejecutarse con una frecuencia acorde a tus necesidades de actualización de datos:
 
@@ -23,7 +23,7 @@ Configura el flujo de trabajo para ejecutarse con una frecuencia acorde a tus ne
 * Cada hora para datos menos críticos
 * Diariamente para actualizaciones por lotes
 
-## Paso 2: Consulta tu almacén de datos
+## Paso 2: Consulta tu almacén de datos {#step-2-query-your-data-warehouse}
 
 Añade una acción **Code** para obtener datos recientes:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 Filtra por `updated_at >= last X minutes` para recuperar solo los registros cambiados recientemente. Esto mantiene la sincronización eficiente.
 </Tip>
 
-## Paso 3: Formatear los datos (opcional)
+## Paso 3: Formatear los datos (opcional) {#step-3-format-data-optional}
 
 Si tu almacén devuelve datos en un formato que necesita transformación, añade otra acción **Code**. Las transformaciones comunes incluyen conversiones de tipo, cambio de nombre de campos y limpieza de datos.
 
-### Ejemplo: Datos de usuario con campos booleanos y de estado
+### Ejemplo: Datos de usuario con campos booleanos y de estado {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### Ejemplo: Datos de producto con conversiones de tipo
+### Ejemplo: Datos de producto con conversiones de tipo {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### Ejemplo: Formato de fechas y divisas
+### Ejemplo: Formato de fechas y divisas {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### Transformaciones comunes
+### Transformaciones comunes {#common-transformations}
 
 | Formato de origen    | Formato de destino | Código                                   |
 | -------------------- | ------------------ | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`          | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`               | `value \|\| ""`                          |
 
-## Paso 4: Recorrer los productos
+## Paso 4: Recorrer los productos {#step-4-iterate-through-products}
 
 Añade una acción **Iterator**:
 
@@ -150,7 +150,7 @@ Añade una acción **Iterator**:
 
 Esto recorre cada producto del array.
 
-## Paso 5: Insertar o actualizar cada registro
+## Paso 5: Insertar o actualizar cada registro {#step-5-create-or-update-each-record}
 
 Dentro del iterador, añade una acción **Upsert Record**:
 
@@ -166,7 +166,7 @@ Dentro del iterador, añade una acción **Upsert Record**:
 Usa **Upsert** (actualizar o crear) en lugar de construir ramas separadas para crear frente a actualizar. Es más rápido de construir y más fácil de depurar.
 </Tip>
 
-## Casos de uso de ejemplo
+## Casos de uso de ejemplo {#example-use-cases}
 
 | Fuente                                 | Datos                                               |
 | -------------------------------------- | --------------------------------------------------- |
@@ -175,7 +175,7 @@ Usa **Upsert** (actualizar o crear) en lugar de construir ramas separadas para c
 | **Almacén de datos**                   | Métricas agregadas, datos enriquecidos              |
 | **Sistema de inventario**              | Niveles de existencias, alertas de reabastecimiento |
 
-## Relacionado
+## Relacionado {#related}
 
 * [Disparadores de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-triggers)
 * [Acciones de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-actions)

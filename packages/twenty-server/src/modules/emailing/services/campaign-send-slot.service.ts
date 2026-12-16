@@ -1,7 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
+import { CAMPAIGN_INBOX_SEND_LIMITS } from 'twenty-shared/constants';
+
 import { SEND_SLOT_RETRY } from 'src/engine/core-modules/emailing-domain/constants/send-slot-retry.constant';
 import { type SendSlotRefusal } from 'src/engine/core-modules/emailing-domain/types/send-slot-refusal.type';
+import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import {
   UsageLimitException,
   UsageLimitExceptionCode,
@@ -11,11 +14,42 @@ import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-op
 import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
+const INBOX_SEND_WINDOW_MS = 60_000;
+
 @Injectable()
 export class CampaignSendSlotService {
   constructor(
     private readonly usageLimitSpeedService: UsageLimitSpeedService,
+    private readonly throttlerService: ThrottlerService,
   ) {}
+
+  async findInboxSendSlotRefusal(
+    messageChannelId: string,
+  ): Promise<SendSlotRefusal | null> {
+    const [admittedCount, , retryAfterMs] =
+      await this.throttlerService.tryConsumeTokenBuckets({
+        buckets: [
+          {
+            key: `campaign-inbox-send:${messageChannelId}`,
+            burst: 1,
+            refillPerWindow: CAMPAIGN_INBOX_SEND_LIMITS.emailsPerMinute,
+            windowMs: INBOX_SEND_WINDOW_MS,
+          },
+        ],
+        tokensToConsume: 1,
+        allowPartial: false,
+      });
+
+    if (admittedCount === 1) {
+      return null;
+    }
+
+    return {
+      retryDelayMs: Math.max(retryAfterMs, SEND_SLOT_RETRY.minDelayMs),
+      windowMs: INBOX_SEND_WINDOW_MS,
+      limitValue: null,
+    };
+  }
 
   // Returns null when the slots were consumed, or how long to wait when the
   // workspace token bucket refused them.

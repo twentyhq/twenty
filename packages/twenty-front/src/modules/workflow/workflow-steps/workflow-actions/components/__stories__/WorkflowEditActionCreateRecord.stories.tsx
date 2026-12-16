@@ -1,3 +1,4 @@
+import { type WorkflowCreateRecordAction } from '@/workflow/types/Workflow';
 import { WorkflowEditActionCreateRecord } from '@/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -11,6 +12,28 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { getWorkflowNodeIdMock } from '~/testing/mock-data/workflow';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 
+const CREATE_RECORD_ACTION: WorkflowCreateRecordAction = {
+  id: getWorkflowNodeIdMock(),
+  name: 'Create Record',
+  type: 'CREATE_RECORD',
+  valid: false,
+  settings: {
+    input: {
+      objectName: 'person',
+      objectRecord: {},
+    },
+    outputSchema: {},
+    errorHandlingOptions: {
+      retryOnFailure: {
+        value: 0,
+      },
+      continueOnFailure: {
+        value: false,
+      },
+    },
+  },
+};
+
 const meta: Meta<typeof WorkflowEditActionCreateRecord> = {
   title: 'Modules/Workflow/Actions/CreateRecord/EditAction',
   component: WorkflowEditActionCreateRecord,
@@ -18,27 +41,7 @@ const meta: Meta<typeof WorkflowEditActionCreateRecord> = {
     msw: graphqlMocks,
   },
   args: {
-    action: {
-      id: getWorkflowNodeIdMock(),
-      name: 'Create Record',
-      type: 'CREATE_RECORD',
-      valid: false,
-      settings: {
-        input: {
-          objectName: 'person',
-          objectRecord: {},
-        },
-        outputSchema: {},
-        errorHandlingOptions: {
-          retryOnFailure: {
-            value: 0,
-          },
-          continueOnFailure: {
-            value: false,
-          },
-        },
-      },
-    },
+    action: CREATE_RECORD_ACTION,
   },
   decorators: [
     WorkflowStepActionDrawerDecorator,
@@ -79,5 +82,28 @@ export const Disabled: Story = {
     const searchInputInSelectDropdown = canvas.queryByPlaceholderText('Search');
 
     expect(searchInputInSelectDropdown).not.toBeInTheDocument();
+  },
+};
+
+export const LinksNoteToRecords: Story = {
+  args: {
+    action: {
+      ...CREATE_RECORD_ACTION,
+      settings: {
+        ...CREATE_RECORD_ACTION.settings,
+        input: {
+          objectName: 'note',
+          objectRecord: {},
+        },
+      },
+    },
+    actionOptions: {
+      onActionUpdate: fn(),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('Relations')).toBeVisible();
   },
 };

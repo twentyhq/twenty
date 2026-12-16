@@ -1,57 +1,65 @@
+import { useSplitAiChatMessageParts } from '@/ai-chat/messages/hooks/useSplitAiChatMessageParts';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useLingui } from '@lingui/react/macro';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsCurrentAiChatThreadReadOnly';
-import { useAiChatSentMessageHandOff } from '@/ai-chat/messages/hooks/useAiChatSentMessageHandOff';
-import { aiChatThreadIsDirectMessageFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadIsDirectMessageFamilySelector';
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
-import { shouldFocusChatEditorFamilyState } from '@/ai-chat/states/shouldFocusChatEditorFamilyState';
-import { aiChatQuotedMessageIdFamilyState } from '@/ai-chat/states/aiChatQuotedMessageIdFamilyState';
-import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
+import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
+import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
+import { CHAT_RUN_GAP } from '@/chat/constants/ChatRunGap';
 import { AI_CHAT_USER_MESSAGE_MAX_WIDTH } from '@/ai-chat/messages/constants/AiChatUserMessageMaxWidth';
 import { getFieldFilesValueFromFilePart } from '@/chat/utils/getFieldFilesValueFromFilePart';
 
+import { ChatMessageDaySeparator } from '@/chat/components/ChatMessageDaySeparator';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
+import { AiChatMessageWaitingStatus } from '@/ai-chat/messages/components/AiChatMessageWaitingStatus';
+import { AiChatToolsOnlyTurn } from '@/ai-chat/messages/components/AiChatToolsOnlyTurn';
+import { useHasAiChatMessageFinishedStreamingInView } from '@/ai-chat/messages/hooks/useHasAiChatMessageFinishedStreamingInView';
+import { isToolsOnlyAiChatMessage } from '@/ai-chat/messages/utils/isToolsOnlyAiChatMessage';
 import { AiChatMessageReplyQuote } from '@/ai-chat/messages/components/AiChatMessageReplyQuote';
-import { AiChatAssistantMessageRenderer } from '@/ai-chat/messages/components/AiChatAssistantMessageRenderer';
-import { AiChatMessageReactionPicker } from '@/ai-chat/messages/components/AiChatMessageReactionPicker';
+import { AiChatMessagePartsRenderer } from '@/ai-chat/messages/components/AiChatMessagePartsRenderer';
 import { AiChatMessageReactions } from '@/ai-chat/messages/components/AiChatMessageReactions';
+import { AiChatMessageActions } from '@/ai-chat/messages/components/AiChatMessageActions';
 import { AiChatErrorRenderer } from '@/ai-chat/messages/components/AiChatErrorRenderer';
-import { AiChatMessageReceipt } from '@/ai-chat/messages/components/AiChatMessageReceipt';
-import { aiChatThreadReadPositionsFamilyState } from '@/ai-chat/threads/states/aiChatThreadReadPositionsFamilyState';
 import { ChatMessageAttachments } from '@/chat/components/ChatMessageAttachments';
 import { ChatMessageTime } from '@/chat/components/ChatMessageTime';
 import { ChatMessageTimestamp } from '@/chat/components/ChatMessageTimestamp';
-import { StyledChatMessageBubbleContent } from '@/chat/components/StyledChatMessageBubbleContent';
-import { StyledChatMessageMeta } from '@/chat/components/StyledChatMessageMeta';
+import { ChatMessageBubbleContent } from '@/chat/components/ChatMessageBubbleContent';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { StyledChatMessageActions } from '@/chat/components/StyledChatMessageActions';
 import { StyledChatMessageBubble } from '@/chat/components/StyledChatMessageBubble';
 import { StyledChatMessageFooter } from '@/chat/components/StyledChatMessageFooter';
 import { StyledChatMessageRow } from '@/chat/components/StyledChatMessageRow';
 import { AiChatUserMessageCollapsibleContent } from '@/ai-chat/messages/components/AiChatUserMessageCollapsibleContent';
 import { aiChatFirstUnreadMessageIdFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatFirstUnreadMessageIdFamilySelector';
 import { aiChatIsMessageBeforeFirstUserMessageFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsMessageBeforeFirstUserMessageFamilySelector';
+import { aiChatMessageGroupPositionFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatMessageGroupPositionFamilySelector';
+import { aiChatMessageReactionsFamilyState } from '@/ai-chat/states/server/aiChatMessageReactionsFamilyState';
+import { AI_CHAT_UNGROUPED_MESSAGE_POSITION } from '@/ai-chat/messages/constants/AiChatUngroupedMessagePosition';
 import { aiChatThreadMessageFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadMessageFamilySelector';
 import { isAiChatMessageOwn } from '@/ai-chat/messages/utils/isAiChatMessageOwn';
+import { isAiChatApplicationPromptMessage } from '@/ai-chat/messages/utils/isAiChatApplicationPromptMessage';
+import { AiChatApplicationPromptNotice } from '@/ai-chat/messages/components/AiChatApplicationPromptNotice';
+import { getAiChatMessageText } from '@/ai-chat/messages/utils/getAiChatMessageText';
 import { parseAiChatMessageQuote } from '@/ai-chat/messages/utils/parseAiChatMessageQuote';
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
-import { isSilentAiChatMessage } from '@/ai-chat/messages/utils/isSilentAiChatMessage';
-import { getAiChatMessageWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatMessageWorkDurationMs';
+import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMessage';
+import { getAiChatReplyWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatReplyWorkDurationMs';
+import { getAiChatAvatarActivity } from '@/ai-chat/messages/utils/getAiChatAvatarActivity';
+import { mergeAiChatContinuationDisplayParts } from '@/ai-chat/messages/utils/mergeAiChatContinuationDisplayParts';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
-import { LightCopyIconButton } from '@/ui/input/components/LightCopyIconButton';
+import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
+import { getPendingAiChatToolCalls } from '@/ai-chat/tool-calls/utils/getPendingAiChatToolCalls';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { isExtendedFileUIPart } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { IconArrowBackUp, IconEdit, IconTrash } from 'twenty-ui/icon';
 import { LabeledSeparator } from 'twenty-ui/components/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useIsTouchDevice } from 'twenty-ui/utilities';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -76,46 +84,45 @@ const StyledMessageContainer = styled.div<{
   width: ${({ isUser }) => (isUser ? 'fit-content' : '100%')};
 `;
 
-const StyledUserMessageContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+const StyledMessageRow = styled(StyledChatMessageRow)<{
+  isTightlyGroupedWithNext: boolean;
+  isLastOfRun: boolean;
+}>`
+  margin-bottom: ${({ isTightlyGroupedWithNext, isLastOfRun }) => {
+    if (isTightlyGroupedWithNext) {
+      return `calc(${CHAT_GROUPED_MESSAGE_GAP} - ${CHAT_MESSAGE_LIST_GAP})`;
+    }
+
+    if (isLastOfRun) {
+      return `calc(${CHAT_RUN_GAP} - ${CHAT_MESSAGE_LIST_GAP})`;
+    }
+
+    return '0';
+  }};
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 `;
 
 type AiChatUserMessageTextProps = {
-  messageId: string;
   children: ReactNode;
   isOtherMember: boolean;
   meta?: ReactNode;
 };
 
 const AiChatUserMessageText = ({
-  messageId,
   children,
   isOtherMember,
   meta,
 }: AiChatUserMessageTextProps) => {
-  const sentMessageHandOffRef = useAiChatSentMessageHandOff(messageId);
-  const content = (
-    <AiChatUserMessageCollapsibleContent>
-      {children}
-    </AiChatUserMessageCollapsibleContent>
-  );
-
   return (
-    <StyledChatMessageBubble
-      isUser
-      isOtherMember={isOtherMember}
-      ref={sentMessageHandOffRef}
-    >
-      {isDefined(meta) ? (
-        <StyledChatMessageBubbleContent>
-          <StyledUserMessageContent>{content}</StyledUserMessageContent>
-          {meta}
-        </StyledChatMessageBubbleContent>
-      ) : (
-        content
-      )}
+    <StyledChatMessageBubble isUser isOtherMember={isOtherMember}>
+      <ChatMessageBubbleContent meta={meta} isSpacerReservedByContent>
+        <AiChatUserMessageCollapsibleContent>
+          {children}
+        </AiChatUserMessageCollapsibleContent>
+      </ChatMessageBubbleContent>
     </StyledChatMessageBubble>
   );
 };
@@ -135,13 +142,14 @@ export const AiChatMessage = ({
   onEdit,
   onDelete,
 }: AiChatMessageProps) => {
+  const [isHovered, setIsHovered] = useState(false);
   const { threadId } = useAiChatInstanceOrThrow();
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMembers = useAtomStateValue(
     currentWorkspaceMembersState,
   );
-  const agentChatMessage = useAtomFamilySelectorValue(
+  const aiChatMessage = useAtomFamilySelectorValue(
     aiChatThreadMessageFamilySelector,
     { threadId, messageId },
   );
@@ -158,106 +166,248 @@ export const AiChatMessage = ({
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const aiChatThreadReadPositions = useAtomFamilyStateValue(
-    aiChatThreadReadPositionsFamilyState,
-    { threadId },
-  );
   const isReadOnly = useIsCurrentAiChatThreadReadOnly();
-  const isDirectMessage = useAtomFamilySelectorValue(
-    aiChatThreadIsDirectMessageFamilySelector,
-    threadId,
-  );
+  const isTouchDevice = useIsTouchDevice();
 
-  const setAiChatQuotedMessageId = useSetAtomFamilyState(
-    aiChatQuotedMessageIdFamilyState,
-    { threadId },
+  const aiChatMessageGroupPosition = useAtomFamilySelectorValue(
+    aiChatMessageGroupPositionFamilySelector,
+    { threadId, messageId },
   );
-
-  const setShouldFocusChatEditor = useSetAtomFamilyState(
-    shouldFocusChatEditorFamilyState,
-    { threadId },
+  const aiChatMessageReactions = useAtomFamilyStateValue(
+    aiChatMessageReactionsFamilyState,
+    { messageId },
+  );
+  const splitMessageParts = useSplitAiChatMessageParts();
+  const {
+    continuationGroup,
+    isGroupedWithPrevious,
+    isGroupedWithNext,
+    isTimeSharedWithNext,
+    isFirstOfDay,
+    isFollowedByNewDay,
+  } = isAiChatInboxEnabled
+    ? aiChatMessageGroupPosition
+    : AI_CHAT_UNGROUPED_MESSAGE_POSITION;
+  const continuationMessages = continuationGroup?.messages ?? [];
+  const isActivityStreaming =
+    isLastMessageStreaming || continuationGroup?.isStreaming === true;
+  const avatarParts =
+    continuationMessages.at(-1)?.parts ?? aiChatMessage?.parts;
+  const isAvatarStreaming = isActivityStreaming && !isDefined(error);
+  const avatarActivity = getAiChatAvatarActivity({
+    parts: avatarParts ?? [],
+    isStreaming: isAvatarStreaming,
+    isHovered,
+  });
+  const hasFinishedStreamingInView = useHasAiChatMessageFinishedStreamingInView(
+    { messageId, isStreaming: isLastMessageStreaming },
   );
 
   if (
-    !isDefined(agentChatMessage) ||
-    (isSilentAiChatMessage(agentChatMessage) && !isDefined(error))
+    !isDefined(aiChatMessage) ||
+    (isHiddenAiChatMessage(aiChatMessage) && !isDefined(error))
   ) {
     return null;
   }
 
-  const senderId = agentChatMessage.metadata?.senderWorkspaceMemberId;
+  const senderId = aiChatMessage.metadata?.senderWorkspaceMemberId;
   const sender = currentWorkspaceMembers.find(
     (member) => isDefined(senderId) && member.id === senderId,
   );
   const isOwnMessage = isAiChatMessageOwn({
-    message: agentChatMessage,
+    message: aiChatMessage,
     currentWorkspaceMemberId: currentWorkspaceMember?.id,
     isSenderlessUserMessageOwn: !isAiChatInboxEnabled,
   });
-  const isUser = agentChatMessage.role === AGENT_MESSAGE_ROLE.USER;
+  const isUser = aiChatMessage.role === INBOX_MESSAGE_ROLE.USER;
   const canReply = isAiChatInboxEnabled && !isReadOnly;
   const isRightAligned = isAiChatInboxEnabled ? isOwnMessage : isUser;
   const canManageMessage = isUser && isOwnMessage && !isReadOnly;
   const shouldMirrorMessageActions = isAiChatInboxEnabled && isOwnMessage;
-  const createdAt = agentChatMessage.metadata?.createdAt ?? new Date();
-  const hasHeader = isAiChatInboxEnabled && !isOwnMessage;
-  const hasOwnReceipt =
-    isAiChatInboxEnabled &&
-    isOwnMessage &&
-    isUser &&
-    isDefined(aiChatThreadReadPositions);
-  const shouldShowError =
-    isDefined(error) && agentChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
+  const createdAt = aiChatMessage.metadata?.createdAt ?? new Date();
+  const isOtherMemberMessage = isAiChatInboxEnabled && !isOwnMessage;
+  const isAssistant = aiChatMessage.role === INBOX_MESSAGE_ROLE.ASSISTANT;
+  const hasHeader = isOtherMemberMessage && !isGroupedWithPrevious;
+  const hasTimeInBubble = isAiChatInboxEnabled && isUser;
+  const hasVisibleTimeInBubble = hasTimeInBubble && !isTimeSharedWithNext;
+  const hasFooterTimestamp = !isOtherMemberMessage && !hasTimeInBubble;
+  const hasReactions =
+    isAiChatInboxEnabled && isNonEmptyArray(aiChatMessageReactions);
+  const hasContent = isNonEmptyArray(aiChatMessage.parts);
+  const hasFloatingActions = isAiChatInboxEnabled && hasContent;
+  const hasDaySeparator = isAiChatInboxEnabled && isFirstOfDay;
+  const isFirstUnread =
+    isAiChatInboxEnabled && aiChatFirstUnreadMessageId === messageId;
+  const separators = (
+    <>
+      {hasDaySeparator && (
+        <ChatMessageDaySeparator
+          date={createdAt}
+          isFirstUnread={isFirstUnread}
+        />
+      )}
+      {isFirstUnread && !hasDaySeparator && (
+        <LabeledSeparator tone="accent">{t`New`}</LabeledSeparator>
+      )}
+    </>
+  );
 
-  const attachments = agentChatMessage.parts
+  const attachments = aiChatMessage.parts
     .filter(isExtendedFileUIPart)
     .map(getFieldFilesValueFromFilePart);
-  const messageText =
-    agentChatMessage.parts.find((part) => part.type === 'text')?.text ?? '';
+
+  if (isAiChatApplicationPromptMessage(aiChatMessage)) {
+    return (
+      <>
+        {separators}
+        <AiChatApplicationPromptNotice message={aiChatMessage} />
+        {isNonEmptyArray(attachments) && (
+          <ChatMessageAttachments files={attachments} isRightAligned={false} />
+        )}
+      </>
+    );
+  }
+
+  const hasFooter =
+    hasContent && (!isAiChatInboxEnabled || hasReactions || hasFooterTimestamp);
+  const isTightlyGroupedWithNext =
+    isGroupedWithNext && !hasVisibleTimeInBubble && !hasFooter;
+  const shouldShowError =
+    isDefined(error) && aiChatMessage.role === INBOX_MESSAGE_ROLE.ASSISTANT;
+  const isToolsOnlyTurn =
+    isAiChatInboxEnabled &&
+    !isLastMessageStreaming &&
+    !shouldShowError &&
+    isToolsOnlyAiChatMessage(aiChatMessage);
+  const isHeaderRenderedWithParts = hasHeader && !isUser && !isToolsOnlyTurn;
+  const replyMessages = [aiChatMessage, ...continuationMessages];
+  const pendingToolCall =
+    isAssistant && !isActivityStreaming && !isReadOnly
+      ? getPendingAiChatToolCalls(replyMessages).at(0)
+      : undefined;
+  const waitingStatus = isDefined(pendingToolCall) ? (
+    <AiChatMessageWaitingStatus pendingToolCallKind={pendingToolCall.kind} />
+  ) : undefined;
+
+  const renderAuthorHeader: RenderAiChatAuthorHeader = ({
+    isWorking,
+    status,
+    renderTimestamp,
+  }) => (
+    <AiChatMessageAuthorHeader
+      messageId={messageId}
+      role={aiChatMessage.role}
+      metadata={aiChatMessage.metadata}
+      createdAt={
+        isWorking || isDefined(renderTimestamp) || isDefined(waitingStatus)
+          ? undefined
+          : createdAt
+      }
+      status={
+        renderTimestamp?.(
+          waitingStatus ?? <ChatMessageTime date={createdAt} />,
+        ) ??
+        status ??
+        waitingStatus
+      }
+      avatarActivity={avatarActivity}
+    />
+  );
+
+  const messageText = getAiChatMessageText(aiChatMessage);
   const messageQuote =
     isAiChatInboxEnabled && isUser
       ? parseAiChatMessageQuote(messageText)
       : null;
   const messageParts = !isDefined(messageQuote)
-    ? agentChatMessage.parts
-    : agentChatMessage.parts.map((part) =>
+    ? aiChatMessage.parts
+    : aiChatMessage.parts.map((part) =>
         part.type === 'text' && part.text === messageText
           ? { ...part, text: messageQuote.replyText }
           : part,
       );
+  const messageDisplayParts = splitMessageParts(messageParts);
+  const isActivityInPreviousHeader = isAssistant && isGroupedWithPrevious;
+  if (
+    isActivityInPreviousHeader &&
+    !isNonEmptyArray(messageDisplayParts.bodyParts) &&
+    !hasReactions &&
+    !shouldShowError
+  ) {
+    return null;
+  }
+
+  const workDurationMs = getAiChatReplyWorkDurationMs({
+    messages: replyMessages,
+    isStreaming: isActivityStreaming,
+  });
+  const displayParts = mergeAiChatContinuationDisplayParts({
+    displayParts: messageDisplayParts,
+    continuationDisplayParts: continuationMessages.map((continuationMessage) =>
+      splitMessageParts(continuationMessage.parts),
+    ),
+  });
+
   const messageContent = (
-    <AiChatAssistantMessageRenderer
+    <AiChatMessagePartsRenderer
+      messageId={messageId}
       isUserMessage={isUser}
       isLastMessageStreaming={isLastMessageStreaming}
-      messageParts={messageParts}
+      parts={displayParts}
+      isActivityStreaming={isActivityStreaming}
+      isActivityInPreviousHeader={isActivityInPreviousHeader}
       hasError={shouldShowError}
       shouldHideThinkingSteps={isMessageBeforeFirstUserMessage}
-      workDurationMs={getAiChatMessageWorkDurationMs({
-        metadata: agentChatMessage.metadata,
-        isStreaming: isLastMessageStreaming,
-      })}
+      workDurationMs={workDurationMs}
+      renderAuthorHeader={
+        isHeaderRenderedWithParts ? renderAuthorHeader : undefined
+      }
+    />
+  );
+
+  const bubbleTime = hasVisibleTimeInBubble ? (
+    <ChatMessageTime date={createdAt} />
+  ) : undefined;
+
+  const messageActions = (
+    <AiChatMessageActions
+      messageId={messageId}
+      messageText={messageText}
+      isRightAligned={shouldMirrorMessageActions}
+      isFloating={hasFloatingActions}
+      canReact={isAiChatInboxEnabled && !isLastMessageStreaming}
+      canReply={canReply}
+      onEdit={canManageMessage ? onEdit : undefined}
+      onDelete={canManageMessage ? onDelete : undefined}
     />
   );
 
   return (
     <>
-      {isAiChatInboxEnabled && aiChatFirstUnreadMessageId === messageId && (
-        <LabeledSeparator
-          labelPosition="end"
-          tone="danger"
-          hasStartMarker
-        >{t`New`}</LabeledSeparator>
-      )}
-      <StyledChatMessageRow
+      {separators}
+      <StyledMessageRow
         isRightAligned={isRightAligned}
-        data-agent-chat-message-id={messageId}
+        isTightlyGroupedWithNext={isTightlyGroupedWithNext}
+        isLastOfRun={
+          isAiChatInboxEnabled && !isGroupedWithNext && !isFollowedByNewDay
+        }
+        isGroupedWithPrevious={isGroupedWithPrevious}
+        isGroupedWithNext={isGroupedWithNext}
+        data-hover-card={hasFloatingActions ? '' : undefined}
+        tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
+        onPointerEnter={
+          isAssistant
+            ? (event) => setIsHovered(event.pointerType !== 'touch')
+            : undefined
+        }
+        onPointerLeave={isAssistant ? () => setIsHovered(false) : undefined}
+        data-inbox-message-id={messageId}
       >
-        {hasHeader && (
+        {hasHeader && isUser && (
           <AiChatMessageAuthorHeader
             messageId={messageId}
-            role={agentChatMessage.role}
-            metadata={agentChatMessage.metadata}
-            createdAt={createdAt}
+            role={aiChatMessage.role}
+            metadata={aiChatMessage.metadata}
           />
         )}
         {!isAiChatInboxEnabled && isUser && isDefined(senderId) && (
@@ -275,22 +425,24 @@ export const AiChatMessage = ({
               quote={messageQuote}
             />
           )}
-          {isUser ? (
+          {isToolsOnlyTurn && (
+            <AiChatToolsOnlyTurn
+              message={aiChatMessage}
+              hasTrailingSpace={hasFinishedStreamingInView && hasHeader}
+              avatarActivity={avatarActivity}
+            >
+              {messageContent}
+            </AiChatToolsOnlyTurn>
+          )}
+          {!isToolsOnlyTurn && isUser && (
             <AiChatUserMessageText
-              messageId={messageId}
-              isOtherMember={isAiChatInboxEnabled && !isOwnMessage}
-              meta={
-                hasOwnReceipt ? (
-                  <StyledChatMessageMeta>
-                    <ChatMessageTime date={createdAt} />
-                    <AiChatMessageReceipt messageId={messageId} />
-                  </StyledChatMessageMeta>
-                ) : undefined
-              }
+              isOtherMember={isOtherMemberMessage}
+              meta={bubbleTime}
             >
               {messageContent}
             </AiChatUserMessageText>
-          ) : (
+          )}
+          {!isToolsOnlyTurn && !isUser && (
             <StyledChatMessageBubble>{messageContent}</StyledChatMessageBubble>
           )}
           {isNonEmptyArray(attachments) && (
@@ -301,60 +453,23 @@ export const AiChatMessage = ({
           )}
           {shouldShowError && <AiChatErrorRenderer error={error} />}
         </StyledMessageContainer>
-        {isNonEmptyArray(agentChatMessage.parts) && (
+        {hasFooter && (
           <StyledChatMessageFooter
+            isCompact={isAiChatInboxEnabled}
             isSpreadOut={!isAiChatInboxEnabled}
             isRightAligned={shouldMirrorMessageActions}
           >
-            {isAiChatInboxEnabled && !isDirectMessage && (
+            {isAiChatInboxEnabled && (
               <AiChatMessageReactions messageId={messageId} />
             )}
-            {!hasHeader && !hasOwnReceipt && (
+            {hasFooterTimestamp && (
               <ChatMessageTimestamp createdAt={createdAt} />
             )}
-            <StyledChatMessageActions
-              className="message-actions"
-              isRightAligned={shouldMirrorMessageActions}
-            >
-              {isAiChatInboxEnabled &&
-                !isDirectMessage &&
-                !isLastMessageStreaming && (
-                  <AiChatMessageReactionPicker messageId={messageId} />
-                )}
-              {canReply && (
-                <LightIconButton
-                  aria-label={t`Reply`}
-                  onClick={() => {
-                    setAiChatQuotedMessageId(messageId);
-                    setShouldFocusChatEditor(true);
-                  }}
-                >
-                  <IconArrowBackUp />
-                </LightIconButton>
-              )}
-              <LightCopyIconButton copyText={messageText} />
-              {canManageMessage && isDefined(onEdit) && (
-                <LightIconButton
-                  aria-label={t`Edit message`}
-                  tooltip={t`Edit message`}
-                  onClick={() => onEdit(messageId)}
-                >
-                  <IconEdit />
-                </LightIconButton>
-              )}
-              {canManageMessage && isDefined(onDelete) && (
-                <LightIconButton
-                  aria-label={t`Delete message`}
-                  tooltip={t`Delete message`}
-                  onClick={() => onDelete(messageId)}
-                >
-                  <IconTrash />
-                </LightIconButton>
-              )}
-            </StyledChatMessageActions>
+            {!hasFloatingActions && messageActions}
           </StyledChatMessageFooter>
         )}
-      </StyledChatMessageRow>
+        {hasFloatingActions && messageActions}
+      </StyledMessageRow>
     </>
   );
 };

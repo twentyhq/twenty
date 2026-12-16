@@ -5,11 +5,11 @@ description: Guide complet étape par étape pour formater vos données en vue d
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce guide vous explique comment préparer votre fichier CSV pour un import réussi. Suivez ces étapes afin d’éviter les erreurs.
 
-## Étape 1 : Vérifiez les exigences du fichier
+## Étape 1 : Vérifiez les exigences du fichier {#step-1-check-file-requirements}
 
 Avant de commencer, assurez-vous que votre fichier répond à ces exigences :
 
@@ -22,7 +22,7 @@ Avant de commencer, assurez-vous que votre fichier répond à ces exigences :
 
 <Note>Pour les ensembles de données supérieurs à 10 000 enregistrements, divisez-les en plusieurs fichiers ou utilisez l’[importation via l’API](/fr/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Étape 2 : Téléchargez le fichier d’exemple
+## Étape 2 : Téléchargez le fichier d’exemple {#step-2-download-the-sample-file}
 
 **C’est l’étape la plus importante.** Le fichier d’exemple vous indique exactement les noms de colonnes et le format attendus par Twenty.
 
@@ -33,7 +33,7 @@ Avant de commencer, assurez-vous que votre fichier répond à ces exigences :
 
 <Note>**Astuce pro :** Exportez plutôt quelques enregistrements existants. Cela vous donne des exemples réels de la manière dont les données doivent être formatées, et les noms de colonnes seront mis en correspondance automatiquement lors de l’import.</Note>
 
-## Étape 3 : Supprimez les valeurs en double
+## Étape 3 : Supprimez les valeurs en double {#step-3-remove-duplicate-values}
 
 Twenty impose l’unicité sur certains champs. Les doublons provoqueront des erreurs d’import.
 
@@ -51,16 +51,16 @@ Twenty impose l’unicité sur certains champs. Les doublons provoqueront des er
 
 <Warning>**Les enregistrements supprimés logiquement comptent pour l’unicité.** Les enregistrements dans Command Menu → See deleted records provoqueront des erreurs de doublon. Supprimez-les définitivement ou restaurez-les et mettez-les à jour.</Warning>
 
-## Étape 4 : Formatez correctement chaque type de champ
+## Étape 4 : Formatez correctement chaque type de champ {#step-4-format-each-field-type-correctly}
 
 Différents types de champs nécessitent des formats spécifiques. Voici la référence complète :
 
-### Champs texte
+### Champs texte {#text-fields}
 
 * Aucun formatage particulier requis
 * Les espaces en début/fin sont automatiquement supprimés
 
-### Champs e-mail
+### Champs e-mail {#email-fields}
 
 * Doit avoir un format d’e-mail valide : `name@domain.com`
 * Doit être unique (aucun doublon dans le fichier ni dans Twenty)
@@ -70,7 +70,7 @@ Différents types de champs nécessitent des formats spécifiques. Voici la réf
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Champs de domaine
+### Champs de domaine {#domain-fields}
 
 * **Format recommandé** : `https://domain.com`
 * Cela correspond au format utilisé par la synchronisation boîte mail/calendrier (évite les doublons)
@@ -79,7 +79,7 @@ Différents types de champs nécessitent des formats spécifiques. Voici la réf
   * **Domain / Domain URL** : `https://domain.com`
 * Doit être unique dans votre fichier et dans Twenty
 
-### Champs de téléphone
+### Champs de téléphone {#phone-fields}
 
 Le téléphone est un **champ imbriqué** qui nécessite plusieurs colonnes :
 
@@ -89,7 +89,7 @@ Le téléphone est un **champ imbriqué** qui nécessite plusieurs colonnes :
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Champs d'adresse
+### Champs d'adresse {#address-fields}
 
 Le champ Adresse est un **champ imbriqué** avec plusieurs colonnes (certaines peuvent être laissées vides):
 
@@ -100,20 +100,20 @@ Le champ Adresse est un **champ imbriqué** avec plusieurs colonnes (certaines p
 * **Adresse / Pays**: Nom du pays
 * **Adresse / Code postal**: Code postal/ZIP
 
-### Champs de date
+### Champs de date {#date-fields}
 
 Utilisez un format cohérent dans tout votre fichier:
 
 * `YYYY-MM-DD` (recommandé): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Champs numériques
+### Champs numériques {#number-fields}
 
 * Uniquement des nombres (pas de texte)
 * Utilisez le point pour les décimales: `1234.56`
 * Aucun séparateur de milliers (pas `1,234.56`)
 
-### Champs de devise
+### Champs de devise {#currency-fields}
 
 La devise est un **champ imbriqué** nécessitant deux colonnes qui doivent **toutes deux être renseignées**:
 
@@ -122,13 +122,13 @@ La devise est un **champ imbriqué** nécessitant deux colonnes qui doivent **to
 | **Montant / Montant** | `1234.56` |
 | **Montant / Devise**  | `USD`     |
 
-### Champs booléens
+### Champs booléens {#boolean-fields}
 
 Utilisez des majuscules: `TRUE` ou `FALSE`
 
 <Warning>Les minuscules `true` ou `false` ne fonctionneront pas.</Warning>
 
-### Champs de sélection
+### Champs de sélection {#select-fields}
 
 Utilisez le **nom d’API** de l’option, et non le libellé affiché.
 
@@ -141,7 +141,7 @@ Utilisez le **nom d’API** de l’option, et non le libellé affiché.
 
 <Note>Les nouvelles options de sélection ne sont pas créées automatiquement. Ajoutez-les dans **Paramètres → Modèle de données** avant l’importation.</Note>
 
-### Champs à sélection multiple
+### Champs à sélection multiple {#multi-select-fields}
 
 Utilisez les noms d’API au format de tableau:
 
@@ -149,7 +149,7 @@ Utilisez les noms d’API au format de tableau:
 ["VALUE1","VALUE2"]
 ```
 
-### Champs de tableau
+### Champs de tableau {#array-fields}
 
 Utilisez le format de tableau JSON:
 
@@ -157,11 +157,11 @@ Utilisez le format de tableau JSON:
 ["value1","value2"]
 ```
 
-### Champs d’évaluation
+### Champs d’évaluation {#rating-fields}
 
 Utilisez le format: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` ou `RATING_5`
 
-### Champs de liens/URL
+### Champs de liens/URL {#links/url-fields}
 
 Renseignez les deux colonnes:
 
@@ -174,7 +174,7 @@ Pour les liens secondaires, utilisez la colonne **Liens / Liens secondaires**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Champs JSON
+### Champs JSON {#json-fields}
 
 Utilisez un format JSON valide:
 
@@ -182,13 +182,13 @@ Utilisez un format JSON valide:
 {"key":"value","key2":"value2"}
 ```
 
-### Champs d’ID
+### Champs d’ID {#id-fields}
 
 * **Optionnel**: Twenty génère automatiquement des ID s’ils ne sont pas fournis
 * **Format**: UUID (par ex. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Cas d’usage**: Incluez l’ID pour mettre à jour des enregistrements existants au lieu d’en créer de nouveaux
 
-## Étape 5: Ajouter des colonnes de relation (si vous liez des enregistrements)
+## Étape 5: Ajouter des colonnes de relation (si vous liez des enregistrements) {#step-5-add-relation-columns-if-linking-records}
 
 Pour lier des enregistrements à d’autres objets (par ex., Personnes à Entreprises), ajoutez une colonne contenant l’identifiant unique de l’enregistrement associé.
 
@@ -222,7 +222,7 @@ L’enregistrement parent doit exister avant que vous puissiez y faire référen
 
 Consultez [Comment importer des relations](/fr/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) pour des instructions détaillées.
 
-## Étape 6: Vérifiez que les champs existent dans Twenty
+## Étape 6: Vérifiez que les champs existent dans Twenty {#step-6-ensure-fields-exist-in-twenty}
 
 L’import crée des **enregistrements**, pas des **champs**. Tous les champs que vous souhaitez importer doivent déjà exister dans votre modèle de données.
 
@@ -233,7 +233,7 @@ L’import crée des **enregistrements**, pas des **champs**. Tous les champs qu
 3. Créez les champs personnalisés dont vous avez besoin
 4. Notez les noms de champs exacts (ils doivent correspondre aux en-têtes de vos colonnes)
 
-## Étape 7: Liste de contrôle finale
+## Étape 7: Liste de contrôle finale {#step-7-final-checklist}
 
 Avant de téléverser votre fichier, vérifiez:
 
@@ -249,7 +249,7 @@ Avant de téléverser votre fichier, vérifiez:
 <Check>Enregistrements parents importés avant les enregistrements enfants</Check>
 <Check>Les colonnes de relation font référence à des enregistrements existants</Check>
 
-## Erreurs courantes à éviter
+## Erreurs courantes à éviter {#common-mistakes-to-avoid}
 
 | Erreur                                                      | Solution                                              |
 | ----------------------------------------------------------- | ----------------------------------------------------- |
@@ -260,7 +260,7 @@ Avant de téléverser votre fichier, vérifiez:
 | Format de domaine incorrect                                 | Utilisez systématiquement `https://domain.com`        |
 | Associer plusieurs champs uniques pour les relations        | N’associez qu’UN SEUL (domaine OU ID, pas les deux)   |
 
-## Prochaines étapes
+## Prochaines étapes {#next-steps}
 
 Votre fichier est prêt ! Maintenant:
 

@@ -17,18 +17,18 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
-import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames } from 'src/database/commands/upgrade-version-command/2-42/utils/compute-twenty-standard-application-all-flat-entity-maps-with-legacy-agent-chat-names.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const ASSIGNEE_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.assignee.universalIdentifier,
-  STANDARD_OBJECTS.workspaceMember.fields.assignedAgentChatThreads
+  STANDARD_OBJECTS.inboxThread.fields.assignee.universalIdentifier,
+  STANDARD_OBJECTS.workspaceMember.fields.assignedInboxThreads
     .universalIdentifier,
 ];
 
 const ASSIGNEE_INDEX_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.indexes.assigneeIndex.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.indexes.assigneeIndex.universalIdentifier,
 ];
 
 const ASSIGNEE_COMMAND_MENU_ITEM_NAMES = ['assignAiChat'] as const;
@@ -71,7 +71,7 @@ export class AddAgentChatThreadAssigneeCommand extends ProvisionedWorkspaceComma
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {
@@ -87,11 +87,13 @@ export class AddAgentChatThreadAssigneeCommand extends ProvisionedWorkspaceComma
         { workspaceId },
       );
     const { allFlatEntityMaps: standardAllFlatEntityMaps } =
-      computeTwentyStandardApplicationAllFlatEntityMaps({
-        now: new Date().toISOString(),
-        workspaceId,
-        twentyStandardApplicationId: twentyStandardFlatApplication.id,
-      });
+      computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames(
+        {
+          now: new Date().toISOString(),
+          workspaceId,
+          twentyStandardApplicationId: twentyStandardFlatApplication.id,
+        },
+      );
 
     const fieldsToCreate =
       getStandardFlatEntitiesToCreateOrThrow<FlatFieldMetadata>({
@@ -137,11 +139,11 @@ export class AddAgentChatThreadAssigneeCommand extends ProvisionedWorkspaceComma
     // again for them first
     const threadObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const participantObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+        STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
       ];
 
     if (

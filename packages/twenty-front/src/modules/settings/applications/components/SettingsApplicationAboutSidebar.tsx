@@ -47,7 +47,7 @@ type SettingsApplicationAboutSidebarProps = {
   installCount?: number;
   category?: string;
   pricingDescription?: string;
-  billsCredits?: boolean;
+  isPaid?: boolean;
   developerLinks?: DeveloperLinks;
   contentLink?: ApplicationContentLink;
 };
@@ -127,6 +127,7 @@ const StyledSectionLabel = styled.div`
 const StyledRow = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.secondary};
+  cursor: default;
   display: flex;
   font-size: ${themeCssVariables.font.size.sm};
   font-weight: ${themeCssVariables.font.weight.medium};
@@ -167,7 +168,7 @@ export const SettingsApplicationAboutSidebar = ({
   installCount,
   category,
   pricingDescription,
-  billsCredits = false,
+  isPaid = false,
   developerLinks,
   contentLink,
 }: SettingsApplicationAboutSidebarProps) => {
@@ -217,11 +218,11 @@ export const SettingsApplicationAboutSidebar = ({
     ...(isDefined(trimmedCategory)
       ? [{ Icon: IconTag, label: trimmedCategory }]
       : []),
-    ...(billsCredits
+    ...(isPaid
       ? [
           {
             Icon: IconCurrencyDollar,
-            label: t`Bills credits`,
+            label: t`Paid app`,
             tooltip: trimmedPricingDescription,
           },
         ]

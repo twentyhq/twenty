@@ -30,6 +30,7 @@ import {
 } from 'vitest';
 
 import { createStandardInputStub } from '@/__tests__/utils/create-standard-input-stub';
+import { RESPONSE_BYTE_LIMIT } from '@/transport/constants/response-byte-limit.constant';
 import {
   parseSingleJsonLine,
   runCliForTest,
@@ -142,6 +143,11 @@ type ServerState = {
   schemaError?: string;
   isSchemaHeld?: boolean;
   heldSchemaResponse?: ServerResponse;
+  pendingDeferredOperationCounts: number[];
+  isDeferredOperationQueryUnsupported: boolean;
+  storedFiles: { fileFolder: string; path: string; sha256: string | null }[];
+  isApplicationFilesQueryUnsupported: boolean;
+  isApplicationFilesQueryFailing: boolean;
 };
 
 const state: ServerState = {
@@ -150,6 +156,11 @@ const state: ServerState = {
   hasInvalidFirstUploadUrl: false,
   isSyncHeld: false,
   snapshotPath: '',
+  pendingDeferredOperationCounts: [],
+  isDeferredOperationQueryUnsupported: false,
+  storedFiles: [],
+  isApplicationFilesQueryUnsupported: false,
+  isApplicationFilesQueryFailing: false,
 };
 
 const graphqlError = (code: string, subCode?: string) => ({
@@ -177,9 +188,11 @@ const getOperation = (request: RecordedRequest) => {
     [
       ['createApplicationRegistration', 'registration'],
       ['createDevelopmentApplication', 'installation'],
+      ['findApplicationFiles', 'application-files'],
       ['createApplicationFileUploads', 'upload-targets'],
       ['completeApplicationFileUploads', 'upload-complete'],
       ['syncApplication', 'sync'],
+      ['findApplicationPendingDeferredOperationCount', 'deferred-operations'],
       ['applicationCoreGraphqlSchema', 'schema'],
       ['currentWorkspace', 'workspace'],
       ['exportApplication', 'export'],
@@ -286,6 +299,29 @@ const server = await startTestServer((request, response) => {
     );
   }
 
+  if (operation === 'application-files') {
+    if (state.isApplicationFilesQueryFailing) {
+      return sendJson(response, 200, {
+        errors: [{ message: 'The stored files could not be listed.' }],
+      });
+    }
+
+    if (state.isApplicationFilesQueryUnsupported) {
+      return sendJson(response, 400, {
+        errors: [
+          {
+            message:
+              'Cannot query field "findApplicationFiles" on type "Query".',
+          },
+        ],
+      });
+    }
+
+    return sendJson(response, 200, {
+      data: { findApplicationFiles: state.storedFiles },
+    });
+  }
+
   if (operation === 'upload-targets') {
     if (isDefined(state.uploadTargetsStatus)) {
       return sendJson(response, state.uploadTargetsStatus, {
@@ -341,6 +377,26 @@ const server = await startTestServer((request, response) => {
     }
 
     return sendJson(response, 200, syncResponse(variables));
+  }
+
+  if (operation === 'deferred-operations') {
+    if (state.isDeferredOperationQueryUnsupported) {
+      return sendJson(response, 400, {
+        errors: [
+          {
+            message:
+              'Cannot query field "findApplicationPendingDeferredOperationCount" on type "Query".',
+          },
+        ],
+      });
+    }
+
+    return sendJson(response, 200, {
+      data: {
+        findApplicationPendingDeferredOperationCount:
+          state.pendingDeferredOperationCounts.shift() ?? 0,
+      },
+    });
   }
 
   if (operation === 'workspace') {
@@ -410,6 +466,15 @@ describe('app apply', () => {
     return { ...result, envelope: parseSingleJsonLine(result.stdout) };
   };
   const operations = () => server.requests.map(getOperation);
+  const readRequestArguments = (operation: string) => {
+    const request = server.requests.find(
+      (candidate) => getOperation(candidate) === operation,
+    );
+
+    return isDefined(request)
+      ? readGraphqlRequest(request).arguments
+      : undefined;
+  };
   const readReleasedBuildId = () =>
     readFile(join(appPath, 'released.txt'), 'utf8');
 
@@ -531,6 +596,11 @@ describe('app apply', () => {
       schemaError: undefined,
       isSchemaHeld: false,
       heldSchemaResponse: undefined,
+      pendingDeferredOperationCounts: [],
+      isDeferredOperationQueryUnsupported: false,
+      storedFiles: [],
+      isApplicationFilesQueryUnsupported: false,
+      isApplicationFilesQueryFailing: false,
     });
     server.requests.length = 0;
   });
@@ -568,6 +638,7 @@ describe('app apply', () => {
           'installation',
           'upload',
           'sync',
+          'deferredOperations',
           'pullBase',
         ],
         actions: [CREATE_ACTION],
@@ -581,16 +652,18 @@ describe('app apply', () => {
       expect(operations()).toEqual([
         'preview',
         'installation',
+        'application-files',
         'upload-targets',
         'put',
         'put',
         'upload-complete',
         'sync',
+        'deferred-operations',
         'workspace',
         'export',
       ]);
 
-      const [preview, , uploadTargets] = server.requests;
+      const [preview, , , uploadTargets] = server.requests;
       const sync = server.requests.find(
         (request) => getOperation(request) === 'sync',
       );
@@ -1206,6 +1279,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
+        'deferredOperations',
         'pullBase',
         'clientGeneration',
       ],
@@ -1216,8 +1290,9 @@ describe('app apply', () => {
       ]),
     });
     expect(envelope.warnings).toEqual([]);
-    expect(operations().slice(-4)).toEqual([
+    expect(operations().slice(-5)).toEqual([
       'sync',
+      'deferred-operations',
       'workspace',
       'export',
       'schema',
@@ -1288,6 +1363,7 @@ describe('app apply', () => {
         'installation',
         'upload',
         'sync',
+        'deferredOperations',
         'pullBase',
       ],
     });
@@ -1368,6 +1444,7 @@ describe('app apply', () => {
             'installation',
             'upload',
             'sync',
+            'deferredOperations',
             'pullBase',
           ],
         },
@@ -1562,6 +1639,27 @@ describe('app apply', () => {
     expect(await readReleasedBuildId()).toBe('build-id');
   });
 
+  it('waits for the deferred operations of the app before reporting it applied', async () => {
+    state.pendingDeferredOperationCounts = [2, 1];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.completedPhases).toContain('deferredOperations');
+    expect(
+      operations().filter((operation) => operation === 'deferred-operations'),
+    ).toHaveLength(3);
+  });
+
+  it('does not wait for deferred operations on a server without the query', async () => {
+    state.isDeferredOperationQueryUnsupported = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.completedPhases).toContain('deferredOperations');
+  });
+
   it('registers, installs and previews an unknown app with --create before uploading', async () => {
     state.isRegistered = false;
 
@@ -1577,6 +1675,7 @@ describe('app apply', () => {
         'preview',
         'upload',
         'sync',
+        'deferredOperations',
         'pullBase',
       ],
     });
@@ -1585,11 +1684,13 @@ describe('app apply', () => {
       'registration',
       'installation',
       'preview',
+      'application-files',
       'upload-targets',
       'put',
       'put',
       'upload-complete',
       'sync',
+      'deferred-operations',
       'workspace',
       'export',
     ]);
@@ -1702,6 +1803,157 @@ describe('app apply', () => {
       expect(operations().at(-1)).toBe(lastOperation);
     },
   );
+
+  it('uploads only the files whose checksum differs from the one the server stores', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+      {
+        fileFolder: 'PublicAsset',
+        path: 'public/logo.svg',
+        sha256: hashContent('<svg>older</svg>'),
+      },
+    ];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 1,
+      byteCount: 11,
+      unchangedFileCount: 1,
+    });
+    expect(readRequestArguments('upload-targets')).toEqual({
+      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
+      files: [
+        {
+          fileFolder: 'PublicAsset',
+          filePath: 'public/logo.svg',
+          size: 11,
+        },
+      ],
+    });
+  });
+
+  it('requests no upload when the server stores every file unchanged', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+      {
+        fileFolder: 'PublicAsset',
+        path: 'public/logo.svg',
+        sha256: hashContent(FILES[1].content),
+      },
+    ];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 0,
+      byteCount: 0,
+      unchangedFileCount: 2,
+    });
+    expect(operations()).not.toContain('upload-targets');
+    expect(operations()).toContain('sync');
+  });
+
+  it('reports the files uploaded and the files skipped while uploading', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+    ];
+
+    const { exitCode, stderr } = await run();
+
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain(
+      'Uploading 1 file, skipping 1 file already uploaded…',
+    );
+  });
+
+  it('uploads a file stored under the same path in another folder or without a checksum', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'Source',
+        path: 'logic-functions/hello.mjs',
+        sha256: hashContent(FILES[0].content),
+      },
+      { fileFolder: 'PublicAsset', path: 'public/logo.svg', sha256: null },
+    ];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 2,
+      byteCount: 40,
+      unchangedFileCount: 0,
+    });
+  });
+
+  it('uploads every file when the server cannot list the files it stores', async () => {
+    state.isApplicationFilesQueryUnsupported = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 2,
+      byteCount: 40,
+      unchangedFileCount: 0,
+    });
+    expect(readRequestArguments('upload-targets')).toEqual({
+      applicationUniversalIdentifier: APPLICATION.universalIdentifier,
+      files: [
+        {
+          fileFolder: 'BuiltLogicFunction',
+          filePath: 'logic-functions/hello.mjs',
+          size: 29,
+        },
+        { fileFolder: 'PublicAsset', filePath: 'public/logo.svg', size: 11 },
+      ],
+    });
+  });
+
+  it('stops before uploading when a server that has the lookup fails to answer it', async () => {
+    state.isApplicationFilesQueryFailing = true;
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(1);
+    expect(envelope.error.code).toBe('GRAPHQL_ERROR');
+    expect(operations()).not.toContain('upload-targets');
+    expect(operations()).not.toContain('sync');
+  });
+
+  it('uploads every file when the list of stored files is larger than a response can be', async () => {
+    state.storedFiles = [
+      {
+        fileFolder: 'BuiltLogicFunction',
+        path: 'a'.repeat(RESPONSE_BYTE_LIMIT),
+        sha256: null,
+      },
+    ];
+
+    const { envelope, exitCode } = await runJson();
+
+    expect(exitCode).toBe(0);
+    expect(envelope.data.upload).toEqual({
+      fileCount: 2,
+      byteCount: 40,
+      unchangedFileCount: 0,
+    });
+  });
 
   it('reports a partial upload and never syncs', async () => {
     state.failingUploadFileId = 'file-1';

@@ -1,4 +1,5 @@
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { validatePermissionFlagNotInUseCrossEntity } from 'src/engine/metadata-modules/flat-permission-flag/validators/utils/validate-permission-flag-not-in-use-cross-entity.util';
@@ -48,6 +49,10 @@ const buildArgs = (args: {
       type: 'delete',
       metadataName: 'permissionFlag',
       universalIdentifier,
+      flatEntity: {
+        universalIdentifier,
+        key: 'TEST_PERMISSION_FLAG',
+      } as MetadataUniversalFlatEntity<'permissionFlag'>,
     }),
   ),
 });

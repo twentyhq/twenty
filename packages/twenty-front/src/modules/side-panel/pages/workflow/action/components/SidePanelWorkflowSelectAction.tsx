@@ -1,4 +1,4 @@
-import { aiEvaluationModelsState } from '@/client-config/states/aiEvaluationModelsState';
+import { jevAvailabilitySelector } from '@/ai/states/selectors/jevAvailabilitySelector';
 import { isWorkspaceCustomApplication } from '@/applications/utils/isWorkspaceCustomApplication';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { logicFunctionsSelector } from '@/logic-functions/states/logicFunctionsSelector';
@@ -11,7 +11,6 @@ import { sortWorkflowActionLogicFunctions } from '@/side-panel/pages/workflow/ac
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useWorkspaceFeatureFlagsMap } from '@/workspace/hooks/useWorkspaceFeatureFlagsMap';
 import { type WorkflowActionType } from '@/workflow/types/Workflow';
-import { JEV_MODEL_ID } from 'twenty-shared/ai';
 import { SidePanelStepListContainer } from '@/workflow/workflow-steps/components/SidePanelWorkflowSelectStepContainer';
 import { SidePanelWorkflowSelectStepTitle } from '@/workflow/workflow-steps/components/SidePanelWorkflowSelectStepTitle';
 import { AI_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/constants/AiActions';
@@ -21,7 +20,7 @@ import { HUMAN_INPUT_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/
 import { RECORD_ACTIONS } from '@/workflow/workflow-steps/workflow-actions/constants/RecordActions';
 import { useQuery } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   isAgentRunnableAsWorkflowStep,
@@ -31,6 +30,7 @@ import {
   FeatureFlagKey,
   FindManyAgentsDocument,
 } from '~/generated-metadata/graphql';
+import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 
 export type WorkflowActionSelection = {
   type: WorkflowActionType;
@@ -40,21 +40,26 @@ export type WorkflowActionSelection = {
 export const SidePanelWorkflowSelectAction = ({
   onActionSelected,
 }: {
-  onActionSelected: (selection: WorkflowActionSelection) => void;
+  onActionSelected: (
+    selection: WorkflowActionSelection,
+  ) => Promise<void> | void;
 }) => {
   const { t } = useLingui();
+  const [isOpeningStep, setIsOpeningStep] = useState(false);
 
-  const aiEvaluationModels = useAtomStateValue(aiEvaluationModelsState);
-  const isJevAvailable = aiEvaluationModels.some(
-    (model) => model.modelId === JEV_MODEL_ID && model.isAvailable,
-  );
+  const jevAvailability = useAtomStateValue(jevAvailabilitySelector);
+
+  const classifyUnavailableReason =
+    jevAvailability === 'NOT_CONFIGURED'
+      ? t`Jev API key not configured`
+      : t`Jev not allowed by privacy settings`;
 
   const aiActions = AI_ACTIONS.map((action) =>
-    action.type === 'CLASSIFY' && !isJevAvailable
+    action.type === 'CLASSIFY' && jevAvailability !== 'AVAILABLE'
       ? {
           ...action,
           disabled: true,
-          contextualText: t`TypeSafe AI API key missing`,
+          contextualText: classifyUnavailableReason,
         }
       : action,
   );
@@ -96,12 +101,24 @@ export const SidePanelWorkflowSelectAction = ({
     isAgentRunnableAsWorkflowStep,
   );
 
+  const selectAction = (selection: WorkflowActionSelection) => {
+    const pendingSelection = onActionSelected(selection);
+
+    if (pendingSelection === undefined) {
+      return;
+    }
+
+    setIsOpeningStep(true);
+
+    return pendingSelection.finally(() => setIsOpeningStep(false));
+  };
+
   const handleActionClick = (actionType: WorkflowActionType) => {
-    onActionSelected({ type: actionType });
+    return selectAction({ type: actionType });
   };
 
   const handleAgentClick = (agentId: string) => {
-    onActionSelected({
+    return selectAction({
       type: 'AI_AGENT',
       defaultSettings: { input: { agentId } },
     });
@@ -119,20 +136,24 @@ export const SidePanelWorkflowSelectAction = ({
     mcpServerId: string;
     toolName: string;
   }) => {
-    onActionSelected({
+    return selectAction({
       type: 'MCP_TOOL',
       defaultSettings: { input: { mcpServerId, toolName } },
     });
   };
 
   const handleFunctionClick = (logicFunctionId: string) => {
-    onActionSelected({
+    return selectAction({
       type: 'LOGIC_FUNCTION',
       defaultSettings: {
         input: { logicFunctionId, logicFunctionInput: {} },
       },
     });
   };
+
+  if (isOpeningStep) {
+    return <SidePanelSkeletonLoader />;
+  }
 
   return (
     <SidePanelStepListContainer>

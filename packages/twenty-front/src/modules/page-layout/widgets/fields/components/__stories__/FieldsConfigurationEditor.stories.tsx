@@ -3,6 +3,7 @@ import { fieldsWidgetGroupsDraftComponentState } from '@/page-layout/states/fiel
 import { FieldsConfigurationEditor } from '@/page-layout/widgets/fields/components/FieldsConfigurationEditor';
 import { type FieldsWidgetGroup } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { ParentClickOutsideIdContext } from '@/ui/utilities/pointer-event/contexts/ParentClickOutsideIdContext';
 import { useListenClickOutside } from '@/ui/utilities/pointer-event/hooks/useListenClickOutside';
@@ -33,6 +34,7 @@ const GROUPS: FieldsWidgetGroup[] = [
     name: 'General',
     position: 0,
     isVisible: true,
+    isCollapsedByDefault: false,
     fields: [
       {
         fieldMetadataItem: getMockFieldMetadataItemOrThrow({
@@ -50,9 +52,29 @@ const GROUPS: FieldsWidgetGroup[] = [
     name: 'Details',
     position: 1,
     isVisible: true,
+    isCollapsedByDefault: false,
     fields: [],
   },
 ];
+
+const TWO_DISPLAYED_GROUPS: FieldsWidgetGroup[] = GROUPS.map((group) =>
+  group.id === 'details-group'
+    ? {
+        ...group,
+        fields: [
+          {
+            fieldMetadataItem: getMockFieldMetadataItemOrThrow({
+              objectMetadataItem: companyObjectMetadataItem,
+              fieldName: 'domainName',
+            }),
+            position: 0,
+            isVisible: true,
+            globalIndex: 1,
+          },
+        ],
+      }
+    : group,
+);
 
 const getGroupNames = () =>
   [
@@ -117,7 +139,11 @@ const SidePanel = ({ children }: { children: ReactNode }) => {
         <ParentClickOutsideIdContext.Provider
           value={SIDE_PANEL_CLICK_OUTSIDE_ID}
         >
-          {children}
+          <SidePanelPageComponentInstanceContext.Provider
+            value={{ instanceId: 'story-side-panel' }}
+          >
+            {children}
+          </SidePanelPageComponentInstanceContext.Provider>
         </ParentClickOutsideIdContext.Provider>
       </div>
     </WorkspaceSurfaceContext.Provider>
@@ -181,6 +207,43 @@ export const Default: Story = {
   },
 };
 
+export const CollapseGroupByDefault: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      fieldsWidgetGroupsDraftComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { [WIDGET_ID]: TWO_DISPLAYED_GROUPS },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
+
+    expect(
+      within(groupMenu)
+        .getAllByRole('menuitem')
+        .map((menuItem) => menuItem.textContent),
+    ).toEqual(['Rename', 'Collapse by default', 'Add a Group', 'Delete']);
+
+    await userEvent.click(
+      within(groupMenu).getByRole('menuitem', {
+        name: 'Collapse by default',
+      }),
+    );
+
+    const reopenedGroupMenu = await openGroupMenu({
+      canvasElement,
+      groupIndex: 0,
+    });
+
+    expect(
+      within(reopenedGroupMenu).getByRole('menuitem', {
+        name: 'Expand by default',
+      }),
+    ).toBeVisible();
+  },
+};
+
 export const GroupMenu: Story = {
   play: async ({ canvasElement }) => {
     const groupMenu = await openGroupMenu({ canvasElement, groupIndex: 0 });
@@ -189,7 +252,7 @@ export const GroupMenu: Story = {
       within(groupMenu)
         .getAllByRole('menuitem')
         .map((menuItem) => menuItem.textContent),
-    ).toEqual(['Rename', 'Delete', 'Add a Group']);
+    ).toEqual(['Rename', 'Add a Group', 'Delete']);
 
     await userEvent.click(
       within(groupMenu).getByRole('menuitem', { name: 'Delete' }),

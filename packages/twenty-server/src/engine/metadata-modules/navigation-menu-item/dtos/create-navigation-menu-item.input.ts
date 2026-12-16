@@ -1,5 +1,7 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, Int } from '@nestjs/graphql';
 
+import { GraphQLJSON } from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   BUILT_IN_SECTION_KEYS,
   type BuiltInSectionKey,
@@ -9,13 +11,19 @@ import {
 import {
   IsEnum,
   IsIn,
+  IsInt,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   IsUUID,
+  Max,
+  Min,
 } from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-visible-item-limit-max.constant';
+import { NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-visible-item-limit-min.constant';
 import { NavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-type.enum';
 
 @InputType()
@@ -68,6 +76,18 @@ export class CreateNavigationMenuItemInput {
   @IsIn(BUILT_IN_SECTION_KEYS)
   @Field(() => String, { nullable: true })
   builtInSectionKey?: BuiltInSectionKey | null;
+
+  @IsOptional()
+  @IsInt()
+  @Min(NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN)
+  @Max(NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX)
+  @Field(() => Int, { nullable: true })
+  visibleItemLimit?: number | null;
+
+  @IsObject()
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @IsOptional()
   @IsString()

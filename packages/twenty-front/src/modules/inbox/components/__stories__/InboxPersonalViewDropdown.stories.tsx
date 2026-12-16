@@ -5,7 +5,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { expect, userEvent, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { InboxPersonalViewDropdown } from '@/inbox/components/InboxPersonalViewDropdown';
 import { InboxViewHeading } from '@/inbox/components/InboxViewHeading';
@@ -24,7 +24,8 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   FeatureFlagKey,
-  GetAgentChatOpenThreadsSummaryDocument,
+  GetInboxAttentionDocument,
+  InboxAttentionLevel,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
@@ -78,22 +79,33 @@ const meta = {
       <MockedProvider
         mocks={[
           {
-            request: { query: GetAgentChatOpenThreadsSummaryDocument },
+            request: { query: GetInboxAttentionDocument },
             delay: 0,
             result: {
               data: {
-                agentChatOpenThreadsSummary: {
-                  __typename: 'AgentChatOpenThreadsSummary',
-                  openThreadCount: 8,
-                  unreadOpenThreadCount: 1,
-                  needsInputThreadCount: 4,
-                  mentionThreadCount: 2,
-                  assignedToMeThreadCount: 1,
-                  assignedThreadCount: 3,
-                  unassignedThreadCount: 5,
-                  hasUnreadOpenThread: true,
-                  hasUnreadMentionThread: true,
-                  hasUnreadAssignedThread: false,
+                inboxAttention: {
+                  __typename: 'InboxAttention',
+                  total: {
+                    __typename: 'InboxAttentionCount',
+                    count: 0,
+                    level: InboxAttentionLevel.NONE,
+                  },
+                  triage: {
+                    __typename: 'InboxAttentionCount',
+                    count: 0,
+                    level: InboxAttentionLevel.NONE,
+                  },
+                  channels: [],
+                  directMessages: [],
+                  triageCounts: {
+                    __typename: 'InboxTriageCounts',
+                    openCount: 8,
+                    needsInputCount: 4,
+                    mentionedCount: 2,
+                    assignedToMeCount: 1,
+                    assignedCount: 3,
+                    unassignedCount: 5,
+                  },
                 },
               },
             },
@@ -122,6 +134,7 @@ const meta = {
     jotaiStore.set(currentWorkspaceState.atom, {
       ...mockCurrentWorkspace,
       featureFlags: [
+        ...mockCurrentWorkspace.featureFlags,
         { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: true },
       ],
     });
@@ -132,7 +145,7 @@ const meta = {
     setInboxSelectedChannelView(jotaiStore, null);
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
     });
     jotaiStore.set(
       recordIndexRecordIdsByGroupComponentFamilyState.atomFamily({
@@ -214,7 +227,7 @@ export const SwitchViews: Story = {
       jotaiStore.get(inboxSelectedThreadListSourceState.atom),
     ).toEqual({
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.NEEDS_INPUT,
     });
 
     await userEvent.click(trigger);
@@ -245,7 +258,7 @@ export const FromSnoozed: Story = {
   beforeEach: () => {
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.SNOOZED,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.SNOOZED,
     });
   },
   play: async ({ canvasElement }) => {
@@ -264,7 +277,7 @@ export const FromSnoozed: Story = {
       jotaiStore.get(inboxSelectedThreadListSourceState.atom),
     ).toEqual({
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.MENTIONS,
     });
   },
 };

@@ -30,13 +30,30 @@ describe('resolveCommandMenuItemSection', () => {
     }
   });
 
-  it('sends every navigation command to Go to, whatever it targets', () => {
+  it.each(['/people', '/settings/profile'])(
+    'sends the navigation command to %s to Go to',
+    (path) => {
+      expect(
+        resolveCommandMenuItemSection({
+          engineComponentKey: EngineComponentKey.NAVIGATION,
+          availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+          payload: { __typename: 'PathCommandMenuItemPayload', path },
+        }),
+      ).toBe('GO_TO');
+    },
+  );
+
+  it('sends a navigation command to a settings sub-page to Settings', () => {
     expect(
       resolveCommandMenuItemSection({
         engineComponentKey: EngineComponentKey.NAVIGATION,
         availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+        payload: {
+          __typename: 'PathCommandMenuItemPayload',
+          path: '/settings/members',
+        },
       }),
-    ).toBe('GO_TO');
+    ).toBe('SETTINGS');
   });
 
   it('separates the two Compose Email commands by availability', () => {
@@ -102,6 +119,28 @@ describe('resolveCommandMenuItemSection', () => {
         creationTargetObjectMetadataId: 'object-metadata-id',
       }),
     ).toBe('CREATE_RECORD');
+  });
+
+  it('splits the AI commands from the record search', () => {
+    for (const engineComponentKey of [
+      EngineComponentKey.ASK_AI,
+      EngineComponentKey.VIEW_PREVIOUS_AI_CHATS,
+      EngineComponentKey.NEW_AI_CHAT,
+    ]) {
+      expect(
+        resolveCommandMenuItemSection({
+          engineComponentKey,
+          availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+        }),
+      ).toBe('ASK_AI');
+    }
+
+    expect(
+      resolveCommandMenuItemSection({
+        engineComponentKey: EngineComponentKey.SEARCH_RECORDS,
+        availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
+      }),
+    ).toBe('SEARCH');
   });
 
   it('still places a deprecated key from a workspace that has not migrated', () => {

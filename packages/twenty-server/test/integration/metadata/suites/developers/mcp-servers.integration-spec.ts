@@ -8,6 +8,7 @@ import {
   createMcpServer,
   deleteMcpServer,
   getMcpServer,
+  getMcpServerValidationErrorCodes,
   updateMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
@@ -19,19 +20,6 @@ const VALID_INPUT = {
   label: 'Docs',
   url: 'https://docs.example.com/mcp',
 };
-
-const getMcpServerValidationErrorCodes = (responseBody: {
-  errors?: {
-    extensions?: {
-      errors?: { mcpServer?: { errors: { code: string }[] }[] };
-    };
-  }[];
-}): string[] =>
-  (responseBody.errors ?? []).flatMap((error) =>
-    (error.extensions?.errors?.mcpServer ?? []).flatMap((failedValidation) =>
-      failedValidation.errors.map(({ code }) => code),
-    ),
-  );
 
 const OTHER_APPLICATION_IDENTIFIER = uuidv4();
 const OTHER_APPLICATION_ROLE_IDENTIFIER = uuidv4();
@@ -96,7 +84,7 @@ describe('mcpServersResolver (e2e)', () => {
 
   afterEach(async () => {
     for (const id of createdMcpServerIds.splice(0)) {
-      await deleteMcpServer(id);
+      await deleteMcpServer({ id: id });
     }
   });
 
@@ -235,7 +223,7 @@ describe('mcpServersResolver (e2e)', () => {
     it('deletes and then returns null on fetch', async () => {
       const created = (await createAndTrack()).body.data.createMcpServer;
 
-      const deleteResponse = await deleteMcpServer(created.id);
+      const deleteResponse = await deleteMcpServer({ id: created.id });
 
       expect(deleteResponse.body.errors).toBeUndefined();
       expect(deleteResponse.body.data.deleteMcpServer.id).toBe(created.id);

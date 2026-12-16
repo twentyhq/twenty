@@ -2,11 +2,9 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
-import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
-import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileEmailAttachmentModule } from 'src/engine/core-modules/file/file-email-attachment/file-email-attachment.module';
-import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
+import { FileModule } from 'src/engine/core-modules/file/file.module';
 import { FilesFieldModule } from 'src/engine/core-modules/file/files-field/files-field.module';
 import { ConnectedAccountMetadataModule } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.module';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -33,15 +31,15 @@ import { MessagingCommonModule } from 'src/modules/messaging/common/messaging-co
 import { MessagingImportManagerModule } from 'src/modules/messaging/message-import-manager/messaging-import-manager.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 
 @Module({
   imports: [
-    FeatureFlagModule,
+    ChannelVisibilityModule,
     TypeOrmModule.forFeature([
       MessageChannelEntity,
       MessageFolderEntity,
       ConnectedAccountEntity,
-      FileEntity,
     ]),
     CacheLockModule,
     PermissionsModule,
@@ -52,7 +50,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     EmailingDomainModule,
     WorkspaceCacheModule,
     MessagingProviderModule,
-    FileUrlModule,
+    FileModule,
     FilesFieldModule,
     FileEmailAttachmentModule,
   ],
@@ -72,7 +70,6 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     ApplicationThreadLatestMessagesService,
     ApplicationMessageSendResolver,
     provideWorkspaceScopedRepository(MessageFolderEntity),
-    provideWorkspaceScopedRepository(FileEntity),
   ],
   exports: [MessageChannelMetadataService],
 })

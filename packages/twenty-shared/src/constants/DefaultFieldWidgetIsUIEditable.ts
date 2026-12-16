@@ -1,0 +1,1 @@
+export const DEFAULT_FIELD_WIDGET_IS_UI_EDITABLE = true;

@@ -1,28 +1,25 @@
-import { Navigate, useParams } from 'react-router-dom';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { useContext } from 'react';
+import { useParams } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
-import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
-import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { findCoreObjectShowPage } from '@/object-core/utils/findCoreObjectShowPage';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { AiChatThreadPageContent } from '~/pages/ai-chat/AiChatThreadPageContent';
 import {
   type RecordShowPageParameters,
   RecordShowPageContent,
-} from '~/pages/object-record/RecordShowPageContent';
+} from '@/object-record/record-show/components/RecordShowPageContent';
+import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const RecordShowPage = () => {
   const parameters = useParams<RecordShowPageParameters>();
   const workspaceSurface = useWorkspaceSurface();
+  const pane = useContext(PaneContext);
+  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
   const { objectMetadataItems } = useObjectMetadataItems();
-
-  const isAiChatInboxEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
 
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const isRouteObjectMetadataAvailable =
@@ -32,33 +29,11 @@ export const RecordShowPage = () => {
         objectMetadataItem.nameSingular === parameters.objectNameSingular,
     );
 
-  if (isInSidePanel && !isRouteObjectMetadataAvailable) {
-    return <WorkspaceRouteUnavailable />;
-  }
-
   if (
-    parameters.objectNameSingular ===
-      StandardObjectNameSingular.AgentChatThread &&
-    isDefined(parameters.objectRecordId)
+    !isRouteObjectMetadataAvailable &&
+    (isInSidePanel || (isDefined(pane) && isSplitViewOpen))
   ) {
-    // A chat's record page is the chat page, on its own route
-    if (!isInSidePanel) {
-      const aiChatPageRoute = getAiChatPageRoute({
-        isInbox: isAiChatInboxEnabled,
-        threadId: parameters.objectRecordId,
-      });
-
-      return (
-        <Navigate
-          replace
-          to={getAppPath(aiChatPageRoute.appPath, {
-            threadId: aiChatPageRoute.threadId,
-          })}
-        />
-      );
-    }
-
-    return <AiChatThreadPageContent threadId={parameters.objectRecordId} />;
+    return <PanePageUnavailable />;
   }
 
   const CoreObjectShowPage = findCoreObjectShowPage(

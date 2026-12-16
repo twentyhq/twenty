@@ -498,7 +498,7 @@ describe('upsertViewWidget', () => {
       const filterGroups = await global.testDataSource.query(
         `SELECT id, "logicalOperator"
          FROM core."viewFilterGroup"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [filterGroupId],
       );
 
@@ -540,7 +540,7 @@ describe('upsertViewWidget', () => {
       const filterGroups = await global.testDataSource.query(
         `SELECT id, "logicalOperator"
          FROM core."viewFilterGroup"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [filterGroupId],
       );
 
@@ -586,7 +586,7 @@ describe('upsertViewWidget', () => {
 
       const removedGroup = await global.testDataSource.query(
         `SELECT id FROM core."viewFilterGroup"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [groupToRemoveId],
       );
 
@@ -594,7 +594,7 @@ describe('upsertViewWidget', () => {
 
       const keptGroup = await global.testDataSource.query(
         `SELECT id FROM core."viewFilterGroup"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [groupToKeepId],
       );
 
@@ -641,7 +641,7 @@ describe('upsertViewWidget', () => {
       const childGroup = await global.testDataSource.query(
         `SELECT id, "parentViewFilterGroupId"
          FROM core."viewFilterGroup"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [childGroupId],
       );
 
@@ -682,7 +682,7 @@ describe('upsertViewWidget', () => {
       const childGroups = await global.testDataSource.query(
         `SELECT id, "parentViewFilterGroupId"
          FROM core."viewFilterGroup"
-         WHERE id = ANY($1) AND "deletedAt" IS NULL`,
+         WHERE id = ANY($1)`,
         [[firstChildGroupId, secondChildGroupId]],
       );
 
@@ -719,7 +719,7 @@ describe('upsertViewWidget', () => {
         const [childGroup] = await global.testDataSource.query(
           `SELECT "parentViewFilterGroupId"
            FROM core."viewFilterGroup"
-           WHERE id = $1 AND "deletedAt" IS NULL`,
+           WHERE id = $1`,
           [childGroupId],
         );
 
@@ -801,7 +801,7 @@ describe('upsertViewWidget', () => {
 
       const groups = await global.testDataSource.query(
         `SELECT id FROM core."viewFilterGroup"
-         WHERE id = ANY($1) AND "deletedAt" IS NULL`,
+         WHERE id = ANY($1)`,
         [[parentGroupId, childGroupId]],
       );
 
@@ -985,7 +985,7 @@ describe('upsertViewWidget', () => {
       const filters = await global.testDataSource.query(
         `SELECT id, "viewFilterGroupId"
          FROM core."viewFilter"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [filterId],
       );
 
@@ -1032,7 +1032,7 @@ describe('upsertViewWidget', () => {
         global.testDataSource.query(
           `SELECT "viewFilterGroupId", value
            FROM core."viewFilter"
-           WHERE id = $1 AND "deletedAt" IS NULL`,
+           WHERE id = $1`,
           [filterId],
         );
 
@@ -1097,7 +1097,7 @@ describe('upsertViewWidget', () => {
       const filters = await global.testDataSource.query(
         `SELECT "viewFilterGroupId"
          FROM core."viewFilter"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [filterId],
       );
 
@@ -1137,13 +1137,44 @@ describe('upsertViewWidget', () => {
       const sorts = await global.testDataSource.query(
         `SELECT id, "fieldMetadataId", direction
          FROM core."viewSort"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [sortId],
       );
 
       expect(sorts.length).toBe(1);
       expect(sorts[0].fieldMetadataId).toBe(fieldMetadataId);
       expect(sorts[0].direction).toBe(ViewSortDirection.DESC);
+    });
+
+    it('should keep new sorts in the order they are sent', async () => {
+      const [firstSortId, secondSortId] = [uuidv4(), uuidv4()].sort(
+        (firstId, secondId) => secondId.localeCompare(firstId),
+      );
+
+      const { data } = await upsertViewWidget({
+        expectToFail: false,
+        input: {
+          widgetId: testSetup.widgetId,
+          viewSorts: [
+            {
+              id: firstSortId,
+              fieldMetadataId: testSetup.fieldMetadataIds[1],
+              direction: ViewSortDirection.DESC,
+            },
+            {
+              id: secondSortId,
+              fieldMetadataId: testSetup.fieldMetadataIds[0],
+              direction: ViewSortDirection.ASC,
+            },
+          ],
+        },
+        gqlFields: VIEW_WITH_ALL_RELATIONS_GQL_FIELDS,
+      });
+
+      expect(data.upsertViewWidget.viewSorts?.map(({ id }) => id)).toEqual([
+        firstSortId,
+        secondSortId,
+      ]);
     });
 
     it('should update an existing sort direction', async () => {
@@ -1181,7 +1212,7 @@ describe('upsertViewWidget', () => {
       const sorts = await global.testDataSource.query(
         `SELECT id, direction
          FROM core."viewSort"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [sortId],
       );
 
@@ -1230,7 +1261,7 @@ describe('upsertViewWidget', () => {
 
       const keptSort = await global.testDataSource.query(
         `SELECT id FROM core."viewSort"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [sortToKeepId],
       );
 
@@ -1238,7 +1269,7 @@ describe('upsertViewWidget', () => {
 
       const removedSort = await global.testDataSource.query(
         `SELECT id FROM core."viewSort"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [sortToRemoveId],
       );
 
@@ -1318,7 +1349,7 @@ describe('upsertViewWidget', () => {
 
       const filterGroups = await global.testDataSource.query(
         `SELECT id FROM core."viewFilterGroup"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [filterGroupId],
       );
 
@@ -1326,7 +1357,7 @@ describe('upsertViewWidget', () => {
 
       const filters = await global.testDataSource.query(
         `SELECT id, value FROM core."viewFilter"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [filterId],
       );
 
@@ -1335,7 +1366,7 @@ describe('upsertViewWidget', () => {
 
       const sorts = await global.testDataSource.query(
         `SELECT id, direction FROM core."viewSort"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [sortId],
       );
 
@@ -1468,7 +1499,7 @@ describe('upsertViewWidget', () => {
 
       const sortsAfter = await global.testDataSource.query(
         `SELECT id FROM core."viewSort"
-         WHERE id = $1 AND "deletedAt" IS NULL`,
+         WHERE id = $1`,
         [sortId],
       );
 

@@ -1,9 +1,10 @@
-import { type ContextStoreTargetedRecordsRule } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
+import { type ContextStoreTargetedRecordsRule } from '@/context-store/types/ContextStoreTargetedRecordsRule';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { type PanePagePlacement } from '@/pane-page/types/PanePagePlacement';
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
 import {
-  type CommandMenuCoreObjectName,
+  type NativePageKey,
   type Nullable,
   type RecordGqlOperationFilter,
 } from 'twenty-shared/types';
@@ -16,8 +17,9 @@ import {
 export type HeadlessEngineCommandContextApi = {
   engineComponentKey: EngineComponentKey;
   contextStoreInstanceId: string;
+  sourcePanePage: PanePagePlacement | null;
   objectMetadataItem: Nullable<EnrichedObjectMetadataItem>;
-  coreObjectName: CommandMenuCoreObjectName | null;
+  nativePageKey: NativePageKey | null;
   currentViewId: Nullable<string>;
   recordIndexId: Nullable<string>;
   hasAnySoftDeleteFilterOnView?: boolean;

@@ -32,11 +32,16 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemDto = (
     nativePageKey: effectiveFlatNavigationMenuItem.nativePageKey ?? undefined,
     builtInSectionKey:
       effectiveFlatNavigationMenuItem.builtInSectionKey ?? undefined,
+    visibleItemLimit:
+      effectiveFlatNavigationMenuItem.visibleItemLimit ?? undefined,
+    conditionalAvailability:
+      effectiveFlatNavigationMenuItem.conditionalAvailability,
     workflowId: effectiveFlatNavigationMenuItem.workflowId ?? undefined,
     agentId: effectiveFlatNavigationMenuItem.agentId ?? undefined,
     position: effectiveFlatNavigationMenuItem.position,
     workspaceId: effectiveFlatNavigationMenuItem.workspaceId,
     applicationId: effectiveFlatNavigationMenuItem.applicationId ?? undefined,
+    universalIdentifier: effectiveFlatNavigationMenuItem.universalIdentifier,
     isActive: effectiveFlatNavigationMenuItem.isActive !== false,
     createdAt: new Date(effectiveFlatNavigationMenuItem.createdAt),
     updatedAt: new Date(effectiveFlatNavigationMenuItem.updatedAt),

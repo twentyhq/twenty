@@ -8,5 +8,5 @@
  */
 
 export const TWENTY_NEXT_VERSIONS = [
-  '2.62.0',
+  '2.74.0',
 ] as const;

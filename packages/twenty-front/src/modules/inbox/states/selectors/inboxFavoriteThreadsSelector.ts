@@ -16,7 +16,7 @@ export const inboxFavoriteThreadsSelector = createAtomSelector<
   key: 'inboxFavoriteThreadsSelector',
   get: ({ get }) => {
     const chatObjectMetadataItem = get(objectMetadataItemFamilySelector, {
-      objectName: StandardObjectNameSingular.AgentChatThread,
+      objectName: StandardObjectNameSingular.InboxThread,
       objectNameType: 'singular',
     });
 
@@ -40,7 +40,6 @@ export const inboxFavoriteThreadsSelector = createAtomSelector<
           return [];
         }
 
-        // The loaded chat carries its latest title and deletion, which the favorite's identifier doesn't follow.
         const loadedThread = get(
           aiChatThreadRecordFamilySelector,
           item.targetRecordId,

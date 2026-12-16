@@ -1,52 +1,18 @@
-import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { NavigationMenuContainerEditableItems } from '@/navigation-menu-item/display/containers/components/NavigationMenuContainerEditableItems';
-import { useNavigationMenuContainerItems } from '@/navigation-menu-item/display/hooks/useNavigationMenuContainerItems';
-import { NavigationMenuSectionList } from '@/navigation-menu-item/display/containers/components/NavigationMenuSectionList';
-import { WorkspaceSectionListReadOnly } from '@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionListReadOnly';
-import { NavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerSection';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import { NavigationMenuTabIdContext } from '@/navigation-menu-item/common/contexts/NavigationMenuTabIdContext';
+import { NavigationMenuTabFirstItemRequestResetEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemRequestResetEffect';
+import { NavigationMenuContainerContent } from '@/navigation-menu-item/display/containers/components/NavigationMenuContainerContent';
 
 type NavigationMenuTabContentProps = {
-  tab: Pick<NavigationMenuItem, 'id'>;
+  containerId: string | null;
 };
 
 export const NavigationMenuTabContent = ({
-  tab,
-}: NavigationMenuTabContentProps) => {
-  const isLayoutCustomizationModeEnabled = useAtomStateValue(
-    isLayoutCustomizationModeEnabledState,
-  );
-  const { topLevelItems, folderChildrenById } = useNavigationMenuContainerItems(
-    tab.id,
-  );
-
-  if (isLayoutCustomizationModeEnabled) {
-    return (
-      <>
-        <NavigationDrawerSection>
-          <NavigationMenuContainerEditableItems
-            containerId={tab.id}
-            topLevelItems={topLevelItems}
-            folderChildrenById={folderChildrenById}
-          />
-        </NavigationDrawerSection>
-        <NavigationMenuSectionList containerId={tab.id} />
-      </>
-    );
-  }
-
-  return (
-    <>
-      {topLevelItems.length > 0 && (
-        <NavigationDrawerSection>
-          <WorkspaceSectionListReadOnly
-            filteredItems={topLevelItems}
-            folderChildrenById={folderChildrenById}
-          />
-        </NavigationDrawerSection>
-      )}
-      <NavigationMenuSectionList containerId={tab.id} />
-    </>
-  );
-};
+  containerId,
+}: NavigationMenuTabContentProps) => (
+  <NavigationMenuTabIdContext.Provider value={containerId}>
+    <NavigationMenuContainerContent containerId={containerId} />
+    <NavigationMenuTabFirstItemRequestResetEffect
+      navigationMenuTabId={containerId}
+    />
+  </NavigationMenuTabIdContext.Provider>
+);

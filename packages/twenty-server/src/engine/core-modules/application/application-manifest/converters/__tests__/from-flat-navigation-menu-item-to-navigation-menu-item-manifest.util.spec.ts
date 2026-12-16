@@ -1,4 +1,5 @@
 import { type NavigationMenuItemManifest } from 'twenty-shared/application';
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { fromFlatNavigationMenuItemToNavigationMenuItemManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-navigation-menu-item-to-navigation-menu-item-manifest.util';
@@ -25,6 +26,8 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   link: 'https://example.com/pets',
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
+  visibleItemLimit: 10,
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   parentUniversalIdentifier: FOLDER_UID,
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,

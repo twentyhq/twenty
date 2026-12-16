@@ -1,16 +1,20 @@
 export const APP_DISPLAY_NAME = 'Last contact';
 export const APP_DESCRIPTION =
-  'Know where every relationship stands. Adds Last contact, Last outbound, Last inbound, Last contact by, and the last email and meeting to People, plus Last contact on Companies and Opportunities, kept up to date automatically from your synced emails and meetings.';
+  'Know where every relationship stands. Adds Last contact, Last outbound, Last inbound, Last contact by, and the last email and meeting to People, plus Last contact on Companies and Opportunities, kept up to date automatically from your synced emails, messages (LinkedIn, WhatsApp...) and meetings.';
 export const APPLICATION_UNIVERSAL_IDENTIFIER = '66a504cc-0a75-410e-a43f-cdeae1db1522';
 export const DEFAULT_ROLE_UNIVERSAL_IDENTIFIER = '34187abe-1b98-4153-85cd-4808e0aebf30';
 export const LAST_CONTACT_AT_FIELD_UNIVERSAL_IDENTIFIER =
   '4e0fd7ff-0bbc-47b2-baab-5fe2c0d12557';
 export const EMAIL_INTERACTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   '87c8926b-15e3-43ed-a303-60f6d072f351';
+export const MESSAGE_PARTICIPANT_CREATED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
+  'a641a9f6-61cd-4822-add2-640cbe2cf817';
 export const CALENDAR_INTERACTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   'ff4e9fc0-a5d3-4a3d-87f9-81c23598589e';
 export const BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   'c94f671f-b3fa-47a2-8de6-dde94d13f8d1';
+export const APPLY_INTERACTIONS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
+  'f4fef5d1-5cba-4b1a-a8b5-7a155171971f';
 export const MEETING_HORIZON_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   '7eaf9a7a-f41f-40d8-bc08-197f2f3b8abc';
 export const MEETING_SLOT_REACHED_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =

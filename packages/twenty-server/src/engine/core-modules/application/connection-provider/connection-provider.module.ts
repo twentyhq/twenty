@@ -18,6 +18,9 @@ import { ConnectionProviderDiscoveredOAuthClientService } from 'src/engine/core-
 import { DiscoveredOAuthClientDriver } from 'src/engine/core-modules/application/connection-provider/oauth-client/drivers/discovered-oauth-client.driver';
 import { ManifestOAuthClientDriver } from 'src/engine/core-modules/application/connection-provider/oauth-client/drivers/manifest-oauth-client.driver';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
+import { ConnectionCheckResolver } from 'src/engine/core-modules/application/connection-provider/connection-check.resolver';
+import { ConnectionCheckService } from 'src/engine/core-modules/application/connection-provider/connection-check.service';
+import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { ApplicationRegistrationVariableEntity } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { JwtModule } from 'src/engine/core-modules/jwt/jwt.module';
@@ -33,11 +36,14 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { DomainServerConfigModule } from 'src/engine/core-modules/domain/domain-server-config/domain-server-config.module';
+import { ApplicationBillingPriceModule } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.module';
 import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.module';
+import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 
 @Module({
   imports: [
+    ApplicationBillingPriceModule,
     ApplicationLookupModule,
     ApplicationRegistrationLookupModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
@@ -58,6 +64,8 @@ import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/app
     ConnectedAccountTokenEncryptionModule,
     WorkspaceCacheModule,
     PermissionsModule,
+    BillingModule,
+    ThrottlerModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(ConnectionProviderEntity),
@@ -77,6 +85,8 @@ import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/app
     ConnectionProviderLifecycleHookService,
     ApplicationConnectionProviderResolver,
     ConnectionProviderApiKeyResolver,
+    ConnectionCheckService,
+    ConnectionCheckResolver,
     provideWorkspaceScopedRepository(ApplicationEntity),
   ],
   exports: [

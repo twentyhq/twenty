@@ -1,8 +1,10 @@
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
 import { render, screen } from '@testing-library/react';
 
 let mockObjectMetadataItems = [{ nameSingular: 'person' }];
+let mockIsSplitViewOpen = false;
 let mockParameters = {
   objectNameSingular: 'person',
   objectRecordId: 'record-1',
@@ -52,18 +54,12 @@ jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
   }),
 }));
 
-let mockIsAiChatInboxEnabled = true;
-
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => mockIsAiChatInboxEnabled,
-}));
-
 jest.mock('@/ui/layout/page/components/WorkspaceRouteUnavailable', () => ({
   WorkspaceRouteUnavailable: () => <div data-testid="route-unavailable" />,
 }));
 
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
-  useAtomStateValue: () => false,
+  useAtomStateValue: () => mockIsSplitViewOpen,
 }));
 
 jest.mock(
@@ -115,13 +111,16 @@ jest.mock('@/ui/layout/page/components/PageCardLayout', () => ({
   ),
 }));
 
-jest.mock('~/pages/object-record/RecordShowPageHeader', () => ({
-  RecordShowPageHeader: ({ children }: { children?: React.ReactNode }) => (
-    <div data-testid="record-header">{children}</div>
-  ),
-}));
+jest.mock(
+  '@/object-record/record-show/components/RecordShowPageHeader',
+  () => ({
+    RecordShowPageHeader: ({ children }: { children?: React.ReactNode }) => (
+      <div data-testid="record-header">{children}</div>
+    ),
+  }),
+);
 
-jest.mock('~/pages/object-record/RecordShowPageTitle', () => ({
+jest.mock('@/object-record/record-show/components/RecordShowPageTitle', () => ({
   RecordShowPageTitle: () => <div data-testid="record-page-title" />,
 }));
 
@@ -136,6 +135,7 @@ jest.mock('@/side-panel/components/SidePanelToggleButton', () => ({
 describe('RecordShowPage workspace surface composition', () => {
   beforeEach(() => {
     mockObjectMetadataItems = [{ nameSingular: 'person' }];
+    mockIsSplitViewOpen = false;
     mockParameters = {
       objectNameSingular: 'person',
       objectRecordId: 'record-1',
@@ -160,26 +160,6 @@ describe('RecordShowPage workspace surface composition', () => {
     );
     expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
   });
-
-  it.each([
-    [true, '/inbox/chat-1'],
-    [false, '/chat/chat-1'],
-  ])(
-    'sends a chat record with the inbox on=%s to %s',
-    (isAiChatInboxEnabled, expectedPath) => {
-      mockIsAiChatInboxEnabled = isAiChatInboxEnabled;
-      mockObjectMetadataItems = [{ nameSingular: 'agentChatThread' }];
-      mockParameters = {
-        objectNameSingular: 'agentChatThread',
-        objectRecordId: 'chat-1',
-      };
-
-      render(<RecordShowPage />);
-
-      expect(screen.getByTestId('navigate')).toHaveTextContent(expectedPath);
-      expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
-    },
-  );
 
   it('keeps the existing main-page chrome and canonical renderer', () => {
     render(<RecordShowPage />);
@@ -241,6 +221,31 @@ describe('RecordShowPage workspace surface composition', () => {
     expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
   });
 
+  it('contains a removed object in its own split view pane', () => {
+    mockObjectMetadataItems = [];
+
+    mockIsSplitViewOpen = true;
+
+    render(
+      <PaneContext.Provider
+        value={{
+          panePosition: 'first',
+          isFocused: () => true,
+          getLocation: () => null,
+          openInSecondPane: jest.fn(),
+          openInSamePane: jest.fn(),
+          openOutsideSplitView: jest.fn(),
+          closeSecondPane: jest.fn(),
+        }}
+      >
+        <RecordShowPage />
+      </PaneContext.Provider>,
+    );
+
+    expect(screen.getByTestId('route-unavailable')).toBeInTheDocument();
+    expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
+  });
+
   it.each([
     {
       label: 'missing',
@@ -273,12 +278,30 @@ describe('RecordShowPage workspace surface composition', () => {
     expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
   });
 
-  it('preserves the canonical main page while its resource is missing', () => {
-    mockRecordResource = {
-      record: undefined,
-      loading: false,
-      error: new Error('Not found'),
-    };
+  it.each([
+    {
+      label: 'missing',
+      resource: { record: undefined, loading: false, error: undefined },
+    },
+    {
+      label: 'failed',
+      resource: {
+        record: undefined,
+        loading: false,
+        error: new Error('Not found'),
+      },
+    },
+  ])('contains a $label record resource on the main page', ({ resource }) => {
+    mockRecordResource = resource;
+
+    render(<RecordShowPage />);
+
+    expect(screen.getByTestId('route-unavailable')).toBeInTheDocument();
+    expect(screen.queryByTestId('record-renderer')).not.toBeInTheDocument();
+  });
+
+  it('keeps the main page while its record is loading', () => {
+    mockRecordResource = { record: undefined, loading: true, error: undefined };
 
     render(<RecordShowPage />);
 

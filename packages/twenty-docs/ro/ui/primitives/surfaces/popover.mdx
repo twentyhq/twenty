@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import PopoverReference from '/snippets/ui/generated/surfaces/popover.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați `Popover` pentru informații contextuale sau controale simple. Compuneți separat portalul, wrapperul de poziționare și fereastra pop-up. Folosiți [Dropdown](/ro/ui/components/navigation/dropdown) pentru meniuri, selectoare și panouri cu navigare de nivel superior.
 
 <StoryEmbed storyId="ui-surfaces-popover--display" title="Exemplu Popover" height={280} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 Utilizați `defaultOpen` pentru a seta vizibilitatea inițială. Fereastra popover gestionează modificările ulterioare provenite de la declanșatorul său, controalele de închidere și interacțiunile de închidere.
 
@@ -49,13 +49,13 @@ export const ContactDetailsPopover = () => (
 
 `defaultOpen` are implicit valoarea `false`, astfel încât poate fi omis. Utilizați `Title` și `Description` pentru a identifica fereastra pop-up. Declanșatorul redă implicit un buton; `render` vă permite să furnizați un element compatibil.
 
-## Comparație de poziționare
+## Comparație de poziționare {#placement-comparison}
 
 Comparați laturile acceptate cu și fără săgeată. Aceste exemple deschise păstrează fiecare fereastră pop-up lângă declanșatorul său pentru inspecție; utilizați exemplul Display pentru a încerca să deschideți și să închideți un popover.
 
 <StoryEmbed storyId="ui-surfaces-popover--catalog" title="Comparație de poziționare pentru popover" height={640} />
 
-## Anatomie
+## Anatomie {#anatomy}
 
 Păstrați declanșatorul și fereastra pop-up în `Popover.Root`. Fereastra pop-up poate conține text, controale de formular și acțiuni.
 
@@ -89,7 +89,7 @@ Popover.Root
 
 Toate părțile redate acceptă atributele native Base UI instalate, gestionarele, ref-urile și compunerea `render` de elemente/funcții. Componentele personalizate trebuie să redirecționeze proprietățile și ref-ul furnizate. Fiecare parte are un tip public `Popover\<Part>Props` și `Popover\<Part>State`. `PopoverRootProps` și `PopoverTriggerProps` păstrează genericele de payload. `PopoverHandle`, `PopoverRootActions`, `PopoverRootChangeEventDetails` și `PopoverRootChangeEventReason` sunt, de asemenea, exportate din `twenty-ui/primitives/surfaces`.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmiteți `open` și actualizați-l cu `onOpenChange` pentru a gestiona vizibilitatea aceleiași ferestre popover în starea React.
 
@@ -132,7 +132,7 @@ export const ContactDetailsPopover = () => {
 
 `onOpenChange` primește următoarea valoare booleană și detaliile evenimentului, inclusiv modificările solicitate de declanșator, controalele de închidere, Escape și interacțiunea din exterior.
 
-## Combinare cu butoane
+## Combinare cu butoane {#compose-with-buttons}
 
 Transmiteți un `Button` Twenty UI prin `render` pentru a-l utiliza ca declanșator sau control de închidere. Popoverul își păstrează starea deschisă, comportamentul tastaturii și gestionarea focalizării.
 
@@ -166,7 +166,7 @@ export const ImportHelp = () => (
 
 `render` combină comportamentul cu butonul furnizat. Componentele wrapper personalizate trebuie să [transmită mai departe props și ref furnizate](/ro/ui/primitives/overview#custom-components) pentru a păstra acel comportament.
 
-## Poziționare și focalizare
+## Poziționare și focalizare {#placement-and-focus}
 
 `Positioner` are implicit `side="bottom"`, `align="center"` și `sideOffset={8}`. Acceptă contractul Base UI instalat complet, inclusiv ancore de element/ref/funcție/virtuale, decalaje funcționale, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `arrowPadding`, `sticky` și `disableAnchorTracking`. DirectionProvider controlează poziționarea logică și furnizează direcția DOM. Un `dir` explicit poate suprascrie atributul nativ; folosiți furnizorul pentru a schimba plasarea logică a laturii.
 
@@ -206,7 +206,7 @@ export const AnchoredHelp = () => {
 
 Escape închide fereastra pop-up și restabilește focalizarea pe declanșatorul său. Interacțiunea din exterior o închide implicit. `Popup.initialFocus` și `Popup.finalFocus` acceptă țintele de focalizare și callback-urile upstream. `Root.modal` păstrează modurile implicit nemodal, modal și de blocare a focalizării din Base UI pentru utilizare independentă.
 
-## Destinațiile portalului și tema
+## Destinațiile portalului și tema {#portal-destinations-and-theme}
 
 Setați `container` și `keepMounted` în `Portal`:
 
@@ -218,7 +218,7 @@ Setați `container` și `keepMounted` în `Portal`:
 
 Destinația implicită cu scop delimitat își păstrează tokenurile CSS și schema de culori. O destinație explicită moștenește CSS-ul din scopul său DOM efectiv. Plasați-o în scopul temei intenționate sau furnizați acolo stilurile temei. Țintele ShadowRoot au nevoie de CSS-ul bibliotecii și de stilurile temei în acel arbore shadow. Contextul temei React și direcția de text furnizată rămân disponibile în portaluri. Acest API nu extinde destinațiile de portal permise ale rendererului.
 
-## Declanșatoare și payload-uri detașate
+## Declanșatoare și payload-uri detașate {#detached-triggers-and-payloads}
 
 `Popover.createHandle\<TPayload>()` conectează declanșatoarele detașate la o rădăcină și expune `open(triggerId)`, `close()` și `isOpen`. `Popover.Handle` este constructorul de handle upstream instalat. Funcția render a rădăcinii primește payload-ul activ. Apelați acțiunile imperative din gestionarele de evenimente sau efecte.
 
@@ -253,13 +253,13 @@ export const OwnerHelp = () => {
 
 `onOpenChange` păstrează `reason`, `event`, `trigger`, `cancel()` și `preventUnmountOnClose()`. Rădăcinile controlate păstrează `triggerId`; rădăcinile necontrolate păstrează `defaultTriggerId`. `actionsRef` expune acțiunile upstream de închidere/demontare.
 
-## Migrare
+## Migrare {#migration}
 
 Mutați `container` și `keepMounted` din Popup în Portal. Mutați proprietățile de plasare, ancoră și coliziune în Positioner. Înlocuiți `Popup.arrow` cu un copil explicit `Popover.Arrow`. Proprietățile native, gestionarele, proprietățile de focalizare și ref-ul Popup continuă să vizeze elementul de conținut. Dropdown.Content își păstrează asamblarea convenabilă existentă.
 
 În componentele front-end, folosiți compunerea nemodală în cadrul politicii existente pentru portaluri cu scop delimitat. Popoverele/dialogurile native ale browserului și modalitatea directă deținută de aplicație sunt interzise; folosiți API-ul de dialog al gazdei SDK pentru dialoguri. Lucrul privind capabilitățile rendererului pentru portal, geometrie, derulare și închidere rămâne separat de acest API primitiv.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile de componente publice. Atributele native, inclusiv numele accesibile și gestionarii de evenimente, sunt acceptate și pe părțile care redau elemente.
 

@@ -1,8 +1,9 @@
 import { t } from '@lingui/core/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  type ValidationRuleErrorCode,
-  type ValidationRuleErrorParams,
+  type ExpressionErrorCode,
+  type ExpressionErrorParams,
 } from 'twenty-shared/types';
 
 export const getValidationRuleErrorMessage = ({
@@ -10,11 +11,14 @@ export const getValidationRuleErrorMessage = ({
   errorParams,
   errorMessage,
 }: {
-  errorCode?: ValidationRuleErrorCode;
-  errorParams?: ValidationRuleErrorParams;
+  errorCode?: ExpressionErrorCode;
+  errorParams?: ExpressionErrorParams;
   errorMessage: string;
 }): string => {
+  const argumentCount = errorParams?.argumentCount ?? 0;
   const fieldName = errorParams?.fieldName ?? '';
+  const functionName = errorParams?.functionName ?? '';
+  const minimumArgumentCount = errorParams?.minimumArgumentCount ?? 0;
   const maxLength = errorParams?.maxLength ?? 0;
   const path = errorParams?.path ?? '';
   const relationFieldName = errorParams?.relationFieldName ?? '';
@@ -34,6 +38,10 @@ export const getValidationRuleErrorMessage = ({
       return t`Bracket access is not supported, use dot access instead`;
     case 'SPACED_MEMBER_DOT':
       return t`Write ${path} without spaces around the dot`;
+    case 'WRONG_ARGUMENT_COUNT':
+      return errorParams?.maximumArgumentCount === minimumArgumentCount
+        ? t`${functionName} takes ${minimumArgumentCount} argument(s), but got ${argumentCount}`
+        : t`${functionName} takes at least ${minimumArgumentCount} argument(s), but got ${argumentCount}`;
     case 'NOT_A_VALUE':
       return t`"${path}" is not a value`;
     case 'UNKNOWN_FIELD':
@@ -50,6 +58,30 @@ export const getValidationRuleErrorMessage = ({
       return t`"${path}" goes more than one relation deep`;
     case 'PREVIOUS_VALUE_OF_RELATION':
       return t`"${path}" reads a relation, but previous values only cover this record's own fields`;
+    case 'PREVIOUS_VALUE_IN_FORMULA':
+      return t`"${path}" reads a previous value, which a formula cannot use`;
+    case 'AGGREGATE_NOT_ALLOWED':
+      return t`${functionName}() reads related records, which only a formula can do`;
+    case 'INVALID_AGGREGATE_ARGUMENT':
+      return isNonEmptyString(relationFieldName)
+        ? t`The condition of ${functionName}() cannot read "${relationFieldName}"`
+        : t`${functionName}() needs a relation, for example count(tasks) or sum(deals.amount)`;
+    case 'NESTED_AGGREGATE':
+      return t`${functionName}() cannot contain another aggregate`;
+    case 'NOT_SUPPORTED_IN_STORED_FORMULA':
+      return t`A stored formula cannot read "${path}". Read it from a live formula instead.`;
+    case 'UPDATED_AT_IN_STORED_FORMULA':
+      return t`A stored formula cannot read "${path}"`;
+    case 'RELATED_RECORD_IN_WRITE_TIME_FORMULA':
+      return t`A formula computed on save reads only its own record, and "${fieldName}" is a relation. Compute it in the background instead.`;
+    case 'BACKGROUND_FORMULA_IN_WRITE_TIME_FORMULA':
+      return t`A formula computed on save cannot read "${fieldName}", which is computed in the background. Compute it in the background too.`;
+    case 'AGGREGATE_IN_LIVE_FORMULA':
+      return t`A formula that aggregates related records must be stored`;
+    case 'TO_MANY_RELATION_OUTSIDE_AGGREGATE':
+      return t`"${fieldName}" has many records: read it inside an aggregate, such as count() or sum()`;
+    case 'COMPOSITE_FIELD_WITHOUT_PART':
+      return t`"${path}" has several parts: read one of them, such as ${path}.${subfieldName}`;
     case 'NON_BOOLEAN_RESULT':
       return t`Expression did not return true or false`;
     case 'INCOMPLETE_EXPRESSION':

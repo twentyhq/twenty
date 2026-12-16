@@ -1,6 +1,6 @@
 import { GettingStartedKeepPlanButton } from '@/getting-started/components/GettingStartedKeepPlanButton';
 import { GettingStartedPageContent } from '@/getting-started/components/GettingStartedPageContent';
-import { GettingStartedSnoozeMenu } from '@/getting-started/components/GettingStartedSnoozeMenu';
+import { GettingStartedSnoozeAndHideButtons } from '@/getting-started/components/GettingStartedSnoozeAndHideButtons';
 import { useGettingStartedTrial } from '@/getting-started/hooks/useGettingStartedTrial';
 import { useIsGettingStartedEnabled } from '@/getting-started/hooks/useIsGettingStartedEnabled';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
@@ -33,7 +33,7 @@ export const GettingStartedPage = () => {
             actionButton={
               <>
                 {canKeepPlan && <GettingStartedKeepPlanButton size="sm" />}
-                <GettingStartedSnoozeMenu />
+                <GettingStartedSnoozeAndHideButtons />
               </>
             }
           />

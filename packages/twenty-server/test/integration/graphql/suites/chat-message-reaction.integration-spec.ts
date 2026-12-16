@@ -8,13 +8,13 @@ import {
 } from 'twenty-shared/types';
 
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 
-import { type AgentChatMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-message-reaction.service';
-import { type AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
+import { type InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -80,8 +80,8 @@ const findMessageReactionsWithAgents = (threadId: string, messageId: string) =>
   findMessageReactions(threadId, messageId, CHAT_MESSAGES_WITH_AGENTS);
 
 const getReactionService = () =>
-  getAppProviderByClassName<AgentChatMessageReactionService>(
-    'AgentChatMessageReactionService',
+  getAppProviderByClassName<InboxMessageReactionService>(
+    'InboxMessageReactionService',
   );
 
 const insertMessage = async ({
@@ -94,7 +94,7 @@ const insertMessage = async ({
   const messageId = randomUUID();
 
   await global.testDataSource.query(
-    `INSERT INTO ${SCHEMA}."agentMessage" (id, "threadId", role, status, "senderWorkspaceMemberId", "processedAt")
+    `INSERT INTO ${SCHEMA}."inboxMessage" (id, "threadId", role, status, "senderWorkspaceMemberId", "processedAt")
      VALUES ($1, $2, $3, 'sent', $4, now())`,
     [messageId, threadId, role, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
   );
@@ -105,7 +105,7 @@ const insertMessage = async ({
 const readThreadActivity = async (threadId: string) => {
   const [row]: { lastActivityAt: Date; updatedAt: Date }[] =
     await global.testDataSource.query(
-      `SELECT "lastActivityAt", "updatedAt" FROM ${SCHEMA}."agentChatThread" WHERE id = $1`,
+      `SELECT "lastActivityAt", "updatedAt" FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
       [threadId],
     );
 
@@ -123,7 +123,7 @@ const setShareWithJony = async (threadId: string, enabled: boolean) => {
     share: {
       objectMetadataId:
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ]!.id,
       recordId: threadId,
       principalId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
@@ -144,8 +144,8 @@ describe('Chat message reactions through the authenticated API', () => {
     threadId = randomUUID();
     isSharedWithJony = false;
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).createThread({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -161,13 +161,13 @@ describe('Chat message reactions through the authenticated API', () => {
     if (isSharedWithJony) {
       await setShareWithJony(threadId, false);
     }
-    await destroyAgentChatThread({ threadId });
+    await destroyInboxThread({ threadId });
   });
 
   const spyOnPublishedReactions = () => {
     const publishSpy = jest.spyOn(
-      getAppProviderByClassName<AgentChatEventPublisherService>(
-        'AgentChatEventPublisherService',
+      getAppProviderByClassName<InboxEventPublisherService>(
+        'InboxEventPublisherService',
       ),
       'publish',
     );
@@ -390,7 +390,7 @@ describe('Chat message reactions through the authenticated API', () => {
 
     const [{ reactionCount }]: { reactionCount: number }[] =
       await global.testDataSource.query(
-        `SELECT COUNT(*)::int AS "reactionCount" FROM ${SCHEMA}."agentMessageReaction"
+        `SELECT COUNT(*)::int AS "reactionCount" FROM ${SCHEMA}."inboxMessageReaction"
          WHERE "messageId" = $1 AND "deletedAt" IS NULL`,
         [messageId],
       );

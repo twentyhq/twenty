@@ -1,8 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { createHash } from 'crypto';
-import { basename, dirname, join } from 'path';
+import { basename, dirname, extname, join } from 'path';
 import { type Readable } from 'stream';
 import { v4 } from 'uuid';
 
@@ -10,6 +10,8 @@ import { FileFolder } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   type FindOptionsWhere,
+  IsNull,
+  LessThan,
   Like,
   type QueryRunner,
   type UpdateResult,
@@ -36,6 +38,7 @@ import { validateFolderPath } from 'src/engine/core-modules/file-storage/utils/v
 import { validateStoragePathIsWithinWorkspaceOrThrow } from 'src/engine/core-modules/file-storage/utils/validate-storage-path-is-within-workspace-or-throw.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FILE_CONTENT_SNIFF_BYTE_COUNT } from 'src/engine/core-modules/file/file-upload/constants/file-content-sniff.constant';
+import { buildPendingUploadResourcePath } from 'src/engine/core-modules/file/file-upload/utils/build-pending-upload-resource-path.util';
 import { FileSettings } from 'src/engine/core-modules/file/types/file-settings.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { extractFileInfoOrThrow } from 'src/engine/core-modules/file/utils/extract-file-info-or-throw.utils';
@@ -58,6 +61,8 @@ export type ResourceIdentifier = {
 
 @Injectable()
 export class FileStorageService {
+  private readonly logger = new Logger(FileStorageService.name);
+
   constructor(
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     @InjectWorkspaceScopedRepository(FileEntity)
@@ -204,26 +209,17 @@ export class FileStorageService {
     filePath: string;
     applicationId: string;
   }): Promise<Pick<FileEntity, 'mimeType' | 'size' | 'settings'>> {
-    const metadata = await this.getFileMetadata(resourceIdentifier);
+    const storedFileInfo = await this.readStoredFileInfo(resourceIdentifier);
 
-    if (!isDefined(metadata)) {
+    if (!isDefined(storedFileInfo)) {
       throw new FileStorageException(
         `File not found at path "${filePath}"`,
         FileStorageExceptionCode.FILE_NOT_FOUND,
       );
     }
 
-    const { mimeType } = await extractFileInfoOrThrow({
-      file: await this.readFilePrefix({
-        ...resourceIdentifier,
-        byteCount: FILE_CONTENT_SNIFF_BYTE_COUNT,
-      }),
-      filename: resourceIdentifier.resourcePath,
-    });
-
     const fileRow = {
-      mimeType,
-      size: metadata.size,
+      ...storedFileInfo,
       settings: { isTemporaryFile: false, toDelete: false },
     };
 
@@ -245,11 +241,31 @@ export class FileStorageService {
       await this.applyStorageStockDelta({
         workspaceId: resourceIdentifier.workspaceId,
         applicationId,
-        delta: { [UsageUnit.BYTE]: metadata.size, [UsageUnit.FILE]: 1 },
+        delta: { [UsageUnit.BYTE]: fileRow.size, [UsageUnit.FILE]: 1 },
       });
     }
 
     return fileRow;
+  }
+
+  private async readStoredFileInfo(
+    resourceIdentifier: ResourceIdentifier,
+  ): Promise<Pick<FileEntity, 'mimeType' | 'size'> | null> {
+    const metadata = await this.getFileMetadata(resourceIdentifier);
+
+    if (!isDefined(metadata)) {
+      return null;
+    }
+
+    const { mimeType } = await extractFileInfoOrThrow({
+      file: await this.readFilePrefix({
+        ...resourceIdentifier,
+        byteCount: FILE_CONTENT_SNIFF_BYTE_COUNT,
+      }),
+      filename: resourceIdentifier.resourcePath,
+    });
+
+    return { mimeType, size: metadata.size };
   }
 
   private async applyStorageStockDelta({
@@ -392,7 +408,7 @@ export class FileStorageService {
     if (!validationResult.isValid) {
       throw new FileStorageException(
         validationResult.error,
-        FileStorageExceptionCode.ACCESS_DENIED,
+        FileStorageExceptionCode.INVALID_FILE_PATH,
       );
     }
 
@@ -648,6 +664,7 @@ export class FileStorageService {
         settings,
         status: FILE_STATUS.PENDING,
         contentSha256: null,
+        updatedAt: () => 'now()',
       },
       ['path', 'workspaceId', 'applicationId'],
     );
@@ -751,6 +768,66 @@ export class FileStorageService {
     );
   }
 
+  async restoreRestagedFile({
+    file,
+    resourceIdentifier,
+    staleThreshold,
+  }: {
+    file: Pick<FileEntity, 'id' | 'path' | 'applicationId' | 'size'>;
+    resourceIdentifier: ResourceIdentifier;
+    staleThreshold: Date;
+  }): Promise<boolean> {
+    return this.cacheLockService.withLock(
+      async () => {
+        const storedFileInfo =
+          await this.readStoredFileInfo(resourceIdentifier);
+
+        if (!isDefined(storedFileInfo)) {
+          return false;
+        }
+
+        const { affected } = await this.fileRepository.update(
+          resourceIdentifier.workspaceId,
+          {
+            id: file.id,
+            status: FILE_STATUS.PENDING,
+            updatedAt: LessThan(staleThreshold),
+          },
+          { status: FILE_STATUS.UPLOADED, ...storedFileInfo },
+        );
+
+        if (affected === 0) {
+          return true;
+        }
+
+        const sizeDelta = storedFileInfo.size - Number(file.size);
+
+        if (sizeDelta !== 0) {
+          await this.applyStorageStockDelta({
+            workspaceId: resourceIdentifier.workspaceId,
+            applicationId: file.applicationId,
+            delta: { [UsageUnit.BYTE]: sizeDelta },
+          });
+        }
+
+        await this.deleteFileObject({
+          ...resourceIdentifier,
+          resourcePath: buildPendingUploadResourcePath({
+            fileId: file.id,
+            resourcePath: resourceIdentifier.resourcePath,
+          }),
+        });
+
+        return true;
+      },
+      buildFileWriteLockKey({
+        workspaceId: resourceIdentifier.workspaceId,
+        applicationId: file.applicationId,
+        filePath: file.path,
+      }),
+    );
+  }
+
   private async markFileUploaded({
     workspaceId,
     applicationId,
@@ -810,6 +887,41 @@ export class FileStorageService {
       this.validateAndBuildFileStoragePathOrThrow(params);
 
     return driver.getFileMetadata({ filePath: onStorageFilePath });
+  }
+
+  // shortcut: runs outside the write lock, so an upload of the same path completing meanwhile can keep this one's checksum; take the lock if that shows up.
+  async saveContentSha256({
+    workspaceId,
+    fileId,
+    resourceIdentifier,
+  }: {
+    workspaceId: string;
+    fileId: string;
+    resourceIdentifier: ResourceIdentifier;
+  }): Promise<void> {
+    const driver = this.fileStorageDriverFactory.getCurrentDriver();
+    const { onStorageFilePath } =
+      this.validateAndBuildFileStoragePathOrThrow(resourceIdentifier);
+
+    try {
+      const contentSha256 = await driver.getContentSha256({
+        filePath: onStorageFilePath,
+      });
+
+      if (!isDefined(contentSha256)) {
+        return;
+      }
+
+      await this.fileRepository.update(
+        workspaceId,
+        { id: fileId, status: FILE_STATUS.UPLOADED, contentSha256: IsNull() },
+        { contentSha256 },
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Could not save the content checksum of ${resourceIdentifier.resourcePath}: ${error.message}`,
+      );
+    }
   }
 
   async getPresignedUploadUrl(
@@ -1044,7 +1156,63 @@ export class FileStorageService {
     await driver.delete({ folderPath: workspaceId });
   }
 
-  async copyFile({
+  async copyFileToFolder({
+    file,
+    workspaceId,
+    to: { fileFolder, folderPath = '', applicationId },
+    settings,
+    shouldAssertStorageStock,
+  }: {
+    file: Pick<FileEntity, 'applicationId' | 'path' | 'mimeType' | 'size'>;
+    workspaceId: string;
+    to: {
+      fileFolder: FileFolder;
+      folderPath?: string;
+      applicationId: string;
+    };
+    settings: FileSettings;
+    shouldAssertStorageStock?: boolean;
+  }): Promise<FileEntity> {
+    const [
+      sourceApplicationUniversalIdentifier,
+      destinationApplicationUniversalIdentifier,
+    ] = await Promise.all([
+      this.resolveApplicationUniversalIdentifierOrThrow({
+        applicationId: file.applicationId,
+        workspaceId,
+      }),
+      this.resolveApplicationUniversalIdentifierOrThrow({
+        applicationId,
+        workspaceId,
+      }),
+    ]);
+
+    const copiedFileId = v4();
+
+    return this.copyFile({
+      from: {
+        workspaceId,
+        applicationUniversalIdentifier: sourceApplicationUniversalIdentifier,
+        fileFolder: file.path.split('/')[0] as FileFolder,
+        resourcePath: removeFileFolderFromFileEntityPath(file.path),
+      },
+      to: {
+        workspaceId,
+        applicationUniversalIdentifier:
+          destinationApplicationUniversalIdentifier,
+        fileFolder,
+        resourcePath: join(folderPath, `${copiedFileId}${extname(file.path)}`),
+      },
+      fileId: copiedFileId,
+      applicationId,
+      mimeType: file.mimeType,
+      size: file.size,
+      settings,
+      shouldAssertStorageStock,
+    });
+  }
+
+  private async copyFile({
     from,
     to,
     applicationId,

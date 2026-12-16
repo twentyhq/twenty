@@ -144,6 +144,12 @@ export class ClientAiEvaluationModelConfig {
 
   @Field(() => Boolean, { nullable: true })
   isDeprecated?: boolean;
+
+  @Field(() => String, { nullable: true })
+  dataResidency?: string;
+
+  @Field(() => Boolean, { nullable: true })
+  zeroDataRetention?: boolean;
 }
 
 @ObjectType()
@@ -437,9 +443,6 @@ export class ClientConfig {
 
   @Field(() => String, { nullable: true })
   calendarBookingPageId?: string;
-
-  @Field(() => Boolean)
-  isBookCallOnboardingStepEnabled: boolean;
 
   @Field(() => Boolean)
   isCompanyEnrichmentEnabled: boolean;

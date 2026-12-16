@@ -2,8 +2,13 @@ import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-th
 import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
 import { getMcpToolCatalog } from 'test/integration/graphql/suites/application-role-intersection/utils/get-mcp-tool-catalog.util';
+import {
+  grantRoleWideAccessToChannelObjects,
+  revokeRoleWideAccessToChannelObjects,
+} from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 import { ToolCategory } from 'twenty-shared/ai';
+import { WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_LABEL } from 'src/engine/core-modules/application/constants/workspace-custom-application-granted-role.constant';
 
 const ROLE_TOOL_NAMES = [
   'list_roles',
@@ -11,8 +16,10 @@ const ROLE_TOOL_NAMES = [
   'update_role',
   'delete_role',
   'assign_role_to_workspace_member',
-  'upsert_object_permissions',
-  'upsert_row_level_permission_rules',
+  'set_object_permissions',
+  'upsert_field_permissions',
+  'set_permission_flags',
+  'set_row_level_permission_rules',
 ];
 
 const ROLE_LABEL = 'MCP role tools integration role';
@@ -32,6 +39,10 @@ const listRolesThroughMcp = async (): Promise<RoleSummary[]> => {
 };
 
 describe('MCP role tools (integration)', () => {
+  beforeAll(async () => {
+    await grantRoleWideAccessToChannelObjects();
+  });
+
   afterAll(async () => {
     const leakedRoles = (await listRolesThroughMcp()).filter(({ label }) =>
       label.startsWith(ROLE_LABEL),
@@ -40,9 +51,10 @@ describe('MCP role tools (integration)', () => {
     for (const { id } of leakedRoles) {
       await executeToolThroughMcp({
         toolName: 'delete_role',
-        toolArguments: { roleId: id },
+        toolArguments: { id },
       });
     }
+    await revokeRoleWideAccessToChannelObjects();
   });
 
   it('should describe the role tools to the model', async () => {
@@ -90,9 +102,7 @@ describe('MCP role tools (integration)', () => {
     jestExpectToBeDefined(roleId);
     expect((await listRolesThroughMcp()).map(({ id }) => id)).toContain(roleId);
 
-    const companyObjectMetadataId = await findObjectMetadataIdByName('company');
-    const companyReadOnlyPermission = {
-      objectMetadataId: companyObjectMetadataId,
+    const readOnlyFlags = {
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
       canSoftDeleteObjectRecords: false,
@@ -100,19 +110,87 @@ describe('MCP role tools (integration)', () => {
     };
 
     const restricted = await executeToolThroughMcp({
-      toolName: 'upsert_object_permissions',
-      toolArguments: { roleId, objectPermissions: [companyReadOnlyPermission] },
+      toolName: 'set_object_permissions',
+      toolArguments: {
+        roleId,
+        objectPermissions: [{ objectName: 'company', ...readOnlyFlags }],
+      },
     });
 
     expect(restricted).toMatchObject({
       success: true,
       message: 'Object permissions updated',
-      result: { roleId, objectPermissions: [companyReadOnlyPermission] },
+      result: {
+        roleId,
+        objectPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            ...readOnlyFlags,
+          },
+        ],
+      },
     });
+
+    const flagsSetUnderOldName = await executeToolThroughMcp({
+      toolName: 'upsert_permission_flags',
+      toolArguments: { roleId, permissionFlagKeys: ['WORKFLOWS'] },
+    });
+
+    expect(flagsSetUnderOldName).toMatchObject({
+      success: true,
+      result: { roleId, permissionFlags: ['WORKFLOWS'] },
+    });
+
+    const fieldRestricted = await executeToolThroughMcp({
+      toolName: 'upsert_field_permissions',
+      toolArguments: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectName: 'company',
+            fieldName: 'employees',
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
+    expect(fieldRestricted).toMatchObject({
+      success: true,
+      result: {
+        roleId,
+        fieldPermissions: [
+          {
+            objectMetadataId: await findObjectMetadataIdByName('company'),
+            fieldMetadataId: expect.any(String),
+            canReadFieldValue: false,
+          },
+        ],
+      },
+    });
+
+    expect(
+      await executeToolThroughMcp({
+        toolName: 'set_object_permissions',
+        toolArguments: { roleId, objectPermissions: [] },
+      }),
+    ).toMatchObject({
+      success: true,
+      result: { roleId, objectPermissions: [] },
+    });
+
+    const rolesAfterClearing = await executeToolThroughMcp<{
+      roles: (RoleSummary & { objectPermissions: unknown[] })[];
+    }>({ toolName: 'list_roles', toolArguments: {} });
+
+    expect(
+      rolesAfterClearing.result?.roles.find(({ id }) => id === roleId)
+        ?.objectPermissions,
+    ).toEqual([]);
 
     const renamed = await executeToolThroughMcp<RoleSummary>({
       toolName: 'update_role',
-      toolArguments: { roleId, update: { label: RENAMED_ROLE_LABEL } },
+      toolArguments: { id: roleId, label: RENAMED_ROLE_LABEL },
     });
 
     expect(renamed).toMatchObject({
@@ -123,7 +201,7 @@ describe('MCP role tools (integration)', () => {
 
     const deleted = await executeToolThroughMcp({
       toolName: 'delete_role',
-      toolArguments: { roleId },
+      toolArguments: { id: roleId },
     });
 
     expect(deleted).toEqual({
@@ -137,17 +215,17 @@ describe('MCP role tools (integration)', () => {
   });
 
   it('should refuse row-level rules on a non-editable role', async () => {
-    const adminRole = (await listRolesThroughMcp()).find(
-      ({ label }) => label === 'Admin',
+    const nonEditableRole = (await listRolesThroughMcp()).find(
+      ({ label }) => label === WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_LABEL,
     );
 
-    jestExpectToBeDefined(adminRole);
+    jestExpectToBeDefined(nonEditableRole);
 
     const refused = await executeToolThroughMcp({
-      toolName: 'upsert_row_level_permission_rules',
+      toolName: 'set_row_level_permission_rules',
       toolArguments: {
-        roleId: adminRole.id,
-        objectMetadataId: await findObjectMetadataIdByName('company'),
+        roleId: nonEditableRole.id,
+        objectName: 'company',
         rules: [{ predicateGroups: [{ logicalOperator: 'AND' }] }],
       },
     });
@@ -159,7 +237,7 @@ describe('MCP role tools (integration)', () => {
 
     const rolesWithRules = await executeToolThroughMcp<{
       roles: (RoleSummary & {
-        rowLevelPermissionPredicateGroups: unknown[];
+        rowLevelPermissionRules: unknown[];
       })[];
     }>({
       toolName: 'list_roles',
@@ -167,8 +245,8 @@ describe('MCP role tools (integration)', () => {
     });
 
     expect(
-      rolesWithRules.result?.roles.find(({ id }) => id === adminRole.id)
-        ?.rowLevelPermissionPredicateGroups,
+      rolesWithRules.result?.roles.find(({ id }) => id === nonEditableRole.id)
+        ?.rowLevelPermissionRules,
     ).toEqual([]);
   });
 
@@ -182,6 +260,23 @@ describe('MCP role tools (integration)', () => {
       expect(Object.keys(catalog)).not.toContain(ToolCategory.ROLE);
     });
 
+    it('should tell the model which permission the role tools need', async () => {
+      const result = await callMcpTool({
+        toolName: 'learn_tools',
+        toolArguments: { toolNames: ROLE_TOOL_NAMES },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(JSON.parse(result.content[0].text)).toMatchObject({
+        tools: [],
+        notFound: [],
+        permissionDenied: ROLE_TOOL_NAMES.map((name) => ({
+          name,
+          missingPermission: 'the "Roles" permission',
+        })),
+      });
+    });
+
     it.each(ROLE_TOOL_NAMES)('should refuse %s', async (toolName) => {
       const result = await callMcpTool({
         toolName: 'execute_tool',
@@ -192,7 +287,7 @@ describe('MCP role tools (integration)', () => {
       expect(result.isError).toBe(true);
       expect(JSON.parse(result.content[0].text)).toMatchObject({
         success: false,
-        message: `Tool "${toolName}" not found`,
+        message: `Tool "${toolName}" needs the "Roles" permission`,
       });
     });
   });

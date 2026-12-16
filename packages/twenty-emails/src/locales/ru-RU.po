@@ -246,8 +246,8 @@ msgstr "Пароль обновлен"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Активируйте его заново в течение следующих {remainingDays} {dayOrDays}, и вы продолжите работать ровно с того места, где остановились: все записи, представления и настройки останутся на своих местах."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Активируйте его снова в течение {remainingDays, plural, one {следующего # дня} few {следующих # дней} many {следующих # дней} other {следующих # дня}}, и вы продолжите работу ровно с того места, где остановились: все записи, представления и настройки останутся там, где вы их оставили."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

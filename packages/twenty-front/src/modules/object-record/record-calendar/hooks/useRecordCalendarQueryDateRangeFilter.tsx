@@ -10,6 +10,8 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useRecordIndexScopeFilter } from '@/object-record/record-index/hooks/useRecordIndexScopeFilter';
+import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import { type Temporal } from 'temporal-polyfill';
 import {
   combineFilters,
@@ -53,12 +55,18 @@ export const useRecordCalendarQueryDateRangeFilter = (
     anyFieldFilterValueComponentState,
     viewBarInstanceId,
   );
+  const currentViewPresetFilterAsRecordGqlOperationFilter =
+    useCurrentViewPresetFilterAsRecordGqlOperationFilter();
+  const scopeFilter = useRecordIndexScopeFilter();
   const calendarFieldMetadataItem = objectMetadataItem.fields.find(
     (field) => field.id === recordIndexCalendarFieldMetadataId,
   );
 
   if (!isDefined(calendarFieldMetadataItem)) {
-    return { dateRangeFilter: {} };
+    return {
+      dateRangeFilter: {},
+      dateRangeFilterWithoutViewPresetFilter: {},
+    };
   }
 
   const nextDay = lastDay.add({ days: 1 });
@@ -90,12 +98,19 @@ export const useRecordCalendarQueryDateRangeFilter = (
       filterValue: anyFieldFilterValue,
     });
 
+  const dateRangeFilterWithoutViewPresetFilter = combineFilters([
+    dateRangeFilterAfter,
+    dateRangeFilterBefore,
+    viewFilter,
+    anyFieldFilter,
+    scopeFilter,
+  ]);
+
   return {
     dateRangeFilter: combineFilters([
-      dateRangeFilterAfter,
-      dateRangeFilterBefore,
-      viewFilter,
-      anyFieldFilter,
+      dateRangeFilterWithoutViewPresetFilter,
+      currentViewPresetFilterAsRecordGqlOperationFilter,
     ]),
+    dateRangeFilterWithoutViewPresetFilter,
   };
 };

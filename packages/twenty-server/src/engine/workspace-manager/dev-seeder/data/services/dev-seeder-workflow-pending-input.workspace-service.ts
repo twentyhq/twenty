@@ -9,7 +9,6 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { StepStatus, WorkflowActionType } from 'twenty-shared/workflow';
 import { v5 } from 'uuid';
 
-import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import {
   WorkflowVersionEntity,
   WorkflowVersionStatus,
@@ -17,8 +16,8 @@ import {
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import {
@@ -170,13 +169,12 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
     private readonly agentRunConversationService: AgentRunConversationService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly conversationWriterService: AgentConversationWriterService,
-    private readonly threadService: AgentChatThreadService,
+    private readonly threadService: InboxThreadService,
     private readonly agentService: AgentService,
     @InjectWorkspaceScopedRepository(WorkflowEntity)
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
     @InjectWorkspaceScopedRepository(WorkflowVersionEntity)
     private readonly coreWorkflowVersionRepository: WorkspaceScopedRepository<WorkflowVersionEntity>,
-    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
   async seed({
@@ -197,7 +195,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         responseFormat: { type: 'text' },
       },
       workspaceId,
-      userWorkspaceId: undefined,
+      authContext: undefined,
     });
 
     for (const agentWorkflow of AGENT_WORKFLOWS_TO_SEED) {
@@ -286,18 +284,12 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
             throw error;
           });
 
-          const { userWorkspaceId } =
-            await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
-              workspaceId,
-              workspaceMemberId:
-                INITIATORS[agentWorkflow.initiator].workspaceMemberId,
-            });
-
           const openedTurn = await this.agentRunConversationService.openTurn({
             workspaceId,
             threadId,
             agentId: agent.id,
-            senderUserWorkspaceId: userWorkspaceId,
+            senderWorkspaceMemberId:
+              INITIATORS[agentWorkflow.initiator].workspaceMemberId,
             senderApplicationId: null,
             messages: [{ role: 'user', content: agentWorkflow.runPrompt }],
             createdBy:
@@ -333,9 +325,9 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
             workspaceId,
             threadId,
             turnId,
-            role: AgentMessageRole.ASSISTANT,
+            role: InboxMessageRole.ASSISTANT,
             agentId: agent.id,
-            senderUserWorkspaceId: null,
+            senderWorkspaceMemberId: null,
             isAwaitingAnswer: true,
             parts: mapAiStepsToUIMessageParts([{ content }]),
           });

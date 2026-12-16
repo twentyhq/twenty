@@ -25,7 +25,8 @@ export const FieldWidgetEditAction = () => {
   return (
     <WidgetCardHeaderHoverReveal>
       <LightIconButton
-        emphasis="standard"
+        emphasis="subtle"
+        size="sm"
         onClick={handleClick}
         aria-label={t`Edit field`}
       >

@@ -19,6 +19,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { useCheckCustomDomainValidRecords } from '@/settings/domains/hooks/useCheckCustomDomainValidRecords';
+import { SETTINGS_GENERAL_PAGE } from '@/settings/workspace/constants/SettingsGeneralPage';
 
 const StyledDomainFormWrapper = styled.div`
   display: flex;
@@ -58,7 +59,7 @@ export const SettingsCustomDomain = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: <Trans>General</Trans>,
+          children: t(SETTINGS_GENERAL_PAGE.label),
           href: getSettingsPath(SettingsPath.General),
         },
         { children: <Trans>Custom Domain</Trans> },

@@ -14,10 +14,9 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
 import { AiChatFrontComponentToolPreview } from '@/ai-chat/tool-calls/components/AiChatFrontComponentToolPreview';
-import { AI_CHAT_REFETCH_MESSAGES_EVENT_NAME } from '@/ai-chat/constants/AiChatRefetchMessagesEventName';
-import { aiChatMessagesFamilyState } from '@/ai-chat/states/aiChatMessagesFamilyState';
+import { aiChatThreadFetchedMessagesFamilyState } from '@/ai-chat/states/server/aiChatThreadFetchedMessagesFamilyState';
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { REST_API_BASE_URL } from '@/apollo/constants/RestApiBaseUrl';
-import { dispatchBrowserEvent } from '@/browser-event/utils/dispatchBrowserEvent';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { AiChatToolCallApprovalCard } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard';
 import {
@@ -64,7 +63,9 @@ type Story = StoryObj<typeof AiChatToolCallApprovalCard>;
 export const ComponentPreview: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText('Sample data')).toBeVisible();
+    await expect(
+      await canvas.findByText('Dashboard widget · Sample data'),
+    ).toBeVisible();
     await userEvent.click(
       await canvas.findByRole(
         'button',
@@ -78,16 +79,31 @@ export const ComponentPreview: Story = {
     await expect(
       canvas.queryByRole('textbox', { name: 'Arguments' }),
     ).not.toBeInTheDocument();
-    await expect(canvas.getByRole('button', { name: 'Approve' })).toBeEnabled();
-    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeVisible();
-    await userEvent.click(canvas.getByRole('button', { name: 'Add feedback' }));
-    await userEvent.type(
-      canvas.getByRole('textbox', { name: 'Feedback' }),
-      'Make it smaller',
-    );
+    await expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Skip' })).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: 'Count: 1' }),
     ).toBeVisible();
+  },
+};
+
+export const MetricWidget: Story = {
+  args: {
+    proposal: {
+      ...PROPOSAL,
+      summary: 'Save this open deals widget to the Workspace app',
+      arguments: { draftId: 'metric', checksum: 'a'.repeat(64) },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByText('Open deals', {}, { timeout: 30000 }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled(),
+    );
   },
 };
 
@@ -106,9 +122,9 @@ export const SupersededPreview: Story = {
       ),
     ).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Approve' }),
+      canvas.getByRole('button', { name: 'Publish' }),
     ).toBeDisabled();
-    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Skip' })).toBeEnabled();
   },
 };
 
@@ -125,37 +141,50 @@ export const UnavailablePreview: Story = {
       'Could not load preview.',
     );
     await expect(
-      canvas.getByRole('button', { name: 'Approve' }),
+      canvas.getByRole('button', { name: 'Publish' }),
     ).toBeDisabled();
-    await expect(canvas.getByRole('button', { name: 'Reject' })).toBeEnabled();
+    await expect(canvas.getByRole('button', { name: 'Skip' })).toBeEnabled();
   },
 };
 
-export const DisabledFeature: Story = {
-  beforeEach: () => seedFrontComponentPreviewWorkspace(false),
+export const ForbiddenPreview: Story = {
+  beforeEach: () => {
+    getWorker().use(
+      http.get(
+        `${REST_API_BASE_URL}/ai-front-components/drafts/:draftId`,
+        () => new HttpResponse(null, { status: 403 }),
+      ),
+    );
+  },
   play: UnavailablePreview.play,
 };
 
 export const SupersededAfterRefresh: Story = {
+  parameters: { aiChatThreadId: 'approval-preview-story' },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await canvas.findByRole('button', { name: 'Count: 0' }, { timeout: 30000 });
     await waitFor(() =>
-      expect(canvas.getByRole('button', { name: 'Approve' })).toBeEnabled(),
+      expect(canvas.getByRole('button', { name: 'Publish' })).toBeEnabled(),
     );
     getWorker().use(
       http.get(`${REST_API_BASE_URL}/ai-front-components/drafts/:draftId`, () =>
         HttpResponse.json(getFrontComponentPreviewMock('superseded')),
       ),
     );
-    dispatchBrowserEvent(AI_CHAT_REFETCH_MESSAGES_EVENT_NAME);
+    jotaiStore.set(
+      aiChatThreadFetchedMessagesFamilyState.atomFamily({
+        threadId: 'approval-preview-story',
+      }),
+      { messages: [], queuedMessages: [] },
+    );
     await expect(
       await canvas.findByText(
         'A newer revision exists. Open the latest preview to save.',
       ),
     ).toBeVisible();
     await expect(
-      canvas.getByRole('button', { name: 'Approve' }),
+      canvas.getByRole('button', { name: 'Publish' }),
     ).toBeDisabled();
   },
 };
@@ -194,7 +223,7 @@ export const PendingRequests: Story = {
         },
       ),
     );
-    const messagesAtom = aiChatMessagesFamilyState.atomFamily({
+    const messagesAtom = aiChatThreadDisplayedMessagesFamilyState.atomFamily({
       threadId: 'approval-preview-story',
     });
     const previousMessages = jotaiStore.get(messagesAtom);
@@ -235,23 +264,15 @@ export const PendingRequests: Story = {
         name: 'Component preview with sample data',
       }),
     ).toHaveLength(1);
-    await userEvent.click(canvas.getByRole('button', { name: 'Add feedback' }));
-    await userEvent.type(
-      canvas.getByRole('textbox', { name: 'Feedback' }),
-      'Keep this feedback',
-    );
     await userEvent.click(canvas.getByRole('button', { name: 'Next request' }));
-    await canvas.findByText('Record page widget');
+    await canvas.findByText('Record page widget · Sample data');
     await expect(requestedDraftIds).toEqual(['current', 'record-page']);
-    await expect(canvas.getAllByText('Sample data')).toHaveLength(1);
+    await expect(canvas.getAllByText(/Sample data/)).toHaveLength(1);
     await userEvent.click(
       canvas.getByRole('button', { name: 'Previous request' }),
     );
     await waitFor(() =>
       expect(requestedDraftIds).toEqual(['current', 'record-page', 'current']),
-    );
-    await expect(canvas.getByRole('textbox', { name: 'Feedback' })).toHaveValue(
-      'Keep this feedback',
     );
     await canvas.findByRole('button', { name: 'Count: 0' }, { timeout: 30000 });
   },

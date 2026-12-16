@@ -5,6 +5,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { AiAgentModule } from 'src/engine/metadata-modules/ai/ai-agent/ai-agent.module';
 import { AiAgentRunsModule } from 'src/engine/metadata-modules/ai/ai-agent-runs/ai-agent-runs.module';
 import { AiChatModule } from 'src/engine/metadata-modules/ai/ai-chat/ai-chat.module';
+import { AiSettingsFormModule } from 'src/engine/metadata-modules/ai/ai-settings-form/ai-settings-form.module';
 import { AiFrontComponentModule } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.module';
 import { AiGenerateTextModule } from 'src/engine/metadata-modules/ai/ai-generate-text/ai-generate-text.module';
 import { AiWorkspaceStatsModule } from 'src/engine/metadata-modules/ai/ai-workspace-stats/ai-workspace-stats.module';
@@ -19,6 +20,7 @@ import { FieldMetadataModule } from 'src/engine/metadata-modules/field-metadata/
 import { FlatEntityMapsGraphqlApiExceptionFilter } from 'src/engine/metadata-modules/flat-entity/filters/flat-entity-maps-graphql-api-exception.filter';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { FrontComponentModule } from 'src/engine/metadata-modules/front-component/front-component.module';
+import { EventMetadataModule } from 'src/engine/metadata-modules/event-metadata/event-metadata.module';
 import { LogicFunctionLayerModule } from 'src/engine/metadata-modules/logic-function-layer/logic-function-layer.module';
 import { LogicFunctionModule } from 'src/engine/metadata-modules/logic-function/logic-function.module';
 import { MessageChannelMetadataModule } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.module';
@@ -53,6 +55,7 @@ import { WorkspaceMetadataVersionModule } from 'src/engine/metadata-modules/work
     LogicFunctionModule,
     LogicFunctionLayerModule,
     SkillModule,
+    EventMetadataModule,
     CommandMenuItemModule,
     MetadataTranslationModule,
     NavigationMenuItemModule,
@@ -63,6 +66,7 @@ import { WorkspaceMetadataVersionModule } from 'src/engine/metadata-modules/work
     AiAgentModule,
     AiAgentRunsModule,
     AiChatModule,
+    AiSettingsFormModule,
     AiFrontComponentModule,
     AiGenerateTextModule,
     AiWorkspaceStatsModule,

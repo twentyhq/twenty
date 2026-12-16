@@ -2,6 +2,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatIndexMetadataMock } from 'src/engine/metadata-modules/flat-index-metadata/__mocks__/get-flat-index-metadata.mock';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import { type AllUniversalWorkspaceMigrationAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-action-common.type';
 import {
   WorkspaceMigrationRunnerException,
@@ -13,11 +14,13 @@ describe('WorkspaceMigrationRunnerException', () => {
     const action: AllUniversalWorkspaceMigrationAction = {
       type: 'create',
       metadataName: 'fieldMetadata',
-      flatEntity: getFlatFieldMetadataMock({
-        universalIdentifier: '20202020-6736-4337-b5c4-8b39fae325a5',
-        objectMetadataId: 'object-metadata-id',
-        type: FieldMetadataType.TEXT,
-      }),
+      flatEntities: [
+        getFlatFieldMetadataMock({
+          universalIdentifier: '20202020-6736-4337-b5c4-8b39fae325a5',
+          objectMetadataId: 'object-metadata-id',
+          type: FieldMetadataType.TEXT,
+        }),
+      ],
     };
 
     const exception = new WorkspaceMigrationRunnerException({
@@ -36,6 +39,9 @@ describe('WorkspaceMigrationRunnerException', () => {
       type: 'delete',
       metadataName: 'pageLayout',
       universalIdentifier: 'uid-page-layout',
+      flatEntity: {
+        universalIdentifier: 'uid-page-layout',
+      } as MetadataUniversalFlatEntity<'pageLayout'>,
     };
 
     const exception = new WorkspaceMigrationRunnerException({
@@ -53,12 +59,14 @@ describe('WorkspaceMigrationRunnerException', () => {
     const action: AllUniversalWorkspaceMigrationAction = {
       type: 'create',
       metadataName: 'index',
-      flatEntity: getFlatIndexMetadataMock({
-        universalIdentifier: '9e20a0f6-7a18-51c5-a422-5dc4dbd1d972',
-        objectMetadataId: 'object-metadata-id',
-        objectMetadataUniversalIdentifier: 'object-metadata-id',
-        applicationUniversalIdentifier: 'application',
-      }),
+      flatEntities: [
+        getFlatIndexMetadataMock({
+          universalIdentifier: '9e20a0f6-7a18-51c5-a422-5dc4dbd1d972',
+          objectMetadataId: 'object-metadata-id',
+          objectMetadataUniversalIdentifier: 'object-metadata-id',
+          applicationUniversalIdentifier: 'application',
+        }),
+      ],
     };
 
     const exception = new WorkspaceMigrationRunnerException({

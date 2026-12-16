@@ -24,6 +24,7 @@ import { WAIT_FOR_EVENT_ACTION } from '@/workflow/workflow-steps/workflow-action
 import { DatabaseTriggerDefaultLabel } from '@/workflow/workflow-trigger/constants/DatabaseTriggerDefaultLabel';
 import { CRON_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/CronTrigger';
 import { MANUAL_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/ManualTrigger';
+import { APP_EVENT_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/AppEventTrigger';
 import { WEBHOOK_TRIGGER } from '@/workflow/workflow-trigger/constants/triggers/WebhookTrigger';
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
@@ -166,6 +167,11 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
     label: msg`Webhook`,
   },
   {
+    type: 'APP_EVENT',
+    name: APP_EVENT_TRIGGER.defaultLabel,
+    label: msg`App event`,
+  },
+  {
     type: 'DATABASE_EVENT',
     name: DatabaseTriggerDefaultLabel.RECORD_IS_CREATED,
     label: msg`Record is created`,
@@ -184,5 +190,15 @@ export const WORKFLOW_STEP_DEFAULT_NAMES: Array<{
     type: 'DATABASE_EVENT',
     name: DatabaseTriggerDefaultLabel.RECORD_UPSERTED,
     label: msg`Record is created or updated`,
+  },
+  {
+    type: 'DATABASE_EVENT',
+    name: DatabaseTriggerDefaultLabel.RECORD_IS_DESTROYED,
+    label: msg`Record is permanently deleted`,
+  },
+  {
+    type: 'DATABASE_EVENT',
+    name: DatabaseTriggerDefaultLabel.RECORD_IS_RESTORED,
+    label: msg`Record is restored`,
   },
 ]);

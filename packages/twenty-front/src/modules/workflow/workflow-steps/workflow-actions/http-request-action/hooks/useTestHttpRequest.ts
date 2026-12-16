@@ -40,7 +40,7 @@ export const useTestHttpRequest = (actionId: string) => {
   });
   const testHttpRequest = async (
     httpRequestFormData: HttpRequestFormData,
-    variableValues: { [variablePath: string]: any },
+    variableValues: { [variablePath: string]: string },
   ) => {
     setIsTesting(true);
     const startTime = Date.now();

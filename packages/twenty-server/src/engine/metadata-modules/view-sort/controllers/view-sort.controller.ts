@@ -15,10 +15,11 @@ import {
 import { ApiPath, ViewSortDirection } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { paginateMetadataRestItems } from 'src/engine/api/rest/metadata/utils/paginate-metadata-rest-items.util';
 import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
-import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { FlatEntityMapsRestApiExceptionFilter } from 'src/engine/metadata-modules/flat-entity/filters/flat-entity-maps-rest-api-exception.filter';
 import { PermissionsRestApiExceptionFilter } from 'src/engine/permissions/utils/permissions-rest-api-exception.filter';
@@ -49,19 +50,15 @@ export class ViewSortController {
   async findMany(
     @Req() request: AuthenticatedRequest,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
     @Query('viewId') viewId?: string,
   ) {
     const items = viewId
       ? await this.viewSortService.findByViewId({
           workspaceId: workspace.id,
           viewId,
-          userWorkspaceId,
         })
       : await this.viewSortService.findByWorkspaceId({
           workspaceId: workspace.id,
-          userWorkspaceId,
         });
 
     return paginateMetadataRestItems({ items, request });
@@ -71,13 +68,10 @@ export class ViewSortController {
   async findOne(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
   ): Promise<ViewSortDTO> {
     return this.viewSortService.findByIdOrThrow({
       id,
       workspaceId: workspace.id,
-      userWorkspaceId,
     });
   }
 
@@ -86,10 +80,12 @@ export class ViewSortController {
   async create(
     @Body() input: CreateViewSortInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewSortDTO> {
     return await this.viewSortService.createOne({
       createViewSortInput: input,
       workspaceId,
+      authContext,
     });
   }
 
@@ -99,10 +95,12 @@ export class ViewSortController {
     @Param('id') id: string,
     @Body() input: { direction?: ViewSortDirection },
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewSortDTO> {
     return await this.viewSortService.updateOne({
       updateViewSortInput: { id, update: input },
       workspaceId,
+      authContext,
     });
   }
 
@@ -111,10 +109,12 @@ export class ViewSortController {
   async delete(
     @Param('id') id: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<{ success: boolean }> {
     const deletedViewSort = await this.viewSortService.deleteOne({
       deleteViewSortInput: { id },
       workspaceId,
+      authContext,
     });
 
     return { success: isDefined(deletedViewSort) };

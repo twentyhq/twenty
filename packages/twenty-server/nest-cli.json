@@ -34,7 +34,7 @@
         "outDir": "dist/assets"
       },
       {
-        "include": "engine/core-modules/logic-function/logic-function-drivers/constants/executor/index.mjs",
+        "include": "engine/core-modules/logic-function/logic-function-drivers/constants/executor/*.mjs",
         "outDir": "dist/assets"
       },
       {
@@ -92,6 +92,10 @@
       {
         "include": "engine/metadata-modules/ai/ai-front-component/constants/generated/ui-documentation.json",
         "outDir": "dist/assets"
+      },
+      {
+        "include": "engine/metadata-modules/ai/ai-front-component/constants/generated/front-component-sdk-module.json",
+        "outDir": "dist"
       }
     ]
   },

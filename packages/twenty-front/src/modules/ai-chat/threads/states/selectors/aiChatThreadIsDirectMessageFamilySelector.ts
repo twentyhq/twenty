@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
@@ -16,7 +16,7 @@ export const aiChatThreadIsDirectMessageFamilySelector =
 
         return (
           get(aiChatThreadRecordFamilySelector, threadId)?.conversationType ===
-          AgentChatThreadConversationType.DIRECT_MESSAGE
+          InboxThreadConversationType.DIRECT_MESSAGE
         );
       },
   });

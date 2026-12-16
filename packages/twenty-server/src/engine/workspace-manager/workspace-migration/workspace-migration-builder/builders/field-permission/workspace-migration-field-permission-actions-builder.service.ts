@@ -46,7 +46,7 @@ export class WorkspaceMigrationFieldPermissionActionsBuilderService extends Work
       action: {
         type: 'create',
         metadataName: 'fieldPermission',
-        flatEntity: flatFieldPermissionToValidate,
+        flatEntities: [flatFieldPermissionToValidate],
       },
     };
   }

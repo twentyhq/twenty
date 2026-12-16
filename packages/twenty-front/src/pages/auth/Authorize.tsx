@@ -9,6 +9,7 @@ import { AppPath } from 'twenty-shared/types';
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
 import { AuthorizeClientIdentityNotice } from '@/applications/components/AuthorizeClientIdentityNotice';
+import { OAUTH_SCOPE_LABELS } from '@/applications/constants/OAuthScopeLabels';
 import { getKnownOAuthClientLogoUrl } from '@/applications/utils/getKnownOAuthClientLogoUrl';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
@@ -16,7 +17,11 @@ import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useMutation, useQuery } from '@apollo/client/react';
-import { getUrlSafely, isDefined } from 'twenty-shared/utils';
+import {
+  getUrlSafely,
+  isDefined,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 import {
   type IconComponent,
   IconDatabase,
@@ -123,7 +128,7 @@ const StyledScopeItem = styled.li`
 
 const StyledScopeIcon = styled.div`
   align-items: center;
-  color: ${themeCssVariables.color.blue};
+  color: ${themeCssVariables.accent.accent9};
   display: flex;
   flex-shrink: 0;
   justify-content: center;
@@ -165,11 +170,6 @@ export const Authorize = () => {
   const [searchParam] = useSearchParams();
   const { redirect } = useRedirect();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-
-  const oauthScopeLabels: { [scope: string]: string | undefined } = {
-    api: t`Access your workspace data`,
-    profile: t`Read your profile`,
-  };
 
   // Support both camelCase (legacy) and standard OAuth snake_case params
   const clientId = searchParam.get('client_id') ?? searchParam.get('clientId');
@@ -233,7 +233,18 @@ export const Authorize = () => {
           resource: resource ?? undefined,
         },
         onCompleted: (responseData) => {
-          redirect(appendThemeToUrl(responseData.authorizeApp.redirectUrl));
+          const redirectUrlWithTheme = appendThemeToUrl(
+            responseData.authorizeApp.redirectUrl,
+          );
+
+          if (!validateRedirectUri(redirectUrlWithTheme).valid) {
+            setIsAuthorizing(false);
+            setAuthorizeError(t`Authorization failed. Please try again.`);
+
+            return;
+          }
+
+          redirect(redirectUrlWithTheme);
         },
         onError: (error) => {
           setIsAuthorizing(false);
@@ -349,7 +360,11 @@ export const Authorize = () => {
                           stroke={theme.icon.stroke.sm}
                         />
                       </StyledScopeIcon>
-                      <span>{oauthScopeLabels[scope] ?? scope}</span>
+                      <span>
+                        {isDefined(OAUTH_SCOPE_LABELS[scope])
+                          ? t(OAUTH_SCOPE_LABELS[scope])
+                          : scope}
+                      </span>
                     </StyledScopeItem>
                   );
                 })}

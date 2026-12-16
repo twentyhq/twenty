@@ -1,5 +1,6 @@
 import { HeadlessFrontComponentRendererEngineCommand } from '@/command-menu-item/engine-command/components/HeadlessFrontComponentRendererEngineCommand';
 import { HeadlessNavigateEngineCommand } from '@/command-menu-item/engine-command/components/HeadlessNavigateEngineCommand';
+import { AskAiCommand } from '@/command-menu-item/engine-command/global/components/AskAiCommand';
 import { NewAiChatCommand } from '@/command-menu-item/engine-command/global/components/NewAiChatCommand';
 import { HeadlessOpenSidePanelPageEngineCommand } from '@/command-menu-item/engine-command/components/HeadlessOpenSidePanelPageEngineCommand';
 import { NavigationEngineCommand } from '@/command-menu-item/engine-command/components/NavigationEngineCommand';
@@ -37,6 +38,8 @@ import { DuplicateMessageListSingleRecordCommand } from '@/command-menu-item/eng
 import { EditDashboardSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/dashboard/components/EditDashboardSingleRecordCommand';
 import { SaveDashboardSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/dashboard/components/SaveDashboardSingleRecordCommand';
 import { ReplyToEmailThreadCommand } from '@/command-menu-item/engine-command/record/single-record/message-thread/components/ReplyToEmailThreadCommand';
+import { ManageAiChatParticipantsCommand } from '@/command-menu-item/engine-command/record/components/ManageAiChatParticipantsCommand';
+import { OpenAiChatThreadPageCommand } from '@/command-menu-item/engine-command/record/components/OpenAiChatThreadPageCommand';
 import { InboxThreadInboxCommand } from '@/command-menu-item/engine-command/record/components/InboxThreadInboxCommand';
 import { ShareRecordCommand } from '@/command-menu-item/engine-command/record/components/ShareRecordCommand';
 import { SeeWorkflowWorkflowRunSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/workflow-runs/components/SeeWorkflowWorkflowRunSingleRecordCommand';
@@ -60,7 +63,7 @@ import { TidyUpWorkflowSingleRecordCommand } from '@/command-menu-item/engine-co
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { msg } from '@lingui/core/macro';
 import { AppPath, SettingsPath, SidePanelPages } from 'twenty-shared/types';
-import { IconMessage, IconSearch, IconSparkles } from 'twenty-ui/icon';
+import { IconMessage, IconSearch } from 'twenty-ui/icon';
 import {
   AgentChatInboxAction,
   EngineComponentKey,
@@ -219,15 +222,10 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
       page={SidePanelPages.SearchRecords}
       pageTitle={msg`Search`}
       pageIcon={IconSearch}
+      shouldResetSearchObjectFilter={true}
     />
   ),
-  [EngineComponentKey.ASK_AI]: (
-    <HeadlessOpenSidePanelPageEngineCommand
-      page={SidePanelPages.AskAI}
-      pageTitle={msg`Ask AI`}
-      pageIcon={IconSparkles}
-    />
-  ),
+  [EngineComponentKey.ASK_AI]: <AskAiCommand />,
   [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: (
     <HeadlessOpenSidePanelPageEngineCommand
       page={SidePanelPages.SearchAiChats}
@@ -293,6 +291,15 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.ASSIGN_AI_CHAT]: (
     <InboxThreadInboxCommand action="assign" />
   ),
+  [EngineComponentKey.MANAGE_AI_CHAT_PARTICIPANTS]: (
+    <ManageAiChatParticipantsCommand />
+  ),
+  [EngineComponentKey.MOVE_AI_CHAT_TO_CHANNEL]: (
+    <OpenAiChatThreadPageCommand page={SidePanelPages.MoveAiChatToChannel} />
+  ),
+  [EngineComponentKey.LINK_AI_CHAT_TO_RECORDS]: (
+    <OpenAiChatThreadPageCommand page={SidePanelPages.LinkAiChatToRecords} />
+  ),
   [EngineComponentKey.COMPOSE_EMAIL]: <ComposeEmailCommand />,
   [EngineComponentKey.COMPOSE_CAMPAIGN]: <ComposeCampaignCommand />,
   [EngineComponentKey.SEND_MESSAGE_CAMPAIGN]: (
@@ -321,7 +328,4 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.RESTORE_MULTIPLE_RECORDS]: <RestoreRecordsCommand />,
   [EngineComponentKey.DESTROY_SINGLE_RECORD]: <DestroyRecordsCommand />,
   [EngineComponentKey.DESTROY_MULTIPLE_RECORDS]: <DestroyRecordsCommand />,
-  [EngineComponentKey.EXPORT_FROM_RECORD_INDEX]: <ExportRecordsCommand />,
-  [EngineComponentKey.EXPORT_FROM_RECORD_SHOW]: <ExportRecordsCommand />,
-  [EngineComponentKey.EXPORT_MULTIPLE_RECORDS]: <ExportRecordsCommand />,
 };

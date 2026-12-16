@@ -15,7 +15,7 @@ export const rule = createGuardedEndpointRule({
   ],
   messageId: 'restApiMethodsShouldBeGuarded',
   description:
-    'REST API endpoints should declare who can call them and which flags they need with AccessPolicyGuard, or authenticate with a file token guard (FilePathGuard, FileByIdGuard, FileUploadTokenGuard) or be explicitly marked as public (PublicEndpointGuard) with a permission guard such as NoPermissionGuard.',
+    'REST API endpoints should declare who can call them and which flags they need with AccessPolicyGuard, or authenticate with a URL token guard (FilePathGuard, FileByIdGuard, FileUploadTokenGuard, FrontComponentMcpAppModuleTokenGuard) or be explicitly marked as public (PublicEndpointGuard) with a permission guard such as NoPermissionGuard.',
   message:
-    'All REST API controller endpoints must have an AccessPolicyGuard (@UseGuards(AccessPolicyGuard(SOME_ACCESS_POLICY)) or an inline policy) on the method or its class, or a file token guard or PublicEndpointGuard together with a permission guard such as NoPermissionGuard.',
+    'All REST API controller endpoints must have an AccessPolicyGuard (@UseGuards(AccessPolicyGuard(SOME_ACCESS_POLICY)) or an inline policy) on the method or its class, or a URL token guard or PublicEndpointGuard together with a permission guard such as NoPermissionGuard.',
 });

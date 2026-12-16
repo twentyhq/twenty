@@ -10,7 +10,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 <AccordionGroup>
 <Accordion title="How do I change my workspace name?">
 1. Go to **Settings → General**
-2. Find the Workspace Name field
+2. Find the **Name** field
 3. Enter your new name
 4. Changes save automatically
 </Accordion>
@@ -28,9 +28,9 @@ Yes, you can create and be a member of multiple workspaces. Each workspace has i
 
 <Accordion title="How do I delete my workspace?">
 1. Go to **Settings → General**
-2. Scroll to Danger Zone
+2. Scroll to **Danger zone**
 3. Click **Delete workspace**
-4. Confirm the deletion
+4. Type your email to confirm the deletion
 
 Note: This permanently deletes all data and cannot be undone.
 </Accordion>
@@ -53,18 +53,15 @@ If you want to temporarily disable your workspace (not permanently delete it), g
 <AccordionGroup>
 <Accordion title="How do I change my password?">
 1. Go to **Settings → Profile**
-2. Find the Password section
-3. Enter your current password
-4. Enter your new password
-5. Save changes
+2. In the **Change Password** section, click **Change Password**
+3. Open the email you receive and follow the link to set your new password
 </Accordion>
 
 <Accordion title="How do I enable two-factor authentication?">
 1. Go to **Settings → Profile**
-2. Find the 2FA section
-3. Click **Enable 2FA**
-4. Scan the QR code with your authenticator app
-5. Enter the verification code
+2. In the **Two Factor Authentication** section, click **Authenticator App**
+3. Scan the QR code with your authenticator app
+4. Enter the verification code
 </Accordion>
 
 <Accordion title="I lost my authenticator app. How do I sign in?">
@@ -72,13 +69,13 @@ Ask a workspace admin with the **Security** permission to generate a recovery co
 </Accordion>
 
 <Accordion title="Can I change my email address?">
-To change your email address, please reach out to [contact@twenty.com](mailto:contact@twenty.com).
+Yes, in **Settings → Profile**, click **Edit** next to your email. You can't change it while you belong to two or more workspaces; in that case, reach out to [contact@twenty.com](mailto:contact@twenty.com).
 </Accordion>
 
 <Accordion title="How do I delete my account?">
 1. Go to **Settings → Profile**
-2. Scroll to Danger Zone
-3. Click **Delete Account**
+2. Scroll to **Danger zone**
+3. Click **Delete account**
 4. Confirm by typing your email
 
 Note: This removes your access to all workspaces and deletes all emails synced from your connected accounts.
@@ -90,8 +87,8 @@ Note: This removes your access to all workspaces and deletes all emails synced f
 <AccordionGroup>
 <Accordion title="How do I switch between light and dark mode?">
 1. Go to **Settings → Experience**
-2. Find the Theme section
-3. Select Light, Dark, or System
+2. Find the **Appearance** section
+3. Select **Light**, **Dark**, or **System settings**
 </Accordion>
 
 <Accordion title="How do I change the date format?">
@@ -110,7 +107,7 @@ Note: This removes your access to all workspaces and deletes all emails synced f
 
 <Accordion title="Can I change the language?">
 1. Go to **Settings → Experience**
-2. Find Language
+2. Find **Language** in the **Interface** section
 3. Select from available languages
 4. The interface updates to your selection
 </Accordion>
@@ -120,22 +117,22 @@ Note: This removes your access to all workspaces and deletes all emails synced f
 
 <AccordionGroup>
 <Accordion title="How do I connect my email account?">
-1. Go to **Settings → Accounts**
-2. Click **Add account**
-3. Choose Google or Microsoft
-4. Authorize access
-5. Configure sync settings
+1. Go to **Settings → Apps preferences** and open the **Accounts** tab
+2. Click **Connect with Google**, **Connect with Microsoft** or **Connect via IMAP/SMTP**. If you already have an account connected, open the provider in the **Apps** tab instead and click its **Connect** button, or **Add account** if that provider already has an account
+3. Authorize access
+4. Configure sync settings
 </Accordion>
 
 <Accordion title="Can I connect multiple email accounts?">
-Yes, you can connect multiple email accounts. Go to **Settings → Accounts** and add additional accounts as needed.
+Yes, you can connect multiple email accounts. Go to **Settings → Apps preferences → Accounts** and add additional accounts as needed.
 </Accordion>
 
 <Accordion title="How do I disconnect an email account?">
-1. Go to **Settings → Accounts**
-2. Find the account to remove
-3. Click **Disconnect**
-4. Confirm the action
+1. Go to **Settings → Apps preferences → Accounts**
+2. Find the account to remove and open its menu
+3. Click **Disconnect account** and confirm. Syncing stops and credentials are removed, but synced emails and events are kept and come back if you reconnect
+
+To also remove the synced emails and events, choose **Delete account and synced data** instead. This deletes them permanently and cannot be undone.
 </Accordion>
 </AccordionGroup>
 
@@ -143,16 +140,16 @@ Yes, you can connect multiple email accounts. Go to **Settings → Accounts** an
 
 <AccordionGroup>
 <Accordion title="Can I customize my workspace domain?">
-Yes! Go to **Settings → General → Workspace Domain** and click **Customize Domain**. You have two options:
+Yes, on instances with multiple workspaces enabled, such as Twenty Cloud. Go to **Settings → General**, find the **Workspace domain** section, and click **Subdomain** or **Custom Domain**:
 
 - **Subdomain**: Use a Twenty subdomain like `yourcompany.twenty.com`
-- **Custom domain**: Use your own domain like `crm.yourcompany.com` (requires DNS configuration)
+- **Custom domain**: Use your own domain like `crm.yourcompany.com` (requires DNS configuration and, on Twenty Cloud, the Organization plan)
 
 A subdomain is quick to set up, while a custom domain provides a fully branded experience for your team.
 </Accordion>
 
 <Accordion title="How do approved access domains work?">
-You can configure approved access domains so team members with company email addresses can automatically join your workspace. Go to **Settings → Members → Invite** and add your company domain (e.g., `yourcompany.com`).
+You can configure approved access domains so team members with company email addresses can automatically join your workspace. Go to **Settings → Members → Invite**, click **Add Approved Access Domain**, add your company domain (e.g., `yourcompany.com`), and verify it through the email link.
 </Accordion>
 </AccordionGroup>
 

@@ -1,8 +1,12 @@
+import { t } from '@lingui/core/macro';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type IconComponent } from 'twenty-ui/icon';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { compositeTypeDefinitions } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+} from 'twenty-shared/utils';
 import { type FieldMetadataType } from '~/generated-metadata/graphql';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { encodeIndexableOptionValue } from '@/settings/data-model/indexes/utils/encodeIndexableOptionValue';
@@ -16,14 +20,24 @@ export const buildIndexableSelectOptions = ({
   indexableFields: FieldMetadataItem[];
   getIcon: (icon?: string | null) => IconComponent | undefined;
 }): SelectOption<string>[] => {
-  const sortedFields = [...indexableFields].sort((a, b) =>
-    a.label.localeCompare(b.label),
+  const sortedFields = [...indexableFields].sort(
+    (a, b) =>
+      Number(isQueryTimeFormulaFieldMetadata(a)) -
+        Number(isQueryTimeFormulaFieldMetadata(b)) ||
+      a.label.localeCompare(b.label),
   );
 
   return sortedFields.flatMap<SelectOption<string>>((field) => {
     const compositeType = compositeTypeDefinitions.get(
       field.type as FieldMetadataType,
     );
+    const isComputedOnReadFormula = isQueryTimeFormulaFieldMetadata(field);
+    const availability = {
+      disabled: isComputedOnReadFormula,
+      description: isComputedOnReadFormula
+        ? t`Computed on read, so it has no stored value to index`
+        : undefined,
+    };
 
     if (isDefined(compositeType)) {
       // Composite parent — emit one option per sub-property. The parent
@@ -33,6 +47,7 @@ export const buildIndexableSelectOptions = ({
         Icon: getIcon(field.icon),
         label: `${field.label} > ${getCompositeSubFieldLabel(field.type as CompositeFieldType, property.name as CompositeFieldSubFieldName)}`,
         value: encodeIndexableOptionValue(field.id, property.name),
+        ...availability,
       }));
     }
 
@@ -41,6 +56,7 @@ export const buildIndexableSelectOptions = ({
         Icon: getIcon(field.icon),
         label: field.label,
         value: encodeIndexableOptionValue(field.id, null),
+        ...availability,
       },
     ];
   });

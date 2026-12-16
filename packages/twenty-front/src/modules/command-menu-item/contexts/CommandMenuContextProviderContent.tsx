@@ -6,9 +6,10 @@ import {
 } from '@/command-menu-item/contexts/CommandMenuContext';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
-import { doesCommandMenuItemMatchCoreObjectName } from '@/command-menu-item/utils/doesCommandMenuItemMatchCoreObjectName';
+import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
+import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
 import { doesCommandMenuItemMatchObjectContext } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectContext';
 import { doesCommandMenuItemMatchPageType } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageType';
@@ -28,22 +29,23 @@ import {
   StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
-import { evaluateConditionalAvailabilityExpression } from 'twenty-shared/utils';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
+
+const INBOX_HEADER_UNPINNED_COMMANDS = new Set<EngineComponentKey>([
+  EngineComponentKey.ADD_TO_FAVORITES,
+  EngineComponentKey.REMOVE_FROM_FAVORITES,
+]);
 
 const WORKSPACE_DEFINITION_COMMANDS = new Set<EngineComponentKey>([
   EngineComponentKey.ADD_TO_FAVORITES,
   EngineComponentKey.REMOVE_FROM_FAVORITES,
   EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT,
   EngineComponentKey.EXPORT_RECORDS,
-  EngineComponentKey.EXPORT_FROM_RECORD_INDEX,
   EngineComponentKey.EXPORT_VIEW,
   EngineComponentKey.IMPORT_RECORDS,
   EngineComponentKey.SEE_DELETED_RECORDS,
   EngineComponentKey.CREATE_NEW_VIEW,
   EngineComponentKey.HIDE_DELETED_RECORDS,
-  EngineComponentKey.EXPORT_FROM_RECORD_SHOW,
-  EngineComponentKey.EXPORT_MULTIPLE_RECORDS,
   EngineComponentKey.UPDATE_MULTIPLE_RECORDS,
   EngineComponentKey.NAVIGATE_TO_NEXT_RECORD,
   EngineComponentKey.NAVIGATE_TO_PREVIOUS_RECORD,
@@ -64,7 +66,7 @@ export const CommandMenuContextProviderContent = ({
   commandMenuContextApi,
   isInPreviewMode,
 }: CommandMenuContextProviderContentProps) => {
-  const isCoreWorkflow = commandMenuContextApi.coreObjectName === 'workflow';
+  const isCoreWorkflow = commandMenuContextApi.nativePageKey === 'workflows';
   const isCoreWorkflowIndex =
     isCoreWorkflow &&
     commandMenuContextApi.pageType === ContextStorePageType.Index;
@@ -107,7 +109,7 @@ export const CommandMenuContextProviderContent = ({
     const isInboxHeader =
       containerType === CommandMenuItemContainerType.ShowPageHeader &&
       commandMenuContextApi.objectMetadataItem.nameSingular ===
-        StandardObjectNameSingular.AgentChatThread &&
+        StandardObjectNameSingular.InboxThread &&
       (commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false);
 
     const contextCommandMenuItems = commandMenuItemsToDisplay
@@ -134,27 +136,30 @@ export const CommandMenuContextProviderContent = ({
         doesCommandMenuItemMatchObjectContext(currentObjectMetadataItemId),
       )
       .filter(
-        doesCommandMenuItemMatchCoreObjectName(
-          commandMenuContextApi.coreObjectName,
+        doesCommandMenuItemMatchNativePageKey(
+          commandMenuContextApi.nativePageKey,
         ),
       )
       .filter(doesCommandMenuItemMatchPageType(commandMenuContextApi.pageType))
       .filter(doesCommandMenuItemMatchSelectionState(hasSelectedRecords))
       .filter(doesCommandMenuItemMatchPageLayoutId(effectivePageLayoutId))
       .filter((item) =>
-        evaluateConditionalAvailabilityExpression(
-          item.conditionalAvailabilityExpression,
-          commandMenuContextApiForAvailability,
-        ),
+        evaluateCommandMenuItemRule({
+          conditionalRule: item.conditionalAvailability,
+          conditionalExpression: item.conditionalAvailabilityExpression,
+          commandMenuContextApi: commandMenuContextApiForAvailability,
+        }),
       )
       .map((item) =>
         resolveCommandMenuItemPinning(
           {
             ...item,
             isPinned:
-              item.isPinned ||
-              (isInboxHeader &&
-                item.engineComponentKey === EngineComponentKey.SHARE_RECORD),
+              item.isPinned &&
+              !(
+                isInboxHeader &&
+                INBOX_HEADER_UNPINNED_COMMANDS.has(item.engineComponentKey)
+              ),
           },
           commandMenuContextApiForAvailability,
         ),

@@ -1,6 +1,7 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
+
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
@@ -10,9 +11,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AiChatMessage } from '@/ai-chat/messages/components/AiChatMessage';
 import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
-import { aiChatQuotedMessageIdFamilyState } from '@/ai-chat/states/aiChatQuotedMessageIdFamilyState';
+import { aiChatComposerQuotedMessageIdFamilyState } from '@/ai-chat/states/composer/aiChatComposerQuotedMessageIdFamilyState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
-import { aiChatMessagesFamilyState } from '@/ai-chat/states/aiChatMessagesFamilyState';
+import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { scrollToAiChatMessage } from '@/ai-chat/messages/utils/scrollToAiChatMessage';
@@ -31,22 +32,12 @@ import {
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-jest.mock(
-  '@/ai-chat/messages/components/AiChatAssistantMessageRenderer',
-  () => ({
-    AiChatAssistantMessageRenderer: ({
-      messageParts,
-    }: {
-      messageParts: ExtendedUIMessage['parts'];
-    }) => (
-      <>
-        {messageParts.map((part) => (part.type === 'text' ? part.text : null))}
-      </>
-    ),
-  }),
-);
+jest.mock('@/ai/hooks/useGetToolIndex', () => ({
+  useGetToolIndex: () => ({ toolIndex: [] }),
+}));
 
 jest.mock('@/ai-chat/message-content/components/LazyMarkdownRenderer', () => ({
+  LazyMarkdownContent: ({ text }: { text: string }) => <>{text}</>,
   LazyMarkdownRenderer: ({ text }: { text: string }) => <>{text}</>,
 }));
 
@@ -62,8 +53,8 @@ jest.mock('@/ai-chat/messages/components/AiChatErrorRenderer', () => ({
   AiChatErrorRenderer: ({ error }: { error: Error }) => <>{error.message}</>,
 }));
 
-jest.mock('@/ui/input/components/LightCopyIconButton', () => ({
-  LightCopyIconButton: () => null,
+jest.mock('~/hooks/useCopyToClipboard', () => ({
+  useCopyToClipboard: () => ({ copyToClipboard: jest.fn() }),
 }));
 
 jest.mock('@/ai-chat/messages/utils/scrollToAiChatMessage', () => ({
@@ -152,6 +143,19 @@ const BUILT_IN_ASSISTANT_MESSAGE: ExtendedUIMessage = {
   metadata: { createdAt: '2026-10-15T08:03:00.000Z', isBuiltInAssistant: true },
 };
 
+const EMPTY_ASSISTANT_MESSAGE: ExtendedUIMessage = {
+  ...BUILT_IN_ASSISTANT_MESSAGE,
+  id: 'empty-assistant-message',
+  parts: [
+    { type: 'step-start' },
+    { type: 'reasoning', text: '', state: 'done' },
+  ],
+  metadata: {
+    ...BUILT_IN_ASSISTANT_MESSAGE.metadata,
+    finishedAt: '2026-10-15T08:03:01.000Z',
+  },
+};
+
 const TOOL_ONLY_ASSISTANT_MESSAGE: ExtendedUIMessage = {
   id: 'tool-only-assistant-message',
   role: 'assistant',
@@ -173,7 +177,7 @@ const REPLY_TO_ASSISTANT_MESSAGE: ExtendedUIMessage = {
   parts: [
     {
       type: 'text',
-      text: '> **Ada:** Three deals are at risk.\n\nWhich ones?',
+      text: '> **Marcel:** Three deals are at risk.\n\nWhich ones?',
     },
   ],
   metadata: {
@@ -188,12 +192,14 @@ const renderMessage = ({
   currentWorkspaceMemberId,
   error,
   hasComposerQuote = false,
+  continuationMessageId,
 }: {
   messageId: string;
   isAiChatInboxEnabled: boolean;
   currentWorkspaceMemberId?: string;
   error?: Error;
   hasComposerQuote?: boolean;
+  continuationMessageId?: string;
 }) => {
   jotaiStore.set(
     currentWorkspaceMemberState.atom,
@@ -204,6 +210,7 @@ const renderMessage = ({
   jotaiStore.set(currentWorkspaceState.atom, {
     ...mockCurrentWorkspace,
     featureFlags: [
+      ...mockCurrentWorkspace.featureFlags,
       {
         key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
         value: isAiChatInboxEnabled,
@@ -223,7 +230,9 @@ const renderMessage = ({
   ]);
   jotaiStore.set(newAiChatThreadIdState.atom, THREAD_ID);
   jotaiStore.set(
-    aiChatMessagesFamilyState.atomFamily({ threadId: THREAD_ID }),
+    aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+      threadId: THREAD_ID,
+    }),
     [
       USER_MESSAGE,
       ASSISTANT_MESSAGE,
@@ -232,9 +241,10 @@ const renderMessage = ({
       MESSAGE_WITHOUT_SENDER,
       REPLY_MESSAGE,
       REPLY_TO_MISSING_MESSAGE,
+      EMPTY_ASSISTANT_MESSAGE,
       BUILT_IN_ASSISTANT_MESSAGE,
-      TOOL_ONLY_ASSISTANT_MESSAGE,
       REPLY_TO_ASSISTANT_MESSAGE,
+      TOOL_ONLY_ASSISTANT_MESSAGE,
     ],
   );
 
@@ -243,6 +253,9 @@ const renderMessage = ({
       <I18nProvider i18n={i18n}>
         <AiChatTestInstance>
           <AiChatMessage messageId={messageId} error={error} />
+          {isDefined(continuationMessageId) && (
+            <AiChatMessage messageId={continuationMessageId} />
+          )}
           {hasComposerQuote && <AiChatComposerQuote />}
         </AiChatTestInstance>
       </I18nProvider>
@@ -255,6 +268,123 @@ describe('AiChatMessage', () => {
     jest.clearAllMocks();
     resetJotaiStore();
     jotaiStore.set(currentWorkspaceMemberState.atom, null);
+  });
+
+  it('keeps resumed activity in the original header after a structured answer', async () => {
+    const question = {
+      question: 'Create a company?',
+      options: [{ label: 'Yes' }, { label: 'No' }],
+    };
+    const continuationId = 'resumed-reply';
+    renderMessage({
+      messageId: BUILT_IN_ASSISTANT_MESSAGE.id,
+      continuationMessageId: continuationId,
+      isAiChatInboxEnabled: true,
+    });
+    act(() => {
+      jotaiStore.set(
+        aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+          threadId: THREAD_ID,
+        }),
+        [
+          USER_MESSAGE,
+          {
+            ...BUILT_IN_ASSISTANT_MESSAGE,
+            parts: [
+              { type: 'reasoning', text: 'Before the question', state: 'done' },
+              { type: 'text', text: 'I’ll check the CRM.' },
+              {
+                type: 'tool-ask_question',
+                toolCallId: 'question',
+                state: 'output-available',
+                input: question,
+                output: {
+                  success: true,
+                  result: {
+                    question,
+                    status: 'answered',
+                    answer: { selectedOptionIndices: [0] },
+                  },
+                },
+              },
+            ],
+            metadata: {
+              ...BUILT_IN_ASSISTANT_MESSAGE.metadata,
+              startedAt: '2026-10-15T08:00:05Z',
+              finishedAt: '2026-10-15T08:00:08Z',
+            },
+          },
+          {
+            ...USER_MESSAGE,
+            id: 'answered-question',
+            metadata: {
+              ...USER_MESSAGE.metadata,
+              isStructuredRequestAnswer: true,
+            },
+          },
+          {
+            ...BUILT_IN_ASSISTANT_MESSAGE,
+            id: continuationId,
+            parts: [
+              { type: 'reasoning', text: 'After the answer', state: 'done' },
+              { type: 'text', text: 'Created the company.' },
+            ],
+            metadata: {
+              ...BUILT_IN_ASSISTANT_MESSAGE.metadata,
+              startedAt: '2026-10-15T08:02:00Z',
+              finishedAt: '2026-10-15T08:02:04Z',
+            },
+          },
+        ],
+      );
+    });
+
+    expect(screen.getByText('Create a company?')).toBeVisible();
+    expect(screen.getByText('Created the company.')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Thought for/ })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: /Marcel/ }));
+    await waitFor(() =>
+      expect(screen.getByText('Thought for 7s')).toBeVisible(),
+    );
+    expect(screen.getAllByRole('button', { name: 'Thought' })).toHaveLength(2);
+  });
+
+  it('says Marcel is waiting for an answer while a question is open', () => {
+    const question = {
+      question: 'Create a company?',
+      options: [{ label: 'Yes' }, { label: 'No' }],
+    };
+    renderMessage({
+      messageId: BUILT_IN_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+    });
+    act(() => {
+      jotaiStore.set(
+        aiChatThreadDisplayedMessagesFamilyState.atomFamily({
+          threadId: THREAD_ID,
+        }),
+        [
+          USER_MESSAGE,
+          {
+            ...BUILT_IN_ASSISTANT_MESSAGE,
+            parts: [
+              {
+                type: 'tool-ask_question',
+                toolCallId: 'question',
+                state: 'output-available',
+                input: question,
+                output: {
+                  success: true,
+                  result: { question, status: 'pending' },
+                },
+              },
+            ],
+          },
+        ],
+      );
+    });
+
+    expect(screen.getByText('Waiting for your answer')).toBeVisible();
   });
 
   it('heads a member message with their name', () => {
@@ -278,7 +408,8 @@ describe('AiChatMessage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByText('You')).not.toBeInTheDocument();
     expect(screen.queryByText('Julia Martin')).not.toBeInTheDocument();
-    expect(screen.getAllByText(/ago$/)).toHaveLength(1);
+    expect(screen.getByRole('time')).toBeInTheDocument();
+    expect(screen.queryByText(/ago$/)).not.toBeInTheDocument();
   });
 
   it('lets the current member quote their own inbox message', () => {
@@ -299,7 +430,7 @@ describe('AiChatMessage', () => {
     });
 
     expect(screen.getByText('Julia Martin')).toBeInTheDocument();
-    expect(screen.getAllByText(/ago$/)).toHaveLength(1);
+    expect(screen.getAllByRole('time')).toHaveLength(1);
   });
 
   it('keeps the current member message time outside the inbox', () => {
@@ -356,10 +487,31 @@ describe('AiChatMessage', () => {
       screen.getByText('Draft the October newsletter'),
     ).toBeInTheDocument();
     expect(screen.getByText('Unknown sender')).toBeInTheDocument();
-    expect(screen.getByText(/ago$/)).toBeInTheDocument();
+    expect(screen.getByRole('time')).toBeInTheDocument();
   });
 
-  it('hides a reply Ada chose not to send', () => {
+  it('hides the assistant header when a finished reply has only hidden reasoning', () => {
+    const { container } = renderMessage({
+      messageId: EMPTY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+    });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the error when the assistant finished without a reply', () => {
+    renderMessage({
+      messageId: EMPTY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+      error: new Error('The agent stopped without replying.'),
+    });
+
+    expect(
+      screen.getByText('The agent stopped without replying.'),
+    ).toBeInTheDocument();
+  });
+
+  it('hides a reply Marcel chose not to send', () => {
     const { container } = renderMessage({
       messageId: SILENT_MESSAGE.id,
       isAiChatInboxEnabled: true,
@@ -368,7 +520,7 @@ describe('AiChatMessage', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('still shows an error raised after Ada chose not to reply', () => {
+  it('still shows an error raised after Marcel chose not to reply', () => {
     renderMessage({
       messageId: SILENT_MESSAGE.id,
       isAiChatInboxEnabled: true,
@@ -431,7 +583,7 @@ describe('AiChatMessage', () => {
     act(() => {
       jotaiStore.set(newAiChatThreadIdState.atom, 'another-thread');
       jotaiStore.set(
-        aiChatQuotedMessageIdFamilyState.atomFamily({
+        aiChatComposerQuotedMessageIdFamilyState.atomFamily({
           threadId: 'another-thread',
         }),
         USER_MESSAGE.id,
@@ -485,11 +637,11 @@ describe('AiChatMessage', () => {
       hasComposerQuote: true,
     });
 
-    expect(screen.getAllByText('Ada')).toHaveLength(1);
+    expect(screen.getAllByText('Marcel')).toHaveLength(1);
 
     await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
 
-    expect(screen.getAllByText('Ada')).toHaveLength(2);
+    expect(screen.getAllByText('Marcel')).toHaveLength(2);
     expect(screen.getAllByText('Three deals are at risk.')).toHaveLength(2);
     expect(
       screen.getByRole('button', { name: 'Remove quote' }),
@@ -506,8 +658,30 @@ describe('AiChatMessage', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Reply' }));
 
-    expect(screen.getAllByText('Ada')).toHaveLength(2);
+    expect(screen.getByText('Marcel')).toBeInTheDocument();
     expect(screen.getByText('No text content')).toBeInTheDocument();
+  });
+
+  it('drops the author header of an assistant turn that only ran tools', () => {
+    renderMessage({
+      messageId: TOOL_ONLY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+    });
+
+    expect(screen.queryByText('Marcel')).not.toBeInTheDocument();
+  });
+
+  it('keeps showing an error on an assistant turn that only ran tools', () => {
+    renderMessage({
+      messageId: TOOL_ONLY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+      error: new Error('The agent failed while running.'),
+    });
+
+    expect(screen.getByText('Marcel')).toBeInTheDocument();
+    expect(
+      screen.getByText('The agent failed while running.'),
+    ).toBeInTheDocument();
   });
 
   it('opens the assistant message a reply quotes', async () => {

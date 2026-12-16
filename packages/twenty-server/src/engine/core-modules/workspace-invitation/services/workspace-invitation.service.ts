@@ -7,8 +7,9 @@ import { msg } from '@lingui/core/macro';
 import { addMilliseconds } from 'date-fns';
 import ms from 'ms';
 import { SendInviteLinkEmail, renderEmail } from 'twenty-emails';
+import { PermissionFlagType } from 'twenty-shared/constants';
 import { AppPath, FileFolder } from 'twenty-shared/types';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   In,
   IsNull,
@@ -28,6 +29,7 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { EmailService } from 'src/engine/core-modules/email/email.service';
 import { EnterprisePlanService } from 'src/engine/core-modules/enterprise/services/enterprise-plan.service';
@@ -50,7 +52,13 @@ import {
 } from 'src/engine/core-modules/workspace-invitation/workspace-invitation.exception';
 import { truncateWorkspaceDisplayName } from 'src/engine/core-modules/workspace/utils/truncate-workspace-display-name.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+  PermissionsExceptionMessage,
+} from 'src/engine/permissions/permissions.exception';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
+import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { CustomException } from 'src/utils/custom-exception';
 
@@ -71,6 +79,7 @@ export class WorkspaceInvitationService {
     private readonly fileUrlService: FileUrlService,
     private readonly gettingStartedService: GettingStartedService,
     private readonly enterprisePlanService: EnterprisePlanService,
+    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async validatePersonalInvitation({
@@ -163,7 +172,7 @@ export class WorkspaceInvitationService {
     return appToken;
   }
 
-  async loadWorkspaceInvitations(workspace: WorkspaceEntity) {
+  async loadWorkspaceInvitations(workspace: Pick<WorkspaceEntity, 'id'>) {
     const appTokens = await this.appTokenRepository.find({
       where: {
         workspaceId: workspace.id,
@@ -291,8 +300,29 @@ export class WorkspaceInvitationService {
     });
   }
 
+  // Resending keeps the role already chosen, so only a newly chosen role is checked.
+  async assertCanChooseInvitationRoleOrThrow(
+    authContext: WorkspaceAuthContext | undefined,
+  ): Promise<void> {
+    const canAssignRoles =
+      await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.ROLES,
+      });
+
+    if (!canAssignRoles) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.PERMISSION_DENIED,
+        PermissionsExceptionCode.PERMISSION_DENIED,
+        {
+          userFriendlyMessage: msg`Choosing the role of an invitation needs the Roles permission.`,
+        },
+      );
+    }
+  }
+
   async sendInvitations({
-    emails,
+    emails: requestedEmails,
     workspace,
     sender,
     roleId,
@@ -306,13 +336,10 @@ export class WorkspaceInvitationService {
     isOnboardingInviteRewardOverride?: boolean;
     appTokenIdToInvalidate?: string;
   }): Promise<SendInvitationsDTO> {
-    if (!workspace?.inviteHash) {
-      return {
-        success: false,
-        errors: ['Workspace invite hash not found'],
-        result: [],
-      };
-    }
+    // invitations are stored lowercase, so mixed-case duplicates would each get an email
+    const emails = [
+      ...new Set(requestedEmails.map((email) => email.toLowerCase())),
+    ];
 
     if (isDefined(roleId)) {
       await this.roleAssignmentWriteService.assertRoleAssignableToUsersOrThrow({
@@ -362,9 +389,7 @@ export class WorkspaceInvitationService {
       if (invitation.status === 'fulfilled') {
         const link = this.workspaceDomainsService.buildWorkspaceURL({
           workspace,
-          pathname: getAppPath(AppPath.Invite, {
-            workspaceInviteHash: workspace?.inviteHash,
-          }),
+          pathname: AppPath.SignInUp,
           searchParams: {
             inviteToken: invitation.value.appToken.value,
             email: invitation.value.email,
@@ -412,7 +437,10 @@ export class WorkspaceInvitationService {
         const subject = i18n._(joinTeamMsg);
 
         await this.emailService.send({
-          from: `${senderName.firstName} ${senderName.lastName} (via Twenty) <${this.twentyConfigService.get('EMAIL_FROM_ADDRESS')}>`,
+          from: {
+            name: `${senderName.firstName} ${senderName.lastName} (via Twenty)`,
+            address: this.twentyConfigService.get('EMAIL_FROM_ADDRESS'),
+          },
           to: invitation.value.email,
           subject,
           text,

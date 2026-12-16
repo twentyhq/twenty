@@ -11,7 +11,7 @@ export const aggregateOrchestratorActionsReportDeprioritizeTsVectorCreateFieldAc
 
     const tsVectorCreateFieldActions = createFieldActions.filter(
       (createFieldAction) =>
-        createFieldAction.flatEntity.type === FieldMetadataType.TS_VECTOR,
+        createFieldAction.flatEntities[0].type === FieldMetadataType.TS_VECTOR,
     );
 
     if (tsVectorCreateFieldActions.length === 0) {
@@ -20,7 +20,7 @@ export const aggregateOrchestratorActionsReportDeprioritizeTsVectorCreateFieldAc
 
     const otherCreateFieldActions = createFieldActions.filter(
       (createFieldAction) =>
-        createFieldAction.flatEntity.type !== FieldMetadataType.TS_VECTOR,
+        createFieldAction.flatEntities[0].type !== FieldMetadataType.TS_VECTOR,
     );
 
     return {

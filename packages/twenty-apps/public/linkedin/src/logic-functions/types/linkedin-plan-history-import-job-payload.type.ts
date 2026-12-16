@@ -1,10 +1,8 @@
+import { type LinkedinHistoryImportState } from 'src/types/linkedin-history-import-state.type';
+
 export type LinkedinPlanHistoryImportJobPayload = {
   connectedAccountId: string;
   runId: string;
   continuationIndex?: number;
-  inboxIndex?: number;
-  cursor?: string;
-  plannedChunkCount?: number;
-  plannedConversationCount?: number;
-  reportedConversationCount?: number;
+  initialState?: LinkedinHistoryImportState;
 };

@@ -9,10 +9,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
-import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { omitUnreadableFieldsFromEvent } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-event.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
+import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 const OBJECT_METADATA_ID = 'company-object-id';
 const SALARY_FIELD_ID = 'salary-field-id';
@@ -54,7 +54,7 @@ const flatFieldMetadataMaps = [
     name: 'owner',
     settings: {
       relationType: RelationType.MANY_TO_ONE,
-      joinColumnName: 'ownerWorkspaceMemberId',
+      joinColumnName: 'ownerId',
     },
   }),
 ].reduce(
@@ -69,7 +69,6 @@ type CompanyEventRecord = {
   salary?: number;
   company?: { id: string };
   companyId?: string;
-  ownerWorkspaceMemberId?: string;
 };
 
 const updateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
@@ -124,15 +123,14 @@ const omit = ({
       nameSingular: 'company',
     }),
     recordsPermissions: buildRecordsPermissions(unreadableFields),
-    recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
     unreadableFieldsOnMatchingRecords: [],
-    metadataMaps: {
+    metadataMaps: withRlsWorkspaceMemberPredicates({
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
       flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
       featureFlagsMap: {},
       rolesPermissions: {},
-    },
+    }),
   });
 
 describe('omitUnreadableFieldsFromEvent', () => {
@@ -237,33 +235,6 @@ describe('omitUnreadableFieldsFromEvent', () => {
       before: { id: 'record-1', name: 'Old' },
       after: { id: 'record-1', name: 'New' },
       diff: { name: { before: 'Old', after: 'New' } },
-    });
-  });
-
-  it('should drop both join column spellings when settings rename it', () => {
-    const ownerUpdateEvent: ObjectRecordUpdateEvent<CompanyEventRecord> = {
-      eventId: 'event-4',
-      recordId: 'record-1',
-      properties: {
-        updatedFields: ['owner', 'ownerId'],
-        before: { id: 'record-1', ownerWorkspaceMemberId: 'member-1' },
-        after: { id: 'record-1', ownerWorkspaceMemberId: 'member-2' },
-        diff: {
-          ownerWorkspaceMemberId: { before: 'member-1', after: 'member-2' },
-        },
-      },
-    };
-
-    expect(
-      omit({
-        event: ownerUpdateEvent,
-        unreadableFields: [OWNER_FIELD_ID],
-      }).properties,
-    ).toEqual({
-      updatedFields: [],
-      before: { id: 'record-1' },
-      after: { id: 'record-1' },
-      diff: {},
     });
   });
 });

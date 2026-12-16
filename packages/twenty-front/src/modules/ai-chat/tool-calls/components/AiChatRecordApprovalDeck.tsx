@@ -1,28 +1,31 @@
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useState } from 'react';
 import { type ToolCallApprovalResponse } from 'twenty-shared/ai';
 import { useIcons } from 'twenty-ui/icon/provider';
+import { isDefined } from 'twenty-shared/utils';
 import { useTheme } from 'twenty-ui/theme';
 
 import { AiChatApprovalReviewDeck } from '@/ai-chat/tool-calls/components/AiChatApprovalReviewDeck';
+import { AiChatRecordApprovalDeckRecordChanges } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeckRecordChanges';
 import { AiChatRecordApprovalReview } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalReview';
+import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
+import { aiChatToolCallEditedArgumentsFamilyState } from '@/ai-chat/tool-calls/states/aiChatToolCallEditedArgumentsFamilyState';
+import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingRecordApproval } from '@/ai-chat/tool-calls/types/AiChatPendingRecordApproval';
 import { getAiChatRecordApprovalGroupId } from '@/ai-chat/tool-calls/utils/getAiChatRecordApprovalGroupId';
 import { buildRejectedToolCallOutput } from '@/ai-chat/tool-calls/utils/buildRejectedToolCallOutput';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 
 type AiChatRecordApprovalDeckProps = {
   recordApprovals: AiChatPendingRecordApproval[];
-  answeringToolCallIds: string[];
-  onAnsweringToolCallIdsChange: (toolCallIds: string[]) => void;
 };
 
 export const AiChatRecordApprovalDeck = ({
   recordApprovals,
-  answeringToolCallIds,
-  onAnsweringToolCallIdsChange,
 }: AiChatRecordApprovalDeckProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -30,14 +33,21 @@ export const AiChatRecordApprovalDeck = ({
   const { objectMetadataItems } = useObjectMetadataItems();
   const { answerAiChatToolCall } = useAnswerAiChatToolCall();
   const { threadId } = useAiChatInstanceOrThrow();
+  const [
+    aiChatRecordApprovalAnsweringToolCallIds,
+    setAiChatRecordApprovalAnsweringToolCallIds,
+  ] = useAtomFamilyState(aiChatRecordApprovalAnsweringToolCallIdsFamilyState, {
+    threadId,
+  });
   const [activeIndex, setActiveIndex] = useState(0);
   const [skippedToolCallIds, setSkippedToolCallIds] = useState<string[]>([]);
+  const store = useStore();
 
   const groupIds = [
     ...new Set(recordApprovals.map(getAiChatRecordApprovalGroupId)),
   ];
   const isAnswering = recordApprovals.some(({ toolCallId }) =>
-    answeringToolCallIds.includes(toolCallId),
+    aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
   );
 
   const getGroupRecordApprovals = (groupId: string) =>
@@ -57,7 +67,7 @@ export const AiChatRecordApprovalDeck = ({
       getGroupRecordApprovals,
     );
 
-    onAnsweringToolCallIdsChange(
+    setAiChatRecordApprovalAnsweringToolCallIds(
       recordApprovalsToAnswer.map(({ toolCallId }) => toolCallId),
     );
 
@@ -66,16 +76,24 @@ export const AiChatRecordApprovalDeck = ({
       const isAnswered = await answerAiChatToolCall({
         threadId,
         toolCallId,
-        response: {
-          decision: isApproved ? 'approve' : 'reject',
-        } satisfies ToolCallApprovalResponse,
+        response: (isApproved
+          ? {
+              decision: 'approve',
+              arguments:
+                store.get(
+                  aiChatToolCallEditedArgumentsFamilyState.atomFamily({
+                    toolCallId,
+                  }),
+                ) ?? undefined,
+            }
+          : { decision: 'reject' }) satisfies ToolCallApprovalResponse,
         optimisticToolOutput: isApproved
           ? undefined
           : buildRejectedToolCallOutput({ proposal }),
       });
 
       if (!isAnswered) {
-        onAnsweringToolCallIdsChange([]);
+        setAiChatRecordApprovalAnsweringToolCallIds([]);
 
         return;
       }
@@ -118,17 +136,58 @@ export const AiChatRecordApprovalDeck = ({
       },
     }[template];
     const Icon = getIcon(objectMetadataItem?.icon);
+    const [{ toolCallId: singleToolCallId, proposal: singleProposal }] =
+      groupRecordApprovals;
+
+    if (
+      recordCount === 1 &&
+      singleProposal.template === 'recordUpdate' &&
+      isDefined(singleProposal.recordId)
+    ) {
+      return {
+        id: groupId,
+        title: t`Update`,
+        ariaLabel: title,
+        titleAccessory: (
+          <AiChatToolCallApprovalRecord
+            objectNameSingular={objectNameSingular}
+            recordId={singleProposal.recordId}
+          />
+        ),
+        icon: <Icon size={theme.icon.size.md} />,
+        approveLabel: singleProposal.toolLabel,
+        denyLabel: t`Skip`,
+        selectedCount: 1,
+        skippedCount: 0,
+        status: aiChatRecordApprovalAnsweringToolCallIds.includes(
+          singleToolCallId,
+        )
+          ? ('running' as const)
+          : ('pending' as const),
+        content: (
+          <AiChatRecordApprovalDeckRecordChanges
+            key={singleToolCallId}
+            toolCallId={singleToolCallId}
+            objectNameSingular={objectNameSingular}
+            proposedArguments={singleProposal.arguments}
+            currentValues={singleProposal.currentValues}
+            readonly={isAnswering}
+          />
+        ),
+      };
+    }
 
     return {
       id: groupId,
       title,
       icon: <Icon size={theme.icon.size.md} />,
       approveLabel,
+      denyLabel: t`Skip`,
       isDestructive: operation === 'delete',
       selectedCount,
       skippedCount: recordCount - selectedCount,
       status: toolCallIds.some((toolCallId) =>
-        answeringToolCallIds.includes(toolCallId),
+        aiChatRecordApprovalAnsweringToolCallIds.includes(toolCallId),
       )
         ? ('running' as const)
         : ('pending' as const),
@@ -155,6 +214,33 @@ export const AiChatRecordApprovalDeck = ({
     };
   });
 
+  const [firstTemplate] = recordApprovals.map(
+    ({ proposal }) => proposal.template,
+  );
+  const hasSingleTemplate = recordApprovals.every(
+    ({ proposal }) => proposal.template === firstTemplate,
+  );
+
+  const selectedRecordCount = recordApprovals.filter(
+    ({ toolCallId }) => !skippedToolCallIds.includes(toolCallId),
+  ).length;
+
+  const getApproveAllLabel = () => {
+    if (!hasSingleTemplate) {
+      return t`Approve all ${selectedRecordCount}`;
+    }
+
+    if (firstTemplate === 'recordCreate') {
+      return t`Create all ${selectedRecordCount}`;
+    }
+
+    if (firstTemplate === 'recordDelete') {
+      return t`Delete all ${selectedRecordCount}`;
+    }
+
+    return t`Update all ${selectedRecordCount}`;
+  };
+
   return (
     <AiChatApprovalReviewDeck
       cards={cards}
@@ -169,6 +255,7 @@ export const AiChatRecordApprovalDeck = ({
           isDenied: true,
         })
       }
+      getApproveAllLabel={getApproveAllLabel}
       disabled={isAnswering}
     />
   );

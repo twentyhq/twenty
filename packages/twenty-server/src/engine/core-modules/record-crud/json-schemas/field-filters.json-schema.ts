@@ -68,7 +68,7 @@ const buildOptionsFilter = ({
           items: option,
         },
         is: nullCheck,
-        isEmptyArray: { description: 'Is empty array', type: 'boolean' },
+        isEmptyArray: { type: 'boolean' },
       },
     };
   }
@@ -76,11 +76,9 @@ const buildOptionsFilter = ({
   return {
     type: 'object',
     properties: {
-      eq: { description: 'Equals', ...option },
-      ...(field.type === FieldMetadataType.SELECT && {
-        neq: { description: 'Not equals', ...option },
-      }),
-      in: { description: 'In array of values', type: 'array', items: option },
+      eq: option,
+      ...(field.type === FieldMetadataType.SELECT && { neq: option }),
+      in: { type: 'array', items: option },
       is: nullCheck,
     },
   };

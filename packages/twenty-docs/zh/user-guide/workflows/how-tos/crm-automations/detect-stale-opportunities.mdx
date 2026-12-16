@@ -5,7 +5,7 @@ description: 当商机未更新时自动通知经理。
 
 通过在商机变得停滞时提醒经理，保持销售管道健康。 此工作流会检查在指定天数内未更新的商机。
 
-## 问题
+## 问题 {#the-problem}
 
 长期未更新的商机会导致：
 
@@ -13,24 +13,24 @@ description: 当商机未更新时自动通知经理。
 * 不可靠的预测
 * 收入流失
 
-## 解决方案
+## 解决方案 {#the-solution}
 
 创建一个定时工作流，用于查找停滞商机并向其经理发送电子邮件。
 
-## 分步设置
+## 分步设置 {#step-by-step-setup}
 
-### 步骤 1：创建工作流
+### 步骤 1：创建工作流 {#step-1-create-the-workflow}
 
 1. 进入 **设置 → 工作流**
 2. 点击 **+ 新建工作流**
 3. 命名为 "停滞商机警报"
 
-### 步骤 2：配置触发器
+### 步骤 2：配置触发器 {#step-2-configure-the-trigger}
 
 1. 选择 **On a Schedule**
 2. 设置为每日运行（例如，每天上午 8 点）
 
-### 步骤 3：搜索停滞商机
+### 步骤 3：搜索停滞商机 {#step-3-search-for-stale-opportunities}
 
 1. 添加 **搜索记录** 操作
 2. 配置:
@@ -42,13 +42,13 @@ description: 当商机未更新时自动通知经理。
 | **过滤** | 阶段不为 "Closed Won" 且不为 "Closed Lost" |
 | **限制** | 100                                 |
 
-### 步骤 4：检查是否有结果
+### 步骤 4：检查是否有结果 {#step-4-check-if-any-found}
 
 1. 添加 **过滤** 操作
 2. 条件：`{{searchRecords.length}}` 大于 0
 3. 如果没有停滞商机，工作流在此停止
 
-### 步骤 5：格式化警报（代码操作）
+### 步骤 5：格式化警报（代码操作） {#step-5-format-the-alert-code-action}
 
 添加一个 **Code** 操作来格式化邮件：
 
@@ -88,7 +88,7 @@ export const main = async (params) => {
 };
 ```
 
-### 步骤 6：发送警报邮件
+### 步骤 6：发送警报邮件 {#step-6-send-alert-email}
 
 添加 **Send Email** 操作：
 
@@ -98,15 +98,15 @@ export const main = async (params) => {
 | **主题**  | `🚨 {{code.totalCount}} 个停滞商机需要关注` |
 | **正文**  | `{{code.summary}}`                 |
 
-### 步骤 7：测试并启用
+### 步骤 7：测试并启用 {#step-7-test-and-activate}
 
 1. 点击 **Test** 以运行工作流
 2. 检查邮件是否包含正确的数据
 3. 准备就绪后启用
 
-## 自定义选项
+## 自定义选项 {#customization-options}
 
-### 更改停滞阈值
+### 更改停滞阈值 {#change-staleness-threshold}
 
 修改“搜索记录”的过滤条件，将 7 天更改为你偏好的周期：
 
@@ -114,11 +114,11 @@ export const main = async (params) => {
 * 企业级交易：14 天
 * 长销售周期：30 天
 
-### 单独提醒销售代表
+### 单独提醒销售代表 {#alert-individual-reps}
 
 使用 **Iterator** 向每位销售代表发送关于其自身停滞交易的个性化邮件，而不是只发一封经理邮件。
 
-### 添加升级机制
+### 添加升级机制 {#add-escalation}
 
 创建多个工作流，并逐步提高严重性：
 
@@ -126,11 +126,11 @@ export const main = async (params) => {
 2. 第 14 天：发送电子邮件给销售代表和经理
 3. 第 21 天：为经理创建任务以便介入
 
-### 集成 Slack
+### 集成 Slack {#include-in-slack}
 
 使用 **HTTP Request** 向 Slack 的 webhook 发送消息，替代或补充电子邮件。
 
-## 相关内容
+## 相关内容 {#related}
 
 * [工作流操作](/zh/user-guide/workflows/capabilities/workflow-actions)
 * [从工作流发送电子邮件](/zh/user-guide/workflows/capabilities/send-emails-from-workflows)

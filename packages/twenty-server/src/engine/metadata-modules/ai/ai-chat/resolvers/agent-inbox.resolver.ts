@@ -12,6 +12,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
@@ -19,8 +20,10 @@ import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorat
 import { ArchiveInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/archive-inbox-thread.input';
 import { SendInboxMessageResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message-result.dto';
 import { SendInboxMessageInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message.input';
-import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
-import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
+import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
+import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
 import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-access.service';
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
@@ -48,7 +51,9 @@ export class AgentInboxResolver {
     private readonly agentInboxService: AgentInboxService,
     private readonly agentInboxProposalService: AgentInboxProposalService,
     private readonly inboxAccessService: AgentInboxAccessService,
-    private readonly triageService: AgentChatThreadTriageService,
+    private readonly triageService: InboxThreadTriageService,
+    private readonly channelAccessService: InboxChannelAccessService,
+    private readonly threadService: InboxThreadService,
   ) {}
 
   @Mutation(() => SendInboxMessageResultDTO)
@@ -57,10 +62,32 @@ export class AgentInboxResolver {
     @AuthWorkspace() workspace: FlatWorkspace,
     @AuthApplication() application: FlatApplication,
   ): Promise<SendInboxMessageResultDTO> {
+    const authContext = getAgentInboxCallerAuthContextOrThrow();
+    // Checked before anything is written, so a channel the application cannot reach fails the send
+    const channel = isDefined(input.inboxChannelUniversalIdentifier)
+      ? await this.channelAccessService.findCallerChannelByUniversalIdentifierOrThrow(
+          {
+            authContext,
+            universalIdentifier: input.inboxChannelUniversalIdentifier,
+          },
+        )
+      : undefined;
+
     return this.agentInboxService.sendMessage({
       workspaceId: workspace.id,
       sender: { type: 'application', application },
+      assignerWorkspaceMemberId: isUserAuthContext(authContext)
+        ? authContext.workspaceMemberId
+        : undefined,
       input,
+      fileThreadInChannel: isDefined(channel)
+        ? (threadId) =>
+            this.threadService.fileThreadInChannel({
+              workspaceId: workspace.id,
+              threadId,
+              channelId: channel.id,
+            })
+        : undefined,
       resolveProposal: (proposeToolCallInput) =>
         this.agentInboxProposalService.resolveApplicationProposal({
           workspaceId: workspace.id,
@@ -78,9 +105,9 @@ export class AgentInboxResolver {
 
     // Without members, the conversation is marked done in its channel
     if (!isDefined(input.workspaceMemberIds)) {
-      await this.triageService.applyToChannelCopy({
-        threadId: input.threadId,
-        change: { action: AgentChatInboxAction.ARCHIVE },
+      await this.triageService.applyToChannelCopies({
+        threadIds: [input.threadId],
+        action: InboxAction.ARCHIVE,
         authContext,
         isCallerInboxKept: true,
       });

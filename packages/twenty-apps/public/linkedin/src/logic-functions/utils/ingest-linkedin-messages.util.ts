@@ -10,9 +10,11 @@ import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-ma
 import { buildLinkedinChatSubject } from 'src/logic-functions/utils/build-linkedin-chat-subject.util';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { createLinkedinPerson } from 'src/logic-functions/utils/create-linkedin-person.util';
+import { emitLinkedinMessageReceivedEvents } from 'src/logic-functions/utils/emit-linkedin-message-received-events.util';
 import { hasPersonNamedLikeLinkedinUser } from 'src/logic-functions/utils/has-person-named-like-linkedin-user.util';
 import { importLinkedinMessageAttachments } from 'src/logic-functions/utils/import-linkedin-message-attachments.util';
 import { isLinkedinContactCreationAllowed } from 'src/logic-functions/utils/is-linkedin-contact-creation-allowed.util';
+import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 import { isLinkedinGroupChat } from 'src/logic-functions/utils/is-linkedin-group-chat.util';
 import { mapUnipileMessageToIngestMessage } from 'src/logic-functions/utils/map-unipile-message-to-ingest-message.util';
 import { matchLinkedinParticipantPersonId } from 'src/logic-functions/utils/match-linkedin-participant-person-id.util';
@@ -25,7 +27,14 @@ import { type UnipileChat } from 'src/unipile/types/unipile-chat.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 
-const resolvePersonIdByHandle = async ({
+export type LinkedinChatPersons = {
+  counterparts: UnipileUser[];
+  personIdByHandle: Map<string, string>;
+  matchedPersonCount: number;
+  createdPersonCount: number;
+};
+
+export const resolveLinkedinChatPersons = async ({
   settings,
   counterparts,
   resolveCounterpart,
@@ -35,19 +44,12 @@ const resolvePersonIdByHandle = async ({
   settings: LinkedinSettings;
   counterparts: UnipileUser[];
   resolveCounterpart: LinkedinCounterpartResolver;
-  hasUserSentMessage: boolean;
+  hasUserSentMessage: () => Promise<boolean>;
   isGroupChat: boolean;
-}): Promise<
-  | {
-      counterparts: UnipileUser[];
-      personIdByHandle: Map<string, string>;
-      matchedPersonCount: number;
-      createdPersonCount: number;
-    }
-  | undefined
-> => {
+}): Promise<LinkedinChatPersons | undefined> => {
   const isContactRequired =
-    settings.importPolicy === 'CONTACTS_ONLY' || isGroupChat;
+    settings.importPolicy === 'CONTACTS_ONLY' ||
+    (isGroupChat && settings.importPolicy !== 'SELECTED');
   const resolvedCounterparts = await Promise.all(
     counterparts.map((counterpart) =>
       resolveCounterpart({
@@ -81,9 +83,12 @@ const resolvePersonIdByHandle = async ({
   let matchedPersonCount = personIdByHandle.size;
 
   if (
+    unmatchedCounterparts.length === 0 ||
     !isLinkedinContactCreationAllowed({
       policy: settings.contactAutoCreationPolicy,
-      hasUserSentMessage,
+      hasUserSentMessage:
+        settings.contactAutoCreationPolicy === 'SENT' &&
+        (await hasUserSentMessage()),
     })
   ) {
     return {
@@ -149,65 +154,54 @@ const resolvePersonIdByHandle = async ({
   };
 };
 
-export const ingestLinkedinMessages = async ({
+export const setLinkedinChatPersonAvatars = ({
+  counterparts,
+  personIdByHandle,
+  deadlineAtMs,
+}: {
+  counterparts: UnipileUser[];
+  personIdByHandle: Map<string, string>;
+  deadlineAtMs: number;
+}): Promise<void> =>
+  setMissingLinkedinPersonAvatars({
+    avatars: counterparts.flatMap((counterpart) => {
+      const personId = personIdByHandle.get(
+        buildLinkedinProfileHandle(counterpart),
+      );
+
+      return isDefined(personId) &&
+        isNonEmptyString(counterpart.public_picture_url)
+        ? [{ personId, pictureUrl: counterpart.public_picture_url }]
+        : [];
+    }),
+    deadlineAtMs,
+  });
+
+export const isIngestableLinkedinMessage = (message: UnipileMessage): boolean =>
+  !message.is_event && !message.is_deleted;
+
+export const ingestLinkedinChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
   channel,
-  settings,
   chat,
   counterparts,
-  resolveCounterpart,
+  personIdByHandle,
   messages,
+  shouldEmitMessageReceivedEvents,
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  channel: Pick<AppMessageChannel, 'id' | 'handle'>;
-  settings: LinkedinSettings;
+  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
   chat: UnipileChat;
   counterparts: UnipileUser[];
-  resolveCounterpart: LinkedinCounterpartResolver;
+  personIdByHandle: Map<string, string>;
   messages: UnipileMessage[];
-}): Promise<LinkedinIngestResult> => {
-  const isGroupChat = isLinkedinGroupChat(chat);
-
-  const emptyResult = {
-    ingestedMessageCount: 0,
-    matchedPersonCount: 0,
-    createdPersonCount: 0,
-    importedAttachmentCount: 0,
-  };
-
-  if (isGroupChat && !settings.areGroupChatsImported) {
-    return { ...emptyResult, skippedReason: 'GROUP_CHATS_OFF' };
-  }
-
-  const ingestableMessages = messages.filter(
-    (message) => !message.is_event && !message.is_deleted,
-  );
-
-  if (ingestableMessages.length === 0) {
-    return { ...emptyResult, skippedReason: 'NO_MESSAGES' };
-  }
-
-  const resolvedPersons = await resolvePersonIdByHandle({
-    settings,
-    counterparts,
-    resolveCounterpart,
-    hasUserSentMessage: ingestableMessages.some((message) => message.is_sender),
-    isGroupChat,
-  });
-
-  if (!isDefined(resolvedPersons)) {
-    return { ...emptyResult, skippedReason: 'NO_CONTACT' };
-  }
-
-  const {
-    counterparts: resolvedCounterparts,
-    personIdByHandle,
-    matchedPersonCount,
-    createdPersonCount,
-  } = resolvedPersons;
-
+  shouldEmitMessageReceivedEvents: boolean;
+}): Promise<
+  Pick<LinkedinIngestResult, 'ingestedMessageCount' | 'importedAttachmentCount'>
+> => {
+  const ingestableMessages = messages.filter(isIngestableLinkedinMessage);
   const subject = buildLinkedinChatSubject(chat);
   const ingestMessagesInput = ingestableMessages
     .map((message) =>
@@ -216,12 +210,12 @@ export const ingestLinkedinMessages = async ({
           ...message,
           sender: message.is_sender
             ? message.sender
-            : (resolvedCounterparts.find(
+            : (counterparts.find(
                 (counterpart) => counterpart.id === message.sender_id,
               ) ?? message.sender),
         },
         channelHandle: channel.handle,
-        counterparts: resolvedCounterparts,
+        counterparts,
       }),
     )
     .filter(isDefined)
@@ -281,24 +275,98 @@ export const ingestLinkedinMessages = async ({
     },
   });
 
-  await setMissingLinkedinPersonAvatars({
-    avatars: resolvedCounterparts.flatMap((counterpart) => {
-      const personId = personIdByHandle.get(
-        buildLinkedinProfileHandle(counterpart),
-      );
+  if (shouldEmitMessageReceivedEvents) {
+    const sentMessageExternalIds = new Set(
+      ingestableMessages
+        .filter((message) => message.is_sender)
+        .map((message) => message.id),
+    );
 
-      return isDefined(personId) &&
-        isNonEmptyString(counterpart.public_picture_url)
-        ? [{ personId, pictureUrl: counterpart.public_picture_url }]
-        : [];
-    }),
+    await emitLinkedinMessageReceivedEvents({
+      connectedAccountId: channel.connectedAccountId,
+      accountProfileUrl: channel.handle,
+      receivedMessages: ingestMessagesInput.filter(
+        (message) => !sentMessageExternalIds.has(message.externalId),
+      ),
+      ingestedMessages,
+    });
+  }
+
+  return {
+    ingestedMessageCount: ingestMessagesInput.length,
+    importedAttachmentCount,
+  };
+};
+
+export const ingestLinkedinMessages = async ({
+  unipileAccountId,
+  attachmentDeadlineAtMs,
+  channel,
+  settings,
+  chat,
+  counterparts,
+  resolveCounterpart,
+  messages,
+}: {
+  unipileAccountId: string;
+  attachmentDeadlineAtMs: number;
+  channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
+  settings: LinkedinSettings;
+  chat: UnipileChat;
+  counterparts: UnipileUser[];
+  resolveCounterpart: LinkedinCounterpartResolver;
+  messages: UnipileMessage[];
+}): Promise<LinkedinIngestResult> => {
+  const emptyResult = {
+    ingestedMessageCount: 0,
+    matchedPersonCount: 0,
+    createdPersonCount: 0,
+    importedAttachmentCount: 0,
+  };
+
+  if (!isLinkedinChatSelected({ settings, chatId: chat.id })) {
+    return { ...emptyResult, skippedReason: 'NOT_SELECTED' };
+  }
+
+  const ingestableMessages = messages.filter(isIngestableLinkedinMessage);
+
+  if (ingestableMessages.length === 0) {
+    return { ...emptyResult, skippedReason: 'NO_MESSAGES' };
+  }
+
+  const chatPersons = await resolveLinkedinChatPersons({
+    settings,
+    counterparts,
+    resolveCounterpart,
+    hasUserSentMessage: async () =>
+      ingestableMessages.some((message) => message.is_sender),
+    isGroupChat: isLinkedinGroupChat(chat),
+  });
+
+  if (!isDefined(chatPersons)) {
+    return { ...emptyResult, skippedReason: 'NO_CONTACT' };
+  }
+
+  const ingestResult = await ingestLinkedinChatMessages({
+    unipileAccountId,
+    attachmentDeadlineAtMs,
+    channel,
+    chat,
+    counterparts: chatPersons.counterparts,
+    personIdByHandle: chatPersons.personIdByHandle,
+    messages: ingestableMessages,
+    shouldEmitMessageReceivedEvents: true,
+  });
+
+  await setLinkedinChatPersonAvatars({
+    counterparts: chatPersons.counterparts,
+    personIdByHandle: chatPersons.personIdByHandle,
     deadlineAtMs: attachmentDeadlineAtMs,
   });
 
   return {
-    ingestedMessageCount: ingestMessagesInput.length,
-    matchedPersonCount,
-    createdPersonCount,
-    importedAttachmentCount,
+    ...ingestResult,
+    matchedPersonCount: chatPersons.matchedPersonCount,
+    createdPersonCount: chatPersons.createdPersonCount,
   };
 };

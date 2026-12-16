@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 import { getBasePathToShowPage } from '@/object-metadata/utils/getBasePathToShowPage';
@@ -23,8 +24,8 @@ export const getLinkToShowPage = (
   }
 
   if (
-    objectNameSingular === StandardObjectNameSingular.AgentChatThread &&
-    record.id
+    objectNameSingular === StandardObjectNameSingular.InboxThread &&
+    isNonEmptyString(record.id)
   ) {
     return getAppPath(AppPath.AiChatInbox, { threadId: record.id });
   }

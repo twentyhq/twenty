@@ -1,14 +1,12 @@
-import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
 import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
-import { useRefreshAiChatThreadPermissions } from '@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions';
+import { useAdoptServerStartedAiChatThread } from '@/inbox/hooks/useAdoptServerStartedAiChatThread';
 import { useMutation } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { aiChatIsAwaitingFirstChunkFamilyState } from '@/ai-chat/states/aiChatIsAwaitingFirstChunkFamilyState';
 import { WORKSPACE_SETUP_CHAT_ENRICHMENT_MAX_WAIT_MS } from '@/onboarding/constants/WorkspaceSetupChatEnrichmentMaxWaitMs';
-import { shouldOpenAiChatAfterOnboardingState } from '@/ai-chat/states/shouldOpenAiChatAfterOnboardingState';
+import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { companyEnrichmentState } from '@/onboarding/states/companyEnrichmentState';
 import { hasRequestedWorkspaceSetupChatState } from '@/onboarding/states/hasRequestedWorkspaceSetupChatState';
 import { isCompanyEnrichmentFetchInFlightState } from '@/onboarding/states/isCompanyEnrichmentFetchInFlightState';
@@ -25,9 +23,8 @@ export const WorkspaceSetupChatKickoffEffect = () => {
   );
   const store = useStore();
   const { onThreadChange } = useAiChatInstanceOrThrow();
-  const { refreshAiChatThreadPermissions } =
-    useRefreshAiChatThreadPermissions();
-  const { addInboxThread } = useAddInboxThread();
+  const { adoptServerStartedAiChatThread } =
+    useAdoptServerStartedAiChatThread();
   const isCompanyEnrichmentFetchInFlight = useAtomStateValue(
     isCompanyEnrichmentFetchInFlightState,
   );
@@ -81,27 +78,15 @@ export const WorkspaceSetupChatKickoffEffect = () => {
           return;
         }
 
-        if (!store.get(shouldOpenAiChatAfterOnboardingState.atom)) {
+        if (!store.get(isWorkspaceSetupChatActiveState.atom)) {
           return;
         }
 
-        addInboxThread({
-          id: thread.id,
-          title: thread.title ?? null,
-          createdAt: thread.createdAt,
-          updatedAt: thread.updatedAt,
-          deletedAt: null,
+        adoptServerStartedAiChatThread({
+          thread,
+          isFirstTurnStarted:
+            result.outcome === WorkspaceSetupChatOutcome.STARTED,
         });
-        void refreshAiChatThreadPermissions([thread.id]);
-
-        if (result.outcome === WorkspaceSetupChatOutcome.STARTED) {
-          store.set(
-            aiChatIsAwaitingFirstChunkFamilyState.atomFamily({
-              threadId: thread.id,
-            }),
-            true,
-          );
-        }
 
         onThreadChange(thread.id);
       } catch {
@@ -114,10 +99,9 @@ export const WorkspaceSetupChatKickoffEffect = () => {
     void startWorkspaceSetupChat();
   }, [
     startWorkspaceSetupChatMutation,
-    refreshAiChatThreadPermissions,
+    adoptServerStartedAiChatThread,
     store,
     onThreadChange,
-    addInboxThread,
     isCompanyEnrichmentFetchInFlight,
     hasWaitedForCompanyEnrichment,
   ]);

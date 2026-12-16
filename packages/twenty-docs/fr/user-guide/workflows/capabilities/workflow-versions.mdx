@@ -5,11 +5,11 @@ description: Gérer les versions et les brouillons de workflows.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## À propos des versions
+## À propos des versions {#about-versions}
 
 Chaque fois que vous activez un workflow, une nouvelle version est créée. Cela vous permet de suivre les modifications dans le temps et de revenir aux configurations précédentes si nécessaire.
 
-## Statuts des versions
+## Statuts des versions {#version-statuses}
 
 | Statut        | Description                                       |
 | ------------- | ------------------------------------------------- |
@@ -18,7 +18,7 @@ Chaque fois que vous activez un workflow, une nouvelle version est créée. Cela
 | **Désactivé** | Auparavant actif, mais arrêté manuellement        |
 | **Archivé**   | Versions antérieures conservées pour l'historique |
 
-## Travailler avec des brouillons
+## Travailler avec des brouillons {#working-with-drafts}
 
 Lorsque vous modifiez un workflow actif, vos modifications sont enregistrées en tant que **brouillon**. La version active continue de s'exécuter pendant que vous travaillez sur des mises à jour.
 
@@ -27,15 +27,15 @@ Une fois vos modifications terminées, vous pouvez :
 * **Activer** : Publier le brouillon comme nouvelle version active (la version précédente est archivée)
 * **Abandonner** : Supprimer le brouillon et conserver la version active actuelle
 
-## Historique des versions
+## Historique des versions {#version-history}
 
-### Afficher les versions précédentes
+### Afficher les versions précédentes {#viewing-past-versions}
 
 1. Ouvrez le workflow
 2. Cliquez sur l'onglet **Versions**
 3. Affichez toutes les versions précédentes avec leurs horodatages
 
-### Restaurer une version
+### Restaurer une version {#restoring-a-version}
 
 1. Trouvez la version que vous souhaitez restaurer
 2. Cliquez sur **Utiliser comme brouillon**
@@ -43,44 +43,44 @@ Une fois vos modifications terminées, vous pouvez :
 4. Effectuez les mises à jour nécessaires
 5. Activez lorsque vous êtes prêt
 
-## Meilleures pratiques
+## Meilleures pratiques {#best-practices}
 
-### Gestion des versions
+### Gestion des versions {#version-management}
 
 * N'activez que lorsque vous êtes prêt pour la mise en production
 * Conservez des modifications significatives d'une version à l'autre.
 * Documentez les modifications majeures dans les noms ou les descriptions de workflows
 * Testez en mode brouillon avant d'activer
 
-### Annulation des modifications
+### Annulation des modifications {#reverting-changes}
 
 * Si une nouvelle version pose des problèmes, restaurez la version précédente
 * Utilisez l'historique des versions pour suivre ce qui a changé
 * Testez toujours les versions restaurées avant de les activer
 
-## Workflows courants
+## Workflows courants {#common-workflows}
 
-### Modification rapide
+### Modification rapide {#quick-edit}
 
 1. Apportez des modifications mineures à un workflow actif
 2. Testez en mode brouillon
 3. Activez la nouvelle version
 
-### Révision majeure
+### Révision majeure {#major-revision}
 
 1. Utilisez la version précédente comme point de départ
 2. Apportez des modifications importantes dans un brouillon
 3. Testez minutieusement tous les scénarios
 4. Activez lorsque vous êtes confiant
 
-### Retour en arrière
+### Retour en arrière {#rollback}
 
 1. Identifiez le problème avec la version actuelle
 2. Trouvez la dernière version fonctionnelle dans l'historique
 3. Cliquez sur **Utiliser comme brouillon**
 4. Activez pour rétablir l'ancien comportement
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Prise en main des workflows](/fr/user-guide/workflows/overview)
 * [Exécutions de workflows](/fr/user-guide/workflows/capabilities/workflow-runs)

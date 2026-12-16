@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Ora il core: una [funzione logica](/it/developers/extend/apps/logic/logic-functions)
 che carica un modello e un record, riempie i segnaposti, e salva un nuovo documento
@@ -17,7 +17,7 @@ Scriveremo la logica aziendale una volta come **handler**, quindi esponendola at
 diversi trigger. Questo capitolo ne collega due — uno **strumento di intelligenza artificiale** e un'azione di workflow
 \*\*.
 
-## L'helper del rendering
+## L'helper del rendering {#the-rendering-helper}
 
 Mantenere la logica pura nel proprio file in modo che sia facile da unit-test. Questo appiattisce un record
 in `{{dot.path}}` token e li sostituisce.
@@ -41,7 +41,7 @@ Poiché questo file non ha effetti collaterali, puoi coprirlo con i test veloci 
 (`yarn test:unit`). Vedi [Testing](/it/developers/extend/apps/operations/testing).
 </Tip>
 
-## Il gestore
+## Il gestore {#the-handler}
 
 Il gestore utilizza il [`CoreApiClient`](/it/developers/extend/apps/logic/logic-functions)
 generato per leggere e scrivere i dati CRM. Carica il modello, carica il record di destinazione, riempie
@@ -62,7 +62,7 @@ export const generateDocumentHandler = async (
   const { documentTemplates } = await client.query({
     documentTemplates: {
       __args: { filter: { id: { eq: input.templateId } }, first: 1 },
-      edges: { node: { id: true, name: true, body: true, target: true } },
+      edges: { node: { id: true, name: true, body: { markdown: true }, target: true } },
     },
   });
   const documentTemplate = documentTemplates?.edges?.[0]?.node;
@@ -71,7 +71,8 @@ export const generateDocumentHandler = async (
   const record = await loadRecordValues(client, documentTemplate.target, input.recordId);
   if (!record.found) return { success: false, status: 404, message: 'Record not found.' };
 
-  const { content, missingTokens } = renderTemplate(documentTemplate.body ?? '', record.values);
+  // RICH_TEXT stores { blocknote, markdown }; the Markdown feeds the placeholders.
+  const { content, missingTokens } = renderTemplate(documentTemplate.body?.markdown ?? '', record.values);
 
   const { createDocument } = await client.mutation({
     createDocument: {
@@ -91,7 +92,7 @@ export const generateDocumentHandler = async (
 il risultato — vedi
 [`load-record-values.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/utils/load-record-values.ts).
 
-## Esporre come strumento e come azione del flusso di lavoro
+## Esporre come strumento e come azione del flusso di lavoro {#expose-it-as-a-tool-and-a-workflow-action}
 
 Un singolo `defineLogicFunction` può portare diversi trigger. Qui, `toolTriggerSettings`
 lo rende chiamabile da agenti AI, e `workflowActionTriggerSettings` lo trasforma in un passaggio
@@ -127,7 +128,7 @@ export default defineLogicFunction({
 Lo schema di input è uno schema JSON semplice che descrive `templateId` e `recordId` —
 vedi [`generate-document-input.schema.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/schemas/generate-document-input.schema.ts).
 
-## Concedi l'accesso
+## Concedi l'accesso {#grant-it-access}
 
 Le funzioni Logica vengono eseguite come ruolo dell'app. Ha bisogno di leggere i modelli e registra
 e creare documenti, in modo da consentire che in `src/roles/default-role.ts`:
@@ -146,7 +147,7 @@ export default defineApplicationRole({
 `UPLOAD_FILE` permette alla funzione di caricare il PDF generato nella prossima sezione.
 Vedi [Roles](/it/developers/extend/apps/config/roles) per i permessi a grana più fine.
 
-## Allega un file PDF reale
+## Allega un file PDF reale {#attach-a-real-pdf-file}
 
 Un campo di testo renderizzato è utile, ma gli utenti vogliono un documento reale. Generiamo un file
 **PDF** e memorizzalo sul record come file scaricabile.
@@ -200,8 +201,7 @@ l'`id` restituito è quello che salvi:
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { generateDocumentPdf } from 'src/logic-functions/utils/generate-document-pdf';
 
-const documentName = `${documentTemplate.name} — ${record.displayName}`;
-const bytes = await generateDocumentPdf(documentName, content);
+const bytes = await generateDocumentPdf(content);
 const fileName = 'proposal.pdf';
 
 const uploaded = await new MetadataApiClient().uploadFile({

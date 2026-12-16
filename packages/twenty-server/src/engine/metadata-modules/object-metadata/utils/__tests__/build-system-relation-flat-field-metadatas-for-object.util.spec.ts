@@ -70,7 +70,7 @@ describe('buildSystemRelationFlatFieldMetadatasForObject', () => {
       sourceFlatObjectMetadata: petFlatObjectMetadata,
       standardTargetFlatObjectMetadataByNameSingular: {
         ...DEFAULT_TARGETS,
-        agentChatThreadTarget: findStandardObject('agentChatThreadTarget'),
+        inboxThreadTarget: findStandardObject('inboxThreadTarget'),
       },
       applicationUniversalIdentifier: CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
     });
@@ -85,7 +85,7 @@ describe('buildSystemRelationFlatFieldMetadatasForObject', () => {
       STANDARD_OBJECTS.attachment.universalIdentifier,
       STANDARD_OBJECTS.noteTarget.universalIdentifier,
       STANDARD_OBJECTS.taskTarget.universalIdentifier,
-      STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
+      STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier,
     ]);
   });
 
@@ -93,7 +93,7 @@ describe('buildSystemRelationFlatFieldMetadatasForObject', () => {
     const bundles = buildSystemRelationFlatFieldMetadatasForObject({
       sourceFlatObjectMetadata: petFlatObjectMetadata,
       standardTargetFlatObjectMetadataByNameSingular: {
-        agentChatThreadTarget: findStandardObject('agentChatThreadTarget'),
+        inboxThreadTarget: findStandardObject('inboxThreadTarget'),
       },
       applicationUniversalIdentifier: CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
     });
@@ -103,7 +103,7 @@ describe('buildSystemRelationFlatFieldMetadatasForObject', () => {
     const [chatBundle] = bundles;
 
     expect(chatBundle.forwardFlatFieldMetadata).toMatchObject({
-      name: 'agentChatThreadTargets',
+      name: 'inboxThreadTargets',
       type: FieldMetadataType.RELATION,
       icon: 'IconMessage',
       objectMetadataUniversalIdentifier:
@@ -115,9 +115,9 @@ describe('buildSystemRelationFlatFieldMetadatasForObject', () => {
       type: FieldMetadataType.MORPH_RELATION,
       icon: 'IconMessage',
       morphId:
-        STANDARD_OBJECTS.agentChatThreadTarget.morphIds.targetMorphId.morphId,
+        STANDARD_OBJECTS.inboxThreadTarget.morphIds.targetMorphId.morphId,
       objectMetadataUniversalIdentifier:
-        STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
+        STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier,
       relationTargetObjectMetadataUniversalIdentifier:
         petFlatObjectMetadata.universalIdentifier,
       universalSettings: {
@@ -126,7 +126,7 @@ describe('buildSystemRelationFlatFieldMetadatasForObject', () => {
       },
     });
     expect(chatBundle.flatIndexMetadata.objectMetadataUniversalIdentifier).toBe(
-      STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
+      STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier,
     );
   });
 });

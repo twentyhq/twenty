@@ -3,6 +3,7 @@ import {
   AI_SDK_AZURE,
   AI_SDK_BEDROCK,
   AI_SDK_GOOGLE,
+  AI_SDK_GROQ,
   AI_SDK_MISTRAL,
   AI_SDK_OPENAI,
   AI_SDK_OPENAI_COMPATIBLE,
@@ -31,6 +32,21 @@ describe('buildReasoningProviderOptions', () => {
       }),
     ).toEqual({
       anthropic: { thinking: { type: 'adaptive' }, effort: 'low' },
+    });
+  });
+
+  it('asks Anthropic adaptive thinking for a summary when the caller shows reasoning', () => {
+    expect(
+      buildReasoningProviderOptions(
+        {
+          modelId: 'anthropic/claude-opus-5',
+          sdkPackage: AI_SDK_ANTHROPIC,
+          supportsReasoning: true,
+        },
+        { shouldIncludeReasoningSummary: true },
+      ),
+    ).toEqual({
+      anthropic: { thinking: { type: 'adaptive', display: 'summarized' } },
     });
   });
 
@@ -128,6 +144,12 @@ describe('buildReasoningProviderOptions', () => {
       'google/gemini-3.7-flash@low',
       'low',
       { google: { thinkingConfig: { thinkingLevel: 'low' } } },
+    ],
+    [
+      AI_SDK_GROQ,
+      'groq/openai/gpt-oss-120b@medium',
+      'medium',
+      { groq: { reasoningEffort: 'medium' } },
     ],
     [
       AI_SDK_MISTRAL,

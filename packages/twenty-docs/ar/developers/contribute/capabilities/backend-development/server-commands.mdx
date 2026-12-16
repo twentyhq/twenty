@@ -4,18 +4,18 @@ title: الأوامر الخلفية
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## الأوامر المفيدة
+## الأوامر المفيدة {#useful-commands}
 
 يجب تنفيذ هذه الأوامر من مجلد packages/twenty-server.
 من أي مجلد آخر يمكنك تشغيل `npx nx {command} twenty-server` (أو `npx nx run twenty-server:{command}`).
 
-### إعداد المرة الأولى
+### إعداد المرة الأولى {#first-time-setup}
 
 ```
 npx nx database:reset twenty-server # setup the database with dev seeds
 ```
 
-### بدء الخادم
+### بدء الخادم {#starting-the-server}
 
 ```
 npx nx run twenty-server:start
@@ -27,7 +27,7 @@ npx nx run twenty-server:start
 npx nx run twenty-server:lint # pass --fix to fix lint errors
 ```
 
-### تجربة
+### تجربة {#test}
 
 ```
 npx nx run twenty-server:test:unit          # run unit tests
@@ -36,7 +36,7 @@ npx nx run twenty-server:test:integration   # run integration tests
 
 ملاحظة: يمكنك تشغيل `npx nx run twenty-server:test:integration:with-db-reset` في حالة احتياجك لإعادة تعيين قاعدة البيانات قبل تشغيل اختبارات التكامل.
 
-### إعادة تعيين قاعدة البيانات
+### إعادة تعيين قاعدة البيانات {#resetting-the-database}
 
 إذا أردت إعادة تعيين قاعدة البيانات وزرع بعض البيانات فيها، يمكنك تشغيل الأمر التالي:
 
@@ -44,15 +44,15 @@ npx nx run twenty-server:test:integration   # run integration tests
 npx nx run twenty-server:database:reset
 ```
 
-### عمليات الترحيل
+### عمليات الترحيل {#migrations}
 
-#### للكائنات داخل مخططات Core/Metadata (TypeORM)
+#### للكائنات داخل مخططات Core/Metadata (TypeORM) {#for-objects-in-core/metadata-schemas-typeorm}
 
 ```bash
 npx nx run twenty-server:database:migrate:generate
 ```
 
-## "التقنية المستخدمة"
+## "التقنية المستخدمة" {#tech-stack}
 
 تستخدم Twenty بشكل أساسي NestJS للواجهة الخلفية.
 

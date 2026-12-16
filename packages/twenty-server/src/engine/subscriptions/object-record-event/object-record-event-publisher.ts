@@ -14,6 +14,7 @@ import { ProcessNestedRelationsHelper } from 'src/engine/api/common/common-neste
 import { CommonSelectFieldsBuilder } from 'src/engine/api/common/common-select-fields/common-select-fields-builder';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
+import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { type SerializableAuthContext } from 'src/engine/core-modules/auth/types/serializable-auth-context.type';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -215,21 +216,28 @@ export class ObjectRecordEventPublisher {
 
     if (matchedEvents.length > 0) {
       try {
+        const subscriberWorkspaceAuthContext =
+          await this.findSubscriberAuthContext({
+            subscriberAuthContexts,
+            workspaceId: workspaceEventBatch.workspaceId,
+            userWorkspaceId,
+            applicationId: subscriberAuthContext.applicationId,
+          });
+
         await this.enrichEventBatchWithNestedRelations({
           objectMetadata: workspaceEventBatch.objectMetadata,
           events: matchedEvents.map(
             (matchedEvent) => matchedEvent.objectRecordEvent,
           ),
           workspaceId: workspaceEventBatch.workspaceId,
-          subscriberAuthContext: this.findSubscriberAuthContext({
-            subscriberAuthContexts,
-            workspaceId: workspaceEventBatch.workspaceId,
-            userWorkspaceId,
-            applicationId: subscriberAuthContext.applicationId,
-          }),
+          subscriberAuthContext: subscriberWorkspaceAuthContext,
           permissionsAuthContext,
         });
       } catch (error) {
+        if (error instanceof AuthException) {
+          return;
+        }
+
         this.logger.warn(
           `Failed to enrich nested relations for ${workspaceEventBatch.name} subscription event, broadcasting without them: ${
             error instanceof Error ? error.message : String(error)
@@ -261,7 +269,7 @@ export class ObjectRecordEventPublisher {
     objectMetadata: FlatObjectMetadata;
     events: ObjectRecordEvent[];
     workspaceId: string;
-    subscriberAuthContext: Promise<WorkspaceAuthContext>;
+    subscriberAuthContext: WorkspaceAuthContext;
     permissionsAuthContext: PermissionsAuthContext;
   }) {
     const { flatFieldMetadataMaps, flatObjectMetadataMaps } =
@@ -322,8 +330,6 @@ export class ObjectRecordEventPublisher {
     const selection = commonQueryParser.parseSelectedFields(selectedFields);
 
     // The ambient context is the writer's, so relations load as the subscriber
-    const resolvedSubscriberAuthContext = await subscriberAuthContext;
-
     await this.workspaceOrmManager.executeInWorkspaceContext(
       () =>
         this.processNestedRelationsHelper.processNestedRelations({
@@ -331,11 +337,11 @@ export class ObjectRecordEventPublisher {
           flatFieldMetadataMaps,
           parentObjectMetadataItem: objectMetadata,
           parentObjectRecords: allRecords,
-          authContext: resolvedSubscriberAuthContext,
+          authContext: subscriberAuthContext,
           limit: QUERY_MAX_RECORDS_FROM_RELATION,
           selection,
         }),
-      resolvedSubscriberAuthContext,
+      subscriberAuthContext,
     );
   }
 

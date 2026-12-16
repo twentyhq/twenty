@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Comment fonctionne la cartographie des champs
+## Comment fonctionne la cartographie des champs {#how-field-mapping-works}
 
 Lorsque vous téléchargez un fichier, 20 analysent vos colonnes et tentent de les faire correspondre aux champs existants.
 
-### Mappage automatique
+### Mappage automatique {#automatic-mapping}
 
 Vingt tentatives de faire correspondre les colonnes basées sur:
 
@@ -21,7 +21,7 @@ Vingt tentatives de faire correspondre les colonnes basées sur:
 
 <Note>**Astuce rapide:** Exporter quelques lignes depuis l'objet que vous voulez importer. Le fichier exporté aura le nom exact des colonnes à 20 attendus, rendant le mappage automatique sans problème pendant l'importation.</Note>
 
-### Options de mappage manuel
+### Options de mappage manuel {#manual-mapping-options}
 
 Pour chaque colonne, vous pouvez:
 
@@ -30,7 +30,7 @@ Pour chaque colonne, vous pouvez:
 
 <Note>**Les champs doivent exister avant l'importation.** L'importation crée des enregistrements, pas des champs. Créez des champs personnalisés sous **Paramètres → Modèle de données** avant d'importer.</Note>
 
-## Compatibilité du type de champ
+## Compatibilité du type de champ {#field-type-compatibility}
 
 Tous les types de champs disponibles dans le Modèle de Données sont pris en charge pour l'importation.
 
@@ -38,11 +38,11 @@ Vous pouvez également importer des valeurs `id` pour assigner un ID spécifique
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## Exigences du format de données
+## Exigences du format de données {#data-format-requirements}
 
 <Note>**Certains champs ont une syntaxe spéciale.** Nous vous recommandons de télécharger le fichier d'exemple avant de préparer votre importation afin de voir la syntaxe attendue pour chaque type de champ.</Note>
 
-### Champs d'adresse
+### Champs d'adresse {#address-fields}
 
 L'adresse est un champ imbriqué avec plusieurs colonnes. Certains peuvent être laissés vides.
 
@@ -53,7 +53,7 @@ L'adresse est un champ imbriqué avec plusieurs colonnes. Certains peuvent être
 * **Adresse / Pays** : Nom du pays
 * **Adresse / Code postal**: Code postal
 
-### Champs de tableau
+### Champs de tableau {#array-fields}
 
 Utilisez le format suivant :
 
@@ -61,18 +61,18 @@ Utilisez le format suivant :
 ["value1","value2"]
 ```
 
-### Champs booléens
+### Champs booléens {#boolean-fields}
 
 Utilisez `TRUE` ou `FALSE` (majuscule) - pas `true` ou `false`
 
-### Champs de la devise
+### Champs de la devise {#currency-fields}
 
 La devise est un champ imbriqué avec deux colonnes qui **doivent être remplies**:
 
 * **Montant / Montant** : La valeur numérique (par exemple, `1234.56`)
 * **Montant / Devise** : Le code de la devise (par exemple, `USD`, `EUR`)
 
-### Champs de date
+### Champs de date {#date-fields}
 
 Formats pris en charge :
 
@@ -81,14 +81,14 @@ Formats pris en charge :
 * `JJ/MM/YYYY`
 * ISO 8601 format
 
-### Champs de domaine
+### Champs de domaine {#domain-fields}
 
 * Il est recommandé d'utiliser le format `https://domain. om` pour éviter de créer des doublons, car c'est le format utilisé pour les entreprises créées par la boîte aux lettres et les synchronisations de calendrier
 * Un `label de domaine` et `URL de domaine` peuvent être remplis : la meilleure pratique est de remplir `domain.com` dans l'étiquette et `https://domain.com` dans l'url
 * Les domaines doivent être uniques au sein de l'objet Entreprises
 * **Les domaines doivent être uniques dans le fichier à importer**
 
-### Champs e-mail
+### Champs e-mail {#email-fields}
 
 * Doit être un format d'email valide
 * Les e-mails doivent être uniques dans l'objet People
@@ -99,7 +99,7 @@ Formats pris en charge :
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Champs ID
+### Champs ID {#id-fields}
 
 Spécifier un `id` pendant l'importation est optionnel. Vingt auto-génère une si elle n'est pas fournie.
 
@@ -110,7 +110,7 @@ Utiliser des cas pour mapper une colonne `id`:
 
 <Note>Si vous fournissez un `id`, il doit être au format UUID (par exemple, `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-### Champs JSON
+### Champs JSON {#json-fields}
 
 Utiliser un format JSON valide :
 
@@ -118,7 +118,7 @@ Utiliser un format JSON valide :
 {"key":"value","key2":"value2"}
 ```
 
-### Champs de liens
+### Champs de liens {#links-fields}
 
 Semblable aux champs de domaine:
 
@@ -130,7 +130,7 @@ Semblable aux champs de domaine:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Champs à sélection multiple
+### Champs à sélection multiple {#multi-select-fields}
 
 Utilisez les **noms de l'API** (pas les libellés d'affichage) dans le format suivant :
 
@@ -148,13 +148,13 @@ Voir [here](#finding-api-names-for-select-fields) où trouver les noms de l'API.
 Si un enregistrement a déjà `VALUE2` et `VALUE3` sélectionnés, et que vous importez `["VALUE1"]`, l'enregistrement n'aura `VALUE1` qu'après l'importation. Les sélections précédentes sont remplacées, non fusionnées.
 </Warning>
 
-### Nombre de champs
+### Nombre de champs {#number-fields}
 
 * Numéros uniquement
 * Les décimales utilisent la période: `1234.56`
 * Pas de milliers de séparateurs
 
-### Champs du téléphone
+### Champs du téléphone {#phone-fields}
 
 Le téléphone est un champ imbriqué avec plusieurs colonnes qui **doivent être remplies**
 
@@ -162,15 +162,15 @@ Le téléphone est un champ imbriqué avec plusieurs colonnes qui **doivent êtr
 * **Téléphones / Code de pays de téléphone principal**: Code pays (par exemple, `US`)
 * **Téléphones / Code d'appel téléphonique principal**: Code d'appel (par exemple, `+1`)
 
-### Champs d'évaluation
+### Champs d'évaluation {#rating-fields}
 
 Utilisez le format du nom de l'API: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`
 
-### Champs de relation
+### Champs de relation {#relation-fields}
 
 Veuillez consulter notre article dédié : [Importer des relations entre les objets](/fr/user-guide/data-migration/capabilities/import-relations)
 
-### Champs de sélection
+### Champs de sélection {#select-fields}
 
 Utilisez le **nom de l'API** de l'option (pas l'étiquette d'affichage) :
 
@@ -181,16 +181,16 @@ VALUE1
 Voir [ici](#finding-api-names-for-select-fields) où trouver les noms d'API.
 <Note>Les nouvelles options de sélection ne seront pas créées automatiquement par l'importation. Elles doivent être ajoutées sous **Paramètres → Modèle de données** avant l'importation.</Note>
 
-### Champs de texte
+### Champs de texte {#text-fields}
 
 * Aucun formatage particulier requis
 * Les espaces au début et à la fin sont supprimés
 
-## Recherche des noms d'API
+## Recherche des noms d'API {#finding-api-names}
 
 Pour les champs Select, Multi-Select et Array avec des options prédéfinies, vous devez utiliser les **noms d'API**, et non les libellés affichés.
 
-### Comment trouver les noms d'API
+### Comment trouver les noms d'API {#how-to-find-api-names}
 
 1. Allez dans **Paramètres → Modèle de données**
 2. Sélectionnez l'objet et le champ

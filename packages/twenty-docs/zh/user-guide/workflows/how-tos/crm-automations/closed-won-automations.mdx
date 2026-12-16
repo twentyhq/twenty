@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 当交易成交时，需要执行多项操作：更新公司状态、通知团队成员、创建客户入门任务。 使用一个工作流将这一切自动化。
 
-## 问题
+## 问题 {#the-problem}
 
 当一个机会移动到 "Closed Won"：
 
@@ -18,30 +18,30 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 手动执行这些操作既耗时又容易出错。
 
-## 解决方案
+## 解决方案 {#the-solution}
 
 创建一个工作流，自动处理所有赢单后的活动。
 
-## 完整的工作流设置
+## 完整的工作流设置 {#complete-workflow-setup}
 
-### 步骤 1：创建工作流
+### 步骤 1：创建工作流 {#step-1-create-the-workflow}
 
 1. 进入 **设置 → 工作流**
 2. 点击 **+ 新建工作流**
 3. 将其命名为 "Deal Won - Post-Win Automation"
 
-### 步骤 2：配置触发器
+### 步骤 2：配置触发器 {#step-2-configure-the-trigger}
 
 1. 选择 **记录已更新**
 2. 选择 **机会**
 3. 在 "Fields to monitor" 下，选择 **Stage**
 
-### 步骤 3：添加阶段过滤器
+### 步骤 3：添加阶段过滤器 {#step-3-add-stage-filter}
 
 1. 添加 **过滤** 操作
 2. 条件：`{{trigger.object.stage}}` 等于 "Closed Won"
 
-### 步骤 4：更新公司类型
+### 步骤 4：更新公司类型 {#step-4-update-company-type}
 
 1. 添加 **更新记录** 操作
 2. 配置:
@@ -54,7 +54,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **首次交易日期** | `{{trigger.object.closedAt}}`   |
 | **账户所有者**  | `{{trigger.object.owner.id}}`   |
 
-### 步骤 5：创建客户入门任务
+### 步骤 5：创建客户入门任务 {#step-5-create-onboarding-task}
 
 1. 添加 **创建记录** 操作
 2. 配置:
@@ -70,7 +70,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | **关联机会** | `{{trigger.object.id}}`                                                    |
 | **描述**   | `为 {{trigger.object.company.name}} 的新客户入门。 交易金额：{{trigger.object.amount}}` |
 
-### 步骤 6：通知客户成功团队
+### 步骤 6：通知客户成功团队 {#step-6-notify-customer-success}
 
 1. 添加 **Send Email** 操作
 2. 配置:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### 步骤 7：向销售代表发送确认
+### 步骤 7：向销售代表发送确认 {#step-7-confirm-to-sales-rep}
 
 1. 再添加一个 **Send Email** 操作
 2. 配置:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **主题**  | `✅ Deal Closed: {{trigger.object.name}}` |
 | **正文**  | 恭喜！ 您的交易已处理。 客户成功团队已被通知，入门流程已开始。         |
 
-### 步骤 8：测试并启用
+### 步骤 8：测试并启用 {#step-8-test-and-activate}
 
 1. 通过将测试机会移动到 "Closed Won" 进行测试
 2. 验证:
@@ -120,21 +120,21 @@ Let's give them a great start!
    * 销售代表已收到确认
 3. 准备就绪后启用
 
-## 处理 Closed Lost
+## 处理 Closed Lost {#handling-closed-lost}
 
 为失单创建一个类似的工作流：
 
-### 触发器
+### 触发器 {#trigger}
 
 * 记录已更新（Opportunities，Stage = "Closed Lost"）
 
-### 操作
+### 操作 {#actions}
 
 1. **创建记录**：用于“失单分析”的任务
 2. **更新记录**：将失单原因添加到公司记录中
 3. **Send Email**：通知经理失单情况
 
-## 高级：多步骤客户入门
+## 高级：多步骤客户入门 {#advanced-multi-step-onboarding}
 
 对于复杂的入门流程，创建多个任务：
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 使用 **Iterator** 根据数组创建每个任务。
 
-## 自定义思路
+## 自定义思路 {#customization-ideas}
 
-### 使其他工具保持最新状态
+### 使其他工具保持最新状态 {#keep-your-other-tools-up-to-date}
 
 * 使用 **HTTP 请求** 在计费系统中创建客户
 
-### 条件操作
+### 条件操作 {#conditional-actions}
 
 使用 **过滤** 操作以：
 
@@ -167,7 +167,7 @@ export const main = async (params) => {
 * 根据地区指定不同的负责人
 * 对小额交易跳过通知
 
-### 包含交易详情
+### 包含交易详情 {#include-deal-details}
 
 使用 **Code** 操作来格式化：
 
@@ -175,7 +175,7 @@ export const main = async (params) => {
 * 面向客户成功团队的交接备注
 * 自定义入门检查清单
 
-## 相关内容
+## 相关内容 {#related}
 
 * [工作流操作](/zh/user-guide/workflows/capabilities/workflow-actions)
 * [从工作流发送电子邮件](/zh/user-guide/workflows/capabilities/send-emails-from-workflows)

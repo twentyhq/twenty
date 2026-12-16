@@ -1,15 +1,47 @@
+import { styled } from '@linaria/react';
 import { GettingStartedSidebarCard } from '@/getting-started/components/GettingStartedSidebarCard';
 import { useIsSettingsDrawer } from '@/navigation/hooks/useIsSettingsDrawer';
 
-import { MainNavigationDrawerFixedRows } from '@/navigation/components/MainNavigationDrawerFixedRows';
 import { MainNavigationDrawerContent } from '@/navigation/components/MainNavigationDrawerContent';
+import { MainNavigationDrawerContextMenu } from '@/navigation/components/MainNavigationDrawerContextMenu';
+import { MainNavigationDrawerSearchField } from '@/navigation/components/MainNavigationDrawerSearchField';
 import { MainNavigationDrawerTabSwitcher } from '@/navigation/components/MainNavigationDrawerTabSwitcher';
 import { NavigationDrawerHeader } from '@/navigation/components/NavigationDrawerHeader';
 import { NavigationDrawerModeTransition } from '@/navigation/components/NavigationDrawerModeTransition';
 import { SettingsNavigationDrawerContent } from '@/navigation/components/SettingsNavigationDrawerContent';
 import { NavigationDrawer } from '@/ui/navigation/navigation-drawer/components/NavigationDrawer';
+import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { NavigationDrawerFixedContent } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerFixedContent';
+import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
+
+const StyledBottomTabs = styled.div<{ isExpanded: boolean }>`
+  align-items: center;
+  border-top: 1px solid ${themeCssVariables.border.color.light};
+  box-sizing: border-box;
+  display: flex;
+  flex-shrink: 0;
+  margin-bottom: calc(-1 * ${themeCssVariables.spacing[4]});
+  margin-left: ${({ isExpanded }) =>
+    isExpanded
+      ? `calc(-1 * ${themeCssVariables.spacing['1.5']})`
+      : `calc(-1 * ${themeCssVariables.spacing[2]})`};
+  margin-top: calc(-1 * ${themeCssVariables.spacing[2]});
+  min-height: ${themeCssVariables.spacing[12]};
+  padding: ${themeCssVariables.spacing[2]};
+
+  &:empty {
+    display: none;
+  }
+`;
+
+const StyledGettingStartedCardContainer = styled.div`
+  padding-bottom: ${themeCssVariables.spacing[2]};
+
+  &:empty {
+    display: none;
+  }
+`;
 
 export type AppNavigationDrawerProps = {
   className?: string;
@@ -19,6 +51,7 @@ export const AppNavigationDrawer = ({
   className,
 }: AppNavigationDrawerProps) => {
   const isMobile = useIsMobile();
+  const isExpanded = useNavigationDrawerExpanded();
   const isSettingsDrawer = useIsSettingsDrawer();
 
   // The main navigation is the home page on mobile, not a drawer.
@@ -28,22 +61,33 @@ export const AppNavigationDrawer = ({
 
   return (
     <NavigationDrawer className={className} header={<NavigationDrawerHeader />}>
-      {/* Mobile switches modes from the bottom navigation bar instead. */}
-      {!isMobile && (
-        <NavigationDrawerFixedContent>
-          <MainNavigationDrawerTabSwitcher />
-          <MainNavigationDrawerFixedRows />
-        </NavigationDrawerFixedContent>
-      )}
-
-      <NavigationDrawerModeTransition>
-        {isSettingsDrawer ? (
-          <SettingsNavigationDrawerContent />
-        ) : (
-          <MainNavigationDrawerContent />
+      <MainNavigationDrawerContextMenu>
+        {/* Mobile switches modes from the bottom navigation bar instead. */}
+        {!isMobile && (
+          <NavigationDrawerFixedContent>
+            <MainNavigationDrawerSearchField />
+          </NavigationDrawerFixedContent>
         )}
-      </NavigationDrawerModeTransition>
-      {!isSettingsDrawer && <GettingStartedSidebarCard />}
+
+        <NavigationDrawerModeTransition>
+          {isSettingsDrawer ? (
+            <SettingsNavigationDrawerContent />
+          ) : (
+            <MainNavigationDrawerContent />
+          )}
+        </NavigationDrawerModeTransition>
+
+        {!isMobile && (
+          <>
+            <StyledGettingStartedCardContainer>
+              {!isSettingsDrawer && <GettingStartedSidebarCard />}
+            </StyledGettingStartedCardContainer>
+            <StyledBottomTabs isExpanded={isExpanded}>
+              <MainNavigationDrawerTabSwitcher isPinnedToBottom />
+            </StyledBottomTabs>
+          </>
+        )}
+      </MainNavigationDrawerContextMenu>
     </NavigationDrawer>
   );
 };

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AnimatedIconCrossfadeReference from '/snippets/ui/generated/components/layout/animated-icon-crossfade.mdx';
 
-## Обзор
+## Обзор {#overview}
 
 `AnimatedIconCrossfade` выполняет плавное перекрестное затухание между содержимым узлов `activeIcon` и `inactiveIcon` в соответствии с `isActive`. Он не управляет действием или состоянием. Размещайте его внутри подписанной [кнопки](/ru/ui/primitives/input/button).
 
 <StoryEmbed storyId="ui-components-layout-animatediconcrossfade--display" title="Пример AnimatedIconCrossfade" height={100} />
 
-## Использование
+## Использование {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -50,7 +50,7 @@ export const EditToggle = () => {
 
 Замените конструкторы `ActiveIcon` и `InactiveIcon` узлами `activeIcon` и `inactiveIcon` в нижнем регистре. Перенесите прежний параметр `size` в размеры узла и стили корневого элемента.
 
-## Свойства
+## Свойства {#props}
 
 <AnimatedIconCrossfadeReference />
 

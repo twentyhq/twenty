@@ -17,9 +17,7 @@ export const IsStrictlyLowerThan = (
       options: validationOptions,
       validator: {
         validate(value: unknown, args: ValidationArguments) {
-          const [relatedPropertyName] = args.constraints;
-          // oxlint-disable-next-line typescript/no-explicit-any
-          const relatedValue = (args.object as any)[relatedPropertyName];
+          const relatedValue: unknown = Reflect.get(args.object, property);
 
           return (
             typeof value === 'number' &&

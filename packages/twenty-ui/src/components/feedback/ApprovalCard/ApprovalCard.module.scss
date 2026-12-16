@@ -1,0 +1,101 @@
+.root[data-full-width] {
+  --card-border-radius: calc(var(--t-border-radius-md) + var(--t-spacing-1));
+
+  background-color: var(--t-background-primary);
+  color: inherit;
+  overflow: visible;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--t-spacing-2);
+  min-height: var(--t-spacing-9);
+  min-width: 0;
+  --header-line-height: var(--t-spacing-5);
+  --header-radius: calc(var(--card-border-radius) - 1px);
+
+  box-sizing: border-box;
+  padding-block: var(--t-spacing-2);
+
+  background-color: var(--t-background-secondary);
+  border-radius: var(--header-radius) var(--header-radius) 0 0;
+  padding-inline: var(--t-spacing-3);
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--t-border-color-medium);
+  }
+
+  &:last-child {
+    border-radius: var(--header-radius);
+  }
+}
+
+.icon {
+  align-items: center;
+  color: var(--t-font-color-primary);
+  display: inline-flex;
+  flex-shrink: 0;
+  height: var(--header-line-height);
+}
+
+.title {
+  color: var(--t-font-color-primary);
+  flex: 1;
+  font-size: var(--t-font-size-md);
+  font-weight: var(--t-font-weight-medium);
+  line-height: var(--header-line-height);
+  min-width: 0;
+  white-space: nowrap;
+
+  &,
+  > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.content {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--t-spacing-2);
+  min-width: 0;
+  padding: var(--t-spacing-3);
+}
+
+.contentList {
+  gap: 0;
+  padding: var(--t-spacing-1);
+}
+
+.contentPlain {
+  padding: var(--t-spacing-2);
+}
+
+.footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--t-spacing-2);
+  justify-content: flex-end;
+  padding: var(--t-spacing-2);
+  padding-inline-start: var(--t-spacing-3);
+
+  &:not(:first-child) {
+    border-top: 1px solid var(--t-border-color-light);
+  }
+}
+
+.hint {
+  color: var(--t-font-color-tertiary);
+  flex: 1;
+  font-size: var(--t-font-size-sm);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

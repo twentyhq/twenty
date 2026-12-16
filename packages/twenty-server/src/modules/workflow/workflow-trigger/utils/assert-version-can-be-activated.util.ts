@@ -1,3 +1,5 @@
+import { isString } from '@sniptt/guards';
+import { isPlainObject, isValidUuid } from 'twenty-shared/utils';
 import { msg } from '@lingui/core/macro';
 
 import {
@@ -5,7 +7,6 @@ import {
   type WorkflowVersionEntity,
 } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowActionType } from 'twenty-shared/workflow';
-import { type WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import {
   WorkflowTriggerException,
@@ -23,14 +24,14 @@ type ActivatableWorkflowVersion = Pick<
   'id' | 'status' | 'steps'
 > & { trigger: WorkflowTrigger | null };
 
-export function assertVersionCanBeActivated(
-  workflowVersion: ActivatableWorkflowVersion,
-  workflow: Pick<WorkflowEntity, 'lastPublishedVersionId'>,
-) {
+export function assertVersionCanBeActivated({
+  workflowVersion,
+  isLastPublishedVersion,
+}: {
+  workflowVersion: ActivatableWorkflowVersion;
+  isLastPublishedVersion: boolean;
+}) {
   assertVersionIsValid(workflowVersion);
-
-  const isLastPublishedVersion =
-    workflow.lastPublishedVersionId === workflowVersion.id;
 
   const isDraft = workflowVersion.status === WorkflowVersionStatus.DRAFT;
 
@@ -105,6 +106,9 @@ function assertTriggerSettingsAreValid(
     case WorkflowTriggerType.CRON:
       assertCronTriggerSettingsAreValid(settings);
       break;
+    case WorkflowTriggerType.APP_EVENT:
+      assertAppEventTriggerSettingsAreValid(settings);
+      break;
     default:
       throw new WorkflowTriggerException(
         'Invalid trigger type for enabling workflow trigger',
@@ -113,6 +117,25 @@ function assertTriggerSettingsAreValid(
           userFriendlyMessage: msg`Invalid trigger type for enabling workflow trigger`,
         },
       );
+  }
+}
+
+function assertAppEventTriggerSettingsAreValid(settings: unknown) {
+  const eventUniversalIdentifier = isPlainObject(settings)
+    ? settings.eventUniversalIdentifier
+    : undefined;
+
+  if (
+    !isString(eventUniversalIdentifier) ||
+    !isValidUuid(eventUniversalIdentifier)
+  ) {
+    throw new WorkflowTriggerException(
+      'No event for app event trigger',
+      WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
+      {
+        userFriendlyMessage: msg`Choose the app event that starts the workflow`,
+      },
+    );
   }
 }
 

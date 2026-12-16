@@ -1,4 +1,5 @@
 import { useTranslate } from 'twenty-sdk/front-component';
+import { IconBlockquote } from 'twenty-ui/icon';
 
 import { RELEASE_FLAGS } from 'src/constants/release-flags';
 import { TRANSCRIPT_SUMMARY_ENABLED_APPLICATION_VARIABLE_KEY } from 'src/features/transcripts/constants/transcript-summary-enabled-application-variable-key';
@@ -11,7 +12,6 @@ export const TranscriptSettings = () => {
   const { settingValue, isSaving, hasSaveError, updateSetting } =
     useFeatureSetting({
       variableKey: TRANSCRIPT_SUMMARY_ENABLED_APPLICATION_VARIABLE_KEY,
-      isAvailable: true,
     });
 
   const handleChange = (isEnabled: boolean) => {
@@ -21,12 +21,12 @@ export const TranscriptSettings = () => {
   return (
     <>
       <FeatureSettingsSection
+        Icon={IconBlockquote}
         title={t('Transcripts')}
         label={t('Enable transcript summaries')}
         description={t(
           'Write an AI summary on each Call Recording imported from Microsoft Teams. Each summary uses AI credits.',
         )}
-        isAvailable
         isEnabled={settingValue === 'true'}
         isSaving={isSaving}
         hasSaveError={hasSaveError}

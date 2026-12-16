@@ -5,7 +5,7 @@ description: 商談がクローズしたときに、外部ツールで請求書�
 
 商談データを請求書発行システム (Stripe、QuickBooks、Xero など) に自動送信します。 商談が受注になったときに。
 
-## ワークフローの構成
+## ワークフローの構成 {#workflow-structure}
 
 1. **トリガー**: レコードが更新 (商談オブジェクト)
 2. **フィルター**: ステージ = Closed Won
@@ -13,13 +13,13 @@ description: 商談がクローズしたときに、外部ツールで請求書�
 4. **コード** (任意): ペイロードを整形
 5. **HTTP リクエスト**: 請求書発行システムに送信
 
-## ステップ 1: トリガーを設定
+## ステップ 1: トリガーを設定 {#step-1-set-up-the-trigger}
 
 1. 新しいワークフローを作成
 2. **Record is Updated** トリガーを選択
 3. オブジェクトとして **Opportunity** を選択
 
-## ステップ 2: Closed Won でフィルター
+## ステップ 2: Closed Won でフィルター {#step-2-filter-for-closed-won}
 
 商談が受注になったときのみ続行するように、**フィルター** アクションを追加:
 
@@ -33,7 +33,7 @@ description: 商談がクローズしたときに、外部ツールで請求書�
 このトリガーは、商談の更新があるたびに発火します。 このフィルターにより、ステージが Closed Won に変わった場合にのみワークフローが続行されます。
 </Tip>
 
-## ステップ 3: 会社の詳細を取得
+## ステップ 3: 会社の詳細を取得 {#step-3-get-company-details}
 
 商談レコードには、請求書に必要なすべての会社フィールドが含まれていない可能性があります。 **レコード検索** アクションを追加:
 
@@ -44,7 +44,7 @@ description: 商談がクローズしたときに、外部ツールで請求書�
 
 これにより、請求先住所、税番号などを含む会社の完全なレコードを取得します。
 
-## ステップ 4: ペイロードを整形 (任意)
+## ステップ 4: ペイロードを整形 (任意) {#step-4-format-the-payload-optional}
 
 請求書発行システムが特定のフォーマットを想定している場合は、**コード** アクションを追加:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## ステップ 5: 請求書発行システムに送信
+## ステップ 5: 請求書発行システムに送信 {#step-5-send-to-invoicing-system}
 
 **HTTP リクエスト** アクションを追加:
 
@@ -95,7 +95,7 @@ export const main = async (params: {
 | **ヘッダー** | `Authorization: Bearer YOUR_API_KEY` |
 | **本文**   | `{{code.invoice}}` またはフィールドを直接マッピング  |
 
-### 例: Stripe の請求書
+### 例: Stripe の請求書 {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### 例: QuickBooks の請求書
+### 例: QuickBooks の請求書 {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## ワークフロー全体の概要
+## ワークフロー全体の概要 {#complete-workflow-summary}
 
 | 手順 | アクション                | 目的                       |
 | -- | -------------------- | ------------------------ |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4  | コード                  | 請求書発行 API 向けにデータを整形      |
 | 5  | HTTPリクエスト            | 外部システムで請求書を作成            |
 
-## ヒント
+## ヒント {#tips}
 
 * **外部 ID を保存**: **Update Record** アクションを使用して、API から返された請求書 ID を商談に保存
 * **エラー処理**: HTTP リクエストが失敗した場合に通知を送信する分岐を追加
 * **まずテスト**: 本番運用前に、請求書発行システムのサンドボックス/テストモードを使用
 
-## 関連
+## 関連 {#related}
 
 * [Twenty から PDF を生成する](/ja/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — 生成された PDF をレコードに添付する
 * [ワークフローのトリガー](/ja/user-guide/workflows/capabilities/workflow-triggers)

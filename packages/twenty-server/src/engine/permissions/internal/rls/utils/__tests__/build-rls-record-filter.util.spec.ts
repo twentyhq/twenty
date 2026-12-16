@@ -29,10 +29,12 @@ const OBJECT_ID = 'object-1';
 const WORKSPACE_MEMBER_OBJECT_ID = 'workspace-member-object';
 const FIELD_ID = 'field-1';
 const STATUS_FIELD_ID = 'status-field';
+const AMOUNT_FIELD_ID = 'amount-field';
 const WORKSPACE_MEMBER_LOCALE_FIELD_ID = 'workspace-member-locale-field';
 const WORKSPACE_MEMBER_TEAM_FIELD_ID = 'workspace-member-team-field';
 const WORKSPACE_MEMBER_TAGS_FIELD_ID = 'workspace-member-tags-field';
 const WORKSPACE_MEMBER_ID_FIELD_ID = 'workspace-member-id-field';
+const WORKSPACE_MEMBER_QUOTA_FIELD_ID = 'workspace-member-quota-field';
 const USER_ROLE_ID = 'user-role-1';
 const APPLICATION_ROLE_ID = 'application-role-1';
 const UNRESTRICTED_ROLE_ID = 'unrestricted-role-1';
@@ -53,6 +55,8 @@ const OWNER_COMPANY_FIELD_ID = 'owner-company-field';
 const OWNER_PERSON_FIELD_ID = 'owner-person-field';
 const MORPH_TARGET_ROLE_ID = 'morph-target-role-1';
 const MORPH_HEAD_ROLE_ID = 'morph-head-role-1';
+const MORPH_TARGET_EMPTY_ROLE_ID = 'morph-target-empty-role-1';
+const MORPH_TARGET_NOT_EMPTY_ROLE_ID = 'morph-target-not-empty-role-1';
 const OWNER_RECORD_ID = '11111111-1111-4111-8111-111111111111';
 
 const buildMaps = <TFlatEntity extends SyncableFlatEntity>(
@@ -75,6 +79,7 @@ const flatObjectMetadata = getFlatObjectMetadataMock({
   fieldIds: [
     FIELD_ID,
     STATUS_FIELD_ID,
+    AMOUNT_FIELD_ID,
     OWNER_MORPH_ID,
     OWNER_COMPANY_FIELD_ID,
     OWNER_PERSON_FIELD_ID,
@@ -148,6 +153,20 @@ const flatFieldMetadataMaps = buildMaps([
       'option-closed',
       'option-sales',
     ],
+  }),
+  getFlatFieldMetadataMock({
+    id: AMOUNT_FIELD_ID,
+    universalIdentifier: AMOUNT_FIELD_ID,
+    name: 'amount',
+    type: FieldMetadataType.NUMBER,
+    objectMetadataId: OBJECT_ID,
+  }),
+  getFlatFieldMetadataMock({
+    id: WORKSPACE_MEMBER_QUOTA_FIELD_ID,
+    universalIdentifier: WORKSPACE_MEMBER_QUOTA_FIELD_ID,
+    name: 'quota',
+    type: FieldMetadataType.NUMBER,
+    objectMetadataId: WORKSPACE_MEMBER_OBJECT_ID,
   }),
   getFlatFieldMetadataMock({
     id: WORKSPACE_MEMBER_LOCALE_FIELD_ID,
@@ -286,6 +305,18 @@ const predicates = [
     operand: RowLevelPermissionPredicateOperand.IS,
     value: { selectedRecordIds: [OWNER_RECORD_ID] },
   }),
+  buildPredicate('predicate-morph-target-empty', MORPH_TARGET_EMPTY_ROLE_ID, {
+    fieldMetadataId: OWNER_COMPANY_FIELD_ID,
+    operand: RowLevelPermissionPredicateOperand.IS_EMPTY,
+  }),
+  buildPredicate(
+    'predicate-morph-target-not-empty',
+    MORPH_TARGET_NOT_EMPTY_ROLE_ID,
+    {
+      fieldMetadataId: OWNER_COMPANY_FIELD_ID,
+      operand: RowLevelPermissionPredicateOperand.IS_NOT_EMPTY,
+    },
+  ),
   buildPredicate('predicate-text-is', TEXT_IS_ROLE_ID, {
     operand: RowLevelPermissionPredicateOperand.IS,
     value: 'stale-value',
@@ -382,7 +413,6 @@ const buildWorkspaceMember = (workspaceMember: Record<string, unknown>) => ({
 
 const build = (roleIds: string[], workspaceMember?: RlsWorkspaceMember) =>
   buildRlsRecordFilter({
-    isRelationHopEnabled: false,
     flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,
     flatObjectMetadataMaps,
@@ -465,6 +495,16 @@ describe('buildRlsRecordFilter', () => {
     },
   );
 
+  it.each([
+    [MORPH_TARGET_EMPTY_ROLE_ID, 'NULL'],
+    [MORPH_TARGET_NOT_EMPTY_ROLE_ID, 'NOT_NULL'],
+  ])(
+    'should check only the target own join column for an emptiness predicate on a morph target (%s)',
+    (roleId, is) => {
+      expect(build([roleId])).toEqual({ ownerCompanyId: { is } });
+    },
+  );
+
   it('should require every root group of a rule', () => {
     expect(build([TWO_ROOT_GROUPS_ROLE_ID])).toEqual({
       and: [
@@ -472,10 +512,6 @@ describe('buildRlsRecordFilter', () => {
         { and: [{ name: { ilike: '%from-root-b%' } }] },
       ],
     });
-  });
-
-  it('should match nothing for a predicate reached through a relation hop', () => {
-    expect(build([RELATION_HOP_ROLE_ID])).toEqual(UNSATISFIABLE_RECORD_FILTER);
   });
 
   describe('predicate bound to a workspace member field', () => {
@@ -615,7 +651,6 @@ describe('buildRecordFilterForRule with access group member values', () => {
     flatFieldMetadataOptionMaps?: FlatFieldMetadataOptionMapsForOptions;
   }) =>
     buildRecordFilterForRule({
-      isRelationHopEnabled: false,
       flatFieldMetadataMaps,
       flatFieldMetadataOptionMaps: targetFlatFieldMetadataOptionMaps,
       flatObjectMetadataMaps,
@@ -695,10 +730,121 @@ describe('buildRecordFilterForRule with access group member values', () => {
     ).toEqual({ status: { in: ['OPEN'] } });
   });
 
+  it('should match any value of a member list for an operand taking one value', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['fr-FR', 'en-US'],
+        },
+      }),
+    ).toEqual({
+      or: [{ name: { ilike: '%fr-FR%' } }, { name: { ilike: '%en-US%' } }],
+    });
+  });
+
+  it('should filter on the only value of a member list as on the value alone', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['fr-FR'],
+        },
+      }),
+    ).toEqual({ name: { ilike: '%fr-FR%' } });
+  });
+
+  it('should ignore the unreadable values of a member list matched on any value', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['fr-FR', ''],
+        },
+      }),
+    ).toEqual({ name: { ilike: '%fr-FR%' } });
+  });
+
+  it('should match nothing for a member list holding no readable value', () => {
+    expect(
+      buildForAccessGroup({
+        roleId: LOCALE_BOUND_ROLE_ID,
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: ['', ''],
+        },
+      }),
+    ).toEqual(UNSATISFIABLE_RECORD_FILTER);
+  });
+
+  describe('with a negated operand', () => {
+    const buildForExcludedLocales = (memberValue: string[]) =>
+      buildRecordFilterForRule({
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+        flatObjectMetadataMaps,
+        rowLevelPermissionRule: {
+          predicates: [
+            buildPredicate('predicate-excluded-locales', USER_ROLE_ID, {
+              operand: RowLevelPermissionPredicateOperand.DOES_NOT_CONTAIN,
+              workspaceMemberFieldMetadataId: WORKSPACE_MEMBER_LOCALE_FIELD_ID,
+            }),
+          ],
+          predicateGroups: [],
+        },
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_LOCALE_FIELD_ID}:`]: memberValue,
+        },
+      });
+
+    it('should exclude the records matching any value of a member list', () => {
+      expect(buildForExcludedLocales(['fr-FR', 'en-US'])).toEqual({
+        and: [
+          { not: { name: { ilike: '%fr-FR%' } } },
+          { not: { name: { ilike: '%en-US%' } } },
+        ],
+      });
+    });
+
+    it('should match nothing when a value of the member list is unreadable', () => {
+      expect(buildForExcludedLocales(['fr-FR', ''])).toEqual(
+        UNSATISFIABLE_RECORD_FILTER,
+      );
+    });
+  });
+
+  describe('with a comparison operand', () => {
+    const buildForQuota = (memberValue: string[]) =>
+      buildRecordFilterForRule({
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+        flatObjectMetadataMaps,
+        rowLevelPermissionRule: {
+          predicates: [
+            buildPredicate('predicate-amount-under-quota', USER_ROLE_ID, {
+              fieldMetadataId: AMOUNT_FIELD_ID,
+              operand: RowLevelPermissionPredicateOperand.LESS_THAN_OR_EQUAL,
+              workspaceMemberFieldMetadataId: WORKSPACE_MEMBER_QUOTA_FIELD_ID,
+            }),
+          ],
+          predicateGroups: [],
+        },
+        memberFieldValues: {
+          [`${WORKSPACE_MEMBER_QUOTA_FIELD_ID}:`]: memberValue,
+        },
+      });
+
+    it('should compare to the only value of a member list', () => {
+      expect(buildForQuota(['10'])).toEqual({ amount: { lte: 10 } });
+    });
+
+    it('should match nothing for a member list of several values', () => {
+      expect(buildForQuota(['10', '20'])).toEqual(UNSATISFIABLE_RECORD_FILTER);
+    });
+  });
+
   it('should compare a relation field to the id of the member', () => {
     expect(
       buildRecordFilterForRule({
-        isRelationHopEnabled: false,
         flatFieldMetadataMaps,
         flatFieldMetadataOptionMaps,
         flatObjectMetadataMaps,
@@ -727,7 +873,6 @@ describe('buildRecordFilterForRule with access group member values', () => {
   it('should match nothing for a field compared to a member field of another type', () => {
     expect(
       buildRecordFilterForRule({
-        isRelationHopEnabled: false,
         flatFieldMetadataMaps,
         flatFieldMetadataOptionMaps,
         flatObjectMetadataMaps,
@@ -751,7 +896,6 @@ describe('buildRecordFilterForRule with access group member values', () => {
     (memberValue) => {
       expect(
         buildRecordFilterForRule({
-          isRelationHopEnabled: false,
           flatFieldMetadataMaps,
           flatFieldMetadataOptionMaps,
           flatObjectMetadataMaps,

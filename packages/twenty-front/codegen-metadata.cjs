@@ -10,6 +10,7 @@ module.exports = {
     './src/modules/views/graphql/**/*.{ts,tsx}',
     './src/modules/ai/graphql/**/*.{ts,tsx}',
     './src/modules/ai-chat/**/graphql/**/*.{ts,tsx}',
+    './src/modules/settings-form-ai/graphql/**/*.{ts,tsx}',
     // answerToolCall is served by the core (/graphql) schema via @CoreResolver.
     '!./src/modules/ai-chat/tool-calls/graphql/mutations/answerToolCall.ts',
     './src/modules/object-record/record-sharing/graphql/**/*.{ts,tsx}',
@@ -50,6 +51,7 @@ module.exports = {
     './src/modules/record-export/graphql/**/*.{ts,tsx}',
     './src/modules/metadata-store/graphql/**/*.{ts,tsx}',
     './src/modules/sse-db-event/graphql/**/*.{ts,tsx}',
+    './src/modules/tab-presence/graphql/**/*.{ts,tsx}',
     './src/modules/geo-map/graphql-query/*.{ts,tsx}',
 
     './src/pages/**/graphql/**/*.{ts,tsx}',

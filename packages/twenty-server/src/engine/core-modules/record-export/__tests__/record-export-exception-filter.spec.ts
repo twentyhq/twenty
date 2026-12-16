@@ -1,8 +1,12 @@
 import { msg } from '@lingui/core/macro';
 
 import {
+  ConflictError,
   ErrorCode,
+  ForbiddenError,
   InternalServerError,
+  NotFoundError,
+  UserInputError,
 } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { RecordExportExceptionFilter } from 'src/engine/core-modules/record-export/record-export-exception-filter';
 import { RecordExportException } from 'src/engine/core-modules/record-export/record-export.exception';
@@ -28,6 +32,19 @@ describe('RecordExportExceptionFilter', () => {
         },
       }),
     );
+  });
+
+  it.each([
+    ['INVALID_QUERY', UserInputError],
+    ['FORBIDDEN', ForbiddenError],
+    ['EXPORT_NOT_FOUND', NotFoundError],
+    ['EXPORT_ALREADY_RUNNING', ConflictError],
+    ['DOWNLOAD_ALREADY_STARTED', ConflictError],
+    ['CONNECTION_CLOSED', ConflictError],
+  ] as const)('maps %s to a client error', (code, errorClass) => {
+    expect(() =>
+      filter.catch(new RecordExportException('Export rejected', code)),
+    ).toThrow(errorClass);
   });
 
   it('keeps export infrastructure failures as server errors', () => {

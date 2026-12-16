@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import {
   AiException,
@@ -22,12 +22,11 @@ export class ManageableAgentService {
     context,
   }: {
     agentId: string;
-    context: ToolProviderContext;
+    context: ToolContext;
   }): Promise<FlatAgentWithRoleId> {
     const agent = await this.agentService.findOneAgentById({
       id: agentId,
       workspaceId: context.workspaceId,
-      userWorkspaceId: context.userWorkspaceId,
     });
 
     if (

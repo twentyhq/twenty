@@ -22,6 +22,9 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.SUBSCRIBE_TO_AI_CHAT]: 'SELECTION',
   [EngineComponentKey.UNSUBSCRIBE_FROM_AI_CHAT]: 'SELECTION',
   [EngineComponentKey.ASSIGN_AI_CHAT]: 'SELECTION',
+  [EngineComponentKey.MANAGE_AI_CHAT_PARTICIPANTS]: 'SELECTION',
+  [EngineComponentKey.MOVE_AI_CHAT_TO_CHANNEL]: 'SELECTION',
+  [EngineComponentKey.LINK_AI_CHAT_TO_RECORDS]: 'SELECTION',
   [EngineComponentKey.EDIT_DASHBOARD_LAYOUT]: 'SELECTION',
   [EngineComponentKey.SAVE_DASHBOARD_LAYOUT]: 'SELECTION',
   [EngineComponentKey.CANCEL_DASHBOARD_LAYOUT]: 'SELECTION',
@@ -58,9 +61,6 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.RESTORE_MULTIPLE_RECORDS]: 'SELECTION',
   [EngineComponentKey.DESTROY_SINGLE_RECORD]: 'SELECTION',
   [EngineComponentKey.DESTROY_MULTIPLE_RECORDS]: 'SELECTION',
-  [EngineComponentKey.EXPORT_FROM_RECORD_INDEX]: 'SELECTION',
-  [EngineComponentKey.EXPORT_FROM_RECORD_SHOW]: 'SELECTION',
-  [EngineComponentKey.EXPORT_MULTIPLE_RECORDS]: 'SELECTION',
 
   [EngineComponentKey.EXPORT_VIEW]: 'CURRENT_VIEW',
   [EngineComponentKey.ADD_VIEW_TO_MESSAGE_LIST]: 'CURRENT_VIEW',
@@ -72,10 +72,11 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.IMPORT_RECORDS]: 'THIS_OBJECT',
   [EngineComponentKey.EDIT_RECORD_PAGE_LAYOUT]: 'THIS_OBJECT',
 
-  [EngineComponentKey.ASK_AI]: 'ASK_AND_FIND',
-  [EngineComponentKey.SEARCH_RECORDS]: 'ASK_AND_FIND',
-  [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: 'ASK_AND_FIND',
-  [EngineComponentKey.NEW_AI_CHAT]: 'ASK_AND_FIND',
+  [EngineComponentKey.ASK_AI]: 'ASK_AI',
+  [EngineComponentKey.VIEW_PREVIOUS_AI_CHATS]: 'ASK_AI',
+  [EngineComponentKey.NEW_AI_CHAT]: 'ASK_AI',
+
+  [EngineComponentKey.SEARCH_RECORDS]: 'SEARCH',
 
   [EngineComponentKey.NAVIGATION]: 'GO_TO',
   [EngineComponentKey.NAVIGATE_TO_NEXT_RECORD]: 'GO_TO',

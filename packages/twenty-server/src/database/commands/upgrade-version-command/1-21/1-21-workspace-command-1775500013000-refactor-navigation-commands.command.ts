@@ -233,6 +233,8 @@ export class RefactorNavigationCommandsCommand extends ProvisionedWorkspaceComma
         conditionalAvailabilityExpression:
           commandMenuItem.conditionalAvailabilityExpression ?? null,
         conditionalPinnedExpression: null,
+        conditionalAvailability: null,
+        conditionalPinned: null,
         frontComponentId: null,
         frontComponentUniversalIdentifier: null,
         engineComponentKey: EngineComponentKey.NAVIGATION,
@@ -240,7 +242,7 @@ export class RefactorNavigationCommandsCommand extends ProvisionedWorkspaceComma
         hotKeys: commandMenuItem.hotKeys ? [...commandMenuItem.hotKeys] : null,
         workflowVersionId: null,
         coreWorkflowVersionId: null,
-        availabilityCoreObjectName: null,
+        availabilityNativePageKey: null,
         availabilityObjectMetadataId: null,
         availabilityObjectMetadataUniversalIdentifier: null,
         navigationTargetObjectMetadataId: null,

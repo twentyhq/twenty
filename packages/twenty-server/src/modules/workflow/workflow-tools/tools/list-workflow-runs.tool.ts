@@ -6,10 +6,13 @@ import {
   WorkflowRunStatus,
   type WorkflowRunWorkspaceEntity,
 } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
-import {
-  type WorkflowToolContext,
-  type WorkflowToolDependencies,
-} from 'src/modules/workflow/workflow-tools/types/workflow-tool-dependencies.type';
+import { ToolCategory } from 'twenty-shared/ai';
+import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
+import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
@@ -36,28 +39,35 @@ const listWorkflowRunsSchema = z.object({
     .describe(`Maximum number of runs to return (default ${DEFAULT_LIMIT})`),
 });
 
-type ListWorkflowRunsInput = z.infer<typeof listWorkflowRunsSchema>;
-
-export const createListWorkflowRunsTool = (
-  deps: {
-    workspaceOrmManager: Pick<
-      WorkflowToolDependencies['workspaceOrmManager'],
-      'executeInWorkspaceContext' | 'getRepository'
-    >;
-  },
-  context: WorkflowToolContext,
-) => ({
-  name: 'list_workflow_runs' as const,
+@DefineTool({
+  name: 'list_workflow_runs',
+  category: ToolCategory.WORKFLOW,
+  accessPolicy: WORKFLOW_TOOL_ACCESS_POLICY,
+  icon: 'IconSettingsAutomation',
   isReadOnly: true,
   description:
     'List workflow runs, optionally filtered by core workflow and/or status, ordered from most to least recent. Use this to find the relevant run (for example the latest failed run of a workflow) before inspecting it in detail with get_workflow_run.',
-  inputSchema: listWorkflowRunsSchema,
-  execute: async (parameters: ListWorkflowRunsInput) => {
+})
+export class ListWorkflowRunsTool extends WorkflowBaseTool<
+  typeof listWorkflowRunsSchema
+> {
+  readonly inputSchema = listWorkflowRunsSchema;
+
+  constructor(private readonly workspaceOrmManager: WorkspaceOrmManager) {
+    super();
+  }
+
+  async execute({
+    input: parameters,
+    context: toolContext,
+  }: ToolExecuteArgs<typeof listWorkflowRunsSchema>): Promise<ToolOutput> {
+    const context = this.toWorkflowToolContextOrThrow(toolContext);
+
     try {
-      return await deps.workspaceOrmManager.executeInWorkspaceContext(
+      return await this.workspaceOrmManager.executeInWorkspaceContext(
         async () => {
           const workflowRunRepository =
-            deps.workspaceOrmManager.getRepository<WorkflowRunWorkspaceEntity>(
+            this.workspaceOrmManager.getRepository<WorkflowRunWorkspaceEntity>(
               'workflowRun',
             );
 
@@ -79,16 +89,19 @@ export const createListWorkflowRunsTool = (
 
           return {
             success: true,
-            workflowRuns: workflowRuns.map((workflowRun) => ({
-              id: workflowRun.id,
-              name: workflowRun.name,
-              status: workflowRun.status,
-              error: workflowRun.state?.workflowRunError,
-              startedAt: workflowRun.startedAt,
-              endedAt: workflowRun.endedAt,
-              coreWorkflowId: workflowRun.coreWorkflowId,
-              coreWorkflowVersionId: workflowRun.coreWorkflowVersionId,
-            })),
+            message: `Found ${workflowRuns.length} workflow runs`,
+            result: {
+              workflowRuns: workflowRuns.map((workflowRun) => ({
+                id: workflowRun.id,
+                name: workflowRun.name,
+                status: workflowRun.status,
+                error: workflowRun.state?.workflowRunError,
+                startedAt: workflowRun.startedAt,
+                endedAt: workflowRun.endedAt,
+                coreWorkflowId: workflowRun.coreWorkflowId,
+                coreWorkflowVersionId: workflowRun.coreWorkflowVersionId,
+              })),
+            },
           };
         },
         context.authContext,
@@ -100,5 +113,5 @@ export const createListWorkflowRunsTool = (
         message: `Failed to list workflow runs: ${error.message}`,
       };
     }
-  },
-});
+  }
+}

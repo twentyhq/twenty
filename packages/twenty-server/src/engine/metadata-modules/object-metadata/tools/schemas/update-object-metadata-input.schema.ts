@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
+
 export const updateObjectMetadataInputSchema = z.object({
   id: z.uuid().describe('Object ID'),
   labelSingular: z.string().optional().describe('Singular label'),
@@ -13,16 +15,14 @@ export const updateObjectMetadataInputSchema = z.object({
     .describe('Tabler icon name (e.g. IconBuildingSkyscraper)'),
   shortcut: z.string().optional().describe('Keyboard shortcut'),
   isActive: z.boolean().optional().describe('Active state'),
-  labelIdentifierFieldMetadataId: z
-    .string()
-    .uuid()
-    .optional()
-    .describe('Label identifier field ID'),
-  imageIdentifierFieldMetadataId: z
-    .string()
-    .uuid()
-    .optional()
-    .describe('Image identifier field ID'),
+  ...fieldReferenceSchema({
+    prefix: 'labelIdentifier',
+    description: 'Field of this object shown as the record title (e.g. "name")',
+  }),
+  ...fieldReferenceSchema({
+    prefix: 'imageIdentifier',
+    description: 'Field of this object shown as the record avatar',
+  }),
   isLabelSyncedWithName: z
     .boolean()
     .optional()

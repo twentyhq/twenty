@@ -5,6 +5,7 @@ import { CommandMenuComponentInstanceContext } from '@/command-menu/states/conte
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { RecordIndexViewBar } from '@/object-record/record-index/components/RecordIndexViewBar';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
+import { RecordFieldColumnsProvider } from '@/object-record/record-column-scope/components/RecordFieldColumnsProvider';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
 import { RecordIndexContainer } from '@/object-record/record-index/components/RecordIndexContainer';
@@ -12,6 +13,7 @@ import { RecordIndexContainerContextStoreNumberOfSelectedRecordsEffect } from '@
 import { RecordIndexEmptyStateNotShared } from '@/object-record/record-index/components/RecordIndexEmptyStateNotShared';
 import { RecordIndexLoadBaseOnContextStoreEffect } from '@/object-record/record-index/components/RecordIndexLoadBaseOnContextStoreEffect';
 import { RecordIndexPageHeader } from '@/object-record/record-index/components/RecordIndexPageHeader';
+import { RecordIndexSavedViewSyncEffect } from '@/object-record/record-index/components/RecordIndexSavedViewSyncEffect';
 import { RecordIndexViewFieldsSSESyncEffect } from '@/object-record/record-index/components/RecordIndexViewFieldsSSESyncEffect';
 import { useHandleIndexIdentifierClick } from '@/object-record/record-index/hooks/useHandleIndexIdentifierClick';
 import { useRecordIndexFieldMetadataDerivedStates } from '@/object-record/record-index/hooks/useRecordIndexFieldMetadataDerivedStates';
@@ -106,22 +108,27 @@ export const RecordIndexContainerGater = memo(() => {
         <RecordComponentInstanceContextsWrapper
           componentInstanceId={recordIndexId}
         >
-          <CommandMenuComponentInstanceContext.Provider
-            value={{
-              instanceId: getCommandMenuIdFromRecordIndexId(recordIndexId),
-            }}
-          >
-            <PageTitle title={objectMetadataItem.labelPlural} />
-            <PageCardLayout
-              header={<RecordIndexPageHeader />}
-              secondaryBar={hasObjectReadPermissions && <RecordIndexViewBar />}
+          <RecordFieldColumnsProvider>
+            <CommandMenuComponentInstanceContext.Provider
+              value={{
+                instanceId: getCommandMenuIdFromRecordIndexId(recordIndexId),
+              }}
             >
-              {indexContent}
-            </PageCardLayout>
-          </CommandMenuComponentInstanceContext.Provider>
+              <PageTitle title={objectMetadataItem.labelPlural} />
+              <PageCardLayout
+                header={<RecordIndexPageHeader />}
+                secondaryBar={
+                  hasObjectReadPermissions && <RecordIndexViewBar />
+                }
+              >
+                {indexContent}
+              </PageCardLayout>
+            </CommandMenuComponentInstanceContext.Provider>
+          </RecordFieldColumnsProvider>
         </RecordComponentInstanceContextsWrapper>
         <RecordIndexLoadBaseOnContextStoreEffect />
         <RecordIndexViewFieldsSSESyncEffect />
+        <RecordIndexSavedViewSyncEffect />
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>
   );

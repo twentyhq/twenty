@@ -16,6 +16,10 @@ const FLAT_PAGE_LAYOUT_ROWS_REQUIREMENT = {
     columns: ['id', 'universalIdentifier'],
     groupBy: ['pageLayoutId'],
   },
+  pageLayoutFilter: {
+    columns: ['id', 'universalIdentifier'],
+    groupBy: ['pageLayoutId'],
+  },
   navigationMenuItem: {
     columns: ['id', 'universalIdentifier'],
     groupBy: ['pageLayoutId'],
@@ -37,6 +41,7 @@ export class WorkspaceFlatPageLayoutMapCacheService extends MetadataFlatEntityMa
     const {
       pageLayout: pageLayouts,
       pageLayoutTab: pageLayoutTabs,
+      pageLayoutFilter: pageLayoutFilters,
       navigationMenuItem: navigationMenuItems,
       application: applications,
       objectMetadata: objectMetadatas,
@@ -56,6 +61,8 @@ export class WorkspaceFlatPageLayoutMapCacheService extends MetadataFlatEntityMa
         entity: {
           ...pageLayoutEntity,
           tabs: pageLayoutTabs.byPageLayoutId.get(pageLayoutEntity.id) || [],
+          filters:
+            pageLayoutFilters.byPageLayoutId.get(pageLayoutEntity.id) || [],
           navigationMenuItems:
             navigationMenuItems.byPageLayoutId.get(pageLayoutEntity.id) || [],
         },

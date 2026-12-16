@@ -3,7 +3,7 @@ title: ローカルセットアップ
 description: 寄稿者（または好奇心旺盛な開発者）のためのガイドで、ローカルにTwentyを実行したい人向けです。
 ---
 
-## 前提条件
+## 前提条件 {#prerequisites}
 
 <Tabs>
 <Tab title="LinuxとmacOS">
@@ -75,7 +75,7 @@ corepack enable
 
 ---
 
-## ステップ1：Gitクローン
+## ステップ1：Gitクローン {#step-1-git-clone}
 
 ターミナルで次のコマンドを実行します。
 
@@ -97,7 +97,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## ステップ 2: ルートディレクトリに移動する
+## ステップ 2: ルートディレクトリに移動する {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -105,7 +105,7 @@ cd twenty
 
 プロジェクトのルートで次のステップのすべてのコマンドを実行する必要があります。
 
-## ステップ3：PostgreSQLデータベースをセットアップします
+## ステップ3：PostgreSQLデータベースをセットアップします {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -199,7 +199,7 @@ cd twenty
 
 上記の Docker オプションを使用した場合、デフォルトの認証情報は、ユーザー `postgres` とパスワード `postgres` です。 ネイティブの PostgreSQL インストールの場合は、マシン上で設定された認証情報とロールを使用してください。
 
-## ステップ4：Redisデータベース（キャッシュ）をセットアップ
+## ステップ4：Redisデータベース（キャッシュ）をセットアップ {#step-4-set-up-a-redis-database-cache}
 
 Twenty は、最高のパフォーマンスを提供するために Redis キャッシュを必要とします。
 
@@ -241,7 +241,7 @@ Twenty は、最高のパフォーマンスを提供するために Redis キャ
 
 クライアント GUI が必要な場合は、[Redis Insight](https://redis.io/insight/)（無料版あり）をお勧めします。
 
-## ステップ5：環境変数をセットアップします
+## ステップ5：環境変数をセットアップします {#step-5-set-up-environment-variables}
 
 環境変数や`.env`ファイルを使ってプロジェクトを設定します。 詳細は[こちら](https://docs.twenty.com/ja/developers/self-hosting/setup)。 詳細は[こちら](/ja/developers/self-host/capabilities/setup)。
 
@@ -256,7 +256,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **マルチワークスペースモード:** デフォルトでは、Twenty は単一ワークスペースモードで動作し、ワークスペースは 1 つだけ作成できます。 マルチワークスペース対応を有効にするには（サブドメインベースの機能のテストに有用）、サーバーの `.env` ファイルで `IS_MULTIWORKSPACE_ENABLED=true` を設定してください。 詳細は[マルチワークスペースモード](/ja/developers/self-host/capabilities/setup#multi-workspace-mode)を参照してください。
 </Info>
 
-## ステップ6：依存関係をインストールします
+## ステップ6：依存関係をインストールします {#step-6-installing-dependencies}
 
 Twentyサーバーを構築し、データベースにデータをシードするには、以下のコマンドを実行します：
 
@@ -266,7 +266,7 @@ yarn
 
 `npm`または`pnpm`は使えません
 
-## ステップ7：プロジェクトを実行する
+## ステップ7：プロジェクトを実行する {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -305,7 +305,7 @@ npx nx start twenty-front
 npx nx start
 ```
 
-## ステップ 8: Twentyを使用する
+## ステップ 8: Twentyを使用する {#step-8-use-twenty}
 
 **フロントエンド**
 
@@ -318,6 +318,6 @@ Twentyのフロントエンドは[http://localhost:3001](http://localhost:3001)�
 * GraphQL API は [http://localhost:3000/graphql](http://localhost:3000/graphql) でアクセスできます
 * REST API は [http://localhost:3000/rest](http://localhost:3000/rest) でアクセスできます
 
-## トラブルシューティング
+## トラブルシューティング {#troubleshooting}
 
 問題が発生した場合は、[トラブルシューティング](/ja/developers/self-host/capabilities/troubleshooting)を確認して解決策を見つけてください。

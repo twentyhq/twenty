@@ -5,6 +5,7 @@ import {
   realpathSync,
   type Stats,
 } from 'fs';
+import { createHash } from 'crypto';
 import * as fs from 'fs/promises';
 import path, { dirname, join } from 'path';
 import { Readable } from 'stream';
@@ -256,6 +257,27 @@ export class LocalDriver implements StorageDriver {
     }
   }
 
+  async getContentSha256(params: { filePath: string }): Promise<string | null> {
+    const joinedPath = join(this.options.storagePath, params.filePath);
+    let filePath: string;
+
+    try {
+      filePath = realpathSync(path.resolve(joinedPath));
+    } catch {
+      return null;
+    }
+
+    this.assertRealPathIsWithinStorage(filePath);
+
+    const contentHash = createHash('sha256');
+
+    for await (const chunk of createReadStream(filePath)) {
+      contentHash.update(chunk);
+    }
+
+    return contentHash.digest('hex');
+  }
+
   async downloadFile(params: {
     onStoragePath: string;
     localPath: string;
@@ -430,6 +452,10 @@ export class LocalDriver implements StorageDriver {
   }
 
   async getPresignedUploadUrl(): Promise<string | null> {
+    return null;
+  }
+
+  async getPresignedUrlHostname(): Promise<string | null> {
     return null;
   }
 

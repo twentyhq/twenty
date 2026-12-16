@@ -14,11 +14,13 @@ import {
 import { type ApplicationLifecycleProgressReporter } from 'src/engine/core-modules/application/application-install/types/application-lifecycle-progress-reporter.type';
 import { createApplicationLifecycleProgressReporter } from 'src/engine/core-modules/application/application-install/utils/create-application-lifecycle-progress-reporter.util';
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
+import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { resolveSyncedApplicationCapabilities } from 'src/engine/core-modules/application/utils/resolve-synced-application-capabilities.util';
 import { resolveSyncedApplicationIframeMediaPermissions } from 'src/engine/core-modules/application/utils/resolve-synced-application-iframe-media-permissions.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toApplicationBillingPricesOrThrow } from 'src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util';
+import { toAllowedOutboundHostsOrThrow } from 'src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
 import { ApplicationUninstallService } from 'src/engine/core-modules/application/application-manifest/services/application-uninstall.service';
@@ -44,6 +46,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
+import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 import { type ApplicationManifestSyncResult } from 'src/engine/core-modules/application/application-manifest/types/application-manifest-sync-result.type';
 
 @Injectable()
@@ -63,6 +66,8 @@ export class ApplicationSyncService {
     private readonly logicFunctionDriverFactory: LogicFunctionDriverFactory,
     private readonly applicationUninstallService: ApplicationUninstallService,
     private readonly applicationGrantRoleService: ApplicationGrantRoleService,
+    private readonly principalBaseAccessRoleService: PrincipalBaseAccessRoleService,
+    private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
   ) {}
 
   public async synchronizeFromManifest({
@@ -97,6 +102,7 @@ export class ApplicationSyncService {
     toRequestedIframeMediaPermissionsOrThrow(
       manifest.application.requestedIframeMediaPermissions,
     );
+    toAllowedOutboundHostsOrThrow(manifest.application.allowedOutboundHosts);
     toApplicationBillingPricesOrThrow(manifest.application.billing?.prices);
 
     const ownerFlatApplication: FlatApplication = dryRun
@@ -211,12 +217,15 @@ export class ApplicationSyncService {
       grantedIframeMediaPermissions: toRequestedIframeMediaPermissionsOrThrow(
         manifest.application.requestedIframeMediaPermissions,
       ),
+      allowedOutboundHosts: toAllowedOutboundHostsOrThrow(
+        manifest.application.allowedOutboundHosts,
+      ),
       logicFunctionLayerId: null,
-      defaultRoleId: null,
       requestedRoleId: null,
       defaultRole: null,
       settingsCustomTabFrontComponentId: null,
       uninstallLogicFunctionId: null,
+      permissionsApprovalLogicFunctionId: null,
       healthCheckLogicFunctionId: null,
       isUserHealthCheckEnabled: false,
       uninstallHookCompletedForRequestedAt: null,
@@ -331,6 +340,9 @@ export class ApplicationSyncService {
             requestedIframeMediaPermissions:
               manifest.application.requestedIframeMediaPermissions,
           }),
+        allowedOutboundHosts: toAllowedOutboundHostsOrThrow(
+          manifest.application.allowedOutboundHosts,
+        ),
         frontComponentSharedDependenciesChecksum,
         frontComponentSharedDependenciesBuiltPath,
         applicationRegistrationId: resolvedRegistrationId,
@@ -402,6 +414,10 @@ export class ApplicationSyncService {
     shouldRunUninstallHook: boolean;
     progressReporter: ApplicationLifecycleProgressReporter<ApplicationUninstallStep>;
   }): Promise<WorkspaceMigration> {
+    await this.inFlightDeferredWorkspaceOperationsService.throwIfSchemaAffectingOperationsAreInProgress(
+      workspaceId,
+    );
+
     if (shouldRunUninstallHook) {
       await this.applicationUninstallService.runUninstallHookBestEffort({
         application,
@@ -411,10 +427,14 @@ export class ApplicationSyncService {
 
     await progressReporter.reportStepCompleted('UNINSTALL_HOOK');
 
-    // The grant is owned by the workspace custom application, so the deletions below miss it
+    // The grant and base access roles are owned by the workspace custom application, so the deletions below miss them
     await this.applicationGrantRoleService.deleteGrantRole({
       workspaceId,
       applicationId: application.id,
+    });
+    await this.principalBaseAccessRoleService.deletePrincipalBaseAccessRole({
+      workspaceId,
+      principal: { type: 'application', applicationId: application.id },
     });
 
     const flatEntityMapsCacheKeys = Object.values(ALL_METADATA_NAME).map(

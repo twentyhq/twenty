@@ -9,7 +9,6 @@ import {
 import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/utils/sign-up-in-workspace-operation-factory.util';
 import { signUp } from 'test/integration/graphql/utils/sign-up.util';
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
-import { createOneOidcIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/create-one-oidc-identity-provider.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import {
@@ -21,13 +20,12 @@ import {
 } from 'test/integration/saml-callback/utils/account-state-sql.util';
 import { deleteSsoConnectedAccounts } from 'test/integration/sso/utils/delete-sso-connected-accounts.util';
 import { expectNotInternalServerErrorSsoRedirectSnapshot } from 'test/integration/sso/utils/expect-not-internal-server-error-sso-redirect-snapshot.util';
+import { createLocalOidcIdentityProvider } from 'test/integration/sso/utils/create-local-oidc-identity-provider.util';
 import { exchangeLoginToken } from 'test/integration/sso/utils/exchange-login-token.util';
 import { getYcombinatorAdminAccessToken } from 'test/integration/sso/utils/get-ycombinator-admin-access-token.util';
+import { openLocalOidcIssuer } from 'test/integration/sso/utils/open-local-oidc-issuer.util';
 import { signInWithLocalOidcIssuer } from 'test/integration/sso/utils/sign-in-with-local-oidc-issuer.util';
-import {
-  type LocalOidcIssuer,
-  startLocalOidcIssuer,
-} from 'test/integration/sso/utils/start-local-oidc-issuer.util';
+import { type LocalOidcIssuer } from 'test/integration/sso/utils/start-local-oidc-issuer.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
@@ -51,20 +49,11 @@ describe('OIDC callback sign-in', () => {
   let localOidcIssuer: LocalOidcIssuer;
   let ycombinatorAdminAccessToken: string;
 
-  const registerLocalOidcIdentityProvider = async () => {
-    const { data } = await createOneOidcIdentityProvider({
-      expectToFail: false,
+  const registerLocalOidcIdentityProvider = () =>
+    createLocalOidcIdentityProvider({
+      issuerUrl: localOidcIssuer.issuerUrl,
       token: ycombinatorAdminAccessToken,
-      input: {
-        name: 'Local OIDC issuer',
-        issuer: localOidcIssuer.issuerUrl,
-        clientID: 'local-oidc-client',
-        clientSecret: 'local-oidc-client-secret',
-      },
     });
-
-    return data.createOIDCIdentityProvider.id;
-  };
 
   const deleteLocalOidcIdentityProvider = (identityProviderId: string) =>
     deleteOneSsoIdentityProvider({
@@ -74,24 +63,11 @@ describe('OIDC callback sign-in', () => {
     });
 
   beforeAll(async () => {
-    localOidcIssuer = await startLocalOidcIssuer();
-
-    // The SSRF guard otherwise refuses the issuer's loopback address
-    await updateConfigVariable({
-      input: {
-        key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS',
-        value: [localOidcIssuer.host],
-      },
-    });
-
+    localOidcIssuer = await openLocalOidcIssuer();
     ycombinatorAdminAccessToken = await getYcombinatorAdminAccessToken();
   });
 
   afterAll(async () => {
-    await updateConfigVariable({
-      input: { key: 'OUTBOUND_HTTP_ALLOWED_INTERNAL_HOSTS', value: [] },
-    });
-
     await localOidcIssuer.close();
   });
 

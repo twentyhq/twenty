@@ -1,4 +1,5 @@
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
+import { buildInboxAttentionPreferences } from '@/settings/experience/utils/buildInboxAttentionPreferences';
 import { toOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
 import { currentUserState } from '@/auth/states/currentUserState';
@@ -21,10 +22,7 @@ import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useQuery } from '@apollo/client/react';
-import {
-  type WorkspaceMember,
-  GetCurrentUserDocument,
-} from '~/generated-metadata/graphql';
+import { GetCurrentUserDocument } from '~/generated-metadata/graphql';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
@@ -120,11 +118,18 @@ export const UserMetadataProviderInitialEffect = () => {
         isImpersonating:
           userQueryData.currentUser.currentUserWorkspace.isImpersonating ??
           false,
-        inboxNotificationLevel:
-          userQueryData.currentUser.currentUserWorkspace.inboxNotificationLevel,
         isInboxNotificationPreviewEnabled:
           userQueryData.currentUser.currentUserWorkspace
             .isInboxNotificationPreviewEnabled,
+        inboxAttentionPreferences: isDefined(
+          userQueryData.currentUser.currentUserWorkspace
+            .inboxAttentionPreferences,
+        )
+          ? buildInboxAttentionPreferences(
+              userQueryData.currentUser.currentUserWorkspace
+                .inboxAttentionPreferences,
+            )
+          : undefined,
       });
     }
 
@@ -136,7 +141,9 @@ export const UserMetadataProviderInitialEffect = () => {
     } = userQueryData.currentUser;
 
     const affectDefaultValuesOnEmptyWorkspaceMemberFields = (
-      workspaceMember: WorkspaceMember,
+      workspaceMember: NonNullable<
+        typeof userQueryData.currentUser.workspaceMember
+      >,
     ) => {
       return {
         ...workspaceMember,

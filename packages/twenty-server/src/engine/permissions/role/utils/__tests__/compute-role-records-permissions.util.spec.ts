@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -101,10 +102,12 @@ const computeObjectPermissions = ({
       canSoftDeleteAllObjectRecords: false,
       canDestroyAllObjectRecords: false,
       isPermissionFlagGranted: () => true,
+      isPrincipalBaseAccessRole: false,
       objectPermissions: [],
       fieldPermissions: fieldPermissions.map((fieldPermission) => ({
         ...fieldPermission,
         objectMetadataId: OBJECT_METADATA_ID,
+        sourceFieldMetadataId: null,
       })),
       rowLevelPermissionRules,
       rowLevelPermissionPredicates: [
@@ -264,7 +267,7 @@ describe('computeRoleRecordsPermissions', () => {
     ]);
   });
 
-  it('should keep the label identifier readable on an RLS rule', () => {
+  it('should let an RLS rule make the label identifier unreadable', () => {
     expect(
       findRule({
         objectPermissions: computeObjectPermissions({
@@ -278,7 +281,7 @@ describe('computeRoleRecordsPermissions', () => {
         }),
         ruleId: RLS_RULE_ID,
       })?.unreadableFields,
-    ).toEqual([]);
+    ).toEqual([LABEL_FIELD_ID]);
   });
 
   it('should give each rule the field lists of its own field permissions', () => {
@@ -311,5 +314,167 @@ describe('computeRoleRecordsPermissions', () => {
       [RLS_RULE_ID, ['first-rls-rule-field-id']],
       [OTHER_RLS_RULE_ID, ['other-rls-rule-field-id']],
     ]);
+  });
+});
+
+describe('computeRoleRecordsPermissions on a system object', () => {
+  const SYSTEM_OBJECT_METADATA_ID = 'system-object-id';
+
+  const computeSystemObjectPermissions = ({
+    hasAllObjectsPermissions,
+    objectPermissions = [],
+    areSystemObjectsReadableByDefault,
+  }: {
+    hasAllObjectsPermissions: boolean;
+    objectPermissions?: RoleDefinition['objectPermissions'];
+    areSystemObjectsReadableByDefault?: boolean;
+  }) =>
+    computeRoleRecordsPermissions({
+      roleDefinition: {
+        canCreateAllObjectRecords: hasAllObjectsPermissions,
+        canReadAllObjectRecords: hasAllObjectsPermissions,
+        canUpdateAllObjectRecords: hasAllObjectsPermissions,
+        canSoftDeleteAllObjectRecords: hasAllObjectsPermissions,
+        canDestroyAllObjectRecords: hasAllObjectsPermissions,
+        isPermissionFlagGranted: () => true,
+        isPrincipalBaseAccessRole: false,
+        areSystemObjectsReadableByDefault,
+        objectPermissions,
+        fieldPermissions: [],
+        rowLevelPermissionRules: [],
+        rowLevelPermissionPredicates: [],
+        rowLevelPermissionPredicateGroups: [],
+      },
+      objectMetadataCollection: [
+        {
+          id: SYSTEM_OBJECT_METADATA_ID,
+          isSystem: true,
+          universalIdentifier: 'system-object-universal-identifier',
+          labelIdentifierFieldMetadataId: null,
+        },
+      ],
+      resolveMorphRelationPermissionFieldIds: (fieldMetadataId) => [
+        fieldMetadataId,
+      ],
+    }).objects[SYSTEM_OBJECT_METADATA_ID];
+
+  it('should follow a deny-all role when no override exists', () => {
+    expect(
+      computeSystemObjectPermissions({ hasAllObjectsPermissions: false }),
+    ).toMatchObject({
+      canCreateAllRecords: false,
+      canReadAllRecords: false,
+      canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
+    });
+  });
+
+  it('should follow a role granting all objects when no override exists', () => {
+    expect(
+      computeSystemObjectPermissions({ hasAllObjectsPermissions: true }),
+    ).toMatchObject({
+      canCreateAllRecords: true,
+      canReadAllRecords: true,
+      canUpdateAllRecords: true,
+      canSoftDeleteAllRecords: true,
+      canDestroyAllRecords: true,
+    });
+  });
+
+  it('should take an explicit override over the role defaults', () => {
+    expect(
+      computeSystemObjectPermissions({
+        hasAllObjectsPermissions: true,
+        objectPermissions: [
+          {
+            objectMetadataId: SYSTEM_OBJECT_METADATA_ID,
+            canCreateObjectRecords: false,
+            canReadObjectRecords: true,
+            canUpdateObjectRecords: false,
+            canSoftDeleteObjectRecords: false,
+            canDestroyObjectRecords: false,
+          },
+        ],
+      }),
+    ).toMatchObject({
+      canCreateAllRecords: false,
+      canReadAllRecords: true,
+      canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
+    });
+  });
+
+  it('should only keep reading when system objects are readable by default', () => {
+    expect(
+      computeSystemObjectPermissions({
+        hasAllObjectsPermissions: false,
+        areSystemObjectsReadableByDefault: true,
+      }),
+    ).toMatchObject({
+      canCreateAllRecords: false,
+      canReadAllRecords: true,
+      canUpdateAllRecords: false,
+      canSoftDeleteAllRecords: false,
+      canDestroyAllRecords: false,
+    });
+  });
+});
+
+describe('computeRoleRecordsPermissions on chat threads', () => {
+  const computeChatThreadRuleReadAccess = ({
+    isPrincipalBaseAccessRole,
+  }: {
+    isPrincipalBaseAccessRole: boolean;
+  }) =>
+    computeRoleRecordsPermissions({
+      roleDefinition: {
+        canCreateAllObjectRecords: false,
+        canReadAllObjectRecords: false,
+        canUpdateAllObjectRecords: false,
+        canSoftDeleteAllObjectRecords: false,
+        canDestroyAllObjectRecords: false,
+        isPermissionFlagGranted: () => false,
+        isPrincipalBaseAccessRole,
+        objectPermissions: [],
+        fieldPermissions: [],
+        rowLevelPermissionRules: [buildRule({ id: RLS_RULE_ID })],
+        rowLevelPermissionPredicates: [
+          buildPredicate({
+            id: 'predicate-id',
+            rowLevelPermissionRuleId: RLS_RULE_ID,
+          }),
+        ],
+        rowLevelPermissionPredicateGroups: [],
+      },
+      objectMetadataCollection: [
+        {
+          id: OBJECT_METADATA_ID,
+          isSystem: true,
+          universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
+          labelIdentifierFieldMetadataId: null,
+        },
+      ],
+      resolveMorphRelationPermissionFieldIds: (fieldMetadataId) => [
+        fieldMetadataId,
+      ],
+    }).objects[OBJECT_METADATA_ID]?.rowLevelRecordsPermissions?.[0]
+      ?.canReadRecords;
+
+  it('should drop the chat rules of a role without the AI permission', () => {
+    expect(
+      computeChatThreadRuleReadAccess({
+        isPrincipalBaseAccessRole: false,
+      }),
+    ).toBe(false);
+  });
+
+  it('should keep the chat rules of a principal base access role, written only for members granted AI', () => {
+    expect(
+      computeChatThreadRuleReadAccess({
+        isPrincipalBaseAccessRole: true,
+      }),
+    ).toBe(true);
   });
 });

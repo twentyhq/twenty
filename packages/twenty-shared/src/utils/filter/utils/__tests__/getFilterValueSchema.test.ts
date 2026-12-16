@@ -88,6 +88,38 @@ describe('getFilterValueSchema', () => {
     });
   });
 
+  describe('IS_BETWEEN', () => {
+    it.each(['DATE', 'DATE_TIME'] as const)(
+      'should accept a stringified range of days on %s',
+      (filterType) => {
+        expectAccepted(
+          { filterType, operand: ViewFilterOperand.IS_BETWEEN },
+          '{"start":"2026-01-01","end":"2026-03-31"}',
+        );
+      },
+    );
+
+    it('should accept a one-day range', () => {
+      expectAccepted(
+        { filterType: 'DATE', operand: ViewFilterOperand.IS_BETWEEN },
+        '{"start":"2026-01-01","end":"2026-01-01"}',
+      );
+    });
+
+    it.each([
+      '2026-01-01',
+      '{"start":"2026-01-01"}',
+      '{"start":"2026-03-31","end":"2026-01-01"}',
+      '{"start":"2026-01-01","end":"2026-03-31","unit":"DAY"}',
+      '{"start":"2026-01-01T00:00:00Z","end":"not a date"}',
+    ])('should reject %s without throwing', (value) => {
+      expectRejected(
+        { filterType: 'DATE', operand: ViewFilterOperand.IS_BETWEEN },
+        value,
+      );
+    });
+  });
+
   describe('dates', () => {
     it('should accept a plain date on DATE', () => {
       expectAccepted(

@@ -6,6 +6,7 @@ import {
   MessageChannelVisibility,
 } from 'twenty-shared/types';
 
+import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
 import { generateTransientToken } from 'test/integration/utils/generate-transient-token.util';
 import {
   deleteConnectedAccount,
@@ -44,8 +45,9 @@ export const connectMessagingAccount = async ({
     throw new Error(`Unsupported OAuth provider: ${provider}`);
   }
 
+  const transientToken = await generateTransientToken();
   const state = JSON.stringify({
-    transientToken: await generateTransientToken(),
+    transientToken,
     messageVisibility: MessageChannelVisibility.SHARE_EVERYTHING,
     calendarVisibility: CalendarChannelVisibility.SHARE_EVERYTHING,
     skipMessageChannelConfiguration: skipChannelConfiguration,
@@ -53,6 +55,7 @@ export const connectMessagingAccount = async ({
 
   const callbackResponse = await request(`http://localhost:${APP_PORT}`)
     .get(callbackPath)
+    .set(await buildSignedInBrowserHeaders({ transientToken }))
     .query({ code: 'mock-authorization-code', state });
 
   await waitForAllJobsToFinish();

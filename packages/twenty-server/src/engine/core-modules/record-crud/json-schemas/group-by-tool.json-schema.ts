@@ -11,12 +11,14 @@ import {
   isFieldMetadataSupportedInGroupBy,
 } from 'twenty-shared/utils';
 
+import { RECORD_FILTER_DESCRIPTION } from 'src/engine/core-modules/record-crud/constants/record-filter-description.constant';
 import { getAvailableAggregationsFromObjectFields } from 'src/engine/api/graphql/workspace-schema-builder/utils/get-available-aggregations-from-object-fields.util';
 import { GROUP_BY_RECORDS_TOOL_DEFAULT_LIMIT } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-default-limit.constant';
 import { GROUP_BY_RECORDS_TOOL_MAX_DIMENSIONS } from 'src/engine/core-modules/record-crud/constants/group-by-records-tool-max-dimensions.constant';
 import { generateRecordFilterJsonSchema } from 'src/engine/core-modules/record-crud/json-schemas/record-filter.json-schema';
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
+import { type RelationTargetObjectMetadataById } from 'src/engine/core-modules/record-crud/types/relation-target-object-metadata-for-tool-schema.type';
 import { buildObjectJsonSchema } from 'src/engine/core-modules/record-crud/utils/build-object-json-schema.util';
 import { referenceJsonSchemaDefinition } from 'src/engine/core-modules/record-crud/utils/reference-json-schema-definition.util';
 import { getGroupableSubFieldsForCompositeType } from 'src/engine/metadata-modules/field-metadata/utils/get-groupable-sub-fields-for-composite-type.util';
@@ -172,9 +174,11 @@ const buildGroupByEntries = ({
 export const generateGroupByToolInputSchema = ({
   objectMetadata,
   unreadableFieldMetadataIds,
+  relationTargetObjectMetadataById,
 }: {
   objectMetadata: Pick<ObjectMetadataForToolSchema, 'fields'>;
   unreadableFieldMetadataIds?: ReadonlySet<string>;
+  relationTargetObjectMetadataById?: RelationTargetObjectMetadataById;
 }): JSONSchema7 | null => {
   const definitions: JsonSchemaDefinitions = {};
 
@@ -188,10 +192,11 @@ export const generateGroupByToolInputSchema = ({
     return null;
   }
 
-  const { properties: filterProperties } = generateRecordFilterJsonSchema({
+  const { reference: filterReference } = generateRecordFilterJsonSchema({
     objectMetadata,
     unreadableFieldMetadataIds,
     definitions,
+    relationTargetObjectMetadataById,
   });
 
   const availableAggregations = getAvailableAggregationsFromObjectFields(
@@ -253,7 +258,10 @@ export const generateGroupByToolInputSchema = ({
         type: 'string',
         enum: ['ASC', 'DESC'],
       },
-      ...filterProperties,
+      filter: {
+        description: RECORD_FILTER_DESCRIPTION,
+        ...filterReference,
+      },
     },
     required: ['groupBy'],
     definitions,

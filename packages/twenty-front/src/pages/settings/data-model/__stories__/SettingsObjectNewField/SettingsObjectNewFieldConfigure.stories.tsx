@@ -44,7 +44,9 @@ const meta: Meta<PageDecoratorArgs> = {
                 description: variables.input.field.description ?? null,
                 icon: variables.input.field.icon ?? null,
                 isUnique: variables.input.field.isUnique ?? null,
+                isUIEditable: fieldMetadataItem.isUIEditable ?? null,
                 settings: variables.input.field.settings ?? null,
+                formula: variables.input.field.formula ?? null,
                 defaultValue: variables.input.field.defaultValue ?? null,
                 options: variables.input.field.options ?? null,
                 isActive:
@@ -93,7 +95,7 @@ export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await canvas.findByText('2. Configure field');
+    await canvas.findByText('Name and type');
 
     const employeeInput = await canvas.findByPlaceholderText('Employees');
     await userEvent.type(employeeInput, 'Test');

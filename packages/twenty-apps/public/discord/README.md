@@ -8,7 +8,7 @@ delete, and browse channels — all from the workflow builder or the AI chat.
 Once installed and the admin has provided the bot token, five tools become
 available in workflows and the AI chat:
 
-- **Send Discord message** — *"post 'New deal closed 🎉' to #general"*. As a
+- **Send Discord message** — *"post 'New deal closed' to #general"*. As a
   workflow step: provide `channelId` + `messageText`. Optional
   `replyToMessageId` turns it into a reply to a previous message.
 - **Update Discord message** — edit a message the bot already sent. Useful

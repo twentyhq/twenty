@@ -4,8 +4,8 @@ const JANE = { workspaceMemberId: 'jane', label: 'Jane' };
 const BOB = { workspaceMemberId: 'bob', label: 'Bob' };
 
 const ONE_PERSON_WITHOUT_ADA = {
-  isDirectMessageIdentityEnabled: true,
-  newInboxChatRecipients: {
+  newThreadRecipients: {
+    channelId: null,
     isAssistantParticipant: false,
     recipientWorkspaceMemberIds: ['jane'],
   },
@@ -16,7 +16,7 @@ const ONE_PERSON_WITHOUT_ADA = {
 };
 
 describe('getAiChatNewThreadDirectMessageWorkspaceMemberId', () => {
-  it('returns the only person addressed when Ada and channels are left out', () => {
+  it('returns the only person addressed when Marcel and channels are left out', () => {
     expect(
       getAiChatNewThreadDirectMessageWorkspaceMemberId(ONE_PERSON_WITHOUT_ADA),
     ).toBe('jane');
@@ -42,18 +42,18 @@ describe('getAiChatNewThreadDirectMessageWorkspaceMemberId', () => {
   });
 
   it.each([
-    ['direct messages are disabled', { isDirectMessageIdentityEnabled: false }],
-    ['the chat is not a new inbox chat', { newInboxChatRecipients: undefined }],
+    ['the chat is not a new inbox chat', { newThreadRecipients: undefined }],
     [
-      'Ada is a recipient',
+      'Marcel is a recipient',
       {
-        newInboxChatRecipients: {
+        newThreadRecipients: {
+          channelId: null,
           isAssistantParticipant: true,
           recipientWorkspaceMemberIds: ['jane'],
         },
       },
     ],
-    ['Ada is mentioned', { isAssistantMentioned: true }],
+    ['Marcel is mentioned', { isAssistantMentioned: true }],
     ['a channel is picked', { channelId: 'channel' }],
     ['two people are addressed', { participantMentions: [BOB] }],
   ])('returns nothing when %s', (_, overrides) => {

@@ -18,6 +18,7 @@ import {
 import {
   assertUnreachable,
   convertCurrencyAmountToCurrencyMicros,
+  dateRangeFilterValueSchema,
   FILTER_OPERANDS_MAP,
   parseJson,
   parseToInstantOrThrow,
@@ -131,6 +132,13 @@ const computeValueFromFilterDate = (
       return isDateOnly
         ? parseToPlainDateOrThrow(value).toString()
         : filterDateTimeToInstant(value, timeZone).toString();
+    case ViewFilterOperand.IS_BETWEEN: {
+      const { start } = dateRangeFilterValueSchema.parse(value);
+
+      return isDateOnly
+        ? start.toString()
+        : start.toZonedDateTime(timeZone).toInstant().toString();
+    }
     case ViewFilterOperand.IS_BEFORE:
       return isDateOnly
         ? parseToPlainDateOrThrow(value).subtract({ days: 1 }).toString()

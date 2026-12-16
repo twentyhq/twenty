@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import {
-  inputSchemaToOutputSchema,
+  getDeclaredOutputSchema,
   SEED_WORKFLOW_ACTION_TRIGGER_SETTINGS,
 } from 'twenty-shared/logic-function';
 import {
@@ -96,14 +96,12 @@ export class WorkflowVersionStepOperationsWorkspaceService {
   async runStepCreationSideEffectsAndBuildStep({
     type,
     workspaceId,
-    userWorkspaceId,
     position,
     id,
     defaultSettings,
   }: {
     type: WorkflowActionType;
     workspaceId: string;
-    userWorkspaceId: string | undefined;
     position?: WorkflowStepPositionInput;
     id?: string;
     defaultSettings?: Record<string, unknown>;
@@ -182,14 +180,10 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           flatLogicFunctionMaps,
         });
 
-        const declaredOutputSchema =
-          flatLogicFunction.workflowActionTriggerSettings?.outputSchema;
-
-        const initialOutputSchema: OutputSchema = isDefined(
-          declaredOutputSchema,
-        )
-          ? inputSchemaToOutputSchema(declaredOutputSchema)
-          : {};
+        const initialOutputSchema: OutputSchema =
+          getDeclaredOutputSchema(
+            flatLogicFunction.workflowActionTriggerSettings?.outputSchema,
+          ) ?? {};
 
         return {
           builtStep: {
@@ -539,7 +533,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
         if (isNonEmptyString(defaultAgentId)) {
           const agent =
             await this.workflowAiAgentStepAgentService.findAgentRunnableByNewStepOrThrow(
-              { agentId: defaultAgentId, workspaceId, userWorkspaceId },
+              { agentId: defaultAgentId, workspaceId },
             );
 
           return {
@@ -726,7 +720,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     }
   }
 
-  private async assertActionTypeEnabled({
+  async assertActionTypeEnabled({
     type,
     workspaceId,
   }: {

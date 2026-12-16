@@ -13,10 +13,14 @@ import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconFilter, IconMessage } from 'twenty-ui/icon';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 
 export const WidgetActionMessagesFilter = () => {
   const { t } = useLingui();
   const targetRecord = useTargetRecord();
+  const dropdownId = usePanePageScopedId(
+    `widget-action-messages-filter-${targetRecord.id}`,
+  );
   const { getMessageChannelLabel } = useMessageChannelLabel();
   const { timelineThreadChannels } = useTimelineThreadChannels(targetRecord);
   const [timelineThreadChannelFilter, setTimelineThreadChannelFilter] =
@@ -48,10 +52,7 @@ export const WidgetActionMessagesFilter = () => {
     : filterLabel;
 
   return (
-    <DropdownRoot
-      dropdownId={`widget-action-messages-filter-${targetRecord.id}`}
-      type="menu"
-    >
+    <DropdownRoot dropdownId={dropdownId} type="menu">
       <Dropdown.Trigger
         render={
           <WidgetCardHeaderActionButton

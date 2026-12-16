@@ -1,20 +1,27 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 
+import { myConnectedAccountsState } from '@/accounts/states/myConnectedAccountsState';
 import { EmailComposerFields } from '@/activities/emails/components/EmailComposerFields';
 import { useEmailComposerState } from '@/activities/emails/hooks/useEmailComposerState';
 import { useAttachEmailFiles } from '@/activities/emails/hooks/useAttachEmailFiles';
 import { type ReplyContextReady } from '@/activities/emails/hooks/useReplyContext';
 import { type AppReplyTarget } from '@/activities/emails/types/AppReplyTarget';
+import { type EmailReplyMode } from '@/activities/emails/types/EmailReplyMode';
 import { type EmailDraftPrefill } from '@/activities/emails/types/EmailDraftPrefill';
+import { getReplySenderConnectedAccountId } from '@/activities/emails/utils/getReplySenderConnectedAccountId';
 import { type WidgetCommandMenuItem } from '@/command-menu-item/types/WidgetCommandMenuItem';
 import { EmailThreadComposerCommandMenuItemsEffect } from '@/page-layout/widgets/email-thread/components/EmailThreadComposerCommandMenuItemsEffect';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isOutsideFocusedPane } from '@/pane-page/utils/isOutsideFocusedPane';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   IconArrowBackUp,
+  IconArrowBackUpDouble,
   IconPaperclip,
   IconSend,
   IconX,
@@ -37,27 +44,36 @@ type EmailThreadComposerProps = {
   replyContext: ReplyContextReady;
   isInSidePanel: boolean;
   isComposerOpen: boolean;
-  setIsComposerOpen: (open: boolean) => void;
+  shouldAutoFocusBody: boolean;
+  onComposerOpen: (replyMode: EmailReplyMode) => void;
+  onComposerClose: () => void;
+  replyMode: EmailReplyMode;
   draftPrefill?: EmailDraftPrefill | null;
   draftKey?: string;
   appReplyTarget?: AppReplyTarget | null;
+  forwardCommandMenuItem?: WidgetCommandMenuItem | null;
 };
 
 export const EmailThreadComposer = ({
   replyContext,
   isInSidePanel,
   isComposerOpen,
-  setIsComposerOpen,
+  shouldAutoFocusBody,
+  onComposerOpen,
+  onComposerClose,
+  replyMode,
   draftPrefill,
   draftKey,
   appReplyTarget,
+  forwardCommandMenuItem,
 }: EmailThreadComposerProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
+  const myConnectedAccounts = useAtomStateValue(myConnectedAccountsState);
 
   const handleReplySent = useCallback(
     (messageThreadId: string | null) => {
-      setIsComposerOpen(false);
+      onComposerClose();
 
       if (isDefined(messageThreadId)) {
         openRecordInSidePanel({
@@ -66,13 +82,24 @@ export const EmailThreadComposer = ({
         });
       }
     },
-    [setIsComposerOpen, openRecordInSidePanel],
+    [onComposerClose, openRecordInSidePanel],
   );
 
+  const replyAllRecipients =
+    replyMode === 'replyAll' ? replyContext.replyAll : null;
+
+  const replySenderConnectedAccountId = isDefined(appReplyTarget)
+    ? replyContext.connectedAccountId
+    : getReplySenderConnectedAccountId({
+        threadConnectedAccountId: replyContext.connectedAccountId,
+        connectedAccounts: myConnectedAccounts ?? [],
+      });
+
   const composerState = useEmailComposerState({
-    connectedAccountId: replyContext.connectedAccountId,
+    connectedAccountId: replySenderConnectedAccountId,
     draftPrefill,
-    defaultTo: replyContext.to,
+    defaultTo: replyAllRecipients?.to ?? replyContext.to,
+    defaultCc: replyAllRecipients?.cc,
     defaultSubject: replyContext.subject,
     defaultInReplyTo: replyContext.inReplyTo,
     appReplyTarget,
@@ -80,7 +107,7 @@ export const EmailThreadComposer = ({
     onSent: handleReplySent,
   });
 
-  const { handleSend, canSend, canAttachFiles, discardDraft } = composerState;
+  const { handleSend, canSend, discardDraft } = composerState;
 
   const {
     openAttachmentPicker,
@@ -94,13 +121,33 @@ export const EmailThreadComposer = ({
 
   const widgetCommandMenuItems = useMemo((): WidgetCommandMenuItem[] => {
     if (!isComposerOpen) {
+      const canReplyAll = isDefined(replyContext.replyAll);
+      const forwardCommandMenuItems = isDefined(forwardCommandMenuItem)
+        ? [forwardCommandMenuItem]
+        : [];
+
+      const replyCommandMenuItem: WidgetCommandMenuItem = {
+        id: 'reply',
+        label: t`Reply`,
+        Icon: IconArrowBackUp,
+        isPrimaryCTA: !canReplyAll,
+        onClick: () => onComposerOpen('reply'),
+        replacedEngineComponentKey: EngineComponentKey.REPLY_TO_EMAIL_THREAD,
+      };
+
+      if (!canReplyAll) {
+        return [...forwardCommandMenuItems, replyCommandMenuItem];
+      }
+
       return [
+        ...forwardCommandMenuItems,
+        replyCommandMenuItem,
         {
-          id: 'reply',
-          label: t`Reply`,
-          Icon: IconArrowBackUp,
+          id: 'reply-all',
+          label: t`Reply all`,
+          Icon: IconArrowBackUpDouble,
           isPrimaryCTA: true,
-          onClick: () => setIsComposerOpen(true),
+          onClick: () => onComposerOpen('replyAll'),
           replacedEngineComponentKey: EngineComponentKey.REPLY_TO_EMAIL_THREAD,
         },
       ];
@@ -114,7 +161,7 @@ export const EmailThreadComposer = ({
       onClick: () => {
         discardPendingUploads();
         discardDraft();
-        setIsComposerOpen(false);
+        onComposerClose();
       },
       replacedEngineComponentKey: EngineComponentKey.REPLY_TO_EMAIL_THREAD,
     };
@@ -136,26 +183,24 @@ export const EmailThreadComposer = ({
 
     return [
       cancelReplyCommandMenuItem,
-      ...(canAttachFiles
-        ? [
-            {
-              id: 'attach-files',
-              label: t`Attach files`,
-              Icon: IconPaperclip,
-              isPinned: false,
-              onClick: openAttachmentPicker,
-            },
-          ]
-        : []),
+      {
+        id: 'attach-files',
+        label: t`Attach files`,
+        Icon: IconPaperclip,
+        isPinned: false,
+        onClick: openAttachmentPicker,
+      },
       sendCommandMenuItem,
     ];
   }, [
     isComposerOpen,
     isInSidePanel,
-    canAttachFiles,
+    forwardCommandMenuItem,
+    replyContext.replyAll,
     handleSend,
     canSendReply,
-    setIsComposerOpen,
+    onComposerOpen,
+    onComposerClose,
     openAttachmentPicker,
     discardPendingUploads,
     discardDraft,
@@ -168,11 +213,19 @@ export const EmailThreadComposer = ({
     }
   }, [isComposerOpen, canSendReply, handleSend]);
 
+  const pane = useContext(PaneContext);
+
+  const isComposerOutsideFocusedPane = useCallback(
+    () => isOutsideFocusedPane(pane),
+    [pane],
+  );
+
   useHotkeysOnFocusedElement({
     keys: ['ctrl+Enter,meta+Enter'],
     callback: handleSendHotkey,
     focusId: isInSidePanel ? SIDE_PANEL_FOCUS_ID : PageFocusId.RecordShowPage,
     dependencies: [handleSendHotkey],
+    options: { ignoreEventWhen: isComposerOutsideFocusedPane },
   });
 
   return (
@@ -186,11 +239,8 @@ export const EmailThreadComposer = ({
           <EmailComposerFields
             composerState={composerState}
             appSender={appReplyTarget}
-            onAttachFiles={
-              isInSidePanel || !canAttachFiles
-                ? undefined
-                : openAttachmentPicker
-            }
+            onAttachFiles={isInSidePanel ? undefined : openAttachmentPicker}
+            shouldAutoFocusBody={shouldAutoFocusBody}
           />
         </StyledComposerContainer>
       )}

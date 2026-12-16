@@ -1,6 +1,7 @@
 import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { type ConnectedAccountGroup } from '@/settings/app-preferences/types/ConnectedAccountGroup';
+import { hasApplicationVariablesTab } from '@/settings/applications/utils/hasApplicationVariablesTab';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const getAccountGroupApplicationsWithSettings = ({
@@ -23,8 +24,12 @@ export const getAccountGroupApplicationsWithSettings = ({
   );
 
   return applicationsWithPreferences.filter(
-    ({ application, settingsMenuItems }) =>
+    ({ application, settingsMenuItems, variables }) =>
       connectedApplicationIds.has(application.id) &&
-      isNonEmptyArray(settingsMenuItems),
+      (isNonEmptyArray(settingsMenuItems) ||
+        hasApplicationVariablesTab({
+          settingsMenuItems,
+          displayedApplicationVariables: variables,
+        })),
   );
 };

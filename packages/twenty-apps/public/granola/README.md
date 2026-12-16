@@ -2,7 +2,7 @@
 
 **Your Granola meeting summaries and transcripts, right inside your CRM.**
 
-## ✨ What you get
+## What you get
 
 - **Granola summaries and speaker transcripts saved to Call Recordings**
 - **Calendar links for clear matches**
@@ -11,12 +11,12 @@
 - **Personal imports from the folders each member chooses**
 - **Built for AI & automation**
 
-## 💳 Billing
+## Billing
 
 **Free to run**: no per-seat, per-note or per-import charge. AI actions use AI
 credits on the model's token usage.
 
-## 📌 Heads up
+## Heads up
 
 - **Needs Granola Business or Enterprise.** Create an API key in Granola under
   **Settings → Connectors → API keys**.

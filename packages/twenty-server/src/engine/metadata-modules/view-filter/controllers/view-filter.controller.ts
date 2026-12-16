@@ -15,10 +15,11 @@ import {
 import { ApiPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { parseMetadataRestPagination } from 'src/engine/api/rest/metadata/utils/parse-metadata-rest-pagination.util';
 import { type AuthenticatedRequest } from 'src/engine/api/rest/types/authenticated-request.type';
-import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { FlatEntityMapsRestApiExceptionFilter } from 'src/engine/metadata-modules/flat-entity/filters/flat-entity-maps-rest-api-exception.filter';
 import { PermissionsRestApiExceptionFilter } from 'src/engine/permissions/utils/permissions-rest-api-exception.filter';
@@ -50,14 +51,11 @@ export class ViewFilterController {
   async findMany(
     @Req() request: AuthenticatedRequest,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
     @Query('viewId') viewId?: string,
   ) {
     const page = await this.viewFilterService.findManyPaginated({
       workspaceId: workspace.id,
       viewId: viewId === '' ? undefined : viewId,
-      userWorkspaceId,
       pagination: parseMetadataRestPagination(request),
     });
 
@@ -72,13 +70,10 @@ export class ViewFilterController {
   async findOne(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
   ): Promise<ViewFilterDTO> {
     return this.viewFilterService.findByIdOrThrow({
       id,
       workspaceId: workspace.id,
-      userWorkspaceId,
     });
   }
 
@@ -87,10 +82,12 @@ export class ViewFilterController {
   async create(
     @Body() input: CreateViewFilterInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     return await this.viewFilterService.createOne({
       createViewFilterInput: input,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -100,6 +97,7 @@ export class ViewFilterController {
     @Param('id') id: string,
     @Body() input: UpdateViewFilterInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewFilterDTO> {
     const updateInput: UpdateViewFilterInput = {
       id,
@@ -109,6 +107,7 @@ export class ViewFilterController {
     return await this.viewFilterService.updateOne({
       updateViewFilterInput: updateInput,
       workspaceId: workspace.id,
+      authContext,
     });
   }
 
@@ -117,10 +116,12 @@ export class ViewFilterController {
   async delete(
     @Param('id') id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<{ success: boolean }> {
     const deletedViewFilter = await this.viewFilterService.deleteOne({
       deleteViewFilterInput: { id },
       workspaceId: workspace.id,
+      authContext,
     });
 
     return { success: isDefined(deletedViewFilter) };

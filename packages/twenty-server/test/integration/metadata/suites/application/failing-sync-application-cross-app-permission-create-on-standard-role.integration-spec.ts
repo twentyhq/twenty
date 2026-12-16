@@ -2,11 +2,13 @@ import { SystemPermissionFlag } from 'twenty-shared/constants';
 
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
+import { maskWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/mask-workspace-custom-application-universal-identifier.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 
-import { STANDARD_ROLE } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-role.constant';
+import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 
 const TEST_APP_ID = 'a1b2c3d4-0010-4000-a000-000000000010';
 const TEST_ROLE_ID = 'a1b2c3d4-0010-4000-a000-000000000011';
@@ -16,7 +18,14 @@ const FAKE_OBJECT_ID = 'a1b2c3d4-0010-4000-a000-000000000020';
 const FAKE_FIELD_ID = 'a1b2c3d4-0010-4000-a000-000000000021';
 
 describe('Sync application should fail when creating permissions on a standard role from another app', () => {
+  let workspaceCustomApplicationUniversalIdentifier: string;
+
   beforeAll(async () => {
+    workspaceCustomApplicationUniversalIdentifier =
+      await findWorkspaceCustomApplicationUniversalIdentifier(
+        APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      );
+
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'Test Cross App Permission App',
@@ -43,8 +52,10 @@ describe('Sync application should fail when creating permissions on a standard r
             description: 'Default role for the test app',
           },
           {
-            universalIdentifier: STANDARD_ROLE.admin.universalIdentifier,
+            universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
             label: 'Stolen Admin Role',
+            canBeAssignedToUsers: false,
+            canBeAssignedToApiKeys: false,
             description:
               'Attempts to add permissions to the standard admin role',
             permissionFlagUniversalIdentifiers: [
@@ -60,7 +71,12 @@ describe('Sync application should fail when creating permissions on a standard r
       expectToFail: true,
     });
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
+    expectOneNotInternalServerErrorSnapshot({
+      errors: maskWorkspaceCustomApplicationUniversalIdentifier({
+        errors,
+        workspaceCustomApplicationUniversalIdentifier,
+      }),
+    });
   }, 60000);
 
   it('should fail when adding an object permission under the standard admin role', async () => {
@@ -75,8 +91,10 @@ describe('Sync application should fail when creating permissions on a standard r
             description: 'Default role for the test app',
           },
           {
-            universalIdentifier: STANDARD_ROLE.admin.universalIdentifier,
+            universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
             label: 'Stolen Admin Role',
+            canBeAssignedToUsers: false,
+            canBeAssignedToApiKeys: false,
             description:
               'Attempts to add object permission to the standard admin role',
             objectPermissions: [
@@ -95,7 +113,12 @@ describe('Sync application should fail when creating permissions on a standard r
       expectToFail: true,
     });
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
+    expectOneNotInternalServerErrorSnapshot({
+      errors: maskWorkspaceCustomApplicationUniversalIdentifier({
+        errors,
+        workspaceCustomApplicationUniversalIdentifier,
+      }),
+    });
   }, 60000);
 
   it('should fail when adding a field permission under the standard admin role', async () => {
@@ -110,8 +133,10 @@ describe('Sync application should fail when creating permissions on a standard r
             description: 'Default role for the test app',
           },
           {
-            universalIdentifier: STANDARD_ROLE.admin.universalIdentifier,
+            universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
             label: 'Stolen Admin Role',
+            canBeAssignedToUsers: false,
+            canBeAssignedToApiKeys: false,
             description:
               'Attempts to add field permission to the standard admin role',
             fieldPermissions: [
@@ -132,6 +157,11 @@ describe('Sync application should fail when creating permissions on a standard r
       expectToFail: true,
     });
 
-    expectOneNotInternalServerErrorSnapshot({ errors });
+    expectOneNotInternalServerErrorSnapshot({
+      errors: maskWorkspaceCustomApplicationUniversalIdentifier({
+        errors,
+        workspaceCustomApplicationUniversalIdentifier,
+      }),
+    });
   }, 60000);
 });

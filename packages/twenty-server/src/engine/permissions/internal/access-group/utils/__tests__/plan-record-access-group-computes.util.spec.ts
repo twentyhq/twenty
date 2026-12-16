@@ -30,7 +30,7 @@ const plan = ({
   planRecordAccessGroupComputes({
     objectMetadataIds,
     resolvedRelatedRecordPaths: paths,
-    isObjectUsingRecordAccessGroups: (objectMetadataId) =>
+    isObjectRestrictedByRecordAccessGroups: (objectMetadataId) =>
       !objectsWithoutAccessGroups.includes(objectMetadataId),
   });
 

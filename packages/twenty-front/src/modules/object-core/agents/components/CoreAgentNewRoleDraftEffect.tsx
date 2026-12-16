@@ -9,11 +9,11 @@ import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/state
 import { coreAgentNewRoleIdFamilyState } from '@/object-core/agents/states/coreAgentNewRoleIdFamilyState';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { buildCoreAgentNewRole } from '@/object-core/agents/utils/buildCoreAgentNewRole';
-import { getAvailableRoleLabel } from '@/object-core/agents/utils/getAvailableRoleLabel';
 import { useSettingsAllRoles } from '@/settings/roles/hooks/useSettingsAllRoles';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { getAvailableLabel } from '~/utils/getAvailableLabel';
 
 type CoreAgentNewRoleDraftEffectProps = {
   agent: CoreAgent;
@@ -53,7 +53,7 @@ export const CoreAgentNewRoleDraftEffect = ({
     }
 
     const agentLabel = agent.label;
-    const roleLabel = getAvailableRoleLabel({
+    const roleLabel = getAvailableLabel({
       label: t`${agentLabel} Agent Role`,
       takenLabels: roles
         .filter(({ id }) => id !== coreAgentNewRoleId)

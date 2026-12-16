@@ -46,7 +46,7 @@ export class WorkspaceMigrationCommandMenuItemActionsBuilderService extends Work
       action: {
         type: 'create',
         metadataName: 'commandMenuItem',
-        flatEntity: flatCommandMenuItemToValidate,
+        flatEntities: [flatCommandMenuItemToValidate],
       },
     };
   }

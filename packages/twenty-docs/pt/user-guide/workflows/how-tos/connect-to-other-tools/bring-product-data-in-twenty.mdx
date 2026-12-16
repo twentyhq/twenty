@@ -5,7 +5,7 @@ description: Sincronize, de forma agendada, os dados do catálogo de produtos do
 
 Use este padrão para manter o Twenty sincronizado com os dados de produtos do seu armazém de dados (por exemplo, Snowflake, BigQuery, PostgreSQL).
 
-## Estrutura do Fluxo de Trabalho
+## Estrutura do Fluxo de Trabalho {#workflow-structure}
 
 1. **Gatilho**: De forma agendada
 2. **Código**: Consultar seu armazém de dados
@@ -15,7 +15,7 @@ Use este padrão para manter o Twenty sincronizado com os dados de produtos do s
 
 <img src="/images/user-guide/workflows/create_users_workflow.png" style={{width:'100%'}} />
 
-## Etapa 1: Agendar o gatilho
+## Etapa 1: Agendar o gatilho {#step-1-schedule-the-trigger}
 
 Defina o fluxo de trabalho para executar em uma frequência que atenda às suas necessidades de atualização dos dados:
 
@@ -23,7 +23,7 @@ Defina o fluxo de trabalho para executar em uma frequência que atenda às suas 
 * A cada hora para dados menos críticos
 * Diariamente para atualizações em lote
 
-## Etapa 2: Consultar seu armazém de dados
+## Etapa 2: Consultar seu armazém de dados {#step-2-query-your-data-warehouse}
 
 Adicione uma ação de **Código** para buscar dados recentes:
 
@@ -57,11 +57,11 @@ export const main = async () => {
 Filtre por `updated_at >= last X minutes` para recuperar apenas registros alterados recentemente. Isso mantém a sincronização eficiente.
 </Tip>
 
-## Etapa 3: Formatar os dados (opcional)
+## Etapa 3: Formatar os dados (opcional) {#step-3-format-data-optional}
 
 Se o seu armazém de dados retornar dados em um formato que precise de transformação, adicione outra ação de **Código**. Transformações comuns incluem conversões de tipo, renomeação de campos e limpeza de dados.
 
-### Exemplo: Dados de usuário com campos booleanos e de status
+### Exemplo: Dados de usuário com campos booleanos e de status {#example-user-data-with-boolean-and-status-fields}
 
 ```javascript
 export const main = async (params: {
@@ -86,7 +86,7 @@ export const main = async (params: {
 };
 ```
 
-### Exemplo: Dados de produto com conversões de tipo
+### Exemplo: Dados de produto com conversões de tipo {#example-product-data-with-type-conversions}
 
 ```javascript
 export const main = async (params: { products: any }) => {
@@ -107,7 +107,7 @@ export const main = async (params: { products: any }) => {
 };
 ```
 
-### Exemplo: Formatação de data e moeda
+### Exemplo: Formatação de data e moeda {#example-date-and-currency-formatting}
 
 ```javascript
 export const main = async (params: { deals: any }) => {
@@ -131,7 +131,7 @@ export const main = async (params: { deals: any }) => {
 };
 ```
 
-### Transformações comuns
+### Transformações comuns {#common-transformations}
 
 | Formato de origem    | Formato de destino | Código                                   |
 | -------------------- | ------------------ | ---------------------------------------- |
@@ -142,7 +142,7 @@ export const main = async (params: { deals: any }) => {
 | `"$1,234.56"`        | `1234.56`          | `parseFloat(v.replace(/[^0-9.-]/g, ""))` |
 | `null` / `undefined` | `""`               | `value \|\| ""`                          |
 
-## Etapa 4: Iterar pelos produtos
+## Etapa 4: Iterar pelos produtos {#step-4-iterate-through-products}
 
 Adicione uma ação de **Iterador**:
 
@@ -150,7 +150,7 @@ Adicione uma ação de **Iterador**:
 
 Isso percorre cada produto no array.
 
-## Etapa 5: Inserir/atualizar cada registro
+## Etapa 5: Inserir/atualizar cada registro {#step-5-create-or-update-each-record}
 
 Dentro do iterador, adicione uma ação de **Inserir/atualizar registro**:
 
@@ -166,7 +166,7 @@ Dentro do iterador, adicione uma ação de **Inserir/atualizar registro**:
 Use **inserir/atualizar** (atualizar ou criar) em vez de construir ramificações separadas para criação vs. atualização. É mais rápido de construir e mais fácil de depurar.
 </Tip>
 
-## Casos de uso de exemplo
+## Casos de uso de exemplo {#example-use-cases}
 
 | Fonte                        | Data                                        |
 | ---------------------------- | ------------------------------------------- |
@@ -175,7 +175,7 @@ Use **inserir/atualizar** (atualizar ou criar) em vez de construir ramificaçõe
 | **Armazém de dados**         | Métricas agregadas, dados enriquecidos      |
 | **Sistema de inventário**    | Níveis de estoque, alertas de reposição     |
 
-## Relacionados
+## Relacionados {#related}
 
 * [Gatilhos de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-triggers)
 * [Ações de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-actions)

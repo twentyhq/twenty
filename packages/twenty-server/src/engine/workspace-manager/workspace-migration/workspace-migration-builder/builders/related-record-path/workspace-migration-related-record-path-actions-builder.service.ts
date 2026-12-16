@@ -48,7 +48,7 @@ export class WorkspaceMigrationRelatedRecordPathActionsBuilderService extends Wo
       action: {
         type: 'create',
         metadataName: 'relatedRecordPath',
-        flatEntity: flatRelatedRecordPathToValidate,
+        flatEntities: [flatRelatedRecordPathToValidate],
       },
     };
   }

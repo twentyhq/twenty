@@ -1,4 +1,5 @@
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
+import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import {
   findApplicationDefaultRoleId,
   findApplicationGrantRole,
@@ -10,7 +11,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
-import { type LegacyCompliantRoleManifest } from 'twenty-shared/application';
+import { type RoleManifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -22,17 +23,11 @@ const APPLICATION_UNIVERSAL_IDENTIFIER = uuidv4();
 const ROLE_UNIVERSAL_IDENTIFIER = uuidv4();
 
 const buildRequestedRole = (
-  overrides: Partial<LegacyCompliantRoleManifest>,
-): LegacyCompliantRoleManifest => ({
+  recordsPermissions: RoleManifest['recordsPermissions'],
+): RoleManifest => ({
   universalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Grant install requested role',
-  objectPermissions: [
-    {
-      objectUniversalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
-      canReadObjectRecords: true,
-    },
-  ],
-  ...overrides,
+  recordsPermissions,
 });
 
 const uploadVersion = async ({
@@ -40,7 +35,7 @@ const uploadVersion = async ({
   requestedRole,
 }: {
   version: string;
-  requestedRole: LegacyCompliantRoleManifest;
+  requestedRole: RoleManifest;
 }) => {
   const tarball = await createAppTarball({
     'manifest.json': JSON.stringify(
@@ -112,10 +107,18 @@ describe('Application grant on install and upgrade', () => {
     jest.useFakeTimers();
   });
 
-  it('gives an installed application a grant equal to its requested role, then follows it on upgrade', async () => {
+  it('gives an installed application a grant equal to its requested role, then follows it once a wider upgrade is approved', async () => {
     await uploadVersion({
       version: '1.0.0',
-      requestedRole: buildRequestedRole({}),
+      requestedRole: buildRequestedRole({
+        objects: [
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECTS.company.universalIdentifier,
+            canReadAllRecords: true,
+          },
+        ],
+      }),
     });
     await install('1.0.0');
 
@@ -128,12 +131,21 @@ describe('Application grant on install and upgrade', () => {
     await uploadVersion({
       version: '2.0.0',
       requestedRole: buildRequestedRole({
-        canReadAllObjectRecords: true,
-        canUpdateAllObjectRecords: true,
-        objectPermissions: [],
+        canReadAllRecords: true,
+        canUpdateAllRecords: true,
+        objects: [],
       }),
     });
     await install('2.0.0');
+
+    const applicationId = await findApplicationIdByUniversalIdentifier({
+      universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+    });
+
+    await approveApplicationPendingPermissions({
+      applicationId: applicationId!,
+      applicationVersion: '2.0.0',
+    });
 
     const { grant: upgradedGrant, grantSnapshot: upgradedSnapshot } =
       await expectGrantRoleToMatchRequestedRole();

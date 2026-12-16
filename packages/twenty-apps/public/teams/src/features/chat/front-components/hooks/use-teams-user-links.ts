@@ -15,9 +15,13 @@ type TeamsUserLinksResponse = {
     teamsUserLinks?: {
       id?: string | null;
       name?: string | null;
+      email?: string | null;
+      teamsUserAadObjectId?: string | null;
       source?: string | null;
       workspaceMember?: {
+        id?: string | null;
         name?: { firstName?: string | null; lastName?: string | null } | null;
+        userEmail?: string | null;
       } | null;
     }[];
   };
@@ -48,6 +52,10 @@ const fetchTeamsUserLinks = async (): Promise<TeamsUserLinkRecord[]> => {
       records.push({
         id: record.id,
         name: record.name ?? '',
+        email: record.email ?? undefined,
+        teamsUserAadObjectId: record.teamsUserAadObjectId ?? undefined,
+        workspaceMemberId: record.workspaceMember?.id ?? undefined,
+        workspaceMemberEmail: record.workspaceMember?.userEmail ?? undefined,
         workspaceMemberName: [
           record.workspaceMember?.name?.firstName,
           record.workspaceMember?.name?.lastName,

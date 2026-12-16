@@ -10,6 +10,7 @@ import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/Drop
 import { DropdownMenuSectionLabel } from '@/ui/layout/dropdown/components/DropdownMenuSectionLabel';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
+import { DragDropItemSortableHandle } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableHandle';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
@@ -23,7 +24,6 @@ import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/sta
 import { computeViewPickerVisibleViews } from '@/views/view-picker/utils/computeViewPickerVisibleViews';
 import { useLingui } from '@lingui/react/macro';
 import { IconPlus } from 'twenty-ui/icon';
-import { ViewVisibility } from '~/generated-metadata/graphql';
 import { moveArrayItem } from '~/utils/array/moveArrayItem';
 
 export const ViewPickerListContent = () => {
@@ -43,13 +43,9 @@ export const ViewPickerListContent = () => {
     currentViewId: currentView?.id,
   });
 
-  const workspaceViews = visibleViews.filter(
-    (view) => view.visibility === ViewVisibility.WORKSPACE,
-  );
+  const workspaceViews = visibleViews.filter((view) => !view.isPrivate);
 
-  const unlistedViews = visibleViews.filter(
-    (view) => view.visibility === ViewVisibility.UNLISTED,
-  );
+  const unlistedViews = visibleViews.filter((view) => view.isPrivate);
 
   const isLastView = visibleViews.length <= 1;
 
@@ -157,14 +153,19 @@ export const ViewPickerListContent = () => {
                     index={index}
                     isDragDisabled={workspaceViews.length === 1}
                     itemComponent={
-                      <ViewPickerOptionDropdown
-                        view={view}
-                        handleViewSelect={handleViewSelect}
-                        isIndexView={isIndexView}
-                        isLastView={isLastView}
-                        onEdit={handleEditViewButtonClick}
-                        isCurrentView={isCurrentView}
-                      />
+                      <DragDropItemSortableHandle
+                        fill
+                        disabled={workspaceViews.length === 1}
+                      >
+                        <ViewPickerOptionDropdown
+                          view={view}
+                          handleViewSelect={handleViewSelect}
+                          isIndexView={isIndexView}
+                          isLastView={isLastView}
+                          onEdit={handleEditViewButtonClick}
+                          isCurrentView={isCurrentView}
+                        />
+                      </DragDropItemSortableHandle>
                     }
                   />
                 );
@@ -192,14 +193,19 @@ export const ViewPickerListContent = () => {
                     index={index}
                     isDragDisabled={unlistedViews.length === 1}
                     itemComponent={
-                      <ViewPickerOptionDropdown
-                        view={view}
-                        handleViewSelect={handleViewSelect}
-                        isIndexView={isIndexView}
-                        isLastView={isLastView}
-                        onEdit={handleEditViewButtonClick}
-                        isCurrentView={isCurrentView}
-                      />
+                      <DragDropItemSortableHandle
+                        fill
+                        disabled={unlistedViews.length === 1}
+                      >
+                        <ViewPickerOptionDropdown
+                          view={view}
+                          handleViewSelect={handleViewSelect}
+                          isIndexView={isIndexView}
+                          isLastView={isLastView}
+                          onEdit={handleEditViewButtonClick}
+                          isCurrentView={isCurrentView}
+                        />
+                      </DragDropItemSortableHandle>
                     }
                   />
                 );

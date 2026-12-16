@@ -4,7 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { type IdentifiedAccount } from 'twenty-shared/application';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, Not, Repository } from 'typeorm';
 
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
@@ -12,14 +12,17 @@ import { type ConnectionProviderEntity } from 'src/engine/core-modules/applicati
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { type TokenExchangeResponse } from 'src/engine/core-modules/application/connection-provider/types/token-exchange-response.type';
 import { extractEmailFromIdTokenClaims } from 'src/engine/core-modules/application/connection-provider/utils/extract-email-from-id-token-claims.util';
+import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type PlaintextString } from 'src/engine/core-modules/secret-encryption/branded-strings/plaintext-string.type';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import {
   ConnectedAccountEntity,
   type ConnectedAccountScope,
 } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { CONNECTED_ACCOUNT_BILLED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-billed.constant';
 import { CONNECTED_ACCOUNT_CONNECTION_CHANGED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-connection-changed.constant';
 import { ConnectedAccountTokenEncryptionService } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.service';
+import { type ConnectedAccountBilledEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-billed.type';
 import { type ConnectedAccountConnectionChangedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-connection-changed.type';
 import { buildConnectedAccountUsableByCallerWhere } from 'src/engine/metadata-modules/connected-account/utils/build-connected-account-usable-by-caller-where.util';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
@@ -41,6 +44,7 @@ export class ConnectionProviderConnectedAccountService {
     @InjectRepository(UserEntity)
     private readonly userRepository: Repository<UserEntity>,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
+    private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
   ) {}
 
   async assertCallerCanConnectOrThrow({
@@ -55,19 +59,23 @@ export class ConnectionProviderConnectedAccountService {
     userWorkspaceId: string;
     scope: ConnectedAccountScope;
     reconnectingConnectedAccountId: string | null;
-  }): Promise<void> {
-    await this.assertReconnectTargetUsableByCallerOrThrow({
-      connectionProviderId,
-      workspaceId,
-      userWorkspaceId,
-      reconnectingConnectedAccountId,
-    });
+  }): Promise<ConnectedAccountEntity | null> {
+    const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(
+      {
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+        reconnectingConnectedAccountId,
+      },
+    );
 
     await this.appConnectionAccessService.validateCallerCanManageConnection({
       isWorkspaceShared: scope === 'WORKSPACE',
       workspaceId,
       userWorkspaceId,
     });
+
+    return reconnectTarget;
   }
 
   async resolveHandle({
@@ -151,43 +159,58 @@ export class ConnectionProviderConnectedAccountService {
         workspaceId,
       };
 
-      // Compared and written in one statement so overlapping reconnects cannot pin different accounts.
-      const updateResult = await this.connectedAccountRepository.update(
-        isDefined(identifiedAccount)
-          ? [
-              { ...reconnectTarget, externalAccountId: IsNull() },
-              {
-                ...reconnectTarget,
-                externalAccountId: identifiedAccount.externalAccountId,
-              },
-            ]
-          : reconnectTarget,
-        { ...sharedFields, userWorkspaceId },
-      );
-
-      const connectedAccount =
-        await this.connectedAccountRepository.findOneByOrFail(reconnectTarget);
-
-      if (updateResult.affected === 0 && isDefined(identifiedAccount)) {
-        const authorizedAccountHandle =
-          identifiedAccount.handle ?? identifiedAccount.externalAccountId;
-
-        throw new ConnectionProviderException(
-          `You authorized ${authorizedAccountHandle}, but this connection belongs to ${connectedAccount.handle}. Reconnect with ${connectedAccount.handle}, or add a new connection for ${authorizedAccountHandle}.`,
-          ConnectionProviderExceptionCode.RECONNECT_ACCOUNT_MISMATCH,
+      const reconnect = async () => {
+        // Compared and written in one statement so overlapping reconnects cannot pin different accounts.
+        const updateResult = await this.connectedAccountRepository.update(
+          isDefined(identifiedAccount)
+            ? [
+                { ...reconnectTarget, externalAccountId: IsNull() },
+                {
+                  ...reconnectTarget,
+                  externalAccountId: identifiedAccount.externalAccountId,
+                },
+              ]
+            : reconnectTarget,
+          { ...sharedFields, userWorkspaceId },
         );
-      }
+
+        const reconnectedAccount =
+          await this.connectedAccountRepository.findOneByOrFail(
+            reconnectTarget,
+          );
+
+        if (updateResult.affected === 0 && isDefined(identifiedAccount)) {
+          const authorizedAccountHandle =
+            identifiedAccount.handle ?? identifiedAccount.externalAccountId;
+
+          throw new ConnectionProviderException(
+            `You authorized ${authorizedAccountHandle}, but this connection belongs to ${reconnectedAccount.handle}. Reconnect with ${reconnectedAccount.handle}, or add a new connection for ${authorizedAccountHandle}.`,
+            ConnectionProviderExceptionCode.RECONNECT_ACCOUNT_MISMATCH,
+          );
+        }
+
+        return reconnectedAccount;
+      };
+
+      const reconnectingAccount =
+        await this.connectedAccountRepository.findOneBy(reconnectTarget);
+
+      const connectedAccount = isDefined(reconnectingAccount?.archivedAt)
+        ? await this.chargeThenPersist({
+            workspaceId,
+            provider,
+            persist: reconnect,
+          })
+        : await reconnect();
 
       this.emitConnectionChanged(connectedAccount);
 
       return connectedAccount;
     }
 
-    const existingCount = await this.connectedAccountRepository.count({
-      where: { connectionProviderId: provider.id, workspaceId },
-    });
-
-    const name = `${provider.displayName} #${existingCount + 1}`;
+    const name =
+      identifiedAccount?.name ??
+      (await this.buildDefaultConnectedAccountName({ provider, workspaceId }));
 
     const created = this.connectedAccountRepository.create({
       ...sharedFields,
@@ -201,12 +224,100 @@ export class ConnectionProviderConnectedAccountService {
       userWorkspaceId,
     });
 
-    const connectedAccount =
-      await this.connectedAccountRepository.save(created);
+    const connectedAccount = await this.chargeThenPersist({
+      workspaceId,
+      provider,
+      persist: () => this.connectedAccountRepository.save(created),
+    });
 
     this.emitConnectionChanged(connectedAccount);
 
     return connectedAccount;
+  }
+
+  private async buildDefaultConnectedAccountName({
+    provider,
+    workspaceId,
+  }: {
+    provider: Pick<ConnectionProviderEntity, 'id' | 'displayName'>;
+    workspaceId: string;
+  }): Promise<string> {
+    const existingCount = await this.connectedAccountRepository.count({
+      where: { connectionProviderId: provider.id, workspaceId },
+    });
+
+    return `${provider.displayName} #${existingCount + 1}`;
+  }
+
+  private async chargeThenPersist({
+    workspaceId,
+    provider,
+    persist,
+  }: {
+    workspaceId: string;
+    provider: Pick<ConnectionProviderEntity, 'displayName' | 'applicationId'>;
+    persist: () => Promise<ConnectedAccountEntity>;
+  }): Promise<ConnectedAccountEntity> {
+    const chargeOutcome =
+      await this.billingSubscriptionUpdateService.chargeApplicationsThenPersist(
+        {
+          workspaceId,
+          additionalConnectedAccountApplicationId: provider.applicationId,
+          persist,
+        },
+      );
+
+    if (chargeOutcome.isPaymentDeclined) {
+      throw new ConnectionProviderException(
+        "We couldn't bill this connection. Update your payment method and try again.",
+        ConnectionProviderExceptionCode.APPLICATION_CHARGE_DECLINED,
+      );
+    }
+
+    if (chargeOutcome.isCharged) {
+      this.emitBilled({
+        connectedAccount: chargeOutcome.persisted,
+        connectionProviderDisplayName: provider.displayName,
+      });
+    }
+
+    return chargeOutcome.persisted;
+  }
+
+  private emitBilled({
+    connectedAccount: {
+      id,
+      workspaceId,
+      applicationId,
+      handle,
+      userWorkspaceId,
+    },
+    connectionProviderDisplayName,
+  }: {
+    connectedAccount: Pick<
+      ConnectedAccountEntity,
+      'id' | 'workspaceId' | 'applicationId' | 'handle' | 'userWorkspaceId'
+    >;
+    connectionProviderDisplayName: string;
+  }): void {
+    if (!isDefined(applicationId)) {
+      return;
+    }
+
+    this.workspaceEventEmitter.emitCustomBatchEvent<ConnectedAccountBilledEvent>(
+      CONNECTED_ACCOUNT_BILLED_EVENT,
+      [
+        {
+          connectedAccountId: id,
+          applicationId,
+          handle,
+          userWorkspaceId,
+          connectionProviderDisplayName,
+          billedAt: new Date().toISOString(),
+        },
+      ],
+      workspaceId,
+    );
   }
 
   private emitConnectionChanged({
@@ -261,7 +372,42 @@ export class ConnectionProviderConnectedAccountService {
     });
   }
 
-  private async assertReconnectTargetUsableByCallerOrThrow({
+  // A member can forge the callback that names the external account
+  async assertAccountNotConnectedByAnotherMemberOrThrow({
+    provider,
+    workspaceId,
+    userWorkspaceId,
+    externalAccountId,
+    connectedAccountId,
+  }: {
+    provider: Pick<ConnectionProviderEntity, 'id'>;
+    workspaceId: string;
+    userWorkspaceId: string;
+    externalAccountId: string;
+    connectedAccountId: string | null;
+  }): Promise<void> {
+    const isConnectedByAnotherMember =
+      await this.connectedAccountRepository.exists({
+        where: {
+          workspaceId,
+          connectionProviderId: provider.id,
+          externalAccountId,
+          userWorkspaceId: Not(userWorkspaceId),
+          ...(isDefined(connectedAccountId) && {
+            id: Not(connectedAccountId),
+          }),
+        },
+      });
+
+    if (isConnectedByAnotherMember) {
+      throw new ConnectionProviderException(
+        'This account is already connected by another member of this workspace.',
+        ConnectionProviderExceptionCode.ACCOUNT_CONNECTED_BY_ANOTHER_MEMBER,
+      );
+    }
+  }
+
+  private async findReconnectTargetUsableByCallerOrThrow({
     connectionProviderId,
     workspaceId,
     userWorkspaceId,
@@ -271,9 +417,9 @@ export class ConnectionProviderConnectedAccountService {
     workspaceId: string;
     userWorkspaceId: string;
     reconnectingConnectedAccountId: string | null;
-  }): Promise<void> {
+  }): Promise<ConnectedAccountEntity | null> {
     if (!isDefined(reconnectingConnectedAccountId)) {
-      return;
+      return null;
     }
 
     const reconnectTarget = await this.connectedAccountRepository.findOne({
@@ -293,5 +439,7 @@ export class ConnectionProviderConnectedAccountService {
         ConnectionProviderExceptionCode.FORBIDDEN,
       );
     }
+
+    return reconnectTarget;
   }
 }

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -18,6 +18,7 @@ import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/u
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
+import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -56,7 +57,7 @@ export const InboxThreadActionsDropdown = ({
   const chatObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: StandardObjectNameSingular.AgentChatThread,
+      objectName: StandardObjectNameSingular.InboxThread,
       objectNameType: 'singular',
     },
   );
@@ -74,7 +75,7 @@ export const InboxThreadActionsDropdown = ({
     isDefined(onRenameRequested) &&
     canUpdate &&
     !isDeleted &&
-    thread.conversationType !== AgentChatThreadConversationType.DIRECT_MESSAGE;
+    thread.conversationType !== InboxThreadConversationType.DIRECT_MESSAGE;
 
   const handleRename = (event: MouseEvent) => {
     event.stopPropagation();
@@ -105,7 +106,9 @@ export const InboxThreadActionsDropdown = ({
                 upsertRecordsInStore({
                   partialRecords: [
                     {
-                      __typename: 'AgentChatThread',
+                      __typename: getObjectTypename(
+                        StandardObjectNameSingular.InboxThread,
+                      ),
                       id: thread.id,
                       title: thread.title ?? null,
                       deletedAt: thread.deletedAt ?? null,

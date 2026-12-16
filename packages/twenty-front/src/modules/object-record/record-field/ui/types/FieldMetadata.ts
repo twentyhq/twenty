@@ -173,6 +173,7 @@ type FieldSelectMetadataOption = {
   label: string;
   color: ThemeColor;
   value: string;
+  description?: string | null;
   isActive?: boolean;
 };
 
@@ -313,6 +314,7 @@ export type FieldRichTextValue = {
   tiptap?: string | null;
   markdown?: string | null;
   blocknote?: string | null;
+  files?: FieldFilesValue[] | null;
 };
 
 const FieldActorSourceSchema = z.union([

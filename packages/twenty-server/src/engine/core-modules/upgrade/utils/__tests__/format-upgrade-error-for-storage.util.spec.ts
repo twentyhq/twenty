@@ -2,6 +2,7 @@ import { CustomError } from 'twenty-shared/utils';
 import { QueryFailedError } from 'typeorm';
 
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
 import {
   WorkspaceMigrationRunnerException,
   WorkspaceMigrationRunnerExceptionCode,
@@ -58,6 +59,9 @@ describe('formatUpgradeErrorForStorage', () => {
       type: 'delete',
       metadataName: 'objectMetadata',
       universalIdentifier: 'test-object-uid',
+      flatEntity: {
+        universalIdentifier: 'test-object-uid',
+      } as MetadataUniversalFlatEntity<'objectMetadata'>,
     };
 
     const error = new WorkspaceMigrationRunnerException({
@@ -87,6 +91,9 @@ describe('formatUpgradeErrorForStorage', () => {
       type: 'delete',
       metadataName: 'pageLayoutWidget',
       universalIdentifier: 'f473b435-e2d4-4928-8d90-1db0094389f7',
+      flatEntity: {
+        universalIdentifier: 'f473b435-e2d4-4928-8d90-1db0094389f7',
+      } as MetadataUniversalFlatEntity<'pageLayoutWidget'>,
     };
 
     const error = new WorkspaceMigrationRunnerException({

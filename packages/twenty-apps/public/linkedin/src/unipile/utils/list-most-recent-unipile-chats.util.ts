@@ -29,6 +29,10 @@ const listMostRecentInboxChats = async ({
 
     chats.push(...page.items);
 
+    console.log(
+      `[linkedin] Unipile inbox ${inboxId} chats page: ${page.items.length} chats (${chats.length} of ${limit} wanted, ${page.totalCount ?? '-'} in total), ${isNonEmptyString(page.nextCursor) ? 'next cursor given' : 'no next cursor'}`,
+    );
+
     if (
       page.items.length === 0 ||
       !isNonEmptyString(page.nextCursor) ||
@@ -67,5 +71,8 @@ export const listMostRecentUnipileChats = async ({
     );
   }
 
-  return sortUnipileChatsByLastMessage(chats).slice(0, limit);
+  // Keyed by id: a conversation listed by two inboxes would otherwise show twice
+  const chatById = new Map(chats.map((chat) => [chat.id, chat]));
+
+  return sortUnipileChatsByLastMessage([...chatById.values()]).slice(0, limit);
 };

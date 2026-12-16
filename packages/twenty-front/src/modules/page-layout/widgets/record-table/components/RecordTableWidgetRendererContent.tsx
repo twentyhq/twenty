@@ -9,17 +9,18 @@ import {
   type RecordTableWidgetJunctionCreateThrough,
   type RecordTableWidgetNestedRelationCreateThrough,
 } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
+import { useDashboardWidgetRecordGqlOperationFilter } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordGqlOperationFilter';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { recordTableWidgetViewDraftByWidgetIdComponentFamilySelector } from '@/page-layout/states/selectors/recordTableWidgetViewDraftByWidgetIdComponentFamilySelector';
-import {
-  getRecordTableWidgetLayout,
-  type RecordTableWidgetLayout,
-} from '@/page-layout/widgets/record-table/types/RecordTableWidgetLayoutViewType';
 import { constructViewFromRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/constructViewFromRecordTableWidgetViewSnapshot';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useViewById } from '@/views/hooks/useViewById';
 import { type ReactNode } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  getRecordTableWidgetLayout,
+  type RecordTableWidgetLayout,
+  isDefined,
+} from 'twenty-shared/utils';
 import { ViewCalendarLayout, ViewType } from '~/generated-metadata/graphql';
 
 type RecordTableWidgetRendererContentProps = {
@@ -50,6 +51,12 @@ export const RecordTableWidgetRendererContent = ({
   });
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+
+  const dashboardWidgetRecordGqlOperationFilter =
+    useDashboardWidgetRecordGqlOperationFilter({
+      widgetId,
+      fieldMetadataItems: objectMetadataItem.fields,
+    });
 
   const draftSnapshot = useAtomComponentFamilySelectorValue(
     recordTableWidgetViewDraftByWidgetIdComponentFamilySelector,
@@ -96,6 +103,7 @@ export const RecordTableWidgetRendererContent = ({
       viewId={viewId}
       widgetId={widgetId}
       recordLimit={recordLimit}
+      scopeFilter={dashboardWidgetRecordGqlOperationFilter}
       instanceIdSuffix={instanceIdSuffix}
       nestedRelationCreateThrough={nestedRelationCreateThrough}
       junctionCreateThrough={junctionCreateThrough}

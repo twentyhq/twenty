@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SectionReference from '/snippets/ui/generated/components/layout/section.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 `Section.Root` يجمع المحتوى ذي الصلة. يجمع `Section.Header` بين [العنوان](/ar/ui/primitives/typography/heading) ووصف ومحتوى `actions` اختياري. الأوصاف هي نص عادي مرتبط بالعنوان، لذا لا تضيف مستويات إلى مخطط المستند.
 
 <StoryEmbed storyId="ui-components-section--display" title="مثال على القسم" height={150} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Section } from 'twenty-ui/components/layout';
@@ -31,7 +31,7 @@ export const WorkspaceSection = () => (
 );
 ```
 
-## أضف وصفًا وإجراءً
+## أضف وصفًا وإجراءً {#add-a-description-and-action}
 
 ```tsx
 import { Section } from 'twenty-ui/components/layout';
@@ -54,7 +54,7 @@ export const WorkspaceSection = () => (
 
 يمكن أيضًا استخدام `Section.Header` بمفرده. تضبط قيم `level` و`size` و`color` العنوان، وتكون افتراضيًا `2` و`md` و`primary`. يحتوي الرأس على هامش واحد بمسافة 4 بعده. استخدم `style` أو `className` الأصلي لضبط تلك المسافة.
 
-## تجاوز سعة الوصف
+## تجاوز سعة الوصف {#description-overflow}
 
 تعرض أوصاف السلاسل النصية ما يصل إلى خمسة أسطر. عيّن `descriptionLineClamp` إلى عدد صحيح موجب لاختيار حد آخر، أو إلى `false` لعرض الوصف الكامل دون تلميح أداة للفيض. يكشف التمرير فوقه النص الفائض. لا تضيف الأوصاف نقطة توقف Tab افتراضيا؛ عيّن `isDescriptionFocusable` لتمكين الوصول عبر التركيز إلى تلميح الأداة. يؤدي Escape إلى إخفاء تلميح الأداة.
 
@@ -62,13 +62,13 @@ export const WorkspaceSection = () => (
 
 مرّر عقدة React للحصول على محتوى داعم أكثر ثراءً. تُعرض الأوصاف الغنية كما تم توفيرها، من دون اقتطاع تلقائي أو تلميحات.
 
-## التركيب
+## التركيب {#composition}
 
 يمرّر كلا الجزأين السمات الأصلية والمراجع وأسماء الفئات والأنماط و`render` إلى عنصرهما الخارجي. على سبيل المثال، يوفّر `Section.Root render={<section aria-label="Workspace settings" />}` قسمًا مسمّى، ويستخدم `Section.Header render={<header />}` حاوية رأس.
 
 عند الترحيل، استبدل `adornment` بـ `actions`. فعّل تركيز الوصف باستخدام `isDescriptionFocusable` عند الحاجة. يتم تصدير `SectionRootProps` و`SectionHeaderProps` من `twenty-ui/components/layout`.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <SectionReference />
 

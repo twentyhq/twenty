@@ -16,13 +16,21 @@ type SettingsTextLinkCommonProps = {
 type SettingsTextLinkProps =
   | (SettingsTextLinkCommonProps & {
       disabled?: boolean;
+      href?: undefined;
       onClick?: MouseEventHandler<HTMLButtonElement>;
       to?: undefined;
     })
   | (SettingsTextLinkCommonProps & {
       disabled?: never;
+      href?: undefined;
       onClick?: MouseEventHandler<HTMLAnchorElement>;
       to: LinkProps['to'];
+    })
+  | (SettingsTextLinkCommonProps & {
+      disabled?: never;
+      href: string;
+      onClick?: MouseEventHandler<HTMLAnchorElement>;
+      to?: undefined;
     });
 
 const settingsTextLinkBaseClassName = css`
@@ -49,8 +57,8 @@ const settingsTextLinkPrimaryClassName = css`
   text-decoration-color: ${themeCssVariables.border.color.strong};
 
   &:not(:disabled):hover {
-    color: ${themeCssVariables.color.blue};
-    text-decoration-color: ${themeCssVariables.color.blue};
+    color: ${themeCssVariables.accent.accent9};
+    text-decoration-color: ${themeCssVariables.accent.accent9};
   }
 `;
 
@@ -59,8 +67,8 @@ const settingsTextLinkSecondaryClassName = css`
   text-decoration-color: ${themeCssVariables.font.color.tertiary};
 
   &:not(:disabled):hover {
-    color: ${themeCssVariables.color.blue};
-    text-decoration-color: ${themeCssVariables.color.blue};
+    color: ${themeCssVariables.accent.accent9};
+    text-decoration-color: ${themeCssVariables.accent.accent9};
   }
 `;
 
@@ -89,6 +97,21 @@ export const SettingsTextLink = ({
       >
         {children}
       </Link>
+    );
+  }
+
+  if (props.href !== undefined) {
+    return (
+      <a
+        className={textLinkClassName}
+        href={props.href}
+        onClick={props.onClick}
+        rel="noopener noreferrer"
+        target="_blank"
+        title={title}
+      >
+        {children}
+      </a>
     );
   }
 

@@ -1,7 +1,14 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ChangeEvent, type KeyboardEvent, useRef, useState } from 'react';
+import {
+  type ChangeEvent,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  useId,
+  useRef,
+  useState,
+} from 'react';
 import TextareaAutosize from 'react-textarea-autosize';
 import { MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
@@ -9,14 +16,21 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { IconButton, LightIconButton } from 'twenty-ui/components/input';
 import { IconArrowUp, IconPlus } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useIsTouchDevice } from 'twenty-ui/utilities';
 import { v4 } from 'uuid';
 
 import { ChatThreadPendingMessage } from '@/activities/emails/components/ChatThreadPendingMessage';
 import { useComposerDraft } from '@/activities/emails/hooks/useComposerDraft';
 import { chatThreadComposerDraftFamilyState } from '@/activities/emails/states/chatThreadComposerDraftFamilyState';
 import { type PendingChatMessage } from '@/activities/emails/types/PendingChatMessage';
-import { ChatFilePreview } from '@/chat/components/ChatFilePreview';
+import { ChatComposerAttachments } from '@/chat/components/ChatComposerAttachments';
+import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
+import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
+import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
+import { useRemoveFocusItemFromFocusStackOnUnmount } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackOnUnmount';
+import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
+import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { getErrorMessageFromApolloError } from '~/utils/get-error-message-from-apollo-error.util';
 
 const StyledContainer = styled.div`
@@ -51,12 +65,6 @@ const StyledTextarea = styled(TextareaAutosize)`
   }
 `;
 
-const StyledFiles = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: ${themeCssVariables.spacing[1]};
-`;
-
 const StyledActions = styled.div`
   align-items: center;
   display: flex;
@@ -80,7 +88,6 @@ type ChatThreadComposerProps = {
   isSendDisabled?: boolean;
   onSendMessage: (pendingMessage: PendingChatMessage) => Promise<unknown>;
   onMessageSent: () => Promise<unknown>;
-  canAttachFiles?: boolean;
   draftKey?: string;
 };
 
@@ -91,18 +98,30 @@ export const ChatThreadComposer = ({
   isSendDisabled = false,
   onSendMessage,
   onMessageSent,
-  canAttachFiles = false,
   draftKey,
 }: ChatThreadComposerProps) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
+  const isTouchDevice = useIsTouchDevice();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaFocusId = `chat-thread-composer-${useId()}`;
+  const { pushFocusItemToFocusStack } = usePushFocusItemToFocusStack();
+  const { removeFocusItemFromFocusStackById } =
+    useRemoveFocusItemFromFocusStackById();
+
+  useRemoveFocusItemFromFocusStackOnUnmount({
+    focusId: textareaFocusId,
+    isEnabled: true,
+  });
   const [draft, setDraft] = useComposerDraft({
     draftFamilyState: chatThreadComposerDraftFamilyState,
     draftKey,
     defaultDraft: '',
   });
-  const [files, setFiles] = useState<File[]>([]);
+  const [composerFiles, setComposerFiles] = useState<
+    { id: string; file: File }[]
+  >([]);
+  const files = composerFiles.map(({ file }) => file);
   const [pendingMessages, setPendingMessages] = useState<PendingChatMessage[]>(
     [],
   );
@@ -184,19 +203,39 @@ export const ChatThreadComposer = ({
       pendingMessage,
     ]);
     setDraft('');
-    setFiles([]);
+    setComposerFiles([]);
     send(pendingMessage);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (isKeyboardEventComposing(event.nativeEvent)) {
+      return;
+    }
+
+    if (event.key === 'Enter' && !event.shiftKey && !isTouchDevice) {
       event.preventDefault();
       handleSubmit();
     }
   };
 
-  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(event.target.files ?? []);
+  const handleTextareaFocus = () => {
+    pushFocusItemToFocusStack({
+      focusId: textareaFocusId,
+      component: {
+        type: FocusComponentType.TEXT_AREA,
+        instanceId: textareaFocusId,
+      },
+      globalHotkeysConfig: {
+        enableGlobalHotkeysConflictingWithKeyboard: false,
+      },
+    });
+  };
+
+  const handleTextareaBlur = () => {
+    removeFocusItemFromFocusStackById({ focusId: textareaFocusId });
+  };
+
+  const addFiles = (selectedFiles: File[]) => {
     const acceptedFiles = selectedFiles.slice(
       0,
       Math.max(MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE - files.length, 0),
@@ -211,8 +250,30 @@ export const ChatThreadComposer = ({
       });
     }
 
-    setFiles((currentFiles) => [...currentFiles, ...acceptedFiles]);
+    setComposerFiles((currentComposerFiles) => [
+      ...currentComposerFiles,
+      ...acceptedFiles.map((file) => ({ id: v4(), file })),
+    ]);
+  };
+
+  const handleFileInputChange = (event: ChangeEvent<HTMLInputElement>) => {
+    addFiles(Array.from(event.target.files ?? []));
     event.target.value = '';
+  };
+
+  const handlePaste = (event: ClipboardEvent<HTMLTextAreaElement>) => {
+    const pastedFiles = Array.from(event.clipboardData.files);
+
+    // Rich text copies (Word, Excel, web pages) also carry an image rendition: paste them as text
+    if (
+      !isNonEmptyArray(pastedFiles) ||
+      event.clipboardData.types.includes('text/html')
+    ) {
+      return;
+    }
+
+    event.preventDefault();
+    addFiles(pastedFiles);
   };
 
   const getPlaceholder = () => {
@@ -241,6 +302,22 @@ export const ChatThreadComposer = ({
         </StyledPendingMessages>
       )}
       <StyledChatComposerBox>
+        <ChatComposerAttachments hasAttachments={isNonEmptyArray(files)}>
+          {composerFiles.map(({ id, file }) => (
+            <ChatAttachmentTile
+              key={id}
+              fileName={file.name}
+              file={file}
+              onRemove={() =>
+                setComposerFiles((currentComposerFiles) =>
+                  currentComposerFiles.filter(
+                    (composerFile) => composerFile.id !== id,
+                  ),
+                )
+              }
+            />
+          ))}
+        </ChatComposerAttachments>
         <StyledTextarea
           aria-label={t`Message`}
           placeholder={getPlaceholder()}
@@ -250,42 +327,26 @@ export const ChatThreadComposer = ({
           disabled={isDisconnected}
           onChange={(event) => setDraft(event.target.value)}
           onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          onFocus={handleTextareaFocus}
+          onBlur={handleTextareaBlur}
         />
-        {isNonEmptyArray(files) && (
-          <StyledFiles>
-            {files.map((file, index) => (
-              <ChatFilePreview
-                key={`${index}-${file.name}`}
-                file={file}
-                onRemove={() =>
-                  setFiles((currentFiles) =>
-                    currentFiles.filter((currentFile) => currentFile !== file),
-                  )
-                }
-              />
-            ))}
-          </StyledFiles>
-        )}
         <StyledActions>
           <StyledLeftActions>
-            {canAttachFiles && (
-              <>
-                <StyledFileInput
-                  ref={fileInputRef}
-                  type="file"
-                  multiple
-                  onChange={handleFileInputChange}
-                />
-                <LightIconButton
-                  aria-label={t`Attach files`}
-                  disabled={isDisconnected}
-                  emphasis="subtle"
-                  onClick={() => fileInputRef.current?.click()}
-                >
-                  <IconPlus />
-                </LightIconButton>
-              </>
-            )}
+            <StyledFileInput
+              ref={fileInputRef}
+              type="file"
+              multiple
+              onChange={handleFileInputChange}
+            />
+            <LightIconButton
+              aria-label={t`Attach files`}
+              disabled={isDisconnected}
+              emphasis="subtle"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <IconPlus />
+            </LightIconButton>
           </StyledLeftActions>
           <IconButton
             variant="solid"

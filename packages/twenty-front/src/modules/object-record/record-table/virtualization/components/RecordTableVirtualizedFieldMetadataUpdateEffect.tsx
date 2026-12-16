@@ -42,7 +42,7 @@ export const RecordTableVirtualizedFieldMetadataUpdateEffect = () => {
         lastFieldMetadataItemUpdate.fieldMetadataItemId,
     );
 
-    if (isFieldInCurrentView === true) {
+    if (isFieldInCurrentView) {
       setLastProcessedFieldMetadataUpdateId(lastFieldMetadataItemUpdate.id);
       resetVirtualizationBecauseDataChanged();
     }

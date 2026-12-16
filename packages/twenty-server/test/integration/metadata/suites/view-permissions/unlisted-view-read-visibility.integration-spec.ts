@@ -9,14 +9,30 @@ import { findViewChild } from 'test/integration/metadata/suites/view/utils/find-
 import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
 import { findViewOwnership } from 'test/integration/metadata/suites/view/utils/find-view-ownership.util';
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
-import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
-import {
-  ViewFilterGroupLogicalOperator,
-  ViewVisibility,
-} from 'twenty-shared/types';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { ViewFilterGroupLogicalOperator } from 'twenty-shared/types';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+
+const setViewIsPrivate = async ({
+  viewId,
+  isPrivate,
+}: {
+  viewId: string;
+  isPrivate: boolean;
+}) => {
+  await global.testDataSource.query(
+    `UPDATE core."view" SET "isPrivate" = $2 WHERE id = $1`,
+    [viewId, isPrivate],
+  );
+
+  await getAppProviderByClassName<WorkspaceCacheService>(
+    'WorkspaceCacheService',
+  ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatViewMaps']);
+};
 
 const findViewOrErrorCode = async ({
   viewId,
@@ -75,7 +91,7 @@ describe('unlisted view read visibility (integration)', () => {
       objectNameSingular: 'company',
       input: {
         name: 'Guest private companies read',
-        visibility: ViewVisibility.UNLISTED,
+        isPrivate: true,
       },
       token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
     });
@@ -84,7 +100,7 @@ describe('unlisted view read visibility (integration)', () => {
       objectNameSingular: 'company',
       input: {
         name: 'Ownerless companies read',
-        visibility: ViewVisibility.WORKSPACE,
+        isPrivate: false,
       },
       token: API_KEY_ACCESS_TOKEN,
     });
@@ -102,19 +118,16 @@ describe('unlisted view read visibility (integration)', () => {
 
     ownerlessViewFilterGroupId = data.createViewFilterGroup.id;
 
-    await updateOneView({
-      viewId: ownerlessViewId,
-      input: { id: ownerlessViewId, visibility: ViewVisibility.UNLISTED },
-      gqlFields: 'id',
-      expectToFail: false,
-      token: API_KEY_ACCESS_TOKEN,
-    });
+    await setViewIsPrivate({ viewId: ownerlessViewId, isPrivate: true });
   });
 
   afterAll(async () => {
-    for (const viewId of [unlistedViewId, ownerlessViewId]) {
-      await destroyOneView({ viewId });
-    }
+    await destroyOneView({
+      viewId: unlistedViewId,
+      token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    });
+    await setViewIsPrivate({ viewId: ownerlessViewId, isPrivate: false });
+    await destroyOneView({ viewId: ownerlessViewId });
   });
 
   it('should return an unlisted view to its creator', async () => {
@@ -152,7 +165,7 @@ describe('unlisted view read visibility (integration)', () => {
     'should hide an unlisted view without a creator and its children from $caller',
     async ({ token }) => {
       expect(await findViewOwnership(ownerlessViewId)).toEqual({
-        visibility: ViewVisibility.UNLISTED,
+        isPrivate: true,
         createdByUserWorkspaceId: null,
       });
       expect(

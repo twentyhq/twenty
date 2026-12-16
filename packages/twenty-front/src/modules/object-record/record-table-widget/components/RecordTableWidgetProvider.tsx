@@ -3,6 +3,7 @@ import { type ContextStoreViewType } from '@/context-store/types/ContextStoreVie
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
+import { RecordFieldColumnsProvider } from '@/object-record/record-column-scope/components/RecordFieldColumnsProvider';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useRecordIndexFieldMetadataDerivedStates } from '@/object-record/record-index/hooks/useRecordIndexFieldMetadataDerivedStates';
@@ -23,7 +24,7 @@ import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/u
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type PropsWithChildren, useCallback, useMemo } from 'react';
-import { AppPath } from 'twenty-shared/types';
+import { AppPath, type RecordGqlOperationFilter } from 'twenty-shared/types';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
   getAppPath,
@@ -34,6 +35,7 @@ type RecordTableWidgetProviderProps = PropsWithChildren<{
   viewId: string;
   widgetId: string;
   recordLimit?: number;
+  scopeFilter?: RecordGqlOperationFilter;
   instanceIdSuffix?: string;
   contextStoreViewType?: ContextStoreViewType;
   nestedRelationCreateThrough?: RecordTableWidgetNestedRelationCreateThrough;
@@ -45,6 +47,7 @@ export const RecordTableWidgetProvider = ({
   viewId,
   widgetId,
   recordLimit,
+  scopeFilter,
   instanceIdSuffix,
   contextStoreViewType,
   nestedRelationCreateThrough,
@@ -172,6 +175,7 @@ export const RecordTableWidgetProvider = ({
             fieldMetadataItemByFieldMetadataItemId,
             fieldDefinitionByFieldMetadataItemId,
             recordLimit,
+            scopeFilter,
           }}
         >
           <ViewComponentInstanceContext.Provider
@@ -185,7 +189,9 @@ export const RecordTableWidgetProvider = ({
                 widgetId={widgetId}
                 objectMetadataItem={objectMetadataItem}
               />
-              {children}
+              <RecordFieldColumnsProvider>
+                {children}
+              </RecordFieldColumnsProvider>
             </RecordComponentInstanceContextsWrapper>
           </ViewComponentInstanceContext.Provider>
         </RecordIndexContextProvider>

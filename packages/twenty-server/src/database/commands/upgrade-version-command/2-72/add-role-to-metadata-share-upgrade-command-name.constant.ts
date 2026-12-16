@@ -1,0 +1,2 @@
+export const ADD_ROLE_TO_METADATA_SHARE_UPGRADE_COMMAND_NAME =
+  '2.72.0_AddRoleToMetadataShareFastInstanceCommand_1796742656464';

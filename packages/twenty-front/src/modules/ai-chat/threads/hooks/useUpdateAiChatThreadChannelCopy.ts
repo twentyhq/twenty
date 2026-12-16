@@ -1,4 +1,3 @@
-import { type TypedDocumentNode } from '@apollo/client';
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -7,13 +6,10 @@ import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
-import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { type AiChatThreadChannelCopyChange } from '@/ai-chat/threads/types/AiChatThreadChannelCopyChange';
+import { buildAiChatThreadChannelCopyUpdate } from '@/ai-chat/threads/utils/buildAiChatThreadChannelCopyUpdate';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-
-type InboxThreadChannelCopy = Pick<
-  AiChatThreadRecord,
-  'channelArchivedAt' | 'channelSnoozedUntil'
->;
+import { UpdateAgentChatThreadChannelInboxStateDocument } from '~/generated-metadata/graphql';
 
 export const useUpdateAiChatThreadChannelCopy = () => {
   const client = useApolloClient();
@@ -23,34 +19,40 @@ export const useUpdateAiChatThreadChannelCopy = () => {
     useApplyOptimisticAiChatThreadUpdate();
 
   const updateAiChatThreadChannelCopy = useCallback(
-    async <TVariables extends { threadId: string }>({
-      mutation,
-      variables,
-      optimisticChannelCopy,
+    async ({
+      threadIds,
+      change,
     }: {
-      mutation: TypedDocumentNode<unknown, TVariables>;
-      variables: TVariables;
-      optimisticChannelCopy: InboxThreadChannelCopy;
+      threadIds: string[];
+      change: AiChatThreadChannelCopyChange;
     }) => {
-      const { threadId } = variables;
-      if (
-        !isDefined(
-          store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId)),
-        )
-      ) {
-        return;
-      }
-
-      const { rollback } = applyOptimisticAiChatThreadUpdate({
-        id: threadId,
-        ...optimisticChannelCopy,
-      });
+      const { variables, optimisticUpdates } =
+        buildAiChatThreadChannelCopyUpdate({
+          threadIds,
+          change,
+          now: new Date(),
+          isThreadLoaded: (threadId) =>
+            isDefined(
+              store.get(
+                aiChatThreadRecordFamilySelector.selectorFamily(threadId),
+              ),
+            ),
+        });
+      const appliedUpdates = optimisticUpdates.map(
+        applyOptimisticAiChatThreadUpdate,
+      );
 
       try {
-        await client.mutate({ mutation, variables });
+        await client.mutate({
+          mutation: UpdateAgentChatThreadChannelInboxStateDocument,
+          variables,
+        });
       } catch (error) {
         enqueueToast(getToastOptionsFromError({ error }));
-        rollback();
+
+        for (const { rollback } of appliedUpdates) {
+          rollback();
+        }
       }
     },
     [applyOptimisticAiChatThreadUpdate, client, enqueueToast, store],

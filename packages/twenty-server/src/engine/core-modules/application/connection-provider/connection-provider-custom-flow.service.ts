@@ -50,14 +50,15 @@ export class ConnectionProviderCustomFlowService {
 
     assertCustomProvider(connectionProvider);
 
-    await this.connectedAccountService.assertCallerCanConnectOrThrow({
-      connectionProviderId: connectionProvider.id,
-      workspaceId,
-      userWorkspaceId,
-      scope: connectionProvider.scope,
-      reconnectingConnectedAccountId:
-        authorizationArgs.reconnectingConnectedAccountId,
-    });
+    const reconnectTarget =
+      await this.connectedAccountService.assertCallerCanConnectOrThrow({
+        connectionProviderId: connectionProvider.id,
+        workspaceId,
+        userWorkspaceId,
+        scope: connectionProvider.scope,
+        reconnectingConnectedAccountId:
+          authorizationArgs.reconnectingConnectedAccountId,
+      });
 
     const state = await this.authorizationStateService.sign({
       ...authorizationArgs,
@@ -73,6 +74,12 @@ export class ConnectionProviderCustomFlowService {
           serverUrl: this.twentyConfigService.get('SERVER_URL'),
           state,
         }),
+        reconnectingConnection: isDefined(reconnectTarget)
+          ? {
+              id: reconnectTarget.id,
+              externalAccountId: reconnectTarget.externalAccountId,
+            }
+          : undefined,
       });
 
     return { authorizationUrl };
@@ -118,7 +125,7 @@ export class ConnectionProviderCustomFlowService {
       return { ...callbackResult, connectedAccountId: null };
     }
 
-    const { externalAccountId, handle, accessToken } =
+    const { externalAccountId, handle, name, accessToken } =
       connectedAccountFromCallback;
 
     const { connectedAccount, isRepeatReport } =
@@ -132,6 +139,19 @@ export class ConnectionProviderCustomFlowService {
             reconnectingConnectedAccountId:
               statePayload.reconnectingConnectedAccountId,
           });
+
+        await this.connectedAccountService.assertAccountNotConnectedByAnotherMemberOrThrow(
+          {
+            provider,
+            workspaceId: statePayload.workspaceId,
+            userWorkspaceId: statePayload.userWorkspaceId,
+            externalAccountId,
+            connectedAccountId:
+              statePayload.reconnectingConnectedAccountId ??
+              existingConnectedAccount?.id ??
+              null,
+          },
+        );
 
         if (
           isDefined(existingConnectedAccount) &&
@@ -155,7 +175,7 @@ export class ConnectionProviderCustomFlowService {
               ? { accessToken, refreshToken: null, scopes: null }
               : undefined,
             handle,
-            identifiedAccount: { externalAccountId },
+            identifiedAccount: { externalAccountId, name },
             workspaceId: statePayload.workspaceId,
             userId: statePayload.userId,
             userWorkspaceId: statePayload.userWorkspaceId,

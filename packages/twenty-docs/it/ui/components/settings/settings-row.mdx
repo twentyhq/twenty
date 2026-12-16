@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SettingsRowReference from '/snippets/ui/generated/components/settings/settings-row.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `SettingsRow` combina l'aspetto di [ListItem](/it/ui/primitives/navigation/list-item) con [Switch](/it/ui/primitives/input/switch). Esegue il rendering di un'etichetta nativa associata al relativo interruttore. La tua applicazione fornisce il contenuto della riga e gestisce eventuali aggiornamenti delle preferenze.
 
 <StoryEmbed storyId="ui-components-settingsrow--display" title="Esempio di riga delle impostazioni" height={110} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { SettingsRow } from 'twenty-ui/components/settings';
@@ -27,13 +27,13 @@ export const NotificationSetting = () => (
 );
 ```
 
-## Opzioni visive
+## Opzioni visive {#visual-options}
 
 Confronta le dimensioni dell'interruttore e gli stati selezionato, disabilitato e di sola lettura.
 
 <StoryEmbed storyId="ui-components-settingsrow--catalog" title="Dimensioni e stati della riga delle impostazioni" height={520} />
 
-## Configura l'interruttore
+## Configura l'interruttore {#configure-the-switch}
 
 Passa le [prop di Switch](/it/ui/primitives/input/switch) direttamente a `SettingsRow`. Lo stato selezionato, i dettagli dell'evento, il comportamento disabilitato e di sola lettura, le dimensioni, la configurazione del modulo nativo, gli handler, i ref e la composizione del rendering configurano l'interruttore. `children` fornisce l'etichetta visibile della riga.
 
@@ -74,7 +74,7 @@ export const WorkspaceSettings = () => (
 );
 ```
 
-## Contenuto della riga e testo accessibile
+## Contenuto della riga e testo accessibile {#row-content-and-accessible-text}
 
 `children`, `startElement` e `description` accettano nodi gestiti dal chiamante. I children forniscono il nome accessibile dell'interruttore, mentre la descrizione fornisce la relativa descrizione accessibile. Mantieni non interattivo il contenuto all'interno dell'etichetta. Usa [ListItemButton](/it/ui/components/navigation/list-item-button) per le righe di azione, oppure componi [ListItem](/it/ui/primitives/navigation/list-item) con un link per la navigazione.
 
@@ -92,7 +92,7 @@ export const WeeklyDigestSetting = () => (
 
 Imposta `aria-label`, `aria-labelledby` o `aria-describedby` per fornire il tuo testo accessibile per l'interruttore. Un valore `aria-label` esplicito sostituisce l'associazione del nome generata; i valori `aria-labelledby` e `aria-describedby` espliciti sostituiscono le associazioni generate corrispondenti.
 
-## Destinazioni native e composizione
+## Destinazioni native e composizione {#native-targets-and-composition}
 
 Le normali prop native configurano il controllo. La personalizzazione dell'etichetta ha due nomi espliciti:
 
@@ -135,7 +135,7 @@ export const ComposedNotificationSetting = () => {
 
 L'interruttore usa per impostazione predefinita `size="sm"`; usa `"md"` per un interruttore più grande. L'altezza della riga rimane invariata. `focused` applica l'aspetto evidenziato della riga senza spostare lo stato attivo della tastiera. `className`, `style` e `render` accettano callback dello stato di Switch e personalizzano il controllo. Fornisci classi e stili dell'etichetta tramite `labelRender` per personalizzare la riga.
 
-## Renderer del componente front-end
+## Renderer del componente front-end {#front-component-renderer}
 
 All'interno di un componente front-end, usa la composizione del pulsante nativo per un interruttore annidato nell'etichetta della riga:
 
@@ -151,7 +151,7 @@ export const FrontComponentNotificationSetting = () => (
 
 Questa composizione si attiva una sola volta quando si fa clic sull'etichetta o sul controllo. Il bridge asincrono degli eventi del renderer non può annullare in tempo l'attivazione predefinita dell'etichetta host per un controllo basato su span, il che può produrre callback di modifica duplicate quando si fa clic direttamente sul controllo. Gli attributi di convalida del modulo nativo, come `required`, vengono anch'essi filtrati dal renderer corrente. `SettingsRow` autonomo mantiene il contratto completo del modulo Switch.
 
-## Moduli e reimpostazione
+## Moduli e reimpostazione {#forms-and-reset}
 
 `name`, `value` e `required` configurano la casella di controllo sottostante per l'invio e la convalida del modulo. Un interruttore selezionato invia il proprio valore. Un interruttore non selezionato omette il valore, a meno che non venga fornito `uncheckedValue`. Usa `form` per associare l'input a un modulo esterno all'albero padre della riga.
 

@@ -1,6 +1,6 @@
 import {
-  AGENT_CHAT_THREAD_PRESET_FILTER,
-  AgentChatThreadConversationType,
+  INBOX_THREAD_PRESET_FILTER,
+  InboxThreadConversationType,
 } from 'twenty-shared/ai';
 
 import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
@@ -51,7 +51,7 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -74,6 +74,17 @@ jest.mock('@/object-metadata/states/objectMetadataItemFamilySelector', () => ({
     selectorFamily: () => chatObjectMetadataItemAtom,
   },
 }));
+
+jest.mock(
+  '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector',
+  () => ({
+    aiChatThreadObjectMetadataItemSelector: {
+      get atom() {
+        return chatObjectMetadataItemAtom;
+      },
+    },
+  }),
+);
 
 jest.mock('@/inbox/components/InboxThreadList', () => ({
   InboxThreadList: ({
@@ -125,45 +136,43 @@ jest.mock('@/inbox/components/InboxThreadListFetchMoreTrigger', () => ({
   InboxThreadListFetchMoreTrigger: () => null,
 }));
 
-jest.mock('@/inbox/components/InboxThreadListLoadEffect', () => ({
-  InboxThreadListLoadEffect: () => null,
-}));
-
 jest.mock('@/inbox/hooks/useLoadInboxThreadList', () => ({
   useLoadInboxThreadList: () => ({
     loadInboxThreadList: jest.fn(),
   }),
 }));
 
-jest.mock('@/inbox/hooks/useInboxOpenThreadsSummary', () => ({
-  useInboxOpenThreadsSummary: () => ({
-    openThreadCount: 0,
-    unreadOpenThreadCount: 0,
-    needsInputThreadCount: 0,
-    mentionThreadCount: 0,
-    assignedToMeThreadCount: 0,
-    assignedThreadCount: 0,
-    unassignedThreadCount: 0,
-    hasUnreadOpenThread: false,
-    hasUnreadMentionThread: false,
-    hasUnreadAssignedThread: false,
+jest.mock('@/inbox/hooks/useInboxAttention', () => ({
+  useInboxAttention: () => ({
+    triageCounts: {
+      openCount: 0,
+      needsInputCount: 0,
+      mentionedCount: 0,
+      assignedToMeCount: 0,
+      assignedCount: 0,
+      unassignedCount: 0,
+    },
   }),
 }));
 
 jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
-  useSwitchToNewAiChat: () => ({ switchToNewChat: jest.fn() }),
+  useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
 }));
 
-jest.mock('~/pages/ai-chat/AiChatPageEffects', () => ({
-  AiChatPageEffects: () => null,
+jest.mock('@/ai-chat/instance/components/AiChatInstanceEffect', () => ({
+  AiChatInstanceEffect: () => null,
 }));
 
 jest.mock('@/ai-chat/instance/components/AiChatTab', () => ({
   AiChatTab: () => <div>New conversation composer</div>,
 }));
 
-jest.mock('@/ai-chat/components/AiChatPageHeader', () => ({
-  AiChatPageHeader: ({ actionButton }: { actionButton?: ReactNode }) => (
+jest.mock('@/ai-chat/instance/components/AiChatNewThreadPageHeader', () => ({
+  AiChatNewThreadPageHeader: ({
+    actionButton,
+  }: {
+    actionButton?: ReactNode;
+  }) => (
     <div>
       New chat header
       {actionButton}
@@ -171,9 +180,8 @@ jest.mock('@/ai-chat/components/AiChatPageHeader', () => ({
   ),
 }));
 
-// Sending stands in for the composer with what a send applies right away
-jest.mock('~/pages/ai-chat/AiChatThreadPageContent', () => ({
-  AiChatThreadPageContent: ({
+jest.mock('@/inbox/components/InboxThreadPageContent', () => ({
+  InboxThreadPageContent: ({
     threadId,
     headerTitlePrefix,
     headerActions,
@@ -215,8 +223,6 @@ jest.mock('@/information-banner/components/InformationBannerWrapper', () => ({
   InformationBannerWrapper: () => null,
 }));
 
-// Command menu items throw without the context store and command menu
-// instances, so the stand-in requires them too
 jest.mock('@/command-menu-item/contexts/CommandMenuContextProvider', () => ({
   CommandMenuContextProvider: ({ children }: { children: ReactNode }) => {
     useAvailableComponentInstanceIdOrThrow(
@@ -242,7 +248,7 @@ const [firstThread, secondThread, thirdThread] = THREADS;
 
 const DIRECT_MESSAGE: AiChatThreadRecord = {
   ...buildThread('8c3d5e7f-1a2b-4c6d-9e8f-0a1b2c3d4e5f', 'Marie Stoppa'),
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
 };
 
 const renderInbox = (path = `/inbox/${firstThread.id}`) =>
@@ -284,7 +290,6 @@ describe('InboxPage', () => {
   });
 
   beforeEach(() => {
-    // The list filter is kept in local storage
     localStorage.clear();
     resetJotaiStore();
     THREADS.forEach((thread) =>
@@ -301,10 +306,9 @@ describe('InboxPage', () => {
         lastLoadedActivityAt: null,
       },
     );
-    // The member's own chats, which they follow
-    jotaiStore.set(
-      aiChatThreadParticipantsState.atom,
-      Object.fromEntries(
+    jotaiStore.set(aiChatThreadParticipantsState.atom, {
+      isLoaded: true,
+      rowsByThreadId: Object.fromEntries(
         THREADS.map(({ id, updatedAt }) => [
           id,
           {
@@ -321,7 +325,7 @@ describe('InboxPage', () => {
           },
         ]),
       ),
-    );
+    });
     isMobile = false;
     mockIsInboxEnabled = true;
   });
@@ -341,9 +345,6 @@ describe('InboxPage', () => {
       screen.getByRole('region', { name: 'Conversation list' }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/^Chat page /)).not.toBeInTheDocument();
-    expect(
-      screen.queryByText('No conversation selected'),
-    ).not.toBeInTheDocument();
   });
 
   it('shows a new chat beside the list without opening the first saved chat', () => {
@@ -370,11 +371,11 @@ describe('InboxPage', () => {
   it('stays on a done chat the member writes in, though it leaves the done list', () => {
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.DONE,
     });
-    jotaiStore.set(
-      aiChatThreadParticipantsState.atom,
-      Object.fromEntries(
+    jotaiStore.set(aiChatThreadParticipantsState.atom, {
+      isLoaded: true,
+      rowsByThreadId: Object.fromEntries(
         THREADS.map(({ id }) => [
           id,
           {
@@ -391,7 +392,7 @@ describe('InboxPage', () => {
           },
         ]),
       ),
-    );
+    });
 
     renderInbox(`/inbox/${secondThread.id}`);
 
@@ -648,9 +649,6 @@ describe('InboxPage', () => {
       renderInbox('/inbox');
 
       expect(screen.queryByText(/Chat page/)).not.toBeInTheDocument();
-      expect(
-        screen.queryByText('No conversation selected'),
-      ).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('button', { name: 'Second chat' }));
 

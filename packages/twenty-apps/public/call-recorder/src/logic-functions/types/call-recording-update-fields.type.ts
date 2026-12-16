@@ -1,5 +1,6 @@
 import { type CallRecordingRequestStatus } from 'src/logic-functions/constants/call-recording-request-status';
 import { type CallRecordingStatus } from 'src/logic-functions/constants/call-recording-status';
+import { type CallRecordingFollowUpPlan } from 'src/logic-functions/types/call-recording-follow-up-plan.type';
 import { type CallRecordingMediaFile } from 'src/logic-functions/types/call-recording-media-file.type';
 import { type CallRecordingSummary } from 'src/logic-functions/types/call-recording-summary.type';
 
@@ -22,4 +23,5 @@ export type CallRecordingUpdateFields = Partial<{
   audio: CallRecordingMediaFile[];
   video: CallRecordingMediaFile[];
   summary: CallRecordingSummary;
+  followUpPlan: CallRecordingFollowUpPlan;
 }>;

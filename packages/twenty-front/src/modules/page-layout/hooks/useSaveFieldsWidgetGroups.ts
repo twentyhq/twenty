@@ -73,6 +73,7 @@ export const useSaveFieldsWidgetGroups = () => {
                   name: group.name,
                   position: group.position,
                   isVisible: group.isVisible,
+                  isCollapsedByDefault: group.isCollapsedByDefault,
                   fields: group.fields.map((field) => ({
                     ...(isDefined(field.viewFieldId)
                       ? { viewFieldId: field.viewFieldId }
@@ -81,6 +82,7 @@ export const useSaveFieldsWidgetGroups = () => {
                         }),
                     isVisible: field.isVisible,
                     position: field.position,
+                    conditionalAvailability: field.conditionalAvailability,
                   })),
                 })),
               },
@@ -101,6 +103,7 @@ export const useSaveFieldsWidgetGroups = () => {
                       }),
                   isVisible: field.isVisible,
                   position: field.position,
+                  conditionalAvailability: field.conditionalAvailability,
                 })),
               },
             },

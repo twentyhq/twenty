@@ -1,5 +1,5 @@
 import request from 'supertest';
-import { WORKFLOW_RUN_GQL_FIELDS } from 'test/integration/constants/workflow-gql-fields.constants';
+import { WORKFLOW_RUN_GQL_FIELDS } from 'test/integration/constants/workflow-gql-fields.constant';
 
 const client = request(`http://localhost:${APP_PORT}`);
 

@@ -9,7 +9,7 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import MainButtonReference from '/snippets/ui/generated/components/input/main-button.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Utilizați componenta partajată `MainButton` pentru o acțiune importantă. Aceasta compune
 [Button](/ro/ui/primitives/input/button) cu o suprafață solidă, elevație, text semibold
@@ -17,7 +17,7 @@ Utilizați componenta partajată `MainButton` pentru o acțiune importantă. Ace
 
 <StoryEmbed storyId="ui-components-mainbutton--display" title="Exemplu MainButton" height={110} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { MainButton } from 'twenty-ui/components/input';
@@ -25,17 +25,17 @@ import { MainButton } from 'twenty-ui/components/input';
 export const SaveAction = () => <MainButton>Save changes</MainButton>;
 ```
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-options}
 
 Comparați aspectele plin și conturat în dimensiunile implicite și mici, precum și stările dezactivată și de încărcare.
 
 <StoryEmbed storyId="ui-components-mainbutton--catalog" title="Variantele și stările butonului principal" height={230} />
 
-## Gestionarea stării
+## Gestionarea stării {#state-ownership}
 
 `MainButton` utilizează modelul de stare al Button și nu adaugă nicio stare proprie. Aplicația dvs. furnizează `loading` și `disabled`; nu există moduri de selectare controlate și necontrolate. Consultați [exemplul de gestionare a stării pentru Button](/ro/ui/primitives/input/button#state-ownership) pentru gestionarea unei acțiuni asincrone.
 
-## Forme și lățime
+## Forme și lățime {#forms-and-width}
 
 ```tsx
 import { MainButton } from 'twenty-ui/components/input';
@@ -55,7 +55,7 @@ Cu `color="inherit"`, alegeți în mod explicit o variantă non-solid sau moște
 
 Păstrați aspectul paginii în stilurile aplicației dvs.
 
-## Interacțiune
+## Interacțiune {#interaction}
 
 `MainButton` acceptă atributele native, gestionarii de evenimente, referințele, sloturile pentru pictograme ale Button,
 precum și proprietățile `loading` și `disabled`. Butoanele au implicit `type="button"`;
@@ -70,7 +70,7 @@ un renderer de navigare. Butoanele native personalizate păstrează `nativeButto
 valorile implicite ale componentei. Clasele consumatorului, inclusiv funcțiile de stare, sunt transmise mai departe
 către elementul rădăcină.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <MainButtonReference />
 

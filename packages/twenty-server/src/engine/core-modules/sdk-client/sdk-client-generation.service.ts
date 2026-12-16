@@ -1,36 +1,34 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { createHash } from 'crypto';
-import * as fs from 'fs/promises';
 import { buildSchema, printSchema } from 'graphql';
-import path, { join } from 'path';
-
-import { replaceCoreClient } from 'twenty-client-sdk/generate';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { WorkspaceGraphqlSchemaSDLService } from 'src/engine/api/graphql/workspace-graphql-schema-sdl/workspace-graphql-schema-sdl.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
-import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
-import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
-import { type SdkModuleName } from 'src/engine/core-modules/sdk-client/constants/allowed-sdk-modules';
-import { SDK_CLIENT_PACKAGE_DIRNAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-package-dirname';
+import { SDK_CLIENT_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-archive-name';
+import { SDK_CLIENT_ARCHIVE_SIZE_BUCKET_BOUNDARIES_BYTES } from 'src/engine/core-modules/sdk-client/constants/sdk-client-archive-size-bucket-boundaries';
+import { SDK_CLIENT_GENERATION_LOCK_OPTIONS } from 'src/engine/core-modules/sdk-client/constants/sdk-client-generation-lock-options';
+import { SDK_CLIENT_TYPES_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-types-archive-name';
 import {
   SdkClientException,
   SdkClientExceptionCode,
 } from 'src/engine/core-modules/sdk-client/exceptions/sdk-client.exception';
+import { SdkClientArchiveBuilderFactory } from 'src/engine/core-modules/sdk-client/sdk-client-archive-builder.factory';
+import { computeSdkClientCoreChecksumFromArchive } from 'src/engine/core-modules/sdk-client/utils/compute-sdk-client-core-checksum-from-archive.util';
 import {
   GENERATE_SDK_CLIENT_JOB_NAME,
   type GenerateSdkClientJobData,
@@ -39,7 +37,6 @@ import { type SdkClientGenerationTrigger } from 'src/engine/core-modules/sdk-cli
 import { fromWorkspaceEntityToFlat } from 'src/engine/core-modules/workspace/utils/from-workspace-entity-to-flat.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
-const SDK_CLIENT_ARCHIVE_NAME = 'twenty-client-sdk.zip';
 const SDK_CLIENT_GENERATION_RETRY_LIMIT = 3;
 
 @Injectable()
@@ -55,6 +52,8 @@ export class SdkClientGenerationService {
     @InjectMessageQueue(MessageQueue.workspaceQueue)
     private readonly messageQueueService: MessageQueueService,
     private readonly metricsService: MetricsService,
+    private readonly sdkClientArchiveBuilderFactory: SdkClientArchiveBuilderFactory,
+    private readonly cacheLockService: CacheLockService,
   ) {}
 
   async enqueueSdkClientGenerationForWorkspace(
@@ -120,8 +119,10 @@ export class SdkClientGenerationService {
     const generationStart = performance.now();
 
     try {
-      const workspaceEntity = await this.workspaceRepository.findOneByOrFail({
-        id: workspaceId,
+      // Uninstall hooks of a soft-deleted workspace still need its SDK client
+      const workspaceEntity = await this.workspaceRepository.findOneOrFail({
+        where: { id: workspaceId },
+        withDeleted: true,
       });
 
       const schemaSDLResult =
@@ -137,6 +138,9 @@ export class SdkClientGenerationService {
         schema: isDefined(schemaSDLResult)
           ? printSchema(buildSchema(schemaSDLResult.sdl))
           : '',
+        // Only AI front components read types, compiled against this application.
+        shouldStoreTypes:
+          workspaceEntity.workspaceCustomApplicationId === applicationId,
       });
 
       const generationDurationMs = performance.now() - generationStart;
@@ -152,9 +156,16 @@ export class SdkClientGenerationService {
         unit: 'ms',
         attributes: { trigger },
       });
+      this.metricsService.recordHistogram({
+        key: MetricsKeys.SdkClientGenerationArchiveSizeBytes,
+        value: archiveBuffer.length,
+        unit: 'By',
+        attributes: { trigger },
+        bucketBoundaries: SDK_CLIENT_ARCHIVE_SIZE_BUCKET_BOUNDARIES_BYTES,
+      });
 
       this.logger.log(
-        `Generated SDK client for application ${applicationUniversalIdentifier} (trigger: ${trigger})`,
+        `Generated SDK client for application ${applicationUniversalIdentifier} in workspace ${workspaceId} (trigger: ${trigger}, ${archiveBuffer.length} bytes)`,
       );
 
       return archiveBuffer;
@@ -162,7 +173,13 @@ export class SdkClientGenerationService {
       this.metricsService.incrementCounterBy({
         key: MetricsKeys.SdkClientGenerationFailed,
         amount: 1,
-        attributes: { trigger },
+        attributes: {
+          trigger,
+          failureCode:
+            error instanceof SdkClientException
+              ? (error.failureCode ?? error.code)
+              : 'UNKNOWN',
+        },
       });
 
       throw error;
@@ -174,55 +191,75 @@ export class SdkClientGenerationService {
     applicationId,
     applicationUniversalIdentifier,
     schema,
+    shouldStoreTypes,
   }: {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
     schema: string;
+    shouldStoreTypes: boolean;
   }): Promise<Buffer> {
-    const temporaryDirManager = new TemporaryDirManager();
-
     try {
-      const { sourceTemporaryDir } = await temporaryDirManager.init();
+      const archiveBuilder =
+        this.sdkClientArchiveBuilderFactory.getCurrentDriver();
 
-      const tempPackageRoot = join(sourceTemporaryDir, 'twenty-client-sdk');
-
-      await fs.cp(SDK_CLIENT_PACKAGE_DIRNAME, tempPackageRoot, {
-        recursive: true,
-        filter: (source) => {
-          const relativePath = path.relative(
-            SDK_CLIENT_PACKAGE_DIRNAME,
-            source,
-          );
-
-          return (
-            !relativePath.includes('node_modules') &&
-            !relativePath.startsWith('src')
-          );
-        },
+      const archiveBuffer = await archiveBuilder.buildArchive({
+        schema,
+        content: 'runtime',
       });
 
-      await replaceCoreClient({ packageRoot: tempPackageRoot, schema });
+      const sdkClientCoreChecksum =
+        await computeSdkClientCoreChecksumFromArchive(archiveBuffer);
 
-      const sdkClientCoreChecksum = await this.computeSdkModuleChecksum(
-        tempPackageRoot,
-        'core',
-      );
+      // A types failure must not keep the client from being stored.
+      const typesArchiveBuffer = shouldStoreTypes
+        ? await archiveBuilder
+            .buildArchive({ schema, content: 'types' })
+            .catch((error) => {
+              this.logger.error(
+                `Failed to generate SDK client types for application ${applicationUniversalIdentifier} in workspace ${workspaceId}: ${error instanceof Error ? error.message : String(error)}`,
+              );
 
-      const archivePath = join(sourceTemporaryDir, SDK_CLIENT_ARCHIVE_NAME);
+              return null;
+            })
+        : null;
 
-      await createZipFile(tempPackageRoot, archivePath);
-
-      const archiveBuffer = await fs.readFile(archivePath);
-
-      await this.fileStorageService.writeFile({
+      const typesArchiveIdentifier = {
         workspaceId,
+        applicationId,
         applicationUniversalIdentifier,
         fileFolder: FileFolder.GeneratedSdkClient,
-        resourcePath: SDK_CLIENT_ARCHIVE_NAME,
-        sourceFile: archiveBuffer,
-        settings: { isTemporaryFile: false, toDelete: false },
-      });
+        resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
+      };
+
+      // One generation at a time, so stored types always describe the stored client.
+      await this.cacheLockService.withLock(
+        async () => {
+          // Removed first: a failed store must not leave them beside a newer client.
+          if (shouldStoreTypes) {
+            await this.fileStorageService.deleteFile(typesArchiveIdentifier);
+          }
+
+          await this.fileStorageService.writeFile({
+            workspaceId,
+            applicationUniversalIdentifier,
+            fileFolder: FileFolder.GeneratedSdkClient,
+            resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+            sourceFile: archiveBuffer,
+            settings: { isTemporaryFile: false, toDelete: false },
+          });
+
+          if (isDefined(typesArchiveBuffer)) {
+            await this.fileStorageService.writeFile({
+              ...typesArchiveIdentifier,
+              sourceFile: typesArchiveBuffer,
+              settings: { isTemporaryFile: false, toDelete: false },
+            });
+          }
+        },
+        `sdk-client-store:${workspaceId}:${applicationId}`,
+        SDK_CLIENT_GENERATION_LOCK_OPTIONS,
+      );
 
       await this.storeSdkClientCoreChecksum({
         workspaceId,
@@ -236,9 +273,11 @@ export class SdkClientGenerationService {
       throw new SdkClientException(
         `Failed to generate SDK client for application "${applicationUniversalIdentifier}" in workspace "${workspaceId}": ${error instanceof Error ? error.message : String(error)}`,
         SdkClientExceptionCode.GENERATION_FAILED,
+        {
+          failureCode:
+            error instanceof SdkClientException ? error.failureCode : undefined,
+        },
       );
-    } finally {
-      await temporaryDirManager.clean();
     }
   }
 
@@ -273,18 +312,5 @@ export class SdkClientGenerationService {
 
       throw error;
     }
-  }
-
-  // sha-256 (not md5) so the renderer can verify cached bundles against the URL
-  // checksum with WebCrypto, which has no md5 support
-  private async computeSdkModuleChecksum(
-    tempPackageRoot: string,
-    moduleName: SdkModuleName,
-  ): Promise<string> {
-    const moduleBuffer = await fs.readFile(
-      join(tempPackageRoot, 'dist', `${moduleName}.mjs`),
-    );
-
-    return createHash('sha256').update(moduleBuffer).digest('hex');
   }
 }

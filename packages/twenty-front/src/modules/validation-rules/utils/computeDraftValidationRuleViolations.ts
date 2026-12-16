@@ -5,14 +5,14 @@ import { isNonEmptyString, isUndefined } from '@sniptt/guards';
 import {
   fieldMetadataDefaultValueFunctionName,
   FieldMetadataType,
-  type ValidationRuleFieldDescriptor,
+  type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
   compileValidationRuleExpression,
   evaluateValidationRuleExpression,
   isDefined,
   isPlainObject,
-  isValidationRulePreviousValuePath,
+  isExpressionPreviousValuePath,
 } from 'twenty-shared/utils';
 import { stripSimpleQuotesFromStringRecursive } from '~/utils/string/stripSimpleQuotesFromString';
 
@@ -46,7 +46,7 @@ const computeFieldNamesResolvedByServer = ({
   fieldMetadataItems,
 }: {
   draftRecord: Record<string, unknown>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   fieldMetadataItems: DraftFieldMetadataItem[];
 }): string[] => [
   ...fieldMetadataItems
@@ -99,7 +99,7 @@ const canEvaluateOnDraft = ({
   fieldNamesResolvedByServer,
 }: {
   expression: string;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   draftRecord: Record<string, unknown>;
   fieldNamesResolvedByServer: string[];
 }): boolean => {
@@ -113,7 +113,7 @@ const canEvaluateOnDraft = ({
   }
 
   const bindingPaths = Object.keys(compilationResult.bindings).filter(
-    (bindingPath) => !isValidationRulePreviousValuePath(bindingPath),
+    (bindingPath) => !isExpressionPreviousValuePath(bindingPath),
   );
 
   const isEveryReferencedRelationLoaded = bindingPaths
@@ -137,7 +137,7 @@ const withRelationPresenceFromJoinColumns = ({
   fields,
 }: {
   draftRecord: Record<string, unknown>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
 }): Record<string, unknown> =>
   fields
     .filter((field) => isDefined(field.relationTargetFields))
@@ -168,7 +168,7 @@ export const computeDraftValidationRuleViolations = ({
   validationRules: ValidationRule[];
   draftRecord: Record<string, unknown>;
   previousRecord?: Record<string, unknown>;
-  fields: ValidationRuleFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[];
   fieldMetadataItems: DraftFieldMetadataItem[];
   now: string;
 }): ValidationRuleViolation[] => {

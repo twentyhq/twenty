@@ -246,8 +246,8 @@ msgstr "Lösenordet uppdaterat"
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx
-msgid "Reactivate it within the next {remainingDays} {dayOrDays} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
-msgstr "Återaktivera den inom de kommande {remainingDays} {dayOrDays} så kan du fortsätta exakt där du slutade, med alla poster, vyer och inställningar kvar precis där du lämnade dem."
+msgid "Reactivate it within the next {remainingDays, plural, one {# day} other {# days}} and you'll pick up exactly where you left off, with every record, view and setting right where you left it."
+msgstr "Återaktivera den inom de kommande {remainingDays, plural, one {# dagen} other {# dagarna}} så kan du fortsätta exakt där du slutade, med alla poster, vyer och inställningar precis där du lämnade dem."
 
 #. js-lingui-explicit-id
 #: src/emails/warn-suspended-workspace.email.tsx

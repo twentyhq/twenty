@@ -1,5 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_DEFAULT_SELECTED_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxDefaultSelectedThreadListSource';
@@ -20,7 +20,7 @@ export const inboxSelectedThreadListSourceState =
     localStorageOptions: { getOnInit: true },
     validateInitFn: (source) => {
       if (source.type === 'presetFilter') {
-        return Object.values(AGENT_CHAT_THREAD_PRESET_FILTER).includes(
+        return Object.values(INBOX_THREAD_PRESET_FILTER).includes(
           source.presetFilter,
         );
       }

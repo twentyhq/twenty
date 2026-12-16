@@ -2,9 +2,15 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/schema-affecting-deferred-workspace-operations.constant';
+
 // Avoids global timers and Date: some suites enable jest fake timers in their setup.
 const POLL_INTERVAL_MS = 25;
 const MAX_ATTEMPTS = 1_200;
+const AWAITED_OPERATION_NAMES = [
+  ...SCHEMA_AFFECTING_DEFERRED_WORKSPACE_OPERATIONS,
+  'build_recordPermissionIndexes',
+];
 
 type InFlightDeferredOperation = {
   id: string;
@@ -23,7 +29,8 @@ export const waitForDeferredWorkspaceOperationsOrThrow =
           `SELECT id, name, status, attempts, "lastError"
            FROM core."deferredWorkspaceOperation"
            WHERE status IN ('PENDING', 'IN_PROGRESS')
-           AND name IN ('build_index', 'validate_foreignKey')`,
+           AND name = ANY($1)`,
+          [AWAITED_OPERATION_NAMES],
         );
 
       if (inFlightOperations.length === 0) {

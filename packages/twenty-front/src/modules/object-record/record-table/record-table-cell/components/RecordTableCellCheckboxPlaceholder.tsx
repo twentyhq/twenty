@@ -29,7 +29,7 @@ export const RecordTableCellCheckboxPlaceholder = () => {
       widthClassName={RECORD_TABLE_COLUMN_CHECKBOX_WIDTH_CLASS_NAME}
     >
       <StyledContainer data-select-disable>
-        <Checkbox hoverable checked={hasUserSelectedAllRecords === true} />
+        <Checkbox hoverable checked={hasUserSelectedAllRecords ?? false} />
       </StyledContainer>
     </RecordTableCellStyleWrapper>
   );

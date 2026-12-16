@@ -1,0 +1,19 @@
+import { getNativePageKeyFromPathname } from '@/navigation-menu-item/display/native-page/utils/getNativePageKeyFromPathname';
+
+describe('getNativePageKeyFromPathname', () => {
+  it.each([
+    ['/workflows', 'workflows'],
+    ['/workflow/0b8a5f2e-7d3c-4b8e-9f1a-2c6d4e8f0a1b', 'workflows'],
+    ['/agents', 'agents'],
+    ['/agent/2d1c4e8f-6a3b-4c5d-8e9f-0a1b2c3d4e5f', 'agents'],
+  ])('resolves %s to %s', (pathname, nativePageKey) => {
+    expect(getNativePageKeyFromPathname(pathname)).toBe(nativePageKey);
+  });
+
+  it.each(['/objects/people', '/object/person/record-1', '/settings/objects'])(
+    'resolves %s to no native page',
+    (pathname) => {
+      expect(getNativePageKeyFromPathname(pathname)).toBeNull();
+    },
+  );
+});

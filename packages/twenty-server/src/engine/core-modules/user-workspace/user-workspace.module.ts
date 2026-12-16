@@ -4,6 +4,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { CoreEntityCacheModule } from 'src/engine/core-entity-cache/core-entity-cache.module';
+import { ApplicationAuthorizationModule } from 'src/engine/core-modules/application/application-authorization/application-authorization.module';
 import { ApplicationGrantRoleLookupModule } from 'src/engine/core-modules/application/application-grant-role-lookup/application-grant-role-lookup.module';
 import { ApprovedAccessDomainModule } from 'src/engine/core-modules/approved-access-domain/approved-access-domain.module';
 import { TokenModule } from 'src/engine/core-modules/auth/token/token.module';
@@ -38,6 +39,7 @@ import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/rol
     BillingModule,
     CoreEntityCacheModule,
     ApplicationGrantRoleLookupModule,
+    ApplicationAuthorizationModule,
   ],
   exports: [UserWorkspaceService, UserWorkspaceAuthContextService],
   providers: [

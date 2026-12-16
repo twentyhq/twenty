@@ -4,10 +4,11 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
-import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
+import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { PublicDomainDTO } from 'src/engine/core-modules/public-domain/dtos/public-domain.dto';
 import { PublicDomainEntity } from 'src/engine/core-modules/public-domain/public-domain.entity';
 import {
@@ -22,6 +23,8 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 export class PublicDomainService {
   constructor(
     private readonly dnsManagerService: DnsManagerService,
+    private readonly domainServerConfigService: DomainServerConfigService,
+    private readonly applicationService: ApplicationService,
     @InjectWorkspaceScopedRepository(PublicDomainEntity)
     private readonly publicDomainRepository: WorkspaceScopedRepository<PublicDomainEntity>,
     // Hostname-to-workspace resolution at request-routing time, before workspace context exists.
@@ -43,12 +46,30 @@ export class PublicDomainService {
   }): Promise<void> {
     const formattedDomain = domain.trim().toLowerCase();
 
-    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
-      isPublicDomain: true,
-    });
+    const publicDomain = await this.publicDomainRepository.findOne(
+      workspace.id,
+      { where: { domain: formattedDomain } },
+    );
+
+    if (!isDefined(publicDomain)) {
+      throw new PublicDomainException(
+        'Public domain not found',
+        PublicDomainExceptionCode.PUBLIC_DOMAIN_NOT_FOUND,
+      );
+    }
+
+    await this.applicationService.update(
+      publicDomain.applicationId,
+      { workspaceId: workspace.id, primaryPublicDomainId: null },
+      { primaryPublicDomainId: publicDomain.id },
+    );
 
     await this.publicDomainRepository.delete(workspace.id, {
-      domain: formattedDomain,
+      id: publicDomain.id,
+    });
+
+    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
+      isPublicDomain: true,
     });
   }
 
@@ -62,6 +83,13 @@ export class PublicDomainService {
     applicationId: string;
   }): Promise<PublicDomainDTO> {
     const formattedDomain = domain.trim().toLowerCase();
+
+    if (this.domainServerConfigService.isInstanceHostname(formattedDomain)) {
+      throw new PublicDomainException(
+        'Domain is used by this instance',
+        PublicDomainExceptionCode.DOMAIN_USED_BY_INSTANCE,
+      );
+    }
 
     const [workspaceWithCustomDomain, existingPublicDomain, application] =
       await Promise.all([
@@ -101,20 +129,14 @@ export class PublicDomainService {
       );
     }
 
-    const publicDomain = {
-      domain: formattedDomain,
-      workspaceId: workspace.id,
-      applicationId,
-    } as PublicDomainEntity;
-
     await this.dnsManagerService.registerHostname(formattedDomain, {
       isPublicDomain: true,
     });
 
     try {
-      await this.publicDomainRepository.insert(
+      return await this.publicDomainRepository.insertAndReturnOne(
         workspace.id,
-        publicDomain as QueryDeepPartialEntity<PublicDomainEntity>,
+        { domain: formattedDomain, applicationId },
       );
     } catch (error) {
       await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
@@ -123,6 +145,43 @@ export class PublicDomainService {
 
       throw error;
     }
+  }
+
+  async setApplicationPrimaryPublicDomain({
+    workspace,
+    applicationId,
+    publicDomainId,
+  }: {
+    workspace: WorkspaceEntity;
+    applicationId: string;
+    publicDomainId: string;
+  }): Promise<PublicDomainDTO> {
+    const publicDomain = await this.publicDomainRepository.findOne(
+      workspace.id,
+      { where: { id: publicDomainId, applicationId } },
+    );
+
+    if (!isDefined(publicDomain)) {
+      throw new PublicDomainException(
+        'Public domain not found for this application',
+        PublicDomainExceptionCode.PUBLIC_DOMAIN_NOT_FOUND,
+      );
+    }
+
+    if (
+      this.domainServerConfigService.isPublicDomainValidationEnforced() &&
+      !publicDomain.isValidated
+    ) {
+      throw new PublicDomainException(
+        'Public domain is not validated',
+        PublicDomainExceptionCode.PUBLIC_DOMAIN_NOT_VALIDATED,
+      );
+    }
+
+    await this.applicationService.update(applicationId, {
+      workspaceId: workspace.id,
+      primaryPublicDomainId: publicDomain.id,
+    });
 
     return publicDomain;
   }

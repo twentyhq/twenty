@@ -35,7 +35,7 @@ export const useAiChatThreadRename = (thread: {
 
     try {
       await updateOneRecord({
-        objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+        objectNameSingular: StandardObjectNameSingular.InboxThread,
         idToUpdate: thread.id,
         updateOneRecordInput: { title: trimmed },
       });

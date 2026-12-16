@@ -11,10 +11,12 @@ import { isDefined } from 'twenty-shared/utils';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
-import { type ToolProvider } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
-import { type ToolProviderContext } from 'src/engine/core-modules/tool-provider/interfaces/tool-provider-context.type';
+import {
+  type ToolProvider,
+  type ToolProviderExecuteArgs,
+} from 'src/engine/core-modules/tool-provider/interfaces/tool-provider.interface';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
-import { type ToolExecutionRef } from 'src/engine/core-modules/tool-provider/types/tool-execution-ref.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { buildMcpToolTargets } from 'src/engine/core-modules/tool-provider/utils/build-mcp-tool-targets.util';
 import { fromMcpToolTargetToToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/from-mcp-tool-target-to-tool-index-entry.util';
@@ -40,7 +42,7 @@ export class McpToolProvider implements ToolProvider {
     private readonly mcpServerToolCallService: McpServerToolCallService,
   ) {}
 
-  async isAvailable(context: ToolProviderContext): Promise<boolean> {
+  async isAvailable(context: ToolContext): Promise<boolean> {
     return this.featureFlagService.isFeatureEnabled(
       FeatureFlagKey.IS_MCP_SERVERS_ENABLED,
       context.workspaceId,
@@ -48,7 +50,7 @@ export class McpToolProvider implements ToolProvider {
   }
 
   async generateDescriptors(
-    context: ToolProviderContext,
+    context: ToolContext,
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
@@ -70,28 +72,15 @@ export class McpToolProvider implements ToolProvider {
     });
   }
 
-  // Unreachable: MCP descriptors carry an mcp_server_tool ref, dispatched to executeMcpServerTool.
-  async executeStaticTool(
-    toolName: string,
-    _args: Record<string, unknown>,
-    _context: ToolProviderContext,
-  ): Promise<ToolOutput> {
-    throw new Error(
-      `McpToolProvider does not emit static-kind descriptors (tool: ${toolName})`,
-    );
-  }
-
-  async executeMcpServerTool({
-    toolName,
-    executionRef,
-    toolArguments,
+  async execute({
+    descriptor: { name: toolName, executionRef },
+    args: toolArguments,
     context,
-  }: {
-    toolName: string;
-    executionRef: Extract<ToolExecutionRef, { kind: 'mcp_server_tool' }>;
-    toolArguments: Record<string, unknown>;
-    context: ToolProviderContext;
-  }): Promise<ToolOutput> {
+  }: ToolProviderExecuteArgs): Promise<ToolOutput> {
+    if (executionRef.kind !== 'mcp_server_tool') {
+      throw new Error(`Expected an MCP server tool ref (tool: ${toolName})`);
+    }
+
     const mcpServer = (await this.findReachableMcpServers(context)).find(
       ({ id }) => id === executionRef.mcpServerId,
     );
@@ -142,10 +131,9 @@ export class McpToolProvider implements ToolProvider {
     workspaceId,
     application,
     authContext,
-  }: Pick<
-    ToolProviderContext,
-    'workspaceId' | 'application' | 'authContext'
-  >): Promise<FlatMcpServer[]> {
+  }: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>): Promise<
+    FlatMcpServer[]
+  > {
     const { flatMcpServerMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {

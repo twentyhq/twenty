@@ -33,6 +33,7 @@ export type UseFindManyRecordsParams<T> = ObjectMetadataItemIdentifier &
     skip?: boolean;
     recordGqlFields?: RecordGqlFields;
     fetchPolicy?: WatchQueryFetchPolicy;
+    shouldIncludeTotalCount?: boolean;
     withSoftDeleted?: boolean;
   };
 
@@ -47,17 +48,20 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
   onCompleted,
   cursorFilter,
   limit = QUERY_DEFAULT_LIMIT_RECORDS,
+  shouldIncludeTotalCount,
   withSoftDeleted = false,
 }: UseFindManyRecordsParams<T>) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
   const apolloCoreClient = useApolloCoreClient();
-  const { findManyRecordsQuery } = useFindManyRecordsQuery({
-    objectNameSingular,
-    recordGqlFields,
-    cursorDirection: cursorFilter?.cursorDirection,
-  });
+  const { findManyRecordsQuery, relationsWithArgumentsVariables } =
+    useFindManyRecordsQuery({
+      objectNameSingular,
+      recordGqlFields,
+      cursorDirection: cursorFilter?.cursorDirection,
+      shouldIncludeTotalCount,
+    });
 
   const { handleFindManyRecordsError } = useHandleFindManyRecordsError({
     objectMetadataItem,
@@ -104,6 +108,7 @@ export const useFindManyRecords = <T extends ObjectRecord = ObjectRecord>({
         orderBy,
         lastCursor: cursorFilter?.cursor ?? undefined,
         limit,
+        ...relationsWithArgumentsVariables,
       },
       fetchPolicy: fetchPolicy,
       client: apolloCoreClient,

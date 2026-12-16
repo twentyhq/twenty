@@ -9,7 +9,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 Senden Sie tägliche E-Mail-Erinnerungen an jedes Teammitglied zu den heute fälligen Aufgaben.
 
-## Übersicht
+## Übersicht {#overview}
 
 Dieser Workflow läuft nach einem Zeitplan und:
 
@@ -18,29 +18,29 @@ Dieser Workflow läuft nach einem Zeitplan und:
 3. Ermittelt deren heute fällige Aufgaben
 4. Formatiert und sendet eine personalisierte E-Mail
 
-## Schritt-für-Schritt-Einrichtung
+## Schritt-für-Schritt-Einrichtung {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Video-Demonstration" />
 
-### Schritt 1: Trigger konfigurieren
+### Schritt 1: Trigger konfigurieren {#step-1-configure-the-trigger}
 
 1. Gehen Sie zu **Einstellungen → Workflows** und erstellen Sie einen neuen Workflow
 2. Wählen Sie **Nach Zeitplan** als Trigger
 3. Verwenden Sie einen Cron-Ausdruck für täglich um 8:00 Uhr: `0 8 * * *`
 
-### Schritt 2: Nach allen Arbeitsbereichsmitgliedern suchen
+### Schritt 2: Nach allen Arbeitsbereichsmitgliedern suchen {#step-2-search-for-all-workspace-members}
 
 1. Fügen Sie eine **Datensätze suchen**-Aktion hinzu
 2. Wählen Sie **Arbeitsbereichsmitglieder** (unter Erweiterten Objekten)
 3. Keine Filter erforderlich — dadurch werden alle Mitglieder zurückgegeben
 
-### Schritt 3: Einen Iterator hinzufügen
+### Schritt 3: Einen Iterator hinzufügen {#step-3-add-an-iterator}
 
 1. Fügen Sie eine **Iterator**-Aktion hinzu
 2. Setzen Sie das Eingabearray auf die Arbeitsbereichsmitglieder aus dem vorherigen Schritt
 3. Alle Aktionen innerhalb des Iterators werden einmal pro Mitglied ausgeführt
 
-### Schritt 4: Nach heute fälligen Aufgaben suchen (im Iterator)
+### Schritt 4: Nach heute fälligen Aufgaben suchen (im Iterator) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. Fügen Sie im Iterator eine **Datensätze suchen**-Aktion hinzu
 2. Wählen Sie **Aufgaben** als Objekt
@@ -48,7 +48,7 @@ Dieser Workflow läuft nach einem Zeitplan und:
    * **Zuständige Person** = aktuelles Arbeitsbereichsmitglied (aus dem Iterator)
    * **Fälligkeitsdatum** = heute
 
-### Schritt 5: Aufgaben in E-Mail-Inhalt formatieren (im Iterator)
+### Schritt 5: Aufgaben in E-Mail-Inhalt formatieren (im Iterator) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Fügen Sie eine **Code**-Aktion hinzu, um die Aufgaben in eine lesbare Liste mit Links zu formatieren:
 
@@ -82,7 +82,7 @@ export const main = async (params: {
 Ersetzen Sie `yourSubDomain` durch die tatsächliche Twenty-Arbeitsbereichs-Subdomain.
 </Note>
 
-### Schritt 6: E-Mail senden (im Iterator)
+### Schritt 6: E-Mail senden (im Iterator) {#step-6-send-email-inside-iterator}
 
 1. Fügen Sie eine **E-Mail senden**-Aktion hinzu (weiterhin im Iterator)
 2. Konfigurieren:
@@ -93,13 +93,13 @@ Ersetzen Sie `yourSubDomain` durch die tatsächliche Twenty-Arbeitsbereichs-Subd
 | **Betreff** | Ihre heute fälligen Aufgaben                                                       |
 | **Inhalt**  | `{{code.formattedTasks}}`                                                          |
 
-### Schritt 7: Testen und aktivieren
+### Schritt 7: Testen und aktivieren {#step-7-test-and-activate}
 
 1. Klicken Sie auf **Test**, um den Workflow manuell auszuführen
 2. Überprüfen Sie die Posteingänge auf E-Mails
 3. Aktivieren Sie den Workflow
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)
 * [E-Mails aus Workflows senden](/de/user-guide/workflows/capabilities/send-emails-from-workflows)

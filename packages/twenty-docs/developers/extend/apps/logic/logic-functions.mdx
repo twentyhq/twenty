@@ -9,6 +9,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Logic functions are server-side TypeScript functions that run on the Twenty platform. They can be triggered by HTTP requests, cron schedules, or database events — and can also be exposed as tools for AI agents.
 
+Keep inline work short and predictable. For bulk edits, long imports and
+rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance).
+
 <AccordionGroup>
 <Accordion title="defineLogicFunction" description="Define logic functions and their triggers">
 
@@ -44,15 +47,6 @@ export default defineLogicFunction({
     httpMethod: 'POST',
     isAuthRequired: true,
   },
-  /*eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'created',
-  },*/
-  /*cronTriggerSettings: {
-    pattern: '0 0 1 1 *',
-  },*/
 });
 ```
 
@@ -63,8 +57,9 @@ Available trigger types:
 <Note>
 To invoke a route-triggered logic function from a (headless) front component, see [Calling a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function).
 </Note>
-- **cron**: Runs your function on a schedule using a CRON expression.
+- **cron**: Runs your function on a schedule using a CRON expression. Set `spreadMs` to keep every workspace from running it at the same minute. See [Spread a cron across workspaces](#spread-a-cron-across-workspaces).
 - **databaseEvent**: Runs when records of an object are created, updated, deleted, destroyed, restored or upserted. You can limit it to updates of some fields and to records that meet a condition. See [Database event payloads](#database-event-trigger-payload).
+- **appEvent**: Runs when your app emits one of the events it declares. The function receives the event occurrence. See [Triggering a logic function](/developers/extend/apps/logic/events#triggering-a-logic-function).
 - **serverRoute**: Exposes a single registration-scoped HTTP route. A **resolver** function (declared with `serverRouteTriggerSettings`) runs in the owner workspace and either returns a sync `Response` or the target workspace AND logic function to enqueue; on the enqueue path the platform acks with `202` and runs that **target** on the worker queue. See [Server route trigger](#server-route-trigger).
 
 <Note>
@@ -83,6 +78,8 @@ You can watch logs with:
 ```bash filename="Terminal"
 twenty app logs
 ```
+
+Twenty replaces the value of every secret variable, as written or JSON-escaped, and anything shaped like a JSON Web Token (which covers the access tokens it injects, including ones from earlier runs), with `[REDACTED]` in a function's logs and error. A variable value shorter than 8 characters is left as written. Other encodings, such as base64, are not matched, so do not log a secret in another form. The data a function returns is not changed.
 
 </Note>
 
@@ -174,7 +171,7 @@ const handler = async (event: RoutePayload) => {
 };
 ```
 
-For security reasons, response headers are restricted to an allow-list. Any header that is not on the list (e.g. `Set-Cookie`, CORS headers such as `Access-Control-Allow-Origin`, or custom `X-*` headers) is silently dropped before the response is sent. The allowed response headers are:
+On the workspace host (`/s/`) and on server routes, response headers are restricted to an allow-list for security reasons. Any header that is not on the list (e.g. `Set-Cookie`, CORS headers such as `Access-Control-Allow-Origin`, or custom `X-*` headers) is silently dropped before the response is sent. On a [public domain](#where-route-pages-run), every header is kept. The allowed response headers are:
 
 - `content-type`
 - `content-language`
@@ -185,6 +182,32 @@ For security reasons, response headers are restricted to an allow-list. Any head
 <Note>
   The status code must be a valid HTTP status code (between 100 and 599).
   Response header names are matched case-insensitively.
+</Note>
+
+#### Where route pages run
+
+Every route response carries `X-Content-Type-Options: nosniff`, so a route loaded as a script or stylesheet must declare a JavaScript or CSS content type. Most also carry a sandbox policy, which isolates the pages your routes return from the Twenty app and from other applications:
+
+```
+Content-Security-Policy: sandbox allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads
+```
+
+A sandboxed page keeps scripts, forms, popups, modals and downloads, but runs with an opaque origin: `document.cookie`, `localStorage` and `sessionStorage` throw, and its requests, even to your own routes, are cross-origin. Browser libraries that need a real origin, such as Stripe.js, do not work there.
+
+| Where the route is served | Response headers | Sandbox |
+| --- | --- | --- |
+| `/s/` on the workspace host, and server routes | Allow-list above | Yes |
+| The workspace functions domain (`https://<workspace>.withtwenty.com` on Twenty Cloud) | All | Yes |
+| A validated custom domain of your application | All | No |
+
+A custom domain belongs to one application. Register it in **Settings → Applications → your application → Custom Domain**, add the DNS records shown there and wait until it is validated. From then on, `TWENTY_FUNCTIONS_URL` points at it, so links built with `RestApiClient` or `resolveUrl` use that domain.
+
+An application can have several custom domains, and all of them serve its routes. `TWENTY_FUNCTIONS_URL` uses the one marked **Primary**: pick it with **Set as primary** in the domain's menu. Until you pick one, the oldest validated domain is used.
+
+<Note>
+  Custom domains are validated through Cloudflare. On an instance without
+  Cloudflare configured, a custom domain serves routes as soon as its
+  `core.publicDomain` row exists.
 </Note>
 
 #### Platform error responses
@@ -351,13 +374,16 @@ const handler = async (event: RoutePayload) => {
   for billing and operational details.
 </Note>
 
-**Resolver contract.** The SDK's `LogicFunctionConfig` type enforces this at compile time: as soon as you set `serverRouteTriggerSettings`, your handler is constrained to return either a `Response`, or `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }` (or a `Promise` of either). On the dispatch path, if the app is not installed in the `workspaceId`, nothing runs and the request is acknowledged with `200` and `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, so the provider stops redelivering an event no workspace can process. If the app is installed there but has no function with that `targetLogicFunctionUniversalIdentifier`, the request is rejected with `404`. A result that matches neither shape — including one whose identifiers are not UUIDs — is rejected with `502`.
+**Resolver contract.** The SDK's `LogicFunctionConfig` type enforces this at compile time: as soon as you set `serverRouteTriggerSettings`, your handler is constrained to return either a `Response`, or `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object; response?: Response }` (or a `Promise` of either). On the dispatch path, if the app is not installed in the `workspaceId`, nothing runs and the request is acknowledged with `200` and `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, so the provider stops redelivering an event no workspace can process. If the app is installed there but has no function with that `targetLogicFunctionUniversalIdentifier`, the request is rejected with `404`. A result that matches neither shape — including one whose identifiers are not UUIDs — is rejected with `502`.
 
 | Field                                    | Type                | Notes                                                                    |
 | ---------------------------------------- | ------------------- | ------------------------------------------------------------------------ |
 | `workspaceId`                            | `string`            | Workspace UUID where the target will run.                                |
 | `targetLogicFunctionUniversalIdentifier` | `string`            | `universalIdentifier` of the logic function to invoke in that workspace. |
 | `payload`                                | `object` (optional) | If set, replaces the request body sent to the target.                    |
+| `response`                               | `Response` (optional) | If set, sent to the caller in place of `{ queued: true }` once the target is queued, or in place of `{ queued: false }` when the app is not installed. Use it for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status: a provider that reads anything else as a failure redelivers the event, and the target runs once per delivery. |
+
+`response` needs Twenty 2.73 or later: an earlier server ignores it and still answers `{ queued: true }`, so declare `"twenty": ">=2.73.0"` in the `engines` of an app that returns it.
 
 <Warning>
   **Signature verification is your responsibility — verify in the resolver.**
@@ -421,6 +447,7 @@ The payload includes:
 | `workspaceId`                                    | Workspace where the event happened.                                                                        |
 | `objectMetadata`                                 | Metadata for the object that changed.                                                                      |
 | `recordId`                                       | Id of the changed record.                                                                                  |
+| `eventId`                                        | Stable ID of this change, shared across deliveries and retries.                                             |
 | `userId`, `userWorkspaceId`, `workspaceMemberId` | Actor fields when the event was caused by a workspace user.                                                |
 | `properties`                                     | Record data for the event, with `before`, `after`, `diff`, and `updatedFields` depending on the operation. |
 
@@ -543,24 +570,27 @@ const handler = async (event: PersonDestroyedEvent) => {
 
 #### Batching database events
 
-A bulk write emits many events at once: importing a mailbox, for instance, can update thousands of records in a single operation, and one call per record floods the queue. Set `batchMode` to receive them together:
+A bulk write can update thousands of records at once. Set `batchMode` to receive
+events together and watch the fields the handler uses. See [Queue enrichment
+after a bulk edit](/developers/extend/apps/guides/logic-and-performance#queue-enrichment-after-a-bulk-edit)
+for a complete trigger that paces calls to an external provider.
+
+The handler receives a `DatabaseEventBatchPayload` with the same metadata
+as `DatabaseEventPayload` and an `events` array for the individual changes.
 
 ```ts
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'updated',
-    batchMode: true,
-  },
-});
-```
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import type {
+  DatabaseEventBatchPayload,
+  ObjectRecordUpdateEvent,
+} from 'twenty-sdk/logic-function';
 
-The handler then receives a `DatabaseEventBatchPayload`, which carries the same metadata as `DatabaseEventPayload` but replaces the record-level fields with an `events` array:
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
-```ts
+type Person = { emails?: { primaryEmail?: string } };
 type PeopleUpdatedBatch = DatabaseEventBatchPayload<
   ObjectRecordUpdateEvent<Person>
 >;
@@ -572,6 +602,20 @@ const handler = async (batch: PeopleUpdatedBatch) => {
 
   return { workspaceId: batch.workspaceId, updatedEmails };
 };
+
+export default defineLogicFunction({
+  universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
+  name: 'on-person-email-updated',
+  timeoutSeconds: 5,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+    batchMode: true,
+  },
+  handler,
+});
 ```
 
 <Note>
@@ -777,17 +821,54 @@ export default defineLogicFunction({
 });
 ```
 
-The component reads the call it is rendering with `useToolCall()`:
+The component reads the call it is rendering with `useToolCall()`, and answers an approval request with `useToolCallApproval()`:
 
 ```tsx src/front-components/invoice-preview.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const InvoicePreview = () => {
   const toolCall = useToolCall();
+  const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
   if (toolCall === null) {
     return null;
+  }
+
+  if (
+    toolCall.status === 'approval-requested' ||
+    toolCall.status === 'approval-responded'
+  ) {
+    return (
+      <ApprovalCard
+        title="Generate invoice"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => reject()}
+            >
+              Skip
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => approve()}
+            >
+              Generate
+            </Button>
+          </>
+        }
+      >
+        Generate an invoice for this deal
+      </ApprovalCard>
+    );
   }
 
   if (toolCall.status !== 'output-available') {
@@ -810,18 +891,47 @@ export default defineFrontComponent({
 });
 ```
 
-The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. `toolCall.status` walks through `input-available`, the approval states when the tool needs one, and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
+The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. When the call needs no approval, `toolCall.status` walks through `input-available` and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
 
-When the agent proposes a call that waits for a person's approval, the approval card shows the same component in place of the raw JSON arguments. The card keeps its header, **Reject**, **Approve** and feedback. While `toolCall.status` is `approval-requested`, `input` holds the arguments **Approve** will submit, and the component can change them with `setToolCallArguments`:
+When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included, while `toolCall.status` is `approval-requested`, then `approval-responded` while the answer is sent. Once the person decides, the chat shows the decision, the arguments and any feedback in its own card, and no longer renders your component for that call. Since the agent can ask for approval of any tool, a tool's front component must render an [`ApprovalCard`](/ui/components/feedback/approval-card) and call `useToolCallApproval()` to answer it, as `InvoicePreview` does above. The build checks that the component's files use both. A component that misses either gets a build warning, and the app can then be neither published nor installed from its package. To run the tool with other arguments than the agent proposed, pass them to `approve`:
 
 ```tsx
-import { setToolCallArguments, useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const toolCall = useToolCall();
+const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
-// Approve now runs the tool with decision DECLINE and the reason.
-setToolCallArguments({ ...toolCall?.input, decision: 'DECLINE', reason });
+<ApprovalCard
+  title="Decline booking"
+  actions={
+    <>
+      <Button
+        size="sm"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'reject'}
+        onClick={() => reject()}
+      >
+        Keep it
+      </Button>
+      <Button
+        size="sm"
+        variant="solid"
+        disabled={!canAnswer}
+        loading={pendingDecision === 'approve'}
+        onClick={() => approve({ ...toolCall?.input, decision: 'DECLINE' })}
+      >
+        Decline
+      </Button>
+    </>
+  }
+>
+  Intro call with Ada, Tuesday 10:00
+</ApprovalCard>;
 ```
+
+`approve(arguments?)` runs the tool with the arguments you pass, or with what the agent proposed when you pass none. `reject()` skips the call. If the component cannot load or crashes, the chat shows the standard card instead. The chat docks every top-level card your component renders, an `ApprovalCard` or any `Card`, onto its composer, so render a single card at the top level.
 
 Both `input` and `output` are typed `Record<string, unknown>`, so narrow each field before you use it rather than casting. That matters most for anything you hand to the DOM: a value you drop into an `href` without checking it is a string is a link the tool's output controls.
 
@@ -906,6 +1016,119 @@ export default defineLogicFunction({
 
 Once the app is installed, **Enrich Company** appears in the workflow builder's action picker. The builder renders `companyName` and `domain` as input fields (each able to pull values from previous steps), and downstream steps can reference the step's `taskId` and `enriched` outputs.
 
+##### Loading select options from a logic function
+
+A string input with an `enum` renders as a select with fixed options. When the options are only known at runtime (the channels of a chat workspace, the pipelines of an external tool), set `optionsLogicFunctionUniversalIdentifier` instead: the builder runs that logic function when the step is opened and lists what it returns.
+
+```ts src/logic-functions/list-channels.logic-function.ts
+export default defineLogicFunction({
+  universalIdentifier: '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
+  name: 'list-channels',
+  timeoutSeconds: 10,
+  handler: async (stepInput: { teamId?: string }) => {
+    const channels = await fetchChannels(stepInput.teamId);
+
+    return channels.map((channel) => ({
+      value: channel.id,
+      label: channel.name,
+    }));
+  },
+});
+```
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Post to channel',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        teamId: { type: 'string', label: 'Team' },
+        channelId: {
+          type: 'string',
+          label: 'Channel',
+          optionsLogicFunctionUniversalIdentifier:
+            '3f0c6a52-7b1e-4d8a-9c35-6e2f1a4b8d07',
+        },
+      },
+    },
+  ],
+},
+```
+
+The options function returns an array of `{ value, label }` objects, or of plain strings when the value is its own label. An option can also carry a `logoUrl`, an `http(s)` image URL shown next to its label in a single select. Mark one option with `isDefault: true` to have a single select pick it when the step opens with that input empty; a value already set, or emptied by hand while the step is open, is left alone. It receives the step's current inputs as its payload and runs again when they change, so the options of one input can depend on another; an input mapped to a previous step arrives as its `{{variable}}` text, not as a value. It [acts as the person](#whose-access-a-call-uses) who opened the step. Put the property on the `items` of an `array` input to get a multi-select. The function must belong to the same app as the workflow action; it needs no trigger of its own, and anyone who can edit workflows can run it.
+
+To end the dropdown of a single select with an action row, such as **Add account**, return an object instead of the array:
+
+```ts src/logic-functions/list-accounts.logic-function.ts
+handler: async () => {
+  const accounts = await listConnections({ providerName: 'my-provider' });
+
+  return {
+    options: accounts.map((account) => ({
+      value: account.id,
+      label: account.name,
+    })),
+    callToAction: {
+      label: 'Add account',
+      target: `/settings/app-preferences/${process.env.APPLICATION_ID}`,
+    },
+  };
+},
+```
+
+The row closes the side panel and opens `target`, a path inside Twenty starting with `/`; any other target is ignored. `APPLICATION_ID` is set on every run, so the function can point to its own app's page under **Settings → Apps preferences**. `icon` takes an icon name like the action's own `icon` and defaults to `IconPlus`. The row shows with an empty `options` list too, which is how a member with nothing to pick yet finds where to connect. This needs Twenty 2.72 or later: an earlier server only reads an array, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that returns the object.
+
+##### Taking a connection as input
+
+A string input with `format: 'connection'` renders a picker of your app's connections, with an **Add account** row that opens your app's preferences. The step receives the picked connection's id. This needs twenty-sdk and a server on 2.72.0 or later.
+
+```ts
+properties: {
+  connectedAccountId: { type: 'string', label: 'Send from', format: 'connection' },
+},
+```
+
+##### Taking files as input
+
+An input of type `files` renders the same **Upload file** field as the **Send Email** action: people upload files to the step or map files from a previous step, such as a record's files field.
+
+```ts
+workflowActionTriggerSettings: {
+  label: 'Send message',
+  inputSchema: [
+    {
+      type: 'object',
+      properties: {
+        message: { type: 'string', label: 'Message', multiline: true },
+        attachments: { type: 'files', label: 'Attachments' },
+      },
+    },
+  ],
+},
+```
+
+When the step runs, the handler receives each file as a `SendAppMessageAttachment` (`filename`, `contentType`, `size` and `downloadUrl`), the same shape an app receives for the attachments of a message it sends. `downloadUrl` is a signed link to download the file's content, with no other authentication needed. The step fails when a file no longer exists. The **Test** tab of the step passes files the same way.
+
+```ts
+import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
+
+const handler = async ({
+  attachments,
+}: {
+  attachments: SendAppMessageAttachment[];
+}) => {
+  for (const attachment of attachments) {
+    const content = await fetch(attachment.downloadUrl).then((response) =>
+      response.arrayBuffer(),
+    );
+    // upload `content` to the external service
+  }
+};
+```
+
+This needs Twenty 2.72 or later: an earlier server passes the raw file references without `downloadUrl`, so declare `"twenty": ">=2.72.0"` in the `engines` of an app that uses a `files` input.
+
 <Note>
   **Write a good `description`.** AI agents rely on the function's `description`
   field to decide when to use the tool. Be specific about what the tool does and
@@ -931,11 +1154,26 @@ const handler = async (params: { parentMessageId?: string }) => {
 </Note>
 
 <Note>
-  **Install hooks** — pre-install, post-install, and uninstall handlers — share
-  this runtime but are declared with their own define functions and don't take
-  trigger settings. See [Install
+**Work addresses.** `isWorkEmail(address)` from `twenty-sdk/email` tells a company address from a personal one, with the same list of free and disposable email providers Twenty itself uses. It has its own entry because that list weighs about 240 KB, so only the functions that import it bundle it:
+
+```ts
+import { isWorkEmail } from 'twenty-sdk/email';
+
+isWorkEmail('ada@acme.com'); // true
+isWorkEmail('ada@gmail.com'); // false
+```
+
+The domain is compared as written, so lowercase the address first.
+
+</Note>
+
+<Note>
+  **Install hooks** — pre-install, post-install, permissions approval, and
+  uninstall handlers — share this runtime but are declared with their own
+  define functions and don't take trigger settings. See [Install
   Hooks](/developers/extend/apps/config/install-hooks) for
-  `definePreInstallLogicFunction`, `definePostInstallLogicFunction`, and
+  `definePreInstallLogicFunction`, `definePostInstallLogicFunction`,
+  `definePermissionsApprovalLogicFunction`, and
   `defineUninstallLogicFunction`.
 </Note>
 
@@ -1024,7 +1262,7 @@ export default defineHealthCheck({
 });
 ```
 
-A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's General tab of that page.
+A member check runs when a member opens the app on their **Apps preferences** page, and only that member sees its banner. It runs as that member: the handler receives `{ userWorkspaceId }` from the authenticated session, and user-scoped variables hold their values. The parameter object and ID are required for this mode. It does not run on workspace app settings. Pass `userWorkspaceId` to `listConnections()` so it returns that member's connections only. A connection whose token refresh fails is left out of the list, so "no connection" covers "reconnect" too. A button with no `location` lands on the app's Overview tab on that page.
 
 <Note>
   Member checks require Twenty 2.55.0 or later. **Apps preferences** is not enabled
@@ -1054,9 +1292,9 @@ await createTimelineActivity({
 
 Twenty resolves universal identifiers to the installation-specific metadata IDs, validates that the timeline activity type belongs to the calling app, and snapshots its presentation metadata on the new activity.
 
-The required inputs are `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier`, and `targetRecordId`. You can also provide `happensAt`, `properties`, and `workspaceMemberId`. `happensAt` controls the event's position and displayed time in the timeline; it defaults to the creation time.
+The required inputs are `timelineActivityTypeUniversalIdentifier`, `targetObjectUniversalIdentifier`, and `targetRecordId`. You can also provide `happensAt` and `properties`. `happensAt` controls the event's position and displayed time in the timeline; it defaults to the creation time.
 
-To associate another record with the event, provide `linkedRecordId` and `linkedObjectMetadataUniversalIdentifier` together. You can additionally provide `linkedRecordCachedName` as a historical display fallback:
+To associate another record with the event, provide `linkedRecordId` and `linkedObjectMetadataUniversalIdentifier` together:
 
 ```ts
 await createTimelineActivity({
@@ -1066,7 +1304,6 @@ await createTimelineActivity({
   targetRecordId: postCardId,
   linkedObjectMetadataUniversalIdentifier: RECIPIENT_UNIVERSAL_IDENTIFIER,
   linkedRecordId: recipientId,
-  linkedRecordCachedName: recipientName,
 });
 ```
 
@@ -1078,7 +1315,7 @@ The `twenty-client-sdk` package provides two typed GraphQL clients for interacti
 
 | Client              | Import                       | Endpoint                                       | Generated?             |
 | ------------------- | ---------------------------- | ---------------------------------------------- | ---------------------- |
-| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — workspace data (records, objects) | Yes, at dev/build time |
+| `CoreApiClient`     | `twenty-client-sdk/core`     | `/graphql` — workspace data (records, objects) | Yes, by `generate-client`, `apply` or `dev` |
 | `MetadataApiClient` | `twenty-client-sdk/metadata` | `/metadata` — workspace config, file uploads   | No, ships pre-built    |
 
 <AccordionGroup>
@@ -1239,6 +1476,54 @@ Key points:
 - The MIME type is detected from the file contents once uploaded, so there is nothing to declare.
 - The returned `url` is a signed URL you can use to access the uploaded file.
 
+For a file too large to hold in memory, such as a call recording, stream it instead. Ask the metadata API for an upload target with the `createFileUpload` mutation, send the body with `uploadOrThrow` from `twenty-sdk/logic-function`, then confirm it with the `completeFileUpload` mutation:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+It sends the body over `node:http` without buffering it, and throws `UploadFailedError` (with `statusCode`) when the upload answers a non-2xx status. Pass `onProgress: (uploadedBytes) => ...` to follow the upload; it is called after each chunk with the bytes sent so far.
+
 </Accordion>
 </AccordionGroup>
 
@@ -1253,5 +1538,26 @@ Key points:
 You do **not** need to pass these to the clients — they read from `process.env` automatically, and [Whose access a call uses](#whose-access-a-call-uses) covers picking between them. Your application's own permissions are determined by the role declared with `defineApplicationRole()` (or referenced via `defaultRoleUniversalIdentifier` in `application-config.ts`); a run acting as a person can never exceed that role, nor theirs.
 
 </Note>
+
+## Spread a cron across workspaces
+
+A cron pattern matches at the same minute in every workspace that installed your app. Add `spreadMs` to shift each workspace's runs by its own offset:
+
+```ts
+export default defineLogicFunction({
+  universalIdentifier: 'b7c2e4d1-0f5a-4c3e-9d8b-6a1f2e3c4d5b',
+  name: 'nightly-sweep',
+  cronTriggerSettings: { pattern: '0 3 * * *', spreadMs: 60 * 60 * 1000 },
+  handler,
+});
+```
+
+Each workspace gets an offset in `[0, spreadMs)`, rounded down to the minute and derived from the workspace and the function's `universalIdentifier`, so it stays the same from one run to the next. The pattern is evaluated that much later in the workspace: with the example above, a workspace with a 37 minute offset runs at 03:37 every day.
+
+- `spreadMs` is an integer between `120000` (2 minutes) and `86400000` (24 hours).
+- The offset shifts when the cron runs, not how often. A cron that runs every minute still runs every minute, and an hourly cron with a 24 hour `spreadMs` still runs once an hour in each workspace.
+- There is no minimum gap between workspaces and no cap on how many run in the same minute: offsets are spread, not coordinated.
+- Changing `spreadMs` changes the offset, so the run around the change can be skipped or happen twice.
+- Without `spreadMs`, the cron runs at the minute its pattern matches.
 
 <PageBanner illustration="card-page-logic-functions" />

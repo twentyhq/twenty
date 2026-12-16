@@ -1,7 +1,7 @@
 import {
   type IconComponent,
   IconAt,
-  IconCircleCheck,
+  IconCheck,
   IconCircleDashed,
   IconHandClick,
   IconUserCircle,
@@ -9,10 +9,10 @@ import {
   IconUsers,
   IconZzz,
 } from 'twenty-ui/icon';
-import { type AgentChatThreadPresetFilter } from 'twenty-shared/ai';
+import { type InboxThreadPresetFilter } from 'twenty-shared/ai';
 
 export const INBOX_THREAD_PRESET_FILTER_ICONS: Record<
-  AgentChatThreadPresetFilter,
+  InboxThreadPresetFilter,
   IconComponent
 > = {
   active: IconCircleDashed,
@@ -22,5 +22,5 @@ export const INBOX_THREAD_PRESET_FILTER_ICONS: Record<
   assignedToAnyone: IconUsers,
   unassigned: IconUserOff,
   snoozed: IconZzz,
-  done: IconCircleCheck,
+  done: IconCheck,
 };

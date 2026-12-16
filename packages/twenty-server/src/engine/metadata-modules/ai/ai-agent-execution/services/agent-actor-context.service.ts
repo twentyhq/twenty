@@ -40,7 +40,6 @@ export type UserContext = {
 
 export type AgentActorContext = {
   actorMetadata: ActorMetadata;
-  roleIds: string[];
   userId: string;
   userWorkspaceId: string;
   userContext: UserContext;
@@ -134,12 +133,6 @@ export class AgentActorContextService {
       );
     }
 
-    const roleIds =
-      await this.rolePermissionsService.findUserWorkspaceRoleIdsOrThrow({
-        userWorkspaceId,
-        workspaceId,
-      });
-
     const actorMetadata = buildCreatedByFromFullNameMetadata({
       fullNameMetadata: workspaceMember.name,
       workspaceMemberId: workspaceMember.id,
@@ -156,7 +149,6 @@ export class AgentActorContextService {
 
     return {
       actorMetadata,
-      roleIds,
       userId: userWorkspace.userId,
       userWorkspaceId,
       userContext,

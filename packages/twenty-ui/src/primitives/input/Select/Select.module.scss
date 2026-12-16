@@ -7,7 +7,7 @@
   text-align: start;
 
   &[data-popup-open] {
-    --tw-input-border-color: var(--t-color-blue);
+    --tw-input-border-color: var(--t-accent-accent9);
   }
 
   &[data-placeholder] .value {
@@ -22,6 +22,10 @@
   &[data-disabled] {
     color: var(--t-font-color-tertiary);
     cursor: not-allowed;
+  }
+
+  &[data-disabled] .chevron {
+    color: var(--t-font-color-extra-light);
   }
 }
 
@@ -43,6 +47,10 @@
     inline-size: calc(var(--t-icon-size-md) * 1px);
     stroke-width: var(--t-icon-stroke-sm);
   }
+}
+
+.chevron {
+  color: var(--t-font-color-tertiary);
 }
 
 .positioner {

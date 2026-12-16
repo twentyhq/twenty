@@ -5,11 +5,11 @@ description: Vollständige Schritt-für-Schritt-Anleitung zum Formatieren deiner
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Übersicht
+## Übersicht {#overview}
 
 Diese Anleitung führt dich durch die Vorbereitung deiner CSV-Datei für einen erfolgreichen Import. Befolge diese Schritte, um Fehler zu vermeiden.
 
-## Schritt 1: Dateianforderungen prüfen
+## Schritt 1: Dateianforderungen prüfen {#step-1-check-file-requirements}
 
 Bevor du beginnst, stelle sicher, dass deine Datei diese Anforderungen erfüllt:
 
@@ -22,7 +22,7 @@ Bevor du beginnst, stelle sicher, dass deine Datei diese Anforderungen erfüllt:
 
 <Note>Für Datenmengen mit mehr als 10.000 Datensätzen teile die Daten in mehrere Dateien auf oder verwende den [API-Import](/de/user-guide/data-migration/how-tos/import-data-via-api).</Note>
 
-## Schritt 2: Beispieldatei herunterladen
+## Schritt 2: Beispieldatei herunterladen {#step-2-download-the-sample-file}
 
 **Dies ist der wichtigste Schritt.** Die Beispieldatei zeigt dir die exakten Spaltennamen und das Format, das Twenty erwartet.
 
@@ -33,7 +33,7 @@ Bevor du beginnst, stelle sicher, dass deine Datei diese Anforderungen erfüllt:
 
 <Note>**Profi-Tipp:** Exportiere stattdessen einige vorhandene Datensätze. So erhältst du reale Beispiele dafür, wie Daten formatiert sein sollten, und die Spaltennamen werden beim Import automatisch zugeordnet.</Note>
 
-## Schritt 3: Doppelte Werte entfernen
+## Schritt 3: Doppelte Werte entfernen {#step-3-remove-duplicate-values}
 
 Twenty erzwingt die Eindeutigkeit bestimmter Felder. Duplikate führen zu Importfehlern.
 
@@ -51,16 +51,16 @@ Twenty erzwingt die Eindeutigkeit bestimmter Felder. Duplikate führen zu Import
 
 <Warning>**Softgelöschte Datensätze zählen für die Eindeutigkeit.** Datensätze unter Befehlsmenü → Gelöschte Datensätze anzeigen führen zu Duplikatfehlern. Lösche sie dauerhaft oder stelle sie wieder her und aktualisiere sie.</Warning>
 
-## Schritt 4: Jeden Feldtyp korrekt formatieren
+## Schritt 4: Jeden Feldtyp korrekt formatieren {#step-4-format-each-field-type-correctly}
 
 Verschiedene Feldtypen erfordern spezifische Formate. Hier ist die vollständige Übersicht:
 
-### Textfelder
+### Textfelder {#text-fields}
 
 * Keine spezielle Formatierung erforderlich
 * Führende und nachgestellte Leerzeichen werden automatisch entfernt
 
-### E-Mail-Felder
+### E-Mail-Felder {#email-fields}
 
 * Muss ein gültiges E-Mail-Format haben: `name@domain.com`
 * Muss eindeutig sein (keine Duplikate in der Datei oder in Twenty)
@@ -70,7 +70,7 @@ Verschiedene Feldtypen erfordern spezifische Formate. Hier ist die vollständige
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Domain-Felder
+### Domain-Felder {#domain-fields}
 
 * **Empfohlenes Format**: `https://domain.com`
 * Dies entspricht dem Format der Postfach-/Kalendersynchronisierung (verhindert Duplikate)
@@ -79,7 +79,7 @@ Verschiedene Feldtypen erfordern spezifische Formate. Hier ist die vollständige
   * **Domain / Domain URL**: `https://domain.com`
 * Muss innerhalb deiner Datei und in Twenty eindeutig sein
 
-### Telefonfelder
+### Telefonfelder {#phone-fields}
 
 Telefon ist ein **verschachteltes Feld**, das mehrere Spalten benötigt:
 
@@ -89,7 +89,7 @@ Telefon ist ein **verschachteltes Feld**, das mehrere Spalten benötigt:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Adressfelder
+### Adressfelder {#address-fields}
 
 Adresse ist ein **verschachteltes Feld** mit mehreren Spalten (einige können leer bleiben):
 
@@ -100,20 +100,20 @@ Adresse ist ein **verschachteltes Feld** mit mehreren Spalten (einige können le
 * **Adresse / Land**: Name des Landes
 * **Adresse / Postleitzahl**: Postleitzahl/ZIP-Code
 
-### Datumsfelder
+### Datumsfelder {#date-fields}
 
 Verwenden Sie in Ihrer Datei ein einheitliches Format:
 
 * `YYYY-MM-DD` (empfohlen): `2024-03-15`
 * ISO 8601: `2024-03-15T10:30:00Z`
 
-### Zahlenfelder
+### Zahlenfelder {#number-fields}
 
 * Nur Zahlen (kein Text)
 * Verwenden Sie den Punkt für Dezimalstellen: `1234.56`
 * Keine Tausendertrennzeichen (nicht `1,234.56`)
 
-### Währungsfelder
+### Währungsfelder {#currency-fields}
 
 Währung ist ein **verschachteltes Feld** und erfordert zwei Spalten, die **beide ausgefüllt werden müssen**:
 
@@ -122,13 +122,13 @@ Währung ist ein **verschachteltes Feld** und erfordert zwei Spalten, die **beid
 | **Betrag / Betrag**  | `1234.56` |
 | **Betrag / Währung** | `USD`     |
 
-### Boolesche Felder
+### Boolesche Felder {#boolean-fields}
 
 Großschreibung verwenden: `TRUE` oder `FALSE`
 
 <Warning>Kleinschreibung `true` oder `false` funktioniert nicht.</Warning>
 
-### Auswahlfelder
+### Auswahlfelder {#select-fields}
 
 Verwenden Sie den **API-Namen** der Option, nicht den Anzeigenamen.
 
@@ -141,7 +141,7 @@ Verwenden Sie den **API-Namen** der Option, nicht den Anzeigenamen.
 
 <Note>Neue Auswahloptionen werden nicht automatisch erstellt. Fügen Sie sie vor dem Import unter **Einstellungen → Datenmodell** hinzu.</Note>
 
-### Mehrfachauswahlfelder
+### Mehrfachauswahlfelder {#multi-select-fields}
 
 Verwenden Sie API-Namen im Array-Format:
 
@@ -149,7 +149,7 @@ Verwenden Sie API-Namen im Array-Format:
 ["VALUE1","VALUE2"]
 ```
 
-### Array-Felder
+### Array-Felder {#array-fields}
 
 Verwenden Sie das JSON-Array-Format:
 
@@ -157,11 +157,11 @@ Verwenden Sie das JSON-Array-Format:
 ["value1","value2"]
 ```
 
-### Bewertungsfelder
+### Bewertungsfelder {#rating-fields}
 
 Verwenden Sie das Format: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4` oder `RATING_5`
 
-### Links/URL-Felder
+### Links/URL-Felder {#links/url-fields}
 
 Füllen Sie beide Spalten aus:
 
@@ -174,7 +174,7 @@ Für sekundäre Links verwenden Sie die Spalte **Links / Sekundäre Links**:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### JSON-Felder
+### JSON-Felder {#json-fields}
 
 Verwenden Sie ein gültiges JSON-Format:
 
@@ -182,13 +182,13 @@ Verwenden Sie ein gültiges JSON-Format:
 {"key":"value","key2":"value2"}
 ```
 
-### ID-Felder
+### ID-Felder {#id-fields}
 
 * **Optional**: Twenty erstellt IDs automatisch, wenn sie nicht angegeben werden
 * **Format**: UUID (z. B. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`)
 * **Anwendungsfall**: ID angeben, um bestehende Datensätze zu aktualisieren, statt neue zu erstellen
 
-## Schritt 5: Beziehungsspalten hinzufügen (bei Verknüpfung von Datensätzen)
+## Schritt 5: Beziehungsspalten hinzufügen (bei Verknüpfung von Datensätzen) {#step-5-add-relation-columns-if-linking-records}
 
 Um Datensätze mit anderen Objekten zu verknüpfen (z. B. Personen mit Unternehmen), fügen Sie eine Spalte mit dem eindeutigen Bezeichner des zugehörigen Datensatzes hinzu.
 
@@ -222,7 +222,7 @@ Der übergeordnete Datensatz muss vorhanden sein, bevor Sie darauf verweisen kö
 
 Siehe [Beziehungen importieren](/de/user-guide/data-migration/how-tos/import-relations-between-objects-via-csv) für detaillierte Anleitungen.
 
-## Schritt 6: Sicherstellen, dass Felder in Twenty vorhanden sind
+## Schritt 6: Sicherstellen, dass Felder in Twenty vorhanden sind {#step-6-ensure-fields-exist-in-twenty}
 
 Der Import erstellt **Datensätze**, nicht **Felder**. Alle Felder, die Sie importieren möchten, müssen bereits in Ihrem Datenmodell vorhanden sein.
 
@@ -233,7 +233,7 @@ Der Import erstellt **Datensätze**, nicht **Felder**. Alle Felder, die Sie impo
 3. Erstellen Sie alle benötigten benutzerdefinierten Felder
 4. Notieren Sie die exakten Feldnamen (sie müssen mit Ihren Spaltenüberschriften übereinstimmen)
 
-## Schritt 7: Abschluss-Checkliste
+## Schritt 7: Abschluss-Checkliste {#step-7-final-checklist}
 
 Überprüfen Sie vor dem Hochladen Ihrer Datei:
 
@@ -249,7 +249,7 @@ Der Import erstellt **Datensätze**, nicht **Felder**. Alle Felder, die Sie impo
 <Check>Übergeordnete Datensätze vor untergeordneten Datensätzen importiert</Check>
 <Check>Beziehungsspalten verweisen auf vorhandene Datensätze</Check>
 
-## Häufige Fehler, die Sie vermeiden sollten
+## Häufige Fehler, die Sie vermeiden sollten {#common-mistakes-to-avoid}
 
 | Fehler                                                | Lösung                                                         |
 | ----------------------------------------------------- | -------------------------------------------------------------- |
@@ -260,7 +260,7 @@ Der Import erstellt **Datensätze**, nicht **Felder**. Alle Felder, die Sie impo
 | Falsches Domain-Format                                | `https://domain.com` konsequent verwenden                      |
 | Zuordnung mehrerer eindeutiger Felder für Beziehungen | Nur EINES zuordnen (Domain ODER ID, nicht beides)              |
 
-## Nächste Schritte
+## Nächste Schritte {#next-steps}
 
 Ihre Datei ist bereit! Jetzt:
 

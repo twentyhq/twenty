@@ -13,5 +13,6 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
     ApplicationTranslationCatalogModule,
   ],
   providers: [SearchResolver, SearchService],
+  exports: [SearchService],
 })
 export class SearchModule {}

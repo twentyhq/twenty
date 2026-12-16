@@ -1,15 +1,12 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { ViewVisibility, WorkflowVisibility } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
-import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { VIEW_CHILD_METADATA_NAMES } from 'src/engine/metadata-modules/view/constants/view-child-metadata-names.constant';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { computeRecipientsWhoLostAccess } from 'src/engine/subscriptions/metadata-event/utils/compute-recipients-who-lost-access.util';
@@ -22,13 +19,10 @@ import { WorkspaceEventBroadcaster } from 'src/engine/subscriptions/workspace-ev
 
 type BroadcastEventRecord = {
   userWorkspaceId?: string | null;
-  visibility?: WorkflowVisibility | ViewVisibility | null;
   isPrivate?: boolean | null;
   createdByUserWorkspaceId?: string | null;
   coreWorkflowId?: string | null;
   viewId?: string | null;
-  overrides?: FlatView['overrides'];
-  applicationUniversalIdentifier?: string;
 };
 
 type RecipientParentFlatEntityMaps = Partial<
@@ -43,10 +37,10 @@ const getBroadcastEventRecord = (event: MetadataEventBatch['events'][number]) =>
 const getWorkflowRecipientUserWorkspaceIds = (
   workflow: Pick<
     BroadcastEventRecord,
-    'visibility' | 'createdByUserWorkspaceId'
+    'isPrivate' | 'createdByUserWorkspaceId'
   >,
 ): string[] | undefined => {
-  if (workflow.visibility !== WorkflowVisibility.PRIVATE) {
+  if (!workflow.isPrivate) {
     return undefined;
   }
 
@@ -68,25 +62,13 @@ const getAgentRecipientUserWorkspaceIds = (
 };
 
 const getViewRecipientUserWorkspaceIds = (
-  view: Pick<
-    BroadcastEventRecord,
-    | 'visibility'
-    | 'createdByUserWorkspaceId'
-    | 'overrides'
-    | 'applicationUniversalIdentifier'
-  >,
+  view: Pick<BroadcastEventRecord, 'isPrivate' | 'createdByUserWorkspaceId'>,
 ): string[] | undefined => {
-  const visibility = resolveEffectiveFlatEntityProperty({
-    metadataName: 'view',
-    flatEntity: view,
-    property: 'visibility',
-  });
-
-  if (visibility === ViewVisibility.WORKSPACE) {
+  if (view.isPrivate === false) {
     return undefined;
   }
 
-  return visibility === ViewVisibility.UNLISTED &&
+  return view.isPrivate === true &&
     isNonEmptyString(view.createdByUserWorkspaceId)
     ? [view.createdByUserWorkspaceId]
     : [];

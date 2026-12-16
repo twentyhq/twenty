@@ -13,16 +13,16 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames } from 'src/database/commands/upgrade-version-command/2-42/utils/compute-twenty-standard-application-all-flat-entity-maps-with-legacy-agent-chat-names.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const REACTION_OBJECT_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentMessageReaction.universalIdentifier;
+  STANDARD_OBJECTS.inboxMessageReaction.universalIdentifier;
 
 const EXISTING_OBJECT_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentMessage.fields.reactions.universalIdentifier,
-  STANDARD_OBJECTS.workspaceMember.fields.agentMessageReactions
+  STANDARD_OBJECTS.inboxMessage.fields.reactions.universalIdentifier,
+  STANDARD_OBJECTS.workspaceMember.fields.inboxMessageReactions
     .universalIdentifier,
 ];
 
@@ -57,7 +57,7 @@ export class AddAgentMessageReactionObjectCommand extends ProvisionedWorkspaceCo
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentMessage.universalIdentifier
+          STANDARD_OBJECTS.inboxMessage.universalIdentifier
         ],
       )
     ) {
@@ -73,11 +73,13 @@ export class AddAgentMessageReactionObjectCommand extends ProvisionedWorkspaceCo
         { workspaceId },
       );
     const { allFlatEntityMaps: standardAllFlatEntityMaps } =
-      computeTwentyStandardApplicationAllFlatEntityMaps({
-        now: new Date().toISOString(),
-        workspaceId,
-        twentyStandardApplicationId: twentyStandardFlatApplication.id,
-      });
+      computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames(
+        {
+          now: new Date().toISOString(),
+          workspaceId,
+          twentyStandardApplicationId: twentyStandardFlatApplication.id,
+        },
+      );
 
     const objectsToCreate =
       getStandardFlatEntitiesToCreateOrThrow<FlatObjectMetadata>({
@@ -91,7 +93,7 @@ export class AddAgentMessageReactionObjectCommand extends ProvisionedWorkspaceCo
         standardFlatEntityMaps: standardAllFlatEntityMaps.flatFieldMetadataMaps,
         existingFlatEntityMaps: flatFieldMetadataMaps,
         universalIdentifiers: [
-          ...Object.values(STANDARD_OBJECTS.agentMessageReaction.fields).map(
+          ...Object.values(STANDARD_OBJECTS.inboxMessageReaction.fields).map(
             (field) => field.universalIdentifier,
           ),
           ...EXISTING_OBJECT_FIELD_UNIVERSAL_IDENTIFIERS,
@@ -102,7 +104,7 @@ export class AddAgentMessageReactionObjectCommand extends ProvisionedWorkspaceCo
         standardFlatEntityMaps: standardAllFlatEntityMaps.flatIndexMaps,
         existingFlatEntityMaps: flatIndexMaps,
         universalIdentifiers: Object.values(
-          STANDARD_OBJECTS.agentMessageReaction.indexes,
+          STANDARD_OBJECTS.inboxMessageReaction.indexes,
         ).map((index) => index.universalIdentifier),
       });
 

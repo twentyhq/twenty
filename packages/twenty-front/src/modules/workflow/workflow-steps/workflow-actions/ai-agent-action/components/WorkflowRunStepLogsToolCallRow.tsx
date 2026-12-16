@@ -12,6 +12,7 @@ import { IconCheck, IconChevronDown, IconCircleX } from 'twenty-ui/icon';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Tabs } from 'twenty-ui/primitives/navigation';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
@@ -129,13 +130,19 @@ export const WorkflowRunStepLogsToolCallRow = ({
     { value: 'input', content: toolCall.input ?? t`No input` },
   ];
 
-  const ToolIcon = getToolIcon(toolCall.toolName);
+  const displayContext = useToolDisplayContext();
+  const { getIcons } = useIcons();
+  const ToolIcon = getToolIcon({
+    input: toolCall.input ?? {},
+    toolName: toolCall.toolName,
+    indexByName: displayContext.indexByName,
+    icons: getIcons(),
+  });
   const StatusIcon = hasError ? IconCircleX : IconCheck;
   const statusColor = hasError
     ? themeCssVariables.color.red
     : themeCssVariables.color.green;
 
-  const displayContext = useToolDisplayContext();
   const displayMessage = getToolDisplayMessage({
     input: toolCall.input ?? {},
     toolName: toolCall.toolName,

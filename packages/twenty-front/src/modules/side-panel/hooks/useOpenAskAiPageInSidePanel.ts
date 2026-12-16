@@ -1,5 +1,6 @@
+import { resetAiChatNewThreadDirectMessageRecipients } from '@/ai-chat/composer/utils/resetAiChatNewThreadDirectMessageRecipients';
 import { aiChatUISessionStartTimeState } from '@/ai-chat/states/aiChatUISessionStartTimeState';
-import { askAiSidePanelThreadIdComponentState } from '@/side-panel/pages/ask-ai/states/askAiSidePanelThreadIdComponentState';
+import { askAiSidePanelThreadIdComponentState } from '@/side-panel/states/askAiSidePanelThreadIdComponentState';
 import { useIsWorkspaceActivationStatusEqualsTo } from '@/workspace/hooks/useIsWorkspaceActivationStatusEqualsTo';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -10,9 +11,11 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { Temporal } from 'temporal-polyfill';
 import { SidePanelPages } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { IconSparkles } from 'twenty-ui/icon';
 import { v4 } from 'uuid';
+import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
 import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
 
 export const useOpenAskAiPageInSidePanel = () => {
@@ -30,9 +33,11 @@ export const useOpenAskAiPageInSidePanel = () => {
     ({
       threadId,
       resetNavigationStack,
+      isContinuedFromFullWidth = false,
     }: {
       threadId?: string;
       resetNavigationStack?: boolean;
+      isContinuedFromFullWidth?: boolean;
     } = {}) => {
       if (isWorkspaceSuspended || isCurrentPathAiChatPage()) {
         return;
@@ -47,6 +52,18 @@ export const useOpenAskAiPageInSidePanel = () => {
         (aiChatUISessionStartTime) =>
           aiChatUISessionStartTime ?? Temporal.Now.instant(),
       );
+
+      store.set(
+        isSidePanelShrinkingFromFullWidthState.atom,
+        isContinuedFromFullWidth,
+      );
+
+      if (!isDefined(threadId) && !isContinuedFromFullWidth) {
+        resetAiChatNewThreadDirectMessageRecipients({
+          store,
+          shouldKeepChannel: true,
+        });
+      }
 
       const pageId = v4();
 

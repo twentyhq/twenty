@@ -2,11 +2,11 @@
 title: Sorun Giderme
 ---
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 Geliştirme ortamını kurarken, sürüm yükseltirken veya kendi sunucunuzda barındırırken herhangi bir sorunla karşılaşırsanız, işte yaygın sorunlar için bazı çözümler.
 
-### Kendi Kendine Barındırma
+### Kendi Kendine Barındırma {#self-hosting}
 
 #### İlk kurulum, `password authentication failed for user "postgres"` hatasıyla sonuçlanıyor.
 
@@ -27,7 +27,7 @@ docker compose down --volumes
 docker compose up -d
 ```
 
-#### CR satır sonları bulundu [Windows]
+#### CR satır sonları bulundu [Windows] {#cr-line-breaks-found-windows}
 
 Bu, Windows satır sonu karakterleri ile Git yapılandırmanızın birleşimi nedeniyle olur. Deneyin:
 
@@ -37,7 +37,7 @@ git config --global core.autocrlf false
 
 Ardından depoyu silin ve tekrar klonlayın.
 
-#### Eksik meta veri şeması
+#### Eksik meta veri şeması {#missing-metadata-schema}
 
 Twenty kurulumu sırasında, postgres veritabanınızı doğru şemalar, uzantılar ve kullanıcılarla hazırlamanız gerekir.
 Bu hazırlığı başarıyla tamamlarsanız, veritabanınızda `varsayılan` ve `meta veri` şemalarına sahip olmalısınız.
@@ -47,11 +47,11 @@ Eğer yoksa, bilgisayarınızda birden fazla PostgreSQL örneği çalışmadığ
 
 Veritabanı başlatma işlemini çalıştırmadan önce `twenty-emails` paketini (`npx nx run twenty-emails:build`) derlemeniz gerekir.
 
-#### Eksik twenty-x paketi
+#### Eksik twenty-x paketi {#missing-twenty-x-package}
 
 Kök dizinde yarn çalıştırdığınızdan ve ardından `npx nx server:dev twenty-server` çalıştırdığınızdan emin olun. Bu hala çalışmıyorsa eksik paketi manuel olarak derlemeyi deneyin.
 
-#### Kaydettiğinde lint çalışmıyor
+#### Kaydettiğinde lint çalışmıyor {#lint-on-save-not-working}
 
 Bu, kurulu Oxc uzantısıyla (`oxc.oxc-vscode`) kutudan çıktığı anda çalışmalıdır. Bu işe yaramazsa, VS Code ayarlarınıza (geliştirme konteyner kapsamında) bunu eklemeyi deneyin:
 
@@ -63,7 +63,7 @@ Bu, kurulu Oxc uzantısıyla (`oxc.oxc-vscode`) kutudan çıktığı anda çalı
 }
 ```
 
-#### `npx nx start` veya `npx nx start twenty-front` çalıştırılırken, yetersiz bellek hatası oluşuyor
+#### `npx nx start` veya `npx nx start twenty-front` çalıştırılırken, yetersiz bellek hatası oluşuyor {#while-running-npx-nx-start-or-npx-nx-start-twenty-front-an-out-of-memory-error-is-thrown}
 
 `npx nx start` komutu yerine yalnızca ihtiyaç duyduğunuz servisleri çalıştırın. Örneğin, sunucuda çalışıyorsanız yalnızca `npx nx worker twenty-server` çalıştırın.
 
@@ -85,11 +85,11 @@ Makinenizin RAM'inin çoğunu hangi işlemlerin kullandığını araştırın. T
 **Bu işe yaramazsa:**
 Makinenizi yeniden başlatmak, hayalet işlemleri temizlemeye yardımcı olur.
 
-#### `npx nx start` çalıştırırken günlüklerde garip [0] ve [1] var
+#### `npx nx start` çalıştırırken günlüklerde garip [0] ve [1] var {#while-running-npx-nx-start-there-are-weird-0-and-1-in-logs}
 
 Bu, `npx nx start` komutunun kaputun altında daha fazla komut çalıştırması nedeniyle bekleniyor.
 
-#### E-postalar gönderilmiyor
+#### E-postalar gönderilmiyor {#no-emails-are-sent}
 
 Çoğu zaman bunun nedeni `worker`ın arka planda çalışmıyor olmasıdır. Çalıştırmayı deneyin
 
@@ -97,21 +97,21 @@ Bu, `npx nx start` komutunun kaputun altında daha fazla komut çalıştırması
 npx nx worker twenty-server
 ```
 
-#### Microsoft 365 hesabımı Twenty'ye bağlayamıyorum
+#### Microsoft 365 hesabımı Twenty'ye bağlayamıyorum {#cannot-connect-my-microsoft-365-account-to-twenty}
 
 Çoğu zaman yöneticiniz hesabınıza Microsoft 365 Lisansı sağlamadığından kaynaklanır. Denetleyin [https://admin.microsoft.com/](https://admin.microsoft.com/Adminportal/Home).
 
 Bir `AADSTS50020` hata kodu alırsanız, muhtemelen kişisel bir Microsoft hesabı kullanıyorsunuzdur. Bu henüz desteklenmiyor. Daha fazla bilgi [burada](https://learn.microsoft.com/fr-fr/troubleshoot/entra/entra-id/app-integration/error-code-aadsts50020-user-account-identity-provider-does-not-exist)
 
-#### `yarn` çalıştırılırken konsolda uyarılar görünüyor
+#### `yarn` çalıştırılırken konsolda uyarılar görünüyor {#while-running-yarn-warnings-appear-in-the-console}
 
 Uyarılar, `package.json`'da açıkça belirtilmeyen ek bağımlılıkları çekildiğini bildiriyor, bu yüzden kritik bir hata çıkmadığı sürece her şey beklendiği gibi çalışmalıdır.
 
-#### Bir kullanıcı giriş sayfasına eriştiğinde, günlüklerde bir çalışma alanına erişmeye çalışan yetkisiz bir kullanıcıya ilişkin hata görünüyor
+#### Bir kullanıcı giriş sayfasına eriştiğinde, günlüklerde bir çalışma alanına erişmeye çalışan yetkisiz bir kullanıcıya ilişkin hata görünüyor {#when-a-user-accesses-the-login-page-an-error-about-an-unauthorized-user-trying-to-access-a-workspace-appears-in-the-logs}
 
 Bu beklenen bir durumdur; çünkü kullanıcı oturum açmadığında yetkisizdir ve kimliği doğrulanmamıştır.
 
-#### Çalışanınızın çalışıp çalışmadığını nasıl kontrol edersiniz?
+#### Çalışanınızın çalışıp çalışmadığını nasıl kontrol edersiniz? {#how-to-check-if-your-worker-is-running}
 
 * [webhook-test.com](https://webhook-test.com/) adresine gidin ve **Benzersiz Webhook URL'nizi** kopyalayın.
 
@@ -162,7 +162,7 @@ plugins: [
     ],
 ```
 
-#### Yönetim paneline erişilemiyor
+#### Yönetim paneline erişilemiyor {#admin-panel-not-accessible}
 
 Yönetim paneline erişim sağlamak için veritabanı konteynerinde `UPDATE core."user" SET "canAccessFullAdminPanel" = TRUE WHERE email = 'you@yourdomain.com';` komutunu çalıştırın.
 
@@ -192,9 +192,9 @@ add_header X-Accel-Buffering no always;
 }
 ```
 
-### 1 tıklamayla Docker Compose
+### 1 tıklamayla Docker Compose {#1-click-docker-compose}
 
-#### Giriş Yapılamıyor
+#### Giriş Yapılamıyor {#unable-to-log-in}
 
 Kurulumdan sonra giriş yapamıyorsanız:
 
@@ -211,7 +211,7 @@ Kurulumdan sonra giriş yapamıyorsanız:
 
 `database:reset` komutunun, veritabanınızı tamamen sileceğini ve sıfırdan yeniden oluşturacağını unutmayın.
 
-#### Ters Proxy'nin Arkasında Bağlantı Sorunları
+#### Ters Proxy'nin Arkasında Bağlantı Sorunları {#connection-issues-behind-a-reverse-proxy}
 
 Eğer Twenty'yi ters proxy'nin arkasında çalıştırıyorsanız ve bağlantı sorunları yaşıyorsanız:
 
@@ -228,7 +228,7 @@ Eğer Twenty'yi ters proxy'nin arkasında çalıştırıyorsanız ve bağlantı 
 
    Değişiklik yaptıktan sonra hem ters proxy'yi hem de Twenty konteynerlerini yeniden başlatın.
 
-#### Resim yüklerken hata - izin reddedildi
+#### Resim yüklerken hata - izin reddedildi {#error-when-uploading-an-image-permission-denied}
 
 Veri klasörünün sahipliğini ana bilgisayarda root'tan başka bir kullanıcıya ve gruba geçirmek bu sorunu çözer.
 
@@ -236,7 +236,7 @@ Veri klasörünün sahipliğini ana bilgisayarda root'tan başka bir kullanıcı
 
 Eksik bağımlılıklar sorununu çözmek için twenty-server container'ınızda `yarn command:prod application:rebuild-default-deps` komutunu çalıştırın.
 
-## Yardım Almak
+## Yardım Almak {#getting-help}
 
 Bu kılavuzda ele alınmayan sorunlarla karşılaşırsanız:
 

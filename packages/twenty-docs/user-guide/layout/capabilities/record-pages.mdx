@@ -25,17 +25,18 @@ Widgets are the building blocks inside each tab. Available widget types include:
 
 | Widget | What it shows |
 |--------|--------------|
-| **Fields** | Record fields, grouped or individually |
-| **Related records** | Table of records linked via a relation |
+| **Fields group** | Several fields from the record |
+| **Field** | A single field, with display formats suited to its type |
+| **Related records** | Records linked via a relation, as a table, kanban, or other layout |
 | **Emails** | Email history from connected accounts |
 | **Calendar** | Calendar events associated with the record |
 | **Timeline** | Activity and event history |
 | **Tasks** | Associated tasks |
-| **Notes** | Rich text notes |
+| **Notes** | Notes attached to the record |
 | **Files** | File attachments |
-| **Charts** | Visual data from related records |
-| **iFrame** | Embedded external content |
-| **Rich text** | Static content or descriptions |
+| **Note** | Static text shared across all record pages |
+
+The widget picker offers **Fields group**, **Field**, **Note**, **Related records**, and front components from installed apps. The other widgets come with the default record page layouts.
 
 ### Editing related records
 
@@ -50,12 +51,12 @@ For tables, this prevents cell editing. For kanban boards, it prevents editing c
 ## Customizing a record page
 
 1. Open any record
-2. Press `Cmd+K` and search for "Edit record page layout"
+2. Press `Cmd+K` and search for **Edit Layout** (requires the **Layouts** permission)
 
 or
 
 1. Go to Settings → Data Model → object of your choice → Layout
-2. Click the "Customize record page" button for that object
+2. Click **Customize** in the **Customize record page** card (the object needs at least one record)
 
 3. You're now in customization mode:
    - **Add widgets** from the widget picker

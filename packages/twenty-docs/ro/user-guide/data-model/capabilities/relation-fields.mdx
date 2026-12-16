@@ -5,21 +5,21 @@ description: Conectați înregistrări din obiecte diferite folosind câmpuri de
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Tipuri de relații
+## Tipuri de relații {#types-of-relations}
 
-### Unu-la-mulți
+### Unu-la-mulți {#one-to-many}
 
 O înregistrare din Obiectul A poate fi legată de multe înregistrări din Obiectul B.
 
 **Exemplu:** O Companie poate avea multe Persoane (angajați).
 
-### Mulți-la-unu
+### Mulți-la-unu {#many-to-one}
 
 Multe înregistrări din Obiectul A pot fi legate de o singură înregistrare din Obiectul B.
 
 **Exemplu:** Multe Persoane pot aparține unei singure Companii.
 
-### Relații către mai multe tipuri de obiecte
+### Relații către mai multe tipuri de obiecte {#relations-to-multiple-object-types}
 
 Unele obiecte pot face legătura către mai multe tipuri de obiecte pe o parte a relației.
 
@@ -32,10 +32,10 @@ Unele obiecte pot face legătura către mai multe tipuri de obiecte pe o parte a
 <img src="/images/user-guide/fields/one-to-many-morph.png" style={{width:'100%'}} />
 
 <Warning>
-**Limitare la import/export**: Relațiile care indică către mai multe tipuri de obiecte nu sunt încă acceptate pentru importul/exportul CSV. Această funcționalitate este în planul nostru de dezvoltare.
+**Limitare Import/Export**: Relații care indică mai multe tipuri de obiecte nu sunt încă acceptate pentru importul CSV. Această funcționalitate este în planul nostru de dezvoltare.
 </Warning>
 
-### Mulți-la-mulți
+### Mulți-la-mulți {#many-to-many}
 
 Multe înregistrări din Obiectul A pot fi legate de multe înregistrări din Obiectul B.
 
@@ -49,20 +49,20 @@ Comutatorul **Aceasta este o relație către un obiect de joncțiune** apare în
 
 Consultați [Cum să creați relații de tip multe-la-multe](/ro/user-guide/data-model/how-tos/create-many-to-many-relations) pentru un ghid complet, pas cu pas.
 
-## Crearea unui câmp de relație
+## Crearea unui câmp de relație {#creating-a-relation-field}
 
 1. Accesați **Setări → Model de date**
 2. Selectați obiectul în care doriți să adăugați relația
 3. Click **+ Câmp nou**
 4. Selectați **Relație** ca tip de câmp
-5. Alegeți obiectul/obiectele țintă cu care să stabiliți relația
+5. Alegeți obiectul(ele) țintă la care să se raporteze în **destinația obiectului**
 6. Configurați setările relației:
    * **Numele câmpului pe obiectul sursă**: Numele câmpului de relație pe obiectul pe care îl editați
-   * **Numele câmpului pe obiectul destinație**: Numele câmpului de relație care va apărea pe obiectul țintă
-   * Tipul relației (unu-la-mulți, mulți-la-unu)
+   * **Câmp pe destinație**: Numele câmpului de relație care va apărea pe obiectul țintă
+   * **Tip de relație**: **Are multe** (unu-la-multe) sau **Belongs la unul** (mult-la-unu)
 7. Faceți clic pe **Salvare**
 
-## Relații standard
+## Relații standard {#standard-relations}
 
 Twenty include relații predefinite între obiectele standard:
 
@@ -72,25 +72,25 @@ Twenty include relații predefinite între obiectele standard:
 | Oportunități | Companii     | Mulți-la-unu   |
 | Oportunități | Persoane     | Mulți-la-unu   |
 
-## Cele mai bune practici
+## Cele mai bune practici {#best-practices}
 
-### Planificarea relațiilor
+### Planificarea relațiilor {#planning-relations}
 
 * **Mapați modelul de date**: Planificați relațiile înainte de a le crea
 * **Luați în considerare direcția**: Gândiți-vă care obiect „deține” relația
 * **Evitați dependențele circulare**: Păstrați modelul de date curat
 
-### Denumierea relațiilor
+### Denumierea relațiilor {#naming-relations}
 
 * **Folosiți denumiri clare**: Să fie evident ce reprezintă relația
 * **Fiți consecvenți**: Folosiți tipare de denumire similare pentru toate relațiile
 * **Luați în considerare ambele părți**: Denumiți corespunzător ambele părți ale relației
 
-### Performanță
+### Performanță {#performance}
 
 * **Nu exagerați cu relațiile**: Prea multe relații pot încetini spațiul de lucru
 
-## Limitări
+## Limitări {#limitations}
 
 * **Ștergerea relațiilor** elimină legătura, dar nu și înregistrările asociate
 * **Relațiile circulare** ar trebui evitate pentru integritatea datelor

@@ -54,6 +54,28 @@ it('expands grouped roots and copies values through the public interface', async
   expect(onNodeValueClick).toHaveBeenCalledWith('Ada');
 });
 
+it('copies a whole object when clicking its elements count', async () => {
+  const user = userEvent.setup();
+  const onNodeValueClick = vi.fn();
+  const result = { id: 'abc', properties: { name: 'Ada' } };
+
+  render(
+    <ThemeProvider colorScheme="light">
+      <JsonTree
+        {...LABELS}
+        entries={[{ id: 'result', label: 'result', value: result }]}
+        onNodeValueClick={onNodeValueClick}
+      />
+    </ThemeProvider>,
+  );
+
+  await user.click(screen.getByRole('button', { name: '{2}' }));
+  expect(onNodeValueClick).toHaveBeenCalledTimes(1);
+  expect(onNodeValueClick).toHaveBeenCalledWith(
+    JSON.stringify(result, null, 2),
+  );
+});
+
 it('renders localized empty values in a single JSON root', () => {
   render(
     <ThemeProvider colorScheme="light">

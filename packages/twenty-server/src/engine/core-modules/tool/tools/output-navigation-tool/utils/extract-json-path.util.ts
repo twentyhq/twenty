@@ -1,5 +1,9 @@
 import { isNull, isObject, isString } from '@sniptt/guards';
 import { EXTRACT_JSON_PATHS_MAX_LEAF_STRING_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-leaf-string-length.constant';
+import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys-length.constant';
+import { EXTRACT_JSON_PATHS_MAX_PATH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-path-length.constant';
+import { EXTRACT_JSON_PATHS_MAX_PATH_SEGMENTS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-path-segments.constant';
+import { listItemsWithinLength } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/list-items-within-length.util';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export class JsonPathError extends Error {}
@@ -31,6 +35,26 @@ const describeType = (value: unknown): string => {
   return typeof value;
 };
 
+const describeAvailableKeys = (record: Record<string, unknown>): string => {
+  const keys = Object.keys(record);
+
+  if (keys.length === 0) {
+    return 'The object has no keys.';
+  }
+
+  const listedKeys = listItemsWithinLength({
+    items: keys,
+    separator: ', ',
+    maxLength: EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH,
+  });
+  const omittedKeyCount = keys.length - listedKeys.length;
+
+  const omittedKeysSuffix =
+    omittedKeyCount > 0 ? `, ... (${omittedKeyCount} more)` : '';
+
+  return `Available keys: ${listedKeys.join(', ')}${omittedKeysSuffix}.`;
+};
+
 export const parseJsonPath = (path: string): Accessor[] => {
   let rest = path.trim();
 
@@ -40,6 +64,12 @@ export const parseJsonPath = (path: string): Accessor[] => {
 
   if (!rest.startsWith('$')) {
     throw new JsonPathError('Path must start with "$"');
+  }
+
+  if (rest.length > EXTRACT_JSON_PATHS_MAX_PATH_LENGTH) {
+    throw new JsonPathError(
+      `Path is longer than ${EXTRACT_JSON_PATHS_MAX_PATH_LENGTH} characters`,
+    );
   }
 
   rest = rest.slice(1);
@@ -70,6 +100,12 @@ export const parseJsonPath = (path: string): Accessor[] => {
       throw new JsonPathError(`Unexpected token in path near "${rest}"`);
     }
 
+    if (accessors.length > EXTRACT_JSON_PATHS_MAX_PATH_SEGMENTS) {
+      throw new JsonPathError(
+        `Path has more than ${EXTRACT_JSON_PATHS_MAX_PATH_SEGMENTS} segments`,
+      );
+    }
+
     rest = rest.slice(match[0].length);
   }
 
@@ -94,7 +130,9 @@ const resolveAccessors = (value: unknown, accessors: Accessor[]): unknown => {
       const record = value as Record<string, unknown>;
 
       if (!Object.prototype.hasOwnProperty.call(record, head.key)) {
-        throw new JsonPathError(`Key "${head.key}" not found`);
+        throw new JsonPathError(
+          `Key "${head.key}" not found. ${describeAvailableKeys(record)}`,
+        );
       }
 
       return resolveAccessors(record[head.key], rest);

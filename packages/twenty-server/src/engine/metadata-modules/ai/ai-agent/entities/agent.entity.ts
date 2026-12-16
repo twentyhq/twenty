@@ -1,3 +1,4 @@
+import { ADD_FACE_TO_AGENT_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-72/add-face-to-agent-upgrade-command-name.constant';
 import {
   Column,
   CreateDateColumn,
@@ -27,12 +28,14 @@ import { NavigationMenuItemEntity } from 'src/engine/metadata-modules/navigation
 import {
   type AiChatAssistantAvatarColor,
   type AiChatAssistantAvatarShape,
+  type AiChatAssistantAvatarFace,
   AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
 } from 'twenty-shared/ai';
 import { type AgentTrigger } from 'twenty-shared/application';
 import { type ModelId } from 'src/engine/metadata-modules/ai/ai-models/types/model-id.type';
 import { OverridableEntity } from 'src/engine/workspace-manager/types/overridable-entity.type';
 import { JsonbProperty } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/jsonb-property.type';
+import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 
 export type AgentOverrides = {
   label?: string;
@@ -55,7 +58,7 @@ export type AgentOverrides = {
 @Index('IDX_AGENT_CREATED_BY_USER_WORKSPACE', ['createdByUserWorkspaceId'])
 export class AgentEntity
   extends OverridableEntity<AgentOverrides>
-  implements Required<AgentEntity>
+  implements Required<AgentEntity>, PrivatableEntity
 {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -80,6 +83,12 @@ export class AgentEntity
   })
   @Column({ nullable: true, type: 'varchar' })
   avatarShape: AiChatAssistantAvatarShape | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName: ADD_FACE_TO_AGENT_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'varchar' })
+  avatarFace: AiChatAssistantAvatarFace | null;
 
   @Column({ nullable: true, type: 'text' })
   description: string | null;

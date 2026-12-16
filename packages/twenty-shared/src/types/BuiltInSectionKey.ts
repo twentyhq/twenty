@@ -3,6 +3,7 @@ export const BUILT_IN_SECTION_KEYS = [
   'aiChatInbox',
   'aiChatFavorites',
   'aiChatChannels',
+  'aiChatDirectMessages',
   'aiChatRecents',
   'aiAgents',
 ] as const;

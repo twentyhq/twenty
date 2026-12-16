@@ -9,6 +9,10 @@ import {
   ThrottlerExceptionCode,
 } from 'src/engine/core-modules/throttler/throttler.exception';
 import {
+  RecordValidationRuleException,
+  RecordValidationRuleExceptionCode,
+} from 'src/engine/metadata-modules/validation-rule/exceptions/record-validation-rule.exception';
+import {
   handleException,
   shouldCaptureException,
 } from 'src/engine/utils/global-exception-handler.util';
@@ -52,6 +56,30 @@ describe('shouldCaptureException', () => {
         new AuthException(
           'Unexpected auth failure',
           AuthExceptionCode.INTERNAL_SERVER_ERROR,
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('does not capture a record validation rule violation', () => {
+    expect(
+      shouldCaptureException(
+        new RecordValidationRuleException(
+          'birth year needs to be defined',
+          RecordValidationRuleExceptionCode.VALIDATION_RULE_VIOLATION,
+          [],
+        ),
+      ),
+    ).toBe(false);
+  });
+
+  it('continues to capture a record validation rule evaluation failure', () => {
+    expect(
+      shouldCaptureException(
+        new RecordValidationRuleException(
+          'A validation rule could not be evaluated',
+          RecordValidationRuleExceptionCode.VALIDATION_RULE_EVALUATION_FAILED,
+          [],
         ),
       ),
     ).toBe(true);

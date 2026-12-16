@@ -9,6 +9,7 @@ export type NavigationDrawerItemProps = {
   className?: string;
   label: string;
   secondaryLabel?: string;
+  accessibleSecondaryLabel?: string;
   indentationLevel?: NavigationDrawerItemIndentationLevel;
   subItemState?: NavigationDrawerSubItemState;
   subItemIndentation?: 'default' | 'compact';
@@ -18,6 +19,7 @@ export type NavigationDrawerItemProps = {
     | IconComponent
     | ((props: TablerIconsProps) => JSX.Element)
     | ReactElement;
+  iconAccessory?: ReactNode;
   trailingIcon?: ReactNode;
   'aria-expanded'?: boolean;
   'aria-controls'?: string;

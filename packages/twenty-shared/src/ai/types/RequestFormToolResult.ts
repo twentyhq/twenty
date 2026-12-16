@@ -4,4 +4,5 @@ export type RequestFormToolStatus = 'pending' | 'answered' | 'skipped';
 export type RequestFormToolResult = {
   status: RequestFormToolStatus;
   values?: Record<string, unknown>;
+  decidedByWorkspaceMemberId?: string;
 };

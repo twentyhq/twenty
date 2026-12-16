@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Cómo funcionan las aplicaciones
+## Cómo funcionan las aplicaciones {#how-apps-work}
 
 Una aplicación es un conjunto de **entidades** declaradas usando funciones `defineEntity()` del paquete `twenty-sdk`. La CLI detecta estas declaraciones a través de análisis AST en tiempo de construcción y produce un **manifiesto** — una descripción completa de lo que su aplicación añade a un espacio de trabajo. Estas funciones validan tu configuración en tiempo de compilación y proporcionan autocompletado en el IDE y seguridad de tipos.
 
@@ -38,7 +38,7 @@ your-app/
   . La estructura de carpetas anterior es una convención, no un requisito.
 </Note>
 
-## Tipos de entidades
+## Tipos de entidades {#entity-types}
 
 | Entidad                             | Propósito                                                                                              | Documentos                                                                                                               |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
@@ -69,7 +69,7 @@ your-app/
 * **Los componentes de frontend** se ejecutan en Web Workers usando Remote DOM — aislados de la página principal pero renderizando elementos DOM nativos (no iframes). Se comunican con Twenty a través de una API de host de paso de mensajes.
 * **Los permisos** se aplican a nivel de API. Se inyectan dos fichas de tiempo de ejecución, ambas derivadas del rol declarado con `defineApplicationRole()`; el valor por defecto se limita más a lo que la persona activadora puede hacer cuando alguien está detrás de la ejecución.
 
-## Ciclo de vida de la aplicación
+## Ciclo de vida de la aplicación {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -92,7 +92,7 @@ your-app/
 * **`veinte apps build`** — compila TypeScript, agrupa funciones lógicas y componentes frontales con esbuild, y produce un manifiesto.
 * **Hooks de pre/post-instalación y desinstalación** — funciones opcionales que se ejecutan durante la instalación o justo antes de la desinstalación. Consulta [Hooks de instalación](/es/developers/extend/apps/config/install-hooks) para más detalles.
 
-## Próximos Pasos
+## Próximos Pasos {#next-steps}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/es/developers/extend/apps/config/overview" img="/images/documentation/section-overview-icons-v1/apps-config.svg">

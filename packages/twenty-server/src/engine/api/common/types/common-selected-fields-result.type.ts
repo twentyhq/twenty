@@ -9,6 +9,7 @@ export type CommonSelectedFields = {
 
 export type CommonSelectedRelation = {
   fieldName: string;
+  shouldIncludePage?: boolean;
   arguments?: Record<string, unknown>;
   selectedFields: CommonSelectedFields;
 };

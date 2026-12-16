@@ -66,4 +66,26 @@ describe('getVisibleItemCount', () => {
       }),
     ).toBe(2);
   });
+
+  it('includes every item when fractional widths fill the space within a sub-pixel', () => {
+    expect(
+      getVisibleItemCount({
+        itemWidths: [126.711, 127.203, 126.57],
+        availableWidth: 388.46875,
+        gap: 4,
+        includePartialItem: false,
+      }),
+    ).toBe(3);
+  });
+
+  it('still excludes an item that overflows by more than a sub-pixel', () => {
+    expect(
+      getVisibleItemCount({
+        itemWidths: [126.711, 127.203, 126.57],
+        availableWidth: 387.5,
+        gap: 4,
+        includePartialItem: false,
+      }),
+    ).toBe(2);
+  });
 });

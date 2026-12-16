@@ -1,3 +1,4 @@
+import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
 
@@ -7,6 +8,7 @@ describe('computeRecordListDisplayedFields', () => {
       computeRecordListDisplayedFields({
         rowWidth: 524,
         populatedFieldCount: 3,
+        isCompact: true,
       }),
     ).toEqual({
       displayedFieldCount: 3,
@@ -19,10 +21,25 @@ describe('computeRecordListDisplayedFields', () => {
       computeRecordListDisplayedFields({
         rowWidth: 523,
         populatedFieldCount: 4,
+        isCompact: true,
       }),
     ).toEqual({
       displayedFieldCount: 3,
       displayedFieldMaxWidth: 82,
+    });
+  });
+
+  it('reserves room for the pinned field before fitting fields', () => {
+    expect(
+      computeRecordListDisplayedFields({
+        rowWidth: 524,
+        populatedFieldCount: 3,
+        hasPinnedField: true,
+        isCompact: true,
+      }),
+    ).toEqual({
+      displayedFieldCount: 1,
+      displayedFieldMaxWidth: 104,
     });
   });
 
@@ -31,6 +48,7 @@ describe('computeRecordListDisplayedFields', () => {
       computeRecordListDisplayedFields({
         rowWidth: 331,
         populatedFieldCount: 7,
+        isCompact: true,
       }).displayedFieldCount,
     ).toBe(0);
   });
@@ -40,6 +58,7 @@ describe('computeRecordListDisplayedFields', () => {
       computeRecordListDisplayedFields({
         rowWidth: 10_000,
         populatedFieldCount: 58,
+        isCompact: true,
       }).displayedFieldCount,
     ).toBe(58);
   });
@@ -49,6 +68,7 @@ describe('computeRecordListDisplayedFields', () => {
       computeRecordListDisplayedFields({
         rowWidth: 408,
         populatedFieldCount: 1,
+        isCompact: true,
       }).displayedFieldMaxWidth,
     ).toBe(156);
   });
@@ -58,37 +78,103 @@ describe('computeRecordListDisplayedFields', () => {
       computeRecordListDisplayedFields({
         rowWidth: 342,
         populatedFieldCount: 2,
+        isCompact: true,
       }).displayedFieldMaxWidth,
     ).toBe(90);
   });
 
-  const WIDTH_RESERVED_BEFORE_FIELDS = 200;
+  it('gives the fields line the whole row when the title has its own line', () => {
+    expect(
+      computeRecordListDisplayedFields({
+        rowWidth: 524,
+        populatedFieldCount: 3,
+        isCompact: false,
+      }),
+    ).toEqual({
+      displayedFieldCount: 3,
+      displayedFieldMaxWidth: 156,
+    });
+  });
+
+  const ROW_HORIZONTAL_PADDING_WIDTH = 12;
+  const COMPACT_ROW_WIDTH_RESERVED_FOR_LABEL_IDENTIFIER = 188;
   const FIELD_GAP_WIDTH = 12;
 
-  it.each([240, 280, 331, 332, 342, 407, 408, 523, 524, 900, 1200])(
-    'never promises a %ipx row more width than it has',
-    (rowWidth) => {
-      for (const populatedFieldCount of [0, 1, 2, 3, 7, 20]) {
-        const { displayedFieldCount, displayedFieldMaxWidth } =
-          computeRecordListDisplayedFields({ rowWidth, populatedFieldCount });
+  const computeRowContentWidth = ({
+    rowWidth,
+    populatedFieldCount,
+    hasPinnedField,
+    isCompact,
+  }: {
+    rowWidth: number;
+    populatedFieldCount: number;
+    hasPinnedField: boolean;
+    isCompact: boolean;
+  }) => {
+    const { displayedFieldCount, displayedFieldMaxWidth } =
+      computeRecordListDisplayedFields({
+        rowWidth,
+        populatedFieldCount,
+        hasPinnedField,
+        isCompact,
+      });
 
-        const hiddenFieldCount = populatedFieldCount - displayedFieldCount;
-        const displayedFieldsGapWidth =
-          Math.max(displayedFieldCount - 1, 0) * FIELD_GAP_WIDTH;
-        const overflowChipWidth =
-          hiddenFieldCount > 0
-            ? RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH +
-              (displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0)
-            : 0;
+    const hiddenFieldCount = populatedFieldCount - displayedFieldCount;
+    const displayedFieldsGapWidth =
+      Math.max(displayedFieldCount - 1, 0) * FIELD_GAP_WIDTH;
+    const overflowChipWidth =
+      hiddenFieldCount > 0
+        ? RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH +
+          (displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0)
+        : 0;
+    const pinnedFieldWidth = hasPinnedField
+      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + FIELD_GAP_WIDTH
+      : 0;
+    const labelIdentifierWidth = isCompact
+      ? COMPACT_ROW_WIDTH_RESERVED_FOR_LABEL_IDENTIFIER
+      : 0;
 
-        const rowContentWidth =
-          WIDTH_RESERVED_BEFORE_FIELDS +
-          displayedFieldCount * displayedFieldMaxWidth +
-          displayedFieldsGapWidth +
-          overflowChipWidth;
+    return (
+      ROW_HORIZONTAL_PADDING_WIDTH +
+      labelIdentifierWidth +
+      displayedFieldCount * displayedFieldMaxWidth +
+      displayedFieldsGapWidth +
+      overflowChipWidth +
+      pinnedFieldWidth
+    );
+  };
 
-        expect(rowContentWidth).toBeLessThanOrEqual(rowWidth);
-      }
-    },
-  );
+  describe.each([true, false])('with isCompact %s', (isCompact) => {
+    it.each([240, 280, 331, 332, 342, 407, 408, 523, 524, 900, 1200])(
+      'never promises a %ipx row more width than it has',
+      (rowWidth) => {
+        for (const populatedFieldCount of [0, 1, 2, 3, 7, 20]) {
+          expect(
+            computeRowContentWidth({
+              rowWidth,
+              populatedFieldCount,
+              hasPinnedField: false,
+              isCompact,
+            }),
+          ).toBeLessThanOrEqual(rowWidth);
+        }
+      },
+    );
+
+    it.each([408, 424, 499, 500, 523, 524, 900, 1200])(
+      'never promises a %ipx row with a pinned field more width than it has',
+      (rowWidth) => {
+        for (const populatedFieldCount of [0, 1, 2, 3, 7, 20]) {
+          expect(
+            computeRowContentWidth({
+              rowWidth,
+              populatedFieldCount,
+              hasPinnedField: true,
+              isCompact,
+            }),
+          ).toBeLessThanOrEqual(rowWidth);
+        }
+      },
+    );
+  });
 });

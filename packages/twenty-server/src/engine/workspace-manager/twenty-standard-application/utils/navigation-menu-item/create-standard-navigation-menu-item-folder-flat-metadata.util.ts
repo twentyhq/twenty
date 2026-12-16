@@ -22,7 +22,7 @@ export const createStandardNavigationMenuItemFolderFlatMetadata = ({
 }: {
   parent?: Pick<FlatNavigationMenuItem, 'id' | 'universalIdentifier'>;
   universalIdentifier: string;
-  name: string;
+  name: string | null;
   icon?: string | null;
   color: string | null;
   position: number;
@@ -58,6 +58,8 @@ export const createStandardNavigationMenuItemFolderFlatMetadata = ({
   link: null,
   nativePageKey: null,
   builtInSectionKey: null,
+  visibleItemLimit: null,
+  conditionalAvailability: null,
   icon: icon ?? null,
   color,
   position,
@@ -138,6 +140,8 @@ export const createStandardNavigationMenuItemFolderItemFlatMetadata = ({
     link: null,
     nativePageKey: nativePageKey ?? null,
     builtInSectionKey: null,
+    visibleItemLimit: null,
+    conditionalAvailability: null,
     icon: null,
     color: isDefined(nativePageKey) ? null : 'gray',
     position,

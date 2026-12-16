@@ -5,7 +5,6 @@ import { format, parseISO } from 'date-fns';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { type CoreObjectDailyRunCount } from '@/object-core/types/CoreObjectDailyRunCount';
 import { GraphWidgetBarChart } from '@/page-layout/widgets/graph/graph-widget-bar-chart/components/GraphWidgetBarChart';
-import { WidgetComponentInstanceContext } from '@/page-layout/widgets/states/contexts/WidgetComponentInstanceContext';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledChart = styled.div`
@@ -35,25 +34,21 @@ export const CoreObjectRunsPerDayChart = ({
 
   return (
     <StyledChart>
-      <WidgetComponentInstanceContext.Provider
-        value={{ instanceId: chartInstanceId }}
-      >
-        <GraphWidgetBarChart
-          id={chartInstanceId}
-          data={data}
-          indexBy="day"
-          keys={['completed', 'failed', 'other']}
-          series={[
-            { key: 'completed', label: t`Completed`, color: 'green' },
-            { key: 'failed', label: t`Failed`, color: 'red' },
-            { key: 'other', label: t`Other`, color: 'gray' },
-          ]}
-          colorMode="automaticPalette"
-          groupMode="stacked"
-          showGrid
-          showLegend
-        />
-      </WidgetComponentInstanceContext.Provider>
+      <GraphWidgetBarChart
+        id={chartInstanceId}
+        data={data}
+        indexBy="day"
+        keys={['completed', 'failed', 'other']}
+        series={[
+          { key: 'completed', label: t`Completed`, color: 'green' },
+          { key: 'failed', label: t`Failed`, color: 'red' },
+          { key: 'other', label: t`Other`, color: 'gray' },
+        ]}
+        colorMode="automaticPalette"
+        groupMode="stacked"
+        showGrid
+        showLegend
+      />
     </StyledChart>
   );
 };

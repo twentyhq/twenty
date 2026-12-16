@@ -34,10 +34,12 @@ export const useLazyFindManyRecordsWithOffset = ({
 
   const apolloCoreClient = useApolloCoreClient();
 
-  const { findManyRecordsQuery } = useFindManyRecordsQuery({
-    objectNameSingular,
-    recordGqlFields,
-  });
+  const { findManyRecordsQuery, relationsWithArgumentsVariables } =
+    useFindManyRecordsQuery({
+      objectNameSingular,
+      recordGqlFields,
+      shouldIncludeTotalCount: false,
+    });
 
   const { handleFindManyRecordsError } = useHandleFindManyRecordsError({
     objectMetadataItem,
@@ -58,7 +60,6 @@ export const useLazyFindManyRecordsWithOffset = ({
         return {
           data: null,
           records: null,
-          totalCount: 0,
           error: undefined,
         };
       }
@@ -70,6 +71,7 @@ export const useLazyFindManyRecordsWithOffset = ({
             ...params,
             limit,
             offset,
+            ...relationsWithArgumentsVariables,
           },
         });
 
@@ -100,6 +102,7 @@ export const useLazyFindManyRecordsWithOffset = ({
       apolloCoreClient,
       findManyRecordsQuery,
       params,
+      relationsWithArgumentsVariables,
       objectMetadataItem.namePlural,
       handleFindManyRecordsError,
     ],

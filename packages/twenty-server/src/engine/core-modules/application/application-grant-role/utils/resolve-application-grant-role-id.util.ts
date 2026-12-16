@@ -1,16 +1,11 @@
-import { Logger } from '@nestjs/common';
-
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 
-const logger = new Logger('ResolveApplicationGrantRoleId');
-
 export const resolveApplicationGrantRoleId = ({
   flatApplication,
-  workspaceId,
   workspaceCustomApplicationId,
   flatRoleTargetByApplicationIdMaps,
 }: {
@@ -18,7 +13,6 @@ export const resolveApplicationGrantRoleId = ({
     FlatApplication,
     'id' | 'requestedRoleId' | 'sourceType'
   >;
-  workspaceId: string;
   workspaceCustomApplicationId: string;
   flatRoleTargetByApplicationIdMaps: Partial<
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
@@ -35,16 +29,5 @@ export const resolveApplicationGrantRoleId = ({
     return flatApplication.requestedRoleId;
   }
 
-  const grantRoleId =
-    flatRoleTargetByApplicationIdMaps[flatApplication.id]?.roleId;
-
-  if (isDefined(grantRoleId)) {
-    return grantRoleId;
-  }
-
-  logger.warn(
-    `Application ${flatApplication.id} has no grant role in workspace ${workspaceId}, it runs with its requested role`,
-  );
-
-  return flatApplication.requestedRoleId;
+  return flatRoleTargetByApplicationIdMaps[flatApplication.id]?.roleId;
 };

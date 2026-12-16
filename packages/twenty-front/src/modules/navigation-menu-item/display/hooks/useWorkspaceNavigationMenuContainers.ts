@@ -1,9 +1,11 @@
-import { type NavigationMenuItemType } from 'twenty-shared/types';
+import { NavigationMenuItemType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { getNavigationMenuContainersInDisplayOrder } from '@/navigation-menu-item/common/utils/getNavigationMenuContainersInDisplayOrder';
+import { useNavigationMenuBuiltInSectionAvailability } from '@/navigation-menu-item/display/hooks/useNavigationMenuBuiltInSectionAvailability';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const useWorkspaceNavigationMenuContainers = ({
   type,
@@ -12,18 +14,35 @@ export const useWorkspaceNavigationMenuContainers = ({
   type: NavigationMenuItemType.TAB | NavigationMenuItemType.SECTION;
   containerId: string | null;
 }) => {
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const { workspaceNavigationMenuItems } = useNavigationMenuItemsData();
+  const { isBuiltInSectionAvailable } =
+    useNavigationMenuBuiltInSectionAvailability();
+  const isLayoutCustomizationModeEnabled = useAtomStateValue(
+    isLayoutCustomizationModeEnabledState,
+  );
 
-  if (!isCustomizableSidebarEnabled) {
-    return [];
-  }
-
-  return getNavigationMenuContainersInDisplayOrder({
+  const containers = getNavigationMenuContainersInDisplayOrder({
     navigationMenuItems: workspaceNavigationMenuItems,
     type,
     containerId,
+  });
+
+  if (type !== NavigationMenuItemType.TAB || isLayoutCustomizationModeEnabled) {
+    return containers;
+  }
+
+  return containers.filter((tab) => {
+    const tabChildren = workspaceNavigationMenuItems.filter(
+      (item) => item.parentId === tab.id,
+    );
+
+    return (
+      tabChildren.length === 0 ||
+      tabChildren.some(
+        (child) =>
+          !isDefined(child.builtInSectionKey) ||
+          isBuiltInSectionAvailable(child.builtInSectionKey),
+      )
+    );
   });
 };

@@ -3,10 +3,10 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import { type ReactNode } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
-import { aiChatSelectedFilesFamilyState } from '@/ai-chat/composer/states/aiChatSelectedFilesFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { AppToaster } from '@/ui/feedback/toast/components/AppToaster';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -37,11 +37,16 @@ const putFile = jest.fn(
 global.fetch = putFile;
 
 const MetadataAndApolloMocksWrapper = getJestMetadataAndApolloMocksWrapper({
-  apolloMocks: [createFileUploadMock],
+  apolloMocks: [
+    createFileUploadMock,
+    createFileUploadMock,
+    createFileUploadMock,
+  ],
 });
 
 const DIRECT_MESSAGE_THREAD_ID = '20202020-0000-4000-8000-000000000001';
 const NEW_THREAD_ID = '20202020-0000-4000-8000-000000000002';
+const FAILED_UPLOAD_THREAD_ID = '20202020-0000-4000-8000-000000000003';
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
   <MetadataAndApolloMocksWrapper>
@@ -53,15 +58,15 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 describe('useAiChatFileUpload', () => {
-  it('uploads after leaving a DM and aborts files removed from the selection', async () => {
+  it('uploads in a DM and aborts files removed from the selection', async () => {
     const directMessageAtom = recordStoreFamilyState.atomFamily(
       DIRECT_MESSAGE_THREAD_ID,
     );
     const previousDirectMessage = jotaiStore.get(directMessageAtom);
     jotaiStore.set(directMessageAtom, {
       id: DIRECT_MESSAGE_THREAD_ID,
-      __typename: 'AgentChatThread',
-      conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+      __typename: 'InboxThread',
+      conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
     });
     const { result } = renderHook(() => useAiChatFileUpload(), {
       wrapper: Wrapper,
@@ -76,7 +81,7 @@ describe('useAiChatFileUpload', () => {
       act(() => {
         upload = result.current.uploadFiles({
           files: [file],
-          threadId: NEW_THREAD_ID,
+          threadId: DIRECT_MESSAGE_THREAD_ID,
         });
       });
 
@@ -84,8 +89,8 @@ describe('useAiChatFileUpload', () => {
 
       await act(async () => {
         jotaiStore.set(
-          aiChatSelectedFilesFamilyState.atomFamily({
-            threadId: NEW_THREAD_ID,
+          aiChatComposerLocalFilesFamilyState.atomFamily({
+            threadId: DIRECT_MESSAGE_THREAD_ID,
           }),
           [],
         );
@@ -97,5 +102,80 @@ describe('useAiChatFileUpload', () => {
     } finally {
       jotaiStore.set(directMessageAtom, previousDirectMessage);
     }
+  });
+
+  it('refuses a file over the size limit with a message and does not upload it', async () => {
+    putFile.mockClear();
+    const { result } = renderHook(() => useAiChatFileUpload(), {
+      wrapper: Wrapper,
+    });
+    const oversizedFile = new File(['big'], 'big.pdf');
+    Object.defineProperty(oversizedFile, 'size', {
+      value: 51 * 1024 * 1024,
+    });
+
+    let uploadedFiles: Awaited<ReturnType<typeof result.current.uploadFiles>> =
+      [];
+
+    await act(async () => {
+      uploadedFiles = await result.current.uploadFiles({
+        files: [oversizedFile],
+        threadId: NEW_THREAD_ID,
+      });
+    });
+
+    expect(uploadedFiles).toEqual([]);
+    expect(putFile).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText(
+        'Couldn\'t attach "big.pdf". Files must be 50.0 MB or smaller.',
+      ),
+    ).toBeInTheDocument();
+    expect(
+      jotaiStore.get(
+        aiChatComposerLocalFilesFamilyState.atomFamily({
+          threadId: NEW_THREAD_ID,
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('keeps a failed upload in the composer and retries it', async () => {
+    putFile.mockClear();
+    putFile.mockImplementationOnce(() =>
+      Promise.reject(new Error('Network error')),
+    );
+    const { result } = renderHook(() => useAiChatFileUpload(), {
+      wrapper: Wrapper,
+    });
+    const file = new File(['notes'], 'notes.pdf');
+    const localFilesAtom = aiChatComposerLocalFilesFamilyState.atomFamily({
+      threadId: FAILED_UPLOAD_THREAD_ID,
+    });
+
+    await act(async () => {
+      await result.current.uploadFiles({
+        files: [file],
+        threadId: FAILED_UPLOAD_THREAD_ID,
+      });
+    });
+
+    expect(jotaiStore.get(localFilesAtom)).toEqual([
+      expect.objectContaining({ file, status: 'failed' }),
+    ]);
+
+    act(() => {
+      result.current.retryUpload({ file, threadId: FAILED_UPLOAD_THREAD_ID });
+    });
+
+    expect(jotaiStore.get(localFilesAtom)).toEqual([
+      expect.objectContaining({ file, status: 'uploading' }),
+    ]);
+
+    await waitFor(() => expect(putFile).toHaveBeenCalledTimes(2));
+
+    act(() => {
+      jotaiStore.set(localFilesAtom, []);
+    });
   });
 });

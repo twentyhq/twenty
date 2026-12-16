@@ -1,3 +1,5 @@
+import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
+import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { useRefetchOnApplicationRegistrationChange } from '@/applications/hooks/useRefetchOnApplicationRegistrationChange';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsTabBar } from '@/settings/components/layout/SettingsTabBar';
@@ -54,7 +56,11 @@ export const SettingsApplicationRegistrationDetails = () => {
 
   const registration = data?.findOneApplicationRegistration;
 
-  if (loading || !isDefined(registration)) {
+  if (loading) {
+    return <SettingsSkeletonLoader />;
+  }
+
+  if (!isDefined(registration)) {
     return null;
   }
 
@@ -115,7 +121,7 @@ export const SettingsApplicationRegistrationDetails = () => {
           href: getSettingsPath(SettingsPath.General),
         },
         {
-          children: t`Developers`,
+          children: t(SETTINGS_DEVELOPERS_PAGE.label),
           href: getSettingsPath(
             SettingsPath.Developers,
             undefined,

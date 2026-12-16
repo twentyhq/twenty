@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import RadioGroupReference from '/snippets/ui/generated/input/radio-group.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يتولى `RadioGroup` تنسيق القيمة والتنقل باستخدام لوحة المفاتيح وإرسال النموذج لعناصره الفرعية [Radio](/ar/ui/primitives/input/radio).
 
 <StoryEmbed storyId="ui-input-radiogroup--display" title="مثال على RadioGroup" height={110} />
 
-## استخدام
+## استخدام {#usage}
 
-### الحالة غير المتحكَّم بها.
+### الحالة غير المتحكَّم بها. {#uncontrolled-state}
 
 استخدم `defaultValue` لتعيين وتيرة الفوترة الأولية. تمتلك المجموعة التغييرات اللاحقة.
 
@@ -37,7 +37,7 @@ export const BillingFrequency = () => (
 
 يحدّد `name` الخاص بالمجموعة القيمة المحددة عند إرسال النموذج. امنح المجموعة اسمًا متاحًا، بالإضافة إلى تسمية كل زر اختيار.
 
-### تخطيط أفقي
+### تخطيط أفقي {#horizontal-layout}
 
 تستخدم المجموعات عمودًا رأسيًا افتراضيًا. عيّن `orientation="horizontal"` لصف. تتحكم الخاصية في التخطيط المرئي عبر `data-orientation`؛ ولا تضبط `aria-orientation` أو تغيّر التنقل عبر لوحة المفاتيح. يحتفظ مفتاحا السهمين الأفقي والرأسي بسلوك Base UI الحالي، بما في ذلك التنقل من اليمين إلى اليسار عبر [DirectionProvider](/ar/ui/primitives/layout/direction-provider).
 
@@ -61,7 +61,7 @@ export const HorizontalBillingFrequency = () => (
 
 تظل الفجوة الافتراضية كما هي في أي من الاتجاهين.
 
-## البنية
+## البنية {#anatomy}
 
 ضع كل `Radio` أو `Radio.Root` داخل المجموعة واربطه بتسمية. استخدم `Radio.Indicator` لإنشاء مؤشر مخصص. `RadioGroup` و`Radio` تصديران منفصلان.
 
@@ -84,7 +84,7 @@ fieldset
 
 امنح المجموعة اسمًا خاصًا بها يمكن الوصول إليه باستخدام `aria-label` أو `aria-labelledby`. في الأمثلة أدناه، يربط `aria-labelledby` المجموعة بوسيلة الإيضاح. يحتاج كل زر اختيار أيضًا إلى اسمه الخاص. ضع خصائص التحديد على `RadioGroup` وقيم الخيارات على `Radio`.
 
-## الحالة المتحكم بها
+## الحالة المتحكم بها {#controlled-state}
 
 مرّر `value` وحدّثه باستخدام `onValueChange` لامتلاك وتيرة الفوترة نفسها في حالة React. الاختيار تابع للمجموعة، وليس لعناصر التحكّم الفردية من نوع radio.
 
@@ -121,7 +121,7 @@ export const BillingFrequency = () => {
 
 يتلقى `onValueChange` القيمة التالية وتفاصيل الحدث. يُستنتج نوع القيمة العام من الخصائص. استخدم `disabled` على المجموعة لتعطيل كل خيار، أو على زر اختيار فردي لتعطيل اختيار واحد. تتنقل مفاتيح الأسهم بين الخيارات المفعّلة وتحددها؛ وينقل المفتاح Tab التركيز خارج المجموعة. يدعم إصدار Base UI المثبّت مفاتيح الأسهم الأفقية والعمودية كليهما. تضيف RadioGroup الخاصية `orientation` للعرض المرئي فقط دون تغيير اتفاقية لوحة المفاتيح تلك.
 
-## تفاصيل التكامل الأصلي والأحداث
+## تفاصيل التكامل الأصلي والأحداث {#native-integration-and-event-details}
 
 يعرض `RadioGroup` عنصر div افتراضيًا. تستهدف الخصائص الأصلية و`ref` ذلك العنصر؛ بينما ينشئ `render` عنصرًا آخر ويغيّر هدف المرجع الفعلي. يستهدف `inputRef` حقل الإدخال المخفي الممثل لزر اختيار فرعي، باستخدام الخيار المفعّل المحدد أو خيار احتياطي مفعّل. تتضمن الأنواع العامة `RadioGroupProps` و`RadioGroupState` و`RadioGroupChangeEventReason` و`RadioGroupChangeEventDetails`.
 
@@ -133,7 +133,7 @@ export const BillingFrequency = () => {
 
 [عنصر التحكم المجزأ](/ar/ui/components/input/segmented-control) إعداد مسبق ملائم مُجمَّع من هذه المكونات الأساسية لاختيار حصري قصير. يستخدم دلالات زر الاختيار ويتطلب اسمًا متاحًا للمجموعة. علامات التبويب والتنقل بين لوحات علامات التبويب عنصرَا تحكم منفصلان.
 
-## الخصائص
+## الخصائص {#props}
 
 يُنشأ المرجع من أنواع المكونات العامة. تُقبل أيضًا السمات الأصلية، بما في ذلك الأسماء المتاحة ومعالجات الأحداث، على الأجزاء التي تعرض عناصر.
 

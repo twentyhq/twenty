@@ -11,16 +11,16 @@ import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/deco
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames } from 'src/database/commands/upgrade-version-command/2-42/utils/compute-twenty-standard-application-all-flat-entity-maps-with-legacy-agent-chat-names.util';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const AGENT_CHAT_THREAD_ATTACHMENT_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.attachment.fields.targetAgentChatThread.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.attachments.universalIdentifier,
+  STANDARD_OBJECTS.attachment.fields.targetInboxThread.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.attachments.universalIdentifier,
 ];
 
 const AGENT_CHAT_THREAD_ATTACHMENT_INDEX_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.attachment.indexes.agentChatThreadIdIndex
+  STANDARD_OBJECTS.attachment.indexes.inboxThreadIdIndex
     .universalIdentifier,
 ];
 
@@ -57,7 +57,7 @@ export class AddAgentChatThreadAttachmentTargetCommand extends ProvisionedWorksp
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {
@@ -87,11 +87,13 @@ export class AddAgentChatThreadAttachmentTargetCommand extends ProvisionedWorksp
         { workspaceId },
       );
     const { allFlatEntityMaps: standardAllFlatEntityMaps } =
-      computeTwentyStandardApplicationAllFlatEntityMaps({
-        now: new Date().toISOString(),
-        workspaceId,
-        twentyStandardApplicationId: twentyStandardFlatApplication.id,
-      });
+      computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames(
+        {
+          now: new Date().toISOString(),
+          workspaceId,
+          twentyStandardApplicationId: twentyStandardFlatApplication.id,
+        },
+      );
     const allFlatEntityOperationByMetadataName = {
       fieldMetadata: {
         flatEntityToCreate:

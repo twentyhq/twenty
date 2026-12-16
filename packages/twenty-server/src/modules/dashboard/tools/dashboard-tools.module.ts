@@ -1,33 +1,32 @@
-import { Global, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 
-import { PageLayoutToolsModule } from 'src/engine/metadata-modules/page-layout/tools/page-layout-tools.module';
-import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { RecordPositionModule } from 'src/engine/core-modules/record-position/record-position.module';
-import { DASHBOARD_TOOL_SERVICE_TOKEN } from 'src/engine/core-modules/tool-provider/constants/dashboard-tool-service.token';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutWidgetModule } from 'src/engine/metadata-modules/page-layout-widget/page-layout-widget.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
-import { DashboardToolWorkspaceService } from './services/dashboard-tool.workspace-service';
+import { PageLayoutToolsModule } from 'src/engine/metadata-modules/page-layout/tools/page-layout-tools.module';
+import { DashboardModule } from 'src/modules/dashboard/dashboard.module';
+import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-complete-dashboard.tool';
+import { DuplicateDashboardTool } from 'src/modules/dashboard/tools/duplicate-dashboard.tool';
+import { GetDashboardTool } from 'src/modules/dashboard/tools/get-dashboard.tool';
+import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.tool';
 
-@Global()
 @Module({
   imports: [
+    DashboardModule,
     PageLayoutToolsModule,
     PageLayoutModule,
     PageLayoutTabModule,
     PageLayoutWidgetModule,
     RecordPositionModule,
-    ApplicationModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
   ],
   providers: [
-    DashboardToolWorkspaceService,
-    {
-      provide: DASHBOARD_TOOL_SERVICE_TOKEN,
-      useExisting: DashboardToolWorkspaceService,
-    },
+    CreateCompleteDashboardTool,
+    DuplicateDashboardTool,
+    GetDashboardTool,
+    ListDashboardsTool,
   ],
-  exports: [DashboardToolWorkspaceService, DASHBOARD_TOOL_SERVICE_TOKEN],
 })
 export class DashboardToolsModule {}

@@ -5,7 +5,7 @@ description: Crie faturas automaticamente em ferramentas externas quando os neg�
 
 Envie automaticamente os dados do negócio para o seu sistema de faturação (Stripe, QuickBooks, Xero, etc.) quando uma oportunidade é ganha.
 
-## Estrutura do Fluxo de Trabalho
+## Estrutura do Fluxo de Trabalho {#workflow-structure}
 
 1. **Gatilho**: Registo é atualizado (Oportunidade)
 2. **Filtro**: Etapa = Closed Won
@@ -13,13 +13,13 @@ Envie automaticamente os dados do negócio para o seu sistema de faturação (St
 4. **Código** (opcional): Formatar o payload
 5. **Pedido HTTP**: Enviar para o sistema de faturação
 
-## Etapa 1: Configurar o Gatilho
+## Etapa 1: Configurar o Gatilho {#step-1-set-up-the-trigger}
 
 1. Crie um novo fluxo de trabalho
 2. Selecione o gatilho **Registo é atualizado**
 3. Escolha **Oportunidade** como o objeto
 
-## Etapa 2: Filtrar por Closed Won
+## Etapa 2: Filtrar por Closed Won {#step-2-filter-for-closed-won}
 
 Adicione uma ação de **Filtro** para só continuar quando o negócio for ganho:
 
@@ -33,7 +33,7 @@ Adicione uma ação de **Filtro** para só continuar quando o negócio for ganho
 O gatilho é acionado em qualquer atualização de Oportunidade. O Filtro garante que o fluxo de trabalho só continue quando a etapa mudar para Closed Won.
 </Tip>
 
-## Etapa 3: Obter detalhes da empresa
+## Etapa 3: Obter detalhes da empresa {#step-3-get-company-details}
 
 O registo de Oportunidade pode não incluir todos os campos da Empresa de que precisa para a fatura. Adicione uma ação de **Pesquisar Registo**:
 
@@ -44,7 +44,7 @@ O registo de Oportunidade pode não incluir todos os campos da Empresa de que pr
 
 Isto obtém o registo completo da Empresa com morada de faturação, NIF, etc.
 
-## Etapa 4: Formatar o Payload (Opcional)
+## Etapa 4: Formatar o Payload (Opcional) {#step-4-format-the-payload-optional}
 
 Se o seu sistema de faturação esperar um formato específico, adicione uma ação de **Código**:
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## Etapa 5: Enviar para o Sistema de Faturação
+## Etapa 5: Enviar para o Sistema de Faturação {#step-5-send-to-invoicing-system}
 
 Adicione uma ação de **Pedido HTTP**:
 
@@ -95,7 +95,7 @@ Adicione uma ação de **Pedido HTTP**:
 | **Cabeçalhos** | `Authorization: Bearer YOUR_API_KEY`                           |
 | **Corpo**      | `{{code.invoice}}` ou faça o mapeamento dos campos diretamente |
 
-### Exemplo: Fatura Stripe
+### Exemplo: Fatura Stripe {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### Exemplo: Fatura QuickBooks
+### Exemplo: Fatura QuickBooks {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## Resumo Completo do Fluxo de Trabalho
+## Resumo Completo do Fluxo de Trabalho {#complete-workflow-summary}
 
 | Etapa | Ação                        | Finalidade                                         |
 | ----- | --------------------------- | -------------------------------------------------- |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4     | Código                      | Formatar dados para a API de faturação             |
 | 5     | Requisição HTTP             | Criar fatura no sistema externo                    |
 
-## Dicas
+## Dicas {#tips}
 
 * **Armazene IDs externos**: Guarde o ID da fatura retornado pela API na Oportunidade usando uma ação de **Atualizar Registo**
 * **Tratamento de erros**: Adicione uma ramificação para enviar uma notificação se o pedido HTTP falhar
 * **Teste primeiro**: Use o modo sandbox/de teste do seu sistema de faturação antes de ir para produção
 
-## Relacionados
+## Relacionados {#related}
 
 * [Gerar um PDF a partir do Twenty](/pt/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — anexar PDFs gerados aos registros
 * [Gatilhos de Fluxo de Trabalho](/pt/user-guide/workflows/capabilities/workflow-triggers)

@@ -8,12 +8,12 @@ import {
   IconEdit,
   IconPaperclip,
   IconX,
-} from '@tabler/icons-react';
+  ClaudeMark,
+} from '@/icons';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';
 
-import { ClaudeMark } from '@/icons';
 import { streamedMarkdown } from './streamed-markdown';
 import { type ProductVisualSceneDefinition } from './product-visual-scenes';
 

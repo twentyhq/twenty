@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ListItemButtonReference from '/snippets/ui/generated/components/navigation/list-item-button.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `ListItemButton` لصفوف الإجراءات وأزرار الاختيار المستقلة. يجمع بين تخطيط [ListItem](/ar/ui/primitives/navigation/list-item) وزر أصلي، بما في ذلك التفعيل بمفتاحي Enter وSpace، والتركيز، وسلوك التعطيل. يكون افتراضيًا `type="button"`.
 
 <StoryEmbed storyId="ui-components-listitembutton--display" title="مثال ListItemButton" height={110} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { ListItemButton } from 'twenty-ui/components/navigation';
@@ -35,7 +35,7 @@ export const DuplicateAction = ({
 );
 ```
 
-## الإجراءات وحالة التعطيل
+## الإجراءات وحالة التعطيل {#actions-and-disabled-state}
 
 مرر `onClick` و`disabled` مباشرةً. تستخدم الأزرار المعطلة مظهر الصف المطابق، وتمنع التفعيل، وتبقى في ترتيب التنقل بعلامة التبويب.
 
@@ -67,7 +67,7 @@ export const DuplicateAction = ({
 
 اضبط `focusableWhenDisabled` لإبقاء زر معطل قابلاً للتركيز. يستخدم `aria-disabled` ويستمر في حظر التفعيل. تصل سمات الزر الأصلي وأحداثه وأنماطه وأسماء فئاته ومرجع `HTMLButtonElement` إلى الزر. تنتشر الأحداث بصورة طبيعية؛ ويوفر المستدعون أي سياسة لـ `stopPropagation()` أو `preventDefault()`.
 
-## الاختيار والمواضع المرئية
+## الاختيار والمواضع المرئية {#selection-and-visual-slots}
 
 يتحكم تطبيقك في الحالات المستقلة `active` و`selected` و`focused`. استخدم `active` للصف المفتوح أو الحالي. اقرن `selected` بالحالة المناسبة لإمكانية الوصول، مثل `aria-pressed` لزر التبديل. يبرز `focused` الصف دون نقل تركيز DOM. المؤشرات وتلميحات الاختصارات للزينة؛ يسجل تطبيقك الاختصارات ويتعامل مع التنقل.
 
@@ -95,7 +95,7 @@ export const ShowArchivedToggle = () => {
 
 استخدم `startIcon` و`endIcon` و`description` و`descriptionPlacement` للمحتوى الداعم. يحدد `color="danger"` إجراءً إتلافيًا. يتحكم `shortcutJoinLabel` في النص بين الاختصارات المتتالية، ويعرض `hasSubmenu` مؤشر قائمة فرعية.
 
-## محتوى داعم متعدد الأسطر
+## محتوى داعم متعدد الأسطر {#multiline-supporting-content}
 
 عيّن `descriptionPlacement="below"` للالتفاف بالنص الداعم أسفل التسمية. تحتفظ التسمية بسلوك اقتطاعها. مرر [Text](/ar/ui/primitives/typography/text) مع `truncate` أو `lineClamp` باعتباره `description` عندما تحتاج إلى معاينة أقصر. يحتفظ الموضعان `inline` و`end` بمظهرهما الحالي.
 
@@ -129,7 +129,7 @@ export const PlanningAction = ({
 
 يطبّق `active` خلفية الصف الحالي. عيّن `selectionAppearance="accent"` لتعبئة مميزة في الصفوف المحددة مع أي موضع للوصف؛ ويحافظ الإعداد الافتراضي على تنسيق التحديد الحالي المستند إلى المؤشر. يطبّق `focused` الخلفية المميزة المشتركة؛ ويتبع مخطط التركيز المرئي التركيز الفعلي للوحة المفاتيح. لا تضيف هذه الخصائص حالة قابلة للوصول ولا تنقل التركيز. يبقى سلوك التنشيط والتعطيل الأصلي للزر دون تغيير.
 
-## عناصر تحكم مستقلة
+## عناصر تحكم مستقلة {#independent-controls}
 
 أبقِ الأزرار المستقلة ومربعات الاختيار بجانب `ListItemButton` لكي يحتفظ كل منها بتركيزه وتنشيطه الخاصين. لا تضمّنها داخل فتحات المحتوى أو الأيقونة الخاصة به. لا يحتوي المكون على موضع `actions`. استخدم `ListItem` مع جذر `div` الافتراضي الخاص به لـ[صف يحتوي على عناصر تحكم مستقلة](/ar/ui/primitives/navigation/list-item#independent-controls)، ووفّر سلوك التعطيل وانتشار الأحداث لكل عنصر تحكم.
 
@@ -158,7 +158,7 @@ export const ContactActions = ({ onOpen, onDetails }: ContactActionsProps) => (
 
 استخدم `ListItem` للمحتوى السلبي أو الروابط أو المالكين الدلاليين المخصصين. استخدم أجزاء العناصر الموجودة في [Dropdown](/ar/ui/components/navigation/dropdown) و[Select](/ar/ui/primitives/input/select) ضمن مالكي النوافذ المنبثقة الخاصة بها، التي توفر الأدوار والتنقل باستخدام لوحة المفاتيح.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <ListItemButtonReference />
 

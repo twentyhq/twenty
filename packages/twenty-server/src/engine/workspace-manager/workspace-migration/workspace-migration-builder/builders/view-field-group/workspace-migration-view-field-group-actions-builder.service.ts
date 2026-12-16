@@ -44,7 +44,7 @@ export class WorkspaceMigrationViewFieldGroupActionsBuilderService extends Works
       action: {
         type: 'create',
         metadataName: 'viewFieldGroup',
-        flatEntity: args.flatEntityToValidate,
+        flatEntities: [args.flatEntityToValidate],
       },
     };
   }

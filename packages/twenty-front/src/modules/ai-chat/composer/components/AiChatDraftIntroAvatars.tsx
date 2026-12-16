@@ -1,0 +1,66 @@
+import { styled } from '@linaria/react';
+import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
+import { AvatarGroup } from 'twenty-ui/components/data-display';
+import { Avatar } from 'twenty-ui/primitives/data-display';
+import { themeCssVariables } from 'twenty-ui/theme';
+
+import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS } from '@/ai-chat/composer/constants/AiChatDraftIntroMaxListedParticipants';
+import { useAiChatDraftParticipants } from '@/ai-chat/composer/hooks/useAiChatDraftParticipants';
+import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
+import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
+
+const StyledParticipantAvatar = styled.span`
+  border-radius: ${themeCssVariables.border.radius.rounded};
+  box-shadow: 0 0 0 ${themeCssVariables.spacing['0.5']}
+    ${themeCssVariables.background.primary};
+  corner-shape: round;
+  display: flex;
+`;
+
+export const AiChatDraftIntroAvatars = () => {
+  const { isAssistantParticipant, workspaceMembers } =
+    useAiChatDraftParticipants();
+
+  const workspaceMemberAvatars = workspaceMembers.map((workspaceMember) => {
+    const name = getWorkspaceMemberNameOrEmail(workspaceMember);
+
+    return (
+      <AiChatMemberPresence
+        key={workspaceMember.id}
+        workspaceMemberId={workspaceMember.id}
+        size="lg"
+      >
+        <StyledParticipantAvatar>
+          <Avatar
+            name={name}
+            imageProps={{ alt: '' }}
+            colorSeed={workspaceMember.id}
+            src={getAbsoluteImageUrl(workspaceMember.avatarUrl)}
+            size="xxl"
+            shape="circle"
+          />
+        </StyledParticipantAvatar>
+      </AiChatMemberPresence>
+    );
+  });
+
+  const assistantAvatars = isAssistantParticipant
+    ? [
+        <StyledParticipantAvatar key="assistant">
+          <AiChatAssistantAvatar size={40} activity="idle" followsPointer />
+        </StyledParticipantAvatar>,
+      ]
+    : [];
+
+  return (
+    <AvatarGroup
+      avatars={[...assistantAvatars, ...workspaceMemberAvatars]}
+      maxVisible={AI_CHAT_DRAFT_INTRO_MAX_LISTED_PARTICIPANTS}
+      overlap="left"
+      overlapOffset={themeCssVariables.spacing[3]}
+      overflowShape="circle"
+      overflowSize="xxl"
+    />
+  );
+};

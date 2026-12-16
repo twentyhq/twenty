@@ -1,12 +1,22 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { z } from 'zod';
 
+import { objectReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/object-reference-schema.util';
 import { RELATION_TYPE_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/relation-type-description.constant';
-import { SELECT_OPTIONS_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/select-options-description.constant';
+import {
+  fieldMetadataDefaultValueInputSchema,
+  fieldMetadataFormulaInputSchema,
+  fieldMetadataOptionsInputSchema,
+  fieldMetadataSettingsInputSchema,
+} from 'src/engine/metadata-modules/field-metadata/tools/schemas/field-metadata-configuration-input.schema';
 
 const relationCreationPayloadSchema = z.object({
   type: z.nativeEnum(RelationType).describe(RELATION_TYPE_DESCRIPTION),
-  targetObjectMetadataId: z.string().uuid().describe('Target object ID'),
+  ...objectReferenceSchema({
+    prefix: 'target',
+    description: 'Object the relation points to',
+    example: 'company',
+  }),
   targetFieldLabel: z
     .string()
     .describe(
@@ -21,8 +31,11 @@ const relationCreationPayloadSchema = z.object({
 });
 
 export const createFieldMetadataInputSchema = z.object({
-  objectMetadataId: z.string().uuid().describe('Target object ID'),
-  type: z.nativeEnum(FieldMetadataType).describe('Field type'),
+  ...objectReferenceSchema({
+    description: 'Object to add the field to',
+    example: 'company',
+  }),
+  type: z.enum(FieldMetadataType).describe('Field type'),
   name: z.string().describe('Field name (camelCase)'),
   label: z.string().describe('Display label'),
   description: z.string().optional().describe('Description'),
@@ -34,9 +47,10 @@ export const createFieldMetadataInputSchema = z.object({
     ),
   isNullable: z.boolean().optional().describe('Nullable'),
   isUnique: z.boolean().optional().describe('Unique constraint'),
-  defaultValue: z.unknown().optional().describe('Default value'),
-  options: z.unknown().optional().describe(SELECT_OPTIONS_DESCRIPTION),
-  settings: z.unknown().optional().describe('Field settings'),
+  defaultValue: fieldMetadataDefaultValueInputSchema,
+  options: fieldMetadataOptionsInputSchema,
+  settings: fieldMetadataSettingsInputSchema,
+  formula: fieldMetadataFormulaInputSchema,
   isLabelSyncedWithName: z
     .boolean()
     .optional()
@@ -46,5 +60,12 @@ export const createFieldMetadataInputSchema = z.object({
     .optional()
     .describe(
       'Required when type is RELATION. Defines the relation direction and the inverse field created on the target object.',
+    ),
+  morphRelationsCreationPayload: z
+    .array(relationCreationPayloadSchema)
+    .min(1)
+    .optional()
+    .describe(
+      'Required when type is MORPH_RELATION: one entry per target object, all with the same type. Each target gets its own field, named after the field and the target (name "owner" to person and company gives ownerPerson and ownerCompany), and an inverse field on the target object.',
     ),
 });

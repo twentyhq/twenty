@@ -2,16 +2,17 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AiChatInitialLoadingIndicator } from '@/ai-chat/messages/components/AiChatInitialLoadingIndicator';
-import { aiChatErrorFamilyState } from '@/ai-chat/states/aiChatErrorFamilyState';
-import { aiChatIsStreamingFamilyState } from '@/ai-chat/states/aiChatIsStreamingFamilyState';
+import { AiChatThinkingPlaceholder } from '@/ai-chat/messages/components/AiChatThinkingPlaceholder';
+import { aiChatThreadReplyErrorFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyErrorFamilyState';
+import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { aiChatIsAssistantReplyPendingFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsAssistantReplyPendingFamilySelector';
+import { aiChatIsLastVisibleMessageFromAssistantFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatIsLastVisibleMessageFromAssistantFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const StyledPendingResponseWrapper = styled.div`
-  align-items: flex-start;
-  display: flex;
   width: 100%;
 `;
 
@@ -21,26 +22,43 @@ export const AiChatPendingResponseIndicator = () => {
     aiChatIsAssistantReplyPendingFamilySelector,
     threadId,
   );
-  const aiChatIsStreaming = useAtomFamilyStateValue(
-    aiChatIsStreamingFamilyState,
+  const aiChatThreadIsStreaming = useAtomFamilySelectorValue(
+    aiChatThreadIsStreamingFamilySelector,
     { threadId },
   );
-  const aiChatError = useAtomFamilyStateValue(aiChatErrorFamilyState, {
+  const isLastVisibleMessageFromAssistant = useAtomFamilySelectorValue(
+    aiChatIsLastVisibleMessageFromAssistantFamilySelector,
     threadId,
-  });
+  );
+  const aiChatThreadReplyError = useAtomFamilyStateValue(
+    aiChatThreadReplyErrorFamilyState,
+    {
+      threadId,
+    },
+  );
+
+  const isAiChatInboxEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
 
   const shouldRender =
     aiChatIsAssistantReplyPending &&
-    !aiChatIsStreaming &&
-    !isDefined(aiChatError);
+    !aiChatThreadIsStreaming &&
+    !isDefined(aiChatThreadReplyError);
 
   if (!shouldRender) {
     return null;
   }
 
+  const inboxPlaceholderVariant = isLastVisibleMessageFromAssistant
+    ? 'plain'
+    : 'authorHeader';
+
   return (
-    <StyledPendingResponseWrapper>
-      <AiChatInitialLoadingIndicator />
+    <StyledPendingResponseWrapper role="status">
+      <AiChatThinkingPlaceholder
+        variant={isAiChatInboxEnabled ? inboxPlaceholderVariant : 'loader'}
+      />
     </StyledPendingResponseWrapper>
   );
 };

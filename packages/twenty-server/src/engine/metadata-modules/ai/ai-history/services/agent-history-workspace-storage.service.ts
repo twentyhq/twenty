@@ -1,16 +1,22 @@
 import { AgentHistoryStorageException } from 'src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception';
-import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { isNonEmptyString } from '@sniptt/guards';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
+import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 
 export type AgentHistoryStorageContext = {
   manager: EntityManager;
-  table: (name: AgentHistoryObjectName) => string;
+  table: (
+    name:
+      | AgentHistoryObjectName
+      | 'inboxThreadTarget'
+      | 'inboxThreadParticipant'
+      | 'inboxMessageReaction',
+  ) => string;
 };
 
 @Injectable()

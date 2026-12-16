@@ -1,28 +1,36 @@
 import { useCallback } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 
-import { aiChatThreadRecordUpdateCountState } from '@/ai-chat/threads/states/aiChatThreadRecordUpdateCountState';
-import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { aiChatThreadAttentionInputUpdateCountState } from '@/ai-chat/threads/states/aiChatThreadAttentionInputUpdateCountState';
+import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
+import { isAiChatThreadAttentionInputUpdate } from '@/ai-chat/threads/utils/isAiChatThreadAttentionInputUpdate';
+import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { useStore } from 'jotai';
-
-type AiChatThreadUpdate = Partial<AiChatThreadRecord> & {
-  id: string;
-};
 
 export const useApplyAiChatThreadUpdate = () => {
   const store = useStore();
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
 
-  // A list page requested before this update must not overwrite it
   const applyAiChatThreadUpdate = useCallback(
     (update: AiChatThreadUpdate) => {
       upsertRecordsInStore({
-        partialRecords: [{ __typename: 'AgentChatThread', ...update }],
+        partialRecords: [
+          {
+            __typename: getObjectTypename(
+              StandardObjectNameSingular.InboxThread,
+            ),
+            ...update,
+          },
+        ],
       });
-      store.set(
-        aiChatThreadRecordUpdateCountState.atom,
-        (updateCount) => updateCount + 1,
-      );
+
+      if (isAiChatThreadAttentionInputUpdate(update)) {
+        store.set(
+          aiChatThreadAttentionInputUpdateCountState.atom,
+          (updateCount) => updateCount + 1,
+        );
+      }
     },
     [store, upsertRecordsInStore],
   );

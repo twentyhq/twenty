@@ -1,4 +1,10 @@
-import { BadRequestException, UseFilters, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  forwardRef,
+  Inject,
+  UseFilters,
+  UseGuards,
+} from '@nestjs/common';
 import { Args, Mutation, Parent, Query, ResolveField } from '@nestjs/graphql';
 import { InjectRepository } from '@nestjs/typeorm';
 
@@ -9,7 +15,6 @@ import { msg } from '@lingui/core/macro';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
-import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { In, Repository } from 'typeorm';
 
 import { SupportDriver } from 'src/engine/core-modules/twenty-config/interfaces/support.interface';
@@ -49,6 +54,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { assertWorkspaceMemberUpdateUsesNonCustomFieldsOnly } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-non-custom-fields.util';
 import { assertWorkspaceMemberUpdateValuesAreValid } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util';
+import { trimWorkspaceMemberName } from 'src/engine/core-modules/user/utils/trim-workspace-member-name.util';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthApiKey } from 'src/engine/decorators/auth/auth-api-key.decorator';
@@ -58,6 +64,8 @@ import { AuthImpersonationContext } from 'src/engine/decorators/auth/auth-impers
 import { canCredentialAutoLoginIntoWorkspaces } from 'src/engine/core-modules/auth/utils/can-credential-auto-login-into-workspaces.util';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { EmailVerificationExceptionFilter } from 'src/engine/core-modules/email-verification/email-verification-exception-filter.util';
+import { TwoFactorAuthenticationExceptionFilter } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication-exception.filter';
+import { TwoFactorAuthenticationService } from 'src/engine/core-modules/two-factor-authentication/two-factor-authentication.service';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthIsUserSession } from 'src/engine/decorators/auth/auth-is-user-session.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
@@ -73,15 +81,15 @@ import {
 } from 'src/engine/permissions/permissions.exception';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
-import { type UserWorkspacePermissions } from 'src/engine/permissions/types/user-workspace-permissions.type';
+import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { fromUserWorkspacePermissionsToUserWorkspacePermissionsDto } from 'src/engine/metadata-modules/role/utils/fromUserWorkspacePermissionsToUserWorkspacePermissionsDto';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { AccountsToReconnectKeys } from 'src/modules/connected-account/types/accounts-to-reconnect-key-value.type';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
+import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 
 const USER_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -92,6 +100,17 @@ const USER_ACCESS_POLICY: AccessPolicy = {
   },
   requiredPermissionFlags: [],
 };
+
+const USER_SESSION_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: true,
+    apiKey: false,
+    oauthClient: false,
+    application: false,
+  },
+  requiredPermissionFlags: [],
+};
+
 const getHMACKey = (email?: string, key?: string | null) => {
   if (!email || !key) {
     return null;
@@ -119,29 +138,10 @@ export class UserResolver {
     private readonly workspaceMemberTranspiler: WorkspaceMemberTranspiler,
     private readonly userWorkspaceService: UserWorkspaceService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly userWorkspacePermissionsReadService: UserWorkspacePermissionsReadService,
+    @Inject(forwardRef(() => TwoFactorAuthenticationService))
+    private readonly twoFactorAuthenticationService: TwoFactorAuthenticationService,
   ) {}
-
-  private async getUserWorkspacePermissions({
-    currentUserWorkspace,
-    workspace,
-  }: {
-    workspace: WorkspaceEntity;
-    currentUserWorkspace: UserWorkspaceEntity;
-  }): Promise<UserWorkspacePermissions> {
-    const workspaceIsPendingOrOngoingCreation = [
-      WorkspaceActivationStatus.PENDING_CREATION,
-      WorkspaceActivationStatus.ONGOING_CREATION,
-    ].includes(workspace.activationStatus);
-
-    if (workspaceIsPendingOrOngoingCreation) {
-      return this.settingPermissionsService.getDefaultUserWorkspacePermissions();
-    }
-
-    return await this.settingPermissionsService.getUserWorkspacePermissions({
-      userWorkspaceId: currentUserWorkspace.id,
-      workspaceId: workspace.id,
-    });
-  }
 
   @Query(() => UserEntity)
   @UseGuards(AccessPolicyGuard(USER_ACCESS_POLICY))
@@ -192,10 +192,12 @@ export class UserResolver {
 
     const userWorkspacePermissions =
       fromUserWorkspacePermissionsToUserWorkspacePermissionsDto(
-        await this.getUserWorkspacePermissions({
-          currentUserWorkspace,
-          workspace: refreshedWorkspace,
-        }),
+        await this.userWorkspacePermissionsReadService.findCurrentUserWorkspacePermissions(
+          {
+            workspace: refreshedWorkspace,
+            userWorkspaceId: currentUserWorkspace.id,
+          },
+        ),
       );
 
     const twoFactorAuthenticationMethodSummary = isUserSession
@@ -219,6 +221,7 @@ export class UserResolver {
   @ResolveField(() => GraphQLJSONObject, {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async userVars(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -235,7 +238,6 @@ export class UserResolver {
     const userVarAllowList: string[] = [
       OnboardingStepKeys.ONBOARDING_CONNECT_ACCOUNT_PENDING,
       OnboardingStepKeys.ONBOARDING_INVITE_TEAM_PENDING,
-      OnboardingStepKeys.ONBOARDING_BOOK_CALL_PENDING,
       AccountsToReconnectKeys.ACCOUNTS_TO_RECONNECT_INSUFFICIENT_PERMISSIONS,
       AccountsToReconnectKeys.ACCOUNTS_TO_RECONNECT_EMAIL_ALIASES,
     ];
@@ -250,6 +252,7 @@ export class UserResolver {
   @ResolveField(() => WorkspaceMemberDTO, {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async workspaceMember(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -297,6 +300,7 @@ export class UserResolver {
   @ResolveField(() => [WorkspaceMemberDTO], {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async workspaceMembers(
     @Parent() _user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -368,6 +372,7 @@ export class UserResolver {
   @ResolveField(() => [DeletedWorkspaceMemberDTO], {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async deletedWorkspaceMembers(
     @Parent() _user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -389,11 +394,13 @@ export class UserResolver {
   @ResolveField(() => Boolean, {
     name: 'hasPassword',
   })
+  @UseGuards(NoPermissionGuard)
   hasPassword(@Parent() user: UserEntity): boolean {
     return isDefined(user.passwordHash);
   }
 
   @ResolveField(() => Boolean)
+  @UseGuards(NoPermissionGuard)
   canAccessFullAdminPanel(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -411,6 +418,7 @@ export class UserResolver {
   }
 
   @ResolveField(() => Boolean)
+  @UseGuards(NoPermissionGuard)
   canImpersonate(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -430,14 +438,8 @@ export class UserResolver {
   @ResolveField(() => String, {
     nullable: true,
   })
-  supportUserHash(
-    @Parent() parent: UserEntity,
-    @AuthIsUserSession() isUserSession: boolean,
-  ): string | null {
-    if (!isUserSession) {
-      throw buildUserSessionRequiredError();
-    }
-
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
+  supportUserHash(@Parent() parent: UserEntity): string | null {
     if (
       this.twentyConfigService.get('SUPPORT_DRIVER') !== SupportDriver.FRONT
     ) {
@@ -489,58 +491,20 @@ export class UserResolver {
       );
     }
 
-    const authContext = buildSystemAuthContext(workspace.id);
-
-    const workspaceMemberToDelete =
-      await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-        const workspaceMemberRepository =
-          this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
-            'workspaceMember',
-          );
-
-        return workspaceMemberRepository.findOne({
-          where: {
-            id: workspaceMemberIdToDelete,
-          },
-        });
-      }, authContext);
-
-    if (!isDefined(workspaceMemberToDelete)) {
-      throw new BadRequestException(
-        'Workspace member to delete not found in workspace',
-      );
-    }
-
-    const workspaceMemberToDeleteIsAuthenticatedUser =
-      workspaceMemberToDelete.userId === userId;
-
-    // Removing oneself may delete the account, so only the person can do it, not an application.
-    if (workspaceMemberToDeleteIsAuthenticatedUser && !isUserSession) {
-      throw buildUserSessionRequiredError();
-    }
-
-    const canDeleteUserFromWorkspace =
-      workspaceMemberToDeleteIsAuthenticatedUser ||
-      (await this.settingPermissionsService.hasPermissionFlag({
+    const { removedUserWorkspace } =
+      await this.userService.removeWorkspaceMember({
+        workspaceId: workspace.id,
+        workspaceMemberId: workspaceMemberIdToDelete,
+        actingUserId: userId,
+        actingUserWorkspaceId: userWorkspaceId,
         authContext: workspaceAuthContextStorage.getStore(),
-        permissionFlag: PermissionFlagType.WORKSPACE_MEMBERS,
-      }));
+        // removing oneself may delete the account, so only the person can do it, not an application
+        selfRemoval: isUserSession
+          ? { isAllowed: true }
+          : { isAllowed: false, refusal: buildUserSessionRequiredError() },
+      });
 
-    if (!canDeleteUserFromWorkspace) {
-      throw new PermissionsException(
-        PermissionsExceptionMessage.PERMISSION_DENIED,
-        PermissionsExceptionCode.PERMISSION_DENIED,
-        {
-          userFriendlyMessage: msg`You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access.`,
-        },
-      );
-    }
-
-    return this.userService.deleteUserWorkspaceAndPotentiallyDeleteUser({
-      userId: workspaceMemberToDelete.userId,
-      workspaceId: workspace.id,
-      actingUserWorkspaceId: userWorkspaceId,
-    });
+    return removedUserWorkspace;
   }
 
   @Mutation(() => Boolean)
@@ -602,13 +566,13 @@ export class UserResolver {
       );
     }
 
-    assertWorkspaceMemberUpdateUsesNonCustomFieldsOnly({
-      update: input.update,
-    });
+    const update = isDefined(input.update.name)
+      ? { ...input.update, name: trimWorkspaceMemberName(input.update.name) }
+      : input.update;
 
-    assertWorkspaceMemberUpdateValuesAreValid({
-      update: input.update,
-    });
+    assertWorkspaceMemberUpdateUsesNonCustomFieldsOnly({ update });
+
+    assertWorkspaceMemberUpdateValuesAreValid({ update });
 
     const workspaceMemberRepository =
       await this.workspaceOrmManager.executeInWorkspaceContext(async () =>
@@ -633,7 +597,7 @@ export class UserResolver {
     const workspaceMemberUpdatePayload: Partial<WorkspaceMemberWorkspaceEntity> =
       {
         id: workspaceMember.id,
-        ...(input.update as Partial<WorkspaceMemberWorkspaceEntity>),
+        ...(update as Partial<WorkspaceMemberWorkspaceEntity>),
       };
 
     await this.workspaceOrmManager.executeInWorkspaceContext(() =>
@@ -668,6 +632,7 @@ export class UserResolver {
   @ResolveField(() => OnboardingStatus, {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async onboardingStatus(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -686,6 +651,7 @@ export class UserResolver {
   @ResolveField(() => OnboardingStatus, {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async previousOnboardingStatus(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -704,6 +670,7 @@ export class UserResolver {
   @ResolveField(() => Boolean, {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async isWorkspaceCreator(
     @Parent() user: UserEntity,
     @AuthWorkspace({ allowUndefined: true })
@@ -722,6 +689,7 @@ export class UserResolver {
   @ResolveField(() => WorkspaceEntity, {
     nullable: true,
   })
+  @UseGuards(NoPermissionGuard)
   async currentWorkspace(
     @AuthWorkspace({ allowUndefined: true })
     workspace: WorkspaceEntity | undefined,
@@ -738,14 +706,8 @@ export class UserResolver {
   @ResolveField(() => [UserWorkspaceEntity], {
     nullable: false,
   })
-  async workspaces(
-    @Parent() user: UserEntity,
-    @AuthIsUserSession() isUserSession: boolean,
-  ) {
-    if (!isUserSession) {
-      throw buildUserSessionRequiredError();
-    }
-
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
+  async workspaces(@Parent() user: UserEntity) {
     return user.userWorkspaces;
   }
 
@@ -754,30 +716,20 @@ export class UserResolver {
     name: 'userWorkspaces',
     nullable: false,
   })
-  async userWorkspacesField(
-    @Parent() user: UserEntity,
-    @AuthIsUserSession() isUserSession: boolean,
-  ) {
-    if (!isUserSession) {
-      throw buildUserSessionRequiredError();
-    }
-
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
+  async userWorkspacesField(@Parent() user: UserEntity) {
     return user.userWorkspaces;
   }
 
   @ResolveField(() => AvailableWorkspaces)
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
   async availableWorkspaces(
     @AuthUser() user: AuthContextUser,
     @AuthProvider() authProvider: AuthProviderEnum,
     @AuthWorkspace({ allowUndefined: true })
     workspace: WorkspaceEntity | undefined,
     @AuthAuthenticatedAt() authenticatedAt: Date | undefined,
-    @AuthIsUserSession() isUserSession: boolean,
   ): Promise<AvailableWorkspaces> {
-    if (!isUserSession) {
-      throw buildUserSessionRequiredError();
-    }
-
     return this.userWorkspaceService.setLoginTokenToAvailableWorkspacesWhenAuthProviderMatch(
       await this.userWorkspaceService.findAvailableWorkspacesByEmail(
         user.email,
@@ -801,7 +753,7 @@ export class UserResolver {
       authPrincipals: {
         userSession: {
           standard: true,
-          impersonated: { server: true, workspace: false },
+          impersonated: false,
           playground: false,
           workspaceAgnostic: false,
         },
@@ -812,9 +764,12 @@ export class UserResolver {
       requiredPermissionFlags: [PermissionFlagType.PROFILE_INFORMATION],
     }),
   )
-  @UseFilters(EmailVerificationExceptionFilter)
+  @UseFilters(
+    EmailVerificationExceptionFilter,
+    TwoFactorAuthenticationExceptionFilter,
+  )
   async updateUserEmail(
-    @Args() { newEmail, verifyEmailRedirectPath }: UpdateUserEmailInput,
+    @Args() { newEmail, verifyEmailRedirectPath, otp }: UpdateUserEmailInput,
     @AuthUser() user: AuthContextUser,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
@@ -826,6 +781,15 @@ export class UserResolver {
         PermissionsExceptionCode.PERMISSION_DENIED,
       );
     }
+
+    await this.twoFactorAuthenticationService.assertStepUpAuthenticationIfEnabledOrThrow(
+      {
+        userId: user.id,
+        workspaceId: workspace.id,
+        otp,
+        otpRequiredMessage: msg`Enter your two-factor authentication code to change your email.`,
+      },
+    );
 
     await this.userService.updateUserEmail({
       user,

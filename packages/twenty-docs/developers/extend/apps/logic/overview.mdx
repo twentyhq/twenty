@@ -8,6 +8,9 @@ import { CardTitle } from "/snippets/card-title.mdx"
 
 ## What the logic layer covers
 
+Start with [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
+to choose a trigger, decide what can run inline and plan for retries.
+
 A Twenty app's **logic layer** is the code that *runs* — server-side TypeScript handlers reacting to HTTP requests, cron schedules, and record changes; AI skills and agents that live inside the workspace; connections (OAuth or a custom sign-in flow) that let your functions act on a user's behalf in third-party services; and messaging channels that bring an external inbox into Twenty.
 
 ```text
@@ -76,6 +79,7 @@ A logic function picks one or more triggers — every entry below is a separate 
 | **HTTP route** | A request hits your `/s/<path>` endpoint | `httpRouteTriggerSettings` |
 | **Cron** | A CRON expression matches | `cronTriggerSettings` |
 | **Database event** | A workspace record is created, updated, or deleted | `eventTriggerSettings` with `on: 'recordEvent'` |
+| **App event** | Your app emits one of its [events](/developers/extend/apps/logic/events) | `eventTriggerSettings` with `on: 'appEvent'` |
 | **AI tool** | A Twenty AI feature decides to call your function | `toolTriggerSettings` |
 | **Workflow action** | A workflow step invokes your function | `workflowActionTriggerSettings` |
 

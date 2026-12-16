@@ -21,7 +21,7 @@ import { handleCoreObjectTableRowKeyDown } from '@/object-core/utils/handleCoreO
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { AnimatedPlaceholder } from '@/ui/feedback/empty-state/components/AnimatedPlaceholder/AnimatedPlaceholder';
 import { EmptyState } from '@/ui/feedback/empty-state/components/EmptyState';
-import { SkeletonLine } from '@/ui/feedback/skeleton/components/SkeletonLine';
+import { TableSkeletonRows } from '@/ui/layout/table/components/TableSkeletonRows';
 import { DateTimeDisplay } from '@/ui/field/display/components/DateTimeDisplay';
 import { Table } from '@/ui/layout/table/components/Table';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -30,6 +30,7 @@ import { TableHeaderText } from '@/ui/layout/table/components/TableHeaderText';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { getWorkflowRunStatusTagProps } from '@/workflow/workflow-diagram/utils/getWorkflowRunStatusTagProps';
 import { Tag } from 'twenty-ui/primitives/data-display';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { formatDuration } from '~/utils/format/formatDuration';
 
 type CoreWorkflowRunsTabProps = {
@@ -75,9 +76,10 @@ export const CoreWorkflowRunsTab = ({
     return (
       <Table>
         {header}
-        {Array.from({ length: 3 }, (_, index) => (
-          <SkeletonLine height={32} key={index} />
-        ))}
+        <TableSkeletonRows
+          gridTemplateColumns={CORE_WORKFLOW_RUNS_GRID_TEMPLATE_COLUMNS}
+          columnCount={5}
+        />
       </Table>
     );
   }
@@ -139,7 +141,9 @@ export const CoreWorkflowRunsTab = ({
                 role="button"
                 tabIndex={0}
               >
-                <TableCell overflow="hidden">{run.name}</TableCell>
+                <TableCell overflow="hidden">
+                  <OverflowingTextWithTooltip text={run.name} />
+                </TableCell>
                 <TableCell>
                   <Tag color={color}>{text}</Tag>
                 </TableCell>

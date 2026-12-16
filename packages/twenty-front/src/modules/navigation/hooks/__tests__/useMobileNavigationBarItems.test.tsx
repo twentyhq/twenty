@@ -1,26 +1,35 @@
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
+import { navigationDrawerActiveTabState } from '@/ui/navigation/states/navigationDrawerActiveTabState';
+import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
+import { currentNavigationMenuItemFolderIdFamilyState } from '@/navigation-menu-item/common/states/currentNavigationMenuItemFolderIdFamilyState';
+import { type NamedNavigationMenuItem } from '@/navigation-menu-item/common/types/NamedNavigationMenuItem';
 import { useWorkspaceNavigationMenuContainers } from '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers';
 import { useMobileNavigationBarItems } from '@/navigation/hooks/useMobileNavigationBarItems';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { NavigationMenuItemType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat');
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag');
+jest.mock('@/workspace/hooks/useIsFeatureEnabled');
 jest.mock(
   '@/navigation-menu-item/display/hooks/useWorkspaceNavigationMenuContainers',
 );
 
 jest.mock(
-  '@/navigation-menu-item/display/hooks/useNavigationMenuTabIdsWithUnreadChats',
+  '@/navigation-menu-item/display/hooks/useNavigationMenuChatAttention',
   () => ({
-    useNavigationMenuTabIdsWithUnreadChats: () => ({
-      tabIdsWithUnreadChats: new Set(['sales-tab']),
-      unreadOpenThreadCount: 1,
+    useNavigationMenuChatAttention: () => ({
+      getTabChatAttentionLevel: (tabId: string | null) =>
+        tabId === null || tabId === 'sales-tab' ? 'RED' : 'NONE',
     }),
   }),
 );
@@ -40,6 +49,17 @@ jest.mock('@/side-panel/hooks/useOpenRecordsSearchPageInSidePanel', () => ({
 jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
   useSidePanelMenu: () => ({ closeSidePanelMenu: jest.fn() }),
 }));
+
+const SALES_TAB: NamedNavigationMenuItem = {
+  id: 'sales-tab',
+  type: NavigationMenuItemType.TAB,
+  name: 'Sales',
+  icon: null,
+  position: 0,
+  isActive: true,
+  createdAt: '2026-01-01',
+  updatedAt: '2026-01-01',
+};
 
 const mockSwitchToNewChat = jest.fn();
 
@@ -71,6 +91,14 @@ const renderMobileNavigationBarItems = (
   return { result, store };
 };
 
+const enableFeatureFlags = (enabledFeatureFlags: FeatureFlagKey[]) =>
+  jest
+    .mocked(useIsFeatureEnabled)
+    .mockImplementation(
+      (featureFlag) =>
+        isDefined(featureFlag) && enabledFeatureFlags.includes(featureFlag),
+    );
+
 const tapItem = (
   result: { current: { items: { name: string; onClick: () => void }[] } },
   name: string,
@@ -82,9 +110,10 @@ describe('useMobileNavigationBarItems', () => {
     localStorage.clear();
 
     jest.mocked(useHasPermissionFlag).mockReturnValue(true);
+    jest.mocked(useIsFeatureEnabled).mockReturnValue(false);
     jest.mocked(useWorkspaceNavigationMenuContainers).mockReturnValue([]);
     jest.mocked(useSwitchToNewAiChat).mockReturnValue({
-      switchToNewChat: mockSwitchToNewChat,
+      switchToNewAiChat: mockSwitchToNewChat,
     });
   });
 
@@ -99,13 +128,9 @@ describe('useMobileNavigationBarItems', () => {
   });
 
   it('offers each sidebar tab after home and opens home on it', () => {
-    jest.mocked(useWorkspaceNavigationMenuContainers).mockReturnValue([
-      {
-        id: 'sales-tab',
-        name: 'Sales',
-        icon: null,
-      },
-    ] as ReturnType<typeof useWorkspaceNavigationMenuContainers>);
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([SALES_TAB]);
 
     const { result } = renderMobileNavigationBarItems('/objects/people');
 
@@ -118,8 +143,8 @@ describe('useMobileNavigationBarItems', () => {
     expect(
       result.current.items.find(({ name }) => name === 'tab-sales-tab'),
     ).toMatchObject({
-      label: 'Sales, 1 unread',
-      isUnread: true,
+      label: 'Sales, needs your attention',
+      attentionLevel: 'RED',
       hasDividerAfter: true,
     });
 
@@ -127,6 +152,69 @@ describe('useMobileNavigationBarItems', () => {
 
     expect(result.current.location.pathname).toBe('/home');
     expect(result.current.activeItemName).toBe('tab-sales-tab');
+  });
+
+  it('drops the attention from Home on the home page only', () => {
+    const getHomeItem = (pathname: string) =>
+      renderMobileNavigationBarItems(pathname).result.current.items.find(
+        ({ name }) => name === 'home',
+      );
+
+    expect(getHomeItem('/home')).toMatchObject({
+      label: 'Home',
+      attentionLevel: 'NONE',
+    });
+    expect(getHomeItem('/objects/people')).toMatchObject({
+      label: 'Home, needs your attention',
+      attentionLevel: 'RED',
+    });
+  });
+
+  it('drops the attention from the sidebar tab that is open', () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([SALES_TAB]);
+
+    const { result } = renderMobileNavigationBarItems('/objects/people');
+
+    act(() => tapItem(result, 'tab-sales-tab'));
+
+    expect(
+      result.current.items.find(({ name }) => name === 'tab-sales-tab'),
+    ).toMatchObject({ label: 'Sales', attentionLevel: 'NONE' });
+  });
+
+  it('labels an unnamed sidebar tab "Tab"', () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([{ ...SALES_TAB, id: 'unnamed-tab', name: '' }]);
+
+    const { result } = renderMobileNavigationBarItems('/objects/people');
+
+    expect(
+      result.current.items.find(({ name }) => name === 'tab-unnamed-tab'),
+    ).toMatchObject({ label: 'Tab' });
+  });
+
+  it('drops the new chat without adding an inbox when the inbox is enabled', () => {
+    enableFeatureFlags([FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]);
+
+    const { result } = renderMobileNavigationBarItems('/objects/people');
+
+    expect(result.current.items.map(({ name }) => name)).toEqual([
+      'home',
+      'search',
+    ]);
+  });
+
+  it('keeps the inbox active while a thread is open', () => {
+    enableFeatureFlags([FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]);
+
+    const { result } = renderMobileNavigationBarItems(
+      '/inbox/7d2f4a6e-3c1b-4e8a-9f0d-2b5c6a7e8f91',
+    );
+
+    expect(result.current.activeItemName).toBe('inbox');
   });
 
   it('drops the new chat when the workspace has no AI permission', () => {
@@ -182,5 +270,58 @@ describe('useMobileNavigationBarItems', () => {
     act(() => result.current.navigate(-1));
 
     expect(result.current.location.pathname).toBe('/objects/people');
+  });
+
+  it('keeps each tab on the folder it had open', () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([SALES_TAB]);
+
+    const { result, store } = renderMobileNavigationBarItems('/objects/people');
+    const salesFolderIdAtom =
+      currentNavigationMenuItemFolderIdFamilyState.atomFamily('sales-tab');
+    const homeFolderIdAtom =
+      currentNavigationMenuItemFolderIdFamilyState.atomFamily('home');
+
+    act(() => tapItem(result, 'tab-sales-tab'));
+    act(() => store.set(salesFolderIdAtom, 'deals'));
+
+    act(() => tapItem(result, 'home'));
+    expect(store.get(homeFolderIdAtom)).toBeNull();
+
+    act(() => tapItem(result, 'tab-sales-tab'));
+    expect(store.get(salesFolderIdAtom)).toBe('deals');
+
+    act(() => tapItem(result, 'tab-sales-tab'));
+    expect(store.get(salesFolderIdAtom)).toBeNull();
+  });
+
+  it('keeps each open folder on its own tab when leaving the AI drawer', () => {
+    jest
+      .mocked(useWorkspaceNavigationMenuContainers)
+      .mockReturnValue([SALES_TAB]);
+
+    const { result, store } = renderMobileNavigationBarItems('/objects/people');
+    const salesFolderIdAtom =
+      currentNavigationMenuItemFolderIdFamilyState.atomFamily('sales-tab');
+    const homeFolderIdAtom =
+      currentNavigationMenuItemFolderIdFamilyState.atomFamily('home');
+
+    act(() => tapItem(result, 'home'));
+    act(() => store.set(homeFolderIdAtom, 'home-folder'));
+    act(() => tapItem(result, 'tab-sales-tab'));
+    act(() => store.set(salesFolderIdAtom, 'deals'));
+    act(() =>
+      store.set(
+        navigationDrawerActiveTabState.atom,
+        NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY,
+      ),
+    );
+
+    act(() => tapItem(result, 'home'));
+    expect(store.get(homeFolderIdAtom)).toBe('home-folder');
+
+    act(() => tapItem(result, 'tab-sales-tab'));
+    expect(store.get(salesFolderIdAtom)).toBe('deals');
   });
 });

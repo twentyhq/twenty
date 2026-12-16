@@ -4,13 +4,13 @@ import { type AllStandardObjectFieldName } from 'src/engine/workspace-manager/tw
 import { type AllStandardObjectName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-name.type';
 
 export const SEARCH_FIELDS_BY_STANDARD_OBJECT_NAME = {
-  agentChatThread: [],
-  agentChatThreadTarget: [],
-  agentChatThreadParticipant: [],
+  inboxThread: [],
+  inboxThreadTarget: [],
+  inboxThreadParticipant: [],
   agentTurn: [],
-  agentMessage: [],
-  agentMessagePart: [],
-  agentMessageReaction: [],
+  inboxMessage: [],
+  inboxMessagePart: [],
+  inboxMessageReaction: [],
   attachment: [{ name: 'name', type: FieldMetadataType.TEXT }],
   blocklist: [{ name: 'handle', type: FieldMetadataType.TEXT }],
   calendarChannelEventAssociation: [
@@ -19,6 +19,9 @@ export const SEARCH_FIELDS_BY_STANDARD_OBJECT_NAME = {
   calendarEvent: [{ name: 'title', type: FieldMetadataType.TEXT }],
   calendarEventTarget: [{ name: 'id', type: FieldMetadataType.UUID }],
   calendarEventParticipant: [{ name: 'handle', type: FieldMetadataType.TEXT }],
+  call: [{ name: 'title', type: FieldMetadataType.TEXT }],
+  callParticipant: [{ name: 'handle', type: FieldMetadataType.TEXT }],
+  callTarget: [{ name: 'id', type: FieldMetadataType.UUID }],
   callRecording: [{ name: 'title', type: FieldMetadataType.TEXT }],
   campaignDelivery: [],
   company: [

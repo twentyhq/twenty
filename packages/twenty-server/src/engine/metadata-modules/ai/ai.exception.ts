@@ -1,6 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { AGENT_CHAT_ASSISTANT_NAME } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_NAME } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { CustomException } from 'src/utils/custom-exception';
@@ -19,7 +19,6 @@ export enum AiExceptionCode {
   INVALID_CHAT_THREAD_SNOOZE_TIME = 'INVALID_CHAT_THREAD_SNOOZE_TIME',
   INVALID_CHAT_MESSAGE_REACTION_EMOJI = 'INVALID_CHAT_MESSAGE_REACTION_EMOJI',
   CHAT_THREAD_ASSIGNEE_CANNOT_REPLY = 'CHAT_THREAD_ASSIGNEE_CANNOT_REPLY',
-  CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE = 'CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE',
   CHAT_THREAD_NOT_IN_CHANNEL = 'CHAT_THREAD_NOT_IN_CHANNEL',
   CHAT_THREAD_CANNOT_LEAVE_CHANNEL = 'CHAT_THREAD_CANNOT_LEAVE_CHANNEL',
   CHAT_CHANNEL_NOT_FOUND = 'CHAT_CHANNEL_NOT_FOUND',
@@ -28,6 +27,7 @@ export enum AiExceptionCode {
   CHAT_CHANNEL_NOT_EMPTY = 'CHAT_CHANNEL_NOT_EMPTY',
   CHAT_CHANNEL_BUSY = 'CHAT_CHANNEL_BUSY',
   CHAT_CHANNEL_IS_STANDARD = 'CHAT_CHANNEL_IS_STANDARD',
+  CHAT_CHANNEL_IS_FROM_APPLICATION = 'CHAT_CHANNEL_IS_FROM_APPLICATION',
   INVALID_CHAT_CHANNEL_NAME = 'INVALID_CHAT_CHANNEL_NAME',
   INVALID_CHAT_CHANNEL_ROLE = 'INVALID_CHAT_CHANNEL_ROLE',
   INVALID_CHAT_CHANNEL_DESTINATION = 'INVALID_CHAT_CHANNEL_DESTINATION',
@@ -42,7 +42,6 @@ export enum AiExceptionCode {
   RUN_AS_WORKSPACE_MEMBER_NOT_ALLOWED = 'RUN_AS_WORKSPACE_MEMBER_NOT_ALLOWED',
   RUN_AS_WORKSPACE_MEMBER_NOT_FOUND = 'RUN_AS_WORKSPACE_MEMBER_NOT_FOUND',
   RUN_AGENT_NOT_ALLOWED = 'RUN_AGENT_NOT_ALLOWED',
-  AGENT_PRIVACY_CHANGE_NOT_ALLOWED = 'AGENT_PRIVACY_CHANGE_NOT_ALLOWED',
   NO_FAILED_TURN_TO_RETRY = 'NO_FAILED_TURN_TO_RETRY',
   STREAM_INTERRUPTED = 'STREAM_INTERRUPTED',
   EVALUATION_MODEL_NOT_FOUND = 'EVALUATION_MODEL_NOT_FOUND',
@@ -82,8 +81,6 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`React with an emoji.`;
     case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_REPLY:
       return msg`This member can't reply in this chat, so it can't be assigned to them.`;
-    case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE:
-      return msg`Unassign yourself before unsubscribing from this chat.`;
     case AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL:
       return msg`This chat is not in a channel.`;
     case AiExceptionCode.CHAT_THREAD_CANNOT_LEAVE_CHANNEL:
@@ -100,6 +97,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`This channel is being changed. Try again in a moment.`;
     case AiExceptionCode.CHAT_CHANNEL_IS_STANDARD:
       return msg`Standard channels cannot be deleted.`;
+    case AiExceptionCode.CHAT_CHANNEL_IS_FROM_APPLICATION:
+      return msg`This channel comes with an app. Remove it from the app, or uninstall the app, to delete it.`;
     case AiExceptionCode.INVALID_CHAT_CHANNEL_NAME:
       return msg`A channel needs a name.`;
     case AiExceptionCode.INVALID_CHAT_CHANNEL_ROLE:
@@ -128,8 +127,6 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`Workspace member not found.`;
     case AiExceptionCode.RUN_AGENT_NOT_ALLOWED:
       return msg`This action is not available for your request.`;
-    case AiExceptionCode.AGENT_PRIVACY_CHANGE_NOT_ALLOWED:
-      return msg`Only the member who owns an agent can change who sees it.`;
     case AiExceptionCode.NO_FAILED_TURN_TO_RETRY:
       return msg`There is no failed message to retry.`;
     case AiExceptionCode.STREAM_INTERRUPTED:
@@ -145,7 +142,7 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
     case AiExceptionCode.THREAD_AWAITING_ANSWER:
       return msg`This conversation is waiting on an earlier request. Send your message once it is answered or done.`;
     case AiExceptionCode.CHAT_RECIPIENTS_CANNOT_REPLY:
-      return msg`None of the people you picked can reply in this chat. Add ${AGENT_CHAT_ASSISTANT_NAME} or someone who can reply.`;
+      return msg`None of the people you picked can reply in this chat. Add ${INBOX_ASSISTANT_NAME} or someone who can reply.`;
     case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
       return msg`No AI model meets this workspace's privacy settings.`;
     default:

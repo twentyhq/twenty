@@ -24,6 +24,7 @@ import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/c
 import { WorkflowVersionStepGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-step-graphql-api-exception.filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
@@ -47,23 +48,9 @@ import { canUpdateWorkflowRunStep } from 'src/modules/workflow/workflow-runner/u
 import { WorkflowRunWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run.workspace-service';
 import { WorkflowRunnerWorkspaceService } from 'src/modules/workflow/workflow-runner/workspace-services/workflow-runner.workspace-service';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { WORKFLOW_VERSION_STEP_ACCESS_POLICY } from 'src/engine/core-modules/workflow/constants/workflow-version-step-access-policy.constant';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
-
-const WORKFLOW_VERSION_STEP_ACCESS_POLICY: AccessPolicy = {
-  authPrincipals: {
-    userSession: {
-      standard: true,
-      impersonated: true,
-      playground: true,
-      workspaceAgnostic: false,
-    },
-    apiKey: false,
-    oauthClient: { withUser: true, withoutUser: false },
-    application: { withUser: true, withoutUser: false },
-  },
-  requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
-};
 
 const WORKFLOW_MCP_TOOL_STEP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -116,6 +103,7 @@ export class WorkflowVersionStepResolver {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly codeStepRunnerService: CodeStepRunnerService,
     private readonly mcpToolStepTestService: McpToolStepTestService,
+    private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
   ) {}
 
   // Related to https://github.com/twentyhq/private-issues/issues/478
@@ -130,7 +118,7 @@ export class WorkflowVersionStepResolver {
       workspaceId,
     });
 
-    if (!account) {
+    if (!account || isDefined(account.archivedAt)) {
       return null;
     }
 
@@ -259,7 +247,6 @@ export class WorkflowVersionStepResolver {
   ): Promise<TestMcpToolStepDTO> {
     const { flatApplication } = await this.findWorkflowFlatApplicationOrThrow({
       workspace,
-      userWorkspaceId,
       workflowVersionId,
     });
 
@@ -278,13 +265,11 @@ export class WorkflowVersionStepResolver {
   @UseGuards(AccessPolicyGuard(WORKFLOW_CODE_STEP_ACCESS_POLICY))
   async workflowCodeStepAvailablePackages(
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @Args('workflowVersionId', { type: () => UUIDScalarType })
     workflowVersionId: string,
   ): Promise<Record<string, string>> {
     const { flatApplication } = await this.findWorkflowApplicationOrThrow({
       workspace,
-      userWorkspaceId,
       workflowVersionId,
     });
 
@@ -303,7 +288,6 @@ export class WorkflowVersionStepResolver {
     const { flatApplication, workflowId } =
       await this.findWorkflowApplicationOrThrow({
         workspace,
-        userWorkspaceId,
         workflowVersionId,
       });
 
@@ -321,17 +305,18 @@ export class WorkflowVersionStepResolver {
 
   private async findWorkflowFlatApplicationOrThrow({
     workspace: { id: workspaceId },
-    userWorkspaceId,
     workflowVersionId,
   }: {
     workspace: Pick<WorkspaceEntity, 'id'>;
-    userWorkspaceId: string;
     workflowVersionId: string;
   }): Promise<{ flatApplication: FlatApplication; workflowId: string }> {
+    await this.coreWorkflowAccessService.assertCoreWorkflowVersionsAreAccessibleOrThrow(
+      { workspaceId, coreWorkflowVersionIds: [workflowVersionId] },
+    );
+
     const coreWorkflowVersion =
       await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId({
         workspaceId,
-        userWorkspaceId,
         callerApplication: undefined,
         coreWorkflowVersionId: workflowVersionId,
       });
@@ -374,17 +359,14 @@ export class WorkflowVersionStepResolver {
 
   private async findWorkflowApplicationOrThrow({
     workspace,
-    userWorkspaceId,
     workflowVersionId,
   }: {
     workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
-    userWorkspaceId: string;
     workflowVersionId: string;
   }): Promise<{ flatApplication: FlatApplication; workflowId: string }> {
     const { flatApplication, workflowId } =
       await this.findWorkflowFlatApplicationOrThrow({
         workspace,
-        userWorkspaceId,
         workflowVersionId,
       });
 
@@ -404,7 +386,7 @@ export class WorkflowVersionStepResolver {
   ): Promise<void> {
     if (
       !(await this.workflowRunWorkspaceService.isWorkflowRunReadableByRequester(
-        workflowRunId,
+        { workflowRunId },
       ))
     ) {
       throw new WorkflowVersionStepException(

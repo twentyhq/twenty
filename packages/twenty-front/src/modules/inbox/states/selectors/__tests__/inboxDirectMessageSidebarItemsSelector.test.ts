@@ -1,5 +1,5 @@
 import { createStore } from 'jotai';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
@@ -22,11 +22,11 @@ const buildThread = ({
 }: {
   id: string;
   lastActivityAt: string;
-  conversationType: AgentChatThreadConversationType;
+  conversationType: InboxThreadConversationType;
   peerWorkspaceMemberId?: string | null;
   deletedAt?: string | null;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
   conversationType,
@@ -63,25 +63,25 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
       buildThread({
         id: 'older-dm',
         lastActivityAt: '2026-11-01T10:00:00.000Z',
-        conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
         peerWorkspaceMemberId: PEER_MEMBER_ID,
       }),
       buildThread({
         id: 'chat',
         lastActivityAt: '2026-11-03T10:00:00.000Z',
-        conversationType: AgentChatThreadConversationType.STANDARD,
+        conversationType: InboxThreadConversationType.STANDARD,
       }),
       buildThread({
         id: 'deleted-dm',
         lastActivityAt: '2026-11-04T10:00:00.000Z',
-        conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
         peerWorkspaceMemberId: PEER_MEMBER_ID,
         deletedAt: '2026-11-05T10:00:00.000Z',
       }),
       buildThread({
         id: 'former-member-dm',
         lastActivityAt: '2026-11-02T10:00:00.000Z',
-        conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
         peerWorkspaceMemberId: FORMER_MEMBER_ID,
       }),
     ]);
@@ -94,7 +94,6 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
           workspaceMemberId: PEER_MEMBER_ID,
           name: 'Alice Example',
           avatarUrl: mockedWorkspaceMemberData.avatarUrl,
-          email: 'alice@example.com',
         },
         isUnread: false,
       },
@@ -106,22 +105,25 @@ describe('inboxDirectMessageSidebarItemsSelector', () => {
       buildThread({
         id: 'unread-dm',
         lastActivityAt: '2026-11-02T10:00:00.000Z',
-        conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
         peerWorkspaceMemberId: PEER_MEMBER_ID,
       }),
     ]);
     store.set(aiChatThreadParticipantsState.atom, {
-      'unread-dm': {
-        __typename: 'AgentChatThreadParticipant' as const,
-        id: 'participant',
-        threadId: 'unread-dm',
-        lastReadAt: '2026-11-01T10:00:00.000Z',
-        archivedAt: null,
-        snoozedUntil: null,
-        isSubscribed: true,
-        lastMentionedAt: null,
-        mentionsResolvedAt: null,
-        updatedAt: '2026-11-01T10:00:00.000Z',
+      isLoaded: true,
+      rowsByThreadId: {
+        'unread-dm': {
+          __typename: 'AgentChatThreadParticipant' as const,
+          id: 'participant',
+          threadId: 'unread-dm',
+          lastReadAt: '2026-11-01T10:00:00.000Z',
+          archivedAt: null,
+          snoozedUntil: null,
+          isSubscribed: true,
+          lastMentionedAt: null,
+          mentionsResolvedAt: null,
+          updatedAt: '2026-11-01T10:00:00.000Z',
+        },
       },
     });
 

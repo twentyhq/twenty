@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import ListItemReference from '/snippets/ui/generated/navigation/list-item.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `ListItem` oferă aspectul vizual partajat de rândurile din liste și meniuri. În mod implicit, redă un `div` pentru conținut pasiv. Utilizați [ListItemButton](/ro/ui/components/navigation/list-item-button) pentru rândurile de acțiuni obișnuite. Compuneți `ListItem` cu o ancoră pentru navigare sau cu un proprietar semantic personalizat atunci când este necesar. Folosește [Dropdown](/ro/ui/components/navigation/dropdown) sau [Select](/ro/ui/primitives/input/select) atunci când ai nevoie de un popup complet sau de un container de selecție.
 
 <StoryEmbed storyId="ui-navigation-listitem--display" title="Exemplu ListItem" height={100} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { IconBell } from 'twenty-ui/icon';
@@ -26,7 +26,7 @@ export const NotificationRow = () => (
 );
 ```
 
-## Anatomie
+## Anatomie {#anatomy}
 
 `ListItem` expune sloturi de conținut prin proprietăți. Aceste sloturi aranjează conținutul într-un singur rând; nu sunt componente exportate separat.
 
@@ -49,7 +49,7 @@ ListItem
 
 Rândul furnizează aspectul. `render` acceptă un element sau un callback care primește proprietăți native și stare vizuală. Distribuiți aceste proprietăți pe rădăcina efectivă atunci când utilizați un callback. Atributele native, gestionarii de evenimente, `className`, `style` și `ref` ajung la acea rădăcină. Pentru un rând cu butoane de acțiune independente, păstrează rândul neinteractiv, astfel încât acele butoane să rămână controale separate.
 
-## Rânduri pe mai multe linii
+## Rânduri pe mai multe linii {#multiline-rows}
 
 Setați `descriptionPlacement="below"` pentru a plasa conținutul suplimentar sub etichetă. Titlul își păstrează comportamentul actual de trunchiere, iar conținutul suplimentar se rearanjează pe rânduri în funcție de lățimea disponibilă. Poziționarea implicită `inline` și poziționarea `end` își păstrează aspectul actual.
 
@@ -78,13 +78,13 @@ export const PlanningRow = () => (
 
 Pentru previzualizări mai scurte, transmiteți o componentă [Text](/ro/ui/primitives/typography/text) cu `truncate` sau `lineClamp` drept `description`. Conținutul personalizat își controlează propria dispunere și propriile etichete accesibile.
 
-### Stări vizuale independente
+### Stări vizuale independente {#independent-visual-states}
 
 Toată starea vizuală aparține apelantului. `active` identifică rândul deschis sau curent fără a-l selecta. `selected` reprezintă selectarea, iar `focused` reprezintă o evidențiere pentru navigarea cu tastatura fără a muta focalizarea DOM. `active` aplică fundalul rândului curent. Setați `selectionAppearance="accent"` pentru o umplere de accent pe rândurile selectate, independent de poziționarea descrierii. Aspectul implicit păstrează stilizarea existentă pentru selectare bazată pe indicator. `focused` aplică fundalul evidențiat partajat, inclusiv atunci când un apelant îl utilizează pentru evidențierea cu indicatorul. Conturul vizibil la focalizare urmează focalizarea reală de la tastatură pe rădăcină sau pe controalele acesteia.
 
 Aceste proprietăți nu adaugă stări accesibile. Furnizați `aria-current`, `aria-selected` sau starea `checked` a unui control proprietarului semantic corespunzător. Focalizarea reală de la tastatură păstrează și conturul nativ vizibil la focalizare.
 
-### Controale independente
+### Controale independente {#independent-controls}
 
 Păstrați rădăcina implicită `div` atunci când un rând conține o casetă de selectare reală sau butoane de acțiune independente. Utilizați `startIcon` pentru caseta de selectare și `actions` pentru butoane. `indicator` decorativ este inutil atunci când o casetă de selectare reală afișează deja selectarea.
 
@@ -138,7 +138,7 @@ Selectarea și deschiderea sunt interacțiuni separate. Aplicația controlează 
 
 Comportamentul existent privind vizibilitatea acțiunilor se aplică rândurilor pe mai multe linii: `actionsVisibility="hover"` afișează acțiunile la trecerea cursorului sau la focalizarea în rând și le menține vizibile pe dispozitivele tactile. Setați-o la `always` pentru acțiuni persistente, inclusiv atunci când este deschis un pop-up controlat de apelant. La lățimi de rând de 480px sau mai puțin, acțiunile pe mai multe linii se mută pe propria linie și se încadrează după cum este necesar.
 
-## Rând de acțiune
+## Rând de acțiune {#action-row}
 
 Utilizați [ListItemButton](/ro/ui/components/navigation/list-item-button) pentru a asocia stilizarea rândului cu interacțiunea nativă a unui buton. Transmiteți `disabled` o singură dată pentru a controla atât aspectul, cât și activarea.
 
@@ -170,7 +170,7 @@ Un proprietar de buton personalizat poate în continuare compune `ListItem` prin
 
 <StoryEmbed storyId="ui-navigation-listitem--button-owner" title="Compoziție personalizată de buton" height={100} />
 
-## Navigare și linkuri explicite
+## Navigare și linkuri explicite {#navigation-and-explicit-links}
 
 Transmiteți o ancoră prin `render` atunci când întregul rând navighează. Puneți atributele ancorei, inclusiv `href`, `target` și `rel`, pe acel element.
 
@@ -190,7 +190,7 @@ Etichetele de tip șir rămân text, inclusiv șirurile cu aspect de URL. ListIt
 
 Linkurile nu au un atribut nativ `disabled`. Dacă o destinație nu este disponibilă, proprietarul linkului trebuie să furnizeze semantica, ordinea de tabulare și politica de navigare adecvate. Stilizarea sa doar cu `ListItem.disabled` nu împiedică navigarea.
 
-## Proprietar al elementului pop-up
+## Proprietar al elementului pop-up {#popup-item-owner}
 
 Folosește `Dropdown.ActionItem` sau `Dropdown.OptionItem` în containerul popupului acestora. Aceste părți compun deja aspectul ListItem și îi expun sloturile vizuale. Proprietarul pop-up furnizează roluri, focalizare, navigare cu tastatura, activare și comportament dezactivat.
 
@@ -215,7 +215,7 @@ export const RecordActions = ({ onDuplicate }: RecordActionsProps) => (
 
 <StoryEmbed storyId="ui-components-dropdown--display" title="Containerul elementului Dropdown" height={420} />
 
-## Politica evenimentelor native
+## Politica evenimentelor native {#native-event-policy}
 
 ListItem redirecționează obiecte și gestionari de evenimente native. Clicurile se propagă în mod normal, inclusiv clicurile pe controalele de acțiune de la final. Plasați orice limită intenționată pe proprietarul interactiv sau pe gestionarul apelantului.
 
@@ -239,7 +239,7 @@ export const OpenRecord = ({ onOpen }: OpenRecordProps) => (
 
 Apelantul deține, de asemenea, orice politică `preventDefault()`, cum ar fi prevenirea navigării unui link. Transmiterea lui `onClick` nu adaugă un rol, nu face un `div` utilizabil cu tastatura și nu modifică propagarea.
 
-## Glisare gestionată de aplicație și navigare în editor
+## Glisare gestionată de aplicație și navigare în editor {#application-owned-drag-and-editor-navigation}
 
 Compuneți rânduri reordonabile cu `ListItem` în interiorul gazdei de glisare a aplicației. Puneți atributele și listenerii de glisare ai gazdei pe mânerul acesteia și transmiteți mânerul sau priza prin `startIcon`. Păstrați controale independente de vizibilitate, editare și ștergere în `actions`. Gazda de glisare gestionează reordonarea cu indicatorul și tastatura, glisarea dezactivată și etichetele accesibile ale mânerului.
 
@@ -247,11 +247,11 @@ Pentru sugestiile editorului, păstrați lista existentă a editorului și propr
 
 Pentru sugestiile dintr-o pagină Dropdown, utilizați `Dropdown.OptionItem` sau `Dropdown.ActionItem`, astfel încât pagina respectivă să gestioneze navigarea și activarea. Nu adăugați un al doilea handler pentru Enter sau Space la un proprietar care se activează deja de la tastatură.
 
-## Rând de setări
+## Rând de setări {#settings-row}
 
 Utilizează [SettingsRow](/ro/ui/components/settings/settings-row) pentru un rând de comutator etichetat. Compune `ListItem` și `Switch`, gestionează asocierea accesibilă dintre ele și utilizează starea dezactivată a comutatorului pentru aspectul rândului.
 
-## Indicator de selecție
+## Indicator de selecție {#selection-indicator}
 
 ```tsx
 import { useState } from 'react';
@@ -275,13 +275,13 @@ export const ShowArchivedToggle = () => {
 
 `active`, `selected`, `focused` și `disabled` controlează independent stilizarea rândului. Acestea nu înregistrează acțiuni, nu mută focalizarea DOM, nu adaugă roluri sau stări accesibile și nu suprimă evenimente. Indicatorii `check` și `checkbox` sunt decorativi; utilizați un [Checkbox](/ro/ui/primitives/input/checkbox) real pentru un control de formular. Setați `aria-pressed`, `aria-selected` sau alte semantici de stare pe proprietarul care are nevoie de ele.
 
-## Rânduri de selectare.
+## Rânduri de selectare. {#picker-rows}
 
 Selecția aparține părintelui. `ListItem` nu are o stare de selecție necontrolată: transmiteți `selected` și actualizați-o din `onClick`. Folosiți `indicator="check"` pentru o singură opțiune și `indicator="checkbox"` pentru opțiuni multiple. Ambii indicatori sunt decorativi; proprietarul interactiv gestionează activarea.
 
 Într-o casetă listă existentă, transmiteți `role="option"` și `aria-selected` și păstrați gestionarea focalizării și a tastelor săgeată în caseta listă. Pentru un widget de selecție complet, utilizați [Select](/ro/ui/primitives/input/select). Butoanele de selecție independente pot utiliza `aria-pressed`, ca în aceste exemple.
 
-### Selecție unică
+### Selecție unică {#single-selection}
 
 Plasați un [Avatar](/ro/ui/primitives/data-display/avatar) în `startIcon` pentru a identifica o înregistrare. Utilizați `description` pentru text de suport și `descriptionPlacement="end"` pentru o valoare la final.
 
@@ -315,7 +315,7 @@ export const AssigneeButtons = () => {
 };
 ```
 
-### Selecție multiplă
+### Selecție multiplă {#multiple-selection}
 
 Compuneți [Tag](/ro/ui/primitives/data-display/tag) ca conținut al rândului pentru valori etichetate sau puneți [ColorSample](/ro/ui/primitives/data-display/color-sample) în `startIcon` pentru o alegere de culoare. Un rând poate conține și text simplu sau un avatar.
 
@@ -358,7 +358,7 @@ export const TeammateButtons = () => {
 
 Indicatorul casetei de bifare nu este un control de formular și nu trimite o valoare. Utilizați [Checkbox](/ro/ui/primitives/input/checkbox) când aveți nevoie de participare la formular. Setați `disabled` nativ pe butonul redat pentru a preveni activarea și a-l elimina din ordinea de tabulare. Transmiteți, de asemenea, `ListItem.disabled` pentru aspectul său vizual.
 
-## Sloturi
+## Sloturi {#slots}
 
 Utilizați `startIcon` și `endIcon` pentru pictograme sau conținut controlat de apelant, `description` pentru text de susținere, `actions` pentru conținut la final și `hasSubmenu` pentru un indicator de submeniu. `descriptionPlacement` acceptă `inline`, `end` sau `below`. `color="danger"` stilizează o acțiune distructivă. Evitați imbricarea controalelor interactive într-un rând redat ca buton.
 
@@ -388,11 +388,11 @@ export const ContactRow = ({ onOpen }: ContactRowProps) => (
 );
 ```
 
-## Etichete
+## Etichete {#labels}
 
 Utilizați `shortcutJoinLabel` pentru a personaliza textul dintre pașii succesivi ai comenzilor rapide. Valoarea implicită este `then`; un șir gol elimină textul de îmbinare. Aceeași proprietate este disponibilă în părțile elementului `Dropdown`.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile publice ale componentei. Sunt acceptate atribute și gestionari `div` nativi, inclusiv nume accesibile și evenimente native. Puneți atributele specifice butonului sau ancorei pe elementul furnizat prin `render`. Atât `ref`, cât și referința elementului redat vizează rădăcina DOM efectivă.
 

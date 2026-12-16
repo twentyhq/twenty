@@ -44,6 +44,7 @@ const RELATED_RECORD_PATHS = [
     secondFieldMetadataId: null,
     thirdFieldMetadataId: null,
     isInherent: true,
+    isActive: true,
   },
   {
     __typename: 'RelatedRecordPath',
@@ -59,6 +60,7 @@ const RELATED_RECORD_PATHS = [
     }),
     thirdFieldMetadataId: null,
     isInherent: false,
+    isActive: true,
   },
 ];
 
@@ -126,7 +128,7 @@ export const ReadOnly: Story = {
 
     expect(await canvas.findByText('Note')).toBeVisible();
     expect(
-      canvas.queryByRole('button', { name: 'Add path' }),
+      canvas.queryByRole('button', { name: 'Add relation' }),
     ).not.toBeInTheDocument();
     expect(
       canvas.queryByRole('button', { name: 'Delete related record path' }),
@@ -143,7 +145,7 @@ export const AddPathThroughRelations: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
-      await canvas.findByRole('button', { name: 'Add path' }),
+      await canvas.findByRole('button', { name: 'Add relation' }),
     );
 
     const search = await body.findByRole('searchbox', {

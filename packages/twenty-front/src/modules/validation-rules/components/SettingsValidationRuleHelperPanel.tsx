@@ -41,6 +41,7 @@ type SettingsValidationRuleHelperPanelProps = {
   highlightedIndex: number;
   isFocused: boolean;
   editorFields: ValidationRuleEditorField[];
+  shouldShowValidationRuleGuidance: boolean;
   onHighlight: (index: number) => void;
   onSelect: (item: ValidationRuleHelperItem) => void;
 };
@@ -50,6 +51,7 @@ export const SettingsValidationRuleHelperPanel = ({
   highlightedIndex,
   isFocused,
   editorFields,
+  shouldShowValidationRuleGuidance,
   onHighlight,
   onSelect,
 }: SettingsValidationRuleHelperPanelProps) => {
@@ -76,7 +78,7 @@ export const SettingsValidationRuleHelperPanel = ({
               role="option"
               aria-selected={isFocusedItem}
               ref={
-                isHighlighted
+                isFocusedItem
                   ? (element: HTMLElement | null) =>
                       element?.scrollIntoView({ block: 'nearest' })
                   : undefined
@@ -97,6 +99,7 @@ export const SettingsValidationRuleHelperPanel = ({
         <SettingsValidationRuleHelperDetails
           item={highlightedItem}
           editorFields={editorFields}
+          shouldShowValidationRuleGuidance={shouldShowValidationRuleGuidance}
         />
       ) : (
         <div />

@@ -24,6 +24,8 @@ export type WorkspaceMigrationOrchestratorBuildArgs = {
   additionalCacheDataMaps: WorkspaceMigrationBuilderAdditionalCacheDataMaps;
   // Must contain the flat entity maps of the current application and of the applications it depends on
   dependencyAllFlatEntityMaps?: Partial<AllUniversalFlatEntityMaps>;
+  // Not narrowed to the building application, for cross-entity checks on entities other applications own
+  workspaceAllFlatEntityMaps?: Partial<AllUniversalFlatEntityMaps>;
 };
 
 export type OrchestratorFailureReport = {

@@ -29,6 +29,14 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemManifest = ({
   ...(isDefined(flatNavigationMenuItem.builtInSectionKey)
     ? { builtInSectionKey: flatNavigationMenuItem.builtInSectionKey }
     : {}),
+  ...(isDefined(flatNavigationMenuItem.visibleItemLimit)
+    ? { visibleItemLimit: flatNavigationMenuItem.visibleItemLimit }
+    : {}),
+  ...(isDefined(flatNavigationMenuItem.conditionalAvailability)
+    ? {
+        conditionalAvailability: flatNavigationMenuItem.conditionalAvailability,
+      }
+    : {}),
   ...(isDefined(flatNavigationMenuItem.parentUniversalIdentifier)
     ? {
         parentUniversalIdentifier:

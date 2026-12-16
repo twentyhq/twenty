@@ -10,6 +10,10 @@
   &[data-tone='danger'] {
     color: var(--t-tag-text-red);
   }
+
+  &[data-tone='accent'] {
+    color: var(--t-accent-accent11);
+  }
 }
 
 .rule {
@@ -50,4 +54,8 @@
     background-color: var(--t-font-color-danger);
     height: 1.5px;
   }
+}
+
+.root[data-tone='accent'] .line {
+  background-color: var(--t-accent-accent7);
 }

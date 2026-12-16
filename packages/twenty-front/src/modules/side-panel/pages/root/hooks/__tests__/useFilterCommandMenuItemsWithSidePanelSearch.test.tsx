@@ -21,6 +21,8 @@ const buildMockItem = (
   applicationId: null,
   coreWorkflowVersionId: null,
   conditionalPinnedExpression: null,
+  conditionalAvailability: null,
+  conditionalPinned: null,
   navigationTargetObjectMetadataId: null,
   pageLayoutId: null,
   id: 'default-id',
@@ -37,7 +39,7 @@ const buildMockItem = (
   conditionalAvailabilityExpression: null,
   availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
   availabilityObjectMetadataId: null,
-  availabilityCoreObjectName: null,
+  availabilityNativePageKey: null,
   payload: null,
   isActive: true,
   ...overrides,
@@ -144,5 +146,40 @@ describe('useFilterCommandMenuItemsWithSidePanelSearch', () => {
       );
 
     expect(filtered).toHaveLength(3);
+  });
+
+  it('should match settings Go to commands by their Settings subtitle', () => {
+    const settingsGoToCommandMenuItems = [
+      buildMockItem({
+        id: 'go-to-settings-experience',
+        label: 'Go to Experience',
+        engineComponentKey: EngineComponentKey.NAVIGATION,
+        payload: {
+          __typename: 'PathCommandMenuItemPayload',
+          path: '/settings/experience',
+        },
+      }),
+      buildMockItem({
+        id: 'go-to-people',
+        label: 'Go to People',
+        engineComponentKey: EngineComponentKey.NAVIGATION,
+        payload: { __typename: 'PathCommandMenuItemPayload', path: '/people' },
+      }),
+    ];
+
+    const { result } = renderHook(() =>
+      useFilterCommandMenuItemsWithSidePanelSearch({
+        sidePanelSearch: 'experience settings',
+        commandMenuContextApi: MOCK_CONTEXT_API,
+      }),
+    );
+
+    const filtered = result.current.filterCommandMenuItemsWithSidePanelSearch(
+      settingsGoToCommandMenuItems,
+    );
+
+    expect(filtered.map((item) => item.id)).toEqual([
+      'go-to-settings-experience',
+    ]);
   });
 });

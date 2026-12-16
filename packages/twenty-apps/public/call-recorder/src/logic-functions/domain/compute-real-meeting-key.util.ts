@@ -1,10 +1,12 @@
 import { isUndefined } from '@sniptt/guards';
 
+import { normalizeConferenceLinkUrl } from 'src/logic-functions/domain/normalize-conference-link-url.util';
 import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
 type ComputeRealMeetingKeyInput = {
   calendarEventId: string;
   conferenceLinkUrl: unknown;
+  description?: string;
   iCalUid: string | undefined;
   startsAt: string | undefined;
 };
@@ -12,10 +14,14 @@ type ComputeRealMeetingKeyInput = {
 export const computeRealMeetingKey = ({
   calendarEventId,
   conferenceLinkUrl,
+  description,
   iCalUid,
   startsAt,
 }: ComputeRealMeetingKeyInput): string => {
-  const normalizedConferenceLink = normalizeConferenceLink(conferenceLinkUrl);
+  const normalizedConferenceLink = normalizeConferenceLinkUrl({
+    conferenceLinkUrl,
+    description,
+  });
 
   if (!isUndefined(normalizedConferenceLink)) {
     return `link:${normalizedConferenceLink}:${startsAt ?? ''}`;
@@ -26,23 +32,4 @@ export const computeRealMeetingKey = ({
   }
 
   return `event:${calendarEventId}`;
-};
-
-const normalizeConferenceLink = (
-  conferenceLinkUrl: unknown,
-): string | undefined => {
-  if (!isNonEmptyString(conferenceLinkUrl)) {
-    return undefined;
-  }
-
-  const withoutProtocol = conferenceLinkUrl
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, '')
-    .replace(/^www\./, '');
-
-  const withoutQueryAndFragment = withoutProtocol.split(/[?#]/)[0];
-  const withoutTrailingSlash = withoutQueryAndFragment.replace(/\/+$/, '');
-
-  return withoutTrailingSlash === '' ? undefined : withoutTrailingSlash;
 };

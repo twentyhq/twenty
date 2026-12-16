@@ -18,6 +18,11 @@ export type LambdaDriverExecutorPayload = {
   handlerName: string;
 };
 
+export type LambdaDriverWarmUpPayload = {
+  isWarmUp: true;
+  env: Record<string, string>;
+};
+
 export type YarnInstallLambdaPayload = {
   action: 'createLayer';
   packageJson: string;
@@ -45,6 +50,16 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
   cacheStorageService: CacheStorageService;
   workspaceCacheService: WorkspaceCacheService;
   coreEntityCacheService: CoreEntityCacheService;
+  egressProxyConfig?: {
+    url: string;
+    tokenPrivateKey: string;
+  };
+  vpcConfig?: LambdaVpcConfig;
+};
+
+export type LambdaVpcConfig = {
+  subnetIds: string[];
+  securityGroupIds: string[];
 };
 
 export type LambdaConnectionOptions = LambdaClientConfig & {

@@ -15,7 +15,13 @@ export const useUpdateEmail = () => {
 
   const [updateUserEmail] = useMutation(UpdateUserEmailDocument);
 
-  const handleUpdate = async (email: string) => {
+  const handleUpdate = async ({
+    email,
+    otp,
+  }: {
+    email: string;
+    otp?: string;
+  }) => {
     if (!currentUser) {
       return;
     }
@@ -24,6 +30,7 @@ export const useUpdateEmail = () => {
       await updateUserEmail({
         variables: {
           newEmail: email,
+          otp,
         },
       });
 

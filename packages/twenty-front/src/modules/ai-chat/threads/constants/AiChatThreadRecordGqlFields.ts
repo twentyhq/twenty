@@ -4,6 +4,7 @@ export const AI_CHAT_THREAD_RECORD_GQL_FIELDS = {
   id: true,
   title: true,
   conversationType: true,
+  isAssistantParticipant: true,
   directMessageFirstWorkspaceMemberId: true,
   directMessageSecondWorkspaceMemberId: true,
   deletedAt: true,
