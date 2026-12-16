@@ -272,7 +272,6 @@ export class AiFrontComponentService {
 
       return {
         draftId: id,
-        expiresAt: new Date(draft.expiresAt).toISOString(),
         checksum: built.checksum,
         name: input.name,
         sampleRecordCount: input.sampleRecords.length,

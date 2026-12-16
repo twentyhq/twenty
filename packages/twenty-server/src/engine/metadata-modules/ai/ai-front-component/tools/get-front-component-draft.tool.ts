@@ -48,7 +48,6 @@ export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
       message: 'Component draft retrieved.',
       result: {
         draftId: draft.id,
-        expiresAt: new Date(draft.expiresAt).toISOString(),
         checksum: draft.checksum,
         name: draft.name,
         source: draft.source,

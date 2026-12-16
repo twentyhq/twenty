@@ -59,9 +59,7 @@ export class PreviewFrontComponentTool extends FrontComponentBuilderBaseTool<
 
     return {
       success: true,
-      message: isDefined(previewUrl)
-        ? `Component compiled. The optional preview link expires at ${result.expiresAt}.`
-        : 'Component preview built with sample data.',
+      message: 'Component preview built with sample data.',
       result: { ...result, previewUrl },
     };
   }
