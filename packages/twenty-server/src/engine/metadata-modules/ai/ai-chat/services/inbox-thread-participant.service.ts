@@ -26,6 +26,7 @@ import { type InboxThreadParticipantRow } from 'src/engine/metadata-modules/ai/a
 import { type InboxThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-participant-write.type';
 import { type InboxThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-activity.type';
 import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
+import { buildNextInboxThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-inbox-thread-participant-updated-at.util';
 import { buildInboxThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-participant-lock-key.util';
 import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
 import { buildInboxActionStampParameters } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-stamp-parameters.util';
@@ -37,6 +38,7 @@ import {
   AgentHistoryWorkspaceStorageService,
 } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
@@ -266,36 +268,82 @@ export class InboxThreadParticipantService {
     );
   }
 
-  // An assignee follows the chat and finds it in their inbox, unread unless
-  // they assigned it to themselves
-  // The assignment is written by writeAssignment in the same transaction, so
-  // it is never saved without the assignee following the chat
   async markAsAssigned({
+    transactionScope,
+    workspaceMemberId,
+    threads,
     isSelfAssigned,
-    writeAssignment,
-    threadId,
-    ...args
-  }: InboxThreadAccessArgs & {
+  }: {
+    transactionScope: WorkspaceTransactionScope;
+    workspaceMemberId: string;
+    threads: Pick<InboxThreadWorkspaceEntity, 'id' | 'lastActivityAt'>[];
     isSelfAssigned: boolean;
-    writeAssignment: InboxThreadWriteStep;
   }): Promise<void> {
-    await this.write({
-      ...args,
-      threadIds: [threadId],
-      buildQuery: ({ participantTable, threadTable }) =>
-        `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "lastReadAt")
-         SELECT thread.id, $2, CASE WHEN $3::boolean THEN thread."lastActivityAt" END
-         FROM ${threadTable} thread WHERE thread.id = $1
-         ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-           "lastReadAt" = CASE WHEN $3::boolean THEN participant."lastReadAt" END,
-           "archivedAt" = NULL,
-           "snoozedUntil" = NULL,
-           "isSubscribed" = true,
-           "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-         RETURNING *`,
-      buildExtraParameters: () => [isSelfAssigned],
-      writeThread: writeAssignment,
+    const { workspaceId } = transactionScope;
+    const threadIds = threads.map(({ id }) => id);
+    const participantRepository =
+      transactionScope.getRepositoryWithoutPermissionChecks<InboxThreadParticipantRow>(
+        'inboxThreadParticipant',
+        { shouldSkipEventEmission: true },
+      );
+    const findParticipants = () =>
+      participantRepository.find({
+        select: INBOX_THREAD_PARTICIPANT_COLUMN_NAMES,
+        where: { threadId: In(threadIds), workspaceMemberId },
+        withDeleted: true,
+      });
+
+    const { identifiers } = await participantRepository.insert(
+      threads.map(({ id, lastActivityAt }) => ({
+        threadId: id,
+        workspaceMemberId,
+        lastReadAt: isSelfAssigned ? lastActivityAt : null,
+        isSubscribed: true,
+      })),
+      { onConflictDoNothing: true },
+    );
+    const insertedIds = new Set(identifiers.map(({ id }) => id));
+    let participants = await findParticipants();
+    const existingParticipants = participants.filter(
+      ({ id }) => !insertedIds.has(id),
+    );
+
+    if (isNonEmptyArray(existingParticipants)) {
+      await participantRepository.updateMany(
+        existingParticipants.map(({ id, updatedAt }) => ({
+          criteria: id,
+          partialEntity: {
+            ...(isSelfAssigned ? {} : { lastReadAt: null }),
+            archivedAt: null,
+            snoozedUntil: null,
+            isSubscribed: true,
+            updatedAt: buildNextInboxThreadParticipantUpdatedAt(updatedAt),
+          },
+        })),
+      );
+      participants = await findParticipants();
+    }
+
+    await this.threadAccessService.recomputeThreadsAccess({
+      workspaceId,
+      threadIds: participants
+        .filter(({ id }) => insertedIds.has(id))
+        .map(({ threadId }) => threadId),
+      participantIds: [...insertedIds],
+      transactionScope,
     });
+
+    const beforeById = new Map(
+      existingParticipants.map((participant) => [participant.id, participant]),
+    );
+    const writes = participants.map((after) => ({
+      before: beforeById.get(after.id) ?? null,
+      after,
+    }));
+
+    transactionScope.afterCommit(() =>
+      this.emitParticipantWrites({ workspaceId, writes }),
+    );
   }
 
   // A snooze ends by moving the chat back to the inbox. The snooze stays

@@ -430,6 +430,26 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
   });
 
+  it('keeps both writers when two members are assigned the same chat concurrently', async () => {
+    const threadId = await createTestThread();
+    const assigneeIds = [
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    ];
+
+    const responses = await Promise.all(
+      assigneeIds.map((assigneeId) => assign(threadId, assigneeId)),
+    );
+
+    for (const response of responses) {
+      expect(response.body.errors).toBeUndefined();
+    }
+
+    expect(
+      (await readThreadActivity(threadId)).writerWorkspaceMemberIds?.sort(),
+    ).toEqual([...assigneeIds].sort());
+  });
+
   it('keeps a chat read for a member who assigns it to themselves', async () => {
     const threadId = await createTestThread();
 
