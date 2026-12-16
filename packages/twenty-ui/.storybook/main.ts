@@ -48,10 +48,13 @@ const config: StorybookConfig = {
         modules: {
           ...viteConfig.css?.modules,
           generateScopedName: (localName, filename) =>
-            getStorybookClassName(
+            getStorybookClassName({
               localName,
-              path.relative(path.resolve(dirname, '../src'), filename),
-            ),
+              relativePath: path.relative(
+                path.resolve(dirname, '../src'),
+                filename,
+              ),
+            }),
         },
       },
       resolve: {

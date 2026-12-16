@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { STORY_RENDERED } from 'storybook/internal/core-events';
 import { AddonPanel } from 'storybook/internal/components';
 import { HIGHLIGHT, REMOVE_HIGHLIGHT } from 'storybook/highlight';
@@ -11,7 +11,14 @@ import {
 } from 'storybook/manager-api';
 import { styled, useTheme } from 'storybook/theming';
 
-import { ADDON_ID, INSPECT, type Inspection, RESULT } from './madeOf';
+import { isDefined } from '../src/utilities/utils/isDefined';
+import {
+  ADDON_ID,
+  getPrimitiveHighlightSelector,
+  INSPECT,
+  type Inspection,
+  RESULT,
+} from './madeOf';
 
 const Panel = styled.div(({ theme }) => ({
   padding: 16,
@@ -32,10 +39,13 @@ const Row = styled.button(({ theme }) => ({
   font: 'inherit',
   cursor: 'pointer',
   '&[aria-disabled=true]': { cursor: 'default' },
-  '& > span': { fontSize: 12, color: theme.color.secondary },
+  '& > span': {
+    fontSize: theme.typography.size.s1,
+    color: theme.color.secondary,
+  },
   '&:hover, &:focus-visible': {
     background: theme.background.hoverable,
-    color: theme.color.secondary,
+    '& > span': { color: 'inherit' },
   },
 }));
 
@@ -59,18 +69,22 @@ const MadeOfPanel = ({ storyId }: { storyId: string }) => {
 
   const clear = () => api.emit(REMOVE_HIGHLIGHT, ADDON_ID);
 
-  useEffect(() => {
-    api.emit(INSPECT, storyId);
-    return () => {
-      api.emit(INSPECT);
-      api.emit(REMOVE_HIGHLIGHT, ADDON_ID);
-    };
-  }, [api, storyId]);
+  const handlePanelRef = useCallback(
+    (panel: HTMLDivElement | null) => {
+      if (isDefined(panel)) {
+        api.emit(INSPECT, storyId);
+      } else {
+        api.emit(INSPECT);
+        api.emit(REMOVE_HIGHLIGHT, ADDON_ID);
+      }
+    },
+    [api, storyId],
+  );
 
   const stories = Object.values(api.getIndex()?.entries ?? {});
 
   return (
-    <Panel>
+    <Panel ref={handlePanelRef}>
       {names.length
         ? 'Primitive styles in this story'
         : 'No primitive styles found in this story.'}
@@ -82,13 +96,10 @@ const MadeOfPanel = ({ storyId }: { storyId: string }) => {
             entry.importPath.includes('/primitives/') &&
             entry.importPath.includes(`/${name}/`),
         );
-        const selector = `:is([class^="primitive_${name}__"], [class*=" primitive_${name}__"])`;
         const highlight = () =>
           api.emit(HIGHLIGHT, {
             id: ADDON_ID,
-            selectors: [
-              `#storybook-root ${selector}:not(${selector} ${selector})`,
-            ],
+            selectors: [getPrimitiveHighlightSelector(name)],
             styles: { outline: `2px solid ${theme.color.secondary}` },
           });
 
@@ -101,11 +112,13 @@ const MadeOfPanel = ({ storyId }: { storyId: string }) => {
             onMouseLeave={clear}
             onFocus={highlight}
             onBlur={clear}
-            aria-disabled={!target}
-            onClick={() => target && api.selectStory(target.id)}
+            aria-disabled={!isDefined(target)}
+            onClick={
+              isDefined(target) ? () => api.selectStory(target.id) : undefined
+            }
           >
             {name}
-            {target && <span>Open story →</span>}
+            {isDefined(target) && <span>Open story →</span>}
           </Row>
         );
       })}
@@ -122,10 +135,8 @@ addons.register(ADDON_ID, () => {
   addons.add(`${ADDON_ID}/panel`, {
     type: types.PANEL,
     title: 'Made of',
-    render: ({ active }) => (
-      <AddonPanel active={Boolean(active)}>
-        {active ? <MadeOf /> : <></>}
-      </AddonPanel>
+    render: ({ active = false }) => (
+      <AddonPanel active={active}>{active ? <MadeOf /> : <></>}</AddonPanel>
     ),
   });
 });
