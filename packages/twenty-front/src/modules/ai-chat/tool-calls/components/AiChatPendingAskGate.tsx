@@ -19,7 +19,8 @@ import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatA
 import { AiChatPendingRequestsPager } from '@/ai-chat/tool-calls/components/AiChatPendingRequestsPager';
 import { AiChatPendingToolCallRequests } from '@/ai-chat/tool-calls/components/AiChatPendingToolCallRequests';
 import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
-import { useAiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatPendingRequestNavigation';
+import { useAiChatRecordApprovalNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRecordApprovalNavigation';
+import { useAiChatRequestCardNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRequestCardNavigation';
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 
 const StyledInputStack = styled.div`
@@ -92,20 +93,29 @@ export const AiChatPendingAskGate = ({
   );
   const { hasPendingToolCalls, isComposerShown, hasApprovalComposer } =
     useAiChatApprovalComposer();
-  const navigation = useAiChatPendingRequestNavigation();
-  const hasPager = navigation.cardCount > 1;
+  const recordApprovalNavigation = useAiChatRecordApprovalNavigation();
+  const requestCardNavigation = useAiChatRequestCardNavigation();
+  const { isReviewingRecordApprovals } = recordApprovalNavigation;
+  const { currentIndex, cardCount, selectCard } = isReviewingRecordApprovals
+    ? recordApprovalNavigation
+    : requestCardNavigation;
+  const hasPager = cardCount > 1;
   const [isComposerEditing, setIsComposerEditing] = useState(false);
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
   const pager = (
     <AiChatPendingRequestsPager
-      currentIndex={navigation.currentIndex}
-      cardCount={navigation.cardCount}
-      onIndexChange={navigation.selectCard}
-      isReviewingRecordApprovals={navigation.isReviewingRecordApprovals}
-      isAnsweringRecordApprovals={navigation.isAnsweringRecordApprovals}
-      isLastRequestOfQueuedBatch={navigation.isLastRequestOfQueuedBatch}
+      currentIndex={currentIndex}
+      cardCount={cardCount}
+      onIndexChange={selectCard}
+      isReviewingRecordApprovals={isReviewingRecordApprovals}
+      isAnsweringRecordApprovals={
+        recordApprovalNavigation.isAnsweringRecordApprovals
+      }
+      isLastRequestOfQueuedBatch={
+        requestCardNavigation.isLastRequestOfQueuedBatch
+      }
     />
   );
 
@@ -155,10 +165,10 @@ export const AiChatPendingAskGate = ({
       {hasPendingToolCalls && (
         <div style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}>
           <AiChatPendingToolCallRequests
-            isReviewingRecordApprovals={navigation.isReviewingRecordApprovals}
-            recordApprovals={navigation.recordApprovals}
-            requestCards={navigation.requestCards}
-            currentIndex={navigation.currentIndex}
+            isReviewingRecordApprovals={isReviewingRecordApprovals}
+            recordApprovals={recordApprovalNavigation.recordApprovals}
+            requestCards={requestCardNavigation.requestCards}
+            currentIndex={currentIndex}
           />
           {hasPager && !isComposerShown && (
             <AiChatApprovalPagerChip>{pager}</AiChatApprovalPagerChip>
