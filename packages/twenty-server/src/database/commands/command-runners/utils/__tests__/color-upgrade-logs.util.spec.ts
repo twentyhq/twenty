@@ -82,6 +82,32 @@ describe('colorUpgradeLogs', () => {
     expect(errorLines.join('\n')).toBe(workspaceStartLog(1));
   });
 
+  it('colors workspaces held back by a pause like the pause itself', () => {
+    const { driver, loggedMessages } = createDriver();
+    const restore = colorUpgradeLogs(driver);
+    const waitingLog = formatUpgradeLog({
+      humanMessage: 'Workspace abc 2/2 waiting: database paused',
+      event: 'workspace.waiting',
+      logFields: { workspaceId: 'abc', index: 2, total: 2 },
+    });
+
+    driver.warn(databasePausedLog, 'UpgradeDatabaseMonitorService');
+    driver.log(waitingLog, 'UpgradeDatabaseMonitorService');
+    restore();
+
+    const [pausedLine, waitingLine] = loggedMessages.map(
+      (message) => String(message).split('\n')[0],
+    );
+    const getColorPrefix = (line: string) =>
+      line.slice(0, line.indexOf(stripVTControlCharacters(line)));
+
+    expect(stripVTControlCharacters(waitingLine)).toBe(
+      waitingLog.split('\n')[0],
+    );
+    expect(getColorPrefix(waitingLine)).not.toBe('');
+    expect(getColorPrefix(waitingLine)).toBe(getColorPrefix(pausedLine));
+  });
+
   it('colors LoggerService perf logs emitted inside a worker', () => {
     const { driver, loggedMessages } = createDriver();
     const loggerService = new LoggerService(
