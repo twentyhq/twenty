@@ -1,6 +1,6 @@
 import { isUndefined } from '@sniptt/guards';
 import isEqual from 'lodash.isequal';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
 import { WIDGET_VIEW_LAYOUTS_EDITABLE_INPUT_KEYS } from 'src/engine/metadata-modules/view/tools/constants/widget-view-layouts-editable-input-keys.constant';
 import { type SaveViewInput } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
@@ -10,22 +10,21 @@ type CurrentView = Awaited<
   ReturnType<ViewToolOutputService['toSaveViewShape']>
 >;
 
-type FieldEntry = {
-  fieldName?: string;
-  relationTargetFieldName?: string;
-} & Record<string, unknown>;
+type Entry = Record<string, unknown>;
+
+const isEntryList = (value: unknown): value is Entry[] =>
+  Array.isArray(value) && value.every(isPlainObject);
 
 const findCurrentEntry = ({
   entry,
   currentEntries,
 }: {
-  entry: FieldEntry;
+  entry: Entry;
   currentEntries: unknown;
-}): FieldEntry | undefined =>
-  Array.isArray(currentEntries)
-    ? (currentEntries as FieldEntry[]).find(
+}): Entry | undefined =>
+  isEntryList(currentEntries) && isDefined(entry.fieldName)
+    ? currentEntries.find(
         (currentEntry) =>
-          isDefined(entry.fieldName) &&
           currentEntry.fieldName === entry.fieldName &&
           currentEntry.relationTargetFieldName ===
             entry.relationTargetFieldName,
@@ -58,8 +57,8 @@ export const isSaveViewInputEditableWithLayouts = ({
     }
 
     return (
-      Array.isArray(value) &&
-      (value as FieldEntry[]).every((entry) => {
+      isEntryList(value) &&
+      value.every((entry) => {
         const currentEntry = findCurrentEntry({
           entry,
           currentEntries: currentValues[key],
