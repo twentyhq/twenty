@@ -4,6 +4,7 @@ import { DAVClient } from 'tsdav';
 
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { createBasicDigestAuthFetch } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/lib/auth/create-basic-digest-auth-fetch';
+import { createDepthZeroPropfindHrefFetch } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/lib/discovery/create-depth-zero-propfind-href-fetch';
 
 type CalDavConnectionParams = {
   serverUrl: string;
@@ -19,10 +20,8 @@ export class CalDavClientService {
 
   async getClient(input: CalDavConnectionParams): Promise<DAVClient> {
     const ssrfSafeFetch = this.secureHttpClientService.createSsrfSafeFetch();
-    const fetch = createBasicDigestAuthFetch(
-      input.username,
-      input.password,
-      ssrfSafeFetch,
+    const fetch = createDepthZeroPropfindHrefFetch(
+      createBasicDigestAuthFetch(input.username, input.password, ssrfSafeFetch),
     );
 
     const client = new DAVClient({
