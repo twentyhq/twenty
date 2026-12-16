@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type CallRecordingTranscriptEntry } from 'src/logic-functions/types/call-sync-fields.type';
-import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
+import { getAlloCallExternalPartyName } from 'src/logic-functions/utils/get-allo-call-external-party-name.util';
 
 const getSecondsSinceStart = ({
   time,
@@ -37,12 +37,11 @@ export const buildAlloCallTranscript = ({
   >;
   personName: string | null;
 }): CallRecordingTranscriptEntry[] => {
-  const externalParty = getAlloCallExternalParty(call);
   const teammateName =
     (call.type === 'OUTBOUND' ? call.fromName : call.toName) ?? call.userEmail;
   const nameBySource: Record<string, string | null> = {
     USER: teammateName,
-    EXTERNAL: personName ?? externalParty.name ?? externalParty.number,
+    EXTERNAL: getAlloCallExternalPartyName({ call, personName }),
     AGENT: 'Allo AI',
   };
 
