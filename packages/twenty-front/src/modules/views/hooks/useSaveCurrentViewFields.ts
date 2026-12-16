@@ -3,10 +3,10 @@ import { useCallback } from 'react';
 
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useEnqueueViewSave } from '@/views/hooks/internal/useEnqueueViewSave';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
-import { pendingViewFieldSaveFamilyState } from '@/views/states/pendingViewFieldSaveFamilyState';
 import { type ViewField } from '@/views/types/ViewField';
 import {
   type CreateViewFieldInput,
@@ -29,12 +29,16 @@ export const useSaveCurrentViewFields = () => {
   );
 
   const store = useStore();
+  const { enqueueViewSave } = useEnqueueViewSave();
 
   const persistViewFields = useCallback(
-    async (
-      currentViewId: string,
-      viewFieldsToSave: Omit<ViewField, 'definition'>[],
-    ): Promise<boolean> => {
+    async ({
+      currentViewId,
+      viewFieldsToSave,
+    }: {
+      currentViewId: string;
+      viewFieldsToSave: Omit<ViewField, 'definition'>[];
+    }): Promise<boolean> => {
       const view = getViewFromState(currentViewId);
 
       if (!isDefined(view)) {
@@ -169,30 +173,18 @@ export const useSaveCurrentViewFields = () => {
         return false;
       }
 
-      const pendingViewFieldSaveAtom =
-        pendingViewFieldSaveFamilyState.atomFamily({ viewId: currentViewId });
-
-      // Each save diffs against the view as the previous save left it, so saves of one view must not overlap
-      const save = (
-        store.get(pendingViewFieldSaveAtom) ?? Promise.resolve()
-      ).then(() => persistViewFields(currentViewId, viewFieldsToSave));
-
-      const settledSave = save.then(
-        () => undefined,
-        () => undefined,
-      );
-
-      store.set(pendingViewFieldSaveAtom, settledSave);
-
-      settledSave.then(() => {
-        if (store.get(pendingViewFieldSaveAtom) === settledSave) {
-          store.set(pendingViewFieldSaveAtom, null);
-        }
+      return enqueueViewSave({
+        viewId: currentViewId,
+        save: () => persistViewFields({ currentViewId, viewFieldsToSave }),
       });
-
-      return save;
     },
-    [store, canPersistChanges, currentViewIdCallbackState, persistViewFields],
+    [
+      store,
+      canPersistChanges,
+      currentViewIdCallbackState,
+      enqueueViewSave,
+      persistViewFields,
+    ],
   );
 
   return {

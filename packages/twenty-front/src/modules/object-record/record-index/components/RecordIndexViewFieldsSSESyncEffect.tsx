@@ -4,7 +4,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
-import { pendingViewFieldSaveFamilyState } from '@/views/states/pendingViewFieldSaveFamilyState';
+import { pendingViewSaveFamilyState } from '@/views/states/pendingViewSaveFamilyState';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { AllMetadataName } from '~/generated-metadata/graphql';
@@ -27,16 +27,15 @@ export const RecordIndexViewFieldsSSESyncEffect = () => {
       }
 
       // Syncing mid-save would overwrite local changes the server has not confirmed yet
-      const pendingViewFieldSaveAtom =
-        pendingViewFieldSaveFamilyState.atomFamily({
-          viewId: contextStoreCurrentViewId,
-        });
+      const pendingViewSaveAtom = pendingViewSaveFamilyState.atomFamily({
+        viewId: contextStoreCurrentViewId,
+      });
 
-      let pendingViewFieldSave = store.get(pendingViewFieldSaveAtom);
+      let pendingViewSave = store.get(pendingViewSaveAtom);
 
-      while (isDefined(pendingViewFieldSave)) {
-        await pendingViewFieldSave;
-        pendingViewFieldSave = store.get(pendingViewFieldSaveAtom);
+      while (isDefined(pendingViewSave)) {
+        await pendingViewSave;
+        pendingViewSave = store.get(pendingViewSaveAtom);
       }
 
       const currentView = store.get(

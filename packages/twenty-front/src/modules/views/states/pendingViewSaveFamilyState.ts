@@ -1,9 +1,9 @@
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
 
-export const pendingViewFieldSaveFamilyState = createAtomFamilyState<
+export const pendingViewSaveFamilyState = createAtomFamilyState<
   Promise<void> | null,
   { viewId: string }
 >({
-  key: 'pendingViewFieldSaveFamilyState',
+  key: 'pendingViewSaveFamilyState',
   defaultValue: null,
 });
