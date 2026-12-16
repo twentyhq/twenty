@@ -234,36 +234,47 @@ kbd {
   border-radius: 0;
 }
 
-.record-layout-labels {
+.page-layout-labels {
   display: grid;
-  /* Match the sidebar, pinned details and guest list in the 1260px captures. */
-  grid-template-columns: 220fr 348fr 692fr;
+  /* Column ratios follow the boundaries in the desktop screenshots. */
+  grid-template-columns: 220fr 1040fr;
   font-size: 13px;
   font-weight: 600;
   text-align: center;
   color: var(--twenty-ink-muted);
 }
 
-.record-layout-labels > span {
+.page-layout-labels > span {
   margin: 0 2px 6px;
   padding-bottom: 4px;
   border-bottom: 2px solid var(--twenty-ink-subtle);
 }
 
-.record-layout-labels:not([data-position]) > span:last-child {
-  grid-column: 2 / -1;
+.page-layout-labels:not([data-position]) > span:last-child {
   color: var(--twenty-blue);
   border-color: currentColor;
 }
 
-.record-layout-labels[data-position='bottom'] > span {
+.page-layout-labels[data-layout='panel'] {
+  grid-template-columns: 220fr 920fr 400fr;
+}
+
+.page-layout-labels[data-position='bottom'] {
+  grid-template-columns: 220fr 348fr 692fr;
+}
+
+.page-layout-labels[data-layout='dashboard'] {
+  grid-template-columns: 220fr 520fr 520fr;
+}
+
+.page-layout-labels[data-position='bottom'] > span {
   margin: 6px 2px 0;
   padding: 4px 0 0;
   border-top: 2px solid var(--twenty-ink-subtle);
   border-bottom: 0;
 }
 
-.record-layout-labels[data-position='bottom'] > span:first-child {
+.page-layout-labels[data-position='bottom'] > span:first-child {
   grid-column: 2;
 }
 

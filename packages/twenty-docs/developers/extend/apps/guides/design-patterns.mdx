@@ -53,7 +53,7 @@ reapply the same filters or grouping on every visit, give them a
 
 <Frame caption="In Upcoming events, the first row opens the Design breakfast record.">
   <div>
-    <div className="record-layout-labels">
+    <div className="page-layout-labels">
       <span>Sidebar</span>
       <span>Record index</span>
     </div>
@@ -78,7 +78,7 @@ and switch between two records to check that the rows change.
 
 <Frame caption="On the Design breakfast page, the event details stay pinned beside the guest list.">
   <div>
-    <div className="record-layout-labels">
+    <div className="page-layout-labels">
       <span>Sidebar</span>
       <span>Record page</span>
     </div>
@@ -86,7 +86,7 @@ and switch between two records to check that the rows change.
       src="/images/docs/developers/extends/apps/guides/record-page.png"
       alt="The Design breakfast record page includes event details on the left and the Guests table on the right."
     />
-    <div className="record-layout-labels" data-position="bottom">
+    <div className="page-layout-labels" data-position="bottom">
       <span>Pinned tab</span>
       <span>Guests tab</span>
     </div>
@@ -101,11 +101,21 @@ Label the time period and units so users can tell whether the numbers
 are comparable. If the next step is to inspect individual records, give
 users a way to reach the underlying list.
 
-<Frame caption="Three chart widgets share one dashboard tab.">
-  <img
-    src="/images/docs/developers/extends/apps/guides/dashboard.svg"
-    alt="Dashboard with a bar chart, a line chart and a breakdown in three separate cards."
-  />
+<Frame caption="In edit mode, the Overview tab shows a total and a bar chart beside the revenue forecast.">
+  <div>
+    <div className="page-layout-labels">
+      <span>Sidebar</span>
+      <span>Dashboard</span>
+    </div>
+    <img
+      src="/images/docs/developers/extends/apps/guides/dashboard.png"
+      alt="The Sales Overview dashboard has three widgets. Total Pipeline Value sits above a bar chart on the left. A line chart fills the right column."
+    />
+    <div className="page-layout-labels" data-position="bottom" data-layout="dashboard">
+      <span>Two widgets</span>
+      <span>One widget</span>
+    </div>
+  </div>
 </Frame>
 
 ### Standalone pages
@@ -114,12 +124,54 @@ Reserve a standalone page for a task that needs its own destination.
 Choose [one width for all tabs](/developers/extend/apps/layout/page-layouts#standalone-pages).
 Check the tab with the widest content before deciding.
 
-<Frame caption="Compare a centered form, a form with a preview and an edge-to-edge canvas.">
-  <img
-    src="/images/docs/developers/extends/apps/guides/page-widths.svg"
-    alt="NARROW centers the content, WIDE keeps side margins and FULL reaches both edges."
-  />
-</Frame>
+Compare the same form at each width. Watch the edges of the **Tracking URL**
+field as you switch tabs below. In an app, put persistent defaults in
+[Settings](#settings).
+
+<Tabs>
+  <Tab title="NARROW">
+    <Frame caption="Twenty centers the form and limits its width.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-narrow.png"
+          alt="NARROW — The Shipping defaults form has equal space on both sides of its centered fields."
+        />
+      </div>
+    </Frame>
+  </Tab>
+  <Tab title="WIDE">
+    <Frame caption="The fields expand, leaving 24 px on each side.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-wide.png"
+          alt="WIDE — The Shipping defaults form fills the page between two narrow margins."
+        />
+      </div>
+    </Frame>
+  </Tab>
+  <Tab title="FULL">
+    <Frame caption="The fields touch both edges. Reserve this width for a canvas or map.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-full.png"
+          alt="FULL — The Shipping defaults form stretches from the sidebar to the right edge of the page."
+        />
+      </div>
+    </Frame>
+  </Tab>
+</Tabs>
 
 | Content | Recommended width |
 | --- | --- |
@@ -175,11 +227,18 @@ the current record or list in view. Show what the action applies to,
 especially for a selection of several records. After submission, make
 the result easy to find from the original screen.
 
-<Frame caption="The panel keeps both selected rows in view.">
-  <img
-    src="/images/docs/developers/extends/apps/guides/side-panel.svg"
-    alt="Two checked rows in a list next to an open side panel with a form."
-  />
+<Frame caption="Open Elio Rossi’s registration to check his status while the guest list stays in view.">
+  <div>
+    <div className="page-layout-labels" data-layout="panel">
+      <span>Sidebar</span>
+      <span>Record page</span>
+      <span>Side panel</span>
+    </div>
+    <img
+      src="/images/docs/developers/extends/apps/guides/side-panel.png"
+      alt="The side panel on the right shows Elio Rossi’s confirmed registration. The Design breakfast record and all four guests remain visible."
+    />
+  </div>
 </Frame>
 
 ## Settings
