@@ -1,4 +1,5 @@
 import { EventEmitter, once } from 'node:events';
+import { addMinutes } from 'date-fns';
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
@@ -27,6 +28,8 @@ import {
   runInboxAction,
   findThreadParticipants,
   findMyParticipant,
+  findParticipantEvents,
+  spyOnParticipantEvents,
   readThreadActivity,
   setShareWithMember,
   setShareWithJony,
@@ -448,6 +451,52 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       (await readThreadActivity(threadId)).writerWorkspaceMemberIds?.sort(),
     ).toEqual([...assigneeIds].sort());
+  });
+
+  it('uses the latest participant state when an archive commits during assignment', async () => {
+    const threadId = await createTestThread();
+    const workspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JANE;
+    const eventSpy = spyOnParticipantEvents();
+    const archiveUpdatedAt = addMinutes(new Date(), 1);
+
+    const { pendingAssignment } = await global.testDataSource.transaction(
+      async (manager) => {
+        const [{ processId }] = await manager.query<{ processId: number }[]>(
+          `SELECT pg_backend_pid() AS "processId"
+           FROM ${SCHEMA}."inboxThreadParticipant"
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2 FOR UPDATE`,
+          [threadId, workspaceMemberId],
+        );
+        const pendingAssignment = Promise.resolve(
+          assign(threadId, workspaceMemberId),
+        );
+
+        await waitForBlockedDatabaseQueryOrThrow(processId);
+
+        await manager.query(
+          `UPDATE ${SCHEMA}."inboxThreadParticipant"
+           SET "archivedAt" = now(), "updatedAt" = $3
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+          [threadId, workspaceMemberId, archiveUpdatedAt],
+        );
+
+        return { pendingAssignment };
+      },
+    );
+
+    const response = await pendingAssignment;
+
+    expect(response.body.errors).toBeUndefined();
+
+    const participant = await findMyParticipant(threadId);
+
+    expect(participant!.archivedAt).toBeNull();
+    expect(findParticipantEvents(eventSpy, threadId)).toEqual([
+      { action: 'updated', updatedFields: ['archivedAt', 'updatedAt'] },
+    ]);
+    expect(new Date(participant!.updatedAt).getTime()).toBeGreaterThan(
+      archiveUpdatedAt.getTime(),
+    );
   });
 
   it('keeps a chat read for a member who assigns it to themselves', async () => {

@@ -1,9 +1,10 @@
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { Injectable } from '@nestjs/common';
 
+import { addMilliseconds, max } from 'date-fns';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { In } from 'typeorm';
+import { In, LessThan } from 'typeorm';
 
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -46,6 +47,8 @@ type BuildParticipantWriteQuery = (args: {
   participantTable: string;
   threadTable: string;
 }) => string;
+
+const MAX_ASSIGNMENT_WRITE_ATTEMPTS = 3;
 
 const NEXT_PARTICIPANT_UPDATED_AT = `GREATEST(clock_timestamp(), participant."updatedAt" + interval '1 millisecond')`;
 
@@ -303,25 +306,48 @@ export class InboxThreadParticipantService {
       { onConflictDoNothing: true },
     );
     const insertedIds = new Set(identifiers.map(({ id }) => id));
+    const beforeById = new Map<string, InboxThreadParticipantRow>();
     let participants = await findParticipants();
-    const existingParticipants = participants.filter(
-      ({ id }) => !insertedIds.has(id),
-    );
 
-    if (isNonEmptyArray(existingParticipants)) {
-      await participantRepository.updateMany(
-        existingParticipants.map(({ id, updatedAt }) => ({
-          criteria: id,
-          partialEntity: {
-            ...(isSelfAssigned ? {} : { lastReadAt: null }),
-            archivedAt: null,
-            snoozedUntil: null,
-            isSubscribed: true,
-            updatedAt: buildNextInboxThreadParticipantUpdatedAt(updatedAt),
-          },
-        })),
+    for (let attempt = 0; attempt < MAX_ASSIGNMENT_WRITE_ATTEMPTS; attempt++) {
+      const pending = participants.filter(
+        ({ id }) => !insertedIds.has(id) && !beforeById.has(id),
       );
+
+      if (!isNonEmptyArray(pending)) {
+        break;
+      }
+
+      const { generatedMaps } = await participantRepository.update(
+        pending.map(({ id, updatedAt }) => ({
+          id,
+          updatedAt: LessThan(addMilliseconds(updatedAt, 1)),
+        })),
+        {
+          ...(isSelfAssigned ? {} : { lastReadAt: null }),
+          archivedAt: null,
+          snoozedUntil: null,
+          isSubscribed: true,
+          updatedAt: buildNextInboxThreadParticipantUpdatedAt(
+            max(pending.map(({ updatedAt }) => updatedAt)),
+          ),
+        },
+      );
+      const updatedIds = new Set(generatedMaps.map(({ id }) => id));
+
+      for (const participant of pending) {
+        if (updatedIds.has(participant.id)) {
+          beforeById.set(participant.id, participant);
+        }
+      }
+
       participants = await findParticipants();
+    }
+
+    if (insertedIds.size + beforeById.size !== threadIds.length) {
+      throw new Error(
+        'Inbox participants changed repeatedly during assignment',
+      );
     }
 
     await this.threadAccessService.recomputeThreadsAccess({
@@ -333,9 +359,6 @@ export class InboxThreadParticipantService {
       transactionScope,
     });
 
-    const beforeById = new Map(
-      existingParticipants.map((participant) => [participant.id, participant]),
-    );
     const writes = participants.map((after) => ({
       before: beforeById.get(after.id) ?? null,
       after,

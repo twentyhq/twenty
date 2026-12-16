@@ -121,6 +121,7 @@ type Participant = {
   isSubscribed: boolean;
   lastMentionedAt: string | null;
   mentionsResolvedAt: string | null;
+  updatedAt: string;
 };
 
 export const runInboxAction = (
