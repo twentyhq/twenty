@@ -3259,6 +3259,8 @@ export interface PageLayoutFilterBinding {
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
     pageLayoutWidgetId: Scalars['UUID']
+    relationTargetFieldMetadataId?: Scalars['UUID']
+    subFieldName?: Scalars['String']
     __typename: 'PageLayoutFilterBinding'
 }
 
@@ -8550,6 +8552,8 @@ export interface PageLayoutFilterBindingGenqlSelection{
     fieldMetadataId?: boolean | number
     id?: boolean | number
     pageLayoutWidgetId?: boolean | number
+    relationTargetFieldMetadataId?: boolean | number
+    subFieldName?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9800,7 +9804,7 @@ export interface UpdateOneObjectInput {
 /** The id of the object to update */
 id: Scalars['UUID'],update: UpdateObjectPayload}
 
-export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID']}
+export interface UpdatePageLayoutFilterBindingInput {fieldMetadataId: Scalars['UUID'],pageLayoutWidgetId: Scalars['UUID'],relationTargetFieldMetadataId?: (Scalars['UUID'] | null),subFieldName?: (Scalars['String'] | null)}
 
 export interface UpdatePageLayoutFilterInput {bindings?: (UpdatePageLayoutFilterBindingInput[] | null),defaultValue?: (PageLayoutFilterDefaultValueInput | null),fieldMetadataId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],label: Scalars['String'],position: Scalars['Float'],targetObjectMetadataId?: (Scalars['UUID'] | null),type: PageLayoutFilterType}
 

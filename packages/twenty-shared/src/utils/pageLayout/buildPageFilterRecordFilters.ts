@@ -3,6 +3,7 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
+import { isExpectedSubFieldName } from '@/utils/filter/utils/isExpectedSubFieldName';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
 import {
   convertGreaterThanOrEqualRatingToArrayOfRatingValues,
@@ -28,6 +29,7 @@ type PageFilterBinding = {
   pageLayoutFilterId: string;
   fieldMetadataId: string;
   relationTargetFieldMetadataId?: string | null;
+  subFieldName?: string | null;
   fieldType: FieldMetadataType;
   // Option values of a bound select field, null for other fields: options it lacks are dropped, since its enum column cannot compare them.
   optionValues: string[] | null;
@@ -134,6 +136,7 @@ export const buildPageFilterRecordFilters = ({
       pageLayoutFilterId,
       fieldMetadataId,
       relationTargetFieldMetadataId,
+      subFieldName,
       fieldType,
       optionValues,
     }) => {
@@ -188,7 +191,19 @@ export const buildPageFilterRecordFilters = ({
         operand !== ViewFilterOperand.IS_BEFORE
       ) {
         return [
-          { fieldMetadataId, relationTargetFieldMetadataId, operand, value },
+          {
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            subFieldName: isExpectedSubFieldName(
+              FieldMetadataType.ACTOR,
+              'workspaceMemberId',
+              subFieldName,
+            )
+              ? subFieldName
+              : undefined,
+            operand,
+            value,
+          },
         ];
       }
 

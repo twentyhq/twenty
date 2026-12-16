@@ -2,11 +2,11 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import {
-  type FieldMetadataType,
+  FieldMetadataType,
   WidgetType,
   type PageLayoutFilterType,
 } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
 
 const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
@@ -20,12 +20,15 @@ const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   BOOLEAN: msg`Choose a true/false field.`,
 };
 
+const RELATION_TO_ANOTHER_OBJECT_MESSAGE = msg`Choose a relation field pointing to the filter's object.`;
+
 export const getPageLayoutFilterBindingValidationMessage = ({
   filter,
   widget,
   tab,
   field,
   subFieldName,
+  workspaceMemberObjectMetadataId,
   shouldIgnoreUnavailableTargets = false,
 }: {
   filter: {
@@ -54,6 +57,7 @@ export const getPageLayoutFilterBindingValidationMessage = ({
       }
     | undefined;
   subFieldName?: string | null;
+  workspaceMemberObjectMetadataId: string | undefined;
   shouldIgnoreUnavailableTargets?: boolean;
 }): MessageDescriptor | undefined => {
   if (
@@ -90,6 +94,24 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return msg`Choose an active field from the widget's object.`;
   }
 
+  if (
+    field.type === FieldMetadataType.ACTOR &&
+    isExpectedSubFieldName(
+      FieldMetadataType.ACTOR,
+      'workspaceMemberId',
+      subFieldName,
+    )
+  ) {
+    if (filter.type !== 'RELATION') {
+      return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE[filter.type];
+    }
+
+    return isDefined(filter.targetObjectMetadataId) &&
+      filter.targetObjectMetadataId !== workspaceMemberObjectMetadataId
+      ? RELATION_TO_ANOTHER_OBJECT_MESSAGE
+      : undefined;
+  }
+
   if (isDefined(subFieldName)) {
     return msg`Choose the whole field, not one of its parts.`;
   }
@@ -110,7 +132,7 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     isDefined(filter.targetObjectMetadataId) &&
     field.relationTargetObjectMetadataId !== filter.targetObjectMetadataId
   ) {
-    return msg`Choose a relation field pointing to the filter's object.`;
+    return RELATION_TO_ANOTHER_OBJECT_MESSAGE;
   }
 
   return undefined;
