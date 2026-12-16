@@ -4,7 +4,7 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.73.0', 1797421273928)
+@RegisteredWorkspaceCommand('2.73.0', 1797434353885)
 @Command({
   name: 'upgrade:2-73:update-dashboard-building-skill-widget-data-and-tabs',
   description:
