@@ -656,12 +656,12 @@ msgstr "{fieldCount}의 {allowedFieldCount}"
 #. js-lingui-id: 58Yel5
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "{amount} / account"
-msgstr ""
+msgstr "{amount} / 계정당"
 
 #. js-lingui-id: wYcsdO
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "{amount} / member"
-msgstr ""
+msgstr "{amount} / 멤버당"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -2308,7 +2308,7 @@ msgstr "활성"
 #. js-lingui-id: P8Gux2
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Active and trialing subscriptions today, whatever the selected period"
-msgstr ""
+msgstr "선택한 기간과 관계없이 오늘의 활성 및 평가판 구독"
 
 #. js-lingui-id: Mue4oc
 #: src/pages/settings/developers/SettingsDevelopers.tsx
@@ -2318,7 +2318,7 @@ msgstr "본인 또는 팀이 생성한 활성 API 키입니다."
 #. js-lingui-id: O5viXu
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Active subscriptions"
-msgstr ""
+msgstr "활성 구독"
 
 #. js-lingui-id: QHjErc
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthAccountSyncCountersTable.tsx
@@ -4206,7 +4206,8 @@ msgstr "및"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "및"
@@ -4235,6 +4236,11 @@ msgstr "답변됨"
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Answers"
 msgstr "답변"
+
+#. js-lingui-id: lu2qW5
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+msgid "Any"
+msgstr "모두"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label
@@ -5481,7 +5487,7 @@ msgid "Back to customization"
 msgstr "사용자 지정으로 돌아가기"
 
 #. js-lingui-id: hIZQjn
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Back to dashboard filters"
 msgstr "대시보드 필터로 돌아가기"
 
@@ -7344,16 +7350,18 @@ msgstr "클립보드는 보안 연결(HTTPS)이 필요합니다. 복사 기능�
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -8172,8 +8180,8 @@ msgid "Connect an email account"
 msgstr "이메일 계정 연결"
 
 #. js-lingui-id: jm9kp5
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger.tsx
 msgid "Connect dashboard filter"
 msgstr "대시보드 필터 연결"
 
@@ -8345,6 +8353,7 @@ msgstr "컨테이너"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "포함"
 
@@ -8758,7 +8767,7 @@ msgstr "소유권 등록을 완료할 수 없습니다. 다시 시도하세요."
 #. js-lingui-id: FbccpN
 #: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
 msgid "Could not confirm the inbox update."
-msgstr ""
+msgstr "받은편지함 업데이트를 확인할 수 없습니다."
 
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
@@ -9056,7 +9065,7 @@ msgstr "생성"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -10094,7 +10103,7 @@ msgstr "대시보드 필터"
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "대시보드 필터"
 
@@ -11343,7 +11352,7 @@ msgid "Discard"
 msgstr "버리기"
 
 #. js-lingui-id: DXsVbj
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Disconnect {filterLabel}"
 msgstr "{filterLabel} 연결 해제"
 
@@ -13534,7 +13543,7 @@ msgstr "모두"
 #. js-lingui-id: xifp8S
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Everyone in {workspaceName}"
-msgstr ""
+msgstr "{workspaceName}의 모든 사용자"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -14727,7 +14736,7 @@ msgid "Field-level permissions"
 msgstr "필드 수준 권한"
 
 #. js-lingui-id: 566M+6
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
 msgstr "필드: {fieldLabel}"
 
@@ -14979,7 +14988,7 @@ msgid "Filter limits"
 msgstr "제한 필터"
 
 #. js-lingui-id: j4aLwW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Filter name"
 msgstr "필터 이름"
 
@@ -19317,11 +19326,6 @@ msgstr "로직 함수"
 msgid "Logic function"
 msgstr "로직 함수"
 
-#. js-lingui-id: dsUzXX
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Logic function egress proxy"
-msgstr "로직 함수 이그레스 프록시"
-
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -20435,7 +20439,7 @@ msgstr "매월 {startDayOfMonth}일"
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Monthly recurring revenue"
-msgstr ""
+msgstr "월간 반복 수익"
 
 #. js-lingui-id: 6jefe3
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
@@ -20641,7 +20645,7 @@ msgstr "진행 중인 평가판의 종료일을 이 날짜로 변경합니다. �
 #. js-lingui-id: KL/6rB
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "MRR"
-msgstr ""
+msgstr "월간 반복 수익"
 
 #. js-lingui-id: TpHstq
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -21078,8 +21082,8 @@ msgid "New credit pack"
 msgstr "새 크레딧 팩"
 
 #. js-lingui-id: RHiIv2
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "New dashboard filter"
 msgstr "새 대시보드 필터"
 
@@ -21398,6 +21402,8 @@ msgid "Ninth"
 msgstr "아홉 번째"
 
 #. js-lingui-id: 1UzENP
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21594,7 +21600,7 @@ msgstr "통화 녹음 없음"
 #. js-lingui-id: OIYY7H
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
 msgid "No call recording exists yet."
-msgstr ""
+msgstr "아직 통화 녹음이 없습니다."
 
 #. js-lingui-id: c3+z7H
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
@@ -22337,7 +22343,7 @@ msgstr "이 녹음에는 전사가 없습니다."
 #. js-lingui-id: AnNDel
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
 msgid "No transcript is available yet."
-msgstr ""
+msgstr "아직 전사를 사용할 수 없습니다."
 
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -25042,7 +25048,7 @@ msgstr "이전 값:"
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Price"
-msgstr ""
+msgstr "가격"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -25360,7 +25366,7 @@ msgstr "수량"
 #. js-lingui-id: mL+KVF
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
-msgstr ""
+msgstr "활성 구독의 수량 × 단가이며, 평가판은 제외되고 연간 가격은 12개월에 걸쳐 분산됩니다"
 
 #. js-lingui-id: 2vudsu
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -25893,7 +25899,7 @@ msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
 msgstr "기록 생성이 중단되었습니다. {formattedCreatedRecordsCount}개 기록이 생성되었습니다."
 
 #. js-lingui-id: S2Kvcv
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Record filter rule options"
 msgstr "레코드 필터 규칙 옵션"
 
@@ -26547,7 +26553,7 @@ msgid "Remove redirect URI"
 msgstr "리디렉션 URI 제거"
 
 #. js-lingui-id: SjxzXf
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Remove rule"
 msgstr "규칙 제거"
 
@@ -27400,7 +27406,7 @@ msgstr "워크플로를 실행하고 여기로 돌아와 실행 결과를 확인
 #. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run AI agents and start AI chats"
-msgstr ""
+msgstr "AI 에이전트를 실행하고 AI 채팅 시작"
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -27815,7 +27821,7 @@ msgstr "{lowerCaseTypeLabel} 검색..."
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Search {targetObjectLabelPlural}"
-msgstr ""
+msgstr "{targetObjectLabelPlural} 검색"
 
 #. js-lingui-id: g2dQp/
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
@@ -28056,8 +28062,8 @@ msgid "Search fields..."
 msgstr "필드 검색..."
 
 #. js-lingui-id: 3Z98AW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Search filters"
 msgstr "필터 검색"
 
@@ -28398,7 +28404,7 @@ msgstr "이 캘린더 일정에 연결된 모든 통화 녹음 보기"
 #. js-lingui-id: JEdasY
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this call"
-msgstr ""
+msgstr "이 통화에 연결된 모든 통화 녹음 보기"
 
 #. js-lingui-id: B5odfQ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -28524,7 +28530,7 @@ msgstr "{fieldLabel} 선택"
 #. js-lingui-id: f4ujs0
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 msgid "Select {targetObjectLabelPlural}"
-msgstr ""
+msgstr "{targetObjectLabelPlural} 선택"
 
 #. js-lingui-id: XjisK1
 #: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
@@ -28697,7 +28703,7 @@ msgstr "모든 레코드 선택"
 #. js-lingui-id: V5+/vK
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Select all results"
-msgstr ""
+msgstr "모든 결과 선택"
 
 #. js-lingui-id: /fhMKz
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderCheckboxColumn.tsx
@@ -29049,11 +29055,6 @@ msgstr "테스트 이메일 보내기"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "테스트 이메일 보내기"
-
-#. js-lingui-id: rzmUYS
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr "아웃바운드 호스트를 선언하는 앱의 로직 함수를 각 실행을 해당 호스트에만 연결하는 이그레스 프록시를 통해 전송합니다."
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -29926,7 +29927,7 @@ msgstr "그래도 건너뛰기"
 #. js-lingui-id: 8TUMYo
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "Skip creating a Name field"
-msgstr ""
+msgstr "이름 필드 생성을 건너뛰기"
 
 #. js-lingui-id: TyudBs
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -33853,7 +33854,7 @@ msgstr "단위"
 #. js-lingui-id: phPGy4
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Unit price"
-msgstr ""
+msgstr "단가"
 
 #. js-lingui-id: Eh7Dql
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -33956,7 +33957,7 @@ msgstr "알 수 없는 구문 분석 오류"
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Unknown record"
-msgstr ""
+msgstr "알 수 없는 레코드"
 
 #. js-lingui-id: lZSo+Q
 #: src/modules/activities/emails/components/EmailThreadMessageSender.tsx
@@ -34920,7 +34921,6 @@ msgstr "사용자를 위해 인터페이스 전반에 사용됨"
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
-#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Used by"
 msgstr "사용 중인 앱"
@@ -35963,7 +35963,7 @@ msgstr "이 필드에 무엇을 저장해야 하나요?"
 #. js-lingui-id: pMq6de
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "What should this object track?"
-msgstr ""
+msgstr "이 객체가 추적해야 하는 항목은 무엇인가요?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -36065,7 +36065,7 @@ msgstr "평가판이 종료되면 {priceLabel}이 청구됩니다."
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "조건"
@@ -36552,12 +36552,12 @@ msgstr "워크스페이스"
 #. js-lingui-id: fCq9SZ
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Workspaces in trial, not billed yet"
-msgstr ""
+msgstr "아직 청구되지 않은 평가판 워크스페이스"
 
 #. js-lingui-id: w5cxnN
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Workspaces paying for at least one price of this app today"
-msgstr ""
+msgstr "오늘 이 앱의 가격 중 하나 이상을 결제 중인 워크스페이스"
 
 #. js-lingui-id: 33fb3H
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminUpgradeStatusListCard.tsx
@@ -36733,6 +36733,8 @@ msgstr "예"
 
 #. js-lingui-id: l75CjT
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx

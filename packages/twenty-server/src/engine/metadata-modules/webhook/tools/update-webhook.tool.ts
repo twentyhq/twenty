@@ -11,7 +11,7 @@ import { webhookOperationSchema } from 'src/engine/metadata-modules/webhook/tool
 import { compileWebhookOperations } from 'src/engine/metadata-modules/webhook/tools/utils/compile-webhook-operations.util';
 import { WebhookService } from 'src/engine/metadata-modules/webhook/webhook.service';
 
-const updateWebhookInputSchema = z.object({
+const updateWebhookInputSchema = z.strictObject({
   id: z.uuid().describe('The id of the webhook to update'),
   targetUrl: z
     .string()

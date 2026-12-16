@@ -287,7 +287,7 @@ msgstr "ارائه‌دهنده اتصال با این نام از پیش برا
 #. js-lingui-id: mxoS4O
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
-msgstr ""
+msgstr "ارائه‌دهنده اتصال بدون URL منبع فقط هنگام ایجاد سرور MCP می‌تواند پیوند داده شود"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -332,6 +332,11 @@ msgstr "یک معامله برنده می شود"
 msgid "A DNS manager error occurred."
 msgstr "خطایی در مدیر DNS رخ داد."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "یک فیلد که به چند رکورد پیوند دارد، فقط می‌تواند بر اساس فیلدی از آن رکوردها فیلتر شود"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "فیلدی با این نام از قبل وجود دارد."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "اتصال فیلتر را نمی‌توان به فیلتر یا ویجت دیگری منتقل کرد"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "یک فیلتر فقط می‌تواند از فیلد یک رکورد مرتبط در فیلد رابطه چند-به-یک یا یک-به-چند استفاده کند"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "فیلتر را نمی‌توان به چیدمان صفحه دیگری منتقل کرد"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "یک فیلتر نمی‌تواند یک رابطه یک-به-چند را مقایسه کند؛ به جای آن، روی فیلدی از رکوردهای مرتبط فیلتر کنید"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -680,7 +695,7 @@ msgid "A required field is missing."
 msgstr "یک فیلد الزامی وجود ندارد."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "یک فیلد الزامی وجود ندارد. لطفاً همه مقادیر الزامی را وارد کرده و دوباره تلاش کنید."
 
@@ -709,7 +724,7 @@ msgstr "فیلد منبع یک فیلتر انتخابی باید از نوع ا
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
 msgid "A signed-in chat or MCP session is required."
-msgstr ""
+msgstr "یک نشست واردشده به سامانه برای گفت‌وگو یا MCP لازم است."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -3614,7 +3629,7 @@ msgstr "یک فیلد رابطهٔ چندبه‌یک انتخاب کنید."
 #. js-lingui-id: iRjTN5
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a number, currency or rating field."
-msgstr ""
+msgstr "یک فیلد عدد، ارز یا امتیاز انتخاب کنید."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3641,7 +3656,12 @@ msgstr "یک نمای ویجت Fields مشترک را در شیء صفحه رک�
 #. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a text, emails, phones, links or full name field."
-msgstr ""
+msgstr "یک فیلد متن، ایمیل، تلفن، پیوند یا نام کامل انتخاب کنید."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr "یک فیلد درست/نادرست انتخاب کنید."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3744,7 +3764,7 @@ msgstr "فیلد انتخابی‌ای را که گزینه‌های فیلتر 
 #. js-lingui-id: XXRLNP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
-msgstr ""
+msgstr "کل فیلد را انتخاب کنید، نه یکی از بخش‌های آن."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -4205,12 +4225,12 @@ msgstr "oauthConfig.{label} ارائه‌دهنده اتصال الزامی اس
 #. js-lingui-id: H1FT5k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
-msgstr ""
+msgstr "ارائه‌دهنده اتصال oauthDiscoveryConfig.resourceUrl پس از ایجاد قابل تغییر نیست: یک ارائه‌دهنده اتصال جدید با universalIdentifier جدید اعلام کنید"
 
 #. js-lingui-id: gjRoKq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider resource URL cannot be changed"
-msgstr ""
+msgstr "URL منبع ارائه‌دهنده اتصال قابل تغییر نیست"
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -8174,7 +8194,7 @@ msgstr "ورودی ثبت برنامه نامعتبر است."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "ورودی ارائه‌شده نامعتبر است."
 
@@ -10621,7 +10641,7 @@ msgstr "فیلدهای نمای غیرمتعارف در نماهای ویجت پ
 #. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
-msgstr ""
+msgstr "هیچ یک از افرادی که انتخاب کرده اید نمی توانند در این گفتگو پاسخ دهند. {INBOX_ASSISTANT_NAME} یا کسی را که می تواند پاسخ دهد اضافه کنید."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11049,11 +11069,6 @@ msgstr "شیئی با همان شناسه جهانی از قبل وجود دار
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId برای ایجاد یک نما الزامی است."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "هنگام ایجاد یک نما، ObjectMetadataId الزامی است"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11119,6 +11134,11 @@ msgstr "فقط فیلدی که به یک رکورد پیوند دارد می‌�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "فقط فیلدی که به یک رکورد پیوند دارد می‌تواند از فیلدی از آن رکورد استفاده کند"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "فقط یک فیلد رابطه را می‌توان بر اساس فیلدی از رکوردهای مرتبط فیلتر کرد"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -11193,7 +11213,7 @@ msgstr "فقط شمارش، جمع، میانگین، کمینه و بیشینه
 #. js-lingui-id: zs/Ozz
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
 msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
-msgstr ""
+msgstr "فقط «انجام‌شده»، «انتقال به صندوق ورودی» و «تعویق با زمان» برای یک کانال اعمال می‌شوند."
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -12741,7 +12761,7 @@ msgstr "ضبط"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Recording"
-msgstr ""
+msgstr "ضبط"
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -12760,6 +12780,11 @@ msgstr "وضعیت درخواست ضبط"
 msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "خلاصه ضبط"
+
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "رکوردها را نمی‌توان بر اساس یک فیلد غیرفعال‌شده فیلتر کرد"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -13729,7 +13754,7 @@ msgstr "ذخیره داشبورد"
 #. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Saving a component requires a workspace member."
-msgstr ""
+msgstr "ذخیره‌سازی یک مؤلفه به یک عضو فضای کاری نیاز دارد."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15576,9 +15601,15 @@ msgstr "فیلد \"{field}\" قابل به‌روزرسانی نیست. لطفا
 msgid "The field configured for this widget could not be found."
 msgstr "فیلد پیکربندی‌شده برای این ویجت یافت نشد."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "فیلد باید به شیء نما تعلق داشته باشد"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "فیلد باید متعلق به شیء مرتبط باشد"
@@ -15618,6 +15649,11 @@ msgstr "فایل خالی است یا از حداکثر اندازه مجاز ف
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "بارگذاری فایل تکمیل نشده است. لطفاً بارگذاری را دوباره امتحان کنید."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "فیلد فیلترشده باید به شیء نما تعلق داشته باشد"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15734,17 +15770,17 @@ msgstr "سرور MCP ابزارهای بسیار زیادی را برای همگ
 #. js-lingui-id: efDL8h
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL is not served by the connection provider resource URL"
-msgstr ""
+msgstr "URL سرور MCP توسط URL منبع ارائه‌دهنده اتصال ارائه نمی‌شود"
 
 #. js-lingui-id: VcIRTY
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "The MCP server URL must match its connection provider."
-msgstr ""
+msgstr "URL سرور MCP باید با ارائه‌دهنده اتصال آن مطابقت داشته باشد."
 
 #. js-lingui-id: ms0huf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL must match the connection provider resource URL"
-msgstr ""
+msgstr "URL سرور MCP باید با URL منبع ارائه‌دهنده اتصال مطابقت داشته باشد"
 
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
@@ -15906,12 +15942,14 @@ msgstr "فیلد رکورد مرتبط از این عملیات تجمیع پش�
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "فیلد رکورد مرتبط باید فعال باشد"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "فیلد رکورد مرتبط باید متعلق به شیء هدف رابطه باشد"
@@ -16490,7 +16528,7 @@ msgstr "این اتصال مجاز نیست."
 #. js-lingui-id: TB5RU2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "This connection provider can only be linked when the MCP server is created"
-msgstr ""
+msgstr "این ارائه‌دهنده اتصال فقط هنگام ایجاد سرور MCP قابل پیوند است"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -16870,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "این عملیات پشتیبانی نمی‌شود."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "این عملیات به رکوردی ارجاع می‌دهد که وجود ندارد یا به‌دلیل روابط موجود قابل تغییر نیست."
 
@@ -16926,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "این دامنه عمومی از قبل ثبت شده است."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "این رکورد از قبل وجود دارد. لطفاً داده‌های خود را بررسی کرده و دوباره تلاش کنید."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "این رکورد قابل حذف نیست، زیرا همچنان توسط رکوردهای دیگر ارجاع داده می‌شود."
 
@@ -17012,13 +17050,13 @@ msgstr "این نقش قابل تغییر نیست، زیرا یک نقش سیس
 #. js-lingui-id: FdQKsX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace"
-msgstr ""
+msgstr "این شناسه نقش برای فضای کاری رزرو شده است"
 
 #. js-lingui-id: muNXSW
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace."
-msgstr ""
+msgstr "این شناسه نقش برای فضای کاری رزرو شده است."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -18948,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "فیلدهای پایش‌شده فقط برای راه‌اندازهای رویداد پایگاه داده \"updated\" و \"upserted\" اعمال می‌شوند"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "ما با مشکلی موقت در پایگاه داده خود مواجه هستیم. لطفاً بعداً دوباره تلاش کنید."
 
@@ -19509,6 +19547,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "نسخه گردش کار به‌درستی به گردش کار خود پیوند نشده است"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "نسخه گردش کار به‌درستی پیوند نشده است، لطفاً بعداً دوباره تلاش کنید"

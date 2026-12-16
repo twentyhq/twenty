@@ -7,9 +7,11 @@ import { releaseTelegramUserClaim } from 'src/logic-functions/utils/release-tele
 export const disconnectTelegramUser = async ({
   client,
   telegramUserId,
+  keepsClaim = false,
 }: {
   client: Pick<CoreApiClient, 'query' | 'mutation'>;
   telegramUserId: string;
+  keepsClaim?: boolean;
 }): Promise<void> => {
   const links = await findTelegramUserLinks({
     client,
@@ -20,5 +22,7 @@ export const disconnectTelegramUser = async ({
     await destroyTelegramUserLink({ client, id: link.id });
   }
 
-  await releaseTelegramUserClaim(telegramUserId);
+  if (!keepsClaim) {
+    await releaseTelegramUserClaim(telegramUserId);
+  }
 };

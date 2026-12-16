@@ -39,4 +39,10 @@ describe('getPageLayoutFilterOperands', () => {
       ViewFilterOperand.CONTAINS,
     ]);
   });
+
+  it('should offer only is on boolean filters', () => {
+    expect(getPageLayoutFilterOperands('BOOLEAN')).toEqual([
+      ViewFilterOperand.IS,
+    ]);
+  });
 });

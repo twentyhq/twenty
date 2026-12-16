@@ -52,8 +52,9 @@ export const RelationOneToManyFieldInput = () => {
       recordId,
     });
 
-  const isJunctionRelation = junctionConfig?.isValid === true;
-  const isInvalidJunctionRelation = junctionConfig?.isValid === false;
+  const isJunctionRelation = junctionConfig?.isValid;
+  const isInvalidJunctionRelation =
+    isDefined(junctionConfig) && !junctionConfig.isValid;
 
   const { objectMetadataItem: relationObjectMetadataItem } =
     useObjectMetadataItem({

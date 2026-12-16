@@ -15,7 +15,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 export const UPDATE_APPLICATION_VARIABLE_TOOL_NAME =
   'update_application_variable';
 
-const updateApplicationVariableInputSchema = z.object({
+const updateApplicationVariableInputSchema = z.strictObject({
   universalIdentifier: z
     .uuid()
     .describe('The universalIdentifier of an installed application.'),

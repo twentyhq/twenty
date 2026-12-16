@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const rolePermissionsSchema = z.object({
+export const rolePermissionsSchema = z.strictObject({
   canUpdateAllSettings: z
     .boolean()
     .optional()
