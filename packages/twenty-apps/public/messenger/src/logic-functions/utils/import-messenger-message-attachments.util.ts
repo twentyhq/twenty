@@ -17,13 +17,39 @@ import { type UnipileMessageAttachment } from 'src/unipile/types/unipile-message
 import { downloadUnipileMessageAttachment } from 'src/unipile/utils/download-unipile-message-attachment.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
-const isImportableAttachment = (
+const getAttachmentSkipReason = (
   attachment: UnipileMessageAttachment,
-): boolean =>
-  MESSENGER_IMPORTED_ATTACHMENT_TYPES.includes(attachment.type) &&
-  !attachment.is_unavailable &&
-  (!isDefined(attachment.file_size) ||
-    attachment.file_size <= MESSENGER_ATTACHMENT_MAX_SIZE_BYTES);
+): string | undefined => {
+  if (!MESSENGER_IMPORTED_ATTACHMENT_TYPES.includes(attachment.type)) {
+    return `type ${attachment.type} is not imported`;
+  }
+
+  if (attachment.is_unavailable === true) {
+    return 'Unipile marks it unavailable';
+  }
+
+  if (
+    isDefined(attachment.file_size) &&
+    attachment.file_size > MESSENGER_ATTACHMENT_MAX_SIZE_BYTES
+  ) {
+    return `larger than ${MESSENGER_ATTACHMENT_MAX_SIZE_BYTES} bytes`;
+  }
+
+  return undefined;
+};
+
+const isImportableAttachment = (
+  message: UnipileMessage,
+  attachment: UnipileMessageAttachment,
+): boolean => {
+  const skipReason = getAttachmentSkipReason(attachment);
+
+  console.log(
+    `[messenger] attachment ${attachment.id} of message ${message.id}: type ${attachment.type}, mimetype ${attachment.mimetype}, ${attachment.file_size ?? '?'} bytes, ${isNonEmptyString(attachment.content) ? 'inline content' : 'to download'}${isDefined(skipReason) ? `, skipped: ${skipReason}` : ''}`,
+  );
+
+  return !isDefined(skipReason);
+};
 
 type DownloadedAttachment = {
   attachment: UnipileMessageAttachment;
@@ -101,8 +127,12 @@ export const importMessengerMessageAttachments = async ({
   for (const message of messages) {
     const downloadedAttachments: DownloadedAttachment[] = [];
 
-    for (const attachment of (message.attachments ?? []).filter(
-      isImportableAttachment,
+    console.log(
+      `[messenger] message ${message.id}: ${message.attachments?.length ?? 0} attachments listed by Unipile`,
+    );
+
+    for (const attachment of (message.attachments ?? []).filter((attachment) =>
+      isImportableAttachment(message, attachment),
     )) {
       if (Date.now() >= deadlineAtMs) {
         warnDeadlineReached(message);
@@ -120,6 +150,10 @@ export const importMessengerMessageAttachments = async ({
 
         if (isDefined(content)) {
           downloadedAttachments.push({ attachment, content });
+        } else {
+          console.log(
+            `[messenger] attachment ${attachment.id} of message ${message.id}: download returned no content`,
+          );
         }
       } catch (error) {
         if (Date.now() >= deadlineAtMs) {
@@ -147,6 +181,10 @@ export const importMessengerMessageAttachments = async ({
     if (downloadedAttachments.length === 0) {
       continue;
     }
+
+    console.log(
+      `[messenger] message ${message.id}: ${downloadedAttachments.length} attachments downloaded, uploading`,
+    );
 
     if (Date.now() >= deadlineAtMs) {
       warnDeadlineReached(message);
@@ -197,6 +235,9 @@ export const importMessengerMessageAttachments = async ({
         attachments,
       });
       importedCount += attachments.length;
+      console.log(
+        `[messenger] message ${message.id}: ${attachments.length} attachments attached`,
+      );
     } catch (error) {
       if (Date.now() < deadlineAtMs && isTransientMessengerError(error)) {
         throw error;

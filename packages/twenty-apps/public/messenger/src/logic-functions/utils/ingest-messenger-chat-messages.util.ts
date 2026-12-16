@@ -81,6 +81,15 @@ export const ingestMessengerChatMessages = async ({
       .map((ingestedMessage) => ingestedMessage.externalId),
   );
 
+  const alreadyAttachedCount =
+    ingestedMessages.length - messageExternalIdsToAttach.size;
+
+  if (alreadyAttachedCount > 0) {
+    console.log(
+      `[messenger] chat ${chat.id}: ${alreadyAttachedCount} messages already have their attachments`,
+    );
+  }
+
   const importedAttachmentCount = await importMessengerMessageAttachments({
     unipileAccountId,
     messages: mappedMessages
