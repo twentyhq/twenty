@@ -2,10 +2,6 @@ import { v4 } from 'uuid';
 
 import { validateViewGroupFieldValueAvailabilityCrossEntity } from 'src/engine/metadata-modules/flat-view-group/validators/utils/validate-view-group-field-value-availability-cross-entity.util';
 
-type ValidationArgs = Parameters<
-  typeof validateViewGroupFieldValueAvailabilityCrossEntity
->[0];
-
 const VIEW_UNIVERSAL_IDENTIFIER = v4();
 
 const buildViewGroup = (fieldValue: string) => ({
@@ -53,7 +49,7 @@ const validate = ({
         })),
       },
     },
-  } as unknown as ValidationArgs).viewGroup;
+  }).viewGroup;
 
 describe('validateViewGroupFieldValueAvailabilityCrossEntity', () => {
   it('accepts a group for a value the view does not have yet', () => {

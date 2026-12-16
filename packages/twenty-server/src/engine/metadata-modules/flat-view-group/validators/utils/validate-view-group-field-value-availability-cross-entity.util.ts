@@ -2,13 +2,27 @@ import { msg, t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
-import {
-  type OrchestratorActionsReport,
-  type OrchestratorFailureReport,
-} from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
-import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
-import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/metadata-universal-flat-entity-maps.type';
+import { type OrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
+import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-group.type';
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
+
+type ViewGroupMaps = {
+  byUniversalIdentifier: Partial<
+    Record<
+      string,
+      Pick<
+        UniversalFlatViewGroup,
+        'universalIdentifier' | 'viewUniversalIdentifier' | 'fieldValue'
+      >
+    >
+  >;
+};
+
+type ViewGroupActions = {
+  create: { flatEntities: { universalIdentifier: string }[] }[];
+  update: { universalIdentifier: string; update: object }[];
+  delete: { universalIdentifier: string }[];
+};
 
 // Final state, so one migration can swap values; workspace-wide, as an app build does not hold the groups the workspace added to its views
 export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
@@ -16,15 +30,9 @@ export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
   optimisticUniversalFlatMaps: { flatViewGroupMaps },
   orchestratorActionsReport,
 }: {
-  workspaceFlatViewGroupMaps?: Pick<
-    MetadataUniversalFlatEntityMaps<'viewGroup'>,
-    'byUniversalIdentifier'
-  >;
-  optimisticUniversalFlatMaps: Pick<
-    AllUniversalFlatEntityMaps,
-    'flatViewGroupMaps'
-  >;
-  orchestratorActionsReport: Pick<OrchestratorActionsReport, 'viewGroup'>;
+  workspaceFlatViewGroupMaps?: ViewGroupMaps;
+  optimisticUniversalFlatMaps: { flatViewGroupMaps: ViewGroupMaps };
+  orchestratorActionsReport: { viewGroup: ViewGroupActions };
 }): Pick<OrchestratorFailureReport, 'viewGroup'> => {
   const validationErrors: Pick<OrchestratorFailureReport, 'viewGroup'> = {
     viewGroup: [],

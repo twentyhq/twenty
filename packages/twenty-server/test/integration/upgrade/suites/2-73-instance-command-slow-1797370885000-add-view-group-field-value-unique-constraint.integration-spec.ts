@@ -1,5 +1,5 @@
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { type DataSource, type QueryRunner } from 'typeorm';
+import { type QueryRunner } from 'typeorm';
 import { v4 } from 'uuid';
 
 import { AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-slow-1797370885000-add-view-group-field-value-unique-constraint';
@@ -100,7 +100,7 @@ describe('2-73 slow instance command 1797370885000 - view group field value uniq
       createdAt: '2026-01-01T00:00:00Z',
     });
 
-    await command.runDataMigration(queryRunner as unknown as DataSource);
+    await command.runDataMigration(queryRunner);
 
     expect(
       await findRemainingIds([

@@ -12,7 +12,9 @@ export class AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand
 {
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
 
-  async runDataMigration(dataSource: DataSource): Promise<void> {
+  async runDataMigration(
+    dataSource: Pick<DataSource | QueryRunner, 'query'>,
+  ): Promise<void> {
     // Keeps the group the view's application declared, which a sync creates after the generated one.
     const workspaceWithDuplicatesRows: WorkspaceIdRow[] =
       await dataSource.query(
