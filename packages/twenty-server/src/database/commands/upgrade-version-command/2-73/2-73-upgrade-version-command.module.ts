@@ -12,7 +12,6 @@ import { MoveCallStartedAtNextToTitleCommand } from 'src/database/commands/upgra
 import { UpdateDashboardBuildingSkillBuildDirectlyCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797281415325-update-dashboard-building-skill-build-directly.command';
 import { UpdateWorkflowBuildingSkillUseDefaultsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797430604106-update-workflow-building-skill-use-defaults.command';
 import { UpdateDashboardBuildingSkillWidgetDataAndTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797434353885-update-dashboard-building-skill-widget-data-and-tabs.command';
-import { UpdateDashboardBuildingSkillWidgetDataAndTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797421273928-update-dashboard-building-skill-widget-data-and-tabs.command';
 import { UpdateDashboardBuildingSkillSavePageLayoutCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797434446137-update-dashboard-building-skill-save-page-layout.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { WorkspaceSchemaManagerModule } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.module';
