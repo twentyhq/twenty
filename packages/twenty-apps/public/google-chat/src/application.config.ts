@@ -15,6 +15,10 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  galleryImages: [
+    'public/gallery/google-chat-cover.png',
+    'public/gallery/google-chat-in-twenty.png',
+  ],
   serverVariables: {
     GOOGLE_CHAT_PROJECT_NUMBER: {
       description:
