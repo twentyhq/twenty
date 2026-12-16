@@ -22,7 +22,9 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ZERO_RELATIONS = `
       deletedAt
       emails {
         primaryEmail
+        primaryEmailCategory
         additionalEmails
+        additionalEmailCategories
       }
       id
       intro
@@ -44,10 +46,12 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ZERO_RELATIONS = `
         primaryPhoneNumber
         primaryPhoneCountryCode
         primaryPhoneCallingCode
+        primaryPhoneCategory
         additionalPhones {
           number
           callingCode
           countryCode
+          category
         }
       }
       position
@@ -65,10 +69,12 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ZERO_RELATIONS = `
         primaryPhoneNumber
         primaryPhoneCountryCode
         primaryPhoneCallingCode
+        primaryPhoneCategory
         additionalPhones {
           number
           callingCode
           countryCode
+          category
         }
       }
       workPreference
@@ -150,7 +156,9 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ONE_RELATIONS = `
       deletedAt
       emails {
         primaryEmail
+        primaryEmailCategory
         additionalEmails
+        additionalEmailCategories
       }
       id
       intro
@@ -194,10 +202,12 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ONE_RELATIONS = `
         primaryPhoneNumber
         primaryPhoneCountryCode
         primaryPhoneCallingCode
+        primaryPhoneCategory
         additionalPhones {
           number
           callingCode
           countryCode
+          category
         }
       }
       pointOfContactForOpportunities {
@@ -267,10 +277,12 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ONE_RELATIONS = `
         primaryPhoneNumber
         primaryPhoneCountryCode
         primaryPhoneCallingCode
+        primaryPhoneCategory
         additionalPhones {
           number
           callingCode
           countryCode
+          category
         }
       }
       workPreference
