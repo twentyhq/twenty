@@ -75,10 +75,18 @@ const removeHopByHopHeaders = (rawHeaders) =>
 const isRefusedByOutboundHostGuard = (error) =>
   error?.code === OUTBOUND_HOST_NOT_ALLOWED_ERROR_CODE;
 
+const describeProxyConnectionError = (error) =>
+  typeof error?.code === 'string' ? error.code : 'connection error';
+
+const removeNonPrintableCharacters = (text) =>
+  text.replace(/[^\x20-\x7e]/g, '');
+
 const logUnreachableTarget = ({ authority, isThroughEgressProxy, error }) =>
   // oxlint-disable-next-line no-console
   console.error(
-    `Egress relay could not reach ${isThroughEgressProxy ? `the egress proxy for ${authority}` : authority}: ${describeErrorWithCauses(error)}`,
+    isThroughEgressProxy
+      ? `Egress relay could not reach the egress proxy for ${authority}: ${describeProxyConnectionError(error)}`
+      : `Egress relay could not reach ${authority}: ${describeErrorWithCauses(error)}`,
   );
 
 const logProxyRefusal = ({ authority, upstreamSocket }) => {
@@ -95,9 +103,14 @@ const logProxyRefusal = ({ authority, upstreamSocket }) => {
 
     upstreamSocket.off('data', onData);
 
-    const [, statusCode, ...reasonPhrase] = received
-      .slice(0, statusLineEnd === -1 ? MAX_STATUS_LINE_LENGTH : statusLineEnd)
-      .split(' ');
+    const [, statusCode, ...reasonPhrase] = removeNonPrintableCharacters(
+      received.slice(
+        0,
+        statusLineEnd === -1
+          ? MAX_STATUS_LINE_LENGTH
+          : Math.min(statusLineEnd, MAX_STATUS_LINE_LENGTH),
+      ),
+    ).split(' ');
 
     if (statusCode !== '200') {
       // oxlint-disable-next-line no-console
@@ -245,6 +258,10 @@ const relayRequest = ({ request, response, upstreamProxy, upstreamAgent }) => {
     upstreamResponse.pipe(response);
   });
   upstreamRequest.on('error', (error) => {
+    if (response.destroyed) {
+      return;
+    }
+
     if (response.headersSent) {
       response.destroy();
     } else {
