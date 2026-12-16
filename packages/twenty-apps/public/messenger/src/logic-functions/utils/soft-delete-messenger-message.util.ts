@@ -1,4 +1,5 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 // Soft delete on purpose: the message stays restorable in Twenty
 export const softDeleteMessengerMessage = async ({
@@ -21,9 +22,9 @@ export const softDeleteMessengerMessage = async ({
     },
   });
 
-  const messageIds: string[] = (
-    messageChannelMessageAssociations?.edges ?? []
-  ).map((edge: { node: { messageId: string } }) => edge.node.messageId);
+  const messageIds: string[] = (messageChannelMessageAssociations?.edges ?? [])
+    .map((edge: { node: { messageId?: string } }) => edge.node.messageId)
+    .filter(isDefined);
 
   if (messageIds.length === 0) {
     return false;
