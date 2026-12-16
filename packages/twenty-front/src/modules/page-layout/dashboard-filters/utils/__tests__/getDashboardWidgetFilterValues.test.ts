@@ -1,4 +1,4 @@
-import { getDashboardChartFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardChartFilterValues';
+import { getDashboardWidgetFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardWidgetFilterValues';
 import { ViewFilterOperand } from '~/generated-metadata/graphql';
 
 const IS_TODAY = { operand: ViewFilterOperand.IS_TODAY, value: '' };
@@ -23,10 +23,10 @@ const buildFilter = ({
   defaultValue,
 });
 
-describe('getDashboardChartFilterValues', () => {
+describe('getDashboardWidgetFilterValues', () => {
   it('should use the default value of each filter bound to the chart', () => {
     expect(
-      getDashboardChartFilterValues({
+      getDashboardWidgetFilterValues({
         widgetId: 'bar-chart',
         filters: [
           buildFilter({

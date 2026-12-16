@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import {
+  buildHtmlModeEmailDocument,
   EMAIL_DOCUMENT_SCHEMA_VERSION,
   type EmailDocument,
   EMPTY_EMAIL_DOCUMENT,
@@ -12,6 +13,8 @@ import {
 import { type ConvertWorkflowEmailBodiesToEmailDocumentsCommand } from 'src/database/commands/upgrade-version-command/2-47/2-47-workspace-command-1791811310066-convert-workflow-email-bodies-to-email-documents.command';
 import { type BackfillEmptyWorkflowEmailBodiesCommand } from 'src/database/commands/upgrade-version-command/2-59/2-59-workspace-command-1794734527065-backfill-empty-workflow-email-bodies.command';
 import { EmailConnectionSecurity } from 'src/engine/core-modules/imap-smtp-caldav-connection/enums/email-connection-security.enum';
+import { type ActionToolProvider } from 'src/engine/core-modules/tool-provider/providers/action-tool.provider';
+import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type SendEmailTool } from 'src/engine/core-modules/tool/tools/email-tool/send-email-tool';
 import { type EmailToolInput } from 'src/engine/core-modules/tool/tools/email-tool/types/email-tool-input.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -336,14 +339,53 @@ describe('Outbound email body formats (integration)', () => {
       expect(await findPersistedMessageText(subject)).toBe(plainTextBody);
     }, 300000);
 
-    it('sends an HTML body as written', async () => {
-      const { sanitizedHtmlBody } = await executeSendEmailTool({
-        type: 'html',
-        html: '<p>Hello <strong>Ada</strong></p>',
-      });
+    it('sends an HTML mode document as written', async () => {
+      const { sanitizedHtmlBody } = await executeSendEmailTool(
+        buildHtmlModeEmailDocument('<p>Hello <strong>Ada</strong></p>'),
+      );
 
       expect(sanitizedHtmlBody).toBe('<p>Hello <strong>Ada</strong></p>');
     }, 300000);
+
+    it.each([
+      ['an html body', { type: 'html', html: '<p>Hi</p>' }],
+      ['an HTML mode document', buildHtmlModeEmailDocument('<p>Hi</p>')],
+      [
+        'a designed block',
+        {
+          type: 'doc',
+          content: [{ type: 'button', attrs: { href: null, style: {} } }],
+        },
+      ],
+    ])(
+      'refuses %s from an agent, which writes message emails only',
+      async (_name, body) => {
+        const actionToolProvider =
+          getAppProviderByClassName<ActionToolProvider>('ActionToolProvider');
+        const subject = `Agent body ${randomUUID()}`;
+
+        const output = await actionToolProvider.execute({
+          descriptor: { name: 'send_email' } as ToolIndexEntry,
+          args: {
+            recipients: { to: HANDLE, cc: '', bcc: '' },
+            subject,
+            body,
+            connectedAccountId,
+          },
+          context: {
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+          },
+        });
+
+        expect(output).toMatchObject({
+          success: false,
+          message: 'Invalid arguments for send_email',
+        });
+        expect(await findPersistedMessageText(subject)).toBeUndefined();
+      },
+      300000,
+    );
 
     it('fails on an email document with a node outside the email schema', async () => {
       const sendEmailTool =

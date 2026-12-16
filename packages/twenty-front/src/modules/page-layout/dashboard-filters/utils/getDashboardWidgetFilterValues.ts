@@ -1,14 +1,14 @@
-import { type DashboardChartFilterValue } from '@/page-layout/dashboard-filters/types/DashboardChartFilterValue';
+import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
-export const getDashboardChartFilterValues = ({
+export const getDashboardWidgetFilterValues = ({
   filters,
   widgetId,
 }: {
   filters: Pick<PageLayoutFilter, 'id' | 'bindings' | 'defaultValue'>[];
   widgetId: string;
-}): DashboardChartFilterValue[] =>
+}): DashboardWidgetFilterValue[] =>
   filters.flatMap(({ id, bindings, defaultValue }) => {
     const binding = bindings.find(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,

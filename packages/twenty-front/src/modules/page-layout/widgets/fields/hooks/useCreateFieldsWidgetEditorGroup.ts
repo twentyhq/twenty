@@ -4,7 +4,7 @@ import { fieldsWidgetUngroupedFieldsDraftComponentState } from '@/page-layout/st
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 type UseCreateFieldsWidgetEditorGroupParams = {
   pageLayoutId: string;
@@ -39,7 +39,7 @@ export const useCreateFieldsWidgetEditorGroup = ({
 
       const currentEditorMode = allEditorModes[widgetId] ?? 'ungrouped';
 
-      const newId = v4();
+      const newId = v7();
 
       if (currentEditorMode === 'ungrouped') {
         const allUngroupedFields = store.get(
