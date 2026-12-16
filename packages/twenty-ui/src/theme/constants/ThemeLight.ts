@@ -5,10 +5,10 @@ import { themeSpacing } from '../internal/themeSpacing';
 export const THEME_LIGHT = {
   component: {
     height: {
-      '20': '20px',
-      '24': '24px',
-      '28': '28px',
-      '32': '32px',
+      xs: '20px',
+      sm: '24px',
+      md: '28px',
+      lg: '32px',
     },
   },
   icon: {
@@ -84,7 +84,20 @@ export const THEME_LIGHT = {
   clickableElementBackgroundTransition: 'background 0.1s ease',
   lastLayerZIndex: 2147483647,
   buttons: {
+    height: {
+      xs: '20px',
+      sm: '24px',
+      md: '32px',
+    },
     secondaryTextColor: 'color(display-p3 0.63 0.69 1)',
+  },
+  input: {
+    height: {
+      xs: '20px',
+      sm: '24px',
+      md: '28px',
+      lg: '32px',
+    },
   },
   accent: {
     primary: 'color(display-p3 0.831 0.87 1)',

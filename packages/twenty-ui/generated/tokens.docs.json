@@ -553,6 +553,27 @@
     "isNumber": false
   },
   {
+    "path": "buttons.height.md",
+    "cssVariable": "--t-buttons-height-md",
+    "light": "32px",
+    "dark": "32px",
+    "isNumber": false
+  },
+  {
+    "path": "buttons.height.sm",
+    "cssVariable": "--t-buttons-height-sm",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "buttons.height.xs",
+    "cssVariable": "--t-buttons-height-xs",
+    "light": "20px",
+    "dark": "20px",
+    "isNumber": false
+  },
+  {
     "path": "buttons.secondaryTextColor",
     "cssVariable": "--t-buttons-secondary-text-color",
     "light": "color(display-p3 0.63 0.69 1)",
@@ -5824,31 +5845,31 @@
     "isNumber": false
   },
   {
-    "path": "component.height.20",
-    "cssVariable": "--t-component-height-20",
-    "light": "20px",
-    "dark": "20px",
+    "path": "component.height.lg",
+    "cssVariable": "--t-component-height-lg",
+    "light": "32px",
+    "dark": "32px",
     "isNumber": false
   },
   {
-    "path": "component.height.24",
-    "cssVariable": "--t-component-height-24",
-    "light": "24px",
-    "dark": "24px",
-    "isNumber": false
-  },
-  {
-    "path": "component.height.28",
-    "cssVariable": "--t-component-height-28",
+    "path": "component.height.md",
+    "cssVariable": "--t-component-height-md",
     "light": "28px",
     "dark": "28px",
     "isNumber": false
   },
   {
-    "path": "component.height.32",
-    "cssVariable": "--t-component-height-32",
-    "light": "32px",
-    "dark": "32px",
+    "path": "component.height.sm",
+    "cssVariable": "--t-component-height-sm",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "component.height.xs",
+    "cssVariable": "--t-component-height-xs",
+    "light": "20px",
+    "dark": "20px",
     "isNumber": false
   },
   {
@@ -6143,6 +6164,34 @@
     "cssVariable": "--t-illustration-icon-fill-gray",
     "light": "color(display-p3 0.922 0.922 0.922)",
     "dark": "color(display-p3 0.133 0.133 0.133)",
+    "isNumber": false
+  },
+  {
+    "path": "input.height.lg",
+    "cssVariable": "--t-input-height-lg",
+    "light": "32px",
+    "dark": "32px",
+    "isNumber": false
+  },
+  {
+    "path": "input.height.md",
+    "cssVariable": "--t-input-height-md",
+    "light": "28px",
+    "dark": "28px",
+    "isNumber": false
+  },
+  {
+    "path": "input.height.sm",
+    "cssVariable": "--t-input-height-sm",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
+    "path": "input.height.xs",
+    "cssVariable": "--t-input-height-xs",
+    "light": "20px",
+    "dark": "20px",
     "isNumber": false
   },
   {

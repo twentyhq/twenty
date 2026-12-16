@@ -3,10 +3,10 @@
 
 @layer twenty-ui {
   .light {
-    --t-component-height-20: 20px;
-    --t-component-height-24: 24px;
-    --t-component-height-28: 28px;
-    --t-component-height-32: 32px;
+    --t-component-height-xs: 20px;
+    --t-component-height-sm: 24px;
+    --t-component-height-md: 28px;
+    --t-component-height-lg: 32px;
     --t-icon-size-sm: 14;
     --t-icon-size-md: 16;
     --t-icon-size-lg: 20;
@@ -79,7 +79,14 @@
     --t-side-panel-width: 500px;
     --t-clickable-element-background-transition: background 0.1s ease;
     --t-last-layer-z-index: 2147483647;
+    --t-buttons-height-xs: 20px;
+    --t-buttons-height-sm: 24px;
+    --t-buttons-height-md: 32px;
     --t-buttons-secondary-text-color: color(display-p3 0.63 0.69 1);
+    --t-input-height-xs: 20px;
+    --t-input-height-sm: 24px;
+    --t-input-height-md: 28px;
+    --t-input-height-lg: 32px;
     --t-accent-primary: color(display-p3 0.831 0.87 1);
     --t-accent-secondary: color(display-p3 0.831 0.87 1);
     --t-accent-tertiary: color(display-p3 0.933 0.948 0.992);

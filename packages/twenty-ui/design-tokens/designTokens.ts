@@ -12,6 +12,7 @@ import { FONT_TOKENS } from './font';
 import { GRAY_SCALE_TOKENS } from './grayScale';
 import { ICON_TOKENS } from './icon';
 import { ILLUSTRATION_ICON_TOKENS } from './illustrationIcon';
+import { INPUT_TOKENS } from './input';
 import { MODAL_TOKENS } from './modal';
 import { SNACK_BAR_TOKENS } from './snackBar';
 import { SPACING_TOKENS } from './spacing';
@@ -37,6 +38,7 @@ export const DESIGN_TOKENS: DesignTokenNode = {
   clickableElementBackgroundTransition: token('background 0.1s ease'),
   lastLayerZIndex: token('2147483647', { unit: 'number' }),
   buttons: BUTTONS_TOKENS,
+  input: INPUT_TOKENS,
   accent: ACCENT_TOKENS,
   background: BACKGROUND_TOKENS,
   blur: BLUR_TOKENS,

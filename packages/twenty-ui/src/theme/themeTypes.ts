@@ -3,10 +3,10 @@
 export type ThemeType = {
   component: {
     height: {
-      '20': string;
-      '24': string;
-      '28': string;
-      '32': string;
+      xs: string;
+      sm: string;
+      md: string;
+      lg: string;
     };
   };
   icon: {
@@ -118,7 +118,20 @@ export type ThemeType = {
   clickableElementBackgroundTransition: string;
   lastLayerZIndex: number;
   buttons: {
+    height: {
+      xs: string;
+      sm: string;
+      md: string;
+    };
     secondaryTextColor: string;
+  };
+  input: {
+    height: {
+      xs: string;
+      sm: string;
+      md: string;
+      lg: string;
+    };
   };
   accent: {
     primary: string;

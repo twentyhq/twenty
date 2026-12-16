@@ -1,14 +1,14 @@
 .button {
   @include square-button;
 
-  --tw-button-size: var(--t-component-height-32);
+  --tw-button-size: var(--t-buttons-height-md);
 
   &[data-icon-size='sm'] {
-    --tw-button-size: var(--t-component-height-24);
+    --tw-button-size: var(--t-buttons-height-sm);
   }
 
   &[data-icon-size='xs'] {
-    --tw-button-size: var(--t-component-height-20);
+    --tw-button-size: var(--t-buttons-height-xs);
   }
 
   &[data-shape='round'] {

@@ -2,9 +2,9 @@ import { token } from './token';
 
 export const COMPONENT_TOKENS = {
   height: {
-    '20': token('20px'),
-    '24': token('24px'),
-    '28': token('28px'),
-    '32': token('32px'),
+    xs: token('20px'),
+    sm: token('24px'),
+    md: token('28px'),
+    lg: token('32px'),
   },
 };
