@@ -1,11 +1,15 @@
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { insertSelectOptions } from '@/settings/data-model/fields/forms/select/utils/insertSelectOptions';
 
-const buildOption = (
-  id: string,
-  position: number,
-  isActive?: boolean,
-): FieldMetadataItemOption => ({
+const buildOption = ({
+  id,
+  position,
+  isActive,
+}: {
+  id: string;
+  position: number;
+  isActive?: boolean;
+}): FieldMetadataItemOption => ({
   id,
   label: id,
   value: id.toUpperCase(),
@@ -15,9 +19,9 @@ const buildOption = (
 });
 
 const options = [
-  buildOption('new', 0),
-  buildOption('lost', 1, false),
-  buildOption('won', 2),
+  buildOption({ id: 'new', position: 0 }),
+  buildOption({ id: 'lost', position: 1, isActive: false }),
+  buildOption({ id: 'won', position: 2 }),
 ];
 
 describe('insertSelectOptions', () => {
@@ -25,7 +29,10 @@ describe('insertSelectOptions', () => {
     const result = insertSelectOptions({
       options,
       afterOptionId: 'new',
-      newOptions: [buildOption('contacted', 3), buildOption('qualified', 4)],
+      newOptions: [
+        buildOption({ id: 'contacted', position: 3 }),
+        buildOption({ id: 'qualified', position: 4 }),
+      ],
     });
 
     expect(result.map(({ id, position }) => [id, position])).toEqual([
@@ -41,7 +48,7 @@ describe('insertSelectOptions', () => {
     const result = insertSelectOptions({
       options,
       afterOptionId: 'won',
-      newOptions: [buildOption('contacted', 3)],
+      newOptions: [buildOption({ id: 'contacted', position: 3 })],
     });
 
     expect(result.map(({ id }) => id)).toEqual([
@@ -55,7 +62,7 @@ describe('insertSelectOptions', () => {
   it('appends after the active options when no option is given', () => {
     const result = insertSelectOptions({
       options,
-      newOptions: [buildOption('contacted', 3)],
+      newOptions: [buildOption({ id: 'contacted', position: 3 })],
     });
 
     expect(result.map(({ id }) => id)).toEqual([

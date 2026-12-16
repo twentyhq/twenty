@@ -30,17 +30,16 @@ export const pasteLabelsIntoSelectOptions = ({
         labels,
       }).at(0)?.label
     : undefined;
-  const optionsAfterRename = isDefined(replacementLabel)
-    ? options.map((option) =>
-        option.id === optionId
-          ? renameSelectOption({
-              option,
-              label: replacementLabel,
-              isApiValueReadOnly,
-            })
-          : option,
-      )
-    : options;
+  const renamedOption = isDefined(replacementLabel)
+    ? renameSelectOption({
+        option: pastedIntoOption,
+        label: replacementLabel,
+        isApiValueReadOnly,
+      })
+    : pastedIntoOption;
+  const optionsAfterRename = options.map((option) =>
+    option.id === optionId ? renamedOption : option,
+  );
   const newOptions = generateNewSelectOptionsFromLabels({
     options: optionsAfterRename,
     labels,
