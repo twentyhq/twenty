@@ -19553,6 +19553,7 @@ msgstr "Ish jarayoni versiyasi o‘z ish jarayoniga to‘g‘ri bog‘lanmagan"
 
 #. js-lingui-id: S+fmLx
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "Ish jarayoni versiyasi to‘g‘ri bog‘lanmagan, keyinroq qayta urinib ko‘ring"
 

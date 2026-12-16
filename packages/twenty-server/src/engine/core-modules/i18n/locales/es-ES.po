@@ -19553,6 +19553,7 @@ msgstr "La versión del flujo de trabajo no está vinculada correctamente a su f
 
 #. js-lingui-id: S+fmLx
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "La versión del flujo de trabajo no está vinculada correctamente; inténtalo más tarde"
 

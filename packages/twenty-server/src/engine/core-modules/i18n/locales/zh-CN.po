@@ -19553,6 +19553,7 @@ msgstr "工作流版本未正确链接到其工作流"
 
 #. js-lingui-id: S+fmLx
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "工作流版本未正确链接，请稍后重试"
 
