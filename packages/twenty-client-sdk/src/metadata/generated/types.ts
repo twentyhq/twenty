@@ -17468,6 +17468,9 @@ export default {
             "canAccessFullAdminPanel": [
                 1
             ],
+            "canDeleteAccount": [
+                1
+            ],
             "canImpersonate": [
                 1
             ],
