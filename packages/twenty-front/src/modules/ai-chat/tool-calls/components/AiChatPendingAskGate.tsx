@@ -6,6 +6,7 @@ import {
   type ReactNode,
   useState,
 } from 'react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -121,11 +122,15 @@ export const AiChatPendingAskGate = ({
 
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     if (
+      hasApprovalComposer &&
+      canCollapse &&
       isComposerEditing &&
       event.target instanceof Element &&
       event.currentTarget.contains(event.target) &&
       !isDefined(
-        event.target.closest('[contenteditable="true"], input, textarea'),
+        event.target.closest(
+          doNotTranslate('[contenteditable="true"], input, textarea'),
+        ),
       )
     ) {
       event.preventDefault();

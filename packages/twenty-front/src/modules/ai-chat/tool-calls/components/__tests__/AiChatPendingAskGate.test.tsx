@@ -575,6 +575,27 @@ describe('AiChatPendingAskGate', () => {
     expect(getComposer()).not.toHaveAttribute('data-compact-composer');
   });
 
+  it('lets a composer action take focus when nothing is pending', async () => {
+    mockPendingToolCalls([]);
+
+    render(
+      <I18nProvider i18n={i18n}>
+        <AiChatPendingAskGate>
+          <textarea aria-label="Message" />
+          <button type="button">Attach files</button>
+        </AiChatPendingAskGate>
+      </I18nProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('textbox', { name: 'Message' }));
+    await userEvent.pointer({
+      keys: '[MouseLeft>]',
+      target: screen.getByRole('button', { name: 'Attach files' }),
+    });
+
+    expect(screen.getByRole('button', { name: 'Attach files' })).toHaveFocus();
+  });
+
   it.each([4, 15])(
     'keeps the composer expanded through all %i requests while editing',
     async (count) => {
