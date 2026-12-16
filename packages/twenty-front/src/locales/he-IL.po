@@ -4577,10 +4577,10 @@ msgstr "חל על כל האובייקטים לפני דריסות"
 msgid "Apply"
 msgstr "החל"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "החלת רשומות פרטיות על אובייקטים שאינם פרטיים כברירת מחדל. פעיל תמיד עבור סביבות עבודה שהגדירו שיתוף רשומות. כיבוי אפשרות זו הופך רשומות שהוגדרו כפרטיות באותם אובייקטים לגלויות שוב."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr ""
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

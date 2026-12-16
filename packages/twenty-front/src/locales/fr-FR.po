@@ -4577,10 +4577,10 @@ msgstr "S'applique à tous les objets avant les dérogations"
 msgid "Apply"
 msgstr "Appliquer"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "Appliquer des enregistrements privés aux objets qui ne sont pas privés par défaut. Toujours activé pour les espaces de travail ayant configuré le partage des enregistrements. La désactivation de cette option rend à nouveau visibles les enregistrements définis comme privés sur ces objets."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr ""
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

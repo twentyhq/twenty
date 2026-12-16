@@ -4577,10 +4577,10 @@ msgstr "Platí pro všechny objekty před použitím výjimek"
 msgid "Apply"
 msgstr "Použít"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "Použít soukromé záznamy u objektů, které ve výchozím nastavení nejsou soukromé. Vždy zapnuto pro pracovní prostory, které mají nastavené sdílení záznamů. Vypnutím této možnosti budou záznamy nastavené jako soukromé u těchto objektů opět viditelné."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr ""
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

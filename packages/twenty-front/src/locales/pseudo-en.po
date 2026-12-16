@@ -4572,9 +4572,9 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
+msgid "Apply private records. Turning this off makes records set as private visible again."
 msgstr ""
 
 #. js-lingui-id: 9re43z
