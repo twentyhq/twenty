@@ -1,26 +1,32 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
-import {
-  MessageChannelVisibility,
-  type ObjectRecord,
-} from 'twenty-shared/types';
+import { type ObjectRecordEvent } from 'twenty-shared/database-events';
+import { MessageChannelVisibility } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
-import { type RecordReadCustomPermissionHandlerService } from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
+import { buildMessageMaskedValues } from 'src/engine/permissions/record-read-custom-permissions/handlers/message/utils/build-message-masked-values.util';
+import {
+  type RecordReadCustomPermissionEventsInput,
+  type RecordReadCustomPermissionHandlerService,
+  type RecordReadCustomPermissionRecordsInput,
+} from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
+import { findChannelReaderApplicationId } from 'src/engine/permissions/record-read-custom-permissions/utils/find-channel-reader-application-id.util';
+import { maskEventFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-event-fields.util';
+import { maskRecordFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-record-fields.util';
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { isChannelVisibilityEnforcedByPrincipalBaseAccessRole } from 'src/engine/permissions/channel-visibility/utils/is-channel-visibility-enforced-by-principal-base-access-role.util';
+import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 
-const RESTRICTED_MESSAGE_FIELD_NAMES = ['subject', 'text', 'attachments'];
+const RESTRICTED_MESSAGE_FIELD_NAMES = Object.keys(
+  buildMessageMaskedValues({ isSubjectVisible: false }),
+);
 
 @Injectable()
 @RecordReadCustomPermissionHandler('message')
@@ -34,10 +40,7 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
   public async applyToRecords({
     records,
     authContext,
-  }: {
-    records: ObjectRecord[];
-    authContext: WorkspaceAuthContext;
-  }): Promise<void> {
+  }: RecordReadCustomPermissionRecordsInput): Promise<void> {
     if (isChannelVisibilityEnforcedByPrincipalBaseAccessRole(authContext)) {
       return;
     }
@@ -53,7 +56,10 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
     const { fullyVisibleMessageIds, subjectVisibleMessageIds } =
       await this.findVisibleMessageIds({
         messageIds: restrictableMessages.map((message) => message.id),
-        authContext,
+        workspaceId: authContext.workspace.id,
+        applicationId: isApplicationAuthContext(authContext)
+          ? authContext.application.id
+          : undefined,
       });
 
     for (const message of restrictableMessages) {
@@ -61,31 +67,61 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
         continue;
       }
 
-      if ('text' in message) {
-        message.text = FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
-      }
-
-      if ('attachments' in message) {
-        message.attachments = [];
-      }
-
-      if (!subjectVisibleMessageIds.has(message.id) && 'subject' in message) {
-        message.subject = FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED;
-      }
+      Object.assign(
+        message,
+        maskRecordFields({
+          record: message,
+          maskedValueByFieldName: buildMessageMaskedValues({
+            isSubjectVisible: subjectVisibleMessageIds.has(message.id),
+          }),
+        }),
+      );
     }
+  }
+
+  public async applyToEvents<TEvent extends ObjectRecordEvent>({
+    events,
+    permissionsPrincipals,
+  }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
+    if (
+      isPermissionMainPrincipalWorkspaceMember(
+        permissionsPrincipals.mainPrincipal,
+      )
+    ) {
+      return events;
+    }
+
+    const { fullyVisibleMessageIds, subjectVisibleMessageIds } =
+      await this.findVisibleMessageIds({
+        messageIds: events.map((event) => event.recordId),
+        workspaceId: permissionsPrincipals.workspaceId,
+        applicationId: findChannelReaderApplicationId(permissionsPrincipals),
+      });
+
+    return events.map((event) =>
+      fullyVisibleMessageIds.has(event.recordId)
+        ? event
+        : maskEventFields({
+            event,
+            maskedValueByFieldName: buildMessageMaskedValues({
+              isSubjectVisible: subjectVisibleMessageIds.has(event.recordId),
+            }),
+          }),
+    );
   }
 
   public async findVisibleMessageIds({
     messageIds: requestedMessageIds,
-    authContext,
+    workspaceId,
+    applicationId,
   }: {
     messageIds: string[];
-    authContext: WorkspaceAuthContext;
+    workspaceId: string;
+    applicationId: string | undefined;
   }): Promise<{
     fullyVisibleMessageIds: Set<string>;
     subjectVisibleMessageIds: Set<string>;
   }> {
-    const workspaceId = authContext.workspace.id;
     const fullyVisibleMessageIds = new Set<string>();
     const subjectVisibleMessageIds = new Set<string>();
 
@@ -128,7 +164,6 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
         visibility: true,
         connectedAccount: {
           id: true,
-          userWorkspaceId: true,
           applicationId: true,
         },
       },
@@ -151,10 +186,15 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
         continue;
       }
 
+      // Email connections carry no applicationId, so an application only sees through channels it created itself
+      const isOwnedByApplication =
+        isDefined(applicationId) &&
+        messageChannel.connectedAccount.applicationId === applicationId;
+
       if (
         messageChannel.visibility ===
           MessageChannelVisibility.SHARE_EVERYTHING ||
-        this.isMessageChannelOwnedByViewer({ messageChannel, authContext })
+        isOwnedByApplication
       ) {
         fullyVisibleMessageIds.add(association.messageId);
       } else if (
@@ -165,30 +205,5 @@ export class MessageReadCustomPermissionHandlerService implements RecordReadCust
     }
 
     return { fullyVisibleMessageIds, subjectVisibleMessageIds };
-  }
-
-  private isMessageChannelOwnedByViewer({
-    messageChannel,
-    authContext,
-  }: {
-    messageChannel: MessageChannelEntity;
-    authContext: WorkspaceAuthContext;
-  }): boolean {
-    if (isUserAuthContext(authContext)) {
-      return (
-        messageChannel.connectedAccount.userWorkspaceId ===
-        authContext.userWorkspaceId
-      );
-    }
-
-    // Email connections carry no applicationId, so an application only sees through channels it created itself
-    if (isApplicationAuthContext(authContext)) {
-      return (
-        messageChannel.connectedAccount.applicationId ===
-        authContext.application.id
-      );
-    }
-
-    return false;
   }
 }

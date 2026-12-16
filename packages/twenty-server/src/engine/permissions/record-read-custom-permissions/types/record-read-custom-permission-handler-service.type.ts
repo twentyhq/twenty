@@ -30,7 +30,7 @@ export type RecordReadCustomPermissionHandlerService = {
   applyToRecords: (
     input: RecordReadCustomPermissionRecordsInput,
   ) => Promise<void>;
-  applyToEvents?: <TEvent extends ObjectRecordEvent>(
+  applyToEvents: <TEvent extends ObjectRecordEvent>(
     input: RecordReadCustomPermissionEventsInput<TEvent>,
   ) => Promise<TEvent[]>;
 };
