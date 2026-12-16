@@ -43,9 +43,8 @@ export const updateAffectedRecordListRows = async ({
       query,
       variables,
     })?.[namePlural]?.edges;
-  const loadedEdges = readLoadedEdges();
 
-  if (!isDefined(loadedEdges) || idsByColumn.size === 0) {
+  if (idsByColumn.size === 0 || !isDefined(readLoadedEdges())) {
     return;
   }
 
@@ -57,24 +56,24 @@ export const updateAffectedRecordListRows = async ({
   const filter = combineFilters([variables.filter ?? {}, { or: affected }]);
   const affectedRowCount =
     idsByColumn.size === 1 ? idsByColumn.get('id')?.size : undefined;
-  let windowSize =
+  const getWindowSize = () =>
     affectedRowCount ??
     Math.max(
-      loadedEdges.length,
+      readLoadedEdges()?.length ?? 0,
       variables.limit ?? QUERY_DEFAULT_LIMIT_RECORDS,
     );
   const matches: RecordGqlEdge[] = [];
   let lastCursor: string | undefined;
-  let hasMoreMatches = false;
+  let hasMoreMatches = true;
 
-  do {
+  while (hasMoreMatches && matches.length < getWindowSize()) {
     const { data } = await client.query<RecordGqlOperationFindManyResult>({
       query,
       variables: {
         ...variables,
         filter,
         lastCursor,
-        limit: Math.min(QUERY_MAX_RECORDS, windowSize - matches.length),
+        limit: Math.min(QUERY_MAX_RECORDS, getWindowSize() - matches.length),
       },
       fetchPolicy: 'no-cache',
     });
@@ -89,13 +88,10 @@ export const updateAffectedRecordListRows = async ({
       return;
     }
 
-    matches.push(...page.edges);
-    hasMoreMatches = page.pageInfo.hasNextPage;
-
-    const { endCursor } = page.pageInfo;
+    const { hasNextPage, endCursor } = page.pageInfo;
 
     if (
-      hasMoreMatches &&
+      hasNextPage &&
       (!isNonEmptyString(endCursor) ||
         endCursor === lastCursor ||
         !isNonEmptyArray(page.edges))
@@ -107,12 +103,10 @@ export const updateAffectedRecordListRows = async ({
       return;
     }
 
-    if (hasMoreMatches && !isDefined(affectedRowCount)) {
-      windowSize = Math.max(windowSize, readLoadedEdges()?.length ?? 0);
-    }
-
+    matches.push(...page.edges);
+    hasMoreMatches = hasNextPage;
     lastCursor = endCursor;
-  } while (hasMoreMatches && matches.length < windowSize);
+  }
 
   client.cache.updateQuery<RecordGqlOperationFindManyResult>(
     { query, variables },
