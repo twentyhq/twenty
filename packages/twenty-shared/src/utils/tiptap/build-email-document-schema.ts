@@ -117,6 +117,14 @@ const htmlNodeSchema = z.looseObject({
   attrs: z.looseObject({ html: z.string().max(100_000) }),
 });
 
+const tableCellAttributesSchema = z
+  .looseObject({
+    colspan: z.int().min(1).optional(),
+    rowspan: z.int().min(1).optional(),
+    colwidth: z.array(z.number()).nullable().optional(),
+  })
+  .optional();
+
 const htmlDocumentNodeSchema = z.looseObject({
   type: z.literal(TIPTAP_NODE_TYPES.HTML_DOCUMENT),
   attrs: z.looseObject({ html: z.string() }),
@@ -180,6 +188,37 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     TIPTAP_NODE_TYPES.COLUMN,
   );
 
+  const taskItemNodeSchema = z.looseObject({
+    type: z.literal(TIPTAP_NODE_TYPES.TASK_ITEM),
+    attrs: z.looseObject({ checked: z.boolean() }),
+    content: blockContentSchema.min(1),
+  });
+
+  const buildTableCellNodeSchema = <
+    TTableCellType extends
+      | typeof TIPTAP_NODE_TYPES.TABLE_CELL
+      | typeof TIPTAP_NODE_TYPES.TABLE_HEADER,
+  >(
+    tableCellType: TTableCellType,
+  ) =>
+    z.looseObject({
+      type: z.literal(tableCellType),
+      attrs: tableCellAttributesSchema,
+      content: blockContentSchema.min(1),
+    });
+
+  const tableRowNodeSchema = z.looseObject({
+    type: z.literal(TIPTAP_NODE_TYPES.TABLE_ROW),
+    content: z
+      .array(
+        z.discriminatedUnion('type', [
+          buildTableCellNodeSchema(TIPTAP_NODE_TYPES.TABLE_CELL),
+          buildTableCellNodeSchema(TIPTAP_NODE_TYPES.TABLE_HEADER),
+        ]),
+      )
+      .min(1),
+  });
+
   const blockNodeSchemaByType = {
     [TIPTAP_NODE_TYPES.PARAGRAPH]: paragraphNodeSchema,
     [TIPTAP_NODE_TYPES.HEADING]: headingNodeSchema,
@@ -189,8 +228,17 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     [TIPTAP_NODE_TYPES.ORDERED_LIST]: buildListNodeSchema(
       TIPTAP_NODE_TYPES.ORDERED_LIST,
     ),
+    [TIPTAP_NODE_TYPES.TASK_LIST]: z.looseObject({
+      type: z.literal(TIPTAP_NODE_TYPES.TASK_LIST),
+      attrs: z.looseObject({}).optional(),
+      content: z.array(taskItemNodeSchema).min(1),
+    }),
     [TIPTAP_NODE_TYPES.BLOCKQUOTE]: blockquoteNodeSchema,
     [TIPTAP_NODE_TYPES.IMAGE]: imageNodeSchema,
+    [TIPTAP_NODE_TYPES.TABLE]: z.looseObject({
+      type: z.literal(TIPTAP_NODE_TYPES.TABLE),
+      content: z.array(tableRowNodeSchema).min(1),
+    }),
     [TIPTAP_NODE_TYPES.SECTION]: buildStyledContainerNodeSchema(
       TIPTAP_NODE_TYPES.SECTION,
     ),

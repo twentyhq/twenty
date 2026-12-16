@@ -31,6 +31,85 @@ describe('email document surfaces', () => {
       expect(result.success).toBe(true);
     });
 
+    it('should accept a table and a checklist', () => {
+      const result = messageEmailDocumentSchema.safeParse(
+        documentWith(
+          {
+            type: 'table',
+            content: [
+              {
+                type: 'tableRow',
+                content: [
+                  { type: 'tableHeader', content: [paragraph('Plan')] },
+                  { type: 'tableHeader', content: [paragraph('Price')] },
+                ],
+              },
+              {
+                type: 'tableRow',
+                content: [
+                  { type: 'tableCell', content: [paragraph('Pro')] },
+                  {
+                    type: 'tableCell',
+                    attrs: { colspan: 1, rowspan: 1, colwidth: null },
+                    content: [paragraph('$90')],
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            type: 'taskList',
+            content: [
+              {
+                type: 'taskItem',
+                attrs: { checked: true },
+                content: [paragraph('Kickoff')],
+              },
+              {
+                type: 'taskItem',
+                attrs: { checked: false },
+                content: [paragraph('Import contacts')],
+              },
+            ],
+          },
+        ),
+      );
+
+      expect(result.success).toBe(true);
+    });
+
+    it.each([
+      ['an empty table', { type: 'table', content: [] }],
+      [
+        'a checklist item without its state',
+        {
+          type: 'taskList',
+          content: [{ type: 'taskItem', content: [paragraph('A')] }],
+        },
+      ],
+      [
+        'a designed block in a table cell',
+        {
+          type: 'table',
+          content: [
+            {
+              type: 'tableRow',
+              content: [
+                {
+                  type: 'tableCell',
+                  content: [{ type: 'html', attrs: { html: '<b>x</b>' } }],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    ])('should reject %s', (_name, block) => {
+      expect(
+        messageEmailDocumentSchema.safeParse(documentWith(block)).success,
+      ).toBe(false);
+    });
+
     it.each([
       ['section', { type: 'section', attrs: {}, content: [paragraph('A')] }],
       ['button', { type: 'button', attrs: { href: null, style: {} } }],
