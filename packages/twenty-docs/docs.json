@@ -8078,6 +8078,58 @@
       "destination": "/developers/extend/api"
     },
     {
+      "source": "/ar/developers/extend/capabilities/apis",
+      "destination": "/ar/developers/extend/api"
+    },
+    {
+      "source": "/cs/developers/extend/capabilities/apis",
+      "destination": "/cs/developers/extend/api"
+    },
+    {
+      "source": "/de/developers/extend/capabilities/apis",
+      "destination": "/de/developers/extend/api"
+    },
+    {
+      "source": "/es/developers/extend/capabilities/apis",
+      "destination": "/es/developers/extend/api"
+    },
+    {
+      "source": "/fr/developers/extend/capabilities/apis",
+      "destination": "/fr/developers/extend/api"
+    },
+    {
+      "source": "/it/developers/extend/capabilities/apis",
+      "destination": "/it/developers/extend/api"
+    },
+    {
+      "source": "/ja/developers/extend/capabilities/apis",
+      "destination": "/ja/developers/extend/api"
+    },
+    {
+      "source": "/ko/developers/extend/capabilities/apis",
+      "destination": "/ko/developers/extend/api"
+    },
+    {
+      "source": "/pt/developers/extend/capabilities/apis",
+      "destination": "/pt/developers/extend/api"
+    },
+    {
+      "source": "/ro/developers/extend/capabilities/apis",
+      "destination": "/ro/developers/extend/api"
+    },
+    {
+      "source": "/ru/developers/extend/capabilities/apis",
+      "destination": "/ru/developers/extend/api"
+    },
+    {
+      "source": "/tr/developers/extend/capabilities/apis",
+      "destination": "/tr/developers/extend/api"
+    },
+    {
+      "source": "/zh/developers/extend/capabilities/apis",
+      "destination": "/zh/developers/extend/api"
+    },
+    {
       "source": "/developers/extend/capabilities/webhooks",
       "destination": "/developers/extend/webhooks"
     },
