@@ -29,6 +29,28 @@ const StyledFlag = styled.span`
   }
 `;
 
+const StyledCategoryWithCountry = styled.span`
+  display: inline-flex;
+  position: relative;
+`;
+
+// The ring keeps the badge readable over the icon strokes it overlaps
+const StyledCountryBadge = styled.span`
+  border-radius: 2px;
+  bottom: -3px;
+  box-shadow: 0 0 0 1.5px ${themeCssVariables.background.primary};
+  display: inline-flex;
+  position: absolute;
+  right: -5px;
+
+  svg {
+    border-radius: 1px;
+    display: block;
+    height: 8px;
+    width: 11px;
+  }
+`;
+
 export type PhonesFieldCategoryPickerProps = {
   dropdownId: string;
   categories: FieldMetadataCategoryOption[];
@@ -87,8 +109,14 @@ export const PhonesFieldCategoryAndCountryPicker = ({
           aria-label={t`Category and country: ${categoryLabel}, ${countryLabel}`}
           onKeyDown={keepEnterAwayFromFieldHotkeys}
         >
-          <MultiItemFieldCategoryTriggerIcon category={selectedCategory} />
-          {countryFlag}
+          <StyledCategoryWithCountry>
+            <MultiItemFieldCategoryTriggerIcon category={selectedCategory} />
+            {isDefined(selectedCountry) && (
+              <StyledCountryBadge aria-hidden>
+                {selectedCountry.flag}
+              </StyledCountryBadge>
+            )}
+          </StyledCategoryWithCountry>
         </Dropdown.Trigger>
         <DropdownContent
           side="bottom"
