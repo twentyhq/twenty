@@ -45,8 +45,7 @@ describe('Chat thread participant mentions through the authenticated API', () =>
         [threadId, randomUUID()],
       );
 
-      // Being able to open a chat, reading it or marking it unread does not
-      // follow it
+      // Opening, reading or marking a chat unread does not follow it
       expect(await findJonyTriageCounts()).toEqual(before);
 
       for (const action of ['UNREAD', 'READ'] as const) {

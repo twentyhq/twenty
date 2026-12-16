@@ -259,7 +259,6 @@ describe('Chat message reactions through the authenticated API', () => {
         expect(added.body.errors).toBeUndefined();
         await addReaction(messageId, '👍');
 
-        // Each emoji keeps the place of its first use, each member the order they reacted in
         expect(await findMessageReactions(threadId, messageId)).toEqual([
           {
             emoji: '🎉',
