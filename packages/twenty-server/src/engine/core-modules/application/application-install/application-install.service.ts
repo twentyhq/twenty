@@ -595,14 +595,6 @@ export class ApplicationInstallService {
 
       await progressReporter.reportStepCompleted('POST_INSTALL_HOOK');
 
-      if (hasPendingPermissions) {
-        this.workspaceEventEmitter.emitCustomBatchEvent<ApplicationPermissionsPendingEvent>(
-          APPLICATION_PERMISSIONS_PENDING_EVENT,
-          [{ applicationId: application.id, version: newVersion }],
-          params.workspaceId,
-        );
-      }
-
       await this.applicationManifestApplyService.refreshRegistrationFromManifest(
         {
           applicationRegistrationId: appRegistration.id,
@@ -621,6 +613,14 @@ export class ApplicationInstallService {
       });
 
       await progressReporter.reportStepCompleted('FINALIZE');
+
+      if (hasPendingPermissions) {
+        this.workspaceEventEmitter.emitCustomBatchEvent<ApplicationPermissionsPendingEvent>(
+          APPLICATION_PERMISSIONS_PENDING_EVENT,
+          [{ applicationId: application.id, version: newVersion }],
+          params.workspaceId,
+        );
+      }
 
       this.logger.log(
         `Successfully installed app ${universalIdentifier} v${resolvedPackage.packageJson.version ?? 'unknown'}`,
