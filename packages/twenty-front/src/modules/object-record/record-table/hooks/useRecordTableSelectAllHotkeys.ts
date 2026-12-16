@@ -1,4 +1,4 @@
-import { useSelectAllRows } from '@/object-record/record-table/hooks/internal/useSelectAllRows';
+import { useSelectAllRows } from '@/object-record/record-selection/hooks/useSelectAllRows';
 import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
 
 export const useRecordTableSelectAllHotkeys = ({

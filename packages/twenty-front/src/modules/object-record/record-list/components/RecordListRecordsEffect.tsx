@@ -1,3 +1,4 @@
+import { useStore } from 'jotai';
 import { useContext, useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -5,8 +6,10 @@ import { RecordGroupContext } from '@/object-record/record-group/states/context/
 import { emptyRecordGroupByIdComponentFamilyState } from '@/object-record/record-group/states/emptyRecordGroupByIdComponentFamilyState';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
+import { useSelectNewlyLoadedRecordsWhenAllSelected } from '@/object-record/record-selection/hooks/useSelectNewlyLoadedRecordsWhenAllSelected';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 
 type RecordListRecordsEffectProps = {
@@ -23,17 +26,22 @@ export const RecordListRecordsEffect = ({
   const { recordGroupId } = useContext(RecordGroupContext);
   const recordGroupFamilyKey = recordGroupId ?? NO_RECORD_GROUP_FAMILY_KEY;
 
+  const store = useStore();
+
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
 
-  const setRecordIndexRecordIdsByGroup = useSetAtomComponentFamilyState(
-    recordIndexRecordIdsByGroupComponentFamilyState,
-    recordGroupFamilyKey,
-  );
+  const recordIndexRecordIdsByGroupFamilyState =
+    useAtomComponentFamilyStateCallbackState(
+      recordIndexRecordIdsByGroupComponentFamilyState,
+    );
 
   const setEmptyRecordGroupById = useSetAtomComponentFamilyState(
     emptyRecordGroupByIdComponentFamilyState,
     recordGroupFamilyKey,
   );
+
+  const { selectNewlyLoadedRecordsWhenAllSelected } =
+    useSelectNewlyLoadedRecordsWhenAllSelected();
 
   useEffect(() => {
     upsertRecordsInStore({ partialRecords: records });
@@ -42,14 +50,27 @@ export const RecordListRecordsEffect = ({
       return;
     }
 
-    setRecordIndexRecordIdsByGroup(records.map((record) => record.id));
+    const recordIdsAtom =
+      recordIndexRecordIdsByGroupFamilyState(recordGroupFamilyKey);
+    const previouslyLoadedRecordIds = store.get(recordIdsAtom);
+    const loadedRecordIds = records.map((record) => record.id);
+
+    store.set(recordIdsAtom, loadedRecordIds);
     setEmptyRecordGroupById(records.length === 0);
+
+    selectNewlyLoadedRecordsWhenAllSelected({
+      previouslyLoadedRecordIds,
+      loadedRecordIds,
+    });
   }, [
     error,
     loading,
+    recordGroupFamilyKey,
+    recordIndexRecordIdsByGroupFamilyState,
     records,
+    selectNewlyLoadedRecordsWhenAllSelected,
     setEmptyRecordGroupById,
-    setRecordIndexRecordIdsByGroup,
+    store,
     upsertRecordsInStore,
   ]);
 
