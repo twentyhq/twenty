@@ -26,7 +26,6 @@ import { type InboxThreadParticipantRow } from 'src/engine/metadata-modules/ai/a
 import { type InboxThreadParticipantWrite } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-participant-write.type';
 import { type InboxThreadActivity } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-activity.type';
 import { buildInboxThreadActivityValues } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-activity-values.util';
-import { buildNextInboxThreadParticipantUpdatedAt } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-next-inbox-thread-participant-updated-at.util';
 import { buildInboxThreadParticipantLockKey } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-participant-lock-key.util';
 import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
 import { buildInboxActionStampParameters } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-action-stamp-parameters.util';
@@ -38,7 +37,6 @@ import {
   AgentHistoryWorkspaceStorageService,
 } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
-import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
@@ -265,88 +263,6 @@ export class InboxThreadParticipantService {
         participantTable: table('inboxThreadParticipant'),
       }),
       [args.threadId, args.workspaceMemberId],
-    );
-  }
-
-  async markAsAssigned({
-    transactionScope,
-    workspaceMemberId,
-    threads,
-    isSelfAssigned,
-  }: {
-    transactionScope: WorkspaceTransactionScope;
-    workspaceMemberId: string;
-    threads: Pick<InboxThreadWorkspaceEntity, 'id' | 'lastActivityAt'>[];
-    isSelfAssigned: boolean;
-  }): Promise<void> {
-    const { workspaceId } = transactionScope;
-    const threadIds = threads.map(({ id }) => id);
-    const participantRepository =
-      transactionScope.getRepositoryWithoutPermissionChecks<InboxThreadParticipantRow>(
-        'inboxThreadParticipant',
-        { shouldSkipEventEmission: true },
-      );
-    const participantQuery = participantRepository
-      .createQueryBuilder()
-      .select(INBOX_THREAD_PARTICIPANT_COLUMN_NAMES)
-      .where({ threadId: In(threadIds), workspaceMemberId })
-      .withDeleted()
-      .orderBy('threadId', 'ASC');
-
-    const { identifiers } = await participantRepository.insert(
-      threads.map(({ id, lastActivityAt }) => ({
-        threadId: id,
-        workspaceMemberId,
-        lastReadAt: isSelfAssigned ? lastActivityAt : null,
-        isSubscribed: true,
-      })),
-      { onConflictDoNothing: true },
-    );
-    const insertedIds = new Set(identifiers.map(({ id }) => id));
-    let participants = await participantQuery
-      .clone()
-      .forUpdate()
-      .getMany<InboxThreadParticipantRow>();
-    const existingParticipants = participants.filter(
-      ({ id }) => !insertedIds.has(id),
-    );
-
-    if (isNonEmptyArray(existingParticipants)) {
-      await participantRepository.updateMany(
-        existingParticipants.map(({ id, updatedAt }) => ({
-          criteria: id,
-          partialEntity: {
-            ...(isSelfAssigned ? {} : { lastReadAt: null }),
-            archivedAt: null,
-            snoozedUntil: null,
-            isSubscribed: true,
-            updatedAt: buildNextInboxThreadParticipantUpdatedAt(updatedAt),
-          },
-        })),
-      );
-      participants =
-        await participantQuery.getMany<InboxThreadParticipantRow>();
-    }
-
-    await this.threadAccessService.recomputeThreadsAccess({
-      workspaceId,
-      threadIds: participants
-        .filter(({ id }) => insertedIds.has(id))
-        .map(({ threadId }) => threadId),
-      participantIds: [...insertedIds],
-      transactionScope,
-    });
-
-    const beforeById = new Map(
-      existingParticipants.map((participant) => [participant.id, participant]),
-    );
-    const writes = participants.map((after) => ({
-      before: beforeById.get(after.id) ?? null,
-      after,
-    }));
-
-    transactionScope.afterCommit(() =>
-      this.emitParticipantWrites({ workspaceId, writes }),
     );
   }
 

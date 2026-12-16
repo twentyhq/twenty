@@ -19,6 +19,7 @@ import {
 } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { InboxAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-participation.service';
 import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { InboxThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-record-event.service';
@@ -59,6 +60,7 @@ export class InboxThreadService {
     private readonly sharingService: InboxSharingService,
     private readonly threadRecordEventService: InboxThreadRecordEventService,
     private readonly participantService: InboxThreadParticipantService,
+    private readonly participantWriterService: InboxParticipantWriterService,
     private readonly channelAccessService: InboxChannelAccessService,
     private readonly threadAccessService: InboxThreadAccessService,
     private readonly assistantParticipationService: InboxAssistantParticipationService,
@@ -742,7 +744,7 @@ export class InboxThreadService {
             assignedThreads = await threadRepository.find({ where });
           }
 
-          await this.participantService.markAsAssigned({
+          await this.participantWriterService.markAsAssigned({
             transactionScope,
             threads: assignedThreads,
             workspaceMemberId: assigneeWorkspaceMemberId,
