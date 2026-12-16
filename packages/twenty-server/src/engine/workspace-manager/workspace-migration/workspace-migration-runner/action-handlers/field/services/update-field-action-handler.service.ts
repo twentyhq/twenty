@@ -18,7 +18,6 @@ import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-mana
 
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { computeCompositeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
-import { PROVISIONED_COMPOSITE_PROPERTIES } from 'src/engine/metadata-modules/field-metadata/constants/provisioned-composite-properties.constant';
 import { getCompositePropertiesWithColumns } from 'src/engine/metadata-modules/field-metadata/utils/get-composite-properties-with-columns.util';
 import { getCompositeTypeOrThrow } from 'src/engine/metadata-modules/field-metadata/utils/get-composite-type-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -82,8 +81,6 @@ type UpdateFieldPropertyHandlerArgs<
 type NameUpdateHandlerArgs<T extends FieldMetadataType = FieldMetadataType> =
   UpdateFieldPropertyHandlerArgs<T> & {
     toName: string;
-    flatObjectMetadata: FlatObjectMetadata;
-    workspaceId: string;
   };
 
 type DefaultValueUpdateHandlerArgs<
@@ -260,6 +257,31 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
 
     let wasDefaultValueHandledByEnumUpdate = false;
 
+    if (
+      isCompositeFlatFieldMetadata(currentFlatFieldMetadata) &&
+      (isDefined(update.name) ||
+        update.defaultValue !== undefined ||
+        update.isNullable !== undefined)
+    ) {
+      // A workspace that a column-adding upgrade command has not reached yet lacks some sub-field columns.
+      await this.workspaceSchemaManagerService.columnManager.addColumns({
+        queryRunner,
+        schemaName,
+        tableName,
+        columnDefinitions: getCompositePropertiesWithColumns(
+          currentFlatFieldMetadata.type,
+        ).map((compositeProperty) =>
+          generateCompositeColumnDefinition({
+            compositeProperty,
+            parentFlatFieldMetadata: currentFlatFieldMetadata,
+            flatObjectMetadata,
+            workspaceId,
+          }),
+        ),
+        shouldSkipExistingColumns: true,
+      });
+    }
+
     if (isDefined(update.name)) {
       await this.handleFieldNameUpdate({
         queryRunner,
@@ -268,8 +290,6 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
         flatFieldMetadata: optimisticFlatFieldMetadata,
         update,
         toName: update.name,
-        flatObjectMetadata,
-        workspaceId,
       });
       optimisticFlatFieldMetadata.name = update.name;
     }
@@ -486,30 +506,10 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     schemaName,
     tableName,
     toName,
-    flatObjectMetadata,
-    workspaceId,
   }: NameUpdateHandlerArgs) {
     const fromName = flatFieldMetadata.name;
 
     if (isCompositeFlatFieldMetadata(flatFieldMetadata)) {
-      // A workspace its provisioning command has not reached lacks these columns, and renaming a missing column fails.
-      await this.workspaceSchemaManagerService.columnManager.addColumns({
-        queryRunner,
-        schemaName,
-        tableName,
-        columnDefinitions: (
-          PROVISIONED_COMPOSITE_PROPERTIES[flatFieldMetadata.type] ?? []
-        ).map((compositeProperty) =>
-          generateCompositeColumnDefinition({
-            compositeProperty,
-            parentFlatFieldMetadata: flatFieldMetadata,
-            flatObjectMetadata,
-            workspaceId,
-          }),
-        ),
-        shouldSkipExistingColumns: true,
-      });
-
       for (const property of getCompositePropertiesWithColumns(
         flatFieldMetadata.type,
       )) {
