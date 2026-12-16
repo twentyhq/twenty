@@ -5464,6 +5464,7 @@ enum SettingsFormAiFormType {
   ROLE
   SKILL
   VALIDATION_RULE
+  WEBHOOK
 }
 
 type SettingsFormAiResult {
