@@ -1,6 +1,6 @@
 import { type FromTo } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
@@ -72,7 +72,7 @@ export const recomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdate = ({
         highestViewGroupPositionByViewUniversalIdentifier[
           viewUniversalIdentifier
         ];
-      const viewGroupId = v4();
+      const viewGroupId = v7();
       const createdAt = new Date().toISOString();
 
       const flatView = findFlatEntityByUniversalIdentifierOrThrow({

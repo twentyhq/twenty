@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatInboxChannel } from 'src/engine/metadata-modules/flat-inbox-channel/types/flat-inbox-channel.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -21,7 +21,7 @@ export const buildStandardFlatInboxChannelMaps = ({
   for (const channel of Object.values(STANDARD_INBOX_CHANNEL)) {
     flatAgentChatChannelMaps = addFlatEntityToFlatEntityMapsOrThrow({
       flatEntity: {
-        id: v4(),
+        id: v7(),
         universalIdentifier: channel.universalIdentifier,
         name: channel.name,
         icon: channel.icon,

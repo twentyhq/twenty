@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -51,7 +51,7 @@ export const prefillWorkflowCommandMenuItems = async ({
   const { coreQuickLeadWorkflowVersionId } = getWorkflowPrefillIds(workspaceId);
 
   const quickLeadFlatCommandMenuItem: FlatCommandMenuItem = {
-    id: v4(),
+    id: v7(),
     universalIdentifier: QUICK_LEAD_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER,
     applicationId: workspaceCustomFlatApplication.id,
     applicationUniversalIdentifier:

@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -67,7 +67,7 @@ export const prefillFrontComponentCommandMenuItems = async ({
       });
 
       return {
-        id: v4(),
+        id: v7(),
         universalIdentifier: definition.universalIdentifier,
         applicationId: frontComponent.applicationId,
         applicationUniversalIdentifier:

@@ -4,7 +4,7 @@ import { msg } from '@lingui/core/macro';
 import groupBy from 'lodash.groupby';
 import { RelationType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -269,7 +269,7 @@ export class PageLayoutFilterBindingService {
         }
 
         if (!isDefined(existingBinding)) {
-          const bindingId = v4();
+          const bindingId = v7();
 
           flatEntityToCreate.push({
             id: bindingId,
