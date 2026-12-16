@@ -70,6 +70,33 @@ export const ConnectedDashboardFilter: Story = {
 };
 
 export const NewRulesAreAddedBelowConnectedRules: Story = {
+  beforeEach: () => {
+    const createdAtField = getMockFieldMetadataItemOrThrow({
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
+      fieldName: 'createdAt',
+    });
+    const draft = jotaiStore.get(draftState);
+
+    jotaiStore.set(draftState, {
+      ...draft,
+      filters: [
+        ...(draft.filters ?? []),
+        {
+          id: 'creation-period',
+          type: PageLayoutFilterType.DATE,
+          label: 'Creation period',
+          position: 1,
+          bindings: [
+            {
+              id: `creation-period-${widgetId}`,
+              pageLayoutWidgetId: widgetId,
+              fieldMetadataId: createdAtField.id,
+            },
+          ],
+        },
+      ],
+    });
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
@@ -82,14 +109,15 @@ export const NewRulesAreAddedBelowConnectedRules: Story = {
     );
     await userEvent.click(await page.findByText('Add rule'));
 
-    const connectedRule = await canvas.findByText('Reporting period');
-    const [firstAndLabel] = await canvas.findAllByText('And');
+    await canvas.findByText('Creation period');
+    const andLabels = await canvas.findAllByText('And');
 
     expect(canvas.getAllByText('Where')).toHaveLength(1);
-    expect(
-      connectedRule.compareDocumentPosition(firstAndLabel) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(andLabels).toHaveLength(3);
+
+    await userEvent.click(andLabels[2]);
+
+    expect(await page.findByText('Or')).toBeVisible();
   },
 };
 

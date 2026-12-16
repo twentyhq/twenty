@@ -37,7 +37,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
   AdditionalRootFilters?: ComponentType;
-  additionalRootFilterCount?: number;
+  hasAdditionalRootFilters?: boolean;
   RootRecordFilterColumn?: ComponentType<
     Omit<AdvancedFilterSidePanelRecordFilterColumnProps, 'children'>
   >;
@@ -52,7 +52,7 @@ export const AdvancedFilterSidePanelContainer = ({
   objectMetadataItem,
   VariablePicker,
   AdditionalRootFilters,
-  additionalRootFilterCount = 0,
+  hasAdditionalRootFilters = false,
   RootRecordFilterColumn = AdvancedFilterSidePanelRecordFilterColumn,
   isWorkflowFindRecords,
   shouldHideRelationFields,
@@ -77,6 +77,7 @@ export const AdvancedFilterSidePanelContainer = ({
         objectMetadataItem,
         shouldHideRelationFields,
         shouldOfferRecordEntryForEveryRelation,
+        hasAdditionalRootFilters,
       }}
     >
       {isDefined(rootRecordFilterGroup) ? (
@@ -92,18 +93,14 @@ export const AdvancedFilterSidePanelContainer = ({
                     key={recordFilterGroupChild.id}
                     parentRecordFilterGroup={rootRecordFilterGroup}
                     recordFilterGroup={recordFilterGroupChild}
-                    recordFilterGroupIndex={
-                      additionalRootFilterCount + recordFilterGroupChildIndex
-                    }
+                    recordFilterGroupIndex={recordFilterGroupChildIndex}
                   />
                 ) : (
                   <RootRecordFilterColumn
                     key={recordFilterGroupChild.id}
                     recordFilterGroup={rootRecordFilterGroup}
                     recordFilter={recordFilterGroupChild}
-                    recordFilterIndex={
-                      additionalRootFilterCount + recordFilterGroupChildIndex
-                    }
+                    recordFilterIndex={recordFilterGroupChildIndex}
                   />
                 ),
             )}

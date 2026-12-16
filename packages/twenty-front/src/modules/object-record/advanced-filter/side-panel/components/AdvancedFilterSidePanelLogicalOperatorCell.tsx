@@ -8,6 +8,7 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -35,7 +36,9 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
   recordFilterGroup,
 }: AdvancedFilterSidePanelLogicalOperatorCellProps) => {
   const { t } = useLingui();
-  const { readonly } = useContext(AdvancedFilterContext);
+  const { readonly, hasAdditionalRootFilters } = useContext(
+    AdvancedFilterContext,
+  );
 
   const logicalOperatorOptions = ADVANCED_FILTER_LOGICAL_OPERATOR_OPTIONS.map(
     (option) => ({
@@ -48,10 +51,16 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
     (option) => option.value === recordFilterGroup.logicalOperator,
   )?.label;
 
+  const followsAdditionalRootFilters =
+    hasAdditionalRootFilters === true &&
+    !isDefined(recordFilterGroup.parentRecordFilterGroupId);
+
   return (
     <StyledContainer>
       {index === 0 ? (
-        <StyledText>{t`Where`}</StyledText>
+        <StyledText>
+          {followsAdditionalRootFilters ? t`And` : t`Where`}
+        </StyledText>
       ) : index === 1 ? (
         readonly ? (
           <Select

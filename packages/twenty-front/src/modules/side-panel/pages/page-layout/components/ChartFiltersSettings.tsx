@@ -22,6 +22,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { useMemo } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
@@ -142,8 +143,9 @@ export const ChartFiltersSettings = ({
                   ? ChartDashboardFilterRules
                   : undefined
               }
-              additionalRootFilterCount={
-                isDashboardFiltersEnabled ? chartDashboardFilterRules.length : 0
+              hasAdditionalRootFilters={
+                isDashboardFiltersEnabled &&
+                isNonEmptyArray(chartDashboardFilterRules)
               }
             />
             <ChartFiltersSettingsInitializeStateEffect
