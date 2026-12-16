@@ -32,7 +32,7 @@ export const withWorkerLogColor = <TResult>(
 ): TResult => workerIdStorage.run(workerId, callback);
 
 const getWorkerColor = (workerId: number) =>
-  WORKER_COLORS[(workerId - 1) % WORKER_COLORS.length];
+  WORKER_COLORS[Math.abs(workerId - 1) % WORKER_COLORS.length];
 
 const getDatabaseMonitorColor = (event: string | undefined) => {
   switch (event) {
@@ -85,6 +85,18 @@ const colorMessage = (message: string): string => {
     .join('\n');
 };
 
+const tryColorMessage = (message: unknown): unknown => {
+  if (!isString(message)) {
+    return message;
+  }
+
+  try {
+    return colorMessage(message);
+  } catch {
+    return message;
+  }
+};
+
 // Wraps the shared console driver rather than Nest's Logger so that
 // LoggerService perf logs (migration runner, entity builders) are colored too.
 export const colorUpgradeLogs = (driver: LoggerDriver): (() => void) => {
@@ -95,7 +107,7 @@ export const colorUpgradeLogs = (driver: LoggerDriver): (() => void) => {
   for (const [level, originalMethod] of originalMethods) {
     driver[level] = (message: unknown, ...optionalParams: unknown[]) =>
       Reflect.apply(originalMethod, driver, [
-        isString(message) ? colorMessage(message) : message,
+        tryColorMessage(message),
         ...optionalParams,
       ]);
   }

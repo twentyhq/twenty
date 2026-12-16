@@ -100,6 +100,18 @@ describe('colorUpgradeLogs', () => {
     );
   });
 
+  it('keeps a structured line with an out-of-range workerId readable', () => {
+    const { driver, loggedMessages } = createDriver();
+    const restore = colorUpgradeLogs(driver);
+
+    driver.log(workspaceStartLog(0), 'Ctx');
+    restore();
+
+    expect(stripVTControlCharacters(String(loggedMessages[0]))).toBe(
+      workspaceStartLog(0),
+    );
+  });
+
   it('stops coloring once restored', () => {
     const { driver, loggedMessages } = createDriver();
 
