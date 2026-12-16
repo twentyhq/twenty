@@ -26,5 +26,8 @@ const agentResponseSchemaSchema = z.strictObject({
 
 export const agentResponseFormatSchema = z.discriminatedUnion('type', [
   z.strictObject({ type: z.literal('text') }),
-  z.strictObject({ type: z.literal('json'), schema: agentResponseSchemaSchema }),
+  z.strictObject({
+    type: z.literal('json'),
+    schema: agentResponseSchemaSchema,
+  }),
 ]);
