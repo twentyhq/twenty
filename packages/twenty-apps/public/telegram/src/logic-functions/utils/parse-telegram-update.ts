@@ -1,9 +1,11 @@
 import { isNumber } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_ASSISTANT_FEEDBACK } from 'src/logic-functions/constants/telegram-assistant-feedback';
-import { TELEGRAM_DISCONNECT_COMMAND } from 'src/logic-functions/constants/telegram-disconnect-command';
-import { TELEGRAM_FEEDBACK_CALLBACK_PREFIX } from 'src/logic-functions/constants/telegram-feedback-callback-prefix';
+import {
+  TELEGRAM_ASSISTANT_FEEDBACK,
+  TELEGRAM_DISCONNECT_COMMAND,
+  TELEGRAM_FEEDBACK_CALLBACK_PREFIX,
+} from 'src/constants/telegram-bot';
 import { type TelegramInboundEvent } from 'src/logic-functions/types/telegram-inbound-event.type';
 import { type TelegramUpdate } from 'src/logic-functions/types/telegram-update.type';
 import { type TelegramUser } from 'src/logic-functions/types/telegram-user.type';

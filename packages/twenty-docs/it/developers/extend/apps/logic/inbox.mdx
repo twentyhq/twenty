@@ -44,7 +44,7 @@ Punti chiave:
 * `idempotencyKey` identifica il messaggio all'interno della conversazione. Invio di nuovo con le stesse chiavi non scrive nulla di nuovo, quindi riprova e simultaneo non duplica mai un messaggio.
 * `text` è markdown, e può portare [menzioni e riferimenti di record](#mentions-and-record-references). Un membro menzionato riceve una notifica, anche quando non è presente in `workspaceMemberIds`.
 * `toolCalls` (facoltativo) termina il messaggio con [una o più azioni](#several-actions-in-one-message), ciascuna delle quali è:
-  * a call the member answers, which pauses the conversation: `ask_question` (one multiple choice question), `request_form` (fields to fill in) or `propose_tool_call` (call to approve). Il suo `input` prende il `toolName`, gli `arguments` con cui chiameresti lo strumento e un `summary` di una frase. Lo strumento deve essere uno che il ruolo predefinito della tua app potrebbe eseguire autonomamente, come `create_one_person` o `update_one_opportunity` (con l'`id` del record); un'email (`send_email` o `draft_email`, con `recipients`, `subject` e un `body` che ne indichi il formato: `{ type: 'html', html }` o `{ type: 'text', text }`; una stringa semplice viene rifiutata) non richiede alcuna autorizzazione della tua app. Il membro esamina la chiamata nella stessa carta di una chiamata che l'assistente propone, lo modifica se lo desiderano, e la chiamata approvata viene eseguita con il proprio accesso;
+  * a call the member answers, which pauses the conversation: `ask_question` (one multiple choice question), `request_form` (fields to fill in) or `propose_tool_call` (call to approve). Il suo `input` prende il `toolName`, gli `arguments` con cui chiameresti lo strumento e un `summary` di una frase. Lo strumento deve essere uno che il ruolo predefinito della tua app potrebbe eseguire autonomamente, come `create_one_person` o `update_one_opportunity` (con l'`id` del record); un'email (`send_email` o `draft_email`, con `recipients`, `subject` e un `body` che ne indica il formato: un documento email `{ type: 'doc', content: [...] }` (paragrafi, intestazioni, elenchi, citazioni, immagini e link) o testo normale `{ type: 'text', text }`; una semplice stringa o HTML viene rifiutata) non richiede alcuna autorizzazione della tua app. Il membro esamina la chiamata nella stessa carta di una chiamata che l'assistente propone, lo modifica se lo desiderano, e la chiamata approvata viene eseguita con il proprio accesso;
   * uno degli strumenti della tua app, da `logicFunctionUniversalIdentifier`, renderizzato dal suo componente frontale con `input` e `output` che passi. Non interrompe la conversazione.
 * `toolCall` è deprecato e verrà rimosso: accetta una singola azione, come `toolCalls` con una voce. Usa `toolCalls` e non impostarli mai entrambi.
 * Una conversazione attende un messaggio alla volta: l'invio di un altro messaggio con una chiamata a cui il membro risponde, prima che abbia risposto a ogni chiamata di quello in attesa, non riesce con `THREAD_AWAITING_ANSWER`. I messaggi semplici e le chiamate degli strumenti dell'app sono ancora accettati.
@@ -151,6 +151,45 @@ await sendInboxMessage({
 * Una conversazione avviata senza membri non ha proprietario. Gli invii successivi non possono aggiungervi membri (non riescono e restituiscono `THREAD_NOT_FOUND`) e le relative menzioni non avvisano nessuno, quindi specifica i membri nel primo invio se devono esserne informati.
 * Il chiamante deve avere accesso al canale, tramite uno dei suoi ruoli o un ruolo che può accedere a tutti i canali; altrimenti la chiamata non riesce e restituisce `CHAT_CHANNEL_NOT_FOUND`, senza scrivere nulla.
 
+## Assegnazione di una conversazione {#assigning-a-conversation}
+
+Passa `assigneeWorkspaceMemberId` per assegnare una nuova conversazione a un membro, come farebbe un compagno di squadra dalla posta in arrivo.
+
+```ts src/logic-functions/notify-review.ts
+await sendInboxMessage({
+  inboxChannelUniversalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  assigneeWorkspaceMemberId: reviewer.id,
+  threadKey: `pull-request-${pullRequest.number}`,
+  idempotencyKey: `pull-request-${pullRequest.number}-ready`,
+  title: pullRequest.title,
+  text: 'Ready for review.',
+});
+```
+
+* Un invio assegna la conversazione solo se non ha un assegnatario. Una volta assegnata a qualcuno, gli invii successivi con la stessa chiave lasciano invariato l'assegnatario, quindi non annullano mai la riassegnazione di un membro. Se un membro annulla l'assegnazione, il successivo invio che passa un assegnatario la assegna di nuovo.
+* L'assegnatario non deve essere presente in `workspaceMemberIds`. La conversazione arriva non letta nella sua posta in arrivo, e la segue senza poter annullare l'iscrizione finché gli è assegnata.
+* Un assegnatario che non può rispondere, ad esempio senza l'autorizzazione `AI`, fa fallire la chiamata con `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` e non viene scritto nulla.
+* Quando l'assegnatario contrassegna come completata una conversazione del canale nella propria posta in arrivo, viene contrassegnata come completata anche nel canale.
+
+Per assegnare una conversazione in seguito, riassegnarla o annullarne l'assegnazione, chiama `assignInboxThread()` con il relativo `threadId`. Passa `null` come `assigneeWorkspaceMemberId` per annullarne l'assegnazione.
+
+```ts src/logic-functions/on-review-requested.ts
+import { assignInboxThread } from 'twenty-sdk/logic-function';
+
+await assignInboxThread({
+  threadId,
+  assigneeWorkspaceMemberId: reviewer.id,
+});
+
+await assignInboxThread({ threadId, assigneeWorkspaceMemberId: null });
+```
+
+* La chiamata viene eseguita con lo stesso accesso dell'[invio di un messaggio](#who-sends-the-message), che richiede l'autorizzazione `AI`. Un membro deve poter modificare la conversazione e l'applicazione può agire su una conversazione che ha scritto essa stessa o su una a cui è stato concesso il relativo ruolo predefinito; in caso contrario, la chiamata non riesce con `THREAD_NOT_FOUND`.
+* Il nuovo assegnatario riceve la conversazione come con `assigneeWorkspaceMemberId` sopra. Chi non può rispondere fa fallire la chiamata con `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` e la conversazione mantiene il proprio assegnatario.
+* Solo un `null` esplicito annulla l'assegnazione. Una chiamata che omette `assigneeWorkspaceMemberId` non riesce con `INVALID_CHAT_THREAD_ASSIGNEE` e la conversazione mantiene il proprio assegnatario.
+* Un assegnatario precedente continua a seguire la conversazione dopo una riassegnazione o un'annullamento dell'assegnazione e può annullare di nuovo l'iscrizione.
+* Assegnare una conversazione al membro a cui è già assegnata non cambia nulla, quindi è sicuro ripetere la chiamata: una conversazione che ha letto, posticipato o contrassegnato come completata rimane come l'ha lasciata. Solo una chiamata eseguita per quel membro, che poi riprende la conversazione per sé, la riporta nella sua posta in arrivo.
+
 ## Menzioni e riferimenti a record {#mentions-and-record-references}
 
 La casella di posta visualizza i token di riferimento in `text` come chip. Scriveteli con questi aiutanti piuttosto che a mano:
@@ -214,7 +253,7 @@ await attachRecordToInboxThread({
 
 * Entrambi accettano il `threadId` della conversazione e il record come `objectNameSingular` e `recordId`. Una conversazione può essere collegata a record di persone, aziende, opportunità e oggetti personalizzati.
 * Entrambi sono idempotenti: collegare un record due volte mantiene un unico collegamento, mentre scollegare un record non collegato non modifica nulla.
-* La chiamata viene eseguita con lo stesso accesso dell'[invio di un messaggio](#who-sends-the-message), che richiede l'autorizzazione `AI`. Un membro deve poter modificare la conversazione e l'applicazione può agire su una conversazione che ha scritto essa stessa o su una a cui è stato concesso il relativo ruolo predefinito; in caso contrario, la chiamata non riesce con `THREAD_NOT_FOUND`.
+* La chiamata viene eseguita con lo stesso accesso dell'[invio di un messaggio](#who-sends-the-message), che richiede l'autorizzazione `AI`. Un membro deve poter modificare la conversazione e l'applicazione può agire su una conversazione che ha scritto essa stessa o su una a cui è stato concesso il suo ruolo predefinito; altrimenti la chiamata non riesce con `THREAD_NOT_FOUND`.
 * Il record deve essere leggibile con tale accesso, altrimenti la chiamata non riesce con `RECORD_NOT_FOUND`.
 
 ## Archiviare una conversazione {#archiving-a-conversation}

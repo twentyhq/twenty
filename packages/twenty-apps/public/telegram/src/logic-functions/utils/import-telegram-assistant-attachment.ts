@@ -1,7 +1,9 @@
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 
-import { TELEGRAM_ASSISTANT_ATTACHMENT_IMPORT_TIMEOUT_MS } from 'src/logic-functions/constants/telegram-assistant-attachment-import-timeout-ms';
-import { TELEGRAM_ASSISTANT_ATTACHMENT_UPLOAD_TIMEOUT_MS } from 'src/logic-functions/constants/telegram-assistant-attachment-upload-timeout-ms';
+import {
+  TELEGRAM_ASSISTANT_ATTACHMENT_IMPORT_TIMEOUT_MS,
+  TELEGRAM_ASSISTANT_ATTACHMENT_UPLOAD_TIMEOUT_MS,
+} from 'src/constants/telegram-bot';
 import { type TelegramAssistantAttachment } from 'src/logic-functions/types/telegram-assistant-attachment.type';
 import { type TelegramInboundAttachment } from 'src/logic-functions/types/telegram-inbound-attachment.type';
 import { downloadTelegramFileOrThrow } from 'src/logic-functions/utils/download-telegram-file-or-throw';

@@ -136,6 +136,32 @@ describe('createUpdateFormFieldsTool', () => {
     );
   });
 
+  it('should accept a selection of the listed options', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        {
+          name: 'fields',
+          label: 'Fields',
+          type: 'MULTI_SELECT',
+          isNullable: false,
+          options: [
+            { value: 'name', label: 'Name' },
+            { value: 'city', label: 'City' },
+          ],
+        },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(
+      tool.inputSchema.safeParse({ fields: ['city', 'name'] }).success,
+    ).toBe(true);
+    expect(tool.inputSchema.safeParse({ fields: [] }).success).toBe(true);
+    expect(tool.inputSchema.safeParse({ fields: ['country'] }).success).toBe(
+      false,
+    );
+  });
+
   it('should fail when no field is passed', async () => {
     const { tool, onUpdate } = buildTool();
 

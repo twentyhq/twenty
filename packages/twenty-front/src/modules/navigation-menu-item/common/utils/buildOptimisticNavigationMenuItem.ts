@@ -14,7 +14,7 @@ export const buildOptimisticNavigationMenuItem = (
   targetObjectMetadataId: input.targetObjectMetadataId ?? null,
   viewId: input.viewId ?? null,
   pageLayoutId: input.pageLayoutId ?? null,
-  agentChatChannelId: input.agentChatChannelId ?? null,
+  inboxChannelId: input.inboxChannelId ?? input.agentChatChannelId ?? null,
   workflowId: input.workflowId ?? null,
   agentId: input.agentId ?? null,
   parentId: input.parentId ?? null,

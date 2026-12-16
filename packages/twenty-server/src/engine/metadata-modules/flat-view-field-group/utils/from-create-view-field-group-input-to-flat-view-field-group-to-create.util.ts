@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -26,7 +26,7 @@ export const fromCreateViewFieldGroupInputToFlatViewFieldGroupToCreate = ({
     );
 
   const createdAt = new Date().toISOString();
-  const viewFieldGroupId = createViewFieldGroupInput.id ?? v4();
+  const viewFieldGroupId = createViewFieldGroupInput.id ?? v7();
 
   const { viewUniversalIdentifier } = resolveEntityRelationUniversalIdentifiers(
     {

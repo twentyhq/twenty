@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -73,7 +73,7 @@ export class CreateCommandMenuItemActionHandlerService extends WorkspaceMigratio
             id:
               action.createdEntityIdByUniversalIdentifier?.[
                 universalFlatEntity.universalIdentifier
-              ] ?? v4(),
+              ] ?? v7(),
             workspaceId,
             ...emptyUniversalForeignKeyAggregators,
           };

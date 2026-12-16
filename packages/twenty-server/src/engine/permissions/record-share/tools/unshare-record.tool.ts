@@ -21,7 +21,10 @@ import { runRecordSharingTool } from 'src/engine/permissions/record-share/tools/
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const unshareRecordInputSchema = z
-  .object({ ...recordSharingTargetFields, ...recordSharingPrincipalFields })
+  .strictObject({
+    ...recordSharingTargetFields,
+    ...recordSharingPrincipalFields,
+  })
   .refine(hasExactlyOnePrincipal, { message: EXACTLY_ONE_PRINCIPAL_MESSAGE });
 
 @DefineTool({

@@ -1,0 +1,8 @@
+import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
+import { buildMessengerProfileHandle } from 'src/utils/build-messenger-profile-handle.util';
+
+export const getMessengerProfileHandle = (
+  user: Pick<UnipileUser, 'public_identifier' | 'profile_url'>,
+): string | undefined =>
+  buildMessengerProfileHandle(user.public_identifier) ??
+  buildMessengerProfileHandle(user.profile_url);

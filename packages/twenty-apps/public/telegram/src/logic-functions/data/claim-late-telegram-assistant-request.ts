@@ -1,7 +1,7 @@
 import { isNonEmptyArray } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
+import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/constants/telegram-bot';
 
 export const claimLateTelegramAssistantRequest = async ({
   client,

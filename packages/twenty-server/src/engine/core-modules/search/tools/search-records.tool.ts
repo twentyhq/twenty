@@ -14,7 +14,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 
-const searchRecordsInputSchema = z.object({
+const searchRecordsInputSchema = z.strictObject({
   query: z
     .string()
     .trim()

@@ -12,7 +12,7 @@ export const useOpenEmailBlockSettingsInSidePanel = () => {
   const openEmailBlockSettingsInSidePanel = useCallback(() => {
     navigateSidePanelMenu({
       page: SidePanelPages.EmailBlockSettings,
-      pageTitle: t`Add block`,
+      pageTitle: t`Insert`,
       pageIcon: IconPlus,
       pageId: v4(),
       resetNavigationStack: true,

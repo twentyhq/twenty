@@ -9,13 +9,17 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Un **elemento del menu comandi** è il collegamento tra l'utente e un [front component](/it/developers/extend/apps/layout/front-components). Registra il componente nel menu comandi (Cmd+K) di Twenty e, opzionalmente, come pulsante di azione rapida fissato nell'angolo in alto a destra della pagina.
 
-```ts src/command-menu-items/open-dashboard.command-menu-item.ts
+Usa un [comando headless](#headless-commands) per un'azione senza input.
+Per un modulo, apri un [pannello laterale](/it/developers/extend/apps/guides/user-interface#choose-a-surface).
+Questo comando apre il componente [Ciao Mondo](/it/developers/extend/apps/layout/front-components#basic-example).
+
+```ts src/command-menu-items/hello-world.command-menu-item.ts
 import { defineCommandMenuItem } from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
-  label: 'Open Dashboard',
-  shortLabel: 'Dashboard',
+  universalIdentifier: 'd4e5f6a7-b8c9-4123-9efa-456789012345',
+  shortLabel: 'Hello',
+  label: 'Hello World',
   isPinned: true,
   availabilityType: 'GLOBAL',
   frontComponentUniversalIdentifier: '74c526eb-cb68-4cf7-b05c-0dd8c288d948',
@@ -40,19 +44,11 @@ export default defineCommandMenuItem({
 
 ## Comandi headless {#headless-commands}
 
-Un elemento del menu comandi abbinato a un [headless front component](/it/developers/extend/apps/layout/front-components#headless-vs-non-headless) è il modo idiomatico per distribuire un'azione con un clic: eseguire codice, navigare oppure confermare ed eseguire. La pagina Front Components tratta i [SDK Command components](/it/developers/extend/apps/layout/front-components#sdk-command-components) (`Command`, `CommandLink`, `CommandModal`, `CommandOpenSidePanelPage`) che gestiscono il pattern di action-and-unmount.
-
-Un flusso tipico: un componente headless renderizza `<Command execute={...} />` (vedi [l'esempio completo](/it/developers/extend/apps/layout/front-components#sdk-command-components)), e la voce di menu del comando punta ad esso:
-
-```ts src/command-menu-items/run-action.command-menu-item.ts
-import { defineCommandMenuItem } from 'twenty-sdk/define';
-
-export default defineCommandMenuItem({
-  universalIdentifier: 'f6a7b8c9-d0e1-2345-fabc-456789012345',
-  label: 'Run my action',
-  frontComponentUniversalIdentifier: 'e5f6a7b8-c9d0-1234-efab-345678901234',
-});
-```
+Posiziona il comando su un [componente frontale senza testa](/it/developers/extend/apps/layout/front-components#headless-vs-non-headless).
+Usa `Command` per eseguire un'azione, `CommandModal` per chiedere conferma, o
+`CommandLink` e `CommandOpenSidePanelPage` per navigare. Gli esempi di comando
+[SDK](/it/developers/extend/apps/layout/front-components#sdk-command-components)
+mostrano come registrare ed eseguire l'azione e lasciano smontare l'SDK.
 
 ## Espressioni di disponibilità condizionale {#conditional-availability-expressions}
 

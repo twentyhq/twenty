@@ -31,7 +31,7 @@ import {
   resolveConfigurationFieldNamesToIds,
 } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
-const createPageLayoutWidgetSchema = z.object({
+const createPageLayoutWidgetSchema = z.strictObject({
   pageLayoutTabId: z
     .string()
     .uuid()

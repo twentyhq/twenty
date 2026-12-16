@@ -1,6 +1,7 @@
 import { type LambdaClientConfig } from '@aws-sdk/client-lambda';
 import { type LogicFunctionExecutionContext } from 'twenty-shared/logic-function';
 
+import { type LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { type ApplicationDependencyFilesService } from 'src/engine/core-modules/application/application-package/application-dependency-files.service';
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -28,6 +29,7 @@ export type YarnInstallLambdaPayload = {
   packageJson: string;
   yarnLock: string;
   presignedUploadUrl: string;
+  egressProxyUrl?: string;
 };
 
 export type YarnInstallLambdaResult = {
@@ -50,11 +52,12 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
   cacheStorageService: CacheStorageService;
   workspaceCacheService: WorkspaceCacheService;
   coreEntityCacheService: CoreEntityCacheService;
-  egressProxyConfig?: {
-    url: string;
-    tokenPrivateKey: string;
-  };
-  vpcConfig?: LambdaVpcConfig;
+  lambdaNetworkService: LambdaNetworkService;
+};
+
+export type LambdaEgressProxyConfig = {
+  url: string;
+  tokenPrivateKey: string;
 };
 
 export type LambdaVpcConfig = {

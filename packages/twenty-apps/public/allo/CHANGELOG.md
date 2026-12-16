@@ -1,11 +1,5 @@
 # Changelog
 
-## 1.1.0
-
-- File earlier calls on a person once their number is saved in Twenty, on a
-  new person or added to an existing one, and show them on the person, their
-  company and their opportunities. Call titles stay as they were.
-
 ## 1.0.0
 
 - Connect Allo with an API key; the signed webhook is registered automatically.
@@ -24,3 +18,10 @@
   the key, or cannot send answer times and summary edits.
 - Update the same Call when Allo sends a call twice, and keep deleted calls and
   recordings deleted.
+- File earlier calls on a person once their number is saved in Twenty, on a
+  new person or added to an existing one, and show them on the person, their
+  company and their opportunities. Call titles stay as they were.
+- Import the last 30 days of Allo calls, up to 2,000, when a connection is
+  added, with their transcripts and summaries but no audio. They are filed on
+  people already in Twenty, and nobody is added for them. Calls Twenty already
+  logged are left as they are.

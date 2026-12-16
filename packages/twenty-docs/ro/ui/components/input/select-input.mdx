@@ -1,0 +1,77 @@
+---
+title: Câmp de selectare
+description: Un element de selectare cu eticheta, textul de ajutor și mesajul de eroare.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SelectInputReference from '/snippets/ui/generated/components/input/select-input.mdx';
+
+## Prezentare generală {#overview}
+
+`SelectInput` este un câmp select complet: o etichetă, elementul select și un rând de text de ajutor sau o eroare sub acesta. Este construit din [Field](/ro/ui/primitives/input/field) și [Select](/ro/ui/primitives/input/select). Importați-l din `twenty-ui/components/input`. Utilizați doar `Select` când aveți nevoie de grupuri, separatoare, mai multe valori sau propriul aspect în fereastra pop-up.
+
+<StoryEmbed storyId="ui-input-selectinput--display" title="Exemplu SelectInput" height={110} />
+
+## Utilizare {#usage}
+
+```tsx
+import { useState } from 'react';
+import { SelectInput } from 'twenty-ui/components/input';
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+];
+
+export const PriorityField = () => {
+  const [priority, setPriority] = useState<string | null>(null);
+
+  return (
+    <SelectInput
+      label="Priority"
+      description="Urgent requests are handled first."
+      placeholder="Choose a priority"
+      options={PRIORITIES}
+      value={priority}
+      onValueChange={setPriority}
+    />
+  );
+};
+```
+
+## Erori {#errors}
+
+Transmiteți `error` pentru a marca câmpul ca nevalid. Mesajul înlocuiește `description` până când `error` este din nou gol.
+
+<StoryEmbed storyId="ui-input-selectinput--with-error" title="SelectInput cu o eroare" height={110} />
+
+## Fără etichetă vizibilă {#without-a-visible-label}
+
+Când contextul denumește deja câmpul, omiteți `label` și dați elementului select un `aria-label`.
+
+```tsx
+import { SelectInput } from 'twenty-ui/components/input';
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+];
+
+export const PriorityFilter = () => (
+  <SelectInput
+    placeholder="Choose a priority"
+    aria-label="Priority"
+    options={PRIORITIES}
+  />
+);
+```
+
+## Proprietăți {#props}
+
+<SelectInputReference />
+
+<PageBanner illustration="page-cover-input" />

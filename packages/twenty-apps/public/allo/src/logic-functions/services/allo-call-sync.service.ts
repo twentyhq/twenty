@@ -9,6 +9,7 @@ import {
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloPersonMatchingService } from 'src/logic-functions/services/allo-person-matching.service';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type CallSyncFields } from 'src/logic-functions/types/call-sync-fields.type';
 import { buildAlloCallParticipants } from 'src/logic-functions/utils/build-allo-call-participants.util';
 import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-call-sync-fields.util';
@@ -41,9 +42,11 @@ export class AlloCallSyncService {
   async syncCallOrThrow({
     call,
     answeredAt,
+    canCreatePerson,
   }: {
     call: AlloCallCompletedEvent;
     answeredAt?: string;
+    canCreatePerson: boolean;
   }): Promise<AlloCallSyncResult & { personName: string | null }> {
     const callId = getAlloCallId(call.id);
 
@@ -69,7 +72,8 @@ export class AlloCallSyncService {
         isNameMatchingEnabled:
           process.env[ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled] !==
           'false',
-        canCreatePerson: this.canCreatePerson(call),
+        canCreatePerson:
+          canCreatePerson && this.isPersonCreationAllowedByPolicy(call),
       }),
       this.personMatchingService.findWorkspaceMemberIdByEmailOrThrow(
         call.userEmail,
@@ -116,7 +120,35 @@ export class AlloCallSyncService {
     };
   }
 
-  private canCreatePerson(call: AlloCallCompletedEvent): boolean {
+  async findSyncedCallIdsOrThrow(alloCallIds: string[]): Promise<Set<string>> {
+    if (alloCallIds.length === 0) {
+      return new Set();
+    }
+
+    const { calls } = await this.coreApiClient.query({
+      calls: {
+        __args: {
+          filter: { id: { in: alloCallIds.map(getAlloCallId) } },
+          first: alloCallIds.length,
+        },
+        edges: { node: { id: true } },
+      },
+    });
+
+    if (!isDefined(calls)) {
+      throw new AlloSyncError({
+        message: 'Calls query returned no connection',
+      });
+    }
+
+    return new Set(
+      calls.edges.map((edge: { node: { id: string } }) => edge.node.id),
+    );
+  }
+
+  private isPersonCreationAllowedByPolicy(
+    call: AlloCallCompletedEvent,
+  ): boolean {
     switch (process.env[ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy]) {
       case ALLO_CONTACT_CREATION_POLICY.none:
         return false;

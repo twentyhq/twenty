@@ -1,6 +1,6 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ViewFilterOperand, type ViewPresetFilter } from 'twenty-shared/types';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { INBOX_CHANNEL_VIEW_DEFINITIONS } from 'src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant';
 import { type InboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/types/inbox-channel-views-to-create.type';
@@ -69,7 +69,7 @@ export const buildInboxChannelViewsToCreate = ({
     );
 
     viewFiltersToCreate.push({
-      id: v4(),
+      id: v7(),
       universalIdentifier: v4(),
       applicationUniversalIdentifier,
       viewUniversalIdentifier: view.universalIdentifier,

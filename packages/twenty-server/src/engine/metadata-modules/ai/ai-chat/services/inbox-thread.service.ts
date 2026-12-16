@@ -558,20 +558,34 @@ export class InboxThreadService {
   // assignment reach a conversation the assignee could not see. A former
   // assignee keeps following the chat.
   async assign({
+    authContext,
+    threadId,
     assigneeWorkspaceMemberId,
-    ...args
-  }: InboxThreadAccessArgs & {
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threadId: string;
     assigneeWorkspaceMemberId: string | null;
   }): Promise<void> {
-    const thread = await this.getWritableThread(args);
+    const thread = await this.sharingService.getCallerWritableThreadOrThrow({
+      authContext,
+      threadId,
+    });
 
-    if (
-      isDefined(assigneeWorkspaceMemberId) &&
-      assigneeWorkspaceMemberId !== args.workspaceMemberId
-    ) {
+    const workspaceId = authContext.workspace.id;
+    const assignerWorkspaceMemberId = isUserAuthContext(authContext)
+      ? authContext.workspaceMemberId
+      : undefined;
+    const isSelfAssigned =
+      assigneeWorkspaceMemberId === assignerWorkspaceMemberId;
+
+    if (!isSelfAssigned && thread.assigneeId === assigneeWorkspaceMemberId) {
+      return;
+    }
+
+    if (isDefined(assigneeWorkspaceMemberId) && !isSelfAssigned) {
       const [assigneeWhoCanReply] =
         await this.sharingService.findMembersWhoCanReply({
-          workspaceId: args.workspaceId,
+          workspaceId,
           threadId: thread.id,
           memberIds: [assigneeWorkspaceMemberId],
         });
@@ -580,10 +594,10 @@ export class InboxThreadService {
     }
 
     await this.setAssigneeOrThrow({
-      workspaceId: args.workspaceId,
+      workspaceId,
       thread,
       assigneeWorkspaceMemberId,
-      assignerWorkspaceMemberId: args.workspaceMemberId,
+      assignerWorkspaceMemberId,
     });
   }
 

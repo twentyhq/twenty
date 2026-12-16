@@ -1,6 +1,6 @@
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -27,7 +27,7 @@ export const fromCreatePageLayoutTabInputToFlatPageLayoutTabToCreate = ({
     );
 
   const createdAt = new Date().toISOString();
-  const pageLayoutTabId = v4();
+  const pageLayoutTabId = v7();
 
   const { pageLayoutUniversalIdentifier } =
     resolveEntityRelationUniversalIdentifiers({

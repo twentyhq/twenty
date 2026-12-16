@@ -9,9 +9,11 @@ import { uploadApplicationFile } from 'test/integration/metadata/suites/applicat
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { startMarkerServer } from 'test/integration/utils/start-marker-server.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type SendAppMessagePayload } from 'twenty-shared/application';
 import {
   ConnectedAccountProvider,
@@ -670,6 +672,9 @@ describe('sendAppChannelMessage (e2e)', () => {
       connectedAccountId: sendingConnectionId,
       messagingProviderUniversalIdentifier: MESSAGING_PROVIDER_IDENTIFIER,
     });
+
+    await syncChannelVisibilityRules();
+    await waitForAllJobsToFinish();
 
     const response = await makeGraphqlApiRequest({
       query: GET_MESSAGE_THREAD_CHANNEL_QUERY,

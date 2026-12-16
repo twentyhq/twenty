@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactElement, useContext } from 'react';
+import { type ReactElement } from 'react';
 import {
   getValidTimeZoneOrUndefined,
   isDefined,
@@ -13,7 +13,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { AiChatSchedulingSlots } from '@/ai-chat/tool-calls/components/AiChatSchedulingSlots';
 import { type AiChatSchedulingAvailability } from '@/ai-chat/tool-calls/types/AiChatSchedulingAvailability';
 import { type AiChatSchedulingSelection } from '@/ai-chat/tool-calls/types/AiChatSchedulingSelection';
@@ -112,7 +111,6 @@ export const AiChatTimePickerCard = ({
 }: AiChatTimePickerCardProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const resolvedTimeZone =
     getValidTimeZoneOrUndefined(timeZone) ?? detectTimeZone();
   const slots =
@@ -154,7 +152,6 @@ export const AiChatTimePickerCard = ({
       hint={hint}
       actions={
         <>
-          {pager}
           <Button
             size="sm"
             variant="outline"
