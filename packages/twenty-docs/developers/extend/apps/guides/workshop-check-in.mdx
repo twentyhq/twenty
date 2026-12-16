@@ -7,18 +7,19 @@ description: Give organizers a guest list for each workshop and a way to record 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 In this example, you're building an app for two workshop organizers.
-They share a spreadsheet with one row per registration. At the door,
-they have to filter it by workshop before checking anyone in. The same
-guest can attend several workshops.
+They keep registrations for the morning and afternoon workshops in one
+spreadsheet. At the door, they have to filter the list before looking up
+a guest's name.
 
 ## 01 · Understand the need
 
-Watch the organizers check in a guest. They look up the guest's name,
-check the registration status and record the arrival time. Together,
-you define a result you can [verify](/developers/extend/apps/guides/designing-your-app#define-success).
+The organizers want to open a workshop in Twenty, check a guest's
+registration status and record their arrival time.
 
-> When I open a workshop, I see only its guests. I can record an arrival
-> without changing that person's registration for another workshop.
+Elio Rossi is registered for both workshops. The team needs to record two
+arrival times for him, one for each workshop. To
+[verify the result](/developers/extend/apps/guides/designing-your-app#define-success),
+you'll need to look at both lists.
 
 ## 02 · Define the product
 
@@ -62,14 +63,14 @@ edit without a separate lookup function or background job.
 
 ## 05 · Review on screen
 
-Create two workshops in a test workspace. Register four people for the
-first and five for the second. Include one person in both lists.
+In a test workspace, register four guests for the morning workshop and
+five for the afternoon workshop. Include Elio in both counts.
 
 | Action | Expected result |
 | --- | --- |
-| Open the first workshop. | Four rows. If all nine appear, check the current record filter. |
-| Record an arrival for the shared guest and reload. | The arrival time persists on the first registration. |
-| Open the second workshop. | Five rows. The shared guest's arrival time is still empty here. |
+| Open the morning workshop. | The four morning guests appear. If all nine registrations appear, check the current record filter. |
+| Check Elio in at 9 am and reload the page. | Elio's arrival time still reads 9 am. |
+| Open the afternoon workshop. | All five afternoon guests appear. Elio's arrival time is blank. |
 
 ## 06 · App quality checklist
 
