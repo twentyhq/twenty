@@ -39,6 +39,11 @@ export const Default: Story = {
       name: 'Fruit',
     });
     await expect(trigger).toHaveTextContent('Apple');
+    await expect(trigger.querySelector('svg')).toHaveStyle({
+      color: getComputedStyle(trigger)
+        .getPropertyValue('--t-font-color-tertiary')
+        .trim(),
+    });
     await userEvent.click(trigger);
     const popup = await waitForSelectPopup(canvasElement);
     await expect(

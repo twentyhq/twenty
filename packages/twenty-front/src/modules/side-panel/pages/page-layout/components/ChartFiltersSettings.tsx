@@ -3,6 +3,7 @@ import { ChartDashboardRecordFilterColumn } from '@/side-panel/pages/page-layout
 import { ChartDashboardFilterRules } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterRules';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { useChartDashboardFilterRules } from '@/side-panel/pages/page-layout/hooks/useChartDashboardFilterRules';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
 import { type ChartWidget } from '@/side-panel/pages/page-layout/types/ChartWidget';
 import { type ChartWidgetConfiguration } from '@/side-panel/pages/page-layout/types/ChartWidgetConfiguration';
@@ -21,6 +22,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useMemo } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
@@ -70,6 +72,11 @@ export const ChartFiltersSettings = ({
   const isDashboardFiltersEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
+
+  const { widgetId: editingWidgetId, rules: chartDashboardFilterRules } =
+    useChartDashboardFilterRules({
+      fieldMetadataItems: objectMetadataItem.fields,
+    });
 
   const validFieldMetadataIds = useMemo(
     () =>
@@ -132,10 +139,15 @@ export const ChartFiltersSettings = ({
                   ? ChartDashboardRecordFilterColumn
                   : undefined
               }
-              AdditionalRootFilters={
-                isDashboardFiltersEnabled
-                  ? ChartDashboardFilterRules
-                  : undefined
+              leadingFilterRules={
+                isDashboardFiltersEnabled &&
+                isDefined(editingWidgetId) &&
+                isNonEmptyArray(chartDashboardFilterRules) ? (
+                  <ChartDashboardFilterRules
+                    widgetId={editingWidgetId}
+                    rules={chartDashboardFilterRules}
+                  />
+                ) : undefined
               }
             />
             <ChartFiltersSettingsInitializeStateEffect
