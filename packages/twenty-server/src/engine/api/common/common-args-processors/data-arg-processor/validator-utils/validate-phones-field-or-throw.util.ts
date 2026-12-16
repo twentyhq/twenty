@@ -1,6 +1,8 @@
 import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
+import { FieldMetadataType } from 'twenty-shared/types';
 
+import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -13,7 +15,14 @@ export const validatePhonesFieldOrThrow = (
   value: unknown,
   fieldName: string,
 ): PhonesFieldGraphQLInput => {
-  const preValidatedValue = validateRawJsonFieldOrThrow(value, fieldName);
+  const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
+    FieldMetadataType.PHONES,
+  );
+  const preValidatedValue = validateRawJsonFieldOrThrow(
+    value,
+    fieldName,
+    expectedShapeMessage,
+  );
 
   if (isNull(preValidatedValue)) {
     return null;
@@ -36,7 +45,7 @@ export const validatePhonesFieldOrThrow = (
 
       default:
         throw new CommonQueryRunnerException(
-          `Invalid subfield ${subField} for phones field "${fieldName}"`,
+          `Invalid subfield ${subField} for phones field "${fieldName}". ${expectedShapeMessage}`,
           CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
           { userFriendlyMessage: msg`Invalid value for phones.` },
         );

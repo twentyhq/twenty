@@ -15,6 +15,7 @@ export { findById } from './array/findById';
 export { findByProperty } from './array/findByProperty';
 export { findOrThrow } from './array/findOrThrow';
 export { getContiguousIncrementalValues } from './array/getContiguousIncrementalValues';
+export { haveSameValues } from './array/haveSameValues';
 export { isNonEmptyArray } from './array/isNonEmptyArray';
 export { mapById } from './array/mapById';
 export { mapByProperty } from './array/mapByProperty';
@@ -315,7 +316,10 @@ export { printFieldMetadataFormula } from './formula/printFieldMetadataFormula';
 export { fromArrayToUniqueKeyRecord } from './from-array-to-unique-key-record.util';
 export { fromArrayToValuesByKeyRecord } from './fromArrayToValuesByKeyRecord.util';
 export { getUrlSafely } from './getUrlSafely';
-export { computeRelationWithArgumentsResponseKey } from './graphql/computeRelationWithArgumentsResponseKey';
+export {
+  isRelationWithArgumentsResponseKey,
+  computeRelationWithArgumentsResponseKey,
+} from './graphql/computeRelationWithArgumentsResponseKey';
 export {
   getNodeTypename,
   getConnectionTypename,

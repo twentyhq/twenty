@@ -34,7 +34,7 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
       flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
         universalFlatEntities: action.flatEntities,
         transpileUniversalFlatEntity: (universalFlatEntity) => {
-          const { pageLayoutId, fieldMetadataId } =
+          const { pageLayoutId, fieldMetadataId, targetObjectMetadataId } =
             resolveUniversalRelationIdentifiersToIds({
               flatEntityMaps: allFlatEntityMaps,
               metadataName: action.metadataName,
@@ -45,6 +45,7 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
             ...universalFlatEntity,
             pageLayoutId,
             fieldMetadataId,
+            targetObjectMetadataId,
             applicationId: flatApplication.id,
             id:
               action.createdEntityIdByUniversalIdentifier?.[

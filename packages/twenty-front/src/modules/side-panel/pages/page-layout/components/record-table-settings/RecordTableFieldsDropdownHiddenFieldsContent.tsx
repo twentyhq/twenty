@@ -57,15 +57,17 @@ export const RecordTableFieldsDropdownHiddenFieldsContent = ({
     (recordField) => recordField.isVisible,
   );
 
-  const hiddenFieldMetadataItems = activeFieldMetadataItems.filter(
-    (fieldMetadataItem) =>
-      !isDefined(
-        findCanonicalRecordField({
-          recordFields: visibleRecordFields,
-          fieldMetadataItemId: fieldMetadataItem.id,
-        }),
-      ),
-  );
+  const hiddenFieldMetadataItems = activeFieldMetadataItems
+    .filter(
+      (fieldMetadataItem) =>
+        !isDefined(
+          findCanonicalRecordField({
+            recordFields: visibleRecordFields,
+            fieldMetadataItemId: fieldMetadataItem.id,
+          }),
+        ),
+    )
+    .toSorted(sortByProperty('label'));
 
   const handleShowField = (fieldMetadataId: string) => {
     const existingRecordField = findCanonicalRecordField({

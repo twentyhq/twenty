@@ -18,6 +18,8 @@ const buildFlatPageLayoutFilter = (
   pageLayoutUniversalIdentifier: 'page-layout-universal-identifier',
   fieldMetadataId: null,
   fieldMetadataUniversalIdentifier: null,
+  targetObjectMetadataId: null,
+  targetObjectMetadataUniversalIdentifier: null,
   type: 'DATE',
   workspaceId: 'workspace-id',
   applicationId: 'application-id',

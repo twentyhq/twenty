@@ -1,6 +1,8 @@
 import { type Email as ParsedEmail } from 'postal-mime';
 
-export const extractThreadIdFromParsedEmail = (parsed: ParsedEmail): string => {
+export const extractThreadIdFromParsedEmail: (parsed: ParsedEmail) => string = (
+  parsed,
+) => {
   const references = parsed.references;
 
   if (typeof references === 'string' && references.trim()) {

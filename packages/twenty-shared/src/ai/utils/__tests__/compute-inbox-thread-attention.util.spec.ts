@@ -1,7 +1,7 @@
 import { type InboxAttentionLevel } from '@/ai/constants/inbox-attention-levels.const';
 import { type InboxAttentionReason } from '@/ai/constants/inbox-attention-reasons.const';
 import { type InboxPreferenceKey } from '@/ai/constants/inbox-preference-keys.const';
-import { type AgentChatInboxState } from '@/ai/types/AgentChatInboxState';
+import { type InboxState } from '@/ai/types/InboxState';
 import { type InboxAttentionPreferences } from '@/ai/types/InboxAttentionPreferences';
 import { type InboxPushEvent } from '@/ai/types/InboxPushEvent';
 import { type InboxThreadFacts } from '@/ai/types/InboxThreadFacts';
@@ -25,7 +25,7 @@ const buildFacts = ({
   participant = {},
   ...thread
 }: Partial<Omit<InboxThreadFacts, 'participant'>> & {
-  participant?: Partial<AgentChatInboxState>;
+  participant?: Partial<InboxState>;
 } = {}): InboxThreadFacts => ({
   workspaceMemberId: WORKSPACE_MEMBER_ID,
   channelId: null,

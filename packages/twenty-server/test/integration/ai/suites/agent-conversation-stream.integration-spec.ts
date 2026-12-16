@@ -21,7 +21,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { buildAgentRunThreadId } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-thread-id.util';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
@@ -198,7 +198,7 @@ describe('Agent conversations read by their application (integration)', () => {
       threadId,
       work: (scope) =>
         scope.insert({
-          name: 'agentChatThread',
+          name: 'inboxThread',
           values: {
             id: threadId,
             title: 'Built-in assistant identity',
@@ -243,7 +243,7 @@ describe('Agent conversations read by their application (integration)', () => {
       threadId,
       turnId,
       agentId: null,
-      role: AgentMessageRole.USER,
+      role: InboxMessageRole.USER,
       senderWorkspaceMemberId: null,
       senderApplicationId: application.id,
       parts: [{ type: 'text', text: 'Please summarize the renewal.' }],
@@ -261,7 +261,7 @@ describe('Agent conversations read by their application (integration)', () => {
       threadId,
       work: (scope) =>
         scope.update({
-          name: 'agentChatThread',
+          name: 'inboxThread',
           where: { id: threadId },
           values: { activeStreamId: null },
         }),

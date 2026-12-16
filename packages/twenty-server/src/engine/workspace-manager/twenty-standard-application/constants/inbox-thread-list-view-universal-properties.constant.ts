@@ -7,7 +7,7 @@ export const INBOX_THREAD_LIST_VIEW_UNIVERSAL_PROPERTIES = {
   type: INBOX_THREAD_LIST_VIEW_SETTINGS.type,
   isCompact: INBOX_THREAD_LIST_VIEW_SETTINGS.isCompact,
   listPinnedFieldMetadataUniversalIdentifier:
-    STANDARD_OBJECTS.agentChatThread.fields[
+    STANDARD_OBJECTS.inboxThread.fields[
       INBOX_THREAD_LIST_VIEW_SETTINGS.listPinnedFieldName
     ].universalIdentifier,
 } as const satisfies Pick<

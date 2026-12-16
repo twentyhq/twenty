@@ -513,7 +513,10 @@ export const useAuth = () => {
         throw new Error(doNotTranslate('No login token'));
       }
 
-      if (isEmailVerificationRequired) {
+      const { loginToken, workspace, isEmailVerified } =
+        signUpInWorkspaceResult.data.signUpInWorkspace;
+
+      if (isEmailVerificationRequired && !isEmailVerified) {
         setSearchParams({ email });
         setSignInUpStep(SignInUpStep.EmailVerification);
         return null;
@@ -521,26 +524,13 @@ export const useAuth = () => {
 
       if (isMultiWorkspaceEnabled) {
         return await redirectToWorkspaceDomain({
-          baseUrl: getWorkspaceUrl(
-            signUpInWorkspaceResult.data.signUpInWorkspace.workspace
-              .workspaceUrls,
-          ),
-          pathname: isEmailVerificationRequired
-            ? AppPath.SignInUp
-            : AppPath.Verify,
-          searchParams: {
-            ...(!isEmailVerificationRequired && {
-              loginToken:
-                signUpInWorkspaceResult.data.signUpInWorkspace.loginToken.token,
-            }),
-            email,
-          },
+          baseUrl: getWorkspaceUrl(workspace.workspaceUrls),
+          pathname: AppPath.Verify,
+          searchParams: { loginToken: loginToken.token, email },
         });
       }
 
-      await handleGetAuthTokensFromLoginToken(
-        signUpInWorkspaceResult.data?.signUpInWorkspace.loginToken.token,
-      );
+      await handleGetAuthTokensFromLoginToken(loginToken.token);
     },
     [
       signUpInWorkspace,

@@ -1,6 +1,7 @@
 import { type FieldFunctionOptions } from '@apollo/client/cache';
 
 import { sortCachedObjectEdges } from '@/apollo/optimistic-effect/utils/sortCachedObjectEdges';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { type RecordGqlOperationOrderBy } from 'twenty-shared/types';
@@ -15,6 +16,8 @@ type BuildSortedConnectionEdgesArgs = {
   newEntries: readonly NewEntry[];
   orderBy: RecordGqlOperationOrderBy | undefined;
   readField: FieldFunctionOptions['readField'];
+  objectMetadataItem: EnrichedObjectMetadataItem;
+  objectMetadataItems: EnrichedObjectMetadataItem[];
 };
 
 export const buildSortedConnectionEdges = ({
@@ -22,6 +25,8 @@ export const buildSortedConnectionEdges = ({
   newEntries,
   orderBy,
   readField,
+  objectMetadataItem,
+  objectMetadataItems,
 }: BuildSortedConnectionEdgesArgs): RecordGqlRefEdge[] => {
   const firstEdges: RecordGqlRefEdge[] = [];
   const lastEdges: RecordGqlRefEdge[] = [];
@@ -44,6 +49,8 @@ export const buildSortedConnectionEdges = ({
       edges: [...currentEdges, ...sortableEdges],
       orderBy,
       readCacheField: readField,
+      objectMetadataItem,
+      objectMetadataItems,
     });
   } else {
     middleEdges = [...sortableEdges, ...currentEdges];

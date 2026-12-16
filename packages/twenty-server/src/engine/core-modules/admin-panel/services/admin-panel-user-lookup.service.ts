@@ -114,8 +114,12 @@ export class AdminPanelUserLookupService {
 
     const allFeatureFlagKeys = Object.values(FeatureFlagKey);
 
+    const userWorkspacesWithWorkspace = targetUser.userWorkspaces.filter(
+      (userWorkspace) => isDefined(userWorkspace.workspace),
+    );
+
     const workspaces = await Promise.all(
-      targetUser.userWorkspaces.map(async (userWorkspace) => {
+      userWorkspacesWithWorkspace.map(async (userWorkspace) => {
         const workspaceUsers = userWorkspace.workspace.workspaceUsers.filter(
           (workspaceUser) => isDefined(workspaceUser.user),
         );

@@ -105,7 +105,7 @@ type PredicateGroupNode = {
   predicateGroups: PredicateGroupNode[];
 };
 
-// The upsert_row_level_permission_rules input shape plus names, so a rule round-trips; fieldPermissions is read-only
+// The set_row_level_permission_rules input shape plus names, so a rule round-trips; fieldPermissions is read-only
 export const toRowLevelPermissionRuleTrees = ({
   rules,
   predicateGroups,

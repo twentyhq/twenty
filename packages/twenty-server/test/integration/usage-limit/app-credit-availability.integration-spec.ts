@@ -3,7 +3,7 @@ import {
   APPLICATION_ONLY_REST_REQUEST_FACTORIES,
   makeApplicationOnlyRestRequest,
 } from 'test/integration/metadata/suites/application/utils/application-only-endpoint-request-factories.util';
-import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -36,7 +36,8 @@ describe('App credit availability', () => {
 
     applicationId = standardApplication.id;
 
-    const tokenPair = await generateAppleAdminApplicationTokenPair({
+    const tokenPair = await generateApplicationTokenPair({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId,
     });
 

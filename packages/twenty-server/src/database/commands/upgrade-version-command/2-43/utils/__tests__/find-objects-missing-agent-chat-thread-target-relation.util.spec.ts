@@ -98,7 +98,7 @@ const buildArgs = ({
           name: `target${source.nameSingular[0].toUpperCase()}${source.nameSingular.slice(1)}`,
           type: FieldMetadataType.MORPH_RELATION,
           morphId:
-            STANDARD_OBJECTS.agentChatThreadTarget.morphIds.targetMorphId
+            STANDARD_OBJECTS.inboxThreadTarget.morphIds.targetMorphId
               .morphId,
           relationTargetObjectMetadataId: `object-${source.key}`,
         }),
@@ -153,7 +153,7 @@ const buildArgs = ({
   const targetFlatObjectMetadata = getFlatObjectMetadataMock({
     id: TARGET_OBJECT_ID,
     universalIdentifier:
-      STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
+      STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier,
     applicationUniversalIdentifier: STANDARD_APP_UID,
     nameSingular: 'agentChatThreadTarget',
     namePlural: TARGET_NAME_PLURAL,
@@ -248,7 +248,7 @@ describe('findObjectsMissingAgentChatThreadTargetRelation', () => {
                 applicationUniversalIdentifier: CUSTOM_APP_UID,
                 objectUniversalIdentifier: 'object-uid-pet',
                 relationTargetObjectUniversalIdentifier:
-                  STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
+                  STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier,
               }),
             },
           },

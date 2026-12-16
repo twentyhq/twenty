@@ -1,0 +1,85 @@
+---
+title: SelectInput
+description: A select with its label, help text and error message.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SelectInputReference from '/snippets/ui/generated/components/input/select-input.mdx';
+
+## Overview
+
+`SelectInput` is a complete select field: a label, the select, and a line of help text or an error under it. It is built from [Field](/ui/primitives/input/field) and [Select](/ui/primitives/input/select). Import it from `twenty-ui/components/input`. Use `Select` alone when you need groups, separators, several values, or your own layout inside the popup.
+
+<StoryEmbed
+  storyId="ui-input-selectinput--display"
+  title="SelectInput example"
+  height={110}
+/>
+
+## Usage
+
+```tsx
+import { useState } from 'react';
+import { SelectInput } from 'twenty-ui/components/input';
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+];
+
+export const PriorityField = () => {
+  const [priority, setPriority] = useState<string | null>(null);
+
+  return (
+    <SelectInput
+      label="Priority"
+      description="Urgent requests are handled first."
+      placeholder="Choose a priority"
+      options={PRIORITIES}
+      value={priority}
+      onValueChange={setPriority}
+    />
+  );
+};
+```
+
+## Errors
+
+Pass `error` to mark the field invalid. The message takes the place of `description` until `error` is empty again.
+
+<StoryEmbed
+  storyId="ui-input-selectinput--with-error"
+  title="SelectInput with an error"
+  height={110}
+/>
+
+## Without a visible label
+
+When the context already names the field, leave out `label` and give the select an `aria-label`.
+
+```tsx
+import { SelectInput } from 'twenty-ui/components/input';
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+];
+
+export const PriorityFilter = () => (
+  <SelectInput
+    placeholder="Choose a priority"
+    aria-label="Priority"
+    options={PRIORITIES}
+  />
+);
+```
+
+## Props
+
+<SelectInputReference />
+
+<PageBanner illustration="page-cover-input" />

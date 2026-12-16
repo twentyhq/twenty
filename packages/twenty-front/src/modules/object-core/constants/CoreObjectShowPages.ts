@@ -23,7 +23,7 @@ export const CORE_OBJECT_SHOW_PAGES: ReadonlyMap<
     ),
   ],
   [
-    StandardObjectNameSingular.AgentChatThread,
+    StandardObjectNameSingular.InboxThread,
     lazy(() =>
       import('@/inbox/components/AiChatThreadRecordView').then((module) => ({
         default: module.AiChatThreadRecordView,

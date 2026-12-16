@@ -55,6 +55,7 @@ export const SettingsDataModelFieldApiNameForm = ({
                 if (value && isDefined(label)) {
                   setValue('name', computeMetadataNameFromLabel(label), {
                     shouldDirty: true,
+                    shouldValidate: true,
                   });
                 }
               }}
@@ -69,13 +70,18 @@ export const SettingsDataModelFieldApiNameForm = ({
               name="name"
               control={control}
               defaultValue={fieldMetadataItem.name}
-              render={({ field: { onChange, value } }) => (
+              render={({
+                field: { onBlur, onChange, value },
+                fieldState: { error },
+              }) => (
                 <SettingsTextInput
                   instanceId={`${fieldMetadataItem.id}-name`}
                   label={t`API Name`}
                   placeholder={t`employees`}
                   value={value}
                   onChange={onChange}
+                  onBlur={onBlur}
+                  error={error?.message}
                   readOnly={readonly}
                   fullWidth
                   maxLength={IDENTIFIER_MAX_CHAR_LENGTH}

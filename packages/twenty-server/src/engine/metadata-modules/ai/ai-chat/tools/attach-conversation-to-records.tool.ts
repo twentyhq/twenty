@@ -12,7 +12,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { AgentChatThreadTargetService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-target.service';
+import { InboxThreadTargetService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-target.service';
 import { AiException } from 'src/engine/metadata-modules/ai/ai.exception';
 
 const ATTACH_CONVERSATION_TO_RECORDS_MAX_RECORDS = 100;
@@ -21,7 +21,7 @@ const recordToAttachSchema = z.object({
   objectName: z
     .string()
     .describe(
-      'Singular name of the record\'s object, e.g. "company", "person" or "opportunity".',
+      'Singular name of the record\'s object: "person", "company", "opportunity" or a custom object.',
     ),
   recordId: z
     .string()
@@ -89,8 +89,10 @@ const buildOutputMessage = ({
     "Attach this conversation to records, so it is listed on each record's Conversations tab " +
     'for anyone who can already see the conversation. Attach the records the conversation is ' +
     'materially about: the one the user is working on, and those you create or change for ' +
-    'them. Do not attach records you only read, search or list along the way. Pass every ' +
-    'record to attach in a single call. Attaching a record twice is harmless.',
+    'them. Do not attach records you only read, search or list along the way. Only people, ' +
+    'companies, opportunities and custom-object records can hold conversations: for a note or ' +
+    'task, attach the records it is about instead. Pass every record to attach in a single ' +
+    'call. Attaching a record twice is harmless.',
 })
 export class AttachConversationToRecordsTool extends BaseTool<
   typeof attachConversationToRecordsInputSchema
@@ -98,7 +100,7 @@ export class AttachConversationToRecordsTool extends BaseTool<
   readonly inputSchema = attachConversationToRecordsInputSchema;
 
   constructor(
-    private readonly agentChatThreadTargetService: AgentChatThreadTargetService,
+    private readonly inboxThreadTargetService: InboxThreadTargetService,
   ) {
     super();
   }
@@ -130,7 +132,7 @@ export class AttachConversationToRecordsTool extends BaseTool<
     // sequential so duplicate links to custom objects, deduplicated by lookup, cannot race
     for (const record of deduplicateRecords(records)) {
       try {
-        await this.agentChatThreadTargetService.attachThreadToRecord({
+        await this.inboxThreadTargetService.attachThreadToRecord({
           workspaceId,
           threadId,
           objectNameSingular: record.objectName,

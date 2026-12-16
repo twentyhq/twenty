@@ -16,6 +16,9 @@ import { type GenericRecordToolFactory } from 'src/engine/core-modules/tool-prov
 const FIELD_NAMES_HINT =
   'Call list_fields({ objectName }) for the field names and types of an object.';
 
+const FIELD_VALUES_HINT =
+  'Composite fields take an object of sub-fields: FULL_NAME { firstName, lastName }, EMAILS { primaryEmail, additionalEmails }, PHONES { primaryPhoneNumber, primaryPhoneCallingCode }, LINKS { primaryLinkUrl }, CURRENCY { amountMicros, currencyCode } (amount × 1,000,000), ADDRESS { addressStreet1, addressCity, addressCountry }, RICH_TEXT { markdown }. A many-to-one relation takes <name>Id, or the relation name with { connect: { where: <unique field> } }, { disconnect: true } or, when creating, { create: { ...fields } } to create the related record in the same call.';
+
 const objectName = z
   .string()
   .min(1)
@@ -32,7 +35,7 @@ const records = z
   .min(1)
   .max(WRITE_RECORDS_TOOL_MAX_RECORDS)
   .describe(
-    `Records keyed by field name. Maximum ${WRITE_RECORDS_TOOL_MAX_RECORDS} per call. Composite fields take an object of sub-fields, relations take <name>Id. ${FIELD_NAMES_HINT}`,
+    `Records keyed by field name. Maximum ${WRITE_RECORDS_TOOL_MAX_RECORDS} per call. ${FIELD_VALUES_HINT} ${FIELD_NAMES_HINT}`,
   );
 
 const findRecordsInputSchema = z.strictObject({
@@ -107,7 +110,7 @@ const updateRecordInputSchema = z.object({
   objectName,
   id: z.uuid().describe('The UUID of the record to update.'),
   data: record.describe(
-    `Field values to change, keyed by field name. Unspecified fields stay unchanged. ${FIELD_NAMES_HINT}`,
+    `Field values to change, keyed by field name. Unspecified fields stay unchanged. ${FIELD_VALUES_HINT} ${FIELD_NAMES_HINT}`,
   ),
 });
 
@@ -117,7 +120,7 @@ const updateRecordsInputSchema = z.object({
     `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${RECORD_FILTER_DESCRIPTION}`,
   ),
   data: record.describe(
-    'Field values applied identically to every matching record.',
+    `Field values applied identically to every matching record. ${FIELD_VALUES_HINT}`,
   ),
 });
 
