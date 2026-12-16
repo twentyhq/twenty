@@ -11,7 +11,7 @@ import {
   evaluateDatabasePressure,
 } from 'src/engine/core-modules/upgrade/utils/evaluate-database-pressure.util';
 import { formatUpgradeLog } from 'src/engine/core-modules/upgrade/utils/format-upgrade-log.util';
-import { QUERY_READ_TIMEOUT_MESSAGE } from 'src/engine/workspace-query-executor/constants/postgres-error-messages.constants';
+import { QUERY_READ_TIMEOUT_MESSAGE } from 'src/engine/workspace-query-executor/constants/postgres-error-messages.constant';
 
 const SAMPLE_INTERVAL_MS = 10_000;
 const SAMPLE_STATEMENT_TIMEOUT_MS = 5_000;
