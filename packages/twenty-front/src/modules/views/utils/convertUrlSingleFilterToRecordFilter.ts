@@ -1,15 +1,11 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { getRelationTargetFieldLabel } from '@/object-metadata/utils/getRelationTargetFieldLabel';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { getRecordFilterTypeAndLabelFromFieldMetadata } from '@/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata';
 import { type UrlSingleFilter } from '@/views/types/UrlSingleFilter';
 import { findUrlFilterRelationTargetFieldMetadataItem } from '@/views/utils/findUrlFilterRelationTargetFieldMetadataItem';
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  getFilterTypeFromFieldType,
-  isDefined,
-  isExpectedSubFieldName,
-} from 'twenty-shared/utils';
+import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
 import { v7 } from 'uuid';
 
 export const convertUrlSingleFilterToRecordFilter = ({
@@ -68,6 +64,21 @@ export const convertUrlSingleFilterToRecordFilter = ({
     }
   }
 
+  const recordFilterTypeAndLabel = getRecordFilterTypeAndLabelFromFieldMetadata(
+    {
+      fieldMetadataId: fieldMetadataItem.id,
+      relationTargetFieldMetadataId: relationTargetFieldMetadataItem?.id,
+      fieldMetadataItems: [
+        fieldMetadataItem,
+        relationTargetFieldMetadataItem,
+      ].filter(isDefined),
+    },
+  );
+
+  if (!isDefined(recordFilterTypeAndLabel)) {
+    return null;
+  }
+
   const displayValue = urlSingleFilter.value;
 
   const recordFilter: RecordFilter = {
@@ -75,16 +86,9 @@ export const convertUrlSingleFilterToRecordFilter = ({
     fieldMetadataId: fieldMetadataItem.id,
     value: urlSingleFilter.value,
     displayValue,
-    type: getFilterTypeFromFieldType(
-      (relationTargetFieldMetadataItem ?? fieldMetadataItem).type,
-    ),
+    type: recordFilterTypeAndLabel.type,
     operand: urlSingleFilter.op,
-    label: isDefined(relationTargetFieldMetadataItem)
-      ? getRelationTargetFieldLabel({
-          sourceFieldMetadataItem: fieldMetadataItem,
-          relationTargetFieldMetadataItem,
-        })
-      : fieldMetadataItem.label,
+    label: recordFilterTypeAndLabel.label,
     positionInRecordFilterGroup: positionInGroup,
     relationTargetFieldMetadataId: relationTargetFieldMetadataItem?.id,
   };
