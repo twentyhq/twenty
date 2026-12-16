@@ -55,13 +55,12 @@ const StyledLayout = styled(NodeDimension)`
 
 const StyledHeader = styled.div`
   align-items: center;
-  display: flex;
+  display: grid;
   gap: ${themeCssVariables.spacing[1]};
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  grid-template-columns: minmax(0, 1fr);
   min-height: ${themeCssVariables.spacing[6]};
-`;
-
-const StyledHeaderLabel = styled(Field.Root)`
-  flex-grow: 1;
 `;
 
 const StyledVariablePickerSlot = styled.div`
@@ -441,9 +440,9 @@ export const EmailBodyEditor = ({
       <StyledLayout onDimensionChange={({ width }) => setLayoutWidth(width)}>
         {isHeaderShown && (
           <StyledHeader>
-            <StyledHeaderLabel>
+            <Field.Root>
               {isDefined(label) && <Field.Label>{label}</Field.Label>}
-            </StyledHeaderLabel>
+            </Field.Root>
             {!isFullScreen && optionsMenu}
             {isFullScreenOffered && !isFullScreen && (
               <LightIconButton
