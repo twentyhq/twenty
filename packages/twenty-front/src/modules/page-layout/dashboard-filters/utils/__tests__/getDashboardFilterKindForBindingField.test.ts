@@ -113,13 +113,8 @@ describe('getDashboardFilterKindForBindingField', () => {
     ).toBe(false);
   });
 
-  it('should accept a currency amount rule but not its currency code', () => {
-    expect(
-      isConnectable({
-        fieldMetadataId: 'amount',
-        subFieldName: 'amountMicros',
-      }),
-    ).toBe(true);
+  it('should accept a whole currency field but not its currency code', () => {
+    expect(isConnectable({ fieldMetadataId: 'amount' })).toBe(true);
     expect(
       isConnectable({
         fieldMetadataId: 'amount',

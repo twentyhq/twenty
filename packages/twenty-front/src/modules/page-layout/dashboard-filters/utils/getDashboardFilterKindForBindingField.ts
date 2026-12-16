@@ -28,15 +28,7 @@ export const getDashboardFilterKindForBindingField = ({
     return undefined;
   }
 
-  if (
-    !isDefined(bindingField.subFieldName) ||
-    (filteredFieldMetadataItem.type === FieldMetadataType.CURRENCY &&
-      isExpectedSubFieldName(
-        FieldMetadataType.CURRENCY,
-        'amountMicros',
-        bindingField.subFieldName,
-      ))
-  ) {
+  if (!isDefined(bindingField.subFieldName)) {
     return getDashboardFilterKindForField(filteredFieldMetadataItem);
   }
 

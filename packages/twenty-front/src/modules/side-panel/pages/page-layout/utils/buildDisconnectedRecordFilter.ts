@@ -6,6 +6,30 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+const getDisconnectedSubFieldName = ({
+  bindingField,
+  type,
+}: {
+  bindingField: DashboardFilterBindingField;
+  type: RecordFilter['type'];
+}) => {
+  if (isDefined(bindingField.relationTargetFieldMetadataId)) {
+    return null;
+  }
+
+  if (
+    isExpectedSubFieldName(
+      FieldMetadataType.ACTOR,
+      'workspaceMemberId',
+      bindingField.subFieldName,
+    )
+  ) {
+    return bindingField.subFieldName;
+  }
+
+  return getDefaultSubFieldNameForCompositeFilterableFieldType(type);
+};
+
 export const buildDisconnectedRecordFilter = ({
   bindingField,
   fieldTypeAndLabel,
@@ -18,15 +42,7 @@ export const buildDisconnectedRecordFilter = ({
   positionInRecordFilterGroup: number;
 }): RecordFilter => {
   const { type, label } = fieldTypeAndLabel;
-  const subFieldName = isDefined(bindingField.relationTargetFieldMetadataId)
-    ? null
-    : isExpectedSubFieldName(
-          FieldMetadataType.ACTOR,
-          'workspaceMemberId',
-          bindingField.subFieldName,
-        )
-      ? bindingField.subFieldName
-      : getDefaultSubFieldNameForCompositeFilterableFieldType(type);
+  const subFieldName = getDisconnectedSubFieldName({ bindingField, type });
 
   return {
     id: v4(),

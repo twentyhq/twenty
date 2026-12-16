@@ -4,6 +4,7 @@ import {
 } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { useDashboardFilterKindForBindingField } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterKindForBindingField';
+import { getDashboardFilterBindingFieldFromRecordFilter } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFieldFromRecordFilter';
 import { DashboardFilterControls } from '@/side-panel/pages/page-layout/components/DashboardFilterControls';
 import { useContext } from 'react';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
@@ -21,12 +22,8 @@ export const DashboardRecordFilterColumn = ({
 }: DashboardRecordFilterColumnProps) => {
   const { readonly } = useContext(AdvancedFilterContext);
 
-  const bindingField = {
-    fieldMetadataId: recordFilter.fieldMetadataId,
-    relationTargetFieldMetadataId:
-      recordFilter.relationTargetFieldMetadataId ?? null,
-    subFieldName: recordFilter.subFieldName ?? null,
-  };
+  const bindingField =
+    getDashboardFilterBindingFieldFromRecordFilter(recordFilter);
   const filterKind = useDashboardFilterKindForBindingField(bindingField);
 
   const canConnectDashboardFilter =
