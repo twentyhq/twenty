@@ -24,10 +24,10 @@ import { hasMessengerUserSentMessage } from 'src/logic-functions/utils/has-messe
 import { handleMessengerHistoryImportChatJobError } from 'src/logic-functions/utils/handle-messenger-history-import-chat-job-error.util';
 import { resolveMessengerChatPersons } from 'src/logic-functions/utils/resolve-messenger-chat-persons.util';
 import { setMessengerChatPersonAvatars } from 'src/logic-functions/utils/set-messenger-chat-person-avatars.util';
+import { importMessengerChatMessagesPage } from 'src/logic-functions/utils/import-messenger-chat-messages-page.util';
 import { isMessengerChatSelected } from 'src/logic-functions/utils/is-messenger-chat-selected.util';
 import { isMessengerGroupChat } from 'src/logic-functions/utils/is-messenger-group-chat.util';
 import { recordMessengerHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-messenger-history-import-chat-job-failure.util';
-import { scheduleMessengerHistoryImportChatJob } from 'src/logic-functions/utils/schedule-messenger-history-import-chat-job.util';
 import { scheduleNextMessengerHistoryImportContacts } from 'src/logic-functions/utils/schedule-next-messenger-history-import-contacts.util';
 import { toMessengerCounterparts } from 'src/logic-functions/utils/to-messenger-counterparts.util';
 import { withMessengerGroupParticipants } from 'src/logic-functions/utils/with-messenger-group-participants.util';
@@ -136,27 +136,26 @@ const importChatContacts = async ({
     `${logPrefix}: ${chatPersons.matchedPersonCount} people matched, ${chatPersons.createdPersonCount} people created`,
   );
 
+  // The first page lands with its people, older pages follow through the messages queue
+  const firstPageResult = await importMessengerChatMessagesPage({
+    payload: {
+      connectedAccountId,
+      runId,
+      chat,
+      counterparts,
+      personIdByHandle: Object.fromEntries(chatPersons.personIdByHandle),
+      pageIndex: 0,
+    },
+    attachmentDeadlineAtMs: deadlineAtMs,
+  });
+
   await scheduleNextMessengerHistoryImportContacts({
     connectedAccountId,
     runId,
     afterChatId: chat.id,
   });
 
-  const isScheduled = await scheduleMessengerHistoryImportChatJob({
-    job: {
-      kind: 'MESSAGES',
-      payload: {
-        connectedAccountId,
-        runId,
-        chat,
-        counterparts,
-        personIdByHandle: Object.fromEntries(chatPersons.personIdByHandle),
-        pageIndex: 0,
-      },
-    },
-  });
-
-  return { status: isScheduled ? 'CONTINUED' : 'CANCELLED' };
+  return firstPageResult;
 };
 
 export const messengerImportChatContactsHandler = async (
@@ -194,7 +193,7 @@ export default defineLogicFunction({
   universalIdentifier: MESSENGER_IMPORT_CHAT_CONTACTS_UNIVERSAL_IDENTIFIER,
   name: 'messenger-import-chat-contacts',
   description:
-    'Matches or creates the people of one past Messenger conversation, queues the import of its messages when its import policy allows it, then moves on to the next conversation.',
+    'Matches or creates the people of one past Messenger conversation, imports its most recent messages, queues the older ones, then moves on to the next conversation.',
   timeoutSeconds: MESSENGER_IMPORT_HISTORY_TIMEOUT_SECONDS,
   retryLimit: MESSENGER_HISTORY_IMPORT_CHAT_JOB_RETRY_LIMIT,
   handler: messengerImportChatContactsHandler,

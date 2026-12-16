@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   listUnipileChatMessagesPage: vi.fn(),
   resolveMessengerChatPersons: vi.fn(),
   setMessengerChatPersonAvatars: vi.fn(),
+  importMessengerChatMessagesPage: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -51,6 +52,13 @@ vi.mock(
   'src/logic-functions/utils/set-messenger-chat-person-avatars.util',
   () => ({
     setMessengerChatPersonAvatars: mocks.setMessengerChatPersonAvatars,
+  }),
+);
+
+vi.mock(
+  'src/logic-functions/utils/import-messenger-chat-messages-page.util',
+  () => ({
+    importMessengerChatMessagesPage: mocks.importMessengerChatMessagesPage,
   }),
 );
 
@@ -127,45 +135,35 @@ describe('messengerImportChatContactsHandler', () => {
       matchedPersonCount: 0,
       createdPersonCount: 1,
     });
+    mocks.importMessengerChatMessagesPage.mockResolvedValue({
+      status: 'CONTINUED',
+    });
   });
 
-  it('queues the import of the messages once the conversation has a person', async () => {
+  it('imports the latest messages of the conversation before moving on to the next one', async () => {
     await expect(messengerImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
       status: 'CONTINUED',
     });
 
-    const messagesJob = {
-      kind: 'MESSAGES',
+    expect(mocks.importMessengerChatMessagesPage).toHaveBeenCalledWith({
       payload: {
         ...PAYLOAD,
         counterparts: [ADA_COUNTERPART],
         personIdByHandle: { [ADA_HANDLE]: 'person-ada' },
         pageIndex: 0,
       },
-    };
-
-    expect(getEnqueueInputs()).toEqual([
-      expect.objectContaining({
-        jobs: [
-          expect.objectContaining({
-            jobId: `messenger-history-contacts-run-1-${getMessengerChatJobIdSegment('chat-2')}-0`,
-          }),
-        ],
-      }),
-      expect.objectContaining({
-        limiter: { max: 30, durationMs: 60_000 },
-        jobs: [
-          {
-            jobId: `messenger-history-messages-run-1-${getMessengerChatJobIdSegment('chat-1')}-0-0`,
-            payload: messagesJob.payload,
-          },
-        ],
-      }),
-    ]);
-    expect(mocks.kvStore.get(CHAT_KEY)).toEqual({
-      status: 'IMPORTING',
-      job: messagesJob,
+      attachmentDeadlineAtMs: expect.any(Number),
     });
+    expect(
+      getEnqueueInputs().flatMap((input) =>
+        input.jobs.map((job: { jobId: string }) => job.jobId),
+      ),
+    ).toEqual([
+      `messenger-history-contacts-run-1-${getMessengerChatJobIdSegment('chat-2')}-0`,
+    ]);
+    expect(
+      mocks.importMessengerChatMessagesPage.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.enqueueJobs.mock.invocationCallOrder[0]);
     expect(mocks.setMessengerChatPersonAvatars).toHaveBeenCalledWith(
       expect.objectContaining({ counterparts: [ADA_COUNTERPART] }),
     );
@@ -205,13 +203,9 @@ describe('messengerImportChatContactsHandler', () => {
     await expect(messengerImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
       status: 'CONTINUED',
     });
-    expect(mocks.kvStore.get(CHAT_KEY)).toEqual(
+    expect(mocks.importMessengerChatMessagesPage).toHaveBeenCalledWith(
       expect.objectContaining({
-        status: 'IMPORTING',
-        job: expect.objectContaining({
-          kind: 'MESSAGES',
-          payload: expect.objectContaining({ personIdByHandle: {} }),
-        }),
+        payload: expect.objectContaining({ personIdByHandle: {} }),
       }),
     );
   });
@@ -410,9 +404,8 @@ describe('messengerImportChatContactsHandler', () => {
       getEnqueueInputs().flatMap((input) =>
         input.jobs.map((job: { jobId: string }) => job.jobId),
       ),
-    ).toEqual([
-      `messenger-history-messages-run-1-${getMessengerChatJobIdSegment('chat-1')}-0-0`,
-    ]);
+    ).toEqual([]);
+    expect(mocks.importMessengerChatMessagesPage).toHaveBeenCalledOnce();
     expect(
       mocks.kvStore.get(
         'messenger-history-import-chat:connection-id:run-1:chat-3',
