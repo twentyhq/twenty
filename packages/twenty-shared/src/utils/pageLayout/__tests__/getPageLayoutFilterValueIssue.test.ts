@@ -86,9 +86,9 @@ describe('getPageLayoutFilterValueIssue', () => {
       filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
       isTargetObjectWorkspaceMember: false,
     },
-  ])('should reject a relation value with $code', ({ code, ...args }) => {
+  ])('should reject a relation value with $code', ({ code, ...issueInput }) => {
     expect(
-      getPageLayoutFilterValueIssue({ type: 'RELATION', ...args }),
+      getPageLayoutFilterValueIssue({ type: 'RELATION', ...issueInput }),
     ).toEqual({ code });
   });
 
