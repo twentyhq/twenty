@@ -120,6 +120,8 @@ for await (const event of streamConversation({ ...conversation, signal })) {
 
 ## Roles And Record Permissions
 
+- To request access to every inbox channel, set `canAccessAllInboxChannels: true` at the top level of `defineRole` or `defineApplicationRole`. For access to specific channels, leave it unset or set it to `false` and list the role on those channels.
+- `canAccessAllAgentChatChannels` is deprecated. The SDK warns when you use it and still writes the old key in manifests for older servers. Existing grants remain valid. If you supply both keys, their values must agree.
 - Declare what a role can do on records in `recordsPermissions` of `defineRole` / `defineApplicationRole`:
   - `canReadAllRecords`, `canCreateAllRecords`, `canUpdateAllRecords`, `canSoftDeleteAllRecords`, `canDestroyAllRecords` at its top level apply to every object. Create follows update when unset.
   - `objects` lists what differs for one object (`objectUniversalIdentifier`): the same five grants for all its records, `unreadableFields` and `uneditableFields` (field universal identifiers), and `rowLevelRecordsPermissions`.
@@ -192,7 +194,7 @@ const { object } = await ai.generate({
 - `roleUniversalIdentifiers` opens it to roles the app ships; list the app's default role so the app can post to it. Workspaces open it to their own roles in Settings.
 - Workspaces can rename, recolor and reorder it, and later syncs keep their changes. They cannot delete it. Removing it from the app, or uninstalling the app, deletes it and moves its conversations to General.
 - `sendInboxMessage({ inboxChannelUniversalIdentifier, ... })` files a new conversation in the channel, as well as an earlier one under the same `threadKey` that is in no channel and has no owner; one that a member moved stays where it is. List `workspaceMemberIds` as well to also bring it to their inbox. A conversation started with no member has no owner, so later sends cannot add members to it (`THREAD_NOT_FOUND`) and its mentions notify no one: name the members on the first send.
-- The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
+- At least one of the caller's roles must be listed on the channel or have `canAccessAllInboxChannels: true`. Every limiting role must also meet one of those conditions. Otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
 ## Events
 
@@ -275,6 +277,8 @@ Permissions approval hook files live alongside other logic functions (typically 
 It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
 
 Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+
+To check whether approval added access to all inbox channels, read `approvedPermissions.canAccessAllInboxChannels ?? approvedPermissions.canAccessAllAgentChatChannels`. Events queued by older servers only carry the deprecated key.
 
 Invoke locally:
 
