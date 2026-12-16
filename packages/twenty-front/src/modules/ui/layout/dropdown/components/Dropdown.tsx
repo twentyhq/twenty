@@ -156,29 +156,26 @@ export const Dropdown = ({
       flip({
         ...boundaryOptions,
       }),
-      size(
-        {
-          apply: ({ availableHeight, availableWidth, y: floatingY }) => {
-            flushSync(() => {
-              const maxHeightToApply =
-                availableHeight < DROPDOWN_RESIZE_MIN_HEIGHT
-                  ? DROPDOWN_RESIZE_MIN_HEIGHT
-                  : availableHeight;
+      size({
+        apply: ({ availableHeight, availableWidth, y: floatingY }) => {
+          flushSync(() => {
+            const maxHeightToApply =
+              availableHeight < DROPDOWN_RESIZE_MIN_HEIGHT
+                ? DROPDOWN_RESIZE_MIN_HEIGHT
+                : availableHeight;
 
-              const maxWidthToApply =
-                availableWidth < DROPDOWN_RESIZE_MIN_WIDTH
-                  ? DROPDOWN_RESIZE_MIN_WIDTH
-                  : availableWidth;
+            const maxWidthToApply =
+              availableWidth < DROPDOWN_RESIZE_MIN_WIDTH
+                ? DROPDOWN_RESIZE_MIN_WIDTH
+                : availableWidth;
 
-              setDropdownMaxHeight(maxHeightToApply);
-              setDropdownMaxWidth(maxWidthToApply);
-              setDropdownYPosition(floatingY);
-            });
-          },
-          ...boundaryOptions,
+            setDropdownMaxHeight(maxHeightToApply);
+            setDropdownMaxWidth(maxWidthToApply);
+            setDropdownYPosition(floatingY);
+          });
         },
-        [dropdownId],
-      ),
+        ...boundaryOptions,
+      }),
     ],
     whileElementsMounted: autoUpdate,
     strategy: 'fixed',
