@@ -2190,6 +2190,8 @@ export type CreateRelatedRecordPathInput = {
 };
 
 export type CreateRoleInput = {
+  /** @deprecated Use canAccessAllInboxChannels instead. */
+  canAccessAllAgentChatChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3403,7 +3405,9 @@ export enum InboxChannelConversationStatus {
 
 export type InboxChannelRole = {
   __typename?: 'InboxChannelRole';
+  /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllInboxChannels: Scalars['Boolean']['output'];
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
@@ -9097,6 +9101,8 @@ export type UpdateRoleInput = {
 };
 
 export type UpdateRolePayload = {
+  /** @deprecated Use canAccessAllInboxChannels instead. */
+  canAccessAllAgentChatChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;

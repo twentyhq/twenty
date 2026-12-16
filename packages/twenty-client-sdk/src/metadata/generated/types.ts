@@ -4310,7 +4310,7 @@ export default {
                 631
             ],
             "inboxChannelId": [
-                615
+                631
             ],
             "link": [
                 4
@@ -6612,6 +6612,9 @@ export default {
         "InboxChannelConversationStatus": {},
         "InboxChannelRole": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "icon": [
@@ -11619,7 +11622,7 @@ export default {
                 631
             ],
             "inboxChannelId": [
-                615
+                631
             ],
             "isActive": [
                 1
@@ -12198,7 +12201,7 @@ export default {
                 631
             ],
             "relationTargetFieldMetadataId": [
-                615
+                631
             ],
             "subFieldName": [
                 4
@@ -16743,7 +16746,7 @@ export default {
                 631
             ],
             "relationTargetFieldMetadataId": [
-                615
+                631
             ],
             "subFieldName": [
                 4

@@ -2170,7 +2170,9 @@ export interface InboxChannelConversationIds {
 export type InboxChannelConversationStatus = 'DONE' | 'OPEN' | 'SNOOZED'
 
 export interface InboxChannelRole {
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllInboxChannels: Scalars['Boolean']
     icon?: Scalars['String']
     id: Scalars['UUID']
     label: Scalars['String']
@@ -7600,7 +7602,9 @@ export interface InboxChannelConversationIdsGenqlSelection{
 }
 
 export interface InboxChannelRoleGenqlSelection{
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllInboxChannels?: boolean | number
     icon?: boolean | number
     id?: boolean | number
     label?: boolean | number

@@ -3213,7 +3213,8 @@ enum InboxChannelConversationStatus {
 }
 
 type InboxChannelRole {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   icon: String
   id: UUID!
   label: String!
