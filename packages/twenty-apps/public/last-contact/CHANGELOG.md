@@ -3,7 +3,6 @@
 ## 1.15.0
 
 - Suggest Last contact item on the All People view. The "Add columns" prompt now asks for Last contact, Last contact item, Last outbound, Last inbound and Last contact by. It no longer suggests Last email and Last meeting, since Last contact item points to the most recent email, message or meeting. Both fields stay on People, and columns already shown are left as they are.
-- Detect a hidden Last contact item column. It is stored as one field per target (message and meeting), so the settings tab and the health check never saw it missing on any view. A view now shows it when any of those fields is visible.
 - Let Ask AI start the backfill. A new `trigger-last-contact-backfill` logic function is exposed as an AI tool and enqueues the same job as the "Trigger backfill" button, so a request from the chat and a click on the button run a single backfill.
 
 ## 1.14.0
