@@ -66,7 +66,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
         lastActivityAt!.getTime(),
       );
 
-      // Archived before this activity, so it is back in their inbox unread
       const member = await findMyParticipant(
         threadId,
         APPLE_JONY_MEMBER_ACCESS_TOKEN,

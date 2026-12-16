@@ -87,7 +87,6 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     const threadId = await createTestThread();
 
     await runWithJonyReadingEveryChat(async () => {
-      // No state yet reads as a thread they do not follow
       expect(
         await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
       ).toBeUndefined();
