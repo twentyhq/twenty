@@ -6,7 +6,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
-const findItemById = async (id: string, token: string) => {
+const findItemById = async ({ id, token }: { id: string; token: string }) => {
   const { body } = await makeMetadataApiRequest(
     {
       query: gql`
@@ -45,10 +45,16 @@ describe('Navigation menu item visibility by id', () => {
     const memberToken = APPLE_JONY_MEMBER_ACCESS_TOKEN;
 
     try {
-      expect(await findItemById(personal.id, ownerToken)).toEqual(personal);
-      expect(await findItemById(personal.id, memberToken)).toBeNull();
-      expect(await findItemById(shared.id, ownerToken)).toEqual(shared);
-      expect(await findItemById(shared.id, memberToken)).toEqual(shared);
+      expect(
+        await findItemById({ id: personal.id, token: ownerToken }),
+      ).toEqual(personal);
+      expect(
+        await findItemById({ id: personal.id, token: memberToken }),
+      ).toBeNull();
+
+      for (const token of [ownerToken, memberToken]) {
+        expect(await findItemById({ id: shared.id, token })).toEqual(shared);
+      }
     } finally {
       await deleteManyNavigationMenuItems({ ids: [personal.id, shared.id] });
     }

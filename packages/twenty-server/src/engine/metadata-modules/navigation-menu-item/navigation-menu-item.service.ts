@@ -84,7 +84,7 @@ export class NavigationMenuItemService {
           (scope === 'all' || scope === itemScope) &&
           this.navigationMenuItemAccessService.canUserReadNavigationMenuItem({
             userWorkspaceId,
-            existingUserWorkspaceId: item.userWorkspaceId,
+            flatNavigationMenuItem: item,
           })
         );
       })
@@ -123,7 +123,7 @@ export class NavigationMenuItemService {
       !isDefined(flatNavigationMenuItem) ||
       !this.navigationMenuItemAccessService.canUserReadNavigationMenuItem({
         userWorkspaceId,
-        existingUserWorkspaceId: flatNavigationMenuItem.userWorkspaceId,
+        flatNavigationMenuItem,
       })
     ) {
       return null;

@@ -5,6 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
 import {
   NavigationMenuItemException,
   NavigationMenuItemExceptionCode,
@@ -24,14 +25,14 @@ export class NavigationMenuItemAccessService {
 
   canUserReadNavigationMenuItem({
     userWorkspaceId,
-    existingUserWorkspaceId,
+    flatNavigationMenuItem,
   }: {
     userWorkspaceId: string | undefined;
-    existingUserWorkspaceId: string | null;
+    flatNavigationMenuItem: FlatNavigationMenuItem;
   }): boolean {
     return (
-      !isDefined(existingUserWorkspaceId) ||
-      existingUserWorkspaceId === userWorkspaceId
+      !isDefined(flatNavigationMenuItem.userWorkspaceId) ||
+      flatNavigationMenuItem.userWorkspaceId === userWorkspaceId
     );
   }
 
