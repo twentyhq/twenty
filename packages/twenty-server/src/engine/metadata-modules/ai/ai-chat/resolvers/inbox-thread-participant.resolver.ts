@@ -7,7 +7,6 @@ import {
 import { Args, Mutation } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -26,10 +25,6 @@ import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enum
 import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
 import { type InboxThreadAccessArgs } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-access-args.type';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -69,10 +64,10 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<InboxThreadParticipantDTO[]> {
-    return this.updateConversationState({
+    return this.triageService.updateInboxState({
       threadIds,
       action,
-      snoozedUntil,
+      snoozedUntil: snoozedUntil ?? null,
       workspaceMemberId,
       workspaceId,
     });
@@ -105,10 +100,10 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<LegacyInboxThreadParticipantDTO[]> {
-    return this.updateConversationState({
+    return this.triageService.updateInboxState({
       threadIds,
       action,
-      snoozedUntil,
+      snoozedUntil: snoozedUntil ?? null,
       workspaceMemberId,
       workspaceId,
     });
@@ -128,28 +123,6 @@ export class InboxThreadParticipantResolver {
       workspaceMemberIds,
       workspaceMemberId,
       workspaceId,
-    });
-  }
-
-  private async updateConversationState({
-    action,
-    snoozedUntil,
-    ...input
-  }: Parameters<InboxThreadTriageService['updateInboxState']>[0]) {
-    if (
-      action === InboxAction.SNOOZE &&
-      (!isDefined(snoozedUntil) || snoozedUntil.getTime() <= Date.now())
-    ) {
-      throw new AiException(
-        'Snooze time must be in the future',
-        AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
-      );
-    }
-
-    return this.triageService.updateInboxState({
-      ...input,
-      action,
-      snoozedUntil: snoozedUntil ?? null,
     });
   }
 
