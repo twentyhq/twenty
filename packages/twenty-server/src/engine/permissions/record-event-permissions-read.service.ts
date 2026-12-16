@@ -111,7 +111,6 @@ export class RecordEventPermissionsReadService {
     return this.recordReadCustomPermissionsService.applyToEvents({
       objectNameSingular: eventBatch.objectMetadata.nameSingular,
       events: eventsWithoutUnreadableFields,
-      authContext,
       permissionsPrincipals: principals,
       recordReadRestrictions: buildRecordReadRestrictions({
         recordsPermissions: computedRecordPermissions,

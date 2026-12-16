@@ -92,9 +92,13 @@ export class RecordReadCustomPermissionsService implements OnModuleInit {
       return eventsInput.events;
     }
 
-    return this.findHandlerOrThrow(objectNameSingular).applyToEvents(
-      eventsInput,
-    );
+    const handler = this.findHandlerOrThrow(objectNameSingular);
+
+    if (!isDefined(handler.applyToEvents)) {
+      return eventsInput.events;
+    }
+
+    return handler.applyToEvents(eventsInput);
   }
 
   private findHandlerOrThrow(
