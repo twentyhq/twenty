@@ -42,7 +42,8 @@ export type WorkflowValidationIssueCode =
   | 'CONVERSATION_MISSING_KEY'
   | 'CLASSIFY_MISSING_STATE'
   | 'CLASSIFY_INCOMPLETE_QUESTION'
-  | 'STEP_FILTER_NOT_A_VARIABLE';
+  | 'STEP_FILTER_NOT_A_VARIABLE'
+  | 'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE';
 
 export type WorkflowValidationIssue = {
   severity: WorkflowValidationSeverity;
