@@ -68,6 +68,27 @@ const testCases: EachTestingContext<TestContext>[] = [
 describe('Application grant approval inbox notices should not be sent', () => {
   const applicationUniversalIdentifiers: string[] = [];
 
+  const createInstallVersion = () => {
+    const applicationUniversalIdentifier = randomUUID();
+    const requestedRoleUniversalIdentifier = randomUUID();
+
+    applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+
+    return ({
+      version,
+      request,
+    }: {
+      version: string;
+      request: GrantApprovalRoleRequest;
+    }) =>
+      installGrantApprovalApplicationVersion({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version,
+        request,
+      });
+  };
+
   beforeAll(() => {
     jest.useRealTimers();
   });
@@ -89,30 +110,22 @@ describe('Application grant approval inbox notices should not be sent', () => {
     async ({
       context: { upgradeRequest, disableDuringUpgrade, restoreAfterUpgrade },
     }) => {
-      const applicationUniversalIdentifier = randomUUID();
-      const requestedRoleUniversalIdentifier = randomUUID();
+      const installVersion = createInstallVersion();
 
-      applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
-
-      const installVersion = (
-        version: string,
-        request: GrantApprovalRoleRequest,
-      ) =>
-        installGrantApprovalApplicationVersion({
-          applicationUniversalIdentifier,
-          requestedRoleUniversalIdentifier,
-          version,
-          request,
-        });
-
-      const applicationId = await installVersion('1.0.0', PERSON_READ_REQUEST);
+      const applicationId = await installVersion({
+        version: '1.0.0',
+        request: PERSON_READ_REQUEST,
+      });
 
       await disableDuringUpgrade?.();
-      await installVersion('2.0.0', upgradeRequest);
+      await installVersion({ version: '2.0.0', request: upgradeRequest });
       await restoreAfterUpgrade?.();
 
       // A later notified upgrade proves the earlier one had its chance to send
-      await installVersion('3.0.0', COMPANY_READ_AND_TOOLS_REQUEST);
+      await installVersion({
+        version: '3.0.0',
+        request: COMPANY_READ_AND_TOOLS_REQUEST,
+      });
 
       await expectEventually(async () => {
         const messages = await findApplicationInboxMessages(applicationId);
@@ -126,26 +139,18 @@ describe('Application grant approval inbox notices should not be sent', () => {
   );
 
   it('should not leave the card of a version the app was upgraded from open', async () => {
-    const applicationUniversalIdentifier = randomUUID();
-    const requestedRoleUniversalIdentifier = randomUUID();
+    const installVersion = createInstallVersion();
 
-    applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+    const applicationId = await installVersion({
+      version: '1.0.0',
+      request: PERSON_READ_REQUEST,
+    });
 
-    const installVersion = (
-      version: string,
-      request: GrantApprovalRoleRequest,
-    ) =>
-      installGrantApprovalApplicationVersion({
-        applicationUniversalIdentifier,
-        requestedRoleUniversalIdentifier,
-        version,
-        request,
-      });
-
-    const applicationId = await installVersion('1.0.0', PERSON_READ_REQUEST);
-
-    await installVersion('2.0.0', COMPANY_READ_REQUEST);
-    await installVersion('3.0.0', COMPANY_READ_AND_TOOLS_REQUEST);
+    await installVersion({ version: '2.0.0', request: COMPANY_READ_REQUEST });
+    await installVersion({
+      version: '3.0.0',
+      request: COMPANY_READ_AND_TOOLS_REQUEST,
+    });
 
     await expectEventually(async () => {
       const cards = await findApplicationInboxApprovalCards(applicationId);

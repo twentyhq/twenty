@@ -546,7 +546,10 @@ export class AgentInboxService {
     senderApplicationId,
   }: {
     workspaceId: string;
-    thread: InboxThreadWorkspaceEntity | null;
+    thread: Pick<
+      InboxThreadWorkspaceEntity,
+      'id' | 'pendingQuestionMessageId'
+    > | null;
     senderApplicationId: string | null;
   }): Promise<void> {
     const pendingQuestionMessageId = thread?.pendingQuestionMessageId;

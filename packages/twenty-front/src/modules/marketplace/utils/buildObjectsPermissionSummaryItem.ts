@@ -9,7 +9,10 @@ export const buildObjectsPermissionSummaryItem = ({
   entry: { access, objectUniversalIdentifiers },
   objectLabelsByUniversalIdentifier,
 }: {
-  entry: Extract<PermissionSummaryEntry, { type: 'objects' }>;
+  entry: Pick<
+    Extract<PermissionSummaryEntry, { type: 'objects' }>,
+    'access' | 'objectUniversalIdentifiers'
+  >;
   objectLabelsByUniversalIdentifier: Record<string, string>;
 }): PermissionSummaryItem | undefined => {
   const label = getRecordAccessLabel({
