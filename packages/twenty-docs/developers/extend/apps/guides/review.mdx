@@ -1,19 +1,19 @@
 ---
 title: Review on screen
 sidebarTitle: 05 · Review on screen
-description: Try the task with realistic records and the permissions of the people who will use it.
+description: Test the task with realistic records and the permissions of each role your app supports.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 Review each change in Twenty before starting the next one. Use the
-[outcome you agreed on](/developers/extend/apps/guides/designing-your-app#define-success)
+[result you defined](/developers/extend/apps/guides/designing-your-app#define-success)
 as the test.
 
 ## Try the task
 
 1. Install the app in a test workspace. Include a record that should appear and one that should stay out of the results. Add long names and missing values.
-2. Sign in as a member with the intended access. Start where the user normally works and complete the task.
+2. Sign in with the role you want to test. Start from the usual entry point and complete the task.
 3. Reopen the affected records. Verify what changed, what stayed unchanged and who can see the result.
 
 For a background job, trigger it and check the resulting records. For a
@@ -25,11 +25,11 @@ before the change.
 - **Navigation.** Follow the entry point from the sidebar or command menu. Check the destination and the way back.
 - **Space.** Open the narrowest panel and the widest tab. Check that the important columns and actions stay visible and that the page title appears once.
 - **Interaction.** Complete the task using the keyboard. Check focus, field labels and feedback in light and dark themes.
-- **Recovery.** Try an empty result, a slow request and a failed save. Verify that the user can recover without retyping.
+- **Recovery.** Try an empty result, a slow request and a failed save. Check that you can recover without retyping.
 
-If the result differs from the [agreed layout](/developers/extend/apps/guides/user-interface#define-the-first-version),
-show the two versions side by side with the same data. Explain which part
-of the task the difference affects.
+If the result differs from the [layout you chose](/developers/extend/apps/guides/user-interface#define-the-first-version),
+compare the two versions side by side with the same data. Identify which
+step the difference affects.
 
 ## Fix problems and check again
 
@@ -37,7 +37,7 @@ Record the role, the records you checked, the expected outcome and what
 you saw. Include a screenshot or a reproducible sequence for each problem.
 
 If the task still fails, fix the cause and repeat the same check. If the
-task itself changed, [agree on a new outcome](/developers/extend/apps/guides/designing-your-app#define-success)
+task itself changed, [define the new result](/developers/extend/apps/guides/designing-your-app#define-success)
 first. Mark anything you could not test as **Unverified**.
 
 When each part works, run the [app quality checklist](/developers/extend/apps/guides/checklist)

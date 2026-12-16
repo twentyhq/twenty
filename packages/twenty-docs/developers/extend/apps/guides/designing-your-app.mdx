@@ -1,59 +1,71 @@
 ---
 title: Understand the need
 sidebarTitle: 01 · Understand the need
-description: Identify who does the work, where it breaks down and what a successful result looks like.
+description: Identify the task you want your app to simplify and the result you expect in Twenty.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Ask someone to show you the last time they did the task. If they ask for a
-specific screen, ask what they would do on it and what they would do next.
+Before you build an app, choose one task you want to make easier. How do
+you do it today? Which step takes the most time or leads to mistakes?
+
+For example, you might want to check in guests at a workshop. Today you
+filter a spreadsheet by workshop, find the guest's name and mark them
+as present. It's easy to mark the wrong row if you forget the filter.
+
+**Building for someone else?** Ask them to walk you through a recent
+example. If they want a specific screen, find out what they need to do
+there and what happens next.
 
 ## Start a new app
 
-Pick one recent case. Ask for the file, message or record that started it.
-Trace what the person did until someone could use the result. If they only
-have an idea, ask them to describe the first case they would want to handle.
-Mark assumptions for them to confirm.
+Pick one recent case. Start with the file, message or record that set
+the task in motion. Trace the steps until you reach a usable result.
+If the task is new, describe the first case you want to handle and
+note any assumptions you still need to check.
 
 ## Improve an existing app
 
-Repeat the task with the same role and entry point as the person reporting
-the problem. Identify the first step where they leave Twenty, enter the
-same information twice or lose sight of a record they need.
+Repeat the task in the current app. Where do you first have to leave
+Twenty, enter the same information twice or switch away from a record
+you still need? If someone else reported the problem, use their role
+and start from the same screen.
 
-Keep a before example. Note which fields, saved views and actions people
-already rely on so you can [check them again](/developers/extend/apps/guides/review#try-the-task)
+Save an example of how the task works today. Note which fields, saved
+views and actions it depends on so you can [check them again](/developers/extend/apps/guides/review#try-the-task)
 after the change.
 
 ## Understand the business process
 
-| Ask | Use the answer to identify |
+| Question | What to identify |
 | --- | --- |
 | What starts the work, and who picks it up? | The trigger, the person responsible and any handoff. |
 | What goes wrong today? | The delay, error or extra step the first version should remove. |
 | Which information do you trust when two sources disagree? | The source to read or update for each value. |
 | When does the usual process change? | Exceptions that need a decision, such as a missing value or a second approval. |
 
-If a spreadsheet already contains the work, ask what one row represents
-and whether the same person can appear twice. The answer affects
+If you work from a spreadsheet, check what one row represents and
+whether the same person can appear twice. The answer affects
 [how you model the data](/developers/extend/apps/guides/user-interface#define-the-data-model).
 
 ## Define success
 
-Write one sentence per task in the user's words. Include the starting
-condition, the action and a result someone can observe in Twenty.
-Name one record that must stay unchanged or out of view.
+Describe what should happen when you complete the task. Include where
+you start, what you do and what changes in Twenty. Name one record
+that should stay unchanged or out of view.
 
-Read the sentence back to the people doing the work. If two people expect
-different results, settle the difference before choosing a layout.
+> When I open a workshop, I see only its guests. I can check someone in
+> without changing their registration for another workshop.
+
+If others will use the app, check this example with them. Resolve any
+differences in what they expect before you choose a layout.
 
 ## Checklist
 
-- [ ] We know who starts the task, when it happens and who needs the result.
-- [ ] We can show where the current process fails or what a new process must enable.
-- [ ] We know which data to reuse and which assumptions still need confirmation.
-- [ ] The people doing the work agree on a result we can check in Twenty.
+- [ ] You know what starts the task, who does it and who needs the result.
+- [ ] You can show where the current process fails or what a new process must enable.
+- [ ] You know which data to reuse and which assumptions still need checking.
+- [ ] You can verify the expected result in Twenty.
 
 Next, [define the product](/developers/extend/apps/guides/user-interface).
 

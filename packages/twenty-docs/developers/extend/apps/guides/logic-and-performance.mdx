@@ -8,12 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Choose how to run the work
 
-Start with what the caller needs to do next. A form that previews a price needs
-the result before the user can continue. A command that imports a mailbox can
-return as soon as the first page is queued.
+Decide which results your app needs before the next step. If you show a
+price preview in a form, the person filling it out needs the price before
+continuing. A command that imports a mailbox can respond as soon as the
+first page is queued.
 
-Use a [workflow](/developers/extend/apps/logic/workflows) for steps the team
-needs to inspect. When a record change should start the work automatically,
+Use a [workflow](/developers/extend/apps/logic/workflows) to make the steps
+visible in Twenty. When a record change should start the work automatically,
 choose one trigger. Registering both a workflow and a record event handler
 for the same change can run the operation twice.
 

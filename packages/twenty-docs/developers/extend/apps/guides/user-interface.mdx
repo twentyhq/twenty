@@ -1,12 +1,12 @@
 ---
 title: Define the product
 sidebarTitle: 02 · Define the product
-description: Choose the smallest change that lets someone complete the task with the right data and permissions.
+description: Choose the smallest change that supports the task with the right data and permissions.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Start with the [agreed outcome](/developers/extend/apps/guides/designing-your-app#define-success).
+Start with the [result you defined](/developers/extend/apps/guides/designing-your-app#define-success).
 Try to reach it in the current workspace before adding an object, a page
 or a background job.
 
@@ -36,10 +36,9 @@ and keep them stable across releases.
 
 ## Choose the right surface
 
-Start where the user already has the information they need. Follow the
-links for design guidance on each surface.
+Choose the screen where the information needed for the task is already visible.
 
-| What the user needs to do | Start with |
+| Task | Start with |
 | --- | --- |
 | Find, filter or compare records across an object | A [saved view](/developers/extend/apps/guides/design-patterns#record-index-and-views). |
 | Inspect details or related records for one item | A field, widget or tab on its [record page](/developers/extend/apps/guides/design-patterns#record-pages). |
@@ -69,23 +68,26 @@ error can expose records a member cannot access.
 
 ## Define the first version
 
-Choose one task a user can finish from start to end. Agree on three things
-before building it.
+Pick one task to support from start to finish. Make three decisions
+before you build.
 
 - **Scope.** What will work in this version? What can wait?
-- **Implementation.** What will you reuse or add? Explain any changes to access, plan requirements or existing data before asking for approval.
-- **Layout.** If two layouts support different ways of working, show them side by side with the same records. Recommend one against the agreed outcome.
+- **Implementation.** What will you reuse or add? Check how the change affects access, plan requirements and existing data.
+- **Layout.** If two layouts support different ways of working, compare them side by side with the same records. Choose the one that best supports the task.
 
-Split the work into changes you can verify individually. When a new
-request comes in, check whether it helps finish this task or starts a
+If you're building for others, show them your choices and explain the
+trade-offs. Flag any changes that need their approval before proceeding.
+
+Split the work into changes you can verify individually. When you consider
+another feature, check whether it helps finish this task or starts a
 separate one.
 
 ## Checklist
 
 - [ ] Each new object, view or page fills a need the current workspace cannot cover.
-- [ ] We know which values a new entry can replace and which history it must preserve.
+- [ ] You know which values a new entry can replace and which history it must preserve.
 - [ ] Each role has a defined set of actions and a case where access should be denied.
-- [ ] The people using the app agree on the first version, its trade-offs and how to test it.
+- [ ] You can explain what the first version covers, what you left out and how to test it.
 
 Next, [design the experience](/developers/extend/apps/guides/design-patterns)
 or go straight to [logic and performance](/developers/extend/apps/guides/logic-and-performance)

@@ -190,8 +190,8 @@ const result = await new RestApiClient().post<GenerateDocumentResult>(
 
 On success, call `enqueueSnackbar` with the result and close the panel. On
 failure, keep the selection and explain the next step. A lost response can
-mean the document already exists. Ask the user to check **Documents** before
-retrying so they avoid creating a duplicate.
+mean the document already exists. In the error message, suggest checking
+**Documents** before retrying to avoid creating a duplicate.
 
 ### Register the component
 
