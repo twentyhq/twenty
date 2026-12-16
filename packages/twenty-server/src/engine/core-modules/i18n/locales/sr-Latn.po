@@ -3624,6 +3624,11 @@ msgstr "Izaberite polje broja, valute ili ocene."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Izaberite polje relacije koje upućuje na objekat filtera."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr ""
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3658,7 +3663,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Izaberite aktivno polje iz objekta vidžeta."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Izaberite aktivno polje na povezanom zapisu."
 
