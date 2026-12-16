@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/telegram",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Telegram in Twenty: members link their Telegram account by scanning a QR code, their conversations land on People timelines, and they can use Twenty from a direct message with the bot.",
   "author": "Twenty",
   "license": "MIT",
