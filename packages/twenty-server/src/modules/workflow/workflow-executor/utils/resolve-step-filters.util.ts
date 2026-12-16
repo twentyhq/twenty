@@ -1,7 +1,22 @@
 import { type StepFilter } from 'twenty-shared/types';
-import { resolveInput } from 'twenty-shared/utils';
+import { isDefined, isPlainObject, resolveInput } from 'twenty-shared/utils';
 
 import { resolveFilterValueAndOperand } from 'src/modules/workflow/workflow-executor/utils/resolve-filter-value-and-operand.util';
+
+const resolveLeftOperand = (
+  stepFilter: StepFilter,
+  context: Record<string, unknown>,
+) => {
+  const value = resolveInput(stepFilter.stepOutputKey, context);
+  const subFieldName = stepFilter.compositeFieldSubFieldName;
+
+  // The key may point at the composite field itself rather than at the sub-field it names
+  return isDefined(subFieldName) &&
+    isPlainObject(value) &&
+    subFieldName in value
+    ? value[subFieldName]
+    : value;
+};
 
 export const resolveStepFilters = ({
   stepFilters,
@@ -21,6 +36,6 @@ export const resolveStepFilters = ({
       ...stepFilter,
       operand,
       rightOperand,
-      leftOperand: resolveInput(stepFilter.stepOutputKey, context),
+      leftOperand: resolveLeftOperand(stepFilter, context),
     };
   });
