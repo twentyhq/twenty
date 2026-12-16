@@ -210,7 +210,7 @@ describe('Gmail outbound messaging and calendar creation (integration)', () => {
       cc: RECIPIENTS.cc,
       bcc: RECIPIENTS.bcc,
       subject: DRAFT_SUBJECT,
-      body: serializeEmailBody({ type: 'text', text: 'Gmail draft body' }),
+      body: serializeEmailBody('Gmail draft body'),
       draftMessageId: draft.id,
     });
 

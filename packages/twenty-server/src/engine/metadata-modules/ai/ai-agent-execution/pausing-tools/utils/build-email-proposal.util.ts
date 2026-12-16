@@ -1,8 +1,5 @@
 import { type ProposedToolCall } from 'twenty-shared/ai';
-import {
-  convertEmailBodyInputToEmailDocument,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
@@ -34,7 +31,7 @@ export const buildEmailProposal = (
       ...baseProposal,
       arguments: {
         ...baseProposal.arguments,
-        body: convertEmailBodyInputToEmailDocument(parsedArguments.data.body),
+        body: parsedArguments.data.body,
       },
       template: 'email',
     },

@@ -385,12 +385,9 @@ export { buildHtmlModeEmailDocument } from './tiptap/build-html-mode-email-docum
 export type { CanvasTheme } from './tiptap/canvas-theme';
 export { CANVAS_THEME_DEFAULTS } from './tiptap/canvas-theme';
 export { convertBlockNoteToRichTextDocument } from './tiptap/convert-blocknote-to-rich-text-document';
-export { convertEmailBodyInputToEmailDocument } from './tiptap/convert-email-body-input-to-email-document';
 export { convertTextToTipTapNodes } from './tiptap/convert-text-to-tiptap-nodes';
 export { convertTipTapBlocksToDocument } from './tiptap/convert-tiptap-blocks-to-document';
 export { convertTipTapBlocksToMarkdown } from './tiptap/convert-tiptap-blocks-to-markdown';
-export type { EmailBodyInput } from './tiptap/email-body-input-schema';
-export { emailBodyInputSchema } from './tiptap/email-body-input-schema';
 export type { EmailDocumentBlockNodeType } from './tiptap/email-document-block-node-type';
 export type { EmailDocumentMarkType } from './tiptap/email-document-mark-catalog';
 export {

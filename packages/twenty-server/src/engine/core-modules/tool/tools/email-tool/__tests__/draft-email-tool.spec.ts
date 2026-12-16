@@ -2,6 +2,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
+import { EMPTY_EMAIL_DOCUMENT } from 'twenty-shared/utils';
 
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { DraftEmailTool } from 'src/engine/core-modules/tool/tools/email-tool/draft-email-tool';
@@ -29,7 +30,7 @@ const buildComposedEmail = (connectedAccount: {
 const baseInput: EmailToolInput = {
   recipients: { to: 'test@example.com', cc: '', bcc: '' },
   subject: 'Subject',
-  body: { type: 'text', text: 'body' },
+  body: EMPTY_EMAIL_DOCUMENT,
   files: [],
 };
 

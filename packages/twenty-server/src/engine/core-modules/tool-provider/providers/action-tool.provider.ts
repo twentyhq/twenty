@@ -279,9 +279,13 @@ export class ActionToolProvider implements ToolProvider {
       );
     }
 
-    const parsedInput = await (tool.inputSchema as z.ZodType).safeParseAsync(
-      args,
-    );
+    const inputSchema =
+      context.approvedToolName === toolName &&
+      isDefined(tool.approvedInputSchema)
+        ? tool.approvedInputSchema
+        : tool.inputSchema;
+
+    const parsedInput = await (inputSchema as z.ZodType).safeParseAsync(args);
 
     if (!parsedInput.success) {
       return buildInvalidToolArgumentsOutput({

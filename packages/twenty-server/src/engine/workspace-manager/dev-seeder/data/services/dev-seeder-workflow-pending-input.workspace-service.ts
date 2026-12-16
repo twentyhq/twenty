@@ -99,8 +99,13 @@ const RENEWAL_REMINDER_EMAIL: SeededEmail = {
   to: 'procurement@stripe.com',
   subject: 'Your Twenty renewal on October 31',
   body: {
-    type: 'text',
-    text: 'Hi Stripe team,\n\nYour Twenty subscription renews on October 31 for another year at the same price. If you want to add seats or change plans before then, just reply to this email.\n\nBest,\nPhil',
+    blocks: [
+      {
+        type: 'text',
+        markdown:
+          'Hi Stripe team,\n\nYour Twenty subscription renews on October 31 for another year at the same price. If you want to add seats or change plans before then, just reply to this email.\n\nBest,\nPhil',
+      },
+    ],
   },
 };
 

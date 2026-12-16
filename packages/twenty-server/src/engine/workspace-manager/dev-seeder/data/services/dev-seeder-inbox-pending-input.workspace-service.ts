@@ -108,74 +108,11 @@ const AIRBNB_FOLLOW_UP_EMAIL: SeededEmail = {
   cc: 'tim@apple.dev',
   subject: 'Next steps after our demo',
   body: {
-    type: 'doc',
-    content: [
+    blocks: [
       {
-        type: 'paragraph',
-        content: [{ type: 'text', text: 'Hi Airbnb team,' }],
-      },
-      {
-        type: 'paragraph',
-        content: [
-          {
-            type: 'text',
-            text: 'Thanks for your time on Tuesday. As promised, here is what we covered:',
-          },
-        ],
-      },
-      {
-        type: 'bulletList',
-        content: [
-          {
-            type: 'listItem',
-            content: [
-              {
-                type: 'paragraph',
-                content: [
-                  {
-                    type: 'text',
-                    text: 'Shared inboxes',
-                    marks: [{ type: 'bold' }],
-                  },
-                  { type: 'text', text: ' for your host support team' },
-                ],
-              },
-            ],
-          },
-          {
-            type: 'listItem',
-            content: [
-              {
-                type: 'paragraph',
-                content: [
-                  {
-                    type: 'text',
-                    text: 'Workflows',
-                    marks: [{ type: 'bold' }],
-                  },
-                  { type: 'text', text: ' that route requests by region' },
-                ],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        type: 'paragraph',
-        content: [
-          {
-            type: 'text',
-            text: 'Would next Thursday work for a technical deep dive with your IT team?',
-          },
-        ],
-      },
-      {
-        type: 'paragraph',
-        content: [
-          { type: 'text', text: 'Best,' },
-          { type: 'hardBreak' },
-          { type: 'text', text: 'Jony' },
-        ],
+        type: 'text',
+        markdown:
+          'Hi Airbnb team,\n\nThanks for your time on Tuesday. As promised, here is what we covered:\n\n- **Shared inboxes** for your host support team\n- **Workflows** that route requests by region\n\nWould next Thursday work for a technical deep dive with your IT team?\n\nBest,\nJony',
       },
     ],
   },
@@ -185,8 +122,13 @@ const STRIPE_QUOTE_EMAIL: SeededEmail = {
   to: 'procurement@stripe.com',
   subject: 'Your renewal quote for 2027',
   body: {
-    type: 'text',
-    text: 'Hi Stripe team,\n\nPlease find your renewal quote for 2027 below: 120 seats on the Organization plan, with the 10% multi-year discount we discussed.\n\nLet me know if anything needs to change before you sign.\n\nBest,\nTim',
+    blocks: [
+      {
+        type: 'text',
+        markdown:
+          'Hi Stripe team,\n\nPlease find your renewal quote for 2027 below: 120 seats on the Organization plan, with the 10% multi-year discount we discussed.\n\nLet me know if anything needs to change before you sign.\n\nBest,\nTim',
+      },
+    ],
   },
 };
 
@@ -323,8 +265,13 @@ const LINEAR_WELCOME_EMAIL: SeededEmail = {
   to: 'ops@linear.app',
   subject: 'Welcome to Twenty, Linear',
   body: {
-    type: 'text',
-    text: 'Hi Linear team,\n\nWelcome aboard! Phil will run your onboarding: expect a kickoff invite from him this week, with SSO and your data import on the agenda.\n\nBest,\nTim',
+    blocks: [
+      {
+        type: 'text',
+        markdown:
+          'Hi Linear team,\n\nWelcome aboard! Phil will run your onboarding: expect a kickoff invite from him this week, with SSO and your data import on the agenda.\n\nBest,\nTim',
+      },
+    ],
   },
 };
 
@@ -332,8 +279,13 @@ const FIGMA_WELCOME_EMAIL: SeededEmail = {
   to: 'it@figma.com',
   subject: 'Welcome to Twenty, Figma',
   body: {
-    type: 'text',
-    text: 'Hi Figma team,\n\nWelcome aboard! Your workspace is ready, and we will start with the pipeline import you asked about on our last call.\n\nBest,\nTim',
+    blocks: [
+      {
+        type: 'text',
+        markdown:
+          'Hi Figma team,\n\nWelcome aboard! Your workspace is ready, and we will start with the pipeline import you asked about on our last call.\n\nBest,\nTim',
+      },
+    ],
   },
 };
 

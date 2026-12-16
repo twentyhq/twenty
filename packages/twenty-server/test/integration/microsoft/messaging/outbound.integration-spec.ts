@@ -196,7 +196,7 @@ describe('Microsoft outbound messaging and calendar creation (integration)', () 
       cc: RECIPIENTS.cc,
       bcc: RECIPIENTS.bcc,
       subject: DRAFT_SUBJECT,
-      body: serializeEmailBody({ type: 'text', text: 'Microsoft draft body' }),
+      body: serializeEmailBody('Microsoft draft body'),
       draftMessageId: draft.id,
     });
 

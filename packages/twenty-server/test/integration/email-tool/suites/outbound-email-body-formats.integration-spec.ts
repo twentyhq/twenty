@@ -144,6 +144,28 @@ describe('Outbound email body formats (integration)', () => {
     return { ...(run.stepResult as ComposedBody), run };
   };
 
+  const callSendEmailTool = async (body: unknown) => {
+    const actionToolProvider =
+      getAppProviderByClassName<ActionToolProvider>('ActionToolProvider');
+    const subject = `Agent body ${randomUUID()}`;
+
+    const output = await actionToolProvider.execute({
+      descriptor: { name: 'send_email' } as ToolIndexEntry,
+      args: {
+        recipients: { to: HANDLE, cc: '', bcc: '' },
+        subject,
+        body,
+        connectedAccountId,
+      },
+      context: {
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      },
+    });
+
+    return { output, subject };
+  };
+
   const executeSendEmailTool = async (body: EmailToolInput['body']) => {
     const sendEmailTool =
       getAppProviderByClassName<SendEmailTool>('SendEmailTool');
@@ -327,16 +349,41 @@ describe('Outbound email body formats (integration)', () => {
   });
 
   describe('send_email tool', () => {
-    it('keeps the paragraphs of a plain-text body and persists them', async () => {
-      const { plainTextBody, subject } = await executeSendEmailTool({
-        type: 'text',
-        text: 'Dear Nick,\n\nThanks for the call.\nBest,\nJane',
+    it('keeps the paragraphs and line breaks of a Markdown body and persists them', async () => {
+      const { output, subject } = await callSendEmailTool({
+        blocks: [
+          {
+            type: 'text',
+            markdown: 'Dear Nick,\n\nThanks for the call.\nBest,\nJane',
+          },
+        ],
       });
+      const { plainTextBody } = output.result as ComposedBody;
 
+      expect(output.success).toBe(true);
       expect(plainTextBody).toBe(
         'Dear Nick,\n\nThanks for the call.\nBest,\nJane',
       );
       expect(await findPersistedMessageText(subject)).toBe(plainTextBody);
+    }, 300000);
+
+    it('renders Markdown tables and checklists', async () => {
+      const { output } = await callSendEmailTool({
+        blocks: [
+          {
+            type: 'text',
+            markdown:
+              '| Plan | Seats |\n| --- | --- |\n| Pro | 12 |\n\n- [x] Kickoff\n- [ ] Import',
+          },
+        ],
+      });
+      const { sanitizedHtmlBody } = output.result as ComposedBody;
+
+      expect(output.success).toBe(true);
+      expect(sanitizedHtmlBody).toContain('<th');
+      expect(sanitizedHtmlBody).toContain('Pro');
+      expect(sanitizedHtmlBody).toContain('\u2611');
+      expect(sanitizedHtmlBody).toContain('Import');
     }, 300000);
 
     it('sends an HTML mode document as written', async () => {
@@ -348,35 +395,29 @@ describe('Outbound email body formats (integration)', () => {
     }, 300000);
 
     it.each([
-      ['an html body', { type: 'html', html: '<p>Hi</p>' }],
-      ['an HTML mode document', buildHtmlModeEmailDocument('<p>Hi</p>')],
       [
-        'a designed block',
+        'an email document',
         {
           type: 'doc',
-          content: [{ type: 'button', attrs: { href: null, style: {} } }],
+          content: [
+            { type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] },
+          ],
         },
       ],
+      ['the former plain-text body', { type: 'text', text: 'Hi' }],
+      ['an html block', { blocks: [{ type: 'html', html: '<p>Hi</p>' }] }],
+      [
+        'HTML tags in Markdown',
+        { blocks: [{ type: 'text', markdown: 'Hi <b>Ada</b>' }] },
+      ],
+      [
+        'a code block',
+        { blocks: [{ type: 'text', markdown: '```\nconst a = 1;\n```' }] },
+      ],
     ])(
-      'refuses %s from an agent, which writes message emails only',
+      'refuses %s from an agent, which writes message emails as blocks',
       async (_name, body) => {
-        const actionToolProvider =
-          getAppProviderByClassName<ActionToolProvider>('ActionToolProvider');
-        const subject = `Agent body ${randomUUID()}`;
-
-        const output = await actionToolProvider.execute({
-          descriptor: { name: 'send_email' } as ToolIndexEntry,
-          args: {
-            recipients: { to: HANDLE, cc: '', bcc: '' },
-            subject,
-            body,
-            connectedAccountId,
-          },
-          context: {
-            workspaceId: SEED_APPLE_WORKSPACE_ID,
-            userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-          },
-        });
+        const { output, subject } = await callSendEmailTool(body);
 
         expect(output).toMatchObject({
           success: false,
@@ -386,6 +427,32 @@ describe('Outbound email body formats (integration)', () => {
       },
       300000,
     );
+
+    it('sends the document a person approved', async () => {
+      const actionToolProvider =
+        getAppProviderByClassName<ActionToolProvider>('ActionToolProvider');
+      const subject = `Approved body ${randomUUID()}`;
+
+      const output = await actionToolProvider.execute({
+        descriptor: { name: 'send_email' } as ToolIndexEntry,
+        args: {
+          recipients: { to: HANDLE, cc: '', bcc: '' },
+          subject,
+          body: paragraphDocument('Approved in the card'),
+          connectedAccountId,
+        },
+        context: {
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+          approvedToolName: 'send_email',
+        },
+      });
+
+      expect(output.success).toBe(true);
+      expect(await findPersistedMessageText(subject)).toBe(
+        'Approved in the card',
+      );
+    }, 300000);
 
     it('fails on an email document with a node outside the email schema', async () => {
       const sendEmailTool =

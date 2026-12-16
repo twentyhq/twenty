@@ -7,6 +7,8 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 export type Tool = {
   description: string;
   inputSchema: FlexibleSchema<unknown>;
+  // replaces inputSchema for a call a person approved, whose arguments come from the approval card
+  approvedInputSchema?: FlexibleSchema<unknown>;
   execute(input: ToolInput, context: ToolExecutionContext): Promise<ToolOutput>;
   isReadOnly?: boolean;
   isOpenWorld?: boolean;
