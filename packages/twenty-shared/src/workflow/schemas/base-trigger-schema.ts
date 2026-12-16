@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const baseTriggerSchema = z.object({
+export const baseTriggerSchema = z.strictObject({
   name: z
     .string()
     .optional()

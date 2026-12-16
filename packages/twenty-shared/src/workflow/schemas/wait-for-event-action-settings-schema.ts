@@ -3,7 +3,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 
 export const workflowWaitForEventActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       eventName: z
         .string()
         .describe(

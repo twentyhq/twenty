@@ -3,7 +3,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 import { stepFilterGroupSchema } from './step-filter-group-schema';
 import { stepFilterSchema } from './step-filter-schema';
 
-export const stepIfElseBranchSchema = z.object({
+export const stepIfElseBranchSchema = z.strictObject({
   id: z.string(),
   nextStepIds: z
     .array(z.string())
@@ -18,7 +18,7 @@ export const stepIfElseBranchSchema = z.object({
 
 export const workflowIfElseActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       stepFilterGroups: z.array(stepFilterGroupSchema),
       stepFilters: z.array(stepFilterSchema),
       branches: z

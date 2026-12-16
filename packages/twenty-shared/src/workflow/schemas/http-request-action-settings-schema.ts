@@ -4,7 +4,7 @@ import { expectedOutputSchemaShape } from './expected-output-schema-shape';
 
 export const workflowHttpRequestActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       url: z.string(),
       method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
       headers: z.record(z.string(), z.string()).optional(),

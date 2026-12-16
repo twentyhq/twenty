@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const baseWorkflowActionSchema = z.object({
+export const baseWorkflowActionSchema = z.strictObject({
   id: z
     .uuid()
     .describe(

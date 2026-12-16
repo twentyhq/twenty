@@ -3,7 +3,7 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 
 export const workflowDelayActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       delayType: z.enum(['SCHEDULED_DATE', 'DURATION']),
       scheduledDateTime: z.string().nullable().optional(),
       duration: z

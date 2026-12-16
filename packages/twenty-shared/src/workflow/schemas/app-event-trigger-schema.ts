@@ -5,7 +5,7 @@ import { stepFilterSchema } from './step-filter-schema';
 
 export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
   type: z.literal('APP_EVENT'),
-  settings: z.object({
+  settings: z.strictObject({
     eventUniversalIdentifier: z
       .uuid()
       .describe('Universal identifier of the app event that starts the run.'),

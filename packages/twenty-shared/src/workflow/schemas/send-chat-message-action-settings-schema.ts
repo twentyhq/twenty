@@ -4,7 +4,7 @@ import { workflowConversationSchema } from './workflow-conversation-schema';
 
 export const workflowSendChatMessageActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       workspaceMemberId: z.string(),
       title: z.string(),
       text: z.string(),
