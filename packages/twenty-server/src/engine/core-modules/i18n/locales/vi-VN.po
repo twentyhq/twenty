@@ -335,7 +335,7 @@ msgstr "Đã xảy ra lỗi trình quản lý DNS."
 #. js-lingui-id: A6pqe9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A field linking to many records can only be filtered by a field of those records"
-msgstr ""
+msgstr "Một trường liên kết với nhiều bản ghi chỉ có thể được lọc theo một trường của các bản ghi đó"
 
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -350,7 +350,7 @@ msgstr "Không thể chuyển liên kết bộ lọc sang bộ lọc hoặc ti�
 #. js-lingui-id: /nWgg7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
-msgstr ""
+msgstr "Bộ lọc chỉ có thể sử dụng trường bản ghi liên quan trên trường quan hệ nhiều-một hoặc một-nhiều"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -360,7 +360,7 @@ msgstr "Không thể di chuyển bộ lọc sang bố cục trang khác"
 #. js-lingui-id: aR+Nq1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
-msgstr ""
+msgstr "Bộ lọc không thể so sánh quan hệ một-nhiều: thay vào đó, hãy lọc theo một trường của các bản ghi liên quan"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11143,7 +11143,7 @@ msgstr "Chỉ trường liên kết đến một bản ghi mới có thể sử 
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
-msgstr ""
+msgstr "Chỉ trường quan hệ mới có thể được lọc theo một trường của các bản ghi liên quan"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12789,7 +12789,7 @@ msgstr "Tóm tắt bản ghi âm"
 #. js-lingui-id: u6R571
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Records cannot be filtered by a deactivated field"
-msgstr ""
+msgstr "Không thể lọc bản ghi theo trường đã bị vô hiệu hóa"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -15609,7 +15609,7 @@ msgstr "Không thể tìm thấy trường được cấu hình cho tiện ích 
 #. js-lingui-id: YUJSyF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The field must belong to the object of the view"
-msgstr ""
+msgstr "Trường phải thuộc về đối tượng của chế độ xem"
 
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
@@ -15658,7 +15658,7 @@ msgstr "Việc tải tệp lên chưa hoàn tất. Vui lòng thử tải lên l�
 #. js-lingui-id: s+0yXb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The filtered field must belong to the view object"
-msgstr ""
+msgstr "Trường được lọc phải thuộc về đối tượng của chế độ xem"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
