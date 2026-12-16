@@ -15,7 +15,16 @@ describe('trigger-last-contact-backfill', () => {
   });
 
   it('should enqueue a full backfill under the same job id as the settings button', async () => {
-    await triggerBackfill.config.handler({}, {} as never);
+    await triggerBackfill.config.handler(
+      {},
+      {
+        retryCount: 0,
+        maxRetries: 0,
+        workspaceId: 'workspace-id',
+        userWorkspaceId: null,
+        workspaceMemberId: null,
+      },
+    );
 
     expect(enqueueJobsMock).toHaveBeenCalledWith({
       logicFunctionUniversalIdentifier:

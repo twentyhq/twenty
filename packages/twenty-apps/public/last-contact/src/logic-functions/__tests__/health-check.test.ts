@@ -37,14 +37,17 @@ const MORPH_IDS = [
   OPPORTUNITY_LAST_CONTACT_ITEM_MORPH_ID,
 ];
 
-const buildObjectFields = (universalIdentifier: string) =>
-  MORPH_IDS.includes(universalIdentifier)
-    ? ['message', 'calendar-event'].map((target) => ({
-        id: `field-${universalIdentifier}-${target}`,
-        universalIdentifier: `${universalIdentifier}-${target}`,
-        morphId: universalIdentifier,
-      }))
-    : [{ id: `field-${universalIdentifier}`, universalIdentifier }];
+const buildObjectFields = (universalIdentifier: string) => {
+  if (!MORPH_IDS.includes(universalIdentifier)) {
+    return [{ id: `field-${universalIdentifier}`, universalIdentifier }];
+  }
+
+  return ['message', 'calendar-event'].map((target) => ({
+    id: `field-${universalIdentifier}-${target}`,
+    universalIdentifier: `${universalIdentifier}-${target}`,
+    morphId: universalIdentifier,
+  }));
+};
 
 const mockAllViews = ({
   hiddenFieldUniversalIdentifier,
