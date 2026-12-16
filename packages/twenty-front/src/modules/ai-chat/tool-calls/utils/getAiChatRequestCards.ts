@@ -18,7 +18,6 @@ export const getAiChatRequestCards = (
   for (const request of requests) {
     const previous = cards.at(-1);
 
-    // Keep answered questions in the same widget so Previous can revisit them.
     if (
       isDefined(previous) &&
       previous.requests[0].messageId === request.messageId &&

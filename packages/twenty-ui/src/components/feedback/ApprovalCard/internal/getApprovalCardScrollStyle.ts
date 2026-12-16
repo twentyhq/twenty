@@ -1,6 +1,5 @@
 import { type CSSProperties } from 'react';
 
-// A stack sets the limit once, above all mounted card drafts.
 export const getApprovalCardScrollStyle = (
   maxHeight: string,
 ): CSSProperties & {

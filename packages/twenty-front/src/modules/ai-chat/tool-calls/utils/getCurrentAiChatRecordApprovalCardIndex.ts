@@ -1,6 +1,5 @@
 import { type AiChatRecordApprovalCardSelection } from '@/ai-chat/tool-calls/types/AiChatRecordApprovalCardSelection';
 
-// An answered record card leaves the deck, so the selection is a position that only holds for the batch it was picked in.
 export const getCurrentAiChatRecordApprovalCardIndex = ({
   selection,
   pendingToolCallIds,

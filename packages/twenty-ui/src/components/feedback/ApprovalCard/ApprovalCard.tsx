@@ -22,7 +22,6 @@ const observeContentOverflow = (content: HTMLDivElement | null) => {
   };
   const observer = new ResizeObserver(updateKeyboardAccess);
 
-  // ResizeObserver first reports after a frame, which leaves a mounted scroll region without keyboard access.
   updateKeyboardAccess();
   observer.observe(content);
 

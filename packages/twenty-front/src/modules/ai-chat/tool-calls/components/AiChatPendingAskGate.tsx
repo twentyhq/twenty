@@ -98,7 +98,6 @@ export const AiChatPendingAskGate = ({
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
-  // Safari focuses nothing when a button is pressed, so the editor would blur to nowhere and collapse the composer before the click lands.
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     if (
       isComposerEditing &&
