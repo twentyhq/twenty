@@ -2543,11 +2543,6 @@ msgstr "הוסף כאדם"
 msgid "Add BCC"
 msgstr "הוסף עותק נסתר (BCC)"
 
-#. js-lingui-id: 4gCq8e
-#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
-msgid "Add block"
-msgstr "הוסף בלוק"
-
 #. js-lingui-id: 46YgRZ
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 msgid "Add block below"
@@ -7456,6 +7451,7 @@ msgid "code"
 msgstr "קוד"
 
 #. js-lingui-id: EWPtMO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/advanced-text-editor/components/TextBubbleMenu.tsx
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
@@ -7829,7 +7825,7 @@ msgstr "שם הרכיב"
 #. js-lingui-id: NXgQTE
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Component preview"
-msgstr ""
+msgstr "תצוגה מקדימה של רכיב"
 
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -8368,6 +8364,7 @@ msgstr "כולל"
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 msgid "Content"
 msgstr "תוכן"
 
@@ -10275,7 +10272,7 @@ msgid "Date field"
 msgstr "שדה תאריך"
 
 #. js-lingui-id: Lhd0oQ
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
@@ -10435,13 +10432,13 @@ msgstr "ברירת מחדל"
 
 #. js-lingui-id: mC21D6
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Default Country"
 msgstr "מדינת ברירת המחדל"
 
 #. js-lingui-id: 4zuPQL
 #: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Default Country Code"
 msgstr "קוד מדינה ברירת מחדל"
 
@@ -10470,8 +10467,8 @@ msgstr "תפקיד ברירת מחדל"
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm.tsx
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Default Value"
 msgstr "ערך ברירת מחדל"
 
@@ -11113,6 +11110,7 @@ msgstr "תאר מה אתה רוצה שהבינה המלאכותית תעשה..."
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
@@ -11145,12 +11143,14 @@ msgid "Description provided by the application"
 msgstr "תיאור המסופק על ידי היישום"
 
 #. js-lingui-id: BBqGS9
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Desktop"
 msgstr "מחשב שולחני"
 
 #. js-lingui-id: rZHq1P
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Destination object"
 msgstr "אובייקט יעד"
 
@@ -11356,6 +11356,22 @@ msgstr "לא פעיל"
 msgid "Discard"
 msgstr "מחק"
 
+#. js-lingui-id: VMZx2w
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML"
+msgstr "בטל HTML"
+
+#. js-lingui-id: 1AAQfm
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Discard HTML and start over"
+msgstr "בטל HTML והתחל מחדש"
+
+#. js-lingui-id: nDBkVj
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML?"
+msgstr "לבטל את HTML?"
+
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Disconnect {filterLabel}"
@@ -11434,7 +11450,7 @@ msgstr "הצג כמספר רגיל או כאחוז"
 
 #. js-lingui-id: e/xgrw
 #: src/modules/settings/data-model/fields/forms/date/components/SettingsDataModelFieldDateForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Display Format"
 msgstr "פורמט תצוגה"
 
@@ -11959,6 +11975,7 @@ msgid "eddy@gmail.com, @apple.com"
 msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -11970,6 +11987,7 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "ערוך"
@@ -12294,6 +12312,11 @@ msgstr "אימייל וצ'אט"
 msgid "Email and password are required"
 msgstr "נדרשים דוא״ל וסיסמה"
 
+#. js-lingui-id: HZ02A6
+#: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
+msgid "Email body options"
+msgstr "אפשרויות גוף דוא\"ל"
+
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Email cannot be empty"
@@ -12348,6 +12371,11 @@ msgstr "דוא\"ל או תחום כבר נמצאים ברשימת החסימה"
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageHeaderDescription.ts
 msgid "Email preferences for {recipientEmailAddress}"
 msgstr "העדפות דוא״ל עבור {recipientEmailAddress}"
+
+#. js-lingui-id: ccVY/K
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "Email preview"
+msgstr "תצוגה מקדימה של דוא\"ל"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -13746,6 +13774,7 @@ msgid "Expand sidebar"
 msgstr "הרחב את סרגל הצד"
 
 #. js-lingui-id: 4bQAS8
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 #: src/modules/advanced-text-editor/components/FormAdvancedTextFieldInput.tsx
 msgid "Expand to full screen"
 msgstr "הרחב למסך מלא"
@@ -14756,6 +14785,7 @@ msgstr "שדה: {fieldLabel}"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -15287,7 +15317,7 @@ msgstr "הטופס עודכן"
 
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Format"
@@ -15325,7 +15355,7 @@ msgstr "טפסים מיועדים לטריגרים ידניים"
 #. js-lingui-id: lpxWKi
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "נוסחה"
@@ -15333,7 +15363,7 @@ msgstr "נוסחה"
 #. js-lingui-id: 2eN5Wv
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Formula currency"
 msgstr "מטבע הנוסחה"
 
@@ -15486,7 +15516,7 @@ msgstr "רכיבי Front ב־iframes"
 
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Full"
 msgstr "מלא"
@@ -16545,8 +16575,14 @@ msgstr "html"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "HTML"
 msgstr "HTML"
+
+#. js-lingui-id: zsK9mH
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "HTML email"
+msgstr "דוא\"ל HTML"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -16653,7 +16689,7 @@ msgid "iCal UID"
 msgstr "מזהה iCal"
 
 #. js-lingui-id: wwu18a
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
@@ -16673,7 +16709,7 @@ msgid "Icon and Name"
 msgstr "אייקון ושם"
 
 #. js-lingui-id: PHl3wn
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Icon on destination"
 msgstr "סמל ביעד"
 
@@ -16775,7 +16811,7 @@ msgstr "תמונה"
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
 msgstr "תמונה"
@@ -17221,6 +17257,11 @@ msgstr "הגדרות קלט"
 msgid "Input tokens"
 msgstr "אסימוני קלט"
 
+#. js-lingui-id: S8Yqbl
+#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
+msgid "Insert"
+msgstr "הוסף"
+
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
 msgid "Insert a JSON input, then press \"Run Function\"."
@@ -17601,7 +17642,7 @@ msgstr "קוד לא תקין או שפג תוקפו."
 #. js-lingui-id: jhMTGZ
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Invalid preview link."
-msgstr ""
+msgstr "קישור התצוגה המקדימה אינו תקין."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17844,6 +17885,11 @@ msgstr "כתובת URI של יוצא לאור"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
 msgstr "הוא עובר אל נמחקו, שם ניתן לשחזר אותו"
+
+#. js-lingui-id: 5Z7p63
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
+msgstr "הוא נכתב ב-HTML, שבו הודעות דוא\"ל מהעוזר כבר אינן משתמשות. השלך אותו ובקש מהעוזר לכתוב אותו מחדש."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -20281,7 +20327,9 @@ msgid "Mission accomplished!"
 msgstr "המשימה הושלמה!"
 
 #. js-lingui-id: dMsM20
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Mobile"
 msgstr "נייד"
 
@@ -20757,7 +20805,7 @@ msgstr "N/A"
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
@@ -20867,7 +20915,7 @@ msgid "Name on {sourceObjectLabelPlural}"
 msgstr "שם ב-{sourceObjectLabelPlural}"
 
 #. js-lingui-id: 1Ec5/z
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Name on destination"
 msgstr "שם ביעד"
 
@@ -22853,7 +22901,7 @@ msgstr "מספר הימים לשמירת יומנים ({minEventLogRetentionInDa
 #. js-lingui-id: 0fRFSb
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Number of decimals"
 msgstr "מספר ספרות עשרוניות"
 
@@ -22874,7 +22922,7 @@ msgstr "מספר הרשומות לדילוג. שלב עם Limit כדי לעבו�
 
 #. js-lingui-id: qg5nhQ
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Number type"
 msgstr "סוג מספר"
 
@@ -23708,7 +23756,7 @@ msgstr "סוד אופציונלי המשמש לחישוב חתימת HMAC עבו
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/side-panel/components/SidePanelOptionsDropdown.tsx
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
@@ -24140,6 +24188,11 @@ msgstr "שם עמוד"
 #: src/pages/not-found/NotFound.tsx
 msgid "Page Not Found | Twenty"
 msgstr "הדף לא נמצא | Twenty"
+
+#. js-lingui-id: 2OTzV/
+#: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
+msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
+msgstr "סגנונות העמוד אינם חלים על דוא\"ל HTML: ה-HTML שלו מגדיר סגנונות משלו."
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -24954,6 +25007,7 @@ msgstr "למנוע ממשתמשים להקצות את אותו הערך לרשו
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -24970,6 +25024,11 @@ msgstr "תצוגה מקדימה אינה זמינה"
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribePreview.tsx
 msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "תצוגה מקדימה של הדף שהנמענים רואים בעת ביטול הרשמה"
+
+#. js-lingui-id: ln3cDc
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
+msgid "Preview on"
+msgstr "תצוגה מקדימה ב-"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -26262,7 +26321,7 @@ msgid "Relation between this object and other objects"
 msgstr "קשר בין אובייקט זה לאובייקטים אחרים"
 
 #. js-lingui-id: UiAJoB
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Relation type"
 msgstr "סוג יחס"
 
@@ -29503,7 +29562,7 @@ msgstr "Shift"
 #. js-lingui-id: RRXpo1
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions.ts
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Short"
 msgstr ""
@@ -29714,6 +29773,11 @@ msgstr ""
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "מוצג מעל השדות, למשל מה למלא ולמה"
+
+#. js-lingui-id: Uy4iQO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
+msgid "Side by side"
+msgstr "זה לצד זה"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -31050,6 +31114,18 @@ msgstr "עבור ל-{planLabel}?"
 msgid "Switch to annual"
 msgstr "העבר לחיוב שנתי"
 
+#. js-lingui-id: Do1ETM
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Switch to HTML"
+msgstr "עבור ל-HTML"
+
+#. js-lingui-id: PTP2QJ
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Switch to HTML?"
+msgstr "לעבור ל-HTML?"
+
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Switch to monthly"
@@ -31678,6 +31754,11 @@ msgstr ""
 msgid "The email associated to your account"
 msgstr ""
 
+#. js-lingui-id: FWwYdf
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
+msgstr "הדוא\"ל הופך למסמך HTML אחד, שאותו עורכים כקוד, החל מהמראה הנוכחי שלו. לא ניתן לחזור לעורך החזותי; ניתן רק להשליך את ה-HTML ולהתחיל מחדש."
+
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "The end date can't be before the first event."
@@ -31717,6 +31798,11 @@ msgstr "הערך הראשון שהוגדר, או שום דבר אם אף ערך 
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The full agreement with fields resolved for your deployment."
 msgstr "ההסכם המלא עם השדות שנפתרו עבור הפריסה שלך."
+
+#. js-lingui-id: bkDiMp
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The HTML is deleted and the email starts again empty in the visual editor."
+msgstr "ה-HTML נמחק והדוא\"ל מתחיל מחדש ריק בעורך החזותי."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32393,6 +32479,16 @@ msgstr "ערך בסיס הנתונים הזה גובר על הגדרות הסב�
 #: src/modules/settings/profile/devices/components/SettingsDeviceSessionRowRightComponent.tsx
 msgid "This device"
 msgstr "מכשיר זה"
+
+#. js-lingui-id: saW355
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "This email can't be previewed."
+msgstr "לא ניתן להציג תצוגה מקדימה של דוא\"ל זה."
+
+#. js-lingui-id: XOfYdV
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "This email can't be sent"
+msgstr "לא ניתן לשלוח דוא\"ל זה"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
@@ -33631,6 +33727,7 @@ msgstr "האימות הדו-שלבי אופס עבור מרחב עבודה זה.
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -35162,6 +35259,7 @@ msgstr "משתנה לא נמצא"
 #. js-lingui-id: gpmbqk
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Variables"
@@ -35271,6 +35369,7 @@ msgid "view"
 msgstr "תצוגה"
 
 #. js-lingui-id: jpctdh
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/navigation-menu-item/display/object/utils/getObjectNavigationMenuItemSecondaryLabel.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -35282,6 +35381,8 @@ msgstr "תצוגה"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "תצוגה"
@@ -35955,6 +36056,11 @@ msgstr "מה אנשים רואים כאשר התנאי הוא false, והיכן 
 msgid "What should be classified?"
 msgstr "מה יש לסווג?"
 
+#. js-lingui-id: 0pCmeE
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
+msgid "What should change on this field?"
+msgstr "מה צריך להשתנות בשדה זה?"
+
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 msgid "What should the agent do every time it runs?"
@@ -35966,7 +36072,7 @@ msgid "What should the model decide?"
 msgstr "מה המודל אמור להחליט?"
 
 #. js-lingui-id: /AYAHr
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should this field hold?"
 msgstr "מה צריך להכיל שדה זה?"
 
@@ -36115,6 +36221,11 @@ msgstr "אילו {objectLabelPlural} כפופים להרשאה זו ברמת ה�
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Which conversation with the recipient this step writes to"
 msgstr "לאיזו שיחה עם הנמען שלב זה כותב"
+
+#. js-lingui-id: lYKLiI
+#: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
+msgid "Which query should be faster?"
+msgstr "איזו שאילתה אמורה להיות מהירה יותר?"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts

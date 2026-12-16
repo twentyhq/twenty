@@ -9,10 +9,10 @@ export type SettingsFormAiEditableField =
 
 export type SettingsFormAiValue = SettingsFormAiForm['values'][string];
 
-export type SettingsFormAiListItem = Extract<
-  SettingsFormAiValue,
-  unknown[]
->[number];
+export type SettingsFormAiListItem = Exclude<
+  Extract<SettingsFormAiValue, unknown[]>[number],
+  string
+>;
 
 export type SettingsFormAiValidationError =
   SettingsFormAiForm['validationErrors'][number];

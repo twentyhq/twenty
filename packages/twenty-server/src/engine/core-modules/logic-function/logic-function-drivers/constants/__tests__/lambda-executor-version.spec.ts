@@ -11,6 +11,7 @@ const EXECUTOR_CHECKSUM_BY_VERSION: Record<number, string> = {
   2: '42887002bd4467ca5ea3137a3512baad071046bb548b7593a15a543c13c49b13',
   3: '5948ffad05a634fac1c1b4be38d0f19a83b612616c95cbfaadbf3b8f73f9f307',
   4: '70b77e91eb779ccf57ba9a36966427c29c64be1ea80c3499e1a9f7c1f649cdee',
+  5: '3e40972f168769dfee146db80992137d3d9f9b930bcd75ad9084dd7359bbfc67',
 };
 
 const computeExecutorChecksum = async (): Promise<string> => {

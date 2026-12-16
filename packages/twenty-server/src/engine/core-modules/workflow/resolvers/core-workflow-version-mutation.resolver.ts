@@ -17,7 +17,7 @@ import { DuplicateCoreWorkflowVersionStepInput } from 'src/engine/core-modules/w
 import { UpdateCoreWorkflowVersionPositionsInput } from 'src/engine/core-modules/workflow/dtos/update-core-workflow-version-positions.input';
 import { UpdateCoreWorkflowVersionStepInput } from 'src/engine/core-modules/workflow/dtos/update-core-workflow-version-step.input';
 import { UpdateCoreWorkflowVersionTriggerInput } from 'src/engine/core-modules/workflow/dtos/update-core-workflow-version-trigger.input';
-import { WorkflowActionDTO } from 'src/engine/core-modules/workflow/dtos/workflow-action.dto';
+import { WorkflowStepDTO } from 'src/engine/core-modules/workflow/dtos/workflow-step.dto';
 import { WorkflowVersionStepChangesDTO } from 'src/engine/core-modules/workflow/dtos/workflow-version-step-changes.dto';
 import { WorkflowVersionTriggerDTO } from 'src/engine/core-modules/workflow/dtos/workflow-version-trigger.dto';
 import { WorkflowQueryValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-query-validation-graphql-api-exception.filter';
@@ -126,12 +126,12 @@ export class CoreWorkflowVersionMutationResolver {
     });
   }
 
-  @Mutation(() => WorkflowActionDTO)
+  @Mutation(() => WorkflowStepDTO)
   async updateCoreWorkflowVersionStep(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input')
     { coreWorkflowVersionId, step }: UpdateCoreWorkflowVersionStepInput,
-  ): Promise<WorkflowActionDTO> {
+  ): Promise<WorkflowStepDTO> {
     return this.coreWorkflowVersionMutationWorkspaceService.updateStep({
       workspaceId,
 
