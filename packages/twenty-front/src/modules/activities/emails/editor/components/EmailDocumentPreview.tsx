@@ -54,7 +54,6 @@ type EmailDocumentPreviewProps = {
   device: EmailPreviewDevice;
 };
 
-// Shows the HTML the server compiles and sanitizes for sending, in either editing mode.
 export const EmailDocumentPreview = ({
   body,
   minHeight,
