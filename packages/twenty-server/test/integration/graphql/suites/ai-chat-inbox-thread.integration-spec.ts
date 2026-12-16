@@ -126,7 +126,7 @@ describe('Inbox thread mutations for members and applications', () => {
     token = applicationToken,
   }: {
     threadId: string;
-    assigneeWorkspaceMemberId: string | null;
+    assigneeWorkspaceMemberId?: string | null;
     token?: string;
   }) =>
     makeMetadataApiRequest(
@@ -674,6 +674,21 @@ describe('Inbox thread mutations for members and applications', () => {
             restrictedApplication.universalIdentifier,
         });
       }
+    });
+
+    it('refuses a call that leaves the assignee out, and keeps the assignee', async () => {
+      const threadId = await createApplicationThread();
+
+      await assignThread({ threadId, assigneeWorkspaceMemberId: TIM });
+
+      const response = await assignThread({ threadId });
+
+      expect(response.body.errors?.[0]?.extensions).toMatchObject({
+        subCode: AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE,
+      });
+      expect(await readAssignment(threadId)).toMatchObject({
+        assigneeId: TIM,
+      });
     });
 
     it('refuses an assignee who cannot reply, and changes nothing', async () => {

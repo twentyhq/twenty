@@ -186,6 +186,7 @@ await assignInboxThread({ threadId, assigneeWorkspaceMemberId: null });
 
 - The call runs with the same access as [sending a message](#who-sends-the-message), which needs the `AI` permission. A member must be able to edit the conversation, and your application can act on a conversation it wrote in itself or one its default role was granted; otherwise the call fails with `THREAD_NOT_FOUND`.
 - The new assignee gets the conversation as with `assigneeWorkspaceMemberId` above. One who cannot reply fails the call with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY`, and the conversation keeps its assignee.
+- Only an explicit `null` unassigns. A call that leaves `assigneeWorkspaceMemberId` out fails with `INVALID_CHAT_THREAD_ASSIGNEE`, and the conversation keeps its assignee.
 - A previous assignee keeps following the conversation after a reassignment or an unassignment, and can unsubscribe again.
 - Assigning a conversation to the member it is already assigned to changes nothing, so the call is safe to repeat: a conversation they read, snoozed or marked done stays as they left it. Only a call that runs for that member, who then takes the conversation again for themself, brings it back to their inbox.
 
