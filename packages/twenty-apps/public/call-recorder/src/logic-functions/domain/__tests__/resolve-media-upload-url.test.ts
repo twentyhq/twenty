@@ -6,55 +6,25 @@ const ISSUED_UPLOAD_URL =
   'https://crm.example.com/file-upload/6a1f0c52-8a0e-4b8e-9f43-1f7f3c2d9e10?token=abc.def.ghi';
 
 describe('resolveMediaUploadUrl', () => {
-  it('keeps the issued upload URL when no media upload base URL is set', () => {
+  it('keeps the issued upload URL when the server has no internal URL', () => {
     expect(
       resolveMediaUploadUrl({
         issuedUploadUrl: ISSUED_UPLOAD_URL,
-        mediaUploadBaseUrl: undefined,
-      }).toString(),
+        apiUrl: 'https://crm.example.com',
+        internalApiUrl: undefined,
+      }),
     ).toBe(ISSUED_UPLOAD_URL);
   });
 
-  it('sends the upload to the media upload base URL, keeping the issued path and token', () => {
+  it('sends the upload to the internal URL, keeping the issued path and token', () => {
     expect(
       resolveMediaUploadUrl({
         issuedUploadUrl: ISSUED_UPLOAD_URL,
-        mediaUploadBaseUrl: 'http://localhost:3000',
-      }).toString(),
-    ).toBe(
-      'http://localhost:3000/file-upload/6a1f0c52-8a0e-4b8e-9f43-1f7f3c2d9e10?token=abc.def.ghi',
-    );
-  });
-
-  it('accepts a media upload base URL with a trailing slash', () => {
-    expect(
-      resolveMediaUploadUrl({
-        issuedUploadUrl: ISSUED_UPLOAD_URL,
-        mediaUploadBaseUrl: 'http://twenty-server:3000/',
-      }).toString(),
+        apiUrl: 'https://crm.example.com',
+        internalApiUrl: 'http://twenty-server:3000',
+      }),
     ).toBe(
       'http://twenty-server:3000/file-upload/6a1f0c52-8a0e-4b8e-9f43-1f7f3c2d9e10?token=abc.def.ghi',
-    );
-  });
-
-  it('rejects a media upload base URL that is not an absolute http(s) URL', () => {
-    expect(() =>
-      resolveMediaUploadUrl({
-        issuedUploadUrl: ISSUED_UPLOAD_URL,
-        mediaUploadBaseUrl: 'localhost:3000',
-      }),
-    ).toThrow(/CALL_RECORDER_MEDIA_UPLOAD_BASE_URL/);
-  });
-
-  it('uses the port of the media upload base URL, including its default port', () => {
-    expect(
-      resolveMediaUploadUrl({
-        issuedUploadUrl:
-          'https://crm.example.com:8443/file-upload/6a1f0c52-8a0e-4b8e-9f43-1f7f3c2d9e10?token=abc.def.ghi',
-        mediaUploadBaseUrl: 'http://internal.example.com',
-      }).toString(),
-    ).toBe(
-      'http://internal.example.com/file-upload/6a1f0c52-8a0e-4b8e-9f43-1f7f3c2d9e10?token=abc.def.ghi',
     );
   });
 
@@ -65,8 +35,22 @@ describe('resolveMediaUploadUrl', () => {
     expect(
       resolveMediaUploadUrl({
         issuedUploadUrl: presignedS3UploadUrl,
-        mediaUploadBaseUrl: 'http://localhost:3000',
-      }).toString(),
+        apiUrl: 'https://crm.example.com',
+        internalApiUrl: 'http://twenty-server:3000',
+      }),
     ).toBe(presignedS3UploadUrl);
+  });
+
+  it('does not rewrite a host that only shares a prefix with the server URL', () => {
+    const lookalikeUploadUrl =
+      'https://crm.example.com.evil.test/file-upload/6a1f0c52?token=abc';
+
+    expect(
+      resolveMediaUploadUrl({
+        issuedUploadUrl: lookalikeUploadUrl,
+        apiUrl: 'https://crm.example.com',
+        internalApiUrl: 'http://twenty-server:3000',
+      }),
+    ).toBe(lookalikeUploadUrl);
   });
 });

@@ -8,15 +8,15 @@ import { Readable } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
 import { type ReadableStream as NodeWebReadableStream } from 'node:stream/web';
 
-import { CALL_RECORDER_MEDIA_UPLOAD_BASE_URL_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-media-upload-base-url-env-var-name';
 import { resolveMediaUploadUrl } from 'src/logic-functions/domain/resolve-media-upload-url.util';
-import { getApplicationVariableValue } from 'src/logic-functions/utils/get-application-variable-value.util';
-import { normalizeOptionalString } from 'src/logic-functions/utils/normalize-optional-string.util';
 
 type MediaUploadTarget = {
   uploadUrl: string;
   contentType: string;
 };
+
+const API_URL_ENV_VAR_NAME = 'TWENTY_API_URL';
+const INTERNAL_API_URL_ENV_VAR_NAME = 'TWENTY_INTERNAL_API_URL';
 
 const HTTP_STATUS_OK_LOWER_BOUND = 200;
 const HTTP_STATUS_OK_UPPER_BOUND = 300;
@@ -34,22 +34,6 @@ export const putMediaDownloadBodyToUploadTarget = async ({
   uploadTarget: MediaUploadTarget;
   signal: AbortSignal;
 }): Promise<void> => {
-  let uploadUrl: URL;
-
-  try {
-    uploadUrl = resolveMediaUploadUrl({
-      issuedUploadUrl: uploadTarget.uploadUrl,
-      mediaUploadBaseUrl: normalizeOptionalString(
-        getApplicationVariableValue(
-          CALL_RECORDER_MEDIA_UPLOAD_BASE_URL_ENV_VAR_NAME,
-        )?.trim(),
-      ),
-    });
-  } catch (error) {
-    await mediaDownloadBody.cancel().catch(() => undefined);
-    throw error;
-  }
-
   // Use node:http instead of fetch here: fetch can buffer ReadableStream
   // request bodies in memory, which OOMs Lambda for large recordings.
   const mediaDownloadReadable = Readable.fromWeb(
@@ -61,7 +45,6 @@ export const putMediaDownloadBodyToUploadTarget = async ({
     mediaDownloadReadable,
     sizeBytes,
     uploadTarget,
-    uploadUrl,
     signal,
   });
 };
@@ -71,16 +54,22 @@ const streamMediaDownloadReadableToUploadTarget = async ({
   mediaDownloadReadable,
   sizeBytes,
   uploadTarget,
-  uploadUrl,
   signal,
 }: {
   fileName: string;
   mediaDownloadReadable: Readable;
   sizeBytes: number;
   uploadTarget: MediaUploadTarget;
-  uploadUrl: URL;
   signal: AbortSignal;
 }): Promise<void> => {
+  // Behind a proxy capping request size (Cloud Run: 32 MiB), recordings must skip the public URL.
+  const uploadUrl = new URL(
+    resolveMediaUploadUrl({
+      issuedUploadUrl: uploadTarget.uploadUrl,
+      apiUrl: process.env[API_URL_ENV_VAR_NAME],
+      internalApiUrl: process.env[INTERNAL_API_URL_ENV_VAR_NAME],
+    }),
+  );
   const requestUpload =
     uploadUrl.protocol === 'http:' ? requestOverHttp : requestOverHttps;
   const uploadRequest = requestUpload(uploadUrl, {
