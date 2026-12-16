@@ -52,7 +52,6 @@ export class AgentInboxThreadResolver {
     private readonly threadService: InboxThreadService,
   ) {}
 
-  // Clears the assignee when no member is given
   @Mutation(() => Boolean)
   async assignAgentChatThread(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
