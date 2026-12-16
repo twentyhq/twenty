@@ -1,21 +1,9 @@
 import { type ApolloClient, type ObservableQuery } from '@apollo/client';
-import { captureMessage } from '@sentry/react';
-import { isNonEmptyString } from '@sniptt/guards';
-import {
-  QUERY_MAX_RECORDS,
-  QUERY_DEFAULT_LIMIT_RECORDS,
-} from 'twenty-shared/constants';
-import { type RecordGqlOperationFilter } from 'twenty-shared/types';
-import {
-  combineFilters,
-  isDefined,
-  isNonEmptyArray,
-} from 'twenty-shared/utils';
-import { doNotTranslate } from 'twenty-shared/i18n';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type OrderByObjectMetadataItem } from '@/apollo/optimistic-effect/types/OrderByObjectMetadataItem';
-import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
+import { fetchMatchingAffectedRows } from '@/object-record/record-list/utils/fetchMatchingAffectedRows';
 import { mergeRecordListChanges } from '@/object-record/record-list/utils/mergeRecordListChanges';
 
 export const updateAffectedRecordListRows = async ({
@@ -38,88 +26,30 @@ export const updateAffectedRecordListRows = async ({
 }) => {
   const { query: listQuery, variables: listQueryVariables } = observableQuery;
   const { namePlural } = objectMetadataItem;
-  const readLoadedEdges = () =>
-    client.cache.readQuery<RecordGqlOperationFindManyResult>({
-      query: listQuery,
-      variables: listQueryVariables,
-    })?.[namePlural]?.edges;
 
-  if (affectedIdsByColumn.size === 0 || !isDefined(readLoadedEdges())) {
+  if (affectedIdsByColumn.size === 0) {
     return;
   }
 
-  const affectedRowFilters: RecordGqlOperationFilter[] = [
-    ...affectedIdsByColumn,
-  ].map(([column, affectedIds]) => ({
-    [column]: { in: [...affectedIds] },
-  }));
-  const matchingAffectedRowsFilter = combineFilters([
-    listQueryVariables.filter ?? {},
-    { or: affectedRowFilters },
-  ]);
-  const affectedRowIdCount =
-    affectedIdsByColumn.size === 1
-      ? affectedIdsByColumn.get('id')?.size
-      : undefined;
-  const getMaxMatchingEdgeCount = () =>
-    affectedRowIdCount ??
-    Math.max(
-      readLoadedEdges()?.length ?? 0,
-      listQueryVariables.limit ?? QUERY_DEFAULT_LIMIT_RECORDS,
-    );
-  const matchingEdges: RecordGqlEdge[] = [];
-  let previousPageEndCursor: string | undefined;
-  let hasMoreMatchingEdges = true;
+  const cachedList = client.cache.readQuery<RecordGqlOperationFindManyResult>({
+    query: listQuery,
+    variables: listQueryVariables,
+  });
 
-  while (
-    hasMoreMatchingEdges &&
-    matchingEdges.length < getMaxMatchingEdgeCount()
-  ) {
-    const { data } = await client.query<RecordGqlOperationFindManyResult>({
-      query: listQuery,
-      variables: {
-        ...listQueryVariables,
-        filter: matchingAffectedRowsFilter,
-        lastCursor: previousPageEndCursor,
-        limit: Math.min(
-          QUERY_MAX_RECORDS,
-          getMaxMatchingEdgeCount() - matchingEdges.length,
-        ),
-      },
-      fetchPolicy: 'no-cache',
-    });
+  if (!isDefined(cachedList?.[namePlural]?.edges)) {
+    return;
+  }
 
-    const matchingPage = data?.[namePlural];
+  const matchingAffectedRows = await fetchMatchingAffectedRows({
+    client,
+    listQuery,
+    listQueryVariables,
+    namePlural,
+    affectedIdsByColumn,
+  });
 
-    if (
-      !isDefined(matchingPage?.edges) ||
-      !isDefined(matchingPage.pageInfo?.hasNextPage)
-    ) {
-      captureMessage(
-        doNotTranslate('Missing page while checking list membership'),
-        'warning',
-      );
-      return;
-    }
-
-    const { hasNextPage, endCursor } = matchingPage.pageInfo;
-
-    if (
-      hasNextPage &&
-      (!isNonEmptyString(endCursor) ||
-        endCursor === previousPageEndCursor ||
-        !isNonEmptyArray(matchingPage.edges))
-    ) {
-      captureMessage(
-        doNotTranslate('List membership query did not advance'),
-        'warning',
-      );
-      return;
-    }
-
-    matchingEdges.push(...matchingPage.edges);
-    hasMoreMatchingEdges = hasNextPage;
-    previousPageEndCursor = endCursor;
+  if (!isDefined(matchingAffectedRows)) {
+    return;
   }
 
   client.cache.updateQuery<RecordGqlOperationFindManyResult>(
@@ -134,8 +64,8 @@ export const updateAffectedRecordListRows = async ({
       return {
         [namePlural]: mergeRecordListChanges({
           loadedConnection,
-          matchingEdges,
-          hasMoreMatchingEdges,
+          matchingEdges: matchingAffectedRows.matchingEdges,
+          hasMoreMatchingEdges: matchingAffectedRows.hasMoreMatchingEdges,
           affectedIdsByColumn,
           orderBy: listQueryVariables.orderBy ?? [],
           objectMetadataItem,
