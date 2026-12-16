@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -47,7 +47,7 @@ export class UpdateIndexActionHandlerService extends WorkspaceMigrationRunnerAct
 
     const updatedFlatIndex = fromUniversalFlatIndexToFlatIndex({
       universalFlatIndexMetadata: action.updatedUniversalFlatIndex,
-      indexMetadataId: v4(),
+      indexMetadataId: v7(),
       allFlatEntityMaps,
       workspaceId,
       applicationId: flatApplication.id,

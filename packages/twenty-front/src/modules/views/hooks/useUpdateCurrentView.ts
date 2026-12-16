@@ -16,7 +16,7 @@ import { type ViewType } from '@/views/types/ViewType';
 import { convertUpdateViewInputToGql } from '@/views/utils/convertUpdateViewInputToGql';
 import { useCallback, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { useMutation } from '@apollo/client/react';
 import { UpdateViewDocument } from '~/generated-metadata/graphql';
 
@@ -66,7 +66,7 @@ export const useUpdateCurrentView = () => {
               ?.options?.map(
                 (option: { value: string }, index: number) =>
                   ({
-                    id: v4(),
+                    id: v7(),
                     fieldValue: option.value,
                     isVisible: true,
                     position: index,
@@ -80,7 +80,7 @@ export const useUpdateCurrentView = () => {
             )?.isNullable === true
           ) {
             viewGroupsToCreate.push({
-              id: v4(),
+              id: v7(),
               fieldValue: '',
               position: viewGroupsToCreate.length,
               isVisible: true,

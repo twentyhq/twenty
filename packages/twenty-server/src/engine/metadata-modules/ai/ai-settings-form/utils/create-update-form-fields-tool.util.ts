@@ -12,7 +12,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 const TYPE_DESCRIPTIONS: Partial<
   Record<SettingsFormAiEditableField['type'], string>
 > = {
-  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.',
+  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper.',
   LIST: ' The whole list, in order: include every item to keep.',
 };
 
@@ -33,6 +33,12 @@ const buildValueSchema = ({
           z
             .object({
               label: z.string().trim().min(1),
+              value: z
+                .string()
+                .optional()
+                .describe(
+                  'The value of an item that already has one, to keep even when you rename it. Leave it out for a new item.',
+                ),
               ...(isNonEmptyArray(itemColors) && {
                 color: z.enum(itemColors).optional(),
               }),

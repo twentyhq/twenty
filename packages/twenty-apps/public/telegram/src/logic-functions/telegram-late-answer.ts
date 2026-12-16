@@ -2,8 +2,10 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { TELEGRAM_LATE_ANSWER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_LATE_ANSWER_DELIVERY_BUDGET_SECONDS } from 'src/logic-functions/constants/telegram-late-answer-delivery-budget-seconds';
-import { TELEGRAM_LATE_ANSWER_TIMEOUT_SECONDS } from 'src/logic-functions/constants/telegram-late-answer-timeout-seconds';
+import {
+  TELEGRAM_LATE_ANSWER_DELIVERY_BUDGET_SECONDS,
+  TELEGRAM_LATE_ANSWER_TIMEOUT_SECONDS,
+} from 'src/constants/telegram-bot';
 import { claimLateTelegramAssistantRequest } from 'src/logic-functions/data/claim-late-telegram-assistant-request';
 import { TelegramAssistantDeadlineError } from 'src/logic-functions/types/telegram-assistant-deadline-error';
 import { type TelegramLateAnswerPayload } from 'src/logic-functions/types/telegram-late-answer-payload.type';

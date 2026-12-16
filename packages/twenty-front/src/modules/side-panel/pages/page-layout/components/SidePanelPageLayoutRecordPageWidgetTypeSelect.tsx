@@ -44,7 +44,7 @@ import {
   IconListSearch,
   IconNotes,
 } from 'twenty-ui/icon';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   type FrontComponent,
   PageLayoutTabLayoutMode,
@@ -178,7 +178,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
   const handleCreateFieldsWidget = useCallback(() => {
     const replacePositionIndex = getExistingWidgetPositionIndex();
 
-    const viewId = uuidv4();
+    const viewId = v7();
 
     removeExistingWidgetIfReplacing();
 
@@ -186,7 +186,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
     const activeTab = updatedPageLayout.tabs.find((tab) => tab.id === tabId);
     const positionIndex =
       replacePositionIndex ?? activeTab?.widgets.length ?? 0;
-    const widgetId = uuidv4();
+    const widgetId = v7();
 
     const newWidget = createDefaultFieldsWidget({
       id: widgetId,
@@ -229,7 +229,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
     const activeTab = updatedPageLayout.tabs.find((tab) => tab.id === tabId);
     const existingWidgets = activeTab?.widgets ?? [];
     const positionIndex = replacePositionIndex ?? existingWidgets.length;
-    const widgetId = uuidv4();
+    const widgetId = v7();
 
     const usedFieldMetadataIds = new Set(
       existingWidgets
@@ -346,7 +346,7 @@ export const SidePanelPageLayoutRecordPageWidgetTypeSelect = () => {
       const activeTab = updatedPageLayout.tabs.find((tab) => tab.id === tabId);
       const positionIndex =
         replacePositionIndex ?? activeTab?.widgets.length ?? 0;
-      const widgetId = uuidv4();
+      const widgetId = v7();
 
       const newWidget: PageLayoutWidget = {
         __typename: 'PageLayoutWidget',

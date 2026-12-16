@@ -12,7 +12,7 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 
-const updateViewFieldsInputSchema = z.object({
+const updateViewFieldsInputSchema = z.strictObject({
   viewFields: z
     .array(updateViewFieldInputSchema)
     .min(1)

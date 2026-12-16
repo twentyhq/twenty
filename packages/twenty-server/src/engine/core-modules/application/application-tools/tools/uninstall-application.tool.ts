@@ -15,7 +15,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 
 export const UNINSTALL_APPLICATION_TOOL_NAME = 'uninstall_application';
 
-const uninstallApplicationInputSchema = z.object({
+const uninstallApplicationInputSchema = z.strictObject({
   universalIdentifier: z
     .uuid()
     .describe('The universalIdentifier of an installed application.'),

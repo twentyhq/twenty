@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatSkill } from 'src/engine/metadata-modules/flat-skill/types/flat-skill.type';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
@@ -39,7 +39,7 @@ export const createStandardSkillFlatMetadata = ({
   const universalIdentifier = STANDARD_SKILL[skillName].universalIdentifier;
 
   return {
-    id: v4(),
+    id: v7(),
     universalIdentifier,
     name,
     label,

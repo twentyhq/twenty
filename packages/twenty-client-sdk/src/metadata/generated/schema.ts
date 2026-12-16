@@ -1484,6 +1484,11 @@ export type CommandMenuItemAvailabilityType = 'FALLBACK' | 'GLOBAL' | 'GLOBAL_OB
 
 export type CommandMenuItemPayload = (ObjectMetadataCommandMenuItemPayload | PathCommandMenuItemPayload) & { __isUnion?: true }
 
+export interface CompiledEmailDocumentHtml {
+    html: Scalars['String']
+    __typename: 'CompiledEmailDocumentHtml'
+}
+
 export interface CompleteApplicationFileUploadsResult {
     errors: ApplicationFileCompletionError[]
     files: File[]
@@ -3533,6 +3538,7 @@ export interface Query {
     checkWorkspaceSubdomainAvailability: SubdomainAvailabilityDTO
     commandMenuItem?: CommandMenuItem
     commandMenuItems: CommandMenuItem[]
+    compileEmailDocumentHtml: CompiledEmailDocumentHtml
     connectionChecks: ConnectionCheckResult[]
     currentUser: User
     currentUserApplicationAuthorizations: ApplicationAuthorization[]
@@ -6484,6 +6490,12 @@ export interface CommandMenuItemPayloadGenqlSelection{
     __typename?: boolean | number
 }
 
+export interface CompiledEmailDocumentHtmlGenqlSelection{
+    html?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface CompleteApplicationFileUploadsResultGenqlSelection{
     errors?: ApplicationFileCompletionErrorGenqlSelection
     files?: FileGenqlSelection
@@ -8835,6 +8847,7 @@ export interface QueryGenqlSelection{
     checkWorkspaceSubdomainAvailability?: (SubdomainAvailabilityDTOGenqlSelection & { __args: {subdomain: Scalars['String']} })
     commandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     commandMenuItems?: CommandMenuItemGenqlSelection
+    compileEmailDocumentHtml?: (CompiledEmailDocumentHtmlGenqlSelection & { __args: {body: Scalars['String'], shouldPrettify?: (Scalars['Boolean'] | null)} })
     connectionChecks?: (ConnectionCheckResultGenqlSelection & { __args: {connectionProviderId: Scalars['UUID']} })
     currentUser?: UserGenqlSelection
     currentUserApplicationAuthorizations?: ApplicationAuthorizationGenqlSelection
@@ -11667,6 +11680,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isCommandMenuItemPayload = (obj?: { __typename?: any } | null): obj is CommandMenuItemPayload => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isCommandMenuItemPayload"')
       return CommandMenuItemPayload_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const CompiledEmailDocumentHtml_possibleTypes: string[] = ['CompiledEmailDocumentHtml']
+    export const isCompiledEmailDocumentHtml = (obj?: { __typename?: any } | null): obj is CompiledEmailDocumentHtml => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isCompiledEmailDocumentHtml"')
+      return CompiledEmailDocumentHtml_possibleTypes.includes(obj.__typename)
     }
     
 

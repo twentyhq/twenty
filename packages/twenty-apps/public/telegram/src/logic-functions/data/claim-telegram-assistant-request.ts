@@ -1,8 +1,10 @@
 import { isNonEmptyArray } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
-import { TELEGRAM_ASSISTANT_REQUEST_TIMEOUT_SECONDS } from 'src/logic-functions/constants/telegram-assistant-request-timeout-seconds';
+import {
+  TELEGRAM_ASSISTANT_REQUEST_STATUS,
+  TELEGRAM_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
+} from 'src/constants/telegram-bot';
 
 export const claimTelegramAssistantRequest = async ({
   client,

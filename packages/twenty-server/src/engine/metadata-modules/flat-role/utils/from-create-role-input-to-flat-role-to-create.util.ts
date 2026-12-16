@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -25,7 +25,7 @@ export const fromCreateRoleInputToFlatRoleToCreate = ({
     createRoleInput,
     ['description', 'icon', 'id', 'label'],
   );
-  const id = inputId ?? v4();
+  const id = inputId ?? v7();
 
   return {
     id,

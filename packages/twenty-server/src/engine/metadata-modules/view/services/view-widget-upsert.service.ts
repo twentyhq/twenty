@@ -8,7 +8,7 @@ import {
   ViewSortDirection,
 } from 'twenty-shared/types';
 import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -559,7 +559,7 @@ export class ViewWidgetUpsertService {
         });
 
       fieldsToCreate.push({
-        id: v4(),
+        id: v7(),
         workspaceId,
         applicationId,
         universalIdentifier: v4(),
@@ -642,7 +642,7 @@ export class ViewWidgetUpsertService {
         : undefined;
 
       if (!isDefined(existingGroup)) {
-        const filterGroupId = inputGroup.id ?? v4();
+        const filterGroupId = inputGroup.id ?? v7();
 
         const {
           viewUniversalIdentifier,
@@ -793,7 +793,7 @@ export class ViewWidgetUpsertService {
         : undefined;
 
       if (!isDefined(existingFilter)) {
-        const filterId = inputFilter.id ?? v4();
+        const filterId = inputFilter.id ?? v7();
 
         const {
           fieldMetadataUniversalIdentifier,
@@ -982,7 +982,7 @@ export class ViewWidgetUpsertService {
         : undefined;
 
       if (!isDefined(existingSort)) {
-        const sortId = inputSort.id ?? v4();
+        const sortId = inputSort.id ?? v7();
 
         const { fieldMetadataUniversalIdentifier, viewUniversalIdentifier } =
           resolveEntityRelationUniversalIdentifiers({

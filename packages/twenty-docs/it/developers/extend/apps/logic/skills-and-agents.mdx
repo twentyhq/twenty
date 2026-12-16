@@ -171,8 +171,8 @@ export default defineMcpServer({
 Punti chiave:
 * `name` è in snake_case (lettere minuscole, cifre e trattini bassi, inizia con una lettera, massimo 32 caratteri) ed è univoco nello spazio di lavoro. Funge da prefisso per i nomi degli strumenti del server.
 * `url` deve essere un URL HTTP o HTTPS.
-* `connectionProviderUniversalIdentifier` (facoltativo) fa riferimento a un [provider di connessione](/it/developers/extend/apps/logic/connections) dichiarato dalla stessa app. Le chiamate inviano il token di accesso di tale connessione come token Bearer. Omettilo per un server pubblico. Un server che pubblica le proprie impostazioni OAuth utilizza un provider `oauth-discovery` il cui `resourceUrl` è l'URL del server (Twenty 2.59.0 o versioni successive).
-* L’URL non può cambiare in una versione successiva mentre lo stesso provider di connessione rimane collegato. Cambiare l’URL significa collegare contemporaneamente un provider diverso, quindi i token non vengono mai inviati a un altro host.
+* `connectionProviderUniversalIdentifier` (facoltativo) fa riferimento a un [provider di connessione](/it/developers/extend/apps/logic/connections) dichiarato dalla stessa app. Le chiamate inviano il token di accesso di tale connessione come token Bearer. Omettilo per un server pubblico. Un server che pubblica le proprie impostazioni OAuth utilizza un provider `oauth-discovery` il cui `resourceUrl` è l'URL del server (Twenty 2.59.0 o versioni successive). L'`url` deve essere il `resourceUrl` del provider o un percorso al suo interno sulla stessa origine; in caso contrario, la sincronizzazione di una versione che aggiunge il server o lo collega a quel provider non riesce.
+* L’URL non può cambiare in una versione successiva mentre lo stesso provider di connessione rimane collegato. Cambiare l’URL significa collegare contemporaneamente un provider diverso, quindi i token non vengono mai inviati a un altro host. Per passare a un URL esterno al `resourceUrl` di un provider `oauth-discovery`, dichiarare un nuovo provider con un nuovo `universalIdentifier`; i membri si connettono di nuovo.
 * Gli spazi di lavoro possono disattivare il server; una versione successiva dell'app mantiene questa scelta.
 * Richiede `"engines": { "twenty": ">=2.53.0" }`.
 
@@ -363,7 +363,7 @@ iniziare a seguirla prima che la prima esecuzione la raggiunga.
 
 ```ts src/logic-functions/follow-conversation.ts
 import {
-  isAgentChatTurnEndEvent,
+  isAgentTurnEndEvent,
   listConversationMessages,
   streamConversation,
 } from 'twenty-sdk/logic-function';
@@ -398,18 +398,19 @@ for await (const event of streamConversation({
   }
 
   // the reply's save, or why it stopped, such as credits-exhausted
-  if (isAgentChatTurnEndEvent(event)) {
+  if (isAgentTurnEndEvent(event)) {
     abortController.abort();
   }
 }
 ```
 
-* Gli eventi sono quelli della chat stessa: `stream-chunk` contiene un
-  `UIMessageChunk` dell'AI SDK e un `seq`, e notifiche quali `message-persisted`
+* `streamConversation()` produce eventi di tipo `AgentStreamEvent`.
+  Un evento `stream-chunk` contiene un AI SDK
+  `UIMessageChunk` e un `seq`, e notifiche quali `message-persisted`
   (un messaggio è stato salvato: quello di un membro o la risposta, che contiene il
-  proprio `turnId`), `credits-exhausted` (la risposta si è interrotta quando lo spazio di lavoro ha
-  esaurito i crediti), `queue-updated` o `stream-error` indicano quando
-  leggere nuovamente la cronologia. Un `keepalive` arriva una volta stabilita la connessione, poi ogni
+  `turnId` della relativa esecuzione), `credits-exhausted` (la risposta si è interrotta quando lo spazio di lavoro ha esaurito
+  i crediti), `queue-updated` o `stream-error` indicano quando
+  rileggere la cronologia. Un `keepalive` arriva una volta stabilita la connessione, poi ogni
   pochi secondi: leggi la cronologia al primo, poiché ciò che è accaduto prima
   si trova lì.
 * Per trasformare i chunk in messaggi come fa la chat, inviali a

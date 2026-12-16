@@ -223,4 +223,36 @@ describe('AiChatToolCallApprovalCard for an email', () => {
       screen.queryByRole('button', { name: 'Send' }),
     ).not.toBeInTheDocument();
   });
+
+  it('only lets the person discard an email the assistant wrote in HTML', async () => {
+    const user = userEvent.setup();
+    answerAiChatToolCall.mockResolvedValue(true);
+
+    renderCard({
+      ...PROPOSAL,
+      arguments: {
+        ...EMAIL_ARGUMENTS,
+        body: {
+          type: 'doc',
+          attrs: { schemaVersion: 1 },
+          content: [{ type: 'htmlDocument', attrs: { html: '<p>Hi Tim</p>' } }],
+        },
+      },
+    });
+
+    expect(screen.getByText("This email can't be sent")).toBeInTheDocument();
+    expect(
+      screen.queryByRole('textbox', { name: 'Email body' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Save as draft' }),
+    ).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+
+    expect(answerAiChatToolCall).toHaveBeenCalledWith(
+      expect.objectContaining({ response: { decision: 'reject' } }),
+    );
+  });
 });
