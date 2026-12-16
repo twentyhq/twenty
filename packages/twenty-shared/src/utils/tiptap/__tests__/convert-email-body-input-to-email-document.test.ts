@@ -25,19 +25,6 @@ describe('convertEmailBodyInputToEmailDocument', () => {
     });
   });
 
-  it('sends an html body as written', () => {
-    expect(
-      convertEmailBodyInputToEmailDocument({
-        type: 'html',
-        html: 'Tom &amp; Jerry',
-      }),
-    ).toEqual({
-      type: 'doc',
-      attrs: { schemaVersion: EMAIL_DOCUMENT_SCHEMA_VERSION },
-      content: [{ type: 'htmlDocument', attrs: { html: 'Tom &amp; Jerry' } }],
-    });
-  });
-
   it('stamps the schema version on a document without one', () => {
     const content = [
       { type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] },

@@ -15,7 +15,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { appendCopySuffix, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const useDuplicatePageLayoutWidget = (
   pageLayoutIdFromProps?: string,
@@ -77,7 +77,7 @@ export const useDuplicatePageLayoutWidget = (
         );
       }
 
-      const newWidgetId = uuidv4();
+      const newWidgetId = v7();
 
       const widgetViewCopyResult =
         duplicateFieldsWidget({ sourceWidget, newWidgetId }) ??

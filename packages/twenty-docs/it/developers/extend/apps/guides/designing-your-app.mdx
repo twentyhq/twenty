@@ -1,0 +1,87 @@
+---
+title: Progettare la tua app
+description: Scegli cosa inserire nei record di Twenty, cosa richiede codice e dove gli utenti dovrebbero vedere il risultato.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Inizia con un'attività che un membro dello spazio di lavoro può completare. Ad esempio, un commerciale
+vuole **trovare aziende che necessitano di arricchimento, compilare i dettagli mancanti e
+esaminare gli errori**. Lavora già nell'elenco Companies. Mantieni l'attività lì.
+
+## Scegli dove risiedono i dati {#choose-where-the-data-lives}
+
+| Cosa ti serve                                                                     | Inizia con                                                                                                                        | Esempio                                                                                                              |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Un valore già monitorato da Twenty                                                | Usa il campo standard                                                                                                             | Leggi il dominio dell'azienda da Company.                                                                            |
+| Un'altra proprietà di un record                                                   | [Estendi l'oggetto](/it/developers/extend/apps/data/extending-objects)                                                               | Memorizza la data dell'ultimo arricchimento riuscito in Company.                                                     |
+| Più voci per record che gli utenti devono esaminare o su cui devono creare report | Un [nuovo oggetto](/it/developers/extend/apps/data/objects) con una [relazione](/it/developers/extend/apps/data/relations)              | Collega ogni tentativo di arricchimento alla relativa azienda se gli utenti necessitano di una cronologia.           |
+| Avanzamento necessario solo all'app                                               | L'[archivio chiave-valore](/it/developers/extend/apps/logic/key-value-store) dello spazio di lavoro                                  | Salva un cursore di sincronizzazione per ogni account connesso.                                                      |
+| Un valore predefinito che un amministratore può modificare                        | Una [variabile dell'applicazione](/it/developers/extend/apps/config/application#variable-types)                                      | Consenti all'amministratore di scegliere per quanto tempo un risultato rimane aggiornato.                            |
+| Credenziali                                                                       | Una [connessione](/it/developers/extend/apps/logic/connections) per l'accesso all'account o una variabile segreta per una chiave API | Chiama il provider da una funzione di logica. Mantieni le credenziali fuori da record, log e archivio chiave-valore. |
+
+Per il commerciale, un campo data consente il filtraggio e l'ordinamento nelle viste esistenti.
+Una seconda copia di Company costringerebbe gli utenti a gestire due record per un'azienda.
+
+```ts src/fields/last-enriched-at.ts
+import {
+  defineField,
+  FieldType,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+export default defineField({
+  universalIdentifier: 'd78a9c24-b056-4069-8be3-edb829b92b88',
+  objectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
+  name: 'lastEnrichedAt',
+  label: 'Last enriched at',
+  type: FieldType.DATE_TIME,
+  icon: 'IconClock',
+  isNullable: true,
+  isUIEditable: false,
+});
+```
+
+Genera i tuoi identificatori con [`twenty app add`](/it/developers/extend/apps/getting-started/scaffolding).
+Mantienili stabili tra le release, anche quando modifichi un'etichetta. Imposta la data
+solo dopo aver salvato il risultato. Una richiesta in coda può comunque non riuscire.
+
+## Scegli cosa viene eseguito {#choose-what-runs}
+
+* **Un utente sceglie le aziende.** Fornisci una [vista](/it/developers/extend/apps/layout/views)
+  filtrata e un [comando](/it/developers/extend/apps/layout/command-menu-items) **Arricchisci aziende**.
+  Aggiungi un modulo solo se l'utente deve prendere una decisione.
+* **Un team desidera una sequenza visibile di passaggi.** Usa un [workflow](/it/developers/extend/apps/logic/workflows)
+  per il trigger, i rami e gli aggiornamenti dei record. Esponi una funzione di logica come azione del workflow
+  per il passaggio che chiama il provider.
+* **L'app dovrebbe reagire automaticamente alle modifiche del dominio.** Usa un
+  [evento del record](/it/developers/extend/apps/logic/logic-functions#batching-database-events)
+  limitato al campo pertinente. Monitorare ogni aggiornamento può fare sì che l'app si attivi
+  da sola quando scrive il risultato. Evita di registrare sia un workflow sia un
+  gestore eventi per lo stesso lavoro.
+
+Per un'importazione in blocco, leggi [Logica e prestazioni](/it/developers/extend/apps/guides/logic-and-performance)
+prima di scegliere una dimensione del batch o una politica di nuovo tentativo. Per comandi e moduli, vedi
+[Interfaccia utente](/it/developers/extend/apps/guides/user-interface).
+
+## Decidi quale accesso usare {#decide-whose-access-to-use}
+
+Assegna al [ruolo dell'app](/it/developers/extend/apps/config/roles) solo le operazioni necessarie alla
+funzionalità. L'arricchimento delle aziende esistenti richiede l'accesso in lettura e aggiornamento a
+Company. Non necessita dell'autorizzazione per eliminare record.
+
+Usa il [client predefinito](/it/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
+per le azioni utente. Rispetta le autorizzazioni sia del membro sia dell'app.
+Il lavoro pianificato viene eseguito con l'accesso dell'app. Riserva `runAs: 'application'` a
+un'operazione specifica gestita dall'app, come la lettura della configurazione privata. Cambiare
+identità dopo un errore di autorizzazione può esporre record a cui un membro non può accedere.
+
+## Verifica la progettazione {#check-the-design}
+
+Prova l'attività come un membro con accesso limitato. Conferma che cambino solo i record selezionati e
+consentiti, che i valori esistenti vengano mantenuti in caso di ricerca non riuscita e che l'utente
+possa ritrovare il risultato in Companies. Quindi completa la
+[checklist di qualità dell'app](/it/developers/extend/apps/guides/checklist).
+
+<PageBanner illustration="card-page-objects" />

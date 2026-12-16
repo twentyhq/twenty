@@ -1,6 +1,6 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type UniversalCreateFieldAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field/types/workspace-migration-field-action.type';
 import { type UniversalCreateObjectAction } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/object/types/workspace-migration-object-action.type';
@@ -29,7 +29,7 @@ const buildFieldIdByUniversalIdentifierForObjectAction = ({
     if (isDefined(providedFieldId)) {
       fieldIdByUniversalIdentifier[universalIdentifier] = providedFieldId;
     } else if (!isDefined(fieldIdByUniversalIdentifier[universalIdentifier])) {
-      fieldIdByUniversalIdentifier[universalIdentifier] = v4();
+      fieldIdByUniversalIdentifier[universalIdentifier] = v7();
     }
   }
 
@@ -62,7 +62,7 @@ const buildFieldIdByUniversalIdentifierForFieldActions = ({
       return;
     }
 
-    fieldIdByUniversalIdentifier[universalIdentifier] = fallbackId ?? v4();
+    fieldIdByUniversalIdentifier[universalIdentifier] = fallbackId ?? v7();
   };
 
   for (const action of actions) {
@@ -172,7 +172,7 @@ export const enrichCreateWorkspaceMigrationActionsWithIds = ({
         universalIdentifier,
         providedIdByUniversalIdentifier?.[universalIdentifier] ??
           action.createdEntityIdByUniversalIdentifier?.[universalIdentifier] ??
-          v4(),
+          v7(),
       ]),
     );
 

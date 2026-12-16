@@ -2,8 +2,7 @@ import { type InputJsonSchema } from 'twenty-sdk/logic-function';
 
 import { DEFAULT_NUM_RESULTS } from '../constants/default-num-results.constant';
 import { EXA_CATEGORIES } from '../constants/exa-categories.constant';
-
-const MAX_NUM_RESULTS = 30;
+import { MAX_NUM_RESULTS } from '../constants/max-num-results.constant';
 
 export const exaWebSearchInputSchema: InputJsonSchema = {
   type: 'object',

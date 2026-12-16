@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import isEqual from 'lodash.isequal';
 import { DataSource } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import {
   WorkflowVersionEntity,
@@ -283,7 +283,7 @@ export class CoreWorkflowVersionWriteService {
         workspaceId,
       });
 
-    const coreWorkflowVersionId = uuidv4();
+    const coreWorkflowVersionId = v7();
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -303,7 +303,7 @@ export class CoreWorkflowVersionWriteService {
           flatEntityToCreate: [
             {
               id: coreWorkflowVersionId,
-              universalIdentifier: uuidv4(),
+              universalIdentifier: v4(),
               workflowId: workspaceWorkflowId,
               coreWorkflowUniversalIdentifier,
               triggers: isDefined(trigger) ? [trigger] : null,

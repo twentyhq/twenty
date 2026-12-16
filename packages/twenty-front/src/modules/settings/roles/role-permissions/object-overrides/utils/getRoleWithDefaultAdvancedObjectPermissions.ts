@@ -5,7 +5,7 @@ import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/o
 import { getRoleWithoutObjectOverride } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithoutObjectOverride';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
@@ -48,8 +48,8 @@ const getRoleWithChannelRecordRule = ({
   objectMetadataId: string;
   channelRecordFieldMetadataId: string;
 }): RoleWithPartialMembers => {
-  const rowLevelPermissionRuleId = v4();
-  const rowLevelPermissionPredicateGroupId = v4();
+  const rowLevelPermissionRuleId = v7();
+  const rowLevelPermissionPredicateGroupId = v7();
 
   return {
     ...role,
@@ -84,7 +84,7 @@ const getRoleWithChannelRecordRule = ({
     rowLevelPermissionPredicates: [
       ...(role.rowLevelPermissionPredicates ?? []),
       {
-        id: v4(),
+        id: v7(),
         roleId: role.id,
         objectMetadataId,
         fieldMetadataId: channelRecordFieldMetadataId,

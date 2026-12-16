@@ -6,18 +6,22 @@ import {
   TELEGRAM_ASSISTANT_AGENT_UNIVERSAL_IDENTIFIER,
   TELEGRAM_LATE_ANSWER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_ASSISTANT_AGENT_BUDGET_SECONDS } from 'src/logic-functions/constants/telegram-assistant-agent-budget-seconds';
-import { TELEGRAM_ASSISTANT_ATTACHMENT_REFUSED_TEXT } from 'src/logic-functions/constants/telegram-assistant-attachment-refused-text';
-import { TELEGRAM_ASSISTANT_ATTACHMENT_IMPORT_TIMEOUT_MS } from 'src/logic-functions/constants/telegram-assistant-attachment-import-timeout-ms';
-import { TELEGRAM_ASSISTANT_DEADLINE_FAILURE_TEXT } from 'src/logic-functions/constants/telegram-assistant-deadline-failure-text';
-import { TELEGRAM_ASSISTANT_EMPTY_RESPONSE_FAILURE_TEXT } from 'src/logic-functions/constants/telegram-assistant-empty-response-failure-text';
-import { TELEGRAM_ASSISTANT_FAILURE_TEXT } from 'src/logic-functions/constants/telegram-assistant-failure-text';
-import { TELEGRAM_ASSISTANT_HELP_TEXT } from 'src/logic-functions/constants/telegram-assistant-help-text';
-import { TELEGRAM_ASSISTANT_STILL_RUNNING_TEXT } from 'src/logic-functions/constants/telegram-assistant-still-running-text';
-import { TELEGRAM_FEEDBACK_NOT_SAVED_TEXT } from 'src/logic-functions/constants/telegram-feedback-not-saved-text';
-import { TELEGRAM_FEEDBACK_SAVED_TEXT } from 'src/logic-functions/constants/telegram-feedback-saved-text';
-import { TELEGRAM_LATE_ANSWER_CHECK_DELAY_MS } from 'src/logic-functions/constants/telegram-late-answer-check-delay-ms';
-import { TELEGRAM_LATE_ANSWER_GIVE_UP_AFTER_MS } from 'src/logic-functions/constants/telegram-late-answer-give-up-after-ms';
+import {
+  TELEGRAM_ASSISTANT_AGENT_BUDGET_SECONDS,
+  TELEGRAM_ASSISTANT_ATTACHMENT_IMPORT_TIMEOUT_MS,
+  TELEGRAM_LATE_ANSWER_CHECK_DELAY_MS,
+  TELEGRAM_LATE_ANSWER_GIVE_UP_AFTER_MS,
+} from 'src/constants/telegram-bot';
+import {
+  TELEGRAM_ASSISTANT_ATTACHMENT_REFUSED_TEXT,
+  TELEGRAM_ASSISTANT_DEADLINE_FAILURE_TEXT,
+  TELEGRAM_ASSISTANT_EMPTY_RESPONSE_FAILURE_TEXT,
+  TELEGRAM_ASSISTANT_FAILURE_TEXT,
+  TELEGRAM_ASSISTANT_HELP_TEXT,
+  TELEGRAM_ASSISTANT_STILL_RUNNING_TEXT,
+  TELEGRAM_FEEDBACK_NOT_SAVED_TEXT,
+  TELEGRAM_FEEDBACK_SAVED_TEXT,
+} from 'src/constants/telegram-bot-texts';
 import { telegramLateAnswerHandler } from 'src/logic-functions/telegram-late-answer';
 import { telegramUpdateHandler } from 'src/logic-functions/telegram-update-handler';
 

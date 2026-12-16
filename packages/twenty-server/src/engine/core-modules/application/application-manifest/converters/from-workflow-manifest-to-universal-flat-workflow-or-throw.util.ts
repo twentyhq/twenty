@@ -16,7 +16,7 @@ import {
   type WorkflowManifest,
   workflowManifestSchema,
 } from 'twenty-shared/application';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
@@ -84,7 +84,7 @@ export const fromWorkflowManifestToUniversalFlatWorkflowOrThrow = ({
     );
   }
   const definition = parsed.data;
-  const workflowId = existingWorkflow?.id ?? v4();
+  const workflowId = existingWorkflow?.id ?? v7();
 
   const steps = definition.version.steps.map((step) =>
     fromWorkflowStepManifestToActionOrThrow({ step, references }),
@@ -107,7 +107,7 @@ export const fromWorkflowManifestToUniversalFlatWorkflowOrThrow = ({
   const flatUniversalWorkflowVersion = isDefined(keptActiveVersion)
     ? fromFlatWorkflowVersionToUniversalFlatWorkflowVersion(keptActiveVersion)
     : buildPublishedFlatUniversalWorkflowVersion({
-        id: existingVersion?.id ?? v4(),
+        id: existingVersion?.id ?? v7(),
         universalIdentifier: isWorkspaceCustomApplication
           ? v4()
           : getWorkflowVersionUniversalIdentifier({

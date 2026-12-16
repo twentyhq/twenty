@@ -1,0 +1,60 @@
+---
+title: Campo di testo
+description: Un input di testo con la relativa etichetta, testo di aiuto e messaggio di errore.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextInputReference from '/snippets/ui/generated/components/input/text-input.mdx';
+
+## Panoramica {#overview}
+
+`TextInput` è un campo di testo completo: un'etichetta, l'input e una riga di testo di aiuto o un errore sotto di esso. È composto da [Field](/it/ui/primitives/input/field) e [Input](/it/ui/primitives/input/input). Importalo da `twenty-ui/components/input`. Usa `Input` da solo quando il campo non necessita di etichetta o quando disponi autonomamente l'etichetta.
+
+<StoryEmbed storyId="ui-input-textinput--display" title="Esempio di TextInput" height={110} />
+
+## Utilizzo {#usage}
+
+```tsx
+import { useState } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
+
+export const WorkEmailField = () => {
+  const [email, setEmail] = useState('');
+
+  return (
+    <TextInput
+      label="Work email"
+      description="We send account updates to this address."
+      placeholder="name@company.com"
+      value={email}
+      onValueChange={setEmail}
+    />
+  );
+};
+```
+
+## Errori {#errors}
+
+Passa `error` per contrassegnare il campo come non valido. Il messaggio sostituisce `description` finché `error` non è di nuovo vuoto.
+
+<StoryEmbed storyId="ui-input-textinput--with-error" title="TextInput con un errore" height={110} />
+
+## Senza un'etichetta visibile {#without-a-visible-label}
+
+Quando il contesto nomina già il campo, ometti `label` e assegna all'input un `aria-label`.
+
+```tsx
+import { TextInput } from 'twenty-ui/components/input';
+
+export const FreeTextField = () => (
+  <TextInput placeholder="Type something" aria-label="Free text" />
+);
+```
+
+## Props
+
+<TextInputReference />
+
+<PageBanner illustration="page-cover-input" />

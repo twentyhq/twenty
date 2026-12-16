@@ -5,12 +5,12 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_REMOVE_USER_LINK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_USER_LINKS_REMOVE_ROUTE_PATH } from 'src/logic-functions/constants/telegram-user-links-route-path';
+import { TELEGRAM_USER_LINKS_REMOVE_ROUTE_PATH } from 'src/constants/telegram-bot';
 import { destroyTelegramUserLink } from 'src/logic-functions/data/destroy-telegram-user-link';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { type TelegramUserLinkActionResult } from 'src/logic-functions/types/telegram-user-link-action-result.type';
 import { currentUserHasRolesPermission } from 'src/logic-functions/utils/current-user-has-roles-permission';
-import { enqueueTelegramReconnectFlags } from 'src/logic-functions/utils/enqueue-telegram-reconnect-flags';
+import { enqueueTelegramBotDetachments } from 'src/logic-functions/utils/enqueue-telegram-bot-detachments';
 import { releaseTelegramUserClaim } from 'src/logic-functions/utils/release-telegram-user-claim';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message';
 
@@ -64,7 +64,7 @@ export const telegramRemoveUserLinkHandler = async (
       }
     }
 
-    await enqueueTelegramReconnectFlags(
+    await enqueueTelegramBotDetachments(
       links.flatMap(({ telegramUserId, workspaceMemberId }) =>
         isDefined(telegramUserId)
           ? [{ telegramUserId, workspaceMemberId }]
@@ -86,7 +86,7 @@ export default defineLogicFunction({
   universalIdentifier: TELEGRAM_REMOVE_USER_LINK_UNIVERSAL_IDENTIFIER,
   name: 'telegram-remove-user-link',
   description:
-    'Disconnects a Telegram account from a workspace member, releases it so it can be connected again, and marks its connection as needing a reconnect. Without an id it disconnects the accounts of the calling member. Disconnecting the account of another member is restricted to members with the roles permission.',
+    'Disconnects a Telegram account from a workspace member, releases it so it can be linked again, and detaches the bot from its connection, which keeps syncing conversations. Without an id it disconnects the accounts of the calling member. Disconnecting the account of another member is restricted to members with the roles permission.',
   timeoutSeconds: 30,
   httpRouteTriggerSettings: {
     path: TELEGRAM_USER_LINKS_REMOVE_ROUTE_PATH,

@@ -4,6 +4,7 @@ import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/w
 import { AddCallSummaryAndRecordingTabsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797328716919-add-call-summary-and-recording-tabs.command';
 import { AddChatUnreadMessageCountCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1796917335000-add-chat-unread-message-count.command';
 import { ShowInboxCommandsOnSelectAllCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797349720738-show-inbox-commands-on-select-all.command';
+import { UpdateCampaignEmailCommandMenuItemsCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797381530835-update-campaign-email-command-menu-items.command';
 import { UpdateDashboardBuildingSkillAskBeforeDataModelCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797325311021-update-dashboard-building-skill-ask-before-data-model.command';
 import { DropKeysWorkflowSchemasDoNotDeclareCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797411294449-drop-keys-workflow-schemas-do-not-declare.command';
 import { MoveCallStartedAtNextToTitleCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-workspace-command-1797355962667-move-call-started-at-next-to-title.command';
@@ -26,6 +27,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     AddCallSummaryAndRecordingTabsCommand,
     ShowInboxCommandsOnSelectAllCommand,
     MoveCallStartedAtNextToTitleCommand,
+    UpdateCampaignEmailCommandMenuItemsCommand,
     DropKeysWorkflowSchemasDoNotDeclareCommand,
   ],
 })
