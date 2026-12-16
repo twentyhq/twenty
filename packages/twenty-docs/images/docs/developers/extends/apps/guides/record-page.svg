@@ -1,31 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="560" height="196" viewBox="0 0 560 196" fill="none">
-  <title>A related table in its own tab beside pinned details</title>
-  <rect x="0.75" y="0.75" width="558.5" height="194.5" rx="9" fill="#FFFFFF"/>
-  <rect x="13" y="11" width="10" height="10" rx="3" fill="#B6B7C2"/>
-  <path d="M32 16h58" stroke="#686975" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="536" cy="16" r="1.4" fill="#B6B7C2"/>
-  <circle cx="541" cy="16" r="1.4" fill="#B6B7C2"/>
-  <circle cx="546" cy="16" r="1.4" fill="#B6B7C2"/>
-  <path d="M0 32H559" stroke="#E7E7ED"/>
-  <path d="M171 32V195" stroke="#E7E7ED"/>
-  <g>
-    <circle cx="25" cy="57" r="10" fill="#D7D8E0"/>
-    <path d="M46 57h70" stroke="#686975" stroke-width="7" stroke-linecap="round"/>
-    <path d="M14 80H157M14 106H157M14 132H157M14 158H157" stroke="#E7E7ED"/>
-    <path d="M17 93h36M17 119h44M17 145h29M17 171h40" stroke="#D7D8E0" stroke-width="5" stroke-linecap="round"/>
-    <path d="M85 93h53M85 119h44M85 145h60M85 171h46" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="286" viewBox="0 0 560 286" fill="none" font-family="system-ui, sans-serif" font-size="19" font-weight="600" text-anchor="middle">
+  <title>One record page includes the pinned details and the active tab</title>
+  <rect width="560" height="286" rx="10" fill="#FFFFFF"/>
+  <text x="68" y="25" fill="#60616C">Sidebar</text>
+  <text x="337" y="25" fill="#4333D6">Record page</text>
+  <path d="M13 42v-4q0-4 4-4h99q4 0 4 4v4" stroke="#B6B7C2" stroke-width="1.5"/>
+  <path d="M130 42v-4q0-4 4-4h409q4 0 4 4v4" stroke="#4A38F5" stroke-width="1.75"/>
+  <g transform="translate(11 49) scale(.96)">
+    <g>
+      <path d="M10 1H118V195H10Q1 195 1 186V10Q1 1 10 1" fill="#F7F7FA"/>
+      <path d="M118 1V195" stroke="#E7E7ED"/>
+      <rect x="12" y="10" width="12" height="12" rx="4" fill="#B6B7C2"/>
+      <path d="M33 16h44" stroke="#686975" stroke-width="6" stroke-linecap="round"/>
+      <path d="M14 43h32" stroke="#D7D8E0" stroke-width="4" stroke-linecap="round"/>
+      <rect x="6" y="75" width="106" height="24" rx="5" fill="#E7E7ED"/>
+      <path d="M14 60h8v8h-8ZM14 106h8v8h-8ZM14 129h8v8h-8ZM14 152h8v8h-8Z" stroke="#B6B7C2" stroke-width="1.5"/>
+      <path d="M31 64h50M31 110h53M31 133h43M31 156h58" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
+      <path d="M14 84h8M14 87h8M14 90h8" stroke="#686975" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M31 87h62" stroke="#686975" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <rect x="131" y="11" width="10" height="10" rx="3" fill="#B6B7C2"/>
+    <path d="M150 16h58" stroke="#686975" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="536" cy="16" r="1.4" fill="#B6B7C2"/>
+    <circle cx="541" cy="16" r="1.4" fill="#B6B7C2"/>
+    <circle cx="546" cy="16" r="1.4" fill="#B6B7C2"/>
+    <path d="M118 32H559" stroke="#E7E7ED"/>
+    <g transform="translate(118 0) scale(.789 1)">
+      <path d="M171 32V195" stroke="#E7E7ED"/>
+      <g>
+        <circle cx="25" cy="57" r="10" fill="#D7D8E0"/>
+        <path d="M46 57h70" stroke="#686975" stroke-width="7" stroke-linecap="round"/>
+        <path d="M14 80H157M14 106H157M14 132H157M14 158H157" stroke="#E7E7ED"/>
+        <path d="M17 93h36M17 119h44M17 145h29M17 171h40" stroke="#D7D8E0" stroke-width="5" stroke-linecap="round"/>
+        <path d="M85 93h53M85 119h44M85 145h60M85 171h46" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
+      </g>
+      <path d="M189 49h46" stroke="#4A38F5" stroke-width="5" stroke-linecap="round"/>
+      <path d="M258 49h38m23 0h34" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
+      <path d="M171 64H559" stroke="#E7E7ED"/>
+      <path d="M183 63h58" stroke="#4A38F5" stroke-width="2.5"/>
+      <rect x="172" y="65" width="387" height="24" fill="#EFEEFF"/>
+      <path d="M172 89H559M172 115H559M172 141H559M172 167H559M331 65V195M447 65V195" stroke="#E7E7ED"/>
+      <path d="M188 77h42M347 77h39M462 77h55" stroke="#4A38F5" stroke-width="5" stroke-linecap="round"/>
+      <path d="M188 102h85M188 128h60M188 154h91M188 180h71" stroke="#686975" stroke-width="5" stroke-linecap="round"/>
+      <path d="M349 102h45M349 128h32M349 154h45M349 180h57" stroke="#9D95FA" stroke-width="8" stroke-linecap="round"/>
+      <path d="M463 102h54M463 128h54M463 180h54" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
+      <rect x="455" y="144" width="95" height="19" rx="4" fill="#EFEEFF" stroke="#4A38F5" stroke-width="1.5"/>
+      <path d="M464 148v11" stroke="#4A38F5" stroke-width="1.5"/>
+    </g>
+    <rect x="0.75" y="0.75" width="558.5" height="194.5" rx="9" stroke="#CDCED8" stroke-width="1.5"/>
   </g>
-  <path d="M189 49h46" stroke="#4A38F5" stroke-width="5" stroke-linecap="round"/>
-  <path d="M258 49h38m23 0h34" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
-  <path d="M171 64H559" stroke="#E7E7ED"/>
-  <path d="M183 63h58" stroke="#4A38F5" stroke-width="2.5"/>
-  <rect x="172" y="65" width="387" height="24" fill="#EFEEFF"/>
-  <path d="M172 89H559M172 115H559M172 141H559M172 167H559M331 65V195M447 65V195" stroke="#E7E7ED"/>
-  <path d="M188 77h42M347 77h39M462 77h55" stroke="#4A38F5" stroke-width="5" stroke-linecap="round"/>
-  <path d="M188 102h85M188 128h60M188 154h91M188 180h71" stroke="#686975" stroke-width="5" stroke-linecap="round"/>
-  <path d="M349 102h45M349 128h32M349 154h45M349 180h57" stroke="#9D95FA" stroke-width="8" stroke-linecap="round"/>
-  <path d="M463 102h54M463 128h54M463 180h54" stroke="#B6B7C2" stroke-width="5" stroke-linecap="round"/>
-  <rect x="455" y="144" width="95" height="19" rx="4" fill="#EFEEFF" stroke="#4A38F5" stroke-width="1.5"/>
-  <path d="M464 148v11" stroke="#4A38F5" stroke-width="1.5"/>
-  <rect x="0.75" y="0.75" width="558.5" height="194.5" rx="9" stroke="#CDCED8" stroke-width="1.5"/>
+  <path d="M130 244v4q0 4 4 4h115q4 0 4-4v-4M263 244v4q0 4 4 4h276q4 0 4-4v-4" stroke="#858593" stroke-width="1.5"/>
+  <text x="193" y="275" fill="#474855">Pinned tab</text>
+  <text x="406" y="275" fill="#474855">Active tab</text>
 </svg>
