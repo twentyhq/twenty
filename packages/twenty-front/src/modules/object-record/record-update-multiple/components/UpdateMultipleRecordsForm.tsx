@@ -7,6 +7,7 @@ import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/is
 import { type UpdateMultipleRecordsState } from '@/object-record/record-update-multiple/components/UpdateMultipleRecordsContainer';
 import { getFieldsEditableInMultiEditForm } from '@/object-record/record-update-multiple/utils/getFieldsEditableInMultiEditForm';
 import { isUpdateRecordValueEmpty } from '@/object-record/record-update-multiple/utils/isUpdateRecordValueEmpty';
+import { omitEmptyCompositeSubFields } from '@/object-record/record-update-multiple/utils/omitEmptyCompositeSubFields';
 import { css } from '@linaria/core';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { computeRelationGqlFieldJoinColumnName } from 'twenty-shared/utils';
@@ -75,7 +76,13 @@ export const UpdateMultipleRecordsForm = ({
           } else if (isUpdateRecordValueEmpty(newValue)) {
             onChange(fieldNameOrRelationIdName, undefined);
           } else {
-            onChange(fieldNameOrRelationIdName, newValue);
+            onChange(
+              fieldNameOrRelationIdName,
+              omitEmptyCompositeSubFields({
+                fieldType: fieldMetadataItem.type,
+                value: newValue,
+              }),
+            );
           }
         };
 
