@@ -22,7 +22,6 @@ const isSystemObjectMetadata = (objectMetadata: { isSystem?: boolean }) =>
 export type RelationHopToPerson = {
   direction: RelationType;
   queryObjectNameSingular: string;
-  targetObjectNameSingular: string;
   joinColumnName: string;
 };
 
@@ -101,7 +100,6 @@ export const findRelationPathsToPerson = ({
             queryObjectNameSingular: isManyToOne
               ? sourceObject.nameSingular
               : targetObjectMetadata.nameSingular,
-            targetObjectNameSingular: targetObjectMetadata.nameSingular,
             joinColumnName: computeMorphOrRelationFieldJoinColumnName({
               name: isManyToOne ? field.name : targetFlatFieldMetadata.name,
             }),

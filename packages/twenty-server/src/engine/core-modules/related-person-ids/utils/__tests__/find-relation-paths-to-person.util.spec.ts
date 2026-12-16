@@ -165,7 +165,6 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.ONE_TO_MANY,
           queryObjectNameSingular: 'person',
           joinColumnName: 'companyId',
-          targetObjectNameSingular: 'person',
         },
       ],
     ]);
@@ -218,13 +217,11 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.ONE_TO_MANY,
           queryObjectNameSingular: 'peopleListMembership',
           joinColumnName: 'peopleListId',
-          targetObjectNameSingular: 'peopleListMembership',
         },
         {
           direction: RelationType.MANY_TO_ONE,
           queryObjectNameSingular: 'peopleListMembership',
           joinColumnName: 'personId',
-          targetObjectNameSingular: 'person',
         },
       ],
     ]);
@@ -270,7 +267,6 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.MANY_TO_ONE,
           queryObjectNameSingular: 'opportunity',
           joinColumnName: 'pointOfContactId',
-          targetObjectNameSingular: 'person',
         },
       ],
       [
@@ -278,13 +274,11 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.MANY_TO_ONE,
           queryObjectNameSingular: 'opportunity',
           joinColumnName: 'companyId',
-          targetObjectNameSingular: 'company',
         },
         {
           direction: RelationType.ONE_TO_MANY,
           queryObjectNameSingular: 'person',
           joinColumnName: 'companyId',
-          targetObjectNameSingular: 'person',
         },
       ],
     ]);
@@ -325,7 +319,6 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.ONE_TO_MANY,
           queryObjectNameSingular: 'person',
           joinColumnName: 'lastActivityItemNoteId',
-          targetObjectNameSingular: 'person',
         },
       ],
     ]);
@@ -342,7 +335,6 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.ONE_TO_MANY,
           queryObjectNameSingular: 'person',
           joinColumnName: 'lastActivityItemTaskId',
-          targetObjectNameSingular: 'person',
         },
       ],
     ]);
@@ -399,7 +391,6 @@ describe('findRelationPathsToPerson', () => {
           direction: RelationType.MANY_TO_ONE,
           queryObjectNameSingular: 'opportunity',
           joinColumnName: 'pointOfContactId',
-          targetObjectNameSingular: 'person',
         },
       ],
     ]);

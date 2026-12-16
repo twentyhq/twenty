@@ -8,9 +8,8 @@ import {
   findRelationPathsToPerson,
   type RelationPathToPerson,
 } from 'src/engine/core-modules/related-person-ids/utils/find-relation-paths-to-person.util';
-import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const PERSON_OBJECT_NAME_SINGULAR = 'person';
@@ -66,77 +65,7 @@ export class RelatedPersonIdsService {
       }
 
       return [...personIds];
-    }, getWorkspaceAuthContext());
-  }
-
-  async isRecordReadable({
-    objectNameSingular,
-    recordId,
-  }: {
-    objectNameSingular: string;
-    recordId: string;
-  }): Promise<boolean> {
-    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const repository =
-        this.workspaceOrmManager.getRepository<RelationWalkRecord>(
-          objectNameSingular,
-        );
-
-      if (!(await repository.canReadSomeRecords())) {
-        return false;
-      }
-
-      const record = await repository.findOne({
-        where: { id: recordId },
-        select: { id: true },
-      });
-
-      return isDefined(record);
-    }, getWorkspaceAuthContext());
-  }
-
-  private async filterReadableRecordIds({
-    objectNameSingular,
-    recordIds,
-  }: {
-    objectNameSingular: string;
-    recordIds: string[];
-  }): Promise<string[]> {
-    if (recordIds.length === 0) {
-      return [];
-    }
-
-    const repository =
-      this.workspaceOrmManager.getRepository<RelationWalkRecord>(
-        objectNameSingular,
-      );
-
-    if (!(await repository.canReadSomeRecords())) {
-      return [];
-    }
-
-    const records = await repository.find({
-      where: { id: In(recordIds) },
-      select: { id: true },
-    });
-
-    return records.map((record) => record.id);
-  }
-
-  private async canReadJoinColumn({
-    repository,
-    joinColumnName,
-  }: {
-    repository: WorkspaceRepository<RelationWalkRecord>;
-    joinColumnName: string;
-  }): Promise<boolean> {
-    if (!(await repository.canReadSomeRecords())) {
-      return false;
-    }
-
-    const readableColumns = await repository.findReadableColumnsSelect();
-
-    return isDefined(readableColumns[joinColumnName]);
+    }, buildSystemAuthContext(workspaceId));
   }
 
   private async walkRelationPath({
@@ -154,18 +83,9 @@ export class RelatedPersonIdsService {
       }
 
       const repository =
-        this.workspaceOrmManager.getRepository<RelationWalkRecord>(
+        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<RelationWalkRecord>(
           hop.queryObjectNameSingular,
         );
-
-      if (
-        !(await this.canReadJoinColumn({
-          repository,
-          joinColumnName: hop.joinColumnName,
-        }))
-      ) {
-        return [];
-      }
 
       if (hop.direction === RelationType.MANY_TO_ONE) {
         const records = await repository.find({
@@ -173,19 +93,16 @@ export class RelatedPersonIdsService {
           select: [hop.joinColumnName],
         });
 
-        currentIds = await this.filterReadableRecordIds({
-          objectNameSingular: hop.targetObjectNameSingular,
-          recordIds: [
-            ...new Set(
-              records
-                .map((record) => record[hop.joinColumnName])
-                .filter(
-                  (value): value is string =>
-                    typeof value === 'string' && isDefined(value),
-                ),
-            ),
-          ],
-        });
+        currentIds = [
+          ...new Set(
+            records
+              .map((record) => record[hop.joinColumnName])
+              .filter(
+                (value): value is string =>
+                  typeof value === 'string' && isDefined(value),
+              ),
+          ),
+        ];
       } else {
         const records = await repository.find({
           where: {
