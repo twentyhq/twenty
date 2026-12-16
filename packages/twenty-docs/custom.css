@@ -234,6 +234,184 @@ kbd {
   border-radius: 0;
 }
 
+.app-guide-flow {
+  container-type: inline-size;
+  --step-width: min(68%, 100% - 6rem);
+  --loop: 1px solid var(--twenty-blue);
+  --gutter: var(--twenty-space-6);
+}
+
+.app-guide-flow ol {
+  padding-left: var(--gutter);
+  list-style: none;
+  counter-reset: guide-step;
+}
+
+.app-guide-flow li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--step-width) 1fr;
+  align-items: center;
+  padding-block: 12px;
+  counter-increment: guide-step;
+}
+
+#content .app-guide-flow a {
+  position: static;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: center;
+  column-gap: 14px;
+  align-self: stretch;
+  padding: 10px 14px;
+  color: var(--twenty-ink);
+  border: 1px solid var(--twenty-line-strong);
+  border-radius: var(--twenty-radius-2);
+  text-decoration: none;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#content .app-guide-flow a:is(:hover, :focus-visible) {
+  background: var(--twenty-wash);
+  border-color: var(--twenty-blue);
+  color: var(--twenty-blue);
+}
+
+.app-guide-flow a::before {
+  content: counter(guide-step, decimal-leading-zero);
+  grid-row: span 2;
+  align-self: center;
+  font: 500 14px var(--twenty-font-mono);
+  color: var(--twenty-blue);
+}
+
+.app-guide-flow a span {
+  font-size: 14px;
+  color: var(--twenty-ink-muted);
+}
+
+.app-guide-flow li + li::before {
+  content: '↓';
+  position: absolute;
+  top: -12px;
+  left: calc(var(--step-width) / 2);
+  font-size: 20px;
+  transform: translateX(-50%);
+  line-height: 24px;
+  color: var(--twenty-ink-muted);
+}
+
+/* The short loop links the paper walkthrough back to the brief. */
+.app-guide-flow li:first-child::before,
+.app-guide-flow li:nth-child(2) a::after {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  pointer-events: none;
+  width: var(--gutter);
+  height: 50%;
+  top: 50%;
+  border-top: var(--loop);
+  border-left: var(--loop);
+  border-radius: 10px 0 0;
+}
+
+.app-guide-flow li:nth-child(2) a::after {
+  top: 0;
+  transform: scaleY(-1);
+}
+
+/* The longer loop connects the test to the four decisions it can reopen. */
+.app-guide-flow li:nth-child(-n+5)::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 var(--step-width);
+  border-right: var(--loop);
+  background: linear-gradient(var(--twenty-blue), var(--twenty-blue)) center / 100% 1px no-repeat;
+}
+
+.app-guide-flow li:first-child::after,
+.app-guide-flow li:nth-child(5)::after {
+  top: 50%;
+  border-top: var(--loop);
+  border-radius: 0 10px 0 0;
+  background: none;
+}
+
+.app-guide-flow li:nth-child(5)::after {
+  top: 0;
+  bottom: 50%;
+  transform: scaleY(-1);
+}
+
+.app-guide-flow small {
+  justify-self: center;
+  z-index: 1;
+  margin-inline: 20px;
+  overflow-wrap: anywhere;
+  padding-inline: 6px;
+  background: var(--twenty-surface);
+  color: var(--twenty-ink-muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.app-guide-flow li:nth-child(5) small {
+  color: var(--twenty-ink);
+  font-weight: 500;
+}
+
+.app-guide-flow li:first-child a::after,
+.app-guide-flow li:nth-child(-n+4) small::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: calc(var(--step-width) + 3px);
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  border-left: var(--loop);
+  border-bottom: var(--loop);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.app-guide-flow li:first-child a::after {
+  left: -11px;
+  transform: translateY(-50%) rotate(-135deg);
+}
+
+@container (max-width: 520px) {
+  .app-guide-flow ol {
+    --gutter: var(--twenty-space-4);
+  }
+
+  #content .app-guide-flow a {
+    display: block;
+    padding: 8px;
+    font-size: 14px;
+  }
+
+  .app-guide-flow a::before {
+    margin-right: 6px;
+    font-size: 12px;
+  }
+
+  .app-guide-flow a span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+  }
+
+  .app-guide-flow small {
+    padding-inline: 3px;
+    margin-inline: 14px 9px;
+    font-size: 12px;
+  }
+}
+
 .page-layout-labels {
   display: grid;
   /* Column ratios follow the boundaries in the desktop screenshots. */

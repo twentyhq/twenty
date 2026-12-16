@@ -11,23 +11,26 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## From task to release {#from-request-to-release}
 
-| Step | Decision |
-| --- | --- |
-| 01 · [Understand the need](/developers/extend/apps/guides/designing-your-app) | What problem are you solving, and for whom? |
-| 02 · [Define the experience](/developers/extend/apps/guides/user-interface) | How will users get from their starting point to the result? |
-| 03 · [Build with Twenty](/developers/extend/apps/guides/design-patterns) | What does Twenty already support? What do you need to add? |
-| 04 · [Logic and performance](/developers/extend/apps/guides/logic-and-performance) | What needs to finish now? What can run in the background? |
-| 05 · [Test the experience](/developers/extend/apps/guides/review) | Can users do what they set out to do? |
-| 06 · [Final checklist](/developers/extend/apps/guides/checklist) | Is the app ready to share? |
+<div className="app-guide-flow not-prose">
+
+1. [Understand the need <span>What problem are you solving, and for whom?</span>](/developers/extend/apps/guides/designing-your-app) <small>Wrong goal</small>
+2. [Define the experience <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small>Missing step</small>
+3. [Build with Twenty <span>What can you reuse, and what’s missing?</span>](/developers/extend/apps/guides/design-patterns) <small>Can’t find the action</small>
+4. [Logic and performance <span>What can run in the background?</span>](/developers/extend/apps/guides/logic-and-performance) <small>Action fails</small>
+5. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small>What went wrong?</small>
+6. [Final checklist <span>Is the app ready to share?</span>](/developers/extend/apps/guides/checklist)
+
+</div>
 
 ## When the result feels wrong
 
-Find the first step where the experience differs from what the user
-expected. [Revisit the decision behind that step](/developers/extend/apps/guides/review#fix-problems-and-check-again),
-make a change and try the same task with the user again.
+**On paper (02).** [Walk through the task](/developers/extend/apps/guides/user-interface#walk-through-the-task)
+before writing code. If the user expects a different outcome, revisit
+the brief in 01. If a step is missing, revise the sequence in 02.
 
-You can [walk through the task on paper](/developers/extend/apps/guides/user-interface#walk-through-the-task)
-before writing code.
+**In Twenty (05).** Find the first point where the user hesitates or
+gets an unexpected result. [Follow the arrow back to the relevant step](/developers/extend/apps/guides/review#fix-problems-and-check-again)
+and make a change. Repeat the same test with the user.
 
 [See all six steps in a worked example](/developers/extend/apps/guides/workshop-check-in)
 
