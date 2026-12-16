@@ -22,6 +22,19 @@ export class NavigationMenuItemAccessService {
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
+  canUserReadNavigationMenuItem({
+    userWorkspaceId,
+    existingUserWorkspaceId,
+  }: {
+    userWorkspaceId: string | undefined;
+    existingUserWorkspaceId: string | null;
+  }): boolean {
+    return (
+      !isDefined(existingUserWorkspaceId) ||
+      existingUserWorkspaceId === userWorkspaceId
+    );
+  }
+
   async canUserCreateNavigationMenuItem({
     userWorkspaceId,
     inputUserWorkspaceId,

@@ -76,19 +76,17 @@ export class NavigationMenuItemService {
           return false;
         }
 
-        const itemIsUserScoped = isDefined(item.userWorkspaceId);
+        const itemScope = isDefined(item.userWorkspaceId)
+          ? 'user'
+          : 'workspace';
 
-        // Default scope returns workspace items + the caller's own user items.
-        if (scope === 'all') {
-          return !itemIsUserScoped || item.userWorkspaceId === userWorkspaceId;
-        }
-
-        if (scope === 'workspace') {
-          return !itemIsUserScoped;
-        }
-
-        // scope === 'user'
-        return itemIsUserScoped && item.userWorkspaceId === userWorkspaceId;
+        return (
+          (scope === 'all' || scope === itemScope) &&
+          this.navigationMenuItemAccessService.canUserReadNavigationMenuItem({
+            userWorkspaceId,
+            existingUserWorkspaceId: item.userWorkspaceId,
+          })
+        );
       })
       .filter((item) => !isDefined(parentId) || item.parentId === parentId)
       .filter((item) => !isDefined(type) || item.type === type)
@@ -102,9 +100,11 @@ export class NavigationMenuItemService {
   async findById({
     id,
     workspaceId,
+    userWorkspaceId,
   }: {
     id: string;
     workspaceId: string;
+    userWorkspaceId?: string;
   }): Promise<NavigationMenuItemDTO | null> {
     const { flatNavigationMenuItemMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -119,7 +119,13 @@ export class NavigationMenuItemService {
       flatEntityMaps: flatNavigationMenuItemMaps,
     });
 
-    if (!isDefined(flatNavigationMenuItem)) {
+    if (
+      !isDefined(flatNavigationMenuItem) ||
+      !this.navigationMenuItemAccessService.canUserReadNavigationMenuItem({
+        userWorkspaceId,
+        existingUserWorkspaceId: flatNavigationMenuItem.userWorkspaceId,
+      })
+    ) {
       return null;
     }
 
@@ -128,14 +134,12 @@ export class NavigationMenuItemService {
     );
   }
 
-  async findByIdOrThrow({
-    id,
-    workspaceId,
-  }: {
+  async findByIdOrThrow(args: {
     id: string;
     workspaceId: string;
+    userWorkspaceId?: string;
   }): Promise<NavigationMenuItemDTO> {
-    const navigationMenuItem = await this.findById({ id, workspaceId });
+    const navigationMenuItem = await this.findById(args);
 
     if (!isDefined(navigationMenuItem)) {
       throw new NavigationMenuItemException(
