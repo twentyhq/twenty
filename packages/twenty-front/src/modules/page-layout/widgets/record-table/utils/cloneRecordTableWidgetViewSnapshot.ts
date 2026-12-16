@@ -1,6 +1,6 @@
 import { type RecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/types/RecordTableWidgetViewSnapshot';
 import { isDefined } from 'twenty-shared/utils';
-import { v4, v7 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const cloneRecordTableWidgetViewSnapshot = (
   sourceSnapshot: RecordTableWidgetViewSnapshot,
@@ -21,7 +21,7 @@ export const cloneRecordTableWidgetViewSnapshot = (
     },
     viewFields: sourceSnapshot.viewFields.map((viewField) => ({
       ...viewField,
-      id: v4(),
+      id: v7(),
       viewId: newViewId,
     })),
     viewFilterGroups: sourceSnapshot.viewFilterGroups.map((filterGroup) => ({
@@ -49,7 +49,7 @@ export const cloneRecordTableWidgetViewSnapshot = (
     })),
     viewGroups: sourceSnapshot.viewGroups.map((viewGroup) => ({
       ...viewGroup,
-      id: v4(),
+      id: v7(),
       viewId: newViewId,
     })),
   };

@@ -26,7 +26,6 @@ import {
 
 jest.mock('uuid', () => ({
   ...jest.requireActual('uuid'),
-  v4: jest.fn(() => 'new-view-field-id'),
   v7: jest.fn(),
 }));
 
@@ -169,7 +168,8 @@ describe('useDuplicatePageLayoutTab', () => {
     uuidModule.v7
       .mockReturnValueOnce('new-tab-id')
       .mockReturnValueOnce('new-widget-id')
-      .mockReturnValueOnce('new-view-id');
+      .mockReturnValueOnce('new-view-id')
+      .mockReturnValueOnce('new-view-field-id');
 
     const store = createStore();
     const recordTableWidget = makeRecordTableWidget();
@@ -232,7 +232,8 @@ describe('useDuplicatePageLayoutTab', () => {
     uuidModule.v7
       .mockReturnValueOnce('new-tab-id')
       .mockReturnValueOnce('new-widget-id')
-      .mockReturnValueOnce('new-view-id');
+      .mockReturnValueOnce('new-view-id')
+      .mockReturnValueOnce('new-view-field-id');
 
     const store = createStore();
     const recordTableWidget = makeRecordTableWidget();
