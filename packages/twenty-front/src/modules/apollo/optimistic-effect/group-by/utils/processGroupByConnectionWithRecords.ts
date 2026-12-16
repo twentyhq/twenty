@@ -74,7 +74,7 @@ export const processGroupByConnectionWithRecords = ({
       continue;
     }
 
-    const recordIndexInEdges = cachedEdges.findIndex(
+    const recordIndexInEdges = nextEdges.findIndex(
       (cachedEdge) => readField('id', cachedEdge.node) === record.id,
     );
     const recordExistsInEdges = recordIndexInEdges !== -1;
