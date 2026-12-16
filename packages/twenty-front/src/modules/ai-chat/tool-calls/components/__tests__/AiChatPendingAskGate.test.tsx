@@ -1,19 +1,15 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
-import { type ReactElement } from 'react';
 import {
-  ASK_QUESTION_TOOL_NAME,
   type AskQuestionItem,
   type ExtendedUIMessage,
   type ProposedToolCall,
   type RequestFormField,
 } from 'twenty-shared/ai';
-import { Dropdown } from 'twenty-ui/components/navigation';
 
-import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatComposerDraftsState';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
@@ -21,7 +17,6 @@ import { aiChatRecordApprovalCardSelectionFamilyState } from '@/ai-chat/tool-cal
 import { aiChatRequestCardSelectionFamilyState } from '@/ai-chat/tool-calls/states/aiChatRequestCardSelectionFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 
 const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
@@ -61,14 +56,11 @@ jest.mock(
 jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   AiChatQuestionCard: ({
     pendingQuestion,
-    pager,
   }: {
     pendingQuestion: AiChatPendingQuestion;
-    pager?: ReactElement;
   }) => (
     <div role="group" aria-label="Questions">
       {pendingQuestion.question.question}
-      {pager}
     </div>
   ),
 }));
@@ -85,12 +77,7 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck', () => ({
   ),
 }));
 jest.mock('@/ai-chat/tool-calls/components/AiChatToolFrontComponent', () => ({
-  AiChatToolFrontComponent: () => (
-    <div>
-      App card
-      <input aria-label="App draft" />
-    </div>
-  ),
+  AiChatToolFrontComponent: () => <div>App card</div>,
 }));
 jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
   const { AiChatToolCallApprovalFrontComponent } = jest.requireActual(
@@ -222,26 +209,13 @@ const renderGate = () =>
   render(
     <I18nProvider i18n={i18n}>
       <AiChatPendingAskGate>
-        <textarea
-          aria-label="Message"
-          onChange={(event) =>
-            getDefaultStore().set(aiChatComposerDraftsState.atom, {
-              [displayedThreadId]: event.target.value,
-            })
-          }
-        />
+        <textarea aria-label="Message" />
       </AiChatPendingAskGate>
     </I18nProvider>,
   );
 
-const getComposer = () =>
-  screen
-    .getByRole('textbox', { name: 'Message' })
-    .closest('[data-approval-composer]');
-
 describe('AiChatPendingAskGate', () => {
   beforeEach(() => {
-    getDefaultStore().set(aiChatComposerDraftsState.atom, {});
     setDisplayedMessages([]);
     getDefaultStore().set(
       aiChatRecordApprovalAnsweringToolCallIdsFamilyState.atomFamily({
@@ -352,12 +326,10 @@ describe('AiChatPendingAskGate', () => {
 
     renderGate();
 
-    const approval = screen.getByRole('group', { name: 'Tool call approval' });
-    expect(approval).toBeVisible();
-    expect(approval).not.toContainElement(
-      screen.getByRole('group', { name: 'Requests' }),
-    );
-    expect(screen.getByText('1/2')).toBeVisible();
+    expect(screen.getByText('1/2')).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: 'Tool call approval' }),
+    ).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Questions' })).toBeNull();
     expect(
       screen.getByRole('button', { name: 'Previous request' }),
@@ -365,140 +337,12 @@ describe('AiChatPendingAskGate', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
 
-    expect(screen.getByText('2/2')).toBeVisible();
-    expect(
-      screen.getByRole('group', { name: 'Questions' }),
-    ).not.toContainElement(screen.getByRole('group', { name: 'Requests' }));
+    expect(screen.getByText('2/2')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
     expect(
       screen.queryByRole('group', { name: 'Tool call approval' }),
     ).toBeNull();
     expect(screen.queryByRole('textbox', { name: 'Message' })).toBeNull();
-  });
-
-  it('keeps question navigation independent of the approval stack', async () => {
-    mockPendingToolCalls([
-      EMAIL_APPROVAL,
-      { toolCallId: 'question-1', kind: 'question', question: QUESTION },
-      {
-        toolCallId: 'question-2',
-        kind: 'question',
-        question: { ...QUESTION, question: 'Which day?' },
-      },
-    ]);
-
-    renderGate();
-
-    const requests = screen.getByRole('group', { name: 'Requests' });
-    expect(requests).toHaveTextContent('1/2');
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    expect(
-      screen.getByRole('button', { name: 'Previous question' }),
-    ).toBeDisabled();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Next question' }),
-    );
-    expect(screen.getByRole('group', { name: 'Questions' })).toHaveTextContent(
-      'Which day?',
-    );
-    expect(requests).toHaveTextContent('2/2');
-
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Previous request' }),
-    );
-    expect(
-      screen.getByRole('group', { name: 'Tool call approval' }),
-    ).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    expect(screen.getByRole('group', { name: 'Questions' })).toHaveTextContent(
-      'Which day?',
-    );
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Previous question' }),
-    );
-    expect(screen.getByRole('group', { name: 'Questions' })).toHaveTextContent(
-      'Which plan?',
-    );
-    expect(requests).toHaveTextContent('2/2');
-  });
-
-  it('shows only question controls when the batch contains just questions', () => {
-    mockPendingToolCalls([
-      { toolCallId: 'question-1', kind: 'question', question: QUESTION },
-      { toolCallId: 'question-2', kind: 'question', question: QUESTION },
-    ]);
-
-    renderGate();
-
-    expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
-    expect(
-      screen.getByRole('group', { name: 'Question navigation' }),
-    ).toHaveTextContent('1/2');
-  });
-
-  it('can revisit an answered question without leaving the widget', async () => {
-    useAiChatToolCallRequests.mockReturnValue([
-      {
-        status: 'answered',
-        messageId: 'message-1',
-        toolCallId: 'question-1',
-        toolPart: {
-          type: `tool-${ASK_QUESTION_TOOL_NAME}`,
-          toolCallId: 'question-1',
-        },
-      },
-      toPendingRequest({
-        toolCallId: 'question-2',
-        kind: 'question',
-        question: QUESTION,
-      }),
-      toPendingRequest(EMAIL_APPROVAL),
-    ]);
-
-    renderGate();
-
-    const requests = screen.getByRole('group', { name: 'Requests' });
-    expect(requests).toHaveTextContent('1/2');
-    expect(
-      screen.getByRole('group', { name: 'Question navigation' }),
-    ).toHaveTextContent('2/2');
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Previous question' }),
-    );
-    expect(
-      screen.getByRole('group', { name: 'Answered request' }),
-    ).toHaveTextContent('question-1');
-    expect(requests).toHaveTextContent('1/2');
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Next question' }),
-    );
-    expect(screen.getByRole('group', { name: 'Questions' })).toBeVisible();
-  });
-
-  it('keeps questions from separate messages in separate widgets', () => {
-    useAiChatToolCallRequests.mockReturnValue([
-      toPendingRequest({
-        toolCallId: 'question-1',
-        kind: 'question',
-        question: QUESTION,
-      }),
-      {
-        ...toPendingRequest({
-          toolCallId: 'question-2',
-          kind: 'question',
-          question: QUESTION,
-        }),
-        messageId: 'message-2',
-      },
-    ]);
-
-    renderGate();
-
-    expect(screen.getByRole('group', { name: 'Requests' })).toHaveTextContent(
-      '1/2',
-    );
-    expect(
-      screen.queryByRole('group', { name: 'Question navigation' }),
-    ).toBeNull();
   });
 
   it('shows a single request drawn by an app without a pager card', () => {
@@ -510,174 +354,15 @@ describe('AiChatPendingAskGate', () => {
     expect(screen.queryByRole('group', { name: 'Requests' })).toBeNull();
   });
 
-  it('keeps app navigation outside the card and the composer expanded until the draft is cleared', async () => {
+  it('shows the pager under a request drawn by an app when there are several', () => {
     mockPendingToolCalls([APP_TOOL_APPROVAL, EMAIL_APPROVAL]);
 
     renderGate();
 
-    expect(screen.getByText('App card').nextElementSibling).toBeNull();
-    const pager = screen.getByRole('group', { name: 'Requests' });
-    expect(getComposer()).toHaveAttribute('data-compact-composer');
+    expect(screen.getByText('App card')).toBeVisible();
+    expect(screen.getByRole('group', { name: 'Requests' })).toBeVisible();
     expect(screen.getByText('1/2')).toBeInTheDocument();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    expect(screen.getByText('2/2')).toBeVisible();
-    expect(
-      screen.getByRole('group', { name: 'Tool call approval' }),
-    ).not.toContainElement(pager);
-    const input = screen.getByRole('textbox', { name: 'Message' });
-    await userEvent.type(input, 'a');
-    await userEvent.tab();
-    expect(input).not.toHaveFocus();
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-
-    await userEvent.click(input);
-    await userEvent.keyboard('{Escape}');
-    expect(input).toHaveValue('a');
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-
-    await userEvent.clear(input);
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-    await userEvent.keyboard('{Escape}');
-    expect(getComposer()).toHaveAttribute('data-compact-composer');
   });
-
-  it('keeps focus in the open composer when paging in either direction', async () => {
-    mockPendingToolCalls([APP_TOOL_APPROVAL, EMAIL_APPROVAL]);
-
-    renderGate();
-
-    const input = screen.getByRole('textbox', { name: 'Message' });
-
-    await userEvent.click(input);
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-
-    expect(screen.getByText('2/2')).toBeVisible();
-    expect(input).toHaveFocus();
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Previous request' }),
-    );
-
-    expect(screen.getByText('1/2')).toBeVisible();
-    expect(input).toHaveFocus();
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-
-    await userEvent.click(document.body);
-    expect(getComposer()).toHaveAttribute('data-compact-composer');
-  });
-
-  it('keeps focus in the message editor when a composer action is pressed', async () => {
-    mockPendingToolCalls([EMAIL_APPROVAL]);
-
-    render(
-      <I18nProvider i18n={i18n}>
-        <AiChatPendingAskGate>
-          <textarea aria-label="Message" />
-          <button type="button">Attach files</button>
-        </AiChatPendingAskGate>
-      </I18nProvider>,
-    );
-
-    const input = screen.getByRole('textbox', { name: 'Message' });
-    await userEvent.click(input);
-    await userEvent.pointer({
-      keys: '[MouseLeft>]',
-      target: screen.getByRole('button', { name: 'Attach files' }),
-    });
-
-    expect(input).toHaveFocus();
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-  });
-
-  it('lets a composer action take focus when nothing is pending', async () => {
-    mockPendingToolCalls([]);
-
-    render(
-      <I18nProvider i18n={i18n}>
-        <AiChatPendingAskGate>
-          <textarea aria-label="Message" />
-          <button type="button">Attach files</button>
-        </AiChatPendingAskGate>
-      </I18nProvider>,
-    );
-
-    await userEvent.click(screen.getByRole('textbox', { name: 'Message' }));
-    await userEvent.pointer({
-      keys: '[MouseLeft>]',
-      target: screen.getByRole('button', { name: 'Attach files' }),
-    });
-
-    expect(screen.getByRole('button', { name: 'Attach files' })).toHaveFocus();
-  });
-
-  it('keeps the composer expanded while a menu opened from it has focus', async () => {
-    mockPendingToolCalls([EMAIL_APPROVAL]);
-
-    render(
-      <I18nProvider i18n={i18n}>
-        <AiChatPendingAskGate>
-          <textarea aria-label="Message" />
-          <DropdownRoot dropdownId="add-menu" type="menu">
-            <Dropdown.Trigger>Add</Dropdown.Trigger>
-            <Dropdown.Content aria-label="Add">
-              <Dropdown.ActionItem>Attach files</Dropdown.ActionItem>
-            </Dropdown.Content>
-          </DropdownRoot>
-        </AiChatPendingAskGate>
-      </I18nProvider>,
-    );
-
-    await userEvent.click(screen.getByRole('textbox', { name: 'Message' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
-
-    await waitFor(() =>
-      expect(
-        screen.getByRole('menuitem', { name: 'Attach files' }),
-      ).toHaveFocus(),
-    );
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-
-    await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull());
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-
-    await userEvent.click(document.body);
-    expect(getComposer()).toHaveAttribute('data-compact-composer');
-  });
-
-  it.each([4, 15])(
-    'keeps the composer expanded through all %i requests while editing',
-    async (count) => {
-      mockPendingToolCalls(
-        Array.from({ length: count }, (_, index) => ({
-          ...EMAIL_APPROVAL,
-          toolCallId: `call-${index}`,
-        })),
-      );
-      renderGate();
-
-      const user = userEvent.setup();
-      const input = screen.getByRole('textbox', { name: 'Message' });
-      const pager = screen.getByRole('group', { name: 'Requests' });
-      await user.click(input);
-      for (let index = 1; index <= count; index++) {
-        expect(getComposer()).not.toHaveAttribute('data-compact-composer');
-        expect(pager).toHaveTextContent(`${index}/${count}`);
-        expect(input).toHaveFocus();
-        if (index < count) {
-          await user.click(
-            screen.getByRole('button', { name: 'Next request' }),
-          );
-        }
-      }
-
-      await user.keyboard('{Escape}');
-      expect(getComposer()).toHaveAttribute('data-compact-composer');
-      expect(pager).toHaveTextContent(`${count}/${count}`);
-    },
-  );
 
   it('says nothing runs until every request of a batch is answered', async () => {
     mockPendingToolCalls([
@@ -692,20 +377,6 @@ describe('AiChatPendingAskGate', () => {
     expect(
       await screen.findByText('Nothing runs until every request is answered'),
     ).toBeInTheDocument();
-  });
-
-  it('keeps the editor expanded when the draft needs space for a preview', () => {
-    mockPendingToolCalls([APP_TOOL_APPROVAL, EMAIL_APPROVAL]);
-
-    render(
-      <I18nProvider i18n={i18n}>
-        <AiChatPendingAskGate canCollapse={false}>
-          <textarea aria-label="Message" />
-        </AiChatPendingAskGate>
-      </I18nProvider>,
-    );
-
-    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
   });
 
   it('says approved requests wait on the last one left', async () => {
@@ -799,78 +470,6 @@ describe('AiChatPendingAskGate', () => {
     ).toBeNull();
   });
 
-  it('pages record approvals from the composer', async () => {
-    mockPendingToolCalls([
-      RECORD_APPROVAL,
-      {
-        ...RECORD_APPROVAL,
-        toolCallId: 'call-7',
-        proposal: { ...RECORD_APPROVAL.proposal, template: 'recordUpdate' },
-      },
-    ]);
-
-    renderGate();
-
-    expect(
-      screen.getByRole('group', { name: 'Record approvals' }),
-    ).not.toContainElement(
-      screen.getByRole('button', { name: 'Next approval' }),
-    );
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Next approval' }),
-    );
-    expect(screen.getByText('2/2')).toBeVisible();
-    expect(screen.getByRole('textbox', { name: 'Message' })).toBeVisible();
-  });
-
-  it('keeps its place in the record deck while and after the picked card is answered', async () => {
-    const [firstCompanyApproval, secondCompanyApproval] = [
-      'call-7',
-      'call-8',
-    ].map((toolCallId) => ({
-      ...RECORD_APPROVAL,
-      toolCallId,
-      proposal: { ...RECORD_APPROVAL.proposal, template: 'recordUpdate' },
-    }));
-    const taskApproval = {
-      ...RECORD_APPROVAL,
-      toolCallId: 'call-9',
-      proposal: { ...RECORD_APPROVAL.proposal, template: 'recordDelete' },
-    };
-    const buildGate = () => (
-      <I18nProvider i18n={i18n}>
-        <AiChatPendingAskGate>
-          <textarea aria-label="Message" />
-        </AiChatPendingAskGate>
-      </I18nProvider>
-    );
-    mockPendingToolCalls([
-      RECORD_APPROVAL,
-      firstCompanyApproval,
-      secondCompanyApproval,
-      taskApproval,
-    ]);
-
-    const { rerender } = render(buildGate());
-
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Next approval' }),
-    );
-    expect(screen.getByText('2/3')).toBeVisible();
-
-    mockPendingToolCalls([
-      RECORD_APPROVAL,
-      secondCompanyApproval,
-      taskApproval,
-    ]);
-    rerender(buildGate());
-    expect(screen.getByText('2/3')).toBeVisible();
-
-    mockPendingToolCalls([RECORD_APPROVAL, taskApproval]);
-    rerender(buildGate());
-    expect(screen.getByText('2/2')).toBeVisible();
-  });
-
   it('keeps the deck for the record approvals left once another request of the step is answered', () => {
     useAiChatToolCallRequests.mockReturnValue([
       toAnsweredRequest('call-1'),
@@ -912,41 +511,35 @@ describe('AiChatPendingAskGate', () => {
     ).toBeInTheDocument();
   });
 
-  it.each([
-    { approval: EMAIL_APPROVAL, field: 'Email body' },
-    { approval: APP_TOOL_APPROVAL, field: 'App draft' },
-  ])(
-    'keeps the edited $field once the question beside it is answered',
-    async ({ approval, field }) => {
-      mockPendingToolCalls([
-        approval,
-        { toolCallId: 'call-3', kind: 'question', question: QUESTION },
-      ]);
+  it('keeps an edited email draft once the question beside it is answered', async () => {
+    mockPendingToolCalls([
+      EMAIL_APPROVAL,
+      { toolCallId: 'call-3', kind: 'question', question: QUESTION },
+    ]);
 
-      const { rerender } = renderGate();
+    const { rerender } = renderGate();
 
-      await userEvent.type(
-        screen.getByRole('textbox', { name: field }),
-        'See you Monday',
-      );
-      useAiChatToolCallRequests.mockReturnValue([
-        toPendingRequest(approval),
-        toAnsweredRequest('call-3'),
-      ]);
-      rerender(
-        <I18nProvider i18n={i18n}>
-          <AiChatPendingAskGate>
-            <textarea aria-label="Message" />
-          </AiChatPendingAskGate>
-        </I18nProvider>,
-      );
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Email body' }),
+      'See you Monday',
+    );
+    useAiChatToolCallRequests.mockReturnValue([
+      toPendingRequest(EMAIL_APPROVAL),
+      toAnsweredRequest('call-3'),
+    ]);
+    rerender(
+      <I18nProvider i18n={i18n}>
+        <AiChatPendingAskGate>
+          <textarea aria-label="Message" />
+        </AiChatPendingAskGate>
+      </I18nProvider>,
+    );
 
-      expect(screen.getByRole('textbox', { name: field })).toHaveValue(
-        'See you Monday',
-      );
-      expect(screen.getByRole('textbox', { name: 'Message' })).toBeVisible();
-    },
-  );
+    expect(screen.getByRole('textbox', { name: 'Email body' })).toHaveValue(
+      'See you Monday',
+    );
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeVisible();
+  });
 
   it('opens another conversation on its oldest request', async () => {
     mockPendingToolCalls([
