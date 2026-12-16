@@ -1,7 +1,10 @@
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { useMetadataErrorHandler } from '@/metadata-error-handler/hooks/useMetadataErrorHandler';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
+import { metadataStoreInFlightUpdatesFamilyState } from '@/metadata-store/states/metadataStoreInFlightUpdatesFamilyState';
+import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { t } from '@lingui/core/macro';
@@ -32,13 +35,16 @@ type PerformViewEntityApiPersistBatchOperationArgs<TInput, TResult> = {
     draftUtils: MetadataStoreDraftUtils,
   ) => void;
   operationType: CrudOperationType;
+  getInputItemId?: (input: TInput) => string;
 };
 
 export const usePerformViewEntityApiPersistOperation = (
   metadataName: AllMetadataName,
 ) => {
+  const store = useStore();
   const { addToDraft, updateInDraft, removeFromDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
+  const entityKey = mapAllMetadataNameToEntityKey(metadataName);
 
   const { handleMetadataError } = useMetadataErrorHandler();
   const { enqueueToast } = useToast();
@@ -103,6 +109,7 @@ export const usePerformViewEntityApiPersistOperation = (
       mutate,
       applyResultToDraft,
       operationType,
+      getInputItemId,
     }: PerformViewEntityApiPersistBatchOperationArgs<TInput, TResult>): Promise<
       MetadataRequestResult<TResult[]>
     > => {
@@ -113,14 +120,47 @@ export const usePerformViewEntityApiPersistOperation = (
         };
       }
 
+      const inFlightUpdatesAtom = isDefined(entityKey)
+        ? metadataStoreInFlightUpdatesFamilyState.atomFamily(entityKey)
+        : undefined;
+      const itemIds = isDefined(getInputItemId)
+        ? inputs.map(getInputItemId)
+        : undefined;
+      const requestedAt = Date.now();
+
+      if (isDefined(inFlightUpdatesAtom) && isDefined(itemIds)) {
+        store.set(inFlightUpdatesAtom, (inFlightUpdates) => ({
+          ...inFlightUpdates,
+          ...Object.fromEntries(itemIds.map((itemId) => [itemId, requestedAt])),
+        }));
+      }
+
       const settledMutations = await Promise.allSettled(inputs.map(mutate));
+
+      const latestInFlightUpdates =
+        isDefined(inFlightUpdatesAtom) && isDefined(itemIds)
+          ? store.get(inFlightUpdatesAtom)
+          : undefined;
 
       const fulfilledMutations = settledMutations.flatMap(
         (settledMutation, index) =>
-          settledMutation.status === 'fulfilled'
+          settledMutation.status === 'fulfilled' &&
+          (!isDefined(itemIds) ||
+            !isDefined(latestInFlightUpdates) ||
+            latestInFlightUpdates[itemIds[index]] === requestedAt)
             ? [{ input: inputs[index], result: settledMutation.value }]
             : [],
       );
+
+      if (isDefined(latestInFlightUpdates) && isDefined(inFlightUpdatesAtom)) {
+        store.set(inFlightUpdatesAtom, (inFlightUpdates) =>
+          Object.fromEntries(
+            Object.entries(inFlightUpdates).filter(
+              ([, itemRequestedAt]) => itemRequestedAt !== requestedAt,
+            ),
+          ),
+        );
+      }
 
       applyResultToDraft(fulfilledMutations, {
         addToDraft,
@@ -150,6 +190,8 @@ export const usePerformViewEntityApiPersistOperation = (
       };
     },
     [
+      store,
+      entityKey,
       addToDraft,
       updateInDraft,
       removeFromDraft,

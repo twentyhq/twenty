@@ -1,10 +1,8 @@
-import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { type FlatViewField } from '@/metadata-store/types/FlatViewField';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { usePerformViewEntityApiPersistOperation } from '@/views/hooks/internal/usePerformViewEntityApiPersistOperation';
-import { viewFieldUpdateRequestedAtState } from '@/views/states/viewFieldUpdateRequestedAtState';
 import { useMutation } from '@apollo/client/react';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -18,7 +16,6 @@ import {
 } from '~/generated-metadata/graphql';
 
 export const usePerformViewFieldApiPersist = () => {
-  const store = useStore();
   const [createManyViewFieldsMutation] = useMutation(
     CreateManyViewFieldsDocument,
   );
@@ -73,49 +70,24 @@ export const usePerformViewFieldApiPersist = () => {
       MetadataRequestResult<
         Awaited<ReturnType<typeof updateViewFieldMutation>>[]
       >
-    > => {
-      const requestedAt = Date.now();
-
-      store.set(viewFieldUpdateRequestedAtState.atom, (requestedAtById) => ({
-        ...requestedAtById,
-        ...Object.fromEntries(
-          updateViewFieldInputs.map(({ input }) => [input.id, requestedAt]),
-        ),
-      }));
-
-      const result = await performViewEntityApiPersistBatchOperation({
+    > =>
+      performViewEntityApiPersistBatchOperation({
         inputs: updateViewFieldInputs,
         mutate: (variables) => updateViewFieldMutation({ variables }),
-        applyResultToDraft: (fulfilledMutations, { updateInDraft }) => {
-          const requestedAtById = store.get(
-            viewFieldUpdateRequestedAtState.atom,
-          );
-
+        getInputItemId: ({ input }) => input.id,
+        applyResultToDraft: (fulfilledMutations, { updateInDraft }) =>
           updateInDraft(
             'viewFields',
             fulfilledMutations
               .map(({ result }) => result.data?.updateViewField)
               .filter(isDefined)
-              .filter(({ id }) => requestedAtById[id] === requestedAt)
               .map(
                 ({ __typename, ...viewField }) => viewField as FlatViewField,
               ),
-          );
-        },
-        operationType: CrudOperationType.UPDATE,
-      });
-
-      store.set(viewFieldUpdateRequestedAtState.atom, (requestedAtById) =>
-        Object.fromEntries(
-          Object.entries(requestedAtById).filter(
-            ([, latestRequestedAt]) => latestRequestedAt !== requestedAt,
           ),
-        ),
-      );
-
-      return result;
-    },
-    [store, updateViewFieldMutation, performViewEntityApiPersistBatchOperation],
+        operationType: CrudOperationType.UPDATE,
+      }),
+    [updateViewFieldMutation, performViewEntityApiPersistBatchOperation],
   );
 
   const performViewFieldApiDestroy = useCallback(
