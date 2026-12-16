@@ -17,7 +17,6 @@ import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewAp
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useOpenCreateViewDropdown } from '@/views/hooks/useOpenCreateViewDropown';
-import { type View } from '@/views/types/View';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewPickerOptionDropdown } from '@/views/view-picker/components/ViewPickerOptionDropdown';
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
@@ -134,32 +133,6 @@ export const ViewPickerListContent = () => {
     [performViewApiUpdate, unlistedViews],
   );
 
-  const renderDraggableViews = (views: View[]) =>
-    views.map((view, index) => {
-      const isDragDisabled = views.length === 1;
-
-      return (
-        <DraggableItem
-          key={view.id}
-          draggableId={view.id}
-          index={index}
-          isDragDisabled={isDragDisabled}
-          itemComponent={
-            <DragDropItemSortableHandle fill disabled={isDragDisabled}>
-              <ViewPickerOptionDropdown
-                view={view}
-                handleViewSelect={handleViewSelect}
-                isIndexView={view.key === 'INDEX'}
-                isLastView={isLastView}
-                onEdit={handleEditViewButtonClick}
-                isCurrentView={currentView?.id === view.id}
-              />
-            </DragDropItemSortableHandle>
-          }
-        />
-      );
-    });
-
   return (
     <LegacyDropdownContent>
       {workspaceViews.length > 0 && (
@@ -170,7 +143,33 @@ export const ViewPickerListContent = () => {
           <DropdownMenuItemsContainer hasMaxHeight>
             <DraggableList
               onDragEnd={handleWorkspaceDragEnd}
-              draggableItems={renderDraggableViews(workspaceViews)}
+              draggableItems={workspaceViews.map((view, index) => {
+                const isIndexView = view.key === 'INDEX';
+                const isCurrentView = currentView?.id === view.id;
+                return (
+                  <DraggableItem
+                    key={view.id}
+                    draggableId={view.id}
+                    index={index}
+                    isDragDisabled={workspaceViews.length === 1}
+                    itemComponent={
+                      <DragDropItemSortableHandle
+                        fill
+                        disabled={workspaceViews.length === 1}
+                      >
+                        <ViewPickerOptionDropdown
+                          view={view}
+                          handleViewSelect={handleViewSelect}
+                          isIndexView={isIndexView}
+                          isLastView={isLastView}
+                          onEdit={handleEditViewButtonClick}
+                          isCurrentView={isCurrentView}
+                        />
+                      </DragDropItemSortableHandle>
+                    }
+                  />
+                );
+              })}
             />
           </DropdownMenuItemsContainer>
         </>
@@ -184,7 +183,33 @@ export const ViewPickerListContent = () => {
           <DropdownMenuItemsContainer hasMaxHeight>
             <DraggableList
               onDragEnd={handleUnlistedDragEnd}
-              draggableItems={renderDraggableViews(unlistedViews)}
+              draggableItems={unlistedViews.map((view, index) => {
+                const isIndexView = view.key === 'INDEX';
+                const isCurrentView = currentView?.id === view.id;
+                return (
+                  <DraggableItem
+                    key={view.id}
+                    draggableId={view.id}
+                    index={index}
+                    isDragDisabled={unlistedViews.length === 1}
+                    itemComponent={
+                      <DragDropItemSortableHandle
+                        fill
+                        disabled={unlistedViews.length === 1}
+                      >
+                        <ViewPickerOptionDropdown
+                          view={view}
+                          handleViewSelect={handleViewSelect}
+                          isIndexView={isIndexView}
+                          isLastView={isLastView}
+                          onEdit={handleEditViewButtonClick}
+                          isCurrentView={isCurrentView}
+                        />
+                      </DragDropItemSortableHandle>
+                    }
+                  />
+                );
+              })}
             />
           </DropdownMenuItemsContainer>
         </>
