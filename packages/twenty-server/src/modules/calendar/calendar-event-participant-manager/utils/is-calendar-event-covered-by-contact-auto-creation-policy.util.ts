@@ -8,16 +8,13 @@ export const isCalendarEventCoveredByContactAutoCreationPolicy = ({
   channelHandles,
   contactAutoCreationPolicy,
 }: {
-  calendarEvent: Pick<FetchedCalendarEvent, 'organizerHandle' | 'participants'>;
+  calendarEvent: Pick<FetchedCalendarEvent, 'organizerHandle'>;
   channelHandles: string[];
   contactAutoCreationPolicy: CalendarChannelContactAutoCreationPolicy;
 }): boolean => {
-  const isChannelOrganizer =
-    channelHandles.includes(calendarEvent.organizerHandle) ||
-    calendarEvent.participants.some(
-      ({ handle, isOrganizer }) =>
-        isOrganizer && channelHandles.includes(handle),
-    );
+  const isChannelOrganizer = channelHandles.includes(
+    calendarEvent.organizerHandle,
+  );
 
   switch (contactAutoCreationPolicy) {
     case CalendarChannelContactAutoCreationPolicy.AS_PARTICIPANT_AND_ORGANIZER:
