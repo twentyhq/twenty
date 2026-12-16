@@ -101,6 +101,7 @@ export const EventFieldDiff = ({
             diffArtificialRecordStoreId={diffArtificialRecordStoreId}
             mainObjectMetadataItem={mainObjectMetadataItem}
             fieldMetadataItem={fieldMetadataItem}
+            diffValue={diffRecord}
           />
         </>
       )}

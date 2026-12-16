@@ -43,6 +43,7 @@ export const LogConsoleRecordChangeFieldValue = ({
         diffArtificialRecordStoreId={recordStoreId}
         mainObjectMetadataItem={objectMetadataItem}
         fieldMetadataItem={fieldMetadataItem}
+        diffValue={value}
       />
     </>
   );

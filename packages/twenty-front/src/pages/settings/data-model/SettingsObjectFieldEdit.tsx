@@ -6,6 +6,7 @@ import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilte
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { useGetRelationMetadata } from '@/object-metadata/hooks/useGetRelationMetadata';
 import { useUpdateOneFieldMetadataItem } from '@/object-metadata/hooks/useUpdateOneFieldMetadataItem';
+import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { getFieldMetadataItemInputKey } from '@/object-metadata/utils/getFieldMetadataItemInputKey';
 import { formatFieldMetadataItemInput } from '@/object-metadata/utils/formatFieldMetadataItemInput';
 import { isLabelIdentifierField } from '@/object-metadata/utils/isLabelIdentifierField';
@@ -24,6 +25,8 @@ import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-mod
 import { SettingsDataModelFieldRelationSection } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection';
 import { SettingsDataModelFieldPreviewBanner } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner';
 import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
+import { useCountRecordsWithSelectOptionValues } from '@/settings/data-model/fields/forms/select/hooks/useCountRecordsWithSelectOptionValues';
+import { getRemovedSelectOptions } from '@/settings/data-model/fields/forms/select/utils/getRemovedSelectOptions';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { hasFieldTypeSettings } from '@/settings/data-model/fields/forms/utils/hasFieldTypeSettings';
 import { settingsFieldFormSchema } from '@/settings/data-model/fields/forms/validation-schemas/settingsFieldFormSchema';
@@ -42,6 +45,7 @@ import { useValidationRulesReadingField } from '@/validation-rules/hooks/useVali
 import { getFieldDeletionConfirmationSubtitle } from '@/validation-rules/utils/getFieldDeletionConfirmationSubtitle';
 import { getFieldRemovalValidationRulesWarning } from '@/validation-rules/utils/getFieldRemovalValidationRulesWarning';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { plural } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import omit from 'lodash.omit';
@@ -53,7 +57,9 @@ import {
   getSettingsPath,
   isDefined,
   isEmptyObject,
+  isFieldMetadataSelectKind,
   isMorphRelationHead,
+  isNonEmptyArray,
   getFieldMetadataFormulaEvaluation,
   printFieldMetadataFormula,
 } from 'twenty-shared/utils';
@@ -70,6 +76,14 @@ import { getFieldMetadataItemInitialValues } from '@/settings/data-model/fields/
 
 const DELETE_FIELD_MODAL_ID = 'delete-field-confirmation-modal';
 const DEACTIVATE_FIELD_MODAL_ID = 'deactivate-field-confirmation-modal';
+const REMOVE_SELECT_OPTIONS_MODAL_ID =
+  'remove-select-options-confirmation-modal';
+
+type PendingSelectOptionsRemoval = {
+  formValues: SettingsDataModelFieldEditFormValues;
+  removedOptions: FieldMetadataItemOption[];
+  affectedRecordCount: number | undefined;
+};
 const StyledDangerButtons = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
@@ -127,6 +141,8 @@ export const SettingsObjectFieldEdit = () => {
     null,
   );
   const [isDeleting, setIsDeleting] = useState(false);
+  const [pendingSelectOptionsRemoval, setPendingSelectOptionsRemoval] =
+    useState<PendingSelectOptionsRemoval | null>(null);
 
   const fieldMetadataItem = objectMetadataItem?.fields.find(
     (fieldMetadataItem) =>
@@ -135,6 +151,7 @@ export const SettingsObjectFieldEdit = () => {
   );
 
   const deactivateFieldModalId = `${DEACTIVATE_FIELD_MODAL_ID}-${workspaceSurface.type}`;
+  const removeSelectOptionsModalId = `${REMOVE_SELECT_OPTIONS_MODAL_ID}-${workspaceSurface.type}`;
 
   const {
     validationRulesReadingField,
@@ -180,6 +197,8 @@ export const SettingsObjectFieldEdit = () => {
 
   const getRelationMetadata = useGetRelationMetadata();
   const { updateOneFieldMetadataItem } = useUpdateOneFieldMetadataItem();
+  const { countRecordsWithSelectOptionValues } =
+    useCountRecordsWithSelectOptionValues();
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
 
   const { settings, defaultValue } =
@@ -283,6 +302,19 @@ export const SettingsObjectFieldEdit = () => {
     fieldMetadataItem.name,
   );
 
+  const removedOptionLabels = (
+    pendingSelectOptionsRemoval?.removedOptions ?? []
+  )
+    .map((option) => option.label)
+    .join(', ');
+  const affectedRecordCount = pendingSelectOptionsRemoval?.affectedRecordCount;
+  const selectOptionsRemovalSubtitle = isDefined(affectedRecordCount)
+    ? plural(affectedRecordCount, {
+        one: `# record uses ${removedOptionLabels}. Its value will be cleared and this cannot be undone. Deactivate the option instead to keep the value.`,
+        other: `# records use ${removedOptionLabels}. Their value will be cleared and this cannot be undone. Deactivate the option instead to keep the values.`,
+      })
+    : t`Records using ${removedOptionLabels} will have their value cleared and this cannot be undone. Deactivate the option instead to keep the values.`;
+
   const handleSave = async (
     formValues: SettingsDataModelFieldEditFormValues,
   ) => {
@@ -290,6 +322,50 @@ export const SettingsObjectFieldEdit = () => {
       return;
     }
 
+    const removedOptions =
+      isFieldMetadataSelectKind(fieldMetadataItem.type) &&
+      'options' in formConfig.formState.dirtyFields
+        ? getRemovedSelectOptions({
+            initialOptions: fieldMetadataItem.options ?? [],
+            nextOptions: formValues.options ?? [],
+          })
+        : [];
+
+    if (!isNonEmptyArray(removedOptions)) {
+      await saveField(formValues);
+      return;
+    }
+
+    const affectedRecordCount = await countRecordsWithSelectOptionValues({
+      objectMetadataItem,
+      fieldMetadataItem,
+      optionValues: removedOptions.map((option) => option.value),
+    });
+
+    if (affectedRecordCount === 0) {
+      await saveField(formValues);
+      return;
+    }
+
+    setPendingSelectOptionsRemoval({
+      formValues,
+      removedOptions,
+      affectedRecordCount,
+    });
+    openDialog(removeSelectOptionsModalId);
+  };
+
+  const confirmSelectOptionsRemoval = async () => {
+    if (!isDefined(pendingSelectOptionsRemoval)) {
+      return;
+    }
+
+    await saveField(pendingSelectOptionsRemoval.formValues);
+  };
+
+  const saveField = async (
+    formValues: SettingsDataModelFieldEditFormValues,
+  ) => {
     const { dirtyFields } = formConfig.formState;
     setNewNameDuringSave(formValues.name);
 
@@ -617,6 +693,15 @@ export const SettingsObjectFieldEdit = () => {
           </SettingsPageContainer>
         </SettingsPageLayout>
       </FormProvider>
+      <ConfirmationDialog
+        dialogId={removeSelectOptionsModalId}
+        title={t`Remove ${removedOptionLabels}?`}
+        subtitle={selectOptionsRemovalSubtitle}
+        confirmButtonText={t`Remove and save`}
+        onConfirmClick={confirmSelectOptionsRemoval}
+        onClose={() => setPendingSelectOptionsRemoval(null)}
+        shouldWaitForConfirmBeforeClosing
+      />
       <ConfirmationDialog
         dialogId={deactivateFieldModalId}
         title={t`Deactivate ${fieldLabel} field?`}

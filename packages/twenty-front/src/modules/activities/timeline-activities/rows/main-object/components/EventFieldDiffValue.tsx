@@ -1,5 +1,7 @@
 import { styled } from '@linaria/react';
 
+import { getTimelineSelectOptionsWithRemovedValues } from '@/activities/timeline-activities/utils/getTimelineSelectOptionsWithRemovedValues';
+
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
@@ -11,6 +13,7 @@ type EventFieldDiffValueProps = {
   diffArtificialRecordStoreId: string;
   mainObjectMetadataItem: EnrichedObjectMetadataItem;
   fieldMetadataItem: FieldMetadataItem;
+  diffValue: unknown;
 };
 
 const StyledEventFieldDiffValue = styled.div`
@@ -26,6 +29,7 @@ export const EventFieldDiffValue = ({
   diffArtificialRecordStoreId,
   mainObjectMetadataItem,
   fieldMetadataItem,
+  diffValue,
 }: EventFieldDiffValueProps) => {
   return (
     <StyledEventFieldDiffValue>
@@ -46,7 +50,10 @@ export const EventFieldDiffValue = ({
               metadata: {
                 fieldName: fieldMetadataItem.name,
                 objectMetadataNameSingular: mainObjectMetadataItem.nameSingular,
-                options: fieldMetadataItem.options ?? [],
+                options: getTimelineSelectOptionsWithRemovedValues({
+                  options: fieldMetadataItem.options ?? [],
+                  diffValue,
+                }),
               },
               defaultValue: fieldMetadataItem.defaultValue,
             },
