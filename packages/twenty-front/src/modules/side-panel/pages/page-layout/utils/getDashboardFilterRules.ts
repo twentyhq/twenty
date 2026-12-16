@@ -1,31 +1,33 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterRules = ({
   filters,
   widgetId,
-  fieldMetadataItems,
+  fieldMetadataItemByIdMap,
 }: {
   filters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   widgetId: string;
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[];
-}) => {
-  const isActiveField = (fieldMetadataId: string) =>
-    fieldMetadataItems.some(
-      ({ id, isActive }) => id === fieldMetadataId && isActive,
-    );
-
-  return filters.flatMap(({ id, bindings }) => {
+  fieldMetadataItemByIdMap: Map<
+    string,
+    Pick<FieldMetadataItem, 'isActive' | 'relation'>
+  >;
+}) =>
+  filters.flatMap(({ id, bindings }) => {
     const binding = bindings.find(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,
     );
 
     if (
       !isDefined(binding) ||
-      !isActiveField(binding.fieldMetadataId) ||
-      (isDefined(binding.relationTargetFieldMetadataId) &&
-        !isActiveField(binding.relationTargetFieldMetadataId))
+      !isDefined(
+        getDashboardFilterBindingFilteredField({
+          bindingField: binding,
+          fieldMetadataItemByIdMap,
+        }),
+      )
     ) {
       return [];
     }
@@ -42,4 +44,3 @@ export const getDashboardFilterRules = ({
       },
     ];
   });
-};

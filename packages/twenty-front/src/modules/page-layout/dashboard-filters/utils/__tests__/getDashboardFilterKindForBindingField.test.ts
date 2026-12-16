@@ -47,6 +47,11 @@ const fieldMetadataItems = [
     isActive: true,
   },
   { id: 'company-tagline', type: FieldMetadataType.TEXT, isActive: true },
+  {
+    id: 'company-created-at',
+    type: FieldMetadataType.DATE_TIME,
+    isActive: true,
+  },
   { id: 'company-old-field', type: FieldMetadataType.TEXT, isActive: false },
   {
     id: 'people',
@@ -55,6 +60,10 @@ const fieldMetadataItems = [
     isActive: true,
   },
 ];
+
+const fieldMetadataItemByIdMap = new Map(
+  fieldMetadataItems.map((field) => [field.id, field]),
+);
 
 const isConnectable = (
   bindingField: Partial<
@@ -68,7 +77,7 @@ const isConnectable = (
         subFieldName: null,
         ...bindingField,
       },
-      fieldMetadataItems,
+      fieldMetadataItemByIdMap,
       workspaceMemberObjectMetadataId: 'workspace-member-object-id',
     }),
   );
@@ -89,7 +98,7 @@ describe('getDashboardFilterKindForBindingField', () => {
     expect(isConnectable({ fieldMetadataId: 'deleted-field' })).toBe(false);
   });
 
-  it('should reject a filter on a date reached through a relation or a sub field', () => {
+  it('should reject a hop from a non-relation field or a date sub field', () => {
     expect(
       isConnectable({
         fieldMetadataId: 'close-date',
@@ -137,7 +146,7 @@ describe('getDashboardFilterKindForBindingField', () => {
           relationTargetFieldMetadataId: 'company-account-owner',
           subFieldName: null,
         },
-        fieldMetadataItems,
+        fieldMetadataItemByIdMap,
         workspaceMemberObjectMetadataId: 'workspace-member-object-id',
       }),
     ).toEqual({
@@ -148,6 +157,12 @@ describe('getDashboardFilterKindForBindingField', () => {
       isConnectable({
         fieldMetadataId: 'company',
         relationTargetFieldMetadataId: 'company-tagline',
+      }),
+    ).toBe(true);
+    expect(
+      isConnectable({
+        fieldMetadataId: 'company',
+        relationTargetFieldMetadataId: 'company-created-at',
       }),
     ).toBe(true);
     expect(
@@ -172,7 +187,7 @@ describe('getDashboardFilterKindForBindingField', () => {
           relationTargetFieldMetadataId: null,
           subFieldName: 'workspaceMemberId',
         },
-        fieldMetadataItems,
+        fieldMetadataItemByIdMap,
         workspaceMemberObjectMetadataId: 'workspace-member-object-id',
       }),
     ).toEqual({

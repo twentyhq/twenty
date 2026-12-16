@@ -1,3 +1,4 @@
+import { RelationType } from '~/generated-metadata/graphql';
 import { getDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getDashboardFilterRules';
 
 const makeDateFilter = ({
@@ -22,11 +23,32 @@ const makeDateFilter = ({
   ),
 });
 
-const fieldMetadataItems = [
-  { id: 'close-date', isActive: true },
-  { id: 'created-at', isActive: true },
-  { id: 'archived-date', isActive: false },
-];
+const fieldMetadataItemByIdMap = new Map(
+  [
+    { id: 'close-date', isActive: true },
+    { id: 'created-at', isActive: true },
+    { id: 'archived-date', isActive: false },
+    {
+      id: 'company',
+      isActive: true,
+      relation: {
+        type: RelationType.MANY_TO_ONE,
+        sourceFieldMetadata: { id: 'company', name: 'company' },
+        targetFieldMetadata: { id: 'opportunities', name: 'opportunities' },
+        sourceObjectMetadata: {
+          id: 'opportunity-object-id',
+          nameSingular: 'opportunity',
+          namePlural: 'opportunities',
+        },
+        targetObjectMetadata: {
+          id: 'company-object-id',
+          nameSingular: 'company',
+          namePlural: 'companies',
+        },
+      },
+    },
+  ].map((field) => [field.id, field]),
+);
 
 describe('getDashboardFilterRules', () => {
   it('lists the date filters bound to the widget with the field each one filters', () => {
@@ -48,7 +70,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
-        fieldMetadataItems,
+        fieldMetadataItemByIdMap,
       }),
     ).toEqual([
       {
@@ -81,7 +103,7 @@ describe('getDashboardFilterRules', () => {
         bindings: [
           {
             widgetId: 'pipeline-chart',
-            fieldMetadataId: 'close-date',
+            fieldMetadataId: 'company',
             relationTargetFieldMetadataId: 'archived-date',
           },
         ],
@@ -92,7 +114,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
-        fieldMetadataItems,
+        fieldMetadataItemByIdMap,
       }),
     ).toEqual([]);
   });

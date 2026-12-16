@@ -1,5 +1,5 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
-import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { getDashboardFilterKindForBindingField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForBindingField';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -8,8 +8,8 @@ import { StandardObjectNameSingular } from 'twenty-shared/types';
 export const useDashboardFilterKindForBindingField = (
   bindingField: DashboardFilterBindingField,
 ) => {
-  const flattenedFieldMetadataItems = useAtomStateValue(
-    flattenedFieldMetadataItemsSelector,
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
   );
   const { objectMetadataItem: workspaceMemberObjectMetadataItem } =
     useObjectMetadataItem({
@@ -18,7 +18,7 @@ export const useDashboardFilterKindForBindingField = (
 
   return getDashboardFilterKindForBindingField({
     bindingField,
-    fieldMetadataItems: flattenedFieldMetadataItems,
+    fieldMetadataItemByIdMap,
     workspaceMemberObjectMetadataId: workspaceMemberObjectMetadataItem.id,
   });
 };

@@ -28,7 +28,9 @@ const buildRecordFilters = ({
         value,
       },
     ],
-    fieldMetadataItems,
+    fieldMetadataItemByIdMap: new Map(
+      fieldMetadataItems.map((field) => [field.id, field]),
+    ),
     timeZone: 'Asia/Kolkata',
   });
 

@@ -1,48 +1,30 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
+import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
 import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
-import {
-  PageLayoutFilterType,
-  RelationType,
-} from '~/generated-metadata/graphql';
+import { PageLayoutFilterType } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterKindForBindingField = ({
   bindingField,
-  fieldMetadataItems,
+  fieldMetadataItemByIdMap,
   workspaceMemberObjectMetadataId,
 }: {
   bindingField: DashboardFilterBindingField;
-  fieldMetadataItems: Pick<
-    FieldMetadataItem,
-    'id' | 'type' | 'relation' | 'isActive'
-  >[];
+  fieldMetadataItemByIdMap: Map<
+    string,
+    Pick<FieldMetadataItem, 'type' | 'relation' | 'isActive'>
+  >;
   workspaceMemberObjectMetadataId: string;
 }): DashboardFilterKind | undefined => {
-  const fieldMetadataItem = fieldMetadataItems.find(
-    ({ id }) => id === bindingField.fieldMetadataId,
-  );
+  const filteredFieldMetadataItem = getDashboardFilterBindingFilteredField({
+    bindingField,
+    fieldMetadataItemByIdMap,
+  });
 
-  if (!isDefined(fieldMetadataItem) || !fieldMetadataItem.isActive) {
-    return undefined;
-  }
-
-  const filteredFieldMetadataItem = !isDefined(
-    bindingField.relationTargetFieldMetadataId,
-  )
-    ? fieldMetadataItem
-    : fieldMetadataItem.relation?.type === RelationType.MANY_TO_ONE
-      ? fieldMetadataItems.find(
-          ({ id }) => id === bindingField.relationTargetFieldMetadataId,
-        )
-      : undefined;
-
-  if (
-    !isDefined(filteredFieldMetadataItem) ||
-    !filteredFieldMetadataItem.isActive
-  ) {
+  if (!isDefined(filteredFieldMetadataItem)) {
     return undefined;
   }
 

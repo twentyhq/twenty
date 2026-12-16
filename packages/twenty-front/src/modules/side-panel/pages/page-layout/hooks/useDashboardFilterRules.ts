@@ -1,4 +1,4 @@
-import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -18,8 +18,8 @@ export const useDashboardFilterRules = () => {
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
   );
-  const flattenedFieldMetadataItems = useAtomStateValue(
-    flattenedFieldMetadataItemsSelector,
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
   );
 
   if (!isDefined(pageLayoutEditingWidgetId)) {
@@ -31,7 +31,7 @@ export const useDashboardFilterRules = () => {
     rules: getDashboardFilterRules({
       filters,
       widgetId: pageLayoutEditingWidgetId,
-      fieldMetadataItems: flattenedFieldMetadataItems,
+      fieldMetadataItemByIdMap,
     }),
   };
 };

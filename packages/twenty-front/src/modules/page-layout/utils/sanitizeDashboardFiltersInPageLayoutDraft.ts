@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
@@ -15,7 +16,7 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
   persistedFilters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   fieldMetadataItemsByObjectMetadataId: Map<
     string,
-    Pick<FieldMetadataItem, 'id' | 'isActive'>[]
+    Pick<FieldMetadataItem, 'id' | 'isActive' | 'relation'>[]
   >;
 }): DraftPageLayout => {
   if (!isDefined(pageLayoutDraft.filters)) {
@@ -29,36 +30,33 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
       .map(({ id, objectMetadataId }) => [id, objectMetadataId]),
   );
 
-  const isActiveField = (
-    fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[],
-    fieldMetadataId: string,
-  ) =>
-    fieldMetadataItems.some(
-      ({ id, isActive }) => id === fieldMetadataId && isActive,
-    );
+  const fieldMetadataItemByIdMap = new Map(
+    [...fieldMetadataItemsByObjectMetadataId.values()]
+      .flat()
+      .map((fieldMetadataItem) => [fieldMetadataItem.id, fieldMetadataItem]),
+  );
 
-  const isBindingTargetAvailable = ({
-    pageLayoutWidgetId,
-    fieldMetadataId,
-    relationTargetFieldMetadataId,
-  }: Pick<
-    PageLayoutFilterBinding,
-    'pageLayoutWidgetId' | 'fieldMetadataId' | 'relationTargetFieldMetadataId'
-  >) => {
-    const objectMetadataId =
-      objectMetadataIdByActiveWidgetId.get(pageLayoutWidgetId);
+  const isBindingTargetAvailable = (
+    binding: Pick<
+      PageLayoutFilterBinding,
+      'pageLayoutWidgetId' | 'fieldMetadataId' | 'relationTargetFieldMetadataId'
+    >,
+  ) => {
+    const objectMetadataId = objectMetadataIdByActiveWidgetId.get(
+      binding.pageLayoutWidgetId,
+    );
 
     return (
       isDefined(objectMetadataId) &&
-      isActiveField(
-        fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? [],
-        fieldMetadataId,
+      (fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? []).some(
+        ({ id }) => id === binding.fieldMetadataId,
       ) &&
-      (!isDefined(relationTargetFieldMetadataId) ||
-        isActiveField(
-          [...fieldMetadataItemsByObjectMetadataId.values()].flat(),
-          relationTargetFieldMetadataId,
-        ))
+      isDefined(
+        getDashboardFilterBindingFilteredField({
+          bindingField: binding,
+          fieldMetadataItemByIdMap,
+        }),
+      )
     );
   };
 

@@ -5,6 +5,10 @@ import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/co
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
+import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
+import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
+import { isValidSubFieldName } from '@/settings/data-model/utils/isValidSubFieldName';
+import { isNonEmptyString } from '@sniptt/guards';
 import { getRecordFilterTypeAndLabelFromFieldMetadata } from '@/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata';
 import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
@@ -95,7 +99,15 @@ export const DashboardFilterRule = ({
   );
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
   const dropdownId = `dashboard-filter-rule-${widgetId}-${filterId}`;
-  const fieldLabel = fieldTypeAndLabel.label;
+  const fieldLabel =
+    isCompositeFieldType(fieldTypeAndLabel.type) &&
+    isNonEmptyString(bindingField.subFieldName) &&
+    isValidSubFieldName(bindingField.subFieldName)
+      ? `${fieldTypeAndLabel.label} / ${getCompositeSubFieldLabel(
+          fieldTypeAndLabel.type,
+          bindingField.subFieldName,
+        )}`
+      : fieldTypeAndLabel.label;
   const filterLabel = filter.label;
 
   return (
