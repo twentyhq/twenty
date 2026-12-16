@@ -80,7 +80,7 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
     await setupApplicationForSync({
       applicationUniversalIdentifier: TEST_APP_ID,
       name: 'View Groups Test Application',
-      description: 'App for testing view group takeover on sync',
+      description: 'App for testing view group conflicts on sync',
       sourcePath: 'view-groups-manifest-sync',
     });
 
@@ -93,7 +93,7 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
     });
   });
 
-  it('takes over the generated groups instead of duplicating them when deletions are turned off', async () => {
+  const groupViewByStage = async (): Promise<string> => {
     const objects = await findManyObjectMetadataWithIndexes({
       expectToFail: false,
     });
@@ -117,20 +117,48 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
       expectToFail: false,
     });
 
+    return viewId;
+  };
+
+  const manifestDeclaringGroups = buildManifest({
+    mainGroupByFieldMetadataUniversalIdentifier: STAGE_FIELD_ID,
+    groups: declaredGroups,
+  });
+
+  it('fails and leaves the view untouched when a declared value already has a group', async () => {
+    const viewId = await groupViewByStage();
     const generatedGroupValues = ['', ...STAGE_VALUES].sort();
 
     expect(await findGroupValues(viewId)).toEqual(generatedGroupValues);
 
     const { errors } = await syncApplication({
-      manifest: buildManifest({
-        mainGroupByFieldMetadataUniversalIdentifier: STAGE_FIELD_ID,
-        groups: declaredGroups,
-      }),
+      manifest: manifestDeclaringGroups,
+      inferDeletionFromMissingEntities: false,
+      expectToFail: true,
+    });
+
+    expect(JSON.stringify(errors)).toContain(
+      'is not available as it is already used by view group',
+    );
+    expect(await findGroupValues(viewId)).toEqual(generatedGroupValues);
+  }, 60000);
+
+  it('succeeds once the workspace removed the grouping', async () => {
+    const viewId = await groupViewByStage();
+
+    await updateOneView({
+      viewId,
+      input: { id: viewId, mainGroupByFieldMetadataId: null },
+      expectToFail: false,
+    });
+
+    const { errors } = await syncApplication({
+      manifest: manifestDeclaringGroups,
       inferDeletionFromMissingEntities: false,
       expectToFail: false,
     });
 
     expect(errors).toBeUndefined();
-    expect(await findGroupValues(viewId)).toEqual(generatedGroupValues);
+    expect(await findGroupValues(viewId)).toEqual([...STAGE_VALUES].sort());
   }, 60000);
 });

@@ -320,6 +320,53 @@ describe('update-one-field-metadata-view-groups-side-effect-v2', () => {
       expect(actualFieldValues).toEqual(expectedFieldValues);
     });
 
+    it('follows two options swapping their values', async () => {
+      const { fieldMetadataId, fieldOptions, viewId } =
+        await createObjectWithSelectFieldAndView(generateOptions(2));
+      const findGroupValueById = async () => {
+        const {
+          data: { getViewGroups },
+        } = await findViewGroups({
+          viewId,
+          gqlFields: 'id fieldValue',
+          expectToFail: false,
+        });
+
+        return Object.fromEntries(
+          getViewGroups.map(({ id, fieldValue }) => [id, fieldValue]),
+        );
+      };
+      const swappedValues: Record<string, string> = {
+        OPTION_0: 'OPTION_1',
+        OPTION_1: 'OPTION_0',
+      };
+      const groupValueByIdBeforeSwap = await findGroupValueById();
+
+      const { errors } = await updateOneFieldMetadata({
+        expectToFail: false,
+        input: {
+          idToUpdate: fieldMetadataId,
+          updatePayload: {
+            options: fieldOptions.map((option) => ({
+              ...option,
+              value: swappedValues[option.value],
+            })),
+          },
+        },
+        gqlFields: 'id options',
+      });
+
+      expect(errors).toBeUndefined();
+      expect(await findGroupValueById()).toEqual(
+        Object.fromEntries(
+          Object.entries(groupValueByIdBeforeSwap).map(([id, fieldValue]) => [
+            id,
+            swappedValues[fieldValue] ?? fieldValue,
+          ]),
+        ),
+      );
+    });
+
     it('removes the view group of a deactivated option, on new views too, and restores it on reactivation', async () => {
       const { objectMetadataId, fieldMetadataId, fieldOptions, viewId } =
         await createObjectWithSelectFieldAndView(generateOptions(3));
