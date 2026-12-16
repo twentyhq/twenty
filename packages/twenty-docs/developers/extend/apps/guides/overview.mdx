@@ -14,13 +14,17 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 <div className="app-guide-flow not-prose">
 
 1. [Understand the need <span>What problem are you solving, and for whom?</span>](/developers/extend/apps/guides/designing-your-app) <small>Wrong goal</small>
-2. [Define the experience <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small className="brief-return">User expects a different result</small> <small>Missing step</small>
+2. [Define the experience <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small className="return-label"><span>02 → 01</span> User expects a different result</small> <small>Missing step</small>
 3. [Build with Twenty <span>What can you reuse, and what’s missing?</span>](/developers/extend/apps/guides/design-patterns) <small>Can’t find the action</small>
 4. [Screens and actions <span>What do users see before and after an action?</span>](/developers/extend/apps/guides/logic-and-performance) <small>Action fails</small>
-5. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small>What went wrong?</small>
+5. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small className="return-label"><span>05 → 02</span> Next task</small> <small>What went wrong?</small>
 6. [Final checklist <span>Is the app ready to share?</span>](/developers/extend/apps/guides/checklist)
 
 </div>
+
+**After a successful test (05).** If this release includes another task,
+[return to 02 to map the next task](/developers/extend/apps/guides/user-interface#map-the-task).
+Once all planned tasks pass, run the [final checklist (06)](/developers/extend/apps/guides/checklist).
 
 ## When the result feels wrong
 

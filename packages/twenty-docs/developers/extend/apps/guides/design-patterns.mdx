@@ -12,8 +12,14 @@ affects permissions, existing data and plan requirements.
 
 ## Reuse what exists
 
-Check the available objects, views and commands.
-For an existing app, also check the source code.
+Suppose you want to find the contacts due for a follow-up today and
+create a task for each one. Where would you look in Twenty?
+
+1. **An [object](/user-guide/data-model/overview#objects) defines a type of record.** Open **People**. Each contact has a record. Their name and phone number are fields. Check whether the object already has a field for the follow-up date.
+2. **A [view](#record-index-and-views) determines which records and columns appear.** If you track follow-up dates, a **Due today** view could show just the names and phone numbers of contacts due for a follow-up today, without copying their records.
+3. **A [command](#commands) is an action a user can run.** Select a contact and open the command menu. Look for an action that creates a task linked to that contact.
+
+For an existing app, also check the source code. Then decide what to reuse.
 
 - **The feature already exists.** Reuse it and check that the people who need it have access.
 - **A filter or column is missing.** Check who uses the view before editing it. Create a separate view if others need to keep the original.

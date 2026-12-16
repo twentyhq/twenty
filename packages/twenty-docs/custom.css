@@ -237,6 +237,7 @@ kbd {
 .app-guide-flow {
   container-type: inline-size;
   --loop: 1px solid var(--twenty-blue);
+  --turn-offset: 0px;
 }
 
 .app-guide-flow ol {
@@ -304,27 +305,43 @@ kbd {
   color: var(--twenty-ink-muted);
 }
 
-/* The short loop links the paper walkthrough back to the brief. */
+/* Separate the outgoing and incoming paths on the left of step 02. */
+.app-guide-flow li:nth-child(2) {
+  --turn-offset: 12px;
+}
+
 .app-guide-flow li:first-child::before,
-.app-guide-flow li:nth-child(2) a::after {
+.app-guide-flow li:nth-child(2) a span::before,
+.app-guide-flow li:nth-child(2) a::after,
+.app-guide-flow li:nth-child(5) a::after {
   content: '';
   position: absolute;
   left: calc(-1 * var(--gutter));
   pointer-events: none;
   width: var(--gutter);
-  height: 50%;
-  top: 50%;
+  height: calc(50% - var(--turn-offset));
+  bottom: 0;
   border-top: var(--loop);
   border-left: var(--loop);
   border-radius: 10px 0 0;
 }
 
-.app-guide-flow li:nth-child(2) a::after {
+.app-guide-flow li:is(:nth-child(2), :nth-child(5)) a::after {
   top: 0;
+  bottom: auto;
   transform: scaleY(-1);
 }
 
-/* The longer loop connects the test to the four decisions it can reopen. */
+/* Connect step 05 to step 02 for the next task. */
+.app-guide-flow li:is(:nth-child(3), :nth-child(4)) a::after {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  inset-block: 0;
+  border-left: var(--loop);
+}
+
+/* On the right, the test can reopen any of the four decisions. */
 .app-guide-flow li:nth-child(-n+5)::after {
   content: '';
   position: absolute;
@@ -367,6 +384,7 @@ kbd {
 }
 
 .app-guide-flow li:first-child a::after,
+.app-guide-flow li:nth-child(2) a span::after,
 .app-guide-flow li:nth-child(-n+4) small:last-child::before {
   content: '';
   position: absolute;
@@ -380,19 +398,25 @@ kbd {
   transform: translateY(-50%) rotate(45deg);
 }
 
-.app-guide-flow li:first-child a::after {
+.app-guide-flow li:first-child a::after,
+.app-guide-flow li:nth-child(2) a span::after {
+  top: calc(50% + var(--turn-offset));
   left: -11px;
   transform: translateY(-50%) rotate(-135deg);
 }
 
-.app-guide-flow .brief-return {
+.app-guide-flow .return-label {
   position: absolute;
-  top: 50%;
+  top: calc(50% - var(--turn-offset));
   left: calc(12px - var(--gutter));
   width: calc(var(--gutter) - 24px);
   margin: 0;
   padding-inline: 3px;
   translate: 0 -50%;
+}
+
+.app-guide-flow .return-label span {
+  display: none;
 }
 
 @container (max-width: 520px) {
@@ -401,19 +425,26 @@ kbd {
     --step-width: min(68%, 100% - 6rem);
   }
 
-  .app-guide-flow li:nth-child(-n+2) {
+  .app-guide-flow li:is(:nth-child(-n+2), :nth-child(4), :nth-child(5)) {
     padding-block: 22px;
   }
 
-  .app-guide-flow li:nth-child(2)::before {
+  .app-guide-flow li:is(:nth-child(2), :nth-child(5))::before {
     left: calc(var(--step-width) - 14px);
   }
 
-  .app-guide-flow .brief-return {
+  .app-guide-flow .return-label {
     top: 0;
     left: -8px;
     width: calc(var(--step-width) - 24px);
     text-align: left;
+  }
+
+  .app-guide-flow .return-label span {
+    display: inline;
+    white-space: nowrap;
+    color: var(--twenty-blue);
+    font-weight: 500;
   }
 
   #content .app-guide-flow a {
