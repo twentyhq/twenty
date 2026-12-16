@@ -37047,6 +37047,11 @@ msgstr "Вы собираетесь изменить поддомен рабоч
 msgid "You’ve reached your AI usage limit."
 msgstr "Вы достигли лимита использования AI."
 
+#. js-lingui-id: tJWnYF
+#: src/modules/settings/profile/components/DeleteAccount.tsx
+msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+msgstr ""
+
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"

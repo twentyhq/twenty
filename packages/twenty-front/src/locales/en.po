@@ -37044,6 +37044,11 @@ msgstr "You're about to change your workspace subdomain. This action will log ou
 msgid "You’ve reached your AI usage limit."
 msgstr "You’ve reached your AI usage limit."
 
+#. js-lingui-id: tJWnYF
+#: src/modules/settings/profile/components/DeleteAccount.tsx
+msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+msgstr "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"

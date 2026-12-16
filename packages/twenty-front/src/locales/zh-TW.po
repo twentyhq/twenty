@@ -37047,6 +37047,11 @@ msgstr "您即將更改工作區子域名。此操作將會使所有用戶登出
 msgid "You’ve reached your AI usage limit."
 msgstr "您已達到 AI 使用限制。"
 
+#. js-lingui-id: tJWnYF
+#: src/modules/settings/profile/components/DeleteAccount.tsx
+msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+msgstr ""
+
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
