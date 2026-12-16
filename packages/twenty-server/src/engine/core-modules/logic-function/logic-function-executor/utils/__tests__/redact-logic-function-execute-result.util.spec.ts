@@ -104,4 +104,28 @@ describe('redactLogicFunctionExecuteResult', () => {
       stackTrace: ['[REDACTED]'],
     });
   });
+
+  it('caps each error cause after redacting it, so a secret at the cap is still redacted', () => {
+    const causeBeforeSecret = `Error: ${'x'.repeat(490)}`;
+    const { error } = redactLogicFunctionExecuteResult({
+      result: {
+        data: null,
+        duration: 12,
+        billedDurationMs: 12,
+        logs: '',
+        status: LogicFunctionExecutionStatus.ERROR,
+        error: {
+          errorType: 'TypeError',
+          errorMessage: `fetch failed; caused by ${causeBeforeSecret}${SECRET_VALUE}`,
+          stackTrace: [],
+        },
+      },
+      secretValues: [SECRET_VALUE],
+    });
+
+    expect(error?.errorMessage).toBe(
+      `fetch failed; caused by ${`${causeBeforeSecret}[REDACTED]`.slice(0, 500)}`,
+    );
+    expect(error?.errorMessage).not.toContain(SECRET_VALUE.slice(0, 3));
+  });
 });

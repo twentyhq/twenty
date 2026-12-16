@@ -39,7 +39,7 @@ export const buildSystemPromptSections = ({
   userContext,
   threadMembers = [],
   canMentionThreadMembers = false,
-  userWorkspaceId,
+  workspaceMemberId,
 }: BuildSystemPromptArguments): SystemPromptSections => {
   const workspaceInstructionsSection = buildWorkspaceInstructionsSection(
     workspaceInstructions ?? '',
@@ -110,7 +110,7 @@ export const buildSystemPromptSections = ({
       },
     {
       title: 'Participants',
-      content: CHAT_SYSTEM_PROMPTS.MULTIPLE_PARTICIPANTS(userWorkspaceId),
+      content: CHAT_SYSTEM_PROMPTS.MULTIPLE_PARTICIPANTS(workspaceMemberId),
     },
     threadMembers.length > 1 && {
       title: 'Thread Members',

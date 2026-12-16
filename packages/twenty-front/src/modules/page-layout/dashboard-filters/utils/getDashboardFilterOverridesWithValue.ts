@@ -1,3 +1,4 @@
+import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import { type PageLayoutFilterDefaultValue } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterOverridesWithValue = ({
@@ -6,11 +7,11 @@ export const getDashboardFilterOverridesWithValue = ({
   value,
   savedValue,
 }: {
-  overrides: Partial<Record<string, PageLayoutFilterDefaultValue>>;
+  overrides: DashboardFilterOverrides;
   filterId: string;
   value: PageLayoutFilterDefaultValue;
   savedValue: PageLayoutFilterDefaultValue | null | undefined;
-}): Partial<Record<string, PageLayoutFilterDefaultValue>> => {
+}): DashboardFilterOverrides => {
   const isSavedValue =
     value.operand === savedValue?.operand && value.value === savedValue.value;
 

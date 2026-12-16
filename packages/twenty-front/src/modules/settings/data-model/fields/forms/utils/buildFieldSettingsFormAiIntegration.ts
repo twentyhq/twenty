@@ -4,6 +4,7 @@ import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
+  type SettingsFormAiListItem,
   type SettingsFormAiValue,
 } from 'twenty-shared/ai';
 import { TAG_COLORS } from 'twenty-shared/constants';
@@ -425,7 +426,9 @@ export const buildFieldSettingsFormAiIntegration = ({
         ...(Array.isArray(update.options) &&
           isDefined(currentOptions) && {
             options: convertSettingsFormAiListToSelectOptions({
-              items: update.options,
+              items: update.options.filter(
+                (item): item is SettingsFormAiListItem => !isString(item),
+              ),
               currentOptions,
               nonRemovableOptionIds: referencedOptionIds,
               isDefaultOptionValue,
