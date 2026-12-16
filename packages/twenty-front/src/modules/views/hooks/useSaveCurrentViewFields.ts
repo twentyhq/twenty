@@ -156,13 +156,13 @@ export const useSaveCurrentViewFields = () => {
           },
         );
 
-      const { rollback } = optimisticUpdateInDraft(
-        'viewFields',
-        viewFieldsToUpdate.map(({ input }) => ({
+      const { commit, rollback } = optimisticUpdateInDraft({
+        key: 'viewFields',
+        items: viewFieldsToUpdate.map(({ input }) => ({
           id: input.id,
           ...input.update,
         })),
-      );
+      });
       applyChanges();
 
       const results = await Promise.all([
@@ -174,7 +174,9 @@ export const useSaveCurrentViewFields = () => {
         ({ status }) => status === 'successful',
       );
 
-      if (!isSuccessful) {
+      if (isSuccessful) {
+        commit();
+      } else {
         rollback();
       }
 
