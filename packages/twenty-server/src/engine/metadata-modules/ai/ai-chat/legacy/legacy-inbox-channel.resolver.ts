@@ -57,7 +57,7 @@ export class LegacyInboxChannelResolver {
   }
 
   @Query(() => LegacyInboxChannelThreadIdsDTO, {
-    deprecationReason: 'Use inboxChannelThreadIds instead.',
+    deprecationReason: 'Use inboxChannelConversationIds instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   agentChatChannelThreadIds(
@@ -80,7 +80,7 @@ export class LegacyInboxChannelResolver {
     @Args('first', { type: () => Int, nullable: true }) first: number | null,
     @Args('after', { type: () => String, nullable: true }) after: string | null,
   ): Promise<LegacyInboxChannelThreadIdsDTO> {
-    return this.inboxChannelResolver.inboxChannelThreadIds(
+    return this.inboxChannelResolver.inboxChannelConversationIds(
       channelId,
       status,
       assignment,
@@ -166,7 +166,7 @@ export class LegacyInboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use moveInboxThreadToChannel instead.',
+    deprecationReason: 'Use moveInboxConversationToChannel instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   moveAgentChatThreadToChannel(
@@ -174,14 +174,14 @@ export class LegacyInboxChannelResolver {
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
     channelId: string | null,
   ): Promise<boolean> {
-    return this.inboxChannelResolver.moveInboxThreadToChannel(
+    return this.inboxChannelResolver.moveInboxConversationToChannel(
       threadId,
       channelId,
     );
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateInboxThreadChannelState instead.',
+    deprecationReason: 'Use updateInboxConversationChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   updateAgentChatThreadChannelInboxState(
@@ -191,7 +191,7 @@ export class LegacyInboxChannelResolver {
     @Args('snoozedUntil', { type: () => Date, nullable: true })
     snoozedUntil: Date | null,
   ): Promise<boolean> {
-    return this.inboxChannelResolver.updateInboxThreadChannelState(
+    return this.inboxChannelResolver.updateInboxConversationChannelState(
       threadIds,
       action,
       snoozedUntil,

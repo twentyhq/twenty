@@ -33,7 +33,7 @@ export type AddAgentChatThreadParticipantsInput = {
   workspaceMemberIds: Array<Scalars['UUID']['input']>;
 };
 
-export type AddInboxThreadParticipantsInput = {
+export type AddInboxConversationParticipantsInput = {
   threadId: Scalars['UUID']['input'];
   workspaceMemberIds: Array<Scalars['UUID']['input']>;
 };
@@ -3382,6 +3382,25 @@ export type InboxChannelAttention = {
   level: InboxAttentionLevel;
 };
 
+export enum InboxChannelConversationFilter {
+  ANY = 'ANY',
+  MENTIONED = 'MENTIONED',
+  NEEDS_INPUT = 'NEEDS_INPUT'
+}
+
+export type InboxChannelConversationIds = {
+  __typename?: 'InboxChannelConversationIds';
+  endCursor?: Maybe<Scalars['String']['output']>;
+  hasNextPage: Scalars['Boolean']['output'];
+  threadIds: Array<Scalars['UUID']['output']>;
+};
+
+export enum InboxChannelConversationStatus {
+  DONE = 'DONE',
+  OPEN = 'OPEN',
+  SNOOZED = 'SNOOZED'
+}
+
 export type InboxChannelRole = {
   __typename?: 'InboxChannelRole';
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
@@ -3402,25 +3421,6 @@ export type InboxChannelSummary = {
   snoozedCount: Scalars['Int']['output'];
   unassignedCount: Scalars['Int']['output'];
 };
-
-export enum InboxChannelThreadFilter {
-  ANY = 'ANY',
-  MENTIONED = 'MENTIONED',
-  NEEDS_INPUT = 'NEEDS_INPUT'
-}
-
-export type InboxChannelThreadIds = {
-  __typename?: 'InboxChannelThreadIds';
-  endCursor?: Maybe<Scalars['String']['output']>;
-  hasNextPage: Scalars['Boolean']['output'];
-  threadIds: Array<Scalars['UUID']['output']>;
-};
-
-export enum InboxChannelThreadStatus {
-  DONE = 'DONE',
-  OPEN = 'OPEN',
-  SNOOZED = 'SNOOZED'
-}
 
 export type InboxConversation = {
   __typename?: 'InboxConversation';
@@ -4209,17 +4209,17 @@ export type Mutation = {
   activateWorkspace: Workspace;
   /** @deprecated Use addInboxMessageReaction instead. */
   addAgentChatMessageReaction: Array<AgentMessageReactionSummary>;
-  /** @deprecated Use addInboxThreadParticipants instead. */
+  /** @deprecated Use addInboxConversationParticipants instead. */
   addAgentChatThreadParticipants: Array<Scalars['UUID']['output']>;
+  addInboxConversationParticipants: Array<Scalars['UUID']['output']>;
   addInboxMessageReaction: Array<InboxMessageReactionSummary>;
-  addInboxThreadParticipants: Array<Scalars['UUID']['output']>;
   addQueryToEventStream: Scalars['Boolean']['output'];
   approveApplicationIframeMediaPermissions: Application;
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
-  /** @deprecated Use assignInboxThread instead. */
+  /** @deprecated Use assignInboxConversation instead. */
   assignAgentChatThread: Scalars['Boolean']['output'];
-  assignInboxThread: Scalars['Boolean']['output'];
+  assignInboxConversation: Scalars['Boolean']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4382,12 +4382,12 @@ export type Mutation = {
   installApplication: Application;
   /** @deprecated Use installApplication instead */
   installMarketplaceApp: Scalars['Boolean']['output'];
-  /** @deprecated Use updateInboxThreadChannelState instead. */
+  /** @deprecated Use updateInboxConversationChannelState instead. */
   markAgentChatThreadAsDoneInChannel: Scalars['Boolean']['output'];
   markAppChannelThreadAsRead: Scalars['Boolean']['output'];
-  /** @deprecated Use moveInboxThreadToChannel instead. */
+  /** @deprecated Use moveInboxConversationToChannel instead. */
   moveAgentChatThreadToChannel: Scalars['Boolean']['output'];
-  moveInboxThreadToChannel: Scalars['Boolean']['output'];
+  moveInboxConversationToChannel: Scalars['Boolean']['output'];
   openDirectMessage: Scalars['UUID']['output'];
   prepareGettingStartedWorkflow: GettingStartedWorkflow;
   purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp;
@@ -4403,7 +4403,7 @@ export type Mutation = {
   renewApplicationToken: ApplicationTokenPair;
   /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
   renewToken: AuthTokens;
-  /** @deprecated Use updateInboxThreadChannelState instead. */
+  /** @deprecated Use updateInboxConversationChannelState instead. */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
   resendEmailVerificationToken: ResendEmailVerificationToken;
@@ -4450,7 +4450,7 @@ export type Mutation = {
   signUpInNewWorkspace: SignUp;
   signUpInWorkspace: SignUp;
   skipSyncEmailOnboardingStep: OnboardingStepSuccess;
-  /** @deprecated Use updateInboxThreadChannelState instead. */
+  /** @deprecated Use updateInboxConversationChannelState instead. */
   snoozeAgentChatThreadInChannel: Scalars['Boolean']['output'];
   startAppChannelConversation: SendAppChannelMessageOutput;
   startChannelSync: ChannelSyncSuccess;
@@ -4479,9 +4479,9 @@ export type Mutation = {
   uninstallApplication: Scalars['Boolean']['output'];
   /** @deprecated Use updateInboxChannel instead. */
   updateAgentChatChannel: AgentChatChannel;
-  /** @deprecated Use updateInboxThreadChannelState instead. */
+  /** @deprecated Use updateInboxConversationChannelState instead. */
   updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
-  /** @deprecated Use updateInboxThreadState instead. */
+  /** @deprecated Use updateInboxConversationState instead. */
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
@@ -4494,9 +4494,9 @@ export type Mutation = {
   updateFrontComponent: FrontComponent;
   updateGettingStarted: GettingStartedProgress;
   updateInboxChannel: InboxChannel;
+  updateInboxConversationChannelState: Scalars['Boolean']['output'];
+  updateInboxConversationState: Array<InboxConversationParticipant>;
   updateInboxNotificationSettings: UserWorkspace;
-  updateInboxThreadChannelState: Scalars['Boolean']['output'];
-  updateInboxThreadState: Array<InboxConversationParticipant>;
   updateLabPublicFeatureFlag: FeatureFlag;
   updateManyNavigationMenuItems: Array<NavigationMenuItem>;
   updateManyObjects: Array<Object>;
@@ -4588,14 +4588,14 @@ export type MutationAddAgentChatThreadParticipantsArgs = {
 };
 
 
-export type MutationAddInboxMessageReactionArgs = {
-  emoji: Scalars['String']['input'];
-  messageId: Scalars['UUID']['input'];
+export type MutationAddInboxConversationParticipantsArgs = {
+  input: AddInboxConversationParticipantsInput;
 };
 
 
-export type MutationAddInboxThreadParticipantsArgs = {
-  input: AddInboxThreadParticipantsInput;
+export type MutationAddInboxMessageReactionArgs = {
+  emoji: Scalars['String']['input'];
+  messageId: Scalars['UUID']['input'];
 };
 
 
@@ -4627,7 +4627,7 @@ export type MutationAssignAgentChatThreadArgs = {
 };
 
 
-export type MutationAssignInboxThreadArgs = {
+export type MutationAssignInboxConversationArgs = {
   assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
 };
@@ -5421,7 +5421,7 @@ export type MutationMoveAgentChatThreadToChannelArgs = {
 };
 
 
-export type MutationMoveInboxThreadToChannelArgs = {
+export type MutationMoveInboxConversationToChannelArgs = {
   channelId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
 };
@@ -5928,22 +5928,22 @@ export type MutationUpdateInboxChannelArgs = {
 };
 
 
+export type MutationUpdateInboxConversationChannelStateArgs = {
+  action: InboxAction;
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
+};
+
+
+export type MutationUpdateInboxConversationStateArgs = {
+  action: InboxAction;
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
+};
+
+
 export type MutationUpdateInboxNotificationSettingsArgs = {
   input: UpdateInboxNotificationSettingsInput;
-};
-
-
-export type MutationUpdateInboxThreadChannelStateArgs = {
-  action: InboxAction;
-  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
-  threadIds: Array<Scalars['UUID']['input']>;
-};
-
-
-export type MutationUpdateInboxThreadStateArgs = {
-  action: InboxAction;
-  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
-  threadIds: Array<Scalars['UUID']['input']>;
 };
 
 
@@ -6942,7 +6942,7 @@ export type Query = {
   agentChatChannelRoles: Array<AgentChatChannelRole>;
   /** @deprecated Use inboxChannelSummaries instead. */
   agentChatChannelSummaries: Array<AgentChatChannelSummary>;
-  /** @deprecated Use inboxChannelThreadIds instead. */
+  /** @deprecated Use inboxChannelConversationIds instead. */
   agentChatChannelThreadIds: AgentChatChannelThreadIds;
   /** @deprecated Use inboxChannels instead. */
   agentChatChannels: Array<AgentChatChannel>;
@@ -7068,9 +7068,9 @@ export type Query = {
   gettingStartedWorkflowPreviews: Array<GettingStartedWorkflowPreview>;
   githubClaimAuthorizationUrl: Scalars['String']['output'];
   inboxAttention: InboxAttention;
+  inboxChannelConversationIds: InboxChannelConversationIds;
   inboxChannelRoles: Array<InboxChannelRole>;
   inboxChannelSummaries: Array<InboxChannelSummary>;
-  inboxChannelThreadIds: InboxChannelThreadIds;
   inboxChannels: Array<InboxChannel>;
   inboxConversation: InboxConversation;
   inboxConversationMessages: Array<InboxConversationMessage>;
@@ -7582,13 +7582,13 @@ export type QueryGithubClaimAuthorizationUrlArgs = {
 };
 
 
-export type QueryInboxChannelThreadIdsArgs = {
+export type QueryInboxChannelConversationIdsArgs = {
   after?: InputMaybe<Scalars['String']['input']>;
   assignment?: InputMaybe<InboxChannelAssignmentFilter>;
   channelId: Scalars['UUID']['input'];
-  filter?: InputMaybe<InboxChannelThreadFilter>;
+  filter?: InputMaybe<InboxChannelConversationFilter>;
   first?: InputMaybe<Scalars['Int']['input']>;
-  status?: InputMaybe<InboxChannelThreadStatus>;
+  status?: InputMaybe<InboxChannelConversationStatus>;
 };
 
 
@@ -8419,9 +8419,9 @@ export type StartAppChannelConversationInput = {
 
 export type StartWorkspaceSetupChatResult = {
   __typename?: 'StartWorkspaceSetupChatResult';
-  inboxThread?: Maybe<InboxConversation>;
+  inboxConversation?: Maybe<InboxConversation>;
   outcome: WorkspaceSetupChatOutcome;
-  /** @deprecated Use inboxThread instead. */
+  /** @deprecated Use inboxConversation instead. */
   thread?: Maybe<AgentChatThread>;
 };
 
