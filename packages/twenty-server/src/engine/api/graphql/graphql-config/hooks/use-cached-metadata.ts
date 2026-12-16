@@ -204,7 +204,9 @@ export function useCachedMetadata(
           return;
         }
 
-        void config.cacheSetter(cacheKey, responseBody);
+        config
+          .cacheSetter(cacheKey, responseBody)
+          .catch((error) => Sentry.captureException(error));
       }
     },
   };
