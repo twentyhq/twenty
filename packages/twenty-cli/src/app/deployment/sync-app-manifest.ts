@@ -1,6 +1,7 @@
 import { isString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
 import { isSameUniversalIdentifier } from '@/app/is-same-universal-identifier';
 import { parseAppPlan } from '@/app/deployment/parse-app-plan';
 import { type ToolingBuild } from '@/app/types/tooling-result.type';
@@ -54,7 +55,11 @@ export const syncAppManifest = async ({
   signal: AbortSignal;
 }) => {
   const applicationUniversalIdentifier = build.application.universalIdentifier;
-  const data = await createMetadataClient({ target, signal })
+  const data = await createMetadataClient({
+    target,
+    signal,
+    timeoutMilliseconds: APP_APPLY.SYNC_TIMEOUT_MILLISECONDS,
+  })
     .mutation({
       __name: 'SyncApplication',
       syncApplication: {

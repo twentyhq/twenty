@@ -9,7 +9,7 @@ const respondWith = (models: unknown[]): void => {
 const measuredModel = {
   slug: 'claude-sonnet-5',
   evaluations: { artificial_analysis_intelligence_index: 38.4 },
-  performance: { median_output_tokens_per_second: 92.1 },
+  performance_v3: { mean_output_tokens_per_second: 92.1 },
   artificial_analysis_intelligence_index_cost: {
     cost_per_task: { total_cost: 0.42 },
   },
@@ -28,12 +28,27 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
     expect(record?.costPerTask).toBe(0.42);
   });
 
+  it('reads the speed from performance_v3 once the legacy performance fields are null', async () => {
+    respondWith([
+      {
+        ...measuredModel,
+        performance: { median_output_tokens_per_second: null },
+      },
+    ]);
+
+    const record = (await fetchArtificialAnalysisBenchmarks('key')).get(
+      'claudesonnet5',
+    );
+
+    expect(record?.outputTokensPerSecond).toBe(92.1);
+  });
+
   it('treats zero as not measured rather than as a measurement', async () => {
     respondWith([
       {
         slug: 'grok-4-6',
         evaluations: { artificial_analysis_intelligence_index: 44.1 },
-        performance: { median_output_tokens_per_second: 0 },
+        performance_v3: { mean_output_tokens_per_second: 0 },
       },
     ]);
 
@@ -57,7 +72,7 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
         slug: 'claude-sonnet-4-6',
         name: 'Claude Sonnet 4.6 (Non-reasoning, Low Effort)',
         evaluations: { artificial_analysis_intelligence_index: 23.3 },
-        performance: { median_output_tokens_per_second: 120 },
+        performance_v3: { mean_output_tokens_per_second: 120 },
         artificial_analysis_intelligence_index_cost: {
           cost_per_task: { total_cost: 0.1 },
         },
@@ -66,7 +81,7 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
         slug: 'claude-sonnet-4-6',
         name: 'Claude Sonnet 4.6 (Adaptive Reasoning, Max Effort)',
         evaluations: { artificial_analysis_intelligence_index: 36.2 },
-        performance: { median_output_tokens_per_second: 80 },
+        performance_v3: { mean_output_tokens_per_second: 80 },
       };
 
       respondWith(bestFirst ? [maxEffort, lowEffort] : [lowEffort, maxEffort]);
@@ -90,7 +105,7 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
     async (_label, unmeasuredFirst) => {
       const unmeasured = {
         slug: 'claude-sonnet-5',
-        performance: { median_output_tokens_per_second: 0 },
+        performance_v3: { mean_output_tokens_per_second: 0 },
       };
 
       respondWith(
@@ -121,7 +136,7 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
     respondWith([
       {
         slug: 'claude-sonnet-5',
-        performance: { median_output_tokens_per_second: 0 },
+        performance_v3: { mean_output_tokens_per_second: 0 },
       },
     ]);
 
@@ -135,7 +150,7 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
       {
         slug: 'claude-sonnet-5',
         artificial_analysis_intelligence_index: 38.4,
-        performance: { median_output_tokens_per_second: 92.1 },
+        performance_v3: { mean_output_tokens_per_second: 92.1 },
       },
     ]);
 
@@ -220,7 +235,7 @@ describe('fetchArtificialAnalysisBenchmarks', () => {
         slug: 'grok-4-6',
         name: 'Grok 4.6 (high)',
         evaluations: { artificial_analysis_intelligence_index: 44.4 },
-        performance: { median_output_tokens_per_second: 71 },
+        performance_v3: { mean_output_tokens_per_second: 71 },
       },
     ]);
 

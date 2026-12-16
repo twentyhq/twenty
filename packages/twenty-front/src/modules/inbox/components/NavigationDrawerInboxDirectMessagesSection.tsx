@@ -1,4 +1,6 @@
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
 import { INBOX_DIRECT_MESSAGES_COLLAPSED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesCollapsedMaxCount';
 import { INBOX_DIRECT_MESSAGES_EXPANDED_MAX_COUNT } from '@/inbox/constants/InboxDirectMessagesExpandedMaxCount';
@@ -11,6 +13,7 @@ import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-d
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useLingui } from '@lingui/react/macro';
+import { getLoudestInboxAttentionLevel } from 'twenty-shared/ai';
 import { type ReactNode, useState } from 'react';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 
@@ -32,6 +35,10 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
   headerAction,
 }: NavigationDrawerInboxDirectMessagesSectionProps) => {
   const { t } = useLingui();
+  const {
+    directMessages: directMessageAttentions,
+    getDirectMessageAttentionLevel,
+  } = useInboxAttention();
   const isNavigationDrawerContentExpanded =
     useIsNavigationDrawerContentExpanded();
   const [isShowingMore, setIsShowingMore] = useState(false);
@@ -60,12 +67,22 @@ export const NavigationDrawerInboxDirectMessagesSection = ({
     <CollapsibleNavigationDrawerSection
       sectionId={INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID}
       label={t`Direct messages`}
+      collapsedLabelAccessory={
+        <NavigationDrawerInboxSectionAttentionDot
+          attentionLevel={getLoudestInboxAttentionLevel(
+            directMessageAttentions.map(({ level }) => level),
+          )}
+        />
+      }
       rightIcon={headerAction}
     >
       {visibleDirectMessages.map((directMessage) => (
         <NavigationDrawerInboxDirectMessageItem
           key={directMessage.threadId}
           directMessage={directMessage}
+          attentionLevel={getDirectMessageAttentionLevel(
+            directMessage.threadId,
+          )}
           isActive={directMessage.threadId === currentThreadId}
           onSelect={onSelect}
         />

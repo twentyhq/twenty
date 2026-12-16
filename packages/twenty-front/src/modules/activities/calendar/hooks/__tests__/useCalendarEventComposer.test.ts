@@ -52,6 +52,11 @@ jest.mock('@/object-record/hooks/useFindOneRecord', () => ({
   useFindOneRecord: () => ({ record: mockContextRecord.current }),
 }));
 
+jest.mock(
+  '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields',
+  () => ({ useIdentifierGqlFields: () => ({ id: true }) }),
+);
+
 const mockEnqueueToast = jest.fn();
 
 jest.mock('twenty-ui/components/feedback', () => ({

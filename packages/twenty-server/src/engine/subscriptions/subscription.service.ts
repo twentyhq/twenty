@@ -99,7 +99,7 @@ export class SubscriptionService {
     );
   }
 
-  private getAgentChatChannel({
+  private getInboxChannel({
     workspaceId,
     threadId,
   }: {
@@ -109,7 +109,7 @@ export class SubscriptionService {
     return `${SubscriptionChannel.AGENT_CHAT_CHANNEL}:${workspaceId}:${threadId}`;
   }
 
-  async subscribeToAgentChat<TPayload>({
+  async subscribeToInbox<TPayload>({
     workspaceId,
     threadId,
   }: {
@@ -118,7 +118,7 @@ export class SubscriptionService {
   }) {
     return subscribeToChannel<TPayload>({
       pubSub: this.redisClient.getPubSubClient(),
-      channel: this.getAgentChatChannel({ workspaceId, threadId }),
+      channel: this.getInboxChannel({ workspaceId, threadId }),
     });
   }
 
@@ -134,7 +134,7 @@ export class SubscriptionService {
     const client = this.redisClient.getPubSubClient();
 
     await client.publish(
-      this.getAgentChatChannel({ workspaceId, threadId }),
+      this.getInboxChannel({ workspaceId, threadId }),
       payload,
     );
   }

@@ -49,6 +49,8 @@ export const AiChatNewThreadRecipientField = () => {
   const addRecipientsInputFocusId = `${suggestionsDropdownId}-input`;
   const addRecipientsInputRef = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState('');
+  const [isAssistantHighlighted, setIsAssistantHighlighted] = useState(false);
+  const [isAssistantChipHovered, setIsAssistantChipHovered] = useState(false);
   const [searchWhenSuggestionsClosed, setSearchWhenSuggestionsClosed] =
     useState('');
   const isDropdownOpen = useAtomComponentStateValue(
@@ -158,6 +160,7 @@ export const AiChatNewThreadRecipientField = () => {
   };
 
   const handleSuggestionsClose = () => {
+    setIsAssistantHighlighted(false);
     setSearchWhenSuggestionsClosed(search);
   };
 
@@ -187,6 +190,11 @@ export const AiChatNewThreadRecipientField = () => {
       openOnInputClick
       onValueChange={handleSearchChange}
       onClose={handleSuggestionsClose}
+      onItemHighlightedByUser={(id) =>
+        setIsAssistantHighlighted(
+          id === AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID,
+        )
+      }
     >
       <AiChatNewThreadRecipientFieldFocusEffect
         inputRef={addRecipientsInputRef}
@@ -209,8 +217,17 @@ export const AiChatNewThreadRecipientField = () => {
           {recipients.isAssistantParticipant && (
             <ChipsCombobox.Chip
               chipKey={AI_CHAT_ASSISTANT_RECIPIENT_SUGGESTION_ID}
-              startElement={<AiChatAssistantAvatar size={14} />}
+              startElement={
+                <AiChatAssistantAvatar
+                  size={14}
+                  activity={isAssistantChipHovered ? 'idle' : 'static'}
+                />
+              }
               removeLabel={t`Remove ${assistantName}`}
+              onPointerEnter={(event) =>
+                setIsAssistantChipHovered(event.pointerType !== 'touch')
+              }
+              onPointerLeave={() => setIsAssistantChipHovered(false)}
             >
               {assistantName}
             </ChipsCombobox.Chip>
@@ -266,6 +283,7 @@ export const AiChatNewThreadRecipientField = () => {
       </FormFieldRow>
       <AiChatNewThreadRecipientPicker
         isAssistantSuggested={isAssistantSuggested}
+        isAssistantHighlighted={isAssistantHighlighted}
         suggestedWorkspaceMembers={suggestedWorkspaceMembers}
         suggestedChannels={suggestedChannels}
         hasMoreSuggestions={hasMoreSuggestions}

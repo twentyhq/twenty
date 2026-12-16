@@ -34,13 +34,11 @@ type GetScopedRelationColumnArgs = Parameters<
 const getColumn = ({
   recordField = SCOPED_RECORD_FIELD,
   fieldMetadataItem = companyPeopleField,
-  isLookupColumnsEnabled = true,
 }: Partial<Omit<GetScopedRelationColumnArgs, 'objectMetadataItems'>> = {}) =>
   getScopedRelationColumn({
     recordField,
     fieldMetadataItem,
     objectMetadataItems,
-    isLookupColumnsEnabled,
   });
 
 describe('getScopedRelationColumn', () => {
@@ -90,10 +88,6 @@ describe('getScopedRelationColumn', () => {
           },
         },
       },
-    },
-    {
-      title: 'a column while lookup columns are disabled',
-      args: { isLookupColumnsEnabled: false },
     },
   ])('is not scoped for $title', ({ args }) => {
     expect(getColumn(args)).toBeUndefined();

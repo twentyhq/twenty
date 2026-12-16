@@ -5,6 +5,7 @@ import { jsonSchema, tool } from 'ai';
 import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
 
 import { McpToolExecutorService } from 'src/engine/api/mcp/services/mcp-tool-executor.service';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 
 const callTool = async ({
@@ -21,6 +22,7 @@ const callTool = async ({
         provide: MetricsService,
         useValue: { incrementCounterBy: jest.fn(), recordHistogram: jest.fn() },
       },
+      { provide: FileService, useValue: {} },
     ],
   }).compile();
 
@@ -40,6 +42,7 @@ const callTool = async ({
     },
     toolName: 'open_session',
     toolArguments: {},
+    workspaceId: 'workspace-id',
     uiMeta,
   });
 };

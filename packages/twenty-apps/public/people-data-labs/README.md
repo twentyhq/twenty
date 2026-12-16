@@ -6,6 +6,7 @@
 
 - **+30 rich data fields** per Person and Company — seniority, skills, firmographics, funding, socials & more
 - **Run it anywhere** — from the command menu, as a workflow step, or straight from AI chat
+- **Identify website visitors** — turn an IP address into the company behind it
 - **Smart matching** — finds the right profile from a LinkedIn, email, or domain, and only writes confident matches. Set the minimum likelihood in the app settings to adapt matching to your needs
 
 ## Billing
@@ -14,6 +15,7 @@ Pay only for matches, in Twenty credits — **not found and skipped records are 
 
 - **Person match:** $0.15
 - **Company match:** $0.075
+- **IP match:** $0.075
 
 ## Match requirements
 

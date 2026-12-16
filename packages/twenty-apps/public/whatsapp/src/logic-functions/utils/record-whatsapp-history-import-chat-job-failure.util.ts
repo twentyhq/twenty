@@ -30,6 +30,10 @@ export const recordWhatsappHistoryImportChatJobFailure = async ({
     return;
   }
 
+  console.log(
+    `[whatsapp] history run ${runId} conversation ${chat.id}: ${job.kind} job ended without settling it: ${message}`,
+  );
+
   if (job.kind === 'CONTACTS') {
     await scheduleNextWhatsappHistoryImportContacts({
       connectedAccountId,

@@ -21,15 +21,12 @@ export const ApprovalCard = ({
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
 
   const renderContent = () => {
-    if (contentVariant === 'plain') {
-      return children;
-    }
-
     return (
       <div
         className={clsx(
           styles.content,
           contentVariant === 'list' && styles.contentList,
+          contentVariant === 'plain' && styles.contentPlain,
         )}
       >
         {children}

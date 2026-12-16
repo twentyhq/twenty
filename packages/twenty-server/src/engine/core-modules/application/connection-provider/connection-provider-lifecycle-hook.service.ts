@@ -212,14 +212,17 @@ export class ConnectionProviderLifecycleHookService {
     provider,
     workspaceId,
     callbackUrl,
+    reconnectingConnection,
   }: {
     provider: Pick<
       CustomConnectionProvider,
       'id' | 'name' | 'applicationId' | 'customConfig'
     >;
     workspaceId: string;
-    callbackUrl: string;
-  }): Promise<string> {
+  } & Pick<
+    AuthorizeConnectionPayload,
+    'callbackUrl' | 'reconnectingConnection'
+  >): Promise<string> {
     const logicFunction = await this.resolveLogicFunctionOrThrow({
       hook: 'authorize',
       logicFunctionUniversalIdentifier:
@@ -232,6 +235,7 @@ export class ConnectionProviderLifecycleHookService {
       connectionProviderId: provider.id,
       connectionProviderName: provider.name,
       callbackUrl,
+      ...(isDefined(reconnectingConnection) && { reconnectingConnection }),
     };
 
     const data = await this.executeConnectionFlowHook({

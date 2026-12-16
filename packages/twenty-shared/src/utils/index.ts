@@ -15,6 +15,7 @@ export { findById } from './array/findById';
 export { findByProperty } from './array/findByProperty';
 export { findOrThrow } from './array/findOrThrow';
 export { getContiguousIncrementalValues } from './array/getContiguousIncrementalValues';
+export { haveSameValues } from './array/haveSameValues';
 export { isNonEmptyArray } from './array/isNonEmptyArray';
 export { mapById } from './array/mapById';
 export { mapByProperty } from './array/mapByProperty';
@@ -315,7 +316,10 @@ export { printFieldMetadataFormula } from './formula/printFieldMetadataFormula';
 export { fromArrayToUniqueKeyRecord } from './from-array-to-unique-key-record.util';
 export { fromArrayToValuesByKeyRecord } from './fromArrayToValuesByKeyRecord.util';
 export { getUrlSafely } from './getUrlSafely';
-export { computeRelationWithArgumentsResponseKey } from './graphql/computeRelationWithArgumentsResponseKey';
+export {
+  isRelationWithArgumentsResponseKey,
+  computeRelationWithArgumentsResponseKey,
+} from './graphql/computeRelationWithArgumentsResponseKey';
 export {
   getNodeTypename,
   getConnectionTypename,
@@ -338,6 +342,8 @@ export { isBuiltInSectionKey } from './navigation/isBuiltInSectionKey';
 export { isNativePageKey } from './navigation/isNativePageKey';
 export { normalizeViewFieldLabel } from './normalizeViewFieldLabel';
 export { buildPageFilterRecordFilters } from './pageLayout/buildPageFilterRecordFilters';
+export { getDefaultTabLayoutMode } from './pageLayout/getDefaultTabLayoutMode';
+export { getPageLayoutFilterOperands } from './pageLayout/getPageLayoutFilterOperands';
 export { getPageLayoutWidgetHeightBehavior } from './pageLayout/getPageLayoutWidgetHeightBehavior';
 export { isFrontComponentAvailableInWidgetPicker } from './pageLayout/isFrontComponentAvailableInWidgetPicker';
 export { reindexWidgetsToVerticalListPositions } from './pageLayout/reindexWidgetsToVerticalListPositions';
@@ -465,6 +471,7 @@ export { getUrlHostnameOrThrow } from './url/getUrlHostnameOrThrow';
 export { intersectIframeMediaPermissions } from './url/intersectIframeMediaPermissions';
 export { isAbsoluteUrl } from './url/isAbsoluteUrl';
 export { isHttpUrl } from './url/isHttpUrl';
+export { isLoopbackHostname } from './url/isLoopbackHostname';
 export { isSafeInternalPath } from './url/isSafeInternalPath';
 export { isSafeUrl } from './url/isSafeUrl';
 export { isValidDomain } from './url/isValidDomain';
@@ -476,6 +483,7 @@ export { normalizeIframeOrigin } from './url/normalizeIframeOrigin';
 export { normalizeUrl } from './url/normalizeUrl';
 export { normalizeUrlOrigin } from './url/normalizeUrlOrigin';
 export { safeDecodeURIComponent } from './url/safeDecodeURIComponent';
+export { validateRedirectUri } from './url/validateRedirectUri';
 export { uuidToBase36 } from './uuidToBase36';
 export { compileValidationRuleExpression } from './validation-rule/compileValidationRuleExpression';
 export { createValidationRuleEvaluator } from './validation-rule/createValidationRuleEvaluator';
@@ -506,6 +514,7 @@ export {
   resolveStringTemplate,
 } from './variable-resolver';
 export { computeLookupColumnLabel } from './views/computeLookupColumnLabel';
+export { getDefaultRecordTableWidgetViewFields } from './views/getDefaultRecordTableWidgetViewFields';
 export { getFieldWidgetDisplayModeConfig } from './views/getFieldWidgetDisplayModeConfig';
 export { getFieldWidgetRelationFilterPath } from './views/getFieldWidgetRelationFilterPath';
 export { getRecordTableWidgetIsUIEditable } from './views/getRecordTableWidgetIsUIEditable';

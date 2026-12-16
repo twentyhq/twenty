@@ -68,17 +68,13 @@ export class WebPushResolver {
   @Mutation(() => UserWorkspaceEntity)
   async updateInboxNotificationSettings(
     @Args('input')
-    {
-      inboxNotificationLevel,
-      isInboxNotificationPreviewEnabled,
-    }: UpdateInboxNotificationSettingsInput,
+    { isInboxNotificationPreviewEnabled }: UpdateInboxNotificationSettingsInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUserWorkspaceId() userWorkspaceId: string,
   ): Promise<UserWorkspaceEntity> {
     return this.userWorkspaceService.updateInboxNotificationSettings({
       workspaceId: workspace.id,
       userWorkspaceId,
-      inboxNotificationLevel,
       isInboxNotificationPreviewEnabled,
     });
   }

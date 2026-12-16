@@ -19,12 +19,12 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
 const WORKSPACE_MEMBER_OWNER_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.workspaceMember.universalIdentifier,
-  STANDARD_OBJECTS.workspaceMember.fields.agentChatThreads.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.workspaceMember.universalIdentifier,
+  STANDARD_OBJECTS.workspaceMember.fields.inboxThreads.universalIdentifier,
 ];
 
 const WORKSPACE_MEMBER_OWNER_INDEX_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.indexes.workspaceMemberIndex
+  STANDARD_OBJECTS.inboxThread.indexes.workspaceMemberIndex
     .universalIdentifier,
 ];
 
@@ -66,7 +66,7 @@ export class LinkChatThreadsToWorkspaceMembersCommand extends ProvisionedWorkspa
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {

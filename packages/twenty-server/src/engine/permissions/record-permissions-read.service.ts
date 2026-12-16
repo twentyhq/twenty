@@ -14,8 +14,7 @@ import {
 
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
-import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { assertUpdatedColumnsAreEditableOrThrow } from 'src/engine/permissions/internal/field-access/utils/assert-updated-columns-are-editable-or-throw.util';
 import { isMainRoleRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/is-main-role-restricted-by-rls-rule.util';
 import { validateOperationIsPermittedOrThrow } from 'src/engine/permissions/internal/role/utils/validate-operation-is-permitted-or-throw.util';
@@ -53,6 +52,7 @@ import { isObjectOperationDisabledToPrincipals } from 'src/engine/permissions/in
 import { canRelatedRecordPathExtendAccessToObject } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-object.util';
 import { areRecordIdsReadableByPrincipals } from 'src/engine/permissions/internal/role/utils/are-record-ids-readable-by-principals.util';
 import { canRelatedRecordPathExtendAccess } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access.util';
+import { canRelatedRecordPathExtendAccessToPrincipals } from 'src/engine/permissions/internal/related-record-path/utils/can-related-record-path-extend-access-to-principals.util';
 import { type RelatedRecordPathUnreadableNestedField } from 'src/engine/permissions/internal/related-record-path/utils/find-related-record-path-unreadable-nested-fields.util';
 import { buildRecordShareOrPrivateRecordAccessSQLCondition } from 'src/engine/permissions/internal/combine/utils/build-record-share-or-private-record-access-sql-condition.util';
 import { combineSQLConditionOutcomesWithOr } from 'src/engine/permissions/internal/record-permission-repository/utils/combine-sql-condition-outcomes-with-or.util';
@@ -113,7 +113,7 @@ export class RecordPermissionsReadService {
     recordIds,
     transactionScope,
   }: {
-    authContext: WorkspaceAuthContext;
+    authContext: PermissionsAuthContext;
     objectNameSingular: string;
     recordIds: string[];
     transactionScope?: RecordPermissionTransactionScope;
@@ -205,7 +205,7 @@ export class RecordPermissionsReadService {
     if (
       canAllRecordsAccessOperation(request) ||
       canRlsAccessOperation(request) ||
-      canRelatedRecordPathExtendAccess(request)
+      canRelatedRecordPathExtendAccessToPrincipals({ request })
     ) {
       return true;
     }
@@ -805,14 +805,14 @@ export class RecordPermissionsReadService {
     operationTypes,
     transactionScope,
   }: {
-    authContext: WorkspaceAuthContext;
+    authContext: PermissionsAuthContext;
     objectNameSingular: string;
     recordIds: string[];
     operationTypes: ObjectRecordsOperationType[];
     transactionScope?: RecordPermissionTransactionScope;
   }): Promise<Map<ObjectRecordsOperationType, Set<string>>> {
     const workspaceId = authContext.workspace.id;
-    const isSystem = isSystemAuthContext(authContext);
+    const isSystem = authContext.type === 'system';
     const principals = isSystem
       ? undefined
       : await this.principalPermissionsReadService.resolvePermissionsPrincipals(

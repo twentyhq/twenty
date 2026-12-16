@@ -96,8 +96,11 @@ const importChatContacts = async ({
     chat: fetchedChat,
     deadlineAtMs,
   });
-  const counterparts = toWhatsappCounterparts(
-    getWhatsappChatCounterparts(chat),
+  const chatCounterparts = getWhatsappChatCounterparts(chat);
+  const counterparts = toWhatsappCounterparts(chatCounterparts);
+
+  console.log(
+    `${logPrefix}: ${chat.is_group ? 'group' : '1to1'}, ${counterparts.length} of ${chatCounterparts.length} participants have a visible phone number${fetchedChat === payload.chat ? '' : ', fetched again as its listing came without participants'}`,
   );
 
   if (counterparts.length === 0) {
@@ -166,6 +169,10 @@ export const whatsappImportChatContactsHandler = async (
   const invokedAt = Date.now();
 
   if (!isDefined(await getActiveWhatsappHistoryImportState(payload))) {
+    console.log(
+      `[whatsapp] history run ${payload.runId} conversation ${payload.chat.id}: contacts skipped, the run is no longer active`,
+    );
+
     return { status: 'CANCELLED' };
   }
 

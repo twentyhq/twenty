@@ -5,9 +5,9 @@ import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMembe
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsCurrentAiChatThreadReadOnly';
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { CHAT_GROUPED_MESSAGE_GAP } from '@/chat/constants/ChatGroupedMessageGap';
 import { CHAT_MESSAGE_LIST_GAP } from '@/chat/constants/ChatMessageListGap';
 import { CHAT_RUN_GAP } from '@/chat/constants/ChatRunGap';
@@ -48,6 +48,7 @@ import { parseAiChatMessageQuote } from '@/ai-chat/messages/utils/parseAiChatMes
 import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { isHiddenAiChatMessage } from '@/ai-chat/messages/utils/isHiddenAiChatMessage';
 import { getAiChatReplyWorkDurationMs } from '@/ai-chat/messages/utils/getAiChatReplyWorkDurationMs';
+import { getAiChatAvatarActivity } from '@/ai-chat/messages/utils/getAiChatAvatarActivity';
 import { mergeAiChatContinuationDisplayParts } from '@/ai-chat/messages/utils/mergeAiChatContinuationDisplayParts';
 import { type AiChatError } from '@/ai-chat/types/AiChatError';
 import { type RenderAiChatAuthorHeader } from '@/ai-chat/thinking-steps/types/RenderAiChatAuthorHeader';
@@ -141,6 +142,7 @@ export const AiChatMessage = ({
   onEdit,
   onDelete,
 }: AiChatMessageProps) => {
+  const [isHovered, setIsHovered] = useState(false);
   const { threadId } = useAiChatInstanceOrThrow();
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -189,6 +191,14 @@ export const AiChatMessage = ({
   const continuationMessages = continuationGroup?.messages ?? [];
   const isActivityStreaming =
     isLastMessageStreaming || continuationGroup?.isStreaming === true;
+  const avatarParts =
+    continuationMessages.at(-1)?.parts ?? aiChatMessage?.parts;
+  const isAvatarStreaming = isActivityStreaming && !isDefined(error);
+  const avatarActivity = getAiChatAvatarActivity({
+    parts: avatarParts ?? [],
+    isStreaming: isAvatarStreaming,
+    isHovered,
+  });
   const hasFinishedStreamingInView = useHasAiChatMessageFinishedStreamingInView(
     { messageId, isStreaming: isLastMessageStreaming },
   );
@@ -209,14 +219,14 @@ export const AiChatMessage = ({
     currentWorkspaceMemberId: currentWorkspaceMember?.id,
     isSenderlessUserMessageOwn: !isAiChatInboxEnabled,
   });
-  const isUser = aiChatMessage.role === AGENT_MESSAGE_ROLE.USER;
+  const isUser = aiChatMessage.role === INBOX_MESSAGE_ROLE.USER;
   const canReply = isAiChatInboxEnabled && !isReadOnly;
   const isRightAligned = isAiChatInboxEnabled ? isOwnMessage : isUser;
   const canManageMessage = isUser && isOwnMessage && !isReadOnly;
   const shouldMirrorMessageActions = isAiChatInboxEnabled && isOwnMessage;
   const createdAt = aiChatMessage.metadata?.createdAt ?? new Date();
   const isOtherMemberMessage = isAiChatInboxEnabled && !isOwnMessage;
-  const isAssistant = aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
+  const isAssistant = aiChatMessage.role === INBOX_MESSAGE_ROLE.ASSISTANT;
   const hasHeader = isOtherMemberMessage && !isGroupedWithPrevious;
   const hasTimeInBubble = isAiChatInboxEnabled && isUser;
   const hasVisibleTimeInBubble = hasTimeInBubble && !isTimeSharedWithNext;
@@ -263,7 +273,7 @@ export const AiChatMessage = ({
   const isTightlyGroupedWithNext =
     isGroupedWithNext && !hasVisibleTimeInBubble && !hasFooter;
   const shouldShowError =
-    isDefined(error) && aiChatMessage.role === AGENT_MESSAGE_ROLE.ASSISTANT;
+    isDefined(error) && aiChatMessage.role === INBOX_MESSAGE_ROLE.ASSISTANT;
   const isToolsOnlyTurn =
     isAiChatInboxEnabled &&
     !isLastMessageStreaming &&
@@ -300,7 +310,7 @@ export const AiChatMessage = ({
         status ??
         waitingStatus
       }
-      avatarActivity={isWorking ? 'busy' : 'static'}
+      avatarActivity={avatarActivity}
     />
   );
 
@@ -385,7 +395,13 @@ export const AiChatMessage = ({
         isGroupedWithNext={isGroupedWithNext}
         data-hover-card={hasFloatingActions ? '' : undefined}
         tabIndex={hasFloatingActions && isTouchDevice ? -1 : undefined}
-        data-agent-chat-message-id={messageId}
+        onPointerEnter={
+          isAssistant
+            ? (event) => setIsHovered(event.pointerType !== 'touch')
+            : undefined
+        }
+        onPointerLeave={isAssistant ? () => setIsHovered(false) : undefined}
+        data-inbox-message-id={messageId}
       >
         {hasHeader && isUser && (
           <AiChatMessageAuthorHeader
@@ -413,6 +429,7 @@ export const AiChatMessage = ({
             <AiChatToolsOnlyTurn
               message={aiChatMessage}
               hasTrailingSpace={hasFinishedStreamingInView && hasHeader}
+              avatarActivity={avatarActivity}
             >
               {messageContent}
             </AiChatToolsOnlyTurn>

@@ -1,7 +1,6 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { type CSSProperties } from 'react';
 
 import {
   color,
@@ -13,7 +12,9 @@ import {
   spacing,
   DURATION,
   REDUCED_MOTION,
+  EASING,
 } from '@/tokens';
+import { cssVariableStyle } from './css-variable-style';
 
 const RailContainer = styled.div`
   display: none;
@@ -103,7 +104,7 @@ const StepLabel = styled.div`
   position: absolute;
   text-transform: uppercase;
   top: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity ${DURATION.md} ${EASING.gentle};
   white-space: nowrap;
 
   &[data-visible] {
@@ -128,7 +129,7 @@ export function StepperProgressRail({
     <RailContainer
       style={
         inactiveColor
-          ? ({ '--rail-inactive': inactiveColor } as CSSProperties)
+          ? cssVariableStyle({ '--rail-inactive': inactiveColor })
           : undefined
       }
     >
@@ -146,9 +147,9 @@ export function StepperProgressRail({
               >
                 <PillTrack data-active={isActive ? '' : undefined}>
                   <PillFill
-                    style={
-                      { '--rail-fill': `${fillPercentage}%` } as CSSProperties
-                    }
+                    style={cssVariableStyle({
+                      '--rail-fill': `${fillPercentage}%`,
+                    })}
                   />
                 </PillTrack>
                 <StepLabel data-visible={isActive ? '' : undefined}>

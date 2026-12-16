@@ -897,10 +897,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       msg({ message: `Share`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
-    conditionalAvailabilityExpression:
-      'numberOfSelectedRecords == 1 and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE") and not featureFlags.IS_AGENT_CHAT_RULE_ACCESS_ENABLED',
+    conditionalAvailabilityExpression: 'false',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.SHARE_RECORD,
     hotKeys: null,
@@ -918,9 +917,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and every(selectedRecords, "inboxStatus.isUnread")',
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and every(selectedRecords, "inboxStatus.isUnread")))',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.MARK_AI_CHAT_AS_READ,
     hotKeys: null,
@@ -938,9 +937,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isUnread", false)',
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isUnread", false)))',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.MARK_AI_CHAT_AS_UNREAD,
     hotKeys: null,
@@ -960,7 +959,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     conditionalAvailabilityExpression:
       'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "INBOX")',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.MARK_AI_CHAT_AS_DONE,
     hotKeys: ['E'],
@@ -980,7 +979,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     conditionalAvailabilityExpression:
       'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "ARCHIVED")',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.REOPEN_AI_CHAT,
     hotKeys: ['E'],
@@ -1000,7 +999,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     conditionalAvailabilityExpression:
       'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.scope", "SNOOZED")',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.REOPEN_AI_CHAT,
     hotKeys: ['E'],
@@ -1018,9 +1017,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyDefined(selectedRecords, "inboxStatus") and noneEquals(selectedRecords, "inboxStatus.scope", "SNOOZED")',
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and everyDefined(selectedRecords, "inboxStatus") and noneEquals(selectedRecords, "inboxStatus.scope", "SNOOZED")))',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.SNOOZE_AI_CHAT,
     hotKeys: ['H'],
@@ -1038,9 +1037,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", false) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")',
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", false) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")))',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.SUBSCRIBE_TO_AI_CHAT,
     hotKeys: null,
@@ -1058,9 +1057,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "inboxStatus.isAssignedToMe", true) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")',
+      'numberOfSelectedRecords >= 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and (isSelectAll or (noneDefined(selectedRecords, "deletedAt") and everyEquals(selectedRecords, "inboxStatus.isSubscribed", true) and noneEquals(selectedRecords, "inboxStatus.isAssignedToMe", true) and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")))',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.UNSUBSCRIBE_FROM_AI_CHAT,
     hotKeys: null,
@@ -1078,9 +1077,9 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
-      'numberOfSelectedRecords >= 2 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+      'numberOfSelectedRecords >= 2 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and not hasAnySoftDeleteFilterOnView and ((isSelectAll and objectPermissions.canUpdateObjectRecords) or (noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)))',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.ASSIGN_AI_CHAT,
     hotKeys: ['A'],
@@ -1098,7 +1097,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     conditionalAvailabilityExpression:
       'numberOfSelectedRecords == 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE")',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.MANAGE_AI_CHAT_PARTICIPANTS,
     hotKeys: null,
@@ -1116,7 +1115,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     conditionalAvailabilityExpression:
       'numberOfSelectedRecords == 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.MOVE_AI_CHAT_TO_CHANNEL,
     hotKeys: null,
@@ -1134,7 +1133,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     conditionalAvailabilityExpression:
       'numberOfSelectedRecords == 1 and permissionFlags.AI and featureFlags.IS_AI_CHAT_INBOX_ENABLED and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "conversationType", "DIRECT_MESSAGE") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
     availabilityObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.LINK_AI_CHAT_TO_RECORDS,
     hotKeys: null,
@@ -1363,7 +1362,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   goToWorkflows: {
     universalIdentifier: 'e04acd97-dc5a-42d4-98b9-615cd7289488',
     label: i18nLabel(
-      msg({ message: `Go to Workflows`, context: 'commandMenuItem.label' }),
+      msg({ message: `Workflows`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconSettingsAutomation',
     isPinned: false,
@@ -1382,7 +1381,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   goToAgents: {
     universalIdentifier: 'd4e9a36b-00df-46e0-ac40-e10ee08975da',
     label: i18nLabel(
-      msg({ message: `Go to Agents`, context: 'commandMenuItem.label' }),
+      msg({ message: `Agents`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconLego',
     isPinned: false,
@@ -1401,7 +1400,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   goToSettings: {
     universalIdentifier: 'ef9aba44-0068-453e-930a-f8c182af18ee',
     label: i18nLabel(
-      msg({ message: `Go to Settings`, context: 'commandMenuItem.label' }),
+      msg({ message: `Settings`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconSettings',
     isPinned: false,
@@ -1421,7 +1420,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: 'bceb0328-c018-48ba-80d8-a1a97dc0a8ba',
     label: i18nLabel(
       msg({
-        message: `Go to Experience`,
+        message: `Experience`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1443,7 +1442,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: '447a65cc-8535-408e-9c48-db24affb7530',
     label: i18nLabel(
       msg({
-        message: `Go to Apps preferences`,
+        message: `Apps preferences`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1468,7 +1467,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: 'ad68e516-96ea-455a-a838-c59788e88c23',
     label: i18nLabel(
       msg({
-        message: `Go to General`,
+        message: `General`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1490,7 +1489,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: '9302bfeb-f6cd-4858-ab5b-5f70f4d358c4',
     label: i18nLabel(
       msg({
-        message: `Go to Data Model`,
+        message: `Data Model`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1512,7 +1511,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: 'fb4d9f1b-5b13-49d9-8353-80041719d411',
     label: i18nLabel(
       msg({
-        message: `Go to Members`,
+        message: `Members`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1534,7 +1533,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: '4050f307-c592-4c9f-ad91-89cde330fbf7',
     label: i18nLabel(
       msg({
-        message: `Go to Roles`,
+        message: `Roles`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1556,7 +1555,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: '2d071684-fb5e-4222-b560-4c7ab2597fb4',
     label: i18nLabel(
       msg({
-        message: `Go to Domains`,
+        message: `Domains`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1572,13 +1571,13 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NAVIGATION,
     hotKeys: null,
-    payload: { path: '/settings/domains' },
+    payload: { path: '/settings/general/subdomain' },
   },
   goToSettingsBilling: {
     universalIdentifier: 'f46a0fb9-14e9-4d48-801d-c33bdd543f74',
     label: i18nLabel(
       msg({
-        message: `Go to Billing`,
+        message: `Billing`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1600,7 +1599,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: 'ed2c2fde-1e7a-4a42-ba63-221eaa7c9759',
     label: i18nLabel(
       msg({
-        message: `Go to Developers`,
+        message: `Developers`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1621,7 +1620,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   goToSettingsApplications: {
     universalIdentifier: '44db6d7a-79ac-485e-b3da-da8776bd7777',
     label: i18nLabel(
-      msg({ message: `Go to Apps`, context: 'commandMenuItem.label' }),
+      msg({ message: `Apps`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconApps',
     isPinned: false,
@@ -1639,9 +1638,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   },
   goToSettingsAI: {
     universalIdentifier: '3eaec228-809d-452d-b5ef-7b777398c538',
-    label: i18nLabel(
-      msg({ message: `Go to AI`, context: 'commandMenuItem.label' }),
-    ),
+    label: i18nLabel(msg({ message: `AI`, context: 'commandMenuItem.label' })),
     icon: 'IconSparkles',
     isPinned: false,
     position: 60,
@@ -1660,7 +1657,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: '358e69b2-0789-44e2-add7-bdef68413be8',
     label: i18nLabel(
       msg({
-        message: `Go to Security`,
+        message: `Security`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1682,7 +1679,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: 'dd22798b-fca6-42af-ba3b-0d48f263afbd',
     label: i18nLabel(
       msg({
-        message: `Go to Admin Panel`,
+        message: `Admin Panel`,
         context: 'commandMenuItem.label',
       }),
     ),
@@ -1705,7 +1702,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     universalIdentifier: '5d1ba354-0090-4a42-9a43-601461b26068',
     label: i18nLabel(
       msg({
-        message: `Go to Community`,
+        message: `Community`,
         context: 'commandMenuItem.label',
       }),
     ),

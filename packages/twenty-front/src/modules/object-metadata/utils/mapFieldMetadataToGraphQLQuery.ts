@@ -15,6 +15,8 @@ import {
   computeMorphRelationGqlFieldName,
   computeRelationGqlFieldJoinColumnName,
   isDefined,
+  isEmptyObject,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -244,6 +246,15 @@ ${mapObjectMetadataToGraphQLQuery({
       ) {
         return '';
       }
+    }
+
+    if (
+      isNonEmptyArray(relationConnectionGqlFieldNames) &&
+      isEmptyObject(relationRecordGqlFields)
+    ) {
+      return doNotTranslate(
+        `${gqlField} { __typename ${relationConnectionGqlFieldNames.join(' ')} }`,
+      );
     }
 
     const connectionFieldsSelection = relationConnectionGqlFieldNames

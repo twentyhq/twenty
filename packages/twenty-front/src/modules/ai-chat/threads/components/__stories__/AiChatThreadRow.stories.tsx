@@ -9,7 +9,6 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatThreadReasonBadge } from '@/ai-chat/threads/components/AiChatThreadReasonBadge';
-import { AiChatThreadRequestActions } from '@/ai-chat/threads/components/AiChatThreadRequestActions';
 import { AiChatThreadRow } from '@/ai-chat/threads/components/AiChatThreadRow';
 import { InboxThreadTriageButtons } from '@/inbox/components/InboxThreadTriageButtons';
 
@@ -23,7 +22,6 @@ const StyledSubtitle = styled.div`
 const onDone = fn();
 const onSnooze = fn();
 const onReopen = fn();
-const onReview = fn();
 
 const meta = {
   title: 'Modules/AI/AiChatThreadRow',
@@ -168,38 +166,6 @@ export const WithoutOptionalControls: Story = {
     await expect(activityTime).toBeVisible();
     await userEvent.click(row);
     await expect(args.onClick).toHaveBeenCalledTimes(1);
-  },
-};
-
-export const UnreadRequest: Story = {
-  args: {
-    title: (
-      <Text size="md" weight="semibold" truncate>
-        Q3 renewal outreach
-      </Text>
-    ),
-    subtitle: (
-      <StyledSubtitle>
-        <AiChatThreadReasonBadge reason="needsInput" isUnread />
-        <Text size="sm" color="secondary" truncate>
-          Ada: Five renewal drafts are ready for your review.
-        </Text>
-      </StyledSubtitle>
-    ),
-    children: (
-      <AiChatThreadRequestActions
-        request={{ type: 'review', label: 'Review 5 drafts', onReview }}
-      />
-    ),
-  },
-  play: async ({ canvasElement, args }) => {
-    const canvas = within(canvasElement);
-
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Review 5 drafts' }),
-    );
-    await expect(onReview).toHaveBeenCalledTimes(1);
-    await expect(args.onClick).not.toHaveBeenCalled();
   },
 };
 

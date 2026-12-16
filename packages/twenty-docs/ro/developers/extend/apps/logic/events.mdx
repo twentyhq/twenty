@@ -51,6 +51,7 @@ Proprietățile sunt plate: obiectele imbricate și matricele sunt respinse.
 | `{ type: 'string' }`                            | șir                                                                              |
 | `{ type: 'string', format: 'date-time' }`       | șir în format ISO 8601                                                           |
 | `{ type: 'string', format: 'uuid' }`            | Șir UUID                                                                         |
+| `{ type: 'string', format: 'connection' }`      | id-ul uneia dintre conexiunile aplicației tale                                   |
 | `{ type: 'number' }`                            | număr finit                                                                      |
 | `{ type: 'integer' }`                           | număr întreg                                                                     |
 | `{ type: 'boolean' }`                           | boolean                                                                          |
@@ -58,6 +59,8 @@ Proprietățile sunt plate: obiectele imbricate și matricele sunt respinse.
 | `{}` (fără `type`)                              | orice valoare JSON                                                               |
 
 Sunt verificate și `enum`, `minimum` și `maximum`. `label` și `description` documentează o proprietate.
+
+Un eveniment despre o conexiune, cum ar fi un mesaj primit de un cont, declară o proprietate obligatorie `connection`. Formatul `connection` necesită twenty-sdk 2.72.0 sau o versiune ulterioară, aplicat unui server cu versiunea 2.72.0 sau ulterioară (`"engines": { "twenty": ">=2.72.0" }`): serverele mai vechi îl refuză când aplicația se sincronizează. Un flux de lucru din spațiul de lucru trebuie apoi să aleagă o conexiune și rulează doar pentru aceasta. Fluxurile de lucru, funcțiile logice și agenții din propria aplicație primesc în continuare fiecare ocurență.
 
 ## Emiterea {#emitting}
 
@@ -140,9 +143,10 @@ export default defineAgent({
 Fiecare eveniment pe care îl declară aplicația dvs. apare în generatorul de fluxuri de lucru, sub **Aplicații** în lista de declanșatoare, etichetat cu `label`. Un membru al spațiului de lucru îl alege ca declanșator al unui flux de lucru, iar fiecare ocurență emisă pornește o execuție.
 
 * Pașii citesc ocurența ca `{{trigger.id}}`, `{{trigger.occurredAt}}` și `{{trigger.properties.\<name>}}`. Selectorul de variabile listează proprietățile din `schema` evenimentului, împreună cu `label`-ul lor.
+* Membrul poate adăuga **Condiții** la apariția de sub eveniment, pentru oricare dintre proprietățile acesteia. Un workflow pornește doar pentru aparițiile care corespund acestora; celelalte nu creează nicio execuție.
 * Aplicația dvs. nu știe ce fluxuri de lucru urmăresc. Introduceți în `properties` doar ceea ce poate vedea orice membru care creează un workflow; preferați ID-urile de înregistrări în locul conținutului, astfel încât workflow-urile să citească înregistrările prin propriile permisiuni.
 * O execuție care nu poate fi pusă în coadă este înregistrată ca o execuție eșuată a fluxului de lucru respectiv, iar `emitEvent` reușește în continuare.
-* Aplicația ta poate include, de asemenea, un flux de lucru pentru unul dintre propriile sale evenimente: oferă-i lui `defineWorkflow` un declanșator `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. Un declanșator pentru un eveniment pe care aplicația ta nu îl declară nu reușește să se sincronizeze. Aceasta necesită twenty-sdk 2.71.0 sau o versiune ulterioară, aplicată pe un server cu versiunea 2.71.0 sau ulterioară (`"engines": { "twenty": ">=2.71.0" }`): serverele mai vechi o resping ca tip de declanșator neacceptat.
+* Aplicația ta poate include, de asemenea, un flux de lucru pentru unul dintre propriile sale evenimente: oferă-i lui `defineWorkflow` un declanșator `{ type: 'APP_EVENT', settings: { eventUniversalIdentifier } }`. Un declanșator pentru un eveniment pe care aplicația ta nu îl declară nu reușește să se sincronizeze. Aceasta necesită twenty-sdk 2.71.0 sau o versiune ulterioară, aplicată pe un server cu versiunea 2.71.0 sau ulterioară (`"engines": { "twenty": ">=2.71.0" }`): serverele mai vechi o resping ca tip de declanșator neacceptat. Declanșatorul acceptă și un `filter` opțional, sub forma celui al unui declanșator de eveniment de înregistrare; pentru a trimite unul este necesară versiunea 2.72.0 sau ulterioară de ambele părți, deoarece un server 2.71 refuză setarea necunoscută.
 
 ## Limite {#limits}
 

@@ -10,7 +10,7 @@ import { type PageLayout } from '@/page-layout/types/PageLayout';
 import { act, renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
-import { PageLayoutType } from '~/generated-metadata/graphql';
+import { PageLayoutType, PageLayoutWidth } from '~/generated-metadata/graphql';
 
 const MOCK_DASHBOARD_LAYOUT: PageLayout = {
   applicationId: 'application-id-mock',
@@ -19,6 +19,7 @@ const MOCK_DASHBOARD_LAYOUT: PageLayout = {
   name: 'Dashboard Layout',
   type: PageLayoutType.DASHBOARD,
   isFirstTabPinned: true,
+  width: PageLayoutWidth.WIDE,
   isSystemSideEffect: false,
   objectMetadataId: 'object-metadata-id',
   universalIdentifier: '20202020-0000-0000-0000-000000000001',

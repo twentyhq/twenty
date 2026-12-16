@@ -1,5 +1,6 @@
 import { type ComponentPropsWithRef } from 'react';
 
+import { type AssistantAvatarActivity } from './AssistantAvatarActivity';
 import { type AssistantAvatarColor } from './AssistantAvatarColor';
 import { type AssistantAvatarFace } from './AssistantAvatarFace';
 import { type AssistantAvatarShape } from './AssistantAvatarShape';
@@ -15,5 +16,5 @@ export type AssistantAvatarProps = Omit<
   size?: AssistantAvatarSize;
   isAnimated?: boolean;
   followsPointer?: boolean;
-  activity?: 'static' | 'idle' | 'busy';
+  activity?: AssistantAvatarActivity;
 };

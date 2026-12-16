@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { ErrorState } from 'twenty-ui/components/feedback';
 import { IconRefresh } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -12,7 +13,6 @@ import { AnimatedPlaceholder } from '@/ui/feedback/empty-state/components/Animat
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { useSidePanelAiChatThreadId } from '@/side-panel/hooks/useSidePanelAiChatThreadId';
 import { EmptyState } from '@/ui/feedback/empty-state/components/EmptyState';
-import { ErrorState } from '@/ui/feedback/empty-state/components/ErrorState';
 import { useLingui } from '@lingui/react/macro';
 
 const StyledThreadsContainer = styled.div`

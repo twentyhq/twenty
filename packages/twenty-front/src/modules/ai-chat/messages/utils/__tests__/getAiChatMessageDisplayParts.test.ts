@@ -46,18 +46,11 @@ const PREVIEW_FRONT_COMPONENT_PART: ExtendedUIMessagePart = {
 
 const getDisplayParts = (
   messageParts: ExtendedUIMessagePart[],
-  {
-    frontComponentIdByToolName = new Map<string, string>(),
-    isFrontComponentPreviewEnabled = false,
-  }: {
-    frontComponentIdByToolName?: Map<string, string>;
-    isFrontComponentPreviewEnabled?: boolean;
-  } = {},
+  frontComponentIdByToolName = new Map<string, string>(),
 ) =>
   getAiChatMessageDisplayParts({
     messageParts,
     frontComponentIdByToolName,
-    isFrontComponentPreviewEnabled,
   });
 
 describe('getAiChatMessageDisplayParts', () => {
@@ -134,31 +127,20 @@ describe('getAiChatMessageDisplayParts', () => {
     };
 
     expect(
-      getDisplayParts([finishedAppPart, streamingAppPart], {
-        frontComponentIdByToolName: new Map([
-          ['app_show_chart', '20202020-0000-4000-8000-000000000001'],
-        ]),
-      }),
+      getDisplayParts(
+        [finishedAppPart, streamingAppPart],
+        new Map([['app_show_chart', '20202020-0000-4000-8000-000000000001']]),
+      ),
     ).toMatchObject({
       bodyParts: [finishedAppPart],
       thinkingSteps: [streamingAppPart],
     });
   });
 
-  it.each<{
-    isFrontComponentPreviewEnabled: boolean;
-    expectedList: 'bodyParts' | 'thinkingSteps';
-  }>([
-    { isFrontComponentPreviewEnabled: true, expectedList: 'bodyParts' },
-    { isFrontComponentPreviewEnabled: false, expectedList: 'thinkingSteps' },
-  ])(
-    'puts a preview_front_component call in $expectedList when previews enabled is $isFrontComponentPreviewEnabled',
-    ({ isFrontComponentPreviewEnabled, expectedList }) => {
-      expect(
-        getDisplayParts([PREVIEW_FRONT_COMPONENT_PART], {
-          isFrontComponentPreviewEnabled,
-        })[expectedList],
-      ).toEqual([PREVIEW_FRONT_COMPONENT_PART]);
-    },
-  );
+  it('puts a completed preview in the message body', () => {
+    expect(getDisplayParts([PREVIEW_FRONT_COMPONENT_PART])).toMatchObject({
+      bodyParts: [PREVIEW_FRONT_COMPONENT_PART],
+      thinkingSteps: [],
+    });
+  });
 });

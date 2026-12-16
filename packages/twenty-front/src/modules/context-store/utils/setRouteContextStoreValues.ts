@@ -19,11 +19,13 @@ export const setRouteContextStoreValues = ({
   store,
   contextStoreInstanceId,
   location: { pathname, search },
+  routePath,
   routeParams,
 }: {
   store: ReturnType<typeof useStore>;
   contextStoreInstanceId: string;
   location: Pick<Location, 'pathname' | 'search'>;
+  routePath: string | undefined;
   routeParams: Params | undefined;
 }) => {
   const {
@@ -37,6 +39,7 @@ export const setRouteContextStoreValues = ({
     isSettingsPage,
   } = getRouteContextStoreValues({
     pathname,
+    routePath,
     routeParams,
     viewIdFromQueryParams: new URLSearchParams(search).get('viewId'),
     objectMetadataItems: store.get(objectMetadataItemsSelector.atom),

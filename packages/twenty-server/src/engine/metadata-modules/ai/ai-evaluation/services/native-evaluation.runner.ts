@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { experimental_evaluate as evaluate } from 'ai';
+import { experimental_decide as decide } from 'ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
@@ -12,7 +12,7 @@ import { type AiEvaluationRequest } from 'src/engine/metadata-modules/ai/ai-eval
 import { type AiEvaluationRunnerOutput } from 'src/engine/metadata-modules/ai/ai-evaluation/types/ai-evaluation-result.type';
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 
-// evaluate() rather than doEvaluate validates answers, so invalid ones are rejected before a workflow branches on them
+// decide() rather than doDecide validates answers, so invalid ones are rejected before a workflow branches on them
 @Injectable()
 export class NativeEvaluationRunner {
   constructor(
@@ -42,7 +42,7 @@ export class NativeEvaluationRunner {
 
     assertEvaluationQuestionsAreSupported({ questions, modelConfig });
 
-    const result = await evaluate({
+    const result = await decide({
       model: registeredModel.model,
       state,
       questions,

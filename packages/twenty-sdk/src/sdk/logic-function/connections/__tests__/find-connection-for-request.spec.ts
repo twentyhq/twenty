@@ -15,6 +15,7 @@ const buildConnection = (
     name: 'Linear #1',
     handle: 'octocat@example.com',
     externalAccountId: null,
+    logoUrl: null,
     scope: 'USER',
     userWorkspaceId: 'uws-me',
     workspaceMemberId: 'wm-me',

@@ -3,7 +3,7 @@ import { SettingsPath } from 'twenty-shared/types';
 import { IconColorSwatch } from 'twenty-ui/icon';
 
 import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants/SettingsExperienceSectionIds';
-import { SETTINGS_EXPERIENCE_TAB_ID } from '@/settings/experience/constants/SettingsExperienceTabId';
+import { SETTINGS_EXPERIENCE_TABS } from '@/settings/experience/constants/SettingsExperienceTabs';
 import { type SettingsPageDefinition } from '@/settings/types/SettingsPageDefinition';
 
 export const SETTINGS_EXPERIENCE_PAGE = {
@@ -11,8 +11,8 @@ export const SETTINGS_EXPERIENCE_PAGE = {
   label: msg`Experience`,
   Icon: IconColorSwatch,
   tabs: {
-    [SETTINGS_EXPERIENCE_TAB_ID]: {
-      label: msg`Experience`,
+    [SETTINGS_EXPERIENCE_TABS.TABS_IDS.GENERAL]: {
+      label: msg`General`,
       Icon: IconColorSwatch,
       sections: {
         [SETTINGS_EXPERIENCE_SECTION_IDS.APPEARANCE]: {

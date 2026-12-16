@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { escapeForIlike, isNonEmptyArray } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
@@ -10,7 +10,6 @@ export const getAiChatThreadSearchFilter = ({
   searchTerm,
   workspaceMembers,
   currentWorkspaceMemberId,
-  isDirectMessageEnabled,
 }: {
   searchTerm: string;
   workspaceMembers: readonly Pick<
@@ -18,15 +17,10 @@ export const getAiChatThreadSearchFilter = ({
     'id' | 'name' | 'userEmail'
   >[];
   currentWorkspaceMemberId: string | undefined;
-  isDirectMessageEnabled: boolean;
 }): RecordGqlOperationFilter => {
   const titleFilter = {
     title: { ilike: `%${escapeForIlike(searchTerm)}%` },
   };
-
-  if (!isDirectMessageEnabled) {
-    return titleFilter;
-  }
 
   const matchingWorkspaceMemberIds = filterBySearchQuery({
     items: workspaceMembers.filter(({ id }) => id !== currentWorkspaceMemberId),
@@ -40,7 +34,7 @@ export const getAiChatThreadSearchFilter = ({
       {
         not: {
           conversationType: {
-            eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+            eq: InboxThreadConversationType.DIRECT_MESSAGE,
           },
         },
       },
@@ -59,7 +53,7 @@ export const getAiChatThreadSearchFilter = ({
         and: [
           {
             conversationType: {
-              eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+              eq: InboxThreadConversationType.DIRECT_MESSAGE,
             },
           },
           {

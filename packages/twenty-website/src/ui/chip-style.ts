@@ -7,6 +7,7 @@ import {
   semanticColor,
   spacing,
   typeRampDeclarations,
+  FOCUS_RING,
 } from '@/tokens';
 
 // The shared look of a selectable chip — single-select (typeOfTeam) and
@@ -29,7 +30,6 @@ export const chipClassName = css`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;

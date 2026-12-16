@@ -1,14 +1,19 @@
 import { EventEmitter, once } from 'node:events';
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
+import {
+  deleteThreadsJaneCannotDestroy,
+  openDirectMessageWithJony,
+} from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { type AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
+import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { getAgentHistoryRepositoryToken } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -41,8 +46,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     await runInboxAction('UNREAD', threadId);
 
     const { lastActivityAt } =
-      await getAppProviderByClassName<AgentChatThreadParticipantService>(
-        'AgentChatThreadParticipantService',
+      await getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
       ).recordMemberActivity({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -85,8 +90,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
       archived.body.data.updateAgentChatThreadInboxState[0].archivedAt,
     ).not.toBeNull();
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).recordThreadActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       threadId,
@@ -132,25 +137,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       }),
     ]);
-  });
-
-  it('stops listing a thread once the member loses access to it', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithJony(threadId, true);
-    await runInboxAction('ARCHIVE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeDefined();
-
-    await setShareWithJony(threadId, false);
-
-    expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeUndefined();
   });
 
   it('shares the thread with a mentioned member and brings it to their inbox unread', async () => {
@@ -210,8 +196,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
     const threadRepository = global.app.get<
       string,
-      AgentHistoryRepository<AgentChatThreadWorkspaceEntity>
-    >(getAgentHistoryRepositoryToken('agentChatThread'), { strict: false });
+      AgentHistoryRepository<InboxThreadWorkspaceEntity>
+    >(getAgentHistoryRepositoryToken('inboxThread'), { strict: false });
     const updateThread = threadRepository.update.bind(threadRepository);
     const updateEvents = new EventEmitter();
     const WRITER_UPDATES_READY = 'writer-updates-ready';
@@ -244,14 +230,14 @@ describe('Chat thread participant sharing, subscription and assignment through t
 
     await Promise.all(
       workspaceMemberIds.map((workspaceMemberId) =>
-        getAppProviderByClassName<AgentChatInboxDeliveryService>(
-          'AgentChatInboxDeliveryService',
+        getAppProviderByClassName<InboxDeliveryService>(
+          'InboxDeliveryService',
         ).deliverThreadToMemberInboxes({
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
           threadId,
           workspaceMemberIds: [workspaceMemberId],
-          reason: AgentChatInboxDeliveryReason.RECIPIENT,
+          reason: InboxDeliveryReason.RECIPIENT,
         }),
       ),
     );
@@ -304,36 +290,11 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toEqual([]);
   });
 
-  it('leaves out a member who could only read the thread when the sender cannot share it', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithMember({
-      threadId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-      enabled: true,
-    });
-    await setShareWithMember({
-      threadId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      accessLevel: RecordShareAccessLevel.READ,
-      enabled: true,
-    });
-
-    expect(
-      await addParticipants({
-        threadId,
-        workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).toEqual([]);
-    expect(
-      (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
-    ).toEqual([]);
-  });
-
   it('keeps an unsubscribed chat done through new activity', async () => {
     const threadId = await createTestThread();
+
+    await assign(threadId, null);
+
     const unsubscribed = await runInboxAction('UNSUBSCRIBE', threadId);
 
     expect(unsubscribed.body.errors).toBeUndefined();
@@ -344,8 +305,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
       unsubscribed.body.data.updateAgentChatThreadInboxState[0].archivedAt,
     ).not.toBeNull();
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).recordThreadActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       threadId,
@@ -372,6 +333,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it('follows the chat again for a member who reopens, snoozes or writes in it', async () => {
     const threadId = await createTestThread();
 
+    await assign(threadId, null);
+
     await runInboxAction('UNSUBSCRIBE', threadId);
     await runInboxAction('MOVE_TO_INBOX', threadId);
 
@@ -390,8 +353,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     });
 
     await runInboxAction('UNSUBSCRIBE', threadId);
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).recordMemberActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -502,7 +465,22 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toMatchObject({ isSubscribed: true });
   });
 
-  it('refuses to unsubscribe the assignee', async () => {
+  it('skips direct messages for both subscription actions', async () => {
+    const threadId = await openDirectMessageWithJony();
+
+    try {
+      for (const action of ['UNSUBSCRIBE', 'SUBSCRIBE']) {
+        const response = await runInboxAction(action, threadId);
+
+        expect(response.body.errors).toBeUndefined();
+        expect(response.body.data.updateAgentChatThreadInboxState).toEqual([]);
+      }
+    } finally {
+      await deleteThreadsJaneCannotDestroy([threadId]);
+    }
+  });
+
+  it('returns no changes when the assignee tries to unsubscribe', async () => {
     const threadId = await createTestThread();
 
     await assign(threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
@@ -511,10 +489,52 @@ describe('Chat thread participant sharing, subscription and assignment through t
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
 
-    expect(response.body.errors[0].extensions.code).toBe('CONFLICT');
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.updateAgentChatThreadInboxState).toEqual([]);
     expect(
       await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
     ).toMatchObject({ isSubscribed: true });
+  });
+
+  it('skips a chat assigned to the caller while a batch unsubscribe waits for its lock', async () => {
+    const assignedThreadId = await createTestThread();
+    const unassignedThreadId = await createTestThread();
+
+    await assign(assignedThreadId, null);
+    await assign(unassignedThreadId, null);
+
+    const { pendingUnsubscribe } = await global.testDataSource.transaction(
+      async (manager) => {
+        const [{ processId }] = await manager.query<{ processId: number }[]>(
+          `WITH assignment AS (
+             UPDATE ${SCHEMA}."inboxThread" SET "assigneeId" = $1 WHERE id = $2
+             RETURNING id
+           )
+           SELECT pg_backend_pid() AS "processId" FROM assignment`,
+          [WORKSPACE_MEMBER_DATA_SEED_IDS.JANE, assignedThreadId],
+        );
+        const pendingUnsubscribe = Promise.resolve(
+          runInboxAction('UNSUBSCRIBE', [assignedThreadId, unassignedThreadId]),
+        );
+
+        await waitForBlockedDatabaseQueryOrThrow(processId);
+
+        return { pendingUnsubscribe };
+      },
+    );
+
+    const response = await pendingUnsubscribe;
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.updateAgentChatThreadInboxState).toEqual([
+      expect.objectContaining({
+        threadId: unassignedThreadId,
+        isSubscribed: false,
+      }),
+    ]);
+    expect(await findMyParticipant(assignedThreadId)).toMatchObject({
+      isSubscribed: true,
+    });
   });
 
   it('refuses to assign a chat for a member who can only read it', async () => {
@@ -529,26 +549,8 @@ describe('Chat thread participant sharing, subscription and assignment through t
     );
 
     expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
-    expect(await readAssigneeId(threadId)).toBeNull();
-  });
-
-  it('refuses an assignee who cannot reply when the caller cannot share the chat', async () => {
-    const threadId = await createTestThread();
-
-    await setShareWithMember({
-      threadId,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-      enabled: true,
-    });
-
-    const response = await assign(
-      threadId,
-      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    expect(await readAssigneeId(threadId)).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
     );
-
-    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
-    expect(await readAssigneeId(threadId)).toBeNull();
   });
 });

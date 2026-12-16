@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { ToolCategory } from 'twenty-shared/ai';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isEmptyObject } from 'twenty-shared/utils';
@@ -11,6 +12,10 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/tools/services/page-layout-tool.service';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
+import {
+  PageLayoutWidgetException,
+  PageLayoutWidgetExceptionCode,
+} from 'src/engine/metadata-modules/page-layout-widget/exceptions/page-layout-widget.exception';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
 import { type AllPageLayoutWidgetConfiguration } from 'src/engine/metadata-modules/page-layout-widget/types/all-page-layout-widget-configuration.type';
@@ -25,9 +30,15 @@ import {
 } from 'src/engine/metadata-modules/page-layout/tools/utils/resolve-widget-field-names-to-metadata-ids.util';
 
 const updatePageLayoutWidgetSchema = z.object({
-  widgetId: z.string().uuid().describe('The UUID of the widget to update'),
+  id: z.string().uuid().describe('The UUID of the widget to update'),
   title: z.string().optional().describe('New widget title'),
   type: widgetTypeSchema.optional().describe('New widget type'),
+  pageLayoutTabId: z
+    .uuid()
+    .optional()
+    .describe(
+      'Destination tab in the same page layout. Also provide a position matching its layoutMode.',
+    ),
   position: widgetPositionSchema
     .optional()
     .describe(
@@ -49,7 +60,7 @@ const updatePageLayoutWidgetSchema = z.object({
     .exclude(['VIEW'])
     .optional()
     .describe(
-      'Display a field as Field, Card, or Editor, or restore its existing related-records view with TABLE.',
+      'Display a field as Field, Card, or Editor, or use TABLE to show its related records scoped to the open record. TABLE creates the view if the widget has none.',
     ),
   isUIEditable: z
     .boolean()
@@ -60,9 +71,9 @@ const updatePageLayoutWidgetSchema = z.object({
 @DefineTool({
   name: 'update_page_layout_widget',
   isDestructive: true,
-  description: `Update a widget's properties, position, or configuration in a page layout (dashboard or record page).
+  description: `Update a widget's properties or configuration, or move it within its tab or to another tab of the same page layout (dashboard or record page).
 
-Use get_dashboard or list_record_page_layouts first to find the widgetId and tab layoutMode. Record-page changes affect the shared layout for that object, not only the currently open record.
+Use get_dashboard or list_record_page_layouts first to find the widget id, the tabs and their layoutMode. Record-page changes affect the shared layout for that object, not only the currently open record.
 
 You can reference the object and fields by NAME instead of UUID: pass objectName and the *FieldName variants in configuration (aggregateFieldName, primaryAxisGroupByFieldName, secondaryAxisGroupByFieldName, groupByFieldName) and fieldName inside filter recordFilters. They are resolved server-side against the widget object, falling back to the widget's existing object when you don't change it. UUID variants still work and take precedence.
 
@@ -91,7 +102,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
   >): Promise<ToolOutput> {
     try {
       const {
-        widgetId,
+        id: widgetId,
         objectName,
         configuration,
         fieldDisplayMode,
@@ -109,20 +120,44 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
       let resolvedObjectMetadataId = rest.objectMetadataId;
       let resolvedConfiguration: AllPageLayoutWidgetConfiguration | undefined;
 
+      if (isDefined(rest.pageLayoutTabId)) {
+        const { tabs } =
+          await this.pageLayoutToolService.findActivePageLayoutForTabOrThrow({
+            pageLayoutTabId: rest.pageLayoutTabId,
+            position: rest.position,
+            workspaceId: context.workspaceId,
+          });
+
+        if (
+          !tabs?.some(({ widgets }) =>
+            widgets?.some((widget) => widget.id === widgetId),
+          )
+        ) {
+          throw new PageLayoutWidgetException(
+            t`Widgets can only move to a tab of the same page layout.`,
+            PageLayoutWidgetExceptionCode.INVALID_PAGE_LAYOUT_WIDGET_DATA,
+          );
+        }
+      }
+
       if (
         configuration?.configurationType ===
           WidgetConfigurationType.FRONT_COMPONENT ||
         configuration?.configurationType === WidgetConfigurationType.TASKS
       ) {
-        const existingWidget =
-          await this.pageLayoutWidgetService.findByIdOrThrow({
-            id: widgetId,
-            workspaceId: context.workspaceId,
-          });
+        const pageLayoutTabId =
+          rest.pageLayoutTabId ??
+          (
+            await this.pageLayoutWidgetService.findByIdOrThrow({
+              id: widgetId,
+              workspaceId: context.workspaceId,
+            })
+          ).pageLayoutTabId;
+
         await this.pageLayoutToolService.assertWidgetAvailableOnPageLayoutOrThrow(
           {
             configuration,
-            pageLayoutTabId: existingWidget.pageLayoutTabId,
+            pageLayoutTabId,
             position: parameters.position,
             context: {
               workspaceId: context.workspaceId,
@@ -165,17 +200,24 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         }
       }
 
+      let shouldCreateRelatedRecordsView = false;
+
       if (hasDisplaySettings) {
-        resolvedConfiguration =
+        const displayConfiguration =
           await this.pageLayoutToolService.getWidgetDisplayConfigurationOrThrow(
             {
               widgetId,
               workspaceId: context.workspaceId,
+              authContext: context.authContext,
               configuration: resolvedConfiguration,
               fieldDisplayMode,
               isUIEditable,
             },
           );
+
+        resolvedConfiguration = displayConfiguration.configuration;
+        shouldCreateRelatedRecordsView =
+          displayConfiguration.shouldCreateRelatedRecordsView;
       }
 
       const updateData = Object.fromEntries(
@@ -199,6 +241,8 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         id: widgetId,
         workspaceId: context.workspaceId,
         updateData,
+        shouldCreateRelatedRecordsView,
+        authContext: context.authContext,
       });
 
       return {
@@ -208,6 +252,7 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
           widgetId: widget.id,
           title: widget.title,
           type: widget.type,
+          pageLayoutTabId: widget.pageLayoutTabId,
           position: widget.position,
           configuration:
             await this.pageLayoutToolService.getWidgetConfigurationForToolOutput(

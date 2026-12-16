@@ -33,11 +33,19 @@ export const startWhatsappHistoryImport = async ({
     jobs: [
       {
         jobId: getWhatsappPlanHistoryImportJobId({ runId: state.runId }),
-        payload: { connectedAccountId, runId: state.runId },
+        payload: {
+          connectedAccountId,
+          runId: state.runId,
+          initialState: state,
+        },
       },
     ],
     delayMs,
   });
+
+  console.log(
+    `[whatsapp] history run ${state.runId}: started for connection ${connectedAccountId} (policy ${state.importPolicy}, planning in ${delayMs ?? 0}ms)`,
+  );
 
   return state;
 };

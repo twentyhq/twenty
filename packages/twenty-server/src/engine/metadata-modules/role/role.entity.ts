@@ -15,7 +15,7 @@ import { ADD_APPLICATION_ROLE_TARGET_UPGRADE_COMMAND_NAME } from 'src/database/c
 import { ADD_AGENT_CHAT_CHANNEL_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-51/add-agent-chat-channel-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { FieldPermissionEntity } from 'src/engine/metadata-modules/object-permission/field-permission/field-permission.entity';
-import { AgentChatChannelRoleEntity } from 'src/engine/metadata-modules/agent-chat-channel/entities/agent-chat-channel-role.entity';
+import { InboxChannelRoleEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel-role.entity';
 import { ObjectPermissionEntity } from 'src/engine/metadata-modules/object-permission/object-permission.entity';
 import { RolePermissionFlagEntity } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.entity';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
@@ -107,11 +107,10 @@ export class RoleEntity extends SyncableEntity implements Required<RoleEntity> {
   roleTargets: Relation<RoleTargetEntity[]>;
 
   @OneToMany(
-    () => AgentChatChannelRoleEntity,
-    (agentChatChannelRole: AgentChatChannelRoleEntity) =>
-      agentChatChannelRole.role,
+    () => InboxChannelRoleEntity,
+    (inboxChannelRole: InboxChannelRoleEntity) => inboxChannelRole.role,
   )
-  agentChatChannelRoles: Relation<AgentChatChannelRoleEntity[]>;
+  agentChatChannelRoles: Relation<InboxChannelRoleEntity[]>;
 
   @OneToMany(
     () => ObjectPermissionEntity,

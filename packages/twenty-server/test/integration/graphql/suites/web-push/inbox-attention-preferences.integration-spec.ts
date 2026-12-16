@@ -2,11 +2,7 @@ import { gql } from 'graphql-tag';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
-import {
-  AGENT_CHAT_INBOX_NOTIFICATION_LEVEL,
-  type AgentChatInboxNotificationLevel,
-  type InboxAttentionPreferences,
-} from 'twenty-shared/ai';
+import { type InboxAttentionPreferences } from 'twenty-shared/ai';
 
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -81,15 +77,13 @@ const findStoredUserWorkspace = () =>
   });
 
 const storeUserWorkspaceSettings = ({
-  inboxNotificationLevel = AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.ALL_FOLLOWED,
   inboxAttentionPreferences = {},
 }: {
-  inboxNotificationLevel?: AgentChatInboxNotificationLevel;
   inboxAttentionPreferences?: InboxAttentionPreferences;
 }) =>
   getCoreRepository<UserWorkspaceEntity>(UserWorkspaceEntity).update(
     { id: USER_WORKSPACE_DATA_SEED_IDS.JANE },
-    { inboxNotificationLevel, inboxAttentionPreferences },
+    { inboxAttentionPreferences },
   );
 
 describe('inbox attention preferences (integration)', () => {
@@ -156,25 +150,6 @@ describe('inbox attention preferences (integration)', () => {
     expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect((await findStoredUserWorkspace()).inboxAttentionPreferences).toEqual(
       {},
-    );
-  });
-
-  it('should ignore the old notification level when reading and writing', async () => {
-    await storeUserWorkspaceSettings({
-      inboxNotificationLevel: AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE,
-    });
-
-    expect(await readPreferences()).toEqual({ member: [] });
-
-    await setPreferencesOrThrow([{ key: 'FOLLOWED', badge: 'GRAY' }]);
-
-    const storedUserWorkspace = await findStoredUserWorkspace();
-
-    expect(storedUserWorkspace.inboxAttentionPreferences).toEqual({
-      member: { FOLLOWED: { badge: 'GRAY' } },
-    });
-    expect(storedUserWorkspace.inboxNotificationLevel).toBe(
-      AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.NONE,
     );
   });
 

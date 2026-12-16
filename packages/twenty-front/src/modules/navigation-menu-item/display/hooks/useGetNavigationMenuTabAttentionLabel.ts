@@ -1,22 +1,24 @@
 import { useLingui } from '@lingui/react/macro';
-
-import { type InboxChatAttention } from '@/inbox/types/InboxChatAttention';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 
 export const useGetNavigationMenuTabAttentionLabel = () => {
   const { t } = useLingui();
 
   return ({
     tabName,
-    attention,
+    attentionLevel,
   }: {
     tabName: string;
-    attention: InboxChatAttention | null;
+    attentionLevel: InboxAttentionLevel;
   }) => {
-    switch (attention) {
-      case 'needs-input':
-        return t`${tabName}, needs your input`;
-      case 'unread':
-        return t`${tabName}, unread`;
+    switch (attentionLevel) {
+      case INBOX_ATTENTION_LEVEL.RED:
+        return t`${tabName}, needs your attention`;
+      case INBOX_ATTENTION_LEVEL.GRAY:
+        return t`${tabName}, has updates`;
       default:
         return tabName;
     }

@@ -52,7 +52,7 @@ const findQuotedMessageId = ({
     quote,
     authorLookup: {
       workspaceMembers: [JULIA, MARCO],
-      assistantDisplayName: 'Ada',
+      assistantDisplayName: 'Marcel',
       currentWorkspace: null,
     },
   })?.id;
@@ -141,7 +141,7 @@ describe('findAiChatQuotedMessage', () => {
       findQuotedMessageId({
         messages: [assistantMessage, REPLY],
         quote: {
-          authorName: 'Ada',
+          authorName: 'Marcel',
           excerpt: 'On it.',
         },
       }),
@@ -189,7 +189,7 @@ describe('findAiChatQuotedMessage', () => {
           },
           REPLY,
         ],
-        quote: { authorName: 'Ada', excerpt: '' },
+        quote: { authorName: 'Marcel', excerpt: '' },
       }),
     ).toBe('tool-only');
   });

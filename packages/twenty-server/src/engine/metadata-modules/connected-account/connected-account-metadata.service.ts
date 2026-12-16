@@ -718,7 +718,12 @@ export class ConnectedAccountMetadataService {
       messageChannels,
       calendarChannels,
       workspaceId,
-    });
+    }).catch((error) =>
+      this.logger.warn(
+        `WorkspaceId: ${workspaceId} Failed to stop webhook subscriptions while deleting connected accounts`,
+        error,
+      ),
+    );
 
     for (const latestConnectedAccount of latestConnectedAccounts) {
       await this.appOAuthRevokeService.revokeIfApp(latestConnectedAccount);

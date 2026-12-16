@@ -1,3 +1,7 @@
+:where(.trigger:not([data-disabled])) {
+  cursor: pointer;
+}
+
 .content[data-dropdown-content] {
   --tw-popover-padding: 0;
 

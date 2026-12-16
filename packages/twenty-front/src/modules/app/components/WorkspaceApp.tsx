@@ -14,11 +14,16 @@ export const WorkspaceApp = () => {
     (currentUser?.canImpersonate || currentUser?.canAccessFullAdminPanel) ??
     false;
 
-  const router = useCreateWorkspaceAppRouter({ isAdminPageEnabled });
+  const { router, workspaceRouteObjects } = useCreateWorkspaceAppRouter({
+    isAdminPageEnabled,
+  });
 
   return (
     <AppNavigatorProvider router={router}>
-      <PanePageHistoryEffect router={router} />
+      <PanePageHistoryEffect
+        router={router}
+        routeObjects={workspaceRouteObjects}
+      />
       <RouterProvider
         useTransitions={false}
         router={router}

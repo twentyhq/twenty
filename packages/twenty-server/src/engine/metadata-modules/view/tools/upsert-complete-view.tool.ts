@@ -88,11 +88,11 @@ const upsertCompleteViewInputSchema = z.object({
     .uuid()
     .optional()
     .describe('View ID to update. Omit to create a new view.'),
-  objectNameSingular: z
+  objectName: z
     .string()
     .optional()
     .describe(
-      'Object name this view is for (e.g. "opportunity"). Required when creating (no id); ignored when id is given.',
+      'Object this view is for, singular or plural (e.g. "opportunity"). Required when creating (no id); ignored when id is given.',
     ),
   name: z.string().optional().describe('View name'),
   icon: z.string().optional().describe('Icon identifier (e.g. "IconList")'),
@@ -152,7 +152,7 @@ const upsertCompleteViewInputSchema = z.object({
     .array(upsertCompleteViewFilterSchema)
     .optional()
     .describe(
-      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched.',
+      'Declarative list of filters. Provided array REPLACES all existing filters; [] clears them; omit to leave untouched. On a widget view, filters on the open record are kept.',
     ),
   sorts: z
     .array(upsertCompleteViewSortSchema)
@@ -169,15 +169,15 @@ const upsertCompleteViewInputSchema = z.object({
   accessPolicy: VIEW_WRITE_BY_VISIBILITY_ACCESS_POLICY,
   description: `Create or update a complete view — the view plus its fields (columns), filters, and sorts — in a single call.
 
-IDENTITY: Omit "id" to CREATE a new view (requires objectNameSingular). Provide "id" to UPDATE an existing view.
+IDENTITY: Omit "id" to CREATE a new view (requires objectName). Provide "id" to UPDATE an existing view.
 
-FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need get_field_metadata first. UUID wins when both are given.
+FIELD REFERENCES: In fields/filters/sorts you can reference a field by NAME (fieldName, e.g. "amount") or by UUID (fieldMetadataId). Names are resolved server-side, so you usually do NOT need list_fields first. UUID wins when both are given.
 
 DECLARATIVE CHILDREN (replace semantics): fields, filters, and sorts each describe the FULL desired set.
 - A provided array REPLACES all existing entries of that kind (existing ones are deleted, the new ones created in order).
 - An empty array [] CLEARS all entries of that kind.
 - Omitting the key leaves existing entries untouched.
-This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filter, update_view_sort, etc.) remain available.
+This means you never need to fetch child ids to edit a view — just pass the desired end state. For surgical single-entry edits, the granular tools (create_view_filters, update_view_sort, etc.) remain available.
 
 VIEW TYPES: TABLE (default), LIST, KANBAN (requires mainGroupByFieldName, a SELECT field), CALENDAR (requires calendarFieldName + calendarLayout).`,
 })
@@ -196,21 +196,21 @@ export class UpsertCompleteViewTool extends BaseTool<
 
   async execute({
     input,
-    context: { workspaceId, userWorkspaceId, authContext },
+    context: { workspaceId, authContext },
   }: ToolExecuteArgs<
     typeof upsertCompleteViewInputSchema
   >): Promise<ToolOutput> {
     const existingView = isDefined(input.id)
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
-          accessContext: { workspaceId, userWorkspaceId, authContext },
+          authContext,
         })
       : undefined;
 
     if (!isDefined(existingView)) {
       await this.viewAccessService.canUserCreateView({
         isPrivate: input.isPrivate ?? false,
-        accessContext: { workspaceId, userWorkspaceId, authContext },
+        authContext,
       });
     }
 

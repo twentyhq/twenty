@@ -329,6 +329,69 @@ describe('Saving and cleaning up page layout filter bindings', () => {
     ]);
   });
 
+  it('keeps a binding hidden by a deactivated field when the filter bindings are saved', async () => {
+    const { data, errors } = await createOneFieldMetadata({
+      input: {
+        objectMetadataId: fixture.opportunity.objectMetadataId,
+        type: FieldMetadataType.DATE,
+        name: 'dashboardHiddenBindingDate',
+        label: 'Dashboard hidden binding date',
+        isLabelSyncedWithName: false,
+      },
+      gqlFields: 'id',
+    });
+
+    expect(errors).toBeUndefined();
+
+    const fieldMetadataId = data.createOneField.id;
+    const widget = getOpportunityWidget();
+    const filter = buildDateFilter();
+    const setFieldActive = (isActive: boolean) =>
+      updateOneFieldMetadata({
+        expectToFail: false,
+        input: { idToUpdate: fieldMetadataId, updatePayload: { isActive } },
+      });
+
+    try {
+      await updateOnePageLayoutWithTabsAndWidgets({
+        input: {
+          ...getLayoutInput(widget),
+          filters: [
+            {
+              ...filter,
+              bindings: [{ pageLayoutWidgetId: widget.id, fieldMetadataId }],
+            },
+          ],
+        },
+      });
+      await setFieldActive(false);
+
+      expect((await reloadLayout())?.filters?.[0]?.bindings).toEqual([]);
+
+      const { errors: saveErrors } =
+        await updateOnePageLayoutWithTabsAndWidgets({
+          input: {
+            ...getLayoutInput(widget),
+            filters: [{ ...filter, bindings: [] }],
+          },
+        });
+
+      expect(saveErrors).toBeUndefined();
+
+      await setFieldActive(true);
+
+      expect((await reloadLayout())?.filters?.[0]?.bindings).toMatchObject([
+        { pageLayoutWidgetId: widget.id, fieldMetadataId },
+      ]);
+    } finally {
+      await setFieldActive(false);
+      await deleteOneFieldMetadata({
+        expectToFail: false,
+        input: { idToDelete: fieldMetadataId },
+      });
+    }
+  });
+
   it('keeps the date filter when its widget is deleted', async () => {
     const widget = getOpportunityWidget();
     const filter = buildDateFilter();

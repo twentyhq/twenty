@@ -91,6 +91,20 @@ export const SettingsApplicationPreferencesDetail = ({
     tabs.map((tab) => tab.id),
   );
 
+  const configurationLinks = tabs
+    .filter((tab) => tab.id !== SETTINGS_GENERAL_TAB_ID)
+    .map((tab) => ({
+      id: tab.id,
+      title: tab.title,
+      Icon: tab.Icon,
+      to: getSettingsPath(
+        SettingsPath.AppPreferencesApp,
+        { applicationId: application.id },
+        undefined,
+        tab.id,
+      ),
+    }));
+
   const appName = getApplicationDisplayName({
     application,
     currentWorkspace,
@@ -196,6 +210,7 @@ export const SettingsApplicationPreferencesDetail = ({
           displayName={appName}
           connectionProviders={connectionProviders}
           settingsMenuItems={settingsMenuItems}
+          configurationLinks={configurationLinks}
           healthCheckBanner={healthCheckBanner}
         />
       )}

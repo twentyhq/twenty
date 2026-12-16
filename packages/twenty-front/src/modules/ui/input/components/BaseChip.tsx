@@ -32,7 +32,7 @@ const StyledChip = styled.div<{
   box-sizing: border-box;
   color: ${({ danger, selected }) =>
     selected
-      ? themeCssVariables.font.color.inverted
+      ? themeCssVariables.font.color.onAccent
       : danger
         ? themeCssVariables.color.red
         : themeCssVariables.accent.accent9};

@@ -15,6 +15,7 @@ import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChat
 import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
 import { AiChatEmptyState } from '@/ai-chat/composer/components/AiChatEmptyState';
+import { AiChatMentionOnlyRepliesCallout } from '@/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout';
 import { AiChatParticipantMentionBar } from '@/ai-chat/composer/components/AiChatParticipantMentionBar';
 import { AiChatQueuedMessages } from '@/ai-chat/composer/components/AiChatQueuedMessages';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
@@ -81,12 +82,6 @@ const StyledViewOnlyRow = styled.div`
 `;
 
 const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
-  background:
-    linear-gradient(
-      ${themeCssVariables.background.transparent.lighter},
-      ${themeCssVariables.background.transparent.lighter}
-    ),
-    ${themeCssVariables.background.primary};
   box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
   min-height: ${({ isMobile }) =>
     isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
@@ -229,6 +224,7 @@ const EditableAiChatEditorSection = () => {
           <AiChatUsageLimitReachedBanner />
         )}
         {isAssistantInConversation && <AiChatUserCreditsExhaustedBanner />}
+        {isAssistantInConversation && <AiChatMentionOnlyRepliesCallout />}
         {!isDirectMessage && <AiChatParticipantMentionBar editor={editor} />}
         <StyledComposerStack>
           <AiChatQueuedMessages />

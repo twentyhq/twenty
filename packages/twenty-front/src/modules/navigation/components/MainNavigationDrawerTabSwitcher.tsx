@@ -1,3 +1,4 @@
+import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -30,10 +31,11 @@ import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDi
 import { NAVIGATION_DRAWER_TABS } from '@/ui/navigation/states/navigationDrawerTabs';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { INBOX_ATTENTION_LEVEL_BADGE_COLORS } from '@/inbox/constants/InboxAttentionLevelBadgeColors';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useIsMobile } from 'twenty-ui/utilities';
 
-const MAX_DISPLAYED_UNREAD_COUNT = 99;
+const MAX_DISPLAYED_ATTENTION_COUNT = 99;
 
 // Expanded, the row matches the page card header so their borders read as one line.
 const StyledSwitcher = styled.div<{
@@ -59,7 +61,7 @@ const StyledSwitcher = styled.div<{
   min-width: 0;
 `;
 
-const StyledUnreadBadge = styled.span`
+const StyledAttentionBadge = styled.span`
   pointer-events: none;
   position: absolute;
   right: calc(-1 * ${themeCssVariables.spacing['1.5']});
@@ -89,15 +91,12 @@ export const MainNavigationDrawerTabSwitcher = ({
   });
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
   const isHomeNavigationMenuTabHidden = useIsHomeNavigationMenuTabHidden();
-  const { getTabChatAttention, unreadOpenThreadCount } =
+  const { getTabChatAttentionLevel, inboxAttention } =
     useNavigationMenuChatAttention();
   const getNavigationMenuTabAttentionLabel =
     useGetNavigationMenuTabAttentionLabel();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
   );
   const {
     switcherRef,
@@ -114,7 +113,6 @@ export const MainNavigationDrawerTabSwitcher = ({
     isPinnedToBottom,
     isExpanded,
     isLayoutCustomizationModeEnabled,
-    isCustomizableSidebarEnabled,
     isHomeNavigationMenuTabHidden,
   });
 
@@ -145,10 +143,8 @@ export const MainNavigationDrawerTabSwitcher = ({
       role="group"
       aria-label={t`Navigation modes`}
     >
-      {isCustomizableSidebarEnabled && <MainNavigationDrawerTabReorder />}
-      {isCustomizableSidebarEnabled && (
-        <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
-      )}
+      <MainNavigationDrawerTabReorder />
+      <MainNavigationDrawerTabReflowEffect switcherRef={switcherRef} />
       {isPinnedToBottom && (
         <NodeDimensionEffect
           elementRef={switcherRef}
@@ -163,22 +159,21 @@ export const MainNavigationDrawerTabSwitcher = ({
             isDefined(activeNavigationMenuTab)
           );
         // Inside the inbox, its Open item already shows what is unread
-        const isUnread =
+        const hasInboxAttentionBadge =
           isAiChatInboxEnabled &&
           drawerTab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY &&
-          unreadOpenThreadCount > 0 &&
+          inboxAttention.count > 0 &&
           !isActive;
         const isDisabled =
           drawerTab === NAVIGATION_DRAWER_TABS.AI_CHAT_HISTORY &&
           isLayoutCustomizationModeEnabled;
-        const homeChatAttention =
+        const homeChatAttentionLevel =
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
           !isTabContentShown(isActive)
-            ? getTabChatAttention(null)
-            : null;
+            ? getTabChatAttentionLevel(null)
+            : INBOX_ATTENTION_LEVEL.NONE;
 
         const isHomeTabInEditMode =
-          isCustomizableSidebarEnabled &&
           drawerTab === NAVIGATION_DRAWER_TABS.NAVIGATION_MENU &&
           isLayoutCustomizationModeEnabled;
         const getDrawerTabTooltip = () => {
@@ -206,34 +201,34 @@ export const MainNavigationDrawerTabSwitcher = ({
             }
             shouldShowTooltip={shouldShowTooltips || isHomeTabInEditMode}
             isLabelHidden={isPinnedToBottom}
-            ariaLabel={
-              isUnread
-                ? t`${label}, ${unreadOpenThreadCount} unread`
-                : getNavigationMenuTabAttentionLabel({
-                    tabName: label,
-                    attention: homeChatAttention,
-                  })
-            }
+            ariaLabel={getNavigationMenuTabAttentionLabel({
+              tabName: label,
+              attentionLevel: hasInboxAttentionBadge
+                ? inboxAttention.level
+                : homeChatAttentionLevel,
+            })}
             onClick={() => switchNavigationDrawerTab(drawerTab)}
             iconAccessory={
               <>
-                {isDefined(homeChatAttention) && (
+                {homeChatAttentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                   <StyledNavigationDrawerAttentionDot
-                    data-attention={homeChatAttention}
+                    data-attention-level={homeChatAttentionLevel}
                     aria-hidden="true"
                   />
                 )}
-                {isUnread && (
+                {hasInboxAttentionBadge && (
                   <Badge
-                    render={<StyledUnreadBadge />}
+                    render={<StyledAttentionBadge />}
                     aria-hidden="true"
                     size="xs"
-                    color="red"
-                    shape={unreadOpenThreadCount < 10 ? 'circle' : 'pill'}
+                    color={
+                      INBOX_ATTENTION_LEVEL_BADGE_COLORS[inboxAttention.level]
+                    }
+                    shape={inboxAttention.count < 10 ? 'circle' : 'pill'}
                   >
-                    {unreadOpenThreadCount > MAX_DISPLAYED_UNREAD_COUNT
-                      ? `${MAX_DISPLAYED_UNREAD_COUNT}+`
-                      : unreadOpenThreadCount}
+                    {inboxAttention.count > MAX_DISPLAYED_ATTENTION_COUNT
+                      ? `${MAX_DISPLAYED_ATTENTION_COUNT}+`
+                      : inboxAttention.count}
                   </Badge>
                 )}
               </>
@@ -275,10 +270,10 @@ export const MainNavigationDrawerTabSwitcher = ({
                     isExpanded={isExpanded}
                     shouldShowTooltip={shouldShowTooltips}
                     isLabelHidden={isPinnedToBottom}
-                    attention={
+                    attentionLevel={
                       isTabContentShown(isTabActive)
-                        ? null
-                        : getTabChatAttention(tab.id)
+                        ? INBOX_ATTENTION_LEVEL.NONE
+                        : getTabChatAttentionLevel(tab.id)
                     }
                   />
                 </MainNavigationDrawerTabDropTarget>
@@ -303,7 +298,7 @@ export const MainNavigationDrawerTabSwitcher = ({
                   isExpanded={isExpanded}
                   shouldShowTooltip={shouldShowTooltips}
                   isLabelHidden={isPinnedToBottom}
-                  getTabAttention={getTabChatAttention}
+                  getTabAttentionLevel={getTabChatAttentionLevel}
                 />,
               ]
             : []),

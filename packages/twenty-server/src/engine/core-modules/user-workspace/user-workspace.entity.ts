@@ -1,10 +1,6 @@
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 
-import {
-  AGENT_CHAT_INBOX_NOTIFICATION_LEVEL,
-  type AgentChatInboxNotificationLevel,
-  type InboxAttentionPreferences,
-} from 'twenty-shared/ai';
+import { type InboxAttentionPreferences } from 'twenty-shared/ai';
 import {
   PermissionFlagType,
   PermissionsOnAllObjectRecords,
@@ -98,18 +94,19 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: false, default: SOURCE_LOCALE, type: 'varchar' })
   locale: keyof typeof APP_LOCALES;
 
-  // TODO: remove this column and field once push and the notification settings page read inboxAttentionPreferences
-  @Field(() => String, { nullable: true })
-  @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      ADD_USER_WORKSPACE_INBOX_NOTIFICATION_SETTINGS_UPGRADE_COMMAND_NAME,
+  @Field(() => String, {
+    nullable: true,
+    deprecationReason: 'Use inboxAttentionPreferences instead.',
   })
   @Column({
     nullable: false,
-    default: AGENT_CHAT_INBOX_NOTIFICATION_LEVEL.ALL_FOLLOWED,
+    default: 'ALL_FOLLOWED',
     type: 'varchar',
+    select: false,
+    insert: false,
+    update: false,
   })
-  inboxNotificationLevel: AgentChatInboxNotificationLevel;
+  inboxNotificationLevel: WasRemovedInUpgrade<string>;
 
   @Field(() => Boolean, { nullable: true })
   @WasIntroducedInUpgrade({

@@ -20,6 +20,7 @@ describe('registry-derived override property maps', () => {
         'icon',
         'avatarColor',
         'avatarShape',
+        'avatarFace',
         'description',
         'prompt',
         'modelId',

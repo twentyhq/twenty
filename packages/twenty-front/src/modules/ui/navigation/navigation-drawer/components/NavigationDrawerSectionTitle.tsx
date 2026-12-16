@@ -70,6 +70,7 @@ const StyledRightIcon = styled.div<StyledRightIconProps>`
 type NavigationDrawerSectionTitleProps = {
   onClick?: () => void;
   label: string;
+  labelAccessory?: React.ReactNode;
   rightIcon?: React.ReactNode;
   alwaysShowRightIcon?: boolean;
   isOpen?: boolean;
@@ -78,6 +79,7 @@ type NavigationDrawerSectionTitleProps = {
 export const NavigationDrawerSectionTitle = ({
   onClick,
   label,
+  labelAccessory,
   rightIcon,
   alwaysShowRightIcon = false,
   isOpen,
@@ -98,6 +100,7 @@ export const NavigationDrawerSectionTitle = ({
         <StyledDisplayLabel size="xs" weight="semibold" color="tertiary">
           {label}
         </StyledDisplayLabel>
+        {labelAccessory}
         {isOpen !== undefined && (
           <StyledChevron>
             <MotionIconChevronRight

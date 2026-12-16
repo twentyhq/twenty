@@ -38,3 +38,6 @@ export { DURATION } from './duration';
 export { REDUCED_MOTION } from './reduced-motion';
 export { GRADIENT } from './gradient';
 export { HERO_COMPOSITION } from './hero-composition';
+export { FOCUS_RING } from './focus-ring';
+export { FOCUS_RING_INSET } from './focus-ring-inset';
+export { SECTION_HEADER_MEASURE_PX } from './section-header-measure';

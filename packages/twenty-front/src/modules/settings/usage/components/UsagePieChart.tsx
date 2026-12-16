@@ -14,18 +14,17 @@ const StyledContainer = styled.div`
 
 export const UsagePieChart = ({ data }: UsagePieChartProps) => {
   const { formatUsageValue } = useUsageValueFormatter();
-  const { emptyLabel, clickHintLabel, previousLabel, nextLabel } =
-    useGraphWidgetChartLabels();
+  const { emptyLabel, clickHintLabel } = useGraphWidgetChartLabels();
 
   return (
     <StyledContainer>
       <PieChart
         data={data}
         formatValue={(value) => formatUsageValue(value)}
+        showCategoryLabels
+        showLegend={false}
         emptyLabel={emptyLabel}
         clickHintLabel={clickHintLabel}
-        previousLabel={previousLabel}
-        nextLabel={nextLabel}
       />
     </StyledContainer>
   );

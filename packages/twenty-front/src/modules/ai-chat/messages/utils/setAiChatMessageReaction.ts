@@ -1,4 +1,4 @@
-import { type AgentMessageReactionSummary } from 'twenty-shared/ai';
+import { type InboxMessageReactionSummary } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const setAiChatMessageReaction = ({
@@ -7,11 +7,11 @@ export const setAiChatMessageReaction = ({
   workspaceMemberId,
   isReacted,
 }: {
-  reactions: AgentMessageReactionSummary[];
+  reactions: InboxMessageReactionSummary[];
   emoji: string;
   workspaceMemberId: string;
   isReacted: boolean;
-}): AgentMessageReactionSummary[] => {
+}): InboxMessageReactionSummary[] => {
   const existingReaction = reactions.find(
     (reaction) => reaction.emoji === emoji,
   );

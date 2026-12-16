@@ -1,0 +1,1 @@
+export const NUMBER_MAXIMUM_DECIMALS = 100;

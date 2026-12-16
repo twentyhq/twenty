@@ -162,7 +162,19 @@ const fromAppEventTriggerSettings = ({
     );
   }
 
-  return { eventUniversalIdentifier: settings.eventUniversalIdentifier };
+  const { eventUniversalIdentifier, filter } = settings;
+
+  return {
+    eventUniversalIdentifier,
+    ...(isDefined(filter)
+      ? {
+          filter: {
+            stepFilterGroups: filter.stepFilterGroups,
+            stepFilters: filter.stepFilters.map(resolvers.fieldReference),
+          },
+        }
+      : {}),
+  };
 };
 
 const fromTriggerSettings = ({

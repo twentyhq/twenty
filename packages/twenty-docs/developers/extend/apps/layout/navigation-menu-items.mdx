@@ -79,7 +79,7 @@ export default defineNavigationMenuItem({
 
 Rules use the same syntax as [tab and widget visibility](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). They can read `device`, `currentRole` (for example `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` and `permissionFlags`. A rule that reads `currentRecord` is rejected, since the sidebar has no current record.
 
-Visibility rules only hide sidebar entries. Members can still open the page by URL; use [roles](/developers/extend/apps/config/roles) to control access. Rules require the workspace feature flag `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
+Visibility rules only hide sidebar entries. Members can still open the page by URL; use [roles](/developers/extend/apps/config/roles) to control access.
 
 <Note>
   **Common pitfall:** creating an object without an associated navigation menu

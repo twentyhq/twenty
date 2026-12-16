@@ -1,18 +1,11 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { parseSplitViewPagesFromWorkspacePathname } from '@/app/routing/split-view/utils/parseSplitViewPagesFromWorkspacePathname';
+import { parseSplitViewPanePathnames } from '@/app/routing/split-view/utils/parseSplitViewPanePathnames';
 
 export const getPanePathnames = (pathname: string | undefined) => {
-  const splitViewPages = isDefined(pathname)
-    ? parseSplitViewPagesFromWorkspacePathname(pathname)
+  const splitViewPanePathnames = isDefined(pathname)
+    ? parseSplitViewPanePathnames(pathname)
     : null;
 
-  if (!isDefined(splitViewPages?.second)) {
-    return { first: pathname, second: null };
-  }
-
-  return {
-    first: splitViewPages.first.pathname,
-    second: splitViewPages.second.pathname,
-  };
+  return splitViewPanePathnames ?? { first: pathname, second: null };
 };

@@ -14,8 +14,6 @@ import { type MainNavigationDrawerEmptyStateReason } from '@/navigation/types/Ma
 import { isNavigationMenuTabContentEmpty } from '@/navigation/utils/isNavigationMenuTabContentEmpty';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useMainNavigationDrawerEmptyState = () => {
   const activeNavigationMenuTab = useActiveNavigationMenuTab();
@@ -42,9 +40,6 @@ export const useMainNavigationDrawerEmptyState = () => {
     isMetadataStoreEntityUpToDateFamilySelector,
     'navigationMenuItems',
   );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   const isBuiltInSectionShown = (
     builtInSectionKey: string | null | undefined,
@@ -61,7 +56,6 @@ export const useMainNavigationDrawerEmptyState = () => {
   });
 
   const shouldShowEmptyState =
-    isCustomizableSidebarEnabled &&
     areNavigationMenuItemsLoaded &&
     !isLayoutCustomizationModeEnabled &&
     (isEveryTabHidden || isTabContentEmptyAfterRules);
@@ -90,9 +84,6 @@ export const useMainNavigationDrawerEmptyState = () => {
   return {
     activeNavigationMenuTab,
     emptyStateReason: getEmptyStateReason(),
-    isEditingEmptyTab:
-      isCustomizableSidebarEnabled &&
-      isLayoutCustomizationModeEnabled &&
-      isActiveTabEmpty,
+    isEditingEmptyTab: isLayoutCustomizationModeEnabled && isActiveTabEmpty,
   };
 };

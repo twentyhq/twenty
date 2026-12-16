@@ -74,6 +74,11 @@ export class GoogleAPIsOauthRequestCodeGuard extends AuthGuard('google-apis') {
         workspaceId,
       });
 
+      await this.connectedAccountOAuthService.verifyBrowserIsSignedInAsUser({
+        request,
+        userId,
+      });
+
       new GoogleAPIsOauthRequestCodeStrategy(this.twentyConfigService);
 
       return (await super.canActivate(context)) as boolean;

@@ -182,6 +182,4 @@ variable still missing.
   Gemini notes or recording was on. Google keeps conference data for 30 days.
 - A call keeps the video of its first recording, up to 500 MB.
 - A Google account delivers events to one workspace per Twenty server, so
-  connecting it in a second workspace is refused. An account that was already
-  connected in two workspaces only gets the daily import in the second one, and
-  its connection says so in Settings.
+  connecting it in a second workspace is refused.

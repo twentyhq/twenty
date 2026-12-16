@@ -57,6 +57,7 @@ import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/
 import { CustomDomainManagerService } from 'src/engine/core-modules/domain/custom-domain-manager/services/custom-domain-manager.service';
 import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomain-manager/services/subdomain-manager.service';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
+import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import {
   EmailingDomainWorkspaceCleanupJob,
@@ -129,6 +130,7 @@ import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/ge
 import { WorkspaceSchemaService } from 'src/engine/workspace-datasource/workspace-schema.service';
 import { prefillCompanies } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-companies.util';
 import { prefillDashboards } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-dashboards.util';
+import { prefillOpportunitiesOwner } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities-owner.util';
 import { prefillOpportunities } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-opportunities.util';
 import { prefillPeople } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-people.util';
 import { prefillWorkflowCommandMenuItems } from 'src/engine/workspace-manager/standard-objects-prefill-data/utils/prefill-workflow-command-menu-items.util';
@@ -136,6 +138,7 @@ import { prefillWorkflows } from 'src/engine/workspace-manager/standard-objects-
 import { WorkspaceManagerService } from 'src/engine/workspace-manager/workspace-manager.service';
 import { DEFAULT_FEATURE_FLAGS } from 'src/engine/workspace-manager/workspace-migration/constant/default-feature-flags';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { InboxRoleWideAccessService } from 'src/engine/permissions/inbox-thread-access/services/inbox-role-wide-access.service';
 import { ChannelVisibilityRoleWideAccessRevokeService } from 'src/engine/permissions/channel-visibility/services/channel-visibility-role-wide-access-revoke.service';
 
 // far longer than a real activation, so an older ONGOING_CREATION is a crashed attempt that may be reclaimed
@@ -187,6 +190,7 @@ export class WorkspaceService {
 
   constructor(
     private readonly channelVisibilityRoleWideAccessRevokeService: ChannelVisibilityRoleWideAccessRevokeService,
+    private readonly inboxRoleWideAccessService: InboxRoleWideAccessService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly eventEmitter: EventEmitter2,
@@ -205,6 +209,7 @@ export class WorkspaceService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly dnsManagerService: DnsManagerService,
+    private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly preInstalledAppsService: PreInstalledAppsService,
@@ -742,29 +747,34 @@ export class WorkspaceService {
     );
 
     try {
-      await this.workspaceManagerService.init({
-        workspace,
+      const { defaultRoleId } = await this.workspaceRepository.findOneByOrFail({
+        id: workspace.id,
+      });
+
+      if (!isDefined(defaultRoleId)) {
+        await this.buildWorkspace(workspace.id);
+      }
+
+      await this.workspaceManagerService.assignAdminRole({
+        workspaceId: workspace.id,
         userId: user.id,
       });
 
-      await this.featureFlagService.enableFeatureFlags(
-        DEFAULT_FEATURE_FLAGS,
-        workspace.id,
-      );
-
       await this.userWorkspaceService.createWorkspaceMember(workspace.id, user);
 
-      await this.prefillCreatedWorkspaceRecords({
-        workspaceId: workspace.id,
-        schemaName: getWorkspaceSchemaName(workspace.id),
-      });
-
-      await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
-        { workspaceId: workspace.id },
+      await prefillOpportunitiesOwner(
+        this.coreDataSource.manager,
+        getWorkspaceSchemaName(workspace.id),
       );
 
-      await this.activateAndInitializeUpgradeState({
+      const hasWorkspaceAnySubscription =
+        await this.billingService.hasWorkspaceAnySubscription(workspace.id);
+
+      await this.setActivationStatusAndInitializeUpgradeState({
         workspaceId: workspace.id,
+        activationStatus: hasWorkspaceAnySubscription
+          ? WorkspaceActivationStatus.ACTIVE
+          : WorkspaceActivationStatus.CREATED,
       });
 
       await this.enqueuePreInstalledAppsInstallation(workspace.id);
@@ -802,11 +812,84 @@ export class WorkspaceService {
     });
   }
 
-  private async activateAndInitializeUpgradeState({
+  async refillPreCreatedWorkspaces(): Promise<void> {
+    const targetCount = this.twentyConfigService.get(
+      'PRE_CREATED_WORKSPACE_COUNT',
+    );
+    const preCreatedWorkspaceCount = await this.workspaceRepository.count({
+      where: { activationStatus: WorkspaceActivationStatus.PRE_CREATED },
+    });
+
+    for (let count = preCreatedWorkspaceCount; count < targetCount; count++) {
+      await this.buildPreCreatedWorkspace();
+    }
+  }
+
+  private async buildPreCreatedWorkspace(): Promise<void> {
+    const { workspace } = await this.coreDataSource.transaction(
+      async (entityManager) =>
+        this.workspaceManagerService.insertWorkspace({
+          subdomain: await this.subdomainManagerService.generateSubdomain({}),
+          activationStatus: WorkspaceActivationStatus.ONGOING_CREATION,
+          queryRunner: entityManager.queryRunner as QueryRunner,
+        }),
+    );
+
+    await this.buildWorkspace(workspace.id);
+
+    await this.setActivationStatusAndInitializeUpgradeState({
+      workspaceId: workspace.id,
+      activationStatus: WorkspaceActivationStatus.PRE_CREATED,
+    });
+  }
+
+  private async buildWorkspace(workspaceId: string): Promise<void> {
+    const { memberRoleId } = await this.workspaceManagerService.build({
+      workspaceId,
+    });
+
+    await this.featureFlagService.enableFeatureFlags(
+      DEFAULT_FEATURE_FLAGS,
+      workspaceId,
+    );
+
+    await this.prefillCreatedWorkspaceRecords({
+      workspaceId,
+      schemaName: getWorkspaceSchemaName(workspaceId),
+    });
+
+    await this.channelVisibilityRoleWideAccessRevokeService.revokeRoleWideAccess(
+      { workspaceId },
+    );
+    await this.inboxRoleWideAccessService.revokeOrThrow({
+      workspaceId,
+      isDryRun: false,
+    });
+
+    await this.workspaceRepository.update(workspaceId, {
+      defaultRoleId: memberRoleId,
+    });
+  }
+
+  private async setActivationStatusAndInitializeUpgradeState({
     workspaceId,
+    activationStatus,
   }: {
     workspaceId: string;
+    activationStatus: WorkspaceActivationStatus;
   }): Promise<void> {
+    const hasUpgradeCursor = (
+      await this.upgradeMigrationService.getWorkspaceLastAttemptedCommandName([
+        workspaceId,
+      ])
+    ).has(workspaceId);
+
+    if (hasUpgradeCursor) {
+      await this.workspaceRepository.update(workspaceId, { activationStatus });
+
+      return;
+    }
+
     const lastAttemptedInstanceCommand =
       await this.upgradeMigrationService.getLastAttemptedInstanceCommandOrThrow();
 
@@ -818,9 +901,6 @@ export class WorkspaceService {
     const executedByVersion =
       this.twentyConfigService.get('APP_VERSION') ?? 'unknown';
 
-    const hasWorkspaceAnySubscription =
-      await this.billingService.hasWorkspaceAnySubscription(workspaceId);
-
     const queryRunner = this.coreDataSource.createQueryRunner();
 
     await queryRunner.connect();
@@ -828,9 +908,7 @@ export class WorkspaceService {
 
     try {
       await queryRunner.manager.update(WorkspaceEntity, workspaceId, {
-        activationStatus: hasWorkspaceAnySubscription
-          ? WorkspaceActivationStatus.ACTIVE
-          : WorkspaceActivationStatus.CREATED,
+        activationStatus,
       });
 
       await this.upgradeMigrationService.markAsWorkspaceInitial({
@@ -977,6 +1055,15 @@ export class WorkspaceService {
   private async hardDeleteWorkspace(
     workspace: WorkspaceEntity,
   ): Promise<WorkspaceEntity> {
+    const emailingDomains = await this.coreDataSource
+      .getRepository(EmailingDomainEntity)
+      .find({ where: { workspaceId: workspace.id } });
+
+    // Runs first: the domain rows still stop other workspaces adopting these hostnames.
+    await this.unsubscribeHostnameService.deprovisionAllOrThrow(
+      emailingDomains,
+    );
+
     const userWorkspaces = await this.userWorkspaceRepository.find({
       where: {
         workspaceId: workspace.id,
@@ -1022,10 +1109,6 @@ export class WorkspaceService {
         isWorkspaceJob: true,
       },
     );
-
-    const emailingDomains = await this.coreDataSource
-      .getRepository(EmailingDomainEntity)
-      .find({ where: { workspaceId: workspace.id } });
 
     await this.deleteCascadeMessageQueueService.add<EmailingDomainWorkspaceCleanupJobData>(
       EmailingDomainWorkspaceCleanupJob.name,

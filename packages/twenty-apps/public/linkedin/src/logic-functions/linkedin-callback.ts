@@ -10,6 +10,7 @@ import { LINKEDIN_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-
 import { UNIPILE_HOSTED_AUTH_CANCELED_ERROR_TITLE } from 'src/unipile/constants/unipile-hosted-auth-canceled-error-title.constant';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
+import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
 
 export const linkedinCallbackHandler = async (
@@ -50,6 +51,20 @@ export const linkedinCallbackHandler = async (
   ) {
     throw new Error(
       `Unipile account ${accountId} was not created by this sign-in`,
+    );
+  }
+
+  const claimingWorkspaceId = await getUnipileAccountClaimingWorkspaceId(
+    account.id,
+  );
+
+  // The account id comes from the redirect query string, which anyone can forge
+  if (
+    isNonEmptyString(claimingWorkspaceId) &&
+    claimingWorkspaceId !== workspaceId
+  ) {
+    throw new Error(
+      `Unipile account ${account.id} is connected in another workspace`,
     );
   }
 

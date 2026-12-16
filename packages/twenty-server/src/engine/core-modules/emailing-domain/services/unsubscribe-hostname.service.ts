@@ -12,6 +12,7 @@ import { RECIPIENT_LINKS_HOSTNAME_PREFIX } from 'src/engine/core-modules/emailin
 import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/unsubscribe-hostname-status.type';
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
+import { getRegisteredUnsubscribeHostnames } from 'src/engine/core-modules/emailing-domain/utils/get-registered-unsubscribe-hostnames.util';
 import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -92,16 +93,31 @@ export class UnsubscribeHostnameService {
   }
 
   async deprovision(emailingDomain: EmailingDomainEntity): Promise<void> {
-    if (
-      !this.dnsManagerService.isConfigured() ||
-      !isNonEmptyString(emailingDomain.unsubscribeHostname)
-    ) {
+    if (!this.dnsManagerService.isConfigured()) {
       return;
     }
 
-    await this.dnsManagerService.deleteHostnameSilently(
-      emailingDomain.unsubscribeHostname,
-    );
+    for (const unsubscribeHostname of getRegisteredUnsubscribeHostnames([
+      emailingDomain,
+    ])) {
+      await this.dnsManagerService.deleteHostnameSilently(unsubscribeHostname);
+    }
+  }
+
+  async deprovisionAllOrThrow(
+    emailingDomains: EmailingDomainEntity[],
+  ): Promise<void> {
+    if (!this.dnsManagerService.isConfigured()) {
+      return;
+    }
+
+    for (const unsubscribeHostname of getRegisteredUnsubscribeHostnames(
+      emailingDomains,
+    )) {
+      await this.dnsManagerService.deleteHostnameIfExists({
+        hostname: unsubscribeHostname,
+      });
+    }
   }
 
   async sync(

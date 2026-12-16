@@ -1,7 +1,6 @@
 /* @license Enterprise */
 
-import gql from 'graphql-tag';
-import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
 
 export const shareWorkflowWithMember = ({
   coreWorkflowId,
@@ -12,27 +11,8 @@ export const shareWorkflowWithMember = ({
   userWorkspaceId: string;
   token?: string;
 }) =>
-  makeMetadataApiRequest(
-    {
-      query: gql`
-        mutation SetMetadataShare(
-          $metadata: ShareableMetadataInput!
-          $sharedWithUserWorkspaceId: UUID!
-        ) {
-          setMetadataShare(
-            metadata: $metadata
-            sharedWithUserWorkspaceId: $sharedWithUserWorkspaceId
-          ) {
-            shares {
-              sharedWithUserWorkspaceId
-            }
-          }
-        }
-      `,
-      variables: {
-        metadata: { metadataName: 'WORKFLOW', metadataId: coreWorkflowId },
-        sharedWithUserWorkspaceId: userWorkspaceId,
-      },
-    },
+  shareWorkflow({
+    coreWorkflowId,
+    sharedWithUserWorkspaceId: userWorkspaceId,
     token,
-  );
+  });

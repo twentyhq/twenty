@@ -52,7 +52,7 @@ export const SettingsAiAssistantNameInput = ({
           shape={value.avatarShape}
           color={value.avatarColor}
           face={value.avatarFace}
-          isAnimated={value.isAvatarAnimated}
+          activity="idle"
           size={20}
         />
         <Input

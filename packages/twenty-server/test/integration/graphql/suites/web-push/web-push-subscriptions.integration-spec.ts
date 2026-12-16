@@ -1,11 +1,10 @@
-import { gql } from 'graphql-tag';
-import request from 'supertest';
 import { ALLOWED_ORIGIN } from 'test/integration/graphql/suites/auth/user-sessions/constants/session-origins.constants';
 import {
   extractSessionCookie,
-  postMetadataOperationWithHeaders,
   signInWithCookieCapture,
 } from 'test/integration/graphql/suites/auth/user-sessions/utils/sign-in-with-cookie-capture.util';
+import { findWebPushVapidPublicKey } from 'test/integration/graphql/suites/web-push/utils/find-web-push-vapid-public-key.util';
+import { upsertWebPushSubscription } from 'test/integration/graphql/suites/web-push/utils/upsert-web-push-subscription.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -14,40 +13,9 @@ import { UserSessionEntity } from 'src/engine/core-modules/user-session/user-ses
 import { hashUserSessionToken } from 'src/engine/core-modules/user-session/utils/hash-user-session-token.util';
 import { WebPushSubscriptionEntity } from 'src/engine/core-modules/web-push/web-push-subscription.entity';
 
-const SERVER_URL = `http://localhost:${APP_PORT}`;
 const ENDPOINT = 'https://fcm.googleapis.com/fcm/send/integration-push';
 const ROTATED_ENDPOINT =
   'https://fcm.googleapis.com/fcm/send/integration-push-rotated';
-
-const upsertWebPushSubscription = ({
-  cookieHeader,
-  vapidPublicKey,
-  endpoint = ENDPOINT,
-}: {
-  cookieHeader: string;
-  vapidPublicKey: string;
-  endpoint?: string;
-}) =>
-  postMetadataOperationWithHeaders(
-    {
-      query: gql`
-        mutation UpsertWebPushSubscription(
-          $input: UpsertWebPushSubscriptionInput!
-        ) {
-          upsertWebPushSubscription(input: $input)
-        }
-      `,
-      variables: {
-        input: {
-          endpoint,
-          browserPublicKey: 'browser-public-key',
-          browserAuthSecret: 'browser-auth-secret',
-          vapidPublicKey,
-        },
-      },
-    },
-    { originHeader: ALLOWED_ORIGIN, cookieHeader },
-  );
 
 const signInSession = async (email: string) => {
   const sessionCookie = extractSessionCookie(
@@ -78,11 +46,7 @@ describe('web push subscriptions (integration)', () => {
   let vapidPublicKey: string;
 
   beforeAll(async () => {
-    const clientConfigResponse = await request(SERVER_URL)
-      .get('/client-config')
-      .expect(200);
-
-    vapidPublicKey = clientConfigResponse.body.webPushVapidPublicKey;
+    vapidPublicKey = await findWebPushVapidPublicKey();
   });
 
   afterEach(async () => {
@@ -98,6 +62,7 @@ describe('web push subscriptions (integration)', () => {
     await upsertWebPushSubscription({
       cookieHeader: tim.cookieHeader,
       vapidPublicKey,
+      endpoint: ENDPOINT,
     });
 
     expect(await findWebPushSubscription()).toMatchObject({
@@ -107,6 +72,7 @@ describe('web push subscriptions (integration)', () => {
     await upsertWebPushSubscription({
       cookieHeader: jony.cookieHeader,
       vapidPublicKey,
+      endpoint: ENDPOINT,
     });
 
     expect(await findWebPushSubscription()).toMatchObject({
@@ -120,6 +86,7 @@ describe('web push subscriptions (integration)', () => {
     await upsertWebPushSubscription({
       cookieHeader: tim.cookieHeader,
       vapidPublicKey,
+      endpoint: ENDPOINT,
     });
     await upsertWebPushSubscription({
       cookieHeader: tim.cookieHeader,
@@ -139,6 +106,7 @@ describe('web push subscriptions (integration)', () => {
     const response = await upsertWebPushSubscription({
       cookieHeader: tim.cookieHeader,
       vapidPublicKey: 'not-a-server-key',
+      endpoint: ENDPOINT,
     });
 
     expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');

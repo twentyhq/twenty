@@ -30,6 +30,10 @@ export const recordLinkedinHistoryImportChatJobFailure = async ({
     return;
   }
 
+  console.log(
+    `[linkedin] history run ${runId} conversation ${chat.id}: ${job.kind} job ended without settling it: ${message}`,
+  );
+
   if (job.kind === 'CONTACTS') {
     await scheduleNextLinkedinHistoryImportContacts({
       connectedAccountId,

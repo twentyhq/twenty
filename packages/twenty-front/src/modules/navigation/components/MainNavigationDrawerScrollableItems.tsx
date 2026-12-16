@@ -4,28 +4,10 @@ import { useMainNavigationDrawerEmptyState } from '@/navigation/hooks/useMainNav
 import { NavigationDrawerOpenedSection } from '@/navigation-menu-item/display/sections/components/NavigationDrawerOpenedSection';
 import { NAVIGATION_DRAWER_SECTIONS_GAP } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerSectionsGap';
 import { NavigationDrawerWorkspaceSectionSkeletonLoader } from '@/object-metadata/components/NavigationDrawerWorkspaceSectionSkeletonLoader';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 import { styled } from '@linaria/react';
 import { lazy, Suspense } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-
-const FavoritesSectionDispatcher = lazy(() =>
-  import('@/navigation-menu-item/display/sections/favorites/components/FavoritesSectionDispatcher').then(
-    (module) => ({
-      default: module.FavoritesSectionDispatcher,
-    }),
-  ),
-);
-
-const WorkspaceSectionDispatcher = lazy(() =>
-  import('@/navigation-menu-item/display/sections/workspace/components/WorkspaceSectionDispatcher').then(
-    (module) => ({
-      default: module.WorkspaceSectionDispatcher,
-    }),
-  ),
-);
 
 const NavigationMenuTabContent = lazy(() =>
   import('@/navigation-menu-item/display/containers/components/NavigationMenuTabContent').then(
@@ -45,9 +27,6 @@ const StyledScrollableItemsContainer = styled.div<{ isFullHeight: boolean }>`
 export const MainNavigationDrawerScrollableItems = () => {
   const { activeNavigationMenuTab, emptyStateReason, isEditingEmptyTab } =
     useMainNavigationDrawerEmptyState();
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const isNavigationContentShown = !isDefined(emptyStateReason);
   const isEmptyStateShown = !isNavigationContentShown || isEditingEmptyTab;
 
@@ -84,12 +63,7 @@ export const MainNavigationDrawerScrollableItems = () => {
       <GettingStartedOpenedSection />
       {isNavigationContentShown && (
         <Suspense fallback={<NavigationDrawerWorkspaceSectionSkeletonLoader />}>
-          {!isCustomizableSidebarEnabled && <FavoritesSectionDispatcher />}
-          {isCustomizableSidebarEnabled ? (
-            <NavigationMenuTabContent containerId={null} />
-          ) : (
-            <WorkspaceSectionDispatcher />
-          )}
+          <NavigationMenuTabContent containerId={null} />
         </Suspense>
       )}
       {emptyState}
