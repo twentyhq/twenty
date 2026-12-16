@@ -36,7 +36,6 @@ export type YarnInstallLambdaResult = {
 
 export type BuilderLambdaPayload = LogicFunctionTranspileParams & {
   action: 'transpile';
-  egressProxyUrl?: string;
 };
 
 export type BuilderLambdaResult = {
@@ -62,15 +61,6 @@ export type LambdaVpcConfig = {
   subnetIds: string[];
   securityGroupIds: string[];
 };
-
-export type SystemFunctionEgress =
-  | { allowedOutboundHosts: readonly [] }
-  | {
-      allowedOutboundHosts: string[];
-      workspaceId: string;
-      functionNamePrefix: string;
-      timeoutSeconds: number;
-    };
 
 export type LambdaConnectionOptions = LambdaClientConfig & {
   region: string;

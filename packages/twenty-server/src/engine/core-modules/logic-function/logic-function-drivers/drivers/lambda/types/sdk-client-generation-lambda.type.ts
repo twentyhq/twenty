@@ -3,7 +3,6 @@ import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client
 export type SdkClientGenerationLambdaPayload = {
   gzippedSchema: string;
   content: SdkClientArchiveContent;
-  egressProxyUrl?: string;
 };
 
 export type SdkClientGenerationLambdaErrorCode =
