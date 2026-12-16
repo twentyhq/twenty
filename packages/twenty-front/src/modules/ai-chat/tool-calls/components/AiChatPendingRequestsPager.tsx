@@ -2,11 +2,11 @@ import { useLingui } from '@lingui/react/macro';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
-import { type useAiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatPendingRequestNavigation';
+import { type AiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/types/AiChatPendingRequestNavigation';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 type AiChatPendingRequestsPagerProps = {
-  navigation: ReturnType<typeof useAiChatPendingRequestNavigation>;
+  navigation: AiChatPendingRequestNavigation;
 };
 
 export const AiChatPendingRequestsPager = ({

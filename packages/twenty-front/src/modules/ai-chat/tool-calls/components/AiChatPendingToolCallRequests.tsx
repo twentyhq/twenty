@@ -8,8 +8,8 @@ import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
 import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
-import { type useAiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatPendingRequestNavigation';
 import { useAiChatRequestSelection } from '@/ai-chat/tool-calls/hooks/useAiChatRequestSelection';
+import { type AiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/types/AiChatPendingRequestNavigation';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
 
 const StyledRequests = styled.div`
@@ -83,7 +83,7 @@ const QuestionGroup = memo(({ questions }: QuestionGroupProps) => {
 });
 
 type AiChatPendingToolCallRequestsProps = {
-  navigation: ReturnType<typeof useAiChatPendingRequestNavigation>;
+  navigation: AiChatPendingRequestNavigation;
 };
 
 export const AiChatPendingToolCallRequests = ({
