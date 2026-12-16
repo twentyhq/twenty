@@ -29,7 +29,8 @@ import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
+import { STANDARD_INBOX_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-inbox-channel.constant';
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
@@ -111,7 +112,7 @@ const findGeneralChannelId = async (): Promise<string> =>
     await global.testDataSource.query(
       `SELECT id FROM core."inboxChannel" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
       [
-        STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+        STANDARD_INBOX_CHANNEL.general.universalIdentifier,
         SEED_APPLE_WORKSPACE_ID,
       ],
     )
@@ -244,6 +245,41 @@ describe('Inbox channels declared in an application manifest', () => {
 
     threadIds.push(threadId);
     expect(await readThreadChannelId(threadId)).toBe(channel.id);
+  });
+
+  it('assigns a channel conversation to the member it names, without listing members', async () => {
+    const channel = await readChannel();
+
+    assertIsDefinedOrThrow(channel);
+
+    const response = await sendInboxMessage({
+      inboxChannelUniversalIdentifier: CHANNEL_UNIVERSAL_IDENTIFIER,
+      assigneeWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    });
+
+    expect(response.body.errors).toBeUndefined();
+
+    const threadId = response.body.data.sendInboxMessage.threadId;
+
+    threadIds.push(threadId);
+    expect(
+      await global.testDataSource.query(
+        `SELECT "channelId", "assigneeId" FROM ${SCHEMA}."inboxThread" WHERE id = $1`,
+        [threadId],
+      ),
+    ).toEqual([
+      {
+        channelId: channel.id,
+        assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      },
+    ]);
+    expect(
+      await global.testDataSource.query(
+        `SELECT "isSubscribed" FROM ${SCHEMA}."inboxThreadParticipant"
+         WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+        [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      ),
+    ).toEqual([{ isSubscribed: true }]);
   });
 
   it('refuses a message naming neither members nor a channel', async () => {

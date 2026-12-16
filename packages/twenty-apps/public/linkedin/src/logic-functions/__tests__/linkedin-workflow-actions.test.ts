@@ -392,6 +392,18 @@ describe('LinkedIn connection request action', () => {
     },
   );
 
+  it('refuses a note longer than LinkedIn accepts before sending anything', async () => {
+    await expect(
+      linkedinSendConnectionRequestActionHandler(
+        { ...INPUT, note: 'a'.repeat(301) },
+        CONTEXT,
+      ),
+    ).rejects.toThrow(
+      'The note is 301 characters long; LinkedIn accepts at most 300.',
+    );
+    expect(mocks.createRelationRequest).not.toHaveBeenCalled();
+  });
+
   it('fails on a failed invitation without retrying it', async () => {
     mocks.createRelationRequest.mockRejectedValue({
       status: 429,

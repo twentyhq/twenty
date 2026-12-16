@@ -100,7 +100,6 @@ export const THEME_LIGHT = {
     transparent: '#0047f112',
   },
   background: {
-    noisy: 'var(--t-background-noisy)',
     primary: 'color(display-p3 1 1 1)',
     secondary: 'color(display-p3 0.988 0.988 0.988)',
     tertiary: 'color(display-p3 0.945 0.945 0.945)',

@@ -16,7 +16,8 @@ setup_and_migrate_db() {
         yarn database:init:prod
     fi
 
-    if ! yarn command:prod cache:flush; then
+    # Only metadata caches: other namespaces hold sync and job state that a restart must keep
+    if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
         echo "Warning: Failed to flush cache before upgrade, but continuing startup..."
     fi
 
@@ -24,7 +25,7 @@ setup_and_migrate_db() {
         echo "Warning: Upgrade completed with errors. Some workspaces may not be fully migrated. Check logs for details."
     fi
 
-    if ! yarn command:prod cache:flush; then
+    if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
         echo "Warning: Failed to flush cache after upgrade, but continuing startup..."
     fi
 

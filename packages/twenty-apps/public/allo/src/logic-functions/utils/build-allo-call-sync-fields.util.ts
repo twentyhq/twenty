@@ -4,43 +4,11 @@ import { isDefined } from 'twenty-sdk/utils';
 import { ALLO_RESULT_TO_CALL_STATUS } from 'src/constants/allo-result-to-call-status.constant';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import {
-  type CallDirection,
   type CallStatus,
   type CallSyncFields,
 } from 'src/logic-functions/types/call-sync-fields.type';
-import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
-
-const MILLISECONDS_PER_MINUTE = 60_000;
-
-const parseDate = (value: string | null): Date | null => {
-  if (!isNonEmptyString(value)) {
-    return null;
-  }
-
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime()) ? null : date;
-};
-
-const computeEndedAt = ({
-  startedAt,
-  lengthInMinutes,
-}: {
-  startedAt: Date | null;
-  lengthInMinutes: number | null;
-}): Date | null => {
-  if (!isDefined(startedAt) || !isDefined(lengthInMinutes)) {
-    return null;
-  }
-
-  return new Date(
-    startedAt.getTime() + lengthInMinutes * MILLISECONDS_PER_MINUTE,
-  );
-};
-
-const getCallDirection = (
-  call: Pick<AlloCallCompletedEvent, 'type'>,
-): CallDirection => (call.type === 'OUTBOUND' ? 'OUTBOUND' : 'INBOUND');
+import { buildAlloCallTitleAndTimes } from 'src/logic-functions/utils/build-allo-call-title-and-times.util';
+import { getAlloCallDirection } from 'src/logic-functions/utils/get-allo-call-direction.util';
 
 const getCallStatus = (
   call: Pick<AlloCallCompletedEvent, 'result' | 'lengthInMinutes'>,
@@ -64,24 +32,23 @@ const getCallStatus = (
 export const buildAlloCallSyncFields = ({
   call,
   applicationId,
+  personName,
 }: {
   call: AlloCallCompletedEvent;
   applicationId: string;
+  personName: string | null;
 }): CallSyncFields => {
-  const direction = getCallDirection(call);
-  const startedAt = parseDate(call.startDate);
-  const endedAt = computeEndedAt({
-    startedAt,
-    lengthInMinutes: call.lengthInMinutes,
+  const { title, startedAt, endedAt } = buildAlloCallTitleAndTimes({
+    call,
+    personName,
   });
-  const externalParty = getAlloCallExternalParty(call);
 
   return {
-    title: `Call with ${externalParty.name ?? externalParty.number ?? 'unknown number'}`,
-    direction,
+    title,
+    direction: getAlloCallDirection(call),
     status: getCallStatus(call),
-    startedAt: startedAt?.toISOString() ?? null,
-    endedAt: endedAt?.toISOString() ?? null,
+    startedAt,
+    endedAt,
     externalId: call.id,
     applicationId,
   };

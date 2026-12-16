@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from '@/ai/types/AgentChatThreadConversationType';
+import { InboxThreadConversationType } from '@/ai/types/InboxThreadConversationType';
 import { turnViewPresetFilterIntoRecordGqlOperationFilter } from '@/ai/utils/turn-view-preset-filter-into-record-gql-operation-filter.util';
 import { ViewPresetFilter } from '@/types/ViewPresetFilter';
 
@@ -45,7 +45,7 @@ describe('turnViewPresetFilterIntoRecordGqlOperationFilter', () => {
         }),
       ).toMatchObject({
         conversationType: {
-          neq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+          neq: InboxThreadConversationType.DIRECT_MESSAGE,
         },
       });
     },

@@ -5,11 +5,14 @@ import {
   isNull,
   isString,
 } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloInvalidResponseError } from 'src/logic-functions/types/allo-invalid-response-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { parseAlloConversationCall } from 'src/logic-functions/utils/parse-allo-conversation-call.util';
 import {
   isJsonRecord,
   type JsonRecord,
@@ -38,6 +41,7 @@ type AlloApiKeyInfo = {
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
+const RECORDING_UNAVAILABLE_HTTP_STATUSES = [403, 404];
 const JSON_CONTENT_TYPE = 'application/json';
 
 const readJsonOrThrow = async ({
@@ -196,6 +200,84 @@ export class AlloApiService {
     return { id: data.id, signingSecret: data.signing_secret };
   }
 
+  async findRecordingDownloadUrlOrThrow(
+    callId: string,
+  ): Promise<string | null> {
+    const request: AlloRequest = {
+      method: 'GET',
+      path: `/v2/api/conversations/items/${encodeURIComponent(callId)}/recording`,
+    };
+
+    try {
+      const data = await this.requestDataOrThrow(request);
+
+      if (!isJsonRecord(data) || !isNonEmptyString(data.url)) {
+        throw new AlloInvalidResponseError(request);
+      }
+
+      return data.url;
+    } catch (error) {
+      if (
+        error instanceof AlloApiError &&
+        RECORDING_UNAVAILABLE_HTTP_STATUSES.includes(error.status)
+      ) {
+        console.warn(
+          `[allo] No recording for call ${callId}: ${error.message}`,
+        );
+
+        return null;
+      }
+
+      throw error;
+    }
+  }
+
+  async searchCallsOrThrow({
+    from,
+    to,
+    page,
+    size,
+  }: {
+    from: string;
+    to: string;
+    page: number;
+    size: number;
+  }): Promise<{ calls: AlloCallCompletedEvent[]; hasMore: boolean }> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: '/v2/api/conversations/items/search',
+      body: {
+        type: 'CALL',
+        date: { from, to },
+        sort: 'DATE_DESC',
+        extend: 'transcript',
+        page,
+        size,
+      },
+    };
+    const body = await this.requestBodyOrThrow(request);
+
+    if (
+      !isJsonRecord(body) ||
+      !isArray(body.data) ||
+      !isJsonRecord(body.pagination) ||
+      !isBoolean(body.pagination.has_more)
+    ) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    const calls = body.data.map(parseAlloConversationCall).filter(isDefined);
+    const unreadableCallCount = body.data.length - calls.length;
+
+    if (unreadableCallCount > 0) {
+      console.warn(
+        `[allo] Skipped ${unreadableCallCount} unreadable calls on page ${page} of the Allo call search`,
+      );
+    }
+
+    return { calls, hasMore: body.pagination.has_more };
+  }
+
   async updateWebhookTopicsOrThrow({
     webhookId,
     topics,
@@ -232,6 +314,12 @@ export class AlloApiService {
   }
 
   private async requestDataOrThrow(request: AlloRequest): Promise<unknown> {
+    return (await this.requestBodyOrThrow(request))?.data;
+  }
+
+  private async requestBodyOrThrow(
+    request: AlloRequest,
+  ): Promise<JsonRecord | undefined> {
     const response = await fetch(`${ALLO_API_BASE_URL}${request.path}`, {
       method: request.method,
       headers: {
@@ -264,6 +352,6 @@ export class AlloApiService {
       throw new AlloInvalidResponseError(request);
     }
 
-    return body.data;
+    return body;
   }
 }

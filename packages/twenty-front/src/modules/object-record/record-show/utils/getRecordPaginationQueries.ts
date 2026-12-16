@@ -14,11 +14,12 @@ export const getRecordPaginationQueries = ({
   objectNameSingular,
   orderBy,
   filter,
-  currentRecord,
+  currentRecord: fetchedCurrentRecord,
   cursor,
   direction,
   isSoftDeleteFilterActive,
   isCurrentRecordLoading,
+  shouldSkip = false,
 }: {
   objectNameSingular: string;
   orderBy: RecordGqlOperationOrderBy;
@@ -28,7 +29,9 @@ export const getRecordPaginationQueries = ({
   direction: 'previous' | 'next';
   isSoftDeleteFilterActive: boolean;
   isCurrentRecordLoading: boolean;
+  shouldSkip?: boolean;
 }) => {
+  const currentRecord = shouldSkip ? undefined : fetchedCurrentRecord;
   const isCurrentRecordDeleted = isDefined(currentRecord?.deletedAt);
   const withSoftDeleted = isSoftDeleteFilterActive || isCurrentRecordDeleted;
 
@@ -44,13 +47,14 @@ export const getRecordPaginationQueries = ({
   const cursorDirection: QueryCursorDirection = isForwardPagination
     ? 'after'
     : 'before';
-  const listQuery = {
+  const boundaryQuery = {
     objectNameSingular,
     orderBy: isForwardPagination ? orderBy : reverseOrderBy(orderBy),
     filter: parentViewFilter,
     recordGqlFields: { id: true } satisfies RecordGqlFields,
     limit: 1,
     withSoftDeleted,
+    shouldIncludeTotalCount: false,
   };
   const isPositionUnsupported =
     isDefined(currentRecord) &&
@@ -63,13 +67,19 @@ export const getRecordPaginationQueries = ({
           isForwardPagination: false,
         })
       : undefined;
+  const totalCountQuery = {
+    ...boundaryQuery,
+    shouldIncludeTotalCount: true,
+    skip: isCurrentRecordLoading || !isDefined(cursorFilter),
+    fetchPolicy: 'network-only' as const,
+  };
 
   return {
     isCurrentRecordLoading,
     isPositionUnsupported,
-    listQuery,
+    boundaryQuery,
     adjacentQuery: {
-      ...listQuery,
+      ...boundaryQuery,
       orderBy,
       skip:
         isCurrentRecordLoading ||
@@ -78,13 +88,12 @@ export const getRecordPaginationQueries = ({
       cursorFilter: isDefined(cursor) ? { cursor, cursorDirection } : undefined,
       fetchPolicy: 'no-cache' as const,
     },
+    totalCountQuery,
     countBeforeQuery: {
-      ...listQuery,
+      ...totalCountQuery,
       filter: combineFilters(
         [parentViewFilter, cursorFilter].filter(isDefined),
       ),
-      skip: isCurrentRecordLoading || !isDefined(cursorFilter),
-      fetchPolicy: 'network-only' as const,
     },
   };
 };

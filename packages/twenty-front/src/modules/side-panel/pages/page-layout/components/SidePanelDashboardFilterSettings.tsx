@@ -1,14 +1,18 @@
+import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils/getTabListInstanceIdFromPageLayoutAndRecord';
+import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
+import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { DashboardFilterSettingsFooter } from '@/side-panel/pages/page-layout/components/DashboardFilterSettingsFooter';
 import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
 import { getChartWidgetsBoundToDashboardFilter } from '@/side-panel/pages/page-layout/utils/getChartWidgetsBoundToDashboardFilter';
 import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
+import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -17,8 +21,6 @@ import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { ListItemButton } from 'twenty-ui/components/navigation';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledContainer = styled.div`
   display: flex;
@@ -26,16 +28,9 @@ const StyledContainer = styled.div`
   height: 100%;
 `;
 
-const StyledDescription = styled.span`
-  color: ${themeCssVariables.font.color.tertiary};
-`;
-
-const StyledBoundCharts = styled.div`
-  display: flex;
+const StyledListContainer = styled.div`
   flex: 1;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-  padding: ${themeCssVariables.spacing[3]};
+  overflow: hidden;
 `;
 
 export const SidePanelDashboardFilterSettings = () => {
@@ -102,27 +97,31 @@ export const SidePanelDashboardFilterSettings = () => {
 
   return (
     <StyledContainer>
-      <StyledBoundCharts role="group" aria-label={t`Used by`}>
-        <span>{t`Used by`}</span>
-        {boundChartWidgets.map(({ id, title, tabId, graphType }) => {
-          const GraphTypeIcon = GRAPH_TYPE_INFORMATION[graphType].icon;
+      <StyledListContainer>
+        <SidePanelList
+          selectableItemIds={boundChartWidgets.map(({ id }) => id)}
+          noResults={!isNonEmptyArray(boundChartWidgets)}
+          noResultsText={t`No connected widgets`}
+        >
+          <SidePanelGroup heading={t`Used by`}>
+            {boundChartWidgets.map(({ id, title, tabId, graphType }) => {
+              const handleClick = () =>
+                handleBoundChartClick({ widgetId: id, tabId, title });
 
-          return (
-            <ListItemButton
-              key={id}
-              startIcon={<GraphTypeIcon />}
-              onClick={() =>
-                handleBoundChartClick({ widgetId: id, tabId, title })
-              }
-            >
-              {title}
-            </ListItemButton>
-          );
-        })}
-        {!isNonEmptyArray(boundChartWidgets) && (
-          <StyledDescription>{t`No connected widgets`}</StyledDescription>
-        )}
-      </StyledBoundCharts>
+              return (
+                <SelectableListItem key={id} itemId={id} onEnter={handleClick}>
+                  <CommandMenuItem
+                    id={id}
+                    Icon={GRAPH_TYPE_INFORMATION[graphType].icon}
+                    label={title}
+                    onClick={handleClick}
+                  />
+                </SelectableListItem>
+              );
+            })}
+          </SidePanelGroup>
+        </SidePanelList>
+      </StyledListContainer>
       <DashboardFilterSettingsFooter
         pageLayoutId={pageLayoutId}
         filterId={filter.id}

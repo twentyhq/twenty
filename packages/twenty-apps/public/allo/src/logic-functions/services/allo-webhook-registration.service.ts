@@ -15,8 +15,6 @@ import {
   AlloApiService,
   type AlloWebhook,
 } from 'src/logic-functions/services/allo-api.service';
-import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
-import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 import { type AlloWebhookState } from 'src/logic-functions/types/allo-webhook-state.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
@@ -24,6 +22,7 @@ import { getAlloConnectionClaimKey } from 'src/logic-functions/utils/get-allo-co
 import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { isTransientAlloError } from 'src/logic-functions/utils/is-transient-allo-error.util';
 import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -41,12 +40,7 @@ const toRetryableIfTransient = ({
   operation,
   error,
 }: FailedOperation): unknown => {
-  const isTransient =
-    error instanceof AlloUnreachableError ||
-    (error instanceof AlloApiError &&
-      (error.status === 429 || error.status >= 500));
-
-  if (!isTransient) {
+  if (!isTransientAlloError(error)) {
     return error;
   }
 
@@ -63,7 +57,7 @@ export class AlloWebhookRegistrationService {
   private readonly registrationKey: string;
   private apiKeyPromise?: Promise<string | null>;
 
-  constructor(private readonly connectedAccountId: string) {
+  constructor(readonly connectedAccountId: string) {
     this.registrationKey = `allo-webhook:${connectedAccountId}`;
   }
 
@@ -166,23 +160,35 @@ export class AlloWebhookRegistrationService {
       return 'NOT_DELIVERING';
     }
 
-    if (!this.isReusableWebhook({ webhook: storedWebhook, webhookUrl })) {
-      await this.addMissingTopics(storedWebhook.id);
+    if (this.isReusableWebhook({ webhook: storedWebhook, webhookUrl })) {
+      return 'DELIVERING';
     }
 
-    return 'DELIVERING';
+    return this.addMissingTopicsOrThrow(storedWebhook.id);
   }
 
-  // Connections made before call.answered was subscribed get it without a reconnect
-  private async addMissingTopics(webhookId: string): Promise<void> {
+  // Connections made before a topic was subscribed get it without a reconnect
+  private async addMissingTopicsOrThrow(
+    webhookId: string,
+  ): Promise<AlloWebhookState> {
     try {
       await (
         await this.getAlloApiServiceOrThrow()
       ).updateWebhookTopicsOrThrow({ webhookId, topics: ALLO_WEBHOOK_TOPICS });
+
+      return 'DELIVERING';
     } catch (error) {
+      if (isAlloKeyRejectedError(error)) {
+        await this.reportRejectedKeyOrThrow(error);
+
+        return 'KEY_REJECTED';
+      }
+
       console.warn(
         `[allo] Could not add the missing topics to webhook ${webhookId} of Allo connection ${this.connectedAccountId}: ${toErrorMessage(error)}`,
       );
+
+      return 'DELIVERING_WITHOUT_ALL_TOPICS';
     }
   }
 
@@ -410,7 +416,7 @@ export class AlloWebhookRegistrationService {
     );
   }
 
-  private async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
+  async getAlloApiServiceOrThrow(): Promise<AlloApiService> {
     const apiKey = await this.findApiKeyOrThrow();
 
     if (!isDefined(apiKey)) {

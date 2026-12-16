@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { extname } from 'path';
-
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { FileFolder } from 'twenty-shared/types';
@@ -23,7 +21,6 @@ import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/ut
 import { type FileRemoteOrigin } from 'src/engine/core-modules/file/types/file-remote-origin.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { extractFileInfoOrThrow } from 'src/engine/core-modules/file/utils/extract-file-info-or-throw.utils';
-import { removeFileFolderFromFileEntityPath } from 'src/engine/core-modules/file/utils/remove-file-folder-from-file-entity-path.util';
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -244,40 +241,14 @@ export class FilesFieldService {
       },
     );
 
-    const [sourceApplication, destinationApplication] = await Promise.all([
-      this.applicationRepository.findOneOrFail(workspaceId, {
-        select: ['universalIdentifier'],
-        where: { id: sourceFile.applicationId },
-      }),
-      this.applicationRepository.findOneOrFail(workspaceId, {
-        select: ['universalIdentifier'],
-        where: { id: fieldMetadata.applicationId },
-      }),
-    ]);
-
-    const copiedFileId = v4();
-    const extension = extname(sourceFile.path);
-    const resourcePath = `${fieldMetadata.universalIdentifier}/${copiedFileId}${extension}`;
-    const sourceFileFolder = sourceFile.path.split('/')[0] as FileFolder;
-
-    return this.fileStorageService.copyFile({
-      from: {
-        workspaceId,
-        applicationUniversalIdentifier: sourceApplication.universalIdentifier,
-        fileFolder: sourceFileFolder,
-        resourcePath: removeFileFolderFromFileEntityPath(sourceFile.path),
-      },
+    return this.fileStorageService.copyFileToFolder({
+      file: sourceFile,
+      workspaceId,
       to: {
-        workspaceId,
-        applicationUniversalIdentifier:
-          destinationApplication.universalIdentifier,
         fileFolder: FileFolder.FilesField,
-        resourcePath,
+        folderPath: fieldMetadata.universalIdentifier,
+        applicationId: fieldMetadata.applicationId,
       },
-      fileId: copiedFileId,
-      applicationId: fieldMetadata.applicationId,
-      mimeType: sourceFile.mimeType,
-      size: sourceFile.size,
       settings: {
         isTemporaryFile: true,
         toDelete: false,

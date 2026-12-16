@@ -6,11 +6,25 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { refreshWhatsappHistoryImportState } from 'src/logic-functions/utils/refresh-whatsapp-history-import-state.util';
+import { type WhatsappConnectionSummary } from 'src/types/whatsapp-connection-summary.type';
 import { type WhatsappSettingsView } from 'src/types/whatsapp-settings-view.type';
 
-export const buildWhatsappSettingsView = async (
-  connection: AppConnection | undefined,
-): Promise<WhatsappSettingsView> => {
+const toWhatsappConnectionSummary = (
+  connection: AppConnection,
+): WhatsappConnectionSummary => ({
+  id: connection.id,
+  name: connection.name,
+  handle: connection.handle,
+  isAuthFailed: isDefined(connection.authFailedAt),
+});
+
+export const buildWhatsappSettingsView = async ({
+  connection,
+  connections,
+}: {
+  connection: AppConnection | undefined;
+  connections: AppConnection[];
+}): Promise<WhatsappSettingsView> => {
   if (!isDefined(connection)) {
     return { isConnected: false };
   }
@@ -23,11 +37,8 @@ export const buildWhatsappSettingsView = async (
 
   return {
     isConnected: true,
-    connection: {
-      name: connection.name,
-      handle: connection.handle,
-      isAuthFailed: isDefined(connection.authFailedAt),
-    },
+    connection: toWhatsappConnectionSummary(connection),
+    connections: connections.map(toWhatsappConnectionSummary),
     settings: {
       ...settings,
       visibility:

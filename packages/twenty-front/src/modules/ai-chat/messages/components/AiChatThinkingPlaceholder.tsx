@@ -5,7 +5,7 @@ import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatFadeIn } from '@/ai-chat/components/AiChatFadeIn';
 import { AiChatMessageAuthorHeader } from '@/ai-chat/messages/components/AiChatMessageAuthorHeader';
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { ThinkingStepsStatus } from '@/ai-chat/thinking-steps/components/ThinkingStepsStatus';
 import { ThinkingStepsSummaryIndicator } from '@/ai-chat/thinking-steps/components/ThinkingStepsSummaryIndicator';
 import { THINKING_STEPS_THINKING_LABEL_KEY } from '@/ai-chat/thinking-steps/constants/ThinkingStepsThinkingLabelKey';
@@ -52,7 +52,7 @@ export const AiChatThinkingPlaceholder = ({
       <AiChatFadeIn>
         <AiChatMessageAuthorHeader
           messageId={PENDING_ASSISTANT_MESSAGE_ID}
-          role={AGENT_MESSAGE_ROLE.ASSISTANT}
+          role={INBOX_MESSAGE_ROLE.ASSISTANT}
           metadata={{
             createdAt: new Date().toISOString(),
             isBuiltInAssistant: true,

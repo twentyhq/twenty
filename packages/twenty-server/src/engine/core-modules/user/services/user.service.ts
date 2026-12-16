@@ -53,7 +53,7 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
-import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
@@ -85,8 +85,8 @@ export class UserService {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly eventLogEmitterService: EventLogEmitterService,
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly inboxThreadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly inboxChannelThreadDetachService: InboxChannelThreadDetachService,
   ) {}
@@ -498,7 +498,7 @@ export class UserService {
     ]);
 
     // After the membership is gone, so a failed removal keeps the history and threads created meanwhile are cleaned.
-    await this.agentChatThreadRepository.delete(workspaceId, {
+    await this.inboxThreadRepository.delete(workspaceId, {
       workspaceMemberId: workspaceMember.id,
     });
   }
