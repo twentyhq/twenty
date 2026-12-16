@@ -6,6 +6,26 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 
+const findItemById = async (id: string, token: string) => {
+  const { body } = await makeMetadataApiRequest(
+    {
+      query: gql`
+        query NavigationMenuItemById($id: UUID!) {
+          navigationMenuItem(id: $id) {
+            id
+          }
+        }
+      `,
+      variables: { id },
+    },
+    token,
+  );
+
+  expect(body.errors).toBeUndefined();
+
+  return body.data.navigationMenuItem;
+};
+
 describe('Navigation menu item visibility by id', () => {
   it('should return a personal item only to its owner and a workspace item to both members', async () => {
     const { data } = await createManyNavigationMenuItems({
@@ -21,34 +41,14 @@ describe('Navigation menu item visibility by id', () => {
     });
 
     const [personal, shared] = data.createManyNavigationMenuItems;
-    const operation = {
-      query: gql`
-        query NavigationMenuItemsById($personalId: UUID!, $sharedId: UUID!) {
-          personal: navigationMenuItem(id: $personalId) {
-            id
-          }
-          shared: navigationMenuItem(id: $sharedId) {
-            id
-          }
-        }
-      `,
-      variables: { personalId: personal.id, sharedId: shared.id },
-    };
+    const ownerToken = APPLE_JANE_ADMIN_ACCESS_TOKEN;
+    const memberToken = APPLE_JONY_MEMBER_ACCESS_TOKEN;
 
     try {
-      const owner = await makeMetadataApiRequest(
-        operation,
-        APPLE_JANE_ADMIN_ACCESS_TOKEN,
-      );
-      const member = await makeMetadataApiRequest(
-        operation,
-        APPLE_JONY_MEMBER_ACCESS_TOKEN,
-      );
-
-      expect(owner.body.errors).toBeUndefined();
-      expect(owner.body.data).toEqual({ personal, shared });
-      expect(member.body.errors).toBeUndefined();
-      expect(member.body.data).toEqual({ personal: null, shared });
+      expect(await findItemById(personal.id, ownerToken)).toEqual(personal);
+      expect(await findItemById(personal.id, memberToken)).toBeNull();
+      expect(await findItemById(shared.id, ownerToken)).toEqual(shared);
+      expect(await findItemById(shared.id, memberToken)).toEqual(shared);
     } finally {
       await deleteManyNavigationMenuItems({ ids: [personal.id, shared.id] });
     }
