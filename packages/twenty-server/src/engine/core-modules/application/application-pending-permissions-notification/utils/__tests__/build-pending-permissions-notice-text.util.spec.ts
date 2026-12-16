@@ -37,7 +37,7 @@ describe('buildPendingPermissionsNoticeText', () => {
         '- Use all tools',
         '- Manage workflows',
         '',
-        'The app keeps running with its current access until an admin approves it in [[app:application-id:Recorder]].',
+        'The app keeps running with its current access until an admin approves it below or in [[app:application-id:Recorder]].',
       ].join('\n'),
     );
   });

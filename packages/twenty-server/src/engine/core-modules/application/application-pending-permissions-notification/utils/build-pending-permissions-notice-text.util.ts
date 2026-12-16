@@ -89,5 +89,5 @@ export const buildPendingPermissionsNoticeText = ({
       .filter(isDefined)
       .map((text) => `- ${text}`),
     '',
-    `The app keeps running with its current access until an admin approves it in [[app:${applicationId}:${applicationName}]].`,
+    `The app keeps running with its current access until an admin approves it below or in [[app:${applicationId}:${applicationName}]].`,
   ].join('\n');

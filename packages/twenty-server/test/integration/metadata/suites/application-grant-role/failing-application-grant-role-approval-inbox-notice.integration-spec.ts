@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { approveApplicationInboxApprovalCard } from 'test/integration/metadata/suites/application-grant-role/utils/answer-application-inbox-approval-card.util';
+import { findApplicationInboxApprovalCards } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-approval-cards.util';
+import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
 import { findApplicationInboxMessages } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-messages.util';
 import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
@@ -121,4 +124,46 @@ describe('Application grant approval inbox notices should not be sent', () => {
       });
     },
   );
+
+  it('should not leave the card of a version the app was upgraded from open', async () => {
+    const applicationUniversalIdentifier = randomUUID();
+    const requestedRoleUniversalIdentifier = randomUUID();
+
+    applicationUniversalIdentifiers.push(applicationUniversalIdentifier);
+
+    const installVersion = (
+      version: string,
+      request: GrantApprovalRoleRequest,
+    ) =>
+      installGrantApprovalApplicationVersion({
+        applicationUniversalIdentifier,
+        requestedRoleUniversalIdentifier,
+        version,
+        request,
+      });
+
+    const applicationId = await installVersion('1.0.0', PERSON_READ_REQUEST);
+
+    await installVersion('2.0.0', COMPANY_READ_REQUEST);
+    await installVersion('3.0.0', COMPANY_READ_AND_TOOLS_REQUEST);
+
+    await expectEventually(async () => {
+      const cards = await findApplicationInboxApprovalCards(applicationId);
+
+      expect(cards.map(({ toolOutput }) => toolOutput.result)).toMatchObject([
+        { status: 'skipped', proposal: { arguments: { version: '2.0.0' } } },
+        { status: 'pending', proposal: { arguments: { version: '3.0.0' } } },
+      ]);
+    });
+
+    const [outdatedCard] =
+      await findApplicationInboxApprovalCards(applicationId);
+
+    const response = await approveApplicationInboxApprovalCard(outdatedCard);
+
+    expect(response.body.errors).toBeDefined();
+    expect(
+      await findApplicationPendingPermissions({ applicationId }),
+    ).toMatchObject({ canAccessAllTools: true });
+  });
 });

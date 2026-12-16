@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { PROPOSE_TOOL_CALL_TOOL_NAME } from 'twenty-shared/ai';
 import { buildPermissionSummaryEntries } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -8,8 +9,13 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-pending-permissions-notification/types/application-permissions-pending-event.type';
+import { APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/approve-application-permissions.tool';
 import { buildPendingPermissionsNoticeText } from 'src/engine/core-modules/application/application-pending-permissions-notification/utils/build-pending-permissions-notice-text.util';
+import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
+import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
+import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -39,6 +45,8 @@ export class ApplicationPendingPermissionsNotificationService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly agentInboxService: AgentInboxService,
+    private readonly toolRegistryService: ToolRegistryService,
+    private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
   ) {}
 
   async notifyApprovers(args: NotifyApproversArgs): Promise<void> {
@@ -126,8 +134,58 @@ export class ApplicationPendingPermissionsNotificationService {
           entries: buildPermissionSummaryEntries(pendingPermissions),
           objectLabelsByUniversalIdentifier,
         }),
+        toolCalls: [
+          {
+            toolName: PROPOSE_TOOL_CALL_TOOL_NAME,
+            input: {
+              toolName: APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME,
+              summary: `Approve the permissions ${application.name} ${version} asks for`,
+              arguments: {
+                universalIdentifier: application.universalIdentifier,
+                version,
+              },
+            },
+          },
+        ],
+      },
+      supersedesOwnPendingQuestion: true,
+      resolveProposal: async (proposeToolCallInput) => {
+        const toolContext = await this.buildApproverToolContext({
+          workspaceId,
+          workspaceMemberId: recipientWorkspaceMemberIds[0],
+        });
+
+        return resolveProposedToolCall({
+          input: proposeToolCallInput,
+          findTool: (toolName) =>
+            this.toolRegistryService.findCatalogEntry(toolName, toolContext),
+          executeTool: ({ toolName, args }) =>
+            this.toolRegistryService.resolveAndExecute(
+              toolName,
+              args,
+              toolContext,
+            ),
+        });
       },
     });
+  }
+
+  // the card is read as an approver reads it, so the recheck on approval compares like with like
+  private async buildApproverToolContext({
+    workspaceId,
+    workspaceMemberId,
+  }: {
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<ToolContext> {
+    const authContext =
+      await this.userWorkspaceAuthContextService.resolveWorkspaceMember({
+        workspaceId,
+        workspaceMemberId,
+        applicationId: null,
+      });
+
+    return { workspaceId, authContext };
   }
 
   private async findRecipientIds({

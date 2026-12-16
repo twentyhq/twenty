@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
+import { approveApplicationInboxApprovalCard } from 'test/integration/metadata/suites/application-grant-role/utils/answer-application-inbox-approval-card.util';
+import { findApplicationInboxApprovalCards } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-approval-cards.util';
+import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
 import { findApplicationInboxMessages } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-messages.util';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -87,6 +90,47 @@ describe('Application grant approval inbox notice', () => {
       expect(message?.recipientWorkspaceMemberIds).not.toContain(
         WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       );
+    });
+  });
+
+  it('offers approving what the upgrade asks for in the message', async () => {
+    await expectEventually(async () => {
+      const [card] = await findApplicationInboxApprovalCards(applicationId);
+
+      expect(card?.toolOutput.result).toMatchObject({
+        status: 'pending',
+        proposal: {
+          toolName: 'approve_application_permissions',
+          template: 'application',
+          arguments: {
+            universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+            version: '2.0.0',
+          },
+          application: {
+            action: 'approvePermissions',
+            version: '2.0.0',
+            role: { canAccessAllTools: true },
+          },
+        },
+      });
+    });
+  });
+
+  it('approves the pending permissions from the message', async () => {
+    const [card] = await findApplicationInboxApprovalCards(applicationId);
+
+    const response = await approveApplicationInboxApprovalCard(card);
+
+    expect(response.body.errors).toBeUndefined();
+    expect(
+      await findApplicationPendingPermissions({ applicationId }),
+    ).toBeNull();
+
+    const [answeredCard] =
+      await findApplicationInboxApprovalCards(applicationId);
+
+    expect(answeredCard.toolOutput.result).toMatchObject({
+      status: 'approved',
     });
   });
 });

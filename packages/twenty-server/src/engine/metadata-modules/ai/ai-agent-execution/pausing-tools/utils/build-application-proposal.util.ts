@@ -7,6 +7,7 @@ import {
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/approve-application-permissions.tool';
 import { INSTALL_APPLICATION_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/install-application.tool';
 import { LIST_APPLICATIONS_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/list-applications.tool';
 import { SEARCH_MARKETPLACE_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/search-marketplace.tool';
@@ -19,6 +20,7 @@ const ACTION_BY_TOOL_NAME: Record<string, ApplicationProposal['action']> = {
   [INSTALL_APPLICATION_TOOL_NAME]: 'install',
   [UNINSTALL_APPLICATION_TOOL_NAME]: 'uninstall',
   [UPDATE_APPLICATION_VARIABLE_TOOL_NAME]: 'updateVariable',
+  [APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME]: 'approvePermissions',
 };
 
 const applicationSummarySchema = applicationProposalSchema.omit({
@@ -32,6 +34,7 @@ const marketplaceListingSchema = applicationSummarySchema.extend({
 
 const installedApplicationSchema = applicationSummarySchema.extend({
   canBeUninstalled: z.boolean(),
+  pendingPermissions: applicationProposalSchema.shape.role,
   variables: z.array(
     z.object({
       key: z.string(),
@@ -140,8 +143,29 @@ export const buildApplicationProposal = async ({
     };
   }
 
-  const { variables, canBeUninstalled, ...application } =
+  const { variables, canBeUninstalled, pendingPermissions, ...application } =
     installedApplication.data;
+
+  // the card shows only what is pending, so a recheck refuses once the request changed
+  if (action === 'approvePermissions') {
+    if (!isDefined(pendingPermissions)) {
+      return { error: `${application.name} has no pending permissions.` };
+    }
+
+    if (baseProposal.arguments.version !== application.version) {
+      return {
+        error: `${application.name} is now at version ${application.version ?? 'unknown'}. Propose its current version.`,
+      };
+    }
+
+    return {
+      proposal: {
+        ...baseProposal,
+        template: 'application',
+        application: { ...application, action, role: pendingPermissions },
+      },
+    };
+  }
 
   if (action === 'uninstall') {
     if (!canBeUninstalled) {
