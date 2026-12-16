@@ -2,6 +2,10 @@ import { Command, CommandRunner, Option } from 'nest-commander';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import {
+  badgeTerminalOutput,
+  withDatabaseMonitorLogBadge,
+} from 'src/database/commands/command-runners/utils/badge-terminal-output.util';
 import { CommandLogger } from 'src/database/commands/logger';
 import { UPGRADE_MAX_WORKERS } from 'src/engine/core-modules/upgrade/constants/upgrade-max-workers.constant';
 import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
@@ -166,6 +170,8 @@ export class UpgradeCommand extends CommandRunner {
     this.commandShutdownService.listenToShutdownSignals();
 
     const maxWorkers = options.maxWorkers ?? 1;
+    const restoreTerminalOutput =
+      maxWorkers > 1 ? badgeTerminalOutput() : undefined;
 
     try {
       const sequence = this.upgradeSequenceReaderService.getUpgradeSequence();
@@ -197,9 +203,11 @@ export class UpgradeCommand extends CommandRunner {
         );
       }
 
-      await this.upgradeDatabaseMonitorService.start({
-        canPause: !options.disableDatabasePause,
-      });
+      await withDatabaseMonitorLogBadge(() =>
+        this.upgradeDatabaseMonitorService.start({
+          canPause: !options.disableDatabasePause,
+        }),
+      );
 
       const { totalSuccesses, totalFailures } =
         await this.upgradeSequenceRunnerService.run({
@@ -242,8 +250,11 @@ export class UpgradeCommand extends CommandRunner {
       );
       throw error;
     } finally {
-      await this.upgradeDatabaseMonitorService.stop();
+      await withDatabaseMonitorLogBadge(() =>
+        this.upgradeDatabaseMonitorService.stop(),
+      );
       await this.safeInvalidateUpgradeStatusCache();
+      restoreTerminalOutput?.();
     }
   }
 
