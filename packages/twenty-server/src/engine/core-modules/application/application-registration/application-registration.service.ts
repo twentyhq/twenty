@@ -1404,6 +1404,30 @@ export class ApplicationRegistrationService {
     return row?.billing ?? null;
   }
 
+  async findUniversalIdentifierAndBilling(
+    applicationRegistrationId: string,
+  ): Promise<{
+    universalIdentifier: string;
+    billing: ApplicationBilling | null;
+  } | null> {
+    const row = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.universalIdentifier', 'universalIdentifier')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id = :applicationRegistrationId', {
+        applicationRegistrationId,
+      })
+      .getRawOne<{
+        universalIdentifier: string;
+        billing: ApplicationBilling | null;
+      }>();
+
+    return row ?? null;
+  }
+
   // Admin panel only, which views apps across all workspaces, so ownership is not enforced
   async getInstalledWorkspacesGlobal(
     applicationRegistrationId: string,

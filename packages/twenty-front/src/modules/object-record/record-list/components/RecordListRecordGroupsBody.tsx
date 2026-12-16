@@ -6,7 +6,6 @@ import { RecordListRecordGroup } from '@/object-record/record-list/components/Re
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 
 export const RecordListRecordGroupsBody = () => {
-  // Outside tabs, empty groups stay mounted so they can reappear when records come back.
   const visibleRecordGroupIds = useAtomComponentSelectorValue(
     visibleRecordGroupIdsIncludingEmptyComponentSelector,
   );

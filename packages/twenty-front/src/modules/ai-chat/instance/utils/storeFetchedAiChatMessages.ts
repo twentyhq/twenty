@@ -1,6 +1,6 @@
 import { type ApolloClient } from '@apollo/client';
 import { type createStore } from 'jotai';
-import { mapAgentMessagesToUIMessages } from 'twenty-shared/ai';
+import { mapInboxMessagesToUIMessages } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { refetchToolIndexOnUnknownTools } from '@/ai-chat/instance/utils/refetchToolIndexOnUnknownTools';
@@ -35,7 +35,7 @@ export const storeFetchedAiChatMessages = ({
     }
   }
 
-  const uiMessages = mapAgentMessagesToUIMessages(chatMessages);
+  const uiMessages = mapInboxMessagesToUIMessages(chatMessages);
 
   refetchToolIndexOnUnknownTools({ apolloClient, messages: uiMessages });
 

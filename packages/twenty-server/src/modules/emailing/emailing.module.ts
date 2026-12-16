@@ -7,13 +7,14 @@ import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.m
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { AddPeopleToMessageListJobService } from 'src/modules/emailing/services/add-people-to-message-list-job.service';
 import { AddPeopleToMessageListService } from 'src/modules/emailing/services/add-people-to-message-list.service';
+import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { ShortLinkModule } from 'src/engine/core-modules/short-link/short-link.module';
 import { ClickHouseModule } from 'src/database/clickhouse/clickhouse.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
-import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
+import { FileModule } from 'src/engine/core-modules/file/file.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { MessageChannelMetadataModule } from 'src/engine/metadata-modules/message-channel/message-channel-metadata.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -40,6 +41,7 @@ import { EmailingSendResolver } from 'src/modules/emailing/resolvers/emailing-se
 import { MessageListResolver } from 'src/modules/emailing/resolvers/message-list.resolver';
 import { MessageSuppressionResolver } from 'src/modules/emailing/resolvers/message-suppression.resolver';
 import { UnsubscribeTopicResolver } from 'src/modules/emailing/resolvers/unsubscribe-topic.resolver';
+import { CampaignImageService } from 'src/modules/emailing/services/campaign-image.service';
 import { CampaignSendingWorkspaceService } from 'src/modules/emailing/services/campaign-sending-workspace.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
@@ -76,6 +78,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
 @Module({
   imports: [
     ActorModule,
+    ApplicationModule,
     CacheLockModule,
     CoreCommonApiModule,
     UserWorkspaceModule,
@@ -84,7 +87,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
     MessagingSendManagerModule,
     ThrottlerModule,
     MessageChannelMetadataModule,
-    FileUrlModule,
+    FileModule,
     PermissionsModule,
     BillingModule,
     WorkspaceCacheModule,
@@ -98,6 +101,7 @@ import { SendCampaignTool } from 'src/modules/emailing/tools/send-campaign.tool'
   ],
   controllers: [UnsubscribeController, CampaignTrackingController],
   providers: [
+    CampaignImageService,
     CampaignVariableService,
     EmailBillingService,
     MessageCampaignService,

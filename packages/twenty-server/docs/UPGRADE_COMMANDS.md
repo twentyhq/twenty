@@ -143,10 +143,20 @@ A command should also not reach into runtime services to do its work. Their beha
 
 ## Keeping workspace commands cheap
 
-A workspace command runs once per workspace (about 6k on cloud), one after another, on the primary database while it serves traffic. Whatever it costs per workspace is paid 6k times: 10 ms is a minute of writer time, 200 ms is twenty.
+A workspace command runs once per workspace (about 6k on cloud), one after another unless `--max-workers` is set, on the primary database while it serves traffic. Whatever it costs per workspace is paid 6k times: 10 ms is a minute of writer time, 200 ms is twenty.
 
 - **Prefer idempotent DDL to reading first.** `ADD COLUMN IF NOT EXISTS` and `DROP COLUMN IF EXISTS` (`WorkspaceSchemaColumnManagerService`, `shouldSkipExistingColumns`) need no lookup at all.
 - **Scope every catalog lookup to named tables.** The command already knows its tables from the workspace cache. Filter `pg_class` with `relname = ANY(...)` or `pg_attribute` with `attrelid = to_regclass(...)`, as `2-38/utils/read-existing-column-names-by-table-name.util.ts` does. Never filter `information_schema` or `pg_class` by schema alone: there is no index on the schema, so each call scans the catalog of every workspace, and it grows with each one. In 2.65 that cost about 200 ms per workspace and held the writer at 80% CPU for 30 minutes. The `twenty/no-unscoped-catalog-query` lint rule rejects these queries.
+
+## Running workspaces in parallel
+
+`upgrade --max-workers <n>` (1 by default, 4 at most) upgrades up to n workspaces at once in a single process. Each workspace still runs its pending commands in order, and an instance command still waits for every workspace to finish the segment before it. Any workspace command can therefore run for several workspaces at the same time, so it must be safe for that:
+
+- **Keep per-workspace state out of the command.** One command instance serves every worker. Caching what is the same for every workspace is fine; anything that depends on the workspace stays local to `runOnWorkspace`.
+- **Leave instance-wide work to instance commands.** Core-schema DDL and writes shared by every workspace belong in an instance command. A "run once" flag in a workspace command does not protect them: an `await` separates the check from the work, so several workers pass it together.
+- **Expect n times the load.** The per-workspace cost above is paid by n workspaces at once on the primary, and each worker uses its own database connections, so keep n well under `PG_POOL_MAX_CONNECTIONS`.
+
+Two older commands break the second rule: `1-21 add-global-key-value-pair-unique-index` and `2-23 upgrade-people-data-labs-application` run instance-wide DDL behind a run-once flag. Upgrade an instance from before 2.23 with the default of 1 worker.
 
 ## Adding a sub-field to a composite type
 
@@ -165,7 +175,7 @@ Within a given version of Twenty, the upgrade pipeline runs commands in this ord
 2. **Instance slow** commands
 3. **Workspace commands**
 
-Workspace commands are executed sequentially across all active/suspended workspaces.
+Workspace commands run across all active/suspended workspaces, one workspace at a time by default (see [Running workspaces in parallel](#running-workspaces-in-parallel)). Each workspace runs its commands in order.
 
 ## Dry run
 
@@ -175,7 +185,7 @@ If the run starts within a workspace segment, pending workspace commands run wit
 
 ## Interrupting a run (Ctrl+C, SIGTERM)
 
-Ctrl+C during an `upgrade` stops it gracefully: the workspace being processed finishes its commands, then the run stops instead of starting the next one. Ctrl+C again forces an immediate exit, leaving the command in progress unfinished.
+Ctrl+C during an `upgrade` stops it gracefully: the workspaces being processed (one, or up to `--max-workers`) finish their commands, then the run stops instead of starting the next one. Ctrl+C again forces an immediate exit, leaving every command in progress unfinished.
 
 Rerun the command to resume. Nothing is rolled back, and the run picks up from the last command recorded in `upgradeMigration`.
 
@@ -191,7 +201,7 @@ yarn command:prod:background:logs               # re-attach from another shell
 yarn command:prod:background:stop               # graceful stop; --now immediate, --force SIGKILL
 ```
 
-`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`. The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
+`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4). The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
 
 Ctrl+C detaches the stream only, and `logs` takes any number of concurrent readers. `logs` reports whether a run is alive before streaming, and on a finished one prints the verdict and the log tail rather than following a log that will never grow again: a segment can run for minutes without printing, so a silent log alone cannot tell a slow step from a dead process.
 

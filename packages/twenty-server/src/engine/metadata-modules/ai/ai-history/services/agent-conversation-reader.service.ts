@@ -15,11 +15,11 @@ import { finalizeDanglingToolParts } from 'src/engine/metadata-modules/ai/ai-his
 import { mapDBPartsToUIMessageParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-db-parts-to-ui-message-parts.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { AgentMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-status.enum';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-status.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 import { type AgentConversationViewer } from 'src/engine/metadata-modules/ai/ai-history/types/agent-conversation-viewer.type';
 import { type AgentConversationMessageText } from 'src/engine/metadata-modules/ai/ai-history/types/agent-conversation-message-text.type';
@@ -29,13 +29,13 @@ import { isAgentTurnOpenedByOtherMember } from 'src/engine/metadata-modules/ai/a
 @Injectable()
 export class AgentConversationReaderService {
   constructor(
-    @InjectAgentHistoryRepository('agentMessage')
-    private readonly messageRepository: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxMessage')
+    private readonly messageRepository: AgentHistoryRepository<InboxMessageWorkspaceEntity>,
     @InjectAgentHistoryRepository('agentTurn')
     private readonly turnRepository: AgentHistoryRepository<AgentTurnWorkspaceEntity>,
     private readonly fileUrlService: FileUrlService,
-    @InjectAgentHistoryRepository('agentMessagePart')
-    private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxMessagePart')
+    private readonly messagePartRepository: AgentHistoryRepository<InboxMessagePartWorkspaceEntity>,
   ) {}
 
   // tool call ids are only unique within a conversation
@@ -48,7 +48,7 @@ export class AgentConversationReaderService {
     toolCallId: string;
     workspaceId: string;
   }): Promise<Pick<
-    AgentMessagePartWorkspaceEntity,
+    InboxMessagePartWorkspaceEntity,
     'id' | 'messageId' | 'toolName' | 'toolInput' | 'toolOutput'
   > | null> {
     const parts = await this.messagePartRepository.find(workspaceId, {
@@ -89,8 +89,8 @@ export class AgentConversationReaderService {
     const recentMessages = await this.messageRepository.find(workspaceId, {
       where: {
         threadId,
-        role: In([AgentMessageRole.USER, AgentMessageRole.ASSISTANT]),
-        status: Not(AgentMessageStatus.QUEUED),
+        role: In([InboxMessageRole.USER, InboxMessageRole.ASSISTANT]),
+        status: Not(InboxMessageStatus.QUEUED),
         ...(isNonEmptyArray(failedTurns) && {
           turnId: Or(IsNull(), Not(In(failedTurns.map(({ id }) => id)))),
         }),
@@ -114,8 +114,8 @@ export class AgentConversationReaderService {
 
     return recentMessages.reverse().flatMap(({ id, role }) => {
       if (
-        role !== AgentMessageRole.USER &&
-        role !== AgentMessageRole.ASSISTANT
+        role !== InboxMessageRole.USER &&
+        role !== InboxMessageRole.ASSISTANT
       ) {
         return [];
       }
@@ -163,7 +163,7 @@ export class AgentConversationReaderService {
     );
     const messages = threadMessages.filter(
       ({ turnId, status }) =>
-        status !== AgentMessageStatus.QUEUED &&
+        status !== InboxMessageStatus.QUEUED &&
         (!isDefined(turnId) || !failedTurnIds.has(turnId)),
     );
 

@@ -1,3 +1,4 @@
+import { StyledFullScreenContent } from '@/ui/layout/fullscreen/components/StyledFullScreenContent';
 import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingContextZIndices';
 import { PageHeader } from '@/ui/layout/page/components/PageHeader';
 import { Breadcrumb } from '@/ui/navigation/bread-crumb/components/Breadcrumb';
@@ -7,7 +8,7 @@ import { forwardRef } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledFullScreenOverlay = styled.div`
-  background: ${themeCssVariables.background.noisy};
+  background: ${themeCssVariables.background.primary};
   bottom: 0;
   display: flex;
   flex-direction: column;
@@ -20,18 +21,10 @@ const StyledFullScreenOverlay = styled.div`
   z-index: ${RootStackingContextZIndices.RootModal};
 `;
 
-const StyledFullScreenHeaderContainer = styled.div`
-  padding-left: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledFullScreenContent = styled.div`
+const StyledModalContent = styled(StyledFullScreenContent)`
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: ${themeCssVariables.spacing[3]};
-  min-height: 0;
-  padding: 0 ${themeCssVariables.spacing[3]} ${themeCssVariables.spacing[3]}
-    ${themeCssVariables.spacing[3]};
 
   > * {
     display: flex;
@@ -57,14 +50,12 @@ export const FullScreenModal = forwardRef<HTMLDivElement, FullScreenModalProps>(
         data-globally-prevent-click-outside="true"
         tabIndex={-1}
       >
-        <StyledFullScreenHeaderContainer>
-          <PageHeader
-            title={<Breadcrumb links={links} />}
-            hasClosePageButton={hasClosePageButton}
-            onClosePage={onClose}
-          />
-        </StyledFullScreenHeaderContainer>
-        <StyledFullScreenContent>{children}</StyledFullScreenContent>
+        <PageHeader
+          title={<Breadcrumb links={links} />}
+          hasClosePageButton={hasClosePageButton}
+          onClosePage={onClose}
+        />
+        <StyledModalContent>{children}</StyledModalContent>
       </StyledFullScreenOverlay>
     );
   },

@@ -86,13 +86,13 @@ export class CoreWorkflowLifecycleWorkspaceService {
     workspaceId: string;
     coreWorkflowVersionId: string;
   }): Promise<boolean> {
-    const coreWorkflowVersion =
+    const loaded =
       await this.coreWorkflowAccessService.findReadableCoreWorkflowVersion({
         workspaceId,
         coreWorkflowVersionId,
       });
 
-    if (!isDefined(coreWorkflowVersion)) {
+    if (!isDefined(loaded)) {
       throw new WorkflowTriggerException(
         `Core workflow version '${coreWorkflowVersionId}' not found`,
         WorkflowTriggerExceptionCode.INVALID_WORKFLOW_VERSION,
@@ -102,9 +102,22 @@ export class CoreWorkflowLifecycleWorkspaceService {
       );
     }
 
+    const { coreWorkflowVersion, coreWorkflow } = loaded;
+
+    if (!isDefined(coreWorkflow)) {
+      throw new WorkflowTriggerException(
+        `Core workflow version '${coreWorkflowVersionId}' is not linked to a core workflow`,
+        WorkflowTriggerExceptionCode.INVALID_WORKFLOW_VERSION,
+        {
+          userFriendlyMessage: msg`Workflow version is not correctly linked, please retry later`,
+        },
+      );
+    }
+
     await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsActivableOrThrow(
       {
         workspaceId,
+        applicationId: coreWorkflow.applicationId,
         trigger: coreWorkflowVersion.triggers?.[0] ?? null,
         steps: coreWorkflowVersion.steps,
       },
@@ -130,6 +143,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
     await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsActivableOrThrow(
       {
         workspaceId,
+        applicationId: coreWorkflow.applicationId,
         trigger,
         steps,
       },

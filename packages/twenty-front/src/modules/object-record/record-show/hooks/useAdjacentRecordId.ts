@@ -18,7 +18,7 @@ export const useAdjacentRecordId = ({
     // The cursor encodes the sort values, and the cache keeps the old cursor when the record is edited
     currentRecordFetchPolicy: 'network-only',
   });
-  const { listQuery, adjacentQuery, isCurrentRecordLoading } =
+  const { boundaryQuery, adjacentQuery, isCurrentRecordLoading } =
     getQueryOptions(direction);
   const neighbor = useFindManyRecords(adjacentQuery);
   const queryState = getAdjacentRecordQueryState({
@@ -27,7 +27,7 @@ export const useAdjacentRecordId = ({
     neighbor,
   });
   const boundary = useFindManyRecords({
-    ...listQuery,
+    ...boundaryQuery,
     skip: !queryState.shouldWrap,
   });
 
