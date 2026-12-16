@@ -67,6 +67,7 @@
     "DetailsRow",
     "Dropdown",
     "EmojiPicker",
+    "ErrorState",
     "FormFieldRow",
     "IconButton",
     "ImageInput",

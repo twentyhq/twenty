@@ -294,6 +294,33 @@ export class UserSessionService {
     return { sessionToken, session };
   }
 
+  async isBrowserSignedInAs({
+    request,
+    userId,
+  }: {
+    request: Request;
+    userId: string;
+  }): Promise<boolean> {
+    const sessionToken =
+      this.userSessionCookieService.extractSessionTokenFromRequest(request);
+
+    if (!isDefined(sessionToken)) {
+      return false;
+    }
+
+    try {
+      const { payload } = await this.resolveSession(sessionToken);
+
+      return payload.userId === userId;
+    } catch (error) {
+      if (error instanceof AuthException) {
+        return false;
+      }
+
+      throw error;
+    }
+  }
+
   async resolveSession(sessionToken: string): Promise<{
     payload: AccessTokenJwtPayload | WorkspaceAgnosticTokenJwtPayload;
     authenticatedAt: Date;
