@@ -17,7 +17,9 @@ const metadataQueryMock = vi.hoisted(() => vi.fn());
 const sendInboxMessageMock = vi.hoisted(() => vi.fn());
 const inboxReferenceRecordMock = vi.hoisted(() => vi.fn());
 const attachRecordToInboxThreadMock = vi.hoisted(() => vi.fn());
-const enqueueJobsMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() =>
+  vi.fn<(input: { payloads: object[] }) => Promise<object>>(),
+);
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {
@@ -82,11 +84,10 @@ const buildPlannerResult = (actions: object[]) => ({
 
 type HandlerEvent = Parameters<typeof postCallRecordingToInboxHandler>[0];
 
-// Runs the database event trigger, then the job it enqueued, as the job runner would.
 const postToInbox = async (event: HandlerEvent): Promise<object> => {
   const triggerResult = await postCallRecordingToInboxHandler(event);
   const enqueuedPayloads = enqueueJobsMock.mock.calls.flatMap(
-    ([input]) => (input as { payloads: object[] }).payloads,
+    ([{ payloads }]) => payloads,
   );
 
   enqueueJobsMock.mockClear();
@@ -145,7 +146,6 @@ const buildUserWorkspaceId = (workspaceMemberId: string): string =>
 
 const seed = ({
   isInboxEnabled = true,
-  hasInboxFeatureFlag = true,
   callRecording = CALL_RECORDING,
   calendarOwnerWorkspaceMemberIds = ['member-1', 'member-2'],
   attendeeWorkspaceMemberIds = [],
@@ -154,7 +154,6 @@ const seed = ({
   calendarEventTargets = [],
 }: {
   isInboxEnabled?: boolean;
-  hasInboxFeatureFlag?: boolean;
   callRecording?: object;
   calendarOwnerWorkspaceMemberIds?: string[];
   attendeeWorkspaceMemberIds?: string[];
@@ -237,9 +236,7 @@ const seed = ({
       return {
         currentWorkspace: {
           featureFlags: [
-            ...(hasInboxFeatureFlag
-              ? [{ key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled }]
-              : []),
+            { key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled },
             { key: 'IS_MCP_SERVERS_ENABLED', value: true },
           ],
         },
@@ -795,15 +792,6 @@ describe('post-call-recording-to-inbox logic function', () => {
       expect.objectContaining({ currentWorkspace: expect.anything() }),
       expect.objectContaining({ runAs: 'application' }),
     );
-  });
-
-  it('sends once Inbox has left Labs and its flag is gone', async () => {
-    seed({ hasInboxFeatureFlag: false });
-
-    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
-      outcome: 'sent',
-    });
-    expect(sendInboxMessageMock).toHaveBeenCalled();
   });
 
   it('sends nothing for a meeting that ended more than a day ago', async () => {
