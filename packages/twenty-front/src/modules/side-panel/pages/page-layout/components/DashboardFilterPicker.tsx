@@ -4,11 +4,11 @@ import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-
 import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
 import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
-import { ChartDashboardFilterCreateForm } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm';
-import { ChartDashboardFilterPickerTrigger } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger';
-import { useConnectChartDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectChartDashboardFilter';
+import { DashboardFilterCreateForm } from '@/side-panel/pages/page-layout/components/DashboardFilterCreateForm';
+import { DashboardFilterPickerTrigger } from '@/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger';
+import { useConnectDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectDashboardFilter';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { chartDashboardFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/chartDashboardFilterNewNameComponentFamilyState';
+import { dashboardFilterNewNameComponentFamilyState } from '@/side-panel/pages/page-layout/states/dashboardFilterNewNameComponentFamilyState';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -21,9 +21,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconFilter } from 'twenty-ui/icon';
 
-const CHART_DASHBOARD_FILTER_PICKER_SIDE_OFFSET = 4;
+const DASHBOARD_FILTER_PICKER_SIDE_OFFSET = 4;
 
-type ChartDashboardFilterPickerProps = {
+type DashboardFilterPickerProps = {
   dropdownId: string;
   fieldMetadataId: string;
   selectedFilterId?: string;
@@ -31,13 +31,13 @@ type ChartDashboardFilterPickerProps = {
   recordFilterId?: string;
 };
 
-export const ChartDashboardFilterPicker = ({
+export const DashboardFilterPicker = ({
   dropdownId,
   fieldMetadataId,
   selectedFilterId,
   isAttachedToInput = true,
   recordFilterId,
-}: ChartDashboardFilterPickerProps) => {
+}: DashboardFilterPickerProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
@@ -49,12 +49,12 @@ export const ChartDashboardFilterPicker = ({
     pageLayoutEditingWidgetIdComponentState,
     pageLayoutId,
   );
-  const setChartDashboardFilterNewName = useSetAtomComponentFamilyState(
-    chartDashboardFilterNewNameComponentFamilyState,
+  const setDashboardFilterNewName = useSetAtomComponentFamilyState(
+    dashboardFilterNewNameComponentFamilyState,
     dropdownId,
     pageLayoutId,
   );
-  const { connectChartDashboardFilter } = useConnectChartDashboardFilter();
+  const { connectDashboardFilter } = useConnectDashboardFilter();
   const [search, setSearch] = useState('');
 
   const fieldMetadataItem = objectMetadataItem.fields.find(
@@ -93,7 +93,7 @@ export const ChartDashboardFilterPicker = ({
     }
 
     setSearch('');
-    setChartDashboardFilterNewName(fieldLabel);
+    setDashboardFilterNewName(fieldLabel);
   };
 
   return (
@@ -102,12 +102,10 @@ export const ChartDashboardFilterPicker = ({
       type="picker"
       onOpenChange={handleOpenChange}
     >
-      <ChartDashboardFilterPickerTrigger
-        isAttachedToInput={isAttachedToInput}
-      />
+      <DashboardFilterPickerTrigger isAttachedToInput={isAttachedToInput} />
       <DropdownContent
         align="end"
-        sideOffset={CHART_DASHBOARD_FILTER_PICKER_SIDE_OFFSET}
+        sideOffset={DASHBOARD_FILTER_PICKER_SIDE_OFFSET}
         width={GenericDropdownContentWidth.ExtraLarge}
       >
         <Dropdown.Page id="root">
@@ -129,7 +127,7 @@ export const ChartDashboardFilterPicker = ({
                 key={id}
                 selected={id === selectedFilterId}
                 onSelect={() =>
-                  connectChartDashboardFilter({
+                  connectDashboardFilter({
                     dropdownId,
                     filterId: id,
                     label,
@@ -147,7 +145,7 @@ export const ChartDashboardFilterPicker = ({
             <Dropdown.ActionItem
               page="create"
               startIcon={<IconFilter />}
-              onClick={() => setChartDashboardFilterNewName(fieldLabel)}
+              onClick={() => setDashboardFilterNewName(fieldLabel)}
             >
               {t`New dashboard filter`}
             </Dropdown.ActionItem>
@@ -160,7 +158,7 @@ export const ChartDashboardFilterPicker = ({
             </Dropdown.Back>
             <Dropdown.Close aria-label={t`Close`} />
           </Dropdown.Header>
-          <ChartDashboardFilterCreateForm
+          <DashboardFilterCreateForm
             dropdownId={dropdownId}
             fieldMetadataId={fieldMetadataId}
             filterKind={filterKind}

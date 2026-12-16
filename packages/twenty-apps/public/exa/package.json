@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/exa",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Structured web search powered by Exa, exposed to Twenty AI agents as a tool.",
   "license": "MIT",
   "engines": {

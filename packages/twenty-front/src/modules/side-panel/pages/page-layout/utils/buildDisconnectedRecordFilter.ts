@@ -5,7 +5,7 @@ import { getDefaultSubFieldNameForCompositeFilterableFieldType } from '@/object-
 import { getFilterTypeFromFieldType } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
-export const buildDisconnectedChartRecordFilter = ({
+export const buildDisconnectedRecordFilter = ({
   fieldMetadataItem,
   recordFilterGroupId,
   positionInRecordFilterGroup,

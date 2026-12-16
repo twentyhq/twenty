@@ -5,7 +5,7 @@ import {
   PageLayoutFilterType,
 } from '~/generated-metadata/graphql';
 
-const getBindingsWithChartBinding = ({
+const getBindingsWithWidgetBinding = ({
   bindings,
   widgetId,
   fieldMetadataId,
@@ -20,11 +20,11 @@ const getBindingsWithChartBinding = ({
     );
   }
 
-  const hasChartBinding = bindings.some(
+  const hasWidgetBinding = bindings.some(
     ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,
   );
 
-  if (!hasChartBinding) {
+  if (!hasWidgetBinding) {
     return [
       ...bindings,
       { id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId },
@@ -38,7 +38,7 @@ const getBindingsWithChartBinding = ({
   );
 };
 
-export const getPageLayoutFiltersWithChartBinding = ({
+export const getPageLayoutFiltersWithWidgetBinding = ({
   filters,
   savedFilterIds,
   filterId,
@@ -80,7 +80,7 @@ export const getPageLayoutFiltersWithChartBinding = ({
     ];
   }
 
-  const bindings = getBindingsWithChartBinding({
+  const bindings = getBindingsWithWidgetBinding({
     bindings: filter.bindings,
     widgetId,
     fieldMetadataId,

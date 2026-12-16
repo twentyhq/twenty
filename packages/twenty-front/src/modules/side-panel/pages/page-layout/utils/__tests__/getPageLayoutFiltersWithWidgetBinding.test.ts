@@ -1,4 +1,4 @@
-import { getPageLayoutFiltersWithChartBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithChartBinding';
+import { getPageLayoutFiltersWithWidgetBinding } from '@/side-panel/pages/page-layout/utils/getPageLayoutFiltersWithWidgetBinding';
 import {
   type PageLayoutFilter,
   PageLayoutFilterType,
@@ -42,9 +42,9 @@ const getBindings = (pageLayoutFilters: PageLayoutFilter[]) =>
     ),
   ]);
 
-describe('getPageLayoutFiltersWithChartBinding', () => {
+describe('getPageLayoutFiltersWithWidgetBinding', () => {
   it('changes the field of the chart binding and keeps the binding id', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'quarter',
@@ -60,7 +60,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   });
 
   it('connects the chart to a filter it was not bound to', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'period',
@@ -75,7 +75,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   });
 
   it('creates a date filter after the last one when the filter is new', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'closing-window',
@@ -98,7 +98,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   });
 
   it('creates a select filter whose options come from the connected field', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'stage',
@@ -122,7 +122,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   });
 
   it('creates a relation filter on the target object of the connected field', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'owner',
@@ -150,7 +150,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   });
 
   it('keeps a saved filter after its last chart is disconnected', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'period',
@@ -165,7 +165,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
   });
 
   it('drops an unsaved filter once no chart uses it', () => {
-    const result = getPageLayoutFiltersWithChartBinding({
+    const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter'],
       filterId: 'period',
@@ -180,7 +180,7 @@ describe('getPageLayoutFiltersWithChartBinding', () => {
 
   it('ignores an unknown filter without a new filter', () => {
     expect(
-      getPageLayoutFiltersWithChartBinding({
+      getPageLayoutFiltersWithWidgetBinding({
         filters,
         savedFilterIds: [],
         filterId: 'unknown',

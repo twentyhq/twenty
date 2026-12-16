@@ -1,16 +1,15 @@
 import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
 import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
-import { useSetChartDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetChartDashboardFilterBinding';
+import { useSetDashboardFilterBinding } from '@/side-panel/pages/page-layout/hooks/useSetDashboardFilterBinding';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useConnectChartDashboardFilter = () => {
+export const useConnectDashboardFilter = () => {
   const { closeDropdown } = useCloseDropdown();
   const { removeRecordFilter } = useRemoveRecordFilter();
-  const { setChartDashboardFilterBinding } =
-    useSetChartDashboardFilterBinding();
+  const { setDashboardFilterBinding } = useSetDashboardFilterBinding();
 
-  const connectChartDashboardFilter = ({
+  const connectDashboardFilter = ({
     dropdownId,
     filterId,
     label,
@@ -34,13 +33,13 @@ export const useConnectChartDashboardFilter = () => {
     }
 
     if (isDefined(selectedFilterId)) {
-      setChartDashboardFilterBinding({
+      setDashboardFilterBinding({
         filterId: selectedFilterId,
         fieldMetadataId: null,
       });
     }
 
-    const isConnected = setChartDashboardFilterBinding({
+    const isConnected = setDashboardFilterBinding({
       filterId,
       fieldMetadataId,
       newFilter: { label, ...filterKind },
@@ -53,5 +52,5 @@ export const useConnectChartDashboardFilter = () => {
     removeRecordFilter({ recordFilterId });
   };
 
-  return { connectChartDashboardFilter };
+  return { connectDashboardFilter };
 };

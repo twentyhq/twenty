@@ -1,4 +1,4 @@
-import { ChartDashboardFilterPicker } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterPicker';
+import { DashboardFilterPicker } from '@/side-panel/pages/page-layout/components/DashboardFilterPicker';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -15,24 +15,24 @@ const StyledControl = styled.div`
   min-width: 0;
 `;
 
-type ChartDashboardFilterPickerRowProps = {
+type DashboardFilterPickerRowProps = {
   recordFilterId: string;
   fieldMetadataId: string;
   hasLabelAboveControl?: boolean;
   children: ReactNode;
 };
 
-export const ChartDashboardFilterPickerRow = ({
+export const DashboardFilterPickerRow = ({
   recordFilterId,
   fieldMetadataId,
   hasLabelAboveControl,
   children,
-}: ChartDashboardFilterPickerRowProps) => {
+}: DashboardFilterPickerRowProps) => {
   return (
     <StyledRow hasLabelAboveControl={hasLabelAboveControl}>
       <StyledControl>{children}</StyledControl>
-      <ChartDashboardFilterPicker
-        dropdownId={`chart-dashboard-filter-${recordFilterId}`}
+      <DashboardFilterPicker
+        dropdownId={`dashboard-filter-rule-${recordFilterId}`}
         fieldMetadataId={fieldMetadataId}
         isAttachedToInput={false}
         recordFilterId={recordFilterId}

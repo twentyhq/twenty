@@ -2,12 +2,12 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { getChartDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardFilterRules';
+import { getDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getDashboardFilterRules';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useChartDashboardFilterRules = ({
+export const useDashboardFilterRules = ({
   fieldMetadataItems,
 }: {
   fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[];
@@ -28,7 +28,7 @@ export const useChartDashboardFilterRules = ({
 
   return {
     widgetId: pageLayoutEditingWidgetId,
-    rules: getChartDashboardFilterRules({
+    rules: getDashboardFilterRules({
       filters,
       widgetId: pageLayoutEditingWidgetId,
       fieldMetadataItems,

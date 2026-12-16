@@ -6,13 +6,13 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconVariablePlus } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-type ChartDashboardFilterPickerTriggerProps = {
+type DashboardFilterPickerTriggerProps = {
   isAttachedToInput: boolean;
 };
 
-export const ChartDashboardFilterPickerTrigger = ({
+export const DashboardFilterPickerTrigger = ({
   isAttachedToInput,
-}: ChartDashboardFilterPickerTriggerProps) => {
+}: DashboardFilterPickerTriggerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
 
