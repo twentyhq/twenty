@@ -42,18 +42,40 @@ export const findPersonIdByMessengerUserName = async (
 
   const name = normalizeName(`${splitName.firstName} ${splitName.lastName}`);
 
-  const { people } = await new CoreApiClient({ runAs: 'application' }).query({
+  const client = new CoreApiClient({ runAs: 'application' });
+
+  // Record filters have no accent-insensitive operator, the search index does
+  const { search } = await client.query({
+    search: {
+      __args: {
+        searchInput: `${splitName.firstName} ${splitName.lastName}`,
+        includedObjectNameSingulars: ['person'],
+        limit: 50,
+      },
+      edges: { node: { recordId: true } },
+      pageInfo: { hasNextPage: true },
+    },
+  });
+
+  // Uniqueness cannot be told from a partial page
+  if (search?.pageInfo?.hasNextPage === true) {
+    return undefined;
+  }
+
+  const candidateIds: string[] = (search?.edges ?? []).map(
+    (edge: { node: { recordId: string } }) => edge.node.recordId,
+  );
+
+  if (candidateIds.length === 0) {
+    return undefined;
+  }
+
+  const { people } = await client.query({
     people: {
       __args: {
-        // The search vector is unaccented, a plain ILIKE would miss "Daphné" for "Daphne"
-        filter: {
-          searchVector: {
-            search: `${splitName.firstName} ${splitName.lastName}`,
-          },
-        },
-        first: 50,
+        filter: { id: { in: candidateIds } },
+        first: candidateIds.length,
       },
-      pageInfo: { hasNextPage: true },
       edges: {
         node: {
           id: true,
@@ -66,11 +88,6 @@ export const findPersonIdByMessengerUserName = async (
       },
     },
   });
-
-  // Uniqueness cannot be told from a partial page
-  if (people?.pageInfo?.hasNextPage === true) {
-    return undefined;
-  }
 
   const matchingPeople = (people?.edges ?? [])
     .map((edge: { node: PersonNameRecord }) => edge.node)
