@@ -6,6 +6,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
+import { EmailHtmlDraggableInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailHtmlDraggableInsertItem';
 import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
 import { StyledEmailInsertList } from '@/side-panel/pages/email-block-settings/components/StyledEmailInsertList';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
@@ -62,20 +63,26 @@ export const EmailHtmlInsertList = ({
       <CommandMenuItemSectionGroup heading={t`Variables`}>
         {listVariablesWithExistingFallback().map(
           ({ label, name, rawTemplateVariable }) => (
-            <ListItemButton
+            <EmailHtmlDraggableInsertItem
               key={name}
-              startIcon={
-                <ListItemIconContainer>
-                  <IconVariable
-                    color={themeCssVariables.color.blue9}
-                    size={16}
-                  />
-                </ListItemIconContainer>
-              }
-              onClick={() => insert(rawTemplateVariable)}
+              text={rawTemplateVariable}
+              Icon={IconVariable}
+              label={label}
             >
-              {label}
-            </ListItemButton>
+              <ListItemButton
+                startIcon={
+                  <ListItemIconContainer>
+                    <IconVariable
+                      color={themeCssVariables.color.blue9}
+                      size={16}
+                    />
+                  </ListItemIconContainer>
+                }
+                onClick={() => insert(rawTemplateVariable)}
+              >
+                {label}
+              </ListItemButton>
+            </EmailHtmlDraggableInsertItem>
           ),
         )}
       </CommandMenuItemSectionGroup>

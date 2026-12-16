@@ -7,6 +7,7 @@ import { type Monaco } from '@monaco-editor/react';
 import { type editor } from 'monaco-editor';
 import {
   type ComponentProps,
+  type DragEvent,
   type ReactNode,
   useCallback,
   useId,
@@ -40,6 +41,7 @@ import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 import { type EmailHtmlVariableCompletionComponent } from '@/activities/emails/types/EmailHtmlVariableCompletionComponent';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
+import { ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE } from '@/advanced-text-editor/constants/AdvancedTextEditorExternalDragMimeType';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -208,8 +210,11 @@ export const EmailBodyEditor = ({
     updateBody(EMPTY_EMAIL_BODY);
   };
 
+  const getActiveCodeEditor = () =>
+    isFullScreen ? fullScreenCodeEditor : inlineCodeEditor;
+
   const insertHtmlAtCursor = (text: string) => {
-    const codeEditor = isFullScreen ? fullScreenCodeEditor : inlineCodeEditor;
+    const codeEditor = getActiveCodeEditor();
     const selection = codeEditor?.getSelection();
 
     if (!isDefined(codeEditor) || !isDefined(selection)) {
@@ -225,6 +230,49 @@ export const EmailBodyEditor = ({
       ),
     );
     codeEditor.focus();
+  };
+
+  // Handled before Monaco sees the drop: its own drop inserts text as a snippet, mangling {{variables}}.
+  const moveCodeCursorToDragPoint = (event: DragEvent<HTMLDivElement>) => {
+    if (
+      !event.dataTransfer.types.includes(
+        ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE,
+      )
+    ) {
+      return false;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    const codeEditor = getActiveCodeEditor();
+    const position = codeEditor?.getTargetAtClientPoint(
+      event.clientX,
+      event.clientY,
+    )?.position;
+
+    if (isDefined(codeEditor) && isDefined(position)) {
+      codeEditor.setPosition(position);
+      codeEditor.focus();
+    }
+
+    return true;
+  };
+
+  const handleCodePaneDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (moveCodeCursorToDragPoint(event)) {
+      event.dataTransfer.dropEffect = 'copy';
+    }
+  };
+
+  const handleCodePaneDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (moveCodeCursorToDragPoint(event)) {
+      insertHtmlAtCursor(
+        event.dataTransfer.getData(
+          ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE,
+        ),
+      );
+    }
   };
 
   // Starts the cursor at the end of the body, so an insert before any click lands in the email.
@@ -396,6 +444,8 @@ export const EmailBodyEditor = ({
       <StyledCodePane
         ref={isInFullScreen ? undefined : handleCodePaneRef}
         hasBorder={hasFieldChrome || isInFullScreen}
+        onDragOverCapture={handleCodePaneDragOver}
+        onDropCapture={handleCodePaneDrop}
       >
         <CodeEditor
           variant="borderless"

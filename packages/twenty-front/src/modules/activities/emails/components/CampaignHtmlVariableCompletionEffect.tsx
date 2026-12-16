@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
@@ -11,13 +11,8 @@ export const CampaignHtmlVariableCompletionEffect: EmailHtmlVariableCompletionCo
   ({ codeEditor, monaco }) => {
     const { listVariablesWithExistingFallback } =
       useCampaignEmailEditorVariables();
-    // Read when suggesting, so fallbacks reflect the HTML typed since the provider registered.
-    const listVariablesRef = useRef(listVariablesWithExistingFallback);
 
-    useEffect(() => {
-      listVariablesRef.current = listVariablesWithExistingFallback;
-    });
-
+    // Re-registers on each render so suggested fallbacks match the HTML typed so far.
     useEffect(() => {
       const completionProvider =
         monaco.languages.registerCompletionItemProvider('html', {
@@ -48,9 +43,8 @@ export const CampaignHtmlVariableCompletionEffect: EmailHtmlVariableCompletionCo
             );
 
             return {
-              suggestions: listVariablesRef
-                .current()
-                .map(({ label, rawTemplateVariable }, index) => ({
+              suggestions: listVariablesWithExistingFallback().map(
+                ({ label, rawTemplateVariable }, index) => ({
                   label,
                   kind: monaco.languages.CompletionItemKind.Variable,
                   detail: rawTemplateVariable,
@@ -58,13 +52,14 @@ export const CampaignHtmlVariableCompletionEffect: EmailHtmlVariableCompletionCo
                   insertText: rawTemplateVariable,
                   sortText: index.toString().padStart(4, '0'),
                   range,
-                })),
+                }),
+              ),
             };
           },
         });
 
       return () => completionProvider.dispose();
-    }, [codeEditor, monaco]);
+    }, [codeEditor, monaco, listVariablesWithExistingFallback]);
 
     return null;
   };
