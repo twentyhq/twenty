@@ -42,6 +42,7 @@ describe('removeLinkedinConnectionResources', () => {
     await removeLinkedinConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
 
     expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
@@ -67,6 +68,7 @@ describe('removeLinkedinConnectionResources', () => {
     await removeLinkedinConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
 
     expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
@@ -82,10 +84,34 @@ describe('removeLinkedinConnectionResources', () => {
     );
   });
 
+  it('keeps the channel and its messages on a plain disconnect, and deletes the sync state, the Unipile account and the routing claim', async () => {
+    await removeLinkedinConnectionResources({
+      connectedAccountId: 'connection-id',
+      unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
+    });
+
+    expect(mocks.listMessageChannels).not.toHaveBeenCalled();
+    expect(mocks.deleteMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.deleteUnipileAccountOrThrow).toHaveBeenCalledExactlyOnceWith(
+      'acc_1',
+    );
+    expect(mocks.kvDelete.mock.calls).toEqual([
+      ['linkedin-settings:connection-id'],
+      ['linkedin-history-import:connection-id'],
+      ['linkedin-recipient-options:connection-id'],
+      ['linkedin-sales-lead-list-options:connection-id'],
+      ['linkedin-sales-account-list-options:connection-id'],
+      ['linkedin-profile-lookups:acc_1'],
+      ['unipile-account:acc_1', { scope: 'SERVER' }],
+    ]);
+  });
+
   it('deletes the channel, the sync state, the Unipile account and the routing claim', async () => {
     await removeLinkedinConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
 
     expect(mocks.deleteMessageChannel).toHaveBeenCalledExactlyOnceWith(
@@ -109,6 +135,7 @@ describe('removeLinkedinConnectionResources', () => {
     await removeLinkedinConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: true,
     });
 
     expect(mocks.deleteMessageChannel).toHaveBeenCalledExactlyOnceWith(

@@ -37,7 +37,7 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 | New message, read receipt | `instagram-handle-webhook-event` | Ingests the message into the member's channel and emits the **On message received** and **On message read** triggers; flags the connection when Instagram signs it out (a transient Unipile error only shows the interrupted banner); imports the history again once Instagram has handed it over |
 | Connection check | `instagram-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `instagram-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
-| Disconnect, uninstall | `instagram-on-disconnect`, `instagram-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
+| Disconnect, uninstall | `instagram-on-disconnect`, `instagram-uninstall` | Deletes the Unipile account, which Unipile bills per connected account. A disconnect keeps the channel and its messages; deleting the synced data or uninstalling deletes them |
 | Failed removal | `instagram-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
 | History import | `instagram-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 

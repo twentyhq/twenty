@@ -32,9 +32,11 @@ export const messengerOnDisconnectHandler = async ({
   const unipileAccountId = await findUnipileAccountId(connectedAccountId);
 
   try {
+    // Core deletes the channel and its messages itself when the member also deletes the synced data
     await removeMessengerConnectionResources({
       connectedAccountId,
       unipileAccountId,
+      shouldDeleteMessageChannels: false,
     });
   } catch (error) {
     // Core deletes the connection even when this hook fails; the delay lets it go first
@@ -55,7 +57,7 @@ export default defineLogicFunction({
   universalIdentifier: MESSENGER_ON_DISCONNECT_UNIVERSAL_IDENTIFIER,
   name: 'messenger-on-disconnect',
   description:
-    'Deletes the message channel and the Unipile account of a removed Messenger connection.',
+    'Deletes the Unipile account and the sync state of a removed Messenger connection, and keeps its message channel and messages unless the member deletes the synced data.',
   timeoutSeconds: 30,
   handler: messengerOnDisconnectHandler,
 });

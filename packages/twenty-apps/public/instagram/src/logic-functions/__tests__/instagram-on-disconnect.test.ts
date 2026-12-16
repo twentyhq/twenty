@@ -53,6 +53,7 @@ describe('instagramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -72,10 +73,11 @@ describe('instagramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
-  it('still removes the channel once the connection is gone', async () => {
+  it('still clears the sync state once the connection is gone', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
     await instagramOnDisconnectHandler(PAYLOAD);
@@ -85,6 +87,7 @@ describe('instagramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
   });
 

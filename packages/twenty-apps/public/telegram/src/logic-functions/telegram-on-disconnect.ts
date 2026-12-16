@@ -34,9 +34,11 @@ export const telegramOnDisconnectHandler = async ({
     : externalAccountId;
 
   try {
+    // Core deletes the channel and its messages itself when the member also deletes the synced data
     await removeTelegramConnectionResources({
       connectedAccountId,
       unipileAccountId,
+      shouldDeleteMessageChannels: false,
     });
   } catch (error) {
     // Core deletes the connection even when this hook fails; the delay lets it go first
@@ -57,7 +59,7 @@ export default defineLogicFunction({
   universalIdentifier: TELEGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER,
   name: 'telegram-on-disconnect',
   description:
-    'Removes the link between a Telegram account and its workspace member, and deletes the message channel and the Unipile account of a removed Telegram connection.',
+    'Removes the link between a Telegram account and its workspace member, and deletes the Unipile account and the sync state of a removed Telegram connection. Keeps its message channel and messages unless the member deletes the synced data.',
   timeoutSeconds: 30,
   handler: telegramOnDisconnectHandler,
 });

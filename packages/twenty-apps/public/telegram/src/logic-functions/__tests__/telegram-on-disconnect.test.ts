@@ -57,6 +57,7 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
     expect(mocks.unlinkTelegramBotUser).toHaveBeenCalledExactlyOnceWith({
       connection: { id: 'connection-id', externalAccountId: 'acc_1' },
@@ -78,6 +79,7 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
     expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
@@ -98,10 +100,11 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
-  it('still removes the channel once the connection is gone', async () => {
+  it('still clears the sync state once the connection is gone', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
     await telegramOnDisconnectHandler(PAYLOAD);
@@ -111,6 +114,7 @@ describe('telegramOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
   });
 

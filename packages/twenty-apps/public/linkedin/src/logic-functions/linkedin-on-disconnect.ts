@@ -30,9 +30,11 @@ export const linkedinOnDisconnectHandler = async ({
   const unipileAccountId = await findUnipileAccountId(connectedAccountId);
 
   try {
+    // Core deletes the channel and its messages itself when the member also deletes the synced data
     await removeLinkedinConnectionResources({
       connectedAccountId,
       unipileAccountId,
+      shouldDeleteMessageChannels: false,
     });
   } catch (error) {
     // Core deletes the connection even when this hook fails; the delay lets it go first
@@ -53,7 +55,7 @@ export default defineLogicFunction({
   universalIdentifier: LINKEDIN_ON_DISCONNECT_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-on-disconnect',
   description:
-    'Deletes the message channel and the Unipile account of a removed LinkedIn connection.',
+    'Deletes the Unipile account and the sync state of a removed LinkedIn connection, and keeps its message channel and messages unless the member deletes the synced data.',
   timeoutSeconds: 30,
   handler: linkedinOnDisconnectHandler,
 });

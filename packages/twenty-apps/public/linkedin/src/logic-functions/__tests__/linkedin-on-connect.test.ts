@@ -114,6 +114,7 @@ describe('linkedinOnConnectHandler', () => {
     mocks.listMessageChannels.mockResolvedValue([
       {
         id: 'existing-channel-id',
+        isSyncEnabled: true,
         messagingProviderUniversalIdentifier:
           LINKEDIN_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
       },
@@ -135,6 +136,7 @@ describe('linkedinOnConnectHandler', () => {
     mocks.listMessageChannels.mockResolvedValue([
       {
         id: 'existing-channel-id',
+        isSyncEnabled: true,
         messagingProviderUniversalIdentifier: null,
       },
     ]);
@@ -147,6 +149,26 @@ describe('linkedinOnConnectHandler', () => {
       messagingProvider: {
         universalIdentifier: LINKEDIN_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
       },
+    });
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+  });
+
+  it('turns sync back on for the channel a disconnect kept', async () => {
+    mocks.listMessageChannels.mockResolvedValue([
+      {
+        id: 'existing-channel-id',
+        isSyncEnabled: false,
+        messagingProviderUniversalIdentifier:
+          LINKEDIN_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
+      },
+    ]);
+
+    await expect(linkedinOnConnectHandler(PAYLOAD)).resolves.toEqual({
+      messageChannelId: 'existing-channel-id',
+    });
+    expect(mocks.updateMessageChannel).toHaveBeenCalledExactlyOnceWith({
+      id: 'existing-channel-id',
+      isSyncEnabled: true,
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
   });

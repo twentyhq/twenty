@@ -15,15 +15,19 @@ import { getLinkedinConnectionKvKey } from 'src/logic-functions/utils/get-linked
 export const removeLinkedinConnectionResources = async ({
   connectedAccountId,
   unipileAccountId,
+  shouldDeleteMessageChannels,
 }: {
   connectedAccountId: string;
   unipileAccountId: string | null;
+  shouldDeleteMessageChannels: boolean;
 }): Promise<void> => {
-  const channels = await listMessageChannels({ connectedAccountId });
+  if (shouldDeleteMessageChannels) {
+    const channels = await listMessageChannels({ connectedAccountId });
 
-  await Promise.all(
-    channels.map((channel) => deleteMessageChannel(channel.id)),
-  );
+    await Promise.all(
+      channels.map((channel) => deleteMessageChannel(channel.id)),
+    );
+  }
 
   const historyImport = await getLinkedinHistoryImportState(connectedAccountId);
 

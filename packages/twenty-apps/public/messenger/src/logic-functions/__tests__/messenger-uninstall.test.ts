@@ -30,7 +30,7 @@ describe('messengerUninstallHandler', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
   });
 
-  it('removes the resources of every Messenger connection', async () => {
+  it('removes the resources of every Messenger connection, message channels included', async () => {
     mocks.listConnections.mockResolvedValue([
       { id: 'connection-1', externalAccountId: 'acc_1' },
       { id: 'connection-2', externalAccountId: 'acc_2' },
@@ -45,10 +45,12 @@ describe('messengerUninstallHandler', () => {
     expect(mocks.removeMessengerConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-1',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeMessengerConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-2',
       unipileAccountId: 'acc_2',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeMessengerConnectionResources).toHaveBeenCalledTimes(2);
   });

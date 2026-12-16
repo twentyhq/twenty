@@ -7,6 +7,7 @@ import {
   getConnection,
   kv,
   listMessageChannels,
+  updateMessageChannel,
   reportConnectionAuthFailure,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
@@ -133,6 +134,11 @@ export const telegramOnConnectHandler = async (
 
   if (!isDefined(existingChannel)) {
     await storeTelegramDefaultImportPolicy(connectedAccountId);
+  }
+
+  // Disconnecting keeps the channel with sync disabled, so connecting the account again turns it back on
+  if (isDefined(existingChannel) && !existingChannel.isSyncEnabled) {
+    await updateMessageChannel({ id: existingChannel.id, isSyncEnabled: true });
   }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {

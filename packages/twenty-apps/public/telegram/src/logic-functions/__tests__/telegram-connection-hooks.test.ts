@@ -282,6 +282,7 @@ describe('linking a Telegram connection to the bot', () => {
       {
         connectedAccountId: 'connection-jane',
         unipileAccountId: 'unipile-jane',
+        shouldDeleteMessageChannels: false,
       },
     ]);
   });
@@ -313,7 +314,11 @@ describe('linking a Telegram connection to the bot', () => {
     expect(coreFake.state.links).toEqual([]);
     expect(kvFake.serverClaims.has('telegram-user:42')).toBe(false);
     expect(holder.removedResources).toEqual([
-      { connectedAccountId: 'connection-jane', unipileAccountId: null },
+      {
+        connectedAccountId: 'connection-jane',
+        unipileAccountId: null,
+        shouldDeleteMessageChannels: false,
+      },
     ]);
   });
 

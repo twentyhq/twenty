@@ -37,7 +37,7 @@ describe('messengerOnDisconnectHandler', () => {
     vi.clearAllMocks();
   });
 
-  it('removes the Unipile account of the connection', async () => {
+  it('removes the Unipile account of the connection and keeps its message channel', async () => {
     mocks.listConnections.mockResolvedValue([
       { id: 'other-connection-id', externalAccountId: 'acc_2' },
       { id: 'connection-id', externalAccountId: 'acc_1' },
@@ -53,6 +53,7 @@ describe('messengerOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -72,10 +73,11 @@ describe('messengerOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
-  it('still removes the channel once the connection is gone', async () => {
+  it('still clears the sync state once the connection is gone', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
     await messengerOnDisconnectHandler(PAYLOAD);
@@ -85,6 +87,7 @@ describe('messengerOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
   });
 

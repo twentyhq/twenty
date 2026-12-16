@@ -5,6 +5,7 @@ import {
   getConnection,
   kv,
   listMessageChannels,
+  updateMessageChannel,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -50,6 +51,11 @@ export const whatsappOnConnectHandler = async ({
 
   if (!isDefined(existingChannel)) {
     await storeWhatsappDefaultImportPolicy(connectedAccountId);
+  }
+
+  // Disconnecting keeps the channel with sync disabled, so connecting the account again turns it back on
+  if (isDefined(existingChannel) && !existingChannel.isSyncEnabled) {
+    await updateMessageChannel({ id: existingChannel.id, isSyncEnabled: true });
   }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {

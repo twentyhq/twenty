@@ -44,10 +44,12 @@ describe('whatsappUninstallHandler', () => {
     expect(mocks.removeWhatsappConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-1',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeWhatsappConnectionResources).toHaveBeenCalledWith({
       connectedAccountId: 'connection-2',
       unipileAccountId: 'acc_2',
+      shouldDeleteMessageChannels: true,
     });
     expect(mocks.removeWhatsappConnectionResources).toHaveBeenCalledTimes(2);
   });
