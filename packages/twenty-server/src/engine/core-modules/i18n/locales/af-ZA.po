@@ -335,7 +335,7 @@ msgstr "'n DNS-bestuurderfout het voorgekom."
 #. js-lingui-id: A6pqe9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A field linking to many records can only be filtered by a field of those records"
-msgstr ""
+msgstr "’n Veld wat na baie rekords skakel, kan slegs volgens ’n veld van daardie rekords gefiltreer word"
 
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -350,7 +350,7 @@ msgstr "’n Filterbinding kan nie na ’n ander filter of legstuk geskuif word 
 #. js-lingui-id: /nWgg7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
-msgstr ""
+msgstr "’n Filter kan slegs ’n veld van ’n verwante rekord op ’n baie-na-een- of een-na-baie-verwantskapveld gebruik"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -360,7 +360,7 @@ msgstr "’n Filter kan nie na ’n ander bladsyuitleg geskuif word nie"
 #. js-lingui-id: aR+Nq1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
-msgstr ""
+msgstr "’n Filter kan nie ’n een-na-baie-verwantskap vergelyk nie: filtreer eerder volgens ’n veld van die verwante rekords"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "’n Vereiste veld ontbreek."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "’n Vereiste veld ontbreek. Verskaf asseblief al die vereiste waardes en probeer weer."
 
@@ -8194,7 +8194,7 @@ msgstr "Ongeldige invoer vir toepassingsregistrasie."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Ongeldige invoer verskaf."
 
@@ -11069,11 +11069,6 @@ msgstr "Objek met dieselfde universele identifiseerder bestaan reeds"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId is benodig om 'n aansig te skep."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId word vereis wanneer ’n aansig geskep word"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11143,7 +11138,7 @@ msgstr "Slegs 'n veld wat na een rekord skakel, kan 'n veld van daardie rekord g
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
-msgstr ""
+msgstr "Slegs 'n verhoudingsveld kan volgens 'n veld van die verwante rekords gefiltreer word"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12789,7 +12784,7 @@ msgstr "Opname-opsomming"
 #. js-lingui-id: u6R571
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Records cannot be filtered by a deactivated field"
-msgstr ""
+msgstr "Rekords kan nie volgens 'n gedeaktiveerde veld gefiltreer word nie"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -15609,7 +15604,7 @@ msgstr "Die veld wat vir hierdie widget gekonfigureer is, kon nie gevind word ni
 #. js-lingui-id: YUJSyF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The field must belong to the object of the view"
-msgstr ""
+msgstr "Die veld moet aan die objek van die aansig behoort"
 
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
@@ -15658,7 +15653,7 @@ msgstr "Die lêeroplaai is nie voltooi nie. Probeer asseblief om dit weer op te 
 #. js-lingui-id: s+0yXb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The filtered field must belong to the view object"
-msgstr ""
+msgstr "Die gefiltreerde veld moet aan die aansigobjek behoort"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16913,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "Hierdie bewerking word nie ondersteun nie."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Hierdie bewerking verwys na ’n rekord wat nie bestaan nie of nie gewysig kan word nie weens bestaande verwantskappe."
 
@@ -16969,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "Hierdie openbare domein is reeds geregistreer."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Hierdie rekord bestaan reeds. Gaan asseblief jou data na en probeer weer."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Hierdie rekord kan nie geskrap word nie omdat ander rekords nog daarna verwys."
 
@@ -18991,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Gemonitorde velde is slegs van toepassing op \"updated\"- en \"upserted\"-databasisgebeurtenissnellers"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Ons ondervind 'n tydelike probleem met ons databasis. Probeer asseblief later weer."
 

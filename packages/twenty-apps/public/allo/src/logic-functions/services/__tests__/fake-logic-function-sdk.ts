@@ -1,3 +1,4 @@
+import { type EnqueueJobsInput } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
@@ -15,6 +16,7 @@ const serverClaims = new Set<string>();
 const connections = new Map<string, FakeConnectionState>();
 const keyValueFailures = new Map<string, Error>();
 const authFailureReports: { connectionId: string; reason?: string }[] = [];
+const enqueuedJobs: EnqueueJobsInput[] = [];
 const authFailureReporting: { failure: Error | null } = { failure: null };
 
 const failIfBrokenOrThrow = ({
@@ -35,12 +37,14 @@ export const fakeLogicFunctionSdk = {
   values,
   serverClaims,
   authFailureReports,
+  enqueuedJobs,
   reset: () => {
     values.clear();
     serverClaims.clear();
     connections.clear();
     keyValueFailures.clear();
     authFailureReports.length = 0;
+    enqueuedJobs.length = 0;
     authFailureReporting.failure = null;
   },
   breakAuthFailureReporting: (error: Error) => {
@@ -64,6 +68,9 @@ export const fakeLogicFunctionSdk = {
     keyValueFailures.set(`${operation} ${key}`, error);
   },
   module: {
+    enqueueJobs: async (input: EnqueueJobsInput) => {
+      enqueuedJobs.push(input);
+    },
     kv: {
       get: async (key: string, options?: { scope?: string }) => {
         failIfBrokenOrThrow({ operation: 'get', key });

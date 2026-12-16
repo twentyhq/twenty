@@ -1,8 +1,10 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_API_BASE_URL } from 'src/logic-functions/constants/telegram-api-base-url';
-import { TELEGRAM_API_REQUEST_TIMEOUT_MS } from 'src/logic-functions/constants/telegram-api-request-timeout-ms';
+import {
+  TELEGRAM_API_BASE_URL,
+  TELEGRAM_API_REQUEST_TIMEOUT_MS,
+} from 'src/constants/telegram-bot';
 import { TelegramApiError } from 'src/logic-functions/types/telegram-api-error';
 
 type TelegramApiResponseBody<TResult> = {

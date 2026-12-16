@@ -53,9 +53,9 @@ Intrările sunt comparate numai după numele de gazdă (`keycloak`, nu `http://k
 * **Selectarea expeditorului**: Alegeți ce cont trimite fiecare e-mail pe care îl scrieți în Twenty
 * **Setări Sincronizare**: Configurați setări diferite per căsuță poștală
 
-<Warning>
-Numai căsuțele poștale adevărate pot fi conectate (de exemplu, support@domain.com cu propria căsuță). Aliasurile de e-mail care redirecționează către altă căsuță poștală nu pot fi conectate la Twenty.
-</Warning>
+<Tip>
+Pentru a adăuga o adresă partajată sau un alias fără autentificare proprie, cum ar fi support@domain.com, creați un [canal de e-mail](/ro/user-guide/calendar-emails/capabilities/email-channels) și redirecționați adresa către adresa de redirecționare oferită de Twenty.
+</Tip>
 
 ## Configurarea E-mailului {#email-configuration}
 
@@ -134,7 +134,9 @@ Alegeți ce va fi vizibil pentru alți utilizatori din workspace-ul dvs:
 
 ## Frecvența Sincronizării {#sync-frequency}
 
-**Actualizări la fiecare 5 minute**: Atât e-mailurile cât și datele din calendar se sincronizează automat la fiecare 5 minute după importul inițial.
+**În timp real pentru Google și Microsoft**: După importul inițial, Google și Microsoft notifică Twenty de îndată ce se modifică un e-mail sau un eveniment din calendar, astfel încât actualizările apar imediat.
+
+**La fiecare 5 minute pentru alți furnizori**: Conturile conectate prin IMAP/SMTP/CalDAV sunt verificate pentru e-mailuri și evenimente noi la fiecare 5 minute.
 
 <Note>
 **Timpul sincronizării inițiale**: Sincronizarea calendarului se finalizează rapid (de obicei în câteva minute), în timp ce sincronizarea e-mailurilor durează mai mult pentru căsuțele poștale mari. Twenty importă e-mailuri la aproximativ **400 de mesaje pe minut** (limitat de restricțiile de rată ale API-ului Gmail), astfel încât importul unei căsuțe poștale cu 10.000 de e-mailuri durează aproximativ 25 de minute. Nu vă faceți griji dacă vedeți contacte din evenimentele din calendar apărând înaintea contactelor din e-mail; acest lucru este un comportament normal.

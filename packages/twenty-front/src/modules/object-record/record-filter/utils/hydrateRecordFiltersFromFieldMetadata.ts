@@ -3,7 +3,7 @@ import { type PersistedRecordFilter } from '@/object-record/record-filter/types/
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { getRecordFilterTypeAndLabelFromFieldMetadata } from '@/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const hydrateRecordFiltersFromFieldMetadata = ({
   persistedRecordFilters,
@@ -21,7 +21,7 @@ export const hydrateRecordFiltersFromFieldMetadata = ({
   for (const persistedRecordFilter of persistedRecordFilters) {
     const persistedRecordFilterWithId: PersistedRecordFilter &
       Pick<RecordFilter, 'id' | 'value'> = {
-      id: persistedRecordFilter.id ?? v4(),
+      id: persistedRecordFilter.id ?? v7(),
       fieldMetadataId: persistedRecordFilter.fieldMetadataId,
       operand: persistedRecordFilter.operand,
       value: persistedRecordFilter.value ?? '',

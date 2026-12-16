@@ -10,7 +10,7 @@ import { MCP_SERVER_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-s
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 
-const listMcpServersInputSchema = z.object({});
+const listMcpServersInputSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_mcp_servers',

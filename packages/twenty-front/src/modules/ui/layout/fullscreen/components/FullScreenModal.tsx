@@ -4,7 +4,7 @@ import { PageHeader } from '@/ui/layout/page/components/PageHeader';
 import { Breadcrumb } from '@/ui/navigation/bread-crumb/components/Breadcrumb';
 import { type BreadcrumbProps } from '@/ui/navigation/bread-crumb/types/BreadcrumbProps';
 import { styled } from '@linaria/react';
-import { forwardRef } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledFullScreenOverlay = styled.div`
@@ -40,10 +40,11 @@ type FullScreenModalProps = {
   links: BreadcrumbProps['links'];
   onClose: () => void;
   hasClosePageButton?: boolean;
+  actions?: ReactNode;
 };
 
 export const FullScreenModal = forwardRef<HTMLDivElement, FullScreenModalProps>(
-  ({ children, links, onClose, hasClosePageButton = true }, ref) => {
+  ({ children, links, onClose, hasClosePageButton = true, actions }, ref) => {
     return (
       <StyledFullScreenOverlay
         ref={ref}
@@ -54,7 +55,9 @@ export const FullScreenModal = forwardRef<HTMLDivElement, FullScreenModalProps>(
           title={<Breadcrumb links={links} />}
           hasClosePageButton={hasClosePageButton}
           onClosePage={onClose}
-        />
+        >
+          {actions}
+        </PageHeader>
         <StyledModalContent>{children}</StyledModalContent>
       </StyledFullScreenOverlay>
     );

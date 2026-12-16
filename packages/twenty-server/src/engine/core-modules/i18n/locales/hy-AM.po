@@ -335,7 +335,7 @@ msgstr "Տեղի ունեցավ DNS կառավարիչի սխալ։"
 #. js-lingui-id: A6pqe9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A field linking to many records can only be filtered by a field of those records"
-msgstr ""
+msgstr "Բազմաթիվ գրառումների հետ կապվող դաշտը կարող է զտվել միայն այդ գրառումների դաշտով"
 
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -350,7 +350,7 @@ msgstr "Զտիչի կապումը չի կարող տեղափոխվել այլ զ
 #. js-lingui-id: /nWgg7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
-msgstr ""
+msgstr "Զտիչը կարող է օգտագործել կապված գրառման դաշտ միայն բազմազնից-մեկ կամ մեկից-բազմազնի կապի դաշտում"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -360,7 +360,7 @@ msgstr "Զտիչը չի կարող տեղափոխվել էջի այլ դասավ
 #. js-lingui-id: aR+Nq1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
-msgstr ""
+msgstr "Զտիչը չի կարող համեմատել մեկից-բազմազնի կապը. փոխարենը զտեք կապված գրառումների դաշտով"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Պահանջվող դաշտը բացակայում է։"
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Պարտադիր դաշտերից մեկը բացակայում է։ Խնդրում ենք տրամադրել բոլոր պարտադիր արժեքները և փորձել կրկին։"
 
@@ -8194,7 +8194,7 @@ msgstr "Հավելվածի գրանցման համար մուտքագրված տ
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Մուտքագրված տվյալը անվավեր է։"
 
@@ -11069,11 +11069,6 @@ msgstr "Նույն ունիվերսալ նույնացուցիչով օբյեկ�
 msgid "ObjectMetadataId is required to create a view."
 msgstr "View ստեղծելու համար ObjectMetadataId-ն պարտադիր է։"
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "View ստեղծելիս ObjectMetadataId-ն պարտադիր է"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11143,7 +11138,7 @@ msgstr "Միայն մեկ գրանցման հետ կապող դաշտը կարո
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
-msgstr ""
+msgstr "Միայն կապի դաշտը կարող է զտվել կապակցված գրառումների դաշտով"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12789,7 +12784,7 @@ msgstr "Ձայնագրության ամփոփում"
 #. js-lingui-id: u6R571
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Records cannot be filtered by a deactivated field"
-msgstr ""
+msgstr "Գրառումները չեն կարող զտվել ապաակտիվացված դաշտով"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -15609,7 +15604,7 @@ msgstr "Այս վիջեթի համար կարգավորված դաշտը չի գ
 #. js-lingui-id: YUJSyF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The field must belong to the object of the view"
-msgstr ""
+msgstr "Դաշտը պետք է պատկանի դիտման օբյեկտին"
 
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
@@ -15658,7 +15653,7 @@ msgstr "Ֆայլի վերբեռնումը չի ավարտվել։ Խնդրում
 #. js-lingui-id: s+0yXb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The filtered field must belong to the view object"
-msgstr ""
+msgstr "Զտվող դաշտը պետք է պատկանի դիտման օբյեկտին"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16913,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "Այս գործողությունը չի աջակցվում։"
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Գործողությունը հղվում է գրառման, որը գոյություն չունի կամ չի կարող փոփոխվել առկա կապերի պատճառով։"
 
@@ -16969,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "Այս հասարակական դոմեյնը արդեն գրանցված է։"
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Այս գրառումն արդեն գոյություն ունի։ Խնդրում ենք ստուգել ձեր տվյալները և կրկին փորձել։"
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Այս գրառումը չի կարող ջնջվել, քանի որ այն դեռ օգտագործվում է այլ գրառումների կողմից։"
 
@@ -18991,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Դիտարկվող դաշտերը կիրառելի են միայն տվյալների բազայի \"updated\" և \"upserted\" իրադարձության գործարկիչների համար"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Մենք ժամանակավոր խնդիր ենք ունենում մեր տվյալների բազայի հետ։ Խնդրում ենք փորձել ավելի ուշ։"
 

@@ -363,7 +363,7 @@ iniziare a seguirla prima che la prima esecuzione la raggiunga.
 
 ```ts src/logic-functions/follow-conversation.ts
 import {
-  isAgentChatTurnEndEvent,
+  isAgentTurnEndEvent,
   listConversationMessages,
   streamConversation,
 } from 'twenty-sdk/logic-function';
@@ -398,18 +398,19 @@ for await (const event of streamConversation({
   }
 
   // the reply's save, or why it stopped, such as credits-exhausted
-  if (isAgentChatTurnEndEvent(event)) {
+  if (isAgentTurnEndEvent(event)) {
     abortController.abort();
   }
 }
 ```
 
-* Gli eventi sono quelli della chat stessa: `stream-chunk` contiene un
-  `UIMessageChunk` dell'AI SDK e un `seq`, e notifiche quali `message-persisted`
+* `streamConversation()` produce eventi di tipo `AgentStreamEvent`.
+  Un evento `stream-chunk` contiene un AI SDK
+  `UIMessageChunk` e un `seq`, e notifiche quali `message-persisted`
   (un messaggio è stato salvato: quello di un membro o la risposta, che contiene il
-  proprio `turnId`), `credits-exhausted` (la risposta si è interrotta quando lo spazio di lavoro ha
-  esaurito i crediti), `queue-updated` o `stream-error` indicano quando
-  leggere nuovamente la cronologia. Un `keepalive` arriva una volta stabilita la connessione, poi ogni
+  `turnId` della relativa esecuzione), `credits-exhausted` (la risposta si è interrotta quando lo spazio di lavoro ha esaurito
+  i crediti), `queue-updated` o `stream-error` indicano quando
+  rileggere la cronologia. Un `keepalive` arriva una volta stabilita la connessione, poi ogni
   pochi secondi: leggi la cronologia al primo, poiché ciò che è accaduto prima
   si trova lì.
 * Per trasformare i chunk in messaggi come fa la chat, inviali a

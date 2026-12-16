@@ -7,7 +7,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Prezentare generală {#overview}
 
-Componentele front-end sunt componente React care se afișează direct în interfața Twenty. Acestea rulează într-un **Web Worker** izolat folosind Remote DOM — codul se execută într-un iframe cu origine opacă, într-un mediu izolat (sandboxed), însă interfața sa se redă în continuare nativ în pagină, în loc să fie limitată la acel iframe.
+Utilizați o componentă frontală atunci când un [view](/ro/developers/extend/apps/layout/views) sau un [widget](/ro/developers/extend/apps/layout/page-layouts) nu poate oferi interacțiunea de care aveți nevoie. Începe cu [Douăzeci de componente UI](#using-twenty-ui-components) și tema spațiului de lucru. Vedeți [ghidul de interfață al aplicației](/ro/developers/extend/apps/guides/user-interface) pentru a alege o suprafață și un control.
+
+Componentele frontale rulează React într-un Web Worker izolat înăuntrul unui iframe-de-origine nisipografică. La distanță, DOM își redă interfața direct în Twenty.
 
 <Warning>
   Componentele Front sunt încă în curs de dezvoltare activă. Codul tău se execută pe un DOM parțial, nu pe o pagină reală a browserului, astfel încât utilizările avansate pot eșua, adesea în tăcere. Vezi [Limitări actuale](#current-limitations).
@@ -15,32 +17,38 @@ Componentele front-end sunt componente React care se afișează direct în inter
 
 ## Unde pot fi utilizate componentele front-end {#where-front-components-can-be-used}
 
-Componentele front-end pot fi afișate în patru locații în cadrul Twenty:
+Alege cum vor ajunge oamenii la componenta ta. Declararea lui în sine nu îl face vizibil.
 
-* **Panou lateral** — Componentele front-end care nu sunt headless se deschid în panoul lateral din dreapta. Acesta este comportamentul implicit atunci când o componentă front-end este declanșată din meniul de comenzi.
-* **Widgeturi (tablouri de bord și pagini de înregistrare)** — Componentele frontale pot fi încorporate ca widgeturi în [machetele de pagină](/ro/developers/extend/apps/layout/page-layouts). La configurarea unui tablou de bord sau a machetei unei pagini de înregistrare, utilizatorii pot adăuga un widget de componentă front-end.
-* **Setările aplicației** — Indicat de o declarație [`defineSettingsMenuItem()`](#settings-menu-items), componenta front-end afișează pagina din spatele unuia dintre elementele meniului de setări al aplicației. O aplicație poate declara mai multe.
-* **Chat AI** — O [funcție logică expusă ca instrument AI](/ro/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action) poate denumi o componentă front-end, care apoi redă apelurile acelui instrument direct în chat, în locul rândului de pași implicit.
-
-O componentă frontală, de una singură, nu este accesibilă din interfața utilizatorului — trebuie să o *expui*. Cele patru moduri de a face asta sunt:
-
-* **Asociază-l cu un [element de meniu de comenzi](/ro/developers/extend/apps/layout/command-menu-items)** — îl înregistrează în meniul de comenzi (Cmd+K) și, opțional, ca acțiune rapidă fixată.
-* **Încorporează-l ca widget într-o [machetă de pagină](/ro/developers/extend/apps/layout/page-layouts)** — îl plasează pe pagina de detalii a unei înregistrări sau pe un tablou de bord.
-* **Indicați către aceasta un [`defineSettingsMenuItem()`](#settings-menu-items)** — o afișează în spatele unuia dintre elementele meniului de setări al aplicației.
-* **Denumiți-o folosind [`toolTriggerSettings` al unei funcții logice](/ro/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action)** — redă apelurile instrumentului în chatul AI.
+| Unde                                                          | Cum să conectezi componenta                                                                                                                                                                                                           |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panou lateral                                                 | Înregistrează un [element meniu de comandă](/ro/developers/extend/apps/layout/command-menu-items). O comandă vizibilă deschide panoul lateral.                                                                                           |
+| Inregistreaza pagina, tabloul de bord sau pagina independenta | Adaugă un widget pentru componenta frontală la un [aspect de pagină](/ro/developers/extend/apps/layout/page-layouts). Folosiți [`widgetAvailability`](#placing-a-front-component-on-a-page) pentru a-l oferi într-un selector de widget. |
+| Setări aplicație sau preferințe                               | Punctaţi un [element meniu setări](#settings-menu-items) la componentă.                                                                                                                                                               |
+| Cronologie                                                    | Referire la un [tip activitate cronologică](/ro/developers/extend/apps/data/timeline-activity-types#custom-rendering) pentru a reda detaliile atunci când un rând se extinde.                                                            |
+| Chat AI                                                       | Referiți-l din [player-ul funcției logice `toolTriggerSettings`](/ro/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action) pentru a reda apelurile de unelte în linie.                      |
 
 ## Exemplu de bază {#basic-example}
 
-Cel mai rapid mod de a vedea o componentă frontală în acțiune este să o asociezi cu un [`defineCommandMenuItem`](/ro/developers/extend/apps/layout/command-menu-items), astfel încât să apară ca un buton de acțiune rapidă în colțul din dreapta sus al paginii:
+Acest exemplu împerechează un panou lateral cu un [command](/ro/developers/extend/apps/layout/command-menu-items). Noile aplicații includ `twenty-ui`. Douăzeci de persoane furnizează tema și stilurile, astfel încât să puteți utiliza direct [`Section.Header`](/ro/ui/components/layout/section). [Cârligul de traduceri](/ro/developers/extend/apps/operations/translations) marchează textul pentru catalogul aplicației tale.
+
+Generează un UUID v4 pentru fiecare entitate nouă din aplicația ta. Folosiți ID-ul componentei ca `frontComponentUniversalIdentifier` a comenzii și păstrați ambele ID-uri stabile între versiunile de comandă.
 
 ```tsx src/front-components/hello-world.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Section } from 'twenty-ui/components/layout';
+import { useTheme } from 'twenty-ui/theme';
 
 const HelloWorld = () => {
+  const { t } = useTranslate();
+  const theme = useTheme();
+
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1>Hello from my app!</h1>
-      <p>This component renders inside Twenty.</p>
+    <div style={{ padding: theme.spacing[4] }}>
+      <Section.Header
+        title={t('Hello from my app!')}
+        description={t('This component renders inside Twenty.')}
+      />
     </div>
   );
 };
@@ -57,7 +65,7 @@ export default defineFrontComponent({
 import { defineCommandMenuItem } from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'd4e5f6a7-b8c9-0123-defa-456789012345',
+  universalIdentifier: 'd4e5f6a7-b8c9-4123-9efa-456789012345',
   shortLabel: 'Hello',
   label: 'Hello World',
   isPinned: true,
@@ -72,7 +80,7 @@ După sincronizarea cu `twenty app dev` (sau după rularea o singură dată a co
   <img src="/images/docs/developers/extends/apps/quick-action.png" alt="Buton de acțiune rapidă în colțul din dreapta sus" />
 </div>
 
-Faceți clic pe el pentru a afișa componenta inline.
+Faceți clic pe **Bună** pentru a deschide panoul lateral. Rezervă acțiuni fixate pentru sarcini frecvente. Dacă o comandă funcționează pe anumite înregistrări, [restricționează disponibilitatea](#working-with-multiple-records) la acele selecții.
 
 ## Câmpuri de configurare {#configuration-fields}
 
@@ -128,7 +136,7 @@ O aplicație poate adăuga propriile intrări în meniul de setări, fiecare afi
 import { defineSettingsMenuItem } from 'twenty-sdk/define';
 
 export default defineSettingsMenuItem({
-  universalIdentifier: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  universalIdentifier: 'a1b2c3d4-e5f6-4890-abcd-ef1234567890',
   frontComponentUniversalIdentifier: '88c15ae2-5f87-4a6b-b48f-1974bbe62eb7',
   title: 'Sync',
   icon: 'IconRefresh',
@@ -191,47 +199,13 @@ Un element `USER` rulează ca membrul care îl vizualizează. Pentru a stoca cev
 
 ## Headless vs non-headless
 
-Componentele front-end au două moduri de randare controlate de opțiunea `isHeadless`:
+Lăsați `isHeadless` nesetat pentru un formular, widget sau alte UI vizibil. O componentă vizibilă lansată dintr-o comandă se deschide în panoul lateral.
 
-**Non-headless (implicit)** — Componenta afișează o interfață vizibilă. Când este declanșată din meniul de comenzi, se deschide în panoul lateral. Acesta este comportamentul implicit când `isHeadless` este `false` sau omis.
-
-**Headless (`isHeadless: true`)** — Componenta se montează invizibil în fundal. Nu deschide panoul lateral. Componentele headless sunt concepute pentru acțiuni care execută logică și apoi se demontează — de exemplu, rularea unei sarcini asincrone, navigarea la o pagină sau afișarea unui modal de confirmare. Se potrivesc în mod natural cu componentele Command din SDK descrise mai jos.
-
-```tsx src/front-components/sync-tracker.tsx
-import { defineFrontComponent } from 'twenty-sdk/define';
-import {
-  useSelectedRecordIds,
-  enqueueSnackbar,
-} from 'twenty-sdk/front-component';
-import { useEffect } from 'react';
-
-const SyncTracker = () => {
-  const [recordId] = useSelectedRecordIds();
-
-  useEffect(() => {
-    enqueueSnackbar({
-      message: `Tracking record ${recordId}`,
-      variant: 'info',
-    });
-  }, [recordId]);
-
-  return null;
-};
-
-export default defineFrontComponent({
-  universalIdentifier: '...',
-  name: 'sync-tracker',
-  description: 'Tracks record views silently',
-  isHeadless: true,
-  component: SyncTracker,
-});
-```
-
-Deoarece componenta returnează `null`, Twenty omite redarea unui container pentru ea — nu apare spațiu gol în layout. Componenta are în continuare acces la toate hook-urile și la API-ul de comunicare cu gazda.
+Setează `isHeadless: true` pentru o acţiune cu un singur clic, navigare sau confirmare. Componenta încă are acces la cârlige și la API-ul gazdă. Folosește o [componentă de comandă](#sdk-command-components) pentru a o dezsuma atunci când acțiunea se termină. Pentru o activitate mai lungă, [apelați o funcție logică](#calling-a-logic-function) pentru a coada lucrarea înainte de demontare.
 
 ## Componentele Command din SDK {#sdk-command-components}
 
-Pachetul `twenty-sdk` oferă patru componente ajutătoare Command, concepute pentru componente front-end headless. Fiecare componentă execută o acțiune la montare, gestionează erorile afișând o notificare snackbar și demontează automat componenta front-end la final.
+Cele patru componente de Comandă ale SDK rulează pe munte. `Command` şi `CommandModal` aşteaptă ca `execute` să se rezolve înainte de demontare. Gestionați eșecurile așteptate în acel apel callback pentru a putea explica ce s-a întâmplat.
 
 Importați-le din `twenty-sdk/front-component`:
 
@@ -240,30 +214,38 @@ Importați-le din `twenty-sdk/front-component`:
 * **`CommandModal`** — Deschide un modal de confirmare. Dacă utilizatorul confirmă, execută callback-ul `execute`. Props: `title`, `subtitle`, `execute`, `confirmButtonText`, `confirmButtonAccent`.
 * **`CommandOpenSidePanelPage`** — Deschide conținut în panoul lateral. Paginile rutate folosesc aceleași props tipizate `to`, `params` și `queryParams` ca `CommandLink`, plus props opționale `hash`, `pageTitle` și `resetNavigationStack`. Registrul de rute al spațiului de lucru decide dacă `AppPath` solicitat acceptă panoul lateral. `pageTitle` înlocuiește titlul antetului panoului, iar `resetNavigationStack` șterge paginile anterioare ale panoului înainte de a deschide ruta. Instrumentele de panou dedicate folosesc propriile proprietăți specifice paginii.
 
-Iată un exemplu complet de componentă front-end headless care folosește `Command` pentru a rula o acțiune din meniul de comenzi:
+Această comandă fără cap creează o sarcină și raportează rezultatul fără a deschide un panou.
 
 ```tsx src/front-components/run-action.tsx
-import { defineFrontComponent } from 'twenty-sdk/define';
-import { Command } from 'twenty-sdk/front-component';
 import { CoreApiClient } from 'twenty-client-sdk/core';
+import { defineFrontComponent } from 'twenty-sdk/define';
+import { Command, enqueueSnackbar, t } from 'twenty-sdk/front-component';
 
 const RunAction = () => {
   const execute = async () => {
-    const client = new CoreApiClient();
+    try {
+      await new CoreApiClient().mutation({
+        createTask: {
+          __args: { data: { title: t('Review new leads') } },
+          id: true,
+        },
+      });
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not confirm task creation. Check Tasks before retrying.'),
+        variant: 'error',
+      });
+      return;
+    }
 
-    await client.mutation({
-      createTask: {
-        __args: { data: { title: 'Created by my app' } },
-        id: true,
-      },
-    });
+    await enqueueSnackbar({ message: t('Task created'), variant: 'success' });
   };
 
   return <Command execute={execute} />;
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'e5f6a7b8-c9d0-1234-efab-345678901234',
+  universalIdentifier: 'e5f6a7b8-c9d0-4234-afab-345678901234',
   name: 'run-action',
   description: 'Creates a task from the command menu',
   component: RunAction,
@@ -275,36 +257,34 @@ export default defineFrontComponent({
 import { defineCommandMenuItem } from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'f6a7b8c9-d0e1-2345-fabc-456789012345',
-  label: 'Run my action',
-  frontComponentUniversalIdentifier: 'e5f6a7b8-c9d0-1234-efab-345678901234',
+  universalIdentifier: 'f6a7b8c9-d0e1-4345-babc-456789012345',
+  label: 'Create lead review task',
+  frontComponentUniversalIdentifier: 'e5f6a7b8-c9d0-4234-afab-345678901234',
 });
 ```
 
-Și un exemplu care folosește `CommandModal` pentru a cere confirmarea înainte de execuție:
+Utilizaţi `CommandModal` pentru a confirma o acţiune distructivă. De exemplu, această comandă anulează [schița salvată local](#storage) doar după confirmare.
 
 ```tsx src/front-components/delete-draft.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { CommandModal } from 'twenty-sdk/front-component';
+import { CommandModal, useTranslate } from 'twenty-sdk/front-component';
 
 const DeleteDraft = () => {
-  const execute = async () => {
-    // perform the deletion
-  };
+  const { t } = useTranslate();
 
   return (
     <CommandModal
-      title="Delete draft?"
-      subtitle="This action cannot be undone."
-      execute={execute}
-      confirmButtonText="Delete"
+      title={t('Delete draft?')}
+      subtitle={t('This removes the draft saved on this device.')}
+      execute={() => localStorage.removeItem('draft')}
+      confirmButtonText={t('Delete')}
       confirmButtonAccent="danger"
     />
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'a7b8c9d0-e1f2-3456-abcd-567890123456',
+  universalIdentifier: 'a7b8c9d0-e1f2-4456-abcd-567890123456',
   name: 'delete-draft',
   description: 'Deletes a draft with confirmation',
   component: DeleteDraft,
@@ -318,7 +298,10 @@ export default defineFrontComponent({
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
   AppPath,
+  Command,
   CommandOpenSidePanelPage,
+  enqueueSnackbar,
+  t,
   useSelectedRecordIds,
 } from 'twenty-sdk/front-component';
 
@@ -327,7 +310,13 @@ const OpenCompanyEmails = () => {
   const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
 
   if (!recordId) {
-    return null;
+    return (
+      <Command
+        execute={() =>
+          enqueueSnackbar({ message: t('Select one company.'), variant: 'info' })
+        }
+      />
+    );
   }
 
   return (
@@ -365,14 +354,21 @@ O componentă de front headless poate efectua apelul la montare prin componenta 
 ```tsx src/front-components/sync-prs.tsx
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { Command } from 'twenty-sdk/front-component';
+import { Command, enqueueSnackbar, t } from 'twenty-sdk/front-component';
 
 const SyncPrs = () => {
   const execute = async () => {
-    await new RestApiClient().post('/s/github/fetch-prs', {
-      owner: 'twentyhq',
-      repo: 'twenty',
-    });
+    try {
+      await new RestApiClient().post('/s/github/fetch-prs', {
+        owner: 'twentyhq',
+        repo: 'twenty',
+      });
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not sync pull requests.'),
+        variant: 'error',
+      });
+    }
   };
 
   return <Command execute={execute} />;
@@ -498,27 +494,32 @@ await navigate(AppPath.AiChatInbox, { threadId });
 ```tsx src/front-components/record-info.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
-  useUserId,
-  useSelectedRecordIds,
   useFrontComponentId,
+  useSelectedRecordIds,
+  useTranslate,
+  useUserId,
 } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const RecordInfo = () => {
+  const { t } = useTranslate();
   const userId = useUserId();
-  const [recordId] = useSelectedRecordIds();
+  const recordIds = useSelectedRecordIds();
   const componentId = useFrontComponentId();
 
   return (
-    <div>
-      <p>User: {userId}</p>
-      <p>Record: {recordId ?? 'No record context'}</p>
-      <p>Component: {componentId}</p>
-    </div>
+    <>
+      {userId && <Text>{t('User: {userId}', { userId })}</Text>}
+      {recordIds.length === 1 && (
+        <Text>{t('Record: {id}', { id: recordIds[0] })}</Text>
+      )}
+      <Text>{t('Component: {componentId}', { componentId })}</Text>
+    </>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'b2c3d4e5-f6a7-8901-bcde-f23456789012',
+  universalIdentifier: 'b2c3d4e5-f6a7-4901-bcde-f23456789012',
   name: 'record-info',
   component: RecordInfo,
 });
@@ -529,7 +530,7 @@ Hook-uri disponibile:
 | Hook                                          | Returnează                                        | Descriere                                                                                                                              |
 | --------------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `useUserId()`                                 | `string` sau `null`                               | ID-ul utilizatorului curent                                                                                                            |
-| `useSelectedRecordIds()`                      | `string[]`                                        | Toate ID-urile înregistrărilor selectate (array gol dacă nu este selectată niciuna)                                                    |
+| `useSelectedRecordIds()`                      | `string[]`                                        | ID de înregistrare explicit. Golește cu nici o selecție sau sub [Selectează toate](#select-all).                                       |
 | `useSelectedRecordsFilter()`                  | `RecordGqlOperationFilter` sau `null`             | Filtru care corespunde exact înregistrărilor selectate, inclusiv atunci când se selectează toate                                       |
 | `useSelectedObjectMetadata()`                 | `FrontComponentSelectedObjectMetadata` sau `null` | Metadatele obiectului asociate cu contextul înregistrării acestei componente frontale                                                  |
 | `useRecordId()`                               | `string` sau `null`                               | **Învechit.** Folosiți `useSelectedRecordIds()` în schimb                                                                              |
@@ -546,24 +547,21 @@ Hook-uri disponibile:
 Utilizați `useSelectedObjectMetadata()` pentru a identifica obiectul asociat cu un widget al paginii de înregistrare, un rând de cronologie personalizat, o comandă cu domeniu de aplicare la nivel de obiect sau o componentă front-end deschisă în panoul lateral cu un obiect (dintr-o comandă sau prin `openSidePanelPage` cu un `objectNameSingular`). Aceasta permite unei integrări să selecteze șabloane sau alte configurații pentru obiectul curent fără a căuta un ID de înregistrare în toate obiectele.
 
 ```tsx
-import {
-  useSelectedObjectMetadata,
-  useSelectedRecordIds,
-} from 'twenty-sdk/front-component';
+import { useSelectedObjectMetadata, useTranslate } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const TemplatePicker = () => {
   const objectMetadata = useSelectedObjectMetadata();
-  const selectedRecordIds = useSelectedRecordIds();
+  const { t } = useTranslate();
 
   if (!objectMetadata) {
-    return <p>Open a record to select a template.</p>;
+    return <Text>{t('Open a record to select a template.')}</Text>;
   }
 
   return (
-    <p>
-      Select a template for {objectMetadata.nameSingular}. Selected records:{' '}
-      {selectedRecordIds.length}
-    </p>
+    <Text>
+      {t('Select a template for {object}.', { object: objectMetadata.nameSingular })}
+    </Text>
   );
 };
 ```
@@ -581,13 +579,15 @@ Utilizați `useLocation()` pentru a citi ruta care găzduiește componenta front
 Pentru parametrii de interogare, citiți `useLocation()?.search ?? ''` și analizați rezultatul cu `URLSearchParams`. `search` include `?` de la început și este `''` atunci când ruta nu are un șir de interogare. Rezerva oferă, de asemenea, `''` când gazda nu furnizează locația.
 
 ```tsx
-import { useLocation } from 'twenty-sdk/front-component';
+import { useLocation, useTranslate } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const ProjectDetails = () => {
+  const { t } = useTranslate();
   const search = useLocation()?.search ?? '';
   const projectId = new URLSearchParams(search).get('project');
 
-  return <p>Project: {projectId ?? 'No project selected'}</p>;
+  return <Text>{projectId ?? t('No project selected')}</Text>;
 };
 ```
 
@@ -597,13 +597,15 @@ Variabilele de aplicație definite în [`defineApplication()`](/ro/developers/ex
 
 ```tsx src/front-components/greeting.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { getApplicationVariable } from 'twenty-sdk/front-component';
+import { getApplicationVariable, useTranslate } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const Greeting = () => {
+  const { t } = useTranslate();
   const recipientName =
-    getApplicationVariable('DEFAULT_RECIPIENT_NAME') ?? 'World';
+    getApplicationVariable('DEFAULT_RECIPIENT_NAME') ?? t('World');
 
-  return <p>Hello, {recipientName}!</p>;
+  return <Text>{t('Hello, {recipientName}!', { recipientName })}</Text>;
 };
 
 export default defineFrontComponent({
@@ -710,82 +712,70 @@ Componentele front-end pot declanșa navigare, ferestre modale și notificări f
 
 Utilizați `openCommandConfirmationModal` din `twenty-sdk/front-component` pentru casete de dialog. Aceasta acceptă opțiuni structurate pentru titlu, subtitlu și butoane și se rezolvă la `'confirm'` sau `'cancel'`. Twenty gestionează fereastra modală, gestionarea focalizării, închiderea și derularea paginii. Componentele front-end nu trebuie să redea direct componentele `Dialog`, `AlertDialog`, elementele `dialog` native sau ferestrele popover native ale browserului. Furnizarea unui container de portal local nu face ca modalitatea deținută direct de aplicație să fie acceptată.
 
-Iată un exemplu care folosește API-ul gazdei pentru a afișa un snackbar și a închide panoul lateral după finalizarea unei acțiuni:
+### Stocare {#storage}
 
-```tsx src/front-components/archive-record.tsx
+`localStorage` şi `sessionStorage` folosesc API-ul standard sincron pentru browser. Fiecare aplicație instalată și conectată are spațiu de stocare separat. `localStorage` supravieţuieşte reîncărcărilor pe acelaşi dispozitiv. `sessionStorage` durează pentru sesiunea browser-ului.
+
+Acest panou secundar salvează un proiect local, notifică utilizatorul și închide. În cazul în care scrierea eșuează, panoul rămâne deschis astfel încât utilizatorul poate copia sau scurta ciorna.
+
+```tsx src/front-components/note-draft.tsx
+import { useState } from 'react';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
-  enqueueSnackbar,
   closeSidePanel,
-  useSelectedRecordIds,
+  enqueueSnackbar,
+  useTranslate,
 } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-client-sdk/core';
+import { MainButton } from 'twenty-ui/components/input';
+import { Field, Textarea } from 'twenty-ui/primitives/input';
+import { useTheme } from 'twenty-ui/theme';
 
-const ArchiveRecord = () => {
-  const [recordId] = useSelectedRecordIds();
+const NoteDraft = () => {
+  const { t } = useTranslate();
+  const theme = useTheme();
+  const [draft, setDraft] = useState(() => localStorage.getItem('draft') ?? '');
 
-  const handleArchive = async () => {
-    const client = new CoreApiClient();
-
-    await client.mutation({
-      updateTask: {
-        __args: { id: recordId, data: { status: 'ARCHIVED' } },
-        id: true,
-      },
-    });
+  const handleSave = async () => {
+    try {
+      localStorage.setItem('draft', draft);
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not save this draft. Copy it before closing.'),
+        variant: 'error',
+      });
+      return;
+    }
 
     await enqueueSnackbar({
-      message: 'Record archived',
+      message: t('Draft saved on this device'),
       variant: 'success',
     });
-
     await closeSidePanel();
   };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <p>Archive this record?</p>
-      <button onClick={handleArchive}>Archive</button>
+    <div
+      style={{
+        display: 'grid',
+        gap: theme.spacing[3],
+        padding: theme.spacing[4],
+      }}
+    >
+      <Field.Root>
+        <Field.Label>{t('Note')}</Field.Label>
+        <Textarea rows={4} value={draft} onValueChange={setDraft} />
+      </Field.Root>
+      <MainButton onClick={handleSave} disabled={!draft.trim()}>
+        {t('Save draft')}
+      </MainButton>
     </div>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'c9d0e1f2-a3b4-5678-cdef-789012345678',
-  name: 'archive-record',
-  description: 'Archives the current record',
-  component: ArchiveRecord,
-});
-```
-
-### Stocare {#storage}
-
-`localStorage` și `sessionStorage` funcționează la fel ca într-o pagină normală, cu API-ul sincron standard. Cheile tale sunt limitate la instalarea aplicației tale și la utilizatorul autentificat: nicio altă aplicație nu le poate citi, iar un alt utilizator care se conectează în același browser pornește de la un spațiu de stocare gol. Valorile scrise în `localStorage` rămân pe dispozitiv între reîncărcări; `sessionStorage` durează pe durata sesiunii de browser.
-
-```tsx src/front-components/note-draft.tsx
-import { useState } from 'react';
-import { defineFrontComponent } from 'twenty-sdk/define';
-
-const NoteDraft = () => {
-  const [draft, setDraft] = useState(() => localStorage.getItem('draft') ?? '');
-
-  const handleChange = (nextDraft: string) => {
-    setDraft(nextDraft);
-    localStorage.setItem('draft', nextDraft);
-  };
-
-  return (
-    <textarea
-      value={draft}
-      onChange={(event) => handleChange(event.target.value)}
-    />
-  );
-};
-
-export default defineFrontComponent({
-  universalIdentifier: 'd0e1f2a3-b4c5-6789-def0-890123456789',
+  universalIdentifier: 'd0e1f2a3-b4c5-4789-9ef0-890123456789',
   name: 'note-draft',
-  description: 'Keeps an unsaved note on this device',
+  description: 'Saves a draft on this device',
   component: NoteDraft,
 });
 ```
@@ -796,95 +786,82 @@ Scrierile sunt limitate, iar fiecare limită ia în calcul caracterele, nu octe�
 
 ### Lucrul cu mai multe înregistrări {#working-with-multiple-records}
 
-Folosiți `useSelectedRecordIds()` pentru a gestiona mai multe înregistrări selectate. Acest lucru este util pentru operațiuni în masă:
+Pentru o acțiune colectivă, treceți `useSelectedRecordsFilter()` la o singură [funcție logică](#calling-a-logic-function). O buclă care trimite o cerere per ID cheltuiește bugetul cererii utilizatorului și ratează [Selectați toate](#select-all).
+
+Acest exemplu presupune că aplicația dvs. definește ruta `POST /export-tasks` autentificată care validează filtrul, pune exportul sub permisiunile apelantului și returnează `{ în coadă: adevărat }` odată acceptat. Procesează sarcinile de potrivire în [paginile limitate](/ro/developers/extend/apps/guides/logic-and-performance) și anunță utilizatorul atunci când exportul se termină sau eșuează.
 
 ```tsx src/front-components/bulk-export.tsx
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useSelectedRecordIds } from 'twenty-sdk/front-component';
-import { enqueueSnackbar, closeSidePanel } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-client-sdk/core';
+import {
+  Command,
+  enqueueSnackbar,
+  useSelectedRecordsFilter,
+  useTranslate,
+} from 'twenty-sdk/front-component';
 
 const BulkExport = () => {
-  const selectedRecordIds = useSelectedRecordIds();
+  const filter = useSelectedRecordsFilter();
+  const { t } = useTranslate();
 
-  const handleExport = async () => {
-    const client = new CoreApiClient();
-
-    for (const recordId of selectedRecordIds) {
-      await client.mutation({
-        updateTask: {
-          __args: { id: recordId, data: { exported: true } },
-          id: true,
-        },
-      });
+  const execute = async () => {
+    if (filter === null) {
+      await enqueueSnackbar({ message: t('Select tasks first.'), variant: 'info' });
+      return;
     }
 
-    await enqueueSnackbar({
-      message: `Exported ${selectedRecordIds.length} records`,
-      variant: 'success',
-    });
-
-    await closeSidePanel();
+    try {
+      const result = await new RestApiClient().post<{ queued: boolean }>(
+        '/s/export-tasks',
+        { filter },
+      );
+      await enqueueSnackbar({
+        message: result.queued ? t('Export queued') : t('Export was not queued'),
+        variant: result.queued ? 'info' : 'error',
+      });
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not confirm the export. Check its status before retrying.'),
+        variant: 'error',
+      });
+    }
   };
 
-  return (
-    <div style={{ padding: '20px' }}>
-      <p>Export {selectedRecordIds.length} selected record(s)?</p>
-      <button onClick={handleExport}>Export</button>
-    </div>
-  );
+  return <Command execute={execute} />;
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'd0e1f2a3-b4c5-6789-defa-012345678901',
+  universalIdentifier: 'd0e1f2a3-b4c5-4789-9efa-012345678901',
   name: 'bulk-export',
-  description: 'Export selected records',
+  description: 'Queues an export of the selected tasks',
   component: BulkExport,
+  isHeadless: true,
 });
 ```
 
-Afișați-o cu un [element de meniu de comandă](/ro/developers/extend/apps/layout/command-menu-items) restricționat la selecțiile de înregistrări:
+Restricționați [elementul de meniu de comandă](/ro/developers/extend/apps/layout/command-menu-items) la selecțiile de sarcini, astfel încât utilizatorii nu o pot deschide din alt obiect.
 
 ```ts src/command-menu-items/bulk-export.command-menu-item.ts
-import { defineCommandMenuItem } from 'twenty-sdk/define';
+import {
+  defineCommandMenuItem,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'd0e1f2a3-b4c5-6789-defa-012345678902',
-  label: 'Bulk Export',
+  universalIdentifier: 'd0e1f2a3-b4c5-4789-9efa-012345678902',
+  label: 'Export selected tasks',
   availabilityType: 'RECORD_SELECTION',
-  frontComponentUniversalIdentifier: 'd0e1f2a3-b4c5-6789-defa-012345678901',
+  availabilityObjectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.task.universalIdentifier,
+  frontComponentUniversalIdentifier: 'd0e1f2a3-b4c5-4789-9efa-012345678901',
 });
 ```
 
 #### Selectați tot {#select-all}
 
-Când utilizatorul selectează toate înregistrările dintr-o vizualizare, `useSelectedRecordIds()` returnează o matrice goală: selecția este definită de filtrele, căutarea și rândurile nebifate ale vizualizării și poate conține mult mai multe înregistrări decât încap în memorie. `useSelectedRecordsFilter()` returnează un filtru care corespunde exact înregistrărilor selectate în fiecare caz, așadar interogați folosindu-l în loc să listați ID-uri:
+Sub **Selectați toate**, `useSelectedRecordIds()` returnează o matrice goală chiar și atunci când mii de înregistrări se potrivesc. `useSelectedRecordsFilter()` include atât selecţii explicite, cât şi filtre ale vizualizării, rânduri de căutare şi cele neverificate. Opriţi dacă filtrul este `null`. Retragerea înapoi la o interogare nefiltrată ar putea exporta toate sarcinile spaţiului de lucru.
 
-```tsx
-import { Command, useSelectedRecordsFilter } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-client-sdk/core';
-
-const MarkExported = () => {
-  const selectedRecordsFilter = useSelectedRecordsFilter();
-
-  const execute = async () => {
-    if (selectedRecordsFilter === null) {
-      return;
-    }
-
-    await new CoreApiClient().mutation({
-      updateTasks: {
-        __args: { filter: selectedRecordsFilter, data: { exported: true } },
-        id: true,
-      },
-    });
-  };
-
-  return <Command execute={execute} />;
-};
-```
-
-Pentru selecții mari, transmiteți filtrul unei [funcții logice](/ro/developers/extend/apps/logic/logic-functions) și procesați înregistrările acolo, pagină cu pagină.
+Testați acțiunea cu câteva rânduri verificate, apoi selectați toate înregistrările care se potrivesc într-o vizualizare filtrată și debifați una. Verifică dacă la fiecare export apar numai înregistrările verificate.
 
 ## Resurse publice {#public-assets}
 
@@ -919,16 +896,23 @@ Fără dependențe partajate, fiecare componentă front își include propria co
 }
 ```
 
-Fiecare componentă importă apoi dependențele sale exact ca înainte - nimic nu modifică codul componentei tale:
+Utilizați aceeași traiectorie de import în fiecare componentă care împarte dependența.
 
 ```tsx src/front-components/counter.tsx
 import { useState } from 'react';
 import { defineFrontComponent } from 'twenty-sdk/define';
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Button } from 'twenty-ui/primitives/input';
 
 const Counter = () => {
+  const { t } = useTranslate();
   const [count, setCount] = useState(0);
 
-  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+  return (
+    <Button onClick={() => setCount((previous) => previous + 1)}>
+      {t('Increment count ({count})', { count })}
+    </Button>
+  );
 };
 
 export default defineFrontComponent({
@@ -948,14 +932,9 @@ Câteva lucruri de știut:
 
 ## Stilizare {#styling}
 
-Componentele front-end acceptă mai multe abordări de stilizare. Puteți folosi:
+Începe cu [Douăzeci de componente UI](#using-twenty-ui-components) și cu prop-urile lor. Pentru aspectul specific aplicației, folosiți [tokenuri tematice](#theming-and-theme-tokens) în stiluri integrate. Gazda aplică deja paleta spațiului de lucru.
 
-* **Stiluri inline** — `style={{ color: 'red' }}`
-* **Componente UI Twenty** — biblioteca proprie de componente a Twenty; vezi [Folosirea componentelor UI Twenty](#using-twenty-ui-components) mai jos
-* **Emotion** — CSS-in-JS cu `@emotion/react`
-* **Styled-components** — pattern-uri `styled.div`
-* **Tailwind CSS** — clase utilitare
-* **Orice bibliotecă CSS-in-JS** compatibilă cu React
+Dacă folosiți foi de stil sau CSS-in-JS, selectori pentru scop pentru componenta dumneavoastră. CSS trece în [pagina gazdă](#attributes-and-styling), astfel un selector bare cum ar fi `button` poate schimba alte părți ale Twenty.
 
 ## Folosirea componentelor UI Twenty {#using-twenty-ui-components}
 
@@ -1038,7 +1017,7 @@ const StyledWidget = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'e5f6a7b8-c9d0-1234-efab-567890123456',
+  universalIdentifier: 'e5f6a7b8-c9d0-4234-afab-567890123456',
   name: 'styled-widget',
   component: StyledWidget,
 });

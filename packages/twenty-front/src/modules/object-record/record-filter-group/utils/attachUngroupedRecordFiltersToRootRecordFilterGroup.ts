@@ -2,7 +2,7 @@ import { type RecordFilterGroup } from '@/object-record/record-filter-group/type
 import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 type GroupableRecordFilter = Pick<
   PersistedRecordFilter,
@@ -109,7 +109,7 @@ export const attachUngroupedRecordFiltersToRootRecordFilterGroup = <
   }
 
   const newRootRecordFilterGroup: RecordFilterGroup = {
-    id: v4(),
+    id: v7(),
     logicalOperator: RecordFilterGroupLogicalOperator.AND,
   };
 

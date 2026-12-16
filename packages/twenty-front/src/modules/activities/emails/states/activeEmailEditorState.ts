@@ -1,7 +1,9 @@
+import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { createAtomState } from '@/ui/utilities/state/jotai/utils/createAtomState';
-import { type Editor } from '@tiptap/core';
 
-export const activeEmailEditorState = createAtomState<Editor | null>({
-  key: 'activeEmailEditorState',
-  defaultValue: null,
-});
+export const activeEmailEditorState = createAtomState<ActiveEmailEditor | null>(
+  {
+    key: 'activeEmailEditorState',
+    defaultValue: null,
+  },
+);

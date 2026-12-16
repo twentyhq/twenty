@@ -17,7 +17,7 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 50;
 
-const listWorkflowRunsSchema = z.object({
+const listWorkflowRunsSchema = z.strictObject({
   coreWorkflowId: z
     .uuid()
     .optional()

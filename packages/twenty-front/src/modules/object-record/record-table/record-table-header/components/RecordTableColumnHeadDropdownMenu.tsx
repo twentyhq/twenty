@@ -45,7 +45,7 @@ export const RecordTableColumnHeadDropdownMenu = ({
   );
 
   const secondVisibleRecordField = visibleRecordFields[1];
-  const canMove = isLabelIdentifier !== true;
+  const canMove = !isLabelIdentifier;
   const canMoveLeft =
     recordField.id !== secondVisibleRecordField?.id && canMove;
 
@@ -133,7 +133,7 @@ export const RecordTableColumnHeadDropdownMenu = ({
   const isCanonical = isCanonicalRecordField(recordField);
 
   const canDeleteColumn = canPersistChanges && !isCanonical;
-  const canHide = isLabelIdentifier !== true && isCanonical;
+  const canHide = !isLabelIdentifier && isCanonical;
 
   const { deleteRecordTableColumn } = useDeleteRecordTableColumn(recordTableId);
 

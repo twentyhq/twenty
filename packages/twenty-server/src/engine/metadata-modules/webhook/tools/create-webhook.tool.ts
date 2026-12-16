@@ -10,7 +10,7 @@ import { webhookOperationSchema } from 'src/engine/metadata-modules/webhook/tool
 import { compileWebhookOperations } from 'src/engine/metadata-modules/webhook/tools/utils/compile-webhook-operations.util';
 import { WebhookService } from 'src/engine/metadata-modules/webhook/webhook.service';
 
-const createWebhookInputSchema = z.object({
+const createWebhookInputSchema = z.strictObject({
   targetUrl: z
     .string()
     .url()

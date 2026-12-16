@@ -17,7 +17,7 @@ import { WorkspaceMigrationRunnerException } from 'src/engine/workspace-manager/
 import { In } from 'typeorm';
 import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type CoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow.dto';
 import { type DeletedCoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/deleted-core-workflow.dto';
@@ -540,9 +540,9 @@ export class CoreWorkflowMutationWorkspaceService {
     const createdAt = new Date().toISOString();
 
     const coreWorkflow = {
-      id: uuidv4(),
+      id: v7(),
       name: name ?? null,
-      universalIdentifier: uuidv4(),
+      universalIdentifier: v4(),
       workspaceWorkflowId: null,
       isSystem: false,
       isPrivate: isPrivate ?? false,

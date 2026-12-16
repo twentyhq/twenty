@@ -25,7 +25,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 import { removeTypenames } from '~/utils/removeTypenames';
 
@@ -117,7 +117,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       const result = await performViewApiCreate(
         {
           input: {
-            id: id ?? v4(),
+            id: id ?? v7(),
             name: name ?? sourceView.name,
             icon: icon ?? sourceView.icon,
             key: null,
@@ -182,7 +182,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
             }),
           )
           .map((viewField) => ({
-            id: v4(),
+            id: v7(),
             fieldMetadataId: viewField.fieldMetadataId,
             position: viewField.position,
             isVisible: viewField.isVisible,
@@ -238,7 +238,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           .map((recordSort) => mapRecordSortToViewSort(recordSort))
           .map((viewSort) => ({
             ...viewSort,
-            id: v4(),
+            id: v7(),
           }));
 
         const filterGroupResult = await performViewFilterGroupApiCreate(
