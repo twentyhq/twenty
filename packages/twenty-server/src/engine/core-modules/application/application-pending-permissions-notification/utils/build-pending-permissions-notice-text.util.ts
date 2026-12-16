@@ -1,4 +1,3 @@
-// the approval card below lists what is pending, in the reader's language
 export const buildPendingPermissionsNoticeText = ({
   version,
   applicationId,
