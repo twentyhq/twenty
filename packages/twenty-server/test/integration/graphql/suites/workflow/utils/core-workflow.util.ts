@@ -276,7 +276,7 @@ export const updateCoreWorkflowVersionStep = async ({
         $input: UpdateCoreWorkflowVersionStepInput!
       ) {
         updateCoreWorkflowVersionStep(input: $input) {
-          id
+          step
         }
       }
     `,
