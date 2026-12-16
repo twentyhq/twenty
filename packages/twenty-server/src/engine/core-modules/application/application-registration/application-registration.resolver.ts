@@ -519,13 +519,13 @@ export class ApplicationRegistrationResolver {
     })
     { applicationRegistrationId }: ApplicationRegistrationClaimInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
+    @AuthUser() { id: userId }: UserEntity,
   ): Promise<string> {
     return this.applicationRegistrationClaimService.buildGithubAuthorizationUrl(
       {
         applicationRegistrationId,
         workspaceId,
-        userId: user?.id ?? null,
+        userId,
       },
     );
   }

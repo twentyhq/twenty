@@ -78,7 +78,7 @@ export class ApplicationRegistrationClaimService {
   async buildGithubAuthorizationUrl(params: {
     applicationRegistrationId: string;
     workspaceId: string;
-    userId: string | null;
+    userId: string;
   }): Promise<string> {
     const registration =
       await this.applicationRegistrationService.findOneByIdGlobal(
