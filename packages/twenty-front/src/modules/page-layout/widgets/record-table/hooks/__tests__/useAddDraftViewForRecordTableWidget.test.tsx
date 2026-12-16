@@ -121,7 +121,6 @@ describe('useAddDraftViewForRecordTableWidget', () => {
     )[WIDGET_ID].view.id;
 
     expect(updatedWidget?.configuration).toEqual({
-      __typename: 'RecordTableConfiguration',
       configurationType: WidgetConfigurationType.RECORD_TABLE,
       viewId: newViewId,
       recordLimit: 12,
