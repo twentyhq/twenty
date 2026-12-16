@@ -12,7 +12,7 @@ import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ClipboardEvent, type KeyboardEvent } from 'react';
+import { type ClipboardEvent, type KeyboardEvent, useState } from 'react';
 import { Key } from 'ts-key-enum';
 import { OPTION_DESCRIPTION_MAX_CHAR_LENGTH } from 'twenty-shared/metadata';
 import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
@@ -90,6 +90,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
 }: SettingsDataModelFieldSelectFormOptionRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
+  const [backspaceStartedHere, setBackspaceStartedHere] = useState(false);
   const SELECT_COLOR_DROPDOWN_ID = `select-color-dropdown-${option.id}`;
   const SELECT_ACTIONS_DROPDOWN_ID = `select-actions-dropdown-${option.id}`;
   const labelInputId = getSelectOptionInputId({
@@ -138,20 +139,24 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
       return;
     }
 
-    const isBackspacePressedOnce = event.key === Key.Backspace && !event.repeat;
-    const shouldRemoveOption =
-      isBackspacePressedOnce &&
-      option.label === '' &&
-      !isDefault &&
-      isDefined(onEmptyLabelBackspace);
-
-    if (shouldRemoveOption) {
-      event.preventDefault();
-      onEmptyLabelBackspace();
+    if (event.key !== Key.Backspace) {
+      handleMoveFocusKeyDown({ event, column: 'label' });
       return;
     }
 
-    handleMoveFocusKeyDown({ event, column: 'label' });
+    if (event.repeat) {
+      if (!backspaceStartedHere) {
+        event.preventDefault();
+      }
+      return;
+    }
+
+    setBackspaceStartedHere(true);
+
+    if (option.label === '' && !isDefault && isDefined(onEmptyLabelBackspace)) {
+      event.preventDefault();
+      onEmptyLabelBackspace();
+    }
   };
 
   const handleDescriptionKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -238,6 +243,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
               )
             }
             onKeyDown={handleLabelKeyDown}
+            onBlur={() => setBackspaceStartedHere(false)}
             RightIcon={isDefault ? IconCheck : undefined}
             maxLength={OPTION_VALUE_MAXIMUM_LENGTH}
             disabled={isInactive}

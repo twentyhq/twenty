@@ -1,7 +1,8 @@
 import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
 
+import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
-import { findSelectOptionMatchingLabel } from '@/settings/data-model/fields/forms/select/utils/findSelectOptionMatchingLabel';
+import { createSelectOptionLookup } from '@/settings/data-model/fields/forms/select/utils/createSelectOptionLookup';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
 import { parseSelectOptionLabelsFromText } from '@/settings/data-model/fields/forms/select/utils/parseSelectOptionLabelsFromText';
 
@@ -22,30 +23,27 @@ export const convertBulkTextToOptions = ({
   );
 
   const listedOptions: FieldMetadataItemOption[] = [];
+  const unlistedOptions = createSelectOptionLookup(currentOptions);
 
   for (const label of parsedBulkTextOptions) {
-    const unlistedOptions = currentOptions.filter(
-      (option) => !listedOptions.some(({ id }) => id === option.id),
-    );
-    const matchingOption = findSelectOptionMatchingLabel({
-      options: unlistedOptions,
+    const matchingOption = unlistedOptions.find({
       label,
+      value: computeOptionValueFromLabel(label),
     });
-    const isMatchingByLabel =
-      matchingOption?.label.toLowerCase() === label.toLowerCase();
-    // A new option reusing a kept option's value would be a duplicate, so the line renames it.
-    const existingOption =
-      isDefined(matchingOption) && !isMatchingByLabel
-        ? { ...matchingOption, label }
-        : matchingOption;
 
-    if (isDefined(existingOption)) {
-      const { isActive: _isActive, ...activeExistingOption } = existingOption;
-
-      listedOptions.push(activeExistingOption);
-    } else {
+    if (!isDefined(matchingOption)) {
       listedOptions.push(generateNewSelectOption(listedOptions, label));
+      continue;
     }
+
+    unlistedOptions.remove(matchingOption);
+    const { isActive: _isActive, ...activeOption } = matchingOption;
+
+    listedOptions.push(
+      activeOption.label.toLowerCase() === label.toLowerCase()
+        ? activeOption
+        : { ...activeOption, label },
+    );
   }
 
   const listedOptionIds = new Set(listedOptions.map(({ id }) => id));

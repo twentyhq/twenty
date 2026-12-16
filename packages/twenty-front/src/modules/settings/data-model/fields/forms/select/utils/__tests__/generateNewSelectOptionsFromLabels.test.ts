@@ -15,7 +15,7 @@ const existingOptions: FieldMetadataItemOption[] = [
 
 describe('generateNewSelectOptionsFromLabels', () => {
   it('creates one option per label, positioned after the existing ones', () => {
-    const newOptions = generateNewSelectOptionsFromLabels({
+    const { newOptions } = generateNewSelectOptionsFromLabels({
       options: existingOptions,
       labels: ['Qualified', 'Lost'],
     });
@@ -33,7 +33,7 @@ describe('generateNewSelectOptionsFromLabels', () => {
   });
 
   it('skips blank labels and labels repeated in the list', () => {
-    const newOptions = generateNewSelectOptionsFromLabels({
+    const { newOptions } = generateNewSelectOptionsFromLabels({
       options: existingOptions,
       labels: ['  Qualified ', '', 'qualified', '   '],
     });
@@ -42,7 +42,7 @@ describe('generateNewSelectOptionsFromLabels', () => {
   });
 
   it('skips labels that match an existing option label or API value', () => {
-    const newOptions = generateNewSelectOptionsFromLabels({
+    const { newOptions } = generateNewSelectOptionsFromLabels({
       options: existingOptions,
       labels: ['new', 'In-progress', 'Won'],
     });
@@ -51,7 +51,9 @@ describe('generateNewSelectOptionsFromLabels', () => {
   });
 
   it('cuts labels longer than the maximum length', () => {
-    const [newOption] = generateNewSelectOptionsFromLabels({
+    const {
+      newOptions: [newOption],
+    } = generateNewSelectOptionsFromLabels({
       options: existingOptions,
       labels: ['a'.repeat(OPTION_VALUE_MAXIMUM_LENGTH + 10)],
     });

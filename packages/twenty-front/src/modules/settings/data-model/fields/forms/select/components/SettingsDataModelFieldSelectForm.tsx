@@ -37,9 +37,11 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { plural } from '@lingui/core/macro';
+import { useToast } from 'twenty-ui/components/feedback';
 import { LightButton, LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
@@ -123,6 +125,8 @@ export const SettingsDataModelFieldSelectForm = ({
   disabled = false,
 }: SettingsDataModelFieldSelectFormProps) => {
   const { t } = useLingui();
+  const { enqueueToast } = useToast();
+  const addOptionButtonRef = useRef<HTMLButtonElement>(null);
   const { initialDefaultValue, initialOptions } =
     useSelectSettingsFormInitialValues({
       fieldMetadataId: existingFieldMetadataId,
@@ -322,6 +326,22 @@ export const SettingsDataModelFieldSelectForm = ({
       ?.focus();
   };
 
+  const getAdjacentOptions = (optionId: string) => {
+    const { activeOptions } = splitSelectOptionsByIsActive(
+      getValues('options'),
+    );
+    const optionIndex = activeOptions.findIndex(({ id }) => id === optionId);
+
+    if (optionIndex === -1) {
+      return;
+    }
+
+    return {
+      previous: activeOptions[optionIndex - 1],
+      next: activeOptions[optionIndex + 1],
+    };
+  };
+
   const handleMoveFocus = ({
     optionId,
     direction,
@@ -331,16 +351,9 @@ export const SettingsDataModelFieldSelectForm = ({
     direction: 'previous' | 'next';
     column: SelectOptionInputColumn;
   }) => {
-    const { activeOptions } = splitSelectOptionsByIsActive(
-      getValues('options'),
-    );
-    const optionIndex = activeOptions.findIndex(({ id }) => id === optionId);
-    const optionToFocus =
-      activeOptions[
-        direction === 'previous' ? optionIndex - 1 : optionIndex + 1
-      ];
+    const optionToFocus = getAdjacentOptions(optionId)?.[direction];
 
-    if (optionIndex !== -1 && isDefined(optionToFocus)) {
+    if (isDefined(optionToFocus)) {
       focusOptionInput({ optionId: optionToFocus.id, column });
     }
   };
@@ -350,15 +363,18 @@ export const SettingsDataModelFieldSelectForm = ({
       return;
     }
 
-    const { activeOptions } = splitSelectOptionsByIsActive(
-      getValues('options'),
-    );
-    const optionIndex = activeOptions.findIndex(({ id }) => id === optionId);
-    const optionToFocus =
-      activeOptions[optionIndex - 1] ?? activeOptions[optionIndex + 1];
+    const adjacentOptions = getAdjacentOptions(optionId);
+
+    if (!isDefined(adjacentOptions)) {
+      return;
+    }
+
+    const optionToFocus = adjacentOptions.previous ?? adjacentOptions.next;
 
     if (isDefined(optionToFocus)) {
       focusOptionInput({ optionId: optionToFocus.id, column: 'label' });
+    } else {
+      addOptionButtonRef.current?.focus();
     }
 
     handleRemoveOption(optionId);
@@ -378,14 +394,33 @@ export const SettingsDataModelFieldSelectForm = ({
     }
 
     const currentOptions = getValues('options');
-    const { options: nextOptions, lastNewOptionId } =
-      pasteLabelsIntoSelectOptions({
-        options: currentOptions,
-        optionId,
-        labels,
-        shouldReplaceLabel,
-        isApiValueReadOnly: applicationOptionIds.has(optionId),
+    const {
+      options: nextOptions,
+      lastNewOptionId,
+      invalidLabels,
+    } = pasteLabelsIntoSelectOptions({
+      options: currentOptions,
+      optionId,
+      labels,
+      shouldReplaceLabel,
+      isApiValueReadOnly: applicationOptionIds.has(optionId),
+    });
+
+    if (isNonEmptyArray(invalidLabels)) {
+      enqueueToast({
+        status: 'warning',
+        children: plural(invalidLabels.length, {
+          one: 'Skipped one option with an invalid API value',
+          other: 'Skipped # options with invalid API values',
+        }),
+        description: invalidLabels.slice(0, 3).join(', '),
       });
+    }
+
+    if (nextOptions === currentOptions) {
+      return;
+    }
+
     const previousValue = currentOptions.find(
       ({ id }) => id === optionId,
     )?.value;
@@ -703,6 +738,7 @@ export const SettingsDataModelFieldSelectForm = ({
               {!disabled && !isBulkInputMode && (
                 <StyledFooter>
                   <LightButton
+                    ref={addOptionButtonRef}
                     startIcon={<IconPlus />}
                     fullWidth
                     onClick={addNewOption}

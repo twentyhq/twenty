@@ -1,12 +1,11 @@
 import { msg, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { IDENTIFIER_MAX_CHAR_LENGTH } from 'twenty-shared/metadata';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isUpperSnakeCase } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { IDENTIFIER_MIN_CHAR_LENGTH } from 'src/engine/metadata-modules/utils/constants/identifier-min-char-length.constants';
-import { isSnakeCaseString } from 'src/utils/is-snake-case-string';
 
 export const validateMetadataOptionValue = (
   sanitizedValue: string,
@@ -52,7 +51,7 @@ export const validateMetadataOptionValue = (
     });
   }
 
-  if (!isSnakeCaseString(sanitizedValue)) {
+  if (!isUpperSnakeCase(sanitizedValue)) {
     errors.push({
       code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
       message: t`Value must be in UPPER_CASE and follow snake_case "${sanitizedValue}"`,

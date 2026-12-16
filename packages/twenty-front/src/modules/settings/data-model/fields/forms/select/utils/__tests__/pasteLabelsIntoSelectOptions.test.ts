@@ -72,4 +72,85 @@ describe('pasteLabelsIntoSelectOptions', () => {
 
     expect(toLabelsAndValues(result.options)[0]).toEqual(['Lead', 'NEW']);
   });
+
+  it('skips invalid values before and after the first usable replacement', () => {
+    const longNumber = '1'.repeat(63);
+    const result = pasteLabelsIntoSelectOptions({
+      options,
+      optionId: 'new',
+      labels: ['✅', 'Won', 'Open', '-4 weeks', longNumber, 'Closed'],
+      shouldReplaceLabel: true,
+      isApiValueReadOnly: false,
+    });
+
+    expect(result.invalidLabels).toEqual(['✅', '-4 weeks', longNumber]);
+    expect(toLabelsAndValues(result.options)).toEqual([
+      ['Open', 'OPEN'],
+      ['Closed', 'CLOSED'],
+      ['Won', 'WON'],
+    ]);
+    expect(result.options[0].id).toBe('new');
+  });
+
+  it('checks the API value kept on a custom option when pasting', () => {
+    const result = pasteLabelsIntoSelectOptions({
+      options: [{ ...options[0], value: 'START' }],
+      optionId: 'new',
+      labels: ['✅', 'Start!', 'New'],
+      shouldReplaceLabel: true,
+      isApiValueReadOnly: false,
+    });
+
+    expect(result.invalidLabels).toEqual([]);
+    expect(toLabelsAndValues(result.options)).toEqual([
+      ['✅', 'START'],
+      ['New', 'NEW'],
+    ]);
+  });
+
+  it('still checks other rows when the current value is duplicated during editing', () => {
+    const result = pasteLabelsIntoSelectOptions({
+      options: [options[0], { ...options[1], value: 'NEW' }],
+      optionId: 'new',
+      labels: ['New!', 'Open'],
+      shouldReplaceLabel: true,
+      isApiValueReadOnly: false,
+    });
+
+    expect(toLabelsAndValues(result.options)).toEqual([
+      ['Open', 'OPEN'],
+      ['Won', 'NEW'],
+    ]);
+  });
+
+  it('leaves the list untouched when every line is invalid or already taken', () => {
+    const result = pasteLabelsIntoSelectOptions({
+      options,
+      optionId: 'new',
+      labels: ['---', 'Won'],
+      shouldReplaceLabel: true,
+      isApiValueReadOnly: false,
+    });
+
+    expect(result.options).toEqual(options);
+    expect(result.invalidLabels).toEqual(['---']);
+    expect(result.lastNewOptionId).toBeUndefined();
+  });
+
+  it('keeps pasted order and skips duplicate values across a large list', () => {
+    const labels = Array.from({ length: 500 }, (_, index) => `Region ${index}`);
+    const result = pasteLabelsIntoSelectOptions({
+      options,
+      optionId: 'new',
+      labels: [...labels, 'Region-0', 'Region-499', 'WON'],
+      shouldReplaceLabel: true,
+      isApiValueReadOnly: false,
+    });
+
+    expect(result.options.map(({ label }) => label)).toEqual([
+      ...labels,
+      'Won',
+    ]);
+    expect(result.lastNewOptionId).toBe(result.options[499].id);
+  });
 });
