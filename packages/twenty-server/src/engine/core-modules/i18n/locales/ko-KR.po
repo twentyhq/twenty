@@ -3646,7 +3646,7 @@ msgstr "텍스트, 이메일, 전화번호, 링크 또는 전체 이름 필드�
 #. js-lingui-id: k5OdFo
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a true/false field."
-msgstr ""
+msgstr "참/거짓 필드를 선택하세요."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts

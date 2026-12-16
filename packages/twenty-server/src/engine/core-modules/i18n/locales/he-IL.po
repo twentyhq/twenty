@@ -3646,7 +3646,7 @@ msgstr "בחר שדה של טקסט, הודעות דוא\"ל, טלפונים, ק
 #. js-lingui-id: k5OdFo
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a true/false field."
-msgstr ""
+msgstr "בחר שדה אמת/שקר."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts

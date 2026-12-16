@@ -30,7 +30,6 @@ import { buildOAuthDiscoveryClientMetadata } from 'src/engine/core-modules/appli
 import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { UserSessionCookieService } from 'src/engine/core-modules/user-session/services/user-session-cookie.service';
 import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -49,7 +48,6 @@ export class ConnectionProviderOAuthController {
     private readonly flowRedirectService: ConnectionProviderFlowRedirectService,
     private readonly flowCookieService: ConnectionProviderFlowCookieService,
     private readonly transientTokenService: TransientTokenService,
-    private readonly userSessionCookieService: UserSessionCookieService,
     private readonly userSessionService: UserSessionService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly domainServerConfigService: DomainServerConfigService,
@@ -264,13 +262,12 @@ export class ConnectionProviderOAuthController {
     request: Request;
     userId: string;
   }): Promise<void> {
-    const sessionToken =
-      this.userSessionCookieService.extractSessionTokenFromRequest(request);
-    const session = isDefined(sessionToken)
-      ? await this.userSessionService.resolveSession(sessionToken)
-      : null;
+    const isSignedIn = await this.userSessionService.isBrowserSignedInAs({
+      request,
+      userId,
+    });
 
-    if (session?.payload.userId !== userId) {
+    if (!isSignedIn) {
       throw new ConnectionProviderException(
         'App connection sign-in must start in a browser signed in as the requesting user',
         ConnectionProviderExceptionCode.FORBIDDEN,
