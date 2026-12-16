@@ -16,14 +16,12 @@ import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
-const FILE_FOLDER = FileFolder.Workflow;
-
 describe('Storage stock limit', () => {
   let usageLimitRepository: Repository<UsageLimitEntity>;
   let redis: Awaited<ReturnType<typeof createClient>>;
   let fileStorageService: FileStorageService;
   let applicationUniversalIdentifier: string;
-  const writtenResourcePaths = new Set<string>();
+  const writtenFiles = new Map<string, FileFolder>();
 
   const refreshUsageLimitsCache = () =>
     getAppProviderByClassName<WorkspaceCacheService>(
@@ -48,30 +46,61 @@ describe('Storage stock limit', () => {
     await refreshUsageLimitsCache();
   };
 
+  const saveWorkspaceStorageLimit = async ({
+    unit,
+    limitValue,
+  }: {
+    unit: UsageUnit;
+    limitValue: number;
+  }) => {
+    await usageLimitRepository.save({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      resourceType: UsageResourceType.STORAGE,
+      operationType: UsageOperationType.STORAGE_FILE,
+      spenderType: 'workspace',
+      spenderId: '',
+      limitKind: 'stock',
+      periodCount: 1,
+      periodUnit: 'lifetime',
+      unit,
+      limitValue,
+      burstValue: null,
+    });
+    await refreshUsageLimitsCache();
+  };
+
   const writeFile = ({
     resourcePath,
     content,
+    fileFolder = FileFolder.Workflow,
   }: {
     resourcePath: string;
     content: string;
+    fileFolder?: FileFolder;
   }) => {
-    writtenResourcePaths.add(resourcePath);
+    writtenFiles.set(resourcePath, fileFolder);
 
     return fileStorageService.writeFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationUniversalIdentifier,
-      fileFolder: FILE_FOLDER,
+      fileFolder,
       resourcePath,
       sourceFile: content,
       settings: { isTemporaryFile: false, toDelete: false },
     });
   };
 
-  const deleteFile = (resourcePath: string) =>
+  const deleteFile = ({
+    resourcePath,
+    fileFolder,
+  }: {
+    resourcePath: string;
+    fileFolder: FileFolder;
+  }) =>
     fileStorageService.deleteFile({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationUniversalIdentifier,
-      fileFolder: FILE_FOLDER,
+      fileFolder,
       resourcePath,
     });
 
@@ -118,11 +147,11 @@ describe('Storage stock limit', () => {
   afterEach(async () => {
     await deleteStorageStockLimits();
 
-    for (const resourcePath of writtenResourcePaths) {
-      await deleteFile(resourcePath);
+    for (const [resourcePath, fileFolder] of writtenFiles) {
+      await deleteFile({ resourcePath, fileFolder });
     }
 
-    writtenResourcePaths.clear();
+    writtenFiles.clear();
 
     await dropStockCounters();
   });
@@ -139,25 +168,32 @@ describe('Storage stock limit', () => {
       resourcePath: `stock-limit/${v4()}.txt`,
       content: 'a',
     });
-    await usageLimitRepository.save({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      resourceType: UsageResourceType.STORAGE,
-      operationType: UsageOperationType.STORAGE_FILE,
-      spenderType: 'workspace',
-      spenderId: '',
-      limitKind: 'stock',
-      periodCount: 1,
-      periodUnit: 'lifetime',
-      unit: UsageUnit.FILE,
-      limitValue: 1,
-      burstValue: null,
-    });
-    await refreshUsageLimitsCache();
+    await saveWorkspaceStorageLimit({ unit: UsageUnit.FILE, limitValue: 1 });
 
     expectRefused(await createFileUpload(1));
 
     await expect(
       writeFile({ resourcePath, content: 'a longer content' }),
+    ).resolves.toBeDefined();
+  });
+
+  it('stores a generated SDK client while the workspace is over its byte cap', async () => {
+    await writeFile({
+      resourcePath: `stock-limit/${v4()}.txt`,
+      content: 'already over the cap',
+    });
+    await saveWorkspaceStorageLimit({ unit: UsageUnit.BYTE, limitValue: 1 });
+
+    await expect(
+      writeFile({ resourcePath: `stock-limit/${v4()}.txt`, content: 'a' }),
+    ).rejects.toThrow('STORAGE limit reached for this workspace');
+
+    await expect(
+      writeFile({
+        resourcePath: `stock-limit/${v4()}.txt`,
+        content: 'generated client',
+        fileFolder: FileFolder.GeneratedSdkClient,
+      }),
     ).resolves.toBeDefined();
   });
 });
