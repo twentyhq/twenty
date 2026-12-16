@@ -129,13 +129,10 @@ export const normalizeLegacyCompliantRoleManifest = ({
     rowLevelPermissionPredicates: predicates = [],
     ...roleWithoutRecordsPermissions
   } = role;
-  const channelAccess = inboxChannelPermissionSchema.parse({
+  const canAccessAllChannels = inboxChannelPermissionSchema.parse({
     canAccessAllInboxChannels,
     canAccessAllAgentChatChannels,
   });
-  const canAccessAllChannels =
-    channelAccess.canAccessAllInboxChannels ??
-    channelAccess.canAccessAllAgentChatChannels;
   const allRecordsPermissions = pickDefinedAllRecordsPermissions({
     canReadAllRecords:
       recordsPermissions.canReadAllRecords ?? canReadAllObjectRecords,

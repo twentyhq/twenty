@@ -5,6 +5,7 @@ import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildOb
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
+import { inboxChannelPermissionSchema } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -39,8 +40,7 @@ export const buildPermissionSummaryFromRoleManifest = ({
 }: BuildPermissionSummaryOptions): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
   const canAccessAllInboxChannels =
-    defaultRole.canAccessAllInboxChannels ??
-    defaultRole.canAccessAllAgentChatChannels;
+    inboxChannelPermissionSchema.parse(defaultRole);
 
   const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
     ...defaultRole,

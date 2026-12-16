@@ -29,8 +29,5 @@ export const getInboxChannelAccessFromRoleInputOrThrow = ({
     );
   }
 
-  return (
-    channelAccess.data.canAccessAllInboxChannels ??
-    channelAccess.data.canAccessAllAgentChatChannels
-  );
+  return channelAccess.data;
 };

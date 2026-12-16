@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { inboxChannelPermissionSchema } from '@/application/inboxChannelPermissionSchema';
+import { inboxChannelPermissionFieldsSchema } from '@/application/internal/inboxChannelPermissionFieldsSchema';
 
 export const objectPermissionGrantSchema = z.strictObject({
   objectUniversalIdentifier: z.string(),
@@ -17,7 +17,7 @@ export const fieldPermissionGrantSchema = z.strictObject({
   canUpdateFieldValue: z.boolean().optional(),
 });
 
-export const rolePermissionGrantsSchema = inboxChannelPermissionSchema
+export const rolePermissionGrantsSchema = inboxChannelPermissionFieldsSchema
   .safeExtend({
     canReadAllObjectRecords: z.boolean().optional(),
     canUpdateAllObjectRecords: z.boolean().optional(),
