@@ -4445,6 +4445,8 @@ type PageLayoutFilterBinding {
   fieldMetadataId: UUID!
   id: UUID!
   pageLayoutWidgetId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 type PageLayoutFilterDefaultValue {
@@ -6083,6 +6085,8 @@ input UpdateOneObjectInput {
 input UpdatePageLayoutFilterBindingInput {
   fieldMetadataId: UUID!
   pageLayoutWidgetId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 input UpdatePageLayoutFilterInput {

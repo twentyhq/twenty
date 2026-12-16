@@ -11663,6 +11663,12 @@ export default {
             "pageLayoutWidgetId": [
                 615
             ],
+            "relationTargetFieldMetadataId": [
+                615
+            ],
+            "subFieldName": [
+                4
+            ],
             "__typename": [
                 4
             ]
@@ -16105,6 +16111,12 @@ export default {
             ],
             "pageLayoutWidgetId": [
                 615
+            ],
+            "relationTargetFieldMetadataId": [
+                615
+            ],
+            "subFieldName": [
+                4
             ],
             "__typename": [
                 4

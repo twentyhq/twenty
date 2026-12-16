@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { isRelationUniversalFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-relation-universal-flat-field-metadata-of-type.util';
 import { type MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation } from 'src/engine/metadata-modules/flat-entity/types/metadata-flat-entity-and-related-flat-entity-maps-for-validation.type';
+import { getPageLayoutFilterBindingRelationTargetMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util';
 import { getPageLayoutFilterBindingValidationMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util';
 import { buildPageLayoutFilterBindingValidationError } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/build-page-layout-filter-binding-validation-error.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
@@ -119,10 +120,9 @@ export const validatePageLayoutFilterBindingTarget = ({
       }
 
       return buildPageLayoutFilterBindingValidationError(
-        targetField.failureReason ===
-          RECORD_FILTER_FIELD_PATH_FAILURE_REASON.NOT_A_TRAVERSABLE_RELATION
-          ? msg`Choose a relation field to filter on a related record.`
-          : msg`Choose an active field on the related record.`,
+        getPageLayoutFilterBindingRelationTargetMessage(
+          targetField.failureReason,
+        ),
       );
     }
 
