@@ -46,12 +46,10 @@ export const useUpdateStep = (instanceId?: string) => {
 
     const workflowVersionId = await getUpdatableWorkflowVersion();
 
-    const result = await updateWorkflowVersionStep({
+    const savedStep = await updateWorkflowVersionStep({
       workflowVersionId,
       step: updatedStep,
     });
-
-    const savedStep = result?.data?.updateWorkflowVersionStep;
 
     if (isDefined(savedStep)) {
       writeStepToFlow(savedStep);

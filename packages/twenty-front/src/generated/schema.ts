@@ -485,9 +485,9 @@ export type Mutation = {
   testWorkflowCodeStep: LogicFunctionExecutionResult;
   updateCoreWorkflow?: Maybe<CoreWorkflowDto>;
   updateCoreWorkflowVersionPositions: Scalars['Boolean']['output'];
-  updateCoreWorkflowVersionStep: WorkflowAction;
+  updateCoreWorkflowVersionStep: WorkflowStep;
   updateCoreWorkflowVersionTrigger: WorkflowVersionTrigger;
-  updateWorkflowRunStep: WorkflowAction;
+  updateWorkflowRunStep: WorkflowStep;
 };
 
 
@@ -1080,17 +1080,6 @@ export type UpdateWorkflowRunStepInput = {
   workflowRunId: Scalars['UUID']['input'];
 };
 
-export type WorkflowAction = {
-  __typename?: 'WorkflowAction';
-  id: Scalars['UUID']['output'];
-  name: Scalars['String']['output'];
-  nextStepIds?: Maybe<Array<Scalars['UUID']['output']>>;
-  position?: Maybe<WorkflowStepPosition>;
-  settings: Scalars['JSON']['output'];
-  type: WorkflowActionType;
-  valid: Scalars['Boolean']['output'];
-};
-
 export enum WorkflowActionType {
   AI_AGENT = 'AI_AGENT',
   CLASSIFY = 'CLASSIFY',
@@ -1133,10 +1122,9 @@ export enum WorkflowRunStatusEnum {
   STOPPING = 'STOPPING'
 }
 
-export type WorkflowStepPosition = {
-  __typename?: 'WorkflowStepPosition';
-  x: Scalars['Float']['output'];
-  y: Scalars['Float']['output'];
+export type WorkflowStep = {
+  __typename?: 'WorkflowStep';
+  step: Scalars['JSON']['output'];
 };
 
 export type WorkflowStepPositionInput = {
