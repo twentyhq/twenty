@@ -91,13 +91,12 @@ const DAPHNE = {
 const buildMessageEvent = (
   payload: Pick<UnipileMessage, 'sender_id' | 'is_sender'> &
     Partial<UnipileMessage>,
-  type: 'message.new' | 'message.update' = 'message.new',
-): UnipileWebhookEvent => ({
+): Extract<UnipileWebhookEvent, { type: 'message.new' }> => ({
   id: 'evt_1',
   created_at: '2026-10-29T07:44:08.382Z',
   account_id: 'acc_1',
   account_provider: 'telegram',
-  type,
+  type: 'message.new',
   payload: {
     id: 'message-1',
     chat_id: 'chat-1',
@@ -108,6 +107,13 @@ const buildMessageEvent = (
     provider: 'telegram',
     ...payload,
   },
+});
+
+const buildMessageUpdateEvent = (
+  payload: Parameters<typeof buildMessageEvent>[0],
+): UnipileWebhookEvent => ({
+  ...buildMessageEvent(payload),
+  type: 'message.update',
 });
 
 const INITIAL_SYNC_COMPLETED_EVENT: UnipileWebhookEvent = {
@@ -179,16 +185,13 @@ describe('telegramHandleWebhookEventHandler', () => {
   it('ingests the new text of an edited message, flagged as edited', async () => {
     await expect(
       telegramHandleWebhookEventHandler(
-        buildMessageEvent(
-          {
-            sender_id: DAPHNE.id,
-            sender: DAPHNE,
-            is_sender: false,
-            text: 'Hello, see you at 3pm',
-            is_edited: true,
-          },
-          'message.update',
-        ),
+        buildMessageUpdateEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+          text: 'Hello, see you at 3pm',
+          is_edited: true,
+        }),
       ),
     ).resolves.toEqual({ handled: true });
 
@@ -207,10 +210,11 @@ describe('telegramHandleWebhookEventHandler', () => {
   it('ignores an update that is not an edit, without reading the chat', async () => {
     await expect(
       telegramHandleWebhookEventHandler(
-        buildMessageEvent(
-          { sender_id: DAPHNE.id, sender: DAPHNE, is_sender: false },
-          'message.update',
-        ),
+        buildMessageUpdateEvent({
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+        }),
       ),
     ).resolves.toEqual({ handled: false, reason: 'Message was not edited' });
 
@@ -229,15 +233,12 @@ describe('telegramHandleWebhookEventHandler', () => {
     ]);
 
     await telegramHandleWebhookEventHandler(
-      buildMessageEvent(
-        {
-          sender_id: DAPHNE.id,
-          sender: DAPHNE,
-          is_sender: false,
-          is_edited: true,
-        },
-        'message.update',
-      ),
+      buildMessageUpdateEvent({
+        sender_id: DAPHNE.id,
+        sender: DAPHNE,
+        is_sender: false,
+        is_edited: true,
+      }),
     );
 
     expect(mocks.emitEvent).not.toHaveBeenCalled();

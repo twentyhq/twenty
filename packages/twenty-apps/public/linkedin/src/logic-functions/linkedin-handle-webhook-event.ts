@@ -147,7 +147,7 @@ const handleWebhookEvent = async (
         shouldEmitMessageReceivedEvents: true,
       });
     case 'message.update':
-      return event.payload.is_edited === true
+      return event.payload.is_edited
         ? ingestUnipileMessage({
             connectedAccountId: connection.id,
             unipileAccountId: event.account_id,

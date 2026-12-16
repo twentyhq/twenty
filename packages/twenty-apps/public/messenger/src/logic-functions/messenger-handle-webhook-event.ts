@@ -168,7 +168,7 @@ const handleEditedMessage = async ({
   message: UnipileMessage;
   attachmentDeadlineAtMs: number;
 }): Promise<MessengerWebhookEventResult> => {
-  if (message.is_edited !== true) {
+  if (!message.is_edited) {
     return { handled: false, reason: 'Message was not edited' };
   }
 

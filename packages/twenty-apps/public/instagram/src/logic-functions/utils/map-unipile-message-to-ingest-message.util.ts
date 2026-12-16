@@ -76,7 +76,7 @@ export const mapUnipileMessageToIngestMessage = ({
     threadExternalId: message.chat_id,
     text: message.text ?? '',
     receivedAt: new Date(message.timestamp),
-    ...(message.is_edited === true ? { isEdited: true } : {}),
+    ...(message.is_edited ? { isEdited: true } : {}),
     participants,
   };
 };

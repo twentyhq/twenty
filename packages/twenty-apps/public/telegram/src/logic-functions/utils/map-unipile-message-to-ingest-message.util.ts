@@ -79,7 +79,7 @@ export const mapUnipileMessageToIngestMessage = ({
     receivedAt: new Date(
       parseUnipileTimestamp(message.timestamp) ?? message.timestamp,
     ),
-    ...(message.is_edited === true ? { isEdited: true } : {}),
+    ...(message.is_edited ? { isEdited: true } : {}),
     participants,
   };
 };
