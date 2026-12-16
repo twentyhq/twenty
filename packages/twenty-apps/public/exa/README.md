@@ -1,37 +1,30 @@
-# Exa
+Bring live web research into Twenty with Exa
 
-Structured web search powered by [Exa](https://exa.ai), available to Twenty's AI agents as the `exa_web_search` tool. When an agent needs fresh, entity-aware information from the web (companies, people, research, news, and more), it can call Exa directly from chat and answer with live results.
+## Why teams use it
 
-## What it does
+- **Answers from today's web.** Your AI agents search the web through [Exa](https://exa.ai) and answer with fresh, sourced results instead of stale training data.
+- **Built for entities.** Narrow a search to companies, people, news, publications, personal sites or financial reports, and get real matches instead of generic links.
+- **Research in your workflows.** The same search runs as a workflow step, so every new record can be researched automatically.
+- **Your data stays put.** Exa only sees the query you send. The app never reads or writes your workspace data.
 
-This app adds a single AI tool, `exa_web_search`, to your workspace. Twenty AI agents can invoke it to run a search through Exa and receive structured, entity-aware results. It is designed to surface high-quality matches for companies, people, publications, news, and similar entities rather than generic page links.
+## Exa in your workflows
 
-The tool reads no workspace data. It only uses the search query the agent provides and your configured Exa API key, calling Exa's external API to return results.
+The **Exa Web Search** step takes a query, an optional category (all categories by default) and up to 30 results, and returns each result's title, link and a short snippet.
 
-## How agents use it
+Research a company the moment it's created, pull the latest news on an account before a renewal, or hand the results to an AI step to summarize them onto the record.
 
-The tool accepts the following inputs:
+## Get started in two minutes
 
-- **query** (required) — the search query to send to Exa.
-- **category** (optional) — narrows results to a specific type. Supported values: `company`, `publication`, `news`, `personal site`, `financial report`, `people`. When omitted, Exa searches across all types.
-- **numResults** (optional) — how many results to return, between `1` and `30`. Defaults to `10`.
+1. Install **Exa** from **Settings → Apps**.
+2. Ask your AI agent to look something up on the web, or add the **Exa Web Search** step to a workflow.
 
-Agents choose these values automatically based on what they are trying to find, so no manual configuration is needed once the app is set up.
+## Pricing
 
-## Setup
+**$0.007 per search** for up to 10 results, plus **$0.001 for each extra result**, deducted from your credits. You pay for the results actually returned, not the ones requested.
 
-The app requires an Exa API key, configured once by the server administrator:
+## Good to know
 
-- **EXA_API_KEY** (required, secret) — your Exa API key. It is set on the app after installation and injected into every search. There is no per-workspace configuration; the same key serves all searches.
+- Self-hosting? Your server admin sets an Exa API key (`EXA_API_KEY`) on the app once after installing it. Until then, searches return an error.
+- Results come live from Exa, so searches depend on Exa being available.
 
-If the key is not set, searches fail with an error until an administrator provides it.
-
-## Billing
-
-Each successful search consumes credits, mirroring Exa's auto-search pricing: a base cost of **$0.007** covers the first 10 results, plus **$0.001** for each additional result. Charges are based on the number of results actually returned, not the number requested.
-
-## Limitations
-
-- Returns at most 30 results per search.
-- Results come live from Exa's external API, so the app depends on Exa's availability and on a valid API key being configured.
-- The tool only performs web search; it does not read from or write to your workspace data.
+Questions? Write to contact@twenty.com.

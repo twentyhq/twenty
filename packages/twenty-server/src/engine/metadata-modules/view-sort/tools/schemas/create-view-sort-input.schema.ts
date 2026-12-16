@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 
-export const createViewSortInputSchema = z.object({
+export const createViewSortInputSchema = z.strictObject({
   viewId: z.string().uuid().describe('ID of the view to add the sort to'),
   ...fieldReferenceSchema({
     description:

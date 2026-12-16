@@ -136,7 +136,7 @@ const buildCoreApi = (): WorkflowBuilderApi => {
             $input: UpdateCoreWorkflowVersionStepInput!
           ) {
             updateCoreWorkflowVersionStep(input: $input) {
-              id
+              step
             }
           }
         `,

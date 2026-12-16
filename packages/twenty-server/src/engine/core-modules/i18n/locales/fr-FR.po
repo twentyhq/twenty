@@ -335,7 +335,7 @@ msgstr "Une erreur du gestionnaire DNS s'est produite."
 #. js-lingui-id: A6pqe9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A field linking to many records can only be filtered by a field of those records"
-msgstr ""
+msgstr "Un champ reliant plusieurs enregistrements ne peut être filtré que par un champ de ces enregistrements"
 
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -350,7 +350,7 @@ msgstr "Une liaison de filtre ne peut pas être déplacée vers un autre filtre 
 #. js-lingui-id: /nWgg7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
-msgstr ""
+msgstr "Un filtre ne peut utiliser un champ d'enregistrement lié que sur un champ de relation plusieurs-à-un ou un-à-plusieurs"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -360,7 +360,7 @@ msgstr "Un filtre ne peut pas être déplacé vers une autre mise en page"
 #. js-lingui-id: aR+Nq1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
-msgstr ""
+msgstr "Un filtre ne peut pas comparer une relation un-à-plusieurs : filtrez plutôt sur un champ des enregistrements liés"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Il manque un champ requis."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Un champ requis est manquant. Veuillez fournir toutes les valeurs requises et réessayer."
 
@@ -803,12 +803,6 @@ msgstr "Un code de récupération pour l'authentification à deux facteurs a ét
 msgid "A user with this email already exists."
 msgstr "Un utilisateur avec cette adresse e-mail existe déjà."
 
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "Un agentChatChannelUniversalIdentifier valide est requis pour le type AGENT_CHAT_CHANNEL"
-
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -820,6 +814,12 @@ msgstr "Un agentUniversalIdentifier valide est requis pour le type AGENT"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "Une builtInSectionKey valide est requise pour une SECTION intégrée"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr "Un canal de boîte de réception valide est requis pour un élément de navigation de canal"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1123,18 +1123,6 @@ msgstr "Ajoutez au moins un champ à mettre à jour."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "Ajoutez au moins un champ de sortie au format de réponse JSON"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "Ajouter un bloc"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "Ajouter un bloc"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -3636,6 +3624,11 @@ msgstr "Choisissez un champ numérique, monétaire ou d'évaluation."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Choisissez un champ de relation pointant vers l'objet du filtre."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Choisissez un champ de relation sur lequel filtrer un enregistrement associé."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3670,7 +3663,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Choisissez un champ actif de l'objet du widget."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Choisissez un champ actif sur l'enregistrement associé."
 
@@ -3765,6 +3758,11 @@ msgstr "Choisissez le champ Sélection dont proviennent les options du filtre"
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
 msgstr "Choisissez le champ entier, et non l'une de ses parties."
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr "Choisissez à qui attribuer cette discussion."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -5799,12 +5797,6 @@ msgctxt "commandMenuItem.label"
 msgid "Email Style"
 msgstr "Style d'e-mail"
 
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Email Style"
-msgstr "Style d'e-mail"
-
 #. js-lingui-id: su92Mw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -6962,7 +6954,7 @@ msgstr "Le filtre utilise une option de sélection qui n'existe pas"
 
 #. js-lingui-id: NCkLG1
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "La valeur du filtre n’est pas valide pour cet opérande"
 
@@ -7622,6 +7614,11 @@ msgstr "Entrant"
 msgid "Inbox is not enabled for this workspace."
 msgstr "La boîte de réception n'est pas activée pour cet espace de travail."
 
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr "inboxChannelId et agentChatChannelId doivent correspondre."
+
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7715,6 +7712,18 @@ msgstr "Jetons d'entrée"
 msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "Jetons d'entrée"
+
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr "Insérer"
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr "Insérer"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8194,7 +8203,7 @@ msgstr "Entrée non valide pour l'enregistrement de l'application."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Entrée invalide fournie."
 
@@ -11069,11 +11078,6 @@ msgstr "Un objet avec le même identifiant universel existe déjà"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "L'ID ObjectMetadata est requis pour créer une vue."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId est requis lors de la création d'une vue"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11143,7 +11147,7 @@ msgstr "Seul un champ lié à un enregistrement peut utiliser un champ de cet en
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
-msgstr ""
+msgstr "Seul un champ de relation peut être filtré par un champ des enregistrements associés"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12789,7 +12793,7 @@ msgstr "Résumé de l'enregistrement"
 #. js-lingui-id: u6R571
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Records cannot be filtered by a deactivated field"
-msgstr ""
+msgstr "Les enregistrements ne peuvent pas être filtrés par un champ désactivé"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -14783,6 +14787,12 @@ msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "Arrêt en cours"
 
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr "Style"
+
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Subdomain not found."
@@ -15609,7 +15619,7 @@ msgstr "Le champ configuré pour ce widget est introuvable."
 #. js-lingui-id: YUJSyF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The field must belong to the object of the view"
-msgstr ""
+msgstr "Le champ doit appartenir à l'objet de la vue"
 
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
@@ -15658,7 +15668,7 @@ msgstr "Le téléversement du fichier n'a pas été terminé. Veuillez réessaye
 #. js-lingui-id: s+0yXb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The filtered field must belong to the view object"
-msgstr ""
+msgstr "Le champ filtré doit appartenir à l'objet de la vue"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16105,6 +16115,11 @@ msgstr "Le remplacement du type d'activité de chronologie n'est pas compatible 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Les champs déclencheurs utilisés par ce type d'activité de chronologie ne sont pas disponibles."
+
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "Les deux paramètres d'accès à tous les canaux de boîte de réception doivent correspondre."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16600,6 +16615,11 @@ msgstr "Ce brouillon est en cours de mise à jour. Réessayez."
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Ce brouillon a été remplacé, enregistré ou appartient à une autre discussion. Créez un nouveau brouillon."
 
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr "Cet e-mail ne peut pas être prévisualisé."
+
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
 msgid "This email is already in use."
@@ -16913,7 +16933,7 @@ msgid "This operation is not supported."
 msgstr "Cette opération n'est pas prise en charge."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Cette opération fait référence à un enregistrement qui n'existe pas ou qui ne peut pas être modifié en raison de relations existantes."
 
@@ -16969,12 +16989,12 @@ msgid "This public domain is already registered."
 msgstr "Ce domaine public est déjà enregistré."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Cet enregistrement existe déjà. Veuillez vérifier vos données et réessayer."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Cet enregistrement ne peut pas être supprimé car il est encore référencé par d'autres enregistrements."
 
@@ -18473,13 +18493,13 @@ msgstr "Les règles de validation nécessitent l'offre Organization."
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "La valeur \"{stringifiedValue}\" n’est pas valide pour l’opérande \"{operand}\" pour le type de champ \"{filterType}\"."
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "La valeur \"{stringifiedValue}\" n’est pas valide pour l’opérande \"{operand}\" pour le type de champ \"{filterType}\". {hint}"
 
@@ -18991,8 +19011,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Les champs surveillés s'appliquent uniquement aux déclencheurs d'événements de base de données \"updated\" et \"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Nous rencontrons un problème temporaire avec notre base de données. Veuillez réessayer plus tard."
 
@@ -20264,6 +20284,11 @@ msgstr "Vous devez être authentifié pour gérer la liste de blocage."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Vous devez être authentifié pour effectuer cette action."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr "Votre compte appartient à d'autres espaces de travail. Quittez plutôt cet espace de travail, ou connectez-vous avec une autre méthode pour supprimer votre compte."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

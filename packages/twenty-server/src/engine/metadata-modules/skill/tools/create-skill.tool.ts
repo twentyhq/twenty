@@ -12,7 +12,7 @@ import { SKILL_NAME_DESCRIPTION } from 'src/engine/metadata-modules/skill/consta
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 
-const createSkillInputSchema = z.object({
+const createSkillInputSchema = z.strictObject({
   name: z
     .string()
     .refine(isValidSkillName, 'Invalid skill name')

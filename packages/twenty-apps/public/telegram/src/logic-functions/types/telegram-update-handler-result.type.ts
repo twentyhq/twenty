@@ -3,6 +3,7 @@ export type TelegramUpdateHandlerResult = {
     | 'SKIPPED'
     | 'DISCONNECTED'
     | 'NOT_CONNECTED'
+    | 'RELINKED'
     | 'CONNECTED'
     | 'UNSUPPORTED_MESSAGE'
     | 'ATTACHMENT_REFUSED'

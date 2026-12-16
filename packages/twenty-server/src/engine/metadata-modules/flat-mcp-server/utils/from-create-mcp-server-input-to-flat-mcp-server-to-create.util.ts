@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatMcpServer } from 'src/engine/metadata-modules/flat-mcp-server/types/flat-mcp-server.type';
@@ -27,7 +27,7 @@ export const fromCreateMcpServerInputToFlatMcpServerToCreate = ({
       ['name', 'label', 'url'],
     );
 
-  const id = createMcpServerInput.id ?? v4();
+  const id = createMcpServerInput.id ?? v7();
 
   return {
     id,

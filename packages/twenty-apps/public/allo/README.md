@@ -11,6 +11,8 @@
   opportunities they're the point of contact for
 - **New callers added as contacts** when no one in Twenty has their number
 - **Earlier calls filed** on a person as soon as you save their number
+- **The last 30 days of calls imported** when you connect, with their
+  transcripts and summaries
 - **Recording, transcript and Allo's AI summary** on each recorded call, kept
   up to date when the summary is edited in Allo
 - **A connection check** that warns admins when Allo stops sending calls
@@ -29,7 +31,9 @@
 
 ## Heads up
 
-- **New calls only.** Calls made before you connect are not imported.
+- **The last 30 days only, up to 2,000 calls,** imported once when a
+  connection is added. Past calls come without their audio, and are filed only
+  on people already in Twenty: nobody is added for them.
 - **You choose who gets added.** By default only people you call are added as
   contacts, and a caller with no number on file is first matched by name to the
   one person with that name and no phone. Change both in the **Variables** tab.

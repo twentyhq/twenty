@@ -3828,6 +3828,15 @@
                     ]
                   },
                   {
+                    "group": "Costruire grandi app",
+                    "pages": [
+                      "it/developers/extend/apps/guides/designing-your-app",
+                      "it/developers/extend/apps/guides/user-interface",
+                      "it/developers/extend/apps/guides/logic-and-performance",
+                      "it/developers/extend/apps/guides/checklist"
+                    ]
+                  },
+                  {
                     "group": "Tutorial",
                     "root": "it/developers/extend/apps/tutorials/document-generator/overview",
                     "pages": [
@@ -4061,6 +4070,7 @@
                           "it/ui/components/feedback/approval-card",
                           "it/ui/components/feedback/callout",
                           "it/ui/components/feedback/inline-banner",
+                          "it/ui/components/feedback/skeleton-line",
                           "it/ui/components/feedback/toast"
                         ]
                       },
@@ -4078,6 +4088,9 @@
                           "it/ui/components/input/form-field-row",
                           "it/ui/components/input/image-input",
                           "it/ui/components/input/search-input",
+                          "it/ui/components/input/select-input",
+                          "it/ui/components/input/text-area",
+                          "it/ui/components/input/text-input",
                           "it/ui/components/input/number-stepper",
                           "it/ui/components/input/segmented-control"
                         ]
@@ -5885,6 +5898,15 @@
                     ]
                   },
                   {
+                    "group": "Construirea de aplicații extraordinare",
+                    "pages": [
+                      "ro/developers/extend/apps/guides/designing-your-app",
+                      "ro/developers/extend/apps/guides/user-interface",
+                      "ro/developers/extend/apps/guides/logic-and-performance",
+                      "ro/developers/extend/apps/guides/checklist"
+                    ]
+                  },
+                  {
                     "group": "Tutorial",
                     "root": "ro/developers/extend/apps/tutorials/document-generator/overview",
                     "pages": [
@@ -6118,6 +6140,7 @@
                           "ro/ui/components/feedback/approval-card",
                           "ro/ui/components/feedback/callout",
                           "ro/ui/components/feedback/inline-banner",
+                          "ro/ui/components/feedback/skeleton-line",
                           "ro/ui/components/feedback/toast"
                         ]
                       },
@@ -6135,6 +6158,9 @@
                           "ro/ui/components/input/form-field-row",
                           "ro/ui/components/input/image-input",
                           "ro/ui/components/input/search-input",
+                          "ro/ui/components/input/select-input",
+                          "ro/ui/components/input/text-area",
+                          "ro/ui/components/input/text-input",
                           "ro/ui/components/input/number-stepper",
                           "ro/ui/components/input/segmented-control"
                         ]
@@ -8076,6 +8102,58 @@
     {
       "source": "/developers/extend/capabilities/apis",
       "destination": "/developers/extend/api"
+    },
+    {
+      "source": "/ar/developers/extend/capabilities/apis",
+      "destination": "/ar/developers/extend/api"
+    },
+    {
+      "source": "/cs/developers/extend/capabilities/apis",
+      "destination": "/cs/developers/extend/api"
+    },
+    {
+      "source": "/de/developers/extend/capabilities/apis",
+      "destination": "/de/developers/extend/api"
+    },
+    {
+      "source": "/es/developers/extend/capabilities/apis",
+      "destination": "/es/developers/extend/api"
+    },
+    {
+      "source": "/fr/developers/extend/capabilities/apis",
+      "destination": "/fr/developers/extend/api"
+    },
+    {
+      "source": "/it/developers/extend/capabilities/apis",
+      "destination": "/it/developers/extend/api"
+    },
+    {
+      "source": "/ja/developers/extend/capabilities/apis",
+      "destination": "/ja/developers/extend/api"
+    },
+    {
+      "source": "/ko/developers/extend/capabilities/apis",
+      "destination": "/ko/developers/extend/api"
+    },
+    {
+      "source": "/pt/developers/extend/capabilities/apis",
+      "destination": "/pt/developers/extend/api"
+    },
+    {
+      "source": "/ro/developers/extend/capabilities/apis",
+      "destination": "/ro/developers/extend/api"
+    },
+    {
+      "source": "/ru/developers/extend/capabilities/apis",
+      "destination": "/ru/developers/extend/api"
+    },
+    {
+      "source": "/tr/developers/extend/capabilities/apis",
+      "destination": "/tr/developers/extend/api"
+    },
+    {
+      "source": "/zh/developers/extend/capabilities/apis",
+      "destination": "/zh/developers/extend/api"
     },
     {
       "source": "/developers/extend/capabilities/webhooks",

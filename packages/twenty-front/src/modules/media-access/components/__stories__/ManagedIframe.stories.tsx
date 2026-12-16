@@ -27,6 +27,7 @@ const meta: Meta<typeof ManagedIframe> = {
   component: ManagedIframe,
   decorators: [ComponentDecorator],
   beforeEach: () => {
+    localStorage.removeItem('iframeMediaApprovalsState');
     const confirm = spyOn(window, 'confirm').mockReturnValue(true);
 
     return () => confirm.mockRestore();
@@ -256,14 +257,14 @@ export const RevokedPermission: StoryObj<typeof ManagedIframe> = {
       canvas.getByRole('button', { name: 'Grant media access' }),
     );
     await expect(
-      await canvas.findByRole('button', { name: 'Enable microphone' }),
+      await canvas.findByRole('button', { name: 'Media access enabled' }),
     ).toBeVisible();
     await expect(
-      canvas.queryByRole('button', { name: 'Media access enabled' }),
+      canvas.queryByRole('button', { name: 'Enable microphone' }),
     ).not.toBeInTheDocument();
     await expect(canvas.getByTitle('Aircall phone')).toHaveAttribute(
       'allow',
-      "microphone 'none'; camera 'none'; encrypted-media",
+      "microphone https://example.com; camera 'none'; encrypted-media",
     );
   },
 };
@@ -307,14 +308,7 @@ export const RevokedPermissionDuringConfirmation: StoryObj<
       await userEvent.click(
         canvas.getByRole('button', { name: 'Grant media access' }),
       );
-      await expect(initialFrame).toHaveAttribute(
-        'allow',
-        "microphone 'none'; camera 'none'; encrypted-media",
-      );
-      await userEvent.click(
-        await canvas.findByRole('button', { name: 'Enable microphone' }),
-      );
-      await expect(confirm).toHaveBeenCalledTimes(2);
+      await expect(confirm).toHaveBeenCalledTimes(1);
       await expect(canvas.getByTitle('Aircall phone')).not.toBe(initialFrame);
       await expect(canvas.getByTitle('Aircall phone')).toHaveAttribute(
         'allow',

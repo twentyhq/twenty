@@ -735,6 +735,43 @@ describe('isRecordMatchingFilter', () => {
       ).toBe(false);
     });
 
+    it('does not match an unloaded relation that the join column rules out', () => {
+      const filter: RecordGqlOperationFilter = {
+        pointOfContact: { id: { eq: personId } },
+      };
+
+      const canMatchWithPointOfContactId = (pointOfContactId?: string | null) =>
+        isRecordMatchingFilter({
+          record: { id: opportunityWithPointOfContact.id, pointOfContactId },
+          filter,
+          objectMetadataItem: opportunityMockObjectMetadataItem,
+          objectMetadataItems,
+          shouldAllowUnloadedRelationsToMatch: true,
+        });
+
+      expect(canMatchWithPointOfContactId()).toBe(true);
+      expect(canMatchWithPointOfContactId(personId)).toBe(true);
+      expect(canMatchWithPointOfContactId(null)).toBe(false);
+      expect(
+        canMatchWithPointOfContactId('20202020-0000-4000-8000-000000000000'),
+      ).toBe(false);
+    });
+
+    it('keeps an unloaded relation when its ID filter is empty', () => {
+      expect(
+        isRecordMatchingFilter({
+          record: {
+            id: opportunityWithPointOfContact.id,
+            pointOfContactId: personId,
+          },
+          filter: { pointOfContact: { id: {} } },
+          objectMetadataItem: opportunityMockObjectMetadataItem,
+          objectMetadataItems,
+          shouldAllowUnloadedRelationsToMatch: true,
+        }),
+      ).toBe(true);
+    });
+
     it('matches a to-many relation when any loaded related record satisfies the nested filter', () => {
       const personMockObjectMetadataItem = objectMetadataItems.find(
         (item) => item.nameSingular === 'person',

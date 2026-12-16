@@ -10,7 +10,7 @@ import { ViewSortService } from 'src/engine/metadata-modules/view-sort/services/
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
 import { VIEW_SORT_ACCESS_POLICY } from 'src/engine/metadata-modules/view-sort/constants/view-sort-access-policy.constant';
 
-const updateViewSortInputSchema = z.object({
+const updateViewSortInputSchema = z.strictObject({
   id: z.string().uuid().describe('ID of the view sort to update'),
   direction: z
     .enum(ViewSortDirection)

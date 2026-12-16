@@ -19,13 +19,11 @@ const stringSlice = String.prototype.slice;
 const { isIP } = net;
 
 const WILDCARD_SUBDOMAIN_PREFIX = '*.';
-const DECLARE_HOST_HINT =
-  'add it to allowedOutboundHosts in defineApplication()';
 const EGRESS_PROXY_HINT =
   'on a proxied run, only fetch and the http and https modules reach the network, through the egress proxy';
 
 let allowedHostPatterns = null;
-let notAllowedHint = DECLARE_HOST_HINT;
+let notAllowedHint = null;
 let isInstalled = false;
 
 const normalizeHost = (host) => {
@@ -84,7 +82,7 @@ const isHostAllowed = (host) => {
 
 const buildNotAllowedError = (target) => {
   const error = new ErrorConstructor(
-    `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed: ${notAllowedHint}`,
+    `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed${notAllowedHint === null ? '' : `: ${notAllowedHint}`}`,
   );
 
   error.code = 'ERR_OUTBOUND_HOST_NOT_ALLOWED';
@@ -430,7 +428,7 @@ export const claimOutboundHostGuardOrThrow = () => {
   return {
     restrict: (hostPatterns) => {
       allowedHostPatterns = copyHostPatterns(hostPatterns);
-      notAllowedHint = DECLARE_HOST_HINT;
+      notAllowedHint = null;
     },
     restrictToEgressProxy: (egressProxyHosts) => {
       allowedHostPatterns = copyHostPatterns(egressProxyHosts);

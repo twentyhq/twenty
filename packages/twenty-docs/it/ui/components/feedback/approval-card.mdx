@@ -100,6 +100,19 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 
 Il contenuto si trova sullo sfondo primario della scheda, tra l'intestazione e il piè di pagina. `contentVariant` imposta solo la spaziatura interna: la spaziatura normale per impostazione predefinita, `contentVariant="list"` una spaziatura ridotta per un elenco che disegna le proprie righe e `contentVariant="plain"` una spaziatura minima per contenuti con un proprio layout, come un editor di email. Il contenuto che deve raggiungere i bordi della scheda annulla quella spaziatura con un margine negativo.
 
+Una scheda cresce insieme al suo contenuto. Per limitarne l'altezza, racchiudi le schede in `ApprovalCard.HeightLimit`: una scheda più alta di `maxHeight` rende scorrevole il proprio contenuto, mentre l'intestazione e il piè di pagina restano fissi.
+
+```tsx
+import { type ReactNode } from 'react';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+
+export const PendingApprovals = ({ children }: { children: ReactNode }) => (
+  <ApprovalCard.HeightLimit maxHeight="50dvh">
+    {children}
+  </ApprovalCard.HeightLimit>
+);
+```
+
 ## Piè di pagina {#footer}
 
 Il piè di pagina appare solo quando passi `hint` o `actions`. `hint` si trova all'inizio della riga: testo di supporto o il risultato di una decisione. Assegna al pulsante principale il nome dell'azione che esegue e posizionalo per ultimo. La tua applicazione gestisce le etichette, le relative traduzioni e gli stati di caricamento e disabilitazione.

@@ -13,7 +13,7 @@ import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/sta
 import { useLingui } from '@lingui/react/macro';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   IconHeart,
   IconHeartOff,
@@ -88,7 +88,7 @@ export const ViewPickerOptionDropdown = ({
 
     createManyNavigationMenuItems([
       {
-        id: uuidv4(),
+        id: v7(),
         type: NavigationMenuItemType.VIEW,
         viewId: view.id,
         userWorkspaceId: currentUserWorkspaceId,

@@ -4,7 +4,7 @@ import { PageLayoutType } from 'twenty-shared/types';
 import { frontComponentQuerySchema } from 'src/engine/metadata-modules/ai/ai-front-component/schemas/front-component-query.schema';
 
 export const frontComponentDraftSchema = z
-  .object({
+  .strictObject({
     previousDraftId: z.string().uuid().optional(),
     pageLayoutType: z.enum([
       PageLayoutType.DASHBOARD,

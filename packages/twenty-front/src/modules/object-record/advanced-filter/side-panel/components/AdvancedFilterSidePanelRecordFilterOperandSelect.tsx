@@ -38,12 +38,12 @@ export const AdvancedFilterSidePanelRecordFilterOperandSelect = ({
       })
     : [];
 
-  const shouldUseUTCTimeZone = isWorkflowFindRecords === true;
+  const shouldUseUTCTimeZone = isWorkflowFindRecords;
   const timeZoneAbbreviation = shouldUseUTCTimeZone
     ? doNotTranslate('UTC')
     : undefined;
 
-  if (isDisabled === true) {
+  if (isDisabled) {
     return (
       <SelectControl
         selectedOption={{

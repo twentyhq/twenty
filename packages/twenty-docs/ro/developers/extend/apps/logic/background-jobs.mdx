@@ -7,9 +7,14 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Prezentare generală {#overview}
 
-O rulare a unei funcții de logică este limitată de `timeoutSeconds` (maximum 900 de secunde). Orice lucru care nu poate fi finalizat în acel interval — o resincronizare completă, un fan-out per înregistrare, un API de la o terță parte care aplică limitare de rată — trebuie împărțit în execuții mai mici.
+Coada functioneaza cand un apelant poate continua fara rezultat si operatiunea
+le-ar putea pastra in asteptare. Împarte sarcinile lungi în execuții care se potrivesc confortabil cu
+în interiorul `timeoutSeconds` (900 secunde maximum). Vezi [Logica și performanța](/ro/developers/extend/apps/guides/logic-and-performance)
+pentru a alege între o cerere în masă și locuri de muncă separate.
 
-`enqueueJobs` face exact asta: le cere lucrătorilor Twenty să ruleze mai târziu una dintre funcțiile de logică ale aplicației tale, o dată pentru fiecare payload, fiecare rulare în propriul său proces, cu propriul său buget de timeout. Apelantul returnează imediat.
+Așteptați `enqueueJobs` pentru a confirma că douăzeci de locuri de muncă au acceptat lucrarea. Lucrătorii execută
+una dintre funcțiile logice ale aplicației tale o dată pe payload, fiecare în propriul proces
+cu propriul său buget de timeout temporizare.
 
 ```text
   ┌─────────────────┐  enqueueJobs(...)  ┌──────────────┐   ┌────────────────────┐
@@ -31,7 +36,10 @@ await enqueueJobs({
 });
 ```
 
-Fiecare rulare primește payloadul său ca argument al handlerului, exact ca orice alt declanșator. Ținta trebuie să aparțină **aceleiași aplicații** ca apelantul — punerea în coadă a funcției altei aplicații este respinsă cu `Logic function not found` și nu se pune nimic în coadă. Un singur apel acceptă până la `200` joburi.
+Fiecare execuție primește sarcina utilă ca argument de manipulare. Ținta trebuie să aparțină
+în **aceeași aplicație** ca și apelantul. Înființarea funcției
+a eșuat cu `Funcția Logică nu a fost găsită` și nimic nu este în așteptare. Un singur apel
+acceptă **1–200 de joburi**. Sari peste loturile goale și [pagina prin liste mai lungi](#fan-out-per-record).
 
 <Note>
 `enqueueJobs` revine imediat ce joburile sunt acceptate, nu când au fost rulate. Nu întoarce rezultatele țintelor — fă ca fiecare țintă să scrie ce produce în [magazinul cheie-valoare](/ro/developers/extend/apps/logic/key-value-store) sau într-o înregistrare din spațiul de lucru dacă trebuie să le citești ulterior. Pentru a afla dacă o execuție s-a încheiat, interogați periodic [starea jobului](#poll-jobs).
@@ -128,7 +136,10 @@ Transmiteți `limiter: { max, durationMs }` pentru a distanța execuțiile unui 
 ```ts
 await enqueueJobs({
   logicFunctionUniversalIdentifier: ENRICH_COMPANY,
-  jobs: companies.map((company) => ({ payload: { companyId: company.id } })),
+  jobs: [
+    { payload: { companyId: 'abc' } },
+    { payload: { companyId: 'def' } },
+  ],
   limiter: { max: 10, durationMs: 60_000 },
 });
 ```
@@ -186,7 +197,10 @@ Păstrați încărcăturile utile mici: transmiteți ID-urile înregistrărilor 
 
 ## Reîncercați după un eșec temporar {#retry-a-transient-failure}
 
-Twenty nu reîncearcă fiecare excepție din codul aplicației. O eroare obișnuită lansată este tratată ca un eșec permanent. Pentru un eșec temporar, o funcție logică pusă în coadă poate solicita până la trei reîncercări prin lansarea `RetryableLogicFunctionError`.
+O eroare obișnuită lansată este tratată ca un eșec permanent. Pentru un eşec tranzitoriu
+o funcţie logică în coadă poate solicita până la trei reîncercări aruncând
+`RetryableLogicFunctionError`. Dați un rezultat pozitiv [`retryLimit`](#job-options)
+la funcția sau apelul în coș. Implicit pentru `enqueueJobs` este zero.
 
 ```ts
 import {
@@ -202,9 +216,15 @@ export const handler = async (
 
   if (response.status === 429 || response.status >= 500) {
     throw new RetryableLogicFunctionError(
-      `The contacts API is temporarily unavailable (${response.status}); retry ${retryCount} of ${maxRetries}`,
+      `The contacts API is temporarily unavailable (${response.status}), retry ${retryCount} of ${maxRetries}`,
     );
   }
+
+  if (!response.ok) {
+    throw new Error(`The contacts API rejected the request (${response.status})`);
+  }
+
+  return response.json();
 };
 ```
 
@@ -308,68 +328,127 @@ export default defineLogicFunction({
 
 ## Dispersare pe înregistrare {#fan-out-per-record}
 
-Când munca este în mod natural pe element, pune în coadă un job per element într-un singur apel și lasă workerii să le proceseze în paralel în loc să iterezi inline.
+Atunci când un furnizor acceptă căutări colective, trimite o cerere pe pagină. Când fiecare companie
+are nevoie de propria sa căutare, listează câte un job per companie dintr-o pagină delimitată.
 
-```ts
-const companies = await listCompaniesToEnrich();
+Pentru un [Enrich companies command](/ro/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+au o rută autentificată validează filtrul de selecție al companiei, generați
+un UUID pentru rulare și listați prima pagină cu `{ runId, filtru }`. Păstrați
+permisiunile clientului implicit. Păstrează filtrul pe fiecare pagină, astfel încât
+rândurile nebifate să rămână excluse. Restituiri de aceeaşi pagină reutilizează
+[ID-urile lucrărilor](#choose-your-own-job-id).
 
-await enqueueJobs({
-  logicFunctionUniversalIdentifier: ENRICH_COMPANY,
-  jobs: companies.map((company) => ({ payload: { companyId: company.id } })),
-  retryLimit: 2,
-});
-```
-
-## Bune practici pentru muncă de lungă durată {#good-practice-for-long-running-work}
-
-Două reguli acoperă aproape orice job lung: folosește recursie în locul buclelor și procesează un segment limitat per rulare.
-
-O rulare care încearcă să facă totul este modul de eșec — atinge timeout-ul, iar la o reîncercare începe din nou totul de la zero. În schimb, dimensionează un segment astfel încât să se termine confortabil în interiorul `timeoutSeconds`, persistă-ți poziția și pune în coadă următoarea rulare.
-
-```ts src/logic-functions/enrich-companies-batch.ts
+```ts src/logic-functions/queue-company-page.ts
+import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { enqueueJobs, kv } from 'twenty-sdk/logic-function';
+import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-const ENRICH_COMPANIES_BATCH = '3f9d1c02-8a44-4f0e-b1d7-9c2e5a7b4f10';
-const CHUNK_SIZE = 50;
+const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
+const QUEUE_COMPANY_PAGE = 'd6581042-0ae9-4bf1-b2bf-195bbd32bcf0';
+const LOOKUPS_PER_MINUTE = 10;
 
-const handler = async (params: { offset?: number }) => {
-  const offset = params.offset ?? 0;
-  const companies = await listCompaniesToEnrich({
-    offset,
-    limit: CHUNK_SIZE,
-  });
+type Page = {
+  runId: string;
+  filter: Record<string, unknown>;
+  cursor?: string;
+};
 
-  for (const company of companies) {
-    await enrichCompany(company);
+const handler = async ({ runId, filter, cursor }: Page) => {
+  if (!filter) {
+    throw new Error('Missing company selection');
   }
 
-  await kv.set('enrich:progress', { offset: offset + companies.length });
+  const { companies } = await new CoreApiClient().query({
+    companies: {
+      __args: {
+        filter,
+        first: LOOKUPS_PER_MINUTE,
+        after: cursor,
+        orderBy: [{ id: 'AscNullsLast' }],
+      },
+      edges: { node: { id: true } },
+      pageInfo: { hasNextPage: true, endCursor: true },
+    },
+  });
 
-  if (companies.length === CHUNK_SIZE) {
+  if (!companies) {
+    throw new Error('Could not read the company page');
+  }
+
+  if (companies.edges.length > 0) {
     await enqueueJobs({
-      logicFunctionUniversalIdentifier: ENRICH_COMPANIES_BATCH,
-      jobs: [{ payload: { offset: offset + CHUNK_SIZE } }],
+      logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+      jobs: companies.edges.map(({ node }) => ({
+        jobId: `enrich-${runId}-${node.id}`,
+        payload: { companyId: node.id, runId },
+      })),
+      limiter: { max: LOOKUPS_PER_MINUTE, durationMs: 60_000 },
+      retryLimit: 2,
     });
   }
 
-  return { processed: companies.length, done: companies.length < CHUNK_SIZE };
+  const { hasNextPage, endCursor } = companies.pageInfo;
+
+  if (hasNextPage) {
+    const lastCompanyId = companies.edges.at(-1)?.node.id;
+
+    if (!lastCompanyId || !endCursor || endCursor === cursor) {
+      throw new Error('Company cursor failed to advance');
+    }
+
+    await enqueueJobs({
+      logicFunctionUniversalIdentifier: QUEUE_COMPANY_PAGE,
+      jobs: [
+        {
+          jobId: `enrich-page-${runId}-${lastCompanyId}`,
+          payload: { runId, filter, cursor: endCursor },
+        },
+      ],
+      delayMs: 60_000,
+    });
+  }
 };
 
 export default defineLogicFunction({
-  universalIdentifier: ENRICH_COMPANIES_BATCH,
-  name: 'enrich-companies-batch',
-  timeoutSeconds: 300,
+  universalIdentifier: QUEUE_COMPANY_PAGE,
+  name: 'queue-company-page',
+  timeoutSeconds: 30,
   handler,
 });
 ```
 
-Ce îl face robust:
+Înlocuiţi `ENRICH_COMPANY` cu identificatorul universal al lucrătorului dumneavoastră.
+Păstraţi `LOOKUPS_PER_MINUTE` la sau sub 200 pentru a se potrivi fiecărei pagini într-un singur apel.
+Spațiul `limitator` care se scurge din rulare. Separarea "întârzierilor" de pe pagina următoare
+împiedică aplicația să completeze coada cu ore de lucru simultan.
 
-* **Dimensionează segmentul pornind de la cel mai lent element, nu de la medie.** `CHUNK_SIZE × worst-case item time` trebuie să încapă în `timeoutSeconds` cu marjă, altfel „coada” unui segment se pierde când rularea este întreruptă.
-* **Fă condiția de terminare explicită.** Apelează recursiv doar cât timp a revenit un segment complet. Un lanț care se oprește doar pe baza „niciun rezultat” va continua la nesfârșit dacă sursa returnează vreodată o pagină scurtă la mijloc.
-* **Păstrează progresul înainte de a pune în coadă următoarea rulare**, astfel încât o verigă eșuată să repornească de la ultimul segment finalizat în loc de la început.
-* **Păstrează fiecare segment idempotent.** Reprocesarea unui segment după o reîncercare nu trebuie să ducă la scrieri duble — leagă scrierile de înregistrarea sau ID-ul extern pe care îl procesezi.
-* **Ritmați un fan-out care accesează o terță parte cu limită de rată** cu un [`limiter`](#pace-runs-with-a-limiter) sau utilizați un lanț împărțit în bucăți cu `delayMs`. Mii de sarcini puse în coadă fără niciuna dintre acestea devin toate eligibile imediat.
+Filtrul este evaluat pe fiecare pagină. În cazul în care sarcina trebuie să utilizeze statutul de membru
+exact la momentul trimiterii, capturați ID-urile de potrivire înainte de procesare și pagina peste
+care este instantaneu.
+
+Finalizarea ultimei pagini înseamnă că toate căutările au fost în coada de aşteptare. Urmăriți
+[rezultatul fiecărei căutări](/ro/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action)
+înainte de a finaliza raportarea.
+
+## Bune practici pentru muncă de lungă durată {#good-practice-for-long-running-work}
+
+Folosește o pagină limitată pe rulare. O singură buclă peste întreaga sursă poate prelungi
+și repetă fiecare scriere reușită la reîncercare.
+
+* **Lăsați timp pentru răspunsuri lente.** Măriți o pagină folosind cel mai lent apel
+  și timpul de rezervă pentru a salva progresul și a urca pagina următoare.
+* **Avansează un cursor-stabil .** Opriți atunci când sursa raportează nicio pagină următoare. Dacă îmbogăţirea
+  elimină înregistrările din listă, un offset numeric poate sări peste înregistrările de pe
+  .
+* \*\*Păstrați un punct de control per rulare. \* După un lot de succes, stochează următorul cursor
+  în [magazinul cu valoare cheie](/ro/developers/extend/apps/logic/key-value-store) sau o înregistrare
+  înainte de programarea paginii următoare. În cazul în care programarea eșuează, utilizați punctul de verificare
+  pentru a relua. O singură cheie comună permite concurenții să execute suprascriere
+  progresul celuilalt.
+* **Faceți replay în siguranță.** Cheia scrie prin înregistrare sau ID extern. Un eșec se poate întâmpla
+  după ce un furnizor a acceptat o solicitare, dar înainte ca handler să primească
+  răspunsul.
+* **Cereri Pace.** Folosește un [limiter](#pace-runs-with-a-limiter) pentru joburi independente
+  sau o întârziere între pagini. Manipulare accelerare chiar și atunci când este activată ambalarea.
 
 <PageBanner illustration="card-page-background-jobs" />

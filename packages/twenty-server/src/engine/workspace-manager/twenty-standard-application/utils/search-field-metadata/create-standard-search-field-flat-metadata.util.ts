@@ -1,6 +1,6 @@
 import { getSearchFieldUniversalIdentifier } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatSearchFieldMetadata } from 'src/engine/metadata-modules/flat-search-field-metadata/types/flat-search-field-metadata.type';
@@ -67,7 +67,7 @@ export const createStandardSearchFieldFlatMetadata = <
       .universalIdentifier;
 
   return {
-    id: v4(),
+    id: v7(),
     universalIdentifier: getSearchFieldUniversalIdentifier({
       applicationUniversalIdentifier:
         flatObjectMetadata.applicationUniversalIdentifier,

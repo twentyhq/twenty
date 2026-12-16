@@ -31,6 +31,37 @@ type Story = StoryObj<typeof meta>;
 
 export const Create: Story = {};
 
+export const FirstPageResize: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const deck = canvas.getByRole('region', { name: 'Approval review' });
+    const next = canvas.getByRole('button', { name: 'Next approval' });
+
+    await waitFor(() =>
+      expect(deck.getBoundingClientRect().height).toBeGreaterThan(0),
+    );
+
+    const readButtonInset = () =>
+      deck.getBoundingClientRect().bottom - next.getBoundingClientRect().bottom;
+    const readTitleInset = (title: string) =>
+      canvas.getByText(title).getBoundingClientRect().top -
+      deck.getBoundingClientRect().top;
+    const titleInset = readTitleInset('Create 3 people');
+    const firstHeight = deck.getBoundingClientRect().height;
+    const buttonInset = readButtonInset();
+
+    await userEvent.click(next);
+    await waitFor(() =>
+      expect(deck.getBoundingClientRect().height).toBeLessThan(firstHeight),
+    );
+    await expect(readButtonInset()).toBeCloseTo(buttonInset, 0);
+    await expect(readTitleInset('Update 2 companies')).toBeCloseTo(
+      titleInset,
+      0,
+    );
+  },
+};
+
 export const KeyboardFieldFocus: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

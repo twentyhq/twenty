@@ -10,6 +10,7 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsObjectIndexFieldsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexFieldsForm';
 import { SettingsObjectIndexOptionsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm';
+import { SettingsObjectNewIndexFormAi } from '@/settings/data-model/indexes/forms/components/SettingsObjectNewIndexFormAi';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -172,6 +173,13 @@ export const SettingsObjectNewIndex = () => {
               navigate(SettingsPath.ObjectIndexes, { objectNamePlural })
             }
             onSave={formConfig.handleSubmit(handleSave)}
+          />
+        }
+        floatingContent={
+          <SettingsObjectNewIndexFormAi
+            objectMetadataItem={activeObjectMetadataItem}
+            indexableFields={indexableFields}
+            hasReachedCustomIndexLimit={reachedCap}
           />
         }
       >

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { TELEGRAM_ASSISTANT_MAX_ATTACHMENT_SIZE_BYTES } from 'src/logic-functions/constants/telegram-assistant-max-attachment-size-bytes';
+import { TELEGRAM_ASSISTANT_MAX_ATTACHMENT_SIZE_BYTES } from 'src/constants/telegram-bot';
 import { isTelegramAttachmentReadable } from 'src/logic-functions/utils/is-telegram-attachment-readable';
 
 describe('isTelegramAttachmentReadable', () => {

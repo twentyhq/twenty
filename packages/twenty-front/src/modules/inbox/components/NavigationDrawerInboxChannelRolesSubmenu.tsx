@@ -54,14 +54,12 @@ export const NavigationDrawerInboxChannelRolesSubmenu = ({
                 key={role.id}
                 startIcon={<RoleIcon />}
                 selected={
-                  role.canAccessAllAgentChatChannels ||
+                  role.canAccessAllInboxChannels ||
                   checkedRoleIds.includes(role.id)
                 }
-                disabled={role.canAccessAllAgentChatChannels}
+                disabled={role.canAccessAllInboxChannels}
                 description={
-                  role.canAccessAllAgentChatChannels
-                    ? t`All channels`
-                    : undefined
+                  role.canAccessAllInboxChannels ? t`All channels` : undefined
                 }
                 descriptionPlacement="end"
                 closeOnSelect={false}

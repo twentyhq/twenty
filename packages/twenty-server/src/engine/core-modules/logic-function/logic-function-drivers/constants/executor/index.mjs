@@ -5,6 +5,7 @@ import https from 'https';
 import { syncBuiltinESMExports } from 'module';
 
 import { startEgressRelay } from './egress-relay.mjs';
+import { appendCausesToErrorMessage } from './error-causes.mjs';
 import { claimOutboundHostGuardOrThrow } from './outbound-host-guard.mjs';
 
 // The runtime parses each event with the global JSON.parse, so a warm container's
@@ -112,6 +113,8 @@ export const handler = async (event) => {
       .reduce((obj, key) => obj[key], mainFile);
 
     return await handlerFn(params, context);
+  } catch (error) {
+    throw appendCausesToErrorMessage(error);
   } finally {
     await egressRelay?.closeConnections();
 

@@ -1,0 +1,68 @@
+---
+title: Zonă de text
+description: Un câmp cu mai multe linii, cu o etichetă, text de ajutor și un mesaj de eroare.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextAreaReference from '/snippets/ui/generated/components/input/text-area.mdx';
+
+## Prezentare generală {#overview}
+
+Folosește `TextArea` pentru o descriere, o notă sau un mesaj într-un formular. Combină [Field](/ro/ui/primitives/input/field) și [Textarea](/ro/ui/primitives/input/textarea). Folosește direct primitiva `Textarea` pentru un editor fără chenar.
+
+<StoryEmbed storyId="ui-input-text-area--display" title="Descrierea serviciului" height={220} />
+
+## Utilizare {#usage}
+
+Setează `rows` la numărul inițial de rânduri. Cu `autoResize`, câmpul se extinde pe măsură ce tastezi și revine la înălțimea inițială când îl golești. Adaugă `maxRows` pentru a opri extinderea la acel număr de rânduri; textul mai lung va derula apoi. Fără `autoResize`, textul mai lung derulează în interiorul câmpului.
+
+```tsx
+import { useState } from 'react';
+import { TextArea } from 'twenty-ui/components/input';
+
+export const ServiceDescription = () => {
+  const [description, setDescription] = useState('');
+
+  return (
+    <TextArea
+      label="Description"
+      description="Include the scope and duration of the service."
+      placeholder="What will the client receive?"
+      rows={6}
+      autoResize
+      value={description}
+      onValueChange={setDescription}
+    />
+  );
+};
+```
+
+Pentru un mesaj mai lung, începe cu mai multe rânduri. Folosește `defaultValue` când formularul gestionează textul.
+
+```tsx
+import { TextArea } from 'twenty-ui/components/input';
+
+export const WelcomeMessage = () => (
+  <TextArea
+    name="message"
+    label="Message"
+    rows={14}
+    autoResize
+    defaultValue="Welcome to the partner program!"
+  />
+);
+```
+
+## Erori {#errors}
+
+Transmite `error` pentru a marca câmpul ca invalid. Eroarea înlocuiește textul de ajutor până când o ștergi.
+
+<StoryEmbed storyId="ui-input-text-area--with-error" title="Descriere lipsă" height={170} />
+
+## Proprietăți {#props}
+
+<TextAreaReference />
+
+<PageBanner illustration="page-cover-input" />

@@ -7,9 +7,14 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Panoramica {#overview}
 
-L'esecuzione di una logic function è limitata dal suo `timeoutSeconds` (massimo 900 secondi). Qualsiasi attività che non può essere completata in tale intervallo — una risincronizzazione completa, un fan-out per record, un'API di terze parti che applica limitazioni di frequenza — deve essere suddivisa in esecuzioni più piccole.
+Accoda il lavoro quando un chiamante può continuare senza il risultato e l'operazione
+potrebbe farlo attendere. Suddividi le attività lunghe in esecuzioni che rientrino comodamente
+in `timeoutSeconds` (massimo 900 secondi). Consulta [Logica e prestazioni](/it/developers/extend/apps/guides/logic-and-performance)
+per scegliere tra una richiesta in blocco e job separati.
 
-`enqueueJobs` fa esattamente questo: chiede ai worker di Twenty di eseguire in un secondo momento una delle logic function della tua app, una volta per payload, ogni esecuzione nel proprio processo con il proprio budget di timeout. Il chiamante restituisce immediatamente.
+Attendi `enqueueJobs` per confermare che Twenty ha accettato il lavoro. I worker eseguono
+una delle funzioni logiche della tua app una volta per payload, ciascuna nel proprio processo
+con il proprio budget di timeout.
 
 ```text
   ┌─────────────────┐  enqueueJobs(...)  ┌──────────────┐   ┌────────────────────┐
@@ -31,7 +36,10 @@ await enqueueJobs({
 });
 ```
 
-Ogni esecuzione riceve il proprio payload come argomento dell'handler, esattamente come qualsiasi altro trigger. La destinazione deve appartenere alla **stessa applicazione** del chiamante — l'inserimento in coda della funzione di un'altra app viene rifiutato con `Logic function not found` e non viene inserito nulla in coda. Una singola chiamata accetta fino a `200` job.
+Ogni esecuzione riceve il proprio payload come argomento dell'handler. La destinazione deve appartenere
+alla **stessa applicazione** del chiamante. L'accodamento della funzione di un'altra app
+non riesce con `Logic function not found` e non viene accodato nulla. Una singola chiamata
+accetta **1–200 job**. Salta i batch vuoti e [impagina gli elenchi più lunghi](#fan-out-per-record).
 
 <Note>
 `enqueueJobs` restituisce non appena i job sono stati accettati, non quando sono stati eseguiti. Non restituisce i risultati delle destinazioni: fai scrivere a ciascuna destinazione ciò che produce nel [key-value store](/it/developers/extend/apps/logic/key-value-store) o in un record dello spazio di lavoro se hai bisogno di leggerlo di nuovo. Per scoprire se un'esecuzione è terminata, esegui il polling del relativo [stato del job](#poll-jobs).
@@ -128,7 +136,10 @@ Passa `limiter: { max, durationMs }` per distanziare le esecuzioni di una chiama
 ```ts
 await enqueueJobs({
   logicFunctionUniversalIdentifier: ENRICH_COMPANY,
-  jobs: companies.map((company) => ({ payload: { companyId: company.id } })),
+  jobs: [
+    { payload: { companyId: 'abc' } },
+    { payload: { companyId: 'def' } },
+  ],
   limiter: { max: 10, durationMs: 60_000 },
 });
 ```
@@ -186,7 +197,10 @@ Mantieni piccoli i payload: passa gli ID dei record e recupera i record durante 
 
 ## Riprova un errore transitorio {#retry-a-transient-failure}
 
-Twenty non ritenta ogni eccezione del codice applicativo. Un normale errore generato viene trattato come un errore permanente. In caso di errore transitorio, una funzione logica in coda può richiedere fino a tre tentativi generando `RetryableLogicFunctionError`.
+Un normale errore generato viene trattato come un errore permanente. In caso di errore
+transitorio, una funzione logica accodata può richiedere fino a tre nuovi tentativi generando
+`RetryableLogicFunctionError`. Assegna al worker un [`retryLimit`](#job-options)
+positivo sulla funzione o sulla chiamata di accodamento. Il valore predefinito per `enqueueJobs` è zero.
 
 ```ts
 import {
@@ -202,9 +216,15 @@ export const handler = async (
 
   if (response.status === 429 || response.status >= 500) {
     throw new RetryableLogicFunctionError(
-      `The contacts API is temporarily unavailable (${response.status}); retry ${retryCount} of ${maxRetries}`,
+      `The contacts API is temporarily unavailable (${response.status}), retry ${retryCount} of ${maxRetries}`,
     );
   }
+
+  if (!response.ok) {
+    throw new Error(`The contacts API rejected the request (${response.status})`);
+  }
+
+  return response.json();
 };
 ```
 
@@ -308,68 +328,127 @@ export default defineLogicFunction({
 
 ## Suddivisione per record {#fan-out-per-record}
 
-Quando il lavoro è naturalmente per elemento, metti in coda un job per elemento in una singola chiamata e lascia che i worker li elaborino in parallelo invece di ciclare in linea.
+Quando un provider accetta ricerche in blocco, invia una richiesta per pagina. Quando ogni
+azienda necessita della propria ricerca, accoda un job per azienda da una pagina delimitata.
 
-```ts
-const companies = await listCompaniesToEnrich();
+Per un [comando Arricchisci aziende](/it/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+fai in modo che una route autenticata convalidi il filtro di selezione Azienda, generi
+un UUID per l'esecuzione e accodi la prima pagina con `{ runId, filter }`. Mantieni
+le autorizzazioni del client predefinito. Mantieni il filtro in ogni pagina affinché
+le righe non selezionate restino escluse. I nuovi tentativi della stessa pagina riutilizzano gli
+[ID job](#choose-your-own-job-id).
 
-await enqueueJobs({
-  logicFunctionUniversalIdentifier: ENRICH_COMPANY,
-  jobs: companies.map((company) => ({ payload: { companyId: company.id } })),
-  retryLimit: 2,
-});
-```
-
-## Buone pratiche per il lavoro di lunga durata {#good-practice-for-long-running-work}
-
-Due regole coprono quasi ogni job lungo: **usa la ricorsione invece del ciclo** e **elabora un blocco limitato per esecuzione**.
-
-Un'esecuzione che prova a fare tutto è una modalità di errore: raggiunge il timeout e, con un nuovo tentativo, ricomincia tutto da zero. Invece, dimensiona un blocco in modo che finisca comodamente entro `timeoutSeconds`, conserva la tua posizione e metti in coda l'esecuzione successiva.
-
-```ts src/logic-functions/enrich-companies-batch.ts
+```ts src/logic-functions/queue-company-page.ts
+import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { enqueueJobs, kv } from 'twenty-sdk/logic-function';
+import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-const ENRICH_COMPANIES_BATCH = '3f9d1c02-8a44-4f0e-b1d7-9c2e5a7b4f10';
-const CHUNK_SIZE = 50;
+const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
+const QUEUE_COMPANY_PAGE = 'd6581042-0ae9-4bf1-b2bf-195bbd32bcf0';
+const LOOKUPS_PER_MINUTE = 10;
 
-const handler = async (params: { offset?: number }) => {
-  const offset = params.offset ?? 0;
-  const companies = await listCompaniesToEnrich({
-    offset,
-    limit: CHUNK_SIZE,
-  });
+type Page = {
+  runId: string;
+  filter: Record<string, unknown>;
+  cursor?: string;
+};
 
-  for (const company of companies) {
-    await enrichCompany(company);
+const handler = async ({ runId, filter, cursor }: Page) => {
+  if (!filter) {
+    throw new Error('Missing company selection');
   }
 
-  await kv.set('enrich:progress', { offset: offset + companies.length });
+  const { companies } = await new CoreApiClient().query({
+    companies: {
+      __args: {
+        filter,
+        first: LOOKUPS_PER_MINUTE,
+        after: cursor,
+        orderBy: [{ id: 'AscNullsLast' }],
+      },
+      edges: { node: { id: true } },
+      pageInfo: { hasNextPage: true, endCursor: true },
+    },
+  });
 
-  if (companies.length === CHUNK_SIZE) {
+  if (!companies) {
+    throw new Error('Could not read the company page');
+  }
+
+  if (companies.edges.length > 0) {
     await enqueueJobs({
-      logicFunctionUniversalIdentifier: ENRICH_COMPANIES_BATCH,
-      jobs: [{ payload: { offset: offset + CHUNK_SIZE } }],
+      logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+      jobs: companies.edges.map(({ node }) => ({
+        jobId: `enrich-${runId}-${node.id}`,
+        payload: { companyId: node.id, runId },
+      })),
+      limiter: { max: LOOKUPS_PER_MINUTE, durationMs: 60_000 },
+      retryLimit: 2,
     });
   }
 
-  return { processed: companies.length, done: companies.length < CHUNK_SIZE };
+  const { hasNextPage, endCursor } = companies.pageInfo;
+
+  if (hasNextPage) {
+    const lastCompanyId = companies.edges.at(-1)?.node.id;
+
+    if (!lastCompanyId || !endCursor || endCursor === cursor) {
+      throw new Error('Company cursor failed to advance');
+    }
+
+    await enqueueJobs({
+      logicFunctionUniversalIdentifier: QUEUE_COMPANY_PAGE,
+      jobs: [
+        {
+          jobId: `enrich-page-${runId}-${lastCompanyId}`,
+          payload: { runId, filter, cursor: endCursor },
+        },
+      ],
+      delayMs: 60_000,
+    });
+  }
 };
 
 export default defineLogicFunction({
-  universalIdentifier: ENRICH_COMPANIES_BATCH,
-  name: 'enrich-companies-batch',
-  timeoutSeconds: 300,
+  universalIdentifier: QUEUE_COMPANY_PAGE,
+  name: 'queue-company-page',
+  timeoutSeconds: 30,
   handler,
 });
 ```
 
-Cosa rende tutto questo solido:
+Sostituisci `ENRICH_COMPANY` con l'identificatore universale del tuo worker.
+Mantieni `LOOKUPS_PER_MINUTE` pari o inferiore a 200 per includere ogni pagina in una singola chiamata.
+Il `limiter` distanzia le sue esecuzioni. Il `delayMs` separato nella pagina successiva
+impedisce all'app di riempire la coda con ore di lavoro in una sola volta.
 
-* **Dimensiona il blocco a partire dall'elemento più lento, non dalla media.** `CHUNK_SIZE × worst-case item time` deve rientrare in `timeoutSeconds` con un certo margine, altrimenti la parte finale di un blocco va persa quando l'esecuzione viene interrotta.
-* **Rendi esplicita la condizione di terminazione.** Usa la ricorsione solo finché torna un blocco completo. Una catena che si interrompe solo su "nessun risultato" continuerà all'infinito se la fonte restituisce mai una pagina corta a metà percorso.
-* **Conserva i progressi prima di mettere in coda l'esecuzione successiva,** così un anello fallito riparte dall'ultimo blocco completato invece che dall'inizio.
-* **Mantieni ogni blocco idempotente.** Rielaborare un blocco dopo un ritentativo non deve causare scritture duplicate: usa chiavi di scrittura sul record o sull'id esterno che stai elaborando.
-* **Scagliona un fan-out che raggiunge una terza parte soggetta a limitazione di frequenza** con un [`limiter`](#pace-runs-with-a-limiter), oppure usa una catena suddivisa in blocchi con `delayMs`. Migliaia di job messi in coda senza nessuno dei due diventano immediatamente idonei.
+Il filtro viene valutato in ogni pagina. Se l'attività deve usare l'appartenenza esatta
+al momento dell'invio, acquisisci gli ID corrispondenti prima dell'elaborazione e impagina
+quella snapshot.
+
+Il completamento dell'ultima pagina indica che tutte le ricerche sono state accodate. Tieni traccia dell'
+[esito di ogni ricerca](/it/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action)
+prima di segnalare il completamento.
+
+## Buone pratiche per il lavoro di lunga durata {#good-practice-for-long-running-work}
+
+Usa una pagina delimitata per esecuzione. Un singolo ciclo sull'intera origine può andare in timeout
+e ripetere ogni scrittura riuscita al nuovo tentativo.
+
+* **Lascia tempo per le risposte lente.** Dimensiona una pagina in base alla chiamata prevista più lenta
+  e riserva tempo per salvare i progressi e accodare la pagina successiva.
+* **Fai avanzare un cursore stabile.** Interrompi quando l'origine non segnala alcuna pagina successiva. Se
+  l'arricchimento rimuove record dall'elenco, un offset numerico può saltare i
+  record rimanenti.
+* **Mantieni un checkpoint per esecuzione.** Dopo un batch riuscito, memorizza il cursore successivo
+  nell'[archivio chiave-valore](/it/developers/extend/apps/logic/key-value-store) o in un
+  record dell'esecuzione prima di pianificare la pagina successiva. Se la pianificazione non riesce, usa quel
+  checkpoint per riprendere. Una singola chiave condivisa consente alle esecuzioni simultanee di sovrascrivere
+  i progressi reciproci.
+* **Rendi sicura la riesecuzione.** Indica le scritture tramite record o ID esterno. Un errore può
+  verificarsi dopo che un provider ha accettato una richiesta ma prima che il tuo handler abbia ricevuto
+  la risposta.
+* **Regola il ritmo delle richieste.** Usa un [limiter](#pace-runs-with-a-limiter) per job
+  indipendenti o un ritardo tra le pagine. Gestisci la limitazione anche quando la regolazione del ritmo è abilitata.
 
 <PageBanner illustration="card-page-background-jobs" />

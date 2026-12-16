@@ -61,7 +61,7 @@ export const RecordTableVirtualizedScrollEffect = () => {
       lowDetailsActivatedCallbackState,
     );
 
-    if (currentLowDetailsActivated !== false) {
+    if (currentLowDetailsActivated) {
       store.set(lowDetailsActivatedCallbackState, false);
     }
   }, [lowDetailsActivatedCallbackState, store]);
@@ -90,7 +90,7 @@ export const RecordTableVirtualizedScrollEffect = () => {
       return;
     }
 
-    if (currentLowDetailsActivated !== true) {
+    if (!currentLowDetailsActivated) {
       store.set(lowDetailsActivatedCallbackState, true);
     }
   }, [

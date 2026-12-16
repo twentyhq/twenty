@@ -22,7 +22,7 @@ import { runRecordSharingTool } from 'src/engine/permissions/record-share/tools/
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const shareRecordInputSchema = z
-  .object({
+  .strictObject({
     ...recordSharingTargetFields,
     ...recordSharingPrincipalFields,
     accessLevel: z
