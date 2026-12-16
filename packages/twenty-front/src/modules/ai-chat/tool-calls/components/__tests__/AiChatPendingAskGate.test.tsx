@@ -3,7 +3,6 @@ import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
-import { useContext } from 'react';
 import {
   type AskQuestionItem,
   type ExtendedUIMessage,
@@ -13,16 +12,11 @@ import {
 
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
+import { aiChatRecordApprovalCardSelectionFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalCardSelectionFamilyState';
+import { aiChatRequestCardSelectionFamilyState } from '@/ai-chat/tool-calls/states/aiChatRequestCardSelectionFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
-
-const MockRequestStackSlots = () => {
-  const { pager } = useContext(AiChatToolCallRequestStackContext);
-
-  return <>{pager}</>;
-};
 
 const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
@@ -67,7 +61,6 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatQuestionCard', () => ({
   }) => (
     <div role="group" aria-label="Questions">
       {pendingQuestion.question.question}
-      <MockRequestStackSlots />
     </div>
   ),
 }));
@@ -75,7 +68,6 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatFormCard', () => ({
   AiChatFormCard: ({ fields }: { fields: RequestFormField[] }) => (
     <div role="group" aria-label="Form">
       {fields[0].label}
-      <MockRequestStackSlots />
     </div>
   ),
 }));
@@ -116,7 +108,6 @@ jest.mock('@/ai-chat/tool-calls/components/AiChatToolCallApprovalCard', () => {
         <div role="group" aria-label="Tool call approval">
           {proposal.summary}
           <textarea aria-label="Email body" />
-          <MockRequestStackSlots />
         </div>
       ),
   };
@@ -187,12 +178,14 @@ const toPendingRequest = <TPendingToolCall extends { toolCallId: string }>(
   pendingToolCall: TPendingToolCall,
 ) => ({
   status: 'pending',
+  messageId: 'message-1',
   toolCallId: pendingToolCall.toolCallId,
   pendingToolCall,
 });
 
 const toAnsweredRequest = (toolCallId: string) => ({
   status: 'answered',
+  messageId: 'message-1',
   toolCallId,
   toolPart: buildQueuedApprovalPart(toolCallId),
 });
@@ -229,6 +222,18 @@ describe('AiChatPendingAskGate', () => {
         threadId: 'thread-1',
       }),
       [],
+    );
+    getDefaultStore().set(
+      aiChatRequestCardSelectionFamilyState.atomFamily({
+        threadId: 'thread-1',
+      }),
+      { toolCallId: null, isAnsweredWhenPicked: false },
+    );
+    getDefaultStore().set(
+      aiChatRecordApprovalCardSelectionFamilyState.atomFamily({
+        threadId: 'thread-1',
+      }),
+      { index: 0, pendingToolCallIdsWhenPicked: [] },
     );
   });
 

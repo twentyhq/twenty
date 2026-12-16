@@ -22,7 +22,6 @@ import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
-import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import {
   AiException,
   AiExceptionCode,
@@ -52,7 +51,6 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 @MetadataResolver(() => InboxThreadParticipantDTO)
 export class InboxThreadParticipantResolver {
   constructor(
-    private readonly threadService: InboxThreadService,
     private readonly triageService: InboxThreadTriageService,
     private readonly inboxDeliveryService: InboxDeliveryService,
   ) {}
@@ -84,28 +82,6 @@ export class InboxThreadParticipantResolver {
       workspaceMemberId,
       workspaceId,
     });
-  }
-
-  // Clears the assignee when no member is given
-  @Mutation(() => Boolean)
-  async assignAgentChatThread(
-    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
-    @Args('assigneeWorkspaceMemberId', {
-      type: () => UUIDScalarType,
-      nullable: true,
-    })
-    assigneeWorkspaceMemberId: string | null,
-    @AuthWorkspaceMemberId() workspaceMemberId: string,
-    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-  ): Promise<boolean> {
-    await this.threadService.assign({
-      threadId,
-      assigneeWorkspaceMemberId: assigneeWorkspaceMemberId ?? null,
-      workspaceMemberId,
-      workspaceId,
-    });
-
-    return true;
   }
 
   @Mutation(() => [UUIDScalarType])

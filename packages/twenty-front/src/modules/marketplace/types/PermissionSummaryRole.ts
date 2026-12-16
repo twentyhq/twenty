@@ -8,6 +8,7 @@ export type PermissionSummaryRole = Partial<
     RoleManifest,
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
+    | 'canAccessAllInboxChannels'
     | 'canAccessAllAgentChatChannels'
     | 'permissionFlagUniversalIdentifiers'
   >

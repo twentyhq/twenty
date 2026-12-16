@@ -53,7 +53,11 @@ export class ApplicationPermissionsApprovalHookService {
           workspaceId,
           payload: {
             approvedVersion,
-            approvedPermissions,
+            approvedPermissions: {
+              ...approvedPermissions,
+              canAccessAllInboxChannels:
+                approvedPermissions.canAccessAllAgentChatChannels,
+            },
           } satisfies PermissionsApprovalPayload,
         },
         {

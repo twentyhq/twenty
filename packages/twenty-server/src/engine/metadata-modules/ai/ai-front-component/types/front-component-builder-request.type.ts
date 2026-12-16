@@ -3,7 +3,12 @@ import { type frontComponentSharedDependenciesManifestSchema } from 'src/engine/
 import { type FrontComponentBuildInput } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-build-input.type';
 
 export type FrontComponentBuilderRequest =
-  | { action: 'buildDependencies'; packageJson: string; yarnLock: string }
+  | {
+      action: 'buildDependencies';
+      packageJson: string;
+      yarnLock: string;
+      egressProxyUrl?: string;
+    }
   | {
       action: 'transpile';
       typeReferences: string;

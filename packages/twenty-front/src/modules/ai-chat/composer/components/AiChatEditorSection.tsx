@@ -3,6 +3,7 @@ import { useCurrentAiChatThreadAccess } from '@/ai-chat/threads/hooks/useCurrent
 import { StyledAiChatContentContainer } from '@/ai-chat/components/StyledAiChatContentContainer';
 import { useState } from 'react';
 
+import { isDefined } from 'twenty-shared/utils';
 import { styled } from '@linaria/react';
 import { EditorContent } from '@tiptap/react';
 import { useLingui } from '@lingui/react/macro';
@@ -11,22 +12,29 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { AiChatComposerQuote } from '@/ai-chat/composer/components/AiChatComposerQuote';
 import { AI_CHAT_COMPOSER_INPUT_AREA_PADDING_BLOCK } from '@/ai-chat/composer/constants/AiChatComposerInputAreaPaddingBlock';
 import { AI_CHAT_COMPOSER_OVERLAP } from '@/ai-chat/constants/AiChatComposerOverlap';
-import { AI_CHAT_COMPOSER_MIN_HEIGHT } from '@/ai-chat/composer/constants/AiChatComposerMinHeight';
-import { StyledChatComposerBox } from '@/chat/components/StyledChatComposerBox';
+import { AiChatComposerEditorWrapper } from '@/ai-chat/composer/components/AiChatComposerEditorWrapper';
+import { AiChatComposerInputBox } from '@/ai-chat/composer/components/AiChatComposerInputBox';
 import { AiChatInlineBanner } from '@/ai-chat/components/AiChatInlineBanner';
 import { AiChatEmptyState } from '@/ai-chat/composer/components/AiChatEmptyState';
 import { AiChatMentionOnlyRepliesCallout } from '@/ai-chat/composer/components/AiChatMentionOnlyRepliesCallout';
 import { AiChatParticipantMentionBar } from '@/ai-chat/composer/components/AiChatParticipantMentionBar';
 import { AiChatQueuedMessages } from '@/ai-chat/composer/components/AiChatQueuedMessages';
 import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPendingAskGate';
+import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
 import { AiChatWorkspaceCreditsExhaustedBanner } from '@/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner';
 import { AiChatUsageLimitReachedBanner } from '@/ai-chat/usage/components/AiChatUsageLimitReachedBanner';
 import { AiChatUserCreditsExhaustedBanner } from '@/ai-chat/usage/components/AiChatUserCreditsExhaustedBanner';
 import { AiChatStandaloneError } from '@/ai-chat/composer/components/AiChatStandaloneError';
 import { AiChatComposerAttachmentPreviews } from '@/ai-chat/composer/components/AiChatComposerAttachmentPreviews';
+import { aiChatComposerAttachmentsFamilyState } from '@/ai-chat/composer/states/aiChatComposerAttachmentsFamilyState';
+import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
+import { aiChatComposerQuotedMessageIdFamilyState } from '@/ai-chat/states/composer/aiChatComposerQuotedMessageIdFamilyState';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { AiChatComposerLeftActions } from '@/ai-chat/composer/components/AiChatComposerLeftActions';
 import { AiChatDictationEffect } from '@/ai-chat/dictation/components/AiChatDictationEffect';
 import { AiChatDictationHint } from '@/ai-chat/dictation/components/AiChatDictationHint';
+import { isDictationRecordingComponentState } from '@/ai-chat/dictation/states/isDictationRecordingComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { AiChatComposerActionsRow } from '@/ai-chat/components/AiChatComposerActionsRow';
 import { AiChatContextUsageButton } from '@/ai-chat/usage/components/AiChatContextUsageButton';
 import { AiChatComposerActionsRowContext } from '@/ai-chat/contexts/AiChatComposerActionsRowContext';
@@ -69,9 +77,17 @@ const StyledInputArea = styled(StyledAiChatContentContainer)<{
   &[data-floating] {
     background: linear-gradient(
       to bottom,
-      transparent ${AI_CHAT_COMPOSER_OVERLAP},
+      transparent var(--overlap-fade-start, ${AI_CHAT_COMPOSER_OVERLAP}),
       ${themeCssVariables.background.primary} ${AI_CHAT_COMPOSER_OVERLAP}
     );
+  }
+
+  &[data-has-approval-composer] {
+    padding-bottom: ${themeCssVariables.spacing[3]};
+  }
+
+  &[data-has-pending-tool-calls] {
+    --overlap-fade-start: 0px;
   }
 `;
 
@@ -81,54 +97,10 @@ const StyledViewOnlyRow = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledInputBox = styled(StyledChatComposerBox)<{ isMobile: boolean }>`
-  box-shadow: 0 0 20px 0 ${themeCssVariables.boxShadow.color};
-  min-height: ${({ isMobile }) =>
-    isMobile ? 'auto' : AI_CHAT_COMPOSER_MIN_HEIGHT};
-`;
-
 const StyledComposerStack = styled.div`
   display: flex;
   flex-direction: column;
   width: 100%;
-`;
-
-const StyledEditorWrapper = styled.div<{ isMobile: boolean }>`
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 0;
-
-  .tiptap {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-    color: ${themeCssVariables.font.color.primary};
-    cursor: text;
-    font-family: inherit;
-    font-size: ${themeCssVariables.font.size.md};
-    font-weight: ${themeCssVariables.font.weight.regular};
-    line-height: 16px;
-    max-height: ${({ isMobile }) => (isMobile ? '160px' : '320px')};
-    min-height: ${({ isMobile }) =>
-      isMobile ? 'auto' : themeCssVariables.spacing[6]};
-    outline: none;
-    overflow-y: auto;
-    padding: 0;
-
-    p {
-      margin: 0;
-    }
-
-    p.is-editor-empty:first-of-type::before {
-      color: ${themeCssVariables.font.color.light};
-      content: attr(data-placeholder);
-      float: left;
-      font-weight: ${themeCssVariables.font.weight.regular};
-      height: 0;
-      pointer-events: none;
-    }
-  }
 `;
 
 const StyledMessageListPlaceholder = styled.div`
@@ -156,20 +128,44 @@ const EditableAiChatEditorSection = () => {
   );
   const isAssistantParticipant = useIsAiChatAssistantParticipant();
   const isAssistantInConversation = !isDirectMessage && isAssistantParticipant;
+  const { hasPendingToolCalls, hasApprovalComposer } =
+    useAiChatApprovalComposer();
 
   const { sendAiChatComposerMessage } = useSendAiChatComposerMessage();
-  const { editor } = useAiChatEditor({ onSend: sendAiChatComposerMessage });
+  const { editor } = useAiChatEditor({
+    onSend: sendAiChatComposerMessage,
+  });
 
   const insertDictatedText = useInsertDictatedText(editor);
   const [dictationInterimText, setDictationInterimText] = useState('');
+  const isDictationRecording = useAtomComponentStateValue(
+    isDictationRecordingComponentState,
+  );
+  const aiChatComposerAttachments = useAtomFamilyStateValue(
+    aiChatComposerAttachmentsFamilyState,
+    { threadId },
+  );
+  const aiChatComposerLocalFiles = useAtomFamilyStateValue(
+    aiChatComposerLocalFilesFamilyState,
+    { threadId },
+  );
+  const aiChatComposerQuotedMessageId = useAtomFamilyStateValue(
+    aiChatComposerQuotedMessageIdFamilyState,
+    { threadId },
+  );
+  const canCollapse =
+    aiChatComposerAttachments.length === 0 &&
+    aiChatComposerLocalFiles.length === 0 &&
+    !isDefined(aiChatComposerQuotedMessageId) &&
+    !isDictationRecording;
 
   const composer = (
-    <StyledInputBox isMobile={isMobile}>
+    <AiChatComposerInputBox isMobile={isMobile}>
       <AiChatComposerQuote />
       <AiChatComposerAttachmentPreviews />
-      <StyledEditorWrapper isMobile={isMobile}>
+      <AiChatComposerEditorWrapper isMobile={isMobile}>
         <EditorContent editor={editor} />
-      </StyledEditorWrapper>
+      </AiChatComposerEditorWrapper>
       {!isDirectMessage && (
         <AiChatDictationHint interimText={dictationInterimText} />
       )}
@@ -187,7 +183,7 @@ const EditableAiChatEditorSection = () => {
           <AiChatSendMessageButton isDisabled={!canSendAiChatMessage} />
         }
       />
-    </StyledInputBox>
+    </AiChatComposerInputBox>
   );
   const aiChatHasMessage = useAtomFamilySelectorValue(
     aiChatHasMessageFamilySelector,
@@ -211,6 +207,8 @@ const EditableAiChatEditorSection = () => {
 
       <StyledInputArea
         data-floating
+        data-has-pending-tool-calls={hasPendingToolCalls || undefined}
+        data-has-approval-composer={hasApprovalComposer || undefined}
         isMobile={isMobile}
         hasPageContentInset={hasPageContentInset}
       >
@@ -228,7 +226,9 @@ const EditableAiChatEditorSection = () => {
         {!isDirectMessage && <AiChatParticipantMentionBar editor={editor} />}
         <StyledComposerStack>
           <AiChatQueuedMessages />
-          <AiChatPendingAskGate>{composer}</AiChatPendingAskGate>
+          <AiChatPendingAskGate canCollapse={canCollapse}>
+            {composer}
+          </AiChatPendingAskGate>
         </StyledComposerStack>
       </StyledInputArea>
     </>

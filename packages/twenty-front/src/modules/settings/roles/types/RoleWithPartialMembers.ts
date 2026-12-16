@@ -17,7 +17,7 @@ export type PartialWorkspaceMember = Omit<
 
 export type RoleWithPartialMembers = Omit<
   Role,
-  'workspaceMembers' | 'agents'
+  'workspaceMembers' | 'agents' | 'canAccessAllAgentChatChannels'
 > & {
   workspaceMembers: PartialWorkspaceMember[];
   agents: FlatAgent[];

@@ -65,7 +65,9 @@ export interface AgentChatChannel {
 export type AgentChatChannelAssignmentFilter = 'ANY' | 'ASSIGNED' | 'ASSIGNED_TO_ME' | 'UNASSIGNED'
 
 export interface AgentChatChannelRole {
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllInboxChannels: Scalars['Boolean']
     icon?: Scalars['String']
     id: Scalars['UUID']
     label: Scalars['String']
@@ -759,7 +761,9 @@ export interface ApplicationPendingObjectRecordsPermissions {
 }
 
 export interface ApplicationPendingPermissions {
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllInboxChannels: Scalars['Boolean']
     canAccessAllTools: Scalars['Boolean']
     canUpdateAllSettings: Scalars['Boolean']
     permissionFlagUniversalIdentifiers: Scalars['String'][]
@@ -2319,6 +2323,7 @@ export interface LogicFunction {
     id: Scalars['UUID']
     name: Scalars['String']
     runtime: Scalars['String']
+    serverRouteTriggerSettings?: Scalars['JSON']
     sourceHandlerPath: Scalars['String']
     timeoutSeconds: Scalars['Float']
     toolTriggerSettings?: Scalars['JSON']
@@ -2419,6 +2424,7 @@ export interface MarketplaceAppObject {
 }
 
 export interface MarketplaceAppRole {
+    canAccessAllInboxChannels?: Scalars['Boolean']
     canAccessAllTools?: Scalars['Boolean']
     canDestroyAllObjectRecords?: Scalars['Boolean']
     canReadAllObjectRecords?: Scalars['Boolean']
@@ -3003,6 +3009,7 @@ export interface NativeModelCapabilities {
 }
 
 export interface NavigationMenuItem {
+    /** @deprecated Use inboxChannelId instead. */
     agentChatChannelId?: Scalars['UUID']
     agentId?: Scalars['UUID']
     applicationId?: Scalars['UUID']
@@ -3014,6 +3021,7 @@ export interface NavigationMenuItem {
     folderId?: Scalars['UUID']
     icon?: Scalars['String']
     id: Scalars['UUID']
+    inboxChannelId?: Scalars['UUID']
     isActive: Scalars['Boolean']
     link?: Scalars['String']
     name?: Scalars['String']
@@ -3034,7 +3042,7 @@ export interface NavigationMenuItem {
     __typename: 'NavigationMenuItem'
 }
 
-export type NavigationMenuItemType = 'AGENT' | 'AGENT_CHAT_CHANNEL' | 'FOLDER' | 'LINK' | 'NATIVE_PAGE' | 'OBJECT' | 'PAGE_LAYOUT' | 'RECORD' | 'SECTION' | 'TAB' | 'VIEW' | 'WORKFLOW'
+export type NavigationMenuItemType = 'AGENT' | 'AGENT_CHAT_CHANNEL' | 'FOLDER' | 'INBOX_CHANNEL' | 'LINK' | 'NATIVE_PAGE' | 'OBJECT' | 'PAGE_LAYOUT' | 'RECORD' | 'SECTION' | 'TAB' | 'VIEW' | 'WORKFLOW'
 
 export interface NotesConfiguration {
     configurationType: WidgetConfigurationType
@@ -3798,7 +3806,9 @@ export interface Role {
     apiKeys: ApiKeyForRole[]
     applicationId: Scalars['UUID']
     areRecordPermissionsEditable: Scalars['Boolean']
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllInboxChannels: Scalars['Boolean']
     canAccessAllTools: Scalars['Boolean']
     canBeAssignedToAgents: Scalars['Boolean']
     canBeAssignedToApiKeys: Scalars['Boolean']
@@ -4010,7 +4020,7 @@ export interface Sentry {
     __typename: 'Sentry'
 }
 
-export type SettingsFormAiFormType = 'FIELD' | 'INDEX' | 'OBJECT' | 'VALIDATION_RULE'
+export type SettingsFormAiFormType = 'FIELD' | 'INDEX' | 'OBJECT' | 'ROLE' | 'SKILL' | 'VALIDATION_RULE' | 'WEBHOOK'
 
 export interface SettingsFormAiResult {
     error?: Scalars['String']
@@ -4393,6 +4403,7 @@ export interface UsageUserDaily {
 export interface User {
     availableWorkspaces: AvailableWorkspaces
     canAccessFullAdminPanel: Scalars['Boolean']
+    canDeleteUser: Scalars['Boolean']
     canImpersonate: Scalars['Boolean']
     createdAt: Scalars['DateTime']
     currentUserWorkspace?: UserWorkspace
@@ -4997,7 +5008,9 @@ export interface AgentChatChannelGenqlSelection{
 }
 
 export interface AgentChatChannelRoleGenqlSelection{
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllInboxChannels?: boolean | number
     icon?: boolean | number
     id?: boolean | number
     label?: boolean | number
@@ -5734,7 +5747,9 @@ export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
 }
 
 export interface ApplicationPendingPermissionsGenqlSelection{
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canUpdateAllSettings?: boolean | number
     permissionFlagUniversalIdentifiers?: boolean | number
@@ -6611,7 +6626,7 @@ export interface CreateMcpServerInput {connectionProviderId?: (Scalars['UUID'] |
 
 export interface CreateMessageSuppressionInput {emailAddress: Scalars['String'],unsubscribeTopicId?: (Scalars['UUID'] | null)}
 
-export interface CreateNavigationMenuItemInput {agentChatChannelId?: (Scalars['UUID'] | null),agentId?: (Scalars['UUID'] | null),builtInSectionKey?: (Scalars['String'] | null),color?: (Scalars['String'] | null),conditionalAvailability?: (Scalars['JSON'] | null),folderId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),link?: (Scalars['String'] | null),name?: (Scalars['String'] | null),nativePageKey?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),parentId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),targetObjectMetadataId?: (Scalars['UUID'] | null),targetRecordId?: (Scalars['UUID'] | null),type: NavigationMenuItemType,userWorkspaceId?: (Scalars['UUID'] | null),viewId?: (Scalars['UUID'] | null),visibleItemLimit?: (Scalars['Int'] | null),workflowId?: (Scalars['UUID'] | null)}
+export interface CreateNavigationMenuItemInput {agentChatChannelId?: (Scalars['UUID'] | null),agentId?: (Scalars['UUID'] | null),builtInSectionKey?: (Scalars['String'] | null),color?: (Scalars['String'] | null),conditionalAvailability?: (Scalars['JSON'] | null),folderId?: (Scalars['UUID'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),inboxChannelId?: (Scalars['UUID'] | null),link?: (Scalars['String'] | null),name?: (Scalars['String'] | null),nativePageKey?: (Scalars['String'] | null),pageLayoutId?: (Scalars['UUID'] | null),parentId?: (Scalars['UUID'] | null),position?: (Scalars['Float'] | null),targetObjectMetadataId?: (Scalars['UUID'] | null),targetRecordId?: (Scalars['UUID'] | null),type: NavigationMenuItemType,userWorkspaceId?: (Scalars['UUID'] | null),viewId?: (Scalars['UUID'] | null),visibleItemLimit?: (Scalars['Int'] | null),workflowId?: (Scalars['UUID'] | null)}
 
 export interface CreateObjectInput {color?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),isLabelSyncedWithName?: (Scalars['Boolean'] | null),isRemote?: (Scalars['Boolean'] | null),labelPlural: Scalars['String'],labelSingular: Scalars['String'],namePlural: Scalars['String'],nameSingular: Scalars['String'],primaryKeyColumnType?: (Scalars['String'] | null),primaryKeyFieldMetadataSettings?: (Scalars['JSON'] | null),shortcut?: (Scalars['String'] | null),skipNameField?: (Scalars['Boolean'] | null)}
 
@@ -6637,7 +6652,7 @@ export interface CreateRecordExportInput {fieldMetadataIds: Scalars['UUID'][],fi
 
 export interface CreateRelatedRecordPathInput {firstFieldMetadataId?: (Scalars['UUID'] | null),isInherent?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),secondFieldMetadataId?: (Scalars['UUID'] | null),thirdFieldMetadataId?: (Scalars['UUID'] | null)}
 
-export interface CreateRoleInput {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['String'] | null),label: Scalars['String']}
+export interface CreateRoleInput {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['String'] | null),label: Scalars['String']}
 
 export interface CreateSkillInput {content: Scalars['String'],description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),label: Scalars['String'],name: Scalars['String']}
 
@@ -7578,6 +7593,7 @@ export interface LogicFunctionGenqlSelection{
     id?: boolean | number
     name?: boolean | number
     runtime?: boolean | number
+    serverRouteTriggerSettings?: boolean | number
     sourceHandlerPath?: boolean | number
     timeoutSeconds?: boolean | number
     toolTriggerSettings?: boolean | number
@@ -7687,6 +7703,7 @@ export interface MarketplaceAppObjectGenqlSelection{
 }
 
 export interface MarketplaceAppRoleGenqlSelection{
+    canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canDestroyAllObjectRecords?: boolean | number
     canReadAllObjectRecords?: boolean | number
@@ -8264,6 +8281,7 @@ export interface NativeModelCapabilitiesGenqlSelection{
 }
 
 export interface NavigationMenuItemGenqlSelection{
+    /** @deprecated Use inboxChannelId instead. */
     agentChatChannelId?: boolean | number
     agentId?: boolean | number
     applicationId?: boolean | number
@@ -8275,6 +8293,7 @@ export interface NavigationMenuItemGenqlSelection{
     folderId?: boolean | number
     icon?: boolean | number
     id?: boolean | number
+    inboxChannelId?: boolean | number
     isActive?: boolean | number
     link?: boolean | number
     name?: boolean | number
@@ -9130,7 +9149,9 @@ export interface RoleGenqlSelection{
     apiKeys?: ApiKeyForRoleGenqlSelection
     applicationId?: boolean | number
     areRecordPermissionsEditable?: boolean | number
+    /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canBeAssignedToAgents?: boolean | number
     canBeAssignedToApiKeys?: boolean | number
@@ -9801,7 +9822,7 @@ export interface UpdateRoleInput {
 /** The id of the role to update */
 id: Scalars['UUID'],update: UpdateRolePayload}
 
-export interface UpdateRolePayload {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null)}
+export interface UpdateRolePayload {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null)}
 
 export interface UpdateSkillInput {content?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),name?: (Scalars['String'] | null)}
 
@@ -10069,6 +10090,7 @@ export interface UsageUserDailyGenqlSelection{
 export interface UserGenqlSelection{
     availableWorkspaces?: AvailableWorkspacesGenqlSelection
     canAccessFullAdminPanel?: boolean | number
+    canDeleteUser?: boolean | number
     canImpersonate?: boolean | number
     createdAt?: boolean | number
     currentUserWorkspace?: UserWorkspaceGenqlSelection
@@ -14574,6 +14596,7 @@ export const enumNavigationMenuItemType = {
    AGENT: 'AGENT' as const,
    AGENT_CHAT_CHANNEL: 'AGENT_CHAT_CHANNEL' as const,
    FOLDER: 'FOLDER' as const,
+   INBOX_CHANNEL: 'INBOX_CHANNEL' as const,
    LINK: 'LINK' as const,
    NATIVE_PAGE: 'NATIVE_PAGE' as const,
    OBJECT: 'OBJECT' as const,
@@ -14748,7 +14771,10 @@ export const enumSettingsFormAiFormType = {
    FIELD: 'FIELD' as const,
    INDEX: 'INDEX' as const,
    OBJECT: 'OBJECT' as const,
-   VALIDATION_RULE: 'VALIDATION_RULE' as const
+   ROLE: 'ROLE' as const,
+   SKILL: 'SKILL' as const,
+   VALIDATION_RULE: 'VALIDATION_RULE' as const,
+   WEBHOOK: 'WEBHOOK' as const
 }
 
 export const enumSettingsMenuItemScope = {

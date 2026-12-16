@@ -67,7 +67,8 @@ enum AgentChatChannelAssignmentFilter {
 }
 
 type AgentChatChannelRole {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   icon: String
   id: UUID!
   label: String!
@@ -889,7 +890,8 @@ type ApplicationPendingObjectRecordsPermissions {
 }
 
 type ApplicationPendingPermissions {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canUpdateAllSettings: Boolean!
   permissionFlagUniversalIdentifiers: [String!]!
@@ -1950,6 +1952,7 @@ input CreateNavigationMenuItemInput {
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   id: UUID
+  inboxChannelId: UUID
   link: String
   name: String
   nativePageKey: String
@@ -2036,7 +2039,8 @@ input CreateRelatedRecordPathInput {
 }
 
 input CreateRoleInput {
-  canAccessAllAgentChatChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean
@@ -3386,6 +3390,7 @@ type LogicFunction {
   id: UUID!
   name: String!
   runtime: String!
+  serverRouteTriggerSettings: JSON
   sourceHandlerPath: String!
   timeoutSeconds: Float!
   toolTriggerSettings: JSON
@@ -3505,6 +3510,7 @@ type MarketplaceAppObject {
 }
 
 type MarketplaceAppRole {
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canDestroyAllObjectRecords: Boolean
   canReadAllObjectRecords: Boolean
@@ -4134,7 +4140,7 @@ type NativeModelCapabilities {
 }
 
 type NavigationMenuItem {
-  agentChatChannelId: UUID
+  agentChatChannelId: UUID @deprecated(reason: "Use inboxChannelId instead.")
   agentId: UUID
   applicationId: UUID
   builtInSectionKey: String
@@ -4144,6 +4150,7 @@ type NavigationMenuItem {
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   id: UUID!
+  inboxChannelId: UUID
   isActive: Boolean!
   link: String
   name: String
@@ -4167,6 +4174,7 @@ enum NavigationMenuItemType {
   AGENT
   AGENT_CHAT_CHANNEL
   FOLDER
+  INBOX_CHANNEL
   LINK
   NATIVE_PAGE
   OBJECT
@@ -5085,7 +5093,8 @@ type Role {
   apiKeys: [ApiKeyForRole!]!
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canBeAssignedToAgents: Boolean!
   canBeAssignedToApiKeys: Boolean!
@@ -5461,7 +5470,10 @@ enum SettingsFormAiFormType {
   FIELD
   INDEX
   OBJECT
+  ROLE
+  SKILL
   VALIDATION_RULE
+  WEBHOOK
 }
 
 type SettingsFormAiResult {
@@ -6166,7 +6178,8 @@ input UpdateRoleInput {
 }
 
 input UpdateRolePayload {
-  canAccessAllAgentChatChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean
@@ -6738,6 +6751,7 @@ type UsageUserDaily {
 type User {
   availableWorkspaces: AvailableWorkspaces!
   canAccessFullAdminPanel: Boolean!
+  canDeleteUser: Boolean!
   canImpersonate: Boolean!
   createdAt: DateTime!
   currentUserWorkspace: UserWorkspace

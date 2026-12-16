@@ -27,6 +27,7 @@ const buildLogicFunction = ({
   cronTriggerSettings: undefined,
   databaseEventTriggerSettings: undefined,
   httpRouteTriggerSettings: undefined,
+  serverRouteTriggerSettings: undefined,
   toolTriggerSettings: undefined,
   universalIdentifier: null,
 });

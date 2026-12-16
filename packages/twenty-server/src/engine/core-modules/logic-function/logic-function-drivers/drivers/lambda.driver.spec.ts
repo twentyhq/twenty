@@ -16,9 +16,11 @@ import {
 import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
+import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { EGRESS_PROXY_URL_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { verifyEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
@@ -76,6 +78,13 @@ const RESULT = {
   code: 'BUILD_FAILED',
   error: 'Build diagnostic',
 };
+
+const buildLambdaNetworkService = (
+  configVariables: Record<string, string> = {},
+) =>
+  new LambdaNetworkService({
+    get: (key: string) => configVariables[key],
+  } as unknown as TwentyConfigService);
 
 describe('LambdaDriver', () => {
   let state: State;
@@ -225,6 +234,7 @@ describe('LambdaDriver', () => {
       ).ApplicationDependencyFilesService.prototype,
       cacheStorageService,
       cacheLockService: new CacheLockService(cacheStorageService),
+      lambdaNetworkService: buildLambdaNetworkService(),
     };
     driver = new LambdaDriver(driverOptions);
   });
@@ -294,12 +304,12 @@ describe('LambdaDriver', () => {
     );
     const proxiedDriver = new LambdaDriver({
       ...driverOptions,
-      egressProxyConfig: {
-        url: 'http://egress-proxy:3128',
-        tokenPrivateKey: Buffer.from(
+      lambdaNetworkService: buildLambdaNetworkService({
+        LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://egress-proxy:3128',
+        LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
           await crypto.subtle.exportKey('pkcs8', privateKey),
         ).toString('base64'),
-      },
+      }),
     });
 
     await proxiedDriver.warmUp({

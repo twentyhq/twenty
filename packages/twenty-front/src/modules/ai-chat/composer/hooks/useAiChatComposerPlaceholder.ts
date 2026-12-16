@@ -8,7 +8,11 @@ import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThr
 import { aiChatThreadIsDirectMessageFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadIsDirectMessageFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 
-export const useAiChatComposerPlaceholder = () => {
+export const useAiChatComposerPlaceholder = ({
+  hasApprovalComposer,
+}: {
+  hasApprovalComposer: boolean;
+}) => {
   const { i18n } = useLingui();
   const { threadId } = useAiChatInstanceOrThrow();
   const isDirectMessage = useAtomFamilySelectorValue(
@@ -21,6 +25,7 @@ export const useAiChatComposerPlaceholder = () => {
 
   return i18n._(
     getAiChatComposerPlaceholder({
+      hasApprovalComposer,
       isDirectMessage,
       isAssistantParticipant,
       workspaceMembers,
