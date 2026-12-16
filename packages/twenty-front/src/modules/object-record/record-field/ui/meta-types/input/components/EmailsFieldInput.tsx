@@ -62,20 +62,17 @@ export const EmailsFieldInput = () => {
 
   const parseArrayToEmailsValue = (emails: EmailRecord[]) => {
     const [nextPrimaryEmail, ...nextAdditionalEmails] = emails;
-    const additionalEmailCategories = Object.fromEntries(
-      nextAdditionalEmails.flatMap(({ email, category }) =>
+    const categoryByEmail = Object.fromEntries(
+      emails.flatMap(({ email, category }) =>
         isDefined(category) ? [[email, category]] : [],
       ),
     );
 
     const nextValue: FieldEmailsValue = {
       primaryEmail: nextPrimaryEmail?.email ?? '',
-      primaryEmailCategory: nextPrimaryEmail?.category ?? null,
       additionalEmails: nextAdditionalEmails.map(({ email }) => email),
-      additionalEmailCategories:
-        Object.keys(additionalEmailCategories).length > 0
-          ? additionalEmailCategories
-          : null,
+      categories:
+        Object.keys(categoryByEmail).length > 0 ? categoryByEmail : null,
     };
 
     const parseResponse = emailsFieldValueSchema.safeParse(nextValue);

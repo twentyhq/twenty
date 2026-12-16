@@ -250,9 +250,8 @@ export type FieldBooleanValue = boolean;
 
 export type FieldEmailsValue = {
   primaryEmail: string;
-  primaryEmailCategory?: string | null;
   additionalEmails: string[] | null;
-  additionalEmailCategories?: Record<string, string> | null;
+  categories?: Record<string, string> | null;
 };
 export type FieldLinksValue = {
   primaryLinkLabel: string | null;

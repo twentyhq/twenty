@@ -30,6 +30,7 @@ const PERSON_FIELDS = `
   emails {
     primaryEmail
     additionalEmails
+    categories
   }
 `;
 
@@ -39,7 +40,11 @@ type SelectedPersonFields = {
   position: number;
   companyId: string | null;
   name: { firstName: string; lastName: string };
-  emails: { primaryEmail: string; additionalEmails: string[] | null };
+  emails: {
+    primaryEmail: string;
+    additionalEmails: string[] | null;
+    categories: Record<string, string> | null;
+  };
 };
 
 type PersonWithCompany = {

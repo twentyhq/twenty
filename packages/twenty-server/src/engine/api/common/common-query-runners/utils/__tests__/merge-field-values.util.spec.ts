@@ -134,6 +134,7 @@ describe('mergeFieldValues', () => {
         primaryPhoneNumber: '+14445556666',
         primaryPhoneCountryCode: 'US',
         primaryPhoneCallingCode: '+1',
+        primaryPhoneCategory: null,
         additionalPhones: [
           {
             number: '+11234567890',

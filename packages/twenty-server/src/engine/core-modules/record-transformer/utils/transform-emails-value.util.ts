@@ -26,17 +26,15 @@ const transformAdditionalEmails = (additionalEmails: unknown) => {
   }
 };
 
-const transformAdditionalEmailCategories = (
-  additionalEmailCategories: unknown,
-) => {
-  if (!additionalEmailCategories) {
-    return additionalEmailCategories;
+const transformCategories = (categories: unknown) => {
+  if (!categories) {
+    return categories;
   }
 
   try {
-    const categoriesByEmail: unknown = isString(additionalEmailCategories)
-      ? JSON.parse(additionalEmailCategories)
-      : additionalEmailCategories;
+    const categoriesByEmail: unknown = isString(categories)
+      ? JSON.parse(categories)
+      : categories;
 
     if (!isPlainObject(categoriesByEmail)) {
       return null;
@@ -53,7 +51,7 @@ const transformAdditionalEmailCategories = (
       ? JSON.stringify(Object.fromEntries(lowerCasedEntries))
       : null;
   } catch {
-    return additionalEmailCategories;
+    return categories;
   }
 };
 
@@ -67,15 +65,8 @@ export const transformEmailsValue = (value: unknown) => {
       ? value.primaryEmail.toLowerCase()
       : null,
     additionalEmails: transformAdditionalEmails(value.additionalEmails),
-    ...(!isUndefined(value.primaryEmailCategory) && {
-      primaryEmailCategory: isNonEmptyString(value.primaryEmailCategory)
-        ? value.primaryEmailCategory
-        : null,
-    }),
-    ...(!isUndefined(value.additionalEmailCategories) && {
-      additionalEmailCategories: transformAdditionalEmailCategories(
-        value.additionalEmailCategories,
-      ),
+    ...(!isUndefined(value.categories) && {
+      categories: transformCategories(value.categories),
     }),
   };
 };

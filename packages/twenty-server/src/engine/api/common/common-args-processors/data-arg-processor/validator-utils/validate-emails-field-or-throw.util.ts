@@ -6,21 +6,21 @@ import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common
 import { validateEmailsAdditionalEmailsSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-additional-emails-subfield-or-throw.util';
 import { validateEmailsPrimaryEmailSubfieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-emails-primary-email-subfield-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
-import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 
+type ValidatedEmailsFieldValue = {
+  primaryEmail?: string | null;
+  additionalEmails?: string[] | null;
+  categories?: Record<string, string> | null;
+};
+
 export const validateEmailsFieldOrThrow = (
   value: unknown,
   fieldName: string,
-): {
-  primaryEmail?: string | null;
-  primaryEmailCategory?: string | null;
-  additionalEmails?: string[] | null;
-  additionalEmailCategories?: Record<string, string> | null;
-} | null => {
+): ValidatedEmailsFieldValue | null => {
   const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.EMAILS,
   );
@@ -48,10 +48,7 @@ export const validateEmailsFieldOrThrow = (
           `${fieldName}.${subField}`,
         );
         break;
-      case 'primaryEmailCategory':
-        validateTextFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
-        break;
-      case 'additionalEmailCategories':
+      case 'categories':
         validateRawJsonFieldOrThrow(subFieldValue, `${fieldName}.${subField}`);
         break;
       default:
@@ -63,10 +60,5 @@ export const validateEmailsFieldOrThrow = (
     }
   }
 
-  return value as {
-    primaryEmail?: string | null;
-    primaryEmailCategory?: string | null;
-    additionalEmails?: string[] | null;
-    additionalEmailCategories?: Record<string, string> | null;
-  };
+  return value as ValidatedEmailsFieldValue;
 };

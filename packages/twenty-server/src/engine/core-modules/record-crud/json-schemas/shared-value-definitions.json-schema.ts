@@ -55,12 +55,11 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
     type: 'object',
     properties: {
       primaryEmail: { type: 'string', format: 'email' },
-      primaryEmailCategory: STRING,
       additionalEmails: {
         type: 'array',
         items: { type: 'string', format: 'email' },
       },
-      additionalEmailCategories: {
+      categories: {
         type: 'object',
         additionalProperties: STRING,
       },

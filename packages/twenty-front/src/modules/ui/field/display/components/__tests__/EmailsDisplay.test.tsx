@@ -33,9 +33,11 @@ describe('EmailsDisplay', () => {
         <EmailsDisplay
           value={{
             primaryEmail: 'john@acme.com',
-            primaryEmailCategory: 'WORK',
             additionalEmails: ['john@home.org', 'john@other.org'],
-            additionalEmailCategories: { 'john@home.org': 'PERSONAL' },
+            categories: {
+              'john@acme.com': 'WORK',
+              'john@home.org': 'PERSONAL',
+            },
           }}
           categories={[
             {

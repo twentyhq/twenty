@@ -170,12 +170,12 @@ describe('transformEmailsValue', () => {
     });
   });
 
-  it('should keep categories and lowercase the keys of additionalEmailCategories', () => {
+  it('should keep categories and lowercase their email keys', () => {
     const result = transformEmailsValue({
       primaryEmail: 'USER@EXAMPLE.COM',
-      primaryEmailCategory: 'WORK',
       additionalEmails: ['Other@Example.com', 'third@example.com'],
-      additionalEmailCategories: {
+      categories: {
+        'USER@EXAMPLE.COM': 'WORK',
         'Other@Example.com': 'PERSONAL',
         'third@example.com': '',
       },
@@ -183,24 +183,21 @@ describe('transformEmailsValue', () => {
 
     expect(result).toEqual({
       primaryEmail: 'user@example.com',
-      primaryEmailCategory: 'WORK',
       additionalEmails: '["other@example.com","third@example.com"]',
-      additionalEmailCategories: '{"other@example.com":"PERSONAL"}',
+      categories: '{"user@example.com":"WORK","other@example.com":"PERSONAL"}',
     });
   });
 
-  it('should clear categories when explicitly set to empty values', () => {
+  it('should clear categories when explicitly set to an empty map', () => {
     const result = transformEmailsValue({
       primaryEmail: 'user@example.com',
-      primaryEmailCategory: '',
-      additionalEmailCategories: {},
+      categories: {},
     });
 
     expect(result).toEqual({
       primaryEmail: 'user@example.com',
       additionalEmails: undefined,
-      primaryEmailCategory: null,
-      additionalEmailCategories: null,
+      categories: null,
     });
   });
 });

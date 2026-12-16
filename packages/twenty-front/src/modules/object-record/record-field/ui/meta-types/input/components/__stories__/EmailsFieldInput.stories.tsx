@@ -300,6 +300,7 @@ export const InvalidEmailKeepsEditorOpen: Story = {
       newValue: {
         primaryEmail: 'valid@example.com',
         additionalEmails: [],
+        categories: null,
       },
       event: expect.anything(),
     });

@@ -40,26 +40,15 @@ export const mergeEmailsFieldValues = (
   recordsWithValues.forEach((record) => {
     if (hasRecordFieldValue(record.value.primaryEmail)) {
       allEmails.push(record.value.primaryEmail);
-
-      if (isNonEmptyString(record.value.primaryEmailCategory)) {
-        categoryByEmail[record.value.primaryEmail] ??=
-          record.value.primaryEmailCategory;
-      }
     }
 
-    const additionalEmailCategoriesOfRecord = isString(
-      record.value.additionalEmailCategories,
-    )
-      ? parseJson<Record<string, string>>(
-          record.value.additionalEmailCategories,
-        )
-      : record.value.additionalEmailCategories;
+    const categoriesOfRecord = isString(record.value.categories)
+      ? parseJson<Record<string, string>>(record.value.categories)
+      : record.value.categories;
 
-    Object.entries(additionalEmailCategoriesOfRecord ?? {}).forEach(
-      ([email, category]) => {
-        categoryByEmail[email] ??= category;
-      },
-    );
+    Object.entries(categoriesOfRecord ?? {}).forEach(([email, category]) => {
+      categoryByEmail[email] ??= category;
+    });
 
     const additionalEmails = parseArrayOrJsonStringToArray<string>(
       record.value.additionalEmails,
@@ -74,19 +63,15 @@ export const mergeEmailsFieldValues = (
     (email) => email !== primaryEmail,
   );
 
-  const additionalEmailCategories = Object.fromEntries(
-    uniqueEmails
+  const categories = Object.fromEntries(
+    [primaryEmail, ...uniqueEmails]
       .filter((email) => isNonEmptyString(categoryByEmail[email]))
       .map((email) => [email, categoryByEmail[email]]),
   );
 
   return {
     primaryEmail,
-    primaryEmailCategory: categoryByEmail[primaryEmail] ?? null,
     additionalEmails: uniqueEmails.length > 0 ? uniqueEmails : null,
-    additionalEmailCategories:
-      Object.keys(additionalEmailCategories).length > 0
-        ? additionalEmailCategories
-        : null,
+    ...(Object.keys(categories).length > 0 && { categories }),
   };
 };

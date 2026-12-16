@@ -275,11 +275,11 @@ describe('Generate Column Definitions', () => {
           default: "'+1'::text",
         }),
         expect.objectContaining({
-          name: 'phoneAdditionalPhones',
+          name: 'phonePrimaryPhoneCategory',
           default: 'NULL',
         }),
         expect.objectContaining({
-          name: 'phonePrimaryPhoneCategory',
+          name: 'phoneAdditionalPhones',
           default: 'NULL',
         }),
       ]);
@@ -321,11 +321,11 @@ describe('Generate Column Definitions', () => {
           default: 'NULL',
         }),
         expect.objectContaining({
-          name: 'phoneAdditionalPhones',
+          name: 'phonePrimaryPhoneCategory',
           default: 'NULL',
         }),
         expect.objectContaining({
-          name: 'phonePrimaryPhoneCategory',
+          name: 'phoneAdditionalPhones',
           default: 'NULL',
         }),
       ]);

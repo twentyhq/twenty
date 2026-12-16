@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type CountryCode } from 'libphonenumber-js';
 import uniqBy from 'lodash.uniqby';
 import {
@@ -58,7 +59,9 @@ export const mergePhonesFieldValues = (
         number: record.value.primaryPhoneNumber,
         countryCode: record.value.primaryPhoneCountryCode,
         callingCode: record.value.primaryPhoneCallingCode,
-        category: record.value.primaryPhoneCategory ?? null,
+        ...(isNonEmptyString(record.value.primaryPhoneCategory) && {
+          category: record.value.primaryPhoneCategory,
+        }),
       });
     }
 

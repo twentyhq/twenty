@@ -219,9 +219,7 @@ describe('generateFindManyRecordsQuery with relations with arguments', () => {
             peopleInParisWithEmails,
         },
       }).query,
-    ).toMatch(
-      /emails \{\s+primaryEmail\s+primaryEmailCategory\s+additionalEmails\s+additionalEmailCategories\s+\}/,
-    );
+    ).toMatch(/emails \{\s+primaryEmail\s+additionalEmails\s+categories\s+\}/);
   });
 
   it('selects and declares nothing for an unreadable target', () => {

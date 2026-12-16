@@ -15,9 +15,8 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES: {
   },
   [FieldMetadataType.EMAILS]: {
     primaryEmail: msg`Primary Email`,
-    primaryEmailCategory: msg`Primary Email Category`,
     additionalEmails: msg`Additional Emails`,
-    additionalEmailCategories: msg`Additional Email Categories`,
+    categories: msg`Email Categories`,
   },
   [FieldMetadataType.LINKS]: {
     primaryLinkLabel: msg`Link Label`,

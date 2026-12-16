@@ -22,9 +22,8 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ZERO_RELATIONS = `
       deletedAt
       emails {
         primaryEmail
-        primaryEmailCategory
         additionalEmails
-        additionalEmailCategories
+        categories
       }
       id
       intro
@@ -156,9 +155,8 @@ export const PERSON_FRAGMENT_WITH_DEPTH_ONE_RELATIONS = `
       deletedAt
       emails {
         primaryEmail
-        primaryEmailCategory
         additionalEmails
-        additionalEmailCategories
+        categories
       }
       id
       intro

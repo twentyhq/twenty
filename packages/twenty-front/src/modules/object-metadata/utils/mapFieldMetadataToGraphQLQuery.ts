@@ -336,9 +336,8 @@ ${mapObjectMetadataToGraphQLQuery({
     return doNotTranslate(`${gqlField}
 {
   primaryEmail
-  primaryEmailCategory
   additionalEmails
-  additionalEmailCategories
+  categories
 }`);
   }
 

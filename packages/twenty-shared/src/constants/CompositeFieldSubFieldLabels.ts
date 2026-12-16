@@ -13,9 +13,8 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABELS: {
   },
   [FieldMetadataType.EMAILS]: {
     primaryEmail: 'Primary Email',
-    primaryEmailCategory: 'Primary Email Category',
     additionalEmails: 'Additional Emails',
-    additionalEmailCategories: 'Additional Email Categories',
+    categories: 'Email Categories',
   },
   [FieldMetadataType.LINKS]: {
     primaryLinkLabel: 'Link Label',

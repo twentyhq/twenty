@@ -4,10 +4,6 @@ import { type FieldEmailsValue } from '@/object-record/record-field/ui/types/Fie
 
 export const emailsFieldValueSchema = z.object({
   primaryEmail: z.string(),
-  primaryEmailCategory: z.string().nullable().optional(),
   additionalEmails: z.array(z.string()).nullable(),
-  additionalEmailCategories: z
-    .record(z.string(), z.string())
-    .nullable()
-    .optional(),
+  categories: z.record(z.string(), z.string()).nullable().optional(),
 }) satisfies z.ZodType<FieldEmailsValue>;
