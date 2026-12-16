@@ -32,7 +32,7 @@
     "execa": "^5.1.1",
     "lodash.startcase": "^4.4.0",
     "npm-pick-manifest": "^11.0.1",
-    "semver": "7.6.3",
+    "semver": "7.8.6",
     "signal-exit": "^4.1.0",
     "string-width": "^8.2.0",
     "twenty-client-sdk": "workspace:*",
