@@ -1,6 +1,6 @@
-import gql from 'graphql-tag';
 import { createManyNavigationMenuItems } from 'test/integration/metadata/suites/navigation-menu-item/utils/create-many-navigation-menu-items.util';
 import { deleteManyNavigationMenuItems } from 'test/integration/metadata/suites/navigation-menu-item/utils/delete-many-navigation-menu-items.util';
+import { findNavigationMenuItemQueryFactory } from 'test/integration/metadata/suites/navigation-menu-item/utils/find-navigation-menu-item-query-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
@@ -8,16 +8,7 @@ import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-s
 
 const findItemById = async ({ id, token }: { id: string; token: string }) => {
   const { body } = await makeMetadataApiRequest(
-    {
-      query: gql`
-        query NavigationMenuItemById($id: UUID!) {
-          navigationMenuItem(id: $id) {
-            id
-          }
-        }
-      `,
-      variables: { id },
-    },
+    findNavigationMenuItemQueryFactory({ id }),
     token,
   );
 

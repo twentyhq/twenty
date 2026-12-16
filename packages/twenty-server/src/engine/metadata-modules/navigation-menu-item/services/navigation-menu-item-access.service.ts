@@ -28,7 +28,7 @@ export class NavigationMenuItemAccessService {
     flatNavigationMenuItem,
   }: {
     userWorkspaceId: string | undefined;
-    flatNavigationMenuItem: FlatNavigationMenuItem;
+    flatNavigationMenuItem: Pick<FlatNavigationMenuItem, 'userWorkspaceId'>;
   }): boolean {
     return (
       !isDefined(flatNavigationMenuItem.userWorkspaceId) ||
