@@ -1,4 +1,5 @@
 import { clsx } from 'clsx';
+import { createContext, useContext } from 'react';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
@@ -6,6 +7,7 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
 import { ApprovalCardHeightLimit } from './internal/ApprovalCardHeightLimit';
+import { getVisibleApprovalCardContent } from './internal/getVisibleApprovalCardContent';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 const observeContentOverflow = (content: HTMLDivElement | null) => {
@@ -28,6 +30,10 @@ const observeContentOverflow = (content: HTMLDivElement | null) => {
   return () => observer.disconnect();
 };
 
+const HeaderDragContext = createContext<'available' | 'grabbed' | undefined>(
+  undefined,
+);
+
 const ApprovalCardComponent = ({
   title,
   icon,
@@ -38,6 +44,7 @@ const ApprovalCardComponent = ({
   children,
   ...props
 }: ApprovalCardProps) => {
+  const headerDragState = useContext(HeaderDragContext);
   const hasHeader = isRenderableSlot(title) || isRenderableSlot(icon);
   const hasContent = isRenderableSlot(children);
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
@@ -61,7 +68,10 @@ const ApprovalCardComponent = ({
     <Card.Root {...props} className={clsx(styles.root, className)} fullWidth>
       <div className={styles.layout}>
         {hasHeader && (
-          <div className={styles.header}>
+          <div
+            data-approval-card-header={headerDragState}
+            className={styles.header}
+          >
             {isRenderableSlot(icon) && (
               <span className={styles.icon} aria-hidden="true">
                 {icon}
@@ -88,4 +98,6 @@ const ApprovalCardComponent = ({
 
 export const ApprovalCard = Object.assign(ApprovalCardComponent, {
   HeightLimit: ApprovalCardHeightLimit,
+  HeaderDragContext,
+  getVisibleContent: getVisibleApprovalCardContent,
 });

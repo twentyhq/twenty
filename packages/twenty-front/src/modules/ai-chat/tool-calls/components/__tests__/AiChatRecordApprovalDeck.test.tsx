@@ -4,6 +4,7 @@ import { I18nProvider } from '@lingui/react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
+import { useState } from 'react';
 
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { AiChatTestInstance } from '@/ai-chat/testing/AiChatTestInstance';
@@ -55,6 +56,22 @@ const RECORD_UPDATE: AiChatPendingRecordApproval = {
   },
 };
 
+const AiChatRecordApprovalDeckWithSelection = ({
+  recordApprovals,
+}: {
+  recordApprovals: AiChatPendingRecordApproval[];
+}) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  return (
+    <AiChatRecordApprovalDeck
+      recordApprovals={recordApprovals}
+      activeIndex={activeIndex}
+      onActiveIndexChange={setActiveIndex}
+    />
+  );
+};
+
 const renderDeck = ({
   store = createStore(),
   recordApprovals = RECORD_CREATIONS,
@@ -66,9 +83,8 @@ const renderDeck = ({
     <I18nProvider i18n={i18n}>
       <Provider store={store}>
         <AiChatTestInstance>
-          <AiChatRecordApprovalDeck
+          <AiChatRecordApprovalDeckWithSelection
             recordApprovals={recordApprovals}
-            activeIndex={0}
           />
         </AiChatTestInstance>
       </Provider>
@@ -153,6 +169,27 @@ describe('AiChatRecordApprovalDeck', () => {
         }),
       ),
     );
+  });
+
+  it('moves the front approval to the back when pulling the header without answering', async () => {
+    const user = userEvent.setup();
+    renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
+    const header = screen.getByText('Update');
+
+    await user.pointer([
+      { keys: '[MouseLeft>]', target: header, coords: { y: 80 } },
+      { target: header, coords: { y: 180 } },
+    ]);
+    await user.pointer({
+      keys: '[/MouseLeft]',
+      target: screen.getByText('Create 3'),
+    });
+    await waitFor(() => expect(screen.queryByText('Update person')).toBeNull());
+    expect(screen.getByRole('button', { name: 'Create 3' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: 'Show request 1 of 2' }),
+    ).toBeVisible();
+    expect(answerAiChatToolCall).not.toHaveBeenCalled();
   });
 
   it('counts records, not cards, in the approve all label', () => {
