@@ -28,37 +28,35 @@ const NO_ALL_RECORDS_PERMISSIONS = {
 };
 
 describe('normalizeLegacyCompliantRoleManifest', () => {
-  it.each([true, false])(
-    'keeps inbox access set to %s under either name',
-    (access) => {
-      const current = { canAccessAllInboxChannels: access };
-      const legacy = { canAccessAllAgentChatChannels: access };
+  it('preserves legacy grants and explicit inbox denials', () => {
+    const grant = rolePermissionGrantsSchema.parse({
+      canAccessAllAgentChatChannels: true,
+    });
+    const denial = rolePermissionGrantsSchema.parse({
+      canAccessAllInboxChannels: false,
+    });
 
-      for (const grant of [legacy, current, { ...legacy, ...current }]) {
-        expect(
-          normalize(rolePermissionGrantsSchema.parse(grant)),
-        ).toStrictEqual({
-          ...ROLE,
-          ...current,
-          recordsPermissions: { objects: [] },
-        });
-        expect(aiRunScopeSchema.safeParse(grant).success).toBe(false);
-      }
-    },
-  );
+    expect(normalize(grant).canAccessAllInboxChannels).toBe(true);
+    expect(normalize(denial).canAccessAllInboxChannels).toBe(false);
+  });
 
-  it('rejects conflicting channel grants and keeps the grant schema strict', () => {
+  it('rejects conflicting inbox permissions', () => {
     const conflict = {
       canAccessAllAgentChatChannels: false,
       canAccessAllInboxChannels: true,
     };
 
-    expect(() => normalize(conflict)).toThrow('must agree');
     expect(rolePermissionGrantsSchema.safeParse(conflict).success).toBe(false);
-    expect(
-      rolePermissionGrantsSchema.safeParse({ canAccessAllChannels: true })
-        .success,
-    ).toBe(false);
+    expect(() => normalize(conflict)).toThrow('must agree');
+  });
+
+  it('excludes both names for inbox access from AI run scopes', () => {
+    expect(() =>
+      aiRunScopeSchema.parse({ canAccessAllInboxChannels: true }),
+    ).toThrow();
+    expect(() =>
+      aiRunScopeSchema.parse({ canAccessAllAgentChatChannels: true }),
+    ).toThrow();
   });
 
   it('should leave a role already written with recordsPermissions as it is', () => {

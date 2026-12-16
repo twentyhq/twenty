@@ -1,5 +1,5 @@
 import {
-  inboxChannelPermissionSchema,
+  getInboxChannelPermission,
   type RoleManifest,
 } from 'twenty-shared/application';
 
@@ -25,7 +25,7 @@ export const fromRoleManifestToUniversalFlatRole = ({
     canUpdateAllSettings: roleManifest.canUpdateAllSettings ?? false,
     canAccessAllTools: roleManifest.canAccessAllTools ?? false,
     canAccessAllAgentChatChannels:
-      inboxChannelPermissionSchema.parse(roleManifest) ?? false,
+      getInboxChannelPermission(roleManifest) ?? false,
     canReadAllObjectRecords: recordsPermissions.canReadAllRecords ?? false,
     canCreateAllObjectRecords:
       recordsPermissions.canCreateAllRecords ??

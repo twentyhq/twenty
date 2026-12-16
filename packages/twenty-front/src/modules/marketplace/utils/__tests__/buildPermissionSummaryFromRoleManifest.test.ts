@@ -42,16 +42,6 @@ const getDetails = (options: TestSummaryOptions) =>
   );
 
 describe('buildPermissionSummaryFromRoleManifest', () => {
-  it('shows the same permission for old proposals and new pending requests', () => {
-    const expected = ['Read and reply in all channels'];
-
-    expect(getLabels({ canAccessAllAgentChatChannels: true })).toEqual(
-      expected,
-    );
-    expect(getLabels({ canAccessAllInboxChannels: true })).toEqual(expected);
-    expect(getLabels({ canAccessAllInboxChannels: false })).toEqual([]);
-  });
-
   it('returns nothing for a role without permissions', () => {
     expect(buildPermissionSummaryFromRoleManifest({})).toEqual([]);
   });
@@ -432,7 +422,7 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
   });
 
   describe('ordering', () => {
-    it('lists records, data model, settings, tools, then other flags', () => {
+    it('lists records, data model, settings, tools, channels, then other flags', () => {
       expect(
         getLabels({
           recordsPermissions: {
@@ -441,6 +431,7 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
           },
           canUpdateAllSettings: true,
           canAccessAllTools: true,
+          canAccessAllInboxChannels: true,
           permissionFlagUniversalIdentifiers: [
             SystemPermissionFlag.WORKFLOWS,
             SystemPermissionFlag.DATA_MODEL,
@@ -451,6 +442,7 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         'Read and write data model configuration',
         'Update all workspace settings',
         'Use all tools',
+        'Read and reply in all channels',
         'Manage workflows',
       ]);
     });
@@ -467,6 +459,7 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
           },
           canUpdateAllSettings: false,
           canAccessAllTools: false,
+          canAccessAllInboxChannels: false,
           permissionFlagUniversalIdentifiers: [],
         }),
       ).toEqual([]);

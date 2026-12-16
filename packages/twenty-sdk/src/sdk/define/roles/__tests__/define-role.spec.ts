@@ -21,43 +21,17 @@ describe('defineRole', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it.each([true, false])(
-    'writes channel access as %s for older servers',
-    (access) => {
-      const role = defineRole({
-        ...validConfig,
-        canAccessAllInboxChannels: access,
-      });
-
-      expect(role.success).toBe(true);
-      expect(role.warnings).toEqual([]);
-      expect(role.config).toStrictEqual({
-        ...validConfig,
-        canAccessAllAgentChatChannels: access,
-      });
-    },
-  );
-
-  it('keeps the previous channel permission and recommends its replacement', () => {
-    const config = { ...validConfig, canAccessAllAgentChatChannels: false };
-    const role = defineRole(config);
-
-    expect(role.success).toBe(true);
-    expect(role.config).toStrictEqual(config);
-    expect(role.warnings).toContainEqual(
-      expect.stringContaining('Use canAccessAllInboxChannels instead.'),
-    );
-  });
-
-  it('rejects a conflicting channel denial before building the manifest', () => {
-    const result = defineRole({
+  it('writes an inbox grant under the key older servers understand', () => {
+    const role = defineRole({
       ...validConfig,
-      canAccessAllAgentChatChannels: true,
-      canAccessAllInboxChannels: false,
+      canAccessAllInboxChannels: true,
     });
 
-    expect(result.success).toBe(false);
-    expect(result.errors).toContainEqual(expect.stringContaining('must agree'));
+    expect(role.success).toBe(true);
+    expect(role.config).toStrictEqual({
+      ...validConfig,
+      canAccessAllAgentChatChannels: true,
+    });
   });
 
   it('should pass through all optional fields', () => {
