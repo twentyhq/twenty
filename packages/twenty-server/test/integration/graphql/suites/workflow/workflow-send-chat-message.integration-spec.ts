@@ -157,6 +157,96 @@ describe('Send chat message workflow step', () => {
     }
   }, 120000);
 
+  describe('with an assignee', () => {
+    const { JANE, JONY, SCOTT } = WORKSPACE_MEMBER_DATA_SEED_IDS;
+
+    const readThreadsTitled = (title: string) =>
+      global.testDataSource.query(
+        `SELECT id, "assigneeId" FROM "${SCHEMA}"."inboxThread" WHERE title = $1`,
+        [title],
+      );
+
+    it('assigns the conversation it opens to the member it names', async () => {
+      await setAiChatInboxEnabled(true);
+
+      const { status, stepStatus, stepResult, stepError } =
+        await runWorkflowActionStep({
+          name: 'Route new deals',
+          stepType: 'SEND_CHAT_MESSAGE',
+          input: {
+            workspaceMemberId: JANE,
+            assigneeWorkspaceMemberId: '{{trigger.reviewerId}}',
+            title: `Deal to review ${uuidv4()}`,
+            text: 'Please review the **Acme renewal**.',
+          },
+          payload: { reviewerId: JONY },
+        });
+      const threadIdResult = stepResult?.threadId;
+      const threadId = isString(threadIdResult) ? threadIdResult : undefined;
+
+      try {
+        expect({ status, stepStatus, stepError }).toEqual({
+          status: 'COMPLETED',
+          stepStatus: 'SUCCESS',
+          stepError: undefined,
+        });
+        expect(
+          await global.testDataSource.query(
+            `SELECT "workspaceMemberId", "assigneeId" FROM "${SCHEMA}"."inboxThread" WHERE id = $1`,
+            [threadId],
+          ),
+        ).toEqual([{ workspaceMemberId: JANE, assigneeId: JONY }]);
+        expect(
+          await findMyParticipant(threadId!, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+        ).toMatchObject({ isSubscribed: true, lastReadAt: null });
+      } finally {
+        if (isDefined(threadId)) {
+          await destroyInboxThread({ threadId });
+        }
+      }
+    }, 120000);
+
+    it('fails the step without opening a conversation when its assignee cannot reply', async () => {
+      await setAiChatInboxEnabled(true);
+
+      const title = `Deal to review ${uuidv4()}`;
+      const { stepStatus, stepError } = await runWorkflowActionStep({
+        name: 'Route new deals to a member without AI',
+        stepType: 'SEND_CHAT_MESSAGE',
+        input: {
+          workspaceMemberId: JANE,
+          assigneeWorkspaceMemberId: SCOTT,
+          title,
+          text: 'Please review the **Acme renewal**.',
+        },
+      });
+
+      expect(stepStatus).toBe('FAILED');
+      expect(stepError).toContain('assignee cannot reply');
+      expect(await readThreadsTitled(title)).toEqual([]);
+    }, 120000);
+
+    it('fails the step when its assignee is not a member id', async () => {
+      await setAiChatInboxEnabled(true);
+
+      const title = `Deal to review ${uuidv4()}`;
+      const { stepStatus, stepError } = await runWorkflowActionStep({
+        name: 'Route new deals to a name',
+        stepType: 'SEND_CHAT_MESSAGE',
+        input: {
+          workspaceMemberId: JANE,
+          assigneeWorkspaceMemberId: 'Jony',
+          title,
+          text: 'Please review the **Acme renewal**.',
+        },
+      });
+
+      expect(stepStatus).toBe('FAILED');
+      expect(stepError).toBe('Assignee must be a workspace member');
+      expect(await readThreadsTitled(title)).toEqual([]);
+    }, 120000);
+  });
+
   describe('with an action to approve', () => {
     let companyId: string;
 
