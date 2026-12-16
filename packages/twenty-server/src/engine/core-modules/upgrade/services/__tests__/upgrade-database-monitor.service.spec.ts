@@ -14,9 +14,7 @@ const HEALTHY_ROW = {
   maxConnections: 100,
   oldestTransactionSeconds: '1',
   walBytes: '0',
-  maxReplicaLagSeconds: null as string | null,
-  maxReplicaLagBytes: null as string | null,
-  laggingReplica: null as string | null,
+  maxReplicaLagSeconds: null,
 };
 
 const UNDER_PRESSURE_ROW = { ...HEALTHY_ROW, connections: '95' };
@@ -28,6 +26,20 @@ const WAITING_WORKSPACE = {
   index: 4,
   total: 30,
 };
+
+const OTHER_WAITING_WORKSPACE = {
+  workspaceId: '20202020-0000-4000-8000-000000000006',
+  index: 5,
+  total: 30,
+};
+
+const SAMPLE_TIMEOUT_ERROR = new QueryFailedError(
+  'SELECT',
+  [],
+  Object.assign(new Error('canceling statement due to statement timeout'), {
+    code: '57014',
+  }),
+);
 
 const trackSettlement = (promise: Promise<void>) => {
   const settlement = { isSettled: false };
@@ -139,26 +151,20 @@ describe('UpgradeDatabaseMonitorService', () => {
     nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
-    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
-
-    void monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE);
+    await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
 
     expect(Logger.prototype.log).toHaveBeenLastCalledWith(
       expect.stringMatching(
+        /\. Paused for 10s, under pressure \(connections\), 0 workspace\(s\) waiting\n/,
+      ),
+    );
+
+    void monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE);
+    void monitor.waitUntilWorkspaceCanStart(OTHER_WAITING_WORKSPACE);
+
+    expect(Logger.prototype.log).toHaveBeenCalledWith(
+      expect.stringMatching(
         /^Workspace 20202020-0000-4000-8000-000000000005 5\/30 waiting: database paused\n\[upgrade\] event=workspace.waiting /,
-      ),
-    );
-
-    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
-
-    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
-      expect.stringContaining(
-        '. Paused for 10s, under pressure (connections), 1 workspace(s) waiting, the run fails in 10m if it lasts\n',
-      ),
-    );
-    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
-      expect.stringContaining(
-        'paused=true pausedSeconds=10 waitingWorkspaces=1',
       ),
     );
 
@@ -166,28 +172,39 @@ describe('UpgradeDatabaseMonitorService', () => {
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     expect(Logger.prototype.log).toHaveBeenLastCalledWith(
-      expect.stringContaining('. Paused for 20s, recovering, 1 workspace(s)'),
+      expect.stringContaining(
+        '. Paused for 20s, recovering, 2 workspace(s) waiting, the run fails in 10m if it lasts\n',
+      ),
+    );
+    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
+      expect.stringContaining(
+        'paused=true pausedSeconds=20 waitingWorkspaces=2',
+      ),
     );
   });
 
-  it('pauses on replica lag and logs the lagging replica', async () => {
-    nextSample = async () => ({
-      ...HEALTHY_ROW,
-      maxReplicaLagSeconds: '45.25',
-      maxReplicaLagBytes: '134217728',
-      laggingReplica: 'replica-1',
-    });
+  it('keeps logging the pause when samples fail', async () => {
+    nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
-    expect(Logger.prototype.log).toHaveBeenCalledWith(
+    void monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE);
+
+    nextSample = async () => {
+      throw SAMPLE_TIMEOUT_ERROR;
+    };
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    expect(Logger.prototype.warn).toHaveBeenLastCalledWith(
       expect.stringContaining(
-        'maxReplicaLagSeconds=45.3 maxReplicaLagBytes=134217728 laggingReplica=replica-1',
+        'Paused for 10s, under pressure (sampleTimedOut), 1 workspace(s) waiting, the run fails in 10m if it lasts\n',
       ),
     );
     expect(Logger.prototype.warn).toHaveBeenLastCalledWith(
-      expect.stringContaining('event=database.paused pressure=replicaLag'),
+      expect.stringContaining(
+        'paused=true pausedSeconds=10 waitingWorkspaces=1',
+      ),
     );
   });
 
@@ -266,14 +283,7 @@ describe('UpgradeDatabaseMonitorService', () => {
     ).resolves.toBeUndefined();
 
     nextSample = async () => {
-      throw new QueryFailedError(
-        'SELECT',
-        [],
-        Object.assign(
-          new Error('canceling statement due to statement timeout'),
-          { code: '57014' },
-        ),
-      );
+      throw SAMPLE_TIMEOUT_ERROR;
     };
 
     await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);

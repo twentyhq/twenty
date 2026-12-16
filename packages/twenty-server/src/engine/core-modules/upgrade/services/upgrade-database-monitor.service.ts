@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { type WorkspaceIteratorContext } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import {
   type DatabaseSample,
@@ -18,27 +19,10 @@ const SAMPLE_STATEMENT_TIMEOUT_MS = 5_000;
 const PAUSE_AFTER_PRESSURE_SAMPLES = 2;
 const RESUME_AFTER_HEALTHY_SAMPLES = 3;
 const MAX_WAIT_MS = 10 * 60_000;
-const REPLICA_LAG_MIN_BYTES = 64 * 1024 * 1024;
 
-// Physical walsenders have no database; logical (CDC) ones do. replay_lag
-// alone grows while a replica that acks late has almost nothing to replay.
+// datname is null only for physical walsenders: a CDC consumer's replay_lag
+// follows its sync interval, not database pressure.
 const DATABASE_SAMPLE_QUERY = `
-  WITH physical_replica AS (
-    SELECT
-      replication.application_name AS name,
-      extract(epoch FROM replication.replay_lag) AS lag_seconds,
-      pg_wal_lsn_diff(pg_current_wal_lsn(), replication.replay_lsn) AS lag_bytes
-    FROM pg_stat_replication replication
-    JOIN pg_stat_activity activity ON activity.pid = replication.pid
-    WHERE activity.datname IS NULL
-  ),
-  lagging_replica AS (
-    SELECT name, lag_seconds
-    FROM physical_replica
-    WHERE lag_bytes >= ${REPLICA_LAG_MIN_BYTES}
-    ORDER BY lag_seconds DESC NULLS LAST
-    LIMIT 1
-  )
   SELECT
     count(*) FILTER (WHERE state = 'active') AS "activeSessions",
     count(*) FILTER (WHERE wait_event_type = 'Lock') AS "lockWaiters",
@@ -46,9 +30,12 @@ const DATABASE_SAMPLE_QUERY = `
     current_setting('max_connections')::int AS "maxConnections",
     coalesce(max(extract(epoch FROM now() - xact_start)), 0) AS "oldestTransactionSeconds",
     pg_current_wal_lsn() - '0/0'::pg_lsn AS "walBytes",
-    (SELECT lag_seconds FROM lagging_replica) AS "maxReplicaLagSeconds",
-    (SELECT max(lag_bytes) FROM physical_replica) AS "maxReplicaLagBytes",
-    (SELECT name FROM lagging_replica) AS "laggingReplica"
+    (
+      SELECT max(extract(epoch FROM replication.replay_lag))
+      FROM pg_stat_replication replication
+      JOIN pg_stat_activity walsender ON walsender.pid = replication.pid
+      WHERE walsender.datname IS NULL
+    ) AS "maxReplicaLagSeconds"
   FROM pg_stat_activity
   WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()
 `;
@@ -61,14 +48,6 @@ type DatabaseSampleRow = {
   oldestTransactionSeconds: string;
   walBytes: string;
   maxReplicaLagSeconds: string | null;
-  maxReplicaLagBytes: string | null;
-  laggingReplica: string | null;
-};
-
-type WaitingWorkspace = {
-  workspaceId: string;
-  index: number;
-  total: number;
 };
 
 type Pause = {
@@ -137,7 +116,10 @@ export class UpgradeDatabaseMonitorService {
     workspaceId,
     index,
     total,
-  }: WaitingWorkspace): Promise<void> {
+  }: Pick<
+    WorkspaceIteratorContext,
+    'workspaceId' | 'index' | 'total'
+  >): Promise<void> {
     const pause = this.pause;
 
     if (!isDefined(pause)) {
@@ -155,11 +137,7 @@ export class UpgradeDatabaseMonitorService {
       }),
     );
 
-    try {
-      await pause.gate;
-    } finally {
-      pause.waitingWorkspaces -= 1;
-    }
+    await pause.gate;
   }
 
   private async runSample(): Promise<void> {
@@ -187,25 +165,20 @@ export class UpgradeDatabaseMonitorService {
     try {
       const sample = await this.querySample();
       const pressureSignals = evaluateDatabasePressure(sample);
-      const databaseMessage =
-        `Database: ${sample.activeSessions} active session(s), ${sample.lockWaiters} waiting on a lock, ` +
-        `${sample.connections}/${sample.maxConnections} connections`;
 
       this.logger.log(
         formatUpgradeLog({
-          humanMessage: isDefined(this.pause)
-            ? `${databaseMessage}. ${this.describePause(this.pause, pressureSignals)}`
-            : databaseMessage,
+          humanMessage: this.withPauseDescription(
+            `Database: ${sample.activeSessions} active session(s), ${sample.lockWaiters} waiting on a lock, ` +
+              `${sample.connections}/${sample.maxConnections} connections`,
+            pressureSignals,
+          ),
           event: 'database.sample',
           logFields: {
             ...sample,
             pressure:
               pressureSignals.length > 0 ? pressureSignals.join(',') : 'none',
-            paused: isDefined(this.pause),
-            pausedSeconds: isDefined(this.pause)
-              ? this.getPausedSeconds(this.pause)
-              : null,
-            waitingWorkspaces: this.pause?.waitingWorkspaces ?? 0,
+            ...this.getPauseLogFields(),
           },
         }),
       );
@@ -218,15 +191,24 @@ export class UpgradeDatabaseMonitorService {
         isQueryCanceledError(error) ||
         errorMessage.includes(QUERY_READ_TIMEOUT_MESSAGE);
 
+      const pressureSignals = hasTimedOut ? ['sampleTimedOut'] : undefined;
+
       this.logger.warn(
         formatUpgradeLog({
-          humanMessage: `Database sample failed: ${errorMessage}`,
+          humanMessage: this.withPauseDescription(
+            `Database sample failed: ${errorMessage}`,
+            pressureSignals,
+          ),
           event: 'database.sample.failed',
-          logFields: { error: errorMessage, hasTimedOut },
+          logFields: {
+            error: errorMessage,
+            hasTimedOut,
+            ...this.getPauseLogFields(),
+          },
         }),
       );
 
-      return hasTimedOut ? ['sampleTimedOut'] : undefined;
+      return pressureSignals;
     }
   }
 
@@ -349,19 +331,42 @@ export class UpgradeDatabaseMonitorService {
     return Math.round((Date.now() - pause.startedAtMs) / 1000);
   }
 
-  private describePause(pause: Pause, pressureSignals: string[]): string {
-    const pressure =
-      pressureSignals.length > 0
+  private getPauseLogFields() {
+    return {
+      paused: isDefined(this.pause),
+      pausedSeconds: isDefined(this.pause)
+        ? this.getPausedSeconds(this.pause)
+        : null,
+      waitingWorkspaces: this.pause?.waitingWorkspaces ?? 0,
+    };
+  }
+
+  private withPauseDescription(
+    message: string,
+    pressureSignals: string[] | undefined,
+  ): string {
+    if (!isDefined(this.pause)) {
+      return message;
+    }
+
+    const pressure = !isDefined(pressureSignals)
+      ? 'pressure unknown'
+      : pressureSignals.length > 0
         ? `under pressure (${pressureSignals.join(', ')})`
         : 'recovering';
-    const description = `Paused for ${this.getPausedSeconds(pause)}s, ${pressure}, ${pause.waitingWorkspaces} workspace(s) waiting`;
+    const description =
+      `${message}. Paused for ${this.getPausedSeconds(this.pause)}s, ${pressure}, ` +
+      `${this.pause.waitingWorkspaces} workspace(s) waiting`;
 
-    if (!isDefined(pause.waitingSinceMs)) {
+    if (!isDefined(this.pause.waitingSinceMs)) {
       return description;
     }
 
-    const minutesBeforeAbort = Math.ceil(
-      (MAX_WAIT_MS - (Date.now() - pause.waitingSinceMs)) / 60_000,
+    const minutesBeforeAbort = Math.max(
+      0,
+      Math.ceil(
+        (MAX_WAIT_MS - (Date.now() - this.pause.waitingSinceMs)) / 60_000,
+      ),
     );
 
     return `${description}, the run fails in ${minutesBeforeAbort}m if it lasts`;
@@ -406,10 +411,6 @@ export class UpgradeDatabaseMonitorService {
       maxReplicaLagSeconds: isDefined(row.maxReplicaLagSeconds)
         ? Number(Number(row.maxReplicaLagSeconds).toFixed(1))
         : null,
-      maxReplicaLagBytes: isDefined(row.maxReplicaLagBytes)
-        ? Number(row.maxReplicaLagBytes)
-        : null,
-      laggingReplica: row.laggingReplica,
       sampleDurationMs,
     };
   }

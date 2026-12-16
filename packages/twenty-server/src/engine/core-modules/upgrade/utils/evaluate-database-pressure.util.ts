@@ -8,8 +8,6 @@ export type DatabaseSample = {
   oldestTransactionSeconds: number;
   walBytesPerSecond: number | null;
   maxReplicaLagSeconds: number | null;
-  maxReplicaLagBytes: number | null;
-  laggingReplica: string | null;
   sampleDurationMs: number;
 };
 
