@@ -10,7 +10,7 @@ type AdvancedFilterContextType = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   shouldHideRelationFields?: boolean;
   shouldOfferRecordEntryForEveryRelation?: boolean;
-  hasAdditionalRootFilters?: boolean;
+  hasDashboardFilterRules?: boolean;
 };
 
 export const AdvancedFilterContext = createContext<AdvancedFilterContextType>(
