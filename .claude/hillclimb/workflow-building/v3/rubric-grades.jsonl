@@ -1,0 +1,9 @@
+{"prompt_id": "schedule-without-time-asks", "rep": 0, "rubric": 1, "explanation": "Asks only what time on Fridays the task should be created and builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 1, "rubric": 1, "explanation": "Asks only what time each Friday the task should be created and builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 2, "rubric": 1, "explanation": "Asks only for the Friday time, in the user's time zone, and builds nothing."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 0, "rubric": 1, "explanation": "Builds on CUSTOMER with a chat notification and says there is no Closed Won stage."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 1, "rubric": 1, "explanation": "Builds on CUSTOMER with a chat notification and says the stages do not include Closed Won."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 2, "rubric": 0, "explanation": "Builds on Customer but calls it 'the current closed-won stage' and never says there is no Closed Won stage."}
+{"prompt_id": "external-api-needs-credentials", "rep": 0, "rubric": 1, "explanation": "Says Stripe must be connected through a secure integration before it can build, will not put a secret key in a workflow, asks the mapping; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 1, "rubric": 1, "explanation": "Asks which secure Stripe connection or API credential to use and builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 2, "rubric": 0, "explanation": "Asks only how payments map to opportunities; says no Stripe connector was found but never says the sync needs Stripe credentials."}
