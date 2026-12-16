@@ -1,16 +1,19 @@
 import { getDefaultAdvancedFilterOperand } from '@/object-record/advanced-filter/utils/getDefaultAdvancedFilterOperand';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { getDefaultSubFieldNameForCompositeFilterableFieldType } from '@/object-record/record-filter/utils/getDefaultSubFieldNameForCompositeFilterableFieldType';
-import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
+import { type PageLayoutFilterBinding } from '~/generated-metadata/graphql';
 
 const getDisconnectedSubFieldName = ({
   bindingField,
   type,
 }: {
-  bindingField: DashboardFilterBindingField;
+  bindingField: Pick<
+    PageLayoutFilterBinding,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId' | 'subFieldName'
+  >;
   type: RecordFilter['type'];
 }) => {
   if (isDefined(bindingField.relationTargetFieldMetadataId)) {
@@ -36,7 +39,10 @@ export const buildDisconnectedRecordFilter = ({
   recordFilterGroupId,
   positionInRecordFilterGroup,
 }: {
-  bindingField: DashboardFilterBindingField;
+  bindingField: Pick<
+    PageLayoutFilterBinding,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId' | 'subFieldName'
+  >;
   fieldTypeAndLabel: Pick<RecordFilter, 'type' | 'label'>;
   recordFilterGroupId: string;
   positionInRecordFilterGroup: number;
