@@ -120,7 +120,7 @@ export const useCreateOneRecord = <
         computeReferences: false,
       });
 
-      if (skipPostOptimisticEffect === false && optimisticRecordNode !== null) {
+      if (!skipPostOptimisticEffect && optimisticRecordNode !== null) {
         triggerCreateRecordsOptimisticEffect({
           cache: apolloCoreClient.cache,
           objectMetadataItem,
@@ -144,7 +144,7 @@ export const useCreateOneRecord = <
         },
         update: (cache, { data }) => {
           const record = data?.[mutationResponseField];
-          if (skipPostOptimisticEffect === false && isDefined(record)) {
+          if (!skipPostOptimisticEffect && isDefined(record)) {
             triggerCreateRecordsOptimisticEffect({
               cache,
               objectMetadataItem,

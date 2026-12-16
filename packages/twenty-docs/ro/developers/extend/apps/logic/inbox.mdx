@@ -151,6 +151,26 @@ await sendInboxMessage({
 * O conversație începută fără niciun membru nu are proprietar. Trimiterile ulterioare nu pot adăuga membri la aceasta (eșuează cu `THREAD_NOT_FOUND`), iar mențiunile sale nu notifică pe nimeni, așa că specifică membrii la prima trimitere dacă trebuie să afle despre aceasta.
 * Apelantul are nevoie de acces la canal, prin unul dintre rolurile sale sau printr-un rol care poate accesa fiecare canal; în caz contrar, apelul eșuează cu `CHAT_CHANNEL_NOT_FOUND` și nu scrie nimic.
 
+## Atribuirea unei conversații {#assigning-a-conversation}
+
+Transmiteți `assigneeWorkspaceMemberId` pentru a atribui o conversație nouă unui membru, așa cum ar face un coechipier din căsuța de primire.
+
+```ts src/logic-functions/notify-review.ts
+await sendInboxMessage({
+  inboxChannelUniversalIdentifier: FACTORY_INBOX_CHANNEL_UNIVERSAL_IDENTIFIER,
+  assigneeWorkspaceMemberId: reviewer.id,
+  threadKey: `pull-request-${pullRequest.number}`,
+  idempotencyKey: `pull-request-${pullRequest.number}-ready`,
+  title: pullRequest.title,
+  text: 'Ready for review.',
+});
+```
+
+* O trimitere atribuie conversația numai cât timp aceasta nu are niciun responsabil. După ce este atribuită cuiva, trimiterile ulterioare cu aceeași cheie lasă responsabilul neschimbat, astfel încât să nu anuleze niciodată reatribuirea făcută de un membru. Dacă un membru îi anulează atribuirea, următoarea trimitere care transmite un responsabil o atribuie din nou.
+* Responsabilul nu trebuie să fie în `workspaceMemberIds`. Conversația ajunge necitită în căsuța sa de primire și o urmărește fără a putea să se dezaboneze cât timp îi este atribuită.
+* Un responsabil care nu poate răspunde, de exemplu fără permisiunea `AI`, face ca apelul să eșueze cu `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` și nu se scrie nimic.
+* Când responsabilul marchează ca finalizată o conversație de canal în propria căsuță de primire, aceasta este marcată ca finalizată și în canal.
+
 ## Mențiuni și referințe ale înregistrărilor {#mentions-and-record-references}
 
 Căsuța poștală redă tokeni de referință în `text` ca cipuri. Scrieţi-le cu aceste ajutoare, nu de mână:

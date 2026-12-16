@@ -332,6 +332,11 @@ msgstr "עסקה נסגרה בהצלחה"
 msgid "A DNS manager error occurred."
 msgstr "אירעה שגיאה במנהל ה-DNS."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "ניתן לסנן שדה המקשר לרשומות רבות רק לפי שדה של רשומות אלה"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "שדה בשם זה כבר קיים."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "לא ניתן להעביר קישור מסנן למסנן או לווידג'ט אחר"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "מסנן יכול להשתמש בשדה רשומה קשורה רק בשדה קשר של רבים-לאחד או אחד-לרבים"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "לא ניתן להעביר מסנן לפריסת עמוד אחרת"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "מסנן אינו יכול להשוות קשר אחד-לרבים: יש לסנן במקום זאת לפי שדה של הרשומות הקשורות"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -680,7 +695,7 @@ msgid "A required field is missing."
 msgstr "שדה חובה חסר."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "שדה נדרש חסר. אנא ספק את כל הערכים הנדרשים ונסה שוב."
 
@@ -8179,7 +8194,7 @@ msgstr "קלט לא תקין לרישום היישום."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "סופק קלט לא תקין."
 
@@ -11054,11 +11069,6 @@ msgstr "עצם עם אותו מזהה אוניברסלי כבר קיים"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId נדרש ליצירת תצוגה."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId נדרש בעת יצירת תצוגה"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11124,6 +11134,11 @@ msgstr "ניתן למיין לפי שדה של רשומה רק שדה המקשר
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "רק שדה המקשר לרשומה אחת יכול להשתמש בשדה של אותה רשומה"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "ניתן לסנן רק שדה קשר לפי שדה של הרשומות המקושרות"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12765,6 +12780,11 @@ msgstr "סטטוס בקשת ההקלטה"
 msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "תקציר ההקלטה"
+
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "לא ניתן לסנן רשומות לפי שדה שהושבת"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -15581,9 +15601,15 @@ msgstr "לא ניתן לעדכן את השדה \"{field}\". אנא פנה למנ
 msgid "The field configured for this widget could not be found."
 msgstr "השדה שהוגדר עבור ווידג׳ט זה לא נמצא."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "השדה חייב להשתייך לאובייקט של התצוגה"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "השדה חייב להשתייך לאובייקט הקשור"
@@ -15623,6 +15649,11 @@ msgstr "הקובץ ריק או חורג מהגודל המרבי המותר."
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "העלאת הקובץ לא הושלמה. נא לנסות להעלות שוב."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "השדה המסונן חייב להשתייך לאובייקט התצוגה"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15911,12 +15942,14 @@ msgstr "שדה הרשומה הקשורה אינו תומך בפעולת צביר
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "שדה הרשומה הקשורה חייב להיות פעיל"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "שדה הרשומה הקשורה חייב להשתייך לאובייקט היעד של הקשר"
@@ -16875,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "פעולה זו אינה נתמכת."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "פעולה זו מתייחסת לרשומה שאינה קיימת או שלא ניתן לשנותה עקב קשרים קיימים."
 
@@ -16931,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "דומיין ציבורי זה כבר רשום."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "רישום זה כבר קיים. אנא בדוק את הנתונים שלך ונסה שוב."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "לא ניתן למחוק רשומה זו כיוון שהיא עדיין מיוחסת על ידי רשומות אחרות."
 
@@ -18953,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "שדות מנוטרים חלים רק על מפעילי אירועי מסד נתונים מסוג \"updated\" ו-\"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "אנו חווים בעיה זמנית עם מסד הנתונים שלנו. אנא נסה שוב מאוחר יותר."
 
@@ -19514,6 +19547,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "גרסת זרימת העבודה אינה מקושרת כראוי לזרימת העבודה שלה"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "גרסת זרימת העבודה אינה מקושרת כראוי, נא לנסות שוב מאוחר יותר"

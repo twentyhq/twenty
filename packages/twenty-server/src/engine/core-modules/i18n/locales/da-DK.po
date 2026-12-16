@@ -332,6 +332,11 @@ msgstr "En aftale er vundet"
 msgid "A DNS manager error occurred."
 msgstr "Der opstod en fejl i DNS-manageren."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "Et felt, der er knyttet til mange poster, kan kun filtreres efter et felt i disse poster"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "Et felt med dette navn findes allerede."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "En filterbinding kan ikke flyttes til et andet filter eller widget"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "Et filter kan kun bruge et felt fra en relateret post i et mange-til-en- eller en-til-mange-relationsfelt"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Et filter kan ikke flyttes til et andet sidelayout"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "Et filter kan ikke sammenligne en en-til-mange-relation: Filtrer i stedet efter et felt i de relaterede poster"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -680,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Et påkrævet felt mangler."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Et påkrævet felt mangler. Angiv alle påkrævede værdier, og prøv igen."
 
@@ -8179,7 +8194,7 @@ msgstr "Ugyldigt input til registrering af applikation."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Ugyldigt input angivet."
 
@@ -11054,11 +11069,6 @@ msgstr "Objekt med samme universelle identifikator eksisterer allerede"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId er påkrævet for at oprette en visning."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId er påkrævet ved oprettelse af en visning"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11124,6 +11134,11 @@ msgstr "Kun et felt, der linker til én post, kan sorteres efter et felt i den p
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Kun et felt, der linker til én post, kan bruge et felt fra den pågældende post"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "Kun et relationsfelt kan filtreres efter et felt i de relaterede poster"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12765,6 +12780,11 @@ msgstr "Status for optagelsesanmodning"
 msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "Sammendrag af optagelsen"
+
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "Poster kan ikke filtreres efter et deaktiveret felt"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -15581,9 +15601,15 @@ msgstr "Feltet \"{field}\" kan ikke opdateres. Kontakt venligst din workspace ad
 msgid "The field configured for this widget could not be found."
 msgstr "Det felt, der er konfigureret til denne widget, blev ikke fundet."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "Feltet skal tilhøre visningens objekt"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "Feltet skal tilhøre det relaterede objekt"
@@ -15623,6 +15649,11 @@ msgstr "Filen er tom eller overskrider den maksimalt tilladte størrelse."
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "Upload af filen er ikke blevet fuldført. Prøv at uploade igen."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "Det filtrerede felt skal tilhøre visningsobjektet"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15911,12 +15942,14 @@ msgstr "Feltet for den relaterede post understøtter ikke denne aggregeringshand
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "Feltet for den relaterede post skal være aktivt"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "Feltet for den relaterede post skal tilhøre relationens målobjekt"
@@ -16875,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "Denne handling understøttes ikke."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Denne handling refererer til en post, der ikke findes eller ikke kan ændres på grund af eksisterende relationer."
 
@@ -16931,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "Dette offentlige domæne er allerede registreret."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Denne optegnelse eksisterer allerede. Tjek venligst dine data og prøv igen."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Denne post kan ikke slettes, fordi den stadig refereres til af andre poster."
 
@@ -18953,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Overvågede felter gælder kun for \"updated\"- og \"upserted\"-databasehændelsesudløsere"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Vi oplever et midlertidigt problem med vores database. Prøv venligst igen senere."
 
@@ -19514,6 +19547,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "Arbejdsgangsversionen er ikke korrekt knyttet til sin arbejdsgang"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "Arbejdsgangsversionen er ikke korrekt knyttet, prøv igen senere"

@@ -6,7 +6,11 @@ import {
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-sdk/define';
 
-import { TELEGRAM_ASSISTANT_REQUEST_OBJECT_NAME_SINGULAR } from 'src/constants/telegram-assistant-request-object-name-singular';
+import {
+  TELEGRAM_ASSISTANT_FEEDBACK,
+  TELEGRAM_ASSISTANT_REQUEST_OBJECT_NAME_SINGULAR,
+  TELEGRAM_ASSISTANT_REQUEST_STATUS,
+} from 'src/constants/telegram-bot';
 import {
   TELEGRAM_ASSISTANT_REQUEST_CHAT_ID_FIELD_UNIVERSAL_IDENTIFIER,
   TELEGRAM_ASSISTANT_REQUEST_ERROR_FIELD_UNIVERSAL_IDENTIFIER,
@@ -21,8 +25,6 @@ import {
   TELEGRAM_ASSISTANT_REQUEST_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
   TELEGRAM_ASSISTANT_REQUESTS_ON_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_ASSISTANT_FEEDBACK } from 'src/logic-functions/constants/telegram-assistant-feedback';
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
 
 export default defineObject({
   universalIdentifier: TELEGRAM_ASSISTANT_REQUEST_OBJECT_UNIVERSAL_IDENTIFIER,

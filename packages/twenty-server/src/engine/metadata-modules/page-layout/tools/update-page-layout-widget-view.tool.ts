@@ -11,7 +11,7 @@ import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/t
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 import { ViewWidgetUpsertService } from 'src/engine/metadata-modules/view/services/view-widget-upsert.service';
 
-const updatePageLayoutWidgetViewSchema = z.object({
+const updatePageLayoutWidgetViewSchema = z.strictObject({
   id: z
     .uuid()
     .describe('Widget ID from list_record_page_layouts or get_dashboard.'),

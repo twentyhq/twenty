@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constants';
+import { POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/postgres-error-codes.constant';
 import { TRANSIENT_POSTGRESQL_ERROR_CODES } from 'src/engine/workspace-query-executor/constants/transient-postgres-error-codes.constant';
 import {
   CONNECTION_TERMINATED_MESSAGE,
@@ -11,7 +11,7 @@ import {
   QUERY_READ_TIMEOUT_MESSAGE,
   QUERY_READ_TIMEOUT_USER_FRIENDLY_MESSAGE,
   TRANSIENT_DATABASE_ERROR_USER_FRIENDLY_MESSAGE,
-} from 'src/engine/workspace-query-executor/constants/postgres-error-messages.constants';
+} from 'src/engine/workspace-query-executor/constants/postgres-error-messages.constant';
 import { PostgresException } from 'src/engine/workspace-query-executor/exceptions/postgres-exception';
 import {
   WorkspaceQueryExecutorException,

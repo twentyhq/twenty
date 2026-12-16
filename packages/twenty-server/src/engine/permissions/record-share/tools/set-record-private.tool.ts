@@ -14,7 +14,7 @@ import { recordSharingTargetFields } from 'src/engine/permissions/record-share/t
 import { runRecordSharingTool } from 'src/engine/permissions/record-share/tools/utils/run-record-sharing-tool.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-const setRecordPrivateInputSchema = z.object({
+const setRecordPrivateInputSchema = z.strictObject({
   ...recordSharingTargetFields,
   isPrivate: z
     .boolean()

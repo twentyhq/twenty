@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { normalizeHttpRequestHeaderValues } from 'src/engine/core-modules/tool/tools/http-tool/utils/normalize-http-request-header-values.util';
 
-export const HttpRequestInputZodSchema = z.object({
+export const HttpRequestInputZodSchema = z.strictObject({
   url: z
     .string()
     .url()

@@ -21,7 +21,7 @@ import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/servic
 
 const DEFAULT_LIST_WORKFLOWS_LIMIT = 50;
 
-const listWorkflowsSchema = z.object({
+const listWorkflowsSchema = z.strictObject({
   status: z
     .nativeEnum(WorkflowStatus)
     .optional()

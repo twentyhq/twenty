@@ -10,7 +10,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { ViewFieldService } from 'src/engine/metadata-modules/view-field/services/view-field.service';
 import { VIEW_FIELD_ACCESS_POLICY } from 'src/engine/metadata-modules/view-field/constants/view-field-access-policy.constant';
 
-const listViewFieldsInputSchema = z.object({
+const listViewFieldsInputSchema = z.strictObject({
   viewId: z
     .string()
     .uuid()

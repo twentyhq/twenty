@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { WEBHOOK_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/webhook/constants/webhook-read-access-policy.constant';
 import { WebhookService } from 'src/engine/metadata-modules/webhook/webhook.service';
 
-const listWebhooksInputSchema = z.object({});
+const listWebhooksInputSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_webhooks',

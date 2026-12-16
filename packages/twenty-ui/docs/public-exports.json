@@ -105,6 +105,7 @@
     "values": {
       "ApprovalCard": "components/feedback/ApprovalCard/ApprovalCard",
       "Callout": "components/feedback/Callout/Callout",
+      "ErrorState": "components/feedback/ErrorState/ErrorState",
       "InlineBanner": "components/feedback/InlineBanner/InlineBanner",
       "SkeletonLine": "components/feedback/SkeletonLine/SkeletonLine",
       "Toast": "components/feedback/Toast/Toast",

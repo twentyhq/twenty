@@ -13,7 +13,7 @@ import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
-const getWorkflowRunSchema = z.object({
+const getWorkflowRunSchema = z.strictObject({
   workflowRunId: z.uuid().describe('The UUID of the workflow run to inspect'),
 });
 
