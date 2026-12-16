@@ -18,7 +18,6 @@ const PAUSE_AFTER_PRESSURE_SAMPLES = 2;
 const RESUME_AFTER_HEALTHY_SAMPLES = 3;
 const MAX_WAIT_MS = 10 * 60_000;
 
-// Not filtered on current_database(): CPU, connections and WAL are shared by the whole server.
 const DATABASE_SAMPLE_QUERY = `
   SELECT
     count(*) FILTER (WHERE state = 'active') AS "activeSessions",
@@ -44,7 +43,6 @@ type DatabaseSampleRow = {
 
 type Pause = {
   startedAtMs: number;
-  // The wait limit only counts time a workspace is actually held back.
   waitingSinceMs: number | undefined;
   gate: Promise<void>;
   release: () => void;
@@ -137,8 +135,6 @@ export class UpgradeDatabaseMonitorService {
     }
   }
 
-  // Resolves to undefined when the sample failed for a reason that says
-  // nothing about load, such as a missing privilege.
   private async sampleAndLog(): Promise<string[] | undefined> {
     try {
       const sample = await this.querySample();
@@ -228,7 +224,6 @@ export class UpgradeDatabaseMonitorService {
       abort = reject;
     });
 
-    // Rejecting with nobody waiting must not crash the process.
     gate.catch(() => {});
 
     this.pause = {

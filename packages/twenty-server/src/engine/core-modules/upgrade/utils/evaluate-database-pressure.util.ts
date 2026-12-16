@@ -11,8 +11,6 @@ export type DatabaseSample = {
   sampleDurationMs: number;
 };
 
-// First guesses, to tune from cloud upgrade logs. Active sessions are left out:
-// their limit depends on the server's CPU count, which SQL cannot read.
 const CONNECTIONS_RATIO_LIMIT = 0.9;
 const LOCK_WAITERS_LIMIT = 20;
 const REPLICA_LAG_SECONDS_LIMIT = 30;
