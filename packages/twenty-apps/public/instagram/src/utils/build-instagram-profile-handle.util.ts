@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_PROFILE_BASE_URL } from 'src/constants/instagram-profile-base-url.constant';
+import { INSTAGRAM_PROFILE_BASE_URL } from 'src/constants/instagram-unipile.constant';
 import { getInstagramUsername } from 'src/utils/get-instagram-username.util';
 
 export const buildInstagramProfileHandle = (

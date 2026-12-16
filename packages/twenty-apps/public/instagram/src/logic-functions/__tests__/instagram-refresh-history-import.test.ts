@@ -12,7 +12,8 @@ vi.mock('twenty-sdk/define', () => ({
 vi.mock(
   'src/logic-functions/utils/refresh-instagram-history-import-state.util',
   () => ({
-    refreshInstagramHistoryImportState: mocks.refreshInstagramHistoryImportState,
+    refreshInstagramHistoryImportState:
+      mocks.refreshInstagramHistoryImportState,
   }),
 );
 
@@ -44,11 +45,11 @@ describe('instagramRefreshHistoryImportHandler', () => {
       status: 'IMPORTING',
     });
 
-    await expect(instagramRefreshHistoryImportHandler(PAYLOAD)).resolves.toEqual(
-      {
-        status: 'IMPORTING',
-      },
-    );
+    await expect(
+      instagramRefreshHistoryImportHandler(PAYLOAD),
+    ).resolves.toEqual({
+      status: 'IMPORTING',
+    });
     expect(
       mocks.scheduleInstagramHistoryImportRefresh,
     ).toHaveBeenCalledExactlyOnceWith({ ...PAYLOAD, tick: 3 });
@@ -61,11 +62,11 @@ describe('instagramRefreshHistoryImportHandler', () => {
   ])('stops once the run is over (%o)', async (state, status) => {
     mocks.refreshInstagramHistoryImportState.mockResolvedValue(state);
 
-    await expect(instagramRefreshHistoryImportHandler(PAYLOAD)).resolves.toEqual(
-      {
-        status,
-      },
-    );
+    await expect(
+      instagramRefreshHistoryImportHandler(PAYLOAD),
+    ).resolves.toEqual({
+      status,
+    });
     expect(mocks.scheduleInstagramHistoryImportRefresh).not.toHaveBeenCalled();
   });
 });

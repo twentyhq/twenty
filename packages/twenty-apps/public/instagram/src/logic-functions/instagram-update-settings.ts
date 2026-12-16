@@ -7,8 +7,8 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS } from 'src/constants/instagram-history-import-scheduling.constant';
-import { INSTAGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/instagram-settings-route-paths.constant';
+import { INSTAGRAM_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS } from 'src/constants/instagram-history-import.constant';
+import { INSTAGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/instagram-settings.constant';
 import { INSTAGRAM_UPDATE_SETTINGS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildInstagramSettingsView } from 'src/logic-functions/utils/build-instagram-settings-view.util';
 import { findOwnInstagramConnections } from 'src/logic-functions/utils/find-own-instagram-connections.util';

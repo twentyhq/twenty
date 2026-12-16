@@ -21,7 +21,8 @@ const { recordInstagramHistoryImportChatJobFailure } =
   await import('src/logic-functions/utils/record-instagram-history-import-chat-job-failure.util');
 
 const CHAT_KEY = 'instagram-history-import-chat:connection-id:run-1:chat-1';
-const NEXT_CHAT_KEY = 'instagram-history-import-chat:connection-id:run-1:chat-2';
+const NEXT_CHAT_KEY =
+  'instagram-history-import-chat:connection-id:run-1:chat-2';
 
 const CHAT = {
   id: 'chat-1',

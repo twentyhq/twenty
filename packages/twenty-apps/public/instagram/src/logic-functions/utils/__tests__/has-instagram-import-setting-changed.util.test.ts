@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_INSTAGRAM_SETTINGS } from 'src/constants/default-instagram-settings.constant';
+import { DEFAULT_INSTAGRAM_SETTINGS } from 'src/constants/instagram-settings.constant';
 import { hasInstagramImportSettingChanged } from 'src/logic-functions/utils/has-instagram-import-setting-changed.util';
 import { type InstagramSettings } from 'src/types/instagram-settings.type';
 

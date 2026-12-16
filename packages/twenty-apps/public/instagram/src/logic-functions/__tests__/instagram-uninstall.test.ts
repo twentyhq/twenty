@@ -16,7 +16,8 @@ vi.mock('twenty-sdk/logic-function', () => ({
 vi.mock(
   'src/logic-functions/utils/remove-instagram-connection-resources.util',
   () => ({
-    removeInstagramConnectionResources: mocks.removeInstagramConnectionResources,
+    removeInstagramConnectionResources:
+      mocks.removeInstagramConnectionResources,
   }),
 );
 

@@ -5,8 +5,10 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/instagram-attachment-max-size-bytes.constant';
-import { INSTAGRAM_IMPORTED_ATTACHMENT_TYPES } from 'src/constants/instagram-imported-attachment-types.constant';
+import {
+  INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES,
+  INSTAGRAM_IMPORTED_ATTACHMENT_TYPES,
+} from 'src/constants/instagram-attachments.constant';
 import { type InstagramMessageAttachments } from 'src/logic-functions/types/instagram-message-attachments.type';
 import { buildInstagramAttachmentFilename } from 'src/logic-functions/utils/build-instagram-attachment-filename.util';
 import { isTransientInstagramError } from 'src/logic-functions/utils/is-transient-instagram-error.util';

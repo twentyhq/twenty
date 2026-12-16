@@ -5,7 +5,7 @@ import { InlineBanner } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { INSTAGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/instagram-settings-route-paths.constant';
+import { INSTAGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/instagram-settings.constant';
 import { InstagramAccountBanners } from 'src/front-components/components/InstagramAccountBanners';
 import { InstagramAccountField } from 'src/front-components/components/InstagramAccountField';
 import { InstagramConnectionSelect } from 'src/front-components/components/InstagramConnectionSelect';

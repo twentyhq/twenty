@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { DEFAULT_INSTAGRAM_SETTINGS } from 'src/constants/default-instagram-settings.constant';
+import { DEFAULT_INSTAGRAM_SETTINGS } from 'src/constants/instagram-settings.constant';
 import { type InstagramSettings } from 'src/types/instagram-settings.type';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';

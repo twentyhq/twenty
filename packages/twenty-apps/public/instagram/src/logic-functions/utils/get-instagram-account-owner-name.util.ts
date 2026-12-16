@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-owner-name-request-timeout-milliseconds.constant';
+import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-unipile.constant';
 import { getInstagramUserName } from 'src/logic-functions/utils/get-instagram-user-name.util';
 import { toInstagramName } from 'src/logic-functions/utils/to-instagram-name.util';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';

@@ -107,7 +107,9 @@ describe('instagramWebhookResolverHandler', () => {
       }),
     );
 
-    expect(result).toMatchObject({ body: { skipped: 'Not an Instagram event' } });
+    expect(result).toMatchObject({
+      body: { skipped: 'Not an Instagram event' },
+    });
     expect(mocks.kvGet).not.toHaveBeenCalled();
   });
 

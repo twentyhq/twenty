@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { UNIPILE_CHAT_PARTICIPANTS_PAGE_SIZE } from 'src/constants/unipile-chat-participants-page-size.constant';
+import { UNIPILE_CHAT_PARTICIPANTS_PAGE_SIZE } from 'src/constants/instagram-unipile.constant';
 
 const mocks = vi.hoisted(() => ({ getParticipantsList: vi.fn() }));
 

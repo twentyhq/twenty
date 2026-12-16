@@ -6,8 +6,8 @@ import {
   type SendAppMessageResult,
 } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
-import { INSTAGRAM_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/instagram-send-message-timeout-seconds.constant';
+import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachments.constant';
+import { INSTAGRAM_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/instagram-messaging.constant';
 import { INSTAGRAM_SEND_MESSAGE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadInstagramSendAttachmentsOrThrow } from 'src/logic-functions/utils/download-instagram-send-attachments-or-throw.util';
 import { sendUnipileChatMessage } from 'src/unipile/utils/send-unipile-chat-message.util';

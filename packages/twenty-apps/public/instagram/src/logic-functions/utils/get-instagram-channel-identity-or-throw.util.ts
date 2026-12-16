@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-owner-name-request-timeout-milliseconds.constant';
+import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-unipile.constant';
 import { getInstagramAccountHandle } from 'src/logic-functions/utils/get-instagram-account-handle.util';
 import { getInstagramProfileHandle } from 'src/logic-functions/utils/get-instagram-profile-handle.util';
 import { getInstagramUserName } from 'src/logic-functions/utils/get-instagram-user-name.util';

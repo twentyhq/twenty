@@ -52,13 +52,16 @@ vi.mock('twenty-client-sdk/core', () => ({
 
 vi.mock(
   'src/logic-functions/utils/restart-instagram-history-import.util',
-  () => ({ restartInstagramHistoryImport: mocks.restartInstagramHistoryImport }),
+  () => ({
+    restartInstagramHistoryImport: mocks.restartInstagramHistoryImport,
+  }),
 );
 
 vi.mock(
   'src/logic-functions/utils/refresh-instagram-history-import-state.util',
   () => ({
-    refreshInstagramHistoryImportState: mocks.refreshInstagramHistoryImportState,
+    refreshInstagramHistoryImportState:
+      mocks.refreshInstagramHistoryImportState,
   }),
 );
 

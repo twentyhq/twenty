@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { INSTAGRAM_AVATAR_MAX_SIZE_BYTES } from 'src/constants/instagram-avatar-max-size-bytes.constant';
+import { INSTAGRAM_AVATAR_MAX_SIZE_BYTES } from 'src/constants/instagram-attachments.constant';
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),

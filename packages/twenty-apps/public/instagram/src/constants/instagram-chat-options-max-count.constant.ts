@@ -1,1 +1,0 @@
-export const INSTAGRAM_CHAT_OPTIONS_MAX_COUNT = 200;

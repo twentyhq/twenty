@@ -25,7 +25,8 @@ export const removeInstagramConnectionResources = async ({
     channels.map((channel) => deleteMessageChannel(channel.id)),
   );
 
-  const historyImport = await getInstagramHistoryImportState(connectedAccountId);
+  const historyImport =
+    await getInstagramHistoryImportState(connectedAccountId);
 
   if (isDefined(historyImport)) {
     await deleteInstagramHistoryImportData({

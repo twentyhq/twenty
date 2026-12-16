@@ -2,9 +2,11 @@ import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
-import { INSTAGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/instagram-connected-account-input-schema-property.constant';
-import { INSTAGRAM_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/instagram-send-message-timeout-seconds.constant';
+import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachments.constant';
+import {
+  INSTAGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+  INSTAGRAM_SEND_MESSAGE_TIMEOUT_SECONDS,
+} from 'src/constants/instagram-messaging.constant';
 import { INSTAGRAM_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadInstagramSendAttachmentsOrThrow } from 'src/logic-functions/utils/download-instagram-send-attachments-or-throw.util';
 import { findInstagramActionSenderOrThrow } from 'src/logic-functions/utils/find-instagram-action-sender-or-throw.util';

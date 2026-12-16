@@ -7,11 +7,13 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
-import { INSTAGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS } from 'src/constants/instagram-handle-webhook-event-timeout-seconds.constant';
+import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachments.constant';
+import {
+  INSTAGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
+  INSTAGRAM_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS,
+  INSTAGRAM_WEBHOOK_RATE_LIMIT_RETRY_LIMIT,
+} from 'src/constants/instagram-messaging.constant';
 import { INSTAGRAM_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { INSTAGRAM_MESSAGE_READ_RETRY_DELAYS_MILLISECONDS } from 'src/constants/instagram-message-read-retry.constant';
-import { INSTAGRAM_WEBHOOK_RATE_LIMIT_RETRY_LIMIT } from 'src/constants/instagram-webhook-rate-limit-retry-limit.constant';
 import { type InstagramIngestResult } from 'src/logic-functions/types/instagram-ingest-result.type';
 import { type InstagramIngestedMessage } from 'src/logic-functions/types/instagram-ingested-message.type';
 import { type InstagramWebhookEventJobPayload } from 'src/logic-functions/types/instagram-webhook-event-job-payload.type';

@@ -5,7 +5,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-max-batch-size.constant';
+import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/instagram-messaging.constant';
 import { type InstagramCounterpart } from 'src/logic-functions/types/instagram-counterpart.type';
 import { type InstagramIngestResult } from 'src/logic-functions/types/instagram-ingest-result.type';
 import { type InstagramIngestedMessage } from 'src/logic-functions/types/instagram-ingested-message.type';

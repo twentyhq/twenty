@@ -323,10 +323,12 @@ describe('instagramPlanHistoryImportHandler', () => {
       });
       mockChatPages([3]);
 
-      await expect(instagramPlanHistoryImportHandler(PAYLOAD)).resolves.toEqual({
-        status: 'PLANNED',
-        conversationCount: 3,
-      });
+      await expect(instagramPlanHistoryImportHandler(PAYLOAD)).resolves.toEqual(
+        {
+          status: 'PLANNED',
+          conversationCount: 3,
+        },
+      );
     },
   );
 

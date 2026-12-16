@@ -73,10 +73,7 @@ describe('mapUnipileMessageToIngestMessage', () => {
       mapUnipileMessageToIngestMessage({
         message: buildMessage(),
         channelHandle: CHANNEL_HANDLE,
-        counterparts: [
-          GRACE_COUNTERPART,
-          { user: sam, handle: SAM_HANDLE },
-        ],
+        counterparts: [GRACE_COUNTERPART, { user: sam, handle: SAM_HANDLE }],
       })?.participants,
     ).toEqual([
       { role: 'FROM', handle: GRACE_HANDLE, displayName: 'Grace Hopper' },

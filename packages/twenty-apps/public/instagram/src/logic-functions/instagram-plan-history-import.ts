@@ -7,12 +7,12 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachment-deadline-margin-milliseconds.constant';
-import { INSTAGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/instagram-chat-options-max-count.constant';
+import { INSTAGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/instagram-attachments.constant';
+import { INSTAGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/instagram-settings.constant';
 import {
   INSTAGRAM_IMPORT_HISTORY_TIMEOUT_SECONDS,
   INSTAGRAM_INITIAL_SYNC_POLL_DELAY_MILLISECONDS,
-} from 'src/constants/instagram-history-import-scheduling.constant';
+} from 'src/constants/instagram-history-import.constant';
 import { INSTAGRAM_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type InstagramPlanHistoryImportJobPayload } from 'src/logic-functions/types/instagram-plan-history-import-job-payload.type';
 import { failInstagramHistoryImportJob } from 'src/logic-functions/utils/fail-instagram-history-import-job.util';

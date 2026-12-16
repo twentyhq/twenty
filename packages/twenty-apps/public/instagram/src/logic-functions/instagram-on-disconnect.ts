@@ -2,8 +2,10 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { listConnections } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-provider-name.constant';
-import { INSTAGRAM_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS } from 'src/constants/instagram-unipile-account-removal-retry-delays-milliseconds.constant';
+import {
+  INSTAGRAM_PROVIDER_NAME,
+  INSTAGRAM_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS,
+} from 'src/constants/instagram-unipile.constant';
 import { INSTAGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type InstagramConnectionHookPayload } from 'src/logic-functions/types/instagram-connection-hook-payload.type';
 import { scheduleInstagramUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-instagram-unipile-account-removal.util';

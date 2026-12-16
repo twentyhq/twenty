@@ -1,6 +1,6 @@
 import { type AppConnection, listConnections } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-provider-name.constant';
+import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-unipile.constant';
 
 export const findInstagramConnectionByUnipileAccountId = async (
   unipileAccountId: string,

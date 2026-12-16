@@ -1,7 +1,7 @@
 import { defineUninstallLogicFunction } from 'twenty-sdk/define';
 import { listConnections } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-provider-name.constant';
+import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-unipile.constant';
 import { INSTAGRAM_UNINSTALL_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { removeInstagramConnectionResources } from 'src/logic-functions/utils/remove-instagram-connection-resources.util';
 

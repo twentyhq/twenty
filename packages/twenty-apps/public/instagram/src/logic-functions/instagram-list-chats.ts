@@ -3,9 +3,11 @@ import { defineLogicFunction, type RoutePayload } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_CHAT_OPTIONS_MAX_COUNT } from 'src/constants/instagram-chat-options-max-count.constant';
-import { INSTAGRAM_CHAT_OPTIONS_PAGE_SIZE } from 'src/constants/instagram-chat-options-page-size.constant';
-import { INSTAGRAM_SETTINGS_ROUTE_PATHS } from 'src/constants/instagram-settings-route-paths.constant';
+import {
+  INSTAGRAM_CHAT_OPTIONS_MAX_COUNT,
+  INSTAGRAM_CHAT_OPTIONS_PAGE_SIZE,
+  INSTAGRAM_SETTINGS_ROUTE_PATHS,
+} from 'src/constants/instagram-settings.constant';
 import { INSTAGRAM_LIST_CHATS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildInstagramChatOptions } from 'src/logic-functions/utils/build-instagram-chat-options.util';
 import { findOwnInstagramConnections } from 'src/logic-functions/utils/find-own-instagram-connections.util';
@@ -25,10 +27,12 @@ export const instagramListChatsHandler = async (
   routePayload: Pick<RoutePayload<Record<string, unknown>>, 'body'>,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<InstagramChatOptionsPage> => {
-  const { requestedConnection: connection } = await findOwnInstagramConnections({
-    context,
-    requestBody: routePayload.body,
-  });
+  const { requestedConnection: connection } = await findOwnInstagramConnections(
+    {
+      context,
+      requestBody: routePayload.body,
+    },
+  );
   const unipileAccountId = connection?.externalAccountId;
 
   if (!isDefined(connection) || !isNonEmptyString(unipileAccountId)) {

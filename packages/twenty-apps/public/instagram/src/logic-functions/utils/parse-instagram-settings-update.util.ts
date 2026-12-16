@@ -1,13 +1,10 @@
-import {
-  isArray,
-  isNonEmptyString,
-  isObject,
-  isString,
-} from '@sniptt/guards';
+import { isArray, isNonEmptyString, isObject, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_SELECTED_CHAT_NAME_MAX_LENGTH } from 'src/constants/instagram-selected-chat-name-max-length.constant';
-import { INSTAGRAM_SELECTED_CHATS_MAX_COUNT } from 'src/constants/instagram-selected-chats-max-count.constant';
+import {
+  INSTAGRAM_SELECTED_CHAT_NAME_MAX_LENGTH,
+  INSTAGRAM_SELECTED_CHATS_MAX_COUNT,
+} from 'src/constants/instagram-settings.constant';
 import { type InstagramContactAutoCreationPolicy } from 'src/types/instagram-contact-auto-creation-policy.type';
 import { type InstagramImportPolicy } from 'src/types/instagram-import-policy.type';
 import { type InstagramSelectedChat } from 'src/types/instagram-selected-chat.type';

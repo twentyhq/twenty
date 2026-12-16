@@ -2,9 +2,11 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 
-import { INSTAGRAM_AVATAR_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-avatar-request-timeout-milliseconds.constant';
-import { INSTAGRAM_AVATAR_MAX_SIZE_BYTES } from 'src/constants/instagram-avatar-max-size-bytes.constant';
-import { PERSON_AVATAR_FILE_FIELD_UNIVERSAL_IDENTIFIER } from 'src/constants/person-avatar-file-field-universal-identifier.constant';
+import {
+  INSTAGRAM_AVATAR_REQUEST_TIMEOUT_MILLISECONDS,
+  INSTAGRAM_AVATAR_MAX_SIZE_BYTES,
+} from 'src/constants/instagram-attachments.constant';
+import { PERSON_AVATAR_FILE_FIELD_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { readStreamWithinSizeLimitOrThrow } from 'src/utils/read-stream-within-size-limit.util';
 
 type PersonAvatarRecord = {

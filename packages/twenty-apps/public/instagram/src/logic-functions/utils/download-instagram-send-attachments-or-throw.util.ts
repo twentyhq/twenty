@@ -1,7 +1,9 @@
 import { type SendAppMessageAttachment } from 'twenty-sdk/logic-function';
 
-import { INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/instagram-attachment-max-size-bytes.constant';
-import { INSTAGRAM_SEND_MESSAGE_ATTACHMENTS_MAX_TOTAL_SIZE_BYTES } from 'src/constants/instagram-send-message-attachments-max-total-size-bytes.constant';
+import {
+  INSTAGRAM_ATTACHMENT_MAX_SIZE_BYTES,
+  INSTAGRAM_SEND_MESSAGE_ATTACHMENTS_MAX_TOTAL_SIZE_BYTES,
+} from 'src/constants/instagram-attachments.constant';
 import { downloadSendMessageAttachmentOrThrow } from 'src/logic-functions/utils/download-send-message-attachment.util';
 import { type UnipileOutgoingAttachment } from 'src/unipile/types/unipile-outgoing-attachment.type';
 

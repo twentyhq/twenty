@@ -10,8 +10,10 @@ import { IconMessage, IconUser, IconUsers } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { INSTAGRAM_CHAT_OPTIONS_PAGE_SIZE } from 'src/constants/instagram-chat-options-page-size.constant';
-import { INSTAGRAM_SELECTED_CHATS_MAX_COUNT } from 'src/constants/instagram-selected-chats-max-count.constant';
+import {
+  INSTAGRAM_CHAT_OPTIONS_PAGE_SIZE,
+  INSTAGRAM_SELECTED_CHATS_MAX_COUNT,
+} from 'src/constants/instagram-settings.constant';
 import { InstagramChatPickerSkeleton } from 'src/front-components/components/InstagramChatPickerSkeleton';
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
 import { fetchInstagramChatOptions } from 'src/front-components/utils/fetch-instagram-chat-options.util';

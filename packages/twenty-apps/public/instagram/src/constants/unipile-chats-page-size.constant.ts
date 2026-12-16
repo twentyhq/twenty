@@ -1,1 +1,0 @@
-export const UNIPILE_CHATS_PAGE_SIZE = 100;

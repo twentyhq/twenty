@@ -1,6 +1,6 @@
 import { defineConnectionProvider } from 'twenty-sdk/define';
 
-import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-provider-name.constant';
+import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-unipile.constant';
 import {
   INSTAGRAM_AUTHORIZE_UNIVERSAL_IDENTIFIER,
   INSTAGRAM_CALLBACK_UNIVERSAL_IDENTIFIER,

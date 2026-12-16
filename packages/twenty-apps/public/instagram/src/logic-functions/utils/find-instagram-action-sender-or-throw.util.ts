@@ -6,7 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-provider-name.constant';
+import { INSTAGRAM_PROVIDER_NAME } from 'src/constants/instagram-unipile.constant';
 
 export const findInstagramActionSenderOrThrow = async ({
   connectedAccountId,

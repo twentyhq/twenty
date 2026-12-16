@@ -1,7 +1,7 @@
 import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { DEFAULT_INSTAGRAM_SETTINGS } from 'src/constants/default-instagram-settings.constant';
+import { DEFAULT_INSTAGRAM_SETTINGS } from 'src/constants/instagram-settings.constant';
 import { getInstagramConnectionKvKey } from 'src/logic-functions/utils/get-instagram-connection-kv-key.util';
 import { type InstagramSettings } from 'src/types/instagram-settings.type';
 
