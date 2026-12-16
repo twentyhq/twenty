@@ -32,7 +32,6 @@ const buildAttachmentMaskedValues = () => ({
   name: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
   fullPath: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
   file: [],
-  // Holds the indexed words of the file name
   searchVector: null,
 });
 

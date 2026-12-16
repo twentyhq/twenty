@@ -25,7 +25,6 @@ import { type CalendarChannelEventAssociationWorkspaceEntity } from 'src/modules
 const CALENDAR_EVENT_MASKED_VALUES = {
   title: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
   description: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
-  // Holds the indexed words of the event
   searchVector: null,
 };
 
