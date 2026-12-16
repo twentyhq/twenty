@@ -204,7 +204,7 @@ export function useCachedMetadata(
           return;
         }
 
-        await config.cacheSetter(cacheKey, responseBody);
+        void config.cacheSetter(cacheKey, responseBody);
       }
     },
   };
