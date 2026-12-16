@@ -107,11 +107,13 @@ export class WorkspaceIteratorService {
     );
     const untouchedWorkspaceIds: string[] = [];
     let hasUnexpectedError = false;
+    const shouldStop = () =>
+      hasUnexpectedError || this.commandShutdownService.isShutdownRequested();
 
     const settledTasks = await Promise.allSettled(
       workspaceIdsToProcess.map((workspaceId, index) =>
         runWithConcurrencyLimit(async () => {
-          if (!hasUnexpectedError) {
+          if (!shouldStop()) {
             try {
               await options.waitUntilWorkspaceCanStart?.();
             } catch (error) {
@@ -120,10 +122,7 @@ export class WorkspaceIteratorService {
             }
           }
 
-          if (
-            hasUnexpectedError ||
-            this.commandShutdownService.isShutdownRequested()
-          ) {
+          if (shouldStop()) {
             untouchedWorkspaceIds.push(workspaceId);
 
             return;
