@@ -1,11 +1,11 @@
 ---
 title: App quality checklist
+sidebarTitle: 06 · App quality checklist
 description: Check a Twenty app before sharing it and record what you verified, including any gaps.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-This is the last of the [four stages](/developers/extend/apps/guides/overview).
 After the [on-screen review](/developers/extend/apps/guides/review), run these checks
 before sharing a private app or submitting it for
 [marketplace review](/developers/extend/apps/operations/marketplace-review).
@@ -31,19 +31,19 @@ Fix failures and verify outstanding checks before submitting.
 
 - [ ] **Setup.** Follow the published instructions from a clean install. Required configuration is clear and the first real task succeeds without editing source files.
 - [ ] **Result.** Verify the expected records or external effects before and after the task. Unrelated records and user edits remain intact.
-- [ ] **Native experience.** The app reuses [existing objects and surfaces](/developers/extend/apps/guides/designing-your-app) where they fit. Every entry point works. Remove unused starter pages, sample data and placeholder actions.
+- [ ] **Native experience.** The app reuses [existing objects and surfaces](/developers/extend/apps/guides/user-interface#reuse-what-exists) where they fit. Every entry point works. Remove unused starter pages, sample data and placeholder actions.
 - [ ] **Permissions.** Match each [role grant](/developers/extend/apps/config/roles) to a feature. Try a restricted member. The app respects their access for user actions and handles denial without switching to broader permissions.
 - [ ] **Compatibility.** [Build the app](/developers/extend/apps/operations/cli) and check it on the oldest Twenty version you support. Document the required version and any external dependencies.
 
 ## User interface
 
-Apply these checks to each [custom interface](/developers/extend/apps/guides/user-interface).
+Apply these checks to each [custom interface](/developers/extend/apps/guides/design-patterns).
 A background-only app can mark this section N/A.
 
-- [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#controls) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
-- [ ] **Choices.** The screens match the [agreed scope and layout](/developers/extend/apps/guides/user-interface#settle-three-choices-for-each-piece).
+- [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/layout/front-components#using-twenty-ui-components) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
+- [ ] **Choices.** The screens match the [agreed scope and layout](/developers/extend/apps/guides/user-interface#define-the-first-version).
 - [ ] **Overrides.** Check every Twenty UI control for changes to default styles, structure or behavior, including changes made by wrappers. Prefer supported props and variants. Remove unnecessary overrides. An override can pass if you explain why it's needed and verify that it preserves usability, accessibility and visual consistency.
-- [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#page-structure) appears once, fields stay aligned and actions remain reachable.
+- [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#standalone-pages) appears once, fields stay aligned and actions remain reachable.
 - [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
 - [ ] **States.** Try an empty result, slow response and failed save. Users can distinguish each state and [retry a failed save](/developers/extend/apps/guides/design-patterns#errors-and-recovery) without retyping. Repeated clicks while saving cause no duplicate action.
 - [ ] **Autosave.** Edit a field again during a slow save. Check that the [save confirmation](/developers/extend/apps/guides/design-patterns#saving-and-feedback) appears only after the latest edit is saved, then disappears. Reload and verify that the latest value persists.

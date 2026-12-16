@@ -1,5 +1,6 @@
 ---
 title: Logic and performance
+sidebarTitle: 04 · Logic and performance
 description: Decide what can finish inline, what to batch, and when to queue work that can resume after a failure.
 ---
 
@@ -10,6 +11,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Start with what the caller needs to do next. A form that previews a price needs
 the result before the user can continue. A command that imports a mailbox can
 return as soon as the first page is queued.
+
+Use a [workflow](/developers/extend/apps/logic/workflows) for steps the team
+needs to inspect. When a record change should start the work automatically,
+choose one trigger. Registering both a workflow and a record event handler
+for the same change can run the operation twice.
 
 Batch work before splitting it into jobs. If one bulk mutation can update 100
 records, queuing 100 separate writes adds 100 function runs and still costs
@@ -27,15 +33,19 @@ records, queuing 100 separate writes adds 100 function runs and still costs
 
 ## Track a bulk action
 
-When a user [selects companies to enrich](/developers/extend/apps/guides/user-interface#bulk-actions),
-send the selection to one authenticated route. Validate it and
+For **Enrich companies**, limit the [command](/developers/extend/apps/guides/design-patterns#commands)
+to Company selections. Read [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all)
+to include **Select all** and exclude unchecked rows. Stop if the filter is
+`null`. Treating a missing selection as an empty filter can affect every company.
+
+Send the selection to one authenticated route. Validate it and
 [page through the matching companies](/developers/extend/apps/logic/background-jobs#fan-out-per-record)
 under the caller's permissions. Return a run ID once the queue accepts the work.
 
 For a single job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs).
 For a run with many jobs, keep an outcome per `(runId, companyId)` so a retry
 updates the same entry. If users need to review failures later, store these
-as [related records](/developers/extend/apps/guides/designing-your-app#check-what-already-exists)
+as [related records](/developers/extend/apps/guides/user-interface#define-the-data-model)
 and offer a view filtered to failed entries.
 
 Show completion only when pagination has finished and every item has a known
@@ -43,6 +53,57 @@ outcome. Use [`onJobFailure`](/developers/extend/apps/logic/background-jobs#reac
 to record terminal failures. Delivery is best effort, so reconcile stuck items
 with job statuses and saved results. A missing job can have expired. Keep its
 outcome unknown until you can verify it.
+
+<Accordion title="Example · Show the status of an enrichment run">
+
+Disable the submit button while the request is pending. Show **Queued**
+when the server accepts the work. Keep the result available after the
+panel closes. Pass the state of the whole run to this component.
+
+```tsx
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { Status } from 'twenty-ui/primitives/data-display';
+
+type EnrichmentResultProps = {
+  state: 'queued' | 'running' | 'completed' | 'failed';
+  onReview: () => void;
+};
+
+export const EnrichmentResult = ({ state, onReview }: EnrichmentResultProps) => {
+  const { t } = useTranslate();
+
+  if (state === 'failed') {
+    return (
+      <Callout
+        role="alert"
+        status="error"
+        title={t('Enrichment stopped')}
+        description={t('Review the affected companies before retrying.')}
+        action={
+          <Callout.Action onClick={onReview}>
+            {t('Review companies')}
+          </Callout.Action>
+        }
+      />
+    );
+  }
+
+  return (
+    <div role="status">
+      {state === 'completed' ? (
+        <Status color="green">{t('Enrichment complete')}</Status>
+      ) : (
+        <Status color="blue" loading={state === 'running'}>
+          {state === 'queued' ? t('Queued') : t('Enriching companies')}
+        </Status>
+      )}
+    </div>
+  );
+};
+```
+
+</Accordion>
 
 ## Queue enrichment after a bulk edit
 
@@ -114,5 +175,7 @@ with the completed updates. Change an unrelated field and check that no
 lookup runs. Simulate a `429` and a failure after a write. Verify that retries
 stop at the configured limit and replaying the work leaves one result per
 company. Record the evidence in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
+
+Next, [review the result in Twenty](/developers/extend/apps/guides/review).
 
 <PageBanner illustration="card-page-logic-functions" />

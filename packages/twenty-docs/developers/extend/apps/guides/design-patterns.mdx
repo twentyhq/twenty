@@ -1,63 +1,198 @@
 ---
-title: Design patterns
-description: Arrange a page, guide users through a form and show which changes have been saved.
+title: Design the experience
+sidebarTitle: 03 · Design the experience
+description: Arrange each surface around the task, from the first click to confirmation or recovery.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Once you’ve [chosen where the task belongs](/developers/extend/apps/guides/user-interface#choose-where-each-task-belongs),
-keep the action and its result visible together. On an import page, place
-the preview next to the column mapping controls so users can check each change.
+Once you've [chosen a surface](/developers/extend/apps/guides/user-interface#choose-the-right-surface),
+open it in Twenty. Check which title, tabs and actions the host already
+shows. Keep the information people need to make a decision visible while
+they act.
 
-## Page structure
+## Navigation
 
-- **Title.** Check the page header in Twenty. If it already says **Notifications**, start with the first field or a section such as **Email alerts**.
-- **Width.** Choose a [standalone page width](/developers/extend/apps/layout/page-layouts#standalone-pages) that fits all tabs. Use `NARROW` for a short form, `WIDE` for a table beside a preview and `FULL` for a map that needs the entire canvas.
-- **Spacing.** On `WIDE` and `NARROW` pages, aim for 24 px ([`theme.spacing[6]`](/ui/theming)) between the header or tabs and the first section. Add top padding to the page container only if that space is missing. Twenty already provides side padding. Keep `FULL` canvases edge to edge.
+### Sidebar
 
-## Navigation and tabs
+Give a recurring destination a [sidebar item](/developers/extend/apps/layout/navigation-menu-items#key-points).
+Name it after the work people recognize. If the destination is only useful
+while reading a record, put it on that record.
+
+- Use `VIEW` when **Companies to enrich** must always open the same filtered list.
+- Use `OBJECT` for **Companies** when returning to the last view is useful.
+- Use `PAGE_LAYOUT` for a standalone page. Remove the starter's Welcome entry, page and component if they serve no task.
+
+### Commands
+
+Use a [command](/developers/extend/apps/layout/command-menu-items) for
+an action on the current record or selection. Name the action with a verb,
+such as **Enrich companies**. Restrict availability to valid selections
+and pin only actions people use frequently.
+
+Run a [headless command](/developers/extend/apps/layout/command-menu-items#headless-commands)
+when the selection supplies all the input. For a destructive action, ask
+for [confirmation](/developers/extend/apps/layout/front-components#host-communication-api)
+before changing records. For options, open a [side panel](#side-panels).
+
+## Page layouts
+
+### Record index and views
+
+Choose the columns people compare before opening a record. Put the
+identifier and the value that drives the next action together. If users
+reapply the same filters or grouping on every visit, give them a
+[saved view](/developers/extend/apps/layout/views).
+
+### Record pages
+
+Keep short details in the pinned first tab. Give a table of related records
+[its own tab](/developers/extend/apps/layout/page-layouts#field-widgets)
+when several columns need to stay visible. [Filter the table by the open
+record](/developers/extend/apps/layout/views#filter-by-the-current-record)
+and switch between two records to check that the rows change.
+
+### Dashboards
+
+Start with the comparison users need to make. Put related metrics next
+to each other in a [grid](/developers/extend/apps/layout/page-layouts#key-points).
+Label the time period and units so users can tell whether the numbers
+are comparable. If the next step is to inspect individual records, give
+users a way to reach the underlying list.
+
+### Standalone pages
+
+Reserve a standalone page for a task that needs its own destination.
+Choose [one width for all tabs](/developers/extend/apps/layout/page-layouts#standalone-pages).
+Check the tab with the widest content before deciding.
+
+| Content | Recommended width |
+| --- | --- |
+| Guides, documents or short forms that need a dedicated page | `NARROW` keeps lines and fields in a centered column. |
+| Comparing several columns or working beside a preview | `WIDE` leaves room for both while keeping side margins. |
+| A map or visual editor that needs the whole canvas | `FULL` lets the canvas reach the edges. |
+
+If Twenty already shows the page title, start with the first section.
+For a page people read from top to bottom, try a single column before
+splitting the content into cards.
+
+## Page composition
+
+A [page layout](/developers/extend/apps/layout/page-layouts) contains tabs.
+Each tab holds one or more widgets. To add a single chart to an existing
+tab, add a widget there and keep the rest of the layout.
+
+### Tabs
 
 Use [page tabs](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility)
-for sections users visit independently, such as **New import** and **History**.
+for sections people visit independently, such as **New import** and **History**.
+Keep a preview beside the controls that change it so users can compare
+the result without switching tabs.
 
-Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when the rest of
-the page stays in place. For example, switch between **Pending** and
-**Completed**. If a count helps users choose, pass it to the `badge` prop on `Tabs.Tab`.
+Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when only that
+widget changes, for example to switch between pending and completed items.
 
-## Forms and inputs
+### Widgets
 
-Group [controls](/developers/extend/apps/guides/user-interface#controls)
-that users edit together. Use a spacing token for the gap between fields
-and the input's `size` option for its height.
+- For a field or relation on the open record, use a [field widget](/developers/extend/apps/layout/page-layouts#field-widgets).
+- For a saved list, use a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). Give it a separate view if its filters must differ from the sidebar list.
+- For an interaction built-in widgets cannot provide, embed a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page).
 
-- **Country selection.** Use the built-in label on [CountrySelect](/ui/components/input/country-select#usage). Match `value` to the stored identifier, such as `FR` for a two-letter ISO code. Handle `null` when users clear the selection.
-- **Related fields.** Group **Website** and **Documentation URL** under **Links**. Use a [TextInput](/ui/components/input/text-input) with `type="url"` for each. Give each one its own `label` and show an example address in `description`. Share validation if both accept the same addresses.
-- **Image upload.** The [ImageInput preview and upload button](/ui/components/input/image-input#selection-and-preview) both open the file picker. Keep the wrapper non-interactive so the picker opens only once.
+On a standalone page, a single widget can fill the tab without a frame
+or title. Adding another can turn both into cards. Check the result in
+Twenty before separating sections that people use together.
 
-## Loading and empty states
+### Layout and spacing
 
-While a request is pending, use a [Skeleton](/ui/primitives/feedback/skeleton)
-if you know the shape of the content. Wait for a successful response before
-showing an empty state. If filters hide all results, offer **Clear filters**.
+Stack widgets in reading order on a record or standalone page. Use a grid
+on a dashboard when people compare widgets side by side.
 
-## Saving and feedback
+On `NARROW` and `WIDE` standalone pages, aim for **24 px**
+([`theme.spacing[6]`](/ui/theming)) between the header or tabs and the
+first section. Measure the total gap before adding padding. Twenty already
+supplies the side margins. Keep `FULL` canvases edge to edge.
 
-On a form that saves automatically, reserve space for a status message near
-the fields so they stay in place. Leave it empty until the first edit.
+## Side panels
+
+Open a [side panel](/developers/extend/apps/layout/front-components#basic-example)
+when someone needs to enter a value or choose options while keeping
+the current record or list in view. Show what the action applies to,
+especially for a selection of several records. After submission, make
+the result easy to find from the original screen.
+
+## Settings
+
+Put persistent choices in Settings. A choice that applies only to the
+current action belongs with that action.
+
+Use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables)
+for a single default. Add a [settings tab](/developers/extend/apps/layout/front-components#settings-menu-items)
+for a multi-step setup or connection manager. Choose the
+[scope](/developers/extend/apps/layout/front-components#workspace-and-user-scope)
+for the whole workspace or for one member. For a personal setting,
+check that the workspace has **App preferences** and the member can open it.
+
+## Common patterns
+
+### Forms
+
+Before building a form, check whether editing an existing field covers
+the task. Use [Settings](#settings) for configuration and a [side panel](#side-panels)
+for an action launched from a record or list. Reserve a standalone form
+for a task that needs dedicated space, such as mapping columns alongside
+an import preview.
+
+Group fields that people edit together. If a website and documentation
+address are both editable, give each a label under **Links**. When the
+task is to visit a site, show a clickable link.
+
+For an example with a picker and submit action, see
+[Building the UI](/developers/extend/apps/tutorials/document-generator/building-the-ui).
+
+Check the [components](/ui/components/overview) in the installed version
+of Twenty UI before combining [primitives](/ui/primitives/overview).
+For field labels, clearing a selection and picking a file, see
+[TextInput](/ui/components/input/text-input), [CountrySelect](/ui/components/input/country-select)
+and [ImageInput](/ui/components/input/image-input#selection-and-preview).
+Follow the [host runtime guidance](/developers/extend/apps/layout/front-components#using-twenty-ui-components)
+for imports and the [translation guide](/developers/extend/apps/operations/translations#marking-front-component-strings)
+for user-facing text. Use [theme tokens](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+for spacing and colors.
+
+### Loading and empty states
+
+While data loads, use a [Skeleton](/ui/primitives/feedback/skeleton)
+when you know the shape of the result. Wait for a successful response
+before showing an empty state. If filters hide all results, offer
+**Clear filters**. If a request failed, offer a retry.
+
+### Saving and feedback
+
+For autosave, reserve space near the fields so the form stays in place.
 
 1. Show **Saving…** if the save takes time.
-2. Show **Saved** briefly once the values on screen have been stored.
+2. Show **Saved** briefly only after the latest values on screen have been stored.
 3. Clear **Saved** as soon as the user edits a field again.
 
-If a user edits **Website** again while a save is pending, the first
-response confirms only the earlier URL. Wait for the latest URL to save.
+If someone changes a URL twice during a slow save, the first response
+only confirms the earlier URL. Wait for the second save before showing
+success. For [queued work](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action),
+distinguish acceptance from completion.
 
-## Errors and recovery
+### Errors and recovery
 
-- **Invalid value.** Keep the value the user typed and show one message under the field, such as “Enter a valid website address.” Pass it to the [`error` prop on TextInput](/ui/components/input/text-input#errors). For controls without an `error` prop, use [Field.Error](/ui/primitives/input/field). Wait for a valid value before saving it.
-- **Failed request.** Keep the edits and offer a way to retry. For example, show a [Callout](/ui/components/feedback/callout) near the form with a **Retry** action.
+- **Invalid value.** Keep the typed value, explain the correction [under the field](/ui/components/input/text-input#errors) and wait for a valid value before saving.
+- **Failed request.** Keep edits in place. Offer **Retry** near the form, for example in a [Callout](/ui/components/feedback/callout).
 
-Use the [app quality checklist](/developers/extend/apps/guides/checklist#user-interface)
-to test these interactions inside Twenty.
+## Checklist
+
+- [ ] Users can reach the task from the place where they need it.
+- [ ] The page title appears once. The widest tab keeps the essential fields and actions visible.
+- [ ] Changing the open record updates its related rows.
+- [ ] The user can distinguish a pending request, an empty result and an error.
+- [ ] A failed save preserves edits. A successful save confirms the latest values.
+
+Next, [choose how to run the work](/developers/extend/apps/guides/logic-and-performance)
+or [review the screen](/developers/extend/apps/guides/review) if the feature uses built-in behavior.
 
 <PageBanner illustration="section-apps-layout" />

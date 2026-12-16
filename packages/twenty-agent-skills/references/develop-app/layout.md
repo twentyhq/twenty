@@ -1,6 +1,6 @@
 # Layout
 
-Before deciding where a user task belongs, read [Choose where each task belongs](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-where-each-task-belongs).
+Before deciding where a user task belongs, read [Choose the right surface](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-the-right-surface).
 
 Use this reference for Twenty app views, navigation, page layouts, page layout tabs, front component registration, and settings menu items. Use `standalone-pages.md` when a page layout is meant to host a full-page custom UI.
 

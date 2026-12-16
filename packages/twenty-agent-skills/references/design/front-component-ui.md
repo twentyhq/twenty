@@ -6,13 +6,13 @@ Use this reference for a Twenty app's front component UI. For a new app, start w
 
 ## Start with the task
 
-Read [Choose where each task belongs](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-where-each-task-belongs) before choosing where to put a task. Identify the user, their entry point and what they can read or change. If a command, view or built-in widget covers the task, stop there.
+Read [Choose the right surface](https://docs.twenty.com/developers/extend/apps/guides/user-interface#choose-the-right-surface) before choosing where to put a task. Identify the user, their entry point and what they can read or change. If a command, view or built-in widget covers the task, stop there.
 
-For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For a standalone form, check the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#page-structure) separately from the side padding.
+For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For [standalone pages](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#standalone-pages), check the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#layout-and-spacing) separately from the side padding.
 
 ## Twenty UI Defaults
 
-Use [Controls](https://docs.twenty.com/developers/extend/apps/guides/user-interface#controls) to find the right input and its component reference. Read the relevant sections of [Design patterns](https://docs.twenty.com/developers/extend/apps/guides/design-patterns) for layout, loading, saving and recovery.
+Use [Design the experience](https://docs.twenty.com/developers/extend/apps/guides/design-patterns) for the chosen surface, including [tabs and widgets](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#page-composition), [forms](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#forms) and recovery. Check the UI Library for each control’s usage and behavior.
 
 - Check the [public exports](https://docs.twenty.com/ui/getting-started) in the app's installed version. Look for a complete [component](https://docs.twenty.com/ui/components/overview) first. If you need to compose a control, [check the primitives](https://docs.twenty.com/ui/primitives/overview). Prefer Twenty UI primitives over custom equivalents. Reuse the same control for the same behavior.
 - Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.

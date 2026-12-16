@@ -1,49 +1,40 @@
 ---
 title: Building great apps
-description: Go from a business need to a reviewed app in four stages, one piece at a time.
+sidebarTitle: Overview
+description: Start with one task, choose what to reuse in Twenty and check the result with the people who will use it.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Start with a task someone needs to complete. Decide which parts Twenty
-already handles and what your app needs to add. Follow these four stages
-whether you build the app yourself or work with a coding agent.
+**Building a new app?** [Walk through a real task](/developers/extend/apps/guides/designing-your-app#start-a-new-app) with the person who does it.
 
-| Stage | Question | Guide |
-| --- | --- | --- |
-| 1. Capture | What do users need, what exists already, and what will you build first? | [Capture the need](/developers/extend/apps/guides/designing-your-app) |
-| 2. Build | How do you build each piece so it fits the app and Twenty? | [Build the app](/developers/extend/apps/guides/user-interface), [Design patterns](/developers/extend/apps/guides/design-patterns), [Logic and performance](/developers/extend/apps/guides/logic-and-performance) |
-| 3. Review | Can users finish the task in Twenty? | [Review on screen](/developers/extend/apps/guides/review) |
-| 4. Check | Is the app ready to share or publish? | [App quality checklist](/developers/extend/apps/guides/checklist) |
+**Improving an app?** [Try the current version](/developers/extend/apps/guides/designing-your-app#improve-an-existing-app) and find where people get stuck.
 
-## Check in guests at a workshop
+## From request to release
 
-An events team uses a spreadsheet for registrations. At the door, the
-organizers need to see who signed up for this workshop and who has arrived.
+| Step | Decision |
+| --- | --- |
+| 01 · [Understand the need](/developers/extend/apps/guides/designing-your-app) | Who needs to do what, and how will you know it worked? |
+| 02 · [Define the product](/developers/extend/apps/guides/user-interface) | What can you reuse? What will you add first? |
+| 03 · [Design the experience](/developers/extend/apps/guides/design-patterns) | Where will users start, act and see the result? |
+| 04 · [Logic and performance](/developers/extend/apps/guides/logic-and-performance) | What can wait? What needs to finish now? |
+| 05 · [Review on screen](/developers/extend/apps/guides/review) | Can each role complete its task in Twenty? |
+| 06 · [App quality checklist](/developers/extend/apps/guides/checklist) | What still needs testing before release? |
 
-1. **Capture the need and scope.** Reuse People and add events and
-   registrations. The first version covers check-in. Invitations can wait.
-2. **Build the guest list.** Add a Guests tab to each event page. Embed a
-   [view filtered by the current event](/developers/extend/apps/layout/views#filter-by-the-current-record).
-   Give the table enough room to show names, registration status and arrival times.
-3. **Review on screen.** Create two workshops with different guests. If four
-   people registered for the first and five for the second, the Guests tab in the first workshop
-   should show exactly four names. Check that you can record an arrival.
-4. **Run the checklist.** Test the guest list with an organizer's permissions.
-   This version uses native views, so you can skip checks specific to custom UI.
+Repeat steps 3–5 for each part of the app. A background sync can skip the
+screen design step. Check its effect on the records users see.
 
-## When the idea changes
+## Example · Workshop check-in
 
-Compare each request with the original task. Sorting guests by status
-still helps with check-in. Sending invitations is a separate task you
-can plan for a later release.
+[Follow a team from a registration spreadsheet to a working guest list](/developers/extend/apps/guides/workshop-check-in).
+See why the team adds a tab to an event, then test whether guests from
+another event appear there.
 
 ## Work with a coding agent
 
-Describe the task in your own words. Ask the agent to clarify the need,
-identify what it can reuse and wait for you to approve the scope. Where
-layouts differ, ask to see both options before choosing one.
-
-Start by [capturing the need](/developers/extend/apps/guides/designing-your-app).
+Give the agent the task, the available data and a way to check the result.
+Ask it to identify what it can reuse and what it still needs to know.
+Agree on the first version before it writes code. For each change, ask
+which records it checked and what remains unverified.
 
 <PageBanner illustration="dev-apps" />

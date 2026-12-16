@@ -1,119 +1,60 @@
 ---
-title: Capture the need
-description: Describe the problem, check what already exists, split the work and get the plan approved before you build.
+title: Understand the need
+sidebarTitle: 01 · Understand the need
+description: Identify who does the work, where it breaks down and what a successful result looks like.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-This is the first of the [four stages](/developers/extend/apps/guides/overview).
-Spend most of your time here. You finish with a short plan that the
-people who will use the app have approved.
+Ask someone to show you the last time they did the task. If they ask for a
+specific screen, ask what they would do on it and what they would do next.
 
-## Describe the problem
+## Start a new app
 
-Ask the people doing the work how they handle it today and where they get stuck.
+Pick one recent case. Ask for the file, message or record that started it.
+Trace what the person did until someone could use the result. If they only
+have an idea, ask them to describe the first case they would want to handle.
+Mark assumptions for them to confirm.
 
-- **Who needs the app?** Two organizers checking in guests at a workshop.
-- **What do they use today?** A spreadsheet with one row per registration.
-- **What would success look like?** Describe an outcome you can verify in Twenty.
+## Improve an existing app
 
-> When I open a workshop, I see only its guests, their registration status
-> and when they arrived.
+Repeat the task with the same role and entry point as the person reporting
+the problem. Identify the first step where they leave Twenty, enter the
+same information twice or lose sight of a record they need.
 
-## Check what already exists
+Keep a before example. Note which fields, saved views and actions people
+already rely on so you can [check them again](/developers/extend/apps/guides/review#try-the-task)
+after the change.
 
-Twenty already stores people and companies, shows records in views and
-opens each record on its own page. Reuse these before you add anything.
+## Understand the business process
 
-| What you need | Start with | Example |
-| --- | --- | --- |
-| A value Twenty already tracks | Use the standard field | Read a guest's name and email from Person. |
-| One more property of a record | [Extend the object](/developers/extend/apps/data/extending-objects) | Store the date of a person's last workshop on Person. |
-| Several entries per record that users need to inspect or report on | A [new object](/developers/extend/apps/data/objects) with a [relation](/developers/extend/apps/data/relations) | Link each registration to its event and its person. |
-| Progress only the app needs | The workspace [key-value store](/developers/extend/apps/logic/key-value-store) | Save a sync cursor per connected account. |
-| A default an admin can change | An [application variable](/developers/extend/apps/config/application#variable-types) | Let the admin set the default capacity of new events. |
-| Credentials | A [connection](/developers/extend/apps/logic/connections) for account sign-in or a secret variable for an API key | Call the provider from a logic function. Keep credentials out of records, logs and the key-value store. |
-
-Organizers can filter registrations by event and sort them by arrival time. A
-second copy of Person would force organizers to maintain two records for
-one guest.
-
-```ts src/fields/last-workshop-at.ts
-import {
-  defineField,
-  FieldType,
-  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
-} from 'twenty-sdk/define';
-
-export default defineField({
-  universalIdentifier: '864bc9c8-0897-4238-a8a3-c44c25d25c86',
-  objectUniversalIdentifier:
-    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-  name: 'lastWorkshopAt',
-  label: 'Last workshop at',
-  type: FieldType.DATE_TIME,
-  icon: 'IconCalendar',
-  isNullable: true,
-});
-```
-
-Generate your own identifiers with [`twenty app add`](/developers/extend/apps/getting-started/scaffolding).
-Keep them stable across releases, even when you change a label.
-
-When you add to an existing app, read it first. List its objects, fields,
-views, pages and roles, and note what you will reuse. If the app already has an Event object, add the guest list there.
-
-## Choose what runs
-
-- **A user chooses records.** Ship a filtered [view](/developers/extend/apps/layout/views)
-  and a [command](/developers/extend/apps/layout/command-menu-items).
-  Add a form only if the user has a decision to make.
-- **A team wants a visible sequence of steps.** Use a [workflow](/developers/extend/apps/logic/workflows)
-  for the trigger, branches and record updates. Expose a logic function as a workflow action
-  for a step that calls a provider.
-- **The app should react automatically to domain changes.** Use a
-  [record event](/developers/extend/apps/logic/logic-functions#batching-database-events)
-  scoped to the relevant field. Watching every update can cause the app to trigger
-  itself when it writes the result. Avoid registering both a workflow and an
-  event handler for the same work.
-
-For a bulk import, read [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
-before choosing a batch size or retry policy.
-
-## Decide whose access to use
-
-Give the [app role](/developers/extend/apps/config/roles) only the operations the
-feature needs. Recording an arrival needs read and update access to
-registrations. It does not need permission to delete records.
-
-Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
-for user actions. It respects both the member's and the app's permissions.
-Scheduled work runs with the app's access. Reserve `runAs: 'application'` for
-a specific app-owned operation, such as reading private configuration. Switching
-identity after a permission error can expose records a member cannot access.
-
-## Split the work
-
-Cut the app into pieces you can ship and check one at a time. Define how you will check each one.
-
-1. Events and registrations, with sample data.
-2. The guest list on each event page.
-3. A sidebar item for upcoming events.
-
-Take your time on the data model. Views and pages are easy to change
-later. Renaming or removing a field that holds data is not.
-
-## Get the plan approved
-
-Agree on the need, scope and implementation in that order. Keep each part
-short enough to review on one page.
-
-| Plan | What to agree on |
+| Ask | Use the answer to identify |
 | --- | --- |
-| Need brief | The problem, who, when, how it works today, one expected outcome per task |
-| Product scope | What the app does and does not do, what you reuse from Twenty and the app, what you add: data, views, pages, roles and rules |
-| Technical plan | The pieces in order, with a way to verify each one |
+| What starts the work, and who picks it up? | The trigger, the person responsible and any handoff. |
+| What goes wrong today? | The delay, error or extra step the first version should remove. |
+| Which information do you trust when two sources disagree? | The source to read or update for each value. |
+| When does the usual process change? | Exceptions that need a decision, such as a missing value or a second approval. |
 
-Then [build the first piece](/developers/extend/apps/guides/user-interface).
+If a spreadsheet already contains the work, ask what one row represents
+and whether the same person can appear twice. The answer affects
+[how you model the data](/developers/extend/apps/guides/user-interface#define-the-data-model).
+
+## Define success
+
+Write one sentence per task in the user's words. Include the starting
+condition, the action and a result someone can observe in Twenty.
+Name one record that must stay unchanged or out of view.
+
+Read the sentence back to the people doing the work. If two people expect
+different results, settle the difference before choosing a layout.
+
+## Checklist
+
+- [ ] We know who starts the task, when it happens and who needs the result.
+- [ ] We can show where the current process fails or what a new process must enable.
+- [ ] We know which data to reuse and which assumptions still need confirmation.
+- [ ] The people doing the work agree on a result we can check in Twenty.
+
+Next, [define the product](/developers/extend/apps/guides/user-interface).
 
 <PageBanner illustration="card-page-objects" />
