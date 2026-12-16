@@ -24,8 +24,7 @@ export const sanitizeAddressAutocompleteGooglePlacesAddressDetails = ({
 
   for (const addressComponent of addressComponents) {
     if (hasType(addressComponent, 'street_number')) {
-      address.street =
-        addressComponent.longText + ' ' + (address.street ?? '');
+      address.street = addressComponent.longText + ' ' + (address.street ?? '');
       continue;
     }
 

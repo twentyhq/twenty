@@ -24,9 +24,9 @@ const GOOGLE_SUGGESTIONS: AddressAutocompleteGooglePlacesSuggestion[] = [
 
 describe('sanitizeAddressAutocompleteGooglePlacesSuggestions', () => {
   it('should return empty array for missing suggestions', () => {
-    expect(sanitizeAddressAutocompleteGooglePlacesSuggestions(undefined)).toEqual(
-      [],
-    );
+    expect(
+      sanitizeAddressAutocompleteGooglePlacesSuggestions(undefined),
+    ).toEqual([]);
   });
 
   it('should return empty array for empty input', () => {
