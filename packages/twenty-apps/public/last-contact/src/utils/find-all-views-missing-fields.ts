@@ -22,7 +22,7 @@ export const findAllViewsMissingFields = async (): Promise<string[]> => {
           node: {
             id: true,
             universalIdentifier: true,
-            fieldsList: { id: true, universalIdentifier: true },
+            fieldsList: { id: true, universalIdentifier: true, morphId: true },
           },
         },
       },
@@ -62,12 +62,20 @@ export const findAllViewsMissingFields = async (): Promise<string[]> => {
           .filter(({ isVisible, isActive }) => isVisible && isActive)
           .map(({ fieldMetadataId }) => fieldMetadataId);
 
-        return object.fieldsList.some(
-          ({ id, universalIdentifier }) =>
-            fields.some(
-              (field) => field.universalIdentifier === universalIdentifier,
-            ) && !shownFieldMetadataIds.includes(id),
-        );
+        // A morph column is one field per target, and the view shows it through any of them.
+        return fields.some((field) => {
+          const objectFields = object.fieldsList.filter(
+            ({ universalIdentifier, morphId }) =>
+              [universalIdentifier, morphId].includes(
+                field.universalIdentifier,
+              ),
+          );
+
+          return (
+            objectFields.length > 0 &&
+            !objectFields.some(({ id }) => shownFieldMetadataIds.includes(id))
+          );
+        });
       });
     },
   ).map(({ objectLabelPlural }) => objectLabelPlural);
