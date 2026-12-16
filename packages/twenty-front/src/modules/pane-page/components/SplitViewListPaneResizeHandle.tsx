@@ -3,15 +3,16 @@ import { useStore } from 'jotai';
 import { type RefObject, useCallback, useState } from 'react';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
 
+import { SPLIT_VIEW_LIST_PANE_WIDTH_CHANGE_SOURCE } from '@/pane-page/constants/SplitViewListPaneWidthChangeSource';
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
 import { splitViewListPaneWidthFamilyState } from '@/pane-page/states/splitViewListPaneWidthFamilyState';
 import { getSplitViewListPaneMaxWidth } from '@/pane-page/utils/getSplitViewListPaneMaxWidth';
 import { setSplitViewListPaneWidthCssVariable } from '@/pane-page/utils/setSplitViewListPaneWidthCssVariable';
-import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
+import { ResizablePanelWidthChangeEffect } from '@/ui/layout/resizable-panel/components/ResizablePanelWidthChangeEffect';
+import { useResizablePanelWidthChange } from '@/ui/layout/resizable-panel/hooks/useResizablePanelWidthChange';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
-import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 type SplitViewListPaneResizeHandleProps = {
   objectNamePlural: string;
@@ -34,8 +35,8 @@ export const SplitViewListPaneResizeHandle = ({
   const [maxListPaneWidth, setMaxListPaneWidth] = useState(
     SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.max,
   );
-  const setIsResizablePanelDragging = useSetAtomState(
-    isResizablePanelDraggingState,
+  const { startWidthChange, stopWidthChange } = useResizablePanelWidthChange(
+    SPLIT_VIEW_LIST_PANE_WIDTH_CHANGE_SOURCE,
   );
 
   const handlePanesDimensionChange = useCallback(
@@ -65,7 +66,7 @@ export const SplitViewListPaneResizeHandle = ({
   };
 
   const handleResizeStart = () => {
-    setIsResizablePanelDragging(true);
+    startWidthChange();
   };
 
   const handleWidthCommitted = (width: number) => {
@@ -75,11 +76,14 @@ export const SplitViewListPaneResizeHandle = ({
 
   const handleResizeEnd = () => {
     setLiveListPaneWidth(null);
-    setIsResizablePanelDragging(false);
+    stopWidthChange();
   };
 
   return (
     <>
+      <ResizablePanelWidthChangeEffect
+        source={SPLIT_VIEW_LIST_PANE_WIDTH_CHANGE_SOURCE}
+      />
       <NodeDimensionEffect
         elementRef={panesRef}
         onDimensionChange={handlePanesDimensionChange}
