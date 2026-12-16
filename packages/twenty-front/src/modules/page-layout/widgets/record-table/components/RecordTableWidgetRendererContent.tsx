@@ -9,13 +9,13 @@ import {
   type RecordTableWidgetJunctionCreateThrough,
   type RecordTableWidgetNestedRelationCreateThrough,
 } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
+import { useDashboardWidgetRecordGqlOperationFilter } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordGqlOperationFilter';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { recordTableWidgetViewDraftByWidgetIdComponentFamilySelector } from '@/page-layout/states/selectors/recordTableWidgetViewDraftByWidgetIdComponentFamilySelector';
 import { constructViewFromRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/constructViewFromRecordTableWidgetViewSnapshot';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useViewById } from '@/views/hooks/useViewById';
 import { type ReactNode } from 'react';
-import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import {
   getRecordTableWidgetLayout,
   type RecordTableWidgetLayout,
@@ -30,7 +30,6 @@ type RecordTableWidgetRendererContentProps = {
   isUIEditable?: boolean;
   isEmptyStateHidden?: boolean;
   recordLimit?: number;
-  additionalFilter?: RecordGqlOperationFilter;
   instanceIdSuffix?: string;
   nestedRelationCreateThrough?: RecordTableWidgetNestedRelationCreateThrough;
   junctionCreateThrough?: RecordTableWidgetJunctionCreateThrough;
@@ -43,7 +42,6 @@ export const RecordTableWidgetRendererContent = ({
   isUIEditable = false,
   isEmptyStateHidden = false,
   recordLimit,
-  additionalFilter,
   instanceIdSuffix,
   nestedRelationCreateThrough,
   junctionCreateThrough,
@@ -53,6 +51,11 @@ export const RecordTableWidgetRendererContent = ({
   });
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+
+  const additionalFilter = useDashboardWidgetRecordGqlOperationFilter({
+    widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
+  });
 
   const draftSnapshot = useAtomComponentFamilySelectorValue(
     recordTableWidgetViewDraftByWidgetIdComponentFamilySelector,
