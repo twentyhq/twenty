@@ -44,6 +44,7 @@ A background-only app can mark this section N/A.
 - [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/layout/front-components#using-twenty-ui-components) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
 - [ ] **Choices.** The screens support the [steps you mapped out](/developers/extend/apps/guides/user-interface#map-the-task) within the [scope you chose](/developers/extend/apps/guides/user-interface#define-the-first-version).
 - [ ] **Overrides.** Check every Twenty UI control for changes to default styles, structure or behavior, including changes made by wrappers. Prefer supported props and variants. Remove unnecessary overrides. An override can pass if you explain why it's needed and verify that it preserves usability, accessibility and visual consistency.
+- [ ] **Across screens.** Check [page widths and tabs](/developers/extend/apps/guides/logic-and-performance#choose-a-width-for-a-standalone-page) with real labels and values. Confirm that repeated actions stay in the same place.
 - [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#standalone-pages) appears once, fields stay aligned and actions remain reachable.
 - [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
 - [ ] **States.** Try an empty result, slow response and failed save. Users can distinguish each state and [retry a failed save](/developers/extend/apps/guides/design-patterns#errors-and-recovery) without retyping. Repeated clicks while saving cause no duplicate action.
@@ -52,7 +53,7 @@ A background-only app can mark this section N/A.
 
 ## Logic and performance
 
-Use the [execution guide](/developers/extend/apps/guides/logic-and-performance)
+Use the [execution guide](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work)
 to choose the cases that apply to your triggers and jobs.
 
 - [ ] **Bulk work.** Run more than one page of records. Compare request counts with batch sizes. Work stays within the function timeout and [shared limits](/developers/extend/apps/getting-started/good-practices). For per-record jobs, test 201 items against the [200 jobs per call limit](/developers/extend/apps/logic/background-jobs#enqueue-runs).

@@ -57,7 +57,7 @@ Start where users already work.
 - **One record.** Show related information on the [record page](#record-pages). Give a table its own tab if users need to see several columns at once.
 - **Multiple records.** Use a [saved view](#record-index-and-views) to filter or compare rows. Add a [command](#commands) to act on the selection.
 - **A persistent preference.** Put it in [Settings](#settings).
-- **An automated task.** Check the data and permissions, then go to [logic and performance](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work) if the task needs no interface.
+- **An automated task.** Check the data and permissions, then [choose how to run the work](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work) if the task needs no interface.
 
 If two layouts could work, compare them with the same records. Which
 keeps the information users need to make a decision in view?
@@ -186,8 +186,6 @@ users a way to reach the underlying list.
 ### Standalone pages
 
 Reserve a standalone page for a task that needs its own destination.
-Choose [one width for all tabs](/developers/extend/apps/layout/page-layouts#standalone-pages).
-Check the tab with the widest content before deciding.
 
 Compare the form in `NARROW` and `WIDE`. Use `FULL` for a map or canvas
 that needs to reach both edges. Keep persistent defaults in [Settings](#settings).
@@ -237,11 +235,8 @@ that needs to reach both edges. Keep persistent defaults in [Settings](#settings
   </Tab>
 </Tabs>
 
-| Content | Recommended width |
-| --- | --- |
-| Guides, documents or short forms that need a dedicated page | `NARROW` keeps lines and fields in a centered column. |
-| Comparing several columns or working beside a preview | `WIDE` leaves room for both while keeping side margins. |
-| A map or visual editor that needs the whole canvas | `FULL` lets the canvas reach the edges. |
+[Choose a width for the whole page](/developers/extend/apps/guides/logic-and-performance#choose-a-width-for-a-standalone-page)
+based on what users need to see together.
 
 If Twenty already shows the page title, start with the first section.
 For a page people read from top to bottom, try a single column before
@@ -377,8 +372,6 @@ distinguish acceptance from completion.
 - [ ] Changing the open record updates its related rows.
 - [ ] Users can distinguish loading, an empty result and an error. A failed save preserves edits and a confirmation applies to the latest change.
 
-Continue to [logic and performance](/developers/extend/apps/guides/logic-and-performance)
-if you're adding custom logic. If Twenty already handles the action,
-[test the experience](/developers/extend/apps/guides/review).
+Next, [plan the screens and actions](/developers/extend/apps/guides/logic-and-performance) for your app.
 
 <PageBanner illustration="section-apps-layout" />

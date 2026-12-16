@@ -10,6 +10,8 @@ Start with [Define the experience](https://docs.twenty.com/developers/extend/app
 
 For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For [standalone pages](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#standalone-pages), check the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#layout-and-spacing) separately from the side padding.
 
+Follow [Screens and actions](https://docs.twenty.com/developers/extend/apps/guides/logic-and-performance#choose-a-width-for-a-standalone-page) for page widths and consistency across tabs. Preserve the existing navigation unless a specific task calls for a change.
+
 ## Twenty UI Defaults
 
 Use [Build with Twenty](https://docs.twenty.com/developers/extend/apps/guides/design-patterns) for the chosen surface, including [tabs and widgets](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#page-composition), [forms](https://docs.twenty.com/developers/extend/apps/guides/design-patterns#forms) and recovery. Check the UI Library for each control’s usage and behavior.

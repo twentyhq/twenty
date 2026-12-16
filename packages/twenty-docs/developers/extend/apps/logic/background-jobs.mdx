@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Queue work when a caller can continue without the result and the operation
 could keep them waiting. Split long tasks into runs that fit comfortably
-within `timeoutSeconds` (900 seconds maximum). See [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
+within `timeoutSeconds` (900 seconds maximum). See [how to run the work](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work)
 for help choosing between a bulk request and separate jobs.
 
 Await `enqueueJobs` to confirm that Twenty accepted the work. Workers run

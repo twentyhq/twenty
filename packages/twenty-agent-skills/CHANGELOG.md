@@ -10,7 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
-- `develop-app`: shortened `front-component-ui.md` and linked to the app guides for mapping a task, choosing a layout, handling form interactions and retesting after feedback.
+- `develop-app`: shortened `front-component-ui.md` and linked to the app guides for mapping a task, choosing a layout, keeping screens consistent, handling form interactions and retesting after feedback.
 - `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels` and read grants from older approval events.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `SEND_CHAT_MESSAGE` workflow steps, for assigning the conversation the step posts to.
 - `develop-app`: documented `assignInboxThread`, for assigning, reassigning or unassigning an open conversation.
