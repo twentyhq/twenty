@@ -171,6 +171,25 @@ await sendInboxMessage({
 * Un responsabil care nu poate răspunde, de exemplu fără permisiunea `AI`, face ca apelul să eșueze cu `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` și nu se scrie nimic.
 * Când responsabilul marchează ca finalizată o conversație de canal în propria căsuță de primire, aceasta este marcată ca finalizată și în canal.
 
+Pentru a atribui o conversație mai târziu, a o reatribui sau a anula atribuirea acesteia, apelează `assignInboxThread()` cu `threadId`-ul acesteia. Transmite `null` ca `assigneeWorkspaceMemberId` pentru a anula atribuirea acesteia.
+
+```ts src/logic-functions/on-review-requested.ts
+import { assignInboxThread } from 'twenty-sdk/logic-function';
+
+await assignInboxThread({
+  threadId,
+  assigneeWorkspaceMemberId: reviewer.id,
+});
+
+await assignInboxThread({ threadId, assigneeWorkspaceMemberId: null });
+```
+
+* Apelul rulează cu același acces ca [trimiterea unui mesaj](#who-sends-the-message), care necesită permisiunea `AI`. Un membru trebuie să poată edita conversația, iar aplicația dvs. poate acționa asupra unei conversații pe care a scris-o ea însăși sau asupra uneia care a fost acordată rolului său implicit; în caz contrar, apelul eșuează cu `THREAD_NOT_FOUND`.
+* Noul responsabil primește conversația la fel ca în cazul `assigneeWorkspaceMemberId` de mai sus. O persoană care nu poate răspunde face ca apelul să eșueze cu `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY`, iar conversația își păstrează responsabilul.
+* Doar un `null` explicit anulează atribuirea. Un apel care omite `assigneeWorkspaceMemberId` eșuează cu `INVALID_CHAT_THREAD_ASSIGNEE`, iar conversația își păstrează responsabilul.
+* Un responsabil anterior continuă să urmărească conversația după o realocare sau o anulare a atribuirii și se poate dezabona din nou.
+* Atribuirea unei conversații membrului căruia îi este deja atribuită nu schimbă nimic, astfel încât apelul poate fi repetat în siguranță: o conversație pe care acesta a citit-o, a amânat-o sau a marcat-o ca finalizată rămâne așa cum a lăsat-o. Numai un apel care se execută pentru acel membru, care apoi preia din nou conversația pentru sine, o aduce înapoi în căsuța sa de primire.
+
 ## Mențiuni și referințe ale înregistrărilor {#mentions-and-record-references}
 
 Căsuța poștală redă tokeni de referință în `text` ca cipuri. Scrieţi-le cu aceste ajutoare, nu de mână:
@@ -234,7 +253,7 @@ await attachRecordToInboxThread({
 
 * Ambele folosesc `threadId` al conversației și înregistrarea ca `objectNameSingular` și `recordId`. O conversație poate fi asociată cu persoane, companii, oportunități și înregistrări de obiecte personalizate.
 * Ambele sunt idempotente: asocierea aceleiași înregistrări de două ori păstrează o singură asociere, iar eliminarea asocierii unei înregistrări care nu este asociată nu modifică nimic.
-* Apelul rulează cu același acces ca [trimiterea unui mesaj](#who-sends-the-message), care necesită permisiunea `AI`. Un membru trebuie să poată edita conversația, iar aplicația dvs. poate acționa asupra unei conversații pe care a scris-o ea însăși sau asupra uneia care a fost acordată rolului său implicit; în caz contrar, apelul eșuează cu `THREAD_NOT_FOUND`.
+* Apelul se execută cu același acces ca [trimiterea unui mesaj](#who-sends-the-message), care necesită permisiunea `AI`. Un membru trebuie să poată edita conversația, iar aplicația dvs. poate acționa asupra unei conversații pe care a scris-o ea însăși sau asupra uneia care a fost acordată rolului său implicit; în caz contrar, apelul eșuează cu `THREAD_NOT_FOUND`.
 * Înregistrarea trebuie să poată fi citită cu acel acces, altfel apelul eșuează cu `RECORD_NOT_FOUND`.
 
 ## Arhivarea unei conversații {#archiving-a-conversation}
