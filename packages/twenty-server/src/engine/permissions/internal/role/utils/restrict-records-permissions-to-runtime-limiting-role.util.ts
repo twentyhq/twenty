@@ -22,12 +22,5 @@ export const restrictRecordsPermissionsToRuntimeLimitingRole = ({
         intersectedRecordsPermissions.objects[objectMetadataId],
       ]),
     ),
-    rowLevelPredicateFieldsNotWritableOnCreate: Object.fromEntries(
-      Object.keys(recordsPermissions.objects).map((objectMetadataId) => [
-        objectMetadataId,
-        runtimeLimitingRole.recordsPermissions.objects[objectMetadataId]
-          ?.uneditableFields ?? [],
-      ]),
-    ),
   };
 };

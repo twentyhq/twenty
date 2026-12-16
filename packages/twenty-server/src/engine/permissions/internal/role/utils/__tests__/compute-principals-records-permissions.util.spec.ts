@@ -1095,7 +1095,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
       ).not.toThrow();
     });
 
-    it('is refused when the scope denies writing the field', () => {
+    it('is allowed when the scope denies writing the field, as the predicate still bounds the value', () => {
       expect(() =>
         insertAmount(
           computeRecordsPermissions({
@@ -1106,7 +1106,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
             },
           }),
         ),
-      ).toThrow('no permission to write field "amount" on "invoice"');
+      ).not.toThrow();
     });
   });
 
