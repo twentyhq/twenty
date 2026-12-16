@@ -8,6 +8,7 @@ export type CurrentUser = Pick<
   | 'supportUserHash'
   | 'canAccessFullAdminPanel'
   | 'canImpersonate'
+  | 'canDeleteAccount'
   | 'onboardingStatus'
   | 'previousOnboardingStatus'
   | 'isWorkspaceCreator'
