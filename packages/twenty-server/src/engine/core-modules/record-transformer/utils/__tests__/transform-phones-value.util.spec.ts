@@ -182,7 +182,7 @@ describe('transformPhonesValue', () => {
     });
 
     expect(result?.primaryPhoneCategory).toBe('MOBILE');
-    expect(JSON.parse(result?.additionalPhones as string)).toEqual([
+    expect(JSON.parse(String(result?.additionalPhones))).toEqual([
       expect.objectContaining({ number: '4155552672', category: 'WORK' }),
       expect.not.objectContaining({ category: expect.anything() }),
     ]);

@@ -124,6 +124,20 @@ export const SettingsDataModelFieldCategoriesForm = ({
           setCategories([...categories, newCategory]);
         };
 
+        const handleCategoryChange = (
+          nextCategory: FieldMetadataCategoryOption,
+        ) =>
+          setCategories(
+            categories.map((category) =>
+              category.id === nextCategory.id ? nextCategory : category,
+            ),
+          );
+
+        const handleRemoveCategory = (categoryId: string) =>
+          setCategories(
+            categories.filter((category) => category.id !== categoryId),
+          );
+
         const handleDragEnd = (result: DraggableListDropResult) => {
           if (!result.destination) {
             return;
@@ -169,25 +183,11 @@ export const SettingsDataModelFieldCategoriesForm = ({
                             )}
                             isNewRow={category.id === optionIdToFocus}
                             disabled={disabled}
-                            onChange={(nextCategory) =>
-                              setCategories(
-                                categories.map((currentCategory) =>
-                                  currentCategory.id === category.id
-                                    ? nextCategory
-                                    : currentCategory,
-                                ),
-                              )
-                            }
+                            onChange={handleCategoryChange}
                             onRemove={
                               disabled
                                 ? undefined
-                                : () =>
-                                    setCategories(
-                                      categories.filter(
-                                        (currentCategory) =>
-                                          currentCategory.id !== category.id,
-                                      ),
-                                    )
+                                : () => handleRemoveCategory(category.id)
                             }
                             onInputEnter={
                               disabled ? undefined : handleAddCategory

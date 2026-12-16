@@ -36,7 +36,7 @@ const StyledCategoryWithCountry = styled.span`
 
 // The ring keeps the badge readable over the icon strokes it overlaps
 const StyledCountryBadge = styled.span`
-  border-radius: 2px;
+  border-radius: ${themeCssVariables.border.radius.xs};
   bottom: -3px;
   box-shadow: 0 0 0 1.5px ${themeCssVariables.background.primary};
   display: inline-flex;
@@ -44,7 +44,7 @@ const StyledCountryBadge = styled.span`
   right: -5px;
 
   svg {
-    border-radius: 1px;
+    border-radius: ${themeCssVariables.border.radius.xs};
     display: block;
     height: 8px;
     width: 11px;

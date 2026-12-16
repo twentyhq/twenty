@@ -157,12 +157,17 @@ export const EmailsFieldInput = () => {
     startEditingItemInput({ itemIndex });
   };
 
-  const getSavedCategory = (itemIndex?: number) =>
-    hasCategories
-      ? categoryDraft
-      : isDefined(itemIndex)
-        ? emails[itemIndex]?.category
-        : null;
+  const getSavedCategory = (itemIndex?: number) => {
+    if (hasCategories) {
+      return categoryDraft;
+    }
+
+    if (!isDefined(itemIndex)) {
+      return null;
+    }
+
+    return emails[itemIndex]?.category;
+  };
 
   const saveInputValue = () => {
     const sanitizedInput = validateInputValue();

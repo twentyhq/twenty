@@ -146,12 +146,17 @@ export const PhonesFieldInput = () => {
     startEditingItemInput({ itemIndex });
   };
 
-  const getSavedCategory = (itemIndex?: number) =>
-    hasCategories
-      ? categoryDraft
-      : isDefined(itemIndex)
-        ? phones[itemIndex]?.category
-        : null;
+  const getSavedCategory = (itemIndex?: number) => {
+    if (hasCategories) {
+      return categoryDraft;
+    }
+
+    if (!isDefined(itemIndex)) {
+      return null;
+    }
+
+    return phones[itemIndex]?.category;
+  };
 
   const saveInputValue = () => {
     const sanitizedInput = validateInputValue();

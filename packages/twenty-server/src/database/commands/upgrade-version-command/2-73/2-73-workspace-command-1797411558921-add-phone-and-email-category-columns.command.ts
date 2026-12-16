@@ -9,7 +9,6 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { type CompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/composite-field-metadata-type.type';
 import {
   computeColumnName,
   computeCompositeColumnName,
@@ -101,11 +100,13 @@ export class AddPhoneAndEmailCategoryColumnsCommand extends ProvisionedWorkspace
       flatFieldMetadataMaps.byUniversalIdentifier,
     ).filter(isDefined);
 
-    const categoryFields = flatFieldMetadatas.filter((flatFieldMetadata) =>
-      isDefined(
-        CATEGORY_COMPOSITE_PROPERTIES_BY_FIELD_TYPE[flatFieldMetadata.type],
-      ),
-    );
+    const categoryFields = flatFieldMetadatas
+      .filter(isCompositeFlatFieldMetadata)
+      .filter((flatFieldMetadata) =>
+        isDefined(
+          CATEGORY_COMPOSITE_PROPERTIES_BY_FIELD_TYPE[flatFieldMetadata.type],
+        ),
+      );
 
     if (categoryFields.length === 0) {
       return;
@@ -146,8 +147,7 @@ export class AddPhoneAndEmailCategoryColumnsCommand extends ProvisionedWorkspace
         ).map((compositeProperty) =>
           generateCompositeColumnDefinition({
             compositeProperty,
-            parentFlatFieldMetadata:
-              categoryField as FlatFieldMetadata<CompositeFieldMetadataType>,
+            parentFlatFieldMetadata: categoryField,
             flatObjectMetadata,
             workspaceId,
           }),

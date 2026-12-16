@@ -62,7 +62,6 @@ type FieldMetadataAddressSettings = {
   subFields?: AllowedAddressSubField[];
 };
 
-// What a user picks to categorize each phone or email of the field, e.g. Mobile or Work
 export type FieldMetadataCategoryOption = {
   id: string;
   label: string;
