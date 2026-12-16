@@ -1,6 +1,7 @@
 import { type RecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/types/RecordTableWidgetViewSnapshot';
 import { cloneRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/cloneRecordTableWidgetViewSnapshot';
 import { ViewFilterOperand } from 'twenty-shared/types';
+import { version as getUuidVersion } from 'uuid';
 import {
   ViewFilterGroupLogicalOperator,
   ViewSortDirection,
@@ -117,6 +118,8 @@ describe('cloneRecordTableWidgetViewSnapshot', () => {
 
     const [parentGroup, childGroup] = clonedSnapshot.viewFilterGroups;
 
+    expect(getUuidVersion(parentGroup.id)).toBe(7);
+    expect(getUuidVersion(childGroup.id)).toBe(7);
     expect(childGroup.parentViewFilterGroupId).toBe(parentGroup.id);
     expect(clonedSnapshot.viewFilters[0].viewFilterGroupId).toBe(childGroup.id);
   });

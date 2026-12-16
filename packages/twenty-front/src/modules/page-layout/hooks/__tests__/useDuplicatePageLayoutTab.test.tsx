@@ -26,7 +26,8 @@ import {
 
 jest.mock('uuid', () => ({
   ...jest.requireActual('uuid'),
-  v4: jest.fn(),
+  v4: jest.fn(() => 'new-view-field-id'),
+  v7: jest.fn(),
 }));
 
 jest.mock('@/side-panel/hooks/useSidePanelMenu', () => ({
@@ -165,11 +166,10 @@ describe('useDuplicatePageLayoutTab', () => {
 
   it('should clone record-table widget views when duplicating a tab', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4
+    uuidModule.v7
       .mockReturnValueOnce('new-tab-id')
       .mockReturnValueOnce('new-widget-id')
-      .mockReturnValueOnce('new-view-id')
-      .mockReturnValueOnce('new-view-field-id');
+      .mockReturnValueOnce('new-view-id');
 
     const store = createStore();
     const recordTableWidget = makeRecordTableWidget();
@@ -229,11 +229,10 @@ describe('useDuplicatePageLayoutTab', () => {
 
   it('should clone record-table widget views from metadata when source draft is not initialized', () => {
     const uuidModule = require('uuid');
-    uuidModule.v4
+    uuidModule.v7
       .mockReturnValueOnce('new-tab-id')
       .mockReturnValueOnce('new-widget-id')
-      .mockReturnValueOnce('new-view-id')
-      .mockReturnValueOnce('new-view-field-id');
+      .mockReturnValueOnce('new-view-id');
 
     const store = createStore();
     const recordTableWidget = makeRecordTableWidget();
