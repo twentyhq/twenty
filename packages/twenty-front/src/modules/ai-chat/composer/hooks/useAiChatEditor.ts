@@ -152,8 +152,17 @@ export const useAiChatEditor = ({ onSend }: UseAiChatEditorParams) => {
         },
       });
     },
-    onBlur: () => {
+    onBlur: (currentEditor) => {
       removeFocusItemFromFocusStackById({ focusId: AI_CHAT_INPUT_ID });
+
+      // A whitespace-only document is an empty draft that still hides the
+      // placeholder, which would leave the collapsed composer blank.
+      if (
+        !currentEditor.isEmpty &&
+        serializeAiChatEditorDraft(currentEditor) === ''
+      ) {
+        currentEditor.commands.clearContent();
+      }
     },
   });
 
