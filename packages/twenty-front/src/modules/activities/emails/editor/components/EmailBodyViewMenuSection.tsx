@@ -7,19 +7,21 @@ import {
   IconPencil,
 } from 'twenty-ui/icon';
 
+import { type EmailDocumentMode } from 'twenty-shared/utils';
+
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 
 type EmailBodyViewMenuSectionProps = {
   view: EmailBodyView;
   onViewChange: (view: EmailBodyView) => void;
-  editView: 'code' | 'rich';
+  mode: EmailDocumentMode['type'];
   isWideLayout: boolean;
 };
 
 export const EmailBodyViewMenuSection = ({
   view,
   onViewChange,
-  editView,
+  mode,
   isWideLayout,
 }: EmailBodyViewMenuSectionProps) => {
   const { t } = useLingui();
@@ -36,9 +38,9 @@ export const EmailBodyViewMenuSection = ({
       <Dropdown.Section label={t`View`}>
         <Dropdown.OptionItem
           value="edit"
-          startIcon={editView === 'code' ? <IconCode /> : <IconPencil />}
+          startIcon={mode === 'html' ? <IconCode /> : <IconPencil />}
         >
-          {editView === 'code' ? t`Code` : t`Edit`}
+          {mode === 'html' ? t`Code` : t`Edit`}
         </Dropdown.OptionItem>
         {isWideLayout && (
           <Dropdown.OptionItem value="split" startIcon={<IconLayoutColumns />}>

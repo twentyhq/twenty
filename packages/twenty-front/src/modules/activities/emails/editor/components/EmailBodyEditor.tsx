@@ -3,52 +3,74 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { type Editor } from '@tiptap/core';
-import { type ComponentProps, useCallback, useId, useState } from 'react';
+import { type editor } from 'monaco-editor';
+import {
+  type ComponentProps,
+  type ReactNode,
+  useCallback,
+  useId,
+  useState,
+} from 'react';
+import { flushSync } from 'react-dom';
 import {
   buildHtmlModeEmailDocument,
-  EMAIL_DOCUMENT_SURFACES,
   type EmailDocumentMode,
   isDefined,
 } from 'twenty-shared/utils';
+import { CodeEditor } from 'twenty-ui/components/code-editor';
 import { useToast } from 'twenty-ui/components/feedback';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { IconMaximize } from 'twenty-ui/icon';
+import { Field } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useIsMobile } from 'twenty-ui/utilities';
 
 import { EmailBodyDeviceMenuSection } from '@/activities/emails/editor/components/EmailBodyDeviceMenuSection';
 import { EmailBodyModeMenuSection } from '@/activities/emails/editor/components/EmailBodyModeMenuSection';
 import { EmailBodyOptionsMenu } from '@/activities/emails/editor/components/EmailBodyOptionsMenu';
 import { EmailBodyViewMenuSection } from '@/activities/emails/editor/components/EmailBodyViewMenuSection';
 import { EmailDocumentPreview } from '@/activities/emails/editor/components/EmailDocumentPreview';
-import { EmailHtmlModeEditor } from '@/activities/emails/editor/components/EmailHtmlModeEditor';
 import { EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH } from '@/activities/emails/editor/constants/EmailBodyWideLayoutMinWidth';
 import { EMPTY_EMAIL_BODY } from '@/activities/emails/editor/constants/EmptyEmailBody';
 import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/useCompileEmailDocumentHtml';
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
-import { type EmailHtmlInsertionTarget } from '@/activities/emails/types/EmailHtmlInsertionTarget';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { isDialogOpenedComponentState } from '@/ui/layout/dialog/states/isDialogOpenedComponentState';
+import { useFullScreenModal } from '@/ui/layout/fullscreen/hooks/useFullScreenModal';
 import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimension';
 
 const StyledLayout = styled(NodeDimension)`
   display: flex;
   flex-direction: column;
   flex-grow: 1;
+  gap: ${themeCssVariables.spacing[1]};
   min-height: 0;
 `;
 
-const StyledRichToolbar = styled.div`
+const StyledHeader = styled.div`
   align-items: center;
   display: flex;
-  justify-content: flex-end;
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[3]};
+  gap: ${themeCssVariables.spacing[1]};
+  min-height: ${themeCssVariables.spacing[6]};
 `;
 
-const StyledRichPanes = styled.div<{ view: EmailBodyView }>`
+const StyledHeaderLabel = styled(Field.Root)`
+  flex-grow: 1;
+`;
+
+const StyledVariablePickerSlot = styled.div`
+  height: ${themeCssVariables.spacing[9]};
+  position: relative;
+  width: ${themeCssVariables.spacing[9]};
+`;
+
+const StyledPanes = styled.div<{ view: EmailBodyView }>`
   display: grid;
   flex-grow: 1;
   gap: ${themeCssVariables.spacing[3]};
@@ -58,19 +80,30 @@ const StyledRichPanes = styled.div<{ view: EmailBodyView }>`
 `;
 
 // Hidden rather than unmounted in preview, so the editor keeps its undo history and selection.
-const StyledRichEditorPane = styled.div<{ isHidden: boolean }>`
+const StyledEditorPane = styled.div<{ isHidden: boolean }>`
   display: ${({ isHidden }) => (isHidden ? 'none' : 'flex')};
   flex-direction: column;
   min-height: 0;
   min-width: 0;
 `;
 
-const StyledRichPreviewPane = styled.div`
+const StyledCodePane = styled.div<{ hasBorder: boolean }>`
+  border: ${({ hasBorder }) =>
+    hasBorder ? `1px solid ${themeCssVariables.border.color.medium}` : 'none'};
+  border-radius: ${themeCssVariables.border.radius.md};
+  flex-grow: 1;
+  min-height: 0;
+  overflow: hidden;
+`;
+
+const StyledPreviewPane = styled.div`
   border: 1px solid ${themeCssVariables.border.color.light};
   border-radius: ${themeCssVariables.border.radius.md};
   min-width: 0;
-  overflow: hidden;
+  overflow: auto;
 `;
+
+const CODE_EDITOR_MIN_HEIGHT = 400;
 
 type EmailBodyEditorProps = Pick<
   ComponentProps<typeof FormAdvancedTextFieldInput>,
@@ -112,8 +145,10 @@ export const EmailBodyEditor = ({
   const instanceId = useId();
   const switchToHtmlDialogId = `email-body-switch-to-html-${instanceId}`;
   const discardHtmlDialogId = `email-body-discard-html-${instanceId}`;
+  const codeModelPath = `email-body-${instanceId}.html`;
   const { openDialog } = useDialog();
   const store = useStore();
+  const isMobile = useIsMobile();
   const { enqueueToast } = useToast();
   const { compileEmailDocumentHtmlOrThrow } = useCompileEmailDocumentHtml();
 
@@ -121,40 +156,78 @@ export const EmailBodyEditor = ({
   const [mode, setMode] = useState<EmailDocumentMode>(() =>
     getEmailBodyMode(defaultValue),
   );
-  const [htmlModeInitialView, setHtmlModeInitialView] =
-    useState<EmailBodyView>('preview');
-  const [richView, setRichView] = useState<EmailBodyView>('edit');
+  const [view, setView] = useState<EmailBodyView>('edit');
   const [device, setDevice] = useState<EmailPreviewDevice>('desktop');
   const [layoutWidth, setLayoutWidth] = useState(0);
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const [inlineCodeEditor, setInlineCodeEditor] =
+    useState<editor.IStandaloneCodeEditor>();
+  const [fullScreenCodeEditor, setFullScreenCodeEditor] =
+    useState<editor.IStandaloneCodeEditor>();
 
-  const isHtmlModeAllowed =
-    isDefined(profile.emailSurface) &&
-    EMAIL_DOCUMENT_SURFACES[profile.emailSurface].isHtmlModeAllowed;
-  const hasFieldChrome = profile.chrome === 'field';
+  const isHosted = isDefined(onActiveEditorChange);
+  const isModeSwitchOffered = profile.emailSurface === 'designed' && !readonly;
+  const isHtmlEditable = mode.type === 'html' && !readonly;
+  const isFullScreenOffered =
+    isHtmlEditable && (enableFullScreen ?? profile.enableFullScreen);
+  const isWideLayout =
+    isFullScreen || layoutWidth >= EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH;
   const editorMinHeight = minHeight ?? profile.minHeight;
-  const isWideLayout = layoutWidth >= EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH;
-  const areControlsHosted = isDefined(onActiveEditorChange);
-  const isModeSwitchOffered = isHtmlModeAllowed && !readonly;
-  // The rich canvas is already what you see; a preview only adds room to compare or a phone width.
-  const isRichViewControlShown =
-    isWideLayout && !readonly && !areControlsHosted;
-  const hostedView: EmailBodyView | undefined = areControlsHosted
-    ? isDefined(previewDevice)
+  const hasFieldChrome = profile.chrome === 'field';
+
+  const shownView: EmailBodyView =
+    mode.type === 'html' && readonly
       ? 'preview'
-      : 'edit'
-    : undefined;
-  const shownRichView = isRichViewControlShown
-    ? richView
-    : (hostedView ?? 'edit');
-  const shownDevice = previewDevice ?? device;
+      : isHosted
+        ? isDefined(previewDevice)
+          ? 'preview'
+          : 'edit'
+        : view === 'split' && !isWideLayout
+          ? 'edit'
+          : view;
+  const shownDevice = previewDevice ?? (isWideLayout ? device : 'desktop');
+
+  const updateBody = (nextBody: string) => {
+    setBody(nextBody);
+    onChange?.(nextBody);
+  };
+
+  const updateHtml = (html = '') => {
+    setMode({ type: 'html', html });
+    updateBody(JSON.stringify(buildHtmlModeEmailDocument(html)));
+  };
+
+  const handleDiscardHtml = () => {
+    setMode({ type: 'rich' });
+    updateBody(EMPTY_EMAIL_BODY);
+  };
+
+  const insertHtmlAtCursor = (text: string) => {
+    const codeEditor = isFullScreen ? fullScreenCodeEditor : inlineCodeEditor;
+    const selection = codeEditor?.getSelection();
+
+    if (!isDefined(codeEditor) || !isDefined(selection)) {
+      return;
+    }
+
+    codeEditor.executeEdits('email-insertion', [
+      { range: selection, text, forceMoveMarkers: true },
+    ]);
+    flushSync(() =>
+      setView((currentView) =>
+        currentView === 'preview' ? 'edit' : currentView,
+      ),
+    );
+    codeEditor.focus();
+  };
 
   const handleRichEditorReady = useCallback(
-    (editor: Editor | null) =>
+    (richEditor: Editor | null) =>
       onActiveEditorChange?.(
-        isDefined(editor)
+        isDefined(richEditor)
           ? {
               mode: 'rich',
-              editor,
+              editor: richEditor,
               switchToHtml: isModeSwitchOffered
                 ? () => openDialog(switchToHtmlDialogId)
                 : undefined,
@@ -169,30 +242,20 @@ export const EmailBodyEditor = ({
     ],
   );
 
-  const handleHtmlInsertionTargetChange = (
-    insertionTarget: EmailHtmlInsertionTarget | null,
-  ) =>
+  // Re-registers on every render so the host always inserts with the current HTML.
+  const handleCodePaneRef = (pane: HTMLDivElement | null) =>
     onActiveEditorChange?.(
-      isDefined(insertionTarget)
+      isDefined(pane) && mode.type === 'html'
         ? {
             mode: 'html',
-            ...insertionTarget,
+            html: mode.html,
+            insertAtCursor: insertHtmlAtCursor,
             discardHtml: isModeSwitchOffered
               ? () => openDialog(discardHtmlDialogId)
               : undefined,
           }
         : null,
     );
-
-  const updateBody = (nextBody: string) => {
-    setBody(nextBody);
-    onChange?.(nextBody);
-  };
-
-  const updateHtml = (html: string) => {
-    setMode({ type: 'html', html });
-    onChange?.(JSON.stringify(buildHtmlModeEmailDocument(html)));
-  };
 
   // The dialog stays cancellable while the HTML compiles, and a cancelled switch must not land
   const isSwitchToHtmlDialogOpen = () =>
@@ -212,7 +275,7 @@ export const EmailBodyEditor = ({
         return;
       }
 
-      setHtmlModeInitialView(isWideLayout ? 'split' : 'edit');
+      setView(isWideLayout ? 'split' : 'edit');
       updateHtml(html);
     } catch (error) {
       if (isSwitchToHtmlDialogOpen()) {
@@ -221,109 +284,173 @@ export const EmailBodyEditor = ({
     }
   };
 
-  const handleDiscardHtml = () => {
-    setMode({ type: 'rich' });
-    updateBody(EMPTY_EMAIL_BODY);
+  const optionsMenuSections: ReactNode[] = isHosted
+    ? []
+    : [
+        !readonly && (
+          <EmailBodyViewMenuSection
+            view={shownView}
+            onViewChange={setView}
+            mode={mode.type}
+            isWideLayout={isWideLayout}
+          />
+        ),
+        isWideLayout && shownView !== 'edit' && (
+          <EmailBodyDeviceMenuSection
+            device={device}
+            onDeviceChange={setDevice}
+          />
+        ),
+        isModeSwitchOffered && (
+          <EmailBodyModeMenuSection
+            mode={mode.type}
+            onSwitchToHtml={() => openDialog(switchToHtmlDialogId)}
+            onDiscardHtml={() => openDialog(discardHtmlDialogId)}
+          />
+        ),
+      ].filter((section) => section !== false);
+
+  const optionsMenu = <EmailBodyOptionsMenu sections={optionsMenuSections} />;
+
+  const variablePicker =
+    isHtmlEditable && isDefined(VariablePicker) ? (
+      <StyledVariablePickerSlot>
+        <VariablePicker
+          instanceId={instanceId}
+          multiline
+          onVariableSelect={insertHtmlAtCursor}
+        />
+      </StyledVariablePickerSlot>
+    ) : null;
+
+  const { renderFullScreenModal } = useFullScreenModal({
+    links: fullScreenBreadcrumbs ?? [{ children: t`HTML email` }],
+    onClose: () => setIsFullScreen(false),
+    hasClosePageButton: !isMobile,
+    actions: (
+      <>
+        {optionsMenu}
+        {variablePicker}
+      </>
+    ),
+  });
+
+  const renderEditor = (isInFullScreen: boolean) => {
+    if (mode.type === 'rich') {
+      return (
+        <FormAdvancedTextFieldInput
+          aria-label={label}
+          placeholder={placeholder}
+          onImageUpload={onImageUpload}
+          EditorComponent={EditorComponent}
+          onEditorReady={handleRichEditorReady}
+          defaultValue={body}
+          onChange={updateBody}
+          profile={profile}
+          readonly={readonly}
+          minHeight={minHeight}
+          VariablePicker={VariablePicker}
+          enableFullScreen={enableFullScreen}
+          fullScreenBreadcrumbs={fullScreenBreadcrumbs}
+        />
+      );
+    }
+
+    if (readonly) {
+      return null;
+    }
+
+    return (
+      <StyledCodePane
+        ref={isInFullScreen ? undefined : handleCodePaneRef}
+        hasBorder={hasFieldChrome || isInFullScreen}
+      >
+        <CodeEditor
+          variant="borderless"
+          language="html"
+          // Both editors share one model by path, so full screen keeps the text and undo history.
+          path={codeModelPath}
+          keepCurrentModel={isInFullScreen}
+          value={mode.html}
+          height={
+            isInFullScreen
+              ? '100%'
+              : Math.max(editorMinHeight, CODE_EDITOR_MIN_HEIGHT)
+          }
+          resizable={hasFieldChrome && !isInFullScreen}
+          autoHeight={!hasFieldChrome && !isInFullScreen}
+          options={{ wordWrap: 'on', minimap: { enabled: false }, tabSize: 2 }}
+          onMount={
+            isInFullScreen ? setFullScreenCodeEditor : setInlineCodeEditor
+          }
+          onChange={updateHtml}
+        />
+      </StyledCodePane>
+    );
   };
 
-  const modeMenuSection =
-    isModeSwitchOffered && !areControlsHosted ? (
-      <EmailBodyModeMenuSection
-        mode={mode.type}
-        onSwitchToHtml={() => openDialog(switchToHtmlDialogId)}
-        onDiscardHtml={() => openDialog(discardHtmlDialogId)}
-      />
-    ) : undefined;
+  const renderPanes = (isInFullScreen: boolean) => {
+    // Behind the full screen only the code stays mounted, so the preview isn't compiled twice.
+    const paneView = isFullScreen && !isInFullScreen ? 'edit' : shownView;
 
-  const richEditor = (
-    <FormAdvancedTextFieldInput
-      placeholder={placeholder}
-      onImageUpload={onImageUpload}
-      EditorComponent={EditorComponent}
-      onEditorReady={handleRichEditorReady}
-      defaultValue={body}
-      onChange={updateBody}
-      profile={profile}
-      readonly={readonly}
-      label={label}
-      minHeight={minHeight}
-      VariablePicker={VariablePicker}
-      actions={
-        isRichViewControlShown ? undefined : (
-          <EmailBodyOptionsMenu sections={[modeMenuSection]} />
-        )
-      }
-      enableFullScreen={enableFullScreen}
-      fullScreenBreadcrumbs={fullScreenBreadcrumbs}
-    />
-  );
-
-  const richModeContent = (
-    <>
-      {isRichViewControlShown && (
-        <StyledRichToolbar>
-          <EmailBodyOptionsMenu
-            sections={[
-              <EmailBodyViewMenuSection
-                view={richView}
-                onViewChange={setRichView}
-                editView="rich"
-                isWideLayout
-              />,
-              richView !== 'edit' && (
-                <EmailBodyDeviceMenuSection
-                  device={device}
-                  onDeviceChange={setDevice}
-                />
-              ),
-              modeMenuSection,
-            ]}
-          />
-        </StyledRichToolbar>
-      )}
-      <StyledRichPanes view={shownRichView}>
-        <StyledRichEditorPane isHidden={shownRichView === 'preview'}>
-          {richEditor}
-        </StyledRichEditorPane>
-        {shownRichView !== 'edit' && (
-          <StyledRichPreviewPane>
+    return (
+      <StyledPanes view={paneView}>
+        <StyledEditorPane isHidden={paneView === 'preview'}>
+          {renderEditor(isInFullScreen)}
+        </StyledEditorPane>
+        {paneView !== 'edit' && (
+          <StyledPreviewPane>
             <EmailDocumentPreview
               body={body}
               minHeight={editorMinHeight}
               device={shownDevice}
             />
-          </StyledRichPreviewPane>
+          </StyledPreviewPane>
         )}
-      </StyledRichPanes>
-    </>
-  );
+      </StyledPanes>
+    );
+  };
+
+  const isHeaderShown =
+    isDefined(label) ||
+    optionsMenuSections.length > 0 ||
+    isFullScreenOffered ||
+    isDefined(variablePicker);
 
   return (
     <>
       <StyledLayout onDimensionChange={({ width }) => setLayoutWidth(width)}>
-        {mode.type === 'html' ? (
-          <EmailHtmlModeEditor
-            html={mode.html}
-            onHtmlChange={updateHtml}
-            readonly={readonly}
-            label={label}
-            hasFieldChrome={hasFieldChrome}
-            minHeight={editorMinHeight}
-            initialView={htmlModeInitialView}
-            isWideLayout={isWideLayout}
-            device={shownDevice}
-            onDeviceChange={setDevice}
-            VariablePicker={VariablePicker}
-            modeMenuSection={modeMenuSection}
-            hostedView={hostedView}
-            enableFullScreen={enableFullScreen ?? profile.enableFullScreen}
-            fullScreenBreadcrumbs={fullScreenBreadcrumbs}
-            onInsertionTargetChange={handleHtmlInsertionTargetChange}
-          />
-        ) : (
-          richModeContent
+        {isHeaderShown && (
+          <StyledHeader>
+            <StyledHeaderLabel>
+              {isDefined(label) && <Field.Label>{label}</Field.Label>}
+            </StyledHeaderLabel>
+            {!isFullScreen && optionsMenu}
+            {isFullScreenOffered && !isFullScreen && (
+              <LightIconButton
+                size="sm"
+                emphasis="subtle"
+                aria-label={t`Expand to full screen`}
+                onClick={() => {
+                  setView('split');
+                  setIsFullScreen(true);
+                }}
+              >
+                <IconMaximize />
+              </LightIconButton>
+            )}
+            {!isFullScreen && variablePicker}
+          </StyledHeader>
         )}
+        {renderPanes(false)}
       </StyledLayout>
+      {isFullScreenOffered &&
+        renderFullScreenModal(
+          <div data-globally-prevent-click-outside="true">
+            {renderPanes(true)}
+          </div>,
+          isFullScreen,
+        )}
       {isModeSwitchOffered && (
         <>
           <ConfirmationDialog

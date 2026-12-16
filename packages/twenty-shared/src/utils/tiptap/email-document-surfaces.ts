@@ -25,10 +25,8 @@ const DESIGNED_BLOCK_NODE_TYPES = [
 export const EMAIL_DOCUMENT_SURFACES = {
   message: {
     blockNodeTypes: MESSAGE_BLOCK_NODE_TYPES,
-    isHtmlModeAllowed: false,
   },
   designed: {
     blockNodeTypes: DESIGNED_BLOCK_NODE_TYPES,
-    isHtmlModeAllowed: true,
   },
 } as const;

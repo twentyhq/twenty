@@ -4,7 +4,7 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createStore, Provider } from 'jotai';
 import { type Editor } from '@tiptap/core';
-import { type ReactNode, useEffect } from 'react';
+import { useEffect } from 'react';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
@@ -20,9 +20,9 @@ jest.mock(
   }),
 );
 
-jest.mock('@/activities/emails/editor/components/EmailHtmlModeEditor', () => ({
-  EmailHtmlModeEditor: ({ html }: { html: string }) => (
-    <pre aria-label="HTML code">{html}</pre>
+jest.mock('twenty-ui/components/code-editor', () => ({
+  CodeEditor: ({ value }: { value: string }) => (
+    <pre aria-label="HTML code">{value}</pre>
   ),
 }));
 
@@ -36,20 +36,13 @@ jest.mock(
   '@/advanced-text-editor/components/FormAdvancedTextFieldInput',
   () => ({
     FormAdvancedTextFieldInput: ({
-      actions,
       onEditorReady,
     }: {
-      actions?: ReactNode;
       onEditorReady?: (editor: Editor) => void;
     }) => {
       useEffect(() => onEditorReady?.({} as Editor), [onEditorReady]);
 
-      return (
-        <div>
-          <div aria-label="Rich editor" />
-          {actions}
-        </div>
-      );
+      return <div aria-label="Rich editor" />;
     },
   }),
 );
@@ -68,11 +61,20 @@ const RICH_BODY = JSON.stringify({
   content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hi' }] }],
 });
 
+const HTML_BODY = JSON.stringify({
+  type: 'doc',
+  content: [{ type: 'htmlDocument', attrs: { html: '<p>Hi</p>' } }],
+});
+
 const renderEditor = ({
+  defaultValue = RICH_BODY,
+  readonly = false,
   onChange = jest.fn(),
   onActiveEditorChange,
   previewDevice,
 }: {
+  defaultValue?: string;
+  readonly?: boolean;
   onChange?: (body: string) => void;
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
@@ -82,7 +84,8 @@ const renderEditor = ({
       <Provider store={createStore()}>
         <ToastProvider>
           <EmailBodyEditor
-            defaultValue={RICH_BODY}
+            defaultValue={defaultValue}
+            readonly={readonly}
             onChange={onChange}
             profile={DESIGNED_PROFILE}
             onActiveEditorChange={onActiveEditorChange}
@@ -168,15 +171,52 @@ describe('EmailBodyEditor', () => {
     );
   });
 
-  it('offers no view choice for a rich email in a narrow editor', async () => {
+  it('offers edit and preview, but no side by side or device, in a narrow editor', async () => {
     const user = userEvent.setup();
 
     renderEditor();
     await openOptionsMenu(user);
 
+    expect(screen.getByRole('menuitemradio', { name: 'Edit' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     expect(
-      screen.queryByRole('menuitemradio', { name: 'Preview' }),
+      screen.queryByRole('menuitemradio', { name: 'Side by side' }),
     ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('menuitemradio', { name: 'Preview' }));
+
+    expect(screen.getByLabelText('Rich editor')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email preview')).toHaveTextContent('desktop');
+  });
+
+  it('keeps the HTML code mounted while previewing it', async () => {
+    const user = userEvent.setup();
+
+    renderEditor({ defaultValue: HTML_BODY });
+    await openOptionsMenu(user);
+    await user.click(screen.getByRole('menuitemradio', { name: 'Preview' }));
+
+    expect(screen.getByLabelText('HTML code')).toBeInTheDocument();
+    expect(screen.getByLabelText('Email preview')).toBeVisible();
+  });
+
+  it('gives its host the HTML to insert into', () => {
+    const onActiveEditorChange = jest.fn();
+
+    renderEditor({ defaultValue: HTML_BODY, onActiveEditorChange });
+
+    expect(onActiveEditorChange.mock.lastCall[0]).toEqual(
+      expect.objectContaining({ mode: 'html', html: '<p>Hi</p>' }),
+    );
+  });
+
+  it('shows only the preview of a read-only HTML email', () => {
+    renderEditor({ defaultValue: HTML_BODY, readonly: true });
+
+    expect(screen.queryByLabelText('HTML code')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Email preview')).toBeInTheDocument();
   });
 
   it('previews a rich email side by side and at phone width in a wide editor', async () => {
