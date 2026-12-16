@@ -20,6 +20,7 @@ type RecordQueryPhase =
   | 'readback'
   | 'enrich'
   | 'page'
+  | 'record'
   | 'total_count'
   | 'total_count_with_aggregates'
   | 'aggregates'

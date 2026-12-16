@@ -1,9 +1,9 @@
-import { AgentChatThreadConversationType } from '@/ai/types/AgentChatThreadConversationType';
+import { InboxThreadConversationType } from '@/ai/types/InboxThreadConversationType';
 import { type PersonalInboxViewPresetFilter } from '@/ai/types/PersonalInboxViewPresetFilter';
 import { computeRecordGqlOperationFiltersForThreadsArchivedByWorkspaceMember } from '@/ai/utils/compute-record-gql-operation-filters-for-threads-archived-by-workspace-member.util';
 import { type RecordGqlOperationFilter } from '@/types/RecordGqlOperationFilter';
 
-// Keep in sync with getAgentChatThreadInboxStatus, which places loaded chats on the client
+// Keep in sync with getInboxThreadStatus, which places loaded chats on the client
 export const turnPersonalInboxViewPresetFilterIntoRecordGqlOperationFilter = ({
   presetFilter,
   workspaceMemberId,
@@ -12,7 +12,7 @@ export const turnPersonalInboxViewPresetFilterIntoRecordGqlOperationFilter = ({
   workspaceMemberId: string;
 }): RecordGqlOperationFilter => {
   const notDirectMessage: RecordGqlOperationFilter = {
-    conversationType: { neq: AgentChatThreadConversationType.DIRECT_MESSAGE },
+    conversationType: { neq: InboxThreadConversationType.DIRECT_MESSAGE },
   };
   const openParticipant: RecordGqlOperationFilter = {
     workspaceMemberId: { eq: workspaceMemberId },

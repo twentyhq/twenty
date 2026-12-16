@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { type Request } from 'express';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { type ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -12,7 +13,10 @@ import {
   AuthException,
   AuthExceptionCode,
 } from 'src/engine/core-modules/auth/auth.exception';
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
@@ -20,11 +24,67 @@ import { SettingPermissionsService } from 'src/engine/permissions/setting-permis
 export class ConnectedAccountOAuthService {
   constructor(
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly userSessionService: UserSessionService,
+    private readonly workspaceDomainsService: WorkspaceDomainsService,
     @InjectRepository(UserWorkspaceEntity)
     private readonly userWorkspaceRepository: Repository<UserWorkspaceEntity>,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
+    @InjectRepository(WorkspaceEntity)
+    private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
+
+  async verifyBrowserIsSignedInAsUser({
+    request,
+    userId,
+  }: {
+    request: Request;
+    userId: string;
+  }): Promise<void> {
+    const isSignedIn = await this.userSessionService.isBrowserSignedInAs({
+      request,
+      userId,
+    });
+
+    if (!isSignedIn) {
+      throw this.buildBrowserNotSignedInException();
+    }
+  }
+
+  async verifyCallbackBrowserOrFindWorkspaceHostUrl({
+    request,
+    userId,
+    workspaceId,
+  }: {
+    request: Request;
+    userId: string;
+    workspaceId: string;
+  }): Promise<string | null> {
+    const isSignedIn = await this.userSessionService.isBrowserSignedInAs({
+      request,
+      userId,
+    });
+
+    if (isSignedIn) {
+      return null;
+    }
+
+    const workspace = await this.workspaceRepository.findOneBy({
+      id: workspaceId,
+    });
+    const workspaceHostUrl = isDefined(workspace)
+      ? this.workspaceDomainsService.findWorkspaceHostUrl({
+          request,
+          workspace,
+        })
+      : null;
+
+    if (!isDefined(workspaceHostUrl)) {
+      throw this.buildBrowserNotSignedInException();
+    }
+
+    return workspaceHostUrl;
+  }
 
   async verifyUserCanConnectAccount({
     userId,
@@ -120,6 +180,13 @@ export class ConnectedAccountOAuthService {
       {
         userFriendlyMessage: msg`${handle} is already connected by ${ownerName}. Ask them to reconnect it from Settings > Accounts.`,
       },
+    );
+  }
+
+  private buildBrowserNotSignedInException() {
+    return new AuthException(
+      'Account connection must run in a browser signed in as the requesting user',
+      AuthExceptionCode.FORBIDDEN_EXCEPTION,
     );
   }
 }

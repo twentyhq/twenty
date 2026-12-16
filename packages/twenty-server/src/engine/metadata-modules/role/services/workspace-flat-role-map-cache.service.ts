@@ -66,7 +66,7 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
       fieldPermission: fieldPermissions,
       rowLevelPermissionPredicate: rowLevelPermissionPredicates,
       rowLevelPermissionPredicateGroup: rowLevelPermissionPredicateGroups,
-      agentChatChannelRole: agentChatChannelRoles,
+      agentChatChannelRole: inboxChannelRoles,
       rowLevelPermissionRule: rowLevelPermissionRules,
     } = rows;
 
@@ -90,7 +90,7 @@ export class WorkspaceFlatRoleMapCacheService extends MetadataFlatEntityMapsCach
           rowLevelPermissionPredicateGroups:
             rowLevelPermissionPredicateGroups.byRoleId.get(roleEntity.id) || [],
           agentChatChannelRoles:
-            agentChatChannelRoles.byRoleId.get(roleEntity.id) || [],
+            inboxChannelRoles.byRoleId.get(roleEntity.id) || [],
           rowLevelPermissionRules:
             rowLevelPermissionRules.byRoleId.get(roleEntity.id) || [],
         },

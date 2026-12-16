@@ -8,7 +8,7 @@ import { WHATSAPP_CHAT_OPTIONS_PAGE_SIZE } from 'src/constants/whatsapp-chat-opt
 import { WHATSAPP_SETTINGS_ROUTE_PATHS } from 'src/constants/whatsapp-settings-route-paths.constant';
 import { WHATSAPP_LIST_CHATS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildWhatsappChatOptions } from 'src/logic-functions/utils/build-whatsapp-chat-options.util';
-import { findOwnWhatsappConnection } from 'src/logic-functions/utils/find-own-whatsapp-connection.util';
+import { findOwnWhatsappConnections } from 'src/logic-functions/utils/find-own-whatsapp-connections.util';
 import { type WhatsappChatOptionsPage } from 'src/types/whatsapp-chat-options-page.type';
 import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-unipile-chats.util';
 
@@ -25,7 +25,10 @@ export const whatsappListChatsHandler = async (
   routePayload: Pick<RoutePayload<Record<string, unknown>>, 'body'>,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<WhatsappChatOptionsPage> => {
-  const connection = await findOwnWhatsappConnection(context);
+  const { requestedConnection: connection } = await findOwnWhatsappConnections({
+    context,
+    requestBody: routePayload.body,
+  });
   const unipileAccountId = connection?.externalAccountId;
 
   if (!isDefined(connection) || !isNonEmptyString(unipileAccountId)) {
@@ -52,7 +55,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_LIST_CHATS_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-list-chats',
   description:
-    'Lists the most recent WhatsApp conversations of the requesting member connection, for them to pick the ones to import.',
+    'Lists the most recent WhatsApp conversations of one of the requesting member connections, for them to pick the ones to import.',
   timeoutSeconds: WHATSAPP_LIST_CHATS_TIMEOUT_SECONDS,
   handler: whatsappListChatsHandler,
   httpRouteTriggerSettings: {

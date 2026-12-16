@@ -1,7 +1,7 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 
 export const isAiChatMessageOwn = ({
   message,
@@ -22,5 +22,5 @@ export const isAiChatMessageOwn = ({
     return senderWorkspaceMemberId === currentWorkspaceMemberId;
   }
 
-  return message.role === AGENT_MESSAGE_ROLE.USER && isSenderlessUserMessageOwn;
+  return message.role === INBOX_MESSAGE_ROLE.USER && isSenderlessUserMessageOwn;
 };

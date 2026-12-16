@@ -1,6 +1,6 @@
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
-import { type AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
+import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
+import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -214,8 +214,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     const eventSpy = spyOnParticipantEvents();
 
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).endSnooze({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -245,13 +245,13 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     // The snooze was accepted while its time was still ahead, and its
     // queued end already ran and found nothing to end
     const [participant] =
-      await getAppProviderByClassName<AgentChatThreadParticipantService>(
-        'AgentChatThreadParticipantService',
+      await getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
       ).updateInboxState({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         threadIds: [threadId],
-        action: AgentChatInboxAction.SNOOZE,
+        action: InboxAction.SNOOZE,
         snoozedUntil,
       });
 
@@ -269,8 +269,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     const eventSpy = spyOnParticipantEvents();
 
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).endSnooze({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -293,8 +293,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     const eventSpy = spyOnParticipantEvents();
 
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).endSnooze({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,

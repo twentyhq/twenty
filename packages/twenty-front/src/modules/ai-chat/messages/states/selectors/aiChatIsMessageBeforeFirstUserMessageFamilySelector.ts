@@ -1,4 +1,4 @@
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 
@@ -14,10 +14,10 @@ export const aiChatIsMessageBeforeFirstUserMessageFamilySelector =
 
         for (const message of messages) {
           if (message.id === messageId) {
-            return message.role !== AGENT_MESSAGE_ROLE.USER;
+            return message.role !== INBOX_MESSAGE_ROLE.USER;
           }
 
-          if (message.role === AGENT_MESSAGE_ROLE.USER) {
+          if (message.role === INBOX_MESSAGE_ROLE.USER) {
             return false;
           }
         }

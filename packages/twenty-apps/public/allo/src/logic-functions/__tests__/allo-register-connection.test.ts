@@ -124,7 +124,7 @@ describe('alloRegisterConnectionHandler', () => {
     expect(allo.fake.listWebhooks()).toEqual([
       expect.objectContaining({
         url: WEBHOOK_URL,
-        topics: ['call.completed', 'call.answered'],
+        topics: ['call.completed', 'call.answered', 'summary.updated'],
       }),
     ]);
     expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual(

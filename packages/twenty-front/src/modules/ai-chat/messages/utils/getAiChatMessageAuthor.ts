@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { type AiChatMessageAuthor } from '@/ai-chat/messages/types/AiChatMessageAuthor';
 import { type AiChatMessageAuthorLookup } from '@/ai-chat/messages/types/AiChatMessageAuthorLookup';
 import { getAiChatAgentAuthor } from '@/ai-chat/messages/utils/getAiChatAgentAuthor';
@@ -73,7 +73,7 @@ export const getAiChatMessageAuthor = <
     type: 'unknown',
     messageId: message.id,
     name:
-      message.role === AGENT_MESSAGE_ROLE.ASSISTANT
+      message.role === INBOX_MESSAGE_ROLE.ASSISTANT
         ? t`Assistant`
         : t`Unknown sender`,
     isNameResolved: true,

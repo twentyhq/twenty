@@ -13,6 +13,7 @@ import {
 import { assignManyToOneRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-many-to-one-relation-records.util';
 import { assignOneToManyRelationRecords } from 'src/engine/api/common/common-nested-relations-processor/utils/assign-one-to-many-relation-records.util';
 import { getUniqueRelationIds } from 'src/engine/api/common/common-nested-relations-processor/utils/get-unique-relation-ids.util';
+import { assertNoToManyJoinsOrThrow } from 'src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util';
 import { getRelationSelectionEntries } from 'src/engine/api/common/utils/get-relation-selection-entries.util';
 import {
   type CommonAggregatedValues,
@@ -457,7 +458,7 @@ export class ProcessNestedRelationsHelper {
     targetObjectNameSingular: string;
     relationSelection: Pick<
       CommonRelationSelection,
-      'selection' | 'filter' | 'orderBy'
+      'selection' | 'filter' | 'orderBy' | 'shouldIncludePage'
     >;
     relationQueryParser: CommonQueryParser;
   }): Promise<{
@@ -472,10 +473,11 @@ export class ProcessNestedRelationsHelper {
     const qualifiedColumn = `"${targetObjectNameSingular}".${column}`;
     const columnWithoutQuotes = column.replace(/["']/g, '');
     const { aggregates } = relationSelection.selection;
+    const hasAggregates = !isEmptyObject(aggregates);
     let valuesByParentRecordId: CommonRelationAggregatedValues['valuesByParentRecordId'] =
       {};
 
-    if (!isEmptyObject(aggregates)) {
+    if (hasAggregates) {
       const aggregateQueryBuilder = referenceQueryBuilder.clone();
 
       this.applyNestedRelationFilterToBuilder({
@@ -534,6 +536,8 @@ export class ProcessNestedRelationsHelper {
       return { relationResults: result, valuesByParentRecordId };
     }
 
+    const shouldFetchPage =
+      relationSelection.shouldIncludePage !== false || !hasAggregates;
     const allowedRelationRecordIds =
       await this.findRelationRecordIdsLimitedPerParent({
         targetObjectRepository,
@@ -544,7 +548,12 @@ export class ProcessNestedRelationsHelper {
         perParentLimit,
         relationSelection,
         relationQueryParser,
+        shouldFetchPage,
       });
+
+    if (!shouldFetchPage) {
+      return { relationResults: [], valuesByParentRecordId };
+    }
 
     const recordIdsToHydrate =
       allowedRelationRecordIds.length > 0
@@ -591,9 +600,11 @@ export class ProcessNestedRelationsHelper {
     relationSelection,
     relationQueryParser,
     measureQueryPhase,
+    shouldFetchPage,
   }: {
     targetObjectRepository: WorkspaceRepository;
     measureQueryPhase: RecordQueryTimer;
+    shouldFetchPage: boolean;
     targetObjectNameSingular: string;
     column: string;
     ids: string[];
@@ -630,7 +641,12 @@ export class ProcessNestedRelationsHelper {
       });
     }
 
+    assertNoToManyJoinsOrThrow(perParentRecordIdsQueryBuilder);
     await perParentRecordIdsQueryBuilder.applyRowLevelPermissions();
+
+    if (!shouldFetchPage) {
+      return [];
+    }
 
     const perParentRecordIdsSql = `${perParentRecordIdsQueryBuilder.getQuery()} LIMIT ${Number(perParentLimit)}`;
 

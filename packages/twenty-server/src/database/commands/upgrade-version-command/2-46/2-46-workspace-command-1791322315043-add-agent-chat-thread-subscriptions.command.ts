@@ -19,9 +19,9 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const SUBSCRIPTION_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.isSubscribed
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.isSubscribed
     .universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.lastMentionedAt
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.lastMentionedAt
     .universalIdentifier,
 ];
 
@@ -66,7 +66,7 @@ export class AddAgentChatThreadSubscriptionsCommand extends ProvisionedWorkspace
 
     const hasParticipantObject = isDefined(
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+        STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
       ],
     );
 

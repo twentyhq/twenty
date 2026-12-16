@@ -6,12 +6,12 @@ import { type CreateManyResolverArgs } from 'src/engine/api/graphql/workspace-re
 import { WorkspaceQueryHook } from 'src/engine/api/graphql/workspace-query-runner/workspace-query-hook/decorators/workspace-query-hook.decorator';
 import { type RecordInput } from 'src/engine/core-modules/actor/services/actor-from-auth-context.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 
 @Injectable()
 @WorkspaceQueryHook('inboxThread.createMany')
 export class InboxThreadCreateManyPreQueryHook implements WorkspacePreQueryHookInstance {
-  constructor(private readonly threadService: AgentChatThreadService) {}
+  constructor(private readonly threadService: InboxThreadService) {}
 
   async execute(
     authContext: WorkspaceAuthContext,
