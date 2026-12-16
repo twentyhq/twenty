@@ -26,7 +26,7 @@ const StyledLeadingColumn = styled.div`
   flex-shrink: 0;
   justify-content: space-between;
   padding-right: ${themeCssVariables.spacing[2]};
-  width: ${themeCssVariables.spacing[15]};
+  width: ${themeCssVariables.spacing[16]};
 `;
 
 const StyledApiValueColumn = styled.div`
