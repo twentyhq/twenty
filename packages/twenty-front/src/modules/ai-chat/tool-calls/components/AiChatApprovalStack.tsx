@@ -24,11 +24,8 @@ const StyledStack = styled.div`
 `;
 
 const StyledCardSurface = styled.div`
-  --stack-surface-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS}
-    var(--dock-bottom-radius, ${STACK_CARD_RADIUS})
-    var(--dock-bottom-radius, ${STACK_CARD_RADIUS});
   background: ${themeCssVariables.background.primary};
-  border-radius: var(--stack-surface-radius);
+  border-radius: ${STACK_CARD_RADIUS};
   box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
     ${themeCssVariables.boxShadow.color};
   position: relative;
