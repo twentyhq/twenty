@@ -39,6 +39,7 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 | Reply | `messenger-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Disconnect, uninstall | `messenger-on-disconnect`, `messenger-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
 | Failed removal | `messenger-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| Person Messenger link | `messenger-normalize-profile-on-person-created`, `messenger-normalize-profile-on-person-updated` | Rewrites an `m.me`, `messenger.com/t` or `profile.php` link as `https://www.facebook.com/<username>`, the form participants are stored under, so the person is matched to their messages |
 | History import | `messenger-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Participants are identified by their Facebook profile, `https://www.facebook.com/<username>`, built from the `public_identifier` or `profile_url` Unipile exposes; a profile without a username keeps its numeric Facebook id in place of one. Participants Unipile gives neither are left out.
@@ -48,6 +49,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 ## Import rules and limits
 
 - **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
+- **Unipile allows 100 attachment downloads a day per account.** The history import uses at most 90 of them, so files sent live still come through; older files past that are imported without their attachment.
 - **People are matched on their Messenger profile.** The app adds a **Messenger** field to People. A message links to the Person whose **Messenger** field holds the sender's profile, as its main or one of its other links, typed as a link (`facebook.com/twentycrm`, `facebook.com/profile.php?id=<id>`, `messenger.com/t/twentycrm` or `m.me/twentycrm`) in any case. Add the profile to a Person and their messages link to it. Otherwise the app looks for the only Person with the same first and last name (case and accents ignored) and no Messenger profile yet, and saves the profile on them; homonyms are left unmatched.
 - **Hidden usernames are left out.** When Unipile does not share a participant's username, that participant is skipped, and a chat where nobody's username is known is not imported.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. A workflow can start a new conversation with **Send Message**.
