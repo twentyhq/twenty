@@ -52,10 +52,11 @@ export const googleChatEventHandler = async (
 
   const { sender, replyTarget } = event;
 
-  if (!event.isDirectMessage) {
+  if (!event.isDirectMessage && isNonEmptyString(sender.domainId)) {
     await rememberGoogleChatSpace({
       spaceName: replyTarget.spaceName,
       displayName: event.spaceDisplayName,
+      domainId: sender.domainId,
     }).catch((error: unknown) =>
       console.warn('[google-chat] could not remember the space', error),
     );

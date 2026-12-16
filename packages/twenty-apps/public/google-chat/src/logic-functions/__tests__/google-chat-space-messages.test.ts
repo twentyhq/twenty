@@ -4,9 +4,11 @@ import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
 import { buildAddedToSpaceEvent } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
+import { GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY } from 'src/logic-functions/constants/google-chat-connected-domains-kv-key';
 import { googleChatEventHandler } from 'src/logic-functions/google-chat-event-handler';
 import { googleChatListSpacesHandler } from 'src/logic-functions/google-chat-list-spaces';
 import { googleChatSendMessageHandler } from 'src/logic-functions/google-chat-send-message';
+import { disconnectGoogleChatDomain } from 'src/logic-functions/utils/disconnect-google-chat-domain';
 
 type KvFake = ReturnType<typeof createKvFake>;
 
@@ -24,6 +26,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
 
 const SPACE_NAME = 'spaces/AAQA7xHX9I8';
 const SPACE_DISPLAY_NAME = 'Chat app test';
+const DOMAIN_ID = '10bst6t';
 
 describe('posting to Google Chat spaces from Twenty', () => {
   let kvFake: KvFake;
@@ -43,6 +46,13 @@ describe('posting to Google Chat spaces from Twenty', () => {
     holder.kv = kvFake.kv;
     apiCalls = stubGoogleChatApi();
 
+    await kvFake.kv.set(GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY, [
+      {
+        domainId: DOMAIN_ID,
+        connectedByEmail: undefined,
+        connectedAt: '2026-12-15T10:00:00.000Z',
+      },
+    ]);
     await googleChatEventHandler({ event: buildAddedToSpaceEvent('SPACE') });
   });
 
@@ -112,6 +122,18 @@ describe('posting to Google Chat spaces from Twenty', () => {
     ).resolves.toMatchObject({
       success: false,
       error: expect.stringContaining(`No space matches "${SPACE_NAME}"`),
+    });
+    expect(apiCalls).toEqual([]);
+  });
+
+  it('stops reaching a space once its organization is disconnected', async () => {
+    await disconnectGoogleChatDomain(DOMAIN_ID);
+
+    await expect(
+      googleChatSendMessageHandler({ space: SPACE_NAME, messageText: 'Hi' }),
+    ).resolves.toMatchObject({ success: false });
+    await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
+      spaces: [],
     });
     expect(apiCalls).toEqual([]);
   });

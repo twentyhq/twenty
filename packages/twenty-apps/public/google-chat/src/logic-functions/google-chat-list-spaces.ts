@@ -1,16 +1,21 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { GOOGLE_CHAT_LIST_SPACES_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { type GoogleChatKnownSpace } from 'src/logic-functions/types/google-chat-known-space.type';
 import { readGoogleChatKnownSpaces } from 'src/logic-functions/utils/read-google-chat-known-spaces';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message';
 
 export const googleChatListSpacesHandler = async (): Promise<
-  | { success: true; spaces: GoogleChatKnownSpace[]; count: number }
+  | {
+      success: true;
+      spaces: { spaceName: string; displayName: string | undefined }[];
+      count: number;
+    }
   | { success: false; error: string }
 > => {
   try {
-    const spaces = await readGoogleChatKnownSpaces();
+    const spaces = (await readGoogleChatKnownSpaces()).map(
+      ({ spaceName, displayName }) => ({ spaceName, displayName }),
+    );
 
     return { success: true, spaces, count: spaces.length };
   } catch (error) {
