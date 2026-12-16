@@ -2,7 +2,7 @@ import { type ConnectedAccount } from '@/accounts/types/ConnectedAccount';
 import { buildConnectedAccountSenderOptions } from '@/accounts/utils/buildConnectedAccountSenderOptions';
 import { filterConnectedAccountsAbleToSendEmail } from '@/accounts/utils/filterConnectedAccountsAbleToSendEmail';
 import { getMissingDraftEmailScopes } from '@/accounts/utils/hasMissingDraftEmailScopes';
-import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
+import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { FormMultiTextFieldInput } from '@/object-record/record-field/ui/form-types/components/FormMultiTextFieldInput';
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
@@ -414,7 +414,7 @@ export const WorkflowEditActionEmailBase = ({
             }}
             VariablePicker={WorkflowVariablePicker}
           />
-          <FormAdvancedTextFieldInput
+          <EmailBodyEditor
             label={t`Body`}
             readonly={actionOptions.readonly}
             defaultValue={formData.body}

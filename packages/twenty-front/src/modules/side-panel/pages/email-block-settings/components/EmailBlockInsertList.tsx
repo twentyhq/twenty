@@ -1,13 +1,10 @@
 import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyArray } from '@sniptt/guards';
 import { type Editor, type JSONContent } from '@tiptap/core';
-import { useRef } from 'react';
-import { EMAIL_IMAGE_MIME_TYPES } from 'twenty-shared/constants';
 import { isDefined, TIPTAP_NODE_TYPES } from 'twenty-shared/utils';
 import { ListItemButton } from 'twenty-ui/components/navigation';
-import { type IconComponent, IconPhoto, IconVariable } from 'twenty-ui/icon';
+import { type IconComponent, IconVariable } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
@@ -19,16 +16,10 @@ import { type AdvancedTextEditorBlockInsertionItem } from '@/advanced-text-edito
 import { AdvancedTextEditorDraggableContent } from '@/advanced-text-editor/components/AdvancedTextEditorDraggableContent';
 import { getPositionAfterCurrentBlock } from '@/advanced-text-editor/utils/getPositionAfterCurrentBlock';
 import { insertUploadingImage } from '@/advanced-text-editor/utils/insertUploadingImage';
+import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
+import { StyledEmailInsertList } from '@/side-panel/pages/email-block-settings/components/StyledEmailInsertList';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-
-const StyledList = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
-  padding: ${themeCssVariables.spacing[2]};
-`;
 
 const LAYOUT_NODE_TYPES: string[] = [
   TIPTAP_NODE_TYPES.SECTION,
@@ -50,7 +41,6 @@ type EmailBlockInsertListProps = {
 
 export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
   const { i18n, t } = useLingui();
-  const imageFileInputRef = useRef<HTMLInputElement>(null);
   const { listVariablesWithExistingFallback } =
     useCampaignEmailEditorVariables();
   const variablesWithExistingFallback = useLiveEditorState(editor, () =>
@@ -124,17 +114,7 @@ export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
     );
 
   return (
-    <StyledList>
-      <input
-        ref={imageFileInputRef}
-        type="file"
-        accept={EMAIL_IMAGE_MIME_TYPES.join(',')}
-        hidden
-        onChange={(event) => {
-          handleImageFilePicked(event.target.files?.[0]);
-          event.target.value = '';
-        }}
-      />
+    <StyledEmailInsertList>
       <CommandMenuItemSectionGroup heading={t`Text`}>
         {renderInsertionItems({
           items: ADVANCED_TEXT_EDITOR_TEXT_INSERTION_ITEMS,
@@ -150,16 +130,7 @@ export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
         })}
       </CommandMenuItemSectionGroup>
       <CommandMenuItemSectionGroup heading={t`Content`}>
-        <ListItemButton
-          startIcon={
-            <ListItemIconContainer>
-              <IconPhoto color={themeCssVariables.color.orange9} size={16} />
-            </ListItemIconContainer>
-          }
-          onClick={() => imageFileInputRef.current?.click()}
-        >
-          {t`Image`}
-        </ListItemButton>
+        <EmailImageInsertItem onImageFilePicked={handleImageFilePicked} />
         {renderInsertionItems({
           items: ADVANCED_TEXT_EDITOR_BLOCK_INSERTION_RECIPES.filter(
             ({ nodeType }) => !LAYOUT_NODE_TYPES.includes(nodeType),
@@ -184,6 +155,6 @@ export const EmailBlockInsertList = ({ editor }: EmailBlockInsertListProps) => {
           )}
         </CommandMenuItemSectionGroup>
       )}
-    </StyledList>
+    </StyledEmailInsertList>
   );
 };

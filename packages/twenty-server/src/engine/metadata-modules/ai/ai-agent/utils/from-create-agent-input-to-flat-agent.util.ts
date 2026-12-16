@@ -4,7 +4,7 @@ import {
   isDefined,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type CreateAgentInput } from 'src/engine/metadata-modules/ai/ai-agent/dtos/create-agent.input';
@@ -40,7 +40,7 @@ export const fromCreateAgentInputToFlatAgent = ({
   const isPrivate = createAgentInput.isPrivate ?? false;
 
   const createdAt = new Date().toISOString();
-  const agentId = v4();
+  const agentId = v7();
 
   const flatAgentToCreate: FlatAgent = {
     id: agentId,
@@ -85,7 +85,7 @@ export const fromCreateAgentInputToFlatAgent = ({
       });
 
     flatRoleTargetToCreate = {
-      id: v4(),
+      id: v7(),
       roleId,
       roleUniversalIdentifier,
       isSystemSideEffect: false,

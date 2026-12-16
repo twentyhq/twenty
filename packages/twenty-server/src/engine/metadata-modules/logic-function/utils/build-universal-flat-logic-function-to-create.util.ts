@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type UniversalFlatLogicFunction } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-logic-function.type';
@@ -32,7 +32,7 @@ export const buildUniversalFlatLogicFunctionToCreate = (
   const now = new Date().toISOString();
 
   return {
-    id: input.id ?? v4(),
+    id: input.id ?? v7(),
     universalIdentifier: input.universalIdentifier ?? v4(),
     name: input.name,
     description: input.description ?? null,

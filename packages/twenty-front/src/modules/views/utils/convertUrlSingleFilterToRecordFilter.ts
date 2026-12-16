@@ -4,7 +4,7 @@ import { type RecordFilter } from '@/object-record/record-filter/types/RecordFil
 import { type UrlSingleFilter } from '@/views/types/UrlSingleFilter';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const convertUrlSingleFilterToRecordFilter = ({
   urlSingleFilter,
@@ -46,7 +46,7 @@ export const convertUrlSingleFilterToRecordFilter = ({
   const displayValue = urlSingleFilter.value;
 
   const recordFilter: RecordFilter = {
-    id: uuidv4(),
+    id: v7(),
     fieldMetadataId: fieldMetadataItem.id,
     value: urlSingleFilter.value,
     displayValue,

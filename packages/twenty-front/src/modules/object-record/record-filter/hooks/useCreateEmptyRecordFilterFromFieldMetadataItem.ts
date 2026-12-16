@@ -5,7 +5,7 @@ import { getDefaultSubFieldNameForCompositeFilterableFieldType } from '@/object-
 import { getRelationTargetFieldLabel } from '@/object-metadata/utils/getRelationTargetFieldLabel';
 import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { getFilterTypeFromFieldType } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const useCreateEmptyRecordFilterFromFieldMetadataItem = () => {
   const { getInitialFilterValue } = useGetInitialFilterValue();
@@ -30,7 +30,7 @@ export const useCreateEmptyRecordFilterFromFieldMetadataItem = () => {
     );
 
     const newRecordFilter: RecordFilter = {
-      id: v4(),
+      id: v7(),
       fieldMetadataId: fieldMetadataItem.id,
       operand: defaultOperand,
       displayValue,

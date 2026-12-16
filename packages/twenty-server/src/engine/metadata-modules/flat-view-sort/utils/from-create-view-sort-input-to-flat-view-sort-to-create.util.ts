@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type CreateViewSortInput } from 'src/engine/metadata-modules/view-sort/dtos/inputs/create-view-sort.input';
 import { ViewSortDirection } from 'twenty-shared/types';
@@ -33,7 +33,7 @@ export const fromCreateViewSortInputToFlatViewSortToCreate = ({
   );
 
   const createdAt = new Date().toISOString();
-  const viewSortId = createViewSortInput.id ?? v4();
+  const viewSortId = createViewSortInput.id ?? v7();
 
   const {
     fieldMetadataUniversalIdentifier,
