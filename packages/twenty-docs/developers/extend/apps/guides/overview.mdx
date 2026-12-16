@@ -1,13 +1,13 @@
 ---
 title: Building great apps
 sidebarTitle: Overview
-description: Follow six steps to build or improve a Twenty app, from the first idea to testing it in your workspace.
+description: Six steps to build or improve an app in Twenty.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-- [Start a new app](/developers/extend/apps/guides/designing-your-app#start-a-new-app) — What do you want to do in Twenty?
-- [Improve an existing app](/developers/extend/apps/guides/designing-your-app#improve-an-existing-app) — Which step slows you down or leads to mistakes?
+- [Start a new app](/developers/extend/apps/guides/designing-your-app#start-a-new-app) — What problem do you want to solve?
+- [Improve an existing app](/developers/extend/apps/guides/designing-your-app#improve-an-existing-app) — What needs to change?
 
 ## From task to release {#from-request-to-release}
 
@@ -15,26 +15,21 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 | --- | --- |
 | 01 · [Understand the need](/developers/extend/apps/guides/designing-your-app) | What do you want to make easier, and how will you check the result? |
 | 02 · [Define the product](/developers/extend/apps/guides/user-interface) | What can you reuse? What will you add first? |
-| 03 · [Design the experience](/developers/extend/apps/guides/design-patterns) | Where will users start, act and see the result? |
-| 04 · [Logic and performance](/developers/extend/apps/guides/logic-and-performance) | What can wait? What needs to finish now? |
-| 05 · [Review on screen](/developers/extend/apps/guides/review) | Can each role complete its task in Twenty? |
+| 03 · [Design the experience](/developers/extend/apps/guides/design-patterns) | Where does the task start and where will users see the result? |
+| 04 · [Logic and performance](/developers/extend/apps/guides/logic-and-performance) | What needs to finish now? What can run in the background? |
+| 05 · [Review on screen](/developers/extend/apps/guides/review) | Can users complete the task with the permissions they have? |
 | 06 · [App quality checklist](/developers/extend/apps/guides/checklist) | What still needs testing before release? |
 
-Repeat steps 3–5 for each part of the app. A background sync can skip the
-screen design step. Check its effect on the records users see.
+If your app has no interface, go from step 02 to step 04. In step 05,
+check how the operation affects the data.
 
-## Example · Workshop check-in
-
-[Follow a team from a registration spreadsheet to a working guest list](/developers/extend/apps/guides/workshop-check-in).
-See why the team adds a tab to an event, then test whether guests from
-another event appear there.
+[See all six steps in a worked example](/developers/extend/apps/guides/workshop-check-in)
 
 ## Work with a coding agent
 
-If you use a coding agent, tell it what you want to do, what data is
-available and how you'll check the result. Ask what it can reuse and
-what information it still needs. Choose the scope of the first version
-before the agent writes code. After each change, check which records
-the agent tested and what you still need to verify in Twenty.
+1. Tell the agent who will use the app, what they need to do and how you'll check the result.
+2. Ask it to identify what Twenty already supports and flag any missing information.
+3. Decide what to build before asking the agent to write code.
+4. After each change, check what the agent tested and what you still need to verify in Twenty.
 
 <PageBanner illustration="dev-apps" />

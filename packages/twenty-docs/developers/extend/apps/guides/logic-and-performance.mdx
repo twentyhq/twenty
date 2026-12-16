@@ -1,26 +1,16 @@
 ---
 title: Logic and performance
 sidebarTitle: 04 · Logic and performance
-description: Decide what can finish inline, what to batch, and when to queue work that can resume after a failure.
+description: Decide which operations must finish immediately, which to batch and how to resume after a failure.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Choose how to run the work
 
-Decide which results your app needs before the next step. If you show a
-price preview in a form, the person filling it out needs the price before
-continuing. A command that imports a mailbox can respond as soon as the
-first page is queued.
-
-Use a [workflow](/developers/extend/apps/logic/workflows) to make the steps
-visible in Twenty. When a record change should start the work automatically,
-choose one trigger. Registering both a workflow and a record event handler
-for the same change can run the operation twice.
-
-Batch work before splitting it into jobs. If one bulk mutation can update 100
-records, queuing 100 separate writes adds 100 function runs and still costs
-100 API requests.
+- **Timing.** Does the next step depend on the result? If so, wait for the operation to finish before continuing. Otherwise, you can queue the work and show its status.
+- **Trigger.** What starts the operation? Choose one trigger per change. A [workflow](/developers/extend/apps/logic/workflows) and a record event handler can otherwise run the same operation twice.
+- **Volume.** Can one request handle multiple records? Batch reads and writes before splitting the work into jobs.
 
 | What the app needs | Recommended approach |
 | --- | --- |
@@ -34,20 +24,9 @@ records, queuing 100 separate writes adds 100 function runs and still costs
 
 ## Track a bulk action
 
-For **Enrich companies**, limit the [command](/developers/extend/apps/guides/design-patterns#commands)
-to Company selections. Read [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all)
-to include **Select all** and exclude unchecked rows. Stop if the filter is
-`null`. Treating a missing selection as an empty filter can affect every company.
-
-Send the selection to one authenticated route. Validate it and
-[page through the matching companies](/developers/extend/apps/logic/background-jobs#fan-out-per-record)
-under the caller's permissions. Return a run ID once the queue accepts the work.
-
-For a single job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs).
-For a run with many jobs, keep an outcome per `(runId, companyId)` so a retry
-updates the same entry. If users need to review failures later, store these
-as [related records](/developers/extend/apps/guides/user-interface#define-the-data-model)
-and offer a view filtered to failed entries.
+1. **Check the selection.** Limit the [command](/developers/extend/apps/guides/design-patterns#commands) to supported record types. Use [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all) to respect **Select all** and unchecked rows. Stop if the filter is `null`. An empty filter could match every record.
+2. **Start the run.** Send the selection to one authenticated route. Validate it and [page through matching records](/developers/extend/apps/logic/background-jobs#fan-out-per-record) with the caller's permissions. Return a run ID once the queue accepts the work.
+3. **Track each result.** For one job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs). For multiple jobs, store one outcome per `(runId, recordId)` so retries update the same entry. If users need to revisit failures, store the results as [related records](/developers/extend/apps/guides/user-interface#define-the-data-model) and add a filtered view.
 
 Show completion only when pagination has finished and every item has a known
 outcome. Use [`onJobFailure`](/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
@@ -55,7 +34,7 @@ to record terminal failures. Delivery is best effort, so reconcile stuck items
 with job statuses and saved results. A missing job can have expired. Keep its
 outcome unknown until you can verify it.
 
-<Accordion title="Example · Show the status of an enrichment run">
+<Accordion title="Code · Show the status of an enrichment run">
 
 Disable the submit button while the request is pending. Show **Queued**
 when the server accepts the work. Keep the result available after the
@@ -106,12 +85,18 @@ export const EnrichmentResult = ({ state, onReview }: EnrichmentResultProps) => 
 
 </Accordion>
 
-## Queue enrichment after a bulk edit
+## Queue jobs after a bulk edit {#queue-enrichment-after-a-bulk-edit}
 
-Suppose your app looks up company details when a domain changes. The provider
-accepts one domain per call and allows ten calls per minute per workspace.
-Use the universal identifier of your app's enrichment function for
-`ENRICH_COMPANY`. It receives `{ companyId }` and reads the current domain.
+Watch only the fields that should trigger the operation. If the worker
+reads the latest values, queue one job per distinct record in the batch.
+Keep the fields it writes out of the trigger to avoid a loop.
+
+<Accordion title="Code · Queue enrichment after a bulk edit">
+
+This function watches the company domain. The provider accepts one
+domain per call and allows ten calls per minute per workspace. Replace
+`ENRICH_COMPANY` with the universal identifier of your worker. It receives
+`{ companyId }` and reads the current domain.
 
 ```ts src/logic-functions/queue-company-enrichment.ts
 import {
@@ -164,18 +149,21 @@ single `enqueueJobs` call. Writing the enrichment fields leaves the watched
 domain untouched, so the app avoids triggering itself. A later domain change
 gets a new event ID and can schedule a fresh lookup.
 
+</Accordion>
+
 ## Make retries safe
 
 - **Handle a throttled provider.** A limiter spaces the initial runs within a workspace. Retries can still hit a `429`. Throw [`RetryableLogicFunctionError`](/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) for transient failures and set a finite `retryLimit`. Ordinary errors end the run.
-- **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing company, skip a stale result if the domain changed during the lookup, and use an idempotency key for external writes.
+- **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing record, discard stale results if the input changed during processing and use an idempotency key for external writes.
 
 ## Verify the result
 
-In a test workspace, change 201 company domains and compare the affected IDs
-with the completed updates. Change an unrelated field and check that no
-lookup runs. Simulate a `429` and a failure after a write. Verify that retries
-stop at the configured limit and replaying the work leaves one result per
-company. Record the evidence in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
+- **Selection.** Compare the selected record IDs with the recorded outcomes. No other records should change.
+- **Batching.** For per-record jobs, test 201 records to cross the [200-job limit per call](/developers/extend/apps/logic/background-jobs#enqueue-runs). Check for skipped or duplicate results.
+- **Triggers.** Change an unrelated field. Verify that no job starts.
+- **Retries.** Simulate a `429` and a failure after a write. Check the retry limit and confirm that replaying the job preserves successful writes without duplicating them.
+
+Record the results in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
 
 Next, [review the result in Twenty](/developers/extend/apps/guides/review).
 

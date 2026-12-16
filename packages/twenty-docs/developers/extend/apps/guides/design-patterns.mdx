@@ -1,33 +1,29 @@
 ---
 title: Design the experience
 sidebarTitle: 03 · Design the experience
-description: Arrange each surface around the task, from the first click to confirmation or recovery.
+description: Decide how users reach a task, what they need to see and how the app confirms the result.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 Open the [screen you chose](/developers/extend/apps/guides/user-interface#choose-the-right-surface)
-in Twenty and try the task. Which title, tabs and actions does Twenty
-already provide? Keep the information you need to make a decision
-visible while you act.
+in Twenty. Which details should stay visible while users work? Which
+actions does Twenty already provide?
 
 ## Parts of a Twenty screen
 
-In the [workshop example](/developers/extend/apps/guides/workshop-check-in), an organizer needs to check
-whether Elio Rossi is registered for **Design breakfast**.
-
-| Element | What it does in this example |
+| Element | When to use it |
 | --- | --- |
-| [Sidebar](#sidebar) | The organizer opens **Upcoming events** from the workspace menu. |
-| [View](#record-index-and-views) | The view filters the event list and sorts it by start date. |
-| [Record page](#record-pages) | Opening **Design breakfast** shows one event and its guests. |
-| [Page layout](#page-layouts) | The layout keeps event details on the left and the guest list on the right. |
-| [Tab](#tabs) | The **Guests** tab gives registrations their own section on the event page. |
-| [Widget](#widgets) | A table in **Guests** shows one row per registration. Elio’s row says **Confirmed**. |
-| [Side panel](#side-panels) | The organizer can open Elio’s registration without losing sight of the list. |
+| [Sidebar](#sidebar) | Give users a direct route to a page or list they open regularly. |
+| [View](#record-index-and-views) | Choose which records, filters, columns and sort order users see. |
+| [Record page](#record-pages) | Show the details and related records for one item. |
+| [Page layout](#page-layouts) | Arrange the tabs and widgets on a record page, dashboard or standalone page. |
+| [Tab](#tabs) | Separate sections that users can work with independently. |
+| [Widget](#widgets) | Display a field, table, chart or custom interaction within a tab. |
+| [Side panel](#side-panels) | Inspect a record or enter a value while keeping the current screen visible. |
 
-For other tasks, use a [dashboard](#dashboards) to compare metrics or a
-[standalone page](#standalone-pages) when the task needs its own space.
+Use a [dashboard](#dashboards) to compare metrics. Use a
+[standalone page](#standalone-pages) for a task that needs its own destination.
 
 ## Navigation
 
@@ -37,15 +33,14 @@ Give a recurring destination a [sidebar item](/developers/extend/apps/layout/nav
 Name it after the work people recognize. If the destination is only useful
 while reading a record, put it on that record.
 
-- Use `VIEW` when **Companies to enrich** must always open the same filtered list.
-- Use `OBJECT` for **Companies** when returning to the last view is useful.
+- Use `VIEW` to open a specific saved view every time.
+- Use `OBJECT` to return to the last view of that object.
 - Use `PAGE_LAYOUT` for a standalone page. Remove the starter's Welcome entry, page and component if they serve no task.
 
 ### Commands
 
 Use a [command](/developers/extend/apps/layout/command-menu-items) for
-an action on the current record or selection. Name the action with a verb,
-such as **Enrich companies**. Restrict availability to valid selections
+an action on the current record or selection. Start the label with a verb. Restrict availability to valid selections
 and pin only actions people use frequently.
 
 Run a [headless command](/developers/extend/apps/layout/command-menu-items#headless-commands)
@@ -69,7 +64,7 @@ identifier and the value that drives the next action together. If users
 reapply the same filters or grouping on every visit, give them a
 [saved view](/developers/extend/apps/layout/views).
 
-<Frame caption="In Upcoming events, the first row opens the Design breakfast record.">
+<Frame caption="The view controls which rows and columns appear in the list.">
   <div>
     <div className="page-layout-labels">
       <span>Sidebar</span>
@@ -77,7 +72,7 @@ reapply the same filters or grouping on every visit, give them a
     </div>
     <img
       src="/images/docs/developers/extends/apps/guides/record-index.png"
-      alt="Sidebar and Events index in Twenty. Upcoming events sorts the three sample events by start date."
+      alt="Companies is selected in the sidebar. The All Companies view lists company names, domains and account owners."
     />
   </div>
 </Frame>
@@ -94,7 +89,7 @@ when several columns need to stay visible. [Filter the table by the open
 record](/developers/extend/apps/layout/views#filter-by-the-current-record)
 and switch between two records to check that the rows change.
 
-<Frame caption="On the Design breakfast page, the event details stay pinned beside the guest list.">
+<Frame caption="The pinned tab keeps the record details visible while you read the notes.">
   <div>
     <div className="page-layout-labels">
       <span>Sidebar</span>
@@ -102,11 +97,11 @@ and switch between two records to check that the rows change.
     </div>
     <img
       src="/images/docs/developers/extends/apps/guides/record-page.png"
-      alt="The Design breakfast record page includes event details on the left and the Guests table on the right."
+      alt="The company record shows its fields on the left and the selected Notes tab on the right."
     />
     <div className="page-layout-labels" data-position="bottom">
       <span>Pinned tab</span>
-      <span>Guests tab</span>
+      <span>Notes tab</span>
     </div>
   </div>
 </Frame>
@@ -244,16 +239,16 @@ the current record or list in view. Show what the action applies to,
 especially for a selection of several records. After submission, make
 the result easy to find from the original screen.
 
-<Frame caption="Open Elio Rossi’s registration to check his status while the guest list stays in view.">
+<Frame caption="The side panel opens a record alongside the list.">
   <div>
     <div className="page-layout-labels" data-layout="panel">
       <span>Sidebar</span>
-      <span>Record page</span>
+      <span>Record index</span>
       <span>Side panel</span>
     </div>
     <img
       src="/images/docs/developers/extends/apps/guides/side-panel.png"
-      alt="The side panel on the right shows Elio Rossi’s confirmed registration. The Design breakfast record and all four guests remain visible."
+      alt="The selected company opens on the right. The list stays visible with the selected row highlighted."
     />
   </div>
 </Frame>
@@ -312,9 +307,8 @@ For autosave, reserve space near the fields so the form stays in place.
 2. Show **Saved** briefly only after the latest values on screen have been stored.
 3. Clear **Saved** as soon as the user edits a field again.
 
-If someone changes a URL twice during a slow save, the first response
-only confirms the earlier URL. Wait for the second save before showing
-success. For [queued work](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action),
+If a user edits a field during a save, the first response confirms only
+the earlier value. Wait for the latest save before showing success. For [queued work](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action),
 distinguish acceptance from completion.
 
 ### Errors and recovery

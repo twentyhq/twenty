@@ -1,21 +1,20 @@
 ---
 title: Define the product
 sidebarTitle: 02 · Define the product
-description: Choose the smallest change that supports the task with the right data and permissions.
+description: Decide what to reuse in Twenty, what to add and who needs access.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Start with the [result you defined](/developers/extend/apps/guides/designing-your-app#define-success).
-Try to reach it in the current workspace before adding an object, a page
-or a background job.
-
 ## Reuse what exists
 
-Check both the app source and the workspace. Look for an existing object
-that owns the data, a view that finds the right records and a command
-that already performs the action. If a filter or an extra column solves
-the problem, change the view. Check where else people use it first.
+Can you already get the [result you want](/developers/extend/apps/guides/designing-your-app#define-success)
+in your workspace? Check the available objects, views and commands.
+For an existing app, also check the source code.
+
+- **The feature already exists.** Reuse it and check that the people who need it have access.
+- **A filter or column is missing.** Check who uses the view before editing it. Create a separate view if others need to keep the original.
+- **Data is missing.** Decide which record should hold it and how many values you need to keep.
 
 ## Define the data model
 
@@ -28,9 +27,10 @@ the problem, change the view. Check where else people use it first.
 | A default an admin or member controls | Use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables). |
 | Credentials | Use a [connection](/developers/extend/apps/logic/connections) for sign-in or a secret variable for an API key. Keep secrets out of records, logs and the key-value store. |
 
-Check the model against two real cases before importing data. If an activity
-can happen twice, can you retrieve both entries? If an email changes,
-can you update it in one place? Generate identifiers with
+If an action can happen more than once, can you retrieve each occurrence?
+If several records share a value, can you update it in one place?
+
+Generate identifiers with
 [`twenty app add`](/developers/extend/apps/getting-started/scaffolding)
 and keep them stable across releases.
 
@@ -49,10 +49,6 @@ Choose the screen where the information needed for the task is already visible.
 | Work across several steps that need their own space | A [standalone page](/developers/extend/apps/guides/design-patterns#standalone-pages) when a view, record page or command cannot cover the task. |
 | Keep data in sync automatically | A [workflow or logic function](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work). A background sync can run without a page. |
 
-For example, a saved view can list failed imports and a command can retry
-one. If the user needs to map columns and inspect a preview side by side
-before importing, give that task a dedicated page.
-
 ## Define roles and permissions
 
 List what each participant needs to read, create, update or delete.
@@ -68,19 +64,14 @@ error can expose records a member cannot access.
 
 ## Define the first version
 
-Pick one task to support from start to finish. Make three decisions
-before you build.
+Limit the first version to what users need to complete one task.
 
-- **Scope.** What will work in this version? What can wait?
-- **Implementation.** What will you reuse or add? Check how the change affects access, plan requirements and existing data.
-- **Layout.** If two layouts support different ways of working, compare them side by side with the same records. Choose the one that best supports the task.
+- Which steps are essential? What can wait?
+- What will you add or change? Check the impact on existing data, permissions and plan requirements.
+- If you're choosing between two layouts, compare them with the same records. Which keeps the information users need in view throughout the task?
 
-If you're building for others, show them your choices and explain the
-trade-offs. Flag any changes that need their approval before proceeding.
-
-Split the work into changes you can verify individually. When you consider
-another feature, check whether it helps finish this task or starts a
-separate one.
+If others use the app, confirm the changes with them. Split the work
+into changes you can test separately.
 
 ## Checklist
 

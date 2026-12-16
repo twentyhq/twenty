@@ -1,63 +1,31 @@
 ---
 title: Understand the need
 sidebarTitle: 01 · Understand the need
-description: Are you building a new app or improving one you already use?
+description: Choose your starting point, then decide how to check the result.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Start a new app
 
-What do you want to do in Twenty? Describe a situation where your app
-would help.
-
-**Example** — You run workshops and track arrivals in a spreadsheet. All the
-registrations are on one sheet. You'd like to open a workshop in Twenty
-and check guests in right there.
+- What problem do you want to solve?
+- Who will use the app?
+- How do they handle the task today?
 
 ## Improve an existing app
 
-Try a task you often do in the app. Where do you lose time or risk
-making a mistake?
-
-**Example** — Your app already lets you check guests in. When you open
-the morning workshop, you see all nine registrations for the day. You
-have to filter the list each time to find the four morning guests.
-
-Save this example so you can [repeat the test after the change](/developers/extend/apps/guides/review#try-the-task)
-with the same data and permissions.
+- What can users already do?
+- What's missing or getting in their way?
+- What needs to keep working as it does today?
 
 ## Define success
 
-In both cases, the organizer wants to open a workshop and check guests
-in without having to filter the list.
+- What should users be able to do in Twenty?
+- How will you know the app meets that need?
 
-How can you tell if it works? Elio Rossi is registered for both workshops.
-Check him in at 9 am for the morning workshop, then compare the lists.
-
-- **Morning** — You see four guests. Elio's arrival time reads 9 am.
-- **Afternoon** — You see five guests. Elio's arrival time is still blank.
-
-## Check the details with your team {#understand-the-business-process}
-
-If you're building for a team, walk through the example with them.
-Check the details that could affect your design.
-
-| Question | Example answer |
-| --- | --- |
-| Who does what, and when? | At the door, the organizer looks up the guest's name, checks their registration status and records their arrival time. |
-| Where do you find the latest guest list? | Organizers add last-minute registrations to the shared spreadsheet. |
-| Can someone attend more than one workshop? | Yes. Their name appears on each workshop's list. Each registration has its own arrival time. |
-
-That last detail affects [how you model the data](/developers/extend/apps/guides/user-interface#define-the-data-model).
-To keep both of Elio's arrival times, you need one row per registration.
-
-## Checklist
-
-- [ ] You know who will do the task and when.
-- [ ] You can describe the new task or the step that needs to change.
-- [ ] You know where to find the data and what you still need to confirm.
-- [ ] You have a concrete example to test in Twenty.
+Choose a case you can [test in Twenty](/developers/extend/apps/guides/review#try-the-task).
+Write down the starting data, the action and the expected result. If you're
+improving an app, save the current result so you can compare both versions.
 
 Next, [define the product](/developers/extend/apps/guides/user-interface).
 

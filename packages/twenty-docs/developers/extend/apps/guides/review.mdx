@@ -1,24 +1,20 @@
 ---
 title: Review on screen
 sidebarTitle: 05 · Review on screen
-description: Test the task with realistic records and the permissions of each role your app supports.
+description: Check what each user can do in Twenty and what changes when they finish the task.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Review each change in Twenty before starting the next one. Use the
-[result you defined](/developers/extend/apps/guides/designing-your-app#define-success)
-as the test.
-
 ## Try the task
 
-1. Install the app in a test workspace. Include a record that should appear and one that should stay out of the results. Add long names and missing values.
-2. Sign in with the role you want to test. Start from the usual entry point and complete the task.
-3. Reopen the affected records. Verify what changed, what stayed unchanged and who can see the result.
+Use the [result you defined](/developers/extend/apps/guides/designing-your-app#define-success)
+as your test. For an existing app, use the same data and permissions
+before and after the change.
 
-For a background job, trigger it and check the resulting records. For a
-change to an existing app, repeat the same task with the records you used
-before the change.
+1. **Prepare the data.** Install the app in a test workspace. Include a record the task should affect and one it should leave alone. Try long names and missing values.
+2. **Run the task.** Start where users normally work. Test each role, including one with limited access. For a background operation, trigger it and wait for the result.
+3. **Check the outcome.** Reopen the affected records. What changed? What stayed the same? Who can see the result?
 
 ## Check the layout in context
 
@@ -33,12 +29,9 @@ step the difference affects.
 
 ## Fix problems and check again
 
-Record the role, the records you checked, the expected outcome and what
-you saw. Include a screenshot or a reproducible sequence for each problem.
-
-If the task still fails, fix the cause and repeat the same check. If the
-task itself changed, [define the new result](/developers/extend/apps/guides/designing-your-app#define-success)
-first. Mark anything you could not test as **Unverified**.
+- **Unexpected result.** Record the role, the data, what you expected and what happened. Include a screenshot or steps to reproduce the problem. Fix the cause and repeat the same check.
+- **Changed requirements.** [Define the new result](/developers/extend/apps/guides/designing-your-app#define-success) before changing the test.
+- **Missing evidence.** Mark the check **Unverified** and note what you still need to test.
 
 When each part works, run the [app quality checklist](/developers/extend/apps/guides/checklist)
 on the version you plan to share.

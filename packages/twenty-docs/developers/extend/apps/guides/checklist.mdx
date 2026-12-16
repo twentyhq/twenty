@@ -13,19 +13,21 @@ The marketplace has additional criteria for listing and a separate security revi
 
 ## How to review
 
-Choose a task. Test it in a workspace with representative records and a
-member with limited access.
-Start with the [required checks for every app](#every-app). The checks for UI,
-logic, integrations and upgrades apply only to features you ship.
-[Recommended checks](#recommended-checks) are optional.
+Use representative data and a member with limited access. Start with
+[checks for every app](#every-app). Then check the interface, logic,
+integrations and upgrades your app includes. The [recommended checks](#recommended-checks)
+are optional.
 
-For each check, record **Pass** with evidence, **Fail** with the observed
-problem, **N/A** with a reason, or **Unverified** with the missing evidence.
-Check a box only for a pass. A build can confirm the manifest, but it cannot
-tell you whether a picker opens or a retry duplicates an invoice.
+| Result | What to record |
+| --- | --- |
+| **Pass** | Evidence that the behavior matches the expected result. |
+| **Fail** | What went wrong and how to reproduce it. |
+| **N/A** | Why the check does not apply to this version. |
+| **Unverified** | What you still need to test and how to test it. |
 
-The app is ready for submission when every applicable required check passes.
-Fix failures and verify outstanding checks before submitting.
+Tick a box only for a pass. Test runtime behavior in Twenty. A successful
+build alone cannot confirm it. Before submission, fix failures and verify
+every outstanding required check.
 
 ## Every app
 
@@ -89,14 +91,5 @@ and evidence or a reason. Cite the relevant code, test result or observation.
 For missing runtime evidence, mark Unverified and describe how to check it.
 Separate recommendations from failures. Do not include secrets or customer data.
 ```
-
-For example, a review of a company enrichment app might include these rows.
-
-| Check | Result | Evidence or reason |
-| --- | --- | --- |
-| Bulk selection | Pass | Selected all 40 filtered companies and unchecked one. Only the other 39 changed. |
-| Recovery | Fail | Replayed a page after a timeout. The first company was charged twice. |
-| Scheduled work | N/A | Only a manual command starts enrichment. |
-| Layout | Unverified | Still need to check the side panel in dark mode. |
 
 <PageBanner illustration="card-page-testing" />
