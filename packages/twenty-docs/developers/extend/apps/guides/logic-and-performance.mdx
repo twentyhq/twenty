@@ -156,12 +156,15 @@ gets a new event ID and can schedule a fresh lookup.
 - **Handle a throttled provider.** A limiter spaces the initial runs within a workspace. Retries can still hit a `429`. Throw [`RetryableLogicFunctionError`](/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) for transient failures and set a finite `retryLimit`. Ordinary errors end the run.
 - **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing record, discard stale results if the input changed during processing and use an idempotency key for external writes.
 
-## Verify the result
+## Checklist {#verify-the-result}
 
-- **Selection.** Compare the selected record IDs with the recorded outcomes. No other records should change.
-- **Batching.** For per-record jobs, test 201 records to cross the [200-job limit per call](/developers/extend/apps/logic/background-jobs#enqueue-runs). Check for skipped or duplicate results.
-- **Triggers.** Change an unrelated field. Verify that no job starts.
-- **Retries.** Simulate a `429` and a failure after a write. Check the retry limit and confirm that replaying the job preserves successful writes without duplicating them.
+Run the checks that apply to your app in a test workspace.
+
+- [ ] **Selection.** The processed record IDs match the selection. Other records stay unchanged.
+- [ ] **Batching.** For per-record jobs, a run with 201 records respects the [200-job limit per call](/developers/extend/apps/logic/background-jobs#enqueue-runs) without skipping or duplicating work.
+- [ ] **Triggers.** Changing a watched field starts the operation. Changing an unrelated field does not trigger it.
+- [ ] **Retries.** If the provider returns `429` on every request, retries stop at the configured limit.
+- [ ] **Recovery.** After a failure partway through a run, replaying the work preserves successful writes without duplicating them.
 
 Record the results in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
 
