@@ -4936,7 +4936,7 @@ msgstr "请让具有安全访问权限的管理员更改此设置"
 #. js-lingui-id: v5scV8
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask for changes..."
-msgstr ""
+msgstr "请求更改……"
 
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
@@ -21448,7 +21448,7 @@ msgstr "下一个周期"
 #. js-lingui-id: jdU2p1
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Next question"
-msgstr ""
+msgstr "下一个问题"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25120,7 +25120,7 @@ msgstr "上一个周期"
 #. js-lingui-id: iyJQ/j
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Previous question"
-msgstr ""
+msgstr "上一个问题"
 
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25519,7 +25519,7 @@ msgstr "已解答问题："
 #. js-lingui-id: VAp2U8
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Question navigation"
-msgstr ""
+msgstr "问题导航"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -33514,7 +33514,7 @@ msgstr "通过 HTTP 请求触发该函数"
 #. js-lingui-id: jejLb4
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request on the server"
-msgstr ""
+msgstr "通过服务器上的 HTTP 请求触发该函数"
 
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
@@ -36112,12 +36112,12 @@ msgstr "此字段应更改什么？"
 #. js-lingui-id: SJ5I01
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should change on this role?"
-msgstr ""
+msgstr "此角色应更改什么？"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
-msgstr ""
+msgstr "此 Webhook 应更改什么？"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36142,17 +36142,17 @@ msgstr "此对象应跟踪什么？"
 #. js-lingui-id: r6dEtT
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should this role be able to do?"
-msgstr ""
+msgstr "此角色应能够做什么？"
 
 #. js-lingui-id: 1C70Ft
 #: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 msgid "What should this skill teach agents?"
-msgstr ""
+msgstr "此技能应教会智能体什么？"
 
 #. js-lingui-id: EvWXkF
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
-msgstr ""
+msgstr "此 Webhook 应发送什么，以及发送到哪里？"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37124,7 +37124,7 @@ msgstr "您已达到 AI 使用限额。"
 #. js-lingui-id: tJWnYF
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
-msgstr ""
+msgstr "您的账户属于其他工作区。请离开此工作区，或使用其他方式登录以删除您的账户。"
 
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts

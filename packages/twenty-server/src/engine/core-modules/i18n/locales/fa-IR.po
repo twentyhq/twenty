@@ -819,7 +819,7 @@ msgstr "برای یک SECTION داخلی، یک builtInSectionKey معتبر ل�
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "برای یک مورد ناوبری کانال، یک کانال صندوق ورودی معتبر لازم است"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -3627,7 +3627,7 @@ msgstr "یک فیلد رابطه انتخاب کنید که به شیء فیلت
 #. js-lingui-id: Mr+OAA
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose a relation field to filter on a related record."
-msgstr ""
+msgstr "یک فیلد رابطه را برای فیلتر کردن بر اساس یک رکورد مرتبط انتخاب کنید."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3762,7 +3762,7 @@ msgstr "کل فیلد را انتخاب کنید، نه یکی از بخش‌ه�
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "انتخاب کنید این گفت‌وگو به چه کسی اختصاص داده شود."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7617,7 +7617,7 @@ msgstr "صندوق ورودی برای این فضای کاری فعال نیس�
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId و agentChatChannelId باید مطابقت داشته باشند."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -16119,7 +16119,7 @@ msgstr "فیلدهای محرک استفاده‌شده توسط این نوع �
 #. js-lingui-id: kgwfBL
 #: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
 msgid "The two settings for access to all inbox channels must agree."
-msgstr ""
+msgstr "این دو تنظیم برای دسترسی به همه کانال‌های صندوق ورودی باید با هم مطابقت داشته باشند."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -20288,7 +20288,7 @@ msgstr "برای انجام این اقدام باید احراز هویت شو�
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "حساب شما به فضاهای کاری دیگری تعلق دارد. در عوض از این فضای کاری خارج شوید، یا برای حذف حساب خود با روش دیگری وارد شوید."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts
