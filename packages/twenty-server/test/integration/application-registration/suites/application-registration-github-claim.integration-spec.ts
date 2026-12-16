@@ -312,7 +312,9 @@ describe('Application registration GitHub claim (integration)', () => {
     });
     const redirect = new URL(response.headers.location);
 
-    expect(redirect.host).toBe(appleWorkspaceHost);
+    expect(redirect.hostname).toBe(
+      new URL(buildAppleWorkspaceOrigin()).hostname,
+    );
     expect(redirect.pathname).toBe(CALLBACK_PATH);
     expect(Object.fromEntries(redirect.searchParams)).toEqual({
       code: 'github-code',
