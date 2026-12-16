@@ -540,7 +540,19 @@ describe('Inbox thread mutations for members and applications', () => {
         await readInboxState({ threadId, workspaceMemberId: TIM }),
       ).toEqual(UNREAD_AND_FOLLOWED);
 
-      await assignThread({ threadId, assigneeWorkspaceMemberId: JONY });
+      const reassigned = await makeMetadataApiRequest(
+        {
+          query: parse(
+            'mutation Reassign($threadId: UUID!, $assignee: UUID!) { assignInboxConversation(threadId: $threadId, assigneeWorkspaceMemberId: $assignee) }',
+          ),
+          variables: { threadId, assignee: JONY },
+        },
+        applicationToken,
+      );
+
+      expect(reassigned.body).toEqual({
+        data: { assignInboxConversation: true },
+      });
 
       expect(await readAssignment(threadId)).toEqual({
         assigneeId: JONY,
