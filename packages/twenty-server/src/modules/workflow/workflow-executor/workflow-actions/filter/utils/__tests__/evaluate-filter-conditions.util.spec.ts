@@ -2486,7 +2486,7 @@ describe('evaluateFilterConditions', () => {
 
         return false;
       } catch (error) {
-        return /not supported/i.test((error as Error).message);
+        return error instanceof Error && /not supported/i.test(error.message);
       }
     };
 
