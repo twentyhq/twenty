@@ -168,6 +168,39 @@ describe('people resolvers (integration)', () => {
     expect(response.body.errors).toBeUndefined();
   });
 
+  it('should return created people in input order when positions are mixed', async () => {
+    const response = await makeGraphqlApiRequest(
+      createManyOperationFactory({
+        objectMetadataSingularName: 'person',
+        objectMetadataPluralName: 'people',
+        gqlFields: PERSON_GQL_FIELDS,
+        data: [
+          {
+            position: 5,
+            emails: { primaryEmail: 'numeric-position@example.com' },
+          },
+          { emails: { primaryEmail: 'no-position@example.com' } },
+          {
+            position: 'first',
+            emails: { primaryEmail: 'first-position@example.com' },
+          },
+        ],
+      }),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(
+      response.body.data.createPeople.map(
+        (person: { emails: { primaryEmail: string } }) =>
+          person.emails.primaryEmail,
+      ),
+    ).toEqual([
+      'numeric-position@example.com',
+      'no-position@example.com',
+      'first-position@example.com',
+    ]);
+  });
+
   it.each([
     { upsert: false, fields: 'id', phases: ['insert', 'readback'] },
     {
