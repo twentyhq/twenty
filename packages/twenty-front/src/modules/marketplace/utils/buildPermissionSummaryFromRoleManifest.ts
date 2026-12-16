@@ -3,12 +3,10 @@ import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummar
 import { buildObjectsPermissionSummaryItem } from '@/marketplace/utils/buildObjectsPermissionSummaryItem';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
-import {
-  buildPermissionSummaryEntries,
-  type PermissionSummaryEntry,
-  type PermissionSummaryRole,
-  type PermissionSummarySetting,
-} from 'twenty-shared/application';
+import { type PermissionSummaryEntry } from '@/marketplace/types/PermissionSummaryEntry';
+import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
+import { type PermissionSummarySetting } from '@/marketplace/types/PermissionSummarySetting';
+import { buildPermissionSummaryEntries } from '@/marketplace/utils/buildPermissionSummaryEntries';
 import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {

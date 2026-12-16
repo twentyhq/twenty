@@ -1,7 +1,7 @@
+import { type PermissionSummaryEntry } from '@/marketplace/types/PermissionSummaryEntry';
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { plural } from '@lingui/core/macro';
-import { type PermissionSummaryEntry } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { IconAddressBook } from 'twenty-ui/icon';
 
