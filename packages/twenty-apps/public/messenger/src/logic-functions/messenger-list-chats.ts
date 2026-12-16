@@ -14,7 +14,7 @@ import { findOwnMessengerConnections } from 'src/logic-functions/utils/find-own-
 import { type MessengerChatOptionsPage } from 'src/types/messenger-chat-options-page.type';
 import { listMostRecentUnipileChats } from 'src/unipile/utils/list-most-recent-unipile-chats.util';
 
-const MESSENGER_LIST_CHATS_TIMEOUT_SECONDS = 30;
+const MESSENGER_LIST_CHATS_TIMEOUT_SECONDS = 90;
 
 const MESSENGER_LIST_CHATS_DEADLINE_MARGIN_MILLISECONDS = 10 * 1000;
 
