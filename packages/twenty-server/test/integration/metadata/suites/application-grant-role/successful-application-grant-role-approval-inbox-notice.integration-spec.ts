@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 
 import { findApplicationInboxMessages } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-messages.util';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
-import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -32,8 +31,6 @@ describe('Application grant approval inbox notice', () => {
 
   beforeAll(async () => {
     jest.useRealTimers();
-
-    await setApplicationGrantApprovalEnabled(true);
 
     applicationId = await installVersion('1.0.0', {
       recordsPermissions: {
@@ -65,8 +62,6 @@ describe('Application grant approval inbox notice', () => {
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     });
-
-    await setApplicationGrantApprovalEnabled(false);
 
     jest.useFakeTimers();
   });
