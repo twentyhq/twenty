@@ -60,7 +60,7 @@ export class DropKeysWorkflowSchemasDoNotDeclareCommand extends ProvisionedWorks
 
     // Runs are logged as a count only: each one repeats its version's steps
     const dropKeys =
-      (schema: z.ZodType, label: string | undefined) =>
+      ({ schema, label }: { schema: z.ZodType; label?: string }) =>
       ({ id, value }: StoredJsonbRow<unknown>) => {
         const result = dropKeysTheSchemaDoesNotDeclare({ value, schema });
         const hasChanged = result.droppedKeyPaths.length > 0;
@@ -87,7 +87,7 @@ export class DropKeysWorkflowSchemasDoNotDeclareCommand extends ProvisionedWorks
       columnName: 'steps',
       whereClause: `"workspaceId" = $1 AND steps IS NOT NULL`,
       whereParameters: [workspaceId],
-      mapRow: dropKeys(STEPS_SCHEMA, 'version steps'),
+      mapRow: dropKeys({ schema: STEPS_SCHEMA, label: 'version steps' }),
     });
 
     const versionTriggersCount = await rewriteJsonbRowsWithCompareAndSet({
@@ -97,14 +97,14 @@ export class DropKeysWorkflowSchemasDoNotDeclareCommand extends ProvisionedWorks
       columnName: 'triggers',
       whereClause: `"workspaceId" = $1 AND triggers IS NOT NULL`,
       whereParameters: [workspaceId],
-      mapRow: dropKeys(TRIGGERS_SCHEMA, 'version triggers'),
+      mapRow: dropKeys({ schema: TRIGGERS_SCHEMA, label: 'version triggers' }),
     });
 
     const runCount = await this.dropKeysFromRuns({
       workspaceId,
       isDryRun,
       dataSource,
-      mapRow: dropKeys(RUN_FLOW_SCHEMA, undefined),
+      mapRow: dropKeys({ schema: RUN_FLOW_SCHEMA }),
     });
 
     if (versionStepsCount + versionTriggersCount + runCount === 0) {

@@ -1,10 +1,6 @@
-import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
+import { Field, ObjectType } from '@nestjs/graphql';
 
-import { WorkflowActionType } from 'twenty-shared/workflow';
-
-registerEnumType(WorkflowActionType, {
-  name: 'WorkflowActionType',
-});
+import { WorkflowActionType } from 'src/engine/core-modules/workflow/enums/workflow-action-type.enum';
 
 @ObjectType('GettingStartedWorkflowPreviewAction')
 export class GettingStartedWorkflowPreviewActionDTO {

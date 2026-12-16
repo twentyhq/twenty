@@ -1,32 +1,58 @@
-import { isDefined, isPlainObject } from 'twenty-shared/utils';
+import { isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 import { type z } from 'zod';
 
 // Removing a key can let the parse reach deeper objects it gave up on, so parse again until nothing is left
 const MAXIMUM_PASS_COUNT = 10;
 
-const findObjectAtPath = (
-  value: unknown,
-  path: PropertyKey[],
-): Record<PropertyKey, unknown> | undefined => {
-  const target = path.reduce<unknown>(
-    (current, segment) =>
-      isPlainObject(current) || Array.isArray(current)
-        ? (current as Record<PropertyKey, unknown>)[segment]
-        : undefined,
-    value,
-  );
+const omitKeysAtPath = ({
+  value,
+  path,
+  keys,
+}: {
+  value: unknown;
+  path: PropertyKey[];
+  keys: string[];
+}): unknown => {
+  const [segment, ...remainingPath] = path;
 
-  return isPlainObject(target) ? target : undefined;
+  if (!isNonEmptyArray(path)) {
+    return isPlainObject(value)
+      ? Object.fromEntries(
+          Object.entries(value).filter(([key]) => !keys.includes(key)),
+        )
+      : value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map((item, index) =>
+      index === segment
+        ? omitKeysAtPath({ value: item, path: remainingPath, keys })
+        : item,
+    );
+  }
+
+  if (isPlainObject(value) && typeof segment === 'string' && segment in value) {
+    return {
+      ...value,
+      [segment]: omitKeysAtPath({
+        value: value[segment],
+        path: remainingPath,
+        keys,
+      }),
+    };
+  }
+
+  return value;
 };
 
-export const dropKeysTheSchemaDoesNotDeclare = <TValue>({
+export const dropKeysTheSchemaDoesNotDeclare = ({
   value,
   schema,
 }: {
-  value: TValue;
+  value: unknown;
   schema: z.ZodType;
-}): { value: TValue; droppedKeyPaths: string[] } => {
-  const cleanedValue = structuredClone(value);
+}): { value: unknown; droppedKeyPaths: string[] } => {
+  let cleanedValue = value;
   const droppedKeyPaths: string[] = [];
 
   for (let pass = 0; pass < MAXIMUM_PASS_COUNT; pass++) {
@@ -44,21 +70,16 @@ export const dropKeysTheSchemaDoesNotDeclare = <TValue>({
     }
 
     for (const issue of unrecognizedKeyIssues) {
-      const target = findObjectAtPath(cleanedValue, issue.path);
-
-      if (!isDefined(target)) {
-        continue;
-      }
-
-      for (const key of issue.keys) {
-        delete target[key];
-        droppedKeyPaths.push([...issue.path, key].join('.'));
-      }
+      cleanedValue = omitKeysAtPath({
+        value: cleanedValue,
+        path: issue.path,
+        keys: issue.keys,
+      });
+      droppedKeyPaths.push(
+        ...issue.keys.map((key) => [...issue.path, key].join('.')),
+      );
     }
   }
 
-  return {
-    value: droppedKeyPaths.length > 0 ? cleanedValue : value,
-    droppedKeyPaths,
-  };
+  return { value: cleanedValue, droppedKeyPaths };
 };
