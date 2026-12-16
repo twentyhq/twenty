@@ -619,7 +619,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isActive', 'universalOverrides'],
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -634,7 +634,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isActive', 'universalOverrides'],
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -648,7 +648,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: WORKSPACE_LOCAL_PROPERTIES,
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -677,7 +677,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isActive', 'universalOverrides'],
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {

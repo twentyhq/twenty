@@ -76,6 +76,8 @@ describe('fromFlatViewFilterToViewFilterManifest', () => {
       createdAt: NOW,
       updatedAt: NOW,
       deletedAt: null,
+      isActive: true,
+      universalOverrides: null,
     };
 
     expect(roundTripFlatViewFilter(flatViewFilter)).toBeUndefined();

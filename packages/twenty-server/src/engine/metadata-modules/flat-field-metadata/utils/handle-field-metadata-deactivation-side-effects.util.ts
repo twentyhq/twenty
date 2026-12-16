@@ -5,6 +5,7 @@ import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-universal-identifier-in-universal-flat-entity-maps-or-throw.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { splitFlatEntitiesReferencingField } from 'src/engine/metadata-modules/flat-field-metadata/utils/split-flat-entities-referencing-field.util';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
 import { isViewFieldRelationScopeReferencingField } from 'src/engine/metadata-modules/flat-view-field/utils/is-view-field-relation-scope-referencing-field.util';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
@@ -29,7 +30,9 @@ export type FieldMetadataDeactivationSideEffect = {
   flatViewsToUpdate: FlatView[];
   flatViewFieldsToDelete: FlatViewField[];
   flatViewFiltersToDelete: FlatViewFilter[];
+  flatViewFiltersToUpdate: FlatViewFilter[];
   flatViewSortsToDelete: FlatViewSort[];
+  flatViewSortsToUpdate: FlatViewSort[];
 };
 
 export const handleFieldMetadataDeactivationSideEffects = ({
@@ -40,12 +43,12 @@ export const handleFieldMetadataDeactivationSideEffects = ({
   flatViewGroupMaps,
   flatViewSortMaps,
 }: HandleFlatFieldMetadataDeactivationSideEffectsArgs): FieldMetadataDeactivationSideEffect => {
-  const flatViewFiltersToDelete = findManyFlatEntityByIdInFlatEntityMapsOrThrow(
-    {
-      flatEntityIds: fromFlatFieldMetadata.viewFilterIds,
-      flatEntityMaps: flatViewFilterMaps,
-    },
-  );
+  const viewFilterSideEffects = splitFlatEntitiesReferencingField({
+    metadataName: 'viewFilter',
+    flatEntityMaps: flatViewFilterMaps,
+    property: 'fieldMetadataId',
+    flatFieldMetadata: fromFlatFieldMetadata,
+  });
 
   const flatViewFieldsOnField = findManyFlatEntityByIdInFlatEntityMapsOrThrow({
     flatEntityIds: fromFlatFieldMetadata.viewFieldIds,
@@ -72,13 +75,12 @@ export const handleFieldMetadataDeactivationSideEffects = ({
     ...flatViewFieldsReferencingField,
   ];
 
-  const flatViewSortsToDelete = Object.values(
-    flatViewSortMaps.byUniversalIdentifier,
-  ).filter(
-    (flatViewSort): flatViewSort is FlatViewSort =>
-      isDefined(flatViewSort) &&
-      flatViewSort.relationTargetFieldMetadataId === fromFlatFieldMetadata.id,
-  );
+  const viewSortSideEffects = splitFlatEntitiesReferencingField({
+    metadataName: 'viewSort',
+    flatEntityMaps: flatViewSortMaps,
+    property: 'relationTargetFieldMetadataId',
+    flatFieldMetadata: fromFlatFieldMetadata,
+  });
 
   const flatViewsAffected: FlatView[] =
     findManyFlatEntityByIdInFlatEntityMapsOrThrow({
@@ -170,7 +172,9 @@ export const handleFieldMetadataDeactivationSideEffects = ({
     flatViewsToUpdate,
     flatViewsToDelete,
     flatViewFieldsToDelete,
-    flatViewFiltersToDelete,
-    flatViewSortsToDelete,
+    flatViewFiltersToDelete: viewFilterSideEffects.flatEntitiesToDelete,
+    flatViewFiltersToUpdate: viewFilterSideEffects.flatEntitiesToUpdate,
+    flatViewSortsToDelete: viewSortSideEffects.flatEntitiesToDelete,
+    flatViewSortsToUpdate: viewSortSideEffects.flatEntitiesToUpdate,
   };
 };

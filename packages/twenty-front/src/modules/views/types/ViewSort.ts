@@ -9,4 +9,5 @@ export type ViewSort = {
   subFieldName?: string | null;
   relationTargetFieldMetadataId?: string | null;
   viewId?: string;
+  isActive?: boolean;
 };

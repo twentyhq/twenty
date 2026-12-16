@@ -13,6 +13,13 @@ import { fromCreateViewFieldInputToFlatViewFieldToCreate } from 'src/engine/meta
 import { fromCreateViewFilterInputToFlatViewFilterToCreate } from 'src/engine/metadata-modules/flat-view-filter/utils/from-create-view-filter-input-to-flat-view-filter-to-create.util';
 import { fromCreateViewSortInputToFlatViewSortToCreate } from 'src/engine/metadata-modules/flat-view-sort/utils/from-create-view-sort-input-to-flat-view-sort-to-create.util';
 import { type ViewFilterValue } from 'src/engine/metadata-modules/view-filter/types/view-filter-value.type';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
+import { isSameCanonicalViewField } from 'src/engine/metadata-modules/flat-view-field/utils/is-same-canonical-view-field.util';
+import { isSameViewSort } from 'src/engine/metadata-modules/flat-view-sort/utils/is-same-view-sort.util';
+import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
+import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
+import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
 // Resolved children specs (field names already resolved to fieldMetadataId)
 export type CompleteViewFieldSpec = {
@@ -87,7 +94,14 @@ export const buildCompleteViewChildrenFlatOperations = ({
       flatViewFieldMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
-      .filter((flatViewField) => flatViewField.viewId === viewId);
+      .filter(
+        (flatViewField) =>
+          flatViewField.viewId === viewId &&
+          isFlatEntityActive({
+            metadataName: 'viewField',
+            flatEntity: flatViewField,
+          }),
+      );
 
     const flatViewFieldsToCreate = fields.map((field, index) =>
       fromCreateViewFieldInputToFlatViewFieldToCreate({
@@ -105,11 +119,15 @@ export const buildCompleteViewChildrenFlatOperations = ({
       }),
     );
 
-    operations.viewField = {
-      flatEntityToCreate: flatViewFieldsToCreate,
-      flatEntityToDelete: existingFlatViewFields,
-      flatEntityToUpdate: [],
-    };
+    operations.viewField = replaceFlatEntities({
+      metadataName: 'viewField',
+      flatEntitiesToRemove: existingFlatViewFields,
+      flatEntitiesToCreate: flatViewFieldsToCreate,
+      flatEntityMaps: flatViewFieldMaps,
+      isSameElement: isSameCanonicalViewField,
+      workspaceCustomApplicationUniversalIdentifier:
+        flatApplication.universalIdentifier,
+    });
   }
 
   if (isDefined(filters)) {
@@ -117,17 +135,37 @@ export const buildCompleteViewChildrenFlatOperations = ({
       flatViewFilterMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
-      .filter((flatViewFilter) => flatViewFilter.viewId === viewId);
+      .filter(
+        (flatViewFilter) =>
+          flatViewFilter.viewId === viewId &&
+          isFlatEntityActive({
+            metadataName: 'viewFilter',
+            flatEntity: flatViewFilter,
+          }),
+      );
     const flatView = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: viewId,
       flatEntityMaps: flatViewMaps,
     });
     const keptFlatViewFilters =
       isDefined(flatView) && isRecordTableWidgetViewType(flatView.type)
-        ? existingFlatViewFilters.filter(isCurrentRecordScopeFilter)
+        ? existingFlatViewFilters.filter((flatViewFilter) =>
+            isCurrentRecordScopeFilter(
+              resolveEffectiveFlatEntity({
+                metadataName: 'viewFilter',
+                flatEntity: flatViewFilter,
+              }),
+            ),
+          )
         : [];
     const keptFieldMetadataIds = new Set(
-      keptFlatViewFilters.map(({ fieldMetadataId }) => fieldMetadataId),
+      keptFlatViewFilters.map((flatViewFilter) =>
+        resolveEffectiveFlatEntityProperty({
+          metadataName: 'viewFilter',
+          flatEntity: flatViewFilter,
+          property: 'fieldMetadataId',
+        }),
+      ),
     );
 
     const flatViewFiltersToCreate = filters
@@ -152,12 +190,20 @@ export const buildCompleteViewChildrenFlatOperations = ({
         }),
       );
 
-    operations.viewFilter = {
-      flatEntityToCreate: flatViewFiltersToCreate,
-      flatEntityToDelete: existingFlatViewFilters.filter(
+    const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
+      metadataName: 'viewFilter',
+      entitiesToRemove: existingFlatViewFilters.filter(
         (flatViewFilter) => !keptFlatViewFilters.includes(flatViewFilter),
       ),
-      flatEntityToUpdate: [],
+      workspaceCustomApplicationUniversalIdentifier:
+        flatApplication.universalIdentifier,
+      now: new Date().toISOString(),
+    });
+
+    operations.viewFilter = {
+      flatEntityToCreate: flatViewFiltersToCreate,
+      flatEntityToDelete: toHardDelete,
+      flatEntityToUpdate: toDeactivate,
     };
   }
 
@@ -166,7 +212,14 @@ export const buildCompleteViewChildrenFlatOperations = ({
       flatViewSortMaps.byUniversalIdentifier,
     )
       .filter(isDefined)
-      .filter((flatViewSort) => flatViewSort.viewId === viewId);
+      .filter(
+        (flatViewSort) =>
+          flatViewSort.viewId === viewId &&
+          isFlatEntityActive({
+            metadataName: 'viewSort',
+            flatEntity: flatViewSort,
+          }),
+      );
 
     const flatViewSortsToCreate = sorts.map((sort) =>
       fromCreateViewSortInputToFlatViewSortToCreate({
@@ -181,11 +234,15 @@ export const buildCompleteViewChildrenFlatOperations = ({
       }),
     );
 
-    operations.viewSort = {
-      flatEntityToCreate: flatViewSortsToCreate,
-      flatEntityToDelete: existingFlatViewSorts,
-      flatEntityToUpdate: [],
-    };
+    operations.viewSort = replaceFlatEntities({
+      metadataName: 'viewSort',
+      flatEntitiesToRemove: existingFlatViewSorts,
+      flatEntitiesToCreate: flatViewSortsToCreate,
+      flatEntityMaps: flatViewSortMaps,
+      isSameElement: isSameViewSort,
+      workspaceCustomApplicationUniversalIdentifier:
+        flatApplication.universalIdentifier,
+    });
   }
 
   return operations;

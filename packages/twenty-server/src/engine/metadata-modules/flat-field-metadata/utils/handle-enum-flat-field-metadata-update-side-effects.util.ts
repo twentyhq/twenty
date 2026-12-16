@@ -18,8 +18,7 @@ import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/
 type HandleEnumFlatFieldMetadataOptionsUpdateSideEffectsArgs = FromTo<
   FlatFieldMetadata<EnumFieldMetadataType>,
   'flatFieldMetadata'
-> &
-  Pick<
+> & { workspaceCustomApplicationUniversalIdentifier: string } & Pick<
     AllFlatEntityMaps,
     | 'flatViewFilterMaps'
     | 'flatViewFieldMaps'
@@ -51,6 +50,7 @@ export const handleEnumFlatFieldMetadataUpdateSideEffects = ({
   flatViewGroupMaps,
   flatViewMaps,
   flatFieldMetadataOptionMaps,
+  workspaceCustomApplicationUniversalIdentifier,
 }: HandleEnumFlatFieldMetadataOptionsUpdateSideEffectsArgs): EnumFieldMetadataSideEffectResult => {
   const sideEffectResult = structuredClone(
     EMPTY_ENUM_FIELD_METADATA_SIDE_EFFECT_RESULT,
@@ -69,6 +69,7 @@ export const handleEnumFlatFieldMetadataUpdateSideEffects = ({
   if (JSON.stringify(fromOptions) !== JSON.stringify(toOptions)) {
     const { flatViewFiltersToDelete, flatViewFiltersToUpdate } =
       recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate({
+        workspaceCustomApplicationUniversalIdentifier,
         flatViewFilterMaps,
         fromFlatFieldMetadata,
         fromOptions,
@@ -92,6 +93,7 @@ export const handleEnumFlatFieldMetadataUpdateSideEffects = ({
       flatViewGroupsToDelete,
       flatViewGroupsToUpdate,
     } = recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate({
+      workspaceCustomApplicationUniversalIdentifier,
       flatViewMaps,
       flatViewGroupMaps,
       fromFlatFieldMetadata,
@@ -105,15 +107,20 @@ export const handleEnumFlatFieldMetadataUpdateSideEffects = ({
   }
 
   if (fromFlatFieldMetadata.isNullable !== toFlatFieldMetadata.isNullable) {
-    const { flatViewGroupsToCreate, flatViewGroupsToDelete } =
-      recomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdate({
-        flatViewMaps,
-        flatViewGroupMaps,
-        fromFlatFieldMetadata,
-        toFlatFieldMetadata,
-      });
+    const {
+      flatViewGroupsToCreate,
+      flatViewGroupsToDelete,
+      flatViewGroupsToUpdate,
+    } = recomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdate({
+      workspaceCustomApplicationUniversalIdentifier,
+      flatViewMaps,
+      flatViewGroupMaps,
+      fromFlatFieldMetadata,
+      toFlatFieldMetadata,
+    });
 
     sideEffectResult.flatViewGroupsToCreate.push(...flatViewGroupsToCreate);
+    sideEffectResult.flatViewGroupsToUpdate.push(...flatViewGroupsToUpdate);
     sideEffectResult.flatViewGroupsToDelete.push(...flatViewGroupsToDelete);
   }
 

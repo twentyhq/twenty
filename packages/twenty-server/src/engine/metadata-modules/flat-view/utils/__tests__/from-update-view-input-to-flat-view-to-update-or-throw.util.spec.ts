@@ -15,6 +15,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
+import { resolveActiveFlatEntities } from 'src/engine/metadata-modules/overrides/utils/resolve-active-flat-entities.util';
 import { resolveEffectiveUniversalFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity.util';
 import { type UpdateViewInput } from 'src/engine/metadata-modules/view/dtos/inputs/update-view.input';
 import { type ViewOverrides } from 'src/engine/metadata-modules/view/entities/view.entity';
@@ -74,6 +75,15 @@ const existingViewGroup: FlatViewGroup = {
   fieldValue: '',
   isVisible: false,
   position: 3,
+  isActive: true,
+  overrides: null,
+};
+
+const removedViewGroup: FlatViewGroup = {
+  ...existingViewGroup,
+  overrides: {
+    [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: { isActive: false },
+  },
 };
 
 const getExistingViewGroups = (groupingOverride: string | null) =>
@@ -81,13 +91,13 @@ const getExistingViewGroups = (groupingOverride: string | null) =>
 
 const buildExistingFlatView = ({
   groupingOverride,
+  existingViewGroups,
   existingTranslations,
 }: {
   groupingOverride: string | null;
+  existingViewGroups: FlatViewGroup[];
   existingTranslations?: ViewOverrides['translations'];
 }): FlatView => {
-  const existingViewGroups = getExistingViewGroups(groupingOverride);
-
   return {
     id: VIEW_ID,
     universalIdentifier: VIEW_ID,
@@ -160,15 +170,17 @@ const buildExistingFlatView = ({
 const updateView = ({
   groupingOverride,
   updateViewInput,
+  existingViewGroups = getExistingViewGroups(groupingOverride),
   existingTranslations,
 }: {
   groupingOverride: string | null;
   updateViewInput: Omit<UpdateViewInput, 'id'>;
+  existingViewGroups?: FlatViewGroup[];
   existingTranslations?: ViewOverrides['translations'];
 }) => {
-  const existingViewGroups = getExistingViewGroups(groupingOverride);
   const existingView = buildExistingFlatView({
     groupingOverride,
+    existingViewGroups,
     existingTranslations,
   });
 
@@ -196,7 +208,11 @@ describe('fromUpdateViewInputToFlatViewToUpdateOrThrow', () => {
   it.each([COMPANY_FIELD_ID, null])(
     'recreates stage groups when restoring the base grouping from %s',
     (groupingOverride) => {
-      const { flatViewGroupsToCreate, flatViewGroupsToDelete } = updateView({
+      const {
+        flatViewGroupsToCreate,
+        flatViewGroupsToDelete,
+        flatViewGroupsToUpdate,
+      } = updateView({
         groupingOverride,
         updateViewInput: {
           mainGroupByFieldMetadataId: STAGE_FIELD_ID,
@@ -204,8 +220,11 @@ describe('fromUpdateViewInputToFlatViewToUpdateOrThrow', () => {
         },
       });
 
-      expect(flatViewGroupsToDelete).toEqual(
-        isNull(groupingOverride) ? [] : [existingViewGroup],
+      expect(flatViewGroupsToDelete).toEqual([]);
+      expect(flatViewGroupsToUpdate).toEqual(
+        isNull(groupingOverride)
+          ? []
+          : [{ ...removedViewGroup, updatedAt: expect.any(String) }],
       );
       expect(
         flatViewGroupsToCreate.map(({ fieldValue }) => fieldValue),
@@ -247,8 +266,66 @@ describe('fromUpdateViewInputToFlatViewToUpdateOrThrow', () => {
       },
     });
 
-    expect(result.flatViewGroupsToDelete).toEqual([existingViewGroup]);
+    expect(result.flatViewGroupsToDelete).toEqual([]);
+    expect(result.flatViewGroupsToUpdate).toEqual([
+      { ...removedViewGroup, updatedAt: expect.any(String) },
+    ]);
     expect(result.flatViewGroupsToCreate).toEqual([]);
+  });
+
+  it('deletes the groups the workspace owns when clearing the grouping', () => {
+    const workspaceViewGroup: FlatViewGroup = {
+      ...existingViewGroup,
+      applicationUniversalIdentifier:
+        WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+    };
+    const result = updateView({
+      groupingOverride: COMPANY_FIELD_ID,
+      existingViewGroups: [workspaceViewGroup],
+      updateViewInput: {
+        mainGroupByFieldMetadataId: null,
+        type: ViewType.TABLE,
+      },
+    });
+
+    expect(result.flatViewGroupsToDelete).toEqual([workspaceViewGroup]);
+    expect(result.flatViewGroupsToUpdate).toEqual([]);
+  });
+
+  it('brings back the groups of the application when grouping by its field again', () => {
+    const removedStageViewGroups = stageOptions.map<FlatViewGroup>(
+      ({ value, position }) => ({
+        ...removedViewGroup,
+        id: `20202020-aaaa-4aaa-8aaa-0000000001${String(position).padStart(2, '0')}`,
+        universalIdentifier: `20202020-aaaa-4aaa-8aaa-0000000002${String(position).padStart(2, '0')}`,
+        fieldValue: value,
+        isVisible: true,
+        position,
+      }),
+    );
+    const result = updateView({
+      groupingOverride: COMPANY_FIELD_ID,
+      existingViewGroups: [existingViewGroup, ...removedStageViewGroups],
+      updateViewInput: {
+        mainGroupByFieldMetadataId: STAGE_FIELD_ID,
+        type: ViewType.KANBAN,
+      },
+    });
+
+    expect(result.flatViewGroupsToCreate).toEqual([]);
+    expect(result.flatViewGroupsToDelete).toEqual([]);
+
+    const activeViewGroups = resolveActiveFlatEntities({
+      metadataName: 'viewGroup',
+      flatEntities: result.flatViewGroupsToUpdate,
+    });
+
+    expect(activeViewGroups.map(({ id }) => id)).toEqual(
+      removedStageViewGroups.map(({ id }) => id),
+    );
+    expect(activeViewGroups.map(({ position }) => position)).toEqual(
+      stageOptions.map(({ position }) => position),
+    );
   });
 
   it.each([
@@ -383,6 +460,7 @@ describe('fromUpdateViewInputToFlatViewToUpdateOrThrow', () => {
     it('keeps stored translations on the view DTO for name resolution', () => {
       const viewDto = fromFlatViewToViewDto(
         buildExistingFlatView({
+          existingViewGroups: [],
           groupingOverride: null,
           existingTranslations: { 'fr-FR': { name: 'Par étape' } },
         }),

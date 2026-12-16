@@ -4,9 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { isSameViewSort } from 'src/engine/metadata-modules/flat-view-sort/utils/is-same-view-sort.util';
+import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
@@ -54,11 +56,15 @@ export class ViewSortService {
         },
       );
 
-    const { flatFieldMetadataMaps, flatViewMaps } =
+    const { flatFieldMetadataMaps, flatViewMaps, flatViewSortMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatFieldMetadataMaps', 'flatViewMaps'],
+          flatMapsKeys: [
+            'flatFieldMetadataMaps',
+            'flatViewMaps',
+            'flatViewSortMaps',
+          ],
         },
       );
 
@@ -69,14 +75,27 @@ export class ViewSortService {
       flatViewMaps,
     });
 
+    const {
+      flatEntitiesToCreate,
+      flatEntitiesToReactivate,
+      resultingUniversalIdentifiers,
+    } = reuseRemovedFlatEntities({
+      metadataName: 'viewSort',
+      flatEntitiesToCreate: [flatViewSortToCreate],
+      flatEntityMaps: flatViewSortMaps,
+      isSameElement: isSameViewSort,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
+
     const buildAndRunResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
             viewSort: {
-              flatEntityToCreate: [flatViewSortToCreate],
+              flatEntityToCreate: flatEntitiesToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatEntitiesToReactivate,
             },
           },
           workspaceId,
@@ -103,8 +122,8 @@ export class ViewSortService {
       );
 
     return fromFlatViewSortToViewSortDto(
-      findFlatEntityByIdInFlatEntityMapsOrThrow({
-        flatEntityId: flatViewSortToCreate.id,
+      findFlatEntityByUniversalIdentifierOrThrow({
+        universalIdentifier: resultingUniversalIdentifiers[0],
         flatEntityMaps: recomputedExistingFlatViewSortMaps,
       }),
     );
@@ -139,6 +158,10 @@ export class ViewSortService {
 
     const optimisticallyUpdatedFlatViewSort =
       fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow({
+        callerApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
         flatViewSortMaps: existingFlatViewSortMaps,
         flatFieldMetadataMaps,
         updateViewSortInput,
@@ -226,15 +249,17 @@ export class ViewSortService {
         },
       );
 
-    const existingViewSortToDelete =
-      fromDestroyViewSortInputToFlatViewSortOrThrow({
-        destroyViewSortInput,
-        flatViewSortMaps: existingFlatViewSortMaps,
-      });
+    const existingFlatViewSort = fromDestroyViewSortInputToFlatViewSortOrThrow({
+      destroyViewSortInput,
+      flatViewSortMaps: existingFlatViewSortMaps,
+    });
 
-    const existingFlatViewSort = findFlatEntityByUniversalIdentifierOrThrow({
-      universalIdentifier: existingViewSortToDelete.universalIdentifier,
-      flatEntityMaps: existingFlatViewSortMaps,
+    const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
+      metadataName: 'viewSort',
+      entitiesToRemove: [existingFlatViewSort],
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      now: new Date().toISOString(),
     });
 
     const validateAndBuildResult =
@@ -243,8 +268,8 @@ export class ViewSortService {
           allFlatEntityOperationByMetadataName: {
             viewSort: {
               flatEntityToCreate: [],
-              flatEntityToDelete: [existingViewSortToDelete],
-              flatEntityToUpdate: [],
+              flatEntityToDelete: toHardDelete,
+              flatEntityToUpdate: toDeactivate,
             },
           },
           workspaceId,
@@ -322,7 +347,8 @@ export class ViewSortService {
           flatMapsKeys: ['flatViewSortMaps', 'flatViewMaps'],
         },
       );
-    const flatViewSort = findFlatEntityByIdInFlatEntityMaps({
+    const flatViewSort = findActiveFlatEntityById({
+      metadataName: 'viewSort',
       flatEntityId: id,
       flatEntityMaps: flatViewSortMaps,
     });

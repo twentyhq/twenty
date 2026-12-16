@@ -5,7 +5,9 @@ import { isDefined } from 'twenty-shared/utils';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
+import { collectViewFilterGroupDescendants } from 'src/engine/metadata-modules/flat-view-filter-group/utils/collect-view-filter-group-descendants.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group.type';
@@ -145,6 +147,10 @@ export class ViewFilterGroupService {
 
     const optimisticallyUpdatedFlatViewFilterGroup =
       fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow({
+        callerApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
         updateViewFilterGroupInput: { id, ...updateViewFilterGroupInput },
       });
@@ -225,26 +231,49 @@ export class ViewFilterGroupService {
         },
       );
 
-    const { flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps } =
+    const {
+      flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
+      flatViewFilterMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewFilterMaps'],
         },
       );
 
-    const existingViewFilterGroupToDelete =
+    const existingFlatViewFilterGroup =
       fromDestroyViewFilterGroupInputToFlatViewFilterGroupOrThrow({
         destroyViewFilterGroupInput,
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
       });
 
-    const existingFlatViewFilterGroup =
-      findFlatEntityByUniversalIdentifierOrThrow({
-        universalIdentifier:
-          existingViewFilterGroupToDelete.universalIdentifier,
-        flatEntityMaps: existingFlatViewFilterGroupMaps,
+    const { childViewFilterGroups, viewFilters } =
+      collectViewFilterGroupDescendants({
+        viewFilterGroupId: existingFlatViewFilterGroup.id,
+        flatViewFilterGroups: Object.values(
+          existingFlatViewFilterGroupMaps.byUniversalIdentifier,
+        ).filter(isDefined),
+        flatViewFilters: Object.values(
+          flatViewFilterMaps.byUniversalIdentifier,
+        ).filter(isDefined),
       });
+
+    const workspaceCustomApplicationUniversalIdentifier =
+      workspaceCustomFlatApplication.universalIdentifier;
+    const now = new Date().toISOString();
+    const viewFilterGroupRemoval = splitEntitiesByRemovalStrategy({
+      metadataName: 'viewFilterGroup',
+      entitiesToRemove: [existingFlatViewFilterGroup, ...childViewFilterGroups],
+      workspaceCustomApplicationUniversalIdentifier,
+      now,
+    });
+    const viewFilterRemoval = splitEntitiesByRemovalStrategy({
+      metadataName: 'viewFilter',
+      entitiesToRemove: viewFilters,
+      workspaceCustomApplicationUniversalIdentifier,
+      now,
+    });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -252,8 +281,13 @@ export class ViewFilterGroupService {
           allFlatEntityOperationByMetadataName: {
             viewFilterGroup: {
               flatEntityToCreate: [],
-              flatEntityToDelete: [existingViewFilterGroupToDelete],
-              flatEntityToUpdate: [],
+              flatEntityToDelete: viewFilterGroupRemoval.toHardDelete,
+              flatEntityToUpdate: viewFilterGroupRemoval.toDeactivate,
+            },
+            viewFilter: {
+              flatEntityToCreate: [],
+              flatEntityToDelete: viewFilterRemoval.toHardDelete,
+              flatEntityToUpdate: viewFilterRemoval.toDeactivate,
             },
           },
           workspaceId,
@@ -348,7 +382,8 @@ export class ViewFilterGroupService {
           flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
         },
       );
-    const flatViewFilterGroup = findFlatEntityByIdInFlatEntityMaps({
+    const flatViewFilterGroup = findActiveFlatEntityById({
+      metadataName: 'viewFilterGroup',
       flatEntityId: id,
       flatEntityMaps: flatViewFilterGroupMaps,
     });

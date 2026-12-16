@@ -312,8 +312,10 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
     });
   });
 
-  it('deletes view sorts that order by the deactivated field', () => {
-    const relationTargetViewSort: FlatViewSort = {
+  describe('view sorts ordering by a field through a relation', () => {
+    const buildViewSort = (
+      viewSort: Partial<FlatViewSort> = {},
+    ): FlatViewSort => ({
       id: 'view-sort-id',
       universalIdentifier: 'view-sort-universal-identifier',
       workspaceId: 'workspace-id',
@@ -331,28 +333,95 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-01T00:00:00.000Z',
       deletedAt: null,
+      isActive: true,
+      overrides: null,
+      universalOverrides: null,
+      ...viewSort,
+    });
+
+    const deactivate = ({
+      viewSort,
+      fieldMetadataId,
+    }: {
+      viewSort: FlatViewSort;
+      fieldMetadataId: string;
+    }) => {
+      const fromFlatFieldMetadata = getFlatFieldMetadataMock({
+        id: fieldMetadataId,
+        objectMetadataId: 'object-id',
+        universalIdentifier: `${fieldMetadataId.replace('-id', '')}-universal-identifier`,
+        type: FieldMetadataType.NUMBER,
+      });
+
+      return handleFieldMetadataDeactivationSideEffects({
+        fromFlatFieldMetadata,
+        toFlatFieldMetadata: { ...fromFlatFieldMetadata, isActive: false },
+        ...getEmptyRelatedMaps(),
+        flatViewMaps: createEmptyFlatEntityMaps(),
+        flatViewSortMaps: addFlatEntityToFlatEntityMapsOrThrow({
+          flatEntity: viewSort,
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
+      });
     };
-    const fromFlatFieldMetadata = getFlatFieldMetadataMock({
-      id: 'target-field-id',
-      objectMetadataId: 'object-id',
-      universalIdentifier: 'target-field-universal-identifier',
-      type: FieldMetadataType.NUMBER,
-    });
 
-    const result = handleFieldMetadataDeactivationSideEffects({
-      fromFlatFieldMetadata,
-      toFlatFieldMetadata: {
-        ...fromFlatFieldMetadata,
-        isActive: false,
+    const viewSortRepointedByTheWorkspace = buildViewSort({
+      overrides: {
+        'workspace-application': {
+          direction: ViewSortDirection.DESC,
+          relationTargetFieldMetadataId: 'workspace-field-id',
+          subFieldName: null,
+        },
       },
-      ...getEmptyRelatedMaps(),
-      flatViewMaps: createEmptyFlatEntityMaps(),
-      flatViewSortMaps: addFlatEntityToFlatEntityMapsOrThrow({
-        flatEntity: relationTargetViewSort,
-        flatEntityMaps: createEmptyFlatEntityMaps(),
-      }),
+      universalOverrides: {
+        'workspace-application': {
+          direction: ViewSortDirection.DESC,
+          relationTargetFieldMetadataUniversalIdentifier:
+            'workspace-field-universal-identifier',
+          subFieldName: null,
+        },
+      },
     });
 
-    expect(result.flatViewSortsToDelete).toEqual([relationTargetViewSort]);
+    it('deletes the sort when the application orders by the deactivated field', () => {
+      const viewSort = buildViewSort();
+      const result = deactivate({
+        viewSort,
+        fieldMetadataId: 'target-field-id',
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([viewSort]);
+      expect(result.flatViewSortsToUpdate).toEqual([]);
+    });
+
+    it('restores the sort of the application when only the workspace orders by the deactivated field', () => {
+      const result = deactivate({
+        viewSort: viewSortRepointedByTheWorkspace,
+        fieldMetadataId: 'workspace-field-id',
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([]);
+      expect(result.flatViewSortsToUpdate).toEqual([
+        {
+          ...viewSortRepointedByTheWorkspace,
+          overrides: {
+            'workspace-application': { direction: ViewSortDirection.DESC },
+          },
+          universalOverrides: {
+            'workspace-application': { direction: ViewSortDirection.DESC },
+          },
+        },
+      ]);
+    });
+
+    it('keeps the sort when the workspace no longer orders by the deactivated field', () => {
+      const result = deactivate({
+        viewSort: viewSortRepointedByTheWorkspace,
+        fieldMetadataId: 'target-field-id',
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([]);
+      expect(result.flatViewSortsToUpdate).toEqual([]);
+    });
   });
 });

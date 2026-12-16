@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -250,17 +251,19 @@ export class ViewFieldGroupService {
         },
       );
 
-    const existingViewFieldGroupToDelete =
+    const existingFlatViewFieldGroup =
       fromDestroyViewFieldGroupInputToFlatViewFieldGroupOrThrow({
         destroyViewFieldGroupInput,
         flatViewFieldGroupMaps: existingFlatViewFieldGroupMaps,
       });
 
-    const existingFlatViewFieldGroup =
-      findFlatEntityByUniversalIdentifierOrThrow({
-        universalIdentifier: existingViewFieldGroupToDelete.universalIdentifier,
-        flatEntityMaps: existingFlatViewFieldGroupMaps,
-      });
+    const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
+      metadataName: 'viewFieldGroup',
+      entitiesToRemove: [existingFlatViewFieldGroup],
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      now: new Date().toISOString(),
+    });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
@@ -268,8 +271,8 @@ export class ViewFieldGroupService {
           allFlatEntityOperationByMetadataName: {
             viewFieldGroup: {
               flatEntityToCreate: [],
-              flatEntityToDelete: [existingViewFieldGroupToDelete],
-              flatEntityToUpdate: [],
+              flatEntityToDelete: toHardDelete,
+              flatEntityToUpdate: toDeactivate,
             },
           },
           workspaceId,

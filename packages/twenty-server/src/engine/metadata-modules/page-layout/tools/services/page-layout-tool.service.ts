@@ -32,6 +32,7 @@ import { buildFieldByObjectIdAndNameKey } from 'src/engine/metadata-modules/flat
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatPageLayoutTabByIdOrThrow } from 'src/engine/metadata-modules/flat-page-layout-tab/utils/find-flat-page-layout-tab-by-id-or-throw.util';
+import { resolveActiveFlatEntities } from 'src/engine/metadata-modules/overrides/utils/resolve-active-flat-entities.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { PageLayoutWidgetService } from 'src/engine/metadata-modules/page-layout-widget/services/page-layout-widget.service';
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
@@ -312,9 +313,12 @@ export class PageLayoutToolService {
       fieldConfiguration.fieldMetadataId,
       flatFieldMetadataMaps,
     );
-    const filters = findManyFlatEntityByIdInFlatEntityMaps({
-      flatEntityIds: view.viewFilterIds,
-      flatEntityMaps: flatViewFilterMaps,
+    const filters = resolveActiveFlatEntities({
+      metadataName: 'viewFilter',
+      flatEntities: findManyFlatEntityByIdInFlatEntityMaps({
+        flatEntityIds: view.viewFilterIds,
+        flatEntityMaps: flatViewFilterMaps,
+      }),
     });
     if (
       !isRecordTableWidgetViewType(view.type) ||

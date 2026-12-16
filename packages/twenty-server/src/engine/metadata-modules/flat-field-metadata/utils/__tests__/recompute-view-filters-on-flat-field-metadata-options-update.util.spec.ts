@@ -7,6 +7,8 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-filters-on-flat-field-metadata-options-update.util';
 import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 
+const WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER =
+  '88888888-8888-4888-8888-888888888888';
 const FILTER_ID = '11111111-1111-4111-8111-111111111111';
 
 const fromFlatFieldMetadata = getFlatFieldMetadataMock({
@@ -37,7 +39,9 @@ const toOptions = [
 const buildViewFilter = ({
   operand,
   value,
-}: Pick<FlatViewFilter, 'operand' | 'value'>): FlatViewFilter => ({
+  ...viewFilter
+}: Pick<FlatViewFilter, 'operand' | 'value'> &
+  Partial<FlatViewFilter>): FlatViewFilter => ({
   id: FILTER_ID,
   universalIdentifier: FILTER_ID,
   workspaceId: '55555555-5555-4555-8555-555555555555',
@@ -58,13 +62,22 @@ const buildViewFilter = ({
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
   deletedAt: null,
+  isActive: true,
+  overrides: null,
+  universalOverrides: null,
+  ...viewFilter,
 });
 
-const recomputeForViewFilter = (viewFilter: FlatViewFilter) =>
+const recomputeForViewFilter = (
+  viewFilter: FlatViewFilter,
+  options = toOptions,
+) =>
   recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate({
     fromFlatFieldMetadata,
     fromOptions: fromFlatFieldMetadata.options,
-    toOptions,
+    toOptions: options,
+    workspaceCustomApplicationUniversalIdentifier:
+      WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
     flatViewFilterMaps: addFlatEntityToFlatEntityMapsOrThrow({
       flatEntity: viewFilter,
       flatEntityMaps: createEmptyFlatEntityMaps(),
@@ -106,5 +119,75 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
       flatViewFiltersToDelete: [],
       flatViewFiltersToUpdate: [],
     });
+  });
+
+  it('updates the value the workspace overrides and keeps the one of the application', () => {
+    const viewFilter = buildViewFilter({
+      operand: ViewFilterOperand.IS,
+      value: ['OTHER'],
+      overrides: {
+        [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+          value: ['SHORTLISTED'],
+        },
+      },
+      universalOverrides: {
+        [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+          value: ['SHORTLISTED'],
+        },
+      },
+    });
+
+    expect(recomputeForViewFilter(viewFilter)).toEqual({
+      flatViewFiltersToDelete: [],
+      flatViewFiltersToUpdate: [
+        {
+          ...viewFilter,
+          overrides: {
+            [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+              value: ['SELECTED'],
+            },
+          },
+          universalOverrides: {
+            [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+              value: ['SELECTED'],
+            },
+          },
+        },
+      ],
+    });
+  });
+
+  it('deactivates the filter of an application left without any option', () => {
+    const viewFilter = buildViewFilter({
+      operand: ViewFilterOperand.IS,
+      value: ['SHORTLISTED'],
+    });
+
+    const { flatViewFiltersToDelete, flatViewFiltersToUpdate } =
+      recomputeForViewFilter(viewFilter, []);
+
+    expect(flatViewFiltersToDelete).toEqual([]);
+    expect(flatViewFiltersToUpdate).toEqual([
+      expect.objectContaining({
+        id: FILTER_ID,
+        universalOverrides: {
+          [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
+            isActive: false,
+          },
+        },
+      }),
+    ]);
+  });
+
+  it('ignores a filter that was removed', () => {
+    expect(
+      recomputeForViewFilter(
+        buildViewFilter({
+          operand: ViewFilterOperand.IS,
+          value: ['SHORTLISTED'],
+          isActive: false,
+        }),
+      ),
+    ).toEqual({ flatViewFiltersToDelete: [], flatViewFiltersToUpdate: [] });
   });
 });

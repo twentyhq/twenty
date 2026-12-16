@@ -4,8 +4,8 @@ import {
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
 
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
+import { applyUpdateToOverridableFlatEntity } from 'src/engine/metadata-modules/overrides/utils/apply-update-to-overridable-flat-entity.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { FLAT_VIEW_FILTER_GROUP_EDITABLE_PROPERTIES } from 'src/engine/metadata-modules/flat-view-filter-group/constants/flat-view-filter-group-editable-properties.constant';
 import { type FlatViewFilterGroupMaps } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group-maps.type';
 import { type UpdateViewFilterGroupInput } from 'src/engine/metadata-modules/view-filter-group/dtos/inputs/update-view-filter-group.input';
@@ -14,13 +14,16 @@ import {
   ViewFilterGroupExceptionCode,
 } from 'src/engine/metadata-modules/view-filter-group/exceptions/view-filter-group.exception';
 import { type UniversalFlatViewFilterGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-filter-group.type';
-import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-record.util';
 
 export const fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow =
   ({
     updateViewFilterGroupInput: rawUpdateViewFilterGroupInput,
     flatViewFilterGroupMaps,
+    callerApplicationUniversalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier,
   }: {
+    callerApplicationUniversalIdentifier: string;
+    workspaceCustomApplicationUniversalIdentifier: string;
     updateViewFilterGroupInput: UpdateViewFilterGroupInput & { id: string };
     flatViewFilterGroupMaps: FlatViewFilterGroupMaps;
   }): UniversalFlatViewFilterGroup => {
@@ -30,11 +33,11 @@ export const fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow 
         ['id'],
       );
 
-    const existingFlatViewFilterGroupToUpdate =
-      findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: viewFilterGroupToUpdateId,
-        flatEntityMaps: flatViewFilterGroupMaps,
-      });
+    const existingFlatViewFilterGroupToUpdate = findActiveFlatEntityById({
+      metadataName: 'viewFilterGroup',
+      flatEntityId: viewFilterGroupToUpdateId,
+      flatEntityMaps: flatViewFilterGroupMaps,
+    });
 
     if (!isDefined(existingFlatViewFilterGroupToUpdate)) {
       throw new ViewFilterGroupException(
@@ -48,26 +51,12 @@ export const fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow 
       FLAT_VIEW_FILTER_GROUP_EDITABLE_PROPERTIES,
     );
 
-    const flatViewFilterGroupToUpdate = mergeUpdateInExistingRecord({
-      existing: existingFlatViewFilterGroupToUpdate,
-      properties: FLAT_VIEW_FILTER_GROUP_EDITABLE_PROPERTIES,
+    return applyUpdateToOverridableFlatEntity({
+      metadataName: 'viewFilterGroup',
+      flatEntity: existingFlatViewFilterGroupToUpdate,
       update: updatedEditableFieldProperties,
+      callerApplicationUniversalIdentifier,
+      workspaceCustomApplicationUniversalIdentifier,
+      relatedFlatEntityMaps: { flatViewFilterGroupMaps },
     });
-
-    if (updatedEditableFieldProperties.parentViewFilterGroupId !== undefined) {
-      const { parentViewFilterGroupUniversalIdentifier } =
-        resolveEntityRelationUniversalIdentifiers({
-          metadataName: 'viewFilterGroup',
-          foreignKeyValues: {
-            parentViewFilterGroupId:
-              flatViewFilterGroupToUpdate.parentViewFilterGroupId,
-          },
-          flatEntityMaps: { flatViewFilterGroupMaps },
-        });
-
-      flatViewFilterGroupToUpdate.parentViewFilterGroupUniversalIdentifier =
-        parentViewFilterGroupUniversalIdentifier;
-    }
-
-    return flatViewFilterGroupToUpdate;
   };

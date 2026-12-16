@@ -5,6 +5,7 @@ import { arrayOfUuidOrVariableSchema, isDefined } from 'twenty-shared/utils';
 import { INBOX_CHANNEL_VIEW_DEFINITIONS } from 'src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant';
 import { type InboxChannelViewCandidateMaps } from 'src/engine/metadata-modules/inbox-channel/types/inbox-channel-view-candidate-maps.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
+import { resolveActiveFlatEntities } from 'src/engine/metadata-modules/overrides/utils/resolve-active-flat-entities.util';
 
 const CHANNEL_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier;
@@ -21,10 +22,12 @@ export const findInboxChannelFlatViews = <
 }: {
   channelId: string;
 } & InboxChannelViewCandidateMaps<TFlatView>): TFlatView[] => {
-  const viewUniversalIdentifiers = Object.values(
-    flatViewFilterMaps.byUniversalIdentifier,
-  )
-    .filter(isDefined)
+  const viewUniversalIdentifiers = resolveActiveFlatEntities({
+    metadataName: 'viewFilter',
+    flatEntities: Object.values(
+      flatViewFilterMaps.byUniversalIdentifier,
+    ).filter(isDefined),
+  })
     .filter((viewFilter) => {
       if (
         viewFilter.fieldMetadataUniversalIdentifier !==

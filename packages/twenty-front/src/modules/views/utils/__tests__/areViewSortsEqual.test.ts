@@ -7,6 +7,7 @@ describe('areViewSortsEqual', () => {
     id: 'sort-1',
     fieldMetadataId: 'field-1',
     direction: ViewSortDirection.ASC,
+    isActive: true,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     viewId: 'view-1',

@@ -1,5 +1,6 @@
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { type ViewGroupDTO } from 'src/engine/metadata-modules/view-group/dtos/view-group.dto';
+import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 
 export const fromFlatViewGroupToViewGroupDto = (
   flatViewGroup: FlatViewGroup,
@@ -8,8 +9,12 @@ export const fromFlatViewGroupToViewGroupDto = (
     createdAt,
     updatedAt,
     deletedAt: _deletedAt,
+    overrides: _overrides,
     ...rest
-  } = flatViewGroup;
+  } = resolveEffectiveFlatEntity({
+    metadataName: 'viewGroup',
+    flatEntity: flatViewGroup,
+  });
 
   return {
     ...rest,

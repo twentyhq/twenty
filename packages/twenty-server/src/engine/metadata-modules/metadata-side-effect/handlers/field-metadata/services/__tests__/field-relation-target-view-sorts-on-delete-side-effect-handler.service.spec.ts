@@ -12,9 +12,11 @@ const REPLACEMENT_FIELD_UNIVERSAL_IDENTIFIER = 'replacement-target-field';
 const buildFlatViewSort = ({
   universalIdentifier,
   relationTargetFieldMetadataUniversalIdentifier,
+  universalOverrides = null,
 }: {
   universalIdentifier: string;
   relationTargetFieldMetadataUniversalIdentifier: string | null;
+  universalOverrides?: FlatViewSort['universalOverrides'];
 }): FlatViewSort => ({
   id: `${universalIdentifier}-id`,
   universalIdentifier,
@@ -32,6 +34,9 @@ const buildFlatViewSort = ({
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
   deletedAt: null,
+  isActive: true,
+  overrides: null,
+  universalOverrides,
 });
 
 const buildSideEffects = ({
@@ -130,6 +135,26 @@ describe('FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService', () => {
             flatEntityToDelete: {},
           },
         },
+      }),
+    ).toEqual({ status: 'noop' });
+  });
+
+  it('keeps a view sort that the workspace repointed to another field', () => {
+    expect(
+      buildSideEffects({
+        flatViewSorts: [
+          buildFlatViewSort({
+            universalIdentifier: 'sort-repointed-by-the-workspace',
+            relationTargetFieldMetadataUniversalIdentifier:
+              DELETED_FIELD_UNIVERSAL_IDENTIFIER,
+            universalOverrides: {
+              'workspace-custom-application': {
+                relationTargetFieldMetadataUniversalIdentifier:
+                  REPLACEMENT_FIELD_UNIVERSAL_IDENTIFIER,
+              },
+            },
+          }),
+        ],
       }),
     ).toEqual({ status: 'noop' });
   });

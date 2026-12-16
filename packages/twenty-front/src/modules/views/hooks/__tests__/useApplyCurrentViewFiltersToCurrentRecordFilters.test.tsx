@@ -64,6 +64,7 @@ describe('useApplyCurrentViewFiltersToCurrentRecordFilters', () => {
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     viewId: allCompaniesViewData.id,
+    isActive: true,
     positionInViewFilterGroup: 0,
     viewFilterGroupId: 'group-1',
     subFieldName: null,

@@ -4,11 +4,15 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { isSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/is-same-view-group.util';
+import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
+import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
@@ -85,20 +89,27 @@ export class ViewGroupService {
         },
       );
 
-    const { flatViewMaps } =
+    const { flatViewMaps, flatViewGroupMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewMaps'],
+          flatMapsKeys: ['flatViewMaps', 'flatViewGroupMaps'],
         },
       );
 
     const flatViewGroupsToCreate = createViewGroupInputs.map(
       (createViewGroupInput) => {
-        const mainGroupByFieldMetadataId = findFlatEntityByIdInFlatEntityMaps({
+        const flatView = findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: createViewGroupInput.viewId,
           flatEntityMaps: flatViewMaps,
-        })?.mainGroupByFieldMetadataId;
+        });
+        const mainGroupByFieldMetadataId = isDefined(flatView)
+          ? resolveEffectiveFlatEntityProperty({
+              metadataName: 'view',
+              flatEntity: flatView,
+              property: 'mainGroupByFieldMetadataId',
+            })
+          : undefined;
 
         if (!isDefined(mainGroupByFieldMetadataId)) {
           throw new ViewGroupException(
@@ -115,14 +126,27 @@ export class ViewGroupService {
       },
     );
 
+    const {
+      flatEntitiesToCreate,
+      flatEntitiesToReactivate,
+      resultingUniversalIdentifiers,
+    } = reuseRemovedFlatEntities({
+      metadataName: 'viewGroup',
+      flatEntitiesToCreate: flatViewGroupsToCreate,
+      flatEntityMaps: flatViewGroupMaps,
+      isSameElement: isSameViewGroup,
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+    });
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
             viewGroup: {
-              flatEntityToCreate: flatViewGroupsToCreate,
+              flatEntityToCreate: flatEntitiesToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatEntitiesToReactivate,
             },
           },
           workspaceId,
@@ -148,10 +172,14 @@ export class ViewGroupService {
         },
       );
 
-    return findManyFlatEntityByIdInFlatEntityMapsOrThrow({
-      flatEntityIds: flatViewGroupsToCreate.map((el) => el.id),
-      flatEntityMaps: recomputedExistingFlatViewGroupMaps,
-    }).map(fromFlatViewGroupToViewGroupDto);
+    return resultingUniversalIdentifiers.map((universalIdentifier) =>
+      fromFlatViewGroupToViewGroupDto(
+        findFlatEntityByUniversalIdentifierOrThrow({
+          universalIdentifier,
+          flatEntityMaps: recomputedExistingFlatViewGroupMaps,
+        }),
+      ),
+    );
   }
 
   async updateOne({
@@ -210,6 +238,10 @@ export class ViewGroupService {
     const flatViewGroupsToUpdate = updateViewGroupInputs.map(
       (updateViewGroupInput) =>
         fromUpdateViewGroupInputToFlatViewGroupToUpdateOrThrow({
+          callerApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
           flatViewGroupMaps: existingFlatViewGroupMaps,
           updateViewGroupInput,
         }),
@@ -298,15 +330,18 @@ export class ViewGroupService {
         },
       );
 
-    const existingViewGroupToDelete =
+    const existingFlatViewGroup =
       fromDestroyViewGroupInputToFlatViewGroupOrThrow({
         destroyViewGroupInput,
         flatViewGroupMaps: existingFlatViewGroupMaps,
       });
 
-    const existingFlatViewGroup = findFlatEntityByUniversalIdentifierOrThrow({
-      universalIdentifier: existingViewGroupToDelete.universalIdentifier,
-      flatEntityMaps: existingFlatViewGroupMaps,
+    const { toHardDelete, toDeactivate } = splitEntitiesByRemovalStrategy({
+      metadataName: 'viewGroup',
+      entitiesToRemove: [existingFlatViewGroup],
+      workspaceCustomApplicationUniversalIdentifier:
+        workspaceCustomFlatApplication.universalIdentifier,
+      now: new Date().toISOString(),
     });
 
     const validateAndBuildResult =
@@ -315,8 +350,8 @@ export class ViewGroupService {
           allFlatEntityOperationByMetadataName: {
             viewGroup: {
               flatEntityToCreate: [],
-              flatEntityToDelete: [existingViewGroupToDelete],
-              flatEntityToUpdate: [],
+              flatEntityToDelete: toHardDelete,
+              flatEntityToUpdate: toDeactivate,
             },
           },
           workspaceId,
@@ -403,7 +438,8 @@ export class ViewGroupService {
           flatMapsKeys: ['flatViewGroupMaps', 'flatViewMaps'],
         },
       );
-    const flatViewGroup = findFlatEntityByIdInFlatEntityMaps({
+    const flatViewGroup = findActiveFlatEntityById({
+      metadataName: 'viewGroup',
       flatEntityId: id,
       flatEntityMaps: flatViewGroupMaps,
     });

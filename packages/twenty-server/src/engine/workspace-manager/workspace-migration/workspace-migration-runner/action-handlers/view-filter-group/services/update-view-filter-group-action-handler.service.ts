@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
+import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { ViewFilterGroupEntity } from 'src/engine/metadata-modules/view-filter-group/entities/view-filter-group.entity';
+import { fromUniversalOverridesToOverrides } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-to-overrides.util';
+import {
+  ViewFilterGroupEntity,
+  type ViewFilterGroupOverrides,
+} from 'src/engine/metadata-modules/view-filter-group/entities/view-filter-group.entity';
 import { resolveUniversalUpdateRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-update-relation-identifiers-to-ids.util';
 import {
   type FlatUpdateViewFilterGroupAction,
@@ -33,11 +39,26 @@ export class UpdateViewFilterGroupActionHandlerService extends WorkspaceMigratio
       universalIdentifier: action.universalIdentifier,
     });
 
-    const update = resolveUniversalUpdateRelationIdentifiersToIds({
-      metadataName: 'viewFilterGroup',
-      universalUpdate: action.update,
-      allFlatEntityMaps,
-    });
+    const { universalOverrides, ...updateWithResolvedForeignKeys } =
+      resolveUniversalUpdateRelationIdentifiersToIds({
+        metadataName: 'viewFilterGroup',
+        universalUpdate: action.update,
+        allFlatEntityMaps,
+      });
+
+    const update = {
+      ...updateWithResolvedForeignKeys,
+      ...(universalOverrides === undefined
+        ? {}
+        : {
+            overrides:
+              fromUniversalOverridesToOverrides<ViewFilterGroupOverrides>({
+                metadataName: 'viewFilterGroup',
+                universalOverrides,
+                allFlatEntityMaps,
+              }),
+          }),
+    };
 
     return {
       type: 'update',
@@ -60,7 +81,7 @@ export class UpdateViewFilterGroupActionHandlerService extends WorkspaceMigratio
 
     await viewFilterGroupRepository.update(
       { id: entityId, workspaceId },
-      update,
+      update as QueryDeepPartialEntity<ViewFilterGroupEntity>,
     );
   }
 

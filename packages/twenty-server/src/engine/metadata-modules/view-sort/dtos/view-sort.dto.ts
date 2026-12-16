@@ -36,4 +36,7 @@ export class ViewSortDTO {
 
   @Field()
   updatedAt: Date;
+
+  @Field(() => Boolean, { nullable: false })
+  isActive: boolean;
 }
