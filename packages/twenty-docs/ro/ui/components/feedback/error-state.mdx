@@ -1,0 +1,47 @@
+---
+title: Stare de eroare
+description: Arată ce nu a reușit atunci când o vizualizare nu se poate încărca și oferă utilizatorului o modalitate de recuperare.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ErrorStateReference from '/snippets/ui/generated/components/feedback/error-state.mdx';
+
+## Prezentare generală {#overview}
+
+Utilizați `ErrorState` atunci când o eroare înlocuiește conținutul unui card sau al unei pagini. Dacă utilizatorul poate lucra în continuare cu conținutul, utilizați în schimb un [InlineBanner](/ro/ui/components/feedback/inline-banner).
+
+<StoryEmbed storyId="ui-feedback-errorstate--display" title="O eroare de facturare cu un buton de reîncercare" height={240} />
+
+## Utilizare {#usage}
+
+```tsx
+import { ErrorState } from 'twenty-ui/components/feedback';
+import { IconRefresh } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+export const PlansError = ({ onRetry }: { onRetry: () => void }) => (
+  <ErrorState.Root>
+    <ErrorState.Content>
+      <ErrorState.Title>We couldn't load the plans</ErrorState.Title>
+      <ErrorState.Description>
+        Something went wrong while contacting our billing service.
+      </ErrorState.Description>
+    </ErrorState.Content>
+    <Button variant="outline" startIcon={<IconRefresh />} onClick={onRetry}>
+      Try again
+    </Button>
+  </ErrorState.Root>
+);
+```
+
+`ErrorState.Root` își centrează elementele copil în spațiul disponibil. Plasați o ilustrație opțională înainte de `ErrorState.Content` și un buton de reîncercare sau un link de navigare după acesta. Aplicația dvs. oferă textul, ilustrația și acțiunea.
+
+`ErrorState.Title` redă implicit un `h2`. Utilizați `level={1}` pentru titlul principal al unei pagini. Descrierea se încadrează fără o limită de linii, așa că permiteți containerului să se extindă pentru traduceri mai lungi.
+
+## Proprietăți {#props}
+
+<ErrorStateReference />
+
+<PageBanner illustration="card-page-messaging-channels" />
