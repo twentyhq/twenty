@@ -4936,7 +4936,7 @@ msgstr "Chiedi a un amministratore con accesso alla sicurezza di modificare ques
 #. js-lingui-id: v5scV8
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask for changes..."
-msgstr ""
+msgstr "Richiedi modifiche..."
 
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
@@ -21448,7 +21448,7 @@ msgstr "Periodo successivo"
 #. js-lingui-id: jdU2p1
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Next question"
-msgstr ""
+msgstr "Domanda successiva"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25120,7 +25120,7 @@ msgstr "Periodo precedente"
 #. js-lingui-id: iyJQ/j
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Previous question"
-msgstr ""
+msgstr "Domanda precedente"
 
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25519,7 +25519,7 @@ msgstr "Domanda a cui è stata data risposta:"
 #. js-lingui-id: VAp2U8
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Question navigation"
-msgstr ""
+msgstr "Navigazione delle domande"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -33516,7 +33516,7 @@ msgstr "Attiva la funzione con una richiesta HTTP"
 #. js-lingui-id: jejLb4
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request on the server"
-msgstr ""
+msgstr "Attiva la funzione con una richiesta HTTP sul server"
 
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
@@ -36114,12 +36114,12 @@ msgstr "Cosa dovrebbe cambiare in questo campo?"
 #. js-lingui-id: SJ5I01
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should change on this role?"
-msgstr ""
+msgstr "Cosa dovrebbe cambiare in questo ruolo?"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
-msgstr ""
+msgstr "Cosa dovrebbe cambiare in questo webhook?"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36144,17 +36144,17 @@ msgstr "Cosa deve monitorare questo oggetto?"
 #. js-lingui-id: r6dEtT
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should this role be able to do?"
-msgstr ""
+msgstr "Cosa dovrebbe essere in grado di fare questo ruolo?"
 
 #. js-lingui-id: 1C70Ft
 #: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 msgid "What should this skill teach agents?"
-msgstr ""
+msgstr "Cosa dovrebbe insegnare questa competenza agli agenti?"
 
 #. js-lingui-id: EvWXkF
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
-msgstr ""
+msgstr "Cosa dovrebbe inviare questo webhook e dove?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37126,7 +37126,7 @@ msgstr "Hai raggiunto il limite di utilizzo dell'AI."
 #. js-lingui-id: tJWnYF
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Il tuo account appartiene ad altri spazi di lavoro. Esci da questo spazio di lavoro oppure accedi con un altro metodo per eliminare il tuo account."
 
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts

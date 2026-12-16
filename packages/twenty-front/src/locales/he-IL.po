@@ -4936,7 +4936,7 @@ msgstr "בקש ממנהל מערכת בעל גישת אבטחה לשנות זא�
 #. js-lingui-id: v5scV8
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask for changes..."
-msgstr ""
+msgstr "בקש שינויים..."
 
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
@@ -21448,7 +21448,7 @@ msgstr "התקופה הבאה"
 #. js-lingui-id: jdU2p1
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Next question"
-msgstr ""
+msgstr "השאלה הבאה"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25120,7 +25120,7 @@ msgstr "התקופה הקודמת"
 #. js-lingui-id: iyJQ/j
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Previous question"
-msgstr ""
+msgstr "השאלה הקודמת"
 
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25519,7 +25519,7 @@ msgstr "שאלה שנענתה:"
 #. js-lingui-id: VAp2U8
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Question navigation"
-msgstr ""
+msgstr "ניווט בין שאלות"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -33514,7 +33514,7 @@ msgstr "מפעיל את הפונקציה עם בקשת HTTP"
 #. js-lingui-id: jejLb4
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request on the server"
-msgstr ""
+msgstr "מפעיל את הפונקציה באמצעות בקשת HTTP בשרת"
 
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
@@ -36112,12 +36112,12 @@ msgstr "מה צריך להשתנות בשדה זה?"
 #. js-lingui-id: SJ5I01
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should change on this role?"
-msgstr ""
+msgstr "מה צריך להשתנות בתפקיד זה?"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
-msgstr ""
+msgstr "מה צריך להשתנות ב-webhook הזה?"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36142,17 +36142,17 @@ msgstr "אחר מה אובייקט זה צריך לעקוב?"
 #. js-lingui-id: r6dEtT
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should this role be able to do?"
-msgstr ""
+msgstr "מה התפקיד הזה צריך להיות מסוגל לעשות?"
 
 #. js-lingui-id: 1C70Ft
 #: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 msgid "What should this skill teach agents?"
-msgstr ""
+msgstr "מה מיומנות זו אמורה ללמד סוכנים?"
 
 #. js-lingui-id: EvWXkF
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
-msgstr ""
+msgstr "מה ה-webhook הזה צריך לשלוח, ולאן?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37124,7 +37124,7 @@ msgstr "הגעת למגבלת השימוש שלך בבינה מלאכותית."
 #. js-lingui-id: tJWnYF
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
-msgstr ""
+msgstr "החשבון שלך שייך לסביבות עבודה אחרות. עזוב את סביבת העבודה הזו, או התחבר באמצעות שיטה אחרת כדי למחוק את החשבון שלך."
 
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts

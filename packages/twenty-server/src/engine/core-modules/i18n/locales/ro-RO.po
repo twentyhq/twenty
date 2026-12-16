@@ -819,7 +819,7 @@ msgstr "Este necesar un builtInSectionKey valid pentru o SECTION integrată"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "Este necesar un canal de mesaje primite valid pentru un element de navigare de canal"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -3627,7 +3627,7 @@ msgstr "Alegeți un câmp de relație care indică spre obiectul filtrului."
 #. js-lingui-id: Mr+OAA
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose a relation field to filter on a related record."
-msgstr ""
+msgstr "Alegeți un câmp de relație după care să filtrați un înregistrare asociată."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3762,7 +3762,7 @@ msgstr "Alegeți câmpul complet, nu una dintre părțile sale."
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "Alegeți cui să atribuiți această conversație."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7617,7 +7617,7 @@ msgstr "Inbox nu este activată pentru acest spațiu de lucru."
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId și agentChatChannelId trebuie să corespundă."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -16119,7 +16119,7 @@ msgstr "Câmpurile declanșatoare utilizate de acest tip de activitate din crono
 #. js-lingui-id: kgwfBL
 #: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
 msgid "The two settings for access to all inbox channels must agree."
-msgstr ""
+msgstr "Cele două setări pentru accesul la toate canalele de primire trebuie să fie compatibile."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -20288,7 +20288,7 @@ msgstr "Trebuie să fiți autentificat pentru a efectua această acțiune."
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Contul tău aparține altor spații de lucru. Părăsește acest spațiu de lucru sau autentifică-te printr-o altă metodă pentru a-ți șterge contul."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

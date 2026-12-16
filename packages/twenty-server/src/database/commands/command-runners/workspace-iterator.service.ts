@@ -12,6 +12,7 @@ import { DataSource, MoreThanOrEqual, Raw, Repository } from 'typeorm';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
 import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
+import { withWorkerLogColor } from 'src/database/commands/command-runners/utils/color-upgrade-logs.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -144,14 +145,16 @@ export class WorkspaceIteratorService {
           }
 
           try {
-            await this.processWorkspace({
-              report,
-              workspaceId,
-              index,
-              total,
-              workerId,
-              callback,
-            });
+            await withWorkerLogColor(workerId, () =>
+              this.processWorkspace({
+                report,
+                workspaceId,
+                index,
+                total,
+                workerId,
+                callback,
+              }),
+            );
           } catch (error) {
             hasUnexpectedError = true;
             throw error;

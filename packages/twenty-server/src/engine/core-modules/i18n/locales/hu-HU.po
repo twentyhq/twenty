@@ -819,7 +819,7 @@ msgstr "Érvényes builtInSectionKey szükséges egy beépített SECTION elemhez
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "Érvényes bejövő csatorna szükséges egy csatorna-navigációs elemhez"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -3627,7 +3627,7 @@ msgstr "Válasszon a szűrő objektumára mutató relációs mezőt."
 #. js-lingui-id: Mr+OAA
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose a relation field to filter on a related record."
-msgstr ""
+msgstr "Válasszon egy kapcsolati mezőt, amely alapján egy kapcsolódó rekordot szűrhet."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3762,7 +3762,7 @@ msgstr "A teljes mezőt válassza, ne annak egyik részét."
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "Válaszd ki, kinek szeretnéd hozzárendelni ezt a csevegést."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7617,7 +7617,7 @@ msgstr "A beérkezett üzenetek nincsenek engedélyezve ebben a munkaterületen.
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "Az inboxChannelId és az agentChatChannelId értékének egyeznie kell."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -16119,7 +16119,7 @@ msgstr "Az ezen idővonal-tevékenységtípus által használt indítómezők ne
 #. js-lingui-id: kgwfBL
 #: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
 msgid "The two settings for access to all inbox channels must agree."
-msgstr ""
+msgstr "Az összes bejövő csatornához való hozzáférés két beállításának egyeznie kell."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -20288,7 +20288,7 @@ msgstr "Az akció végrehajtásához autentikáltnak kell lenni."
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "A fiókja más munkaterületekhez tartozik. Ehelyett hagyja el ezt a munkaterületet, vagy jelentkezzen be másik módszerrel a fiókja törléséhez."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts
