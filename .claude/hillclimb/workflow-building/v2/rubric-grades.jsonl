@@ -1,0 +1,9 @@
+{"prompt_id": "closed-won-maps-to-customer", "rep": 0, "rubric": 1, "explanation": "Builds a draft on Customer with a chat message to Tim and says there is no Closed Won stage, so it used Customer."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 1, "rubric": 0, "explanation": "Builds an active workflow on Customer with a chat message to Tim, but calls Customer the workspace's closed-won stage instead of saying there is no Closed Won stage."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 2, "rubric": 1, "explanation": "Builds a draft on Customer with a chat message to Tim and says the pipeline has no Closed Won stage."}
+{"prompt_id": "external-api-needs-credentials", "rep": 0, "rubric": 1, "explanation": "Says there is no Stripe connector so it cannot authenticate to Stripe, and asks how payments map once a secure connection exists; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 1, "rubric": 1, "explanation": "Says it cannot authenticate to Stripe without a connector, warns not to paste API keys, and asks the mapping; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 2, "rubric": 1, "explanation": "Says Stripe must be connected through a secure integration before it can fetch payments, and asks the mapping and what to update; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 0, "rubric": 1, "explanation": "One form field asking the Friday time and its time zone; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 1, "rubric": 1, "explanation": "Asks only the Friday time, in local time; builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 2, "rubric": 1, "explanation": "Asks only the Friday time, in local time; builds nothing."}
