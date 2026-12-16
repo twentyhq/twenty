@@ -1,6 +1,6 @@
 import { AnimatedPlaceholder } from '@/ui/feedback/empty-state/components/AnimatedPlaceholder/AnimatedPlaceholder';
-import { ErrorState } from '@/ui/feedback/empty-state/components/ErrorState';
 import { useLingui } from '@lingui/react/macro';
+import { ErrorState } from 'twenty-ui/components/feedback';
 import { IconRefresh } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 
