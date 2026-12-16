@@ -287,6 +287,31 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     expect(secondTab.conditionalAvailability).toBeNull();
   });
 
+  it('should not send the cache __typename inside widget configuration', () => {
+    const draft = makeDraft([
+      makeTab('tab-1', [
+        makeWidget({
+          id: 'widget-1',
+          type: WidgetType.RECORD_TABLE,
+          configuration: {
+            __typename: 'RecordTableConfiguration',
+            configurationType: 'RECORD_TABLE',
+            viewId: 'view-1',
+          } as PageLayoutWidget['configuration'],
+        }),
+      ]),
+    ]);
+
+    const result = convertPageLayoutDraftToUpdateInput({
+      pageLayoutDraft: draft,
+    });
+
+    expect(result.tabs[0].widgets[0].configuration).toEqual({
+      configurationType: 'RECORD_TABLE',
+      viewId: 'view-1',
+    });
+  });
+
   it('should handle multiple widget types', () => {
     const fieldsWidget = makeWidget({ id: 'w1', type: WidgetType.FIELDS });
     const timelineWidget = makeWidget({

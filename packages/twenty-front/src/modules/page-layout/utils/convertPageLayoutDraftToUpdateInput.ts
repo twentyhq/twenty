@@ -5,6 +5,7 @@ import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { convertPageLayoutFiltersToUpdateInput } from '@/page-layout/utils/convertPageLayoutFiltersToUpdateInput';
 import { getWidgetGridPosition } from '@/page-layout/utils/getWidgetGridPosition';
 import { isDefined } from 'twenty-shared/utils';
+import { removeTypenames } from '~/utils/removeTypenames';
 import {
   PageLayoutTabLayoutMode,
   type UpdatePageLayoutWithTabsInput,
@@ -91,7 +92,7 @@ export const convertPageLayoutDraftToUpdateInput = ({
               widgetIndex,
               tab.layoutMode ?? PageLayoutTabLayoutMode.GRID,
             ),
-            configuration: widget.configuration ?? null,
+            configuration: removeTypenames(widget.configuration ?? null),
             conditionalAvailability: widget.conditionalAvailability ?? null,
           })),
         };
