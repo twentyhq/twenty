@@ -8,7 +8,6 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
 ): TUrl | string =>
   isNonEmptyString(url) ? (buildMessengerProfileHandle(url) ?? url) : url;
 
-// Returns undefined when every link is already in the form messages are stored under
 export const normalizeMessengerProfileLinks = (
   links: MessengerProfileLinks | null | undefined,
 ): MessengerProfileLinks | undefined => {

@@ -8,7 +8,6 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
 ): TUrl | string =>
   isNonEmptyString(url) ? (buildInstagramProfileHandle(url) ?? url) : url;
 
-// Returns undefined when every link is already in the form messages are stored under
 export const normalizeInstagramProfileLinks = (
   links: InstagramProfileLinks | null | undefined,
 ): InstagramProfileLinks | undefined => {

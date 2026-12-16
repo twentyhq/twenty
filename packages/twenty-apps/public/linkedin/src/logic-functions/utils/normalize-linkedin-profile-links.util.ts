@@ -27,7 +27,6 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
     : url;
 };
 
-// Returns undefined when every link already matches the form messages are stored under
 export const normalizeLinkedinProfileLinks = (
   links: LinkedinProfileLinks | null | undefined,
 ): LinkedinProfileLinks | undefined => {

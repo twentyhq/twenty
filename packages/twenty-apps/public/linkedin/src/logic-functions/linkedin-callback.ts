@@ -7,8 +7,6 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { LINKEDIN_CALLBACK_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-callback-deadline-margin-milliseconds.constant';
-import { LINKEDIN_CALLBACK_TIMEOUT_SECONDS } from 'src/constants/linkedin-callback-timeout-seconds.constant';
 import { LINKEDIN_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { UNIPILE_HOSTED_AUTH_CANCELED_ERROR_TITLE } from 'src/unipile/constants/unipile-hosted-auth-canceled-error-title.constant';
@@ -18,6 +16,10 @@ import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
 import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
+
+const LINKEDIN_CALLBACK_TIMEOUT_SECONDS = 10;
+
+const LINKEDIN_CALLBACK_DEADLINE_MARGIN_MILLISECONDS = 1000;
 
 export const linkedinCallbackHandler = async (
   { queryStringParameters }: ConnectionCallbackPayload,
