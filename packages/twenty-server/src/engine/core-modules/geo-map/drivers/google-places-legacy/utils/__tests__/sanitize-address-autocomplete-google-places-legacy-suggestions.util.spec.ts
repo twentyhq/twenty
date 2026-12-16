@@ -18,12 +18,16 @@ const GOOGLE_PREDICTIONS = [
 
 describe('sanitizeAddressAutocompleteGooglePlacesLegacySuggestions', () => {
   it('should return empty array for empty input', () => {
-    expect(sanitizeAddressAutocompleteGooglePlacesLegacySuggestions([])).toEqual([]);
+    expect(
+      sanitizeAddressAutocompleteGooglePlacesLegacySuggestions([]),
+    ).toEqual([]);
   });
 
   it('should map predictions to text and placeId', () => {
     const result =
-      sanitizeAddressAutocompleteGooglePlacesLegacySuggestions(GOOGLE_PREDICTIONS);
+      sanitizeAddressAutocompleteGooglePlacesLegacySuggestions(
+        GOOGLE_PREDICTIONS,
+      );
 
     expect(result).toEqual([
       {
