@@ -1,10 +1,8 @@
 import { type ToolUIPart } from 'ai';
 import { ASK_QUESTION_TOOL_NAME } from 'twenty-shared/ai';
 
-import { type AiChatRequestCard } from '@/ai-chat/tool-calls/types/AiChatRequestCard';
+import { type AiChatMessageToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatMessageToolCallRequest';
 import { getAiChatRequestCards } from '@/ai-chat/tool-calls/utils/getAiChatRequestCards';
-
-type MessageRequest = AiChatRequestCard['requests'][number];
 
 type RequestIds = {
   toolCallId: string;
@@ -34,7 +32,7 @@ const answeredPart = ({
 const pendingQuestion = ({
   toolCallId,
   messageId = 'message-1',
-}: RequestIds): MessageRequest => ({
+}: RequestIds): AiChatMessageToolCallRequest => ({
   status: 'pending',
   messageId,
   toolCallId,
@@ -44,7 +42,7 @@ const pendingQuestion = ({
 const answeredQuestion = ({
   toolCallId,
   messageId = 'message-1',
-}: RequestIds): MessageRequest => ({
+}: RequestIds): AiChatMessageToolCallRequest => ({
   status: 'answered',
   messageId,
   toolCallId,
@@ -54,7 +52,7 @@ const answeredQuestion = ({
 const pendingApproval = ({
   toolCallId,
   messageId = 'message-1',
-}: RequestIds): MessageRequest => ({
+}: RequestIds): AiChatMessageToolCallRequest => ({
   status: 'pending',
   messageId,
   toolCallId,
@@ -75,14 +73,14 @@ const pendingApproval = ({
 const answeredApproval = ({
   toolCallId,
   messageId = 'message-1',
-}: RequestIds): MessageRequest => ({
+}: RequestIds): AiChatMessageToolCallRequest => ({
   status: 'answered',
   messageId,
   toolCallId,
   toolPart: answeredPart({ toolCallId, toolName: 'propose_tool_call' }),
 });
 
-const summarize = (requests: MessageRequest[]) =>
+const summarize = (requests: AiChatMessageToolCallRequest[]) =>
   getAiChatRequestCards(requests).map((card) => ({
     toolCallId: card.toolCallId,
     status: card.status,

@@ -1,7 +1,7 @@
-import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+import { type AiChatMessageToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatMessageToolCallRequest';
 
 export type AiChatRequestCard = {
   toolCallId: string;
-  status: AiChatToolCallRequest['status'];
-  requests: (AiChatToolCallRequest & { messageId: string })[];
+  status: AiChatMessageToolCallRequest['status'];
+  requests: AiChatMessageToolCallRequest[];
 };
