@@ -15,6 +15,12 @@ const getPlanningKey = ({
 }: InstagramHistoryImportRun): string =>
   `instagram-history-import-planning:${connectedAccountId}:${runId}`;
 
+const getFinishedChatProgressesKey = ({
+  connectedAccountId,
+  runId,
+}: InstagramHistoryImportRun): string =>
+  `instagram-history-import-finished-chats:${connectedAccountId}:${runId}`;
+
 const getChatProgressKey = ({
   connectedAccountId,
   runId,
@@ -46,6 +52,21 @@ export const saveInstagramHistoryImportChatProgress = ({
   progress: InstagramHistoryImportChatProgress;
 }): Promise<void> => kv.set(getChatProgressKey(chat), progress);
 
+export const getInstagramHistoryImportFinishedChatProgresses = async (
+  run: InstagramHistoryImportRun,
+): Promise<Record<string, InstagramHistoryImportChatProgress>> =>
+  (await kv.get<Record<string, InstagramHistoryImportChatProgress>>(
+    getFinishedChatProgressesKey(run),
+  )) ?? {};
+
+export const saveInstagramHistoryImportFinishedChatProgresses = ({
+  finishedChatProgresses,
+  ...run
+}: InstagramHistoryImportRun & {
+  finishedChatProgresses: Record<string, InstagramHistoryImportChatProgress>;
+}): Promise<void> =>
+  kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
+
 export const deleteInstagramHistoryImportData = async (
   run: InstagramHistoryImportRun,
 ): Promise<void> => {
@@ -54,5 +75,6 @@ export const deleteInstagramHistoryImportData = async (
   await Promise.all(
     chatIds.map((chatId) => kv.delete(getChatProgressKey({ ...run, chatId }))),
   );
+  await kv.delete(getFinishedChatProgressesKey(run));
   await kv.delete(getPlanningKey(run));
 };

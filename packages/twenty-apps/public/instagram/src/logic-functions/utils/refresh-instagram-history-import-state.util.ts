@@ -12,8 +12,10 @@ import { getInstagramHistoryImportState } from 'src/logic-functions/utils/get-in
 import {
   deleteInstagramHistoryImportData,
   getInstagramHistoryImportChatProgress,
+  getInstagramHistoryImportFinishedChatProgresses,
   getInstagramHistoryImportPlanning,
   saveInstagramHistoryImportChatProgress,
+  saveInstagramHistoryImportFinishedChatProgresses,
 } from 'src/logic-functions/utils/instagram-history-import-kv.util';
 import { saveInstagramHistoryImportState } from 'src/logic-functions/utils/save-instagram-history-import-state.util';
 import { scheduleInstagramHistoryImportChatJob } from 'src/logic-functions/utils/schedule-instagram-history-import-chat-job.util';
@@ -210,7 +212,10 @@ const checkImportingChat = async ({
   return progress;
 };
 
-const getChatProgresses = async ({
+const isChatFinished = ({ status }: InstagramHistoryImportChatProgress) =>
+  status === 'IMPORTED' || status === 'SKIPPED' || status === 'FAILED';
+
+const getUnfinishedChatProgresses = async ({
   run,
   chatIds,
 }: {
@@ -256,6 +261,56 @@ const getChatProgresses = async ({
       return checkImportingChat({ run, chatId, progress, jobStatusById });
     }),
   );
+};
+
+// The settings screen polls the run, so the conversations already finished are kept aside and not read again
+const getChatProgresses = async ({
+  run,
+  chatIds,
+}: {
+  run: InstagramHistoryImportRun;
+  chatIds: string[];
+}): Promise<InstagramHistoryImportChatProgress[]> => {
+  const finishedChatProgresses =
+    await getInstagramHistoryImportFinishedChatProgresses(run);
+  const unfinishedChatIds = chatIds.filter(
+    (chatId) => !isDefined(finishedChatProgresses[chatId]),
+  );
+  const unfinishedChatProgresses = await getUnfinishedChatProgresses({
+    run,
+    chatIds: unfinishedChatIds,
+  });
+  const newlyFinishedChatProgresses = Object.fromEntries(
+    unfinishedChatIds.flatMap((chatId, index) => {
+      const progress = unfinishedChatProgresses[index];
+
+      return isChatFinished(progress) ? [[chatId, progress]] : [];
+    }),
+  );
+
+  if (Object.keys(newlyFinishedChatProgresses).length > 0) {
+    await saveInstagramHistoryImportFinishedChatProgresses({
+      ...run,
+      finishedChatProgresses: {
+        ...finishedChatProgresses,
+        ...newlyFinishedChatProgresses,
+      },
+    });
+  }
+
+  const unfinishedChatProgressById = new Map(
+    unfinishedChatIds.map((chatId, index) => [
+      chatId,
+      unfinishedChatProgresses[index],
+    ]),
+  );
+
+  return chatIds.flatMap((chatId) => {
+    const progress =
+      finishedChatProgresses[chatId] ?? unfinishedChatProgressById.get(chatId);
+
+    return isDefined(progress) ? [progress] : [];
+  });
 };
 
 const getEarliestResumeAt = (

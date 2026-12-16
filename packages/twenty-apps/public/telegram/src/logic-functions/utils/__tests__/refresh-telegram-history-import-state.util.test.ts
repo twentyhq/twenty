@@ -40,6 +40,9 @@ const RUNNING_STATE: TelegramHistoryImportState = {
   startedAt: '2026-10-30T00:00:00.000Z',
 };
 
+const FINISHED_CHATS_KEY =
+  'telegram-history-import-finished-chats:connection-id:run-1';
+
 const getChatKey = (chatId: string) =>
   `telegram-history-import-chat:connection-id:run-1:${chatId}`;
 
@@ -285,6 +288,61 @@ describe('refreshTelegramHistoryImportState', () => {
     );
     expect(mocks.kvStore.has(PLANNING_KEY)).toBe(false);
     expect(mocks.kvStore.has(getChatKey('chat-1'))).toBe(false);
+    expect(mocks.kvStore.has(FINISHED_CHATS_KEY)).toBe(false);
+  });
+
+  it('does not read again the conversations a previous refresh saw finished', async () => {
+    setChats({
+      'chat-1': { status: 'IMPORTED' },
+      'chat-2': { status: 'SKIPPED' },
+      'chat-3': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-3' }),
+      },
+    });
+
+    const firstState = await refreshTelegramHistoryImportState('connection-id');
+
+    mocks.kvStore.delete(getChatKey('chat-1'));
+    mocks.kvStore.delete(getChatKey('chat-2'));
+
+    await expect(
+      refreshTelegramHistoryImportState('connection-id'),
+    ).resolves.toEqual(firstState);
+    expect(firstState).toEqual(
+      expect.objectContaining({
+        importedConversationCount: 1,
+        processedConversationCount: 2,
+        totalConversationCount: 3,
+      }),
+    );
+  });
+
+  it('still reads a conversation until it is finished', async () => {
+    setChats({
+      'chat-1': { status: 'PENDING', chat: buildChat('chat-1') },
+      'chat-2': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-2' }),
+      },
+    });
+    mockJobStates({
+      [`telegram-history-contacts-run-1-${getTelegramChatJobIdSegment('chat-2')}-0`]:
+        'ACTIVE',
+    });
+
+    await refreshTelegramHistoryImportState('connection-id');
+
+    mocks.kvStore.set(getChatKey('chat-2'), { status: 'IMPORTED' });
+
+    await expect(
+      refreshTelegramHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        importedConversationCount: 1,
+        processedConversationCount: 1,
+      }),
+    );
   });
 
   it('keeps when the conversations were listed once the run is over', async () => {

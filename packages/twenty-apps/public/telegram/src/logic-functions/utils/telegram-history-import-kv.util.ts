@@ -13,6 +13,12 @@ const getPlanningKey = ({
 }: TelegramHistoryImportRun): string =>
   `telegram-history-import-planning:${connectedAccountId}:${runId}`;
 
+const getFinishedChatProgressesKey = ({
+  connectedAccountId,
+  runId,
+}: TelegramHistoryImportRun): string =>
+  `telegram-history-import-finished-chats:${connectedAccountId}:${runId}`;
+
 const getChatProgressKey = ({
   connectedAccountId,
   runId,
@@ -44,6 +50,21 @@ export const saveTelegramHistoryImportChatProgress = ({
   progress: TelegramHistoryImportChatProgress;
 }): Promise<void> => kv.set(getChatProgressKey(chat), progress);
 
+export const getTelegramHistoryImportFinishedChatProgresses = async (
+  run: TelegramHistoryImportRun,
+): Promise<Record<string, TelegramHistoryImportChatProgress>> =>
+  (await kv.get<Record<string, TelegramHistoryImportChatProgress>>(
+    getFinishedChatProgressesKey(run),
+  )) ?? {};
+
+export const saveTelegramHistoryImportFinishedChatProgresses = ({
+  finishedChatProgresses,
+  ...run
+}: TelegramHistoryImportRun & {
+  finishedChatProgresses: Record<string, TelegramHistoryImportChatProgress>;
+}): Promise<void> =>
+  kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
+
 export const deleteTelegramHistoryImportData = async (
   run: TelegramHistoryImportRun,
 ): Promise<void> => {
@@ -52,5 +73,6 @@ export const deleteTelegramHistoryImportData = async (
   await Promise.all(
     chatIds.map((chatId) => kv.delete(getChatProgressKey({ ...run, chatId }))),
   );
+  await kv.delete(getFinishedChatProgressesKey(run));
   await kv.delete(getPlanningKey(run));
 };
