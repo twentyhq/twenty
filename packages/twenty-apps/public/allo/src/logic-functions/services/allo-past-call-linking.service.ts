@@ -78,12 +78,42 @@ export class AlloPastCallLinkingService {
   private readonly callChildRecordsService = new AlloCallChildRecordsService();
   private readonly applicationId = getApplicationIdOrThrow();
 
+  async linkPastCallsOfPeopleOrThrow(
+    personIds: string[],
+  ): Promise<AlloPastCallLinkingResult> {
+    const { people } = await this.coreApiClient.query({
+      people: {
+        __args: { filter: { id: { in: personIds } }, first: personIds.length },
+        edges: {
+          node: {
+            id: true,
+            phones: {
+              primaryPhoneNumber: true,
+              primaryPhoneCallingCode: true,
+              additionalPhones: { number: true, callingCode: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!isDefined(people)) {
+      throw new AlloSyncError({
+        message: 'People query returned no connection',
+      });
+    }
+
+    return this.linkPastCallsOrThrow(
+      people.edges.map((edge: { node: LinkablePerson }) => edge.node),
+    );
+  }
+
   async linkPastCallsOrThrow(
     people: LinkablePerson[],
   ): Promise<AlloPastCallLinkingResult> {
     const personIdByHandle = mapPersonIdByHandle(people);
 
-    if (personIdByHandle.size === 0) {
+    if (!isNonEmptyArray(people)) {
       return NOTHING_LINKED;
     }
 
@@ -164,7 +194,7 @@ export class AlloPastCallLinkingService {
     ]);
   }
 
-  // Callers recently linked to these people are read too, so a retry files the calls an interrupted run claimed
+  // Callers recently linked to these people are read too, even if the number changed since, so a retry files the calls an interrupted run claimed
   private async findParticipantsPageOrThrow({
     handles,
     personIds,
@@ -182,10 +212,11 @@ export class AlloPastCallLinkingService {
         __args: {
           filter: {
             and: [
-              { handle: { in: handles } },
               {
                 or: [
-                  { personId: { is: 'NULL' } },
+                  ...(isNonEmptyArray(handles)
+                    ? [{ handle: { in: handles }, personId: { is: 'NULL' } }]
+                    : []),
                   {
                     personId: { in: personIds },
                     updatedAt: {

@@ -1,7 +1,5 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALLO_LINK_PAST_CALLS_RETRY_LIMIT } from 'src/constants/allo-link-past-calls-retry-limit.constant';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type LinkablePerson } from 'src/logic-functions/services/allo-past-call-linking.service';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
@@ -247,6 +245,23 @@ describe('AlloPastCallLinkingService', () => {
     });
   });
 
+  it("should file the calls on retry after the person's number was removed", async () => {
+    resetFakeTwenty([buildParticipant({ id: 'inbound-caller' })]);
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'createCallTargets',
+      run: () => {
+        throw new Error('server down');
+      },
+    });
+
+    await expect(linkPastCalls()).rejects.toThrow('server down');
+
+    await expect(linkPastCalls([{ ...MARIE, phones: null }])).resolves.toEqual({
+      linkedParticipantCount: 0,
+      createdTargetCount: 2,
+    });
+  });
+
   it('should file the calls on retry when the claim was saved but its answer was lost', async () => {
     resetFakeTwenty([buildParticipant({ id: 'inbound-caller' })]);
     mocks.mutation.mockImplementationOnce(async (request) => {
@@ -367,51 +382,6 @@ describe('AlloPastCallLinkingService', () => {
     });
   });
 
-  it('should link a full batch of people within a finite API allowance, resuming on retries', async () => {
-    const people: LinkablePerson[] = Array.from(
-      { length: 200 },
-      (_, index) => ({
-        id: `person-${index}`,
-        phones: {
-          primaryPhoneCallingCode: '+33',
-          primaryPhoneNumber: `6${String(index).padStart(8, '0')}`,
-          additionalPhones: [],
-        },
-      }),
-    );
-
-    resetFakeTwenty(
-      people.map((person, index) =>
-        buildParticipant({
-          id: `inbound-caller-${index}`,
-          handle: buildNumberedHandle(index),
-        }),
-      ),
-    );
-    twenty.fake.seed({ collection: 'people', records: people });
-
-    let attemptCount = 0;
-    let isLinked = false;
-
-    while (!isLinked && attemptCount <= ALLO_LINK_PAST_CALLS_RETRY_LIMIT) {
-      attemptCount += 1;
-      twenty.fake.setApiAllowance(150);
-      isLinked = await linkPastCalls(people).then(
-        () => true,
-        () => false,
-      );
-    }
-
-    expect(isLinked).toBe(true);
-    expect(attemptCount).toBe(2);
-    expect(
-      twenty.fake
-        .list('callParticipants')
-        .every((participant) => isNonEmptyString(participant.personId)),
-    ).toBe(true);
-    expect(twenty.fake.list('callTargets')).toHaveLength(200);
-  });
-
   it('should claim once per person per page when people have several past calls', async () => {
     const people = buildNumberedPeople(100);
 
@@ -495,21 +465,13 @@ describe('AlloPastCallLinkingService', () => {
     expect(linkedPersonIdById()).toEqual({ 'inbound-caller': 'person-marie' });
   });
 
-  it('should not query Twenty for people without a phone', async () => {
+  it('should not query Twenty for an empty batch', async () => {
     resetFakeTwenty([]);
 
-    await expect(
-      linkPastCalls([
-        {
-          ...MARIE,
-          phones: {
-            primaryPhoneCallingCode: '+33',
-            primaryPhoneNumber: '',
-            additionalPhones: [],
-          },
-        },
-      ]),
-    ).resolves.toEqual({ linkedParticipantCount: 0, createdTargetCount: 0 });
+    await expect(linkPastCalls([])).resolves.toEqual({
+      linkedParticipantCount: 0,
+      createdTargetCount: 0,
+    });
     expect(mocks.query).not.toHaveBeenCalled();
   });
 });

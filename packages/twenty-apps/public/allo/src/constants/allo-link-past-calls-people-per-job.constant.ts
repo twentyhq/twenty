@@ -1,0 +1,1 @@
+export const ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB = 200;

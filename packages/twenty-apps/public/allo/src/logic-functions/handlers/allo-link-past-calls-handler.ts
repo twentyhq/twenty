@@ -1,16 +1,15 @@
+import { randomUUID } from 'node:crypto';
+
+import { isNonEmptyArray } from '@sniptt/guards';
 import {
   type DatabaseEventBatchPayload,
   type ObjectRecordCreateEvent,
   type ObjectRecordUpdateEvent,
-  RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 
-import {
-  AlloPastCallLinkingService,
-  type AlloPastCallLinkingResult,
-  type LinkablePerson,
-} from 'src/logic-functions/services/allo-past-call-linking.service';
-import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { type LinkablePerson } from 'src/logic-functions/services/allo-past-call-linking.service';
+import { enqueueAlloLinkPastCallsJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-link-past-calls-jobs-or-throw.util';
+import { getPersonPhoneDigits } from 'src/logic-functions/utils/get-person-phone-digits.util';
 
 export const alloLinkPastCallsHandler = async (
   batch: Pick<
@@ -23,14 +22,19 @@ export const alloLinkPastCallsHandler = async (
     >,
     'events'
   >,
-): Promise<AlloPastCallLinkingResult> => {
-  try {
-    return await new AlloPastCallLinkingService().linkPastCallsOrThrow(
-      batch.events.map((event) => event.properties.after),
-    );
-  } catch (error) {
-    throw new RetryableLogicFunctionError(
-      `[allo] Could not link past calls: ${toErrorMessage(error)}`,
-    );
+): Promise<{ scheduledPersonCount: number }> => {
+  const personIds = batch.events
+    .map((event) => event.properties.after)
+    .filter((person) => isNonEmptyArray(getPersonPhoneDigits(person)))
+    .map(({ id }) => id);
+
+  if (isNonEmptyArray(personIds)) {
+    await enqueueAlloLinkPastCallsJobsOrThrow({
+      chainId: randomUUID(),
+      personIds,
+      attempt: 1,
+    });
   }
+
+  return { scheduledPersonCount: personIds.length };
 };
