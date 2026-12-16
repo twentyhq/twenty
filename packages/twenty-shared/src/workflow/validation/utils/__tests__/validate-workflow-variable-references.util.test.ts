@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -448,7 +449,9 @@ describe('validateWorkflowVariableReferences', () => {
             stepFilters: [
               {
                 id: 'filter-1',
-                stepOutputKey: '{{trigger.properties.after.companyId}}',
+                stepOutputKey: isDefined(stepFilter.compositeFieldSubFieldName)
+                  ? `{{trigger.properties.after.field.${stepFilter.compositeFieldSubFieldName}}}`
+                  : '{{trigger.properties.after.field}}',
                 value: '',
                 stepFilterGroupId: 'group-1',
                 ...stepFilter,
