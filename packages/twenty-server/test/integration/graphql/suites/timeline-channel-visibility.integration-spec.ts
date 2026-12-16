@@ -449,5 +449,4 @@ describe('timeline channel visibility through record-level permissions (integrat
       });
     }
   });
-
 });
