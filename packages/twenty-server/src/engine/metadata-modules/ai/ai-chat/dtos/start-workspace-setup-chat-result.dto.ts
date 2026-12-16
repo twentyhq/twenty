@@ -10,11 +10,11 @@ export class StartWorkspaceSetupChatResultDTO {
   outcome: WorkspaceSetupChatOutcome;
 
   @Field(() => InboxThreadDTO, { nullable: true })
-  inboxThread: InboxThreadDTO | null;
+  inboxConversation: InboxThreadDTO | null;
 
   @Field(() => LegacyInboxThreadDTO, {
     nullable: true,
-    deprecationReason: 'Use inboxThread instead.',
+    deprecationReason: 'Use inboxConversation instead.',
   })
   thread: LegacyInboxThreadDTO | null;
 }

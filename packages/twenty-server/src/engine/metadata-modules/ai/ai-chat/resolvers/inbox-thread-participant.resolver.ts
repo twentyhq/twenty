@@ -59,7 +59,7 @@ export class InboxThreadParticipantResolver {
   ) {}
 
   @Mutation(() => [InboxThreadParticipantDTO])
-  async updateInboxThreadState(
+  async updateInboxConversationState(
     @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
     @Args('action', { type: () => InboxAction })
     action: InboxAction,
@@ -88,7 +88,7 @@ export class InboxThreadParticipantResolver {
   }
 
   @Mutation(() => [UUIDScalarType])
-  async addInboxThreadParticipants(
+  async addInboxConversationParticipants(
     @Args('input')
     { threadId, workspaceMemberIds }: AddInboxThreadParticipantsInputDTO,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
@@ -104,7 +104,7 @@ export class InboxThreadParticipantResolver {
   }
 
   @Mutation(() => [LegacyInboxThreadParticipantDTO], {
-    deprecationReason: 'Use updateInboxThreadState instead.',
+    deprecationReason: 'Use updateInboxConversationState instead.',
   })
   updateAgentChatThreadInboxState(
     @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
@@ -115,7 +115,7 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<LegacyInboxThreadParticipantDTO[]> {
-    return this.updateInboxThreadState(
+    return this.updateInboxConversationState(
       threadIds,
       action,
       snoozedUntil,
@@ -125,7 +125,7 @@ export class InboxThreadParticipantResolver {
   }
 
   @Mutation(() => [UUIDScalarType], {
-    deprecationReason: 'Use addInboxThreadParticipants instead.',
+    deprecationReason: 'Use addInboxConversationParticipants instead.',
   })
   addAgentChatThreadParticipants(
     @Args('input')
@@ -133,6 +133,6 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<string[]> {
-    return this.addInboxThreadParticipants(input, workspaceMemberId, workspace);
+    return this.addInboxConversationParticipants(input, workspaceMemberId, workspace);
   }
 }

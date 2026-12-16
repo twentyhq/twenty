@@ -5,7 +5,7 @@ import { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
-@InputType('AddInboxThreadParticipantsInput')
+@InputType('AddInboxConversationParticipantsInput')
 export class AddInboxThreadParticipantsInputDTO {
   @IsUUID()
   @Field(() => UUIDScalarType)

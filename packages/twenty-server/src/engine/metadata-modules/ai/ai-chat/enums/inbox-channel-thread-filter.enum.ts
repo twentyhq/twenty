@@ -7,5 +7,5 @@ export enum InboxChannelThreadFilter {
 }
 
 registerEnumType(InboxChannelThreadFilter, {
-  name: 'InboxChannelThreadFilter',
+  name: 'InboxChannelConversationFilter',
 });

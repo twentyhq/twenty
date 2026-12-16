@@ -7,5 +7,5 @@ export enum InboxChannelThreadStatus {
 }
 
 registerEnumType(InboxChannelThreadStatus, {
-  name: 'InboxChannelThreadStatus',
+  name: 'InboxChannelConversationStatus',
 });

@@ -64,8 +64,8 @@ export default {
         355,
         358,
         361,
+        363,
         365,
-        367,
         377,
         384,
         391,
@@ -178,7 +178,7 @@ export default {
                 4
             ]
         },
-        "AddInboxThreadParticipantsInput": {
+        "AddInboxConversationParticipantsInput": {
             "threadId": [
                 631
             ],
@@ -6576,6 +6576,22 @@ export default {
                 4
             ]
         },
+        "InboxChannelConversationFilter": {},
+        "InboxChannelConversationIds": {
+            "endCursor": [
+                4
+            ],
+            "hasNextPage": [
+                1
+            ],
+            "threadIds": [
+                631
+            ],
+            "__typename": [
+                4
+            ]
+        },
+        "InboxChannelConversationStatus": {},
         "InboxChannelRole": {
             "canAccessAllAgentChatChannels": [
                 1
@@ -6625,22 +6641,6 @@ export default {
                 4
             ]
         },
-        "InboxChannelThreadFilter": {},
-        "InboxChannelThreadIds": {
-            "endCursor": [
-                4
-            ],
-            "hasNextPage": [
-                1
-            ],
-            "threadIds": [
-                631
-            ],
-            "__typename": [
-                4
-            ]
-        },
-        "InboxChannelThreadStatus": {},
         "InboxConversation": {
             "contextWindowTokens": [
                 2
@@ -8198,6 +8198,15 @@ export default {
                     ]
                 }
             ],
+            "addInboxConversationParticipants": [
+                631,
+                {
+                    "input": [
+                        6,
+                        "AddInboxConversationParticipantsInput!"
+                    ]
+                }
+            ],
             "addInboxMessageReaction": [
                 374,
                 {
@@ -8208,15 +8217,6 @@ export default {
                     "messageId": [
                         631,
                         "UUID!"
-                    ]
-                }
-            ],
-            "addInboxThreadParticipants": [
-                631,
-                {
-                    "input": [
-                        6,
-                        "AddInboxThreadParticipantsInput!"
                     ]
                 }
             ],
@@ -8276,7 +8276,7 @@ export default {
                     ]
                 }
             ],
-            "assignInboxThread": [
+            "assignInboxConversation": [
                 1,
                 {
                     "assigneeWorkspaceMemberId": [
@@ -9835,7 +9835,7 @@ export default {
                     ]
                 }
             ],
-            "moveInboxThreadToChannel": [
+            "moveInboxConversationToChannel": [
                 1,
                 {
                     "channelId": [
@@ -10867,16 +10867,7 @@ export default {
                     ]
                 }
             ],
-            "updateInboxNotificationSettings": [
-                742,
-                {
-                    "input": [
-                        654,
-                        "UpdateInboxNotificationSettingsInput!"
-                    ]
-                }
-            ],
-            "updateInboxThreadChannelState": [
+            "updateInboxConversationChannelState": [
                 1,
                 {
                     "action": [
@@ -10892,7 +10883,7 @@ export default {
                     ]
                 }
             ],
-            "updateInboxThreadState": [
+            "updateInboxConversationState": [
                 371,
                 {
                     "action": [
@@ -10905,6 +10896,15 @@ export default {
                     "threadIds": [
                         631,
                         "[UUID!]!"
+                    ]
+                }
+            ],
+            "updateInboxNotificationSettings": [
+                742,
+                {
+                    "input": [
+                        654,
+                        "UpdateInboxNotificationSettingsInput!"
                     ]
                 }
             ],
@@ -13747,14 +13747,8 @@ export default {
             "inboxAttention": [
                 356
             ],
-            "inboxChannelRoles": [
-                363
-            ],
-            "inboxChannelSummaries": [
-                364
-            ],
-            "inboxChannelThreadIds": [
-                366,
+            "inboxChannelConversationIds": [
+                364,
                 {
                     "after": [
                         4
@@ -13767,15 +13761,21 @@ export default {
                         "UUID!"
                     ],
                     "filter": [
-                        365
+                        363
                     ],
                     "first": [
                         2
                     ],
                     "status": [
-                        367
+                        365
                     ]
                 }
+            ],
+            "inboxChannelRoles": [
+                366
+            ],
+            "inboxChannelSummaries": [
+                367
             ],
             "inboxChannels": [
                 360
@@ -15496,7 +15496,7 @@ export default {
             ]
         },
         "StartWorkspaceSetupChatResult": {
-            "inboxThread": [
+            "inboxConversation": [
                 368
             ],
             "outcome": [

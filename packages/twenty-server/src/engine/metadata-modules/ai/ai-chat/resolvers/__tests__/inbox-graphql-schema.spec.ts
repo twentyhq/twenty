@@ -50,7 +50,7 @@ it('accepts existing and new inbox operations and fragments', async () => {
     expect(validateSchema(schema)).toEqual([]);
 
     const document = parse(`
-      query History($id: UUID!, $status: AgentChatChannelThreadStatus, $inboxStatus: InboxChannelThreadStatus) {
+      query History($id: UUID!, $status: AgentChatChannelThreadStatus, $inboxStatus: InboxChannelConversationStatus) {
         chatThread(id: $id) { ... on AgentChatThread { totalInputCredits } }
         inboxConversation(id: $id) { ... on InboxConversation { totalInputCredits } }
         chatMessages(threadId: $id) {
@@ -66,7 +66,7 @@ it('accepts existing and new inbox operations and fragments', async () => {
           }
         }
         agentChatChannelThreadIds(channelId: $id, status: $status) { threadIds }
-        inboxChannelThreadIds(channelId: $id, status: $inboxStatus) { threadIds }
+        inboxChannelConversationIds(channelId: $id, status: $inboxStatus) { threadIds }
       }
       mutation Channels($old: CreateAgentChatChannelInput!, $input: CreateInboxChannelInput!) {
         createAgentChatChannel(input: $old) { ... on AgentChatChannel { id isCustom } }
@@ -76,7 +76,7 @@ it('accepts existing and new inbox operations and fragments', async () => {
         updateAgentChatThreadInboxState(threadIds: $ids, action: $old) {
           ... on AgentChatThreadParticipant { id }
         }
-        updateInboxThreadState(threadIds: $ids, action: $action) {
+        updateInboxConversationState(threadIds: $ids, action: $action) {
           ... on InboxConversationParticipant { id }
         }
       }

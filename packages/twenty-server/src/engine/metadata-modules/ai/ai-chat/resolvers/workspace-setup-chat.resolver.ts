@@ -75,6 +75,6 @@ export class WorkspaceSetupChatResolver {
       },
     );
 
-    return { ...result, inboxThread: result.thread };
+    return { ...result, inboxConversation: result.thread };
   }
 }

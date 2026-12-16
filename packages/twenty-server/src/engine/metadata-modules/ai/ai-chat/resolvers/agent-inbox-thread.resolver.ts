@@ -54,7 +54,7 @@ export class AgentInboxThreadResolver {
   ) {}
 
   @Mutation(() => Boolean)
-  async assignInboxThread(
+  async assignInboxConversation(
     @Args() { threadId, assigneeWorkspaceMemberId }: AssignInboxConversationArgs,
   ): Promise<boolean> {
     if (isUndefined(assigneeWorkspaceMemberId)) {
@@ -76,12 +76,12 @@ export class AgentInboxThreadResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use assignInboxThread instead.',
+    deprecationReason: 'Use assignInboxConversation instead.',
   })
   assignAgentChatThread(
     @Args() input: AssignInboxConversationArgs,
   ): Promise<boolean> {
-    return this.assignInboxThread(input);
+    return this.assignInboxConversation(input);
   }
 
   @Mutation(() => Boolean)

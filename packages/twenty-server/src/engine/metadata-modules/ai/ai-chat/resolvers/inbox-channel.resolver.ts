@@ -67,7 +67,7 @@ export class InboxChannelResolver {
 
   @Query(() => InboxChannelThreadIdsDTO)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async inboxChannelThreadIds(
+  async inboxChannelConversationIds(
     @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
     @Args('status', {
       type: () => InboxChannelThreadStatus,
@@ -190,7 +190,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async moveInboxThreadToChannel(
+  async moveInboxConversationToChannel(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
     channelId: string | null,
@@ -205,7 +205,7 @@ export class InboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateInboxThreadChannelState instead.',
+    deprecationReason: 'Use updateInboxConversationChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async markAgentChatThreadAsDoneInChannel(
@@ -221,7 +221,7 @@ export class InboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateInboxThreadChannelState instead.',
+    deprecationReason: 'Use updateInboxConversationChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async snoozeAgentChatThreadInChannel(
@@ -239,7 +239,7 @@ export class InboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateInboxThreadChannelState instead.',
+    deprecationReason: 'Use updateInboxConversationChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async reopenAgentChatThreadInChannel(
@@ -256,7 +256,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async updateInboxThreadChannelState(
+  async updateInboxConversationChannelState(
     @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
     @Args('action', { type: () => InboxAction })
     action: InboxAction,
