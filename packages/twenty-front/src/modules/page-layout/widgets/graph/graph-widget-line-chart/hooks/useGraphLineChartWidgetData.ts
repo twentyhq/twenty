@@ -53,7 +53,6 @@ export const useGraphLineChartWidgetData = ({
 
   const dashboardChartConfiguration = useDashboardChartConfiguration({
     widgetId,
-    fieldMetadataItems: objectMetadataItem.fields,
     configuration,
   });
 

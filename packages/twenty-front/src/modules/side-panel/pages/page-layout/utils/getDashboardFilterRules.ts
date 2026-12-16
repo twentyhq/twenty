@@ -10,18 +10,36 @@ export const getDashboardFilterRules = ({
   filters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   widgetId: string;
   fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[];
-}) =>
-  filters.flatMap(({ id, bindings }) => {
+}) => {
+  const isActiveField = (fieldMetadataId: string) =>
+    fieldMetadataItems.some(
+      ({ id, isActive }) => id === fieldMetadataId && isActive,
+    );
+
+  return filters.flatMap(({ id, bindings }) => {
     const binding = bindings.find(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId === widgetId,
     );
-    const fieldMetadataItem = fieldMetadataItems.find(
-      (fieldMetadataItem) => fieldMetadataItem.id === binding?.fieldMetadataId,
-    );
 
-    if (!isDefined(fieldMetadataItem) || !fieldMetadataItem.isActive) {
+    if (
+      !isDefined(binding) ||
+      !isActiveField(binding.fieldMetadataId) ||
+      (isDefined(binding.relationTargetFieldMetadataId) &&
+        !isActiveField(binding.relationTargetFieldMetadataId))
+    ) {
       return [];
     }
 
-    return [{ filterId: id, fieldMetadataId: fieldMetadataItem.id }];
+    return [
+      {
+        filterId: id,
+        bindingField: {
+          fieldMetadataId: binding.fieldMetadataId,
+          relationTargetFieldMetadataId:
+            binding.relationTargetFieldMetadataId ?? null,
+          subFieldName: binding.subFieldName ?? null,
+        },
+      },
+    ];
   });
+};

@@ -1,4 +1,3 @@
-import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
@@ -21,14 +20,7 @@ export const GraphWidgetAggregateChartRenderer = () => {
 
   assertAggregateChartWidgetOrThrow(widget);
 
-  const { objectMetadataItem } = useObjectMetadataItemById({
-    objectId: widget.objectMetadataId,
-  });
-
-  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
-    widgetId: widget.id,
-    fieldMetadataItems: objectMetadataItem.fields,
-  });
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters(widget.id);
 
   const { value, loading, error } = useGraphWidgetAggregateQuery({
     objectMetadataItemId: widget.objectMetadataId,

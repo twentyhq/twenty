@@ -52,7 +52,6 @@ export const useGraphPieChartWidgetData = ({
 
   const dashboardChartConfiguration = useDashboardChartConfiguration({
     widgetId,
-    fieldMetadataItems: objectMetadataItem.fields,
     configuration,
   });
 

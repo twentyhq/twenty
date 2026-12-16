@@ -1,9 +1,12 @@
+import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { AdvancedFilterRuleOptionsDropdown } from '@/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown';
 import { AdvancedFilterSidePanelColumn } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { FormFieldInputInnerContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputInnerContainer';
 import { FormFieldInputRowContainer } from '@/object-record/record-field/ui/form-types/components/FormFieldInputRowContainer';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
+import { getRecordFilterTypeAndLabelFromFieldMetadata } from '@/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata';
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { isFieldCompatibleWithDashboardFilter } from '@/page-layout/dashboard-filters/utils/isFieldCompatibleWithDashboardFilter';
@@ -18,6 +21,7 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { useContext } from 'react';
@@ -44,19 +48,22 @@ const StyledChipContainer = styled.div`
 type DashboardFilterRuleProps = {
   widgetId: string;
   filterId: string;
-  fieldMetadataId: string;
+  bindingField: DashboardFilterBindingField;
   isFirstCondition: boolean;
 };
 
 export const DashboardFilterRule = ({
   widgetId,
   filterId,
-  fieldMetadataId,
+  bindingField,
   isFirstCondition,
 }: DashboardFilterRuleProps) => {
   const { t } = useLingui();
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const { objectMetadataItem } = useContext(AdvancedFilterContext);
+  const flattenedFieldMetadataItems = useAtomStateValue(
+    flattenedFieldMetadataItemsSelector,
+  );
   const filters = useAtomComponentSelectorValue(
     dashboardDraftFiltersComponentSelector,
     pageLayoutId,
@@ -68,20 +75,27 @@ export const DashboardFilterRule = ({
   const { disconnectDashboardFilter } = useDisconnectDashboardFilter();
 
   const filter = filters.find(({ id }) => id === filterId);
-  const fieldMetadataItem = objectMetadataItem.fields.find(
-    ({ id }) => id === fieldMetadataId,
-  );
+  const { fieldMetadataId } = bindingField;
+  const fieldTypeAndLabel = getRecordFilterTypeAndLabelFromFieldMetadata({
+    fieldMetadataId,
+    relationTargetFieldMetadataId: bindingField.relationTargetFieldMetadataId,
+    fieldMetadataItems: flattenedFieldMetadataItems,
+  });
 
-  if (!isDefined(filter) || !isDefined(fieldMetadataItem)) {
+  if (!isDefined(filter) || !isDefined(fieldTypeAndLabel)) {
     return null;
   }
+
+  const isBoundToWholeField =
+    !isDefined(bindingField.relationTargetFieldMetadataId) &&
+    !isDefined(bindingField.subFieldName);
 
   const compatibleFieldMetadataItems = filterableFieldMetadataItems.filter(
     (field) => isFieldCompatibleWithDashboardFilter({ field, filter }),
   );
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
   const dropdownId = `dashboard-filter-rule-${widgetId}-${filterId}`;
-  const fieldLabel = fieldMetadataItem.label;
+  const fieldLabel = fieldTypeAndLabel.label;
   const filterLabel = filter.label;
 
   return (
@@ -91,7 +105,7 @@ export const DashboardFilterRule = ({
         <AdvancedFilterRuleOptionsDropdown
           dropdownId={`${dropdownId}-options`}
           onRemove={() =>
-            setDashboardFilterBinding({ filterId, fieldMetadataId: null })
+            setDashboardFilterBinding({ filterId, bindingField: null })
           }
         />
       </StyledHeader>
@@ -117,11 +131,18 @@ export const DashboardFilterRule = ({
             {compatibleFieldMetadataItems.map((compatibleFieldMetadataItem) => (
               <Dropdown.OptionItem
                 key={compatibleFieldMetadataItem.id}
-                selected={compatibleFieldMetadataItem.id === fieldMetadataId}
+                selected={
+                  isBoundToWholeField &&
+                  compatibleFieldMetadataItem.id === fieldMetadataId
+                }
                 onSelect={() =>
                   setDashboardFilterBinding({
                     filterId,
-                    fieldMetadataId: compatibleFieldMetadataItem.id,
+                    bindingField: {
+                      fieldMetadataId: compatibleFieldMetadataItem.id,
+                      relationTargetFieldMetadataId: null,
+                      subFieldName: null,
+                    },
                   })
                 }
                 startIcon={<FilterTypeIcon />}
@@ -145,7 +166,7 @@ export const DashboardFilterRule = ({
                 onRemove={() =>
                   disconnectDashboardFilter({
                     filterId,
-                    fieldMetadataItem,
+                    bindingField,
                   })
                 }
                 removeAriaLabel={t`Disconnect ${filterLabel}`}
@@ -154,7 +175,7 @@ export const DashboardFilterRule = ({
           </FormFieldInputInnerContainer>
           <DashboardFilterPicker
             dropdownId={dropdownId}
-            fieldMetadataId={fieldMetadataId}
+            bindingField={bindingField}
             selectedFilterId={filterId}
           />
         </FormFieldInputRowContainer>

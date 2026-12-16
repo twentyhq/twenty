@@ -5,14 +5,21 @@ const makeDateFilter = ({
   bindings,
 }: {
   id: string;
-  bindings: { widgetId: string; fieldMetadataId: string }[];
+  bindings: {
+    widgetId: string;
+    fieldMetadataId: string;
+    relationTargetFieldMetadataId?: string;
+  }[];
 }) => ({
   id,
-  bindings: bindings.map(({ widgetId, fieldMetadataId }) => ({
-    id: `${id}-${widgetId}`,
-    pageLayoutWidgetId: widgetId,
-    fieldMetadataId,
-  })),
+  bindings: bindings.map(
+    ({ widgetId, fieldMetadataId, relationTargetFieldMetadataId }) => ({
+      id: `${id}-${widgetId}`,
+      pageLayoutWidgetId: widgetId,
+      fieldMetadataId,
+      relationTargetFieldMetadataId,
+    }),
+  ),
 });
 
 const fieldMetadataItems = [
@@ -43,10 +50,19 @@ describe('getDashboardFilterRules', () => {
         widgetId: 'pipeline-chart',
         fieldMetadataItems,
       }),
-    ).toEqual([{ filterId: 'quarter', fieldMetadataId: 'close-date' }]);
+    ).toEqual([
+      {
+        filterId: 'quarter',
+        bindingField: {
+          fieldMetadataId: 'close-date',
+          relationTargetFieldMetadataId: null,
+          subFieldName: null,
+        },
+      },
+    ]);
   });
 
-  it('leaves out filters bound to a missing or deactivated field', () => {
+  it('leaves out filters bound to a missing or deactivated field, also through a relation', () => {
     const filters = [
       makeDateFilter({
         id: 'archived',
@@ -58,6 +74,16 @@ describe('getDashboardFilterRules', () => {
         id: 'deleted',
         bindings: [
           { widgetId: 'pipeline-chart', fieldMetadataId: 'deleted-field' },
+        ],
+      }),
+      makeDateFilter({
+        id: 'company-archived',
+        bindings: [
+          {
+            widgetId: 'pipeline-chart',
+            fieldMetadataId: 'close-date',
+            relationTargetFieldMetadataId: 'archived-date',
+          },
         ],
       }),
     ];

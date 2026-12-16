@@ -83,6 +83,12 @@ const renderEditingPipelineChart = () => {
   return { result, getBindings };
 };
 
+const getWholeFieldBinding = (fieldMetadataId: string) => ({
+  fieldMetadataId,
+  relationTargetFieldMetadataId: null,
+  subFieldName: null,
+});
+
 describe('useSetDashboardFilterBinding', () => {
   it("changes the field of the edited chart's binding only", () => {
     const { result, getBindings } = renderEditingPipelineChart();
@@ -90,7 +96,7 @@ describe('useSetDashboardFilterBinding', () => {
     act(() => {
       result.current.setDashboardFilterBinding({
         filterId: 'quarter',
-        fieldMetadataId: 'created-at',
+        bindingField: getWholeFieldBinding('created-at'),
       });
     });
 
@@ -106,7 +112,7 @@ describe('useSetDashboardFilterBinding', () => {
     act(() => {
       result.current.setDashboardFilterBinding({
         filterId: 'quarter',
-        fieldMetadataId: null,
+        bindingField: null,
       });
     });
 

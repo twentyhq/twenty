@@ -105,7 +105,7 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
     ? getDashboardFilterRules({
         filters: draftFilters,
         widgetId: widget.id,
-        fieldMetadataItems: objectMetadataItem?.fields ?? [],
+        fieldMetadataItems: objectMetadataItems.flatMap(({ fields }) => fields),
       }).length
     : 0;
 

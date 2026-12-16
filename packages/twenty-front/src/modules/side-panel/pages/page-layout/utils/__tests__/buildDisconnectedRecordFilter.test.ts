@@ -1,17 +1,30 @@
 import { buildDisconnectedRecordFilter } from '@/side-panel/pages/page-layout/utils/buildDisconnectedRecordFilter';
-import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
+import { RecordFilterOperand } from 'twenty-shared/types';
+
+const buildRecordFilter = ({
+  bindingField,
+  fieldTypeAndLabel,
+}: Pick<
+  Parameters<typeof buildDisconnectedRecordFilter>[0],
+  'bindingField' | 'fieldTypeAndLabel'
+>) =>
+  buildDisconnectedRecordFilter({
+    bindingField,
+    fieldTypeAndLabel,
+    recordFilterGroupId: 'root',
+    positionInRecordFilterGroup: 3,
+  });
 
 describe('buildDisconnectedRecordFilter', () => {
   it('builds an empty rule on the field, like Add rule', () => {
     expect(
-      buildDisconnectedRecordFilter({
-        fieldMetadataItem: {
-          id: 'close-date',
-          label: 'Close date',
-          type: FieldMetadataType.DATE,
+      buildRecordFilter({
+        bindingField: {
+          fieldMetadataId: 'close-date',
+          relationTargetFieldMetadataId: null,
+          subFieldName: null,
         },
-        recordFilterGroupId: 'root',
-        positionInRecordFilterGroup: 3,
+        fieldTypeAndLabel: { type: 'DATE', label: 'Close date' },
       }),
     ).toMatchObject({
       fieldMetadataId: 'close-date',
@@ -26,15 +39,53 @@ describe('buildDisconnectedRecordFilter', () => {
 
   it('targets the amount of a currency field', () => {
     expect(
-      buildDisconnectedRecordFilter({
-        fieldMetadataItem: {
-          id: 'amount',
-          label: 'Amount',
-          type: FieldMetadataType.CURRENCY,
+      buildRecordFilter({
+        bindingField: {
+          fieldMetadataId: 'amount',
+          relationTargetFieldMetadataId: null,
+          subFieldName: 'amountMicros',
         },
-        recordFilterGroupId: 'root',
-        positionInRecordFilterGroup: 1,
+        fieldTypeAndLabel: { type: 'CURRENCY', label: 'Amount' },
       }).subFieldName,
     ).toBe('amountMicros');
+  });
+
+  it('keeps the field reached through a relation', () => {
+    expect(
+      buildRecordFilter({
+        bindingField: {
+          fieldMetadataId: 'company',
+          relationTargetFieldMetadataId: 'company-account-owner',
+          subFieldName: null,
+        },
+        fieldTypeAndLabel: {
+          type: 'RELATION',
+          label: 'Company → Account Owner',
+        },
+      }),
+    ).toMatchObject({
+      fieldMetadataId: 'company',
+      relationTargetFieldMetadataId: 'company-account-owner',
+      type: 'RELATION',
+      subFieldName: null,
+      label: 'Company → Account Owner',
+    });
+  });
+
+  it('keeps the workspace member of an actor field', () => {
+    expect(
+      buildRecordFilter({
+        bindingField: {
+          fieldMetadataId: 'created-by',
+          relationTargetFieldMetadataId: null,
+          subFieldName: 'workspaceMemberId',
+        },
+        fieldTypeAndLabel: { type: 'ACTOR', label: 'Created by' },
+      }),
+    ).toMatchObject({
+      type: 'ACTOR',
+      subFieldName: 'workspaceMemberId',
+      operand: RecordFilterOperand.IS,
+    });
   });
 });

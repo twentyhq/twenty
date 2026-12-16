@@ -16,19 +16,34 @@ export const buildDashboardWidgetRecordFilters = ({
 }) =>
   buildPageFilterRecordFilters({
     bindings: filterValues.flatMap(
-      ({ pageLayoutFilterId, fieldMetadataId }) => {
+      ({
+        pageLayoutFilterId,
+        fieldMetadataId,
+        relationTargetFieldMetadataId,
+        subFieldName,
+      }) => {
         const field = fieldMetadataItems.find(
           ({ id }) => id === fieldMetadataId,
         );
+        const filteredField = isDefined(relationTargetFieldMetadataId)
+          ? fieldMetadataItems.find(
+              ({ id }) => id === relationTargetFieldMetadataId,
+            )
+          : field;
 
-        return isDefined(field) && field.isActive
+        return isDefined(field) &&
+          field.isActive &&
+          isDefined(filteredField) &&
+          filteredField.isActive
           ? [
               {
                 pageLayoutFilterId,
                 fieldMetadataId,
-                fieldType: field.type,
-                optionValues: isDefined(field.options)
-                  ? field.options.map((option) => option.value)
+                relationTargetFieldMetadataId,
+                subFieldName,
+                fieldType: filteredField.type,
+                optionValues: isDefined(filteredField.options)
+                  ? filteredField.options.map((option) => option.value)
                   : null,
               },
             ]
@@ -37,8 +52,18 @@ export const buildDashboardWidgetRecordFilters = ({
     ),
     values: filterValues,
     timeZone,
-  }).map(({ fieldMetadataId, operand, value }) => ({
-    fieldMetadataId,
-    operand,
-    value,
-  }));
+  }).map(
+    ({
+      fieldMetadataId,
+      relationTargetFieldMetadataId,
+      subFieldName,
+      operand,
+      value,
+    }) => ({
+      fieldMetadataId,
+      relationTargetFieldMetadataId,
+      subFieldName,
+      operand,
+      value,
+    }),
+  );

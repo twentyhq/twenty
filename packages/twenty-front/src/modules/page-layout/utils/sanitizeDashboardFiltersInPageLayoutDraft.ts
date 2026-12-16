@@ -29,21 +29,36 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
       .map(({ id, objectMetadataId }) => [id, objectMetadataId]),
   );
 
+  const isActiveField = (
+    fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[],
+    fieldMetadataId: string,
+  ) =>
+    fieldMetadataItems.some(
+      ({ id, isActive }) => id === fieldMetadataId && isActive,
+    );
+
   const isBindingTargetAvailable = ({
     pageLayoutWidgetId,
     fieldMetadataId,
+    relationTargetFieldMetadataId,
   }: Pick<
     PageLayoutFilterBinding,
-    'pageLayoutWidgetId' | 'fieldMetadataId'
+    'pageLayoutWidgetId' | 'fieldMetadataId' | 'relationTargetFieldMetadataId'
   >) => {
     const objectMetadataId =
       objectMetadataIdByActiveWidgetId.get(pageLayoutWidgetId);
 
     return (
       isDefined(objectMetadataId) &&
-      (fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? []).some(
-        ({ id, isActive }) => id === fieldMetadataId && isActive,
-      )
+      isActiveField(
+        fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? [],
+        fieldMetadataId,
+      ) &&
+      (!isDefined(relationTargetFieldMetadataId) ||
+        isActiveField(
+          [...fieldMetadataItemsByObjectMetadataId.values()].flat(),
+          relationTargetFieldMetadataId,
+        ))
     );
   };
 
