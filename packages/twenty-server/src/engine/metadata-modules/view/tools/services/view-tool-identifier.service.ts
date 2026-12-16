@@ -381,7 +381,15 @@ export class ViewToolIdentifierService {
       calendarFieldName?: string;
       calendarEndFieldName?: string | null;
     };
-    existingView?: ViewDTO;
+    existingView?: Pick<
+      ViewDTO,
+      | 'id'
+      | 'objectMetadataId'
+      | 'type'
+      | 'mainGroupByFieldMetadataId'
+      | 'calendarFieldMetadataId'
+      | 'calendarLayout'
+    >;
     workspaceId: string;
   }): Promise<SaveViewIdentifiers> {
     const objectMetadataId = isDefined(existingView)
