@@ -11,7 +11,10 @@ import { signUpInWorkspace } from 'test/integration/graphql/utils/sign-up-in-wor
 import { signUp } from 'test/integration/graphql/utils/sign-up.util';
 import { isDefined } from 'twenty-shared/utils';
 
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import {
+  SEED_APPLE_WORKSPACE_ID,
+  SEED_YCOMBINATOR_WORKSPACE_ID,
+} from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const PASSWORD = 'Pending-invitation-1';
 
@@ -55,12 +58,31 @@ describe('Joining a workspace with the address of a pending invitation and no in
     await deleteWorkspaceInvitationsByEmail({ email: invitedEmail });
   });
 
-  it('when signing up in the workspace', async () => {
+  it('when signing up in the workspace on an instance that does not verify emails', async () => {
+    await setEmailVerificationRequired(false);
+
+    try {
+      const { errors } = await signUpInWorkspace({
+        input: {
+          email: invitedEmail,
+          password: PASSWORD,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+        },
+        expectToFail: true,
+      });
+
+      expectOneNotInternalServerErrorSnapshot({ errors });
+    } finally {
+      await setEmailVerificationRequired(true);
+    }
+  });
+
+  it('when signing up in another workspace than the one of the invitation', async () => {
     const { errors } = await signUpInWorkspace({
       input: {
         email: invitedEmail,
         password: PASSWORD,
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        workspaceId: SEED_YCOMBINATOR_WORKSPACE_ID,
       },
       expectToFail: true,
     });

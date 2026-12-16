@@ -3255,7 +3255,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'RELATION' | 'SELECT'
+export type PageLayoutFilterType = 'BOOLEAN' | 'DATE' | 'NUMBER' | 'RELATION' | 'SELECT' | 'TEXT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -4004,7 +4004,7 @@ export interface Sentry {
     __typename: 'Sentry'
 }
 
-export type SettingsFormAiFormType = 'FIELD' | 'VALIDATION_RULE'
+export type SettingsFormAiFormType = 'FIELD' | 'OBJECT' | 'VALIDATION_RULE'
 
 export interface SettingsFormAiResult {
     error?: Scalars['String']
@@ -4046,6 +4046,7 @@ export interface SetupSso {
 export type ShareableMetadataName = 'WORKFLOW'
 
 export interface SignUp {
+    isEmailVerified: Scalars['Boolean']
     loginToken: AuthToken
     workspace: WorkspaceUrlsAndId
     __typename: 'SignUp'
@@ -9424,6 +9425,7 @@ export interface SetupSsoGenqlSelection{
 export interface ShareableMetadataInput {metadataId: Scalars['UUID'],metadataName: ShareableMetadataName}
 
 export interface SignUpGenqlSelection{
+    isEmailVerified?: boolean | number
     loginToken?: AuthTokenGenqlSelection
     workspace?: WorkspaceUrlsAndIdGenqlSelection
     __typename?: boolean | number
@@ -14598,9 +14600,12 @@ export const enumOpenRecordIn = {
 }
 
 export const enumPageLayoutFilterType = {
+   BOOLEAN: 'BOOLEAN' as const,
    DATE: 'DATE' as const,
+   NUMBER: 'NUMBER' as const,
    RELATION: 'RELATION' as const,
-   SELECT: 'SELECT' as const
+   SELECT: 'SELECT' as const,
+   TEXT: 'TEXT' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {
@@ -14721,6 +14726,7 @@ export const enumSsoIdentityProviderStatus = {
 
 export const enumSettingsFormAiFormType = {
    FIELD: 'FIELD' as const,
+   OBJECT: 'OBJECT' as const,
    VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 

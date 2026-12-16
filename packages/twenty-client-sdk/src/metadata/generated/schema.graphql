@@ -4455,9 +4455,12 @@ input PageLayoutFilterDefaultValueInput {
 }
 
 enum PageLayoutFilterType {
+  BOOLEAN
   DATE
+  NUMBER
   RELATION
   SELECT
+  TEXT
 }
 
 type PageLayoutTab {
@@ -5452,6 +5455,7 @@ input SetInboxAttentionPreferencesInput {
 
 enum SettingsFormAiFormType {
   FIELD
+  OBJECT
   VALIDATION_RULE
 }
 
@@ -5518,6 +5522,7 @@ enum ShareableMetadataName {
 }
 
 type SignUp {
+  isEmailVerified: Boolean!
   loginToken: AuthToken!
   workspace: WorkspaceUrlsAndId!
 }

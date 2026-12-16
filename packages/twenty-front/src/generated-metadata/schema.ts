@@ -6326,9 +6326,12 @@ export type PageLayoutFilterDefaultValueInput = {
 };
 
 export enum PageLayoutFilterType {
+  BOOLEAN = 'BOOLEAN',
   DATE = 'DATE',
+  NUMBER = 'NUMBER',
   RELATION = 'RELATION',
-  SELECT = 'SELECT'
+  SELECT = 'SELECT',
+  TEXT = 'TEXT'
 }
 
 export type PageLayoutTab = {
@@ -7946,6 +7949,7 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  OBJECT = 'OBJECT',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
@@ -8016,6 +8020,7 @@ export enum ShareableMetadataName {
 
 export type SignUp = {
   __typename?: 'SignUp';
+  isEmailVerified: Scalars['Boolean']['output'];
   loginToken: AuthToken;
   workspace: WorkspaceUrlsAndId;
 };

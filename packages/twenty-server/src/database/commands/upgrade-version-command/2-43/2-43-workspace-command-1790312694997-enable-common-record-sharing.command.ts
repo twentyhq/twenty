@@ -56,11 +56,11 @@ export class EnableCommonRecordSharingCommand extends ProvisionedWorkspaceComman
     ]);
     const thread =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const title =
       flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.fields.title.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.fields.title.universalIdentifier
       ];
     if (!isDefined(thread) || !isDefined(title)) {
       if (

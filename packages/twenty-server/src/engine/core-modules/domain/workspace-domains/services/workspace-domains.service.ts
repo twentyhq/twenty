@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { type Request } from 'express';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { Not, Repository } from 'typeorm';
@@ -50,6 +51,32 @@ export class WorkspaceDomainsService {
     });
 
     return url;
+  }
+
+  findWorkspaceHostUrl({
+    request,
+    workspace,
+  }: {
+    request: Request;
+    workspace: WorkspaceDomainConfig;
+  }): string | null {
+    const serverUrl = new URL(this.twentyConfigService.get('SERVER_URL'));
+
+    if (request.get('host') !== serverUrl.host) {
+      return null;
+    }
+
+    const workspaceHostUrl = this.buildWorkspaceURL({
+      workspace,
+      pathname: request.path,
+      searchParams: Object.fromEntries(
+        new URL(request.originalUrl, serverUrl).searchParams,
+      ),
+    });
+
+    return workspaceHostUrl.host === serverUrl.host
+      ? null
+      : workspaceHostUrl.toString();
   }
 
   computeWorkspaceRedirectErrorUrl({

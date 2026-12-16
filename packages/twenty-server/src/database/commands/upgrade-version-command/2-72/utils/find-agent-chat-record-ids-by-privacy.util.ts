@@ -1,6 +1,5 @@
-import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
-
-import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'src/database/commands/agent-history/inbox-object-names-by-legacy-name.constant';
+import { type LegacyInboxObjectName } from 'src/database/commands/agent-history/legacy-inbox-object-name.type';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
@@ -14,7 +13,10 @@ export const findAgentChatRecordIdsByPrivacy = async ({
 }: {
   workspaceId: string;
   threadIds: string[];
-  objectName: AgentHistoryObjectName | 'agentChatThreadParticipant';
+  objectName: Exclude<
+    LegacyInboxObjectName,
+    'agentChatThreadTarget' | 'agentMessageReaction'
+  >;
   isPrivate: boolean;
   transactionScope: Pick<RecordPermissionTransactionScope, 'executeRawQuery'>;
 }): Promise<string[]> => {

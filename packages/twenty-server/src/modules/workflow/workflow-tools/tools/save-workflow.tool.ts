@@ -205,7 +205,11 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       });
 
       if (parameters.dryRun) {
-        return await this.checkWithoutSaving({ context, content });
+        return await this.checkWithoutSaving({
+          context,
+          coreWorkflowId,
+          content,
+        });
       }
 
       const savedVersion =
@@ -338,11 +342,21 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
   private async checkWithoutSaving({
     context,
+    coreWorkflowId,
     content,
   }: {
     context: WorkflowToolContext;
+    coreWorkflowId: string | undefined;
     content: WorkflowContent;
   }): Promise<ToolOutput> {
+    const coreWorkflow = isDefined(coreWorkflowId)
+      ? await this.coreWorkflowListService.findOneById({
+          workspaceId: context.workspaceId,
+          callerApplication: undefined,
+          coreWorkflowId,
+        })
+      : null;
+
     const steps =
       (await this.workflowSchemaService.enrichStepsOutputSchema({
         trigger: content.trigger,
@@ -354,6 +368,10 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       this.workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow(
         {
           workspaceId: context.workspaceId,
+          // a saved new workflow lands in the workspace custom application
+          applicationId:
+            coreWorkflow?.applicationId ??
+            context.authContext.workspace.workspaceCustomApplicationId,
           trigger: content.trigger,
           steps,
         },

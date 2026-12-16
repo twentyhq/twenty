@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
-import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
+import { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -45,7 +45,7 @@ const renderPage = (names = members) => {
     })),
   );
   jotaiStore.set(thread, {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: 'thread',
     workspaceMemberId: 'Owner',
     writerWorkspaceMemberIds: ['Writer'],
@@ -150,7 +150,7 @@ describe('SidePanelAddAiChatParticipantsPage', () => {
 
   it('keeps the successful batch when the next request fails', async () => {
     const firstBatch = Array.from(
-      { length: AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT },
+      { length: INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT },
       (_, index) => `Member ${index}`,
     );
     const user = renderPage([...firstBatch, 'Last']);

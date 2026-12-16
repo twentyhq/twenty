@@ -10263,10 +10263,10 @@ export default {
                         "AgentChatInboxAction!"
                     ],
                     "snoozedUntil": [
-                        241
+                        243
                     ],
                     "threadIds": [
-                        612,
+                        614,
                         "[UUID!]!"
                     ]
                 }
@@ -14807,6 +14807,9 @@ export default {
         },
         "ShareableMetadataName": {},
         "SignUp": {
+            "isEmailVerified": [
+                1
+            ],
             "loginToken": [
                 110
             ],

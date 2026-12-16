@@ -3,7 +3,7 @@ import { I18nProvider } from '@lingui/react';
 import { render, within } from '@testing-library/react';
 import { atom, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { NavigationDrawerInboxContent } from '@/inbox/components/NavigationDrawerInboxContent';
@@ -25,7 +25,7 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -37,7 +37,7 @@ const DIRECT_MESSAGE_PEER_ID = 'peer-member';
 
 const buildDirectMessageThread = (id: string): AiChatThreadRecord => ({
   ...buildThread(id, 'Direct message'),
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
   directMessageFirstWorkspaceMemberId: mockedWorkspaceMemberData.id,
   directMessageSecondWorkspaceMemberId: DIRECT_MESSAGE_PEER_ID,
 });

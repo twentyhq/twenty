@@ -61,7 +61,7 @@ describe('StreamingRestLink', () => {
           query StreamTest($threadId: String!) {
             streamChatResponse(threadId: $threadId)
               @stream(
-                path: "/agent-chat/stream/{args.threadId}"
+                path: "/inbox/stream/{args.threadId}"
                 method: "POST"
                 bodyKey: "requestBody"
               )
@@ -96,7 +96,7 @@ describe('StreamingRestLink', () => {
 
       expect(mockForward).not.toHaveBeenCalled();
       expect(global.fetch).toHaveBeenCalledWith(
-        'https://api.example.com/agent-chat/stream/123',
+        'https://api.example.com/inbox/stream/123',
         expect.objectContaining({
           method: 'POST',
           headers: expect.objectContaining({
@@ -119,7 +119,7 @@ describe('StreamingRestLink', () => {
           query StreamTest($threadId: String!) {
             streamChatResponse(threadId: $threadId)
               @stream(
-                path: "/agent-chat/stream/{args.threadId}"
+                path: "/inbox/stream/{args.threadId}"
                 method: "POST"
                 bodyKey: "requestBody"
               )
@@ -160,7 +160,7 @@ describe('StreamingRestLink', () => {
           query StreamTest($threadId: String!) {
             streamChatResponse(threadId: $threadId)
               @stream(
-                path: "/agent-chat/stream/{args.threadId}"
+                path: "/inbox/stream/{args.threadId}"
                 method: "POST"
                 bodyKey: "requestBody"
               )
@@ -260,7 +260,7 @@ describe('StreamingRestLink', () => {
           query Test($threadId: String!) {
             streamChatResponse(threadId: $threadId)
               @stream(
-                path: "/agent-chat/stream/{args.threadId}"
+                path: "/inbox/stream/{args.threadId}"
                 method: "POST"
                 bodyKey: "requestBody"
                 type: "StreamChatResponse"
@@ -276,7 +276,7 @@ describe('StreamingRestLink', () => {
       );
 
       expect(directive).toEqual({
-        path: '/agent-chat/stream/{args.threadId}',
+        path: '/inbox/stream/{args.threadId}',
         method: 'POST',
         bodyKey: 'requestBody',
         type: 'StreamChatResponse',
@@ -318,7 +318,7 @@ describe('StreamingRestLink', () => {
       });
 
       const directive = {
-        path: '/agent-chat/stream/{args.threadId}',
+        path: '/inbox/stream/{args.threadId}',
       };
 
       const url = (streamingLink as any).buildUrl({
@@ -326,7 +326,7 @@ describe('StreamingRestLink', () => {
         operation,
       });
 
-      expect(url).toBe('https://api.example.com/agent-chat/stream/123');
+      expect(url).toBe('https://api.example.com/inbox/stream/123');
     });
 
     it('should use uri from context if provided', () => {

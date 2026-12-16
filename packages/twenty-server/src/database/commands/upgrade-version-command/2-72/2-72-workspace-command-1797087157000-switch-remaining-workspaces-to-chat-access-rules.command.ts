@@ -11,9 +11,9 @@ import { AgentChatRecordTargetsPathService } from 'src/database/commands/upgrade
 import { AgentChatShareToParticipantService } from 'src/database/commands/upgrade-version-command/2-72/services/agent-chat-share-to-participant.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
-import { AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
+import { InboxRoleWideAccessService } from 'src/engine/permissions/inbox-thread-access/services/inbox-role-wide-access.service';
 import { getApplicationBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-application-base-access-role-principals.util';
-import { AgentChatThreadRuleSyncService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-thread-rule-sync.service';
+import { InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
@@ -42,8 +42,8 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly recordTargetsPathService: AgentChatRecordTargetsPathService,
-    private readonly agentChatThreadRuleSyncService: AgentChatThreadRuleSyncService,
-    private readonly agentChatRoleWideAccessService: AgentChatRoleWideAccessService,
+    private readonly agentChatThreadRuleSyncService: InboxThreadRuleSyncService,
+    private readonly agentChatRoleWideAccessService: InboxRoleWideAccessService,
     private readonly shareToParticipantService: AgentChatShareToParticipantService,
   ) {
     super(workspaceIteratorService);
@@ -67,7 +67,7 @@ export class SwitchRemainingWorkspacesToChatAccessRulesCommand extends Provision
       'flatRoleTargetByApplicationIdMaps',
     ]);
     const hasChatAccessObjects = [
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
       STANDARD_OBJECTS.workspaceMember.universalIdentifier,
     ].every((universalIdentifier) =>
       isDefined(flatObjectMetadataMaps.byUniversalIdentifier[universalIdentifier]),
