@@ -1,4 +1,3 @@
-import { isString } from '@sniptt/guards';
 import {
   normalizeNavigationMenuItemManifest,
   type NavigationMenuItemManifest,
@@ -30,11 +29,7 @@ export const fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem =
       nativePageKey: navigationMenuItemManifest.nativePageKey ?? null,
       builtInSectionKey: navigationMenuItemManifest.builtInSectionKey ?? null,
       visibleItemLimit: navigationMenuItemManifest.visibleItemLimit ?? null,
-      conditionalAvailability: isString(
-        navigationMenuItemManifest.conditionalAvailability,
-      )
-        ? null
-        : (navigationMenuItemManifest.conditionalAvailability ?? null),
+      conditionalAvailability: null,
       parentUniversalIdentifier:
         normalizeNavigationMenuItemManifest(navigationMenuItemManifest)
           .parentUniversalIdentifier ?? null,

@@ -1,4 +1,3 @@
-import { isString } from '@sniptt/guards';
 import { parseConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -70,7 +69,10 @@ export const setConditionalAvailabilityTreesThroughMutation = ({
       allUniversalFlatEntityMapsToMutate[flatEntityMapsKey]
         .byUniversalIdentifier[universalIdentifier];
 
-    if (!isString(conditionalAvailability) || !isDefined(universalFlatEntity)) {
+    if (
+      !isDefined(conditionalAvailability) ||
+      !isDefined(universalFlatEntity)
+    ) {
       continue;
     }
 

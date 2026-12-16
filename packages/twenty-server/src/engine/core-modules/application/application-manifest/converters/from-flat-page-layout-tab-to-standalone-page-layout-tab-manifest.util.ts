@@ -8,14 +8,17 @@ import { type UniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/wo
 
 export const fromFlatPageLayoutTabToStandalonePageLayoutTabManifest = ({
   flatPageLayoutTab,
+  conditionalAvailability,
   widgets,
 }: {
   flatPageLayoutTab: UniversalFlatPageLayoutTab;
+  conditionalAvailability?: string;
   widgets?: PageLayoutWidgetManifest[];
 }): PageLayoutTabManifest => {
   const { universalIdentifier, ...pageLayoutTabManifest } =
     fromFlatPageLayoutTabToPageLayoutTabManifest({
       flatPageLayoutTab,
+      conditionalAvailability,
       widgets,
     });
 
