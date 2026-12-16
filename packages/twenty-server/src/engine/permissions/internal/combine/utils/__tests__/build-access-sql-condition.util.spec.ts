@@ -1,4 +1,3 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { EVERYONE_PRINCIPAL_ID } from 'twenty-shared/constants';
 import {
   FeatureFlagKey,
@@ -537,20 +536,6 @@ describe('buildAccessSQLCondition', () => {
     expect(
       gatedSql({ principals: readThroughRlsRule, flatObjectMetadata: person }),
     ).not.toContain('_accessGroupIds');
-  });
-
-  it('leaves a chat out of private records and shares', () => {
-    expect(
-      buildSQLCondition({
-        principals: readEverything,
-        metadataMaps: sharingMetadataMaps,
-        flatObjectMetadata: {
-          ...person,
-          universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
-        },
-        operationType: 'read',
-      }),
-    ).toBe(true);
   });
 
   describe('with private records created by members', () => {

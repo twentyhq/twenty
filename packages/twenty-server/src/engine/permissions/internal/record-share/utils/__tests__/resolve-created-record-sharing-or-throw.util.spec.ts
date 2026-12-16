@@ -21,10 +21,10 @@ const EVERYONE_AT_DEFAULT = {
   accessLevel: RecordShareAccessLevel.READ_WRITE,
 };
 const SHAREABLE_OBJECT = {
-  areRecordSharesApplied: true,
+  isRecordSharingEnabled: true,
 };
 const ROLE_ONLY_OBJECT = {
-  areRecordSharesApplied: false,
+  isRecordSharingEnabled: false,
 };
 
 describe('resolveCreatedRecordSharingOrThrow', () => {

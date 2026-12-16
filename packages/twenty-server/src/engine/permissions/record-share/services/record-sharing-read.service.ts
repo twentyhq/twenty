@@ -30,7 +30,7 @@ import {
   type RecordSharingGrantDTO,
   type RecordSharingRoleDTO,
 } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
-import { areRecordSharesApplied } from 'src/engine/permissions/record-share/utils/are-record-shares-applied.util';
+import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 import { isPrivateRecordsEnabled } from 'src/engine/permissions/private-record/utils/is-private-records-enabled.util';
 import { type RecordSharingArgs } from 'src/engine/permissions/record-share/types/record-sharing-args.type';
 import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
@@ -89,10 +89,7 @@ export class RecordSharingReadService {
 
     if (!permissions.canRead) {
       return {
-        isShareable: areRecordSharesApplied({
-          flatObjectMetadata,
-          featureFlagsMap,
-        }),
+        isShareable: isRecordSharingEnabled({ featureFlagsMap }),
         isPrivate: false,
         canManageSharing: false,
         permissions,
@@ -154,10 +151,7 @@ export class RecordSharingReadService {
     );
 
     return {
-      isShareable: areRecordSharesApplied({
-        flatObjectMetadata,
-        featureFlagsMap,
-      }),
+      isShareable: isRecordSharingEnabled({ featureFlagsMap }),
       isPrivate,
       canManageSharing,
       permissions,
@@ -362,8 +356,8 @@ export class RecordSharingReadService {
           : []),
       ],
       implicitAccessLevels:
-        areRecordSharesApplied({ flatObjectMetadata, featureFlagsMap }) ||
-        isPrivateRecordsEnabled({ flatObjectMetadata, featureFlagsMap })
+        isRecordSharingEnabled({ featureFlagsMap }) ||
+        isPrivateRecordsEnabled({ featureFlagsMap })
           ? [
               isPrivate ? null : RecordShareAccessLevel.READ_WRITE,
               creatorWorkspaceMemberId === authContext.workspaceMemberId ||

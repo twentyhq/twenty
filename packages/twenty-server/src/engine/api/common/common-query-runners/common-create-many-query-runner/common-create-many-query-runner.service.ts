@@ -44,8 +44,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { assertMutationNotOnRemoteObject } from 'src/engine/metadata-modules/object-metadata/utils/assert-mutation-not-on-remote-object.util';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
-import { assertObjectSupportsSharingOrThrow } from 'src/engine/permissions/record-share/utils/assert-object-supports-sharing-or-throw.util';
-import { areRecordSharesApplied } from 'src/engine/permissions/record-share/utils/are-record-shares-applied.util';
+import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 import { resolveCreatedRecordSharingOrThrow } from 'src/engine/permissions/record-share/utils/resolve-created-record-sharing-or-throw.util';
 import { WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { containsNestedRelationCreate } from 'src/engine/twenty-orm/utils/contains-nested-relation-create.util';
@@ -72,12 +71,6 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     queryRunnerContext: CommonExtendedQueryRunnerContext,
   ): Promise<CommonQueryRunResult<ObjectRecord[]>> {
     if (isNonEmptyArray(args.shareWith)) {
-      if (!isDefined(queryRunnerContext.nestedOperationDepth)) {
-        assertObjectSupportsSharingOrThrow(
-          queryRunnerContext.flatObjectMetadata,
-        );
-      }
-
       await this.recordSharingWriteService.assertShareWithOrThrow({
         authContext: queryRunnerContext.authContext,
         shareWith: args.shareWith,
@@ -88,7 +81,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       !isDefined(queryRunnerContext.transactionScope) &&
       (isDefined(
         resolveCreatedRecordSharingOrThrow({
-          areRecordSharesApplied: areRecordSharesApplied(queryRunnerContext),
+          isRecordSharingEnabled: isRecordSharingEnabled(queryRunnerContext),
           shareWith: args.shareWith,
         }),
       ) ||
@@ -578,7 +571,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     const { authContext, flatObjectMetadata, transactionScope } =
       queryRunnerContext;
     const createdRecordSharing = resolveCreatedRecordSharingOrThrow({
-      areRecordSharesApplied: areRecordSharesApplied(queryRunnerContext),
+      isRecordSharingEnabled: isRecordSharingEnabled(queryRunnerContext),
       shareWith,
     });
 

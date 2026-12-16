@@ -7,7 +7,7 @@ import {
 
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { OPERATIONS_ACCESSIBLE_THROUGH_RECORD_SHARE } from 'src/engine/permissions/record-share/constants/operations-accessible-through-record-share.constant';
-import { areRecordSharesApplied } from 'src/engine/permissions/record-share/utils/are-record-shares-applied.util';
+import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
 
 export const resolveOperationTypesAccessibleThroughRecordShare = ({
   flatObjectMetadata,
@@ -15,11 +15,11 @@ export const resolveOperationTypesAccessibleThroughRecordShare = ({
 }: {
   flatObjectMetadata: Pick<
     FlatObjectMetadata,
-    'universalIdentifier' | 'disabledObjectPermissionActions'
+    'disabledObjectPermissionActions'
   >;
   featureFlagsMap: Partial<Record<FeatureFlagKey, boolean>>;
 }): ObjectRecordsOperationType[] =>
-  areRecordSharesApplied({ flatObjectMetadata, featureFlagsMap })
+  isRecordSharingEnabled({ featureFlagsMap })
     ? OPERATIONS_ACCESSIBLE_THROUGH_RECORD_SHARE.filter(
         ({ objectPermissionAction }) =>
           !flatObjectMetadata.disabledObjectPermissionActions?.includes(

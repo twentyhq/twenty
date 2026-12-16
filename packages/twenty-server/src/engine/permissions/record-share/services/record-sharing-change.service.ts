@@ -16,7 +16,6 @@ import { findRecordSharingFlatObjectMetadataOrThrow } from 'src/engine/permissio
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { toPermissionsException } from 'src/engine/permissions/internal/record-permission-repository/utils/to-permissions-exception.util';
 import { WorkspaceQueryExecutorService } from 'src/engine/workspace-query-executor/services/workspace-query-executor.service';
-import { assertObjectSupportsSharingOrThrow } from 'src/engine/permissions/record-share/utils/assert-object-supports-sharing-or-throw.util';
 import { type RecordSharingChange } from 'src/engine/permissions/record-share/types/record-sharing-change.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -39,10 +38,7 @@ export class RecordSharingChangeService {
     args: RecordSharingArgs;
     write: (change: RecordSharingChange) => Promise<void>;
     isChangeEnabled?: (
-      change: Pick<
-        RecordSharingChange,
-        'flatObjectMetadata' | 'featureFlagsMap'
-      >,
+      flags: Pick<RecordSharingChange, 'featureFlagsMap'>,
     ) => boolean;
   }): Promise<RecordSharingDTO> {
     const { flatObjectMetadataMaps, featureFlagsMap } =
@@ -56,12 +52,7 @@ export class RecordSharingChangeService {
     });
     const workspaceId = args.authContext.workspace.id;
 
-    assertObjectSupportsSharingOrThrow(flatObjectMetadata);
-
-    if (
-      isDefined(isChangeEnabled) &&
-      !isChangeEnabled({ flatObjectMetadata, featureFlagsMap })
-    ) {
+    if (isDefined(isChangeEnabled) && !isChangeEnabled({ featureFlagsMap })) {
       throw new NotFoundError('Record not found');
     }
 

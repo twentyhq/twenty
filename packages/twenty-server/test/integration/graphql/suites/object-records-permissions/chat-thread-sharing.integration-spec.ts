@@ -137,14 +137,6 @@ const REMOVE_SHARE =
   parse(`mutation RemoveThreadShare($target: RecordTargetInput!, $principal: RecordSharePrincipalInput!) {
   removeRecordShare(target: $target, principal: $principal) { canManageSharing }
 }`);
-const SET_PRIVATE =
-  parse(`mutation SetThreadPrivate($target: RecordTargetInput!, $isPrivate: Boolean!) {
-  setRecordPrivate(target: $target, isPrivate: $isPrivate) { isPrivate }
-}`);
-const READ_SHARING =
-  parse(`query ReadThreadSharing($target: RecordTargetInput!) {
-  recordSharing(target: $target) { isShareable isPrivate shares { principalId } }
-}`);
 
 const setRecordSharingEnabled = (value: boolean) =>
   updateFeatureFlag({
@@ -158,14 +150,14 @@ beforeAll(() => setRecordSharingEnabled(true));
 afterAll(() => setRecordSharingEnabled(false));
 
 describe('Conversation access through the authenticated API', () => {
-  it('refuses to share a chat or make it private, even for its owner', async () => {
+  it('shares a chat like any other record and closes it on revocation', async () => {
     const threadId = randomUUID();
 
     await getInboxThreadService().createThread({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       id: threadId,
-      title: 'Chat that stays out of record sharing',
+      title: 'Shared chat',
     });
 
     const target = {
@@ -175,40 +167,41 @@ describe('Conversation access through the authenticated API', () => {
     const principal = {
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     };
+    const readAsJony = () =>
+      readThread(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN);
 
     try {
-      for (const request of [
-        {
-          query: SET_SHARE,
-          variables: {
-            target,
-            principal,
-            accessLevel: RecordShareAccessLevel.READ_WRITE,
-          },
+      expect((await readAsJony()).body.errors[0].extensions.code).toBe(
+        'NOT_FOUND',
+      );
+
+      const share = await makeMetadataApiRequest({
+        query: SET_SHARE,
+        variables: {
+          target,
+          principal,
+          accessLevel: RecordShareAccessLevel.READ,
         },
-        { query: REMOVE_SHARE, variables: { target, principal } },
-        { query: SET_PRIVATE, variables: { target, isPrivate: true } },
-      ]) {
-        const response = await makeMetadataApiRequest(request);
-
-        expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
-      }
-
-      const sharing = await makeMetadataApiRequest({
-        query: READ_SHARING,
-        variables: { target },
       });
 
-      expect(sharing.body.errors).toBeUndefined();
-      expect(sharing.body.data.recordSharing).toMatchObject({
-        isShareable: false,
-        isPrivate: false,
-        shares: [],
+      expect(share.body.errors).toBeUndefined();
+
+      const shared = await readAsJony();
+
+      expect(shared.body.errors).toBeUndefined();
+      expect(shared.body.data.recordPermissions[0]).toMatchObject({
+        permissions: { canRead: true, canUpdate: false },
       });
-      expect(
-        (await readThread(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN)).body
-          .errors[0].extensions.code,
-      ).toBe('NOT_FOUND');
+
+      const revocation = await makeMetadataApiRequest({
+        query: REMOVE_SHARE,
+        variables: { target, principal },
+      });
+
+      expect(revocation.body.errors).toBeUndefined();
+      expect((await readAsJony()).body.errors[0].extensions.code).toBe(
+        'NOT_FOUND',
+      );
     } finally {
       await destroyInboxThread({ threadId });
     }

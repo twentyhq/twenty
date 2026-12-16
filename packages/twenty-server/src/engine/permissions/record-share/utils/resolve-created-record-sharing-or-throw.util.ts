@@ -17,13 +17,13 @@ export type CreatedRecordSharing = {
 
 // shareWith also reaches records created through nested relations, whose objects may not be shareable
 export const resolveCreatedRecordSharingOrThrow = ({
-  areRecordSharesApplied,
+  isRecordSharingEnabled,
   shareWith,
 }: {
-  areRecordSharesApplied: boolean;
+  isRecordSharingEnabled: boolean;
   shareWith?: ShareWithInput[] | null;
 }): CreatedRecordSharing | null => {
-  if (!areRecordSharesApplied) {
+  if (!isRecordSharingEnabled) {
     return null;
   }
 
