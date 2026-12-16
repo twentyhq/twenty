@@ -4,7 +4,7 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.73.0', 1797420740425)
+@RegisteredWorkspaceCommand('2.73.0', 1797434264718)
 @Command({
   name: 'upgrade:2-73:update-skills-for-save-view',
   description:
