@@ -50,13 +50,6 @@ describe('isSameWorkflowVersionDefinition', () => {
     { description: 'null next steps', step: { nextStepIds: null } },
     { description: 'missing next steps', step: { nextStepIds: undefined } },
     {
-      description: 'Apollo typenames',
-      step: {
-        __typename: 'WorkflowAction',
-        position: { x: 0, y: 180, __typename: 'WorkflowStepPosition' },
-      },
-    },
-    {
       description: 'a retry count stored as a boolean',
       step: {
         settings: {

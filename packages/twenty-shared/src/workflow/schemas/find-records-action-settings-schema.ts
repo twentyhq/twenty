@@ -7,7 +7,7 @@ import { workflowVariableReferenceSchema } from './workflow-variable-reference-s
 
 export const workflowFindRecordsActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       objectName: z.string(),
       limit: z.union([z.number(), workflowVariableReferenceSchema]).optional(),
       offset: z
@@ -17,7 +17,7 @@ export const workflowFindRecordsActionSettingsSchema =
         ])
         .optional(),
       filter: z
-        .object({
+        .strictObject({
           recordFilterGroups: z.array(recordFilterGroupSchema).optional(),
           recordFilters: z.array(recordFilterSchema).optional(),
         })

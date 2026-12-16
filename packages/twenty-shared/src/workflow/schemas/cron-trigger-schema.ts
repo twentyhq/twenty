@@ -5,29 +5,29 @@ export const workflowCronTriggerSchema = baseTriggerSchema.extend({
   type: z.literal('CRON'),
   settings: z
     .discriminatedUnion('type', [
-      z.object({
+      z.strictObject({
         type: z.literal('DAYS'),
-        schedule: z.object({
+        schedule: z.strictObject({
           day: z.number().min(1),
           hour: z.number().min(0).max(23),
           minute: z.number().min(0).max(59),
         }),
         outputSchema: z.looseObject({}),
       }),
-      z.object({
+      z.strictObject({
         type: z.literal('HOURS'),
-        schedule: z.object({
+        schedule: z.strictObject({
           hour: z.number().min(1),
           minute: z.number().min(0).max(59),
         }),
         outputSchema: z.looseObject({}),
       }),
-      z.object({
+      z.strictObject({
         type: z.literal('MINUTES'),
-        schedule: z.object({ minute: z.number().min(1).max(60) }),
+        schedule: z.strictObject({ minute: z.number().min(1).max(60) }),
         outputSchema: z.looseObject({}),
       }),
-      z.object({
+      z.strictObject({
         type: z.literal('CUSTOM'),
         pattern: z.string(),
         outputSchema: z.looseObject({}),

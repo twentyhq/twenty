@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { FieldMetadataType } from '../../types/FieldMetadataType';
 import { baseWorkflowActionSettingsSchema } from './base-workflow-action-settings-schema';
 
-export const workflowFormFieldSchema = z.object({
+export const workflowFormFieldSchema = z.strictObject({
   id: z.string(),
   name: z.string(),
   label: z.string(),
