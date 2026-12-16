@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { atom, createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { useLoadAiChatThread } from '@/ai-chat/threads/hooks/useLoadAiChatThread';
@@ -48,7 +48,7 @@ jest.mock('@/object-metadata/states/objectMetadataItemFamilySelector', () => ({
 
 jest.mock('@/object-record/utils/generateFindManyRecordsQuery', () => ({
   generateFindManyRecordsQuery: () => ({
-    query: 'find-many-agent-chat-threads',
+    query: 'find-many-inbox-threads',
     variables: {},
   }),
 }));
@@ -62,7 +62,7 @@ jest.mock('@/ai-chat/threads/hooks/useRefreshAiChatThreadPermissions', () => ({
 }));
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -176,7 +176,7 @@ describe('useLoadInboxThreadList', () => {
       workspaceMemberId: string,
       updatedAt: string,
     ) => ({
-      __typename: 'AgentChatThreadParticipant',
+      __typename: 'InboxThreadParticipant',
       id: `${threadId}-${workspaceMemberId}`,
       threadId,
       workspaceMemberId,
@@ -275,7 +275,7 @@ describe('useLoadInboxThreadList', () => {
     const store = buildStore();
     const favoriteThread = {
       ...buildThread('favorite-thread', 'An outdated pair name'),
-      conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+      conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
       directMessageFirstWorkspaceMemberId: 'member-1',
       directMessageSecondWorkspaceMemberId: 'member-2',
     };
@@ -333,7 +333,7 @@ describe('useLoadInboxThreadList', () => {
     expect(store.get(inboxFavoriteThreadsSelector.atom)).toMatchObject([
       {
         id: 'favorite-thread',
-        conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
         directMessageFirstWorkspaceMemberId: 'member-1',
         directMessageSecondWorkspaceMemberId: 'member-2',
       },

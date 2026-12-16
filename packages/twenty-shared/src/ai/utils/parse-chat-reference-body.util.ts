@@ -1,7 +1,7 @@
 import { CHAT_REFERENCE_IDENTITY_SHAPE_BY_KIND } from '@/ai/constants/chat-reference-identity-shape-by-kind.const';
 import { type ChatReferenceIdentity } from '@/ai/types/ChatReferenceIdentity';
 import { type ChatReferenceKind } from '@/ai/types/ChatReferenceKind';
-import { parseAgentChatAssistantReferenceBody } from '@/ai/utils/parse-agent-chat-assistant-reference-body.util';
+import { parseInboxAssistantReferenceBody } from '@/ai/utils/parse-inbox-assistant-reference-body.util';
 import { assertUnreachable } from '@/utils/assertUnreachable';
 import { isDefined } from '@/utils/validation/isDefined';
 
@@ -80,7 +80,7 @@ const parseSegments = ({
 export const parseChatReferenceBody = (
   body: string,
 ): ParsedChatReferenceBody | undefined => {
-  const assistantReference = parseAgentChatAssistantReferenceBody(body);
+  const assistantReference = parseInboxAssistantReferenceBody(body);
 
   if (isDefined(assistantReference)) {
     return assistantReference;

@@ -1,4 +1,4 @@
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomFamilySelector';
 
@@ -14,7 +14,7 @@ export const aiChatLastReplyMessageIdFamilySelector = createAtomFamilySelector<
         threadId,
       }).at(-1);
 
-      if (lastMessage?.role === AGENT_MESSAGE_ROLE.USER) {
+      if (lastMessage?.role === INBOX_MESSAGE_ROLE.USER) {
         return null;
       }
 

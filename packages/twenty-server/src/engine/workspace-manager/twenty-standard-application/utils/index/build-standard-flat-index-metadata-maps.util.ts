@@ -1,12 +1,12 @@
 import { buildCampaignDeliveryStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-campaign-delivery-standard-flat-index-metadata.util';
 import { buildMessageSuppressionStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-message-suppression-standard-flat-index-metadata.util';
-import { buildAgentChatThreadParticipantStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-chat-thread-participant-standard-flat-index-metadata.util';
-import { buildAgentMessagePartStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-message-part-standard-flat-index-metadata.util';
-import { buildAgentMessageReactionStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-message-reaction-standard-flat-index-metadata.util';
-import { buildAgentMessageStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-message-standard-flat-index-metadata.util';
+import { buildInboxThreadParticipantStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-inbox-thread-participant-standard-flat-index-metadata.util';
+import { buildInboxMessagePartStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-inbox-message-part-standard-flat-index-metadata.util';
+import { buildInboxMessageReactionStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-inbox-message-reaction-standard-flat-index-metadata.util';
+import { buildInboxMessageStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-inbox-message-standard-flat-index-metadata.util';
 import { buildAgentTurnStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-turn-standard-flat-index-metadata.util';
-import { buildAgentChatThreadStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-chat-thread-standard-flat-index-metadata.util';
-import { buildAgentChatThreadTargetStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-agent-chat-thread-target-standard-flat-index-metadata.util';
+import { buildInboxThreadStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-inbox-thread-standard-flat-index-metadata.util';
+import { buildInboxThreadTargetStandardFlatIndexMetadatas } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/compute-inbox-thread-target-standard-flat-index-metadata.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
@@ -54,14 +54,13 @@ const STANDARD_FLAT_INDEX_METADATA_BUILDERS_BY_OBJECT_NAME = {
   accessGroup: buildAccessGroupStandardFlatIndexMetadatas,
   campaignDelivery: buildCampaignDeliveryStandardFlatIndexMetadatas,
   messageSuppression: buildMessageSuppressionStandardFlatIndexMetadatas,
-  agentMessagePart: buildAgentMessagePartStandardFlatIndexMetadatas,
-  agentMessageReaction: buildAgentMessageReactionStandardFlatIndexMetadatas,
-  agentMessage: buildAgentMessageStandardFlatIndexMetadatas,
+  inboxMessagePart: buildInboxMessagePartStandardFlatIndexMetadatas,
+  inboxMessageReaction: buildInboxMessageReactionStandardFlatIndexMetadatas,
+  inboxMessage: buildInboxMessageStandardFlatIndexMetadatas,
   agentTurn: buildAgentTurnStandardFlatIndexMetadatas,
-  agentChatThread: buildAgentChatThreadStandardFlatIndexMetadatas,
-  agentChatThreadTarget: buildAgentChatThreadTargetStandardFlatIndexMetadatas,
-  agentChatThreadParticipant:
-    buildAgentChatThreadParticipantStandardFlatIndexMetadatas,
+  inboxThread: buildInboxThreadStandardFlatIndexMetadatas,
+  inboxThreadTarget: buildInboxThreadTargetStandardFlatIndexMetadatas,
+  inboxThreadParticipant: buildInboxThreadParticipantStandardFlatIndexMetadatas,
   attachment: buildAttachmentStandardFlatIndexMetadatas,
   blocklist: buildBlocklistStandardFlatIndexMetadatas,
   calendarChannelEventAssociation:

@@ -1,0 +1,68 @@
+import { useLingui } from '@lingui/react/macro';
+import { isUndefined } from '@sniptt/guards';
+import { useFormContext, useWatch } from 'react-hook-form';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
+
+import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
+import { useFillObjectNamesFromLabels } from '@/settings/data-model/objects/forms/hooks/useFillObjectNamesFromLabels';
+import {
+  buildObjectSettingsFormAiIntegration,
+  type ObjectSettingsFormAiValues,
+} from '@/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration';
+import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+
+type SettingsDataModelObjectFormAiProps = {
+  conflictingObjectMetadataItem?: EnrichedObjectMetadataItem;
+  onNewDirtyField: () => void;
+};
+
+export const SettingsDataModelObjectFormAi = ({
+  conflictingObjectMetadataItem,
+  onNewDirtyField,
+}: SettingsDataModelObjectFormAiProps) => {
+  const { t } = useLingui();
+  const { control, getValues, setValue } =
+    useFormContext<SettingsDataModelObjectAboutFormValues>();
+  useWatch({ control });
+  const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
+  const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
+
+  const handleUpdate = (update: Partial<ObjectSettingsFormAiValues>) => {
+    for (const [name, value] of typedObjectEntries(update)) {
+      if (!isUndefined(value)) {
+        setValue(name, value, { shouldDirty: true });
+      }
+    }
+
+    const { labelSingular, labelPlural, isLabelSyncedWithName } = getValues();
+    const hasNewLabel =
+      isDefined(update.labelSingular) || isDefined(update.labelPlural);
+
+    if (hasNewLabel && isLabelSyncedWithName) {
+      fillObjectNamesFromLabels({ labelSingular, labelPlural });
+    }
+
+    onNewDirtyField();
+  };
+
+  return (
+    <SettingsFormAi
+      integration={buildObjectSettingsFormAiIntegration({
+        objectMetadataItems,
+        values: getValues(),
+        validationErrors: isDefined(conflictingObjectMetadataItem)
+          ? [
+              {
+                field: 'labelSingular',
+                message: t`An object with this name already exists`,
+              },
+            ]
+          : [],
+        onUpdate: handleUpdate,
+      })}
+    />
+  );
+};

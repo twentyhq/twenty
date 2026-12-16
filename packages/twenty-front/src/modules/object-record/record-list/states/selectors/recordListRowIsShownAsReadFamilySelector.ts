@@ -16,7 +16,7 @@ export const recordListRowIsShownAsReadFamilySelector =
         recordId: string;
       }) =>
       ({ get }) => {
-        if (objectNameSingular !== StandardObjectNameSingular.AgentChatThread) {
+        if (objectNameSingular !== StandardObjectNameSingular.InboxThread) {
           return false;
         }
 

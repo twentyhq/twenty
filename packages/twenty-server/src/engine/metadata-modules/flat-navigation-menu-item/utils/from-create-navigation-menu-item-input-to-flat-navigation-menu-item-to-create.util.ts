@@ -1,5 +1,6 @@
+import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -7,6 +8,8 @@ import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-m
 import { type FlatNavigationMenuItemMaps } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item-maps.type';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
 import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
+import { NAVIGATION_MENU_ITEM_GRAPHQL_TYPE } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-graphql-type.enum';
+import { resolveNavigationMenuItemInboxChannelIdOrThrow } from 'src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util';
 
 export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
   ({
@@ -34,8 +37,11 @@ export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
     | 'flatWorkflowMaps'
     | 'flatAgentMaps'
   >): FlatNavigationMenuItem => {
-    const id = createNavigationMenuItemInput.id ?? uuidv4();
+    const id = createNavigationMenuItemInput.id ?? v7();
     const now = new Date().toISOString();
+    const inboxChannelId = resolveNavigationMenuItemInboxChannelIdOrThrow(
+      createNavigationMenuItemInput,
+    );
 
     let position = createNavigationMenuItemInput.position;
 
@@ -73,7 +79,7 @@ export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
         viewId: createNavigationMenuItemInput.viewId,
         parentId: createNavigationMenuItemInput.parentId,
         pageLayoutId: createNavigationMenuItemInput.pageLayoutId,
-        agentChatChannelId: createNavigationMenuItemInput.agentChatChannelId,
+        agentChatChannelId: inboxChannelId,
         workflowId: createNavigationMenuItemInput.workflowId,
         agentId: createNavigationMenuItemInput.agentId,
       },
@@ -90,7 +96,11 @@ export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
 
     return {
       id,
-      type: createNavigationMenuItemInput.type,
+      type:
+        createNavigationMenuItemInput.type ===
+        NAVIGATION_MENU_ITEM_GRAPHQL_TYPE.INBOX_CHANNEL
+          ? NavigationMenuItemType.AGENT_CHAT_CHANNEL
+          : createNavigationMenuItemInput.type,
       universalIdentifier: id,
       userWorkspaceId: createNavigationMenuItemInput.userWorkspaceId ?? null,
       targetRecordId: createNavigationMenuItemInput.targetRecordId ?? null,
@@ -103,8 +113,7 @@ export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
       parentUniversalIdentifier,
       pageLayoutId: createNavigationMenuItemInput.pageLayoutId ?? null,
       pageLayoutUniversalIdentifier,
-      agentChatChannelId:
-        createNavigationMenuItemInput.agentChatChannelId ?? null,
+      agentChatChannelId: inboxChannelId,
       agentChatChannelUniversalIdentifier,
       workflowId: createNavigationMenuItemInput.workflowId ?? null,
       workflowUniversalIdentifier,

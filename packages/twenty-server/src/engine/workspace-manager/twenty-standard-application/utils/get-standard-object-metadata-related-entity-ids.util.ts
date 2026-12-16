@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { type AllStandardObjectFieldName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-field-name.type';
@@ -66,7 +66,7 @@ const computeStandardViewObjectIds = <O extends AllStandardObjectName>({
       viewFieldIds[
         viewFieldName as AllStandardObjectViewFieldName<O, typeof viewName>
       ] = {
-        id: v4(),
+        id: v7(),
       };
     }
 
@@ -84,7 +84,7 @@ const computeStandardViewObjectIds = <O extends AllStandardObjectName>({
         viewGroupIds[
           viewGroupName as AllStandardObjectViewGroupName<O, typeof viewName>
         ] = {
-          id: v4(),
+          id: v7(),
         };
       }
     }
@@ -109,13 +109,13 @@ const computeStandardViewObjectIds = <O extends AllStandardObjectName>({
             typeof viewName
           >
         ] = {
-          id: v4(),
+          id: v7(),
         };
       }
     }
 
     viewIds[viewName] = {
-      id: v4(),
+      id: v7(),
       viewFields: viewFieldIds,
       viewGroups: viewGroupIds,
       viewFieldGroups: viewFieldGroupIds,
@@ -143,7 +143,7 @@ export const getStandardObjectMetadataRelatedEntityIds =
       >;
 
       for (const fieldName of fieldNames) {
-        fieldIds[fieldName] = { id: v4() };
+        fieldIds[fieldName] = { id: v7() };
       }
 
       const viewIds = computeStandardViewObjectIds({
@@ -153,7 +153,7 @@ export const getStandardObjectMetadataRelatedEntityIds =
       result[objectName] = {
         // @ts-expect-error ignore this
         fields: fieldIds,
-        id: v4(),
+        id: v7(),
         // @ts-expect-error ignore this
         views: viewIds,
       };

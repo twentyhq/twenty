@@ -21,7 +21,7 @@ describe('validateFlatViewPresetFilter', () => {
       validateFlatViewPresetFilter({
         flatView: {
           objectMetadataUniversalIdentifier:
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+            STANDARD_OBJECTS.inboxThread.universalIdentifier,
           presetFilter: ViewPresetFilter.INBOX_MENTIONS,
         },
       }),

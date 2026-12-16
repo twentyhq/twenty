@@ -17,7 +17,7 @@ const OPEN_CHANNEL_VIEW: InboxChannelView = {
 const buildThread = (
   thread: Partial<AiChatThreadRecord> = {},
 ): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: 'thread-1',
   title: null,
   deletedAt: null,

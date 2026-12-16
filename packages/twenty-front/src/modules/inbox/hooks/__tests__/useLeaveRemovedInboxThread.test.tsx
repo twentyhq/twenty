@@ -29,7 +29,7 @@ const RECENT_CHAT_ID = '20202020-0000-4000-8000-0000000000cc';
 const NEW_CHAT_ID = '20202020-0000-4000-8000-0000000000dd';
 
 const buildChat = (id: string, updatedAt: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
   updatedAt,

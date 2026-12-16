@@ -55,7 +55,7 @@ export class OpenAgentChatThreadArchivedAtWritabilityCommand extends Provisioned
         WHERE "workspaceId" = $1 AND "universalIdentifier" = $2 AND writability <> $3`,
       [
         workspaceId,
-        STANDARD_OBJECTS.agentChatThread.fields.archivedAt.universalIdentifier,
+        STANDARD_OBJECTS.inboxThread.fields.archivedAt.universalIdentifier,
         writability,
       ],
     );

@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -57,7 +57,7 @@ export const InboxThreadActionsDropdown = ({
   const chatObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: StandardObjectNameSingular.AgentChatThread,
+      objectName: StandardObjectNameSingular.InboxThread,
       objectNameType: 'singular',
     },
   );
@@ -75,7 +75,7 @@ export const InboxThreadActionsDropdown = ({
     isDefined(onRenameRequested) &&
     canUpdate &&
     !isDeleted &&
-    thread.conversationType !== AgentChatThreadConversationType.DIRECT_MESSAGE;
+    thread.conversationType !== InboxThreadConversationType.DIRECT_MESSAGE;
 
   const handleRename = (event: MouseEvent) => {
     event.stopPropagation();
@@ -107,7 +107,7 @@ export const InboxThreadActionsDropdown = ({
                   partialRecords: [
                     {
                       __typename: getObjectTypename(
-                        StandardObjectNameSingular.AgentChatThread,
+                        StandardObjectNameSingular.InboxThread,
                       ),
                       id: thread.id,
                       title: thread.title ?? null,

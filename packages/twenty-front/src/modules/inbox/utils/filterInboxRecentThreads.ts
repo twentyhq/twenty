@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 
@@ -18,7 +18,7 @@ export const filterInboxRecentThreads = ({
       !favoriteThreadIds.has(id) &&
       !(
         shouldExcludeDirectMessages &&
-        conversationType === AgentChatThreadConversationType.DIRECT_MESSAGE
+        conversationType === InboxThreadConversationType.DIRECT_MESSAGE
       ),
   );
 };

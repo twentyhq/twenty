@@ -3,7 +3,7 @@ import { callMcpTool } from 'test/integration/graphql/suites/application-role-in
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+import { STANDARD_INBOX_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-inbox-channel.constant';
 
 const INBOX_CHANNEL_TOOL_NAMES = [
   'list_inbox_channels',
@@ -147,7 +147,7 @@ describe('MCP inbox channel tools (integration)', () => {
     const [{ id: generalChannelId }] = await global.testDataSource.query(
       `SELECT id FROM core."inboxChannel" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
       [
-        STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+        STANDARD_INBOX_CHANNEL.general.universalIdentifier,
         SEED_APPLE_WORKSPACE_ID,
       ],
     );

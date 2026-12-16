@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { getAiChatThreadSearchFilter } from '@/side-panel/pages/search-ai-chats/utils/getAiChatThreadSearchFilter';
 
@@ -30,7 +30,7 @@ describe('getAiChatThreadSearchFilter', () => {
             {
               not: {
                 conversationType: {
-                  eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+                  eq: InboxThreadConversationType.DIRECT_MESSAGE,
                 },
               },
             },
@@ -41,7 +41,7 @@ describe('getAiChatThreadSearchFilter', () => {
           and: [
             {
               conversationType: {
-                eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+                eq: InboxThreadConversationType.DIRECT_MESSAGE,
               },
             },
             {
@@ -68,7 +68,7 @@ describe('getAiChatThreadSearchFilter', () => {
         {
           not: {
             conversationType: {
-              eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+              eq: InboxThreadConversationType.DIRECT_MESSAGE,
             },
           },
         },
@@ -89,7 +89,7 @@ describe('getAiChatThreadSearchFilter', () => {
         {
           not: {
             conversationType: {
-              eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+              eq: InboxThreadConversationType.DIRECT_MESSAGE,
             },
           },
         },

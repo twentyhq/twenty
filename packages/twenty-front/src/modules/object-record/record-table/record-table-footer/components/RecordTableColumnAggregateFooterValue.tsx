@@ -1,7 +1,8 @@
 import { RECORD_TABLE_ROW_HEIGHT } from '@/object-record/record-table/constants/RecordTableRowHeight';
-import { useAggregateRecordsForRecordTableColumnFooter } from '@/object-record/record-table/record-table-footer/hooks/useAggregateRecordsForRecordTableColumnFooter';
+import { RecordTableColumnAggregateFooterCellContext } from '@/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterCellContext';
 import { styled } from '@linaria/react';
 import { Trans } from '@lingui/react/macro';
+import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -45,34 +46,29 @@ const StyledValue = styled.div`
 
 export const RecordTableColumnAggregateFooterValue = ({
   dropdownId,
-  fieldMetadataId,
 }: {
   dropdownId: string;
-  fieldMetadataId: string;
 }) => {
-  const sanitizedId = `tooltip-${dropdownId.replace(/[^a-zA-Z0-9-_]/g, '-')}`;
+  const { aggregate } = useContext(RecordTableColumnAggregateFooterCellContext);
 
-  const { aggregateValue, aggregateLabel, isLoading } =
-    useAggregateRecordsForRecordTableColumnFooter(fieldMetadataId);
+  if (!isDefined(aggregate)) {
+    const sanitizedId = `tooltip-${dropdownId.replace(/[^a-zA-Z0-9-_]/g, '-')}`;
+
+    return (
+      <StyledText id={sanitizedId}>
+        <Trans>Calculate</Trans>
+      </StyledText>
+    );
+  }
 
   return (
-    <>
-      {isDefined(aggregateValue) || isLoading ? (
-        <StyledValueContainer>
-          {isLoading ? (
-            <></>
-          ) : (
-            <>
-              <OverflowingTextWithTooltip text={aggregateLabel} />
-              <StyledValue>{aggregateValue}</StyledValue>
-            </>
-          )}
-        </StyledValueContainer>
-      ) : (
-        <StyledText id={sanitizedId}>
-          <Trans>Calculate</Trans>
-        </StyledText>
+    <StyledValueContainer>
+      {!aggregate.isLoading && (
+        <>
+          <OverflowingTextWithTooltip text={aggregate.aggregateLabel} />
+          <StyledValue>{aggregate.aggregateValue}</StyledValue>
+        </>
       )}
-    </>
+    </StyledValueContainer>
   );
 };

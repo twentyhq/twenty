@@ -6,7 +6,6 @@ import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphq
 import { findOneOperation } from 'test/integration/graphql/utils/find-one-operation.util';
 import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
-import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -105,8 +104,6 @@ describe('Applications using access that waits for an approval should fail', () 
   beforeAll(async () => {
     jest.useRealTimers();
 
-    await setApplicationGrantApprovalEnabled(true);
-
     const tokenByApplicationUniversalIdentifier: Record<string, string> = {};
 
     for (const application of PENDING_ACCESS_APPLICATIONS) {
@@ -156,8 +153,6 @@ describe('Applications using access that waits for an approval should fail', () 
         applicationUniversalIdentifier: application.universalIdentifier,
       });
     }
-
-    await setApplicationGrantApprovalEnabled(false);
 
     jest.useFakeTimers();
   });

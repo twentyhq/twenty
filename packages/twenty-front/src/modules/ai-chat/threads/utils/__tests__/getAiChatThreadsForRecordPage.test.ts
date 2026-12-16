@@ -15,7 +15,7 @@ const buildThread = ({
   updatedAt: string;
   lastActivityAt?: string;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
   deletedAt: null,
@@ -31,7 +31,7 @@ const buildLink = ({
   id: string;
   thread?: AiChatThreadRecord | null;
 }): AiChatThreadTargetRecord => ({
-  __typename: 'AgentChatThreadTarget',
+  __typename: 'InboxThreadTarget',
   id,
   threadId: thread?.id ?? 'missing-thread',
   thread,

@@ -138,7 +138,7 @@ export class FileSettledAgentChatThreadsCommand extends ProvisionedWorkspaceComm
 
     return isDefined(
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+        STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
       ],
     );
   }

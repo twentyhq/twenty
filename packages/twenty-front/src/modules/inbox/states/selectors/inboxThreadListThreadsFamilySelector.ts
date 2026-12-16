@@ -1,4 +1,4 @@
-import { isAgentChatThreadInPresetFilter } from 'twenty-shared/ai';
+import { isInboxThreadInPresetFilter } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
@@ -65,7 +65,7 @@ export const inboxThreadListThreadsFamilySelector = createAtomFamilySelector<
 
         return (
           !isDefined(thread.deletedAt) &&
-          isAgentChatThreadInPresetFilter({
+          isInboxThreadInPresetFilter({
             thread,
             inboxStatus,
             presetFilter: source.presetFilter,

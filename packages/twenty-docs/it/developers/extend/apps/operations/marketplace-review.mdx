@@ -17,8 +17,11 @@ si basano evolvono e possono essere rimosse dall'elenco se non soddisfano più l
 
 ## Checklist di revisione {#review-checklist}
 
-Tutti gli elementi applicabili devono essere superati. Consigliamo di usare un agente per valutare autonomamente
-ogni criterio con prove e correzioni necessarie prima dell'invio.
+Tutti gli elementi applicabili devono essere superati. Prima di inviare, utilizzare la lista di controllo
+[qualità dell'app](/it/developers/extend/apps/guides/checklist) per testare l'app
+e registrare le prove per ogni criterio applicabile. Puoi anche
+[recensire con un agente di codifica](/it/developers/extend/apps/guides/checklist#review-with-a-coding-agent).
+Venti prendono la decisione di quotazione.
 
 * [ ] **Editore.** [Rivendica la tua app](/it/developers/extend/apps/operations/publishing#claiming-your-app)
   e [pubblica con provenienza](/it/developers/extend/apps/operations/publishing#ci-publishing).
@@ -29,15 +32,15 @@ ogni criterio con prove e correzioni necessarie prima dell'invio.
 * [ ] **Funzionalità.** La configurazione e i workflow principali sono facili da seguire e funzionano come
   pubblicizzato, senza arresti anomali, lavoro perso o record duplicati. Nessuna funzionalità segnaposto
   o controllo non funzionante.
-* [ ] **Prestazioni.** Rispetta i limiti di frequenza condivisi per API/processi, gestisci la limitazione e
-  segui le
-  [buone pratiche per lo sviluppo di app](/it/developers/extend/apps/getting-started/good-practices).
+* [ ] **Prestazioni.** Rispetta [API condivisa e limiti di lavoro](/it/developers/extend/apps/getting-started/good-practices).
+  Controlla [operazioni di massa, limitazione e recupero](/it/developers/extend/apps/guides/checklist#logic-and-performance)
+  per attivare l'uso della tua app.
 * [ ] **Utilità.** Completa un'attività CRM significativa per un pubblico più ampio rispetto alla
   configurazione di un singolo cliente. Sono idonei anche connettori piccoli e automazioni headless.
 * [ ] **Esperienza nativa.** Riutilizza oggetti, viste e workflow nativi quando appropriato.
   Se l'app ha un'interfaccia utente, usa
-  [`twenty-ui`](/it/developers/extend/apps/layout/front-components#using-twenty-ui-components)
-  e adotta i layout, le interazioni e le convenzioni di accessibilità di Twenty.
+  [`twenty-ui`](/it/developers/extend/apps/guides/user-interface#choose-a-control)
+  e verifica [layout, interazioni e accessibilità](/it/developers/extend/apps/guides/checklist#user-interface).
 * [ ] **Privacy.** Spiega quali dati escono dallo spazio di lavoro, dove vanno e perché,
   inclusi i provider di IA, per quanto tempo vengono conservati e come possono essere eliminati.
 * [ ] **Manutenzione e compatibilità.** Dichiara le versioni di Twenty supportate, mantieni

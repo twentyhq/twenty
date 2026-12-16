@@ -4,7 +4,7 @@ import { compileOutboundEmailContent } from 'src/engine/core-modules/email/utils
 import { buildEmailDocument } from 'test/integration/utils/build-email-document.util';
 
 const compileDocument = async (document: EmailDocument): Promise<string> =>
-  (await compileOutboundEmailContent(document)).html;
+  (await compileOutboundEmailContent({ document })).html;
 
 describe('compileOutboundEmailContent', () => {
   beforeAll(() => {
@@ -341,13 +341,15 @@ describe('compileOutboundEmailContent', () => {
   it('should send a standalone HTML document verbatim, without the email shell', async () => {
     await expect(
       compileOutboundEmailContent({
-        type: 'doc',
-        content: [
-          {
-            type: 'htmlDocument',
-            attrs: { html: '<p>Hello <strong>Ada</strong></p>' },
-          },
-        ],
+        document: {
+          type: 'doc',
+          content: [
+            {
+              type: 'htmlDocument',
+              attrs: { html: '<p>Hello <strong>Ada</strong></p>' },
+            },
+          ],
+        },
       }),
     ).resolves.toEqual({
       html: '<p>Hello <strong>Ada</strong></p>',
@@ -376,9 +378,9 @@ describe('compileOutboundEmailContent', () => {
   });
 
   it('should keep the line breaks of a plain-text document in both parts', async () => {
-    const { html, plainText } = await compileOutboundEmailContent(
-      buildEmailDocument('Dear Nick,\n\nThanks,\nJane'),
-    );
+    const { html, plainText } = await compileOutboundEmailContent({
+      document: buildEmailDocument('Dear Nick,\n\nThanks,\nJane'),
+    });
 
     expect(html).toContain('Dear Nick,<br><br>Thanks,<br>Jane');
     expect(plainText).toBe('Dear Nick,\n\nThanks,\nJane');

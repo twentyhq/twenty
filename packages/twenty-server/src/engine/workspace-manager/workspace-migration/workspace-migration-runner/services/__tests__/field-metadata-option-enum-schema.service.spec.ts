@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 
 import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -12,15 +13,28 @@ const OPEN_ID = '20202020-0000-4000-8000-000000000101';
 const CLOSED_ID = '20202020-0000-4000-8000-000000000102';
 const MIDDLE_ID = '20202020-0000-4000-8000-000000000103';
 
+const WORKSPACE_APPLICATION_ID = '20202020-0000-4000-8000-000000000301';
+
 const optionRow = ({
   universalIdentifier,
   value,
   position,
+  overriddenPosition,
 }: {
   universalIdentifier: string;
   value: string;
   position: number;
-}) => ({ universalIdentifier, value, label: value, color: null, position });
+  overriddenPosition?: number;
+}) => ({
+  universalIdentifier,
+  value,
+  label: value,
+  color: null,
+  position,
+  overrides: isDefined(overriddenPosition)
+    ? { [WORKSPACE_APPLICATION_ID]: { position: overriddenPosition } }
+    : null,
+});
 
 describe('FieldMetadataOptionEnumSchemaService.applyEnumChange', () => {
   const alterEnumValues = jest.fn();
@@ -191,6 +205,39 @@ describe('FieldMetadataOptionEnumSchemaService.applyEnumChange', () => {
         enumValues: ['OPEN', 'LEGACY'],
         oldToNewEnumOptionMap: { OPEN: 'OPEN', LEGACY: 'LEGACY' },
       }),
+    );
+  });
+
+  it("orders the enum by a workspace's overridden positions of another app's options", async () => {
+    const wasEnumChanged = await applyEnumChange({
+      currentEnumValues: ['OPEN', 'CLOSED'],
+      fromOptionRows: [
+        optionRow({ universalIdentifier: OPEN_ID, value: 'OPEN', position: 0 }),
+        optionRow({
+          universalIdentifier: CLOSED_ID,
+          value: 'CLOSED',
+          position: 1,
+        }),
+      ],
+      toOptionRows: [
+        optionRow({
+          universalIdentifier: OPEN_ID,
+          value: 'OPEN',
+          position: 0,
+          overriddenPosition: 1,
+        }),
+        optionRow({
+          universalIdentifier: CLOSED_ID,
+          value: 'CLOSED',
+          position: 1,
+          overriddenPosition: 0,
+        }),
+      ],
+    });
+
+    expect(wasEnumChanged).toBe(true);
+    expect(alterEnumValues).toHaveBeenCalledWith(
+      expect.objectContaining({ enumValues: ['CLOSED', 'OPEN'] }),
     );
   });
 });

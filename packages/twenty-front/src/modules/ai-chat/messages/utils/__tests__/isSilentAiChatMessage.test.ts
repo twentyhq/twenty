@@ -16,10 +16,25 @@ const buildMessage = (
 ): ExtendedUIMessage => ({ id: 'message', role, parts });
 
 describe('isSilentAiChatMessage', () => {
+  it('does not count a finished empty reply as an intentional silence', () => {
+    const message = buildMessage('assistant', [{ type: 'text', text: '  ' }]);
+
+    expect(
+      isSilentAiChatMessage({
+        ...message,
+        metadata: { finishedAt: '2026-10-15T08:03:01.000Z' },
+      }),
+    ).toBe(false);
+  });
+
   it('treats an assistant message that only chose not to reply as silent', () => {
     expect(
       isSilentAiChatMessage(
-        buildMessage('assistant', [{ type: 'step-start' }, NO_REPLY_PART]),
+        buildMessage('assistant', [
+          { type: 'step-start' },
+          { type: 'text', text: '  ' },
+          NO_REPLY_PART,
+        ]),
       ),
     ).toBe(true);
   });

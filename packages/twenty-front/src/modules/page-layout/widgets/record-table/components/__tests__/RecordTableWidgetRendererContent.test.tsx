@@ -8,9 +8,13 @@ const mockIsPageLayoutInEditMode = jest.fn();
 
 jest.mock('@/object-metadata/hooks/useObjectMetadataItemById', () => ({
   useObjectMetadataItemById: jest.fn(() => ({
-    objectMetadataItem: { nameSingular: 'company' },
+    objectMetadataItem: { nameSingular: 'company', fields: [] },
   })),
 }));
+jest.mock(
+  '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordGqlOperationFilter',
+  () => ({ useDashboardWidgetRecordGqlOperationFilter: jest.fn(() => ({})) }),
+);
 jest.mock('@/page-layout/hooks/useIsPageLayoutInEditMode', () => ({
   useIsPageLayoutInEditMode: () => mockIsPageLayoutInEditMode(),
 }));

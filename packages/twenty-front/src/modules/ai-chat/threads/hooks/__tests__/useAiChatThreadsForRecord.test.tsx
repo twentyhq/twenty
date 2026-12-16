@@ -26,7 +26,7 @@ const companyTargetField = getMockFieldMetadataItemOrThrow({
 });
 const threadObjectMetadataItem = {
   ...personObjectMetadataItem,
-  id: 'agent-chat-thread-metadata-id',
+  id: 'inbox-thread-metadata-id',
   nameSingular: 'inboxThread',
   namePlural: 'inboxThreads',
   fields: [
@@ -36,7 +36,7 @@ const threadObjectMetadataItem = {
 };
 const threadTargetObjectMetadataItem = {
   ...personObjectMetadataItem,
-  id: 'agent-chat-thread-target-metadata-id',
+  id: 'inbox-thread-target-metadata-id',
   nameSingular: 'inboxThreadTarget',
   namePlural: 'inboxThreadTargets',
   fields: [companyTargetField],
@@ -51,11 +51,11 @@ const buildLink = ({
   threadId: string;
   title: string;
 }): AiChatThreadTargetRecord => ({
-  __typename: 'AgentChatThreadTarget',
+  __typename: 'InboxThreadTarget',
   id,
   threadId,
   thread: {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: threadId,
     title,
     deletedAt: null,

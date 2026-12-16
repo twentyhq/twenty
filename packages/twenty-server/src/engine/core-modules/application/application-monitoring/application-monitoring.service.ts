@@ -2,13 +2,17 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
 import { ClickHouseService } from 'src/database/clickhouse/clickhouse.service';
 import { formatDateTimeForClickHouse } from 'src/database/clickhouse/utils/format-date-time-for-clickhouse.util';
 import { APPLICATION_MONITORING_QUERIES } from 'src/engine/core-modules/application/application-monitoring/constants/application-monitoring-queries.constant';
 import { type AdminApplicationMonitoringDTO } from 'src/engine/core-modules/application/application-monitoring/dtos/admin-application-monitoring.dto';
-import { type ApplicationMonitoringDTO } from 'src/engine/core-modules/application/application-monitoring/dtos/application-monitoring.dto';
+import {
+  type ApplicationMonitoringDTO,
+  type ApplicationMonitoringSubscriptionsDTO,
+} from 'src/engine/core-modules/application/application-monitoring/dtos/application-monitoring.dto';
 import {
   type ApplicationMonitoringActiveWorkspaceCountRow,
   type ApplicationMonitoringActivityRow,
@@ -22,12 +26,15 @@ import {
 } from 'src/engine/core-modules/application/application-monitoring/types/application-monitoring-rows.type';
 import { getApplicationMonitoringLookbackInHours } from 'src/engine/core-modules/application/application-monitoring/utils/get-application-monitoring-lookback-in-hours.util';
 import { mapApplicationMonitoringRows } from 'src/engine/core-modules/application/application-monitoring/utils/map-application-monitoring-rows.util';
+import { mapApplicationMonitoringSubscriptionRows } from 'src/engine/core-modules/application/application-monitoring/utils/map-application-monitoring-subscription-rows.util';
 import { mapApplicationMonitoringWorkspaceRows } from 'src/engine/core-modules/application/application-monitoring/utils/map-application-monitoring-workspace-rows.util';
 import {
   type ApplicationMonitoringPeriod,
   resolveApplicationMonitoringPeriod,
 } from 'src/engine/core-modules/application/application-monitoring/utils/resolve-application-monitoring-period.util';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
+import { BillingApplicationSubscriptionService } from 'src/engine/core-modules/billing/services/billing-application-subscription.service';
+import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { EventLogRetentionService } from 'src/engine/core-modules/event-logs/retention/services/event-log-retention.service';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { UsageAnalyticsService } from 'src/engine/core-modules/usage/services/usage-analytics.service';
@@ -49,6 +56,14 @@ type GetApplicationMonitoringArgs = {
   periodEnd?: Date;
 };
 
+type ApplicationMonitoringRegistration = NonNullable<
+  Awaited<
+    ReturnType<
+      ApplicationRegistrationService['findUniversalIdentifierAndBilling']
+    >
+  >
+>;
+
 @Injectable()
 export class ApplicationMonitoringService {
   private readonly logger = new Logger(ApplicationMonitoringService.name);
@@ -59,6 +74,8 @@ export class ApplicationMonitoringService {
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly usageAnalyticsService: UsageAnalyticsService,
     private readonly fileUrlService: FileUrlService,
+    private readonly billingApplicationSubscriptionService: BillingApplicationSubscriptionService,
+    private readonly twentyConfigService: TwentyConfigService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -167,6 +184,11 @@ export class ApplicationMonitoringService {
     period: ApplicationMonitoringPeriod;
     lookbackInHours: number;
   }): Promise<ApplicationMonitoringDTO> {
+    const registration =
+      this.applicationRegistrationService.findUniversalIdentifierAndBilling(
+        params.applicationRegistrationId,
+      );
+
     const [
       totals,
       activity,
@@ -175,6 +197,7 @@ export class ApplicationMonitoringService {
       versions,
       functions,
       creditUsage,
+      subscriptions,
     ] = await Promise.all([
       this.clickHouseService.selectOrThrow<ApplicationMonitoringTotalsRow>(
         APPLICATION_MONITORING_QUERIES.totals,
@@ -200,39 +223,94 @@ export class ApplicationMonitoringService {
         APPLICATION_MONITORING_QUERIES.functions,
         params,
       ),
-      this.queryCreditUsage({ params, period }),
+      this.queryCreditUsage({ params, period, registration }),
+      this.querySubscriptions({ params, registration }),
     ]);
 
-    return mapApplicationMonitoringRows({
-      period,
-      lookbackInHours,
-      rows: { totals, activity, lifecycle, issues, versions, functions },
-      creditUsage,
-    });
+    return {
+      ...mapApplicationMonitoringRows({
+        period,
+        lookbackInHours,
+        rows: { totals, activity, lifecycle, issues, versions, functions },
+        creditUsage,
+      }),
+      subscriptions,
+    };
+  }
+
+  // Current state only: subscription items are not historized, so these ignore the selected period
+  private async querySubscriptions({
+    params: { applicationRegistrationId, workspaceId },
+    registration,
+  }: {
+    params: Pick<
+      ApplicationMonitoringQueryParams,
+      'applicationRegistrationId' | 'workspaceId'
+    >;
+    registration: Promise<ApplicationMonitoringRegistration | null>;
+  }): Promise<ApplicationMonitoringSubscriptionsDTO | null> {
+    // Billing entities are not loaded into the datasource when billing is off
+    if (!this.twentyConfigService.get('IS_BILLING_ENABLED')) {
+      return null;
+    }
+
+    try {
+      const resolvedRegistration = await registration;
+
+      if (!isDefined(resolvedRegistration)) {
+        return null;
+      }
+
+      const rows =
+        await this.billingApplicationSubscriptionService.findOngoingSubscriptionItems(
+          {
+            applicationUniversalIdentifier:
+              resolvedRegistration.universalIdentifier,
+            workspaceId,
+          },
+        );
+
+      if (!isNonEmptyArray(rows)) {
+        return null;
+      }
+
+      return mapApplicationMonitoringSubscriptionRows({
+        rows,
+        prices: resolvedRegistration.billing?.prices ?? [],
+      });
+    } catch (error) {
+      this.logger.warn(
+        `Failed to load subscriptions for registration ${applicationRegistrationId}`,
+        error,
+      );
+
+      return null;
+    }
   }
 
   private async queryCreditUsage({
     params,
     period,
+    registration,
   }: {
     params: Pick<
       ApplicationMonitoringQueryParams,
       'applicationRegistrationId' | 'workspaceId'
     >;
     period: ApplicationMonitoringPeriod;
+    registration: Promise<ApplicationMonitoringRegistration | null>;
   }): Promise<ApplicationMonitoringCreditUsage | null> {
     try {
-      const [installations, billing] = await Promise.all([
+      const [installations, resolvedRegistration] = await Promise.all([
         this.applicationRegistrationService.findInstallations({
           applicationRegistrationId: params.applicationRegistrationId,
           workspaceId: isNonEmptyString(params.workspaceId)
             ? params.workspaceId
             : undefined,
         }),
-        this.applicationRegistrationService.findBilling(
-          params.applicationRegistrationId,
-        ),
+        registration,
       ]);
+      const billing = resolvedRegistration?.billing ?? null;
 
       const rows =
         await this.usageAnalyticsService.getCreditsUsedTimeSeriesForInstallations(

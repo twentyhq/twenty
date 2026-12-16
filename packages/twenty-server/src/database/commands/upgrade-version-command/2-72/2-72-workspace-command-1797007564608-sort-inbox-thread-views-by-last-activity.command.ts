@@ -40,7 +40,7 @@ export class SortInboxThreadViewsByLastActivityCommand extends ProvisionedWorksp
 
     const hasLastActivityField = isDefined(
       flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt
+        STANDARD_OBJECTS.inboxThread.fields.lastActivityAt
           .universalIdentifier
       ],
     );

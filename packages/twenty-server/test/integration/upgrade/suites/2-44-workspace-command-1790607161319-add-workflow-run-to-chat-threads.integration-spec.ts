@@ -67,7 +67,7 @@ describe('2-44 workspace command 1790607161319 - AddWorkflowRunToChatThreadsComm
         `SELECT readability FROM core."objectMetadata" WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
         [
           SEED_APPLE_WORKSPACE_ID,
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+          STANDARD_OBJECTS.inboxThread.universalIdentifier,
         ],
       );
 

@@ -1,12 +1,18 @@
 import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
+import { getEmptyPageInfo } from '@/object-record/cache/utils/getEmptyPageInfo';
+import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
+import { type RecordGqlOperationFindManyResult } from '@/object-record/graphql/types/RecordGqlOperationFindManyResult';
 import { generateFindManyRecordsQuery } from '@/object-record/utils/generateFindManyRecordsQuery';
 import { InMemoryCache } from '@apollo/client';
-import { print } from 'graphql';
+import { parse, print } from 'graphql';
 import {
   type RecordGqlFields,
   type RecordGqlFieldsRelationWithArguments,
 } from 'twenty-shared/types';
-import { computeRelationWithArgumentsResponseKey } from 'twenty-shared/utils';
+import {
+  assertIsDefinedOrThrow,
+  computeRelationWithArgumentsResponseKey,
+} from 'twenty-shared/utils';
 import { generateMockRecordConnection } from '~/testing/utils/generateMockRecordConnection';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -139,6 +145,65 @@ describe('generateFindManyRecordsQuery with relations with arguments', () => {
         },
       }).query,
     ).toMatch(/totalCount\s+edges/);
+  });
+
+  it('omits edges only for the summary when also listing related records', () => {
+    const summary = {
+      ...peopleInParis,
+      aggregateGqlFieldNames: ['minCreatedAt'],
+      recordGqlFields: {},
+    };
+
+    const summaryKey = computeRelationWithArgumentsResponseKey(summary);
+    const { query, variables } = generateQuery({
+      shouldIncludeTotalCount: false,
+      extraRecordGqlFields: {
+        people: { id: true },
+        [summaryKey]: summary,
+      },
+    });
+
+    expect(query).toMatch(/people\s*\{\s*edges/);
+    expect(query).toMatch(
+      /people\([^)]*\)\s*\{\s*__typename\s+minCreatedAt\s*\}/,
+    );
+    expect(query).not.toContain('totalCount');
+
+    const cache = new InMemoryCache();
+    const request = { query: parse(query), variables };
+    const person = { __typename: 'Person', id: 'person' };
+    const company = { __typename: 'Company', id: 'company' };
+    const date = '2026-01-01T00:00:00.000Z';
+    const node = {
+      ...company,
+      people: {
+        __typename: 'PersonConnection',
+        edges: [{ __typename: 'PersonEdge', node: person }],
+      },
+      [summaryKey]: { __typename: 'PersonConnection', minCreatedAt: date },
+    };
+
+    cache.writeQuery({
+      ...request,
+      data: {
+        companies: {
+          __typename: 'CompanyConnection',
+          edges: [{ __typename: 'CompanyEdge', node, cursor: '' }],
+          pageInfo: getEmptyPageInfo(),
+        },
+      },
+    });
+
+    const result = cache.readQuery<RecordGqlOperationFindManyResult>(request);
+
+    assertIsDefinedOrThrow(result);
+    expect(
+      getRecordFromRecordNode({ recordNode: result.companies.edges[0].node }),
+    ).toStrictEqual({
+      ...company,
+      people: [person],
+      [`${summaryKey}MinCreatedAt`]: date,
+    });
   });
 
   it('selects a composite field of the related records with its sub-fields', () => {

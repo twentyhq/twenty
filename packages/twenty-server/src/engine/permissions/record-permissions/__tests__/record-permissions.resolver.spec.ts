@@ -12,8 +12,8 @@ const readable = { ...denied, canRead: true };
 const buildResolver = () => {
   const objectMetadata = {
     id: 'object',
-    nameSingular: 'agentChatThread',
-    universalIdentifier: STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+    nameSingular: 'inboxThread',
+    universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
   };
   const permissionsService = {
     findRecordsActions: jest

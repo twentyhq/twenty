@@ -11,7 +11,7 @@ describe('getNewViewDefaultViewSorts', () => {
   it('should sort a new inbox thread view by last activity, most recent first', () => {
     expect(
       getNewViewDefaultViewSorts({
-        nameSingular: StandardObjectNameSingular.AgentChatThread,
+        nameSingular: StandardObjectNameSingular.InboxThread,
         fields,
       }),
     ).toEqual([

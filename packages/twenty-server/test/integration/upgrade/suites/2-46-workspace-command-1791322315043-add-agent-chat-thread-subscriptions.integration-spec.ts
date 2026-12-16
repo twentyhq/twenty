@@ -17,9 +17,9 @@ const RUN_ON_WORKSPACE_ARGS = {
 };
 
 const SUBSCRIPTION_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.isSubscribed
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.isSubscribed
     .universalIdentifier,
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.lastMentionedAt
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.lastMentionedAt
     .universalIdentifier,
 ];
 

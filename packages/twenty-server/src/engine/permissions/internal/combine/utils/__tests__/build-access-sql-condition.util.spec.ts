@@ -51,7 +51,7 @@ const buildObject = ({ id }: { id: string }): FlatObjectMetadata =>
 const note = buildObject({ id: 'note' });
 const person: FlatObjectMetadata = {
   ...buildObject({ id: 'person' }),
-  universalIdentifier: STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+  universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
 };
 
 const fullAccess: ObjectRecordsPermissions = {

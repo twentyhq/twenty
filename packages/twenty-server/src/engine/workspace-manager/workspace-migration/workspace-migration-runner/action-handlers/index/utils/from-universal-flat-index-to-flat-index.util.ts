@@ -1,5 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import {
   FlatEntityMapsException,
@@ -55,7 +55,7 @@ export const fromUniversalFlatIndexToFlatIndex = ({
         }
 
         return {
-          id: v4(),
+          id: v7(),
           indexMetadataId,
           fieldMetadataId: fieldMetadata.id,
           order: universalFlatIndexFieldMetadata.order,

@@ -1,7 +1,7 @@
 import { type ActorMetadata } from 'twenty-shared/types';
 
 import { type FileOutput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { BaseWorkspaceEntity } from 'src/engine/twenty-orm/base.workspace-entity';
 import { type CustomWorkspaceEntity } from 'src/engine/twenty-orm/custom.workspace-entity';
 import { type EntityRelation } from 'src/engine/workspace-manager/workspace-migration/types/entity-relation.interface';
@@ -41,8 +41,8 @@ export class AttachmentWorkspaceEntity extends BaseWorkspaceEntity {
   targetOpportunityId: string | null;
   targetDashboard: EntityRelation<DashboardWorkspaceEntity> | null;
   targetDashboardId: string | null;
-  targetAgentChatThread: EntityRelation<AgentChatThreadWorkspaceEntity> | null;
-  targetAgentChatThreadId: string | null;
+  targetInboxThread: EntityRelation<InboxThreadWorkspaceEntity> | null;
+  targetInboxThreadId: string | null;
   targetMessage: EntityRelation<MessageWorkspaceEntity> | null;
   targetMessageId: string | null;
   custom: EntityRelation<CustomWorkspaceEntity>;

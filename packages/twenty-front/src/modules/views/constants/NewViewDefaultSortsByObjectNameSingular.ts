@@ -9,7 +9,7 @@ type NewViewDefaultSort = {
 export const NEW_VIEW_DEFAULT_SORTS_BY_OBJECT_NAME_SINGULAR: Partial<
   Record<string, NewViewDefaultSort[]>
 > = {
-  [StandardObjectNameSingular.AgentChatThread]: [
+  [StandardObjectNameSingular.InboxThread]: [
     { fieldName: 'lastActivityAt', direction: ViewSortDirection.DESC },
   ],
 };

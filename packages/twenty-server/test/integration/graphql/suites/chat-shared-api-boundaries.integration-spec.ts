@@ -1,5 +1,5 @@
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
-import { AgentChatMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-member-message-placement.enum';
+import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { randomUUID } from 'node:crypto';
 
@@ -12,7 +12,7 @@ import { deleteQueuedChatMessageOperationFactory } from 'test/integration/graphq
 import { readChatThreadFieldOperationFactory } from 'test/integration/graphql/utils/read-chat-thread-field-operation-factory.util';
 import { readSharedChatThreadOperationFactory } from 'test/integration/graphql/utils/read-shared-chat-thread-operation-factory.util';
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
-import { stopAgentChatStreamOperationFactory } from 'test/integration/graphql/utils/stop-agent-chat-stream-operation-factory.util';
+import { stopInboxStreamOperationFactory } from 'test/integration/graphql/utils/stop-inbox-stream-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -25,11 +25,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type RedisClientService } from 'src/engine/core-modules/redis-client/redis-client.service';
-import { type AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
-import { type AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { type AgentChatQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-queue.service';
+import { type InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
+import { type InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { type InboxQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-queue.service';
 import { getCancelChannel } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-cancel-channel.util';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -53,14 +53,12 @@ describe('Shared conversation API boundaries', () => {
 
   let context: Awaited<ReturnType<typeof createChatParticipationTestContext>>;
   let models: ReturnType<typeof configureChatParticipationModels>;
-  let queue: AgentChatQueueService;
+  let queue: InboxQueueService;
 
   beforeEach(async () => {
     context = await createChatParticipationTestContext();
     models = configureChatParticipationModels();
-    queue = getAppProviderByClassName<AgentChatQueueService>(
-      'AgentChatQueueService',
-    );
+    queue = getAppProviderByClassName<InboxQueueService>('InboxQueueService');
   });
 
   afterEach(async () => {
@@ -110,8 +108,8 @@ describe('Shared conversation API boundaries', () => {
   it('reads messages and catchup for a viewer without changing ownership and rejects every read after revocation', async () => {
     const threadId = await context.createThread(false);
     const message = await context.saveMessage({ threadId });
-    const publisher = getAppProviderByClassName<AgentChatEventPublisherService>(
-      'AgentChatEventPublisherService',
+    const publisher = getAppProviderByClassName<InboxEventPublisherService>(
+      'InboxEventPublisherService',
     );
 
     await publisher.publish({
@@ -179,7 +177,7 @@ describe('Shared conversation API boundaries', () => {
         threadId,
       }),
       message: { text: 'An existing queued message' },
-      placement: AgentChatMemberMessagePlacement.QUEUED,
+      placement: InboxMemberMessagePlacement.QUEUED,
     });
     const streamId = randomUUID();
 
@@ -202,7 +200,7 @@ describe('Shared conversation API boundaries', () => {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
     const stopped = await makeMetadataApiRequest(
-      stopAgentChatStreamOperationFactory({ threadId }),
+      stopInboxStreamOperationFactory({ threadId }),
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
     );
     const deleted = await makeMetadataApiRequest(
@@ -359,8 +357,8 @@ describe('Shared conversation API boundaries', () => {
     await context.saveMessage({ threadId });
     jest
       .spyOn(
-        getAppProviderByClassName<AgentChatInboxParticipantWriterService>(
-          'AgentChatInboxParticipantWriterService',
+        getAppProviderByClassName<InboxParticipantWriterService>(
+          'InboxParticipantWriterService',
         ),
         'writeParticipantInboxState',
       )
@@ -554,7 +552,7 @@ describe('Shared conversation API boundaries', () => {
 
     expect(messages).toContainEqual(expect.objectContaining({ id: messageId }));
     expect(messages).not.toContainEqual(
-      expect.objectContaining({ role: AgentMessageRole.ASSISTANT }),
+      expect.objectContaining({ role: InboxMessageRole.ASSISTANT }),
     );
     expect((await context.readThread(threadId)).activeStreamId).toBeNull();
   });
@@ -581,7 +579,7 @@ describe('Shared conversation API boundaries', () => {
   it('allows an authorized stop to be a no-op when the thread is idle', async () => {
     const threadId = await context.createThread();
     const response = await makeMetadataApiRequest(
-      stopAgentChatStreamOperationFactory({ threadId }),
+      stopInboxStreamOperationFactory({ threadId }),
     );
 
     expect(response.body.errors).toBeUndefined();

@@ -5,7 +5,7 @@ import { WHATSAPP_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER } from 'src/consta
 export default defineEvent({
   universalIdentifier: WHATSAPP_MESSAGE_RECEIVED_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'messageReceived',
-  label: 'WhatsApp Message Received',
+  label: 'On message received',
   description:
     'A connected WhatsApp account received a new message in a conversation it imports. Messages imported from its history emit none.',
   icon: 'IconBrandWhatsapp',

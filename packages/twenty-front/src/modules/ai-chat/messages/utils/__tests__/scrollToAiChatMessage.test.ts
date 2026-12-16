@@ -3,7 +3,7 @@ import { scrollToAiChatMessage } from '@/ai-chat/messages/utils/scrollToAiChatMe
 const renderMessageRow = () => {
   const messageRow = document.createElement('div');
 
-  messageRow.dataset.agentChatMessageId = 'original';
+  messageRow.dataset.inboxMessageId = 'original';
   messageRow.scrollIntoView = jest.fn();
   messageRow.animate = jest.fn();
   document.body.appendChild(messageRow);

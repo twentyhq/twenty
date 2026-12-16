@@ -16,8 +16,7 @@ const StyledClickableContainer = styled.div<{
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
 
-  justify-content: ${({ isCentered }) =>
-    isCentered === true ? 'center' : 'normal'};
+  justify-content: ${({ isCentered }) => (isCentered ? 'center' : 'normal')};
   width: 100%;
 `;
 
@@ -26,7 +25,7 @@ export const RecordInlineCellValue = () => {
     useRecordInlineCellContext();
   const { isFocused } = useFieldFocus();
 
-  if (loading === true) {
+  if (loading) {
     return <RecordInlineCellSkeletonLoader />;
   }
 

@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { getAgentChatDirectMessagePeerWorkspaceMemberIds } from 'twenty-shared/ai';
+import { getInboxDirectMessagePeerWorkspaceMemberIds } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
@@ -39,7 +39,7 @@ export const InboxDirectMessageTitle = ({
   );
 
   const [peerWorkspaceMemberId] = isDefined(thread)
-    ? getAgentChatDirectMessagePeerWorkspaceMemberIds({
+    ? getInboxDirectMessagePeerWorkspaceMemberIds({
         thread,
         currentWorkspaceMemberId: currentWorkspaceMember?.id,
       })

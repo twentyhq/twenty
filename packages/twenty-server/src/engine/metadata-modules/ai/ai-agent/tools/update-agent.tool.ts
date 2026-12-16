@@ -16,7 +16,7 @@ import { toAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent/tools/u
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { WorkspaceAiDataPolicyService } from 'src/engine/metadata-modules/ai/ai-models/services/workspace-ai-data-policy.service';
 
-const updateAgentInputSchema = z.object({
+const updateAgentInputSchema = z.strictObject({
   id: z.uuid().describe('Id of the agent to update'),
   label: z.string().min(1).optional(),
   prompt: z.string().min(1).optional(),

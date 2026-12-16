@@ -6,6 +6,7 @@ export const workflowSendChatMessageActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
     input: z.object({
       workspaceMemberId: z.string(),
+      assigneeWorkspaceMemberId: z.string().optional(),
       title: z.string(),
       text: z.string(),
       // a tool call the recipient approves, edits or rejects before the run goes on

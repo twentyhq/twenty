@@ -4,7 +4,6 @@ import { type ObjectRecordOrderBy } from 'src/engine/api/graphql/workspace-query
 
 import {
   buildOrderByColumnExpression,
-  shouldCastToText,
   shouldUseCaseInsensitiveOrder,
 } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/build-order-by-column-expression.util';
 import { convertOrderByToFindOptionsOrder } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/convert-order-by-to-find-options-order';
@@ -95,7 +94,6 @@ export class CommonQueryOrderFieldParser {
           isForwardPagination,
         ),
         useLower: shouldUseCaseInsensitiveOrder(leafColumn.columnType),
-        castToText: shouldCastToText(leafColumn.columnType),
       };
     }
 

@@ -1,6 +1,6 @@
 import { activeEmailCampaignIdState } from '@/activities/emails/states/activeEmailCampaignIdState';
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
-import { findTemplateVariableFallbacksByName } from '@/advanced-text-editor/utils/findTemplateVariableFallbacksByName';
+import { findCampaignTemplateVariableFallbacksByName } from '@/activities/emails/utils/findCampaignTemplateVariableFallbacksByName';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -36,9 +36,9 @@ export const useCampaignEmailEditorVariables = () => {
   ];
 
   const findExistingFallbacksByName = () =>
-    findTemplateVariableFallbacksByName({
-      rawContent: isString(subject) ? subject : '',
-      editorContent: activeEmailEditor?.getJSON(),
+    findCampaignTemplateVariableFallbacksByName({
+      subject: isString(subject) ? subject : null,
+      activeEmailEditor,
     });
 
   const formatTemplateVariableWithExistingFallback = (name: string) =>

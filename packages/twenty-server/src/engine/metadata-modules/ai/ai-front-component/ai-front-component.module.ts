@@ -6,6 +6,7 @@ import { Module } from '@nestjs/common';
 import { FrontComponentModule } from 'src/engine/metadata-modules/front-component/front-component.module';
 import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 
+import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -26,6 +27,7 @@ import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-fro
     TypeOrmModule.forFeature([FrontComponentEntity]),
     FrontComponentModule,
     ApplicationModule,
+    WorkspaceDomainsModule,
     ApplicationPackageModule,
     SdkClientModule,
     CacheLockModule,

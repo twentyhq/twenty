@@ -15,7 +15,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { IconFilter } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { useLingui } from '@lingui/react/macro';
 
 export const AdvancedFilterSidePanelCreateRootFilterButton = ({
@@ -56,7 +56,7 @@ export const AdvancedFilterSidePanelCreateRootFilterButton = ({
       setHasInitializedCurrentRecordFilters(false);
 
       const newRecordFilterGroup = {
-        id: v4(),
+        id: v7(),
         logicalOperator: RecordFilterGroupLogicalOperator.AND,
       };
 

@@ -7,16 +7,19 @@ export const sendGoogleChatNotice = async ({
   credentials,
   replyTarget,
   text,
+  deadlineAtMs,
 }: {
   credentials: GoogleChatCredentials;
   replyTarget: GoogleChatReplyTarget;
   text: string;
+  deadlineAtMs?: number;
 }): Promise<void> => {
   try {
     await sendGoogleChatMessage({
       accessToken: await getGoogleChatAccessTokenOrThrow(credentials),
       replyTarget,
       text,
+      deadlineAtMs,
     });
   } catch (error) {
     console.warn('[google-chat] could not send a notice', error);

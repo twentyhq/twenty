@@ -7,6 +7,7 @@ import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparat
 import { SettingsOptionCardContentCounter } from '@/settings/components/SettingsOptions/SettingsOptionCardContentCounter';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { NUMBER_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions';
+import { NUMBER_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/number/constants/NumberMaximumDecimals';
 import { Select } from '@/ui/input/components/Select';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
@@ -91,7 +92,7 @@ export const SettingsDataModelFieldNumberForm = ({
                 onChange={(value) => onChange({ type: type, decimals: value })}
                 disabled={disabled}
                 minValue={0}
-                maxValue={100} // needs to be changed
+                maxValue={NUMBER_MAXIMUM_DECIMALS}
               />
             )}
           </>

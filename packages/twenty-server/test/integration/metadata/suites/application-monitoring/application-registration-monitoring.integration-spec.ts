@@ -6,8 +6,13 @@ import {
   ClickHouseLogLevel,
   createClient,
 } from '@clickhouse/client';
+import { isDefined } from 'twenty-shared/utils';
 import { deleteApplicationRegistration } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
+import {
+  getSeededBillingWorkspaceId,
+  TEST_STRIPE_SUBSCRIPTION_ID,
+} from 'test/integration/billing/utils/billing-credit-fixtures.util';
 import { findApplicationRegistrationMonitoring } from 'test/integration/metadata/suites/application-monitoring/utils/find-application-registration-monitoring.util';
 
 import { formatDateTimeForClickHouse } from 'src/database/clickhouse/utils/format-date-time-for-clickhouse.util';
@@ -55,6 +60,8 @@ const buildMetricEvent = ({
   durationMs: 120,
   occurrenceCount,
 });
+
+const isBillingEnabled = process.env.IS_BILLING_ENABLED === 'true';
 
 describe('Application registration monitoring (integration)', () => {
   let clickHouseClient: ClickHouseClient;
@@ -271,6 +278,178 @@ describe('Application registration monitoring (integration)', () => {
     ).toBeCloseTo(2);
     expect(monitoring.creditUsage?.length).toBeGreaterThan(0);
   });
+
+  (isBillingEnabled ? it : it.skip)(
+    'reports live subscriptions per price, including a price dropped from the manifest',
+    async () => {
+      const workspaceId = await getSeededBillingWorkspaceId();
+      const [{ universalIdentifier, manifest: originalManifest }] =
+        await globalThis.testDataSource.query(
+          `SELECT "universalIdentifier", manifest FROM core."applicationRegistration" WHERE id = $1`,
+          [ownedApplicationRegistrationId],
+        );
+      const [{ id: billingSubscriptionId, status: originalStatus }] =
+        await globalThis.testDataSource.query(
+          `SELECT id, status FROM core."billingSubscription"
+         WHERE "workspaceId" = $1 AND "stripeSubscriptionId" = $2`,
+          [workspaceId, TEST_STRIPE_SUBSCRIPTION_ID],
+        );
+      const suffix = crypto.randomUUID();
+      const subscribedPrices = [
+        { key: 'seat', quantity: 3, unitAmount: 600, interval: 'month' },
+        { key: 'legacy', quantity: 2, unitAmount: 12000, interval: 'year' },
+      ].map((price) => ({
+        ...price,
+        productId: `prod_monitoring_${price.key}_${suffix}`,
+        priceId: `price_monitoring_${price.key}_${suffix}`,
+        itemId: `si_monitoring_${price.key}_${suffix}`,
+      }));
+
+      await globalThis.testDataSource.query(
+        `UPDATE core."applicationRegistration" SET manifest = $2::jsonb WHERE id = $1`,
+        [
+          ownedApplicationRegistrationId,
+          JSON.stringify({
+            application: {
+              billing: {
+                prices: [
+                  {
+                    universalIdentifier: 'seat',
+                    label: 'Pro seat',
+                    type: 'RECURRING',
+                    billingPeriod: 'MONTHLY',
+                    amountCents: 600,
+                    per: 'WORKSPACE_MEMBER',
+                  },
+                ],
+              },
+            },
+          }),
+        ],
+      );
+      await globalThis.testDataSource.query(
+        `UPDATE core."billingSubscription" SET status = 'active' WHERE id = $1`,
+        [billingSubscriptionId],
+      );
+
+      for (const price of subscribedPrices) {
+        await globalThis.testDataSource.query(
+          `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
+         VALUES ($1, true, $2, '', $3)`,
+          [
+            price.productId,
+            `Monitored Registration - ${price.key}`,
+            JSON.stringify({
+              productKey: 'APPLICATION',
+              applicationUniversalIdentifier: universalIdentifier,
+              applicationPriceUniversalIdentifier: price.key,
+            }),
+          ],
+        );
+        await globalThis.testDataSource.query(
+          `INSERT INTO core."billingPrice"
+           ("stripePriceId", "stripeProductId", active, currency, "taxBehavior",
+            type, "billingScheme", "usageType", interval, "unitAmount", metadata)
+         VALUES ($1, $2, true, 'usd', 'UNSPECIFIED', 'RECURRING', 'PER_UNIT', 'LICENSED', $3, $4, '{}')`,
+          [price.priceId, price.productId, price.interval, price.unitAmount],
+        );
+        await globalThis.testDataSource.query(
+          `INSERT INTO core."billingSubscriptionItem"
+           ("billingSubscriptionId", "stripeSubscriptionId", "stripeProductId",
+            "stripePriceId", "stripeSubscriptionItemId", quantity, metadata)
+         VALUES ($1, $2, $3, $4, $5, $6, '{}')`,
+          [
+            billingSubscriptionId,
+            TEST_STRIPE_SUBSCRIPTION_ID,
+            price.productId,
+            price.priceId,
+            price.itemId,
+            price.quantity,
+          ],
+        );
+      }
+
+      try {
+        const { data, errors } = await findApplicationRegistrationMonitoring({
+          input: { id: ownedApplicationRegistrationId },
+          gqlFields: `
+          subscriptions {
+            activeSubscriptionCount
+            trialingSubscriptionCount
+            monthlyRecurringRevenueCents
+            prices {
+              priceUniversalIdentifier
+              label
+              amountCents
+              per
+              activeSubscriptionCount
+              billedQuantity
+              monthlyRecurringRevenueCents
+            }
+          }
+        `,
+          expectToFail: false,
+        });
+
+        expect(errors).toBeUndefined();
+        expect(
+          data.findApplicationRegistrationMonitoring.subscriptions,
+        ).toEqual({
+          activeSubscriptionCount: 1,
+          trialingSubscriptionCount: 0,
+          monthlyRecurringRevenueCents: 600 * 3 + (12000 * 2) / 12,
+          prices: [
+            {
+              priceUniversalIdentifier: 'seat',
+              label: 'Pro seat',
+              amountCents: 600,
+              per: 'WORKSPACE_MEMBER',
+              activeSubscriptionCount: 1,
+              billedQuantity: 3,
+              monthlyRecurringRevenueCents: 1800,
+            },
+            {
+              priceUniversalIdentifier: 'legacy',
+              label: 'Monitored Registration - legacy',
+              amountCents: 12000,
+              per: null,
+              activeSubscriptionCount: 1,
+              billedQuantity: 2,
+              monthlyRecurringRevenueCents: 2000,
+            },
+          ],
+        });
+      } finally {
+        const productIds = subscribedPrices.map(({ productId }) => productId);
+
+        await globalThis.testDataSource.query(
+          `DELETE FROM core."billingSubscriptionItem" WHERE "stripeProductId" = ANY($1)`,
+          [productIds],
+        );
+        await globalThis.testDataSource.query(
+          `DELETE FROM core."billingPrice" WHERE "stripeProductId" = ANY($1)`,
+          [productIds],
+        );
+        await globalThis.testDataSource.query(
+          `DELETE FROM core."billingProduct" WHERE "stripeProductId" = ANY($1)`,
+          [productIds],
+        );
+        await globalThis.testDataSource.query(
+          `UPDATE core."billingSubscription" SET status = $2 WHERE id = $1`,
+          [billingSubscriptionId, originalStatus],
+        );
+        await globalThis.testDataSource.query(
+          `UPDATE core."applicationRegistration" SET manifest = $2::jsonb WHERE id = $1`,
+          [
+            ownedApplicationRegistrationId,
+            isDefined(originalManifest)
+              ? JSON.stringify(originalManifest)
+              : null,
+          ],
+        );
+      }
+    },
+  );
 
   it('refuses an app registration owned by another workspace', async () => {
     const otherApplicationRegistrationId = crypto.randomUUID();

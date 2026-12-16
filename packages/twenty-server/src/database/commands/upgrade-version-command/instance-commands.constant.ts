@@ -397,6 +397,10 @@ import { BackfillPageLayoutWidthSlowInstanceCommand } from 'src/database/command
 import { AddNoneChannelVisibilityFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-72/2-72-instance-command-fast-1797008996038-add-none-channel-visibility';
 import { AddRelationPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797249569499-add-relation-page-layout-filter-type';
 import { AddPageLayoutFilterTargetObjectConstraintsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797249570499-add-page-layout-filter-target-object-constraints';
+import { AddBillingSubscriptionItemStripeProductIdIndexFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797336613830-add-billing-subscription-item-stripe-product-id-index';
+import { AddNumberPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797343894148-add-number-page-layout-filter-type';
+import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797354464685-add-text-page-layout-filter-type';
+import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -796,4 +800,8 @@ export const INSTANCE_COMMANDS = [
   AddNoneChannelVisibilityFastInstanceCommand,
   AddRelationPageLayoutFilterTypeFastInstanceCommand,
   AddPageLayoutFilterTargetObjectConstraintsFastInstanceCommand,
+  AddBillingSubscriptionItemStripeProductIdIndexFastInstanceCommand,
+  AddNumberPageLayoutFilterTypeFastInstanceCommand,
+  AddTextPageLayoutFilterTypeFastInstanceCommand,
+  AddBooleanPageLayoutFilterTypeFastInstanceCommand,
 ];

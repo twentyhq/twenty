@@ -20,6 +20,7 @@ type BaseWorkflowTriggerSettings = {
 };
 
 type BaseTrigger = {
+  universalIdentifier?: string;
   name: string;
   type: WorkflowTriggerType;
   settings: BaseWorkflowTriggerSettings;

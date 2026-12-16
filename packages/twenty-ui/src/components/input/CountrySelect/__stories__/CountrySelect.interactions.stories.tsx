@@ -50,6 +50,11 @@ export const PointerSelection: Story = {
       'aria-hidden',
       'true',
     );
+    expect(trigger.querySelector('svg')).toHaveStyle({
+      color: getComputedStyle(trigger)
+        .getPropertyValue('--t-font-color-tertiary')
+        .trim(),
+    });
     await userEvent.click(trigger);
     const popup = await waitForCountryPopup({ canvasElement });
     const choices = within(popup);
@@ -282,6 +287,11 @@ export const DisabledAndUnavailable: Story = {
 
       expect(trigger).toHaveAttribute('aria-disabled', 'true');
       expect(trigger).toHaveAttribute('data-disabled');
+      expect(trigger.lastElementChild?.querySelector('svg')).toHaveStyle({
+        color: getComputedStyle(trigger)
+          .getPropertyValue('--t-font-color-extra-light')
+          .trim(),
+      });
       await userEvent.tab();
       expect(trigger).toHaveFocus();
       await userEvent.keyboard('{ArrowDown}');

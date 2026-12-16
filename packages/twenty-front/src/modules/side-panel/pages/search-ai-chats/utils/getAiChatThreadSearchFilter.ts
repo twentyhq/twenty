@@ -1,4 +1,4 @@
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { escapeForIlike, isNonEmptyArray } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
@@ -34,7 +34,7 @@ export const getAiChatThreadSearchFilter = ({
       {
         not: {
           conversationType: {
-            eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+            eq: InboxThreadConversationType.DIRECT_MESSAGE,
           },
         },
       },
@@ -53,7 +53,7 @@ export const getAiChatThreadSearchFilter = ({
         and: [
           {
             conversationType: {
-              eq: AgentChatThreadConversationType.DIRECT_MESSAGE,
+              eq: InboxThreadConversationType.DIRECT_MESSAGE,
             },
           },
           {

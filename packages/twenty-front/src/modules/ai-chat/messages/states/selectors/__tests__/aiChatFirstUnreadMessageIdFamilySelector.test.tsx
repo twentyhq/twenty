@@ -149,7 +149,7 @@ describe('aiChatFirstUnreadMessageIdFamilySelector', () => {
   it('treats messages without a sender as the owner of a thread shared with the member', () => {
     jotaiStore.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
       id: THREAD_ID,
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       workspaceMemberId: 'owner-workspace-member-id',
     });
 

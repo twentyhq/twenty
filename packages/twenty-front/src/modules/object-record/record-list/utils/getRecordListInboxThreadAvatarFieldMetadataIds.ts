@@ -11,8 +11,7 @@ export const getRecordListInboxThreadAvatarFieldMetadataIds = (
   objectMetadataItem: ObjectMetadataItemWithFieldNames,
 ) => {
   if (
-    objectMetadataItem.nameSingular !==
-    StandardObjectNameSingular.AgentChatThread
+    objectMetadataItem.nameSingular !== StandardObjectNameSingular.InboxThread
   ) {
     return [];
   }

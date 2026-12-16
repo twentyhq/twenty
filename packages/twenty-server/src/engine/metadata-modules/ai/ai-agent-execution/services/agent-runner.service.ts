@@ -47,8 +47,8 @@ import { type RunAgentJobData } from 'src/engine/metadata-modules/ai/ai-agent-ex
 import { buildAgentRunFailedOutcome } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-failed-outcome.util';
 import { buildAgentRunSummary } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-summary.util';
 import { sumAgentRunSummaries } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/sum-agent-run-summaries.util';
-import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { AgentChatThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-record-event.service';
+import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { InboxThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-record-event.service';
 import {
   type AgentTurnStreamResult,
   AgentTurnStreamService,
@@ -81,13 +81,13 @@ export class AgentRunnerService {
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly pendingWakeUpService: PendingWakeUpService,
     private readonly turnStreamService: AgentTurnStreamService,
-    private readonly eventPublisherService: AgentChatEventPublisherService,
+    private readonly eventPublisherService: InboxEventPublisherService,
     private readonly agentRunJobScopeService: AgentRunJobScopeService,
     @InjectMessageQueue(MessageQueue.aiQueue)
     private readonly messageQueueService: MessageQueueService,
     private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly turnRecorderService: AgentTurnRecorderService,
-    private readonly threadRecordEventService: AgentChatThreadRecordEventService,
+    private readonly threadRecordEventService: InboxThreadRecordEventService,
   ) {}
 
   async start(input: RunAgentJobData): Promise<void> {

@@ -20,10 +20,10 @@ import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorat
 import { ArchiveInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/archive-inbox-thread.input';
 import { SendInboxMessageResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message-result.dto';
 import { SendInboxMessageInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message.input';
-import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
-import { AgentChatChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel-access.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AgentChatThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-triage.service';
+import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
+import { InboxChannelAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel-access.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
 import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-access.service';
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
@@ -51,9 +51,9 @@ export class AgentInboxResolver {
     private readonly agentInboxService: AgentInboxService,
     private readonly agentInboxProposalService: AgentInboxProposalService,
     private readonly inboxAccessService: AgentInboxAccessService,
-    private readonly triageService: AgentChatThreadTriageService,
-    private readonly channelAccessService: AgentChatChannelAccessService,
-    private readonly threadService: AgentChatThreadService,
+    private readonly triageService: InboxThreadTriageService,
+    private readonly channelAccessService: InboxChannelAccessService,
+    private readonly threadService: InboxThreadService,
   ) {}
 
   @Mutation(() => SendInboxMessageResultDTO)
@@ -105,9 +105,9 @@ export class AgentInboxResolver {
 
     // Without members, the conversation is marked done in its channel
     if (!isDefined(input.workspaceMemberIds)) {
-      await this.triageService.applyToChannelCopy({
-        threadId: input.threadId,
-        change: { action: AgentChatInboxAction.ARCHIVE },
+      await this.triageService.applyToChannelCopies({
+        threadIds: [input.threadId],
+        action: InboxAction.ARCHIVE,
         authContext,
         isCallerInboxKept: true,
       });

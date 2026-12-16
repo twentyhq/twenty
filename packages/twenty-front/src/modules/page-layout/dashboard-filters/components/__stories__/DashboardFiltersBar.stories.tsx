@@ -1,6 +1,6 @@
 import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
+import { lastDashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/lastDashboardFilterOverridesFamilyState';
 import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
-import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -15,9 +15,14 @@ import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layout/components/PageLayoutSidePanelTargetProvider';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { type Meta, type StoryObj } from '@storybook/react-vite';
+import {
+  type Decorator,
+  type Meta,
+  type StoryObj,
+} from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { MemoryRouter } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
@@ -29,7 +34,7 @@ import {
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedWorkspaceMemberRecords } from '~/testing/mock-data/generated/data/workspaceMembers/mock-workspaceMembers-data';
-import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
@@ -126,6 +131,28 @@ const ownerFilter: NonNullable<PageLayout['filters']>[number] = {
   ],
 };
 
+const amountFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'amount',
+  type: PageLayoutFilterType.NUMBER,
+  label: 'Amount',
+  icon: null,
+  position: 3,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+    value: '10000',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `amount-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'amount-field',
+    },
+  ],
+};
+
 const pageLayout: PageLayout = {
   ...makeDraft([
     makeTab(OVERVIEW_TAB_ID, [
@@ -164,13 +191,15 @@ const SAVED_DAY: SavedValue = {
   value: '2020-01-15',
 };
 
-const VIEWER_OVERRIDES = {
-  'reporting-period': {
-    __typename: 'PageLayoutFilterDefaultValue' as const,
-    operand: ViewFilterOperand.IS_IN_FUTURE,
-    value: '',
-  },
-};
+const VIEWER_SEARCH = '?pageLayoutFilter[reporting-period][IS_IN_FUTURE]=';
+
+const SearchMemoryRouterDecorator: Decorator = (Story, { parameters }) => (
+  <MemoryRouter initialEntries={[{ pathname: '/', search: parameters.search }]}>
+    <MemoryRouterAppNavigatorProvider>
+      <Story />
+    </MemoryRouterAppNavigatorProvider>
+  </MemoryRouter>
+);
 
 const setSavedValue = (defaultValue: SavedValue) => {
   jotaiStore.set(
@@ -185,6 +214,50 @@ const setSavedValue = (defaultValue: SavedValue) => {
       })),
     },
   );
+};
+
+const nameFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'name',
+  type: PageLayoutFilterType.TEXT,
+  label: 'Name',
+  icon: null,
+  position: 4,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.CONTAINS,
+    value: 'acme',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `name-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'name-field',
+    },
+  ],
+};
+
+const visaSponsorshipFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'visa-sponsorship',
+  type: PageLayoutFilterType.BOOLEAN,
+  label: 'Visa sponsorship',
+  icon: null,
+  position: 5,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS,
+    value: 'true',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `visa-sponsorship-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'visa-sponsorship-field',
+    },
+  ],
 };
 
 const meta: Meta<typeof DashboardFiltersBar> = {
@@ -209,7 +282,7 @@ const meta: Meta<typeof DashboardFiltersBar> = {
       </PageLayoutTestWrapper>
     ),
     ComponentDecorator,
-    MemoryRouterDecorator,
+    SearchMemoryRouterDecorator,
     ObjectMetadataItemsDecorator,
   ],
   parameters: {
@@ -222,10 +295,6 @@ const meta: Meta<typeof DashboardFiltersBar> = {
         instanceId: PAGE_LAYOUT_ID,
       }),
       pageLayout,
-    );
-    jotaiStore.set(
-      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
-      {},
     );
     jotaiStore.set(
       pageLayoutDraftComponentState.atomFamily({ instanceId: PAGE_LAYOUT_ID }),
@@ -244,6 +313,10 @@ const meta: Meta<typeof DashboardFiltersBar> = {
       null,
     );
     jotaiStore.set(sidePanelNavigationStackState.atom, []);
+    jotaiStore.set(
+      lastDashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {},
+    );
   },
 };
 
@@ -257,6 +330,33 @@ export const ShowsFiltersOfTheActiveTab: Story = {
     await canvas.findByText('Reporting period');
     await canvas.findByText(': Past');
     expect(canvas.queryByText('Team period')).toBeNull();
+  },
+};
+
+export const RestoresTheLastPicksOfThisTab: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      lastDashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {
+        'reporting-period': {
+          operand: ViewFilterOperand.IS_IN_FUTURE,
+          value: '',
+        },
+      },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(': Future');
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Past');
+    expect(
+      jotaiStore.get(
+        lastDashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      ),
+    ).toEqual({});
   },
 };
 
@@ -457,6 +557,98 @@ export const ViewerPicksIsEmptyOnARelationFilter: Story = {
   },
 };
 
+export const ViewerTypesANumberThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [amountFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText('≥ 10000');
+    await userEvent.click(await canvas.findByText('Amount'));
+    await userEvent.click(await body.findByText('Greater than or equal'));
+    await userEvent.click(
+      await body.findByRole('option', { name: 'Less than or equal' }),
+    );
+
+    const input = await body.findByRole('spinbutton', { name: 'Amount' });
+
+    await userEvent.clear(input);
+    await userEvent.type(input, '500{Enter}');
+
+    await canvas.findByText('≤ 500');
+    expect(body.queryByRole('spinbutton', { name: 'Amount' })).toBeNull();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText('≥ 10000');
+  },
+};
+
+export const ViewerTypesTextThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [nameFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': acme');
+    await userEvent.click(await canvas.findByText('Name'));
+
+    const input = await body.findByRole('textbox', { name: 'Name' });
+
+    await userEvent.clear(input);
+    await userEvent.type(input, 'globex{Enter}');
+
+    await canvas.findByText(': globex');
+    expect(body.queryByRole('textbox', { name: 'Name' })).toBeNull();
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': acme');
+  },
+};
+
+export const ViewerPicksNoThenAnyThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [visaSponsorshipFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': Yes');
+    await userEvent.click(await canvas.findByText('Visa sponsorship'));
+    await userEvent.click(await body.findByRole('option', { name: 'No' }));
+
+    await canvas.findByText(': No');
+    expect(body.queryByRole('option', { name: 'No' })).toBeNull();
+
+    await userEvent.click(await canvas.findByText('Visa sponsorship'));
+    await userEvent.click(await body.findByRole('option', { name: 'Any' }));
+
+    await waitFor(() => expect(canvas.queryByText(/^: /)).toBeNull());
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Yes');
+  },
+};
+
 export const ViewerPicksAnotherOperandThenResets: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -559,11 +751,8 @@ export const FilterWithoutSavedValueTakesTheHighlightedDay: Story = {
 };
 
 export const EditorChangesTheSavedDefault: Story = {
+  parameters: { search: VIEWER_SEARCH },
   beforeEach: () => {
-    jotaiStore.set(
-      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
-      VIEWER_OVERRIDES,
-    );
     jotaiStore.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_ID,
@@ -601,10 +790,15 @@ export const EditorChangesTheSavedDefault: Story = {
 
     await canvas.findByText(': Today');
     expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
-    expect(
-      jotaiStore.get(
-        dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
-      ),
-    ).toEqual(VIEWER_OVERRIDES);
+
+    jotaiStore.set(
+      isDashboardInEditModeComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      false,
+    );
+
+    await canvas.findByText(': Future');
+    await canvas.findByRole('button', { name: 'Reset' });
   },
 };

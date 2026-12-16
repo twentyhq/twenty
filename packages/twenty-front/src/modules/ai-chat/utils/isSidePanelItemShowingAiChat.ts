@@ -22,6 +22,6 @@ export const isSidePanelItemShowingAiChat = (
   return (
     sidePanelItem.page === SidePanelPages.RoutedPage &&
     matchPath(AppPath.RecordShowPage, sidePanelItem.routedLocation.pathname)
-      ?.params.objectNameSingular === StandardObjectNameSingular.AgentChatThread
+      ?.params.objectNameSingular === StandardObjectNameSingular.InboxThread
   );
 };

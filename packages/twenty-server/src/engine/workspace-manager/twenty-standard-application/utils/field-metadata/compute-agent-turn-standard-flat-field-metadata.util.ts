@@ -442,7 +442,7 @@ export const buildAgentTurnStandardFlatFieldMetadatas = (
         isUIEditable: false,
         // a one-shot AI call records its turn without a conversation
         isNullable: true,
-        targetObjectName: 'agentChatThread',
+        targetObjectName: 'inboxThread',
         targetFieldName: 'turns',
         morphId: null,
         settings: {
@@ -471,7 +471,7 @@ export const buildAgentTurnStandardFlatFieldMetadatas = (
         icon: 'IconRelationOneToMany',
         isUIEditable: false,
         isNullable: true,
-        targetObjectName: 'agentMessage',
+        targetObjectName: 'inboxMessage',
         targetFieldName: 'turn',
         morphId: null,
         settings: {

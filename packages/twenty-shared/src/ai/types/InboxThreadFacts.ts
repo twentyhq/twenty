@@ -1,4 +1,4 @@
-import { type AgentChatInboxState } from '@/ai/types/AgentChatInboxState';
+import { type InboxState } from '@/ai/types/InboxState';
 
 export type InboxThreadFacts = {
   workspaceMemberId: string;
@@ -10,5 +10,5 @@ export type InboxThreadFacts = {
   assigneeId: string | null;
   ownerWorkspaceMemberId: string | null;
   directMessageWorkspaceMemberIds: string[];
-  participant: AgentChatInboxState;
+  participant: InboxState;
 };

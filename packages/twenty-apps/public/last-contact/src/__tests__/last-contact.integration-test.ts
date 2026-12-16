@@ -327,10 +327,8 @@ const discoverSeededRecords = async (client: CoreApiClient): Promise<void> => {
     },
   });
 
-  availableCalendarEventIds.push(
-    ...(calendarEvents?.edges ?? []).map(
-      (edge: { node: { id: string } }) => edge.node.id,
-    ),
+  const calendarEventIds: string[] = (calendarEvents?.edges ?? []).map(
+    (edge: { node: { id: string } }) => edge.node.id,
   );
 
   // An outgoing association or an account owner would decide direction and owner instead of the test's participants
@@ -353,6 +351,11 @@ const discoverSeededRecords = async (client: CoreApiClient): Promise<void> => {
       isDefined(messageId),
     );
 
+  if (calendarEventIds.length === 0 || messageIds.length === 0) {
+    throw new Error('Seeded calendar events and messages are not readable yet');
+  }
+
+  availableCalendarEventIds.push(...calendarEventIds);
   availableMessageIds.push(...new Set(messageIds));
 };
 
@@ -950,20 +953,12 @@ describe('last contact handlers', () => {
     fixtureApiKey = await createFixtureApiKey();
     const setupClient = createFixtureClient();
 
-    // Channel visibility rules are synced in the background after the server starts
-    await vi.waitFor(
-      () =>
-        setupClient.query({
-          messages: { __args: { first: 1 }, edges: { node: { id: true } } },
-          calendarEvents: {
-            __args: { first: 1 },
-            edges: { node: { id: true } },
-          },
-        }),
-      { timeout: 180_000, interval: 2_000 },
-    );
+    // Channel visibility rules are synced in the background after the server starts, and until then queries return no rows
+    await vi.waitFor(() => discoverSeededRecords(setupClient), {
+      timeout: 180_000,
+      interval: 2_000,
+    });
     await waitForChannelRecordsWriteAccess(setupClient);
-    await discoverSeededRecords(setupClient);
   }, 420_000);
 
   afterAll(async () => {

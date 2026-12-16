@@ -36,11 +36,11 @@ const buildWorkspaceMember = ({
   accountOwnerForCalendarChannelEventAssociations: [],
   accountOwnerForMessageChannelMessageAssociations: [],
   timelineActivities: [],
-  agentMessages: [],
-  agentChatThreads: [],
-  agentChatThreadParticipants: [],
-  agentMessageReactions: [],
-  assignedAgentChatThreads: [],
+  inboxMessages: [],
+  inboxThreads: [],
+  inboxThreadParticipants: [],
+  inboxMessageReactions: [],
+  assignedInboxThreads: [],
   ownedOpportunities: [],
 });
 

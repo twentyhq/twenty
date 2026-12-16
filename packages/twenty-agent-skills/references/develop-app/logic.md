@@ -113,13 +113,15 @@ for await (const event of streamConversation({ ...conversation, signal })) {
 }
 ```
 
-- Events are the chat's `AgentChatSubscriptionEvent`s: `stream-chunk` (an AI SDK `UIMessageChunk` with a `seq`), notifications such as `message-persisted`, `queue-updated` and `stream-error`, and a periodic `keepalive`. Pipe chunks into `readUIMessageStream()` from `ai` to build messages as the chat does.
+- `streamConversation()` yields events of type `AgentStreamEvent`. These include `stream-chunk` (an AI SDK `UIMessageChunk` with a `seq`), notifications such as `message-persisted`, `queue-updated` and `stream-error`, and a periodic `keepalive`. Pipe chunks into `readUIMessageStream()` from `ai` to build messages as the chat does.
 - Messages come as AI SDK `UIMessage`s, as the chat builds them, with the run in `metadata.turnId`. `streamCatchup` holds the chunks of a reply still streaming: show them, then skip live chunks whose `seq` is at most `streamCatchup.maxSeq`.
 - The first event once connected is a `keepalive`: read the history then. The stream stays open until `signal` aborts or the loop breaks, and throws if the connection drops; stream again to resume. It can start before the first run reaches the conversation.
 - Both need an application token and reach only the app's own conversations. Turns a member opened elsewhere, such as in the chat, show only their text, in the history, live and in the agent's next run, where their other chunks arrive as empty `message-metadata` chunks so `seq` stays gapless. Turns the app ran as a member stay whole when the app reads on its own. Requires `"engines": { "twenty": ">=2.56.0" }`.
 
 ## Roles And Record Permissions
 
+- To request access to every inbox channel, set `canAccessAllInboxChannels: true` at the top level of `defineRole` or `defineApplicationRole`. For access to specific channels, leave it unset or set it to `false` and list the role on those channels.
+- `canAccessAllAgentChatChannels` is deprecated. The SDK warns when you use it and still writes the old key in manifests for older servers. Existing grants remain valid. If you supply both keys, their values must agree.
 - Declare what a role can do on records in `recordsPermissions` of `defineRole` / `defineApplicationRole`:
   - `canReadAllRecords`, `canCreateAllRecords`, `canUpdateAllRecords`, `canSoftDeleteAllRecords`, `canDestroyAllRecords` at its top level apply to every object. Create follows update when unset.
   - `objects` lists what differs for one object (`objectUniversalIdentifier`): the same five grants for all its records, `unreadableFields` and `uneditableFields` (field universal identifiers), and `rowLevelRecordsPermissions`.
@@ -173,7 +175,7 @@ const { object } = await ai.generate({
 - `threadKey` picks the conversation per app, shared by every member it is sent to: a new key starts one titled `title`, a known key adds to it. `idempotencyKey` identifies the message in it, so sending again with the same keys writes nothing and retries never duplicate it.
 - `toolCalls` (optional) ends the message on up to 10 actions, in order, each `ask_question` (one multiple-choice question), `request_form` or `propose_tool_call`, which pause the conversation until the member answers, or one of the app's own tools by `logicFunctionUniversalIdentifier`, rendered by its front component without pausing. The member answers each call on its own, like a stack the assistant proposes, and the assistant takes over after the last answer. A message with more than 10 calls or one invalid call is refused without writing anything.
 - `toolCall` is deprecated and will be removed: it takes a single action, like `toolCalls` with one entry. Use `toolCalls`, and never set both.
-- `propose_tool_call` takes `toolName`, `arguments` and a one-sentence `summary`. The tool must be one the app's default role could run itself, such as `create_one_person` or `update_one_opportunity` (with `id`), or `send_email` / `draft_email` (`recipients`, `subject` and an HTML `body`), which need no permission of the app. The member reviews the call, edits it if they want, and the approved call runs with their own access.
+- `propose_tool_call` takes `toolName`, `arguments` and a one-sentence `summary`. The tool must be one the app's default role could run itself, such as `create_one_person` or `update_one_opportunity` (with `id`), or `send_email` / `draft_email` (`recipients`, `subject` and a `body` that names its format: an email document `{ type: 'doc', content: [...] }` or plain text `{ type: 'text', text }`; a bare string or HTML is rejected), which need no permission of the app. The member reviews the call, edits it if they want, and the approved call runs with their own access.
 - A conversation waits on one message at a time: another message with a call the member answers (`ask_question`, `request_form`, `propose_tool_call`) fails with `THREAD_AWAITING_ANSWER` until they have answered every call of the waiting one. Plain messages and app tool calls are still accepted.
 - A conversation its owner deleted is gone for every member and is not recreated.
 - The app's default role needs `SystemPermissionFlag.AI`, and every member needs the AI permission.
@@ -182,6 +184,7 @@ const { object } = await ai.generate({
 - A member mentioned in `text` is notified (the conversation lands in their inbox, unread, with a mention to resolve) without being listed in `workspaceMemberIds`; the owner can be mentioned too. A mentioned member who cannot have the conversation is skipped, and the message is still written. Mentions notify once, when the message is first written: a retry with the same keys notifies no one. Mentions in code or with escaped brackets never notify.
 - `INBOX_ASSISTANT_MENTION` is the composer's mention of the assistant.
 - `await attachRecordToInboxThread({ threadId, objectNameSingular, recordId })` links a conversation to a person, company, opportunity or custom object record, and `detachRecordFromInboxThread` with the same input removes the link. Both are idempotent and run with the same access as `sendInboxMessage`: a member must be able to edit the conversation, and the app can act on one it wrote in or one its default role was granted (`THREAD_NOT_FOUND` otherwise). The record must be readable with that access (`RECORD_NOT_FOUND` otherwise).
+- `await assignInboxThread({ threadId, assigneeWorkspaceMemberId })` assigns, reassigns or (with `null`) unassigns a conversation after it is open; leaving the field out fails with `INVALID_CHAT_THREAD_ASSIGNEE`. Same access as `attachRecordToInboxThread` (`THREAD_NOT_FOUND` otherwise). The assignee gets it as with `assigneeWorkspaceMemberId` on `sendInboxMessage` and must be able to reply (`CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` otherwise, nothing changes); a previous assignee keeps following it. Assigning the current assignee again changes nothing, so the call is safe to repeat (only a call that runs for that member brings it back to their own inbox).
 - `await archiveInboxThread({ threadId, workspaceMemberIds })` archives a conversation the app wrote for those members, as if each archived it from their inbox, for work done elsewhere (an email sent from Gmail). App tokens only; every member must be able to read the conversation, or it fails with `THREAD_NOT_FOUND` and archives it for nobody. A new message brings it back. Without `workspaceMemberIds` it marks the conversation done in its channel instead, leaving members' inboxes alone (`CHAT_THREAD_NOT_IN_CHANNEL` if it is in none).
 
 ### Inbox Channels
@@ -191,7 +194,7 @@ const { object } = await ai.generate({
 - `roleUniversalIdentifiers` opens it to roles the app ships; list the app's default role so the app can post to it. Workspaces open it to their own roles in Settings.
 - Workspaces can rename, recolor and reorder it, and later syncs keep their changes. They cannot delete it. Removing it from the app, or uninstalling the app, deletes it and moves its conversations to General.
 - `sendInboxMessage({ inboxChannelUniversalIdentifier, ... })` files a new conversation in the channel, as well as an earlier one under the same `threadKey` that is in no channel and has no owner; one that a member moved stays where it is. List `workspaceMemberIds` as well to also bring it to their inbox. A conversation started with no member has no owner, so later sends cannot add members to it (`THREAD_NOT_FOUND`) and its mentions notify no one: name the members on the first send.
-- The caller needs access to the channel, through one of its roles or a role that can access every channel; otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
+- At least one of the caller's roles must be listed on the channel or have `canAccessAllInboxChannels: true`. Every limiting role must also meet one of those conditions. Otherwise the call fails with `CHAT_CHANNEL_NOT_FOUND` and writes nothing.
 
 ## Events
 
@@ -274,6 +277,8 @@ Permissions approval hook files live alongside other logic functions (typically 
 It only runs after an approval: a fresh install, an upgrade with nothing pending and dev sync never run it, so keep the same work in the post-install hook for those cases. It always runs asynchronously with retries, and a failure never undoes the approval.
 
 Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
+
+To check whether approval added access to all inbox channels, read `approvedPermissions.canAccessAllInboxChannels ?? approvedPermissions.canAccessAllAgentChatChannels`. Events queued by older servers only carry the deprecated key.
 
 Invoke locally:
 

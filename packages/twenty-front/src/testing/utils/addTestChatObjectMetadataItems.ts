@@ -10,7 +10,7 @@ import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTe
 const CHAT_OBJECT_DEFINITIONS = [
   {
     id: TEST_CHAT_OBJECT_METADATA_ID,
-    nameSingular: StandardObjectNameSingular.AgentChatThread,
+    nameSingular: StandardObjectNameSingular.InboxThread,
     namePlural: 'inboxThreads',
     labelSingular: 'Chat',
     labelPlural: 'Chats',
@@ -19,7 +19,7 @@ const CHAT_OBJECT_DEFINITIONS = [
   },
   {
     id: '20202020-0000-4000-8000-0000000000dd',
-    nameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+    nameSingular: StandardObjectNameSingular.InboxThreadTarget,
     namePlural: 'inboxThreadTargets',
     labelSingular: 'Chat target',
     labelPlural: 'Chat targets',

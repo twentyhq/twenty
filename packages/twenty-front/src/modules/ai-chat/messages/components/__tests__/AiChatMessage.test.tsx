@@ -143,6 +143,19 @@ const BUILT_IN_ASSISTANT_MESSAGE: ExtendedUIMessage = {
   metadata: { createdAt: '2026-10-15T08:03:00.000Z', isBuiltInAssistant: true },
 };
 
+const EMPTY_ASSISTANT_MESSAGE: ExtendedUIMessage = {
+  ...BUILT_IN_ASSISTANT_MESSAGE,
+  id: 'empty-assistant-message',
+  parts: [
+    { type: 'step-start' },
+    { type: 'reasoning', text: '', state: 'done' },
+  ],
+  metadata: {
+    ...BUILT_IN_ASSISTANT_MESSAGE.metadata,
+    finishedAt: '2026-10-15T08:03:01.000Z',
+  },
+};
+
 const TOOL_ONLY_ASSISTANT_MESSAGE: ExtendedUIMessage = {
   id: 'tool-only-assistant-message',
   role: 'assistant',
@@ -228,6 +241,7 @@ const renderMessage = ({
       MESSAGE_WITHOUT_SENDER,
       REPLY_MESSAGE,
       REPLY_TO_MISSING_MESSAGE,
+      EMPTY_ASSISTANT_MESSAGE,
       BUILT_IN_ASSISTANT_MESSAGE,
       REPLY_TO_ASSISTANT_MESSAGE,
       TOOL_ONLY_ASSISTANT_MESSAGE,
@@ -474,6 +488,27 @@ describe('AiChatMessage', () => {
     ).toBeInTheDocument();
     expect(screen.getByText('Unknown sender')).toBeInTheDocument();
     expect(screen.getByRole('time')).toBeInTheDocument();
+  });
+
+  it('hides the assistant header when a finished reply has only hidden reasoning', () => {
+    const { container } = renderMessage({
+      messageId: EMPTY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+    });
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('shows the error when the assistant finished without a reply', () => {
+    renderMessage({
+      messageId: EMPTY_ASSISTANT_MESSAGE.id,
+      isAiChatInboxEnabled: true,
+      error: new Error('The agent stopped without replying.'),
+    });
+
+    expect(
+      screen.getByText('The agent stopped without replying.'),
+    ).toBeInTheDocument();
   });
 
   it('hides a reply Marcel chose not to send', () => {

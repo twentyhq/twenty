@@ -1,5 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 
+import { getFrontComponentDraftOriginOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -15,7 +16,7 @@ import { FrontComponentBuilderBaseTool } from 'src/engine/metadata-modules/ai/ai
   icon: 'IconLayoutGridAdd',
   isReadOnly: true,
   description:
-    'Read a draft source, sample data, checksum, revision status and reported browser error to revise a preview. Drafts expire after 24 hours. No reported error does not prove rendering succeeded.',
+    'Read a draft source, sample data, checksum, revision status and reported browser error to revise a preview. No reported error does not prove rendering succeeded.',
 })
 export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
   typeof frontComponentDraftIdSchema
@@ -36,6 +37,10 @@ export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
       workspaceId: context.workspaceId,
       userWorkspaceId: this.getUserWorkspaceIdOrThrow(context),
       draftId,
+      access: {
+        action: 'read',
+        origin: getFrontComponentDraftOriginOrThrow(context),
+      },
     });
 
     return {

@@ -21,7 +21,7 @@ ruleTester.run(RULE_NAME, rule, {
     },
     {
       code: DUMMY_CODE,
-      filename: front('modules/ai/types/AgentChatFileUIPart.ts'),
+      filename: front('modules/ai/types/InboxFileUIPart.ts'),
       options: PASCAL_CASE,
     },
     {

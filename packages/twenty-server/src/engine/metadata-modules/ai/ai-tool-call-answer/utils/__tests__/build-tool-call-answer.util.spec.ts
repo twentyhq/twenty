@@ -20,6 +20,7 @@ describe('buildToolCallAnswer', () => {
         output: OUTPUT,
         workspaceMemberId: WORKSPACE_MEMBER_ID,
         workspaceId: WORKSPACE_ID,
+        turnApplicationId: null,
         requestAuthContext: buildRequestAuthContext(WORKSPACE_MEMBER_ID),
       }),
     ).toEqual({
@@ -30,12 +31,50 @@ describe('buildToolCallAnswer', () => {
     });
   });
 
+  it('keeps the application of the turn when the member answers from their own session', () => {
+    expect(
+      buildToolCallAnswer({
+        output: OUTPUT,
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        workspaceId: WORKSPACE_ID,
+        turnApplicationId: 'application-2',
+        requestAuthContext: {
+          ...buildRequestAuthContext(WORKSPACE_MEMBER_ID),
+          application: undefined,
+        },
+      }),
+    ).toEqual({
+      output: OUTPUT,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
+      applicationId: 'application-2',
+      userSessionVariant: 'playground',
+    });
+  });
+
+  it('keeps the application of the turn outside a member request', () => {
+    expect(
+      buildToolCallAnswer({
+        output: OUTPUT,
+        workspaceMemberId: WORKSPACE_MEMBER_ID,
+        workspaceId: WORKSPACE_ID,
+        turnApplicationId: 'application-2',
+        requestAuthContext: undefined,
+      }),
+    ).toEqual({
+      output: OUTPUT,
+      workspaceMemberId: WORKSPACE_MEMBER_ID,
+      applicationId: 'application-2',
+      userSessionVariant: 'standard',
+    });
+  });
+
   it('records a standard session with no application outside a member request', () => {
     expect(
       buildToolCallAnswer({
         output: OUTPUT,
         workspaceMemberId: WORKSPACE_MEMBER_ID,
         workspaceId: WORKSPACE_ID,
+        turnApplicationId: null,
         requestAuthContext: undefined,
       }),
     ).toEqual({
@@ -52,6 +91,7 @@ describe('buildToolCallAnswer', () => {
         output: OUTPUT,
         workspaceMemberId: WORKSPACE_MEMBER_ID,
         workspaceId: WORKSPACE_ID,
+        turnApplicationId: null,
         requestAuthContext: buildRequestAuthContext('workspace-member-2'),
       }),
     ).toEqual({

@@ -8,7 +8,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { IsNull } from 'typeorm';
 
 import { mapUIMessagePartsToDBParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ui-message-parts-to-db-parts.util';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentHistoryTransactionService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-transaction.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
@@ -59,24 +59,24 @@ export class AgentConversationWriterService {
       threadId,
       work: async (scope) => {
         await scope.upsert({
-          name: 'agentMessage',
+          name: 'inboxMessage',
           values: {
             id,
             threadId,
             turnId,
             agentId,
-            role: AgentMessageRole.ASSISTANT,
+            role: InboxMessageRole.ASSISTANT,
             processedAt: new Date().toISOString(),
           },
           conflictPaths: ['id'],
         });
         await scope.delete({
-          name: 'agentMessagePart',
+          name: 'inboxMessagePart',
           where: { messageId: id },
         });
 
         if (dbParts.length > 0) {
-          await scope.insert({ name: 'agentMessagePart', values: dbParts });
+          await scope.insert({ name: 'inboxMessagePart', values: dbParts });
         }
       },
     });
@@ -157,7 +157,7 @@ export class AgentConversationWriterService {
         id: contextMessageId,
         threadId,
         turnId: insertedTurnId,
-        role: AgentMessageRole.SYSTEM,
+        role: InboxMessageRole.SYSTEM,
         agentId: null,
         senderWorkspaceMemberId: null,
         parts: [{ type: 'text', text: context }],
@@ -196,7 +196,7 @@ export class AgentConversationWriterService {
     id?: string;
     threadId: string;
     turnId: string;
-    role: AgentMessageRole;
+    role: InboxMessageRole;
     agentId: string | null;
     senderWorkspaceMemberId: string | null;
     senderApplicationId?: string | null;
@@ -208,7 +208,7 @@ export class AgentConversationWriterService {
     const messageId = id ?? randomUUID();
     const write = async (transactionScope: AgentHistoryTransactionScope) => {
       await transactionScope.insert({
-        name: 'agentMessage',
+        name: 'inboxMessage',
         values: {
           id: messageId,
           threadId,
@@ -227,7 +227,7 @@ export class AgentConversationWriterService {
 
       if (dbParts.length > 0) {
         await transactionScope.insert({
-          name: 'agentMessagePart',
+          name: 'inboxMessagePart',
           values: dbParts,
         });
       }
@@ -237,7 +237,7 @@ export class AgentConversationWriterService {
       }
 
       const claimedThreadCount = await transactionScope.update({
-        name: 'agentChatThread',
+        name: 'inboxThread',
         where: { id: threadId, pendingQuestionMessageId: IsNull() },
         values: { pendingQuestionMessageId: messageId },
       });

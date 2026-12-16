@@ -65,6 +65,11 @@ export class MicrosoftAPIsOauthRequestCodeGuard extends AuthGuard(
         workspaceId,
       });
 
+      await this.connectedAccountOAuthService.verifyBrowserIsSignedInAsUser({
+        request,
+        userId,
+      });
+
       new MicrosoftAPIsOauthRequestCodeStrategy(this.twentyConfigService);
       setRequestExtraParams(request, {
         transientToken: request.query.transientToken,

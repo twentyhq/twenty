@@ -85,9 +85,9 @@ const CALL_COMPLETED_BODY = JSON.stringify({
 });
 
 const RECORDING_DOWNLOAD_URL =
-  'https://storage.withallo.com/object/sign/recordings/cll_1.mp3?token=signed';
+  'https://xnqvjxlmomfcdnkluulj.supabase.co/storage/v1/object/sign/recordings/cll_1.mp3?token=signed';
 const FRESH_RECORDING_URL =
-  'https://storage.withallo.com/object/sign/recordings/cll_1.mp3?token=fresh';
+  'https://xnqvjxlmomfcdnkluulj.supabase.co/storage/v1/object/sign/recordings/cll_1.mp3?token=fresh';
 const UPLOAD_URL = 'https://files.twenty.test/upload/file-1';
 const RECORDING_ENDPOINT =
   'https://api.withallo.com/v2/api/conversations/items/cll_1/recording';
@@ -100,7 +100,7 @@ const buildCallCompletedBody = (data: Record<string, unknown> = {}) =>
   });
 
 const RECORDED_CALL_BODY = buildCallCompletedBody({
-  recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+  recording_url: 'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
   recording_download_url: RECORDING_DOWNLOAD_URL,
   summary: 'Marie asked about her invoice.',
   transcriptions: [
@@ -134,19 +134,24 @@ const buildSummaryUpdatedBody = ({
     },
   });
 
-const ANSWER_KEY =
-  'allo-call-answer:INBOUND:33612345678:33112345678:2026-12-09T09:00:00.000Z';
+const ANSWER_KEY = 'allo-call-answer:INBOUND:33612345678:33112345678';
 
-const CALL_ANSWERED_BODY = JSON.stringify({
-  topic: 'call.answered',
-  data: {
-    from_number: '+33612345678',
-    to_number: '+33112345678',
-    direction: 'INBOUND',
-    started_at: '2026-12-09T09:00:00.000Z',
-    answered_at: '2026-12-09T09:00:08.000Z',
-  },
-});
+const buildCallAnsweredBody = ({
+  startedAt = '2026-12-09T09:00:00.000Z',
+  answeredAt = '2026-12-09T09:00:08.000Z',
+}: { startedAt?: string; answeredAt?: string } = {}) =>
+  JSON.stringify({
+    topic: 'call.answered',
+    data: {
+      from_number: '+33612345678',
+      to_number: '+33112345678',
+      direction: 'INBOUND',
+      started_at: startedAt,
+      answered_at: answeredAt,
+    },
+  });
+
+const CALL_ANSWERED_BODY = buildCallAnsweredBody();
 
 const REGISTRATION: AlloWebhookRegistration = {
   webhookId: 'ep_1',
@@ -204,7 +209,7 @@ const answerFetch = async (
 ): Promise<Response> => {
   const url = String(input);
 
-  if (url.startsWith('https://storage.withallo.com/')) {
+  if (url.startsWith('https://xnqvjxlmomfcdnkluulj.supabase.co/')) {
     return new Response(new Uint8Array([1, 2, 3]), {
       headers: { 'content-length': '3' },
     });
@@ -540,6 +545,41 @@ describe('alloWebhookHandler', () => {
       expect(storedValues.has(ANSWER_KEY)).toBe(false);
     });
 
+    it('should set the answer time when call.answered starts about a second before call.completed', async () => {
+      await alloWebhookHandler(
+        buildDelivery({
+          rawBody: buildCallAnsweredBody({
+            startedAt: '2026-12-09T08:59:58.910Z',
+            answeredAt: '2026-12-09T09:00:06.000Z',
+          }),
+        }),
+      );
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:06.000Z' }),
+      ]);
+      expect(storedValues.has(ANSWER_KEY)).toBe(false);
+    });
+
+    it('should keep the answer of a later call between the same numbers for that call', async () => {
+      const laterAnswer = {
+        startedAt: '2026-12-09T09:03:00.000Z',
+        answeredAt: '2026-12-09T09:03:04.000Z',
+      };
+
+      await alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY }));
+      await alloWebhookHandler(
+        buildDelivery({ rawBody: buildCallAnsweredBody(laterAnswer) }),
+      );
+      await alloWebhookHandler(buildDelivery());
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ answeredAt: '2026-12-09T09:00:08.000Z' }),
+      ]);
+      expect(storedValues.get(ANSWER_KEY)).toEqual([laterAnswer]);
+    });
+
     it('should keep the answer time when Allo delivers the call again', async () => {
       await alloWebhookHandler(buildDelivery({ rawBody: CALL_ANSWERED_BODY }));
       await alloWebhookHandler(buildDelivery());
@@ -621,9 +661,44 @@ describe('alloWebhookHandler', () => {
       );
     });
 
+    it('should name the call, its recording and the caller in the transcript after the linked person', async () => {
+      twenty.fake.seed({
+        collection: 'people',
+        records: [
+          {
+            id: 'person-marie',
+            name: { firstName: 'Marie', lastName: 'Curie' },
+            phones: {
+              primaryPhoneCallingCode: '+33',
+              primaryPhoneNumber: '612345678',
+              additionalPhones: [],
+            },
+          },
+        ],
+      });
+
+      await deliverAndImportRecording(
+        buildDelivery({ rawBody: RECORDED_CALL_BODY }),
+      );
+
+      expect(twenty.fake.list('calls')).toEqual([
+        expect.objectContaining({ title: 'Call with Marie Curie' }),
+      ]);
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({ title: 'Call with Marie Curie' }),
+      ]);
+      expect(twenty.fake.list('callRecordings')[0]).toMatchObject({
+        transcript: [
+          { participant: { name: 'Marie Curie' } },
+          { participant: { name: 'Acme' } },
+        ],
+      });
+    });
+
     it('should ask Allo for a fresh link when the event carries none', async () => {
       const rawBody = buildCallCompletedBody({
-        recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+        recording_url:
+          'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
       });
 
       await deliverAndImportRecording(buildDelivery({ rawBody }));
@@ -647,7 +722,8 @@ describe('alloWebhookHandler', () => {
           : answerFetch(input),
       );
       const rawBody = buildCallCompletedBody({
-        recording_url: 'https://storage.withallo.com/recordings/cll_1.mp3',
+        recording_url:
+          'https://api.withallo.com/v1/assets/recordings/cll_1.mp3',
         concatenated_transcript: 'Hi',
         transcriptions: [{ source: 'EXTERNAL', time: null, text: 'Hi' }],
       });

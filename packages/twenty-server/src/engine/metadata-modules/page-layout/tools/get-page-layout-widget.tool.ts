@@ -11,7 +11,7 @@ import { PageLayoutToolService } from 'src/engine/metadata-modules/page-layout/t
 import { getPageLayoutWidgetInlineEditingSetting } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-inline-editing-setting.util';
 import { getPageLayoutWidgetLayoutAndView } from 'src/engine/metadata-modules/page-layout/tools/utils/get-page-layout-widget-layout-and-view.util';
 
-const getPageLayoutWidgetSchema = z.object({
+const getPageLayoutWidgetSchema = z.strictObject({
   id: z
     .uuid()
     .describe('Widget ID from list_record_page_layouts or get_dashboard.'),

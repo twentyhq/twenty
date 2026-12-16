@@ -71,5 +71,6 @@
       ]
     }
   ],
-  "defaultInstallScope": "personal"
+  "defaultInstallScope": "personal",
+  "supportsChannelFeatures": "tier1"
 }

@@ -1,5 +1,5 @@
-import { WorkspaceMigrationAgentChatChannelActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel/workspace-migration-agent-chat-channel-actions-builder.service';
-import { WorkspaceMigrationAgentChatChannelRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel-role/workspace-migration-agent-chat-channel-role-actions-builder.service';
+import { WorkspaceMigrationInboxChannelActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/inbox-channel/workspace-migration-inbox-channel-actions-builder.service';
+import { WorkspaceMigrationInboxChannelRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/inbox-channel-role/workspace-migration-inbox-channel-role-actions-builder.service';
 import { WorkspaceMigrationSettingsMenuItemActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/workspace-migration-settings-menu-item-actions-builder.service';
 import { WorkspaceMigrationWorkflowVersionActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/workflow-version/workspace-migration-workflow-version-actions-builder.service';
 import { WorkspaceMigrationWorkflowActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/workflow/workspace-migration-workflow-actions-builder.service';
@@ -183,8 +183,8 @@ export class WorkspaceMigrationBuildOrchestratorService {
     workspaceMigrationWorkflowActionsBuilderService: WorkspaceMigrationWorkflowActionsBuilderService,
     workspaceMigrationWorkflowVersionActionsBuilderService: WorkspaceMigrationWorkflowVersionActionsBuilderService,
     workspaceMigrationSettingsMenuItemActionsBuilderService: WorkspaceMigrationSettingsMenuItemActionsBuilderService,
-    workspaceMigrationAgentChatChannelActionsBuilderService: WorkspaceMigrationAgentChatChannelActionsBuilderService,
-    workspaceMigrationAgentChatChannelRoleActionsBuilderService: WorkspaceMigrationAgentChatChannelRoleActionsBuilderService,
+    workspaceMigrationInboxChannelActionsBuilderService: WorkspaceMigrationInboxChannelActionsBuilderService,
+    workspaceMigrationInboxChannelRoleActionsBuilderService: WorkspaceMigrationInboxChannelRoleActionsBuilderService,
   ) {
     // Execution order: builders mutate optimisticAllFlatEntityMaps that downstream builders read, so do not reorder
     this.entityActionsBuilderTasksInExecutionOrder = [
@@ -367,11 +367,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.agentChatChannel,
-        workspaceMigrationAgentChatChannelActionsBuilderService,
+        workspaceMigrationInboxChannelActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.agentChatChannelRole,
-        workspaceMigrationAgentChatChannelRoleActionsBuilderService,
+        workspaceMigrationInboxChannelRoleActionsBuilderService,
       ),
     ];
   }

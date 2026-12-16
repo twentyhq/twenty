@@ -8,7 +8,6 @@ import { AgentHistoryStorageException } from 'src/engine/metadata-modules/ai/ai-
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { type FindOptionsWhere } from 'typeorm';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
-import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -50,7 +49,7 @@ export class AgentHistoryRepository<TRecord extends { id: string }> {
       () =>
         work(
           this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<TRecord>(
-            INBOX_OBJECT_NAMES_BY_LEGACY_NAME[this.name],
+            this.name,
             {
               shouldSkipEventEmission: true,
             },
@@ -97,13 +96,13 @@ export class AgentHistoryRepository<TRecord extends { id: string }> {
   ): Promise<TRecord> {
     const record = await this.findOne(workspaceId, options);
     if (!isDefined(record)) {
-      if (this.name === 'agentChatThread') {
+      if (this.name === 'inboxThread') {
         throw new AiException(
           'Chat thread not found',
           AiExceptionCode.THREAD_NOT_FOUND,
         );
       }
-      if (this.name === 'agentMessage') {
+      if (this.name === 'inboxMessage') {
         throw new AiException(
           'Chat message not found',
           AiExceptionCode.MESSAGE_NOT_FOUND,

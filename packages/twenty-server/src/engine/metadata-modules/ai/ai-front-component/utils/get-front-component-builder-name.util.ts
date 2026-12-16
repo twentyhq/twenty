@@ -10,7 +10,9 @@ import {
   LAMBDA_EPHEMERAL_STORAGE_MB,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { type LambdaVpcConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
+import { getLambdaVpcNameContents } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-name-contents.util';
 import { type FrontComponentBuilderRequest } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-builder-request.type';
 import { getFrontComponentBuilderFiles } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-builder-files.util';
 
@@ -18,10 +20,12 @@ export const getFrontComponentBuilderName = async ({
   workspaceId,
   namespace,
   action,
+  vpcConfig,
 }: {
   workspaceId: string;
   namespace?: string;
   action: FrontComponentBuilderRequest['action'];
+  vpcConfig?: LambdaVpcConfig;
 }) => {
   const isDependenciesBuild = action === 'buildDependencies';
   const builderFiles = await getFrontComponentBuilderFiles();
@@ -54,6 +58,7 @@ export const getFrontComponentBuilderName = async ({
           : BUILDER_LAMBDA_TIMEOUT_SECONDS,
       ),
       String(LAMBDA_EPHEMERAL_STORAGE_MB),
+      ...getLambdaVpcNameContents(vpcConfig),
     ],
   });
 };

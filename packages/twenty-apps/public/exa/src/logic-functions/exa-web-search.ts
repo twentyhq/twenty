@@ -3,8 +3,13 @@ import { chargeCredits } from 'twenty-sdk/billing';
 import { defineLogicFunction } from 'twenty-sdk/define';
 
 import { DEFAULT_NUM_RESULTS } from './constants/default-num-results.constant';
+import { EXA_CATEGORIES } from './constants/exa-categories.constant';
+import { MAX_NUM_RESULTS } from './constants/max-num-results.constant';
 import { exaWebSearchInputSchema } from './schemas/exa-web-search-input.schema';
-import { type ExaWebSearchInput } from './types/exa-web-search-input.type';
+import {
+  EXA_ALL_CATEGORIES,
+  type ExaWebSearchHandlerInput,
+} from './types/exa-web-search-input.type';
 
 // Number of sentences surfaced per result — keeps the snippet compact
 // enough for an LLM to read many results without blowing the context.
@@ -43,7 +48,7 @@ const computeMicroCredits = (numResults: number): number => {
 };
 
 const handler = async (
-  parameters: ExaWebSearchInput,
+  parameters: ExaWebSearchHandlerInput,
 ): Promise<HandlerResult> => {
   const apiKey = process.env.EXA_API_KEY;
 
@@ -57,8 +62,27 @@ const handler = async (
   }
 
   const query = parameters.query;
-  const numResults = parameters.numResults ?? DEFAULT_NUM_RESULTS;
-  const category = parameters.category;
+  const numResults =
+    parameters.numResults === undefined || parameters.numResults === ''
+      ? DEFAULT_NUM_RESULTS
+      : Number(parameters.numResults);
+
+  if (
+    !Number.isInteger(numResults) ||
+    numResults < 1 ||
+    numResults > MAX_NUM_RESULTS
+  ) {
+    return {
+      success: false,
+      message: 'Invalid number of results',
+      error: `numResults must be an integer between 1 and ${MAX_NUM_RESULTS}.`,
+    };
+  }
+
+  const category =
+    parameters.category === EXA_ALL_CATEGORIES
+      ? undefined
+      : parameters.category || undefined;
 
   try {
     const exa = new Exa(apiKey);
@@ -113,6 +137,50 @@ export default defineLogicFunction({
   timeoutSeconds: 30,
   toolTriggerSettings: {
     inputSchema: exaWebSearchInputSchema,
+  },
+  workflowActionTriggerSettings: {
+    label: 'Exa Web Search',
+    icon: 'IconWorldSearch',
+    inputSchema: [
+      {
+        type: 'object',
+        properties: {
+          query: { type: 'string', label: 'Query' },
+          category: {
+            type: 'string',
+            label: 'Category',
+            // First entry is the step's default.
+            enum: [EXA_ALL_CATEGORIES, ...EXA_CATEGORIES],
+          },
+          numResults: {
+            type: 'number',
+            label: `Number of results (default ${DEFAULT_NUM_RESULTS}, max ${MAX_NUM_RESULTS})`,
+          },
+        },
+      },
+    ],
+    outputSchema: [
+      {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean', label: 'Success' },
+          message: { type: 'string', label: 'Message' },
+          result: {
+            type: 'array',
+            label: 'Results',
+            items: {
+              type: 'object',
+              properties: {
+                title: { type: 'string', label: 'Title' },
+                url: { type: 'string', label: 'URL' },
+                snippet: { type: 'string', label: 'Snippet' },
+              },
+            },
+          },
+          error: { type: 'string', label: 'Error' },
+        },
+      },
+    ],
   },
   handler,
 });

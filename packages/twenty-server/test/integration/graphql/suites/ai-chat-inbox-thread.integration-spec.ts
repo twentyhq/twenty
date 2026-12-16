@@ -9,7 +9,7 @@ import {
 } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
+import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { type GraphQLResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
@@ -21,13 +21,13 @@ import {
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -46,6 +46,10 @@ const DETACH_RECORD = parse(
 
 const ARCHIVE_INBOX_THREAD = parse(
   'mutation ArchiveInboxThread($input: ArchiveInboxThreadInput!) { archiveInboxThread(input: $input) }',
+);
+
+const ASSIGN_THREAD = parse(
+  'mutation AssignThread($threadId: UUID!, $assigneeWorkspaceMemberId: UUID) { assignAgentChatThread(threadId: $threadId, assigneeWorkspaceMemberId: $assigneeWorkspaceMemberId) }',
 );
 
 const SEND_INBOX_MESSAGE = parse(
@@ -116,13 +120,54 @@ describe('Inbox thread mutations for members and applications', () => {
       token,
     );
 
-  const readJaneInboxState = async (
+  const assignThread = ({
+    threadId,
+    assigneeWorkspaceMemberId,
+    token = applicationToken,
+  }: {
+    threadId: string;
+    assigneeWorkspaceMemberId?: string | null;
+    token?: string;
+  }) =>
+    makeMetadataApiRequest(
+      {
+        query: ASSIGN_THREAD,
+        variables: { threadId, assigneeWorkspaceMemberId },
+      },
+      token,
+    );
+
+  const readAssignment = async (
     threadId: string,
-  ): Promise<{ archivedAt: Date | null; isSubscribed: boolean }[]> =>
+  ): Promise<{
+    assigneeId: string | null;
+    writerWorkspaceMemberIds: string[] | null;
+  }> =>
+    (
+      await global.testDataSource.query(
+        `SELECT "assigneeId", "writerWorkspaceMemberIds" FROM ${SCHEMA}."inboxThread"
+         WHERE id = $1`,
+        [threadId],
+      )
+    )[0];
+
+  const readInboxState = ({
+    threadId,
+    workspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+  }: {
+    threadId: string;
+    workspaceMemberId?: string;
+  }): Promise<
+    {
+      archivedAt: Date | null;
+      isSubscribed: boolean;
+      lastReadAt: Date | null;
+    }[]
+  > =>
     global.testDataSource.query(
-      `SELECT "archivedAt", "isSubscribed" FROM ${SCHEMA}."inboxThreadParticipant"
+      `SELECT "archivedAt", "isSubscribed", "lastReadAt" FROM ${SCHEMA}."inboxThreadParticipant"
        WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
-      [threadId, WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      [threadId, workspaceMemberId],
     );
 
   const readCompanyLinks = (
@@ -153,7 +198,7 @@ describe('Inbox thread mutations for members and applications', () => {
       share: {
         objectMetadataId:
           flatObjectMetadataMaps.byUniversalIdentifier[
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier
+            STANDARD_OBJECTS.inboxThread.universalIdentifier
           ]!.id,
         recordId: threadId,
         principalId: applicationRoleId,
@@ -167,8 +212,8 @@ describe('Inbox thread mutations for members and applications', () => {
   const createMemberThread = async (): Promise<string> => {
     const threadId = randomUUID();
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).createThread({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -225,7 +270,7 @@ describe('Inbox thread mutations for members and applications', () => {
       name: 'Inbox Thread Application',
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
       canReadAndUpdateAllObjectRecords: true,
-      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
+      objectPermissions: INBOX_OBJECT_PERMISSIONS,
     });
     jest.useRealTimers();
 
@@ -246,7 +291,7 @@ describe('Inbox thread mutations for members and applications', () => {
 
   afterAll(async () => {
     for (const threadId of threadIds) {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await makeGraphqlApiRequest(
@@ -402,8 +447,11 @@ describe('Inbox thread mutations for members and applications', () => {
     expect((await archiveThread({ threadId })).body).toEqual({
       data: { archiveInboxThread: true },
     });
-    expect(await readJaneInboxState(threadId)).toEqual([
-      { archivedAt: expect.anything(), isSubscribed: true },
+    expect(await readInboxState({ threadId })).toEqual([
+      expect.objectContaining({
+        archivedAt: expect.anything(),
+        isSubscribed: true,
+      }),
     ]);
   });
 
@@ -419,8 +467,8 @@ describe('Inbox thread mutations for members and applications', () => {
     expect((await archiveThread({ threadId })).body).toEqual({
       data: { archiveInboxThread: true },
     });
-    expect(await readJaneInboxState(threadId)).toEqual([
-      { archivedAt: null, isSubscribed: false },
+    expect(await readInboxState({ threadId })).toEqual([
+      expect.objectContaining({ archivedAt: null, isSubscribed: false }),
     ]);
   });
 
@@ -437,7 +485,7 @@ describe('Inbox thread mutations for members and applications', () => {
       }),
       AiExceptionCode.THREAD_NOT_FOUND,
     );
-    expect(await readJaneInboxState(threadId)).toEqual([
+    expect(await readInboxState({ threadId })).toEqual([
       expect.objectContaining({ archivedAt: null }),
     ]);
   });
@@ -453,7 +501,7 @@ describe('Inbox thread mutations for members and applications', () => {
     expect(response.body.errors?.[0]?.extensions).toMatchObject({
       subCode: AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL,
     });
-    expect(await readJaneInboxState(threadId)).toEqual([
+    expect(await readInboxState({ threadId })).toEqual([
       expect.objectContaining({ archivedAt: null }),
     ]);
   });
@@ -467,8 +515,202 @@ describe('Inbox thread mutations for members and applications', () => {
     });
 
     expect(response.body.errors?.[0]).toBeDefined();
-    expect(await readJaneInboxState(threadId)).toEqual([
+    expect(await readInboxState({ threadId })).toEqual([
       expect.objectContaining({ archivedAt: null }),
     ]);
+  });
+
+  describe('assigning a conversation', () => {
+    const { JONY, SCOTT, TIM } = WORKSPACE_MEMBER_DATA_SEED_IDS;
+    const UNREAD_AND_FOLLOWED = [
+      { isSubscribed: true, archivedAt: null, lastReadAt: null },
+    ];
+
+    it('assigns, reassigns and unassigns a conversation the application wrote, with no member behind it', async () => {
+      const threadId = await createApplicationThread();
+
+      expect(
+        (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM })).body,
+      ).toEqual({ data: { assignAgentChatThread: true } });
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: TIM,
+        writerWorkspaceMemberIds: [TIM],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual(UNREAD_AND_FOLLOWED);
+
+      await assignThread({ threadId, assigneeWorkspaceMemberId: JONY });
+
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: JONY,
+        writerWorkspaceMemberIds: [TIM, JONY],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: JONY }),
+      ).toEqual(UNREAD_AND_FOLLOWED);
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual([expect.objectContaining({ isSubscribed: true })]);
+
+      expect(
+        (await assignThread({ threadId, assigneeWorkspaceMemberId: null }))
+          .body,
+      ).toEqual({ data: { assignAgentChatThread: true } });
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: null,
+        writerWorkspaceMemberIds: [TIM, JONY],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: JONY }),
+      ).toEqual([expect.objectContaining({ isSubscribed: true })]);
+    });
+
+    it('changes nothing when the conversation is already assigned to that member', async () => {
+      const threadId = await createApplicationThread();
+
+      await assignThread({ threadId, assigneeWorkspaceMemberId: TIM });
+      await archiveThread({ threadId, workspaceMemberIds: [TIM] });
+
+      const inboxStateBefore = await readInboxState({
+        threadId,
+        workspaceMemberId: TIM,
+      });
+
+      expect(inboxStateBefore).toEqual([
+        expect.objectContaining({ archivedAt: expect.anything() }),
+      ]);
+      expect(
+        (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM })).body,
+      ).toEqual({ data: { assignAgentChatThread: true } });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual(inboxStateBefore);
+    });
+
+    it('acts as the member when an application token carries one', async () => {
+      const threadId = await createMemberThread();
+      const memberApplicationToken = (
+        await generateAppleAdminApplicationTokenPair({
+          applicationId: application.id,
+        })
+      ).applicationAccessToken.token;
+
+      expect(
+        (
+          await assignThread({
+            threadId,
+            assigneeWorkspaceMemberId: TIM,
+            token: memberApplicationToken,
+          })
+        ).body,
+      ).toEqual({ data: { assignAgentChatThread: true } });
+      expect(await readAssignment(threadId)).toMatchObject({
+        assigneeId: TIM,
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual(UNREAD_AND_FOLLOWED);
+    });
+
+    it('refuses a conversation the application neither wrote in nor was granted, and assigns one it wrote in', async () => {
+      const restrictedApplication = await setupApplicationWithResources({
+        name: 'Restricted Inbox Assign Application',
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+      });
+      jest.useRealTimers();
+
+      try {
+        const token = (
+          await generateApplicationTokenPair({
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            applicationId: restrictedApplication.id,
+          })
+        ).applicationAccessToken.token;
+        const memberThreadId = await createMemberThread();
+        const assignmentBefore = await readAssignment(memberThreadId);
+
+        expectNotFound(
+          await assignThread({
+            threadId: memberThreadId,
+            assigneeWorkspaceMemberId: TIM,
+            token,
+          }),
+          AiExceptionCode.THREAD_NOT_FOUND,
+        );
+        expectNotFound(
+          await assignThread({
+            threadId: randomUUID(),
+            assigneeWorkspaceMemberId: TIM,
+            token,
+          }),
+          AiExceptionCode.THREAD_NOT_FOUND,
+        );
+        expect(await readAssignment(memberThreadId)).toEqual(assignmentBefore);
+        expect(
+          await readInboxState({
+            threadId: memberThreadId,
+            workspaceMemberId: TIM,
+          }),
+        ).toEqual([]);
+
+        const applicationThreadId = await createApplicationThread(token);
+
+        expect(
+          (
+            await assignThread({
+              threadId: applicationThreadId,
+              assigneeWorkspaceMemberId: TIM,
+              token,
+            })
+          ).body,
+        ).toEqual({ data: { assignAgentChatThread: true } });
+        expect(await readAssignment(applicationThreadId)).toMatchObject({
+          assigneeId: TIM,
+        });
+      } finally {
+        await cleanupApplicationAndAppRegistration({
+          applicationUniversalIdentifier:
+            restrictedApplication.universalIdentifier,
+        });
+      }
+    });
+
+    it('refuses a call that leaves the assignee out, and keeps the assignee', async () => {
+      const threadId = await createApplicationThread();
+
+      await assignThread({ threadId, assigneeWorkspaceMemberId: TIM });
+
+      const response = await assignThread({ threadId });
+
+      expect(response.body.errors?.[0]?.extensions).toMatchObject({
+        subCode: AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE,
+      });
+      expect(await readAssignment(threadId)).toMatchObject({
+        assigneeId: TIM,
+      });
+    });
+
+    it('refuses an assignee who cannot reply, and changes nothing', async () => {
+      const threadId = await createApplicationThread();
+
+      await assignThread({ threadId, assigneeWorkspaceMemberId: TIM });
+
+      const response = await assignThread({
+        threadId,
+        assigneeWorkspaceMemberId: SCOTT,
+      });
+
+      expect(response.body.errors?.[0]?.extensions).toMatchObject({
+        subCode: AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_REPLY,
+      });
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: TIM,
+        writerWorkspaceMemberIds: [TIM],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: SCOTT }),
+      ).toEqual([]);
+    });
   });
 });

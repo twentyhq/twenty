@@ -8,13 +8,13 @@ import { type CoreRecordReferenceField } from '@/object-record/record-field/ui/t
 export const INBOX_THREAD_CORE_RECORD_REFERENCE_FIELDS: CoreRecordReferenceField[] =
   [
     {
-      objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+      objectNameSingular: StandardObjectNameSingular.InboxThread,
       fieldName: 'channelId',
       coreRecordIdFieldName: 'channelId',
       CoreRecordDisplay: InboxThreadChannelChip,
     },
     {
-      objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+      objectNameSingular: StandardObjectNameSingular.InboxThread,
       fieldName: 'lastMessageSenderWorkspaceMemberId',
       coreRecordIdFieldName: 'lastMessageSenderWorkspaceMemberId',
       CoreRecordDisplay: InboxThreadSenderChip,

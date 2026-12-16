@@ -9,6 +9,11 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 
 const UNKNOWN_UNIVERSAL_IDENTIFIER = '6f3c1f0e-7f0b-4f0e-9a55-0d8f6f1b7c21';
 
+const publishComponentArguments = {
+  draftId: '20202020-0000-4000-8000-000000000001',
+  checksum: 'a'.repeat(64),
+};
+
 type ApplicationChangeTestContext = {
   toolName: string;
   toolArguments: Record<string, unknown>;
@@ -16,6 +21,13 @@ type ApplicationChangeTestContext = {
 
 const applicationChangeTestCases: EachTestingContext<ApplicationChangeTestContext>[] =
   [
+    {
+      title: 'publish_front_component',
+      context: {
+        toolName: 'publish_front_component',
+        toolArguments: publishComponentArguments,
+      },
+    },
     {
       title: 'install_application',
       context: {
@@ -62,6 +74,19 @@ describe('MCP application change tools refusals (integration)', () => {
       });
     },
   );
+
+  it('checks the draft without requiring a Twenty chat proposal for an MCP client', async () => {
+    const output = await executeToolThroughMcp({
+      toolName: 'publish_front_component',
+      toolArguments: publishComponentArguments,
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(output).toMatchObject({
+      success: false,
+      error: 'Component draft not found or expired.',
+    });
+  });
 
   it('should refuse to install an app Twenty has not reviewed', async () => {
     const output = await executeToolThroughMcp({

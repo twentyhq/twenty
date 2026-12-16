@@ -1,7 +1,7 @@
 import { PROTECTED_CHAT_REFERENCE_MARKER } from '@/ai-chat/message-content/constants/ProtectedChatReferenceMarker';
 import { protectChatReferencesForMarkdown } from '@/ai-chat/message-content/utils/protectChatReferencesForMarkdown';
 import {
-  AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+  INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
   formatRecordReference,
 } from 'twenty-shared/ai';
 
@@ -32,8 +32,8 @@ describe('protectChatReferencesForMarkdown', () => {
   it('protects raw assistant and record labels together without decoding percent sequences', () => {
     const displayName = 'Scout Bot: [team] %20 *bold*';
     const assistantReference = formatRecordReference({
-      objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-      recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+      objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+      recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
       displayName,
     });
     const protectedText = protectChatReferencesForMarkdown(

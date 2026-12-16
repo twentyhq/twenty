@@ -10,10 +10,12 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-advisory-lock.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
+import { NAVIGATION_MENU_ITEM_GRAPHQL_TYPE } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-graphql-type.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
   setUpChatChannelTests,
@@ -130,9 +132,7 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
           query: MOVE_THREAD,
           variables: { threadId, channelId },
         }),
-        getAppProviderByClassName<AgentChatThreadService>(
-          'AgentChatThreadService',
-        )
+        getAppProviderByClassName<InboxThreadService>('InboxThreadService')
           .createThreadIfMissing({
             workspaceId: SEED_APPLE_WORKSPACE_ID,
             workspaceMemberId: JANE,
@@ -386,11 +386,11 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     }
   });
 
-  it('pins a channel to the sidebar until the channel is deleted', async () => {
+  it('keeps the existing pin type for both channel names and removes shared and personal pins on deletion', async () => {
     const channelId = await createChannel();
 
     const { errors: missingChannelErrors } = await createNavigationMenuItem({
-      input: { type: NavigationMenuItemType.AGENT_CHAT_CHANNEL },
+      input: { type: NAVIGATION_MENU_ITEM_GRAPHQL_TYPE.INBOX_CHANNEL },
       expectToFail: true,
     });
 
@@ -401,11 +401,40 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
         type: NavigationMenuItemType.AGENT_CHAT_CHANNEL,
         agentChatChannelId: channelId,
       },
-      gqlFields: 'id agentChatChannelId',
+      gqlFields: 'id type inboxChannelId',
     });
     const navigationMenuItemId = data.createNavigationMenuItem.id;
 
-    expect(data.createNavigationMenuItem.agentChatChannelId).toBe(channelId);
+    expect(data.createNavigationMenuItem).toMatchObject({
+      inboxChannelId: channelId,
+      type: NavigationMenuItemType.AGENT_CHAT_CHANNEL,
+    });
+
+    const { data: personalPin } = await createNavigationMenuItem({
+      input: {
+        type: NAVIGATION_MENU_ITEM_GRAPHQL_TYPE.INBOX_CHANNEL,
+        inboxChannelId: channelId,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      },
+      gqlFields: 'id type agentChatChannelId',
+    });
+
+    expect(personalPin.createNavigationMenuItem).toMatchObject({
+      agentChatChannelId: channelId,
+      type: NavigationMenuItemType.AGENT_CHAT_CHANNEL,
+    });
+
+    const { data: memberItems } = await findNavigationMenuItems({
+      input: undefined,
+      gqlFields: 'id',
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+    const memberItemIds = memberItems.navigationMenuItems.map(({ id }) => id);
+
+    expect(memberItemIds).toContain(navigationMenuItemId);
+    expect(memberItemIds).not.toContain(
+      personalPin.createNavigationMenuItem.id,
+    );
 
     assertGraphQLSuccessfulResponse(
       await makeMetadataApiRequest({
@@ -419,9 +448,12 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
       gqlFields: 'id',
     });
 
-    expect(
-      afterDeleteData.navigationMenuItems.map(({ id }) => id),
-    ).not.toContain(navigationMenuItemId);
+    const remainingIds = afterDeleteData.navigationMenuItems.map(
+      ({ id }) => id,
+    );
+
+    expect(remainingIds).not.toContain(navigationMenuItemId);
+    expect(remainingIds).not.toContain(personalPin.createNavigationMenuItem.id);
   });
 
   it('counts open chats for each channel the member reaches, and their own only once they follow', async () => {

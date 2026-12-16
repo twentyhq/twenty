@@ -20,7 +20,7 @@ const STANDARD_VIEW_FIELDS_BY_VIEW_UNIVERSAL_IDENTIFIER = new Map<
   string,
   Partial<Record<string, { universalIdentifier: string }>>
 >(
-  Object.values(STANDARD_OBJECTS.agentChatThread.views).map(
+  Object.values(STANDARD_OBJECTS.inboxThread.views).map(
     ({ universalIdentifier, viewFields }) => [universalIdentifier, viewFields],
   ),
 );
@@ -50,7 +50,7 @@ const buildViewFieldsToCreate = ({
   return INBOX_LIST_VIEW_FIELD_DEFINITIONS.flatMap(
     ({ fieldName, isVisible }, index) => {
       const fieldMetadataUniversalIdentifier =
-        STANDARD_OBJECTS.agentChatThread.fields[fieldName].universalIdentifier;
+        STANDARD_OBJECTS.inboxThread.fields[fieldName].universalIdentifier;
 
       const isFieldAlreadyInView = existingFlatViewFields.some(
         (existingFlatViewField) =>

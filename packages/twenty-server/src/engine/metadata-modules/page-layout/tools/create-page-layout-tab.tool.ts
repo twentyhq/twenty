@@ -11,7 +11,7 @@ import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
 
-const createPageLayoutTabSchema = z.object({
+const createPageLayoutTabSchema = z.strictObject({
   pageLayoutId: z
     .string()
     .uuid()

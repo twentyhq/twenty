@@ -12,16 +12,16 @@ type AgentChatThreadTargetSchemaMaps = Pick<
 >;
 
 const OBJECT_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier;
+  STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier;
 
 // Every relation of the target has its other leg on another object: the thread,
 // and each standard object a target leg points at. Selecting additions by owning
 // object alone would provision half relations and fail validation.
 const EXTERNAL_FIELD_UNIVERSAL_IDENTIFIERS = new Set([
-  STANDARD_OBJECT_FIELDS.agentChatThread.recordTargets.universalIdentifier,
-  STANDARD_OBJECT_FIELDS.person.agentChatThreadTargets.universalIdentifier,
-  STANDARD_OBJECT_FIELDS.company.agentChatThreadTargets.universalIdentifier,
-  STANDARD_OBJECT_FIELDS.opportunity.agentChatThreadTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.inboxThread.recordTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.person.inboxThreadTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.company.inboxThreadTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.opportunity.inboxThreadTargets.universalIdentifier,
 ]);
 
 export const getAgentChatThreadTargetSchemaAdditions = ({

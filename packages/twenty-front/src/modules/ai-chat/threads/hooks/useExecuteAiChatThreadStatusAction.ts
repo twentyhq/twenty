@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { useMarkAiChatThreadAsDoneInChannel } from '@/ai-chat/threads/hooks/useMarkAiChatThreadAsDoneInChannel';
-import { useReopenAiChatThreadInChannel } from '@/ai-chat/threads/hooks/useReopenAiChatThreadInChannel';
+import { useUpdateAiChatThreadChannelCopy } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadChannelCopy';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
 import { DEFAULT_MUTATION_BATCH_SIZE } from '@/object-record/constants/DefaultMutationBatchSize';
 import { useOpenAssignAiChatInSidePanel } from '@/side-panel/hooks/useOpenAssignAiChatInSidePanel';
@@ -13,9 +12,7 @@ import { arrayToChunks } from '~/utils/array/arrayToChunks';
 export const useExecuteAiChatThreadStatusAction = () => {
   const [isPending, setIsPending] = useState(false);
   const { updateAiChatThreadInboxState } = useUpdateAiChatThreadInboxState();
-  const { markAiChatThreadAsDoneInChannel } =
-    useMarkAiChatThreadAsDoneInChannel();
-  const { reopenAiChatThreadInChannel } = useReopenAiChatThreadInChannel();
+  const { updateAiChatThreadChannelCopy } = useUpdateAiChatThreadChannelCopy();
   const { openSnoozeAiChatInSidePanel } = useOpenSnoozeAiChatInSidePanel();
   const { openAssignAiChatInSidePanel } = useOpenAssignAiChatInSidePanel();
 
@@ -28,14 +25,12 @@ export const useExecuteAiChatThreadStatusAction = () => {
     action: AgentChatInboxAction;
     isInChannel: boolean;
   }) => {
-    if (isInChannel && action === AgentChatInboxAction.ARCHIVE) {
-      await Promise.all(threadIds.map(markAiChatThreadAsDoneInChannel));
-
-      return;
-    }
-
-    if (isInChannel && action === AgentChatInboxAction.MOVE_TO_INBOX) {
-      await Promise.all(threadIds.map(reopenAiChatThreadInChannel));
+    if (
+      isInChannel &&
+      (action === AgentChatInboxAction.ARCHIVE ||
+        action === AgentChatInboxAction.MOVE_TO_INBOX)
+    ) {
+      await updateAiChatThreadChannelCopy({ threadIds, change: { action } });
 
       return;
     }

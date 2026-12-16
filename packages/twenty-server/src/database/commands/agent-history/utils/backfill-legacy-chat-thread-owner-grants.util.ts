@@ -29,7 +29,7 @@ export const backfillLegacyChatThreadOwnerGrants = async ({
     ON CONFLICT DO NOTHING RETURNING id`,
     [
       workspaceId,
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.universalIdentifier,
       recordIds ?? null,
     ],
   );

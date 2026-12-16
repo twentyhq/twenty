@@ -15,7 +15,7 @@ import { useIsCurrentAiChatThreadReadOnly } from '@/ai-chat/threads/hooks/useIsC
 import { aiChatThreadFetchedMessagesFamilyState } from '@/ai-chat/states/server/aiChatThreadFetchedMessagesFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { getAgentChatPreviewPlainText } from 'twenty-shared/ai';
+import { getInboxPreviewPlainText } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const AiChatQueuedMessages = () => {
@@ -60,7 +60,7 @@ export const AiChatQueuedMessages = () => {
     });
     const queuedMessage = {
       id: message.id,
-      text: getAgentChatPreviewPlainText({
+      text: getInboxPreviewPlainText({
         markdown: getAiChatMessageText(message),
         assistantDisplayName,
       }),

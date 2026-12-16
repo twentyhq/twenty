@@ -8,7 +8,7 @@ import { WHATSAPP_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER } from 'src/constants/
 export default defineEvent({
   universalIdentifier: WHATSAPP_MESSAGE_READ_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'messageRead',
-  label: 'WhatsApp Message Read',
+  label: 'On message read',
   description:
     'Someone read a message a connected WhatsApp account sent, in a conversation imported into Twenty.',
   icon: 'IconBrandWhatsapp',

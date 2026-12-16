@@ -4,8 +4,8 @@ import { PendingWakeUpModule } from 'src/engine/core-modules/pending-wake-up/pen
 import { ToolProviderModule } from 'src/engine/core-modules/tool-provider/tool-provider.module';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { AiAgentExecutionModule } from 'src/engine/metadata-modules/ai/ai-agent-execution/ai-agent-execution.module';
-import { AgentChatThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-thread-lifecycle.module';
-import { AgentChatStreamStateModule } from 'src/engine/metadata-modules/ai/ai-chat/agent-chat-stream-state.module';
+import { InboxThreadLifecycleModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-thread-lifecycle.module';
+import { InboxStreamStateModule } from 'src/engine/metadata-modules/ai/ai-chat/inbox-stream-state.module';
 import { AiChatModule } from 'src/engine/metadata-modules/ai/ai-chat/ai-chat.module';
 import { AgentHistoryModule } from 'src/engine/metadata-modules/ai/ai-history/ai-history.module';
 import { ToolCallAnswerResolver } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/resolvers/tool-call-answer.resolver';
@@ -20,8 +20,8 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
     AgentHistoryModule,
     AiAgentExecutionModule,
     AiChatModule,
-    AgentChatStreamStateModule,
-    AgentChatThreadLifecycleModule,
+    InboxStreamStateModule,
+    InboxThreadLifecycleModule,
     PendingWakeUpModule,
     PermissionsModule,
     ToolProviderModule,

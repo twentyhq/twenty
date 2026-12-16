@@ -7,9 +7,9 @@ import { act, renderHook } from '@testing-library/react';
 import { createContext, type ReactNode, useContext, useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import {
-  AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-  AGENT_CHAT_ASSISTANT_NAME,
-  AgentChatThreadConversationType,
+  INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+  INBOX_ASSISTANT_NAME,
+  InboxThreadConversationType,
   type ExtendedUIMessage,
 } from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -256,8 +256,8 @@ const renderAiChat = ({
       if (isDirectMessage) {
         store.set(recordStoreFamilyState.atomFamily(DIRECT_MESSAGE_THREAD_ID), {
           id: DIRECT_MESSAGE_THREAD_ID,
-          __typename: 'AgentChatThread',
-          conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+          __typename: 'InboxThread',
+          conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
         });
       }
       store.set(currentWorkspaceState.atom, {
@@ -540,10 +540,9 @@ describe('useSendAiChatMessage', () => {
       persistedDrafts: {
         [DIRECT_MESSAGE_THREAD_ID]:
           serializeMentionTagAsAdvancedTextEditorDocument({
-            recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-            objectNameSingular:
-              AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-            label: AGENT_CHAT_ASSISTANT_NAME,
+            recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+            objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+            label: INBOX_ASSISTANT_NAME,
             shouldAddAsParticipant: false,
           }),
       },
@@ -886,8 +885,8 @@ describe('useSendAiChatMessage', () => {
     const result = renderAiChat({
       persistedDrafts: {
         [THREAD_ID]: serializeMentionTagAsAdvancedTextEditorDocument({
-          objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-          recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+          recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
           label: 'Marcel',
         }),
       },

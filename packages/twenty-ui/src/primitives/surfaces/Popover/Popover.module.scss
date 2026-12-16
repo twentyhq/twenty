@@ -20,6 +20,11 @@
   overflow: visible;
   transition: opacity duration(fast) ease-out;
 
+  @supports (-webkit-backdrop-filter: blur(0)) and (corner-shape: squircle) {
+    corner-shape: round;
+    border-radius: var(--t-border-radius-md-round);
+  }
+
   &[data-starting-style],
   &[data-ending-style] {
     opacity: 0;

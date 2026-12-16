@@ -16,7 +16,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const UNREAD_MESSAGE_COUNT_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.unreadMessageCount
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.unreadMessageCount
     .universalIdentifier;
 
 @RegisteredWorkspaceCommand('2.73.0', 1796917335000)
@@ -47,7 +47,7 @@ export class AddChatUnreadMessageCountCommand extends ProvisionedWorkspaceComman
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+          STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
         ],
       )
     ) {

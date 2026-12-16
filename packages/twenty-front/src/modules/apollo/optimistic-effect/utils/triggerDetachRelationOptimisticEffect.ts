@@ -118,5 +118,6 @@ export const triggerDetachRelationOptimisticEffect = ({
     objectMetadataItem: targetObjectMetadataItem,
     objectMetadataItems,
     updatedRecords: [newCachedRecordNode],
+    operation: 'detach',
   });
 };
