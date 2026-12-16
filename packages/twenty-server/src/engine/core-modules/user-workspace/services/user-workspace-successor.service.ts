@@ -59,10 +59,19 @@ export class UserWorkspaceSuccessorService {
           ),
     );
 
-    const successorUserWorkspace =
+    return (
       adminUserWorkspaces.find(
         (adminUserWorkspace) => adminUserWorkspace.id === actingUserWorkspaceId,
-      ) ?? adminUserWorkspaces[0];
+      ) ?? adminUserWorkspaces[0]
+    );
+  }
+
+  async findSuccessorUserWorkspaceOrThrow(
+    args: Parameters<
+      UserWorkspaceSuccessorService['findSuccessorUserWorkspace']
+    >[0],
+  ): Promise<UserWorkspaceEntity> {
+    const successorUserWorkspace = await this.findSuccessorUserWorkspace(args);
 
     if (!isDefined(successorUserWorkspace)) {
       throw new PermissionsException(
