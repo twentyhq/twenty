@@ -819,7 +819,7 @@ msgstr "組み込み SECTION には有効な builtInSectionKey が必要です"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "チャネルナビゲーション項目には有効な受信トレイチャネルが必要です"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -3627,7 +3627,7 @@ msgstr "フィルターのオブジェクトを指すリレーションフィー
 #. js-lingui-id: Mr+OAA
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose a relation field to filter on a related record."
-msgstr ""
+msgstr "関連レコードでフィルタリングするリレーションフィールドを選択してください。"
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3762,7 +3762,7 @@ msgstr "一部ではなく、フィールド全体を選択してください。
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "このチャットの担当者を選択してください。"
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7617,7 +7617,7 @@ msgstr "このワークスペースでは受信トレイが有効になってい
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId と agentChatChannelId は一致する必要があります。"
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -16119,7 +16119,7 @@ msgstr "このタイムラインアクティビティタイプで使用するト
 #. js-lingui-id: kgwfBL
 #: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
 msgid "The two settings for access to all inbox channels must agree."
-msgstr ""
+msgstr "すべての受信トレイチャネルへのアクセスに関する両方の設定は一致している必要があります。"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -20288,7 +20288,7 @@ msgstr "このアクションを実行するには認証が必要です。"
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "あなたのアカウントは他のワークスペースに所属しています。代わりにこのワークスペースから退出するか、別の方法でサインインしてアカウントを削除してください。"
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

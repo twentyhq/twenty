@@ -819,7 +819,7 @@ msgstr "Cần có builtInSectionKey hợp lệ cho SECTION có sẵn"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "Một kênh hộp thư hợp lệ là bắt buộc đối với một mục điều hướng kênh"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -3627,7 +3627,7 @@ msgstr "Chọn một trường quan hệ trỏ đến đối tượng của bộ
 #. js-lingui-id: Mr+OAA
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose a relation field to filter on a related record."
-msgstr ""
+msgstr "Chọn một trường quan hệ để lọc theo một bản ghi liên quan."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3762,7 +3762,7 @@ msgstr "Chọn toàn bộ trường, không chọn một phần của trường.
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "Chọn người để giao cuộc trò chuyện này."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7617,7 +7617,7 @@ msgstr "Hộp thư đến chưa được bật cho không gian làm việc này.
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId và agentChatChannelId phải khớp."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -16119,7 +16119,7 @@ msgstr "Các trường kích hoạt được sử dụng bởi loại hoạt đ�
 #. js-lingui-id: kgwfBL
 #: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
 msgid "The two settings for access to all inbox channels must agree."
-msgstr ""
+msgstr "Hai cài đặt về quyền truy cập vào tất cả các kênh hộp thư đến phải nhất quán."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -20288,7 +20288,7 @@ msgstr "'Bạn phải được xác thực để thực hiện hành động nà
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Tài khoản của bạn thuộc về các không gian làm việc khác. Thay vào đó, hãy rời khỏi không gian làm việc này hoặc đăng nhập bằng phương thức khác để xóa tài khoản của bạn."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts
