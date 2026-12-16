@@ -25,13 +25,12 @@ import { getMessengerSettings } from 'src/logic-functions/utils/get-messenger-se
 import { handleMessengerMessageRead } from 'src/logic-functions/utils/handle-messenger-message-read.util';
 import { ingestMessengerMessages } from 'src/logic-functions/utils/ingest-messenger-messages.util';
 import { isTransientMessengerError } from 'src/logic-functions/utils/is-transient-messenger-error.util';
-import { isMessengerChatSelected } from 'src/logic-functions/utils/is-messenger-chat-selected.util';
 import { isMessengerGroupChat } from 'src/logic-functions/utils/is-messenger-group-chat.util';
 import { refreshMessengerHistoryImportState } from 'src/logic-functions/utils/refresh-messenger-history-import-state.util';
+import { resolveMessengerWebhookChat } from 'src/logic-functions/utils/resolve-messenger-webhook-chat.util';
 import { restartMessengerHistoryImport } from 'src/logic-functions/utils/restart-messenger-history-import.util';
 import { withMessengerGroupParticipants } from 'src/logic-functions/utils/with-messenger-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
-import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 type MessengerMessageIngestion = MessengerWebhookEventResult & {
@@ -69,17 +68,20 @@ const ingestUnipileMessage = async ({
 
   const settings = await getMessengerSettings(connectedAccountId);
 
-  if (!isMessengerChatSelected({ settings, chatId: message.chat_id })) {
+  const webhookChat = await resolveMessengerWebhookChat({
+    unipileAccountId,
+    settings,
+    chatId: message.chat_id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
+
+  if (!isDefined(webhookChat)) {
     return { handled: false, reason: 'Conversation is not selected' };
   }
 
   const chat = await withMessengerGroupParticipants({
     unipileAccountId,
-    chat: await getUnipileChat({
-      accountId: unipileAccountId,
-      chatId: message.chat_id,
-      deadlineAtMs: attachmentDeadlineAtMs,
-    }),
+    chat: webhookChat,
     deadlineAtMs: attachmentDeadlineAtMs,
   });
 
@@ -99,7 +101,7 @@ const ingestUnipileMessage = async ({
       settings,
       chat,
       counterparts,
-      messages: [message],
+      messages: [{ ...message, chat_id: chat.id }],
     });
 
   if (ingestedMessageCount === 0) {

@@ -11,10 +11,9 @@ import { findMessengerMessageByExternalId } from 'src/logic-functions/utils/find
 import { getMessengerChatCounterparts } from 'src/logic-functions/utils/get-messenger-chat-counterparts.util';
 import { getMessengerProfileHandle } from 'src/logic-functions/utils/get-messenger-profile-handle.util';
 import { getMessengerSettings } from 'src/logic-functions/utils/get-messenger-settings.util';
-import { isMessengerChatSelected } from 'src/logic-functions/utils/is-messenger-chat-selected.util';
 import { isMessengerGroupChat } from 'src/logic-functions/utils/is-messenger-group-chat.util';
+import { resolveMessengerWebhookChat } from 'src/logic-functions/utils/resolve-messenger-webhook-chat.util';
 import { type UnipileMessageReceipt } from 'src/unipile/types/unipile-message-receipt.type';
-import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
 import { formatMessengerHandle } from 'src/utils/format-messenger-handle.util';
 
 export const handleMessengerMessageRead = async ({
@@ -36,7 +35,14 @@ export const handleMessengerMessageRead = async ({
 
   const settings = await getMessengerSettings(connectedAccountId);
 
-  if (!isMessengerChatSelected({ settings, chatId: receipt.chat_id })) {
+  const chat = await resolveMessengerWebhookChat({
+    unipileAccountId,
+    settings,
+    chatId: receipt.chat_id,
+    deadlineAtMs,
+  });
+
+  if (!isDefined(chat)) {
     return { handled: false, reason: 'Conversation is not selected' };
   }
 
@@ -57,11 +63,6 @@ export const handleMessengerMessageRead = async ({
     return { handled: false, reason: 'Message was not sent by the account' };
   }
 
-  const chat = await getUnipileChat({
-    accountId: unipileAccountId,
-    chatId: receipt.chat_id,
-    deadlineAtMs,
-  });
   const reader = getMessengerChatCounterparts(chat).find(
     (counterpart) => counterpart.id === receipt.user_id,
   );

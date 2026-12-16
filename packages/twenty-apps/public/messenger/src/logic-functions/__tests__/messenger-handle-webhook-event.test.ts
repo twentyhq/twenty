@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
   kvSet: vi.fn(),
   getUnipileChat: vi.fn(),
+  listUnipileUserChatIds: vi.fn(),
   listUnipileChatParticipants: vi.fn(),
   downloadUnipileMessageAttachment: vi.fn(),
   query: vi.fn(),
@@ -67,6 +68,10 @@ vi.mock(
 
 vi.mock('src/unipile/utils/get-unipile-chat.util', () => ({
   getUnipileChat: mocks.getUnipileChat,
+}));
+
+vi.mock('src/unipile/utils/list-unipile-user-chat-ids.util', () => ({
+  listUnipileUserChatIds: mocks.listUnipileUserChatIds,
 }));
 
 vi.mock('src/unipile/utils/list-unipile-chat-participants.util', () => ({
@@ -147,6 +152,7 @@ describe('messengerHandleWebhookEventHandler', () => {
       is_1to1: true,
       user: DAPHNE,
     });
+    mocks.listUnipileUserChatIds.mockResolvedValue([]);
     mocks.mutation.mockResolvedValue({ createPerson: { id: 'created-id' } });
   });
 
@@ -539,7 +545,36 @@ describe('messengerHandleWebhookEventHandler', () => {
     expect(mocks.ingestMessages).toHaveBeenCalledOnce();
   });
 
-  it('leaves out a message of a conversation the member did not select, without reading it', async () => {
+  it('imports a message whose webhook chat id differs from the selected chat into the selected thread', async () => {
+    mocks.kvGet.mockImplementation(async (key: string) =>
+      key === 'messenger-settings:connection-id'
+        ? {
+            importPolicy: 'SELECTED',
+            selectedChats: [{ id: 'chat-2', name: 'Daphné Müller' }],
+          }
+        : null,
+    );
+    mocks.listUnipileUserChatIds.mockResolvedValue(['chat-3', 'chat-2']);
+
+    await messengerHandleWebhookEventHandler(
+      buildMessageEvent({
+        sender_id: DAPHNE.id,
+        sender: DAPHNE,
+        is_sender: false,
+      }),
+    );
+
+    expect(mocks.listUnipileUserChatIds).toHaveBeenCalledWith(
+      expect.objectContaining({ accountId: 'acc_1', userId: DAPHNE.id }),
+    );
+    expect(mocks.ingestMessages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        messages: [expect.objectContaining({ threadExternalId: 'chat-2' })],
+      }),
+    );
+  });
+
+  it('leaves out a message of a conversation the member did not select', async () => {
     mocks.kvGet.mockImplementation(async (key: string) =>
       key === 'messenger-settings:connection-id'
         ? {
@@ -561,7 +596,6 @@ describe('messengerHandleWebhookEventHandler', () => {
       handled: false,
       reason: 'Conversation is not selected',
     });
-    expect(mocks.getUnipileChat).not.toHaveBeenCalled();
     expect(mocks.ingestMessages).not.toHaveBeenCalled();
   });
 
@@ -924,7 +958,6 @@ describe('messengerHandleWebhookEventHandler', () => {
         reason: 'Conversation is not selected',
       });
       expect(mocks.query).not.toHaveBeenCalled();
-      expect(mocks.getUnipileChat).not.toHaveBeenCalled();
       expect(mocks.emitEvent).not.toHaveBeenCalled();
     });
   });
