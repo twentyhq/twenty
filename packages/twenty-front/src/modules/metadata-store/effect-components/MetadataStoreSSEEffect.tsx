@@ -9,7 +9,6 @@ import { type FlatPageLayoutWidget } from '@/metadata-store/types/FlatPageLayout
 import { type MetadataEntityTypeMap } from '@/metadata-store/types/MetadataEntityTypeMap';
 import { addTypenamesToFlatPageLayoutWidget } from '@/metadata-store/utils/addTypenamesToFlatPageLayoutWidget';
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
-import { metadataStoreInFlightUpdatesFamilyState } from '@/metadata-store/states/metadataStoreInFlightUpdatesFamilyState';
 import { mapAllMetadataNameToEntityKey } from '@/metadata-store/utils/mapAllMetadataNameToEntityKey';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
@@ -59,16 +58,6 @@ export const MetadataStoreSSEEffect = () => {
         }
         case 'update': {
           const updatedRecordId = eventDetail.operation.updatedRecord.id;
-
-          if (
-            isDefined(
-              store.get(
-                metadataStoreInFlightUpdatesFamilyState.atomFamily(entityKey),
-              )[updatedRecordId],
-            )
-          ) {
-            break;
-          }
 
           isUpdateOfUnknownRecord =
             store.get(metadataStoreState.atomFamily(entityKey)).status !==

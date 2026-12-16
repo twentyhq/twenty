@@ -74,7 +74,6 @@ export const usePerformViewFieldApiPersist = () => {
       performViewEntityApiPersistBatchOperation({
         inputs: updateViewFieldInputs,
         mutate: (variables) => updateViewFieldMutation({ variables }),
-        getInputItemId: ({ input }) => input.id,
         applyResultToDraft: (fulfilledMutations, { updateInDraft }) =>
           updateInDraft(
             'viewFields',

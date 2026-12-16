@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
-import { type FlatViewField } from '@/metadata-store/types/FlatViewField';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
@@ -24,7 +23,8 @@ export const useSaveCurrentViewFields = () => {
     usePerformViewFieldApiPersist();
 
   const { getViewFromState } = useGetViewFromState();
-  const { updateInDraft, applyChanges } = useUpdateMetadataStoreDraft();
+  const { optimisticUpdateInDraft, applyChanges } =
+    useUpdateMetadataStoreDraft();
 
   const currentViewIdCallbackState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
@@ -156,11 +156,12 @@ export const useSaveCurrentViewFields = () => {
           },
         );
 
-      updateInDraft(
+      const { rollback } = optimisticUpdateInDraft(
         'viewFields',
-        viewFieldsToUpdate.map(
-          ({ input }) => ({ id: input.id, ...input.update }) as FlatViewField,
-        ),
+        viewFieldsToUpdate.map(({ input }) => ({
+          id: input.id,
+          ...input.update,
+        })),
       );
       applyChanges();
 
@@ -169,7 +170,16 @@ export const useSaveCurrentViewFields = () => {
         performViewFieldApiUpdate(viewFieldsToUpdate),
       ]);
 
-      return results.every(({ status }) => status === 'successful');
+      const isSuccessful = results.every(
+        ({ status }) => status === 'successful',
+      );
+
+      if (!isSuccessful) {
+        rollback();
+        applyChanges();
+      }
+
+      return isSuccessful;
     },
     [
       store,
@@ -177,7 +187,7 @@ export const useSaveCurrentViewFields = () => {
       performViewFieldApiCreate,
       currentViewIdCallbackState,
       getViewFromState,
-      updateInDraft,
+      optimisticUpdateInDraft,
       applyChanges,
       performViewFieldApiUpdate,
     ],
