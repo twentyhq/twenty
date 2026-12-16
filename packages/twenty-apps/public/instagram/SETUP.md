@@ -131,5 +131,5 @@ twenty app dev --create
 - **New messages do not arrive**: Unipile must have a webhook endpoint of its own for this app, pointing at `instagram-webhook-resolver`; the LinkedIn app's endpoint answers `Not a LinkedIn event` to Instagram deliveries. Check the endpoint's deliveries in the Unipile dashboard, then watch `twenty app logs --name instagram-handle-webhook-event`: an event that is not imported logs why.
 - **The webhook answers `No workspace claims this account`**: the account's connection hook did not finish. Disconnect and reconnect Instagram.
 - **Messages land on no Person**: the Person's **Instagram** field must hold the participant's profile link (`instagram.com/<username>`).
-- **The connection fails with `exposes no Instagram username`**: Unipile returned no username for the account; check the account in the Unipile dashboard.
+- **The connection fails with `shows no profile username`**: Unipile returned no username for the account; check the account in the Unipile dashboard.
 - **Every reconnection adds an account in Unipile**: remove the stale ones from the Unipile dashboard; each is billed.

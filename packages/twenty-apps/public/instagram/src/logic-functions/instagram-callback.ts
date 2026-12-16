@@ -5,15 +5,22 @@ import {
   type ConnectionCallbackResult,
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/instagram-unipile.constant';
 import { INSTAGRAM_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
-import { getInstagramAccountOwnerName } from 'src/logic-functions/utils/get-instagram-account-owner-name.util';
+import { getInstagramProfileHandle } from 'src/logic-functions/utils/get-instagram-profile-handle.util';
+import { getInstagramUserName } from 'src/logic-functions/utils/get-instagram-user-name.util';
+import { toInstagramName } from 'src/logic-functions/utils/to-instagram-name.util';
 import { getInstagramAccountHandle } from 'src/logic-functions/utils/get-instagram-account-handle.util';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
+import { deleteUnipileAccountOrThrow } from 'src/unipile/utils/delete-unipile-account-or-throw.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
+import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
+import { formatInstagramHandle } from 'src/utils/format-instagram-handle.util';
 
 const INSTAGRAM_CALLBACK_TIMEOUT_SECONDS = 10;
 
@@ -143,16 +150,43 @@ export const instagramCallbackHandler = async (
     workspaceId,
   });
 
-  await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
-
+  const profileDeadlineAtMs = Math.min(
+    deadlineAtMs,
+    Date.now() + INSTAGRAM_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS,
+  );
+  // A failed, slow or rate limited profile read falls back to the account name
+  const profile =
+    profileDeadlineAtMs > Date.now()
+      ? await getUnipileUser({
+          accountId: account.id,
+          userId: 'me',
+          deadlineAtMs: profileDeadlineAtMs,
+        }).catch(() => undefined)
+      : undefined;
   const handle =
-    getInstagramAccountHandle(account) ?? account.name ?? account.user_id;
+    (isDefined(profile) ? getInstagramProfileHandle(profile) : undefined) ??
+    getInstagramAccountHandle(account);
+
+  // onConnect needs the username to create the message channel, so refuse before the connection is created
+  if (!isDefined(handle)) {
+    if (!isNonEmptyString(errorTitle)) {
+      await deleteUnipileAccountOrThrow(account.id).catch(() => undefined);
+    }
+
+    throw new Error(
+      'This Instagram account shows no profile username, so Twenty cannot link its conversations to people.',
+    );
+  }
+
+  await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
 
   return {
     externalAccountId: account.id,
     handle,
     name:
-      (await getInstagramAccountOwnerName({ account, deadlineAtMs })) ?? handle,
+      (isDefined(profile)
+        ? toInstagramName(getInstagramUserName(profile))
+        : undefined) ?? formatInstagramHandle(handle),
   };
 };
 

@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getUnipileUser: vi.fn(),
   kvGet: vi.fn(),
   updateAccount: vi.fn(),
+  removeAccount: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
@@ -12,6 +13,7 @@ vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
     updateAccount = mocks.updateAccount;
+    removeAccount = mocks.removeAccount;
   },
 }));
 
@@ -261,6 +263,20 @@ describe('instagramCallbackHandler', () => {
       name: '@ada.lovelace',
     });
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
+  });
+
+  it('refuses and removes a new account that exposes no username, before claiming it', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount(''));
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+    mocks.removeAccount.mockResolvedValue({ response: { status: 200 } });
+
+    await expect(instagramCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no profile username',
+    );
+    expect(mocks.removeAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { account_id: 'acc_1' } }),
+    );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('names the connection after its username when no profile name can be read', async () => {

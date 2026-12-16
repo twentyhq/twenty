@@ -5,18 +5,28 @@ import {
   type ConnectionCallbackResult,
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { LINKEDIN_CALLBACK_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/linkedin-callback-deadline-margin-milliseconds.constant';
+import { LINKEDIN_CALLBACK_TIMEOUT_SECONDS } from 'src/constants/linkedin-callback-timeout-seconds.constant';
 import { LINKEDIN_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { buildLinkedinProfileHandle } from 'src/logic-functions/utils/build-linkedin-profile-handle.util';
 import { UNIPILE_HOSTED_AUTH_CANCELED_ERROR_TITLE } from 'src/unipile/constants/unipile-hosted-auth-canceled-error-title.constant';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
+import { deleteUnipileAccountOrThrow } from 'src/unipile/utils/delete-unipile-account-or-throw.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
+import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
 
 export const linkedinCallbackHandler = async (
   { queryStringParameters }: ConnectionCallbackPayload,
   { workspaceId }: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
 ): Promise<ConnectionCallbackResult> => {
+  const deadlineAtMs =
+    Date.now() +
+    LINKEDIN_CALLBACK_TIMEOUT_SECONDS * 1000 -
+    LINKEDIN_CALLBACK_DEADLINE_MARGIN_MILLISECONDS;
   const {
     account_id: accountId,
     error_title: errorTitle,
@@ -68,11 +78,29 @@ export const linkedinCallbackHandler = async (
     );
   }
 
+  const profile = await getUnipileUser({
+    accountId: account.id,
+    userId: 'me',
+    deadlineAtMs,
+  }).catch(() => undefined);
+
+  // onConnect needs the profile link to create the message channel, so refuse before the connection is created
+  if (!isDefined(profile)) {
+    // An account this workspace already claimed belongs to a connection
+    if (!isNonEmptyString(claimingWorkspaceId)) {
+      await deleteUnipileAccountOrThrow(account.id).catch(() => undefined);
+    }
+
+    throw new Error(
+      'Twenty could not read this LinkedIn profile, so it cannot link its conversations to people. Connect the account again.',
+    );
+  }
+
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
 
   return {
     externalAccountId: account.id,
-    handle: account.name ?? account.user_id,
+    handle: buildLinkedinProfileHandle(profile),
     ...(isNonEmptyString(account.name) ? { name: account.name } : {}),
   };
 };
@@ -82,6 +110,6 @@ export default defineLogicFunction({
   name: 'linkedin-callback',
   description:
     'Confirms the LinkedIn account Unipile redirected back with after sign-in.',
-  timeoutSeconds: 10,
+  timeoutSeconds: LINKEDIN_CALLBACK_TIMEOUT_SECONDS,
   handler: linkedinCallbackHandler,
 });

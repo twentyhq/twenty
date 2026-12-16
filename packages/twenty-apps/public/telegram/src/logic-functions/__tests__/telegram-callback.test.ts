@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   getUnipileUser: vi.fn(),
   kvGet: vi.fn(),
   updateAccount: vi.fn(),
+  removeAccount: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
@@ -12,6 +13,7 @@ vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
     updateAccount = mocks.updateAccount;
+    removeAccount = mocks.removeAccount;
   },
 }));
 
@@ -222,6 +224,47 @@ describe('telegramCallbackHandler', () => {
       handle: '42',
       name: 'Ada Lovelace',
     });
+  });
+
+  it('refuses and removes a new account that exposes no username or user id, before claiming it', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '',
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+    mocks.removeAccount.mockResolvedValue({ response: { status: 200 } });
+
+    await expect(telegramCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no username or user id',
+    );
+    expect(mocks.removeAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { account_id: 'acc_1' } }),
+    );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('refuses without removing it an already linked account that exposes no username or user id', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '',
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(
+      telegramCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('shows no username or user id');
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('keeps a profile name made of emoji only', async () => {

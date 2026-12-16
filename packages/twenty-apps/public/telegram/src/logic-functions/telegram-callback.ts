@@ -5,11 +5,13 @@ import {
   type ConnectionCallbackResult,
   type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/constants/unipile';
 import { getTelegramAccountIdentity } from 'src/logic-functions/utils/get-telegram-account-identity.util';
 import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
+import { deleteUnipileAccountOrThrow } from 'src/unipile/utils/delete-unipile-account-or-throw.util';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
 import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
@@ -142,12 +144,22 @@ export const telegramCallbackHandler = async (
     workspaceId,
   });
 
+  const identity = await getTelegramAccountIdentity({ account, deadlineAtMs });
+
+  // onConnect needs the handle to create the message channel, so refuse before the connection is created
+  if (!isDefined(identity)) {
+    if (!isNonEmptyString(errorTitle)) {
+      await deleteUnipileAccountOrThrow(account.id).catch(() => undefined);
+    }
+
+    throw new Error(
+      'This Telegram account shows no username or user id, so Twenty cannot link its conversations to people.',
+    );
+  }
+
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
 
-  return {
-    externalAccountId: account.id,
-    ...(await getTelegramAccountIdentity({ account, deadlineAtMs })),
-  };
+  return { externalAccountId: account.id, ...identity };
 };
 
 export default defineLogicFunction({
