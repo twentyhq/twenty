@@ -103,12 +103,11 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
       workspaceId,
     });
 
-    const resolveReferences = (reference: {
-      fieldName?: string;
-      fieldMetadataId?: string;
-      relationTargetFieldName?: string;
-      relationTargetFieldMetadataId?: string;
-    }) =>
+    const resolveReferences = (
+      reference: Parameters<
+        ViewToolIdentifierService['resolveViewFieldReferencesOrThrow']
+      >[0]['viewField'],
+    ) =>
       this.viewToolIdentifierService.resolveViewFieldReferencesOrThrow({
         workspaceId,
         objectMetadataId,
