@@ -1,12 +1,7 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
-
-const EMAIL_BLOCK_SETTINGS_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER =
-  '5c8a2f41-97be-4f3d-9a46-2f18d17f30a2';
-
-const EMAIL_PAGE_STYLE_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER =
-  'c1c2d63f-7ec3-46aa-8a79-414cefb42705';
+import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 
 const getCommandMenuItemChanges = (
   commandMenuItem: Pick<
@@ -15,14 +10,14 @@ const getCommandMenuItemChanges = (
   >,
 ): Partial<FlatCommandMenuItem> => {
   switch (commandMenuItem.universalIdentifier) {
-    case EMAIL_BLOCK_SETTINGS_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER:
+    case STANDARD_COMMAND_MENU_ITEMS.emailBlockSettings.universalIdentifier:
       return {
         ...(commandMenuItem.label === 'Add Block' && { label: 'Insert' }),
         ...(commandMenuItem.shortLabel === 'Add Block' && {
           shortLabel: 'Insert',
         }),
       };
-    case EMAIL_PAGE_STYLE_COMMAND_MENU_ITEM_UNIVERSAL_IDENTIFIER:
+    case STANDARD_COMMAND_MENU_ITEMS.emailPageStyle.universalIdentifier:
       return {
         ...(!commandMenuItem.isPinned && { isPinned: true }),
         ...(commandMenuItem.shortLabel === 'Email Style' && {
