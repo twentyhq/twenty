@@ -7,10 +7,9 @@ import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { DashboardFilterSettingsFooter } from '@/side-panel/pages/page-layout/components/DashboardFilterSettingsFooter';
-import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { getChartWidgetsBoundToDashboardFilter } from '@/side-panel/pages/page-layout/utils/getChartWidgetsBoundToDashboardFilter';
+import { getWidgetsBoundToDashboardFilter } from '@/side-panel/pages/page-layout/utils/getWidgetsBoundToDashboardFilter';
 import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
@@ -19,7 +18,6 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 const StyledContainer = styled.div`
@@ -71,25 +69,22 @@ export const SidePanelDashboardFilterSettings = () => {
     return null;
   }
 
-  const boundChartWidgets = getChartWidgetsBoundToDashboardFilter({
+  const boundWidgets = getWidgetsBoundToDashboardFilter({
     filter,
     tabs: pageLayoutDraft.tabs,
   });
 
-  const handleBoundChartClick = ({
-    widgetId,
+  const handleBoundWidgetClick = ({
+    id,
     tabId,
     title,
-  }: {
-    widgetId: string;
-    tabId: string;
-    title: string;
-  }) => {
+    sidePanelPage,
+  }: (typeof boundWidgets)[number]) => {
     closeAnyOpenDropdown();
     setActiveTabId(tabId);
-    setPageLayoutEditingWidgetId(widgetId);
+    setPageLayoutEditingWidgetId(id);
     navigatePageLayoutSidePanel({
-      sidePanelPage: SidePanelPages.DashboardChartSettings,
+      sidePanelPage,
       pageTitle: title,
       resetNavigationStack: true,
     });
@@ -99,20 +94,20 @@ export const SidePanelDashboardFilterSettings = () => {
     <StyledContainer>
       <StyledListContainer>
         <SidePanelList
-          selectableItemIds={boundChartWidgets.map(({ id }) => id)}
-          noResults={!isNonEmptyArray(boundChartWidgets)}
+          selectableItemIds={boundWidgets.map(({ id }) => id)}
+          noResults={!isNonEmptyArray(boundWidgets)}
           noResultsText={t`No connected widgets`}
         >
           <SidePanelGroup heading={t`Used by`}>
-            {boundChartWidgets.map(({ id, title, tabId, graphType }) => {
-              const handleClick = () =>
-                handleBoundChartClick({ widgetId: id, tabId, title });
+            {boundWidgets.map((boundWidget) => {
+              const { id, title, Icon } = boundWidget;
+              const handleClick = () => handleBoundWidgetClick(boundWidget);
 
               return (
                 <SelectableListItem key={id} itemId={id} onEnter={handleClick}>
                   <CommandMenuItem
                     id={id}
-                    Icon={GRAPH_TYPE_INFORMATION[graphType].icon}
+                    Icon={Icon}
                     label={title}
                     onClick={handleClick}
                   />
