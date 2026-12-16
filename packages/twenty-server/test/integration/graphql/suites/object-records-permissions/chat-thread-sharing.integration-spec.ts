@@ -8,7 +8,7 @@ import { restoreOneOperationFactory } from 'test/integration/graphql/utils/resto
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { listInboxThreadIds } from 'test/integration/utils/list-inbox-thread-ids.util';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
@@ -25,9 +25,9 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
+import { type InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { type InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
 import { type RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
@@ -43,8 +43,8 @@ import { type RecordEventPermissionsReadService } from 'src/engine/permissions/r
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { computeEventName } from 'src/engine/workspace-event-emitter/utils/compute-event-name';
 
-const getAgentChatThreadService = () =>
-  getAppProviderByClassName<AgentChatThreadService>('AgentChatThreadService');
+const getInboxThreadService = () =>
+  getAppProviderByClassName<InboxThreadService>('InboxThreadService');
 
 // Avoids loading the migration runner's ESM dependencies in Jest; the command gets the real service from the test app.
 jest.mock(
@@ -70,7 +70,7 @@ const readThread = async (
   );
   const objectMetadataId =
     flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier
+      STANDARD_OBJECTS.inboxThread.universalIdentifier
     ]!.id;
   return makeMetadataApiRequest(
     { query: READ_THREAD, variables: { id, objectMetadataId } },
@@ -193,7 +193,7 @@ describe('Conversation sharing through the authenticated API', () => {
     ]);
     const objectMetadata = findFlatEntityByUniversalIdentifier({
       flatEntityMaps: flatObjectMetadataMaps,
-      universalIdentifier: STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+      universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
     });
 
     if (!isDefined(objectMetadata)) {
@@ -208,8 +208,8 @@ describe('Conversation sharing through the authenticated API', () => {
       workspaceId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     });
-    const sharingService = getAppProviderByClassName<AgentChatSharingService>(
-      'AgentChatSharingService',
+    const sharingService = getAppProviderByClassName<InboxSharingService>(
+      'InboxSharingService',
     );
     const sharingPermissionsService =
       getAppProviderByClassName<RecordSharingPermissionsService>(
@@ -296,7 +296,7 @@ describe('Conversation sharing through the authenticated API', () => {
       const target = {
         objectMetadataId:
           flatObjectMetadataMaps.byUniversalIdentifier[
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier
+            STANDARD_OBJECTS.inboxThread.universalIdentifier
           ]!.id,
         recordId: threadId,
       };
@@ -305,7 +305,7 @@ describe('Conversation sharing through the authenticated API', () => {
         userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       };
-      await getAgentChatThreadService().createThread({
+      await getInboxThreadService().createThread({
         ...owner,
         id: threadId,
         title: 'Private sharing regression',
@@ -325,7 +325,7 @@ describe('Conversation sharing through the authenticated API', () => {
         const privateContext =
           'Private setup enrichment and workspace identity';
         const chatService =
-          getAppProviderByClassName<AgentChatService>('AgentChatService');
+          getAppProviderByClassName<InboxService>('InboxService');
         await chatService.replaceOpeningTurn({
           workspaceId,
           threadId,
@@ -423,7 +423,7 @@ describe('Conversation sharing through the authenticated API', () => {
         expect(await listedThreadIds()).not.toContain(threadId);
         expect((await read()).body.errors[0].extensions.code).toBe('NOT_FOUND');
       } finally {
-        await destroyAgentChatThread({ threadId });
+        await destroyInboxThread({ threadId });
       }
     },
   );
@@ -447,7 +447,7 @@ describe('Conversation sharing through the authenticated API', () => {
       userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
     };
-    await getAgentChatThreadService().createThread({
+    await getInboxThreadService().createThread({
       ...owner,
       id: owner.threadId,
       title: 'Original',
@@ -455,7 +455,7 @@ describe('Conversation sharing through the authenticated API', () => {
     const share = {
       objectMetadataId:
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ]!.id,
       recordId: owner.threadId,
       sourceId: owner.threadId,
@@ -472,7 +472,7 @@ describe('Conversation sharing through the authenticated API', () => {
       );
       expect(collaborativeRename.body.errors).toBeUndefined();
       expect(
-        await getAgentChatThreadService().getWritableThread(owner),
+        await getInboxThreadService().getWritableThread(owner),
       ).toMatchObject({
         title: 'Collaborative rename',
         workspaceMemberId: owner.workspaceMemberId,
@@ -486,7 +486,7 @@ describe('Conversation sharing through the authenticated API', () => {
         permissions: { canUpdate: true },
       });
       await expect(
-        getAgentChatThreadService().getWritableThread(writer),
+        getInboxThreadService().getWritableThread(writer),
       ).resolves.toMatchObject({
         id: owner.threadId,
       });
@@ -498,12 +498,12 @@ describe('Conversation sharing through the authenticated API', () => {
       );
       expect(revokedRename.body.errors[0].extensions.code).toBe('NOT_FOUND');
       expect(
-        await getAgentChatThreadService().getWritableThread(owner),
+        await getInboxThreadService().getWritableThread(owner),
       ).toMatchObject({
         title: 'Collaborative rename',
       });
     } finally {
-      await destroyAgentChatThread({ threadId: owner.threadId });
+      await destroyInboxThread({ threadId: owner.threadId });
     }
   });
 
@@ -514,7 +514,7 @@ describe('Conversation sharing through the authenticated API', () => {
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       threadId: randomUUID(),
     };
-    await getAgentChatThreadService().createThread({
+    await getInboxThreadService().createThread({
       ...owner,
       id: owner.threadId,
     });
@@ -532,7 +532,7 @@ describe('Conversation sharing through the authenticated API', () => {
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       });
     } finally {
-      await destroyAgentChatThread({ threadId: owner.threadId });
+      await destroyInboxThread({ threadId: owner.threadId });
     }
   });
 });
@@ -555,7 +555,7 @@ describe('Conversations through the record API', () => {
   it('reads a conversation with its relations even though its messages stay out of the API', async () => {
     const threadId = randomUUID();
 
-    await getAgentChatThreadService().createThread({
+    await getInboxThreadService().createThread({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       id: threadId,
@@ -580,7 +580,7 @@ describe('Conversations through the record API', () => {
         turns: { edges: [] },
       });
     } finally {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
   });
 
@@ -793,7 +793,7 @@ describe('Conversations through the record API', () => {
           'WorkspaceCacheService',
         ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectMetadataMaps']);
 
-      await getAgentChatThreadService().createThread({
+      await getInboxThreadService().createThread({
         ...owner,
         id: threadId,
         title: 'Destroyed conversation audience',
@@ -806,7 +806,7 @@ describe('Conversations through the record API', () => {
           share: {
             objectMetadataId:
               flatObjectMetadataMaps.byUniversalIdentifier[
-                STANDARD_OBJECTS.agentChatThread.universalIdentifier
+                STANDARD_OBJECTS.inboxThread.universalIdentifier
               ]!.id,
             recordId: threadId,
             sourceId: threadId,

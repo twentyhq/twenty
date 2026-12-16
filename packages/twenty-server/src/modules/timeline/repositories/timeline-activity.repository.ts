@@ -481,18 +481,27 @@ export class TimelineActivityRepository {
       return;
     }
 
-    await Promise.all(
-      merges.map(
-        ({ id, properties, workspaceMemberId, timelineActivityTypeSnapshot }) =>
-          timelineActivityRepository.update(id, {
-            properties,
-            workspaceMemberId,
-            ...(isDefined(timelineActivityTypeSnapshot) && {
-              timelineActivityTypeSnapshot,
-            }),
+    const updateInputs = merges.map(
+      ({
+        id,
+        properties,
+        workspaceMemberId,
+        timelineActivityTypeSnapshot,
+      }) => ({
+        criteria: id,
+        partialEntity: {
+          properties,
+          workspaceMemberId,
+          ...(isDefined(timelineActivityTypeSnapshot) && {
+            timelineActivityTypeSnapshot,
           }),
-      ),
+        },
+      }),
     );
+
+    for (const updateInputsChunk of chunk(updateInputs, QUERY_MAX_RECORDS)) {
+      await timelineActivityRepository.updateMany(updateInputsChunk);
+    }
   }
 
   private getTimelineActivityPropertyName(objectSingularName: string) {

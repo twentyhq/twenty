@@ -11,11 +11,11 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
+import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 
 @Injectable()
@@ -23,11 +23,11 @@ export class AgentRunsService {
   constructor(
     @InjectAgentHistoryRepository('agentTurn')
     private readonly turnRepository: AgentHistoryRepository<AgentTurnWorkspaceEntity>,
-    @InjectAgentHistoryRepository('agentMessage')
-    private readonly messageRepository: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
-    @InjectAgentHistoryRepository('agentMessagePart')
-    private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
-    private readonly agentChatSharingService: AgentChatSharingService,
+    @InjectAgentHistoryRepository('inboxMessage')
+    private readonly messageRepository: AgentHistoryRepository<InboxMessageWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxMessagePart')
+    private readonly messagePartRepository: AgentHistoryRepository<InboxMessagePartWorkspaceEntity>,
+    private readonly inboxSharingService: InboxSharingService,
   ) {}
 
   // tool inputs and outputs can be large, so parts are read without them
@@ -115,7 +115,7 @@ export class AgentRunsService {
 
     try {
       return new Set(
-        await this.agentChatSharingService.findReadableThreadIds({
+        await this.inboxSharingService.findReadableThreadIds({
           workspaceId,
           workspaceMemberId,
           threadIds: [...new Set(threadIds)],

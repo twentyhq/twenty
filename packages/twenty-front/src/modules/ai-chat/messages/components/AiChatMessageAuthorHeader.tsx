@@ -4,7 +4,7 @@ import { type AssistantAvatarActivity } from 'twenty-ui/components/assistant-ava
 
 import { AiChatMessageAuthorAvatar } from '@/ai-chat/messages/components/AiChatMessageAuthorAvatar';
 import { AiChatMessageAuthorResolver } from '@/ai-chat/messages/components/AiChatMessageAuthorResolver';
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { aiChatMessageAuthorLookupSelector } from '@/ai-chat/messages/states/selectors/aiChatMessageAuthorLookupSelector';
 import { getAiChatMessageAuthor } from '@/ai-chat/messages/utils/getAiChatMessageAuthor';
 import { ChatMessageHeader } from '@/chat/components/ChatMessageHeader';
@@ -50,7 +50,7 @@ export const AiChatMessageAuthorHeader = ({
             resolvedAuthor.type === 'builtInAssistant' ||
             resolvedAuthor.type === 'agent' ||
             (resolvedAuthor.type === 'unknown' &&
-              role === AGENT_MESSAGE_ROLE.ASSISTANT)
+              role === INBOX_MESSAGE_ROLE.ASSISTANT)
           }
           createdAt={createdAt}
           status={status}

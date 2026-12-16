@@ -1,7 +1,7 @@
 import { type ExtendedUIMessage } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
@@ -43,7 +43,7 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
           const createdAt = message.metadata?.createdAt;
 
           if (
-            message.role === AGENT_MESSAGE_ROLE.SYSTEM ||
+            message.role === INBOX_MESSAGE_ROLE.SYSTEM ||
             !isDefined(createdAt) ||
             isToolsOnlyAiChatMessage(message)
           ) {
@@ -51,7 +51,7 @@ export const aiChatFirstUnreadMessageIdFamilySelector =
           }
 
           const isOwnUserMessage =
-            message.role === AGENT_MESSAGE_ROLE.USER &&
+            message.role === INBOX_MESSAGE_ROLE.USER &&
             isAiChatMessageOwn({
               message,
               currentWorkspaceMemberId: currentWorkspaceMember?.id,

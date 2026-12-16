@@ -59,19 +59,23 @@ export class ConnectionProviderConnectedAccountService {
     userWorkspaceId: string;
     scope: ConnectedAccountScope;
     reconnectingConnectedAccountId: string | null;
-  }): Promise<void> {
-    await this.assertReconnectTargetUsableByCallerOrThrow({
-      connectionProviderId,
-      workspaceId,
-      userWorkspaceId,
-      reconnectingConnectedAccountId,
-    });
+  }): Promise<ConnectedAccountEntity | null> {
+    const reconnectTarget = await this.findReconnectTargetUsableByCallerOrThrow(
+      {
+        connectionProviderId,
+        workspaceId,
+        userWorkspaceId,
+        reconnectingConnectedAccountId,
+      },
+    );
 
     await this.appConnectionAccessService.validateCallerCanManageConnection({
       isWorkspaceShared: scope === 'WORKSPACE',
       workspaceId,
       userWorkspaceId,
     });
+
+    return reconnectTarget;
   }
 
   async resolveHandle({
@@ -403,7 +407,7 @@ export class ConnectionProviderConnectedAccountService {
     }
   }
 
-  private async assertReconnectTargetUsableByCallerOrThrow({
+  private async findReconnectTargetUsableByCallerOrThrow({
     connectionProviderId,
     workspaceId,
     userWorkspaceId,
@@ -413,9 +417,9 @@ export class ConnectionProviderConnectedAccountService {
     workspaceId: string;
     userWorkspaceId: string;
     reconnectingConnectedAccountId: string | null;
-  }): Promise<void> {
+  }): Promise<ConnectedAccountEntity | null> {
     if (!isDefined(reconnectingConnectedAccountId)) {
-      return;
+      return null;
     }
 
     const reconnectTarget = await this.connectedAccountRepository.findOne({
@@ -435,5 +439,7 @@ export class ConnectionProviderConnectedAccountService {
         ConnectionProviderExceptionCode.FORBIDDEN,
       );
     }
+
+    return reconnectTarget;
   }
 }

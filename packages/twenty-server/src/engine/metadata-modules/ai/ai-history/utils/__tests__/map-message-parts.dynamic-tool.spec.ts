@@ -1,7 +1,7 @@
 import { type DynamicToolUIPart } from 'ai';
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
 
-import { AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 import { mapDBPartToUIMessagePart } from 'src/engine/metadata-modules/ai/ai-history/utils/map-db-parts-to-ui-message-parts.util';
 import { mapUIMessagePartsToDBParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ui-message-parts-to-db-parts.util';
 
@@ -28,7 +28,7 @@ const staticToolPart = (): ExtendedUIMessagePart => ({
   output: { ok: true },
 });
 
-describe('AgentMessagePart mappers — dynamic-tool support', () => {
+describe('Inbox message part mappers for dynamic tools', () => {
   it('persists a dynamic-tool part without throwing', () => {
     expect(() =>
       mapUIMessagePartsToDBParts([dynamicToolPart()], 'message-1'),
@@ -80,7 +80,7 @@ describe('AgentMessagePart mappers — dynamic-tool support', () => {
 
     const [row] = mapUIMessagePartsToDBParts([original], 'message-1');
     const reloaded = mapDBPartToUIMessagePart(
-      row as AgentMessagePartWorkspaceEntity,
+      row as InboxMessagePartWorkspaceEntity,
     );
 
     expect(reloaded).toEqual({
@@ -108,7 +108,7 @@ describe('AgentMessagePart mappers — dynamic-tool support', () => {
     });
 
     const reloaded = mapDBPartToUIMessagePart(
-      row as AgentMessagePartWorkspaceEntity,
+      row as InboxMessagePartWorkspaceEntity,
     );
 
     expect(reloaded).toMatchObject({
@@ -122,7 +122,7 @@ describe('AgentMessagePart mappers — dynamic-tool support', () => {
 
     const [row] = mapUIMessagePartsToDBParts([original], 'message-1');
     const reloaded = mapDBPartToUIMessagePart(
-      row as AgentMessagePartWorkspaceEntity,
+      row as InboxMessagePartWorkspaceEntity,
     );
 
     expect(reloaded).toMatchObject({

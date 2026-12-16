@@ -10,19 +10,19 @@ describe('validateAgentHistoryConversationRecordsOrThrow', () => {
 
     expect(() => {
       validateAgentHistoryConversationRecordsOrThrow({
-        name: 'agentChatThread',
+        name: 'inboxThread',
         threadId: THREAD_ID.toUpperCase(),
         values: { id: THREAD_ID },
         writtenMessageIds,
       });
       validateAgentHistoryConversationRecordsOrThrow({
-        name: 'agentMessage',
+        name: 'inboxMessage',
         threadId: THREAD_ID,
         values: { threadId: THREAD_ID.toUpperCase() },
         writtenMessageIds,
       });
       validateAgentHistoryConversationRecordsOrThrow({
-        name: 'agentMessagePart',
+        name: 'inboxMessagePart',
         threadId: THREAD_ID,
         values: { messageId: MESSAGE_ID.toUpperCase() },
         writtenMessageIds,
@@ -33,7 +33,7 @@ describe('validateAgentHistoryConversationRecordsOrThrow', () => {
   it('rejects a batch containing a different conversation', () => {
     expect(() =>
       validateAgentHistoryConversationRecordsOrThrow({
-        name: 'agentMessage',
+        name: 'inboxMessage',
         threadId: THREAD_ID,
         values: [{ threadId: THREAD_ID }, { threadId: OTHER_THREAD_ID }],
         writtenMessageIds: new Set(),
@@ -44,7 +44,7 @@ describe('validateAgentHistoryConversationRecordsOrThrow', () => {
   it('rejects parts whose parent was not written in the transaction', () => {
     expect(() =>
       validateAgentHistoryConversationRecordsOrThrow({
-        name: 'agentMessagePart',
+        name: 'inboxMessagePart',
         threadId: THREAD_ID,
         values: { messageId: MESSAGE_ID },
         writtenMessageIds: new Set(),
@@ -64,7 +64,7 @@ describe('validateAgentHistoryConversationRecordsOrThrow', () => {
 
     expect(() =>
       validateAgentHistoryConversationRecordsOrThrow({
-        name: 'agentMessage',
+        name: 'inboxMessage',
         threadId: null,
         values: { threadId: null },
         writtenMessageIds: new Set(),

@@ -1,0 +1,44 @@
+{
+  "flow": "custom-agents",
+  "description": "Custom agents (runAgent calls and database-event triggers) on the seeded Apple workspace, local dev server",
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Pass",
+      "kind": "binary"
+    },
+    {
+      "id": "checks",
+      "label": "Checks",
+      "kind": "binary"
+    },
+    {
+      "id": "rubric",
+      "label": "Rubric",
+      "kind": "binary"
+    }
+  ],
+  "perf_fields": [
+    "platform_error",
+    "latency_s",
+    "turns",
+    "tool_calls",
+    "tool_errors",
+    "credits"
+  ],
+  "prices": {
+    "openai/gpt-6-luna": {
+      "in": 0.1,
+      "out": 0.5,
+      "cache_read": 0.01
+    }
+  },
+  "harness_paths": [
+    ".claude/hillclimb/custom-agents/cases.json",
+    ".claude/hillclimb/_shared/merge-rubric-grades.mjs",
+    ".claude/hillclimb/custom-agents/judge/JUDGE.md",
+    ".claude/hillclimb/_shared/twenty.mjs",
+    ".claude/hillclimb/_shared/app.sh",
+    ".claude/hillclimb/_shared/reset-workspace.sh"
+  ]
+}

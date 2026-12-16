@@ -5,7 +5,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type AllStandardObjectName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-name.type';
-import { computeStandardAgentChatThreadViewSorts } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-sort/compute-standard-agent-chat-thread-view-sorts.util';
+import { computeStandardInboxThreadViewSorts } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-sort/compute-standard-inbox-thread-view-sorts.util';
 import { type CreateStandardViewSortArgs } from 'src/engine/workspace-manager/twenty-standard-application/utils/view-sort/create-standard-view-sort-flat-metadata.util';
 
 type StandardViewSortBuilder<P extends AllStandardObjectName> = (
@@ -13,7 +13,7 @@ type StandardViewSortBuilder<P extends AllStandardObjectName> = (
 ) => Record<string, FlatViewSort>;
 
 const STANDARD_FLAT_VIEW_SORT_METADATA_BUILDERS_BY_OBJECT_NAME = {
-  agentChatThread: computeStandardAgentChatThreadViewSorts,
+  inboxThread: computeStandardInboxThreadViewSorts,
 } as const satisfies {
   [P in AllStandardObjectName]?: StandardViewSortBuilder<P>;
 };

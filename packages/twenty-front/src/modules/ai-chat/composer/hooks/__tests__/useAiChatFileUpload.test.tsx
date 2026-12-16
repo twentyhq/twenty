@@ -3,7 +3,7 @@ import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { act, renderHook, screen, waitFor } from '@testing-library/react';
 import { type ReactNode } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { useAiChatFileUpload } from '@/ai-chat/composer/hooks/useAiChatFileUpload';
 import { aiChatComposerLocalFilesFamilyState } from '@/ai-chat/composer/states/aiChatComposerLocalFilesFamilyState';
@@ -65,8 +65,8 @@ describe('useAiChatFileUpload', () => {
     const previousDirectMessage = jotaiStore.get(directMessageAtom);
     jotaiStore.set(directMessageAtom, {
       id: DIRECT_MESSAGE_THREAD_ID,
-      __typename: 'AgentChatThread',
-      conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+      __typename: 'InboxThread',
+      conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
     });
     const { result } = renderHook(() => useAiChatFileUpload(), {
       wrapper: Wrapper,

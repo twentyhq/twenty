@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/node';
 import { isObject } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type RecordQueryBatchKind } from 'src/engine/api/common/common-query-runners/metrics/get-record-query-batch-kind.util';
 import { type CommonQueryNames } from 'src/engine/api/common/types/common-query-args.type';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import { RECORD_QUERY_PHASE_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/record-query-phase-duration-ms-bucket-boundaries.constant';
@@ -14,8 +15,12 @@ type RecordQueryPhase =
   | 'prepare'
   | 'workspace_context'
   | 'execute'
+  | 'insert'
+  | 'upsert'
+  | 'readback'
   | 'enrich'
   | 'page'
+  | 'record'
   | 'total_count'
   | 'total_count_with_aggregates'
   | 'aggregates'
@@ -36,13 +41,13 @@ type RecordQueryPhaseAttributes = {
   actionType: CommonQueryNames;
   channel_type: ApiType;
   phase: RecordQueryPhase;
-  kind?: RecordQueryFormulaKind;
+  kind?: RecordQueryFormulaKind | RecordQueryBatchKind;
 };
 
 export type RecordQueryTimer = <TResult>(options: {
   phase: RecordQueryPhase;
   run: () => TResult | Promise<TResult>;
-  kind?: RecordQueryFormulaKind;
+  kind?: RecordQueryFormulaKind | RecordQueryBatchKind;
 }) => Promise<TResult>;
 
 const getRecordQueryFailureOutcome = (error: unknown) => {

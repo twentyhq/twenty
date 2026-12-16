@@ -1,0 +1,164 @@
+import { Injectable } from '@nestjs/common';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
+
+import { FeatureFlagKey } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+
+import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { normalizeInboxDirectMessagePairOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/normalize-inbox-direct-message-pair-or-throw.util';
+import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
+import { type AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
+import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+type DirectMessagePair = ReturnType<
+  typeof normalizeInboxDirectMessagePairOrThrow
+>;
+
+@Injectable()
+export class InboxDirectMessageIdentityService {
+  constructor(
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly chatThreadService: InboxThreadService,
+  ) {}
+
+  async open({
+    workspaceId,
+    firstWorkspaceMemberId,
+    secondWorkspaceMemberId,
+  }: {
+    workspaceId: string;
+    firstWorkspaceMemberId: string;
+    secondWorkspaceMemberId: string;
+  }): Promise<string> {
+    const pair = normalizeInboxDirectMessagePairOrThrow({
+      firstWorkspaceMemberId,
+      secondWorkspaceMemberId,
+    });
+    const { flatWorkspaceMemberMaps, featureFlagsMap } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
+        'featureFlagsMap',
+      ]);
+
+    if (!featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]) {
+      return throwInboxThreadNotFound();
+    }
+
+    this.assertMembersAvailableOrThrow({ flatWorkspaceMemberMaps, pair });
+
+    const threadId = await this.getOrCreate({
+      workspaceId,
+      firstWorkspaceMemberId,
+      secondWorkspaceMemberId,
+    });
+    const thread = await this.threadRepository.findOneOrFail(workspaceId, {
+      where: { id: threadId },
+    });
+
+    if (isDefined(thread.deletedAt)) {
+      await this.chatThreadService.restoreDirectMessageThread({
+        workspaceId,
+        thread,
+      });
+    }
+
+    return threadId;
+  }
+
+  async getOrCreate({
+    workspaceId,
+    ...members
+  }: {
+    workspaceId: string;
+    firstWorkspaceMemberId: string;
+    secondWorkspaceMemberId: string;
+  }): Promise<string> {
+    const pair = normalizeInboxDirectMessagePairOrThrow(members);
+
+    const existingThread = await this.threadRepository.findOne(workspaceId, {
+      where: pair,
+      select: ['id'],
+    });
+
+    if (isDefined(existingThread)) {
+      return existingThread.id;
+    }
+
+    const { flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
+      ]);
+
+    this.assertMembersAvailableOrThrow({ flatWorkspaceMemberMaps, pair });
+
+    const createdThreadId =
+      await this.workspaceOrmManager.executeTransactionInWorkspaceContext(
+        async (transactionScope) => {
+          const { identifiers } = await transactionScope
+            .getRepositoryWithoutPermissionChecks<InboxThreadWorkspaceEntity>(
+              'inboxThread',
+              { shouldSkipEventEmission: true },
+            )
+            .insert(
+              {
+                conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
+                ...pair,
+                isAssistantParticipant: false,
+              },
+              { onConflictDoNothing: true },
+            );
+
+          return identifiers[0]?.id;
+        },
+        buildSystemAuthContext(workspaceId),
+        { lite: true },
+      );
+
+    if (isDefined(createdThreadId)) {
+      return createdThreadId;
+    }
+
+    const concurrentThread = await this.threadRepository.findOne(workspaceId, {
+      where: pair,
+      select: ['id'],
+    });
+
+    return concurrentThread?.id ?? throwInboxThreadNotFound();
+  }
+
+  private assertMembersAvailableOrThrow({
+    flatWorkspaceMemberMaps,
+    pair,
+  }: {
+    flatWorkspaceMemberMaps: Pick<
+      FlatWorkspaceMemberMaps,
+      'byId' | 'userWorkspaceIdByUserId'
+    >;
+    pair: DirectMessagePair;
+  }): void {
+    for (const workspaceMemberId of [
+      pair.directMessageFirstWorkspaceMemberId,
+      pair.directMessageSecondWorkspaceMemberId,
+    ]) {
+      const member = flatWorkspaceMemberMaps.byId[workspaceMemberId];
+
+      if (
+        !isDefined(member) ||
+        isDefined(member.deletedAt) ||
+        !isDefined(
+          flatWorkspaceMemberMaps.userWorkspaceIdByUserId[member.userId],
+        )
+      ) {
+        throwInboxThreadNotFound();
+      }
+    }
+  }
+}
