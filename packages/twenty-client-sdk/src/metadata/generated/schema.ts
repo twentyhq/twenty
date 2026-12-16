@@ -4393,7 +4393,7 @@ export interface UsageUserDaily {
 export interface User {
     availableWorkspaces: AvailableWorkspaces
     canAccessFullAdminPanel: Scalars['Boolean']
-    canDeleteAccount: Scalars['Boolean']
+    canDeleteUser: Scalars['Boolean']
     canImpersonate: Scalars['Boolean']
     createdAt: Scalars['DateTime']
     currentUserWorkspace?: UserWorkspace
@@ -10070,7 +10070,7 @@ export interface UsageUserDailyGenqlSelection{
 export interface UserGenqlSelection{
     availableWorkspaces?: AvailableWorkspacesGenqlSelection
     canAccessFullAdminPanel?: boolean | number
-    canDeleteAccount?: boolean | number
+    canDeleteUser?: boolean | number
     canImpersonate?: boolean | number
     createdAt?: boolean | number
     currentUserWorkspace?: UserWorkspaceGenqlSelection

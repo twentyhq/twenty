@@ -437,11 +437,11 @@ export class UserResolver {
 
   @ResolveField(() => Boolean)
   @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
-  async canDeleteAccount(
+  async canDeleteUser(
     @Parent() user: UserEntity,
     @AuthProvider() authProvider: AuthProviderEnum,
   ): Promise<boolean> {
-    return this.userService.canDeleteAccountWithAuthProvider({
+    return this.userService.canDeleteUserWithAuthProvider({
       userId: user.id,
       authProvider,
     });

@@ -36,7 +36,7 @@ const mockCurrentUser = {
   supportUserHash: null,
   canAccessFullAdminPanel: false,
   canImpersonate: false,
-  canDeleteAccount: true,
+  canDeleteUser: true,
   onboardingStatus: OnboardingStatus.COMPLETED,
   userVars: {},
   firstName: 'fake-first-name',

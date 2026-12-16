@@ -47,7 +47,7 @@ export const DeleteAccount = () => {
   const [deleteUserFromWorkspace] = useMutation(DeleteUserWorkspaceDocument);
   const currentUser = useAtomStateValue(currentUserState);
   const userEmail = currentUser?.email;
-  const canDeleteAccount = currentUser?.canDeleteAccount === true;
+  const canDeleteUser = currentUser?.canDeleteUser === true;
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMemberId = currentWorkspaceMember?.id;
   const { signOut } = useAuth();
@@ -101,14 +101,14 @@ export const DeleteAccount = () => {
           content={t`Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account.`}
           delay={TooltipDelay.noDelay}
           side="top"
-          disabled={canDeleteAccount}
+          disabled={canDeleteUser}
         >
           <div>
             <Button
               onClick={() => openDialog(DELETE_ACCOUNT_MODAL_ID)}
               variant="outline"
               color="danger"
-              disabled={!canDeleteAccount}
+              disabled={!canDeleteUser}
             >{t`Delete account`}</Button>
           </div>
         </Tooltip>

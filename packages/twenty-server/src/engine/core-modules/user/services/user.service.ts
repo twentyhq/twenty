@@ -269,7 +269,7 @@ export class UserService {
   }
 
   // A workspace identity provider vouches for that workspace only, not for the user's other workspaces
-  async canDeleteAccountWithAuthProvider({
+  async canDeleteUserWithAuthProvider({
     userId,
     authProvider,
   }: {
@@ -290,11 +290,9 @@ export class UserService {
     userId: string;
     authProvider: AuthProviderEnum | undefined;
   }) {
-    if (
-      !(await this.canDeleteAccountWithAuthProvider({ userId, authProvider }))
-    ) {
+    if (!(await this.canDeleteUserWithAuthProvider({ userId, authProvider }))) {
       throw new AuthException(
-        'Account deletion through SSO is available only for users with a single workspace',
+        'User deletion through SSO is available only for users with a single workspace',
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
         {
           userFriendlyMessage: msg`Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account.`,

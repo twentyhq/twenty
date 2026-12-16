@@ -6738,7 +6738,7 @@ type UsageUserDaily {
 type User {
   availableWorkspaces: AvailableWorkspaces!
   canAccessFullAdminPanel: Boolean!
-  canDeleteAccount: Boolean!
+  canDeleteUser: Boolean!
   canImpersonate: Boolean!
   createdAt: DateTime!
   currentUserWorkspace: UserWorkspace

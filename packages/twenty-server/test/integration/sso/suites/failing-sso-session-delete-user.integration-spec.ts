@@ -1,7 +1,7 @@
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { getAccessTokenForCredentials } from 'test/integration/graphql/utils/get-access-token-for-credentials.util';
-import { getCurrentUserCanDeleteAccount } from 'test/integration/graphql/utils/get-current-user-can-delete-account.util';
+import { getCurrentUserCanDeleteUser } from 'test/integration/graphql/utils/get-current-user-can-delete-user.util';
 import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/utils/sign-up-in-workspace-operation-factory.util';
 import { signUp } from 'test/integration/graphql/utils/sign-up.util';
 import { deleteOneSsoIdentityProvider } from 'test/integration/metadata/suites/sso-identity-provider/utils/delete-one-sso-identity-provider.util';
@@ -46,7 +46,7 @@ const joinWorkspaceThroughInviteLink = async ({
   expect(response.body.errors).toBeUndefined();
 };
 
-describe('Account deletion from an SSO session should fail', () => {
+describe('User deletion from an SSO session should fail', () => {
   let localOidcIssuer: LocalOidcIssuer;
   let ycombinatorAdminAccessToken: string;
   let identityProviderId: string;
@@ -101,7 +101,7 @@ describe('Account deletion from an SSO session should fail', () => {
     });
   });
 
-  it('when the account also belongs to a workspace outside the identity provider', async () => {
+  it('when the user also belongs to a workspace outside the identity provider', async () => {
     const accessToken = await exchangeLoginToken(
       await signInWithLocalOidcIssuer({
         identityProviderId,
@@ -111,12 +111,12 @@ describe('Account deletion from an SSO session should fail', () => {
 
     assertIsDefinedOrThrow(accessToken);
 
-    const { data } = await getCurrentUserCanDeleteAccount({
+    const { data } = await getCurrentUserCanDeleteUser({
       accessToken,
       expectToFail: false,
     });
 
-    expect(data.currentUser.canDeleteAccount).toBe(false);
+    expect(data.currentUser.canDeleteUser).toBe(false);
 
     const { errors } = await deleteUser({ accessToken, expectToFail: true });
 

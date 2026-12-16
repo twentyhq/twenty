@@ -133,7 +133,7 @@ export const responseData = {
       email: 'test@example.com',
       canAccessFullAdminPanel: false,
       canImpersonate: false,
-      canDeleteAccount: true,
+      canDeleteUser: true,
       supportUserHash: null,
       onboardingStatus: 'completed',
       workspaceMember: {

@@ -72,7 +72,7 @@ export const results = {
       email: 'email',
       canAccessFullAdminPanel: false,
       canImpersonate: 'canImpersonate',
-      canDeleteAccount: true,
+      canDeleteUser: true,
       supportUserHash: 'supportUserHash',
       workspaceMember: {
         id: 'id',

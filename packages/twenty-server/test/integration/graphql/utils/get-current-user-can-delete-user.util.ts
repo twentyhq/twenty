@@ -4,22 +4,22 @@ import { type CommonResponseBody } from 'test/integration/metadata/types/common-
 import { warnIfErrorButNotExpectedToFail } from 'test/integration/metadata/utils/warn-if-error-but-not-expected-to-fail.util';
 import { warnIfNoErrorButExpectedToFail } from 'test/integration/metadata/utils/warn-if-no-error-but-expected-to-fail.util';
 
-type GetCurrentUserCanDeleteAccountUtilArgs = {
+type GetCurrentUserCanDeleteUserUtilArgs = {
   accessToken: string;
   expectToFail?: boolean;
 };
 
-export const getCurrentUserCanDeleteAccount = async ({
+export const getCurrentUserCanDeleteUser = async ({
   accessToken,
   expectToFail,
-}: GetCurrentUserCanDeleteAccountUtilArgs): CommonResponseBody<{
-  currentUser: { id: string; canDeleteAccount: boolean };
+}: GetCurrentUserCanDeleteUserUtilArgs): CommonResponseBody<{
+  currentUser: { id: string; canDeleteUser: boolean };
 }> => {
   const query = gql`
-    query CurrentUserCanDeleteAccount {
+    query CurrentUserCanDeleteUser {
       currentUser {
         id
-        canDeleteAccount
+        canDeleteUser
       }
     }
   `;
