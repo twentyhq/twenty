@@ -5,7 +5,7 @@ import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMeta
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/types/SettingsDataModelFieldIconLabelFormValues';
 import { fieldMetadataItemSchema } from '@/object-metadata/validation-schemas/fieldMetadataItemSchema';
-import { isCustomNonRelationField } from '@/settings/data-model/fields/forms/utils/isCustomNonRelationField';
+import { isFieldLabelEditable } from '@/settings/data-model/fields/forms/utils/isFieldLabelEditable';
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
@@ -82,16 +82,13 @@ export const SettingsDataModelFieldIconLabelForm = ({
       });
   };
 
-  const isCustomButNotRelationField = isCustomNonRelationField({
-    isCustomField,
-    fieldType: fieldMetadataItem?.type,
-  });
-
   const isLabelEditEnabled =
     isCreationMode ||
-    (!isCreationMode &&
-      ((isDefined(fieldMetadataItem) && !isCustomField) ||
-        isCustomButNotRelationField));
+    (isDefined(fieldMetadataItem) &&
+      isFieldLabelEditable({
+        isCustomField,
+        fieldType: fieldMetadataItem.type,
+      }));
 
   return (
     <>

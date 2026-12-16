@@ -4,6 +4,7 @@ import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
+  type SettingsFormAiListItem,
   type SettingsFormAiValue,
 } from 'twenty-shared/ai';
 import { TAG_COLORS } from 'twenty-shared/constants';
@@ -16,7 +17,10 @@ import {
 } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
+import {
+  type FieldMetadataItem,
+  type FieldMetadataItemOption,
+} from '@/object-metadata/types/FieldMetadataItem';
 import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { isObjectMetadataEligibleAsRelationTarget } from '@/object-metadata/utils/isObjectMetadataEligibleAsRelationTarget';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
@@ -26,30 +30,33 @@ import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-mo
 import { type SettingsDataModelFieldMorphRelationFormValues } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
-  getNewFieldTypeSettingsFormAi,
-  type NewFieldTypeSettingsFormAiValues,
-} from '@/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi';
+  getFieldTypeSettingsFormAi,
+  type FieldTypeSettingsFormAiValues,
+} from '@/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi';
+import { isFieldLabelEditable } from '@/settings/data-model/fields/forms/utils/isFieldLabelEditable';
+import { isSelectOptionDefaultValue } from '@/settings/data-model/utils/isSelectOptionDefaultValue';
 import {
   FieldMetadataType,
   RelationType,
   SettingsFormAiFormType,
 } from '~/generated-metadata/graphql';
 
-type NewFieldBaseSettingsFormAiValues = {
+type FieldBaseSettingsFormAiValues = {
   label: string;
   icon: string | null;
+  description?: string | null;
 };
 
-type NewFieldSelectSettingsFormAiValues = {
+type FieldSelectSettingsFormAiValues = {
   options?: FieldMetadataItemOption[];
 };
 
-type NewFieldFormulaSettingsFormAiValues = Pick<
+type FieldFormulaSettingsFormAiValues = Pick<
   SettingsDataModelFieldFormulaFormValues,
   'formula' | 'formulaCurrencyCode'
 >;
 
-type NewFieldRelationSettingsFormAiValues = Partial<
+type FieldRelationSettingsFormAiValues = Partial<
   Pick<
     SettingsDataModelFieldMorphRelationFormValues,
     | 'relationType'
@@ -59,11 +66,16 @@ type NewFieldRelationSettingsFormAiValues = Partial<
   >
 >;
 
-export type NewFieldSettingsFormAiValues = NewFieldBaseSettingsFormAiValues &
-  NewFieldSelectSettingsFormAiValues &
-  NewFieldFormulaSettingsFormAiValues &
-  NewFieldRelationSettingsFormAiValues &
-  NewFieldTypeSettingsFormAiValues;
+export type FieldSettingsFormAiValues = FieldBaseSettingsFormAiValues &
+  FieldSelectSettingsFormAiValues &
+  FieldFormulaSettingsFormAiValues &
+  FieldRelationSettingsFormAiValues &
+  FieldTypeSettingsFormAiValues;
+
+type ExistingFieldMetadataItem = Pick<
+  FieldMetadataItem,
+  'id' | 'name' | 'options'
+> & { isCustom: boolean };
 
 type WorkspaceObjectMetadataItem = Pick<
   EnrichedObjectMetadataItem,
@@ -222,7 +234,7 @@ const getRelationEditableFields = ({
   },
 ];
 
-const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
+const toTextValue = (value: SettingsFormAiValue | undefined) => {
   if (isNull(value)) {
     return '';
   }
@@ -230,9 +242,10 @@ const toFormulaExpression = (value: SettingsFormAiValue | undefined) => {
   return isString(value) ? value : undefined;
 };
 
-export const buildNewFieldSettingsFormAiIntegration = ({
+export const buildFieldSettingsFormAiIntegration = ({
   objectMetadataItem,
   objectMetadataItems,
+  existingFieldMetadataItem,
   fieldType,
   values,
   validationErrors,
@@ -243,46 +256,91 @@ export const buildNewFieldSettingsFormAiIntegration = ({
     'nameSingular' | 'labelSingular' | 'fields'
   >;
   objectMetadataItems: WorkspaceObjectMetadataItem[];
+  existingFieldMetadataItem?: ExistingFieldMetadataItem;
   fieldType: FieldMetadataType;
-  values: NewFieldSettingsFormAiValues;
+  values: FieldSettingsFormAiValues;
   validationErrors: SettingsFormAiForm['validationErrors'];
-  onUpdate: (update: Partial<NewFieldSettingsFormAiValues>) => void;
+  onUpdate: (update: Partial<FieldSettingsFormAiValues>) => void;
 }): SettingsFormAiIntegration => {
+  const isNewField = !isDefined(existingFieldMetadataItem);
+  const isLabelEditable =
+    isNewField ||
+    isFieldLabelEditable({
+      isCustomField: existingFieldMetadataItem.isCustom,
+      fieldType,
+    });
   const currentOptions = SELECT_FIELD_TYPES.includes(fieldType)
     ? values.options
     : undefined;
+  const isDefaultOptionValue = (
+    optionValue: FieldMetadataItemOption['value'],
+  ) =>
+    isSelectOptionDefaultValue(optionValue, {
+      type: fieldType,
+      defaultValue: values.defaultValue,
+    });
+  const savedOptionIds = new Set(
+    existingFieldMetadataItem?.options?.map(({ id }) => id),
+  );
+  const referencedOptionIds = new Set(
+    (currentOptions ?? [])
+      .filter(
+        ({ id, value }) =>
+          savedOptionIds.has(id) || isDefaultOptionValue(value),
+      )
+      .map(({ id }) => id),
+  );
   const activeOptions = (currentOptions ?? []).filter(
     isFieldMetadataOptionActive,
   );
-  const hasFormula = isFormulaFieldMetadataType(fieldType);
+  const hasFormula =
+    isFormulaFieldMetadataType(fieldType) &&
+    (isNewField || existingFieldMetadataItem.isCustom);
   const hasFormulaCurrencyCode =
     hasFormula && fieldType === FieldMetadataType.CURRENCY;
-  const hasRelation = fieldType === FieldMetadataType.MORPH_RELATION;
+  const hasRelation =
+    isNewField && fieldType === FieldMetadataType.MORPH_RELATION;
   const relationTargetObjectMetadataItems = hasRelation
     ? objectMetadataItems.filter(isObjectMetadataEligibleAsRelationTarget)
     : [];
   const targetObjectMetadataIds = values.morphRelationObjectMetadataIds ?? [];
   const isTargetObjectEditable =
     hasRelation && targetObjectMetadataIds.length <= 1;
-  const typeSettingsFormAi = getNewFieldTypeSettingsFormAi({
+  const typeSettingsFormAi = getFieldTypeSettingsFormAi({
     fieldType,
     values,
   });
 
   return {
     formType: SettingsFormAiFormType.FIELD,
-    examplePrompt: t`What should this field hold?`,
+    examplePrompt: isNewField
+      ? t`What should this field hold?`
+      : t`What should change on this field?`,
     editableFields: [
-      {
-        name: 'label',
-        label: t`Name`,
-        description: doNotTranslate(
-          `At most ${FIELD_NAME_MAXIMUM_LENGTH} characters.`,
-        ),
-        type: 'TEXT',
-        isNullable: false,
-      },
+      ...(isLabelEditable
+        ? [
+            {
+              name: 'label',
+              label: t`Name`,
+              description: doNotTranslate(
+                `At most ${FIELD_NAME_MAXIMUM_LENGTH} characters.`,
+              ),
+              type: 'TEXT' as const,
+              isNullable: false,
+            },
+          ]
+        : []),
       { name: 'icon', label: t`Icon`, type: 'ICON', isNullable: false },
+      ...(isNewField
+        ? []
+        : [
+            {
+              name: 'description',
+              label: t`Description`,
+              type: 'TEXT' as const,
+              isNullable: true,
+            },
+          ]),
       ...(isDefined(currentOptions)
         ? [
             {
@@ -309,10 +367,15 @@ export const buildNewFieldSettingsFormAiIntegration = ({
       ...(typeSettingsFormAi?.editableFields ?? []),
     ],
     values: {
-      label: values.label,
+      ...(isLabelEditable && { label: values.label }),
       icon: values.icon,
+      ...(!isNewField && { description: values.description ?? null }),
       ...(isDefined(currentOptions) && {
-        options: activeOptions.map(({ label, color }) => ({ label, color })),
+        options: activeOptions.map(({ id, label, value, color }) => ({
+          label,
+          ...(referencedOptionIds.has(id) && { value }),
+          color,
+        })),
       }),
       ...(hasFormula && {
         formula: isNonEmptyString(values.formula) ? values.formula : null,
@@ -339,19 +402,15 @@ export const buildNewFieldSettingsFormAiIntegration = ({
         label: objectMetadataItem.labelSingular,
       },
       fieldType,
-      existingFields: objectMetadataItem.fields.map(
-        ({ name, label, type }) => ({
-          name,
-          label,
-          type,
-        }),
-      ),
+      existingFieldName: existingFieldMetadataItem?.name,
+      otherFields: objectMetadataItem.fields
+        .filter(({ id }) => id !== existingFieldMetadataItem?.id)
+        .map(({ name, label, type }) => ({ name, label, type })),
     },
     onUpdate: (update) => {
-      const formula = toFormulaExpression(update.formula);
-      const formulaCurrencyCode = toFormulaExpression(
-        update.formulaCurrencyCode,
-      );
+      const description = toTextValue(update.description);
+      const formula = toTextValue(update.formula);
+      const formulaCurrencyCode = toTextValue(update.formulaCurrencyCode);
       const relationType = Object.values(RelationType).find(
         (type) => type === update.relationType,
       );
@@ -360,13 +419,19 @@ export const buildNewFieldSettingsFormAiIntegration = ({
       );
 
       onUpdate({
-        ...(isString(update.label) && { label: update.label }),
+        ...(isLabelEditable &&
+          isString(update.label) && { label: update.label }),
         ...(isString(update.icon) && { icon: update.icon }),
+        ...(!isNewField && isDefined(description) && { description }),
         ...(Array.isArray(update.options) &&
           isDefined(currentOptions) && {
             options: convertSettingsFormAiListToSelectOptions({
-              items: update.options,
+              items: update.options.filter(
+                (item): item is SettingsFormAiListItem => !isString(item),
+              ),
               currentOptions,
+              nonRemovableOptionIds: referencedOptionIds,
+              isDefaultOptionValue,
             }),
           }),
         ...(hasFormula && isDefined(formula) && { formula }),

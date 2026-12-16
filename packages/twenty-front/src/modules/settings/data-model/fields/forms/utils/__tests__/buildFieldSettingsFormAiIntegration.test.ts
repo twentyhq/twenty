@@ -1,4 +1,7 @@
-import { buildNewFieldSettingsFormAiIntegration } from '@/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration';
+import {
+  buildFieldSettingsFormAiIntegration,
+  type FieldSettingsFormAiValues,
+} from '@/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration';
 import { FieldMetadataType, RelationType } from '~/generated-metadata/graphql';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
@@ -17,7 +20,7 @@ const buildRelationIntegration = ({
   onUpdate?: jest.Mock;
   morphRelationObjectMetadataIds?: string[];
 } = {}) =>
-  buildNewFieldSettingsFormAiIntegration({
+  buildFieldSettingsFormAiIntegration({
     objectMetadataItem: company,
     objectMetadataItems: [person, opportunity, remoteObjectMetadataItem],
     fieldType: FieldMetadataType.MORPH_RELATION,
@@ -34,7 +37,7 @@ const buildRelationIntegration = ({
   });
 
 const buildIntegration = (onUpdate = jest.fn()) =>
-  buildNewFieldSettingsFormAiIntegration({
+  buildFieldSettingsFormAiIntegration({
     objectMetadataItem: company,
     objectMetadataItems: [],
     fieldType: FieldMetadataType.DATE,
@@ -43,7 +46,7 @@ const buildIntegration = (onUpdate = jest.fn()) =>
     onUpdate,
   });
 
-describe('buildNewFieldSettingsFormAiIntegration', () => {
+describe('buildFieldSettingsFormAiIntegration', () => {
   it('should expose the label, icon, formula and type settings with their unsaved values', () => {
     const { editableFields, values } = buildIntegration();
 
@@ -67,11 +70,12 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     const { context } = buildIntegration();
 
     expect(context.fieldType).toBe(FieldMetadataType.DATE);
-    expect(context.existingFields).toHaveLength(company.fields.length);
+    expect(context.otherFields).toHaveLength(company.fields.length);
+    expect(context.existingFieldName).toBeUndefined();
   });
 
   it('should expose the active options of a select field as a list', () => {
-    const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
+    const { editableFields, values } = buildFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
       objectMetadataItems: [],
       fieldType: FieldMetadataType.SELECT,
@@ -110,7 +114,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   });
 
   it('should give a select formula the values of the active options', () => {
-    const { editableFields } = buildNewFieldSettingsFormAiIntegration({
+    const { editableFields } = buildFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
       objectMetadataItems: [],
       fieldType: FieldMetadataType.SELECT,
@@ -150,7 +154,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   it('should turn a list update into select options', () => {
     const onUpdate = jest.fn();
 
-    buildNewFieldSettingsFormAiIntegration({
+    buildFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
       objectMetadataItems: [],
       fieldType: FieldMetadataType.MULTI_SELECT,
@@ -178,7 +182,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   });
 
   it('should not expose a formula for a type that cannot have one', () => {
-    const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
+    const { editableFields, values } = buildFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
       objectMetadataItems: [],
       fieldType: FieldMetadataType.EMAILS,
@@ -192,7 +196,7 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
   });
 
   it('should expose the currency formula of a currency field', () => {
-    const { editableFields, values } = buildNewFieldSettingsFormAiIntegration({
+    const { editableFields, values } = buildFieldSettingsFormAiIntegration({
       objectMetadataItem: company,
       objectMetadataItems: [],
       fieldType: FieldMetadataType.CURRENCY,
@@ -312,5 +316,178 @@ describe('buildNewFieldSettingsFormAiIntegration', () => {
     );
     expect(values).not.toHaveProperty('targetObject');
     expect(onUpdate).toHaveBeenCalledWith({});
+  });
+
+  describe('with an existing field', () => {
+    const savedOptions = [
+      { id: 'won-id', label: 'Won', value: 'WON', color: 'green' as const },
+      { id: 'lost-id', label: 'Lost', value: 'LOST', color: 'red' as const },
+    ].map((option, position) => ({ ...option, position }));
+
+    const buildExistingFieldIntegration = ({
+      isCustom = true,
+      fieldType = FieldMetadataType.SELECT,
+      defaultValue = null,
+      onUpdate = jest.fn(),
+    }: {
+      isCustom?: boolean;
+      fieldType?: FieldMetadataType;
+      defaultValue?: FieldSettingsFormAiValues['defaultValue'];
+      onUpdate?: jest.Mock;
+    } = {}) =>
+      buildFieldSettingsFormAiIntegration({
+        objectMetadataItem: company,
+        objectMetadataItems: [person],
+        existingFieldMetadataItem: {
+          id: company.fields[0].id,
+          name: company.fields[0].name,
+          options: savedOptions,
+          isCustom,
+        },
+        fieldType,
+        values: {
+          label: 'Stage',
+          icon: 'IconTag',
+          description: 'Where the deal stands',
+          options: [
+            ...savedOptions,
+            {
+              id: 'draft-id',
+              label: 'Draft',
+              value: 'DRAFT',
+              color: 'gray',
+              position: 2,
+            },
+          ],
+          defaultValue,
+        },
+        validationErrors: [],
+        onUpdate,
+      });
+
+    it('should give the value of saved options only', () => {
+      const { values, context } = buildExistingFieldIntegration();
+
+      expect(values.options).toEqual([
+        { label: 'Won', value: 'WON', color: 'green' },
+        { label: 'Lost', value: 'LOST', color: 'red' },
+        { label: 'Draft', color: 'gray' },
+      ]);
+      expect(context.existingFieldName).toBe(company.fields[0].name);
+      expect(context.otherFields).toHaveLength(company.fields.length - 1);
+    });
+
+    it('should keep the value of a renamed option and deactivate a saved one left out', () => {
+      const onUpdate = jest.fn();
+
+      buildExistingFieldIntegration({ onUpdate }).onUpdate({
+        options: [{ label: 'Signed', value: 'WON' }],
+      });
+
+      expect(onUpdate).toHaveBeenCalledWith({
+        options: [
+          expect.objectContaining({
+            id: 'won-id',
+            label: 'Signed',
+            value: 'WON',
+          }),
+          expect.objectContaining({ id: 'lost-id', isActive: false }),
+        ],
+      });
+    });
+
+    it('should keep the default option active', () => {
+      const onUpdate = jest.fn();
+
+      buildExistingFieldIntegration({
+        defaultValue: "'LOST'",
+        onUpdate,
+      }).onUpdate({ options: [{ label: 'Won', value: 'WON' }] });
+
+      const [{ options }] = onUpdate.mock.calls[0];
+
+      expect(options).toHaveLength(2);
+      expect(options[1]).toMatchObject({ id: 'lost-id' });
+      expect(options[1].isActive).toBeUndefined();
+    });
+
+    it('should keep the value of an unsaved default option when it is renamed', () => {
+      const onUpdate = jest.fn();
+      const integration = buildExistingFieldIntegration({
+        defaultValue: "'DRAFT'",
+        onUpdate,
+      });
+
+      expect(integration.values.options).toContainEqual({
+        label: 'Draft',
+        value: 'DRAFT',
+        color: 'gray',
+      });
+
+      integration.onUpdate({
+        options: [
+          { label: 'Won', value: 'WON' },
+          { label: 'Lost', value: 'LOST' },
+          { label: 'Pending', value: 'DRAFT' },
+        ],
+      });
+
+      const [{ options }] = onUpdate.mock.calls[0];
+
+      expect(options).toHaveLength(3);
+      expect(options[2]).toMatchObject({
+        id: 'draft-id',
+        label: 'Pending',
+        value: 'DRAFT',
+      });
+    });
+
+    it('should keep an unsaved default option left out of the list', () => {
+      const onUpdate = jest.fn();
+
+      buildExistingFieldIntegration({
+        defaultValue: "'DRAFT'",
+        onUpdate,
+      }).onUpdate({ options: [{ label: 'Won', value: 'WON' }] });
+
+      const [{ options }] = onUpdate.mock.calls[0];
+
+      expect(options[1]).toMatchObject({ id: 'draft-id', value: 'DRAFT' });
+      expect(options[1].isActive).toBeUndefined();
+    });
+
+    it('should leave out the formula of a standard field', () => {
+      const { editableFields } = buildExistingFieldIntegration({
+        isCustom: false,
+      });
+
+      expect(editableFields.map(({ name }) => name)).toEqual([
+        'label',
+        'icon',
+        'description',
+        'options',
+      ]);
+    });
+
+    it('should offer only the icon and description of a custom relation', () => {
+      const { editableFields } = buildExistingFieldIntegration({
+        fieldType: FieldMetadataType.MORPH_RELATION,
+      });
+
+      expect(editableFields.map(({ name }) => name)).toEqual([
+        'icon',
+        'description',
+      ]);
+    });
+
+    it('should clear the description', () => {
+      const onUpdate = jest.fn();
+
+      buildExistingFieldIntegration({ onUpdate }).onUpdate({
+        description: null,
+      });
+
+      expect(onUpdate).toHaveBeenCalledWith({ description: '' });
+    });
   });
 });

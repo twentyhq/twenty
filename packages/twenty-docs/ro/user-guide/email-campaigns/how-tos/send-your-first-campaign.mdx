@@ -19,7 +19,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Înainte de a începe, asigură-te că ai:
 
-* **Un domeniu de expediere verificat.** Consultă [Configurează un domeniu de expediere](/ro/user-guide/email-campaigns/how-tos/set-up-a-sending-domain).
+* **O adresă de la care să trimiteți.** Utilizați o căsuță de primire partajată pe un domeniu de expediere verificat (consultați [Configurați un domeniu de expediere](/ro/user-guide/email-campaigns/how-tos/set-up-a-sending-domain)) sau propria căsuță de primire Gmail, Outlook sau IMAP conectată (consultați [Configurarea e-mailului și calendarului](/ro/user-guide/calendar-emails/overview)).
 * **Permisiunea Workspace permis** cu privire la rolul tau pentru a testa, programa si trimite campanii.
 * **Un plan plătit** dacă utilizaţi douăzeci de nori. Spaţiile de lucru încă în faza de testare gratuită nu pot trimite campanii.
 * **Credite de e-mail** dacă utilizezi Twenty Cloud. Fiecare e-mail trimis consumă credite. Consultă [Credite](/ro/user-guide/billing/capabilities/credits).
@@ -46,7 +46,7 @@ De asemenea, poți adăuga o persoană din înregistrarea sa folosind câmpul **
 1. Apăsați `Cmd+K` și alegeți **Compuneți campanie**, sau deschideți **Campaniile** și faceți clic pe **Creare**.
 2. Dă campaniei un nume. Doar echipa ta vede acest nume.
 3. Deschide fila **E-mail** și completează plicul:
-   * **De la**: adresa pe care o văd destinatarii ca expeditor. Aceasta afișează canalele tale de e-mail.
+   * **De la**: adresa pe care o văd destinatarii ca expeditor. Aceasta afișează căsuțele de primire partajate ale spațiului de lucru și propriile dvs. căsuțe de primire conectate, marcate **Căsuță de primire personală**. Doar proprietarul unei căsuțe de primire personale poate trimite de la aceasta.
    * **Către**: lista din Partea 1. De asemenea, poți crea o listă nouă aici.
    * **Subiect**: opţional. Alege un subiect pentru ca persoanele să poată renunța la acest tip de e-mail fără să părăsească toate listele. Acest câmp apare după ce creezi un subiect. Consultă [Gestionează dezabonările și subiectele](/ro/user-guide/email-campaigns/how-tos/manage-unsubscribes-and-topics).
    * **Subiect**: linia de subiect pe care o văd destinatarii în căsuța de e-mail.
@@ -117,6 +117,8 @@ Pentru a muta o campanie programată, faceți clic pe **Trimite** din nou, alege
 
 Spațiul dvs. de lucru poate trimite până la 1.000 de e-mailuri de campanie pe zi. Aveți nevoie de mai mult? Contactați-ne prin chat pentru a solicita o limită mai mare.
 
+O căsuță de primire personală poate trimite până la 500 de e-mailuri de campanie pe zi și 20 pe minut. Numărătoarea zilnică se resetează la miezul nopții UTC. Twenty nu trimite o campanie care are mai mulți destinatari decât câți destinatari mai poate gestiona căsuța de primire în ziua respectivă. Mesajele respinse dintr-o căsuță de e-mail personală nu sunt urmărite, așa că folosește o căsuță de e-mail partajată pentru liste mari.
+
 <Note>
   Twenty verifică din nou o campanie programată când este momentul trimiterii. Dacă nimeni
   nu o poate primi sau domeniul de trimitere nu mai este verificat, aceasta revine la
@@ -154,8 +156,8 @@ Faceți clic pe **Anulează** în partea de sus a campaniei sau apăsați `Cmd+K
 ## Depanare {#troubleshooting}
 
 <Accordion title="Câmpul De la nu are adrese">
-  **De la** listează canalele dvs. de e-mail. Creați mai întâi un canal de e-mail, apoi verificați-i
-  domeniul. Consultați Configurați un domeniu de
+  **De la** afișează căsuțele de e-mail partajate și propriile tale căsuțe de e-mail conectate. Conectează-ți
+  căsuța de e-mail sau creează o căsuță de e-mail partajată și verifică-i domeniul. Consultați Configurați un domeniu de
   trimitere.
 </Accordion>
 

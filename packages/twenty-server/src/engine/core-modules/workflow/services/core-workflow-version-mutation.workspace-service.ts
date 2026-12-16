@@ -7,7 +7,7 @@ import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 import { type CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { type CreateCoreWorkflowVersionStepInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow-version-step.input';
 import { type WorkflowStepPositionUpdateInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position-update.input';
-import { type WorkflowActionDTO } from 'src/engine/core-modules/workflow/dtos/workflow-action.dto';
+import { type WorkflowStepDTO } from 'src/engine/core-modules/workflow/dtos/workflow-step.dto';
 import { type WorkflowVersionStepChangesDTO } from 'src/engine/core-modules/workflow/dtos/workflow-version-step-changes.dto';
 import { type WorkflowVersionTriggerDTO } from 'src/engine/core-modules/workflow/dtos/workflow-version-trigger.dto';
 import {
@@ -185,7 +185,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     workspaceId: string;
     coreWorkflowVersionId: string;
     step: WorkflowAction;
-  }): Promise<WorkflowActionDTO> {
+  }): Promise<WorkflowStepDTO> {
     const { coreWorkflowVersion, trigger, steps } =
       await this.coreWorkflowVersionWriteService.getValidatedDraftCoreWorkflowVersion(
         { workspaceId, coreWorkflowVersionId },
@@ -238,11 +238,12 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         steps: updatedSteps,
       });
 
-    return (
-      persistedContent.steps?.find(
-        (persistedStep) => persistedStep.id === step.id,
-      ) ?? updatedStep
-    );
+    return {
+      step:
+        persistedContent.steps?.find(
+          (persistedStep) => persistedStep.id === step.id,
+        ) ?? updatedStep,
+    };
   }
 
   async updateTrigger({

@@ -33,6 +33,7 @@ export type WorkspaceIteratorArgs = {
   shard?: WorkspaceIteratorShard;
   dryRun?: boolean;
   maxWorkers?: number;
+  waitUntilWorkspaceCanStart?: () => Promise<void>;
   callback: (context: WorkspaceIteratorContext) => Promise<void>;
 };
 
@@ -106,14 +107,22 @@ export class WorkspaceIteratorService {
     );
     const untouchedWorkspaceIds: string[] = [];
     let hasUnexpectedError = false;
+    const shouldStop = () =>
+      hasUnexpectedError || this.commandShutdownService.isShutdownRequested();
 
     const settledTasks = await Promise.allSettled(
       workspaceIdsToProcess.map((workspaceId, index) =>
         runWithConcurrencyLimit(async () => {
-          if (
-            hasUnexpectedError ||
-            this.commandShutdownService.isShutdownRequested()
-          ) {
+          if (!shouldStop()) {
+            try {
+              await options.waitUntilWorkspaceCanStart?.();
+            } catch (error) {
+              hasUnexpectedError = true;
+              throw error;
+            }
+          }
+
+          if (shouldStop()) {
             untouchedWorkspaceIds.push(workspaceId);
 
             return;
@@ -144,9 +153,13 @@ export class WorkspaceIteratorService {
       ),
     );
 
-    const unexpectedErrors = settledTasks.flatMap((settledTask) =>
-      settledTask.status === 'rejected' ? [settledTask.reason] : [],
-    );
+    const unexpectedErrors = [
+      ...new Set(
+        settledTasks.flatMap((settledTask) =>
+          settledTask.status === 'rejected' ? [settledTask.reason] : [],
+        ),
+      ),
+    ];
 
     if (unexpectedErrors.length === 0 && untouchedWorkspaceIds.length > 0) {
       this.logger.warn(

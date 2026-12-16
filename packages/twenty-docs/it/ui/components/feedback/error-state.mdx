@@ -1,0 +1,47 @@
+---
+title: Stato di errore
+description: Mostra cosa non è riuscito a caricarsi quando non è possibile caricare una vista e offre all'utente un modo per ripristinare.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ErrorStateReference from '/snippets/ui/generated/components/feedback/error-state.mdx';
+
+## Panoramica {#overview}
+
+Usa `ErrorState` quando un errore sostituisce il contenuto di una scheda o di una pagina. Se l'utente può ancora lavorare con il contenuto, usa invece un [InlineBanner](/it/ui/components/feedback/inline-banner).
+
+<StoryEmbed storyId="ui-feedback-errorstate--display" title="Un errore di fatturazione con un pulsante per riprovare" height={240} />
+
+## Utilizzo {#usage}
+
+```tsx
+import { ErrorState } from 'twenty-ui/components/feedback';
+import { IconRefresh } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+export const PlansError = ({ onRetry }: { onRetry: () => void }) => (
+  <ErrorState.Root>
+    <ErrorState.Content>
+      <ErrorState.Title>We couldn't load the plans</ErrorState.Title>
+      <ErrorState.Description>
+        Something went wrong while contacting our billing service.
+      </ErrorState.Description>
+    </ErrorState.Content>
+    <Button variant="outline" startIcon={<IconRefresh />} onClick={onRetry}>
+      Try again
+    </Button>
+  </ErrorState.Root>
+);
+```
+
+`ErrorState.Root` centra i relativi elementi figlio nello spazio disponibile. Posiziona un'illustrazione facoltativa prima di `ErrorState.Content` e un pulsante per riprovare o un link di navigazione dopo di esso. La tua applicazione fornisce il testo, l'illustrazione e l'azione.
+
+Per impostazione predefinita, `ErrorState.Title` esegue il rendering di un `h2`. Usa `level={1}` per il titolo principale di una pagina. La descrizione va a capo senza un limite di righe, quindi consenti al contenitore di espandersi per le traduzioni più lunghe.
+
+## Props
+
+<ErrorStateReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

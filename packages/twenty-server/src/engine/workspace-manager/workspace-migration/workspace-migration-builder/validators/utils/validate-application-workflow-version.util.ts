@@ -36,9 +36,7 @@ export const validateApplicationWorkflowVersion = ({
   } else {
     const identities = [
       version.universalIdentifier,
-      'universalIdentifier' in trigger
-        ? trigger.universalIdentifier
-        : undefined,
+      trigger.universalIdentifier,
       ...steps.map((step) => step.id),
     ].filter(isDefined);
     if (new Set(identities).size !== identities.length) {
