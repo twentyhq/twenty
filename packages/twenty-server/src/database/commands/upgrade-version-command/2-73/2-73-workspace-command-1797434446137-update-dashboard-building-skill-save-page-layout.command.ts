@@ -4,7 +4,7 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.73.0', 1797423125399)
+@RegisteredWorkspaceCommand('2.73.0', 1797434446137)
 @Command({
   name: 'upgrade:2-73:update-dashboard-building-skill-save-page-layout',
   description:
