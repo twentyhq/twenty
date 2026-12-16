@@ -73,4 +73,9 @@ export const HTTP_EGRESS_LAMBDA_MAX_INVOKE_ATTEMPTS = 3;
 export const HTTP_EGRESS_LAMBDA_RATE_LIMIT_RETRY_DELAY_MS = 250;
 
 export const EGRESS_PROXY_URL_ENV_VARIABLE_NAME = 'TWENTY_EGRESS_PROXY_URL';
+// The only hosts a system Lambda that installs packages reaches through the egress proxy, besides its upload target.
+export const PACKAGE_REGISTRY_HOSTS = [
+  'registry.yarnpkg.com',
+  'registry.npmjs.org',
+];
 export const EGRESS_PROXY_TOKEN_EXPIRY_MARGIN_SECONDS = 30;
