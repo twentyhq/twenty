@@ -123,7 +123,6 @@ describe('Application grant approval inbox notices should not be sent', () => {
       await installVersion({ version: '2.0.0', request: upgradeRequest });
       await restoreAfterUpgrade?.();
 
-      // A later notified upgrade proves the earlier one had its chance to send
       await installVersion({
         version: '3.0.0',
         request: COMPANY_READ_AND_TOOLS_REQUEST,

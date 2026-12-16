@@ -146,7 +146,6 @@ export const buildApplicationProposal = async ({
   const { variables, canBeUninstalled, pendingPermissions, ...application } =
     installedApplication.data;
 
-  // the card shows only what is pending, so a recheck refuses once the request changed
   if (action === 'approvePermissions') {
     if (!isDefined(pendingPermissions)) {
       return { error: `${application.name} has no pending permissions.` };
