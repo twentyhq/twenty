@@ -9,6 +9,7 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import {
+  AgentChatInboxActionTarget,
   FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
@@ -39,16 +40,20 @@ export const useInboxThreadTriage = ({
     inboxThreadStatusByThreadIdFamilySelector,
     { threadIds: [threadId], channelId },
   );
-  const isInChannel = inboxStatus?.isChannelCopy ?? false;
+  const target = inboxStatus?.isChannelCopy
+    ? AgentChatInboxActionTarget.CHANNEL
+    : AgentChatInboxActionTarget.PERSONAL;
 
   return {
     status: getInboxThreadTriageStatus({
       hasAiPermission,
       isInboxEnabled,
-      areParticipantsLoaded: isInChannel || aiChatThreadParticipantsAreLoaded,
+      areParticipantsLoaded:
+        target === AgentChatInboxActionTarget.CHANNEL ||
+        aiChatThreadParticipantsAreLoaded,
       scope: inboxStatus?.scope ?? 'NONE',
     }),
-    isInChannel,
+    target,
     channelId,
   };
 };

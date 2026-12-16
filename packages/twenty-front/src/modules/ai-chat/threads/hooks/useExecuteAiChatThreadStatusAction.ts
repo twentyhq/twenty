@@ -4,9 +4,13 @@ import { isNonEmptyArray } from 'twenty-shared/utils';
 import { useRunInboxThreadAction } from '@/ai-chat/threads/hooks/useRunInboxThreadAction';
 import { useUpdateAiChatThreadChannelCopy } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadChannelCopy';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
+import { type InboxThreadSelection } from '@/ai-chat/threads/types/InboxThreadSelection';
 import { useOpenAssignAiChatInSidePanel } from '@/side-panel/hooks/useOpenAssignAiChatInSidePanel';
 import { useOpenSnoozeAiChatInSidePanel } from '@/side-panel/hooks/useOpenSnoozeAiChatInSidePanel';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import {
+  AgentChatInboxAction,
+  AgentChatInboxActionTarget,
+} from '~/generated-metadata/graphql';
 
 export const useExecuteAiChatThreadStatusAction = () => {
   const [isPending, setIsPending] = useState(false);
@@ -17,25 +21,28 @@ export const useExecuteAiChatThreadStatusAction = () => {
   const { openAssignAiChatInSidePanel } = useOpenAssignAiChatInSidePanel();
 
   const executeAiChatThreadStatusAction = async ({
-    threadIds,
     action,
-    isInChannel,
+    selection,
+    target,
   }: {
-    threadIds: string[];
     action: AgentChatInboxAction | 'assign';
-    isInChannel: boolean;
+    selection: InboxThreadSelection;
+    target: AgentChatInboxActionTarget;
   }) => {
-    if (!isNonEmptyArray(threadIds) || isPending) {
+    if (
+      isPending ||
+      ('threadIds' in selection && !isNonEmptyArray(selection.threadIds))
+    ) {
       return;
     }
 
     if (action === AgentChatInboxAction.SNOOZE) {
-      openSnoozeAiChatInSidePanel({ threadIds, isInChannel });
+      openSnoozeAiChatInSidePanel({ selection, target });
       return;
     }
 
     if (action === 'assign') {
-      openAssignAiChatInSidePanel({ threadIds });
+      openAssignAiChatInSidePanel({ selection });
       return;
     }
 
@@ -43,10 +50,10 @@ export const useExecuteAiChatThreadStatusAction = () => {
 
     try {
       await runInboxThreadAction({
-        selection: { threadIds },
+        selection,
         execute: (input) => {
           if (
-            isInChannel &&
+            target === AgentChatInboxActionTarget.CHANNEL &&
             (action === AgentChatInboxAction.ARCHIVE ||
               action === AgentChatInboxAction.MOVE_TO_INBOX)
           ) {

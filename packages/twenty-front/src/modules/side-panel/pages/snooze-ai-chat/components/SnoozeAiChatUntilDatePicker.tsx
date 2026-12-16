@@ -20,12 +20,10 @@ const StyledContainer = styled.div`
 `;
 
 type SnoozeAiChatUntilDatePickerProps = {
-  threadIds: string[];
   onSnoozed: () => void;
 };
 
 export const SnoozeAiChatUntilDatePicker = ({
-  threadIds,
   onSnoozed,
 }: SnoozeAiChatUntilDatePickerProps) => {
   const { t } = useLingui();
@@ -67,7 +65,7 @@ export const SnoozeAiChatUntilDatePicker = ({
     }
 
     onSnoozed();
-    void snoozeAiChatThreads({ threadIds, snoozedUntil: snoozedUntilDate });
+    void snoozeAiChatThreads({ snoozedUntil: snoozedUntilDate });
   };
 
   return (

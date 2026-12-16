@@ -2,12 +2,13 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconCheck, IconUserOff } from 'twenty-ui/icon';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { useAssignAiChatThreads } from '@/ai-chat/threads/hooks/useAssignAiChatThreads';
+import { useRunInboxThreadAction } from '@/ai-chat/threads/hooks/useRunInboxThreadAction';
 import { aiChatThreadsAssigneeSummaryFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadsAssigneeSummaryFamilySelector';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -15,7 +16,7 @@ import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { assignAiChatThreadIdsComponentState } from '@/side-panel/states/assignAiChatThreadIdsComponentState';
+import { inboxThreadSelectionComponentState } from '@/side-panel/states/inboxThreadSelectionComponentState';
 import { shouldGoBackAfterAssignAiChatComponentState } from '@/side-panel/states/shouldGoBackAfterAssignAiChatComponentState';
 import { getAssignAiChatMemberOptions } from '@/side-panel/pages/assign-ai-chat/utils/getAssignAiChatMemberOptions';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
@@ -35,9 +36,13 @@ const StyledSearchContainer = styled.div`
 export const SidePanelAssignAiChatPage = () => {
   const { t } = useLingui();
   const theme = useTheme();
-  const assignAiChatThreadIds = useAtomComponentStateValue(
-    assignAiChatThreadIdsComponentState,
+  const inboxThreadSelection = useAtomComponentStateValue(
+    inboxThreadSelectionComponentState,
   );
+  const isWholeViewTargeted = 'filter' in inboxThreadSelection;
+  const selectedThreadIds = isWholeViewTargeted
+    ? []
+    : inboxThreadSelection.threadIds;
   const shouldGoBackAfterAssignAiChat = useAtomComponentStateValue(
     shouldGoBackAfterAssignAiChatComponentState,
   );
@@ -47,14 +52,15 @@ export const SidePanelAssignAiChatPage = () => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const { sharedAssigneeId, hasAssignee } = useAtomFamilySelectorValue(
     aiChatThreadsAssigneeSummaryFamilySelector,
-    { threadIds: assignAiChatThreadIds },
+    { threadIds: selectedThreadIds },
   );
   const { assignAiChatThreads } = useAssignAiChatThreads();
+  const { runInboxThreadAction } = useRunInboxThreadAction();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { goBackFromSidePanel } = useSidePanelHistory();
   const [search, setSearch] = useState('');
 
-  if (assignAiChatThreadIds.length === 0) {
+  if (!isWholeViewTargeted && !isNonEmptyArray(selectedThreadIds)) {
     return null;
   }
 
@@ -64,18 +70,22 @@ export const SidePanelAssignAiChatPage = () => {
     search,
   });
 
-  const isUnassignShown = hasAssignee && !isNonEmptyString(search.trim());
+  const isUnassignShown =
+    (hasAssignee || isWholeViewTargeted) && !isNonEmptyString(search.trim());
 
   const handleAssign = (assigneeWorkspaceMemberId: string | null) => {
+    void runInboxThreadAction({
+      selection: inboxThreadSelection,
+      execute: (input) =>
+        assignAiChatThreads({ ...input, assigneeWorkspaceMemberId }),
+    });
+
     if (shouldGoBackAfterAssignAiChat) {
       goBackFromSidePanel();
-    } else {
-      void closeSidePanelMenu();
+      return;
     }
-    void assignAiChatThreads({
-      threadIds: assignAiChatThreadIds,
-      assigneeWorkspaceMemberId,
-    });
+
+    void closeSidePanelMenu();
   };
 
   return (

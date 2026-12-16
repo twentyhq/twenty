@@ -1,10 +1,17 @@
 import { useApolloClient } from '@apollo/client/react';
+import { t } from '@lingui/core/macro';
 import { useCallback } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
 import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyOptimisticAiChatThreadUpdate';
+import { type InboxThreadActionInput } from '@/ai-chat/threads/types/InboxThreadActionInput';
+import { getInboxThreadActionResultOrThrow } from '@/ai-chat/threads/utils/getInboxThreadActionResultOrThrow';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { AssignAgentChatThreadDocument } from '~/generated-metadata/graphql';
+import {
+  AssignAgentChatThreadDocument,
+  AssignInboxThreadsByFilterDocument,
+} from '~/generated-metadata/graphql';
 
 export const useAssignAiChatThreads = () => {
   const apolloClient = useApolloClient();
@@ -15,29 +22,47 @@ export const useAssignAiChatThreads = () => {
   const assignAiChatThreads = useCallback(
     async ({
       threadIds,
+      filter,
       assigneeWorkspaceMemberId,
-    }: {
-      threadIds: string[];
+    }: InboxThreadActionInput & {
       assigneeWorkspaceMemberId: string | null;
     }) => {
-      await Promise.all(
-        threadIds.map(async (threadId) => {
-          const { rollback } = applyOptimisticAiChatThreadUpdate({
-            id: threadId,
-            assigneeId: assigneeWorkspaceMemberId,
+      if (isDefined(filter)) {
+        try {
+          const { data } = await apolloClient.mutate({
+            mutation: AssignInboxThreadsByFilterDocument,
+            variables: { filter, assigneeWorkspaceMemberId },
           });
+          const skippedCount = getInboxThreadActionResultOrThrow(data);
 
-          try {
-            await apolloClient.mutate({
-              mutation: AssignAgentChatThreadDocument,
-              variables: { threadId, assigneeWorkspaceMemberId },
+          if (skippedCount > 0) {
+            enqueueToast({
+              status: 'error',
+              children: t`Some threads could not be reassigned because of their permissions.`,
             });
-          } catch (error) {
-            rollback();
-            enqueueToast(getToastOptionsFromError({ error }));
           }
-        }),
-      );
+        } catch (error) {
+          enqueueToast(getToastOptionsFromError({ error }));
+        }
+
+        return;
+      }
+
+      const [threadId] = threadIds;
+      const { rollback } = applyOptimisticAiChatThreadUpdate({
+        id: threadId,
+        assigneeId: assigneeWorkspaceMemberId,
+      });
+
+      try {
+        await apolloClient.mutate({
+          mutation: AssignAgentChatThreadDocument,
+          variables: { threadId, assigneeWorkspaceMemberId },
+        });
+      } catch (error) {
+        rollback();
+        enqueueToast(getToastOptionsFromError({ error }));
+      }
     },
     [apolloClient, applyOptimisticAiChatThreadUpdate, enqueueToast],
   );
