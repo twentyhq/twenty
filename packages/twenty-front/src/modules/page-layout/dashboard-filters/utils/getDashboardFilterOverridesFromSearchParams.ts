@@ -1,7 +1,7 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { PAGE_FILTER_QUERY_PARAM_KEY } from '@/page-layout/dashboard-filters/constants/PageFilterQueryParamKey';
-import { pageFilterUrlQueryParamsSchema } from '@/page-layout/dashboard-filters/schemas/pageFilterUrlQueryParamsSchema';
-import { pageFilterUrlValueSchema } from '@/page-layout/dashboard-filters/schemas/pageFilterUrlValueSchema';
+import { PAGE_LAYOUT_FILTER_QUERY_PARAM_KEY } from '@/page-layout/dashboard-filters/constants/PageLayoutFilterQueryParamKey';
+import { pageLayoutFilterUrlQueryParamsSchema } from '@/page-layout/dashboard-filters/schemas/pageLayoutFilterUrlQueryParamsSchema';
+import { pageLayoutFilterUrlValueSchema } from '@/page-layout/dashboard-filters/schemas/pageLayoutFilterUrlValueSchema';
 import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import qs from 'qs';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -25,12 +25,13 @@ export const getDashboardFilterOverridesFromSearchParams = ({
   >;
 }): DashboardFilterOverrides => {
   const urlValueByFilterId =
-    pageFilterUrlQueryParamsSchema.safeParse(qs.parse(searchParams.toString()))
-      .data?.[PAGE_FILTER_QUERY_PARAM_KEY] ?? {};
+    pageLayoutFilterUrlQueryParamsSchema.safeParse(
+      qs.parse(searchParams.toString()),
+    ).data?.[PAGE_LAYOUT_FILTER_QUERY_PARAM_KEY] ?? {};
 
   return Object.fromEntries(
     filters.flatMap(({ id, type, targetObjectMetadataId }) => {
-      const valueByOperand = pageFilterUrlValueSchema.safeParse(
+      const valueByOperand = pageLayoutFilterUrlValueSchema.safeParse(
         urlValueByFilterId[id],
       ).data;
 

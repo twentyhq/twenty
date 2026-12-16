@@ -142,7 +142,7 @@ describe('useDashboardWidgetRecordFilters', () => {
     expect(
       renderWidgetRecordFilters({
         isInEditMode: false,
-        search: '?pageFilter[reporting-period][IS_TODAY]=',
+        search: '?pageLayoutFilter[reporting-period][IS_TODAY]=',
       }),
     ).toEqual([
       {

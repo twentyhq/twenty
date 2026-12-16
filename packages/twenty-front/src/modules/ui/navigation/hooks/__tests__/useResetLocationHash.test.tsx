@@ -5,7 +5,9 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { useResetLocationHash } from '@/ui/navigation/hooks/useResetLocationHash';
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <MemoryRouter initialEntries={['/object/dashboard/id?pageFilter=x#tab']}>
+  <MemoryRouter
+    initialEntries={['/object/dashboard/id?pageLayoutFilter=x#tab']}
+  >
     {children}
   </MemoryRouter>
 );
@@ -21,7 +23,7 @@ describe('useResetLocationHash', () => {
 
     expect(result.current.location).toMatchObject({
       pathname: '/object/dashboard/id',
-      search: '?pageFilter=x',
+      search: '?pageLayoutFilter=x',
       hash: '',
     });
   });

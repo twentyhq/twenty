@@ -5,7 +5,7 @@ describe('getDashboardFilterSearchParams', () => {
   it('should replace the filter values and keep the other params', () => {
     const searchParams = getDashboardFilterSearchParams({
       searchParams: new URLSearchParams(
-        'viewId=view&pageFilter[period][IS_TODAY]=&pageFilter[stale][IS]=x',
+        'viewId=view&pageLayoutFilter[period][IS_TODAY]=&pageLayoutFilter[stale][IS]=x',
       ),
       overrides: {
         period: { operand: ViewFilterOperand.IS, value: '2026-12-05' },
@@ -15,7 +15,7 @@ describe('getDashboardFilterSearchParams', () => {
 
     expect([...searchParams.entries()]).toEqual([
       ['viewId', 'view'],
-      ['pageFilter[period][IS]', '2026-12-05'],
+      ['pageLayoutFilter[period][IS]', '2026-12-05'],
     ]);
   });
 });

@@ -51,12 +51,12 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     expect(
       getOverrides(
         toSearch({
-          'pageFilter[period][IS]': '2026-12-05',
-          'pageFilter[stage][IS]': '["MEETING",""]',
-          'pageFilter[owner][IS]': ownerValue,
-          'pageFilter[amount][GREATER_THAN_OR_EQUAL]': '1000',
-          'pageFilter[name][CONTAINS]': 'ipad',
-          'pageFilter[visa][IS]': '',
+          'pageLayoutFilter[period][IS]': '2026-12-05',
+          'pageLayoutFilter[stage][IS]': '["MEETING",""]',
+          'pageLayoutFilter[owner][IS]': ownerValue,
+          'pageLayoutFilter[amount][GREATER_THAN_OR_EQUAL]': '1000',
+          'pageLayoutFilter[name][CONTAINS]': 'ipad',
+          'pageLayoutFilter[visa][IS]': '',
         }),
       ),
     ).toEqual({
@@ -74,7 +74,7 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
 
   it('should ignore filters that are not on the page layout', () => {
     expect(
-      getOverrides(toSearch({ 'pageFilter[deleted][IS_TODAY]': '' })),
+      getOverrides(toSearch({ 'pageLayoutFilter[deleted][IS_TODAY]': '' })),
     ).toEqual({});
   });
 
@@ -82,8 +82,8 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     expect(
       getOverrides(
         toSearch({
-          'pageFilter[period][IS_RELATIVE]': 'PAST_7_DAY',
-          'pageFilter[name][IS]': 'ipad',
+          'pageLayoutFilter[period][IS_RELATIVE]': 'PAST_7_DAY',
+          'pageLayoutFilter[name][IS]': 'ipad',
         }),
       ),
     ).toEqual({});
@@ -93,8 +93,8 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     expect(
       getOverrides(
         toSearch({
-          'pageFilter[amount][GREATER_THAN_OR_EQUAL]': 'a lot',
-          'pageFilter[name][CONTAINS]': 'ipad',
+          'pageLayoutFilter[amount][GREATER_THAN_OR_EQUAL]': 'a lot',
+          'pageLayoutFilter[name][CONTAINS]': 'ipad',
         }),
       ),
     ).toEqual({ name: { operand: ViewFilterOperand.CONTAINS, value: 'ipad' } });
@@ -104,8 +104,8 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     expect(
       getOverrides(
         toSearch({
-          'pageFilter[period][IS_TODAY]': '',
-          'pageFilter[period][IS_IN_PAST]': '',
+          'pageLayoutFilter[period][IS_TODAY]': '',
+          'pageLayoutFilter[period][IS_IN_PAST]': '',
         }),
       ),
     ).toEqual({});
@@ -115,8 +115,8 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     expect(
       getOverrides(
         toSearch({
-          'pageFilter[owner][IS_EMPTY]': ME_VALUE,
-          'pageFilter[company][IS]': ME_VALUE,
+          'pageLayoutFilter[owner][IS_EMPTY]': ME_VALUE,
+          'pageLayoutFilter[company][IS]': ME_VALUE,
         }),
       ),
     ).toEqual({});
@@ -125,7 +125,7 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
   it('should keep the valid picks when another param is malformed', () => {
     expect(
       getOverrides(
-        'pageFilter[period][GTE]=x&pageFilter[stage][IS][nested]=x&pageFilter[name][CONTAINS]=ipad',
+        'pageLayoutFilter[period][GTE]=x&pageLayoutFilter[stage][IS][nested]=x&pageLayoutFilter[name][CONTAINS]=ipad',
       ),
     ).toEqual({ name: { operand: ViewFilterOperand.CONTAINS, value: 'ipad' } });
   });

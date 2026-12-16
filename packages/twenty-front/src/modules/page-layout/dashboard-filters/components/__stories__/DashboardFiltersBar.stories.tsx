@@ -190,7 +190,7 @@ const SAVED_DAY: SavedValue = {
   value: '2020-01-15',
 };
 
-const VIEWER_SEARCH = '?pageFilter[reporting-period][IS_IN_FUTURE]=';
+const VIEWER_SEARCH = '?pageLayoutFilter[reporting-period][IS_IN_FUTURE]=';
 
 const SearchMemoryRouterDecorator: Decorator = (Story, { parameters }) => (
   <MemoryRouter initialEntries={[{ pathname: '/', search: parameters.search }]}>
