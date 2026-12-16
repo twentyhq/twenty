@@ -29,7 +29,11 @@ export const SettingsDevelopersWebhookFormAi = ({
   const handleUpdate = (update: Partial<WebhookFormValues>) => {
     for (const [name, value] of typedObjectEntries(update)) {
       if (isDefined(value)) {
-        setValue(name, value, { shouldDirty: true, shouldValidate: true });
+        setValue(name, value, {
+          shouldDirty: true,
+          shouldTouch: true,
+          shouldValidate: true,
+        });
       }
     }
   };

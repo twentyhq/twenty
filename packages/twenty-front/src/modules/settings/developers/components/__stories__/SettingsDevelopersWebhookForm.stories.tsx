@@ -44,6 +44,40 @@ export const CreateMode: Story = {
   },
 };
 
+export const InvalidEndpointUrl: Story = {
+  args: {
+    mode: WebhookFormMode.Create,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const endpointUrlInput = await canvas.findByPlaceholderText(
+      'https://example.com/webhook',
+      undefined,
+      { timeout: 3000 },
+    );
+
+    await userEvent.click(endpointUrlInput);
+    await userEvent.tab();
+    expect(canvas.queryByText('URL is required')).not.toBeInTheDocument();
+
+    await userEvent.type(endpointUrlInput, 'not a url');
+    expect(
+      canvas.queryByText('Please enter a valid URL'),
+    ).not.toBeInTheDocument();
+
+    await userEvent.tab();
+    await canvas.findByText('Please enter a valid URL');
+
+    await userEvent.clear(endpointUrlInput);
+    await userEvent.type(endpointUrlInput, 'https://twenty.com/webhook');
+    await waitFor(() =>
+      expect(
+        canvas.queryByText('Please enter a valid URL'),
+      ).not.toBeInTheDocument(),
+    );
+  },
+};
+
 export const EditMode: Story = {
   args: {
     mode: WebhookFormMode.Edit,
@@ -67,6 +101,25 @@ export const EditMode: Story = {
 
     await canvas.findByText('Danger zone');
     await canvas.findByText('Delete this webhook');
+  },
+};
+
+export const EmptiedEndpointUrl: Story = {
+  args: {
+    mode: WebhookFormMode.Edit,
+    webhookId: '1234',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const endpointUrlInput = await canvas.findByDisplayValue(
+      'https://api.slackbot.io/webhooks/twenty',
+      undefined,
+      { timeout: 3000 },
+    );
+
+    await userEvent.clear(endpointUrlInput);
+    await userEvent.tab();
+    await canvas.findByText('URL is required');
   },
 };
 

@@ -53,7 +53,7 @@ export const useWebhookForm = ({ webhookId, mode }: UseWebhookFormProps) => {
   const [deleteWebhook] = useMutation(DeleteWebhookDocument);
 
   const formConfig = useForm<WebhookFormValues>({
-    mode: isCreationMode ? 'onSubmit' : 'onTouched',
+    mode: 'onTouched',
     resolver: zodResolver(getWebhookFormSchema()),
     defaultValues: DEFAULT_FORM_VALUES,
   });
