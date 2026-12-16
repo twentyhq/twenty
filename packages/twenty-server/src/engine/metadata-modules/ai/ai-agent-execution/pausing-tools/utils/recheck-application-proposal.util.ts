@@ -17,7 +17,6 @@ const toComparableProposal = ({
   switch (application.action) {
     case 'updateVariable':
       return removeUndefinedFields(application.variable);
-    // the card shows only these, so other app details changing must not block the approval
     case 'approvePermissions':
       return removeUndefinedFields({
         version: application.version,

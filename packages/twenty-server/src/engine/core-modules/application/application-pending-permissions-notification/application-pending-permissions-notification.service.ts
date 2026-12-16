@@ -22,7 +22,6 @@ import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 
 const PENDING_PERMISSIONS_THREAD_KEY = 'pending-permissions';
 
-// the inbox refuses the whole send if any recipient lacks AI
 const RECIPIENT_PERMISSION_FLAGS = [
   PermissionFlagType.APPLICATIONS,
   PermissionFlagType.ROLES,
@@ -161,7 +160,6 @@ export class ApplicationPendingPermissionsNotificationService {
     });
   }
 
-  // the card is read as an approver reads it, so the recheck on approval compares like with like
   private async buildApproverToolContext({
     workspaceId,
     workspaceMemberId,

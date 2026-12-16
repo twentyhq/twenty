@@ -9,7 +9,6 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 
-// answered as Jane, an admin, unless another token is given; the assistant turn that follows needs a model but is not run
 export const approveApplicationInboxApprovalCard = async ({
   threadId,
   toolCallId,

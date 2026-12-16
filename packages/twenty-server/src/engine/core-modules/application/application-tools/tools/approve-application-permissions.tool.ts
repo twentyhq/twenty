@@ -81,7 +81,6 @@ export class ApproveApplicationPermissionsTool extends BaseTool<
       return approval.output;
     }
 
-    // an external MCP host shows a bare identifier, not the access being granted
     if (!approval.isApprovedInTwenty) {
       const settingsUrl = this.applicationToolsService.buildSettingsUrl({
         authContext,
