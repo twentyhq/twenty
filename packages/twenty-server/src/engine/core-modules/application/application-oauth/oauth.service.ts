@@ -5,7 +5,6 @@ import crypto from 'crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import ms from 'ms';
-import { PermissionFlagType } from 'twenty-shared/constants';
 import { IsNull, Repository } from 'typeorm';
 import { base64UrlEncode, isDefined } from 'twenty-shared/utils';
 
@@ -13,10 +12,9 @@ import {
   AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
-import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
-import { ApplicationInstallService } from 'src/engine/core-modules/application/application-install/application-install.service';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
@@ -31,7 +29,6 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
-import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
 @Injectable()
 export class OAuthService {
@@ -53,9 +50,7 @@ export class OAuthService {
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly applicationService: ApplicationService,
-    private readonly applicationInstallService: ApplicationInstallService,
     private readonly twentyConfigService: TwentyConfigService,
-    private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
   async exchangeAuthorizationCode(params: {
@@ -247,6 +242,18 @@ export class OAuthService {
       );
     }
 
+    const application = await this.findOrCreateOAuthApplication({
+      applicationRegistration,
+      workspaceId: authCodeToken.workspaceId,
+    });
+
+    if (!isDefined(application)) {
+      return this.errorResponse(
+        'invalid_grant',
+        'This application is not installed in this workspace',
+      );
+    }
+
     const userWorkspace = await this.userWorkspaceRepository.findOne({
       where: {
         userId: authCodeToken.userId,
@@ -258,19 +265,6 @@ export class OAuthService {
       return this.errorResponse(
         'invalid_grant',
         'User no longer has access to this workspace',
-      );
-    }
-
-    const application = await this.findOrInstallApplication({
-      applicationRegistration,
-      workspaceId: authCodeToken.workspaceId,
-      userWorkspaceId: userWorkspace.id,
-    });
-
-    if (!isDefined(application)) {
-      return this.errorResponse(
-        'invalid_grant',
-        'Installing this application requires the Applications permission',
       );
     }
 
@@ -841,14 +835,12 @@ export class OAuthService {
     return scope.split(' ').filter((entry) => entry.length > 0);
   }
 
-  private async findOrInstallApplication({
+  private async findOrCreateOAuthApplication({
     applicationRegistration,
     workspaceId,
-    userWorkspaceId,
   }: {
     applicationRegistration: ApplicationRegistrationEntity;
     workspaceId: string;
-    userWorkspaceId: string;
   }): Promise<ApplicationEntity | null> {
     const existingApplication = await this.applicationRepository.findOne(
       workspaceId,
@@ -859,48 +851,12 @@ export class OAuthService {
       },
     );
 
-    if (existingApplication) {
+    if (isDefined(existingApplication)) {
       return existingApplication;
     }
 
-    if (
-      !isOAuthOnlyApplication(applicationRegistration) &&
-      !(await this.settingPermissionsService.userWorkspaceHasPermissionFlag({
-        workspaceId,
-        userWorkspaceId,
-        permissionFlag: PermissionFlagType.APPLICATIONS,
-      }))
-    ) {
+    if (!isOAuthOnlyApplication(applicationRegistration)) {
       return null;
-    }
-
-    try {
-      await this.applicationInstallService.installApplication({
-        appRegistrationId: applicationRegistration.id,
-        workspaceId,
-      });
-
-      const installedApplication = await this.applicationRepository.findOne(
-        workspaceId,
-        {
-          where: {
-            applicationRegistrationId: applicationRegistration.id,
-          },
-        },
-      );
-
-      if (installedApplication) {
-        return installedApplication;
-      }
-
-      this.logger.warn(
-        `Install succeeded but application not found in workspace, falling back to bare creation`,
-      );
-    } catch (error) {
-      this.logger.warn(
-        `Auto-install failed for ${applicationRegistration.name}, falling back to bare creation`,
-        error,
-      );
     }
 
     return this.applicationService.create({

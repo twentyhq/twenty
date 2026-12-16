@@ -75,10 +75,13 @@ describe('OAuth consent to a code-bearing application not installed in the works
     );
   });
 
-  it('should refuse consent from a member without the Applications permission', async () => {
+  it.each([
+    ['a member', APPLE_JONY_MEMBER_ACCESS_TOKEN],
+    ['an admin', APPLE_JANE_ADMIN_ACCESS_TOKEN],
+  ])('should refuse consent from %s', async (_, token) => {
     const { data, errors } = await authorizeApp({
       input: { clientId, redirectUrl: REDIRECT_URI, codeChallenge },
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      token,
       expectToFail: true,
     });
 
@@ -86,17 +89,7 @@ describe('OAuth consent to a code-bearing application not installed in the works
     expect(errors?.[0]?.extensions?.code).toBe(ErrorCode.FORBIDDEN);
   });
 
-  it('should let a member with the Applications permission consent', async () => {
-    const { data, errors } = await authorizeApp({
-      input: { clientId, redirectUrl: REDIRECT_URI, codeChallenge },
-      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
-    });
-
-    expect(errors).toBeUndefined();
-    expect(data.authorizeApp.redirectUrl).toContain('code=');
-  });
-
-  it('should not install the application when a member without the Applications permission redeems a code', async () => {
+  it('should not install the application when a code is redeemed', async () => {
     const code = crypto.randomBytes(42).toString('hex');
 
     await global.testDataSource.query(
@@ -106,7 +99,7 @@ describe('OAuth consent to a code-bearing application not installed in the works
       [
         crypto.createHash('sha256').update(code).digest('hex'),
         AppTokenType.AuthorizationCode,
-        USER_DATA_SEED_IDS.JONY,
+        USER_DATA_SEED_IDS.JANE,
         SEED_APPLE_WORKSPACE_ID,
         new Date(Date.now() + 5 * 60 * 1000),
         JSON.stringify({ redirectUri: REDIRECT_URI, clientId, codeChallenge }),
