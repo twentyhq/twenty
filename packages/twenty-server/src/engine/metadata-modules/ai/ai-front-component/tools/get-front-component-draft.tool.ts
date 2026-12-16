@@ -1,5 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 
+import { getFrontComponentDraftOriginOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -36,6 +37,10 @@ export class GetFrontComponentDraftTool extends FrontComponentBuilderBaseTool<
       workspaceId: context.workspaceId,
       userWorkspaceId: this.getUserWorkspaceIdOrThrow(context),
       draftId,
+      access: {
+        action: 'read',
+        origin: getFrontComponentDraftOriginOrThrow(context),
+      },
     });
 
     return {

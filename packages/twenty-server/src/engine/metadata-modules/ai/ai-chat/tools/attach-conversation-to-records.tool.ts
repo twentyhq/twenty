@@ -12,7 +12,7 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { AgentChatThreadTargetService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-target.service';
+import { InboxThreadTargetService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-target.service';
 import { AiException } from 'src/engine/metadata-modules/ai/ai.exception';
 
 const ATTACH_CONVERSATION_TO_RECORDS_MAX_RECORDS = 100;
@@ -100,7 +100,7 @@ export class AttachConversationToRecordsTool extends BaseTool<
   readonly inputSchema = attachConversationToRecordsInputSchema;
 
   constructor(
-    private readonly agentChatThreadTargetService: AgentChatThreadTargetService,
+    private readonly inboxThreadTargetService: InboxThreadTargetService,
   ) {
     super();
   }
@@ -132,7 +132,7 @@ export class AttachConversationToRecordsTool extends BaseTool<
     // sequential so duplicate links to custom objects, deduplicated by lookup, cannot race
     for (const record of deduplicateRecords(records)) {
       try {
-        await this.agentChatThreadTargetService.attachThreadToRecord({
+        await this.inboxThreadTargetService.attachThreadToRecord({
           workspaceId,
           threadId,
           objectNameSingular: record.objectName,

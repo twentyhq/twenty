@@ -19,7 +19,7 @@ Start with a list of people who expect to hear from you. Write the email, send y
 
 Before you start, make sure you have:
 
-- **A verified sending domain.** See [Set up a sending domain](/user-guide/email-campaigns/how-tos/set-up-a-sending-domain).
+- **An address to send from.** Use a shared inbox on a verified sending domain (see [Set up a sending domain](/user-guide/email-campaigns/how-tos/set-up-a-sending-domain)), or your own connected Gmail, Outlook, or IMAP inbox (see [Email & Calendar Setup](/user-guide/calendar-emails/overview)).
 - **The Workspace permission** on your role to test, schedule, and send campaigns.
 - **A paid plan** if you use Twenty Cloud. Workspaces still on a free trial cannot send campaigns.
 - **Email credits** if you use Twenty Cloud. Each sent email uses credits. See [Credits](/user-guide/billing/capabilities/credits).
@@ -49,7 +49,7 @@ You can also add one person from their record with the **Lists** field.
 1. Press `Cmd+K` and choose **Compose Campaign**, or open **Campaigns** and click **Create**.
 2. Give the campaign a name. Only your team sees this name.
 3. Open the **Email** tab and fill in the envelope:
-   - **From**: the address people see as the sender. It lists your email channels.
+   - **From**: the address people see as the sender. It lists the workspace's shared inboxes and your own connected inboxes, marked **Personal inbox**. Only the owner of a personal inbox can send from it.
    - **To**: the list from Part 1. You can also make a new list here.
    - **Topic**: optional. Choose a topic so people can leave this type of email without leaving every list. This field appears after you create a topic. See [Manage unsubscribes and topics](/user-guide/email-campaigns/how-tos/manage-unsubscribes-and-topics).
    - **Subject**: the subject line people see in their inbox.
@@ -135,6 +135,8 @@ To move a scheduled campaign, click **Send** again, choose a new time in **Send 
 
 Your workspace can send up to 1,000 campaign emails a day. Need more? Contact us via chat to request a higher limit.
 
+A personal inbox can send up to 500 campaign emails a day and 20 a minute. The daily count resets at midnight UTC. Twenty does not send a campaign that has more recipients than the inbox has left for the day. Bounces from a personal inbox are not tracked, so use a shared inbox for large lists.
+
 <Note>
   Twenty checks a scheduled campaign again when it is time to send. If nobody
   can receive it or the sending domain is no longer verified, it goes back to
@@ -178,8 +180,8 @@ Click **Cancel** at the top of the campaign, or press `Cmd+K` and choose **Cance
 ## Troubleshooting
 
 <Accordion title="The From field has no addresses">
-  **From** lists your email channels. Create an email channel first, then verify
-  its domain. See [Set up a sending
+  **From** lists shared inboxes and your own connected inboxes. Connect your
+  inbox, or create a shared inbox and verify its domain. See [Set up a sending
   domain](/user-guide/email-campaigns/how-tos/set-up-a-sending-domain).
 </Accordion>
 

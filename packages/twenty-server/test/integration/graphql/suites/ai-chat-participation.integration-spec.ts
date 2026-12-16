@@ -1,4 +1,4 @@
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { randomUUID } from 'node:crypto';
 
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
@@ -15,8 +15,8 @@ import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
-import { type AgentChatDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-direct-message-identity.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { type InboxDirectMessageIdentityService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-direct-message-identity.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -56,12 +56,12 @@ describe('Chat participation through the authenticated API', () => {
       workspaceMemberId: context.workspaceMemberId,
       threadId,
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-      reason: AgentChatInboxDeliveryReason.RECIPIENT,
+      reason: InboxDeliveryReason.RECIPIENT,
     });
   const createDirectMessage = async () =>
     context.registerThread(
-      await getAppProviderByClassName<AgentChatDirectMessageIdentityService>(
-        'AgentChatDirectMessageIdentityService',
+      await getAppProviderByClassName<InboxDirectMessageIdentityService>(
+        'InboxDirectMessageIdentityService',
       ).open({
         workspaceId: context.workspaceId,
         firstWorkspaceMemberId: context.workspaceMemberId,
@@ -137,7 +137,7 @@ describe('Chat participation through the authenticated API', () => {
         .select('message.id', 'id')
         .from(`${context.schema}.inboxMessage`, 'message')
         .where('message."threadId" = :threadId', { threadId })
-        .andWhere('message.role = :role', { role: AgentMessageRole.ASSISTANT })
+        .andWhere('message.role = :role', { role: InboxMessageRole.ASSISTANT })
         .getRawMany<{ id: string }>();
 
       expect(assistantMessages).not.toHaveLength(0);
@@ -151,7 +151,7 @@ describe('Chat participation through the authenticated API', () => {
       expect(
         peerHistory.body.data.chatMessages
           .filter(
-            ({ role }: { role: string }) => role === AgentMessageRole.ASSISTANT,
+            ({ role }: { role: string }) => role === InboxMessageRole.ASSISTANT,
           )
           .map(({ id }: { id: string }) => id),
       ).toEqual(expect.arrayContaining(assistantMessages.map(({ id }) => id)));

@@ -391,7 +391,7 @@ const meta = {
     const chatMetadata: EnrichedObjectMetadataItem = {
       ...noteMetadata,
       id: CHAT_OBJECT_ID,
-      nameSingular: StandardObjectNameSingular.AgentChatThread,
+      nameSingular: StandardObjectNameSingular.InboxThread,
       namePlural: 'inboxThreads',
       labelSingular: 'Chat',
       labelPlural: 'Chats',

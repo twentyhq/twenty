@@ -2833,7 +2833,6 @@ export enum FeatureFlagKey {
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
-  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED = 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
   IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
@@ -6326,10 +6325,12 @@ export type PageLayoutFilterDefaultValueInput = {
 };
 
 export enum PageLayoutFilterType {
+  BOOLEAN = 'BOOLEAN',
   DATE = 'DATE',
   NUMBER = 'NUMBER',
   RELATION = 'RELATION',
-  SELECT = 'SELECT'
+  SELECT = 'SELECT',
+  TEXT = 'TEXT'
 }
 
 export type PageLayoutTab = {
@@ -7947,6 +7948,7 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  OBJECT = 'OBJECT',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
@@ -8017,6 +8019,7 @@ export enum ShareableMetadataName {
 
 export type SignUp = {
   __typename?: 'SignUp';
+  isEmailVerified: Scalars['Boolean']['output'];
   loginToken: AuthToken;
   workspace: WorkspaceUrlsAndId;
 };

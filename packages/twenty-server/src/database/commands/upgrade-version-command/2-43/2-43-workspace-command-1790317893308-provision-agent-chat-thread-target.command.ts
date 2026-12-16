@@ -100,7 +100,7 @@ export class ProvisionAgentChatThreadTargetCommand extends ProvisionedWorkspaceC
 
     const hasThreadObject = isDefined(
       existing.flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ],
     );
 
@@ -230,7 +230,7 @@ export class ProvisionAgentChatThreadTargetCommand extends ProvisionedWorkspaceC
       findFlatEntityByUniversalIdentifier<FlatObjectMetadata>({
         flatEntityMaps: flatObjectMetadataMaps,
         universalIdentifier:
-          STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier,
+          STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier,
       });
 
     if (!isDefined(targetFlatObjectMetadata)) {
@@ -333,7 +333,7 @@ export class ProvisionAgentChatThreadTargetCommand extends ProvisionedWorkspaceC
           buildSystemRelationFlatFieldMetadatasForObject({
             sourceFlatObjectMetadata,
             standardTargetFlatObjectMetadataByNameSingular: {
-              agentChatThreadTarget: targetFlatObjectMetadata,
+              inboxThreadTarget: targetFlatObjectMetadata,
             },
             applicationUniversalIdentifier,
           }),

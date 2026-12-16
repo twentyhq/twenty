@@ -8,7 +8,7 @@ import { type SelectIconProps } from '../types/SelectIconProps';
 
 export const SelectIcon = ({
   className,
-  children = <IconChevronDown />,
+  children = <IconChevronDown className={styles.chevron} />,
   ...props
 }: SelectIconProps) => (
   <SelectPrimitive.Icon

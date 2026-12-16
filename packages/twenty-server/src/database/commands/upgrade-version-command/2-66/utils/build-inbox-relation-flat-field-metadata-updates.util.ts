@@ -15,7 +15,7 @@ const resolveInboxRelationFieldName = (
   const isLegacyThreadTargetsRelationField =
     flatFieldMetadata.type === FieldMetadataType.RELATION &&
     flatFieldMetadata.relationTargetObjectMetadataUniversalIdentifier ===
-      STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier &&
+      STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier &&
     flatFieldMetadata.name ===
       LEGACY_AGENT_CHAT_THREAD_TARGETS_RELATION_FIELD_NAME;
 

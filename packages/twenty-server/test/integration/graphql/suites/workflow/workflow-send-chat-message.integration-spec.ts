@@ -11,7 +11,7 @@ import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow
 import { waitForWorkflowRunStepStatus } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { formatRecordReference } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -103,7 +103,7 @@ describe('Send chat message workflow step', () => {
       ]);
     } finally {
       if (threadId !== undefined) {
-        await destroyAgentChatThread({ threadId });
+        await destroyInboxThread({ threadId });
       }
     }
   }, 120000);
@@ -152,7 +152,7 @@ describe('Send chat message workflow step', () => {
       await setRecordSharingEnabled(false);
 
       if (isDefined(threadId)) {
-        await destroyAgentChatThread({ threadId });
+        await destroyInboxThread({ threadId });
       }
     }
   }, 120000);
@@ -239,7 +239,7 @@ describe('Send chat message workflow step', () => {
 
     afterEach(async () => {
       if (postedThreadId !== undefined) {
-        await destroyAgentChatThread({ threadId: postedThreadId });
+        await destroyInboxThread({ threadId: postedThreadId });
         postedThreadId = undefined;
       }
 

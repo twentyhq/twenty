@@ -77,7 +77,7 @@ export const useAiChatThreadsForRecord = ({
   const apolloCoreClient = useApolloCoreClient();
   const { objectMetadataItems } = useObjectMetadataItems();
   const junctionConfig = useObjectMorphJunctionConfig({
-    objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+    objectNameSingular: StandardObjectNameSingular.InboxThread,
   });
 
   const filter = useMemo(
@@ -95,7 +95,7 @@ export const useAiChatThreadsForRecord = ({
   const isRecordLinkable = isNonEmptyArray(filter?.or);
   const chatObjectMetadataItem = objectMetadataItems.find(
     ({ nameSingular }) =>
-      nameSingular === StandardObjectNameSingular.AgentChatThread,
+      nameSingular === StandardObjectNameSingular.InboxThread,
   );
 
   const {
@@ -107,7 +107,7 @@ export const useAiChatThreadsForRecord = ({
     hasNextPage,
     queryIdentifier,
   } = useFindManyRecords<AiChatThreadTargetRecord>({
-    objectNameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+    objectNameSingular: StandardObjectNameSingular.InboxThreadTarget,
     skip: !isRecordLinkable,
     filter,
     orderBy: [
@@ -121,7 +121,7 @@ export const useAiChatThreadsForRecord = ({
 
   const { findManyRecordsQuery: findThreadLinksQuery } =
     useFindManyRecordsQuery({
-      objectNameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+      objectNameSingular: StandardObjectNameSingular.InboxThreadTarget,
       recordGqlFields: CHAT_THREAD_LINK_GQL_FIELDS,
     });
   const junctionObjectPermissions = useObjectPermissionsForObject(
@@ -158,7 +158,7 @@ export const useAiChatThreadsForRecord = ({
 
   const operationSignature = useMemo(
     () => ({
-      objectNameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+      objectNameSingular: StandardObjectNameSingular.InboxThreadTarget,
       variables: { filter },
     }),
     [filter],

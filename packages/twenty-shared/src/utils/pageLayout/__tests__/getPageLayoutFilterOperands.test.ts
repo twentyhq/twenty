@@ -33,4 +33,16 @@ describe('getPageLayoutFilterOperands', () => {
       ViewFilterOperand.LESS_THAN_OR_EQUAL,
     ]);
   });
+
+  it('should offer only contains on text filters', () => {
+    expect(getPageLayoutFilterOperands('TEXT')).toEqual([
+      ViewFilterOperand.CONTAINS,
+    ]);
+  });
+
+  it('should offer only is on boolean filters', () => {
+    expect(getPageLayoutFilterOperands('BOOLEAN')).toEqual([
+      ViewFilterOperand.IS,
+    ]);
+  });
 });

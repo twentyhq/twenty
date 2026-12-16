@@ -1,5 +1,5 @@
 import { type createStore } from 'jotai';
-import { type AgentChatSubscriptionEvent } from 'twenty-shared/ai';
+import { type AgentStreamEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatMessageReactionRevisionsFamilyState } from '@/ai-chat/states/server/aiChatMessageReactionRevisionsFamilyState';
@@ -12,10 +12,7 @@ export const applyAiChatMessageReactionsUpdate = ({
 }: {
   store: ReturnType<typeof createStore>;
   threadId: string;
-  event: Extract<
-    AgentChatSubscriptionEvent,
-    { type: 'message-reactions-updated' }
-  >;
+  event: Extract<AgentStreamEvent, { type: 'message-reactions-updated' }>;
 }) => {
   const liveReactionRevisionsAtom =
     aiChatMessageReactionRevisionsFamilyState.atomFamily({ threadId });

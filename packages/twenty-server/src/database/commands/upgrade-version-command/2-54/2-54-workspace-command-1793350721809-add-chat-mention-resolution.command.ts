@@ -17,7 +17,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const MENTIONS_RESOLVED_AT_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.mentionsResolvedAt
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.mentionsResolvedAt
     .universalIdentifier;
 
 @RegisteredWorkspaceCommand('2.54.0', 1793350721809)
@@ -52,7 +52,7 @@ export class AddChatMentionResolutionCommand extends ProvisionedWorkspaceCommand
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+          STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
         ],
       )
     ) {

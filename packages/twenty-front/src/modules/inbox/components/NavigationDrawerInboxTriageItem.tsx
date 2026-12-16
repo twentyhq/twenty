@@ -2,8 +2,8 @@ import { useLingui } from '@lingui/react/macro';
 import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  AGENT_CHAT_THREAD_PRESET_FILTER,
-  type AgentChatThreadPresetFilter,
+  INBOX_THREAD_PRESET_FILTER,
+  type InboxThreadPresetFilter,
 } from 'twenty-shared/ai';
 
 import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
@@ -20,7 +20,7 @@ import { isInboxPath } from '~/utils/isInboxPath';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 
 type NavigationDrawerInboxTriageItemProps = {
-  presetFilter: AgentChatThreadPresetFilter;
+  presetFilter: InboxThreadPresetFilter;
   attention?: InboxAttentionCount;
 };
 
@@ -37,7 +37,7 @@ export const NavigationDrawerInboxTriageItem = ({
   const isCurrentFilter =
     inboxSelectedThreadListSource.type === 'presetFilter' &&
     (inboxSelectedThreadListSource.presetFilter === presetFilter ||
-      (presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN &&
+      (presetFilter === INBOX_THREAD_PRESET_FILTER.OPEN &&
         isInboxOpenThreadPresetFilter(
           inboxSelectedThreadListSource.presetFilter,
         )));

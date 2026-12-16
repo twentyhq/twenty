@@ -38,6 +38,7 @@ import { PHONE_COUNTRY_PICKER_PART_PROP_DESCRIPTIONS } from './phoneCountryPicke
 import { PHONE_COUNTRY_PICKER_PROP_DESCRIPTIONS } from './phoneCountryPickerPropDescriptions';
 import { TEXT_AREA_FIELD_PROP_DESCRIPTIONS } from './textAreaFieldPropDescriptions';
 import { SEARCH_INPUT_PROP_DESCRIPTIONS } from './searchInputPropDescriptions';
+import { SELECT_INPUT_PROP_DESCRIPTIONS } from './selectInputPropDescriptions';
 import { TEXT_INPUT_PROP_DESCRIPTIONS } from './textInputPropDescriptions';
 import { DATE_PICKER_PROP_DESCRIPTIONS } from './datePickerPropDescriptions';
 import { NUMBER_STEPPER_PROP_DESCRIPTIONS } from './numberStepperPropDescriptions';
@@ -626,7 +627,10 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/select',
     partPropDescriptions: SELECT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: { Trigger: { size: 'md' } },
+    partPropDefaults: {
+      Trigger: { size: 'md' },
+      Icon: { children: '<IconChevronDown />' },
+    },
   },
   {
     name: 'Slider',
@@ -1148,6 +1152,23 @@ export const DOCUMENTED_COMPONENTS = [
     },
   },
   {
+    name: 'ErrorState',
+    source: 'components/feedback/ErrorState/ErrorState.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/error-state',
+    partPropDescriptions: {
+      Root: { children: 'Illustration, message, and recovery actions.' },
+      Content: { children: 'Title and optional description.' },
+      Title: {
+        children: 'Short heading that identifies what failed.',
+        level: HEADING_PROP_DESCRIPTIONS.level,
+      },
+      Description: {
+        children: 'Explanation that wraps to fit the available width.',
+      },
+    },
+  },
+  {
     name: 'InlineBanner',
     source: 'components/feedback/InlineBanner/InlineBanner.tsx',
     entryPoint: 'twenty-ui/components/feedback',
@@ -1238,6 +1259,13 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/input',
     slug: 'components/input/search-input',
     propDescriptions: SEARCH_INPUT_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'SelectInput',
+    source: 'components/input/SelectInput/SelectInput.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/select-input',
+    propDescriptions: SELECT_INPUT_PROP_DESCRIPTIONS,
   },
   {
     name: 'TextInput',
