@@ -581,6 +581,12 @@ export class SignInUpService {
 
     await this.assertWorkspaceCountWithinLimit(workspaceCount);
 
+    if (userData.type === 'existingUser') {
+      await this.userWorkspaceService.assertUserCanJoinNewWorkspaceOrThrow(
+        userData.existingUser,
+      );
+    }
+
     if (
       !this.twentyConfigService.get(
         'IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS',
