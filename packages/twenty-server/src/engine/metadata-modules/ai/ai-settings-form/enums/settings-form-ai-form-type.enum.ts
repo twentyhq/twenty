@@ -6,6 +6,7 @@ export enum SettingsFormAiFormType {
   INDEX = 'INDEX',
   OBJECT = 'OBJECT',
   ROLE = 'ROLE',
+  SKILL = 'SKILL',
 }
 
 registerEnumType(SettingsFormAiFormType, {
