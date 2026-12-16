@@ -435,6 +435,18 @@ export class UserResolver {
     );
   }
 
+  @ResolveField(() => Boolean)
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
+  async canDeleteAccount(
+    @Parent() user: UserEntity,
+    @AuthProvider() authProvider: AuthProviderEnum,
+  ): Promise<boolean> {
+    return this.userService.canDeleteAccountWithAuthProvider({
+      userId: user.id,
+      authProvider,
+    });
+  }
+
   @ResolveField(() => String, {
     nullable: true,
   })
@@ -468,7 +480,25 @@ export class UserResolver {
     }),
   )
   @AllowSuspendedWorkspace()
-  async deleteUser(@AuthUser() { id: userId }: AuthContextUser) {
+  async deleteUser(
+    @AuthUser() { id: userId }: AuthContextUser,
+    @AuthProvider() authProvider: AuthProviderEnum,
+  ) {
+    if (
+      !(await this.userService.canDeleteAccountWithAuthProvider({
+        userId,
+        authProvider,
+      }))
+    ) {
+      throw new AuthException(
+        'Account deletion through SSO is available only for users with a single workspace',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account.`,
+        },
+      );
+    }
+
     return this.userService.deleteUser(userId);
   }
 

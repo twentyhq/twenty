@@ -46,6 +46,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserExceptionCode } from 'src/engine/core-modules/user/user.exception';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
+import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   PermissionsException,
@@ -265,6 +266,21 @@ export class UserService {
         withDeleted: true,
       });
     }, authContext);
+  }
+
+  // A workspace identity provider vouches for that workspace only, not for the user's other workspaces
+  async canDeleteAccountWithAuthProvider({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }): Promise<boolean> {
+    if (authProvider !== AuthProviderEnum.SSO) {
+      return true;
+    }
+
+    return (await this.userWorkspaceService.countUserWorkspaces(userId)) <= 1;
   }
 
   async deleteUser(userId: string) {
