@@ -3,8 +3,6 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isPlainObject } from 'twenty-shared/utils';
 import { type JsonObject } from 'type-fest';
 
-// The bulk form starts blank, so a sub-field counts as edited once it holds a value,
-// and stays edited if the user empties it again. The server leaves omitted sub-fields alone.
 export const pickEditedCompositeSubFields = ({
   fieldType,
   previousValue,
@@ -30,7 +28,6 @@ export const pickEditedCompositeSubFields = ({
     return undefined;
   }
 
-  // Coordinates describe the whole address, so stale ones must not survive a text edit.
   if (fieldType === FieldMetadataType.ADDRESS) {
     return {
       ...editedSubFields,
