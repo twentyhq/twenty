@@ -23,7 +23,7 @@ export const updateAffectedRecordListRows = async ({
   observableQuery,
   objectMetadataItem,
   objectMetadataItems,
-  idsByColumn,
+  affectedIdsByColumn,
 }: {
   client: ApolloClient;
   observableQuery: Pick<
@@ -34,53 +34,67 @@ export const updateAffectedRecordListRows = async ({
     namePlural: string;
   };
   objectMetadataItems: OrderByObjectMetadataItem[];
-  idsByColumn: ReadonlyMap<string, Set<string>>;
+  affectedIdsByColumn: ReadonlyMap<string, Set<string>>;
 }) => {
-  const { query, variables } = observableQuery;
+  const { query: listQuery, variables: listQueryVariables } = observableQuery;
   const { namePlural } = objectMetadataItem;
   const readLoadedEdges = () =>
     client.cache.readQuery<RecordGqlOperationFindManyResult>({
-      query,
-      variables,
+      query: listQuery,
+      variables: listQueryVariables,
     })?.[namePlural]?.edges;
 
-  if (idsByColumn.size === 0 || !isDefined(readLoadedEdges())) {
+  if (affectedIdsByColumn.size === 0 || !isDefined(readLoadedEdges())) {
     return;
   }
 
-  const affected: RecordGqlOperationFilter[] = [...idsByColumn].map(
-    ([column, ids]) => ({
-      [column]: { in: [...ids] },
-    }),
-  );
-  const filter = combineFilters([variables.filter ?? {}, { or: affected }]);
-  const affectedRowCount =
-    idsByColumn.size === 1 ? idsByColumn.get('id')?.size : undefined;
-  const getWindowSize = () =>
-    affectedRowCount ??
+  const affectedRowFilters: RecordGqlOperationFilter[] = [
+    ...affectedIdsByColumn,
+  ].map(([column, affectedIds]) => ({
+    [column]: { in: [...affectedIds] },
+  }));
+  const matchingAffectedRowsFilter = combineFilters([
+    listQueryVariables.filter ?? {},
+    { or: affectedRowFilters },
+  ]);
+  const affectedRowIdCount =
+    affectedIdsByColumn.size === 1
+      ? affectedIdsByColumn.get('id')?.size
+      : undefined;
+  const getMaxMatchingEdgeCount = () =>
+    affectedRowIdCount ??
     Math.max(
       readLoadedEdges()?.length ?? 0,
-      variables.limit ?? QUERY_DEFAULT_LIMIT_RECORDS,
+      listQueryVariables.limit ?? QUERY_DEFAULT_LIMIT_RECORDS,
     );
-  const matches: RecordGqlEdge[] = [];
-  let lastCursor: string | undefined;
-  let hasMoreMatches = true;
+  const matchingEdges: RecordGqlEdge[] = [];
+  let previousPageEndCursor: string | undefined;
+  let hasMoreMatchingEdges = true;
 
-  while (hasMoreMatches && matches.length < getWindowSize()) {
+  while (
+    hasMoreMatchingEdges &&
+    matchingEdges.length < getMaxMatchingEdgeCount()
+  ) {
     const { data } = await client.query<RecordGqlOperationFindManyResult>({
-      query,
+      query: listQuery,
       variables: {
-        ...variables,
-        filter,
-        lastCursor,
-        limit: Math.min(QUERY_MAX_RECORDS, getWindowSize() - matches.length),
+        ...listQueryVariables,
+        filter: matchingAffectedRowsFilter,
+        lastCursor: previousPageEndCursor,
+        limit: Math.min(
+          QUERY_MAX_RECORDS,
+          getMaxMatchingEdgeCount() - matchingEdges.length,
+        ),
       },
       fetchPolicy: 'no-cache',
     });
 
-    const page = data?.[namePlural];
+    const matchingPage = data?.[namePlural];
 
-    if (!isDefined(page?.edges) || !isDefined(page.pageInfo?.hasNextPage)) {
+    if (
+      !isDefined(matchingPage?.edges) ||
+      !isDefined(matchingPage.pageInfo?.hasNextPage)
+    ) {
       captureMessage(
         doNotTranslate('Missing page while checking list membership'),
         'warning',
@@ -88,13 +102,13 @@ export const updateAffectedRecordListRows = async ({
       return;
     }
 
-    const { hasNextPage, endCursor } = page.pageInfo;
+    const { hasNextPage, endCursor } = matchingPage.pageInfo;
 
     if (
       hasNextPage &&
       (!isNonEmptyString(endCursor) ||
-        endCursor === lastCursor ||
-        !isNonEmptyArray(page.edges))
+        endCursor === previousPageEndCursor ||
+        !isNonEmptyArray(matchingPage.edges))
     ) {
       captureMessage(
         doNotTranslate('List membership query did not advance'),
@@ -103,27 +117,27 @@ export const updateAffectedRecordListRows = async ({
       return;
     }
 
-    matches.push(...page.edges);
-    hasMoreMatches = hasNextPage;
-    lastCursor = endCursor;
+    matchingEdges.push(...matchingPage.edges);
+    hasMoreMatchingEdges = hasNextPage;
+    previousPageEndCursor = endCursor;
   }
 
   client.cache.updateQuery<RecordGqlOperationFindManyResult>(
-    { query, variables },
-    (data) => {
-      const connection = data?.[namePlural];
+    { query: listQuery, variables: listQueryVariables },
+    (cachedData) => {
+      const loadedConnection = cachedData?.[namePlural];
 
-      if (!isDefined(connection)) {
+      if (!isDefined(loadedConnection)) {
         return;
       }
 
       return {
         [namePlural]: mergeRecordListChanges({
-          connection,
-          matches,
-          hasMoreMatches,
-          idsByColumn,
-          orderBy: variables.orderBy ?? [],
+          loadedConnection,
+          matchingEdges,
+          hasMoreMatchingEdges,
+          affectedIdsByColumn,
+          orderBy: listQueryVariables.orderBy ?? [],
           objectMetadataItem,
           objectMetadataItems,
         }),

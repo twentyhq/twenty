@@ -5,15 +5,15 @@ import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode'
 import { type RecordGqlOperationOrderBy } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-type SortOptions = Parameters<typeof sortCachedObjectEdges>[0];
+type SortCachedObjectEdgesArgs = Parameters<typeof sortCachedObjectEdges>[0];
 
 type BuildSortedConnectionEdgesArgs<TEdge> = {
   currentEdges: readonly TEdge[];
   newEntries: readonly { edge: TEdge; record: RecordGqlNode }[];
   orderBy: RecordGqlOperationOrderBy | undefined;
-  readField: SortOptions['readCacheField'];
-  objectMetadataItem: SortOptions['objectMetadataItem'];
-  objectMetadataItems: SortOptions['objectMetadataItems'];
+  readField: SortCachedObjectEdgesArgs['readCacheField'];
+  objectMetadataItem: SortCachedObjectEdgesArgs['objectMetadataItem'];
+  objectMetadataItems: SortCachedObjectEdgesArgs['objectMetadataItems'];
   lastLoadedEdge?: TEdge;
 };
 
@@ -50,7 +50,7 @@ export const buildSortedConnectionEdges = <
     return [...firstEdges, ...sortableEdges, ...currentEdges, ...lastEdges];
   }
 
-  const sorted = sortCachedObjectEdges({
+  const sortedEdges = sortCachedObjectEdges({
     edges: [
       ...currentEdges,
       ...sortableEdges,
@@ -63,16 +63,16 @@ export const buildSortedConnectionEdges = <
   });
 
   if (!isDefined(lastLoadedEdge)) {
-    return [...firstEdges, ...sorted, ...lastEdges];
+    return [...firstEdges, ...sortedEdges, ...lastEdges];
   }
 
-  const lastLoadedEdgeIndex = sorted.lastIndexOf(lastLoadedEdge);
-  const incoming = new Set(sortableEdges);
-  const inRange = sorted.filter(
+  const lastLoadedEdgeIndex = sortedEdges.lastIndexOf(lastLoadedEdge);
+  const newEdges = new Set(sortableEdges);
+  const edgesWithinLoadedRange = sortedEdges.filter(
     (edge, index) =>
       index < lastLoadedEdgeIndex ||
-      (index > lastLoadedEdgeIndex && !incoming.has(edge)),
+      (index > lastLoadedEdgeIndex && !newEdges.has(edge)),
   );
 
-  return [...firstEdges, ...inRange, ...lastEdges];
+  return [...firstEdges, ...edgesWithinLoadedRange, ...lastEdges];
 };

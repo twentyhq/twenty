@@ -8,35 +8,38 @@ import { type RecordGqlConnectionEdgesRequired } from '@/object-record/graphql/t
 import { type RecordGqlEdge } from '@/object-record/graphql/types/RecordGqlEdge';
 
 export const mergeRecordListChanges = ({
-  connection,
-  matches,
-  hasMoreMatches,
-  idsByColumn,
+  loadedConnection,
+  matchingEdges,
+  hasMoreMatchingEdges,
+  affectedIdsByColumn,
   orderBy,
   objectMetadataItem,
   objectMetadataItems,
 }: {
-  connection: RecordGqlConnectionEdgesRequired;
-  matches: RecordGqlEdge[];
-  hasMoreMatches: boolean;
-  idsByColumn: ReadonlyMap<string, Set<string>>;
+  loadedConnection: RecordGqlConnectionEdgesRequired;
+  matchingEdges: RecordGqlEdge[];
+  hasMoreMatchingEdges: boolean;
+  affectedIdsByColumn: ReadonlyMap<string, Set<string>>;
   orderBy: RecordGqlOperationOrderBy;
   objectMetadataItem: Pick<OrderByObjectMetadataItem, 'fields'>;
   objectMetadataItems: OrderByObjectMetadataItem[];
 }) => {
-  const columns = [...idsByColumn];
-  const matchedIds = new Set(matches.map(({ node }) => node.id));
-  const inRange = buildSortedConnectionEdges({
-    currentEdges: connection.edges.filter(
-      ({ node }) =>
-        !matchedIds.has(node.id) &&
-        !columns.some(([column, ids]) => ids.has(node[column])),
-    ),
-    newEntries: matches.map((edge) => ({ edge, record: edge.node })),
-    lastLoadedEdge: connection.pageInfo?.hasNextPage
-      ? connection.edges.at(-1)
+  const matchingIds = new Set(matchingEdges.map(({ node }) => node.id));
+  const affectedColumnsWithIds = [...affectedIdsByColumn];
+  const unaffectedEdges = loadedConnection.edges.filter(
+    ({ node }) =>
+      !matchingIds.has(node.id) &&
+      !affectedColumnsWithIds.some(([column, affectedIds]) =>
+        affectedIds.has(node[column]),
+      ),
+  );
+  const mergedEdges = buildSortedConnectionEdges({
+    currentEdges: unaffectedEdges,
+    newEntries: matchingEdges.map((edge) => ({ edge, record: edge.node })),
+    lastLoadedEdge: loadedConnection.pageInfo?.hasNextPage
+      ? loadedConnection.edges.at(-1)
       : undefined,
-    orderBy: isNonEmptyArray(matches)
+    orderBy: isNonEmptyArray(matchingEdges)
       ? [...orderBy, { id: 'AscNullsLast' }]
       : undefined,
     readField: ({ fieldName, from }) =>
@@ -44,16 +47,21 @@ export const mergeRecordListChanges = ({
     objectMetadataItem,
     objectMetadataItems,
   });
-  const edges = hasMoreMatches ? inRange.slice(0, matches.length) : inRange;
+  const nextEdges = hasMoreMatchingEdges
+    ? mergedEdges.slice(0, matchingEdges.length)
+    : mergedEdges;
 
   return {
-    ...connection,
-    edges,
+    ...loadedConnection,
+    edges: nextEdges,
     pageInfo: {
-      ...connection.pageInfo,
-      hasNextPage: hasMoreMatches || connection.pageInfo?.hasNextPage,
-      startCursor: edges[0]?.cursor ?? connection.pageInfo?.startCursor,
-      endCursor: edges.at(-1)?.cursor ?? connection.pageInfo?.endCursor,
+      ...loadedConnection.pageInfo,
+      hasNextPage:
+        hasMoreMatchingEdges || loadedConnection.pageInfo?.hasNextPage,
+      startCursor:
+        nextEdges[0]?.cursor ?? loadedConnection.pageInfo?.startCursor,
+      endCursor:
+        nextEdges.at(-1)?.cursor ?? loadedConnection.pageInfo?.endCursor,
     },
   };
 };

@@ -17,14 +17,14 @@ const { query } = generateFindManyRecordsQuery({
   shouldIncludeTotalCount: false,
 });
 
-const filter = { company: { name: { eq: 'Acme' } } };
-const variables = {
-  filter,
+const listFilter = { company: { name: { eq: 'Acme' } } };
+const listQueryVariables = {
+  filter: listFilter,
   limit: 2,
   orderBy: [{ position: 'AscNullsFirst' }],
 };
 
-const connection = ({
+const buildPeopleConnection = ({
   positions,
   hasNextPage,
 }: {
@@ -60,23 +60,29 @@ describe('updateAffectedRecordListRows', () => {
         requestedVariables.push(operation.variables);
 
         return of({
-          data: connection({ positions: [1, 6, 7], hasNextPage: false }),
+          data: buildPeopleConnection({
+            positions: [1, 6, 7],
+            hasNextPage: false,
+          }),
         });
       }),
     });
 
     client.writeQuery({
       query,
-      variables,
-      data: connection({ positions: [2, 3, 4, 6], hasNextPage: true }),
+      variables: listQueryVariables,
+      data: buildPeopleConnection({
+        positions: [2, 3, 4, 6],
+        hasNextPage: true,
+      }),
     });
 
     await updateAffectedRecordListRows({
       client,
-      observableQuery: { query, variables },
+      observableQuery: { query, variables: listQueryVariables },
       objectMetadataItem,
       objectMetadataItems,
-      idsByColumn: new Map([
+      affectedIdsByColumn: new Map([
         ['companyId', new Set(['odd'])],
         ['id', new Set(['6'])],
       ]),
@@ -86,7 +92,7 @@ describe('updateAffectedRecordListRows', () => {
       expect.objectContaining({
         filter: {
           and: [
-            filter,
+            listFilter,
             { or: [{ companyId: { in: ['odd'] } }, { id: { in: ['6'] } }] },
           ],
         },
@@ -94,18 +100,18 @@ describe('updateAffectedRecordListRows', () => {
       }),
     ]);
 
-    const people = client.readQuery<RecordGqlOperationFindManyResult>({
+    const cachedPeople = client.readQuery<RecordGqlOperationFindManyResult>({
       query,
-      variables,
+      variables: listQueryVariables,
     })?.people;
 
-    expect(people?.edges.map(({ node }) => node.id)).toEqual([
+    expect(cachedPeople?.edges.map(({ node }) => node.id)).toEqual([
       '1',
       '2',
       '4',
       '6',
     ]);
-    expect(people?.pageInfo).toMatchObject({
+    expect(cachedPeople?.pageInfo).toMatchObject({
       startCursor: '1',
       endCursor: '6',
     });
