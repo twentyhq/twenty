@@ -1,7 +1,7 @@
 import { MultiItemFieldCategoryOptions } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions';
 import { StyledMultiItemFieldCategoryTrigger } from '@/object-record/record-field/ui/meta-types/input/components/StyledMultiItemFieldCategoryTrigger';
 import { MultiItemFieldCategoryTriggerIcon } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryTriggerIcon';
-import { keepEnterAwayFromFieldHotkeys } from '@/object-record/record-field/ui/meta-types/input/utils/keepEnterAwayFromFieldHotkeys';
+import { keepEnterAwayFromFieldHotkeys } from '@/ui/input/utils/keepEnterAwayFromFieldHotkeys';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useLingui } from '@lingui/react/macro';

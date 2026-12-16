@@ -1,7 +1,8 @@
-import { type KeyboardEvent, useId } from 'react';
+import { useId } from 'react';
 import { PhoneCountryPicker } from 'twenty-ui/components/input';
 
 import { usePhoneCountryPickerCountries } from '@/ui/input/components/internal/phone/hooks/usePhoneCountryPickerCountries';
+import { keepEnterAwayFromFieldHotkeys } from '@/ui/input/utils/keepEnterAwayFromFieldHotkeys';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useLingui } from '@lingui/react/macro';
@@ -11,16 +12,6 @@ type PhoneCountryPickerDropdownButtonProps = {
   onChange: (countryCode: string | undefined) => void;
   disabled?: boolean;
   readOnly?: boolean;
-};
-
-const keepEnterAwayFromFieldHotkeys = (
-  event: KeyboardEvent<HTMLButtonElement>,
-) => {
-  if (event.key !== 'Enter') {
-    return;
-  }
-
-  event.stopPropagation();
 };
 
 export const PhoneCountryPickerDropdownButton = ({
