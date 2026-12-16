@@ -159,6 +159,22 @@ describe('UpgradeDatabaseMonitorService', () => {
     expect(waitingDuringPause.isSettled).toBe(true);
   });
 
+  it('counts driver read timeouts as pressure', async () => {
+    nextSample = async () => {
+      throw new QueryFailedError('SELECT', [], new Error('Query read timeout'));
+    };
+
+    await monitor.start({ canPause: true });
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    const waitingAfterTimeouts = trackSettlement(
+      monitor.waitUntilWorkspaceCanStart(),
+    );
+
+    await jest.advanceTimersByTimeAsync(1);
+    expect(waitingAfterTimeouts.isSettled).toBe(false);
+  });
+
   it('counts sample timeouts as pressure but ignores other sample failures', async () => {
     nextSample = async () => {
       throw new Error('permission denied for function pg_current_wal_lsn');
