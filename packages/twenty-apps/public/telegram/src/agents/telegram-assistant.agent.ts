@@ -4,7 +4,7 @@ import {
   DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   TELEGRAM_ASSISTANT_AGENT_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { DEFAULT_TELEGRAM_ASSISTANT_PROMPT } from 'src/logic-functions/constants/default-telegram-assistant-prompt';
+import { DEFAULT_TELEGRAM_ASSISTANT_PROMPT } from 'src/constants/telegram-bot-texts';
 
 export default defineAgent({
   universalIdentifier: TELEGRAM_ASSISTANT_AGENT_UNIVERSAL_IDENTIFIER,
