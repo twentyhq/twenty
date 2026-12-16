@@ -11,6 +11,8 @@ type PersonNameRecord = {
   telegramHandle?: string | null;
 };
 
+const PEOPLE_SHARING_FIRST_NAME_MAX_COUNT = 200;
+
 const escapeLikePattern = (value: string): string =>
   value.replace(/[\\%_]/g, (character) => `\\${character}`);
 
@@ -47,8 +49,9 @@ export const findPersonIdByTelegramUserName = async (
         filter: {
           name: { firstName: { ilike: `${escapeLikePattern(firstWord)}%` } },
         },
-        first: 50,
+        first: PEOPLE_SHARING_FIRST_NAME_MAX_COUNT,
       },
+      totalCount: true,
       edges: {
         node: {
           id: true,
@@ -59,7 +62,14 @@ export const findPersonIdByTelegramUserName = async (
     },
   });
 
-  const matchingPeople = (people?.edges ?? [])
+  const candidates = people?.edges ?? [];
+
+  // Without every candidate in hand, a second person with the same name could be missed
+  if ((people?.totalCount ?? 0) > candidates.length) {
+    return undefined;
+  }
+
+  const matchingPeople = candidates
     .map((edge: { node: PersonNameRecord }) => edge.node)
     .filter(
       (person: PersonNameRecord) =>

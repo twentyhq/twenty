@@ -13,6 +13,8 @@ import {
   TELEGRAM_ASSISTANT_ATTACHMENT_REFUSED_TEXT,
   TELEGRAM_ASSISTANT_HELP_TEXT,
   TELEGRAM_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT,
+  TELEGRAM_BOT_UNLINKED_TEXT,
+  TELEGRAM_CONNECTED_TEXT,
   TELEGRAM_DISCONNECTED_TEXT,
   TELEGRAM_FEEDBACK_NOT_SAVED_TEXT,
   TELEGRAM_FEEDBACK_SAVED_TEXT,
@@ -25,11 +27,19 @@ import { type TelegramUpdatesDispatchPayload } from 'src/logic-functions/types/t
 import { answerTelegramAssistantRequest } from 'src/logic-functions/utils/answer-telegram-assistant-request';
 import { callTelegramApiOrThrow } from 'src/logic-functions/utils/call-telegram-api-or-throw';
 import { disconnectTelegramUser } from 'src/logic-functions/utils/disconnect-telegram-user';
-import { detachTelegramBotFromConnections } from 'src/logic-functions/utils/detach-telegram-bot-from-connections';
+import { findTelegramBotUserConnection } from 'src/logic-functions/utils/find-telegram-bot-user-connection.util';
+import { persistTelegramUserLink } from 'src/logic-functions/utils/persist-telegram-user-link';
 import { getTelegramBotCredentialsOrThrow } from 'src/logic-functions/utils/get-telegram-bot-credentials-or-throw';
 import { isTelegramAttachmentReadable } from 'src/logic-functions/utils/is-telegram-attachment-readable';
 import { parseTelegramUpdate } from 'src/logic-functions/utils/parse-telegram-update';
 import { sendTelegramMessage } from 'src/logic-functions/utils/send-telegram-message';
+
+const findTelegramBotUserConnectionOrWarn = (telegramUserId: string) =>
+  findTelegramBotUserConnection(telegramUserId).catch((error: unknown) => {
+    console.warn('[telegram] could not read the Telegram connections', error);
+
+    return undefined;
+  });
 
 export const telegramUpdateHandler = async (
   payload: TelegramUpdatesDispatchPayload,
@@ -45,9 +55,15 @@ export const telegramUpdateHandler = async (
   const client = new CoreApiClient({ runAs: 'application' });
   const telegramUserId = `${event.user.id}`;
 
+  // The account stays routed to this workspace while a connection holds it, so /start can link it again
   if (event.kind === 'BLOCKED' || event.kind === 'DISCONNECT') {
-    await disconnectTelegramUser({ client, telegramUserId });
-    await detachTelegramBotFromConnections({ telegramUserId });
+    await disconnectTelegramUser({
+      client,
+      telegramUserId,
+      keepsClaim: isDefined(
+        await findTelegramBotUserConnectionOrWarn(telegramUserId),
+      ),
+    });
 
     if (event.kind === 'DISCONNECT') {
       await sendTelegramMessage({
@@ -95,10 +111,35 @@ export const telegramUpdateHandler = async (
     .find(isDefined);
 
   if (!isDefined(workspaceMemberId)) {
-    await disconnectTelegramUser({ client, telegramUserId });
-    await reply(TELEGRAM_NOT_CONNECTED_TEXT);
+    const connection =
+      await findTelegramBotUserConnectionOrWarn(telegramUserId);
 
-    return { outcome: 'NOT_CONNECTED' };
+    if (!isDefined(connection?.workspaceMemberId)) {
+      await disconnectTelegramUser({ client, telegramUserId });
+      await reply(TELEGRAM_NOT_CONNECTED_TEXT);
+
+      return { outcome: 'NOT_CONNECTED' };
+    }
+
+    if (event.kind !== 'MESSAGE' || event.text.trim() !== '/start') {
+      await reply(TELEGRAM_BOT_UNLINKED_TEXT);
+
+      return { outcome: 'NOT_CONNECTED' };
+    }
+
+    const linkOutcome = await persistTelegramUserLink({
+      client,
+      user: event.user,
+      workspaceMemberId: connection.workspaceMemberId,
+    });
+
+    await reply(
+      linkOutcome === 'LINKED'
+        ? TELEGRAM_CONNECTED_TEXT
+        : TELEGRAM_NOT_CONNECTED_TEXT,
+    );
+
+    return { outcome: linkOutcome === 'LINKED' ? 'RELINKED' : 'NOT_CONNECTED' };
   }
 
   const { attachment } = event;

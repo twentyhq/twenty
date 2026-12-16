@@ -83,6 +83,26 @@ describe('findPersonIdByTelegramUserName', () => {
     ).resolves.toBeUndefined();
   });
 
+  it('matches nobody when more people share the first name than one page holds', async () => {
+    mocks.query.mockResolvedValue({
+      people: {
+        totalCount: 201,
+        edges: [
+          {
+            node: {
+              id: 'ada',
+              name: { firstName: 'Ada', lastName: 'Lovelace' },
+            },
+          },
+        ],
+      },
+    });
+
+    await expect(
+      findPersonIdByTelegramUserName({ display_name: 'Ada Lovelace' }),
+    ).resolves.toBeUndefined();
+  });
+
   it('does not search on a single word or a name without letters', async () => {
     await expect(
       findPersonIdByTelegramUserName({ display_name: 'Ada' }),

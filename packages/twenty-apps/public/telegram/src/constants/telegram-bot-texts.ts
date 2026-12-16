@@ -67,6 +67,9 @@ export const TELEGRAM_ASSISTANT_STILL_RUNNING_TEXT =
 export const TELEGRAM_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT =
   'I can read text, photos and PDF files. Send your question as text, with a photo or PDF if it helps.';
 
+export const TELEGRAM_BOT_UNLINKED_TEXT =
+  'The bot is not linked to your Twenty account. Send /start to link it again.';
+
 export const TELEGRAM_CONNECTED_TEXT =
   'Your Telegram account is connected to Twenty. Send /disconnect at any time to remove the connection.';
 
@@ -77,7 +80,7 @@ export const TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON =
   'Telegram now connects through a QR code so your conversations can sync. Add a new Telegram connection, then remove this one.';
 
 export const TELEGRAM_DISCONNECTED_TEXT =
-  'The bot is no longer linked to your Twenty account. Your conversations still sync to Twenty.';
+  'The bot is no longer linked to your Twenty account. Your conversations still sync to Twenty. Send /start to link the bot again.';
 
 export const TELEGRAM_FEEDBACK_NOT_SAVED_TEXT =
   'That answer can no longer be rated.';
