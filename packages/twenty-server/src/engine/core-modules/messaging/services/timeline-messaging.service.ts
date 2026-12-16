@@ -98,12 +98,24 @@ export class TimelineMessagingService {
         this.applyRecordFilter(queryBuilder, { targetFilter, personIds });
 
         if (isDefined(messageChannelIds)) {
-          queryBuilder.innerJoin('messageThread.messages', 'channelMessages');
-          this.applyMessageChannelFilter({
-            queryBuilder,
-            messageChannelIds,
-            messageAlias: 'channelMessages',
-          });
+          queryBuilder.andWhere(
+            queryBuilder.addRelationExistsFilter({
+              relationFieldName: 'messages',
+              applyWhere: (messageQueryBuilder) => {
+                messageQueryBuilder.where(
+                  messageQueryBuilder.addRelationExistsFilter({
+                    relationFieldName: 'messageChannelMessageAssociations',
+                    applyWhere: (associationQueryBuilder) => {
+                      associationQueryBuilder.where(
+                        `${associationQueryBuilder.alias}.messageChannelId IN (:...messageChannelIds)`,
+                        { messageChannelIds },
+                      );
+                    },
+                  }),
+                );
+              },
+            }),
+          );
         }
       }
 
@@ -503,7 +515,7 @@ export class TimelineMessagingService {
         .orderBy('message.messageThreadId')
         .distinctOn(['message.messageThreadId', 'messageParticipant.handle']);
 
-      if (canReadPeople) {
+      if (canReadPeople && isDefined(participantSelect.personId)) {
         threadParticipantsQueryBuilder.leftJoin(
           'messageParticipant.person',
           'person',
@@ -516,7 +528,10 @@ export class TimelineMessagingService {
         );
       }
 
-      if (canReadWorkspaceMembers) {
+      if (
+        canReadWorkspaceMembers &&
+        isDefined(participantSelect.workspaceMemberId)
+      ) {
         threadParticipantsQueryBuilder.leftJoin(
           'messageParticipant.workspaceMember',
           'workspaceMember',
@@ -548,6 +563,7 @@ export class TimelineMessagingService {
 
           return {
             ...threadParticipant,
+            role: MessageParticipantRole.FROM,
             person: {
               id: threadParticipant.person?.id,
               name: {

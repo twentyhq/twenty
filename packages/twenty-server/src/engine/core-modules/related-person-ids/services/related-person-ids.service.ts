@@ -95,6 +95,34 @@ export class RelatedPersonIdsService {
     }, getWorkspaceAuthContext());
   }
 
+  private async filterReadableRecordIds({
+    objectNameSingular,
+    recordIds,
+  }: {
+    objectNameSingular: string;
+    recordIds: string[];
+  }): Promise<string[]> {
+    if (recordIds.length === 0) {
+      return [];
+    }
+
+    const repository =
+      this.workspaceOrmManager.getRepository<RelationWalkRecord>(
+        objectNameSingular,
+      );
+
+    if (!(await repository.canReadSomeRecords())) {
+      return [];
+    }
+
+    const records = await repository.find({
+      where: { id: In(recordIds) },
+      select: { id: true },
+    });
+
+    return records.map((record) => record.id);
+  }
+
   private async canReadJoinColumn({
     repository,
     joinColumnName,
@@ -145,16 +173,19 @@ export class RelatedPersonIdsService {
           select: [hop.joinColumnName],
         });
 
-        currentIds = [
-          ...new Set(
-            records
-              .map((record) => record[hop.joinColumnName])
-              .filter(
-                (value): value is string =>
-                  typeof value === 'string' && isDefined(value),
-              ),
-          ),
-        ];
+        currentIds = await this.filterReadableRecordIds({
+          objectNameSingular: hop.targetObjectNameSingular,
+          recordIds: [
+            ...new Set(
+              records
+                .map((record) => record[hop.joinColumnName])
+                .filter(
+                  (value): value is string =>
+                    typeof value === 'string' && isDefined(value),
+                ),
+            ),
+          ],
+        });
       } else {
         const records = await repository.find({
           where: {

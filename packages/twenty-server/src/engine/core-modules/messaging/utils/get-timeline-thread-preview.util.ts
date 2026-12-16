@@ -28,6 +28,26 @@ const getTimelineThreadVisibility = ({
   return MessageChannelVisibility.METADATA;
 };
 
+const getTimelineThreadSubject = ({
+  firstReadableSubjectMessage,
+  lastReadableTextMessage,
+  oldestMessage,
+}: {
+  firstReadableSubjectMessage?: Pick<MessageWorkspaceEntity, 'subject'>;
+  lastReadableTextMessage?: Pick<MessageWorkspaceEntity, 'text'>;
+  oldestMessage: Pick<MessageWorkspaceEntity, 'subject'>;
+}): string => {
+  if (isDefined(firstReadableSubjectMessage)) {
+    return firstReadableSubjectMessage.subject ?? '';
+  }
+
+  if (isDefined(lastReadableTextMessage)) {
+    return '';
+  }
+
+  return oldestMessage.subject ?? '';
+};
+
 export const getTimelineThreadPreview = ({
   messagesFromNewest,
 }: {
@@ -43,8 +63,11 @@ export const getTimelineThreadPreview = ({
   );
 
   return {
-    subject:
-      (firstReadableSubjectMessage ?? messagesFromOldest[0]).subject ?? '',
+    subject: getTimelineThreadSubject({
+      firstReadableSubjectMessage,
+      lastReadableTextMessage,
+      oldestMessage: messagesFromOldest[0],
+    }),
     lastMessageBody:
       (lastReadableTextMessage ?? messagesFromNewest[0]).text ?? '',
     visibility: getTimelineThreadVisibility({

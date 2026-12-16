@@ -18,6 +18,7 @@ import { RelatedPersonIdsService } from 'src/engine/core-modules/related-person-
 import { type TargetFilter } from 'src/engine/core-modules/target/utils/get-target-field-name-for-object-record.util';
 import { MessageCalendarTargetReadinessService } from 'src/engine/core-modules/target/services/message-calendar-target-readiness.service';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
 import { type CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
@@ -58,7 +59,7 @@ export class TimelineCalendarEventService {
           'calendarEvent',
         );
 
-      if (!(await calendarEventRepository.canReadSomeRecords())) {
+      if (!(await this.canReadCalendarEventTimeline(calendarEventRepository))) {
         return {
           totalNumberOfCalendarEvents: 0,
           timelineCalendarEvents: [],
@@ -298,7 +299,7 @@ export class TimelineCalendarEventService {
         'calendarEvent',
       );
 
-    if (!(await calendarEventRepository.canReadSomeRecords())) {
+    if (!(await this.canReadCalendarEventTimeline(calendarEventRepository))) {
       return [];
     }
 
@@ -378,6 +379,19 @@ export class TimelineCalendarEventService {
     });
 
     return calendarChannels.map((calendarChannel) => calendarChannel.id);
+  }
+
+  private async canReadCalendarEventTimeline(
+    calendarEventRepository: WorkspaceRepository<CalendarEventWorkspaceEntity>,
+  ): Promise<boolean> {
+    if (!(await calendarEventRepository.canReadSomeRecords())) {
+      return false;
+    }
+
+    const calendarEventSelect =
+      await calendarEventRepository.findReadableColumnsSelect();
+
+    return isDefined(calendarEventSelect.startsAt);
   }
 
   private async formatTimelineCalendarEvents({
@@ -486,19 +500,24 @@ export class TimelineCalendarEventService {
       ]),
     );
 
-    const callRecordings = canReadCallRecordings
-      ? await callRecordingRepository.find({
-          where: {
-            calendarEventId: Any(ids),
-          },
-          select: {
-            id: true,
-            status: true,
-            applicationId: true,
-            calendarEventId: true,
-          },
-        })
-      : [];
+    const callRecordingSelect = canReadCallRecordings
+      ? await callRecordingRepository.findReadableColumnsSelect()
+      : {};
+    const callRecordings =
+      isDefined(callRecordingSelect.status) &&
+      isDefined(callRecordingSelect.calendarEventId)
+        ? await callRecordingRepository.find({
+            where: {
+              calendarEventId: Any(ids),
+            },
+            select: {
+              id: true,
+              status: true,
+              applicationId: isDefined(callRecordingSelect.applicationId),
+              calendarEventId: true,
+            },
+          })
+        : [];
 
     const callRecordingsByCalendarEventId = callRecordings.reduce<
       Map<
@@ -589,8 +608,15 @@ export class TimelineCalendarEventService {
         ...omit(event, ['calendarEventParticipants']),
         title: event.title ?? '',
         description: event.description ?? '',
+        isCanceled: event.isCanceled ?? false,
+        isFullDay: event.isFullDay ?? false,
         startsAt: event.startsAt as unknown as Date,
-        endsAt: event.endsAt as unknown as Date,
+        endsAt: (event.endsAt ?? event.startsAt) as unknown as Date,
+        conferenceLink: event.conferenceLink ?? {
+          primaryLinkLabel: '',
+          primaryLinkUrl: '',
+          secondaryLinks: null,
+        },
         participants: timelineParticipants,
         callRecordings: callRecordingsByCalendarEventId.get(event.id) ?? [],
         visibility:
