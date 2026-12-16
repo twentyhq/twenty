@@ -17,7 +17,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useStore } from 'jotai';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import { FieldDisplayMode } from '~/generated-metadata/graphql';
 
 export const useCreateRecordPageRelatedRecordsWidget = ({
@@ -101,7 +101,7 @@ export const useCreateRecordPageRelatedRecordsWidget = ({
       return undefined;
     }
 
-    const widgetId = uuidv4();
+    const widgetId = v7();
 
     const viewId = addDraftViewForFieldRelationTableWidget({
       widgetId,

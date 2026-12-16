@@ -10,7 +10,7 @@ import { NAVIGATION_MENU_ITEM_READ_ACCESS_POLICY } from 'src/engine/metadata-mod
 import { NavigationMenuItemService } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.service';
 import { navigationMenuItemTypeSchema } from 'src/engine/metadata-modules/navigation-menu-item/tools/schemas/navigation-menu-item-type.schema';
 
-const listNavigationMenuItemsInputSchema = z.object({
+const listNavigationMenuItemsInputSchema = z.strictObject({
   scope: z
     .enum(['workspace', 'user', 'all'])
     .optional()
@@ -87,6 +87,7 @@ export class ListNavigationMenuItemsTool extends BaseTool<
             targetRecordId: item.targetRecordId,
             viewId: item.viewId,
             pageLayoutId: item.pageLayoutId,
+            inboxChannelId: item.inboxChannelId,
             agentChatChannelId: item.agentChatChannelId,
             nativePageKey: item.nativePageKey,
             builtInSectionKey: item.builtInSectionKey,

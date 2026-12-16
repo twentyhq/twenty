@@ -617,6 +617,7 @@ export abstract class CommonBaseQueryRunnerService<
       | 'flatFieldMetadataMaps'
       | 'flatObjectMetadata'
       | 'authContext'
+      | 'measureQueryPhase'
     >;
     limit?: number;
     repository?: WorkspaceRepository;
@@ -626,6 +627,7 @@ export abstract class CommonBaseQueryRunnerService<
       flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
       parentObjectMetadataItem: queryRunnerContext.flatObjectMetadata,
       parentObjectRecords: records,
+      measureQueryPhase: queryRunnerContext.measureQueryPhase,
       selection,
       limit,
       authContext: queryRunnerContext.authContext,

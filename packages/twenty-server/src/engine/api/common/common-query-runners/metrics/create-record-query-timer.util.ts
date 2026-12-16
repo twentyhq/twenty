@@ -24,7 +24,11 @@ type RecordQueryPhase =
   | 'total_count'
   | 'total_count_with_aggregates'
   | 'aggregates'
-  | 'relations';
+  | 'relations'
+  | 'relation_aggregates'
+  | 'relation_ids'
+  | 'relation_hydrate_one'
+  | 'relation_hydrate_many';
 
 export type RecordQueryFormulaMode =
   | 'none'

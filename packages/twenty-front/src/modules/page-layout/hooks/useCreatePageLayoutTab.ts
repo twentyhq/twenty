@@ -11,7 +11,7 @@ import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { getDefaultTabLayoutMode } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import { PageLayoutType } from '~/generated-metadata/graphql';
 
 export const useCreatePageLayoutTab = ({
@@ -47,7 +47,7 @@ export const useCreatePageLayoutTab = ({
     (title?: string): string => {
       const pageLayoutDraft = store.get(pageLayoutDraftState);
 
-      const newTabId = uuidv4();
+      const newTabId = v7();
       const tabsLength = pageLayoutDraft.tabs.length;
       const maxPosition =
         tabsLength > 0

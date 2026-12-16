@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 
-const listDashboardsSchema = z.object({
+const listDashboardsSchema = z.strictObject({
   limit: z
     .number()
     .min(1)

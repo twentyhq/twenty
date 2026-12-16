@@ -18,6 +18,7 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsDataModelFieldApiNameForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
+import { SettingsDataModelFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldFormAi';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
@@ -466,6 +467,15 @@ export const SettingsObjectFieldEdit = () => {
               onCancel={handleCancel}
               onSave={formConfig.handleSubmit(handleSave)}
             />
+          }
+          floatingContent={
+            isFieldPropertiesReadonly ? undefined : (
+              <SettingsDataModelFieldFormAi
+                objectMetadataItem={objectMetadataItem}
+                fieldType={fieldMetadataItem.type}
+                fieldMetadataItem={fieldMetadataItem}
+              />
+            )
           }
         >
           <SettingsPageContainer>

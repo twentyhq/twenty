@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { buildManyToOneForeignKeyDefinition } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/build-many-to-one-foreign-key-definition.util';
 import { getDeferredForeignKeyValidation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-foreign-key-validation.util';
@@ -73,7 +73,7 @@ export class CreateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
         allFieldIdToBeCreatedInActionByUniversalIdentifierMap.set(
           universalIdentifier,
           action.createdEntityIdByUniversalIdentifier?.[universalIdentifier] ??
-            v4(),
+            v7(),
         );
       }
     }

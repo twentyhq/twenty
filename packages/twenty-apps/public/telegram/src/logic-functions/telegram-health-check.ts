@@ -10,8 +10,10 @@ import {
   TELEGRAM_HEALTH_CHECK_UNIVERSAL_IDENTIFIER,
   TELEGRAM_UPDATES_RESOLVER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_REJECTED_BOT_TOKEN_ERROR_CODES } from 'src/logic-functions/constants/telegram-rejected-bot-token-error-codes';
-import { TELEGRAM_WEBHOOK_ERROR_WINDOW_SECONDS } from 'src/logic-functions/constants/telegram-webhook-error-window-seconds';
+import {
+  TELEGRAM_REJECTED_BOT_TOKEN_ERROR_CODES,
+  TELEGRAM_WEBHOOK_ERROR_WINDOW_SECONDS,
+} from 'src/constants/telegram-bot';
 import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { TelegramApiError } from 'src/logic-functions/types/telegram-api-error';
 import { type TelegramWebhookInfo } from 'src/logic-functions/types/telegram-webhook-info.type';

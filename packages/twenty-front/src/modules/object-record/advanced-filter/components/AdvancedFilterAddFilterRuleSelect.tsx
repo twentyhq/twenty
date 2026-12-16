@@ -20,7 +20,7 @@ import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { IconLibraryPlus, IconPlus } from 'twenty-ui/icon';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { useLingui } from '@lingui/react/macro';
 
 type AdvancedFilterAddFilterRuleSelectProps = {
@@ -74,7 +74,7 @@ export const AdvancedFilterAddFilterRuleSelect = ({
       getDefaultSubFieldNameForCompositeFilterableFieldType(filterType);
 
     const newRecordFilter: RecordFilter = {
-      id: v4(),
+      id: v7(),
       fieldMetadataId: defaultFieldMetadataItemForFilter.id,
       type: filterType,
       operand: getDefaultAdvancedFilterOperand({ filterType }),
@@ -98,7 +98,7 @@ export const AdvancedFilterAddFilterRuleSelect = ({
       );
     }
 
-    const newRecordFilterGroupId = v4();
+    const newRecordFilterGroupId = v7();
 
     const newRecordFilterGroup: RecordFilterGroup = {
       id: newRecordFilterGroupId,
@@ -114,7 +114,7 @@ export const AdvancedFilterAddFilterRuleSelect = ({
     );
 
     const newRecordFilter: RecordFilter = {
-      id: v4(),
+      id: v7(),
       fieldMetadataId: defaultFieldMetadataItemForFilter.id,
       type: filterType,
       operand: getDefaultAdvancedFilterOperand({ filterType }),

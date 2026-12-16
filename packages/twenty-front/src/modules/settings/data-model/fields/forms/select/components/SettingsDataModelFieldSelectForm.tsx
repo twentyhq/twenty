@@ -172,7 +172,7 @@ export const SettingsDataModelFieldSelectForm = ({
     () => splitSelectOptionsByIsActive(initialOptions).activeOptions.at(-1)?.id,
   );
   const [isBulkInputMode, setIsBulkInputMode] = useState(false);
-  const [bulkInputText, setBulkInputText] = useState('');
+  const [bulkInput, setBulkInput] = useState({ text: '', optionsText: '' });
   const [isApiValuesVisible, setIsApiValuesVisible] = useState(() =>
     initialOptions.some(
       (option) => option.value !== computeOptionValueFromLabel(option.label),
@@ -356,6 +356,7 @@ export const SettingsDataModelFieldSelectForm = ({
         render={({ field: { onChange, value: options } }) => {
           const { activeOptions, inactiveOptions } =
             splitSelectOptionsByIsActive(options);
+          const optionsText = convertOptionsToBulkText(options);
 
           return (
             <>
@@ -400,9 +401,10 @@ export const SettingsDataModelFieldSelectForm = ({
                             startIcon={<IconPencil />}
                             onClick={() => {
                               if (!isBulkInputMode) {
-                                setBulkInputText(
-                                  convertOptionsToBulkText(options),
-                                );
+                                setBulkInput({
+                                  text: optionsText,
+                                  optionsText,
+                                });
                               }
                               setIsBulkInputMode(
                                 (currentInputMode) => !currentInputMode,
@@ -450,7 +452,11 @@ export const SettingsDataModelFieldSelectForm = ({
                     <TextArea
                       textAreaId="bulk-options-input"
                       placeholder={t`Enter one option per line`}
-                      value={bulkInputText}
+                      value={
+                        bulkInput.optionsText === optionsText
+                          ? bulkInput.text
+                          : optionsText
+                      }
                       onChange={(nextOptionAsText) => {
                         if (disabled) {
                           return;
@@ -466,7 +472,10 @@ export const SettingsDataModelFieldSelectForm = ({
                         });
 
                         onChange(nextOptions);
-                        setBulkInputText(nextOptionAsText);
+                        setBulkInput({
+                          text: nextOptionAsText,
+                          optionsText: convertOptionsToBulkText(nextOptions),
+                        });
                       }}
                       minRows={5}
                       maxRows={15}

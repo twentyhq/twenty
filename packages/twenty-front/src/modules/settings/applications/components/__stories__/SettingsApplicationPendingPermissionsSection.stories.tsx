@@ -47,7 +47,7 @@ const meta: Meta<typeof SettingsApplicationPendingPermissionsSection> = {
       },
       canUpdateAllSettings: false,
       canAccessAllTools: true,
-      canAccessAllAgentChatChannels: false,
+      canAccessAllInboxChannels: false,
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
     },
   },

@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { STANDARD_PAGE_LAYOUTS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-page-layout.constant';
 
@@ -15,7 +15,7 @@ const computeWidgetIds = (widgets: Record<string, unknown>): WidgetIds => {
   const widgetIds: WidgetIds = {};
 
   for (const widgetName of Object.keys(widgets)) {
-    widgetIds[widgetName] = { id: v4() };
+    widgetIds[widgetName] = { id: v7() };
   }
 
   return widgetIds;
@@ -28,7 +28,7 @@ const computeTabIds = (
 
   for (const tabTitle of Object.keys(tabs)) {
     tabIds[tabTitle] = {
-      id: v4(),
+      id: v7(),
       widgets: computeWidgetIds(tabs[tabTitle].widgets),
     };
   }
@@ -46,7 +46,7 @@ export const getStandardPageLayoutMetadataRelatedEntityIds =
       ] as { tabs: Record<string, { widgets: Record<string, unknown> }> };
 
       result[layoutName] = {
-        id: v4(),
+        id: v7(),
         tabs: computeTabIds(layout.tabs),
       };
     }

@@ -1,0 +1,122 @@
+---
+title: Interfaccia utente
+description: Scegli una superficie nativa per l'attività, crea moduli con Twenty UI e mostra agli utenti cosa è successo.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Inizia dove l'utente sta già funzionando. Un rappresentante di vendita che vuole **trovare aziende
+che non sono mai state arricchite** può filtrare la vista Aziende da
+un campo vuoto [Ultimo arricchito a](/it/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives). Costruire una tabella React
+significherebbe ricreare filtraggio, ordinamento, selezione e navigazione.
+
+## Scegli una superficie {#choose-a-surface}
+
+| Attività utente                                      | Superficie consigliata                                                                                                                                                                                                                                                              |
+| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Trova o confronta record                             | A [view](/it/developers/extend/apps/layout/views). Aggiungi un [elemento barra laterale](/it/developers/extend/apps/layout/navigation-menu-items) se gli utenti hanno bisogno di una scorciatoia.                                                                                         |
+| Vedi le informazioni durante la lettura di un record | Un campo o un [record page widget](/it/developers/extend/apps/layout/page-layouts). Aggiungi un widget componente frontale per un'interazione personalizzata.                                                                                                                          |
+| Esegue un'azione con un clic su una selezione        | Un [comando headless](/it/developers/extend/apps/layout/command-menu-items#headless-commands). Usa `CommandModal` quando l'azione ha bisogno di conferma.                                                                                                                              |
+| Scegli le opzioni prima di eseguire un'azione        | Un [comando che apre un pannello laterale](/it/developers/extend/apps/layout/front-components#basic-example). Mantieni l'utente nel record o nella lista corrente.                                                                                                                     |
+| Cambia un'impostazione                               | Una [variabile dell'applicazione](/it/developers/extend/apps/config/application#workspace-and-user-variables). Usa una [voce di menu impostazioni](/it/developers/extend/apps/layout/front-components#settings-menu-items) per una configurazione o un gestore di connessione multi-step. |
+| Esplora le metriche                                  | Un cruscotto con widget integrati. Riserva una [pagina standalon](/it/developers/extend/apps/layout/page-layouts#key-points) per un'attività che ha bisogno di uno spazio proprio, come un route planner.                                                                              |
+
+Una sincronizzazione in background può spedire senza una pagina. Rimuovere il componente Welcome
+dell'inizio, il layout della pagina e l'elemento di navigazione se non hanno uno scopo.
+
+## Scegli un controllo {#choose-a-control}
+
+Usa `twenty-ui` per le interazioni standard. Usa HTML per layout e contenuti
+personalizzati. Prima di costruire un controllo, controlla l'equivalente [components](/it/ui/components/overview)
+e [primitives](/it/ui/primitives/overview).
+
+| Interazione                                                        | Controllo                                                                                                                                                     | Importa da                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Avvia l'azione principale                                          | [MainButton](/it/ui/components/input/main-button) con un'etichetta precisa come **Enrich companies**                                                             | `twenty-ui/components/input`        |
+| Offri un'azione secondaria                                         | [LightButton](/it/ui/components/input/light-button) o una [LightIconButton]etichettata (/ui/components/input/light-icon-button)                                  | `twenty-ui/components/input`        |
+| Inserisci un valore                                                | [Field](/it/ui/primitives/input/field) con `Field.Label`, `Input` e feedback di convalida                                                                        | `twenty-ui/primitives/input`        |
+| Scegli uno dei pochi valori                                        | [Select](/it/ui/primitives/input/select) con `alignItemWithTrigger={false}` su `Select.Positioner` così si riapre nella sandbox                                  | `twenty-ui/primitives/input`        |
+| Opzioni di ricerca o offrire un menu di azioni                     | [Dropdown](/it/ui/components/navigation/dropdown) con `type="picker"` o `type="menu"` rispettivamente                                                            | `twenty-ui/components/navigation`   |
+| Mostra uno stato o una categoria                                   | [Status](/it/ui/primitives/data-display/status) per uno stato, [Tag](/it/ui/primitives/data-display/tag) per una categoria                                          | `twenty-ui/primitives/data-display` |
+| Spiega un problema che richiede attenzione                         | [Callout](/it/ui/components/feedback/callout) con un'azione successiva                                                                                           | `twenty-ui/components/feedback`     |
+| Confermare un cambiamento distruttivo o riconoscere un salvataggio | [Conferma host o snackbar](/it/developers/extend/apps/layout/front-components#host-communication-api) tramite `openCommandConfirmationModal` o `enqueueSnackbar` | `twenty-sdk/front-component`        |
+
+Venti rifornisce il tema e gli stili. Leggi [`useTheme()`](/it/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+all'interno del componente. Usa la sua spaziatura e i suoi token di colore, `Text` e `Heading`
+da `venti-ui/primitives/typography`, e [singole icone](/it/developers/extend/apps/layout/front-components#icons)
+da `venti-ui/icon`. Salta la configurazione del tema standalone e usa l'host per le finestre di dialogo.
+I componenti anteriori funzionano in un [DOM](/it/developers/extend/apps/layout/front-components#current-limitations).
+
+## Mostra il risultato di un'azione di massa {#show-the-outcome-of-a-bulk-action}
+
+Per **Enrich companies**, impostare il comando per le selezioni aziendali. Leggi
+[`useSelectedRecordsFilter()`](/it/developers/extend/apps/layout/front-components#select-all)
+per includere **Seleziona tutto** ed escludere righe non controllate. Ferma se il filtro è
+`null`. Trattare una selezione mancante come filtro vuoto può influenzare ogni azienda.
+
+Invia la selezione a [una funzione logica](/it/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action).
+Disabilita il pulsante Invia mentre la richiesta è in sospeso. Una volta che il server accetta
+il lavoro, mostra **Accodato**. Mantenere il risultato disponibile dopo la chiusura del pannello.
+
+Questo componente prende lo stato dell'intera operazione dall'app. Un singolo lavoro completato
+ti racconta solo della sua parte del lavoro.
+
+```tsx
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { Status } from 'twenty-ui/primitives/data-display';
+
+type EnrichmentResultProps = {
+  state: 'queued' | 'running' | 'completed' | 'failed';
+  onReview: () => void;
+};
+
+export const EnrichmentResult = ({ state, onReview }: EnrichmentResultProps) => {
+  const { t } = useTranslate();
+
+  if (state === 'failed') {
+    return (
+      <Callout
+        role="alert"
+        status="error"
+        title={t('Enrichment stopped')}
+        description={t('Review the affected companies before retrying.')}
+        action={
+          <Callout.Action onClick={onReview}>
+            {t('Review companies')}
+          </Callout.Action>
+        }
+      />
+    );
+  }
+
+  return (
+    <div role="status">
+      {state === 'completed' ? (
+        <Status color="green">{t('Enrichment complete')}</Status>
+      ) : (
+        <Status color="blue" loading={state === 'running'}>
+          {state === 'queued' ? t('Queued') : t('Enriching companies')}
+        </Status>
+      )}
+    </div>
+  );
+};
+```
+
+Per un modulo completo con un selettore e invia azione, vedere
+[Costruire l'UI](/it/developers/extend/apps/tutorials/document-generator/building-the-ui).
+Usa gli [helpers](/it/developers/extend/apps/operations/translations#marking-front-component-strings)
+dell'SDK per il testo rivolto all'utente.
+
+## Verifica l'interazione {#verify-the-interaction}
+
+Aprire il componente reale dentro Venti. Prova un pannello stretto, un'etichetta tradotta
+lunga ed entrambi i temi. Completa l'attività con la tastiera, inclusa la riapertura
+un picker. Inizia senza dati, quindi interrompi un salvataggio. Gli utenti dovrebbero sapere cosa fare
+prossimo e mantenere il loro input. Per le azioni di massa, deseleziona una riga dopo **Seleziona
+tutto** e conferma che rimane intatta.
+
+Registra i risultati nella [lista di controllo di qualità dell'app](/it/developers/extend/apps/guides/checklist#user-interface).
+
+<PageBanner illustration="card-page-front-components" />

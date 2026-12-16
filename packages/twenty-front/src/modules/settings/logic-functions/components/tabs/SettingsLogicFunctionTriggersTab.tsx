@@ -2,14 +2,17 @@ import { type LogicFunctionFormValues } from '@/logic-functions/hooks/useLogicFu
 import { SettingsLogicFunctionCronTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection';
 import { SettingsLogicFunctionDatabaseEventTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection';
 import { SettingsLogicFunctionHttpTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection';
+import { SettingsLogicFunctionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionTriggerSection';
 import { SettingsLogicFunctionToolTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection';
 import { SettingsLogicFunctionWorkflowActionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection';
+import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Callout } from 'twenty-ui/components/feedback';
-import { IconInfoCircle } from 'twenty-ui/icon';
+import { IconCopy, IconInfoCircle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
+import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 
 const StyledEmptyState = styled.div`
   background-color: ${themeCssVariables.background.secondary};
@@ -30,6 +33,7 @@ export const SettingsLogicFunctionTriggersTab = ({
   onChange,
   readonly = false,
   applicationName,
+  serverRouteUrl,
 }: {
   formValues: LogicFunctionFormValues;
   onChange: <TKey extends keyof LogicFunctionFormValues>(
@@ -37,11 +41,14 @@ export const SettingsLogicFunctionTriggersTab = ({
   ) => (value: LogicFunctionFormValues[TKey]) => void;
   readonly?: boolean;
   applicationName?: string;
+  serverRouteUrl?: string;
 }) => {
   const { t } = useLingui();
+  const { copyToClipboard } = useCopyToClipboard();
 
   const hasAnyTrigger =
     isDefined(formValues.httpRouteTriggerSettings) ||
+    isDefined(serverRouteUrl) ||
     isDefined(formValues.cronTriggerSettings) ||
     isDefined(formValues.databaseEventTriggerSettings) ||
     isDefined(formValues.toolTriggerSettings) ||
@@ -77,6 +84,28 @@ export const SettingsLogicFunctionTriggersTab = ({
         onChange={onChange('httpRouteTriggerSettings')}
         readonly={readonly}
       />
+      {isDefined(serverRouteUrl) && (
+        <SettingsLogicFunctionTriggerSection
+          title={t`Server route`}
+          description={t`Triggers the function with an HTTP request on the server`}
+          enabled
+          onEnabledChange={() => {}}
+          readonly
+        >
+          <SettingsTextInput
+            instanceId="logic-function-server-route-trigger-url"
+            label={t`URL`}
+            value={serverRouteUrl}
+            onChange={() => {}}
+            readOnly
+            fullWidth
+            RightIcon={IconCopy}
+            onRightIconClick={() =>
+              copyToClipboard(serverRouteUrl, t`URL copied to clipboard`)
+            }
+          />
+        </SettingsLogicFunctionTriggerSection>
+      )}
       <SettingsLogicFunctionCronTriggerSection
         value={formValues.cronTriggerSettings}
         onChange={onChange('cronTriggerSettings')}

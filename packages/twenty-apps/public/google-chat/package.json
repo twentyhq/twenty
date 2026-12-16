@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/google-chat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ask Twenty from Google Chat as the workspace member whose email matches your Google account.",
   "author": "Twenty",
   "license": "MIT",

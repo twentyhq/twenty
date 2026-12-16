@@ -5,11 +5,14 @@ import {
   isNull,
   isString,
 } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { AlloInvalidResponseError } from 'src/logic-functions/types/allo-invalid-response-error';
 import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { parseAlloConversationCall } from 'src/logic-functions/utils/parse-allo-conversation-call.util';
 import {
   isJsonRecord,
   type JsonRecord,
@@ -229,6 +232,52 @@ export class AlloApiService {
     }
   }
 
+  async searchCallsOrThrow({
+    from,
+    to,
+    page,
+    size,
+  }: {
+    from: string;
+    to: string;
+    page: number;
+    size: number;
+  }): Promise<{ calls: AlloCallCompletedEvent[]; hasMore: boolean }> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: '/v2/api/conversations/items/search',
+      body: {
+        type: 'CALL',
+        date: { from, to },
+        sort: 'DATE_DESC',
+        extend: 'transcript',
+        page,
+        size,
+      },
+    };
+    const body = await this.requestBodyOrThrow(request);
+
+    if (
+      !isJsonRecord(body) ||
+      !isArray(body.data) ||
+      !isJsonRecord(body.pagination) ||
+      !isBoolean(body.pagination.has_more)
+    ) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    const calls = body.data.map(parseAlloConversationCall).filter(isDefined);
+    const unreadableCallCount = body.data.length - calls.length;
+
+    if (unreadableCallCount > 0) {
+      console.warn(
+        `[allo] Skipped ${unreadableCallCount} unreadable calls on page ${page} of the Allo call search`,
+      );
+    }
+
+    return { calls, hasMore: body.pagination.has_more };
+  }
+
   async updateWebhookTopicsOrThrow({
     webhookId,
     topics,
@@ -265,6 +314,12 @@ export class AlloApiService {
   }
 
   private async requestDataOrThrow(request: AlloRequest): Promise<unknown> {
+    return (await this.requestBodyOrThrow(request))?.data;
+  }
+
+  private async requestBodyOrThrow(
+    request: AlloRequest,
+  ): Promise<JsonRecord | undefined> {
     const response = await fetch(`${ALLO_API_BASE_URL}${request.path}`, {
       method: request.method,
       headers: {
@@ -297,6 +352,6 @@ export class AlloApiService {
       throw new AlloInvalidResponseError(request);
     }
 
-    return body.data;
+    return body;
   }
 }

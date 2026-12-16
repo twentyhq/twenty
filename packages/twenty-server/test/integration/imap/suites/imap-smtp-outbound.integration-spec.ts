@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { buildHtmlModeEmailDocument } from 'twenty-shared/utils';
+
 import { EmailConnectionSecurity } from 'src/engine/core-modules/imap-smtp-caldav-connection/enums/email-connection-security.enum';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -14,7 +16,6 @@ import {
   type GreenmailServer,
   startGreenmailContainer,
 } from 'test/integration/utils/start-greenmail-container.util';
-import { serializeEmailBody } from 'test/integration/utils/serialize-email-body.util';
 import {
   grantRoleWideAccessToChannelObjects,
   revokeRoleWideAccessToChannelObjects,
@@ -100,10 +101,9 @@ describe('IMAP/SMTP outbound messaging (integration)', () => {
       cc: HANDLE,
       bcc: HANDLE,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>SMTP reply body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>SMTP reply body</p>'),
+      ),
       inReplyTo: '<smtp-parent@example.com>',
     });
 
@@ -174,10 +174,9 @@ describe('IMAP/SMTP outbound messaging (integration)', () => {
       fromHandle: 'not-my-alias@acme.test',
       to: HANDLE,
       subject,
-      body: serializeEmailBody({
-        type: 'html',
-        html: '<p>SMTP rejected body</p>',
-      }),
+      body: JSON.stringify(
+        buildHtmlModeEmailDocument('<p>SMTP rejected body</p>'),
+      ),
     });
 
     expect(result).toMatchObject({

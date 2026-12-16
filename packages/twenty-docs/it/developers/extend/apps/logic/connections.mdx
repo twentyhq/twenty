@@ -102,7 +102,7 @@ Punti chiave:
 * Finché entrambi i file `serverVariables` non saranno completati, la scheda Panoramica dell'app mostra un suggerimento "needs server admin" e il pulsante "Add connection" è disabilitato.
 * `type` è `'oauth'` (con un blocco `oauth`), `'oauth-discovery'` (con un blocco `oauthDiscovery`, vedi di seguito), `'custom'` (con un blocco `custom`, vedi "Flussi di connessione personalizzati") o `'api-key'` (nessun blocco, vedi "Connessioni con chiave API"). Il discriminatore è compatibile con le versioni future: i tipi futuri aggiungeranno nuovi blocchi di sottoconfigurazione accanto a questi.
 
-Per un servizio che pubblica le proprie impostazioni OAuth, come un server MCP remoto, dichiara `type: 'oauth-discovery'` con `oauthDiscovery: { resourceUrl }`, un URL HTTP o HTTPS. Al momento della connessione, Twenty rileva il server di autorizzazione dalla risorsa (RFC 9728), si identifica con il proprio documento di metadati del client quando il server lo supporta, altrimenti registra dinamicamente un client e aggiorna i token come qualsiasi connessione OAuth. Non sono necessarie variabili `serverVariables`. Il rilevamento è incluso in Twenty 2.59.0: se la tua app dichiara un provider `oauth-discovery`, dichiara `"engines": { "twenty": ">=2.59.0" }` nel relativo `package.json`.
+Per un servizio che pubblica le proprie impostazioni OAuth, come un server MCP remoto, dichiara `type: 'oauth-discovery'` con `oauthDiscovery: { resourceUrl }`, un URL HTTP o HTTPS. Al momento della connessione, Twenty rileva il server di autorizzazione dalla risorsa (RFC 9728), si identifica con il proprio documento di metadati del client quando il server lo supporta, altrimenti registra dinamicamente un client e aggiorna i token come qualsiasi connessione OAuth. Non sono necessarie variabili `serverVariables`. Il rilevamento è incluso in Twenty 2.59.0: se la tua app dichiara un provider `oauth-discovery`, dichiara `"engines": { "twenty": ">=2.59.0" }` nel relativo `package.json`. Il `resourceUrl` non può cambiare in una versione successiva della tua app, perché le connessioni esistenti conservano token emessi per la vecchia risorsa: per puntare a un'altra risorsa, dichiara un nuovo provider di connessione con un nuovo `universalIdentifier`.
 
 L'URL di callback OAuth che il tuo provider deve inserire nella whitelist è:
 
@@ -197,6 +197,8 @@ export const linkedinAuthorizeHandler = async ({
   return { authorizationUrl: url };
 };
 ```
+
+In caso di **riconnessione**, il payload contiene anche `reconnectingConnection`: l'`id` della connessione e l'`externalAccountId` memorizzato al suo interno. I servizi che possono autenticare nuovamente un account esistente sul posto, come `type: 'reconnect'` di Unipile con `reconnect_account`, dovrebbero farlo con quest'ultimo: se restituiscono invece un nuovo account, il rifiuto della riconnessione descritto di seguito lo respinge. I server Twenty precedenti alla versione 2.73 non lo inviano mai.
 
 Passa `callbackUrl` al servizio senza modificarlo. Twenty lo accetta come reindirizzamento del browser (`GET`) e come notifica del server (`POST`) ed esegue la funzione logica di callback per ogni richiesta con il relativo metodo, parametri di query (senza `state`), intestazioni, corpo analizzato e `rawBody` (i byte esatti della richiesta, `null` per `GET`). Restituisce l'account dimostrato dalla richiesta oppure `null` quando non ne contiene alcuno — in genere, il browser che torna mentre l'ID dell'account viene trasmesso tramite notifica:
 

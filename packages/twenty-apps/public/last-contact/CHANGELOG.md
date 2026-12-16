@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0
+
+- Suggest Last contact item on the All People view. The "Add columns" prompt now asks for Last contact, Last contact item, Last outbound, Last inbound and Last contact by. It no longer suggests Last email and Last meeting, since Last contact item points to the most recent email, message or meeting. Both fields stay on People, and columns already shown are left as they are.
+- Let Ask AI start the backfill. A new `trigger-last-contact-backfill` logic function is exposed as an AI tool and enqueues the same job as the "Trigger backfill" button, so a request from the chat and a click on the button run a single backfill.
+
 ## 1.14.0
 
 All installs of the app share one API rate limit, 500 calls per minute across every workspace. This version stops two bursts that could use it up.

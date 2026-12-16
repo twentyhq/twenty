@@ -1,6 +1,7 @@
 import {
   COMPANY_LAST_CONTACT_ITEM_MORPH_ID,
   COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
+  LAST_CONTACT_ITEM_MORPH_ID,
   OPPORTUNITY_LAST_CONTACT_ITEM_MORPH_ID,
   OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER,
   PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
@@ -8,9 +9,7 @@ import {
 import companyLastContactAtField from 'src/fields/company-last-contact-at.field';
 import lastContactAtField from 'src/fields/last-contact-at.field';
 import lastContactByField from 'src/fields/last-contact-by.field';
-import lastEmailField from 'src/fields/last-email.field';
 import lastInboundAtField from 'src/fields/last-inbound-at.field';
-import lastMeetingField from 'src/fields/last-meeting.field';
 import lastOutboundAtField from 'src/fields/last-outbound-at.field';
 import opportunityLastContactAtField from 'src/fields/opportunity-last-contact-at.field';
 
@@ -25,13 +24,12 @@ export const ALL_VIEW_FIELDS = [
     objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
     objectLabelPlural: 'People',
     fields: [
-      lastContactAtField,
-      lastOutboundAtField,
-      lastInboundAtField,
-      lastContactByField,
-      lastEmailField,
-      lastMeetingField,
-    ].map(({ config }) => config),
+      lastContactAtField.config,
+      buildLastContactItemField(LAST_CONTACT_ITEM_MORPH_ID),
+      lastOutboundAtField.config,
+      lastInboundAtField.config,
+      lastContactByField.config,
+    ],
   },
   {
     objectUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,

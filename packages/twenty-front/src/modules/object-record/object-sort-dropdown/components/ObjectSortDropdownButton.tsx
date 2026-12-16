@@ -24,7 +24,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { findByProperty, isNonEmptyArray } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewSortDirection } from '~/generated-metadata/graphql';
 
 export const ObjectSortDropdownButton = () => {
@@ -110,7 +110,7 @@ export const ObjectSortDropdownButton = () => {
     setObjectSortDropdownSearchInput('');
     closeSortDropdown();
     upsertRecordSort({
-      id: v4(),
+      id: v7(),
       fieldMetadataId: fieldMetadataItem.id,
       direction: selectedRecordSortDirection,
     });

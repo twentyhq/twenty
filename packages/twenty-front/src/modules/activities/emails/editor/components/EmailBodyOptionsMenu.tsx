@@ -1,0 +1,47 @@
+import { useLingui } from '@lingui/react/macro';
+import { Fragment, type ReactNode, useId } from 'react';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { Dropdown } from 'twenty-ui/components/navigation';
+import { IconDotsVertical } from 'twenty-ui/icon';
+
+import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
+
+type EmailBodyOptionsMenuProps = {
+  sections: ReactNode[];
+};
+
+export const EmailBodyOptionsMenu = ({
+  sections,
+}: EmailBodyOptionsMenuProps) => {
+  const { t } = useLingui();
+  const instanceId = useId();
+
+  if (sections.length === 0) {
+    return null;
+  }
+
+  return (
+    <DropdownRoot dropdownId={`email-body-options-${instanceId}`} type="menu">
+      <Dropdown.Trigger
+        render={
+          <LightIconButton
+            aria-label={t`Email body options`}
+            emphasis="subtle"
+            size="sm"
+          >
+            <IconDotsVertical />
+          </LightIconButton>
+        }
+      />
+      <DropdownContent align="end">
+        {sections.map((section, index) => (
+          <Fragment key={index}>
+            {index > 0 && <Dropdown.Separator />}
+            {section}
+          </Fragment>
+        ))}
+      </DropdownContent>
+    </DropdownRoot>
+  );
+};

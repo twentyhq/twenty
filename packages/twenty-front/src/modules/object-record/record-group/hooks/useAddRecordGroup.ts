@@ -9,7 +9,7 @@ import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const useAddRecordGroup = () => {
   const { canPersistChanges } = useCanPersistViewChanges();
@@ -56,7 +56,7 @@ export const useAddRecordGroup = () => {
     );
 
     const newViewGroup: ViewGroup = {
-      id: v4(),
+      id: v7(),
       fieldValue: recordId,
       isVisible: true,
       position: maxPosition + 1,

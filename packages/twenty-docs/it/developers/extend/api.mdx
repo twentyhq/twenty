@@ -152,6 +152,25 @@ Apri lo schema **Metadata** nel playground per vedere tutti i tipi di campo disp
 
 La creazione batch e l'upsert accettano fino a **200 record per richiesta**. L'aggiornamento e l'eliminazione di molti si applicano a tutti i record che corrispondono al filtro.
 
+## Collega record correlati durante la scrittura {#link-related-records-when-you-write}
+
+Durante la creazione, l'upsert e l'aggiornamento, una relazione molti-a-uno (l'`company` di una persona, il `task` di destinazione di un'attività) accetta uno di questi valori:
+
+| Valore                                                                                      | Effetto                                                                                                                          |
+| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `"companyId": "\<id>"`                                                     | Collega un record esistente tramite il relativo id.                                                                              |
+| `"company": { "connect": { "where": { "domainName": { "primaryLinkUrl": "acme.com" } } } }` | Collega il record esistente che corrisponde a uno dei suoi campi univoci. La scrittura non riesce se non vi sono corrispondenze. |
+| `"company": { "create": { "name": "Acme" } }`                                               | Crea il record correlato e lo collega. Solo create e upsert.                                                                     |
+| `"company": { "disconnect": true }`                                                         | Rimuove il collegamento.                                                                                                         |
+
+Passane uno per relazione. Un `create` annidato può contenere a sua volta relazioni, fino a 5 livelli di profondità, e viene eseguito nella stessa transazione del padre: se una qualsiasi parte non riesce, non viene scritto nulla. Le stesse strutture funzionano nei body REST e in GraphQL `data`.
+
+Le relazioni uno-a-molti (i `people` di un'azienda, i `taskTargets` di un'attività) non possono essere scritte dal padre. Scrivi invece il record figlio e indirizzalo al padre. Ad esempio, per creare in una chiamata un'attività già collegata a una persona, crea un `taskTarget`:
+
+```json
+{ "targetPersonId": "<person id>", "task": { "create": { "title": "Send the proposal" } } }
+```
+
 ## Selezione dei campi (REST) {#selecting-fields-rest}
 
 Gli endpoint dei record REST accettano un parametro di query `fields` per restituire solo i campi necessari:

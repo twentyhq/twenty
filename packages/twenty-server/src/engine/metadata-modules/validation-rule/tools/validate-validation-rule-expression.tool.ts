@@ -13,7 +13,7 @@ import { VALIDATION_RULE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules
 import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-object-name-description.constant';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
 
-const validateValidationRuleExpressionInputSchema = z.object({
+const validateValidationRuleExpressionInputSchema = z.strictObject({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
   expression: z
     .string()

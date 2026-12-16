@@ -11,7 +11,7 @@ import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 
-const deleteSkillInputSchema = z.object({
+const deleteSkillInputSchema = z.strictObject({
   id: z.uuid().describe('Skill ID, from list_skills or load_skills'),
 });
 

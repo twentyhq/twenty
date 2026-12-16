@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { type RawDimensionValue } from '@/page-layout/widgets/graph/types/RawDimensionValue';
 import { type FirstDayOfTheWeek } from 'twenty-shared/types';
@@ -10,6 +11,7 @@ import {
 
 export type BuildChartDrilldownQueryParamsInput = {
   objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldMetadataItemByIdMap: Map<string, FieldMetadataItem>;
   configuration:
     | BarChartConfiguration
     | LineChartConfiguration
