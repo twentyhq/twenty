@@ -1,6 +1,7 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
+import { findRelationTargetObjectMetadataItem } from '@/related-record-paths/utils/findRelationTargetObjectMetadataItem';
 
 export const findUrlFilterRelationTargetFieldMetadataItem = ({
   fieldMetadataItem,
@@ -15,14 +16,11 @@ export const findUrlFilterRelationTargetFieldMetadataItem = ({
     return undefined;
   }
 
-  return objectMetadataItems
-    .find(
-      (objectMetadataItem) =>
-        objectMetadataItem.id ===
-        fieldMetadataItem.relation.targetObjectMetadata.id,
-    )
-    ?.fields.find(
-      (relationTargetFieldMetadataItem) =>
-        relationTargetFieldMetadataItem.name === relationTargetFieldName,
-    );
+  return findRelationTargetObjectMetadataItem({
+    fieldMetadataItem,
+    objectMetadataItems,
+  })?.fields.find(
+    (relationTargetFieldMetadataItem) =>
+      relationTargetFieldMetadataItem.name === relationTargetFieldName,
+  );
 };

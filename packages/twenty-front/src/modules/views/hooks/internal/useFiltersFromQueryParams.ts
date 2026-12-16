@@ -77,7 +77,6 @@ export const useFiltersFromQueryParams = () => {
             : undefined;
 
           if (
-            isDefined(subFieldName) &&
             isNonEmptyString(subFieldName) &&
             !isDefined(relationTargetFieldMetadataItem)
           ) {
@@ -125,8 +124,9 @@ export const useFiltersFromQueryParams = () => {
             value: filterValueAsString,
             displayValue,
             subFieldName:
-              subFieldName && !isDefined(relationTargetFieldMetadataItem)
-                ? (subFieldName as ViewFilter['subFieldName'])
+              isNonEmptyString(subFieldName) &&
+              !isDefined(relationTargetFieldMetadataItem)
+                ? subFieldName
                 : undefined,
             relationTargetFieldMetadataId: relationTargetFieldMetadataItem?.id,
           };
