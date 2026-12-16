@@ -396,7 +396,7 @@ describe('app connection custom flow', () => {
       });
 
       expect(redirect.searchParams.get('errorMessage')).toBe(
-        'Authentication error: App connection sign-in must finish in a browser signed in as the requesting user',
+        'Account connection must run in a browser signed in as the requesting user',
       );
       expect(await readAccounts()).toHaveLength(0);
       expect(readOnConnectExecutions()).toEqual([]);
@@ -418,7 +418,9 @@ describe('app connection custom flow', () => {
       ).host,
     });
 
-    expect(redirect.host).toBe(appleWorkspaceHost);
+    expect(redirect.hostname).toBe(
+      new URL(buildAppleWorkspaceOrigin()).hostname,
+    );
     expect(redirect.pathname).toBe(callbackUrl.pathname);
     expect(Object.fromEntries(redirect.searchParams)).toEqual(
       Object.fromEntries(callbackUrl.searchParams),

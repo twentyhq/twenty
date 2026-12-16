@@ -11,7 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { type Request, type Response } from 'express';
 import { ApiPath } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { ConnectionProviderCustomFlowService } from 'src/engine/core-modules/application/connection-provider/connection-provider-custom-flow.service';
@@ -199,18 +199,17 @@ export class ConnectionProviderOAuthController {
     const state =
       typeof stateQueryParameter === 'string' ? stateQueryParameter : undefined;
 
-    const browserNonces = this.flowCookieService.readBrowserNonces(req);
-
-    const workspaceHostCallbackUrl = isNonEmptyArray(browserNonces)
-      ? null
-      : await this.flowRedirectService.findWorkspaceHostCallbackUrl({
-          request: req,
-          state,
-        });
+    const workspaceHostCallbackUrl =
+      await this.flowRedirectService.findWorkspaceHostCallbackUrl({
+        request: req,
+        state,
+      });
 
     if (isDefined(workspaceHostCallbackUrl)) {
       return res.redirect(workspaceHostCallbackUrl);
     }
+
+    const browserNonces = this.flowCookieService.readBrowserNonces(req);
 
     if (errorParam) {
       return this.flowRedirectService.redirectToErrorFromState({

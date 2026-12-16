@@ -21,6 +21,7 @@ import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/applica
 import { ConnectionProviderFlowRedirectService } from 'src/engine/core-modules/application/connection-provider/connection-provider-flow-redirect.service';
 import { ConnectionProviderException } from 'src/engine/core-modules/application/connection-provider/connection-provider.exception';
 import { ConnectionProviderRestApiExceptionFilter } from 'src/engine/core-modules/application/connection-provider/filters/connection-provider-rest-api-exception.filter';
+import { ConnectedAccountOAuthService } from 'src/engine/core-modules/auth/services/connected-account-oauth.service';
 import { BillingRestApiExceptionFilter } from 'src/engine/core-modules/billing/filters/billing-api-exception.filter';
 import { LogicFunctionExecutionRestApiExceptionFilter } from 'src/engine/core-modules/logic-function/logic-function-executor/filters/logic-function-execution-rest-api-exception.filter';
 import {
@@ -30,7 +31,6 @@ import {
   normalizeQueryStringParameters,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/build-logic-function-event.util';
 import { UsageLimitRestApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-rest-api-exception.filter';
-import { UserSessionService } from 'src/engine/core-modules/user-session/services/user-session.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 import { PermissionsRestApiExceptionFilter } from 'src/engine/permissions/utils/permissions-rest-api-exception.filter';
@@ -43,7 +43,7 @@ export class ConnectionProviderCustomController {
     private readonly customFlowService: ConnectionProviderCustomFlowService,
     private readonly flowRedirectService: ConnectionProviderFlowRedirectService,
     private readonly authorizationStateService: ConnectionProviderAuthorizationStateService,
-    private readonly userSessionService: UserSessionService,
+    private readonly connectedAccountOAuthService: ConnectedAccountOAuthService,
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
@@ -56,28 +56,19 @@ export class ConnectionProviderCustomController {
 
       state = callbackRequest.state;
 
-      const { userId } =
+      const statePayload =
         await this.authorizationStateService.verifyOrThrow(state);
-      const isSignedIn = await this.userSessionService.isBrowserSignedInAs({
-        request: req,
-        userId,
-      });
-
-      if (!isSignedIn) {
-        const workspaceHostCallbackUrl =
-          await this.flowRedirectService.findWorkspaceHostCallbackUrl({
+      const workspaceHostCallbackUrl =
+        await this.connectedAccountOAuthService.verifyCallbackBrowserOrFindWorkspaceHostUrl(
+          {
             request: req,
-            state,
-          });
-
-        if (isDefined(workspaceHostCallbackUrl)) {
-          return res.redirect(workspaceHostCallbackUrl);
-        }
-
-        throw new ConnectionProviderException(
-          'App connection sign-in must finish in a browser signed in as the requesting user',
-          ConnectionProviderExceptionCode.FORBIDDEN,
+            userId: statePayload.userId,
+            workspaceId: statePayload.workspaceId,
+          },
         );
+
+      if (isDefined(workspaceHostCallbackUrl)) {
+        return res.redirect(workspaceHostCallbackUrl);
       }
 
       const { workspaceId, applicationId, redirectLocation } =
