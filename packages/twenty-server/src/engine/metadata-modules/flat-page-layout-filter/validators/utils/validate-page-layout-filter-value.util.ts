@@ -68,6 +68,33 @@ const getFilterValueIssueError = ({
   }
 };
 
+const getSelectOptionError = ({
+  filterValue: { operand, value },
+  sourceFlatFieldMetadata,
+  flatFieldMetadataOptionMaps,
+}: {
+  filterValue: PageLayoutFilterDefaultValue;
+  sourceFlatFieldMetadata: UniversalFlatFieldMetadata | undefined;
+  flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
+}): FilterValueError | undefined => {
+  if (
+    !isDefined(sourceFlatFieldMetadata) ||
+    !isFlatFieldMetadataOfTypes(sourceFlatFieldMetadata, [
+      FieldMetadataType.SELECT,
+      FieldMetadataType.MULTI_SELECT,
+    ])
+  ) {
+    return undefined;
+  }
+
+  return getInvalidViewFilterSelectOptionError({
+    referencedFieldMetadata: sourceFlatFieldMetadata,
+    flatFieldMetadataOptionMaps,
+    operand,
+    value,
+  });
+};
+
 // Without its source field, a value is only shape-checked: viewer values and unchanged defaults may hold stale options.
 export const validatePageLayoutFilterValue = ({
   type,
@@ -103,18 +130,11 @@ export const validatePageLayoutFilterValue = ({
     : undefined;
 
   const selectOptionError =
-    type === 'SELECT' &&
-    issue?.code !== 'UNSUPPORTED_OPERAND' &&
-    isDefined(sourceFlatFieldMetadata) &&
-    isFlatFieldMetadataOfTypes(sourceFlatFieldMetadata, [
-      FieldMetadataType.SELECT,
-      FieldMetadataType.MULTI_SELECT,
-    ])
-      ? getInvalidViewFilterSelectOptionError({
-          referencedFieldMetadata: sourceFlatFieldMetadata,
+    type === 'SELECT' && issue?.code !== 'UNSUPPORTED_OPERAND'
+      ? getSelectOptionError({
+          filterValue,
+          sourceFlatFieldMetadata,
           flatFieldMetadataOptionMaps,
-          operand: filterValue.operand,
-          value: filterValue.value,
         })
       : undefined;
 
