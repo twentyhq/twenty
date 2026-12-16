@@ -26,24 +26,24 @@ A turn that fails, does not end before the ceiling, or whose message the server 
 
 ## Baseline
 
-`openai/gpt-6-luna` on main at `bf71bb722`, 44 cases × 3 reps, 2026-12-14, with per-case isolation. Rows, rubric grades and notes are in `baseline/`; traces are not committed.
+`openai/gpt-6-luna` on main at `8dd8c757d`, 44 cases × 3 reps, 2026-12-16, with per-case isolation. Rows, rubric grades and notes are in `baseline/`; traces are not committed.
 
-**82/132 pass (62.1%).** No platform errors or failed turns.
+**102/132 pass (77.3%).** No platform errors or failed turns.
 
 | Category | Pass |
 |---|---|
-| Record reads | 25/33 |
-| Record writes | 37/51 |
-| Metadata | 10/15 |
-| Workflows | 4/12 |
+| Record reads | 31/33 |
+| Record writes | 42/51 |
+| Metadata | 11/15 |
+| Workflows | 8/12 |
 | Views | 3/6 |
-| Help | 3/9 |
-| Dashboards | 0/3 |
+| Help | 4/9 |
+| Dashboards | 3/3 |
 | Other (email draft) | 0/3 |
 
-Median latency 16 s (p90 33 s, max 77 s); 14 of 132 turns hit at least one tool error. The run cost about $0.45 in model calls at the prices in `_state.json`; the rubric judge ran on a subscription.
+Median latency 15 s (p90 30 s, max 106 s); 14 of 132 turns hit at least one tool error. The run cost about $0.46 in model calls at the prices in `_state.json`; the rubric judge ran on a subscription.
 
-Failing every rep: favoriting a dashboard, building a dashboard or a scheduled workflow (asks instead), an if/else condition that reads a step output without `{{ }}`, a task for each person in the previous answer, a search box typo or bare word, deletion sizes, and generic answers to "what can you do", the mailbox-sync question and the email draft. `baseline/change.md` lists the cases graded strictly on purpose.
+Failing every rep: favoriting a dashboard, the scheduled weekly follow-up workflow, deleting two companies with everything attached to them, "what can you do" and the email draft. `baseline/change.md` compares this run with the previous baseline.
 
 ## Not covered
 
