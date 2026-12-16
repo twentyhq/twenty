@@ -1,4 +1,6 @@
 import { type RecordGqlFields } from 'twenty-shared/types';
+import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
+import { getFieldsReadByCommandMenuItemRules } from '@/command-menu-item/utils/getFieldsReadByCommandMenuItemRules';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getImageIdentifierFieldMetadataItem } from '@/object-metadata/utils/getImageIdentifierFieldMetadataItem';
@@ -17,6 +19,7 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext } from 'react';
 import { filterDuplicatesById, isDefined } from 'twenty-shared/utils';
 
@@ -41,6 +44,7 @@ export const useRelevantRecordsGqlFields = ({
     useRecordIndexContextOrThrow();
 
   const { objectMetadataItems } = useObjectMetadataItems();
+  const commandMenuItems = useAtomStateValue(commandMenuItemsSelector);
   const getRecordFieldLookupTarget = useGetRecordFieldLookupTarget();
 
   const coreRecordReferenceFields = useContext(
@@ -74,10 +78,16 @@ export const useRelevantRecordsGqlFields = ({
     )
     .filter(isDefined);
 
+  const commandMenuItemRuleFields = getFieldsReadByCommandMenuItemRules({
+    commandMenuItems,
+    objectMetadataItem,
+  });
+
   const fieldMetadataItemsToUse = [
     ...visibleRecordFieldMetadataItems,
     ...(recordFilterFields ?? []),
     ...additionalFieldMetadataItems,
+    ...commandMenuItemRuleFields,
   ].filter(filterDuplicatesById);
 
   const allDepthOneGqlFields = addLookupTargetsToRecordGqlFields({

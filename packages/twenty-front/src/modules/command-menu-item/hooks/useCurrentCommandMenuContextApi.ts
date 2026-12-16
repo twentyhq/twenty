@@ -242,9 +242,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     objectPermissions,
     selectedRecords,
     currentRecord:
-      pageType === ContextStorePageType.Record
-        ? (selectedRecords[0] ?? null)
-        : null,
+      !isSelectAll && selectedRecords.length === 1 ? selectedRecords[0] : null,
     currentRole: currentUserContext.currentRole,
     currentWorkspaceMember: currentUserContext.currentWorkspaceMember,
     device: getConditionalAvailabilityDevice({ isMobile, isInSidePanel }),
