@@ -20,7 +20,10 @@ const getSecondsSinceStart = ({
 };
 
 // Same entry shape as the call recorder's, which the transcript widget reads; one segment is one word
-export const buildAlloCallTranscript = (
+export const buildAlloCallTranscript = ({
+  call,
+  personName,
+}: {
   call: Pick<
     AlloCallCompletedEvent,
     | 'type'
@@ -31,14 +34,15 @@ export const buildAlloCallTranscript = (
     | 'toName'
     | 'userEmail'
     | 'transcriptions'
-  >,
-): CallRecordingTranscriptEntry[] => {
+  >;
+  personName: string | null;
+}): CallRecordingTranscriptEntry[] => {
   const externalParty = getAlloCallExternalParty(call);
   const teammateName =
     (call.type === 'OUTBOUND' ? call.fromName : call.toName) ?? call.userEmail;
   const nameBySource: Record<string, string | null> = {
     USER: teammateName,
-    EXTERNAL: externalParty.name ?? externalParty.number,
+    EXTERNAL: personName ?? externalParty.name ?? externalParty.number,
     AGENT: 'Allo AI',
   };
 
