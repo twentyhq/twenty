@@ -69,6 +69,30 @@ export const ConnectedDashboardFilter: Story = {
   },
 };
 
+export const NewRulesAreAddedBelowConnectedRules: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter' }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter rule' }),
+    );
+    await userEvent.click(await page.findByText('Add rule'));
+
+    const connectedRule = await canvas.findByText('Reporting period');
+    const [firstAndLabel] = await canvas.findAllByText('And');
+
+    expect(canvas.getAllByText('Where')).toHaveLength(1);
+    expect(
+      connectedRule.compareDocumentPosition(firstAndLabel) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  },
+};
+
 export const Disconnect: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

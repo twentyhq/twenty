@@ -3,6 +3,7 @@ import { ChartDashboardRecordFilterColumn } from '@/side-panel/pages/page-layout
 import { ChartDashboardFilterRules } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterRules';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { useChartDashboardFilterRules } from '@/side-panel/pages/page-layout/hooks/useChartDashboardFilterRules';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
 import { type ChartWidget } from '@/side-panel/pages/page-layout/types/ChartWidget';
 import { type ChartWidgetConfiguration } from '@/side-panel/pages/page-layout/types/ChartWidgetConfiguration';
@@ -71,6 +72,10 @@ export const ChartFiltersSettings = ({
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
 
+  const { rules: chartDashboardFilterRules } = useChartDashboardFilterRules({
+    fieldMetadataItems: objectMetadataItem.fields,
+  });
+
   const validFieldMetadataIds = useMemo(
     () =>
       new Set(
@@ -136,6 +141,9 @@ export const ChartFiltersSettings = ({
                 isDashboardFiltersEnabled
                   ? ChartDashboardFilterRules
                   : undefined
+              }
+              additionalRootFilterCount={
+                isDashboardFiltersEnabled ? chartDashboardFilterRules.length : 0
               }
             />
             <ChartFiltersSettingsInitializeStateEffect
