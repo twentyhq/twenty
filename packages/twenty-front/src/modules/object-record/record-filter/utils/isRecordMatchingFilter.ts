@@ -167,16 +167,14 @@ const isRecordMatchingNestedRelationFilter = ({
   }
 
   if (!isObject(relationRecord)) {
-    const relationCouldStillMatch = canRelationStillMatchFilter({
-      joinColumnValue,
-      relatedRecordIdFilter: hasNonEmptyRelatedRecordIdFilter(nestedFilter)
-        ? nestedFilter.id
-        : undefined,
-    });
-
     return (
-      relationCouldStillMatch &&
-      shouldAllowUnloadedRelationsToMatch !== isWithinNegatedFilter
+      shouldAllowUnloadedRelationsToMatch !== isWithinNegatedFilter &&
+      canRelationStillMatchFilter({
+        joinColumnValue,
+        relatedRecordIdFilter: hasNonEmptyRelatedRecordIdFilter(nestedFilter)
+          ? nestedFilter.id
+          : undefined,
+      })
     );
   }
 
@@ -485,10 +483,11 @@ export const isRecordMatchingFilter = ({
       }
       case FieldMetadataType.RELATION:
       case FieldMetadataType.MORPH_RELATION: {
+        const joinColumnName = computeRelationGqlFieldJoinColumnName({
+          name: objectMetadataField.name,
+        });
         const isJoinColumn =
-          computeRelationGqlFieldJoinColumnName({
-            name: objectMetadataField.name,
-          }) === filterKey ||
+          joinColumnName === filterKey ||
           (objectMetadataField.type === FieldMetadataType.MORPH_RELATION &&
             isMorphRelationJoinColumnKey({
               fieldMetadataItem: objectMetadataField,
@@ -508,12 +507,7 @@ export const isRecordMatchingFilter = ({
         ) {
           return isRecordMatchingNestedRelationFilter({
             relationRecord: record[filterKey],
-            joinColumnValue:
-              record[
-                computeRelationGqlFieldJoinColumnName({
-                  name: objectMetadataField.name,
-                })
-              ],
+            joinColumnValue: record[joinColumnName],
             nestedFilter: filterValue,
             relationFieldMetadataItem: objectMetadataField,
             objectMetadataItems,
