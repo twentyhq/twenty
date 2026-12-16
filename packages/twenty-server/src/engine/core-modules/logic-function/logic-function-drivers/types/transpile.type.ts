@@ -22,7 +22,7 @@ export type BrowserTranspileResult = z.infer<
 
 export type BrowserDependenciesBuildParams = Omit<
   Extract<FrontComponentBuilderRequest, { action: 'buildDependencies' }>,
-  'action'
+  'action' | 'egressProxyUrl'
 > & {
   targetRuntime: 'browser';
   workspaceId: string;
