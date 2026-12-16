@@ -1,3 +1,4 @@
+import { DashboardFilterOverridesRestoreEffect } from '@/page-layout/dashboard-filters/components/DashboardFilterOverridesRestoreEffect';
 import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
 import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
 import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
@@ -298,6 +299,9 @@ export const PageLayoutTabsRenderer = () => {
               />
               {!shouldRenderRecordIdentifierBar && tabList}
 
+              {isDashboardFilteringEnabled && (
+                <DashboardFilterOverridesRestoreEffect />
+              )}
               {isDashboardFilteringEnabled &&
                 isDefined(activeTabId) &&
                 activeTabExistsInRenderableTabs && (
