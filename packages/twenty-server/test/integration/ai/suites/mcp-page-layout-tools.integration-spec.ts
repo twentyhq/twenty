@@ -667,7 +667,7 @@ describe('MCP page layout tools (integration)', () => {
 
   it.each([
     ['status', 'Field "status" not found'],
-    ['company', 'cannot be used as a group-by field'],
+    ['company', 'cannot group a widget view: only SELECT fields can'],
   ])(
     'rejects grouping an Opportunities widget by %s',
     async (fieldName, message) => {
