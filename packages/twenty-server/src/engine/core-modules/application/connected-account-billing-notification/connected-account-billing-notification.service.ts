@@ -6,6 +6,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
 import { formatApplicationBillingPrice } from 'src/engine/core-modules/application/utils/format-application-billing-price.util';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/application/utils/find-workspace-member-ids-with-permission-flags.util';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
@@ -92,13 +93,21 @@ export class ConnectedAccountBillingNotificationService {
       ? flatWorkspaceMemberMaps.byId[connectingMemberId]
       : undefined;
 
-    const recipientWorkspaceMemberIds = await this.findRecipientIds({
-      workspaceId,
-      workspaceMembers: Object.values(flatWorkspaceMemberMaps.byId)
-        .filter(isDefined)
-        .filter((member) => member.id !== connectingMemberId),
-      userWorkspaceIdByUserId: flatWorkspaceMemberMaps.userWorkspaceIdByUserId,
-    });
+    const recipientWorkspaceMemberIds =
+      await findWorkspaceMemberIdsWithPermissionFlags({
+        workspaceMembers: Object.values(flatWorkspaceMemberMaps.byId)
+          .filter(isDefined)
+          .filter((member) => member.id !== connectingMemberId),
+        userWorkspaceIdByUserId:
+          flatWorkspaceMemberMaps.userWorkspaceIdByUserId,
+        permissionFlags: RECIPIENT_PERMISSION_FLAGS,
+        userWorkspaceHasPermissionFlag: ({ userWorkspaceId, permissionFlag }) =>
+          this.settingPermissionsService.userWorkspaceHasPermissionFlag({
+            workspaceId,
+            userWorkspaceId,
+            permissionFlag,
+          }),
+      });
 
     if (!isNonEmptyArray(recipientWorkspaceMemberIds)) {
       return;
@@ -120,39 +129,5 @@ export class ConnectedAccountBillingNotificationService {
         text: `${connectedBy} connected the ${connectionProviderDisplayName} account ${handle}. It adds ${formattedPrices} to your workspace subscription.`,
       },
     });
-  }
-
-  private async findRecipientIds({
-    workspaceId,
-    workspaceMembers,
-    userWorkspaceIdByUserId,
-  }: {
-    workspaceId: string;
-    workspaceMembers: Pick<FlatWorkspaceMember, 'id' | 'userId'>[];
-    userWorkspaceIdByUserId: Partial<Record<string, string>>;
-  }): Promise<string[]> {
-    const recipientIds = await Promise.all(
-      workspaceMembers.map(async ({ id, userId }) => {
-        const userWorkspaceId = userWorkspaceIdByUserId[userId];
-
-        if (!isDefined(userWorkspaceId)) {
-          return null;
-        }
-
-        const flagChecks = await Promise.all(
-          RECIPIENT_PERMISSION_FLAGS.map((permissionFlag) =>
-            this.settingPermissionsService.userWorkspaceHasPermissionFlag({
-              workspaceId,
-              userWorkspaceId,
-              permissionFlag,
-            }),
-          ),
-        );
-
-        return flagChecks.every(Boolean) ? id : null;
-      }),
-    );
-
-    return recipientIds.filter(isDefined);
   }
 }

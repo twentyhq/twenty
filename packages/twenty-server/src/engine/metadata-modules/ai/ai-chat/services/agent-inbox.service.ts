@@ -80,7 +80,7 @@ export class AgentInboxService {
     fileThreadInChannel,
     resolveProposal = async (proposeToolCallInput) =>
       resolveEmailToolCallProposal(proposeToolCallInput),
-    supersedesOwnPendingQuestion = false,
+    shouldSupersedeOwnPendingQuestion = false,
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
@@ -92,8 +92,7 @@ export class AgentInboxService {
     // without a resolver, only emails can be proposed: they need no tool of the sender's
     resolveProposal?: ResolveInboxProposal;
     fileThreadInChannel?: (threadId: string) => Promise<void>;
-    // a newer message from the sender closes its own unanswered question, as a member's message does
-    supersedesOwnPendingQuestion?: boolean;
+    shouldSupersedeOwnPendingQuestion?: boolean;
     // a pausing call the server resolves, with its pending output, only when the message is written,
     // so a message delivered earlier is found even once the call could no longer be resolved
     buildAwaitingToolCall?: (postedCall: {
@@ -203,7 +202,7 @@ export class AgentInboxService {
             }),
         });
 
-    if (supersedesOwnPendingQuestion) {
+    if (shouldSupersedeOwnPendingQuestion) {
       await this.closeOwnPendingQuestion({
         workspaceId,
         thread: existingThread,
