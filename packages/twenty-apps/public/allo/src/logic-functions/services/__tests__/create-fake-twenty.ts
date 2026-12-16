@@ -161,7 +161,7 @@ export const createFakeTwenty = () => {
     apiAllowance.remaining -= requestCount;
   };
 
-  const readConnection = ({
+  const readConnectionOrThrow = ({
     collection,
     selection,
   }: {
@@ -231,7 +231,7 @@ export const createFakeTwenty = () => {
     return Object.fromEntries(
       Object.entries(request).map(([collection, selection]) => [
         collection,
-        readConnection({ collection, selection }),
+        readConnectionOrThrow({ collection, selection }),
       ]),
     );
   };
