@@ -153,7 +153,7 @@ describe('linking a Telegram connection to the bot', () => {
 
   it('registers the webhook, links the account to the member and welcomes them', async () => {
     await expect(connect()).resolves.toEqual({
-      outcome: 'LINKED',
+      botOutcome: 'LINKED',
       messageChannelId: 'channel-id',
     });
 
@@ -174,7 +174,8 @@ describe('linking a Telegram connection to the bot', () => {
     ]);
   });
 
-  it('asks for a retry and links nothing when the webhook cannot be registered', async () => {
+  it('still syncs when the bot webhook cannot be registered', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     vi.unstubAllGlobals();
     stubTelegramApi({
       failures: {
@@ -182,10 +183,11 @@ describe('linking a Telegram connection to the bot', () => {
       },
     });
 
-    await expect(connect()).rejects.toMatchObject({
-      name: 'RetryableLogicFunctionError',
-      message: expect.stringContaining('Too Many Requests'),
+    await expect(connect()).resolves.toEqual({
+      botOutcome: 'LINK_FAILED',
+      messageChannelId: 'channel-id',
     });
+    expect(holder.authFailures).toEqual([]);
     expect(coreFake.state.links).toEqual([]);
     expect(kvFake.serverClaims.has('telegram-user:42')).toBe(false);
   });
@@ -221,20 +223,21 @@ describe('linking a Telegram connection to the bot', () => {
       },
     });
 
-    await expect(connect()).resolves.toMatchObject({ outcome: 'LINKED' });
+    await expect(connect()).resolves.toMatchObject({ botOutcome: 'LINKED' });
     expect(coreFake.state.links).toHaveLength(1);
   });
 
-  it('flags the connection when the account belongs to another workspace', async () => {
+  it('syncs without the bot when the account belongs to another workspace', async () => {
     kvFake.actAsWorkspace('workspace-2');
     await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
     kvFake.actAsWorkspace('workspace-1');
 
-    await expect(connect()).resolves.toEqual({ outcome: 'LINK_CONFLICT' });
+    await expect(connect()).resolves.toEqual({
+      botOutcome: 'LINK_CONFLICT',
+      messageChannelId: 'channel-id',
+    });
 
-    expect(holder.authFailures).toEqual([
-      expect.objectContaining({ connectionId: 'connection-jane' }),
-    ]);
+    expect(holder.authFailures).toEqual([]);
     expect(coreFake.state.links).toEqual([]);
     expect(telegramCalls.map((call) => call.method)).toEqual(['setWebhook']);
 
@@ -243,7 +246,7 @@ describe('linking a Telegram connection to the bot', () => {
     expect(kvFake.serverClaims.get('telegram-user:42')).toBe('workspace-2');
   });
 
-  it('flags the connection when another member already holds the account', async () => {
+  it('syncs without the bot when another member already holds the account', async () => {
     const johnConnection = {
       ...JANE_CONNECTION,
       id: 'connection-john',
@@ -255,11 +258,10 @@ describe('linking a Telegram connection to the bot', () => {
     await connect();
 
     await expect(connect(johnConnection)).resolves.toEqual({
-      outcome: 'LINKED_TO_ANOTHER_MEMBER',
+      botOutcome: 'LINKED_TO_ANOTHER_MEMBER',
+      messageChannelId: 'channel-id',
     });
-    expect(holder.authFailures).toEqual([
-      expect.objectContaining({ connectionId: 'connection-john' }),
-    ]);
+    expect(holder.authFailures).toEqual([]);
 
     await disconnect(johnConnection);
 
@@ -287,7 +289,7 @@ describe('linking a Telegram connection to the bot', () => {
   it('registers no webhook and sends no welcome while the bot is not configured', async () => {
     vi.stubEnv('TELEGRAM_BOT_TOKEN', '');
 
-    await expect(connect()).resolves.toMatchObject({ outcome: 'LINKED' });
+    await expect(connect()).resolves.toMatchObject({ botOutcome: 'LINKED' });
 
     expect(coreFake.state.links).toHaveLength(1);
     expect(telegramCalls).toEqual([]);
@@ -332,7 +334,7 @@ describe('linking a Telegram connection to the bot', () => {
       telegramUsername: 'jane',
     });
 
-    await expect(connect()).resolves.toMatchObject({ outcome: 'LINKED' });
+    await expect(connect()).resolves.toMatchObject({ botOutcome: 'LINKED' });
     await disconnect(legacyConnection);
 
     expect(holder.authFailures).toEqual([]);

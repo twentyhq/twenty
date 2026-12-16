@@ -2,9 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
-import { TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/constants/telegram-bot-texts';
-import { telegramFlagConnectionsForReconnectHandler } from 'src/logic-functions/telegram-flag-connections-for-reconnect';
+import { TELEGRAM_DETACH_BOT_FROM_CONNECTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { telegramDetachBotFromConnectionsHandler } from 'src/logic-functions/telegram-detach-bot-from-connections';
 import { telegramRemoveUserLinkHandler } from 'src/logic-functions/telegram-remove-user-link';
 
 const {
@@ -137,7 +136,7 @@ describe('disconnecting Telegram accounts from Twenty', () => {
     expect(enqueuedJobs).toEqual([
       {
         logicFunctionUniversalIdentifier:
-          TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER,
+          TELEGRAM_DETACH_BOT_FROM_CONNECTIONS_UNIVERSAL_IDENTIFIER,
         payload: { telegramUserId: '42', workspaceMemberId: 'member-1' },
       },
     ]);
@@ -171,17 +170,17 @@ describe('disconnecting Telegram accounts from Twenty', () => {
     ]);
   });
 
-  it('flags only the connection of the disconnected member', async () => {
-    await telegramFlagConnectionsForReconnectHandler({
+  it('detaches the bot from the connection of the disconnected member only, without failing it', async () => {
+    await kvFake.kv.set('telegram-bot-user:connection-1', '42');
+    await kvFake.kv.set('telegram-bot-user:connection-3', '42');
+
+    await telegramDetachBotFromConnectionsHandler({
       telegramUserId: '42',
       workspaceMemberId: 'member-1',
     });
 
-    expect(authFailures).toEqual([
-      {
-        connectionId: 'connection-1',
-        reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
-      },
-    ]);
+    expect(authFailures).toEqual([]);
+    expect(await kvFake.kv.get('telegram-bot-user:connection-1')).toBeNull();
+    expect(await kvFake.kv.get('telegram-bot-user:connection-3')).toBe('42');
   });
 });

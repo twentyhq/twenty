@@ -70,12 +70,6 @@ export const TELEGRAM_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT =
 export const TELEGRAM_CONNECTED_TEXT =
   'Your Telegram account is connected to Twenty. Send /disconnect at any time to remove the connection.';
 
-export const TELEGRAM_CONNECTION_CONFLICT_REASON =
-  'This Telegram account is already connected to another workspace or member. Send /disconnect to the bot from that account, then connect again.';
-
-export const TELEGRAM_CONNECTION_DISCONNECTED_REASON =
-  'This Telegram account was disconnected. Reconnect to use the bot again.';
-
 export const TELEGRAM_CONNECTION_FAILED_REASON =
   'Twenty could not finish connecting this Telegram account. Reconnect to try again.';
 
@@ -83,7 +77,7 @@ export const TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON =
   'Telegram now connects through a QR code so your conversations can sync. Add a new Telegram connection, then remove this one.';
 
 export const TELEGRAM_DISCONNECTED_TEXT =
-  'Your Telegram account is no longer connected to Twenty.';
+  'The bot is no longer linked to your Twenty account. Your conversations still sync to Twenty.';
 
 export const TELEGRAM_FEEDBACK_NOT_SAVED_TEXT =
   'That answer can no longer be rated.';

@@ -1,18 +1,16 @@
-import {
-  listConnections,
-  reportConnectionAuthFailure,
-} from 'twenty-sdk/logic-function';
+import { kv, listConnections } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
-import { TELEGRAM_CONNECTION_DISCONNECTED_REASON } from 'src/constants/telegram-bot-texts';
-import { type TelegramReconnectFlagPayload } from 'src/logic-functions/types/telegram-reconnect-flag-payload.type';
+import { type TelegramBotDetachmentPayload } from 'src/logic-functions/types/telegram-bot-detachment-payload.type';
 import { getConnectionTelegramUserId } from 'src/logic-functions/utils/get-connection-telegram-user-id.util';
+import { getTelegramConnectionKvKey } from 'src/logic-functions/utils/get-telegram-connection-kv-key.util';
 
-export const flagTelegramConnectionsForReconnect = async ({
+// Leaving the bot only drops the bot link: the connection keeps syncing conversations
+export const detachTelegramBotFromConnections = async ({
   telegramUserId,
   workspaceMemberId,
-}: TelegramReconnectFlagPayload): Promise<void> => {
+}: TelegramBotDetachmentPayload): Promise<void> => {
   try {
     const connections = await listConnections({
       providerName: TELEGRAM_PROVIDER_NAME,
@@ -22,19 +20,23 @@ export const flagTelegramConnectionsForReconnect = async ({
       if (
         (!isDefined(workspaceMemberId) ||
           connection.workspaceMemberId === workspaceMemberId) &&
-        !isDefined(connection.authFailedAt) &&
         (await getConnectionTelegramUserId({
           connectedAccountId: connection.id,
           externalAccountId: connection.externalAccountId,
         })) === telegramUserId
       ) {
-        await reportConnectionAuthFailure({
-          connectionId: connection.id,
-          reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
-        });
+        await kv.delete(
+          getTelegramConnectionKvKey({
+            kind: 'bot-user',
+            connectedAccountId: connection.id,
+          }),
+        );
       }
     }
   } catch (error) {
-    console.warn('[telegram] could not flag the connection', error);
+    console.warn(
+      '[telegram] could not detach the bot from the connection',
+      error,
+    );
   }
 };

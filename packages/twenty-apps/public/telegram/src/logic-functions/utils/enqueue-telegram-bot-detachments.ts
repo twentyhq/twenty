@@ -1,11 +1,11 @@
 import { isNonEmptyArray } from '@sniptt/guards';
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-import { TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { type TelegramReconnectFlagPayload } from 'src/logic-functions/types/telegram-reconnect-flag-payload.type';
+import { TELEGRAM_DETACH_BOT_FROM_CONNECTIONS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { type TelegramBotDetachmentPayload } from 'src/logic-functions/types/telegram-bot-detachment-payload.type';
 
-export const enqueueTelegramReconnectFlags = async (
-  payloads: TelegramReconnectFlagPayload[],
+export const enqueueTelegramBotDetachments = async (
+  payloads: TelegramBotDetachmentPayload[],
 ): Promise<void> => {
   if (!isNonEmptyArray(payloads)) {
     return;
@@ -14,7 +14,7 @@ export const enqueueTelegramReconnectFlags = async (
   try {
     await enqueueJobs({
       logicFunctionUniversalIdentifier:
-        TELEGRAM_FLAG_CONNECTIONS_FOR_RECONNECT_UNIVERSAL_IDENTIFIER,
+        TELEGRAM_DETACH_BOT_FROM_CONNECTIONS_UNIVERSAL_IDENTIFIER,
       jobs: payloads.map((payload) => ({ payload })),
     });
   } catch (error) {

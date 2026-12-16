@@ -5,7 +5,6 @@ import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fak
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
 import {
-  TELEGRAM_CONNECTION_DISCONNECTED_REASON,
   TELEGRAM_DISCONNECTED_TEXT,
   TELEGRAM_NOT_CONNECTED_TEXT,
 } from 'src/constants/telegram-bot-texts';
@@ -26,8 +25,8 @@ const { kvHolder, clientHolder, connectionsHolder } = vi.hoisted(() => {
       authFailedAt: string | null;
     }[];
     authFailures: { connectionId: string; reason?: string }[];
-    isReportingFailing: boolean;
-  } = { connections: [], authFailures: [], isReportingFailing: false };
+    isListingFailing: boolean;
+  } = { connections: [], authFailures: [], isListingFailing: false };
 
   return { kvHolder, clientHolder, connectionsHolder };
 });
@@ -37,15 +36,17 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   get kv() {
     return kvHolder.kv;
   },
-  listConnections: async () => connectionsHolder.connections,
+  listConnections: async () => {
+    if (connectionsHolder.isListingFailing) {
+      throw new Error('Could not list the connections');
+    }
+
+    return connectionsHolder.connections;
+  },
   reportConnectionAuthFailure: async (failure: {
     connectionId: string;
     reason?: string;
   }) => {
-    if (connectionsHolder.isReportingFailing) {
-      throw new Error('Could not report the failure');
-    }
-
     connectionsHolder.authFailures.push(failure);
   },
 }));
@@ -106,6 +107,7 @@ describe('routing Telegram updates', () => {
 
   const linkAccount = async () => {
     await kvFake.kv.set('telegram-user:42', null, { scope: 'SERVER' });
+    await kvFake.kv.set('telegram-bot-user:connection-ada', '42');
     coreFake.state.links.push({
       id: 'link-1',
       telegramUserId: '42',
@@ -130,7 +132,11 @@ describe('routing Telegram updates', () => {
     kvHolder.kv = kvFake.kv;
     clientHolder.client = coreFake.client;
     connectionsHolder.connections = [
-      { id: 'connection-ada', externalAccountId: '42', authFailedAt: null },
+      {
+        id: 'connection-ada',
+        externalAccountId: 'unipile-ada',
+        authFailedAt: null,
+      },
       {
         id: 'connection-ada-flagged',
         externalAccountId: '42',
@@ -139,7 +145,7 @@ describe('routing Telegram updates', () => {
       { id: 'connection-other', externalAccountId: '7', authFailedAt: null },
     ];
     connectionsHolder.authFailures = [];
-    connectionsHolder.isReportingFailing = false;
+    connectionsHolder.isListingFailing = false;
     telegramCalls = stubTelegramApi();
   });
 
@@ -159,7 +165,7 @@ describe('routing Telegram updates', () => {
     expect(handled).toEqual({ outcome: 'CONNECTED' });
   });
 
-  it('removes the link on /disconnect and stops routing the account', async () => {
+  it('removes the bot link on /disconnect, keeps the connection syncing and stops routing the account', async () => {
     await linkAccount();
 
     const { handled } = await deliver(buildMessageUpdate('/disconnect'));
@@ -167,12 +173,8 @@ describe('routing Telegram updates', () => {
     expect(handled).toEqual({ outcome: 'DISCONNECTED' });
     expect(coreFake.state.links).toEqual([]);
     expect(lastSentText()).toBe(TELEGRAM_DISCONNECTED_TEXT);
-    expect(connectionsHolder.authFailures).toEqual([
-      {
-        connectionId: 'connection-ada',
-        reason: TELEGRAM_CONNECTION_DISCONNECTED_REASON,
-      },
-    ]);
+    expect(connectionsHolder.authFailures).toEqual([]);
+    expect(await kvFake.kv.get('telegram-bot-user:connection-ada')).toBeNull();
     expect((await deliver(buildMessageUpdate('hello'))).resolved).toEqual(
       new Response(
         {
@@ -185,9 +187,9 @@ describe('routing Telegram updates', () => {
     );
   });
 
-  it('still disconnects and replies when the connection cannot be flagged', async () => {
+  it('still disconnects and replies when the connections cannot be read', async () => {
     await linkAccount();
-    connectionsHolder.isReportingFailing = true;
+    connectionsHolder.isListingFailing = true;
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 
     const { handled } = await deliver(buildMessageUpdate('/disconnect'));
@@ -252,9 +254,7 @@ describe('routing Telegram updates', () => {
     expect(handled).toEqual({ outcome: 'DISCONNECTED' });
     expect(coreFake.state.links).toEqual([]);
     expect(sentTexts()).toHaveLength(messageCount);
-    expect(connectionsHolder.authFailures).toEqual([
-      expect.objectContaining({ connectionId: 'connection-ada' }),
-    ]);
+    expect(connectionsHolder.authFailures).toEqual([]);
   });
 
   it('frees an account whose link went away with its member', async () => {

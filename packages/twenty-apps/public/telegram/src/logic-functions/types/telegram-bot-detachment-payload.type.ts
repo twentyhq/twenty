@@ -1,4 +1,4 @@
-export type TelegramReconnectFlagPayload = {
+export type TelegramBotDetachmentPayload = {
   telegramUserId: string;
   workspaceMemberId?: string;
 };

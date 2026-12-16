@@ -24,7 +24,7 @@ describe('App installation', () => {
         'telegram-on-connect',
         'telegram-on-disconnect',
         'telegram-remove-user-link',
-        'telegram-flag-connections-for-reconnect',
+        'telegram-detach-bot-from-connections',
         'telegram-uninstall',
         'telegram-webhook-resolver',
         'telegram-handle-webhook-event',

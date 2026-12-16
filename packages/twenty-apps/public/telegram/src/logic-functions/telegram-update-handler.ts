@@ -25,7 +25,7 @@ import { type TelegramUpdatesDispatchPayload } from 'src/logic-functions/types/t
 import { answerTelegramAssistantRequest } from 'src/logic-functions/utils/answer-telegram-assistant-request';
 import { callTelegramApiOrThrow } from 'src/logic-functions/utils/call-telegram-api-or-throw';
 import { disconnectTelegramUser } from 'src/logic-functions/utils/disconnect-telegram-user';
-import { flagTelegramConnectionsForReconnect } from 'src/logic-functions/utils/flag-telegram-connections-for-reconnect';
+import { detachTelegramBotFromConnections } from 'src/logic-functions/utils/detach-telegram-bot-from-connections';
 import { getTelegramBotCredentialsOrThrow } from 'src/logic-functions/utils/get-telegram-bot-credentials-or-throw';
 import { isTelegramAttachmentReadable } from 'src/logic-functions/utils/is-telegram-attachment-readable';
 import { parseTelegramUpdate } from 'src/logic-functions/utils/parse-telegram-update';
@@ -47,7 +47,7 @@ export const telegramUpdateHandler = async (
 
   if (event.kind === 'BLOCKED' || event.kind === 'DISCONNECT') {
     await disconnectTelegramUser({ client, telegramUserId });
-    await flagTelegramConnectionsForReconnect({ telegramUserId });
+    await detachTelegramBotFromConnections({ telegramUserId });
 
     if (event.kind === 'DISCONNECT') {
       await sendTelegramMessage({

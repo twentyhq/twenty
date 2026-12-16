@@ -4,7 +4,6 @@ import {
   TELEGRAM_MESSAGING_PROVIDER_UNIVERSAL_IDENTIFIER,
   TELEGRAM_PERSON_TELEGRAM_HANDLE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_CONNECTION_CONFLICT_REASON } from 'src/constants/telegram-bot-texts';
 
 const mocks = vi.hoisted(() => ({
   getConnection: vi.fn(),
@@ -90,9 +89,9 @@ describe('telegramOnConnectHandler', () => {
     mocks.kvGet.mockResolvedValue(null);
   });
 
-  it('links the account to the bot, then creates a private channel on the member Telegram username and imports nothing until conversations are selected', async () => {
+  it('creates a private channel on the member Telegram username and imports nothing until conversations are selected', async () => {
     await expect(connect()).resolves.toEqual({
-      outcome: 'LINKED',
+      botOutcome: 'LINKED',
       messageChannelId: 'channel-id',
     });
 
@@ -175,24 +174,38 @@ describe('telegramOnConnectHandler', () => {
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
   });
 
-  it('flags the connection and syncs nothing when the Telegram account belongs to another workspace', async () => {
+  it('syncs conversations without the bot when the Telegram account belongs to another workspace', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    setContactsOnlySettings();
     mocks.linkTelegramBotUser.mockResolvedValue({ outcome: 'LINK_CONFLICT' });
 
-    await expect(connect()).resolves.toEqual({ outcome: 'LINK_CONFLICT' });
-
-    expect(mocks.reportConnectionAuthFailure).toHaveBeenCalledExactlyOnceWith({
-      connectionId: 'connected-account-id',
-      reason: TELEGRAM_CONNECTION_CONFLICT_REASON,
+    await expect(connect()).resolves.toEqual({
+      botOutcome: 'LINK_CONFLICT',
+      messageChannelId: 'channel-id',
     });
-    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
-    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+
+    expect(mocks.reportConnectionAuthFailure).not.toHaveBeenCalled();
+    expect(mocks.createMessageChannel).toHaveBeenCalledOnce();
+    expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('syncs conversations when linking the bot fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    mocks.linkTelegramBotUser.mockRejectedValue(new Error('Core API down'));
+
+    await expect(connect()).resolves.toEqual({
+      botOutcome: 'LINK_FAILED',
+      messageChannelId: 'channel-id',
+    });
+    expect(mocks.reportConnectionAuthFailure).not.toHaveBeenCalled();
   });
 
   it('syncs conversations even when the bot cannot recognize the account', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     mocks.linkTelegramBotUser.mockResolvedValue({ outcome: 'NO_USER_ID' });
 
     await expect(connect()).resolves.toEqual({
-      outcome: 'NO_USER_ID',
+      botOutcome: 'NO_USER_ID',
       messageChannelId: 'channel-id',
     });
     expect(mocks.reportConnectionAuthFailure).not.toHaveBeenCalled();
@@ -205,7 +218,7 @@ describe('telegramOnConnectHandler', () => {
     ]);
 
     await expect(connect()).resolves.toEqual({
-      outcome: 'LINKED',
+      botOutcome: 'LINKED',
       messageChannelId: 'existing-channel-id',
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
