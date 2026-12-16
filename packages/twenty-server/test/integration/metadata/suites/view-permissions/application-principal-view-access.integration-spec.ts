@@ -296,7 +296,7 @@ describe('application principal view access (integration)', () => {
       const response = await createViewGroupAsApplication({
         token: authorizedApplication.accessToken,
         viewId: groupedViewId,
-        fieldValue: 'NEW',
+        fieldValue: 'OTHER',
       });
 
       expect(response.body.errors).toBeUndefined();
@@ -320,7 +320,7 @@ describe('application principal view access (integration)', () => {
       const response = await createViewGroupAsApplication({
         token: deniedApplication.accessToken,
         viewId: groupedViewId,
-        fieldValue: 'DONE',
+        fieldValue: 'ANOTHER',
       });
 
       expect(response.body.errors).toBeDefined();
