@@ -435,6 +435,18 @@ export class UserResolver {
     );
   }
 
+  @ResolveField(() => Boolean)
+  @UseGuards(AccessPolicyGuard(USER_SESSION_ACCESS_POLICY))
+  async canDeleteUser(
+    @Parent() user: UserEntity,
+    @AuthProvider() authProvider: AuthProviderEnum,
+  ): Promise<boolean> {
+    return this.userService.canDeleteUserWithAuthProvider({
+      userId: user.id,
+      authProvider,
+    });
+  }
+
   @ResolveField(() => String, {
     nullable: true,
   })
@@ -468,8 +480,11 @@ export class UserResolver {
     }),
   )
   @AllowSuspendedWorkspace()
-  async deleteUser(@AuthUser() { id: userId }: AuthContextUser) {
-    return this.userService.deleteUser(userId);
+  async deleteUser(
+    @AuthUser() { id: userId }: AuthContextUser,
+    @AuthProvider() authProvider: AuthProviderEnum,
+  ) {
+    return this.userService.deleteUser({ userId, authProvider });
   }
 
   @Mutation(() => UserWorkspaceEntity)

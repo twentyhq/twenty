@@ -6,7 +6,7 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsWizardStepBar } from '@/settings/components/layout/SettingsWizardStepBar';
 import { SettingsObjectNewFieldHeaderIcon } from '@/settings/data-model/fields/components/SettingsObjectNewFieldHeaderIcon';
-import { SettingsDataModelNewFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelNewFieldFormAi';
+import { SettingsDataModelFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldFormAi';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
 import { SettingsDataModelFieldTypeSelect } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect';
@@ -229,7 +229,7 @@ export const SettingsObjectNewFieldConfigure = () => {
         }
         titleColor={themeCssVariables.font.color.tertiary}
         floatingContent={
-          <SettingsDataModelNewFieldFormAi
+          <SettingsDataModelFieldFormAi
             objectMetadataItem={activeObjectMetadataItem}
             fieldType={fieldType}
           />
