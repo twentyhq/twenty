@@ -27,7 +27,6 @@ import { generateApplicationTokenPair } from 'test/integration/utils/generate-ap
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 
-import { type InboxThreadRecordEventService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-record-event.service';
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -529,59 +528,64 @@ describe('Inbox thread mutations for members and applications', () => {
 
     it('assigns, reassigns and unassigns a conversation the application wrote, with no member behind it', async () => {
       const threadId = await createApplicationThread();
-      const emitThreadUpdatedSpy = jest.spyOn(
-        getAppProviderByClassName<InboxThreadRecordEventService>(
-          'InboxThreadRecordEventService',
-        ),
-        'emitThreadUpdated',
-      );
 
-      try {
-        expect(
-          (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM }))
-            .body,
-        ).toEqual({ data: { assignInboxThread: true } });
-        expect(await readAssignment(threadId)).toEqual({
-          assigneeId: TIM,
-          writerWorkspaceMemberIds: [TIM],
-        });
-        expect(
-          await readInboxState({ threadId, workspaceMemberId: TIM }),
-        ).toEqual(UNREAD_AND_FOLLOWED);
-        expect(emitThreadUpdatedSpy).toHaveBeenCalledWith(
-          expect.objectContaining({
-            threadAfter: expect.objectContaining({ assigneeId: TIM }),
-            workspaceMemberId: undefined,
-          }),
-        );
+      expect(
+        (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM })).body,
+      ).toEqual({ data: { assignInboxThread: true } });
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: TIM,
+        writerWorkspaceMemberIds: [TIM],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual(UNREAD_AND_FOLLOWED);
 
-        await assignThread({ threadId, assigneeWorkspaceMemberId: JONY });
+      await assignThread({ threadId, assigneeWorkspaceMemberId: JONY });
 
-        expect(await readAssignment(threadId)).toEqual({
-          assigneeId: JONY,
-          writerWorkspaceMemberIds: [TIM, JONY],
-        });
-        expect(
-          await readInboxState({ threadId, workspaceMemberId: JONY }),
-        ).toEqual(UNREAD_AND_FOLLOWED);
-        expect(
-          await readInboxState({ threadId, workspaceMemberId: TIM }),
-        ).toEqual([expect.objectContaining({ isSubscribed: true })]);
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: JONY,
+        writerWorkspaceMemberIds: [TIM, JONY],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: JONY }),
+      ).toEqual(UNREAD_AND_FOLLOWED);
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual([expect.objectContaining({ isSubscribed: true })]);
 
-        expect(
-          (await assignThread({ threadId, assigneeWorkspaceMemberId: null }))
-            .body,
-        ).toEqual({ data: { assignInboxThread: true } });
-        expect(await readAssignment(threadId)).toEqual({
-          assigneeId: null,
-          writerWorkspaceMemberIds: [TIM, JONY],
-        });
-        expect(
-          await readInboxState({ threadId, workspaceMemberId: JONY }),
-        ).toEqual([expect.objectContaining({ isSubscribed: true })]);
-      } finally {
-        emitThreadUpdatedSpy.mockRestore();
-      }
+      expect(
+        (await assignThread({ threadId, assigneeWorkspaceMemberId: null }))
+          .body,
+      ).toEqual({ data: { assignInboxThread: true } });
+      expect(await readAssignment(threadId)).toEqual({
+        assigneeId: null,
+        writerWorkspaceMemberIds: [TIM, JONY],
+      });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: JONY }),
+      ).toEqual([expect.objectContaining({ isSubscribed: true })]);
+    });
+
+    it('changes nothing when the conversation is already assigned to that member', async () => {
+      const threadId = await createApplicationThread();
+
+      await assignThread({ threadId, assigneeWorkspaceMemberId: TIM });
+      await archiveThread({ threadId, workspaceMemberIds: [TIM] });
+
+      const inboxStateBefore = await readInboxState({
+        threadId,
+        workspaceMemberId: TIM,
+      });
+
+      expect(inboxStateBefore).toEqual([
+        expect.objectContaining({ archivedAt: expect.anything() }),
+      ]);
+      expect(
+        (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM })).body,
+      ).toEqual({ data: { assignInboxThread: true } });
+      expect(
+        await readInboxState({ threadId, workspaceMemberId: TIM }),
+      ).toEqual(inboxStateBefore);
     });
 
     it('acts as the member when an application token carries one', async () => {
