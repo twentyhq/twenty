@@ -97,7 +97,7 @@ export const ViewFieldsVisibleDropdownSection = () => {
 
   return (
     <>
-      <DropdownMenuItemsContainer hasMaxHeight>
+      <DropdownMenuItemsContainer>
         {fieldMetadataItemLabelIdentifier && (
           <DraggableListRow
             startIcon={

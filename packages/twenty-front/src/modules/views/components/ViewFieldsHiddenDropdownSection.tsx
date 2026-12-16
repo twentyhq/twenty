@@ -65,7 +65,7 @@ export const ViewFieldsHiddenDropdownSection = () => {
 
   return (
     <>
-      <DropdownMenuItemsContainer hasMaxHeight>
+      <DropdownMenuItemsContainer>
         {availableFieldMetadataItemsToShow.length > 0 &&
           availableFieldMetadataItemsToShow.map((fieldMetadataItem) => {
             return (

@@ -6,7 +6,6 @@ import { pendingViewSaveFamilyState } from '@/views/states/pendingViewSaveFamily
 export const useEnqueueViewSave = () => {
   const store = useStore();
 
-  // Saves diff against the view as the previous save left it, so saves of one view must not overlap
   const enqueueViewSave = useCallback(
     <TResult>({
       viewId,

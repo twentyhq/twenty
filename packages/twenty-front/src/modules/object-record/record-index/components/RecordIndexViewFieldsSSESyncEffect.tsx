@@ -26,7 +26,6 @@ export const RecordIndexViewFieldsSSESyncEffect = () => {
         return;
       }
 
-      // Syncing mid-save would overwrite local changes the server has not confirmed yet
       const pendingViewSaveAtom = pendingViewSaveFamilyState.atomFamily({
         viewId: contextStoreCurrentViewId,
       });
