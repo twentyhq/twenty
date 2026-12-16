@@ -3,6 +3,7 @@ import { SettingsRolePermissionsSettingsTableHeader } from '@/settings/roles/rol
 import { SettingsRolePermissionsSettingsTableRow } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableRow';
 import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
 import { useRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useRolePermissionFlagConfig';
+import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -59,9 +60,7 @@ export const SettingsRolePermissionsToolSection = ({
     standardPermissionsConfig: standardToolPermissionsConfig,
   });
 
-  const shouldShowAllAccessToggle =
-    !settingsDraftRole.canBeAssignedToAgents ||
-    settingsDraftRole.canBeAssignedToUsers;
+  const shouldShowAllAccessToggle = hasAllAccessSwitches(settingsDraftRole);
 
   return (
     <Section.Root>
