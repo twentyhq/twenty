@@ -98,6 +98,17 @@ export const AiChatPendingAskGate = ({
   const isCompact =
     hasApprovalComposer && canCollapse && isInputEmpty && !isComposerEditing;
 
+  const pager = (
+    <AiChatPendingRequestsPager
+      currentIndex={navigation.currentIndex}
+      cardCount={navigation.cardCount}
+      onIndexChange={navigation.selectCard}
+      isReviewingRecordApprovals={navigation.isReviewingRecordApprovals}
+      isAnsweringRecordApprovals={navigation.isAnsweringRecordApprovals}
+      isLastRequestOfQueuedBatch={navigation.isLastRequestOfQueuedBatch}
+    />
+  );
+
   const handleMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     if (
       isComposerEditing &&
@@ -143,11 +154,14 @@ export const AiChatPendingAskGate = ({
     <StyledInputStack data-with-composer={hasApprovalComposer || undefined}>
       {hasPendingToolCalls && (
         <div style={ApprovalCard.getScrollStyle(APPROVAL_STACK_HEIGHT_LIMIT)}>
-          <AiChatPendingToolCallRequests navigation={navigation} />
+          <AiChatPendingToolCallRequests
+            isReviewingRecordApprovals={navigation.isReviewingRecordApprovals}
+            recordApprovals={navigation.recordApprovals}
+            requestCards={navigation.requestCards}
+            currentIndex={navigation.currentIndex}
+          />
           {hasPager && !isComposerShown && (
-            <AiChatApprovalPagerChip>
-              <AiChatPendingRequestsPager navigation={navigation} />
-            </AiChatApprovalPagerChip>
+            <AiChatApprovalPagerChip>{pager}</AiChatApprovalPagerChip>
           )}
         </div>
       )}
@@ -161,9 +175,7 @@ export const AiChatPendingAskGate = ({
           onMouseDown={handleMouseDown}
         >
           {hasPager && hasApprovalComposer && (
-            <StyledPagerSlot>
-              <AiChatPendingRequestsPager navigation={navigation} />
-            </StyledPagerSlot>
+            <StyledPagerSlot>{pager}</StyledPagerSlot>
           )}
           <AiChatApprovalComposerContext.Provider
             value={{ hasApprovalComposer, isCompact }}

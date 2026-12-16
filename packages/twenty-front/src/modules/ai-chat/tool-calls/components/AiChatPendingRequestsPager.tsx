@@ -2,18 +2,26 @@ import { useLingui } from '@lingui/react/macro';
 import { CountPager } from 'twenty-ui/components/navigation';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
-import { type AiChatPendingRequestNavigation } from '@/ai-chat/tool-calls/types/AiChatPendingRequestNavigation';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 type AiChatPendingRequestsPagerProps = {
-  navigation: AiChatPendingRequestNavigation;
+  currentIndex: number;
+  cardCount: number;
+  onIndexChange: (index: number) => void;
+  isReviewingRecordApprovals: boolean;
+  isAnsweringRecordApprovals: boolean;
+  isLastRequestOfQueuedBatch: boolean;
 };
 
 export const AiChatPendingRequestsPager = ({
-  navigation,
+  currentIndex,
+  cardCount,
+  onIndexChange,
+  isReviewingRecordApprovals,
+  isAnsweringRecordApprovals,
+  isLastRequestOfQueuedBatch,
 }: AiChatPendingRequestsPagerProps) => {
   const { t } = useLingui();
-  const { currentIndex, cardCount, isReviewingRecordApprovals } = navigation;
 
   const pager = (
     <CountPager
@@ -21,10 +29,8 @@ export const AiChatPendingRequestsPager = ({
       aria-label={isReviewingRecordApprovals ? undefined : t`Requests`}
       index={currentIndex}
       count={cardCount}
-      disabled={
-        isReviewingRecordApprovals && navigation.isAnsweringRecordApprovals
-      }
-      onIndexChange={navigation.selectCard}
+      disabled={isReviewingRecordApprovals && isAnsweringRecordApprovals}
+      onIndexChange={onIndexChange}
       positionText={`${currentIndex + 1}/${cardCount}`}
       previousLabel={
         isReviewingRecordApprovals ? t`Previous approval` : t`Previous request`
@@ -42,7 +48,7 @@ export const AiChatPendingRequestsPager = ({
   return (
     <Tooltip
       content={
-        navigation.isLastRequestOfQueuedBatch
+        isLastRequestOfQueuedBatch
           ? t`Approved requests run once this one is answered`
           : t`Nothing runs until every request is answered`
       }
