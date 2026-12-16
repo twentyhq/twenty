@@ -20,6 +20,7 @@ import { getActiveLinkedinHistoryImportState } from 'src/logic-functions/utils/g
 import { handleLinkedinHistoryImportChatJobError } from 'src/logic-functions/utils/handle-linkedin-history-import-chat-job-error.util';
 import { ingestLinkedinChatMessages } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
 import { recordLinkedinHistoryImportChatJobFailure } from 'src/logic-functions/utils/record-linkedin-history-import-chat-job-failure.util';
+import { reserveLinkedinHistoryAttachmentDownload } from 'src/logic-functions/utils/reserve-linkedin-history-attachment-download.util';
 import { scheduleLinkedinHistoryImportChatJob } from 'src/logic-functions/utils/schedule-linkedin-history-import-chat-job.util';
 import { listUnipileChatMessagesPage } from 'src/unipile/utils/list-unipile-chat-messages-page.util';
 
@@ -51,6 +52,8 @@ const importChatMessagesPage = async ({
     await ingestLinkedinChatMessages({
       unipileAccountId,
       attachmentDeadlineAtMs,
+      reserveAttachmentDownload: () =>
+        reserveLinkedinHistoryAttachmentDownload(connectedAccountId),
       channel,
       chat,
       counterparts: payload.counterparts,

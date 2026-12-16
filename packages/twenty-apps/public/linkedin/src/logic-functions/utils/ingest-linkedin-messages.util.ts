@@ -183,6 +183,7 @@ export const isIngestableLinkedinMessage = (message: UnipileMessage): boolean =>
 export const ingestLinkedinChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  reserveAttachmentDownload,
   channel,
   chat,
   counterparts,
@@ -192,6 +193,7 @@ export const ingestLinkedinChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  reserveAttachmentDownload?: () => Promise<boolean>;
   channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
   chat: UnipileChat;
   counterparts: UnipileUser[];
@@ -259,6 +261,7 @@ export const ingestLinkedinChatMessages = async ({
       messageExternalIdsToAttach.has(message.id),
     ),
     deadlineAtMs: attachmentDeadlineAtMs,
+    reserveDownload: reserveAttachmentDownload,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,

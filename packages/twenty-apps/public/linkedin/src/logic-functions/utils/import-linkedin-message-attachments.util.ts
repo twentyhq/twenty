@@ -84,11 +84,13 @@ export const importLinkedinMessageAttachments = async ({
   unipileAccountId,
   messages,
   deadlineAtMs,
+  reserveDownload,
   onMessageAttachments,
 }: {
   unipileAccountId: string;
   messages: UnipileMessage[];
   deadlineAtMs: number;
+  reserveDownload?: () => Promise<boolean>;
   onMessageAttachments: (
     messageAttachments: LinkedinMessageAttachments,
   ) => Promise<void>;
@@ -103,6 +105,18 @@ export const importLinkedinMessageAttachments = async ({
     )) {
       if (Date.now() >= deadlineAtMs) {
         warnDeadlineReached(message);
+
+        return importedCount;
+      }
+
+      if (
+        !isNonEmptyString(attachment.content) &&
+        isDefined(reserveDownload) &&
+        !(await reserveDownload())
+      ) {
+        console.warn(
+          `[linkedin] chat ${message.chat_id}: attachment download quota used up, files of message ${message.id} and later ones skipped`,
+        );
 
         return importedCount;
       }
