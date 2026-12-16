@@ -29,6 +29,10 @@ const listMostRecentInboxChats = async ({
 
     chats.push(...page.items);
 
+    console.log(
+      `[linkedin] Unipile inbox ${inboxId} chats page: ${page.items.length} chats (${chats.length} of ${limit} wanted, ${page.totalCount ?? '-'} in total), ${isNonEmptyString(page.nextCursor) ? 'next cursor given' : 'no next cursor'}`,
+    );
+
     if (
       page.items.length === 0 ||
       !isNonEmptyString(page.nextCursor) ||

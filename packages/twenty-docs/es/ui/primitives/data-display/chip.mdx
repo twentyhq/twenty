@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import ChipReference from '/snippets/ui/generated/data-display/chip.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Chip` para referencias compactas a personas, registros o archivos. Usa [Tag](/es/ui/primitives/data-display/tag) para categorías de colores y [Status](/es/ui/primitives/data-display/status) para estados de flujo de trabajo.
 
 <StoryEmbed storyId="ui-data-display-chip--display" title="Ejemplo de Chip" height={90} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
@@ -36,13 +36,13 @@ Los elementos secundarios aceptan texto o nodos. `startElement` y `endElement` a
 
 Chip nunca inserta una etiqueta. Proporciona una alternativa traducida desde tu aplicación cuando sea necesario. Omite los elementos secundarios para el contenido compuesto íntegramente por ranuras. Un chip interactivo con solo un icono necesita un nombre accesible proporcionado por quien lo llama.
 
-## Apariencia
+## Apariencia {#appearance}
 
 <StoryEmbed storyId="ui-data-display-chip--catalog" title="Variantes y tamaños de chip" height={200} />
 
 `size` acepta `sm` o `md`, con alturas totales de 20px y 24px. `variant` acepta `ghost`, `soft`, `solid`, `plain` u `outline`; `ghost` es el valor predeterminado. Los chips simples no tienen relleno en reposo ni relleno inicial. Los chips de contorno tienen un borde marcado de 1px, un relleno en reposo más claro y un relleno interno horizontal de 8px a cada lado, con la misma altura total que las demás variantes. Los chips simples y de contorno en los que se puede hacer clic usan los fondos de `ghost` al pasar el cursor y al presionar, el cursor de puntero y el anillo de enfoque. Usa `shape="round"` para una píldora, `weight="medium"` para dar énfasis y `color="secondary"` para texto secundario.
 
-## Botones y enlaces
+## Botones y enlaces {#buttons-and-links}
 
 ```tsx
 import { Avatar, Chip } from 'twenty-ui/primitives/data-display';
@@ -90,7 +90,7 @@ export const DocumentationChip = () => (
 
 El texto de la URL sigue siendo texto sin formato. Los enlaces intencionados pertenecen al contenido de quien llama o a la composición raíz explícita.
 
-## Truncamiento y descripciones emergentes
+## Truncamiento y descripciones emergentes {#truncation-and-tooltips}
 
 ```tsx
 import { Chip } from 'twenty-ui/primitives/data-display';
@@ -104,7 +104,7 @@ export const FileChip = () => (
 
 `maxWidth` limita el ancho del chip renderizado en píxeles, incluido el relleno y cualquier borde de contorno. El mismo límite se aplica a los chips simples con relleno asimétrico. El contenido se trunca con puntos suspensivos de forma predeterminada; `truncate={false}` lo deja sin restricciones de truncamiento. Los elementos secundarios de tipo cadena proporcionan su propio texto de descripción emergente. Establece `tooltipContent` para texto personalizado o contenido de nodo, `tooltipDelay` para el retraso de apertura y `isTooltipMultiline` para conservar los saltos de línea. `alwaysShowTooltip` también habilita la descripción emergente cuando el contenido cabe. Estas opciones siguen [OverflowingTextWithTooltip](/es/ui/primitives/typography/overflowing-text-with-tooltip). Mantén la información esencial disponible sin depender de pasar el cursor.
 
-## Migración
+## Migración {#migration}
 
 Reemplaza `emptyLabel` por elementos secundarios alternativos proporcionados por quien llama y reemplaza `forceEmptyText` o `isLabelHidden` por elementos secundarios omitidos. Mantén las alternativas de producto traducidas en la aplicación. Reemplaza `tooltipLabel` por `tooltipContent`. Mueve `disabled` al propietario interactivo explícito y elimina `nativeButton`. Agrega un botón o enlace nativo mediante `render` dondequiera que el chip se basara anteriormente en `onClick` para elegir su elemento.
 

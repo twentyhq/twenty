@@ -5,7 +5,7 @@ description: Supervisa la velocidad de las oportunidades registrando cuándo ing
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 <Tip>
 Este es un ejemplo de cómo crear [Campos de fórmula](/es/user-guide/workflows/how-tos/crm-automations/formula-fields) usando flujos de trabajo — específicamente cálculos de fechas.
@@ -15,7 +15,7 @@ Registrar cuándo las oportunidades ingresan a cada etapa te ayuda a identificar
 
 Esta guía te muestra cómo configurar campos personalizados y un flujo de trabajo para registrar automáticamente cuándo una oportunidad pasa a cada etapa y calcular cuántos días pasó en la etapa anterior.
 
-## Paso 1: Crear campos personalizados
+## Paso 1: Crear campos personalizados {#step-1-create-custom-fields}
 
 Necesitas dos tipos de campos para cada etapa:
 
@@ -61,7 +61,7 @@ Crea estos campos:
 No necesitas campos "Días en" para Cerrado ganado y Cerrado perdido, ya que son etapas finales.
 </Note>
 
-### Opcional: Hacer que los campos sean de solo lectura
+### Opcional: Hacer que los campos sean de solo lectura {#optional-make-fields-read-only}
 
 Si no quieres que los usuarios editen manualmente estos campos calculados:
 
@@ -70,26 +70,26 @@ Si no quieres que los usuarios editen manualmente estos campos calculados:
 3. Busca el objeto Oportunidades
 4. Configura los campos "Última entrada" y "Días en" como de solo lectura
 
-## Paso 2: Crear el flujo de trabajo
+## Paso 2: Crear el flujo de trabajo {#step-2-create-the-workflow}
 
 Este único flujo de trabajo gestiona ambas tareas:
 
 * Registra la marca de tiempo al entrar en una nueva etapa
 * Calcula los días que se pasaron en la etapa anterior
 
-### Crea el flujo de trabajo
+### Crea el flujo de trabajo {#create-the-workflow}
 
 1. Ve a **Flujos de trabajo**
 2. Haz clic en **+ Nuevo flujo de trabajo**
 3. Ponle el nombre "Seguimiento del tiempo por etapa"
 
-### Configura el disparador
+### Configura el disparador {#configure-the-trigger}
 
 1. Agrega un disparador **Registro actualizado**
 2. Selecciona **Oportunidades** como objeto
 3. Filtrar por: el campo **Etapa** se actualiza
 
-### Agrega ramas para cada etapa
+### Agrega ramas para cada etapa {#add-branches-for-each-stage}
 
 <Note>
 Para crear una nueva rama, haz clic derecho en el lienzo del flujo de trabajo y haz clic en **Nueva acción**. Luego, vincula esta acción al nodo anterior arrastrando la flecha desde el nodo anterior hasta esta nueva acción.
@@ -196,7 +196,7 @@ export const main = async (params: {
 
 Las ramas no necesitan volver a unirse; cada una se ejecuta de forma independiente cuando se cumple su condición de etapa.
 
-## Paso 3: Analizar el tiempo en la etapa
+## Paso 3: Analizar el tiempo en la etapa {#step-3-analyze-time-in-stage}
 
 Con las marcas de tiempo y los recuentos de días registrados, ahora puedes analizar la velocidad de las oportunidades.
 
@@ -209,7 +209,7 @@ Con las marcas de tiempo y los recuentos de días registrados, ahora puedes anal
 
 Las oportunidades en la parte superior pasaron más tiempo en la etapa anterior.
 
-### Usa agregaciones
+### Usa agregaciones {#use-aggregations}
 
 En tu vista Kanban del pipeline:
 
@@ -219,7 +219,7 @@ En tu vista Kanban del pipeline:
 
 Esto muestra el tiempo promedio que las oportunidades pasan en cada etapa.
 
-## Resumen
+## Resumen {#summary}
 
 | Componente                  | Propósito                                                                 |
 | --------------------------- | ------------------------------------------------------------------------- |
@@ -228,7 +228,7 @@ Esto muestra el tiempo promedio que las oportunidades pasan en cada etapa.
 | **Flujo de trabajo**        | Registra la marca de tiempo Y calcula los días en una sola pasada         |
 | **Vistas y agregaciones**   | Analiza la velocidad de las oportunidades e identifica cuellos de botella |
 
-## Relacionado
+## Relacionado {#related}
 
 * [Flujos de trabajo](/es/user-guide/workflows/overview) — conceptos básicos de automatización
 * [Cómo crear campos personalizados](/es/user-guide/data-model/how-tos/create-custom-fields) — configuración de campos

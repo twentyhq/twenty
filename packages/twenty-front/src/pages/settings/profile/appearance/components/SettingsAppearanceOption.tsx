@@ -50,7 +50,7 @@ const StyledCheckmark = styled.div`
   background-color: ${themeCssVariables.accent.accent9};
   border-radius: ${themeCssVariables.border.radius.rounded};
   bottom: ${themeCssVariables.spacing[2]};
-  color: ${themeCssVariables.grayScale.gray1};
+  color: ${themeCssVariables.font.color.onAccent};
   corner-shape: round;
   display: flex;
   height: ${themeCssVariables.spacing[5]};

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import BadgeReference from '/snippets/ui/generated/data-display/badge.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Badge` afișează informații compacte în linie, inclusiv etichete scurte și numărători. Folosiți [Tag](/ro/ui/primitives/data-display/tag) pentru categorii, [Chip](/ro/ui/primitives/data-display/chip) pentru controale compacte sau [Status](/ro/ui/primitives/data-display/status) pentru o stare denumită cu un indicator.
 
 <StoryEmbed storyId="ui-data-display-badge--display" title="Exemplu de Badge" height={90} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -25,7 +25,7 @@ export const PreviewLabel = () => <Badge>Preview</Badge>;
 
 Transmiteți text, numere sau noduri ca elemente copil. Badge afișează conținutul pe care îl furnizați și nu adaugă nicio formatare pentru numărare sau reguli de vizibilitate. Elementul implicit este un `span` neinteractiv.
 
-## Cu o pictogramă
+## Cu o pictogramă {#with-an-icon}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -41,7 +41,7 @@ export const AttachmentLabel = () => (
 
 Pictogramele sunt noduri copil obișnuite. Atribuiți pictogramelor decorative `aria-hidden` și păstrați o etichetă vizibilă pentru a explica conținutul.
 
-## Aspect
+## Aspect {#appearance}
 
 <StoryEmbed storyId="ui-data-display-badge--catalog" title="Dimensiuni și forme ale ecusonului" height={200} />
 
@@ -74,7 +74,7 @@ export const BadgeAppearances = () => (
 
 <StoryEmbed storyId="ui-data-display-badge--accent" title="Insigne cu accent discret în temele deschisă și închisă" height={140} />
 
-## Numărători și vizibilitate
+## Numărători și vizibilitate {#counts-and-visibility}
 
 ```tsx
 import { Badge } from 'twenty-ui/primitives/data-display';
@@ -98,7 +98,7 @@ export const InboxButton = ({ count }: InboxButtonProps) => (
 
 Aplicația dvs. gestionează formatarea numerelor, abrevierile, limitarea, vizibilitatea valorii zero și etichetele traduse. Includeți semnificația completă în numele accesibil al controlului înconjurător atunci când numărătoarea sa compactă este decorativă. Un Badge independent poate utiliza atribute accesibile native, inclusiv `aria-label` sau `aria-labelledby`.
 
-## Compoziție nativă
+## Compoziție nativă {#native-composition}
 
 ```tsx
 import { useRef } from 'react';
@@ -130,7 +130,7 @@ export const ReleaseLink = () => (
 
 Componenta Button redată gestionează comportamentul de navigare și semantica linkului. Badge își păstrează valoarea implicită de prezentare și nu deduce interacțiunea din conținutul său.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Tipurile și valorile implicite sunt generate din tipul public `BadgeProps`. Sunt acceptate și atributele native și gestionarii de evenimente.
 

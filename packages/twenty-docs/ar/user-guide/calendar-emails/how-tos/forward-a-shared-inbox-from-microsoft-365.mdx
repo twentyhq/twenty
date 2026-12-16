@@ -5,13 +5,13 @@ description: أرسل البريد من صندوق بريد مشترك في Micr
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 تمنح قناة البريد الإلكتروني مساحة العمل لديك عنوانًا مشتركًا، مثل `contact@yourcompany.com`. يجب أن يصل البريد المرسل إلى ذلك العنوان إلى Twenty بطريقة ما. يمكنك إجراء ذلك بإعادة توجيه صندوق البريد إلى العنوان الخاص الذي يقدمه لك Twenty.
 
 يتكون الإعداد من جزأين: أنشئ القناة في Twenty، ثم وجّه Microsoft إليها.
 
-## الجزء 1: إنشاء القناة في Twenty
+## الجزء 1: إنشاء القناة في Twenty {#part-1-create-the-channel-in-twenty}
 
 1. انتقل إلى **الإعدادات → الاتصالات**.
 2. انقر على **إضافة قناة بريد إلكتروني**.
@@ -33,7 +33,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   العنوان نفسه، وإلا سيصل بريدهما إلى المكان نفسه.
 </Note>
 
-## الجزء 2: إنشاء صندوق البريد المشترك
+## الجزء 2: إنشاء صندوق البريد المشترك {#part-2-create-the-shared-mailbox}
 
 تخطَّ هذا الجزء إذا كان `contact@yourcompany.com` موجودًا بالفعل في Microsoft 365.
 
@@ -49,7 +49,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 <img src="/images/user-guide/emails/inbound-channels/02-exchange-shared-mailbox-form.png" style={{ width: '100%' }} />
 
-## الجزء 3: إعادة توجيه صندوق البريد إلى Twenty
+## الجزء 3: إعادة توجيه صندوق البريد إلى Twenty {#part-3-forward-the-mailbox-to-twenty}
 
 1. في **المستلمون → صناديق البريد**، انقر على صندوق البريد لفتحه.
 2. انقر على **إعادة توجيه البريد الإلكتروني**.
@@ -67,7 +67,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 تقول Microsoft إن تطبيق التغييرات قد يستغرق ما يصل إلى 5 دقائق.
 
-## الجزء 4: السماح بإعادة التوجيه إلى عناوين خارجية
+## الجزء 4: السماح بإعادة التوجيه إلى عناوين خارجية {#part-4-allow-forwarding-to-external-addresses}
 
 من السهل تفويت هذه الخطوة. بدونها، لن يصل أي بريد إلى Twenty.
 
@@ -92,11 +92,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
   بتوصيلها، بدلًا من تحرير النهج الافتراضي.
 </Warning>
 
-## الجزء 5: اختباره
+## الجزء 5: اختباره {#part-5-test-it}
 
 أرسل رسالة بريد إلكتروني من عنوان خارجي (يمكن استخدام Gmail شخصي) إلى `contact@yourcompany.com`. ينبغي أن تظهر في Twenty خلال دقيقة أو دقيقتين.
 
-## استكشاف الأخطاء وإصلاحها
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
 <Accordion title="يتلقى المرسلون رسالة ارتداد 5.7.520">
   لا تزال إعادة التوجيه الخارجية محظورة. أعِد الجزء 4 وتأكد من أن النهج الذي

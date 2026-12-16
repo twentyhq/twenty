@@ -5,7 +5,7 @@ description: Twenty 앱이 작동하는 방식 — 엔티티 모델, 샌드박�
 
 Twenty 앱은 사용자 정의 객체, 로직, UI 컴포넌트 및 AI 기능으로 워크스페이스를 확장하는 TypeScript 패키지입니다. 앱은 Twenty 플랫폼에서 완전한 샌드박싱과 권한 제어 하에 실행됩니다.
 
-## 앱 작동 방식
+## 앱 작동 방식 {#how-apps-work}
 
 앱은 `twenty-sdk` 패키지의 `defineEntity()` 함수를 사용해 선언된 **엔티티**의 모음입니다. SDK는 빌드 시점에 AST 분석을 통해 이러한 선언을 감지하고, 앱이 워크스페이스에 추가하는 내용을 완전하게 설명한 **매니페스트**를 생성합니다. 이 함수들은 빌드 시점에 구성을 검증하고 IDE 자동 완성과 타입 안정성을 제공합니다.
 
@@ -31,7 +31,7 @@ your-app/
   **파일 구성은 사용자의 선택입니다.** 엔티티 감지는 AST 기반이며 — 파일 위치와 관계없이 SDK가 `export default defineEntity(...)` 호출을 찾습니다. 위의 폴더 구조는 관례이며 필수 사항은 아닙니다.
 </Note>
 
-## 엔티티 유형
+## 엔티티 유형 {#entity-types}
 
 | 엔티티             | 목적                                       | 문서                                                                                                     |
 | --------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -51,13 +51,13 @@ your-app/
 | **공유 의존성**      | 앱의 프런트 컴포넌트에서 공유되고 package.json에 선언된 의존성 | [공유 의존성](/ko/developers/extend/apps/layout/front-components#sharing-dependencies-across-front-components) |
 | **명령 메뉴 항목**    | 빠른 작업 및 Cmd+K 항목                         | [Command Menu Items](/ko/developers/extend/apps/layout/command-menu-items)                                |
 
-## 샌드박싱
+## 샌드박싱 {#sandboxing}
 
 * **로직 함수**는 서버의 격리된 Node.js 프로세스에서 실행됩니다. 이들은 타입이 지정된 API 클라이언트를 통해서만 데이터에 액세스하며, 이 클라이언트는 실행을 트리거한 사람 또는 앱 자체로 작동합니다. [호출에 사용되는 액세스 권한](/ko/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)을 참조하세요.
 * **프런트 컴포넌트**는 Remote DOM을 사용하는 Web Worker에서 실행됩니다 — 메인 페이지와는 샌드박스로 격리되어 있지만 네이티브 DOM 요소를 렌더링합니다(iframe이 아님). 이들은 메시지 전달 호스트 API를 통해 Twenty와 통신합니다.
 * **권한**은 API 수준에서 강제 적용됩니다. `defineApplicationRole()`로 선언된 역할에서 파생된 두 개의 런타임 토큰이 주입됩니다. 기본 토큰은 실행 뒤에 사람이 있는 경우마다 실행을 트리거한 사람이 할 수 있는 작업으로 더 제한됩니다.
 
-## 앱 라이프사이클
+## 앱 라이프사이클 {#app-lifecycle}
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -80,7 +80,7 @@ your-app/
 * **`yarn twenty dev:build`** — TypeScript를 컴파일하고, 로직 함수와 프런트 컴포넌트를 esbuild로 번들링하며, 매니페스트를 생성합니다.
 * **사전/사후 설치 및 제거 훅** — 설치 중이거나 제거 직전에 실행되는 선택적 함수입니다. 자세한 내용은 [Install Hooks](/ko/developers/extend/apps/config/install-hooks)를 참조하세요.
 
-## 다음 단계
+## 다음 단계 {#next-steps}
 
 <CardGroup cols={2}>
   <Card title="설정" icon="tools" href="/ko/developers/extend/apps/config/overview">

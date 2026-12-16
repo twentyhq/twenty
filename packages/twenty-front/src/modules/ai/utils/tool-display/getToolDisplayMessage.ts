@@ -3,6 +3,7 @@ import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME,
+  EXECUTE_TOOL_TOOL_NAME,
   REACT_TO_MESSAGE_TOOL_NAME,
   SEARCH_RECORDS_TOOL_NAME,
   ToolCategory,
@@ -18,6 +19,7 @@ import { buildCrudToolStatusMessage } from '@/ai/utils/tool-display/buildCrudToo
 import { buildNamedItemsStatusMessage } from '@/ai/utils/tool-display/buildNamedItemsStatusMessage';
 import { extractSearchQuery } from '@/ai/utils/tool-display/extractSearchQuery';
 import { hasToolOutputFailed } from '@/ai/utils/tool-display/hasToolOutputFailed';
+import { humanizeToolName } from '@/ai/utils/tool-display/humanizeToolName';
 import { pickStatusLabel } from '@/ai/utils/tool-display/pickStatusLabel';
 import { unwrapToolInput } from '@/ai/utils/tool-display/unwrapToolInput';
 
@@ -178,7 +180,17 @@ export const getToolDisplayMessage = ({
         });
       }
 
-      const label = displayContext.labelByName.get(toolName) ?? toolName;
+      const indexLabel = displayContext.labelByName.get(toolName);
+
+      if (!isDefined(indexLabel) && toolName === EXECUTE_TOOL_TOOL_NAME) {
+        return pickStatusLabel({
+          isFinished,
+          loadingLabel: t`Using a tool`,
+          completedLabel: t`Used a tool`,
+        });
+      }
+
+      const label = indexLabel ?? humanizeToolName(toolName);
 
       return pickStatusLabel({
         isFinished,

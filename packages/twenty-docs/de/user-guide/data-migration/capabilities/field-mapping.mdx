@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Wie die Feldzuordnung funktioniert
+## Wie die Feldzuordnung funktioniert {#how-field-mapping-works}
 
 Wenn Sie eine Datei hochladen, analysiert Twenty Ihre Spalten und versucht, sie bestehenden Feldern zuzuordnen.
 
-### Automatische Zuordnung
+### Automatische Zuordnung {#automatic-mapping}
 
 Twenty versucht, Spalten anhand der folgenden Kriterien abzugleichen:
 
@@ -21,7 +21,7 @@ Twenty versucht, Spalten anhand der folgenden Kriterien abzugleichen:
 
 <Note>**Schneller Tipp:** Exportieren Sie ein paar Zeilen aus dem Objekt, das Sie importieren möchten. Die exportierte Datei enthält genau die Spaltennamen, die Twenty erwartet, sodass die automatische Zuordnung beim Import reibungslos funktioniert.</Note>
 
-### Optionen für die manuelle Zuordnung
+### Optionen für die manuelle Zuordnung {#manual-mapping-options}
 
 Für jede Spalte können Sie:
 
@@ -30,7 +30,7 @@ Für jede Spalte können Sie:
 
 <Note>**Felder müssen vor dem Import existieren.** Der Import erzeugt Datensätze, nicht Felder. Erstellen Sie benutzerdefinierte Felder vor dem Import unter **Einstellungen → Datenmodell**.</Note>
 
-## Kompatibilität der Feldtypen
+## Kompatibilität der Feldtypen {#field-type-compatibility}
 
 Alle im Datenmodell verfügbaren Feldtypen werden für den Import unterstützt.
 
@@ -38,11 +38,11 @@ Sie können auch `id`-Werte importieren, um neuen Datensätzen eine bestimmte ID
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## Anforderungen an das Datenformat
+## Anforderungen an das Datenformat {#data-format-requirements}
 
 <Note>**Einige Felder haben eine spezielle Syntax.** Wir empfehlen, vor der Vorbereitung Ihres Imports die Beispieldatei herunterzuladen, um die erwartete Syntax für jeden Feldtyp zu sehen.</Note>
 
-### Adressfelder
+### Adressfelder {#address-fields}
 
 Adresse ist ein verschachteltes Feld mit mehreren Spalten. Einige können leer bleiben.
 
@@ -53,7 +53,7 @@ Adresse ist ein verschachteltes Feld mit mehreren Spalten. Einige können leer b
 * **Adresse / Land**: Ländername
 * **Adresse / Postleitzahl**: Postleitzahl/ZIP-Code
 
-### Array-Felder
+### Array-Felder {#array-fields}
 
 Verwenden Sie folgendes Format:
 
@@ -61,18 +61,18 @@ Verwenden Sie folgendes Format:
 ["value1","value2"]
 ```
 
-### Boolesche Felder
+### Boolesche Felder {#boolean-fields}
 
 Verwenden Sie `TRUE` oder `FALSE` (Großbuchstaben) – nicht `true` oder `false`
 
-### Währungsfelder
+### Währungsfelder {#currency-fields}
 
 Währung ist ein verschachteltes Feld mit zwei Spalten, die **beide ausgefüllt werden müssen**:
 
 * **Betrag / Betrag**: Der Zahlenwert (z. B. `1234.56`)
 * **Betrag / Währung**: Der Währungscode (z. B. `USD`, `EUR`)
 
-### Datumsfelder
+### Datumsfelder {#date-fields}
 
 Unterstützte Formate:
 
@@ -81,14 +81,14 @@ Unterstützte Formate:
 * `DD/MM/YYYY`
 * ISO-8601-Format
 
-### Domain-Felder
+### Domain-Felder {#domain-fields}
 
 * Es wird empfohlen, das Format `https://domain.com` zu verwenden, um Duplikate zu vermeiden, da dies das Format für Unternehmen ist, die durch die Postfach- und Kalender-Synchronisierungen erstellt werden.
 * Es können ein `Domain Label` und eine `Domain URL` ausgefüllt werden: Best Practice ist, im Label `domain.com` und in der URL `https://domain.com` anzugeben
 * Domains müssen im Objekt Unternehmen eindeutig sein
 * **Domains müssen innerhalb der zu importierenden Datei eindeutig sein**
 
-### E-Mail-Felder
+### E-Mail-Felder {#email-fields}
 
 * Müssen ein gültiges E-Mail-Format haben
 * E-Mails müssen im Objekt Personen eindeutig sein
@@ -99,7 +99,7 @@ Unterstützte Formate:
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### ID-Felder
+### ID-Felder {#id-fields}
 
 Die Angabe einer `id` während des Imports ist optional. Twenty erzeugt automatisch eine, wenn keine angegeben wird.
 
@@ -110,7 +110,7 @@ Anwendungsfälle für die Zuordnung einer `id`-Spalte:
 
 <Note>Wenn Sie eine `id` angeben, muss sie im UUID-Format sein (z. B. `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-### JSON-Felder
+### JSON-Felder {#json-fields}
 
 Verwenden Sie gültiges JSON-Format:
 
@@ -118,7 +118,7 @@ Verwenden Sie gültiges JSON-Format:
 {"key":"value","key2":"value2"}
 ```
 
-### Link-Felder
+### Link-Felder {#links-fields}
 
 Ähnlich wie Domain-Felder:
 
@@ -130,7 +130,7 @@ Verwenden Sie gültiges JSON-Format:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Mehrfachauswahl-Felder
+### Mehrfachauswahl-Felder {#multi-select-fields}
 
 Verwenden Sie die **API-Namen** (nicht die Anzeigenamen) in folgendem Format:
 
@@ -148,13 +148,13 @@ Siehe [hier](#finding-api-names-for-select-fields), wo Sie die API-Namen finden.
 Wenn ein Datensatz bereits `VALUE2` und `VALUE3` ausgewählt hat und Sie `["VALUE1"]` importieren, hat der Datensatz nach dem Import nur noch `VALUE1`. Die bisherigen Auswahlen werden ersetzt, nicht zusammengeführt.
 </Warning>
 
-### Zahlenfelder
+### Zahlenfelder {#number-fields}
 
 * Nur Zahlen
 * Dezimalzahlen verwenden einen Punkt: `1234.56`
 * Keine Tausendertrennzeichen
 
-### Telefonfelder
+### Telefonfelder {#phone-fields}
 
 Telefon ist ein verschachteltes Feld mit mehreren Spalten, die **ausgefüllt werden müssen**
 
@@ -162,15 +162,15 @@ Telefon ist ein verschachteltes Feld mit mehreren Spalten, die **ausgefüllt wer
 * **Telefone / Ländercode der primären Telefonnummer**: Ländercode (z. B. `US`)
 * **Telefone / Vorwahl der primären Telefonnummer**: Vorwahl (z. B. `+1`)
 
-### Bewertungsfelder
+### Bewertungsfelder {#rating-fields}
 
 Verwenden Sie das API-Namensformat: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`
 
-### Relationsfelder
+### Relationsfelder {#relation-fields}
 
 Weitere Informationen finden Sie in unserem dedizierten Artikel: [Beziehungen zwischen Objekten importieren](/de/user-guide/data-migration/capabilities/import-relations)
 
-### Auswahlfelder
+### Auswahlfelder {#select-fields}
 
 Verwenden Sie den **API-Namen** der Option (nicht den Anzeigenamen):
 
@@ -181,16 +181,16 @@ VALUE1
 Siehe [hier](#finding-api-names-for-select-fields), wo Sie die API-Namen finden.
 <Note>Neue Auswahloptionen werden durch den Import nicht automatisch erstellt. Sie müssen vor dem Import unter **Einstellungen → Datenmodell** hinzugefügt werden.</Note>
 
-### Textfelder
+### Textfelder {#text-fields}
 
 * Keine besondere Formatierung erforderlich
 * Führende/abschließende Leerzeichen werden entfernt
 
-## API-Namen finden
+## API-Namen finden {#finding-api-names}
 
 Für Select-, Multi-Select- und Array-Felder mit vordefinierten Optionen müssen Sie die **API-Namen** verwenden, nicht die Anzeigenamen.
 
-### So finden Sie API-Namen
+### So finden Sie API-Namen {#how-to-find-api-names}
 
 1. Gehen Sie zu **Einstellungen → Datenmodell**
 2. Wählen Sie das Objekt und das Feld aus

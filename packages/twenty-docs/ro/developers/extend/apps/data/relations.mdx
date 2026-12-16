@@ -5,7 +5,7 @@ description: Conectați obiectele între ele cu relații bidirecționale MANY_TO
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cum funcționează relațiile
+## Cum funcționează relațiile {#how-relations-work}
 
 Relațiile conectează două obiecte între ele. În Twenty, relațiile sunt întotdeauna **bidirecționale** — fiecare relație are două părți, iar fiecare parte este declarată ca un câmp ce o referențiază pe cealaltă.
 
@@ -21,7 +21,7 @@ Fiecare relație necesită **două câmpuri** care se referențiază reciproc:
 
 Ambele câmpuri folosesc `FieldType.RELATION` și se referențiază încrucișat prin `relationTargetFieldMetadataUniversalIdentifier`.
 
-## Exemplu: Post Card are mulți destinatari
+## Exemplu: Post Card are mulți destinatari {#example-post-card-has-many-recipients}
 
 Un `PostCard` poate fi trimis către multe înregistrări `PostCardRecipient`. Fiecare destinatar aparține exact unui Post Card.
 
@@ -84,7 +84,7 @@ export default defineField({
 **Importuri circulare:** ambele câmpuri de relație se referă unul la celălalt prin `universalIdentifier`. Pentru a evita problemele de import circular, exportați ID-urile câmpurilor ca constante denumite din fiecare fișier și importați-le în celălalt. Sistemul de build le rezolvă în timpul compilării.
 </Note>
 
-## Relații de joncțiune
+## Relații de joncțiune {#junction-relations}
 
 Un obiect de joncțiune conectează o înregistrare sursă la una sau mai multe înregistrări-țintă. De exemplu, `PostCardRecipient` poate conține atât o relație `postCard`, cât și o relație `recipient`. În câmpul `ONE_TO_MANY` al obiectului sursă, setează `junctionTargetFieldUniversalIdentifier` la câmpul de relație de pe obiectul de joncțiune care indică spre țintă:
 
@@ -107,7 +107,7 @@ export default defineField({
 
 `RECIPIENT_FIELD_ID` trebuie să identifice o relație `MANY_TO_ONE` sau morfă pe obiectul de joncțiune. Acesta indică lui Twenty care înregistrare asociată este ținta atunci când o funcționalitate precum [distribuirea activității din cronologie](/ro/developers/extend/apps/data/timeline-activity-types#automatic-and-explicit-events) parcurge joncțiunea.
 
-## Relaționarea cu obiectele standard
+## Relaționarea cu obiectele standard {#relating-to-standard-objects}
 
 Pentru a crea o relație cu un obiect Twenty încorporat (Person, Company etc.), utilizați `STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS`.
 
@@ -173,7 +173,7 @@ export default defineField({
 });
 ```
 
-## Proprietăți ale câmpului de relație
+## Proprietăți ale câmpului de relație {#relation-field-properties}
 
 | Proprietate                                                | Obligatoriu                   | Descriere                                                                                                             |
 | ---------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
@@ -184,7 +184,7 @@ export default defineField({
 | `universalSettings.onDelete`                               | Doar MANY_TO_ONE              | Ce se întâmplă atunci când înregistrarea referențiată este ștearsă: `CASCADE`, `SET_NULL`, `RESTRICT` sau `NO_ACTION` |
 | `universalSettings.junctionTargetFieldUniversalIdentifier` | Doar ONE_TO_MANY de joncțiune | Câmp de relație pe obiectul de joncțiune care indică spre ținta distribuției                                          |
 
-## Câmpuri de relație inline
+## Câmpuri de relație inline {#inline-relation-fields}
 
 Puteți, de asemenea, să declarați o relație direct în [`defineObject`](/ro/developers/extend/apps/data/objects). Când este inline, omiteți `objectUniversalIdentifier` — este moștenit de la obiectul părinte:
 

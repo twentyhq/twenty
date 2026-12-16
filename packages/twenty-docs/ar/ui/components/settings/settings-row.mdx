@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SettingsRowReference from '/snippets/ui/generated/components/settings/settings-row.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يجمع `SettingsRow` بين مظهر [ListItem](/ar/ui/primitives/navigation/list-item) و[Switch](/ar/ui/primitives/input/switch). يعرض تسمية أصلية مرتبطة بمفتاح التبديل الخاص به. يوفّر تطبيقك محتوى الصف ويتولى أي تحديثات للتفضيلات.
 
 <StoryEmbed storyId="ui-components-settingsrow--display" title="مثال على صف الإعدادات" height={110} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { SettingsRow } from 'twenty-ui/components/settings';
@@ -27,13 +27,13 @@ export const NotificationSetting = () => (
 );
 ```
 
-## خيارات العرض
+## خيارات العرض {#visual-options}
 
 قارن أحجام مفاتيح التبديل وحالات التفعيل والتعطيل والقراءة فقط.
 
 <StoryEmbed storyId="ui-components-settingsrow--catalog" title="أحجام وحالات صف الإعدادات" height={520} />
 
-## تهيئة مفتاح التبديل
+## تهيئة مفتاح التبديل {#configure-the-switch}
 
 مرّر [خصائص Switch](/ar/ui/primitives/input/switch) مباشرةً إلى `SettingsRow`. تُهيّئ حالة التحديد وتفاصيل الحدث وسلوك التعطيل والقراءة فقط والحجم وإعدادات النموذج الأصلية والمعالجات والمراجع وتركيب العرض المفتاح. يوفّر `children` تسمية الصف المرئية.
 
@@ -74,7 +74,7 @@ export const WorkspaceSettings = () => (
 );
 ```
 
-## محتوى الصف والنص المتاح
+## محتوى الصف والنص المتاح {#row-content-and-accessible-text}
 
 تقبل `children` و`startElement` و`description` العُقد التي يملكها المستدعي. يوفّر العنصران الفرعيان الاسم المتاح للمفتاح، ويوفّر الوصف وصفه المتاح. أبقِ المحتوى داخل التسمية غير تفاعلي. استخدم [ListItemButton](/ar/ui/components/navigation/list-item-button) لصفوف الإجراءات، أو أنشئ [ListItem](/ar/ui/primitives/navigation/list-item) مع رابط للتنقل.
 
@@ -92,7 +92,7 @@ export const WeeklyDigestSetting = () => (
 
 عيّن `aria-label` أو `aria-labelledby` أو `aria-describedby` لتوفير النص المتاح الخاص بك للمفتاح. يستبدل `aria-label` الصريح ارتباط الاسم المُنشأ؛ وتستبدل قيمتا `aria-labelledby` و`aria-describedby` الصريحتان الارتباطات المُنشأة المقابلة.
 
-## الأهداف الأصلية والتركيب
+## الأهداف الأصلية والتركيب {#native-targets-and-composition}
 
 تُهيّئ الخصائص الأصلية العادية عنصر التحكم. لتخصيص التسمية اسمان صريحان:
 
@@ -135,7 +135,7 @@ export const ComposedNotificationSetting = () => {
 
 يكون حجم المفتاح افتراضيًا `size="sm"`؛ استخدم `"md"` لمفتاح أكبر. يبقى ارتفاع الصف كما هو. يطبّق `focused` مظهر الصف المميز دون نقل تركيز لوحة المفاتيح. تقبل `className` و`style` و`render` ردود نداء حالة Switch وتخصص عنصر التحكم. وفّر فئات التسمية وأنماطها عبر `labelRender` لتخصيص الصف.
 
-## عارض مكوّن الواجهة الأمامية
+## عارض مكوّن الواجهة الأمامية {#front-component-renderer}
 
 داخل مكوّن واجهة أمامية، استخدم تركيب الزر الأصلي لمفتاح متداخل في تسمية الصف:
 
@@ -151,7 +151,7 @@ export const FrontComponentNotificationSetting = () => (
 
 يُفعّل هذا التركيب مرة واحدة عند النقر على التسمية أو عنصر التحكم. لا يمكن لجسر الأحداث غير المتزامن للعارض إلغاء التفعيل الافتراضي لتسمية المضيف في الوقت المناسب لعنصر تحكم قائم على span، مما قد ينتج عنه ردود نداء تغيير مكررة عند النقر المباشر على عنصر التحكم. تُرشَّح أيضًا سمات التحقق من النموذج الأصلية مثل `required` بواسطة العارض الحالي. يحتفظ `SettingsRow` المستقل بعقد نموذج Switch الكامل.
 
-## النماذج وإعادة التعيين
+## النماذج وإعادة التعيين {#forms-and-reset}
 
 تُهيّئ `name` و`value` و`required` مربع الاختيار الأساسي لإرسال النموذج والتحقق منه. يرسل المفتاح المحدد قيمته. يهمل المفتاح غير المحدد القيمة ما لم يتم توفير `uncheckedValue`. استخدم `form` لربط الإدخال بنموذج خارج شجرة أصل الصف.
 
@@ -182,7 +182,7 @@ export const NotificationPreferences = () => {
 };
 ```
 
-## الخصائص
+## الخصائص {#props}
 
 <SettingsRowReference />
 

@@ -13,9 +13,11 @@ import { WidgetCard } from '@/page-layout/widgets/widget-card/components/WidgetC
 import { WidgetCardContent } from '@/page-layout/widgets/widget-card/components/WidgetCardContent';
 import { PageLayoutWidgetCardHeader } from '@/page-layout/widgets/widget-card/components/PageLayoutWidgetCardHeader';
 import { styled } from '@linaria/react';
+import { Trans } from '@lingui/react/macro';
 import { type MouseEvent } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { IconLock } from 'twenty-ui/icon';
+import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 import {
   PageLayoutTabLayoutMode,
@@ -34,6 +36,7 @@ type WidgetCardShellProps = {
   variant: WidgetCardVariant;
   isEditable: boolean;
   isEditing: boolean;
+  isHighlighted?: boolean;
   isDragging: boolean;
   isResizing: boolean;
   showHeader: boolean;
@@ -51,6 +54,7 @@ export const WidgetCardShell = ({
   variant,
   isEditable,
   isEditing,
+  isHighlighted,
   isDragging,
   isResizing,
   showHeader,
@@ -92,6 +96,7 @@ export const WidgetCardShell = ({
         isEditable={isEditable}
         onClick={onClick}
         isEditing={isEditing}
+        isHighlighted={isHighlighted}
         isDragging={isDragging}
         isResizing={isResizing}
         onMouseEnter={onMouseEnter}
@@ -112,7 +117,8 @@ export const WidgetCardShell = ({
             isTitleQuiet={hasSectionedContent}
             onRemove={onRemove}
             forbiddenDisplay={
-              !hasAccess && (
+              !hasAccess &&
+              restriction.type !== 'view' && (
                 <PageLayoutWidgetForbiddenDisplay
                   widgetId={widget.id}
                   restriction={restriction}
@@ -146,10 +152,16 @@ export const WidgetCardShell = ({
             </ErrorBoundary>
           ) : (
             <StyledNoAccessContainer>
-              <IconLock
-                color={theme.font.color.tertiary}
-                stroke={theme.icon.stroke.sm}
-              />
+              {restriction.type === 'view' ? (
+                <Text color="secondary">
+                  <Trans>View unavailable</Trans>
+                </Text>
+              ) : (
+                <IconLock
+                  color={theme.font.color.tertiary}
+                  stroke={theme.icon.stroke.sm}
+                />
+              )}
             </StyledNoAccessContainer>
           )}
         </WidgetCardContent>

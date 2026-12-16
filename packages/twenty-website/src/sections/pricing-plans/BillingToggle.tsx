@@ -12,6 +12,8 @@ import {
   radius,
   REDUCED_MOTION,
   spacing,
+  EASING,
+  DURATION,
 } from '@/tokens';
 
 import { type PlansBillingPeriod } from './plans-data';
@@ -45,8 +47,8 @@ const ToggleOption = styled.button`
   line-height: 1.35;
   padding-left: ${spacing(3)};
   transition:
-    background-color 0.18s ease,
-    color 0.18s ease;
+    background-color ${DURATION.xs} ${EASING.gentle},
+    color ${DURATION.xs} ${EASING.gentle};
   white-space: nowrap;
 
   &[data-period='monthly'] {

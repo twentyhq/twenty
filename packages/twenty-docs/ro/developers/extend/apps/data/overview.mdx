@@ -6,7 +6,7 @@ description: Modelați datele pe care aplicația le adaugă într-un spațiu de 
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Ce acoperă nivelul de date
+## Ce acoperă nivelul de date {#what-the-data-layer-covers}
 
 Stratul de **date** al unei aplicații Twenty reprezintă datele pe care aplicația le *adaugă* într-un spațiu de lucru — noile tipuri de înregistrări pe care le declară, coloanele pe care le adaugă la obiectele existente și modul în care aceste înregistrări se conectează între ele.
 
@@ -27,7 +27,7 @@ Stratul de **date** al unei aplicații Twenty reprezintă datele pe care aplica�
 └──────────────────────────────────────────────────┘
 ```
 
-## În această secțiune
+## În această secțiune {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ro/developers/extend/apps/data/objects" img="/images/user-guide/halftone/card-page-objects.svg">
@@ -52,7 +52,7 @@ Stratul de **date** al unei aplicații Twenty reprezintă datele pe care aplica�
   </Card>
 </CardGroup>
 
-## Entități dintr-o privire
+## Entități dintr-o privire {#entities-at-a-glance}
 
 | Entitate                            | Scop                                                                                                                                  | Definit cu                              |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
@@ -66,7 +66,7 @@ Stratul de **date** al unei aplicații Twenty reprezintă datele pe care aplica�
 
 CLI-ul detectează acestea prin analiza AST la momentul build-ului, astfel încât organizarea fișierelor ține de tine — convenția este `src/objects/`, `src/validation-rules/`, `src/fields/`, `src/indexes/`, `src/timeline-activity-types/` și `src/related-record-paths/`. UUID-urile stabile `universalIdentifier` leagă totul în toate implementările.
 
-## Indici (opțional)
+## Indici (opțional) {#indexes-optional}
 
 Aplicațiile pot livra indici împreună cu obiectele lor pentru a menține rapide interogările recurente. Cel mai comun caz este o coloană de status sau o coloană cu cheie străină pe care o citești frecvent.
 
@@ -90,7 +90,7 @@ export default defineIndex({
 });
 ```
 
-### Indici unici
+### Indici unici {#unique-indexes}
 
 `defineIndex` acceptă `isUnique: true` atât pentru unicitatea pe o singură coloană, cât și pe mai multe coloane. Aceasta este primitiva recomandată — `defineField({ isUnique: true })` este învechită (deprecated) și va fi eliminată într-o versiune viitoare.
 
@@ -103,14 +103,14 @@ defineIndex({
 });
 ```
 
-### Alte constrângeri
+### Alte constrângeri {#other-constraints}
 
 * Clauzele `WHERE` parțiale rămân sub controlul administratorului — aplicațiile nu le pot declara.
 * Fiecare obiect este limitat la 10 indici personalizați (indicii proprii ai framework-ului nu se pun la socoteală).
 
 Ordonează array-ul `fields` în modul în care Postgres ar trebui să îl folosească — coloana din stânga prima, ca într-o agendă telefonică. Indicii nu sunt gratuiți: fiecare scriere în tabel îi actualizează. Adaugă unul doar atunci când ai o interogare care are nevoie de el.
 
-## Căi de înregistrări asociate (opțional)
+## Căi de înregistrări asociate (opțional) {#related-record-paths-optional}
 
 <Warning>
   Căile înregistrărilor asociate necesită **planul Organization sau o versiune superioară**, precum

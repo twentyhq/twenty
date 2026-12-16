@@ -5,7 +5,7 @@ description: マーケットプレイスのメタデータを追加し、アプ�
 
 アプリは動作します。 最後のステップは、マーケットプレイスのためにそれを説明し、公開することです。
 
-## マーケットプレイスのメタデータを追加
+## マーケットプレイスのメタデータを追加 {#add-marketplace-metadata}
 
 [アプリケーション config](/ja/developers/extend/apps/config/application) は、マーケットプレイスに表示される
 アイデンティティを持ちます。これは、作成者、カテゴリ、ロゴ、サポート
@@ -39,7 +39,7 @@ export default defineApplication({
 { "keywords": ["twenty-app"] }
 ```
 
-## ギャラリースクリーンショットを追加
+## ギャラリースクリーンショットを追加 {#add-gallery-screenshots}
 
 マーケットプレイスのリストはスクリーンショットで自分自身を販売します。
 `public/gallery/`にPNGをいくつかドロップし、`galleryImages`で参照します。リストページの
@@ -67,7 +67,7 @@ export default defineApplication({
 値のプロポジションとスクリーンショットで開き、見出しの機能
 を一覧表示してから、ビルドの詳細を折り目以下に保ちます。
 
-## 出荷前に確認
+## 出荷前に確認 {#check-before-you-ship}
 
 CI と同じゲートを実行します。
 
@@ -83,7 +83,7 @@ yarn twenty plan   # preview the metadata diff
 [Testing](/ja/developers/extend/apps/operations/testing) と
 [Syncing & recovery](/ja/developers/extend/apps/operations/sync-and-recovery) を参照してください。
 
-## 公開
+## 公開 {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -104,7 +104,7 @@ yarn twenty dev:catalog-sync -r <remote>
 詳細とリリースのチェックリスト:
 [Publishing](/ja/developers/extend/apps/operations/publishing).
 
-## あなたはアプリを構築しました 🎉
+## あなたはアプリを構築しました 🎉 {#you-built-an-app-}
 
 6つのチャプターでは、SDKのほとんどを使用しました。
 
@@ -117,7 +117,7 @@ yarn twenty dev:catalog-sync -r <remote>
 完成したアプリは
 [`packages/20apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator)にあります。
 
-## 次の場所へ
+## 次の場所へ {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="データ参照" icon="database" href="/ja/developers/extend/apps/data/overview">

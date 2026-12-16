@@ -1,0 +1,62 @@
+import { buildDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardChartRecordFilters';
+import { FieldMetadataType } from 'twenty-shared/types';
+import { ViewFilterOperand } from '~/generated-metadata/graphql';
+
+const closeDateField = {
+  id: 'close-date',
+  type: FieldMetadataType.DATE,
+  isActive: true,
+};
+
+const buildRecordFilters = ({
+  fieldMetadataId,
+  operand,
+  value,
+  fieldMetadataItems = [closeDateField],
+}: {
+  fieldMetadataId: string;
+  operand: ViewFilterOperand;
+  value: string;
+  fieldMetadataItems?: (typeof closeDateField)[];
+}) =>
+  buildDashboardChartRecordFilters({
+    filterValues: [
+      {
+        pageLayoutFilterId: 'reporting-period',
+        fieldMetadataId,
+        operand,
+        value,
+      },
+    ],
+    fieldMetadataItems,
+    timeZone: 'Asia/Kolkata',
+  });
+
+describe('buildDashboardChartRecordFilters', () => {
+  it('should filter the chart on the date field its dashboard filter is bound to', () => {
+    expect(
+      buildRecordFilters({
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_IN_FUTURE,
+        value: '',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_IN_FUTURE,
+        value: '',
+      },
+    ]);
+  });
+
+  it('should leave the chart unfiltered when its date field is deactivated', () => {
+    expect(
+      buildRecordFilters({
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_TODAY,
+        value: '',
+        fieldMetadataItems: [{ ...closeDateField, isActive: false }],
+      }),
+    ).toEqual([]);
+  });
+});

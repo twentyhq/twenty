@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CountPagerReference from '/snippets/ui/generated/components/navigation/count-pager.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `CountPager` combina botones anterior y siguiente con texto de posición formateado por quien llama. Úselo para desplazarse por una colección pequeña, como elementos de revisión o solicitudes.
 
 <StoryEmbed storyId="ui-components-countpager--display" title="Ejemplo de paginador por recuento" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ export const ReviewPager = () => {
 };
 ```
 
-## Navegación controlada
+## Navegación controlada {#controlled-navigation}
 
 Proporcione un `index` basado en cero, el `count` de la colección y `onIndexChange`. Al activar un botón disponible, se solicita el índice adyacente. La aplicación actualiza el índice y representa el contenido correspondiente.
 
@@ -45,7 +45,7 @@ Anterior se desactiva en el primer elemento y Siguiente se desactiva en el últi
 
 Cambiar las propiedades nunca llama a `onIndexChange`. Cuando los elementos desaparecen o la colección cambia, la aplicación elige el siguiente elemento activo. La carga de datos, las identidades estables de los elementos, la conservación de borradores y la ejecución del elemento mostrado siguen siendo responsabilidad de la aplicación.
 
-## Texto de posición y ubicación
+## Texto de posición y ubicación {#position-text-and-placement}
 
 `positionText` es obligatorio y permanece bajo el control de la aplicación. Formatee los números, las unidades y las traducciones antes de pasarlos al paginador. Para una colección vacía, proporcione un valor significativo, como `No items`; el componente no crea una etiqueta de estado vacío.
 
@@ -74,7 +74,7 @@ export const RequestPager = () => {
 };
 ```
 
-## Accesibilidad y composición
+## Accesibilidad y composición {#accessibility-and-composition}
 
 El elemento raíz usa un grupo de forma predeterminada. Proporcione un nombre accesible contextual con `aria-label` o `aria-labelledby`, además de `previousLabel` y `nextLabel` para los dos botones de icono. El texto de posición usa una región activa de prioridad baja para que los cambios puedan anunciarse sin mover el foco.
 

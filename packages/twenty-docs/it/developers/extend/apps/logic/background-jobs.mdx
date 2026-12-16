@@ -5,7 +5,7 @@ description: Affida il lavoro lungo o soggetto a limitazioni di frequenza ai wor
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 L'esecuzione di una logic function è limitata dal suo `timeoutSeconds` (massimo 900 secondi). Qualsiasi attività che non può essere completata in tale intervallo — una risincronizzazione completa, un fan-out per record, un'API di terze parti che applica limitazioni di frequenza — deve essere suddivisa in esecuzioni più piccole.
 
@@ -18,7 +18,7 @@ L'esecuzione di una logic function è limitata dal suo `timeoutSeconds` (massimo
   └─────────────────┘                    └──────────────┘   └────────────────────┘
 ```
 
-## Mettere in coda esecuzioni
+## Mettere in coda esecuzioni {#enqueue-runs}
 
 Importa `enqueueJobs` da `twenty-sdk/logic-function`, puntalo all'`universalIdentifier` della logic function da eseguire e passa un payload per ogni esecuzione da mettere in coda.
 
@@ -41,7 +41,7 @@ Ogni esecuzione riceve il proprio payload come argomento dell'handler, esattamen
 Il precedente helper `enqueueJob`, che mette in coda un singolo job per chiamata, è deprecato. Usa invece `enqueueJobs` con un elenco `jobs` di un solo elemento. Anche l'argomento `payloads` è deprecato: passa invece `jobs`, che accetta lo stesso payload per ogni esecuzione e ti consente di assegnare un nome a ciascuna. Anche il campo `jobIds` del risultato è deprecato: leggi invece ogni ID da `jobs`.
 </Note>
 
-## Eseguire il polling dei job
+## Eseguire il polling dei job {#poll-jobs}
 
 `enqueueJobs` restituisce una voce per ogni esecuzione accodata in `jobs`, ciascuna con il proprio `jobId`, nello stesso ordine dei job passati. `getJobs` legge a che punto sono arrivate tali esecuzioni, con una sola chiamata.
 
@@ -77,7 +77,7 @@ Un job che non è ancora stato prelevato viene normalmente indicato come `PRIORI
 
 Gli stati sono limitati all'area di lavoro da cui viene effettuata la chiamata, quindi un'area di lavoro non può mai leggere il job di un'altra area di lavoro.
 
-## Scegli il tuo ID job
+## Scegli il tuo ID job {#choose-your-own-job-id}
 
 Passa `jobs` invece di `payloads` per assegnare un nome a ogni esecuzione. L'ID che passi è quello accettato da `getJobs`, quindi un chiamante può effettuare il polling di un job senza dover memorizzare ciò che ha restituito `enqueueJobs`.
 
@@ -92,7 +92,7 @@ Un ID è composto da un massimo di 128 caratteri tra lettere, cifre, `_`, `.` o 
 
 Un `jobId` è anche una chiave di idempotenza: l'accodamento di un ID che la coda conserva ancora viene accettato, ma **non** avvia una seconda esecuzione, e `getJobs` continua a segnalare la prima. Ciò rende sicuro ritentare l'accodamento. Due avvertenze: la garanzia dura solo finché il job viene conservato, quindi lo stesso ID può avviare una nuova esecuzione dopo che l'originale è stato rimosso, e gli ID sono condivisi da tutte le app in un'area di lavoro, quindi aggiungi un prefisso ai tuoi se una collisione sarebbe rilevante.
 
-## Opzioni del job
+## Opzioni del job {#job-options}
 
 Le opzioni si applicano a ogni esecuzione nel batch.
 
@@ -121,7 +121,7 @@ export default defineLogicFunction({
 });
 ```
 
-## Scagliona le esecuzioni con un limitatore
+## Scagliona le esecuzioni con un limitatore {#pace-runs-with-a-limiter}
 
 Passa `limiter: { max, durationMs }` per distanziare le esecuzioni di una chiamata di un intervallo di `durationMs / max`, ad esempio per rimanere al di sotto di un limite di frequenza di terze parti.
 
@@ -144,7 +144,7 @@ Qui un'esecuzione diventa idonea ogni 6 secondi. Come funziona:
 * Il limitatore distanzia il momento in cui le esecuzioni diventano idonee. Non limita quante ne vengono eseguite contemporaneamente e un'esecuzione può iniziare dopo il proprio slot quando i worker sono occupati.
 * Se lo scaglionamento non è disponibile a causa di un guasto tecnico, le esecuzioni vengono messe in coda senza scaglionamento anziché essere rifiutate.
 
-## Quando un job viene pianificato
+## Quando un job viene pianificato {#when-a-job-is-scheduled}
 
 Ogni voce di `jobs` restituita da `enqueueJobs` e ogni stato restituito da `getJobs` include `scheduledAt`: il momento in cui il job è diventato idoneo per la prima volta a essere eseguito, in millisecondi epoch.
 
@@ -164,7 +164,7 @@ Viene impostato una sola volta, quando il job viene accettato, e non cambia mai 
 
 L'esecuzione in coda eredita l'utente attivo della funzione che l'ha messa in coda, quindi agisce con le stesse autorizzazioni.
 
-## Memoria della coda
+## Memoria della coda {#queue-memory}
 
 I job in coda risiedono in memoria finché non terminano, pertanto ogni spazio di lavoro e ogni applicazione può detenere solo una quota della memoria della coda che gli altri lasciano libera. Anche un singolo job è limitato a 20 MB di payload serializzato.
 
@@ -184,7 +184,7 @@ Quando viene raggiunto un limite, l'intera chiamata viene rifiutata e non viene 
 
 Mantieni piccoli i payload: passa gli ID dei record e recupera i record durante l'esecuzione anziché incorporarli. Se `availableBytes` sta per esaurirsi, accoda meno job alla volta o concatenali con `delayMs`.
 
-## Riprova un errore transitorio
+## Riprova un errore transitorio {#retry-a-transient-failure}
 
 Twenty non ritenta ogni eccezione del codice applicativo. Un normale errore generato viene trattato come un errore permanente. In caso di errore transitorio, una funzione logica in coda può richiedere fino a tre tentativi generando `RetryableLogicFunctionError`.
 
@@ -218,7 +218,7 @@ La coda ritarda i tentativi con backoff esponenziale e jitter. Il ritardo esatto
 I nuovi tentativi rieseguono l'intero gestore e possono verificarsi dopo che alcuni effetti collaterali sono riusciti. Rendi idempotente il gestore prima di richiedere nuovi tentativi.
 </Warning>
 
-## Reagisci quando un job fallisce definitivamente
+## Reagisci quando un job fallisce definitivamente {#react-when-a-job-fails-for-good}
 
 Un'esecuzione in coda può terminare senza che il codice raggiunga la propria gestione degli errori, ad esempio quando raggiunge `timeoutSeconds`. Aggiungi `onJobFailure` accanto a `handler` e Twenty lo chiama una volta quando un'esecuzione in coda della funzione fallisce e non verrà ritentata.
 
@@ -272,7 +272,7 @@ Non viene eseguito:
 L'esecuzione non riuscita potrebbe aver completato alcuni effetti collaterali prima di interrompersi. Non rieseguire alla cieca lo stesso lavoro da `onJobFailure`; registra invece l'errore o informa l'utente. Rendilo idempotente, perché la coda lo ritenta fino a tre volte in caso di errore della piattaforma. La consegna viene effettuata al meglio: se un worker termina nell'istante tra il fallimento di un job e l'accodamento di `onJobFailure`, quest'ultimo non viene eseguito.
 </Warning>
 
-## Usalo per scorrere una lunga sincronizzazione a pagine
+## Usalo per scorrere una lunga sincronizzazione a pagine {#use-it-page-through-a-long-sync}
 
 La forma classica è una funzione che mette in coda *se stessa* con il cursore successivo. Ogni esecuzione gestisce una pagina di lavoro ben all'interno del proprio timeout, e la catena si interrompe quando non resta più nulla.
 
@@ -306,7 +306,7 @@ export default defineLogicFunction({
 });
 ```
 
-## Suddivisione per record
+## Suddivisione per record {#fan-out-per-record}
 
 Quando il lavoro è naturalmente per elemento, metti in coda un job per elemento in una singola chiamata e lascia che i worker li elaborino in parallelo invece di ciclare in linea.
 
@@ -320,7 +320,7 @@ await enqueueJobs({
 });
 ```
 
-## Buone pratiche per il lavoro di lunga durata
+## Buone pratiche per il lavoro di lunga durata {#good-practice-for-long-running-work}
 
 Due regole coprono quasi ogni job lungo: **usa la ricorsione invece del ciclo** e **elabora un blocco limitato per esecuzione**.
 

@@ -52,6 +52,14 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/getting-started/scaffolding',
   DEVELOPERS_EXTEND_APPS_GETTING_STARTED_TROUBLESHOOTING:
     '/developers/extend/apps/getting-started/troubleshooting',
+  DEVELOPERS_EXTEND_APPS_GUIDES_CHECKLIST:
+    '/developers/extend/apps/guides/checklist',
+  DEVELOPERS_EXTEND_APPS_GUIDES_DESIGNING_YOUR_APP:
+    '/developers/extend/apps/guides/designing-your-app',
+  DEVELOPERS_EXTEND_APPS_GUIDES_LOGIC_AND_PERFORMANCE:
+    '/developers/extend/apps/guides/logic-and-performance',
+  DEVELOPERS_EXTEND_APPS_GUIDES_USER_INTERFACE:
+    '/developers/extend/apps/guides/user-interface',
   DEVELOPERS_EXTEND_APPS_LAYOUT_COMMAND_MENU_ITEMS:
     '/developers/extend/apps/layout/command-menu-items',
   DEVELOPERS_EXTEND_APPS_LAYOUT_FRONT_COMPONENTS:
@@ -144,12 +152,20 @@ export const DOCUMENTATION_PATHS = {
   GETTING_STARTED_KEY_FEATURES: '/getting-started/key-features',
   GETTING_STARTED_QUICKSTART: '/getting-started/quickstart',
   UI_ACCESSIBILITY: '/ui/accessibility',
+  UI_COMPONENTS_ASSISTANT_AVATAR_ASSISTANT_AVATAR:
+    '/ui/components/assistant-avatar/assistant-avatar',
+  UI_COMPONENTS_CHARTS_BAR_CHART: '/ui/components/charts/bar-chart',
+  UI_COMPONENTS_CHARTS_LINE_CHART: '/ui/components/charts/line-chart',
+  UI_COMPONENTS_CHARTS_PIE_CHART: '/ui/components/charts/pie-chart',
   UI_COMPONENTS_CODE_EDITOR_CODE_EDITOR:
     '/ui/components/code-editor/code-editor',
-  UI_COMPONENTS_DATA_DISPLAY_ASSISTANT_AVATAR:
-    '/ui/components/data-display/assistant-avatar',
+  UI_COMPONENTS_DATA_DISPLAY_AUTO_LINK_TEXT:
+    '/ui/components/data-display/auto-link-text',
   UI_COMPONENTS_DATA_DISPLAY_AVATAR_GROUP:
     '/ui/components/data-display/avatar-group',
+  UI_COMPONENTS_DATA_DISPLAY_BOOLEAN_VALUE:
+    '/ui/components/data-display/boolean-value',
+  UI_COMPONENTS_DATA_DISPLAY_CHIP_LINK: '/ui/components/data-display/chip-link',
   UI_COMPONENTS_DATA_DISPLAY_COMMAND_BLOCK:
     '/ui/components/data-display/command-block',
   UI_COMPONENTS_DATA_DISPLAY_DETAILS_ROW:
@@ -159,11 +175,13 @@ export const DOCUMENTATION_PATHS = {
     '/ui/components/data-display/metric-row',
   UI_COMPONENTS_DATA_DISPLAY_STACK_ICON:
     '/ui/components/data-display/stack-icon',
+  UI_COMPONENTS_DATA_DISPLAY_TEXT_LINK: '/ui/components/data-display/text-link',
   UI_COMPONENTS_DATA_DISPLAY_TINTED_ICON_TILE:
     '/ui/components/data-display/tinted-icon-tile',
   UI_COMPONENTS_FEEDBACK_APPROVAL_CARD: '/ui/components/feedback/approval-card',
   UI_COMPONENTS_FEEDBACK_CALLOUT: '/ui/components/feedback/callout',
   UI_COMPONENTS_FEEDBACK_INLINE_BANNER: '/ui/components/feedback/inline-banner',
+  UI_COMPONENTS_FEEDBACK_SKELETON_LINE: '/ui/components/feedback/skeleton-line',
   UI_COMPONENTS_FEEDBACK_TOAST: '/ui/components/feedback/toast',
   UI_COMPONENTS_INPUT_COUNTRY_SELECT: '/ui/components/input/country-select',
   UI_COMPONENTS_INPUT_CURRENCY_PICKER: '/ui/components/input/currency-picker',
@@ -181,6 +199,9 @@ export const DOCUMENTATION_PATHS = {
   UI_COMPONENTS_INPUT_SEARCH_INPUT: '/ui/components/input/search-input',
   UI_COMPONENTS_INPUT_SEGMENTED_CONTROL:
     '/ui/components/input/segmented-control',
+  UI_COMPONENTS_INPUT_SELECT_INPUT: '/ui/components/input/select-input',
+  UI_COMPONENTS_INPUT_TEXT_AREA: '/ui/components/input/text-area',
+  UI_COMPONENTS_INPUT_TEXT_INPUT: '/ui/components/input/text-input',
   UI_COMPONENTS_LAYOUT_ANIMATED_ICON_CROSSFADE:
     '/ui/components/layout/animated-icon-crossfade',
   UI_COMPONENTS_LAYOUT_OVERFLOWING_LIST:
@@ -213,6 +234,7 @@ export const DOCUMENTATION_PATHS = {
   UI_PRIMITIVES_INPUT_BUTTON: '/ui/primitives/input/button',
   UI_PRIMITIVES_INPUT_BUTTON_GROUP: '/ui/primitives/input/button-group',
   UI_PRIMITIVES_INPUT_CHECKBOX: '/ui/primitives/input/checkbox',
+  UI_PRIMITIVES_INPUT_CHIPS_COMBOBOX: '/ui/primitives/input/chips-combobox',
   UI_PRIMITIVES_INPUT_FIELD: '/ui/primitives/input/field',
   UI_PRIMITIVES_INPUT_INPUT: '/ui/primitives/input/input',
   UI_PRIMITIVES_INPUT_INPUT_GROUP: '/ui/primitives/input/input-group',
@@ -373,6 +395,8 @@ export const DOCUMENTATION_PATHS = {
     '/user-guide/layout/capabilities/navigation',
   USER_GUIDE_LAYOUT_CAPABILITIES_RECORD_PAGES:
     '/user-guide/layout/capabilities/record-pages',
+  USER_GUIDE_LAYOUT_HOW_TOS_RECORDS_FAQ:
+    '/user-guide/layout/how-tos/records-faq',
   USER_GUIDE_LAYOUT_OVERVIEW: '/user-guide/layout/overview',
   USER_GUIDE_LEGAL_HOW_TOS_LEGAL_FAQ: '/user-guide/legal/how-tos/legal-faq',
   USER_GUIDE_LEGAL_OVERVIEW: '/user-guide/legal/overview',

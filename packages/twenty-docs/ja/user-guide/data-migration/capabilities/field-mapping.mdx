@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## フィールドマッピングの仕組み
+## フィールドマッピングの仕組み {#how-field-mapping-works}
 
 ファイルをアップロードすると、Twenty が列を解析し、既存のフィールドに一致させようとします。
 
-### 自動マッピング
+### 自動マッピング {#automatic-mapping}
 
 Twenty は次の基準に基づいて列を照合します：
 
@@ -21,7 +21,7 @@ Twenty は次の基準に基づいて列を照合します：
 
 <Note>**クイックヒント：** インポートしたいオブジェクトから数行をエクスポートしてください。 エクスポートしたファイルには、Twenty が想定する正確な列名が含まれているため、インポート時の自動マッピングがスムーズになります。</Note>
 
-### 手動マッピングのオプション
+### 手動マッピングのオプション {#manual-mapping-options}
 
 各列に対して、次の操作ができます：
 
@@ -30,7 +30,7 @@ Twenty は次の基準に基づいて列を照合します：
 
 <Note>**フィールドはインポート前に存在している必要があります。** インポートで作成されるのはフィールドではなくレコードです。 インポート前に **Settings → Data Model** でカスタムフィールドを作成してください。</Note>
 
-## フィールドタイプの互換性
+## フィールドタイプの互換性 {#field-type-compatibility}
 
 Data Model で利用可能なすべてのフィールドタイプはインポートに対応しています。
 
@@ -38,11 +38,11 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## データ形式の要件
+## データ形式の要件 {#data-format-requirements}
 
 <Note>**一部のフィールドには特別な書式があります。** インポートの準備をする前にサンプルファイルをダウンロードし、各フィールドタイプに期待される書式を確認することをおすすめします。</Note>
 
-### 住所フィールド
+### 住所フィールド {#address-fields}
 
 住所は複数の列を持つネストされたフィールドです。 一部は空欄のままにできます。
 
@@ -53,7 +53,7 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 * **Address / Country**：国名
 * **Address / Post Code**：郵便番号／ZIP コード
 
-### 配列フィールド
+### 配列フィールド {#array-fields}
 
 次の形式を使用します：
 
@@ -61,18 +61,18 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 ["value1","value2"]
 ```
 
-### ブール型フィールド
+### ブール型フィールド {#boolean-fields}
 
 `TRUE` または `FALSE`（大文字）を使用します。`true` や `false` は使用しません
 
-### 通貨フィールド
+### 通貨フィールド {#currency-fields}
 
 通貨は 2 列からなるネストされたフィールドで、**両方を必ず入力** する必要があります：
 
 * **Amount / Amount**：数値（例：`1234.56`）
 * **Amount / Currency**：通貨コード（例：`USD`、`EUR`）
 
-### 日付フィールド
+### 日付フィールド {#date-fields}
 
 サポートされている形式：
 
@@ -81,14 +81,14 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 * `DD/MM/YYYY`
 * ISO 8601 形式
 
-### ドメインフィールド
+### ドメインフィールド {#domain-fields}
 
 * 重複作成を避けるため、`https://domain.com` の形式を使用することを推奨します。これは、メールボックスおよびカレンダーの同期で作成される Companies オブジェクトでも使用される形式です
 * `Domain Label` と `Domain URL` を入力できます。ベストプラクティスは、ラベルには `domain.com`、URL には `https://domain.com` を入力することです
 * Companies オブジェクト内でドメインは一意である必要があります
 * **インポートするファイル内でもドメインは一意である必要があります**
 
-### メールアドレスフィールド
+### メールアドレスフィールド {#email-fields}
 
 * 有効なメールアドレス形式である必要があります
 * People オブジェクト内でメールアドレスは一意である必要があります
@@ -99,7 +99,7 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### IDフィールド
+### IDフィールド {#id-fields}
 
 インポート時に `id` を指定するかどうかは任意です。 指定しない場合は、Twenty が自動生成します。
 
@@ -110,7 +110,7 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 
 <Note>`id` を指定する場合は UUID 形式（例：`c776ee49-f608-4a77-8cc8-6fe96ae1e43f`）である必要があります。</Note>
 
-### JSON フィールド
+### JSON フィールド {#json-fields}
 
 有効な JSON 形式を使用します：
 
@@ -118,7 +118,7 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 {"key":"value","key2":"value2"}
 ```
 
-### リンクフィールド
+### リンクフィールド {#links-fields}
 
 ドメインフィールドと同様に：
 
@@ -130,7 +130,7 @@ Data Model で利用可能なすべてのフィールドタイプはインポー
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### マルチセレクトフィールド
+### マルチセレクトフィールド {#multi-select-fields}
 
 表示ラベルではなく **API 名** を使用し、次の形式で指定します：
 
@@ -148,13 +148,13 @@ API 名の確認方法は[こちら](#finding-api-names-for-select-fields)をご
 レコードにすでに `VALUE2` と `VALUE3` が選択されている状態で `["VALUE1"]` をインポートすると、インポート後そのレコードは `VALUE1` のみになります。 以前の選択は結合されず、置き換えられます。
 </Warning>
 
-### 数値フィールド
+### 数値フィールド {#number-fields}
 
 * 数値のみ
 * 小数点はピリオドを使用：`1234.56`
 * 桁区切りは使用しないでください
 
-### 電話番号フィールド
+### 電話番号フィールド {#phone-fields}
 
 電話は複数の列からなるネストされたフィールドで、**必ず入力** する必要があります
 
@@ -162,15 +162,15 @@ API 名の確認方法は[こちら](#finding-api-names-for-select-fields)をご
 * **Phones / Primary Phone Country Code**：国コード（例：`US`）
 * **Phones / Primary Phone Calling Code**：ダイヤルコード（例：`+1`）
 
-### 評価フィールド
+### 評価フィールド {#rating-fields}
 
 API 名の形式（`RATING_1`、`RATING_2`、`RATING_3`、`RATING_4`、`RATING_5`）を使用します
 
-### リレーションフィールド
+### リレーションフィールド {#relation-fields}
 
 詳細は専用記事「[オブジェクト間のリレーションのインポート](/ja/user-guide/data-migration/capabilities/import-relations)」をご覧ください
 
-### 選択フィールド
+### 選択フィールド {#select-fields}
 
 表示ラベルではなく、オプションの **API 名** を使用します：
 
@@ -181,16 +181,16 @@ VALUE1
 API 名の見つけ方は[こちら](#finding-api-names-for-select-fields)を参照してください。
 <Note>新しい Select オプションは、インポートによって自動的に作成されません。 インポート前に **設定 → データモデル** で追加する必要があります。</Note>
 
-### テキストフィールド
+### テキストフィールド {#text-fields}
 
 * 特別な書式設定は不要です
 * 先頭と末尾の空白は削除されます
 
-## API 名の見つけ方
+## API 名の見つけ方 {#finding-api-names}
 
 事前定義されたオプションを持つ Select、Multi-Select、Array フィールドでは、表示ラベルではなく、必ず **API 名** を使用してください。
 
-### API 名の確認方法
+### API 名の確認方法 {#how-to-find-api-names}
 
 1. **設定 → データモデル** に移動する
 2. オブジェクトとフィールドを選択する

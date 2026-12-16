@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import JsonTreeReference from '/snippets/ui/generated/components/data-display/json-tree.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يعرض `JsonTree` إما `value` بتنسيق JSON أو مصفوفة من `entries` المُسمّاة. مرر جميع تسميات القيم الفارغة والتوسيع/الطي لكي يتحكم تطبيقك في النص.
 
 <StoryEmbed storyId="ui-jsonvisualizer-jsontree--display" title="تفاصيل السجل القابلة للتوسيع" height={320} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { JsonTree } from 'twenty-ui/components/data-display';
@@ -38,7 +38,7 @@ export const RecordDetails = () => (
 
 عند توفير `onNodeValueClick`، تكون القيم أزرارًا أصلية تُسمّى بالنص المعروض لها. ينقل Tab التركيز إلى قيمة؛ ويؤدي Enter أو Space أو النقر بالمؤشر إلى تنشيطها. من دون دالة الاستدعاء، تبقى القيم نصًا غير تفاعلي. لا ترسل أزرار القيم النماذج الحاوية.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <JsonTreeReference />
 

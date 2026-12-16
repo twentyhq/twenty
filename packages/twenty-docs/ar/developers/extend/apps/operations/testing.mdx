@@ -5,15 +5,15 @@ description: إعداد Vitest، واختبارات تكامل مقابل خاد
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم CLI المستقلة مع `--json` لبناء تطبيقك ونشره وتثبيته وإلغاء تثبيته من شيفرة الاختبار. ثبّتها على مستوى النظام باستخدام `npm install -g twenty`. بالاقتران مع [Vitest](https://vitest.dev/) وعملاء واجهة البرمجة مضبوطي الأنواع، يمكنك كتابة اختبارات تكامل تتحقّق من أن تطبيقك يعمل من البداية إلى النهاية مقابل خادم Twenty حقيقي.
 
-## استخدام حِزَم npm
+## استخدام حِزَم npm {#using-npm-packages}
 
 يمكنك تثبيت واستخدام أي حزمة npm في تطبيقك. يتم تجميع كلٍ من الدوال المنطقية والمكوّنات الأمامية باستخدام [esbuild](https://esbuild.github.io/)، والذي يُضمّن تبعياتها ضمن المخرجات — لا حاجة إلى `node_modules` وقت التشغيل.
 
-### تثبيت حزمة
+### تثبيت حزمة {#installing-a-package}
 
 ```bash filename="Terminal"
 yarn add axios
@@ -57,7 +57,7 @@ export default defineFrontComponent({
 });
 ```
 
-### كيف يعمل التجميع
+### كيف يعمل التجميع {#how-bundling-works}
 
 تستخدم خطوة البناء أداة esbuild لإنتاج ملف واحد مستقل لكل دالة منطقية ولكل مكوّن أمامي. تُضمَّن الحزم المستوردة داخل الحزمة، باستثناء تلك المدرجة أدناه.
 
@@ -69,7 +69,7 @@ export default defineFrontComponent({
 
 يمكن للمكوّنات الأمامية أيضًا مشاركة التبعيات من خلال [حزمة التبعيات المشتركة](/ar/developers/extend/apps/layout/front-components#sharing-dependencies-across-front-components). تُبنَى الحزم المدرجة في حقل `frontComponentSharedDependencies` في ملف package.json الخاص بالتطبيق مرة واحدة في ملف منفصل ويتم تحميلها منه أثناء وقت التشغيل بدلًا من تضمينها داخل كل مكوّن، لذا فإن المكوّن الذي يستورد حزمًا مشتركة فقط لا يحمل تقريبًا أي شيفرة تبعيات خاصة به.
 
-## إعداد
+## إعداد {#setup}
 
 يتضمّن التطبيق المُولَّد بالقالب بالفعل Vitest. إذا أعددته يدويًا، فثبّت التبعيات:
 
@@ -132,7 +132,7 @@ export async function teardown() {
 
 شغّل اختبارات التكامل على مساحة عمل مؤقتة: يقوم الإعداد بتثبيت التطبيق ويقوم التنظيف بإلغاء تثبيته. لتغطية تثبيت السجل، شغّل `app publish --private` متبوعًا بـ `app install` بدلًا من `app apply --create`.
 
-## كتابة اختبار تكامل
+## كتابة اختبار تكامل {#writing-an-integration-test}
 
 استخدم `twenty-client-sdk` لفحص البيانات والبيانات الوصفية بعد اكتمال إعداد CLI:
 
@@ -154,7 +154,7 @@ it('installs the app', async () => {
 
 بالنسبة إلى بيان، اقرأ `data.manifest` من `twenty app build --json`. لاختبارات الدوال المنشورة، استخدم طفرة `executeOneLogicFunction` الخاصة بعميل البيانات الوصفية مع رمز مستخدم مميز. حدّد الدالة ضمن معرّف التطبيق المثبّت قبل استدعائها.
 
-## تشغيل الاختبارات
+## تشغيل الاختبارات {#running-tests}
 
 تأكّد من تشغيل خادم Twenty المحلي لديك، ثم:
 
@@ -168,7 +168,7 @@ yarn test
 yarn test:watch
 ```
 
-## التحقق من الأنواع
+## التحقق من الأنواع {#type-checking}
 
 يمكنك أيضًا تشغيل التحقق من الأنواع على تطبيقك دون تشغيل الاختبارات:
 
@@ -178,7 +178,7 @@ twenty app typecheck
 
 يتحقق هذا من `tsconfig.json` الخاص بتطبيقك باستخدام مترجم TypeScript المثبت لديه، دون إنشاء ملفات، ويبلّغ عن أي أخطاء في الأنواع. كما تتضمن التطبيقات المُنشأة بالهيكل برنامج نصي `yarn typecheck` يشمل ملفات الاختبار (`tsconfig.spec.json`) أيضًا.
 
-## التكامل المستمر (CI) باستخدام GitHub Actions
+## التكامل المستمر (CI) باستخدام GitHub Actions {#ci-with-github-actions}
 
 تولّد أداة إنشاء الهيكل سير عمل جاهزًا للاستخدام في `.github/workflows/ci.yml`. عند كل دفع إلى الفرع `main` وكل طلب سحب، تُنشئ الأداة خادم Twenty مؤقتًا في بيئة التشغيل (عبر الإجراء `twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test`)، ثم تشغِّل الأوامر `yarn lint` و`yarn typecheck` و`yarn test:unit` و`yarn test` مع ضبط المتغيرين `TWENTY_API_URL` و`TWENTY_API_KEY` للإشارة إلى ذلك الخادم. لا تُطلَب أي أسرار، ويمكنك تثبيت إصدار الخادم عبر متغير البيئة `TWENTY_VERSION` في أعلى سير العمل.
 

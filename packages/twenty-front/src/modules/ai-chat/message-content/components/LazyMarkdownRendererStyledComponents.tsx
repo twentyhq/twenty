@@ -24,6 +24,10 @@ export const StyledMarkdownContainer = styled.div<{
     display: none;
   }
 
+  > :first-child {
+    margin-top: 0;
+  }
+
   > .markdown-paragraph:last-child::after {
     content: '';
     display: inline-block;
@@ -149,11 +153,6 @@ export const StyledMarkdownContainer = styled.div<{
     border: 1px solid ${themeCssVariables.border.color.medium};
     border-radius: ${themeCssVariables.border.radius.md};
     overflow-x: auto;
-  }
-
-  .markdown-image {
-    height: auto;
-    max-width: 100%;
   }
 `;
 

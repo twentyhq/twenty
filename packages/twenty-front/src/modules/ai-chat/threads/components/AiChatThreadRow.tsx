@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { ThinkingOrbitLoaderIcon } from 'twenty-ui/icon';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatThreadRowContent } from '@/ai-chat/threads/components/AiChatThreadRowContent';
 import { type AiChatThreadRowVariant } from '@/ai-chat/threads/types/AiChatThreadRowVariant';
@@ -180,13 +180,16 @@ export const AiChatThreadRow = ({
   onContextMenu,
 }: AiChatThreadRowProps) => {
   const { t } = useLingui();
+  const theme = useTheme();
   const isCompact = variant === 'compact';
   const time = (
     <StyledTime
       $isActionMenuOpen={isActionMenuOpen}
       $hasActions={isDefined(actions)}
     >
-      {isCompact && isStreaming && <StyledStreamingIcon />}
+      {isCompact && isStreaming && (
+        <StyledStreamingIcon size={theme.icon.size.sm} />
+      )}
       {activityTime}
     </StyledTime>
   );

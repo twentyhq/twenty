@@ -1,4 +1,4 @@
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
 
 import { getAiChatAssistantMentionSearchResults } from '@/ai-chat/composer/utils/getAiChatAssistantMentionSearchResults';
 
@@ -6,8 +6,8 @@ describe('getAiChatAssistantMentionSearchResults', () => {
   it('offers the assistant when its name is typed', () => {
     expect(
       getAiChatAssistantMentionSearchResults({
-        query: 'AD',
-        assistantDisplayName: 'Ada',
+        query: 'MAR',
+        assistantDisplayName: 'Marcel',
         objectLabelSingular: 'Assistant',
         objectLabelPlural: 'Teammates',
       }),
@@ -18,7 +18,7 @@ describe('getAiChatAssistantMentionSearchResults', () => {
     expect(
       getAiChatAssistantMentionSearchResults({
         query: 'jane',
-        assistantDisplayName: 'Ada',
+        assistantDisplayName: 'Marcel',
         objectLabelSingular: 'Assistant',
         objectLabelPlural: 'Teammates',
       }),
@@ -35,8 +35,8 @@ describe('getAiChatAssistantMentionSearchResults', () => {
       }),
     ).toEqual([
       {
-        recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-        objectNameSingular: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+        recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+        objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
         objectLabelSingular: 'Assistant',
         objectLabelPlural: 'Teammates',
         label: 'Scout Bot',

@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ImageInputReference from '/snippets/ui/generated/components/input/image-input.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `ImageInput` combina una vista previa de imagen, un selector de archivos nativo y acciones de carga, eliminación o cancelación. `onFileSelect` se activa cuando se selecciona un archivo. Su aplicación valida y carga el archivo, gestiona el progreso y la cancelación de la carga, y proporciona la URL de vista previa mediante `src`.
 
 <StoryEmbed storyId="ui-input-imageinput--display" title="Elige, previsualiza y elimina una imagen" height={140} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -52,7 +52,7 @@ export const WorkspaceImage = () => {
 
 El ejemplo mantiene la vista previa actual mientras lee un reemplazo e ignora las lecturas de selecciones eliminadas o sustituidas.
 
-## Selección y vista previa
+## Selección y vista previa {#selection-and-preview}
 
 La vista previa y el botón Cargar abren el mismo selector de archivos nativo. `onFileSelect` recibe el `File` seleccionado; no inicia una carga por sí mismo. Cancelar o devolver una selección vacía deja la imagen actual sin cambios. La entrada de archivo se borra después de la selección para que se pueda seleccionar el mismo archivo de nuevo, y el `File` de la devolución de llamada sigue siendo utilizable.
 
@@ -62,7 +62,7 @@ Los componentes Front admiten la selección nativa y contenido de `File` legible
 
 Una imagen vacía o con error muestra un marcador de posición. Cambiar `src` vuelve a intentar la vista previa, incluso después de que no se haya podido cargar una imagen anterior. La eliminación llama a `onRemove`; actualice `src` después de que la aplicación elimine la imagen. La aplicación gestiona las URL de vista previa locales y revoca las URL de objetos creadas por el trabajador cuando ya no son necesarias. El renderizador se encarga de limpiar las URL de vista previa de su host.
 
-## Props de la raíz y de la entrada de archivo
+## Props de la raíz y de la entrada de archivo {#root-and-file-input-props}
 
 `className`, `style` y `ref` se aplican al div raíz. La ref raíz predeterminada recibe un `HTMLDivElement`; use `inputRef` para la entrada de archivo oculta. Usa `render={<div ... />}` para proporcionar atributos raíz nativos o controladores de eventos. Mantenga esa raíz sin interacción, ya que el módulo ya contiene botones. `dir` se aplica tanto a la raíz como a la entrada de archivo; use `dir="rtl"` para el diseño de derecha a izquierda.
 
@@ -72,7 +72,7 @@ La validación nativa de `required` sigue viendo una entrada vacía después de 
 
 `onChange` recibe el evento de cambio nativo mientras la entrada aún contiene el archivo seleccionado. Después, la entrada se restablece antes de que se active `onFileSelect`. Las props de eventos nativos siguen el contrato de entrada de React. `onAbort` es la acción para cancelar la carga.
 
-## Estados de carga y deshabilitado
+## Estados de carga y deshabilitado {#uploading-and-disabled-states}
 
 `isUploading` marca el elemento raíz como ocupado y hace que la selección y la eliminación no estén disponibles. Los controles que estaban disponibles permanecen enfocables, de modo que el foco del teclado no se pierde cuando comienza una carga. Proporcione `onAbort` para sustituir Cargar por Cancelar durante una carga. Cancelar funciona antes de que exista la primera URL de imagen. La aplicación gestiona la cancelación y vuelve a establecer `isUploading` en `false` cuando termina la carga.
 
@@ -80,7 +80,7 @@ La validación nativa de `required` sigue viendo una entrada vacía después de 
 
 <StoryEmbed storyId="ui-input-imageinput--uploading" title="Carga de imagen con una acción de cancelación" height={140} />
 
-## Etiquetas, instrucciones y errores
+## Etiquetas, instrucciones y errores {#labels-instructions-and-errors}
 
 Proporcione cadenas localizadas para `uploadLabel`, `removeLabel` y `abortLabel`. Sus valores predeterminados son `Upload`, `Remove` y `Abort`. La etiqueta de carga también da nombre al botón de vista previa y a la entrada de archivo oculta. Los atributos accesibles nativos pueden proporcionar un nombre diferente para la entrada de archivo. `aria-describedby` también describe los botones de selección y se combina con el texto de ayuda y de error de la aplicación.
 
@@ -88,7 +88,7 @@ Proporcione cadenas localizadas para `uploadLabel`, `removeLabel` y `abortLabel`
 
 <StoryEmbed storyId="ui-input-imageinput--with-error" title="Entrada de imagen con instrucciones y un error" height={160} />
 
-## Migración
+## Migración {#migration}
 
 Reemplace `onUpload` por `onFileSelect`. Mantenga `accept` como una prop de nivel superior. La devolución de llamada sigue recibiendo un `File`; mantenga el código existente de validación y carga en su aplicación.
 

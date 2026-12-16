@@ -36,7 +36,7 @@ export default defineSkill({
 ```
 
 Key points:
-- `name` is a unique identifier string for the skill (kebab-case recommended).
+- `name` is a unique identifier for the skill: lowercase letters, digits and single hyphens (`sales-outreach`), up to 64 characters. The build and `twenty app apply` reject any other name, since MCP clients only load skills named this way.
 - `label` is the human-readable display name shown in the UI.
 - `content` contains the skill instructions — this is the text the AI agent uses.
 - `icon` (optional) sets the icon displayed in the UI.
@@ -68,6 +68,7 @@ Key points:
 - `icon` (optional) sets the icon displayed in the UI.
 - `avatarColor` (optional) sets the color of the agent's avatar: `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple` or `gray`. Leave it out to get a color picked from the agent's ID.
 - `avatarShape` (optional) sets the shape of the agent's avatar: `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem` or `hexagon`. Defaults to `circle`.
+- `avatarFace` (optional) sets the expression of the agent's avatar: `default`, `happy`, `wink`, `surprised`, `curious`, `playful` or `love`. Defaults to `default`.
 - `modelId` (optional) overrides the default AI model used by the agent.
 - `responseFormat` (optional) sets the agent's default output shape. Defaults to `{ type: 'text' }` for free-form text. Use `{ type: 'json', schema }` to force structured JSON output. A `runAgent()` call or a workflow AI step can ask for a different shape, which takes precedence.
 - `roleUniversalIdentifier` (optional) binds the agent to a role your app defines. That role must not grant more than the application role, or the build fails; see [Agent roles](/developers/extend/apps/config/roles#agent-roles).
@@ -170,8 +171,8 @@ export default defineMcpServer({
 Key points:
 - `name` is snake_case (lowercase letters, digits and underscores, starting with a letter, at most 32 characters) and unique in the workspace. It prefixes the server's tool names.
 - `url` must be an HTTP or HTTPS URL.
-- `connectionProviderUniversalIdentifier` (optional) references a [connection provider](/developers/extend/apps/logic/connections) declared by the same app. Calls send that connection's access token as a Bearer token. Omit it for a public server. A server that publishes its own OAuth settings takes an `oauth-discovery` provider whose `resourceUrl` is the server URL (Twenty 2.59.0 or later).
-- The URL cannot change in a later version while the same connection provider stays linked. Changing the URL means linking a different provider at the same time, so tokens are never sent to another host.
+- `connectionProviderUniversalIdentifier` (optional) references a [connection provider](/developers/extend/apps/logic/connections) declared by the same app. Calls send that connection's access token as a Bearer token. Omit it for a public server. A server that publishes its own OAuth settings takes an `oauth-discovery` provider whose `resourceUrl` is the server URL (Twenty 2.59.0 or later). The `url` must be the provider's `resourceUrl` or a path under it on the same origin; otherwise, syncing a version that adds the server or links it to that provider fails.
+- The URL cannot change in a later version while the same connection provider stays linked. Changing the URL means linking a different provider at the same time, so tokens are never sent to another host. To move to a URL outside an `oauth-discovery` provider's `resourceUrl`, declare a new provider with a new `universalIdentifier`; members connect again.
 - Workspaces can deactivate the server; a later app version keeps that choice.
 - Requires `"engines": { "twenty": ">=2.53.0" }`.
 
@@ -379,7 +380,7 @@ can start following it before the first run reaches it.
 
 ```ts src/logic-functions/follow-conversation.ts
 import {
-  isAgentChatTurnEndEvent,
+  isAgentTurnEndEvent,
   listConversationMessages,
   streamConversation,
 } from 'twenty-sdk/logic-function';
@@ -414,13 +415,14 @@ for await (const event of streamConversation({
   }
 
   // the reply's save, or why it stopped, such as credits-exhausted
-  if (isAgentChatTurnEndEvent(event)) {
+  if (isAgentTurnEndEvent(event)) {
     abortController.abort();
   }
 }
 ```
 
-- Events are the chat's own: `stream-chunk` carries an AI SDK
+- `streamConversation()` yields events of type `AgentStreamEvent`.
+  A `stream-chunk` event carries an AI SDK
   `UIMessageChunk` and a `seq`, and notifications such as `message-persisted`
   (a message was saved: a member's, or the reply, which carries its run's
   `turnId`), `credits-exhausted` (the reply stopped when the workspace ran

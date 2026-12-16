@@ -251,8 +251,8 @@ export class AgentTurnService {
       registeredModel,
       aiDataPolicy,
       nativeToolOptions: toolsetInput.nativeToolOptions ?? {
-        webSearch: nativeCapabilities?.webSearch === true,
-        twitterSearch: nativeCapabilities?.twitterSearch === true,
+        webSearch: nativeCapabilities?.webSearch ?? false,
+        twitterSearch: nativeCapabilities?.twitterSearch ?? false,
       },
     });
 

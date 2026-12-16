@@ -74,6 +74,11 @@ export const getWorkflowDiagramTriggerNode = ({
         type: trigger.type,
       }),
       icon: triggerIcon,
+      ...(trigger.type === 'APP_EVENT'
+        ? {
+            eventUniversalIdentifier: trigger.settings.eventUniversalIdentifier,
+          }
+        : {}),
       stepId: 'trigger',
       hasNextStepIds:
         isDefined(trigger.nextStepIds) && trigger.nextStepIds.length > 0,

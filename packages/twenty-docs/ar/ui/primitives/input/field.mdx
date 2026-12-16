@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FieldReference from '/snippets/ui/generated/input/field.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 استخدم `Field` لتجميع عنصر تحكم واحد مع تسميته القابلة للوصول ونصه المساعد. تتكامل مكونات مثل [Input](/ar/ui/primitives/input/input) مباشرةً مع الحقل.
 
 <StoryEmbed storyId="ui-input-field--display" title="مثال على Field" height={180} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Field, Input } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ export const EmailField = () => (
 
 يدير `Field.Root` اسم عنصر التحكم وحالة تعطيله وصلاحيته. يربط `Field.Label` و`Field.Description` محتواهما بعنصر التحكم. عيّن توقيت التحقق باستخدام `validationMode`؛ واستخدم `validate` للتحقق المخصص.
 
-## البنية التشريحية العربية
+## البنية التشريحية العربية {#anatomy}
 
 ضع عنصر تحكم واحدًا وأجزاءه الداعمة داخل `Field.Root`. تُظهر هذه الشجرة حقلًا مُنشأ باستخدام المكوّن `Input` المنسّق.
 
@@ -59,7 +59,7 @@ Field.Root
 
 يتكامل `Input` و`Textarea` بالفعل مع الحقل. ضعهما مباشرةً داخل `Root`؛ فهما يوفّران سلوك عنصر التحكم بنفسيهما. تحتفظ عناصر التحكم المركّبة، مثل [تحديد](/ar/ui/primitives/input/select#compose-with-a-field)، بجذرها وأجزائها الخاصة داخل الحقل.
 
-## أخطاء خارجية
+## أخطاء خارجية {#external-errors}
 
 استخدم `invalid` عندما يكون تطبيقك مسؤولًا عن حالة الخطأ. يجعل `match` الصريح رسالة الخطأ مرئية.
 
@@ -79,7 +79,7 @@ export const UsernameField = ({ error }: UsernameFieldProps) => (
 
 اجعل رسائل الخطأ قابلة للتنفيذ وقدّم تسمية مرئية حتى عندما يحتوي عنصر التحكم على نص نائب.
 
-## عناصر التحكم المجمّعة
+## عناصر التحكم المجمّعة {#grouped-controls}
 
 استخدم `Field.Item` داخل مجموعة أزرار اختيار أو مربعات اختيار لربط كل خيار بتسمية ووصف خاصين به. أبقِ تسمية المجموعة خارج العناصر. يمكن تعطيل عنصر بشكل مستقل؛ إذ يعطّل `Field.Root` المعطّل كل عنصر.
 
@@ -124,7 +124,7 @@ export const NotificationsField = () => (
 );
 ```
 
-## التكامل والأنواع الأصلية
+## التكامل والأنواع الأصلية {#native-integration-and-types}
 
 يحافظ الحقل على توقيت التحقق في Base UI، والتحقق المخصص، وقيم عناصر التحكم المُتحكَّم بها وغير المُتحكَّم بها، وتفاصيل حدث تغيير القيمة. يكشف `Validity` عن نتيجة التحقق من خلال دالة الأبناء الخاصة به. تحتفظ عناصر التحكم المتكاملة بسلوك النموذج الأصلي الخاص بها.
 
@@ -132,7 +132,7 @@ export const NotificationsField = () => (
 
 استورد `FieldRootProps` و`FieldItemProps` و`FieldLabelProps` و`FieldControlProps` و`FieldDescriptionProps` و`FieldErrorProps` و`FieldValidityProps` من `twenty-ui/primitives/input` لعقود الأجزاء الأساسية المقابلة.
 
-## الإزاحة
+## الإزاحة {#props}
 
 يُنشأ المرجع من الأنواع العامة للمكونات. تُقبل أيضًا السمات الأصلية، بما في ذلك الأسماء القابلة للوصول ومعالجات الأحداث، على الأجزاء التي تصيّر عناصر.
 

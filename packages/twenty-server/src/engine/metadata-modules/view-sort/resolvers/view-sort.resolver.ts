@@ -3,6 +3,8 @@ import { Args, Mutation, Query } from '@nestjs/graphql';
 
 import { isDefined } from 'class-validator';
 
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -59,10 +61,12 @@ export class ViewSortResolver {
   async createViewSort(
     @Args('input') createViewSortInput: CreateViewSortInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewSortDTO> {
     return this.viewSortService.createOne({
       createViewSortInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -71,10 +75,12 @@ export class ViewSortResolver {
   async updateViewSort(
     @Args('input') updateViewSortInput: UpdateViewSortInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ViewSortDTO> {
     return this.viewSortService.updateOne({
       updateViewSortInput,
       workspaceId,
+      authContext,
     });
   }
 
@@ -83,10 +89,12 @@ export class ViewSortResolver {
   async deleteViewSort(
     @Args('input') deleteViewSortInput: DeleteViewSortInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const deletedViewSort = await this.viewSortService.deleteOne({
       deleteViewSortInput,
       workspaceId,
+      authContext,
     });
 
     return isDefined(deletedViewSort);
@@ -97,10 +105,12 @@ export class ViewSortResolver {
   async destroyViewSort(
     @Args('input') destroyViewSortInput: DestroyViewSortInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<boolean> {
     const destroyedViewSort = await this.viewSortService.destroyOne({
       destroyViewSortInput,
       workspaceId,
+      authContext,
     });
 
     return isDefined(destroyedViewSort);

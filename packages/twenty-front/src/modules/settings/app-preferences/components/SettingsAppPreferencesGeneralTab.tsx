@@ -1,5 +1,9 @@
 import { SettingsAppPreferencesConnectionsTab } from '@/settings/app-preferences/components/SettingsAppPreferencesConnectionsTab';
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
+import {
+  type SettingsApplicationConfigurationLink,
+  SettingsApplicationConfigurationSection,
+} from '@/settings/applications/components/SettingsApplicationConfigurationSection';
 import { SettingsApplicationOverviewCard } from '@/settings/applications/components/SettingsApplicationOverviewCard';
 import { useApplicationOverview } from '@/settings/applications/hooks/useApplicationOverview';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -18,6 +22,7 @@ type SettingsAppPreferencesGeneralTabProps = {
   displayName: string;
   connectionProviders: ApplicationWithPreferences['connectionProviders'];
   settingsMenuItems: ApplicationWithPreferences['settingsMenuItems'];
+  configurationLinks: SettingsApplicationConfigurationLink[];
   healthCheckBanner?: ReactNode;
 };
 
@@ -26,6 +31,7 @@ export const SettingsAppPreferencesGeneralTab = ({
   displayName,
   connectionProviders,
   settingsMenuItems,
+  configurationLinks,
   healthCheckBanner,
 }: SettingsAppPreferencesGeneralTabProps) => {
   const { t } = useLingui();
@@ -69,6 +75,13 @@ export const SettingsAppPreferencesGeneralTab = ({
         />
       </Section.Root>
       {healthCheckBanner}
+      {isNonEmptyArray(configurationLinks) && (
+        <SettingsApplicationConfigurationSection
+          applicationName={displayName}
+          links={configurationLinks}
+          description={t`Set up ${displayName} for your account`}
+        />
+      )}
       {isNonEmptyArray(connectionProviders) && (
         <SettingsAppPreferencesConnectionsTab
           applicationId={application.id}

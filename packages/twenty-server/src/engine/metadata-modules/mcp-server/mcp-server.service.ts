@@ -9,6 +9,7 @@ import {
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -21,6 +22,10 @@ import { fromUpdateMcpServerInputToFlatMcpServerToUpdateOrThrow } from 'src/engi
 import { type CreateMcpServerInput } from 'src/engine/metadata-modules/mcp-server/dtos/create-mcp-server.input';
 import { type McpServerDTO } from 'src/engine/metadata-modules/mcp-server/dtos/mcp-server.dto';
 import { type UpdateMcpServerInput } from 'src/engine/metadata-modules/mcp-server/dtos/update-mcp-server.input';
+import {
+  McpServerException,
+  McpServerExceptionCode,
+} from 'src/engine/metadata-modules/mcp-server/mcp-server.exception';
 import { McpServerMigrationService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-migration.service';
 import { McpServerSignInService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-sign-in.service';
 import { McpServerToolSyncService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-sync.service';
@@ -290,6 +295,38 @@ export class McpServerService {
       ...fromFlatMcpServerToMcpServerDto(flatMcpServerToDelete),
       signInScope: signInFlatConnectionProvider?.scope ?? null,
     };
+  }
+
+  // An application token only manages its own servers, as list_mcp_servers only shows those it reaches
+  async assertCallerCanManageOrThrow({
+    id,
+    workspaceId,
+    callingApplication,
+  }: {
+    id: string;
+    workspaceId: string;
+    callingApplication: FlatApplication | undefined;
+  }): Promise<void> {
+    const { flatMcpServerMaps } =
+      await this.mcpServerMigrationService.getFlatMaps(workspaceId);
+    const flatMcpServer = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: id,
+      flatEntityMaps: flatMcpServerMaps,
+    });
+
+    if (
+      !isDefined(flatMcpServer) ||
+      !canCallerReachApplication({
+        callingApplication,
+        applicationId: flatMcpServer.applicationId,
+        operation: 'manage',
+      })
+    ) {
+      throw new McpServerException(
+        `MCP server ${id} not found`,
+        McpServerExceptionCode.MCP_SERVER_NOT_FOUND,
+      );
+    }
   }
 
   private async findByIdOrThrow({

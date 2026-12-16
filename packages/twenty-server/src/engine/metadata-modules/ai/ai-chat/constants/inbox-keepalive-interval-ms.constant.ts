@@ -1,0 +1,1 @@
+export const INBOX_KEEPALIVE_INTERVAL_MS = 2_000;

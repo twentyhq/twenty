@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 الآن يمكن الوصول إلى الكائنات فقط من خلال الإعدادات. لنمنح التطبيق حضورًا حقيقيًا في واجهة المستخدم: طرق عرض القوائم، وعناصر في الشريط الجانبي، وأمر **إنشاء مستند** بنقرة واحدة، ومكوّن واجهة أمامية في صفحة السجل من أجل **معاينة** مستند، وعلامة تبويب **محرر** نص منسق أصلية للقوالب.
 
-## وجهات النظر والملاحة
+## وجهات النظر والملاحة {#views-and-navigation}
 
 A [view](/ar/developers/extend/apps/layout/views) هي قائمة محفوظة لكائن معين.
 ويضع [عنصر قائمة التنقل](/ar/developers/extend/apps/layout/navigation-menu-items)
@@ -60,7 +60,7 @@ export default defineNavigationMenuItem({
   <img src="/images/docs/developers/extends/apps/document-generator/04-documents-view.png" alt="المستندات المعروضة مع مستند تم إنشاؤه" />
 </Frame>
 
-## مكون أمامي
+## مكون أمامي {#a-front-component}
 
 [مكون أمامي](/ar/developers/extend/apps/layout/front-components) هو مكون React
 مربع رملي داخل عشرين. يقرأ السجل المحدد، يحمّل قوالب الشخص
@@ -123,7 +123,7 @@ export default defineFrontComponent({
   الكامل.
 </Warning>
 
-## أمر لفتحه
+## أمر لفتحه {#a-command-to-open-it}
 
 [أمر قائمة](/ar/developers/extend/apps/layout/command-menu-items) مع
 \`available ityType: 'RECORD_SELECTION'' يظهر عند اختيار شخص، و
@@ -143,7 +143,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## جرب التدفق بأكمله
+## جرب التدفق بأكمله {#try-the-whole-flow}
 
 افتح **People**، حدِّد شخصًا، ثم اضغط <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>.
 يظهر "إنشاء مستند"، وسم مع التطبيق الخاص بك:
@@ -165,7 +165,7 @@ export default defineCommandMenuItem({
   <img src="/images/docs/developers/extends/apps/document-generator/05-document-record.png" alt="سجل مستند تم إنشاؤه" />
 </Frame>
 
-## معاينة مستند في صفحة السجل الخاصة به
+## معاينة مستند في صفحة السجل الخاصة به {#preview-a-document-on-its-record-page}
 
 المكون الأمامي ليس فقط لقوائم الأوامر - يمكنك تحميل واحد كعلامة تبويب \*\*على صفحة تسجيل
 \*\*. دعونا نضيف علامة تبويب *Preview* إلى سجل المستند الذي يجعل جسم
@@ -261,7 +261,7 @@ export default definePageLayout({
   <img src="/images/docs/developers/extends/apps/document-generator/09-document-viewer.png" alt="عنصر واجهة عارض المستند في علامة تبويب صفحة التسجيل" />
 </Frame>
 
-## تحرير قالب مع محرر النص الغني
+## تحرير قالب مع محرر النص الغني {#edit-a-template-with-the-rich-text-editor}
 
 القوالب لا تحتاج إلى عنصر مخصص على الإطلاق. لأن `body' هو حقل
 `RICH_TEXT' ، يقدم عشرون محرر نص ثري كامل له -

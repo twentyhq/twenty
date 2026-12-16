@@ -1,7 +1,7 @@
-import { LIST_OBJECT_METADATA_NAMES_TOOL_NAME } from 'src/engine/api/mcp/tools/list-object-metadata-names.tool';
+import { EXECUTE_TOOL_TOOL_NAME } from 'twenty-shared/ai';
+
 import { LIST_SKILLS_TOOL_NAME } from 'src/engine/api/mcp/tools/list-skills.tool';
 import { buildMcpServerInstructions } from 'src/engine/api/mcp/utils/build-mcp-server-instructions.util';
-import { EXECUTE_TOOL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/execute-tool.tool';
 import { LEARN_TOOLS_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
 import { LOAD_SKILL_TOOL_NAME } from 'src/engine/core-modules/tool-provider/tools/load-skill.tool';
 import { GET_TOOL_CATALOG_TOOL_NAME } from 'src/engine/api/mcp/tools/get-tool-catalog.tool';
@@ -53,7 +53,6 @@ describe('buildMcpServerInstructions', () => {
       EXECUTE_TOOL_TOOL_NAME,
       LEARN_TOOLS_TOOL_NAME,
       LOAD_SKILL_TOOL_NAME,
-      LIST_OBJECT_METADATA_NAMES_TOOL_NAME,
       LIST_SKILLS_TOOL_NAME,
       GET_TOOL_CATALOG_TOOL_NAME,
     ]) {

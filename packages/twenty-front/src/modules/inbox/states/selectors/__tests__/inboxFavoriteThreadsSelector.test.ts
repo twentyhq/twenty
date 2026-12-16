@@ -105,13 +105,13 @@ describe('inboxFavoriteThreadsSelector', () => {
     ]);
 
     store.set(recordStoreFamilyState.atomFamily('chat-1'), {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: 'chat-1',
       title: 'New title',
       deletedAt: null,
     });
     store.set(recordStoreFamilyState.atomFamily('chat-2'), {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: 'chat-2',
       title: 'Deleted chat',
       deletedAt: '2026-09-30T00:00:00.000Z',

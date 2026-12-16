@@ -5,7 +5,7 @@ description: Ejecuta el entorno de desarrollo completo de Twenty con la CLI.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Inicia Twenty localmente
+## Inicia Twenty localmente {#start-twenty-locally}
 
 Instala e inicia Docker y, a continuación, ejecuta:
 
@@ -37,7 +37,7 @@ Las instancias nuevas escuchan solo en loopback, en el puerto `2020`. Usa `--por
 crear una instancia para elegir otro puerto. Usa un contexto de socket local de Docker;
 los motores Docker remotos no son compatibles con estos comandos.
 
-## Actualizar o restablecer
+## Actualizar o restablecer {#upgrade-or-reset}
 
 ```bash
 twenty local upgrade 2.53.1
@@ -68,7 +68,7 @@ twenty local start
 Reiniciar solicitud de confirmación. Los scripts deben pasar `--yes`. Los mandos guardados y las credenciales
 no se eliminan.
 
-## Pruebas de integración
+## Pruebas de integración {#integration-tests}
 
 Usa la instancia de prueba independiente, con el puerto predeterminado `2021`:
 
@@ -86,7 +86,7 @@ El workflow de CI generado aprovisiona una instancia aislada mediante
 `twentyhq/twenty/.github/actions/spawn-twenty-app-dev-test@main` e instala la
 CLI independiente por separado.
 
-## Otras configuraciones locales
+## Otras configuraciones locales {#other-local-setups}
 
 Para una copia del código fuente de Twenty, el entorno de desarrollo existente también funciona:
 
@@ -100,7 +100,7 @@ Usa la URL y el puerto reales de tu servidor. Para espacios de trabajo con subdo
 nombre de host del espacio de trabajo. Para la implementación en producción, sigue la
 [guía de autoalojamiento](/es/developers/self-host/self-host).
 
-## Dependencias del proyecto
+## Dependencias del proyecto {#project-dependencies}
 
 `twenty app init` declara `twenty-sdk`, `twenty-client-sdk` y `twenty-ui` en
 `devDependencies`, pero no los instala. Con la CLI `twenty` instalada

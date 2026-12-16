@@ -12,6 +12,9 @@ export const ROW_LEVEL_PERMISSION_PREDICATE_FRAGMENT = gql`
     subFieldName
     workspaceMemberFieldMetadataId
     workspaceMemberSubFieldName
+    workspaceMemberRelationFieldMetadataId
+    workspaceMemberRelationFilterFieldMetadataId
+    workspaceMemberRelationFilterValues
     rowLevelPermissionPredicateGroupId
     positionInRowLevelPermissionPredicateGroup
     rowLevelPermissionRuleId

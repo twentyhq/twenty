@@ -1,10 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
-import { type QueueJobOptions } from 'src/engine/core-modules/message-queue/drivers/interfaces/job-options.interface';
+import {
+  type QueueJobOptions,
+  type QueueJobSettings,
+} from 'src/engine/core-modules/message-queue/drivers/interfaces/job-options.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueException } from 'src/engine/core-modules/message-queue/message-queue.exception';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -18,7 +21,8 @@ import {
   WorkflowTriggerException,
   WorkflowTriggerExceptionCode,
 } from 'src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception';
-import { buildWorkflowRunSource } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-run-source.util';
+import { buildCreatedByFromWorkflow } from 'src/engine/core-modules/actor/utils/build-created-by-from-workflow.util';
+import { type WorkflowTriggerJobToEnqueue } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger-job-to-enqueue.type';
 import { buildWorkflowTriggerRefusalError } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-trigger-refusal-error.util';
 
 @Injectable()
@@ -61,6 +65,38 @@ export class WorkflowTriggerDispatchWorkspaceService {
     }
   }
 
+  async enqueueTriggersOrFailRuns({
+    jobs,
+    jobSettings,
+  }: {
+    jobs: WorkflowTriggerJobToEnqueue[];
+    jobSettings: QueueJobSettings;
+  }): Promise<void> {
+    if (!isNonEmptyArray(jobs)) {
+      return;
+    }
+
+    try {
+      await this.messageQueueService.bulkAdd<WorkflowTriggerJobData>(
+        WorkflowTriggerJob.name,
+        jobs.map(({ jobData, jobScope }) => ({ data: jobData, ...jobScope })),
+        jobSettings,
+      );
+    } catch (error) {
+      if (!(error instanceof MessageQueueException)) {
+        throw error;
+      }
+
+      // A refused bulk admits no job, so retry one by one to start every trigger that still fits
+      for (const { jobData, jobScope } of jobs) {
+        await this.enqueueTriggerOrFailRun({
+          jobData,
+          jobOptions: { ...jobSettings, ...jobScope },
+        });
+      }
+    }
+  }
+
   private async recordRefusedDispatch({
     jobData,
     exception,
@@ -88,7 +124,7 @@ export class WorkflowTriggerDispatchWorkspaceService {
         workspaceId,
         coreWorkflowVersionId,
         payload: jobData.payload,
-        source: buildWorkflowRunSource(coreWorkflow.name),
+        source: buildCreatedByFromWorkflow({ workflow: coreWorkflow }),
         error: buildWorkflowTriggerRefusalError(exception),
       });
     } catch (recordError) {

@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Обзор
+## Обзор {#overview}
 
 Теперь ядро: [логическая функция](/ru/developers/extend/apps/logic/logic-functions)
 , загружающая шаблон и запись, заполняет плейсхолдеры, и сохраняет новый документ
@@ -17,7 +17,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
 несколько триггеров. В этой главе выводятся две из них — **ИИ инструмент** и
 **действие рабочего процесса**.
 
-## Помощник рендеринга
+## Помощник рендеринга {#the-rendering-helper}
 
 Держите чистую логику в своем собственном файле, так что легко отсоединить тест. Это преобразует запись
 в токены `{{dot.path}}` и подставляет их.
@@ -41,7 +41,7 @@ export const renderTemplate = (body: string, values: Record<string, string>) => 
 (`yarn test:unit`). См. раздел [Тестирование](/ru/developers/extend/apps/operations/testing).
 </Tip>
 
-## Обработчик
+## Обработчик {#the-handler}
 
 Обработчик использует [`CoreApiClient`](/ru/developers/extend/apps/logic/logic-functions)
 для чтения и записи данных CRM. Он загружает шаблон, загружает целевую запись, заполняет
@@ -91,7 +91,7 @@ export const generateDocumentHandler = async (
 результат — см.
 [`load-record-values.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/utils/load-record-values.ts).
 
-## Расскажите об этом как инструменте и действии рабочего процесса
+## Расскажите об этом как инструменте и действии рабочего процесса {#expose-it-as-a-tool-and-a-workflow-action}
 
 Один "defineLogicFunction" может иметь несколько триггеров. Здесь `toolTriggerSettings`
 делает его вызываемым агентами ИИ, а `workflowActionTriggerSettings` превращает его в
@@ -127,7 +127,7 @@ export default defineLogicFunction({
 Входная схема — это обычная схема JSON, описывающая `templateId` и `recordId` —
 см. [`generate-document-input.schema.ts`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/logic-functions/schemas/generate-document-input.schema.ts).
 
-## Предоставить доступ
+## Предоставить доступ {#grant-it-access}
 
 Логические функции выполняются под ролью приложения. Ему нужно читать шаблоны и записи
 и создавать документы, поэтому разрешите это в `src/roles/default-role.ts`:
@@ -147,7 +147,7 @@ export default defineApplicationRole({
 `UPLOAD_FILE` позволяет функции загрузить сгенерированный PDF в следующем разделе.
 Смотрите [Roles](/ru/developers/extend/apps/config/roles) для получения более четких разрешений.
 
-## Прикрепить настоящий PDF-файл
+## Прикрепить настоящий PDF-файл {#attach-a-real-pdf-file}
 
 Поля отображаемого текста полезны, но пользователи хотят иметь настоящий документ. Давайте сгенерируем
 **PDF** и храним его в записи в качестве загружаемого файла.

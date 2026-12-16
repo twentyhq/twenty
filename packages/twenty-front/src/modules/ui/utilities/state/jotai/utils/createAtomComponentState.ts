@@ -3,6 +3,7 @@ import { atom } from 'jotai';
 import { type ComponentInstanceStateContext } from '@/ui/utilities/state/component-state/types/ComponentInstanceStateContext';
 import { type ComponentStateKey } from '@/ui/utilities/state/component-state/types/ComponentStateKey';
 import { globalComponentInstanceContextMap } from '@/ui/utilities/state/component-state/utils/globalComponentInstanceContextMap';
+import { globalComponentStateAtomCaches } from '@/ui/utilities/state/component-state/utils/globalComponentStateAtomCaches';
 import { type ComponentState } from '@/ui/utilities/state/jotai/types/ComponentState';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -23,6 +24,8 @@ export const createAtomComponentState = <ValueType>({
     string,
     ReturnType<ComponentState<ValueType>['atomFamily']>
   >();
+
+  globalComponentStateAtomCaches.add(atomCache);
 
   const familyFunction = ({
     instanceId,

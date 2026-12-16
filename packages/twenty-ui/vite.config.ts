@@ -15,6 +15,9 @@ import { THEME_CSS_FILE_NAME_BY_SCHEME } from './design-tokens/themeCssFileNameB
 import packageJson from './package.json';
 import { isDefined } from './src/utilities/utils/isDefined';
 
+const assetFileNames = ({ names }: { names: string[] }) =>
+  names.includes('style.css') ? 'style.css' : 'assets/[name]-[hash][extname]';
+
 const isVitest = isDefined(process.env.VITEST);
 
 const entries = Object.fromEntries(
@@ -52,6 +55,7 @@ export default defineConfig(({ command }) => {
   }).filter((dep) => !BUNDLED_DEPS.includes(dep));
 
   return {
+    base: isBuildCommand ? './' : undefined,
     resolve: {
       tsconfigPaths: true,
       alias: {
@@ -143,6 +147,7 @@ export default defineConfig(({ command }) => {
       lib: {
         entry: entries,
         name: 'twenty-ui',
+        cssFileName: 'style',
       },
       rollupOptions: {
         external: (id: string) =>
@@ -150,7 +155,7 @@ export default defineConfig(({ command }) => {
           externalDeps.some((dep) => id === dep || id.startsWith(dep + '/')),
         output: [
           {
-            assetFileNames: 'style.css',
+            assetFileNames,
             globals: {
               react: 'React',
               'react-dom': 'ReactDOM',
@@ -159,7 +164,7 @@ export default defineConfig(({ command }) => {
             entryFileNames: '[name].mjs',
           },
           {
-            assetFileNames: 'style.css',
+            assetFileNames,
             format: 'cjs',
             globals: {
               react: 'React',

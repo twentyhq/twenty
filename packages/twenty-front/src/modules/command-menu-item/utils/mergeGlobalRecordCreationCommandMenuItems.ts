@@ -41,7 +41,7 @@ export const mergeGlobalRecordCreationCommandMenuItems = ({
     ...sortedCommandMenuItems.filter(
       (item) =>
         isPinnedContextualCreationCommand(item) ||
-        isDefined(item.availabilityCoreObjectName) ||
+        isDefined(item.availabilityNativePageKey) ||
         (!isCreationCommand(item) &&
           item.engineComponentKey !== EngineComponentKey.NAVIGATION),
     ),

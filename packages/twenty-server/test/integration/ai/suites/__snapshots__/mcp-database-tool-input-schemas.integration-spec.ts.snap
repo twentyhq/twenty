@@ -121,55 +121,11 @@ exports[`MCP database tool input schemas should list the input schemas of the no
 
 exports[`MCP database tool input schemas should list the input schemas of the note database tools: find_many_notes 1`] = `
 {
+  "additionalProperties": false,
   "properties": {
-    "and": {
-      "description": "AND condition - matches if ALL filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
-    "bodyV2": {
-      "properties": {
-        "markdown": {
-          "properties": {
-            "endsWith": {
-              "description": "Ends with",
-              "type": "string",
-            },
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-            "startsWith": {
-              "description": "Starts with",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
+    "filter": {
+      "$ref": "RecordFilter",
+      "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "limit": {
       "default": 10,
@@ -177,21 +133,10 @@ exports[`MCP database tool input schemas should list the input schemas of the no
       "exclusiveMinimum": 0,
       "type": "integer",
     },
-    "not": {
-      "$ref": "RecordFilter",
-      "description": "NOT condition - matches if the filter does NOT match",
-    },
     "offset": {
       "default": 0,
       "description": "Number of records to skip (default: 0)",
       "type": "integer",
-    },
-    "or": {
-      "description": "OR condition - matches if ANY of the filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
     },
     "orderBy": {
       "description": "Array of sort criteria, one field per item. Use "DescNullsLast" for descending (top/largest), "AscNullsFirst" for ascending (bottom/smallest).",
@@ -332,50 +277,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
       "minItems": 1,
       "type": "array",
     },
-    "title": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
   },
   "required": [
     "select",
@@ -436,54 +337,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
       ],
       "type": "string",
     },
-    "and": {
-      "description": "AND condition - matches if ALL filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
-    "bodyV2": {
-      "properties": {
-        "markdown": {
-          "properties": {
-            "endsWith": {
-              "description": "Ends with",
-              "type": "string",
-            },
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-            "startsWith": {
-              "description": "Starts with",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
+    "filter": {
+      "$ref": "RecordFilter",
+      "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "groupBy": {
       "description": "Fields to group by (max 2). Each entry must be an object with exactly one field key. At most one entry can use unnest. A record with several values is counted in each group, so totals can exceed the record count. Examples: {"status": true}, {"companyId": true}, {"createdAt": {"granularity": "MONTH", "timeZone": "UTC"}}. Available: bodyV2.markdown, bodyV2.tiptap, createdAt (date), createdBy.source, createdBy.workspaceMemberId, createdBy.name, title, updatedAt (date), updatedBy.source, updatedBy.workspaceMemberId, updatedBy.name.",
@@ -780,17 +636,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
       "exclusiveMinimum": 0,
       "type": "integer",
     },
-    "not": {
-      "$ref": "RecordFilter",
-      "description": "NOT condition - matches if the filter does NOT match",
-    },
-    "or": {
-      "description": "OR condition - matches if ANY of the filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
     "orderBy": {
       "default": "DESC",
       "description": "Order groups by aggregate value. DESC (default) gives "top N" behavior.",
@@ -799,50 +644,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "DESC",
       ],
       "type": "string",
-    },
-    "title": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
     },
   },
   "required": [
@@ -867,11 +668,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "markdown": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -891,11 +690,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -918,11 +715,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     "title": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -930,7 +725,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -949,11 +743,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -979,11 +771,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
         "markdown": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -1003,11 +793,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -1030,11 +818,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
     "title": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -1042,7 +828,6 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -1061,11 +846,9 @@ exports[`MCP database tool input schemas should list the input schemas of the no
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -1735,337 +1518,11 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 
 exports[`MCP database tool input schemas should list the input schemas of the pet database tools: find_many_pets 1`] = `
 {
+  "additionalProperties": false,
   "properties": {
-    "age": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "and": {
-      "description": "AND condition - matches if ALL filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
-    "averageCostOfKibblePerMonth": {
-      "properties": {
-        "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "number",
-            },
-            "gt": {
-              "description": ">",
-              "type": "number",
-            },
-            "gte": {
-              "description": ">=",
-              "type": "number",
-            },
-            "in": {
-              "description": "In array",
-              "items": {
-                "type": "number",
-              },
-              "type": "array",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "lt": {
-              "description": "<",
-              "type": "number",
-            },
-            "lte": {
-              "description": "<=",
-              "type": "number",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "number",
-            },
-          },
-          "type": "object",
-        },
-        "currencyCode": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "in": {
-              "description": "In array",
-              "items": {
-                "type": "string",
-              },
-              "type": "array",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "bio": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "birthday": {
-      "properties": {
-        "eq": {
-          "description": "Equals (ISO datetime)",
-          "format": "date-time",
-          "type": "string",
-        },
-        "gt": {
-          "description": "> ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "gte": {
-          "description": ">= ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array (ISO datetimes)",
-          "items": {
-            "format": "date-time",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "< ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "lte": {
-          "description": "<= ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals (ISO datetime)",
-          "format": "date-time",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "caretakers": {
-      "$ref": "petCareAgreement_RecordFilter",
-      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
-    },
-    "comments": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "extraData": {
-      "properties": {
-        "ilike": {
-          "description": "ILIKE on the JSON text (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE on the JSON text (% wildcard)",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "interestingFacts": {
-      "properties": {
-        "containsIlike": {
-          "description": "Contains case-insensitive substring",
-          "type": "string",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "isEmptyArray": {
-          "description": "Is empty array",
-          "type": "boolean",
-        },
-      },
-      "type": "object",
-    },
-    "isGoodWithKids": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "boolean",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-      },
-      "type": "object",
+    "filter": {
+      "$ref": "RecordFilter",
+      "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "limit": {
       "default": 10,
@@ -2073,236 +1530,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "exclusiveMinimum": 0,
       "type": "integer",
     },
-    "location": {
-      "properties": {
-        "addressCity": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-        "addressCountry": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-        "addressStreet1": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "makesOwnerThinkOf": {
-      "properties": {
-        "firstName": {
-          "properties": {
-            "endsWith": {
-              "description": "Ends with",
-              "type": "string",
-            },
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-            "startsWith": {
-              "description": "Starts with",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-        "lastName": {
-          "properties": {
-            "endsWith": {
-              "description": "Ends with",
-              "type": "string",
-            },
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-            "startsWith": {
-              "description": "Starts with",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "name": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "not": {
-      "$ref": "RecordFilter",
-      "description": "NOT condition - matches if the filter does NOT match",
-    },
     "offset": {
       "default": 0,
       "description": "Number of records to skip (default: 0)",
       "type": "integer",
-    },
-    "or": {
-      "description": "OR condition - matches if ANY of the filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
     },
     "orderBy": {
       "description": "Array of sort criteria, one field per item. Use "DescNullsLast" for descending (top/largest), "AscNullsFirst" for ascending (bottom/smallest).",
@@ -2735,112 +1966,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "type": "array",
     },
-    "pictures": {
-      "properties": {
-        "primaryLinkUrl": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "format": "uri",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "format": "uri",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "polymorphicOwnerRocket": {
-      "$ref": "rocket_RecordFilter",
-      "description": "Filter by fields of the related rocket",
-    },
-    "polymorphicOwnerRocketId": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "format": "uuid",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "format": "uuid",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "polymorphicOwnerSurveyResult": {
-      "$ref": "surveyResult_RecordFilter",
-      "description": "Filter by fields of the related surveyResult",
-    },
-    "polymorphicOwnerSurveyResultId": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "format": "uuid",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "format": "uuid",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
     "select": {
       "description": "Fields to include in the response. Required. Use '*' to return all fields, or list specific field names. Relation fields resolve to related records as {id, label} summaries: MANY_TO_ONE returns a single object (or select the '<name>Id' FK column for just the id), ONE_TO_MANY returns up to 60 related records. For more fields or more records, query the related object directly. ",
       "items": {
@@ -2848,198 +1973,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       },
       "minItems": 1,
       "type": "array",
-    },
-    "soundSwag": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "enum": [
-            "RATING_1",
-            "RATING_2",
-            "RATING_3",
-            "RATING_4",
-            "RATING_5",
-          ],
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "enum": [
-              "RATING_1",
-              "RATING_2",
-              "RATING_3",
-              "RATING_4",
-              "RATING_5",
-            ],
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "species": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "enum": [
-            "DOG",
-            "CAT",
-            "BIRD",
-            "FISH",
-            "RABBIT",
-            "HAMSTER",
-          ],
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "enum": [
-              "DOG",
-              "CAT",
-              "BIRD",
-              "FISH",
-              "RABBIT",
-              "HAMSTER",
-            ],
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "enum": [
-            "DOG",
-            "CAT",
-            "BIRD",
-            "FISH",
-            "RABBIT",
-            "HAMSTER",
-          ],
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "traits": {
-      "properties": {
-        "containsAny": {
-          "description": "Contains any of these values",
-          "items": {
-            "enum": [
-              "PLAYFUL",
-              "FRIENDLY",
-              "PROTECTIVE",
-              "SHY",
-              "BRAVE",
-              "CURIOUS",
-            ],
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "isEmptyArray": {
-          "description": "Is empty array",
-          "type": "boolean",
-        },
-      },
-      "type": "object",
-    },
-    "vetEmail": {
-      "properties": {
-        "primaryEmail": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "format": "email",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "format": "email",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "vetPhone": {
-      "properties": {
-        "primaryPhoneNumber": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
     },
   },
   "required": [
@@ -3078,50 +2011,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "additionalProperties": false,
   "properties": {
-    "age": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
     "aggregateFieldName": {
       "description": "Field to aggregate. Required for any operation other than COUNT. Available fields: age, averageCostOfKibblePerMonth, averageCostOfKibblePerMonth.amountMicros, bio, birthday, comments, createdAt, createdBy, deletedAt, extraData, id, interestingFacts, isGoodWithKids, location, makesOwnerThinkOf, name, pictures, polymorphicHelperRockets, polymorphicHelperSurveyResults, polymorphicOwnerRocket, polymorphicOwnerSurveyResult, position, searchVector, soundSwag, species, traits, updatedAt, updatedBy, vetEmail, vetPhone.",
       "type": "string",
@@ -3145,254 +2034,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       ],
       "type": "string",
     },
-    "and": {
-      "description": "AND condition - matches if ALL filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
-    "averageCostOfKibblePerMonth": {
-      "properties": {
-        "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "number",
-            },
-            "gt": {
-              "description": ">",
-              "type": "number",
-            },
-            "gte": {
-              "description": ">=",
-              "type": "number",
-            },
-            "in": {
-              "description": "In array",
-              "items": {
-                "type": "number",
-              },
-              "type": "array",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "lt": {
-              "description": "<",
-              "type": "number",
-            },
-            "lte": {
-              "description": "<=",
-              "type": "number",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "number",
-            },
-          },
-          "type": "object",
-        },
-        "currencyCode": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "in": {
-              "description": "In array",
-              "items": {
-                "type": "string",
-              },
-              "type": "array",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "bio": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "birthday": {
-      "properties": {
-        "eq": {
-          "description": "Equals (ISO datetime)",
-          "format": "date-time",
-          "type": "string",
-        },
-        "gt": {
-          "description": "> ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "gte": {
-          "description": ">= ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array (ISO datetimes)",
-          "items": {
-            "format": "date-time",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "< ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "lte": {
-          "description": "<= ISO datetime",
-          "format": "date-time",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals (ISO datetime)",
-          "format": "date-time",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "caretakers": {
-      "$ref": "petCareAgreement_RecordFilter",
-      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
-    },
-    "comments": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "extraData": {
-      "properties": {
-        "ilike": {
-          "description": "ILIKE on the JSON text (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE on the JSON text (% wildcard)",
-          "type": "string",
-        },
-      },
-      "type": "object",
+    "filter": {
+      "$ref": "RecordFilter",
+      "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "groupBy": {
       "description": "Fields to group by (max 2). Each entry must be an object with exactly one field key. At most one entry can use unnest. A record with several values is counted in each group, so totals can exceed the record count. Examples: {"status": true}, {"companyId": true}, {"createdAt": {"granularity": "MONTH", "timeZone": "UTC"}}. Available: age, averageCostOfKibblePerMonth.amountMicros, averageCostOfKibblePerMonth.currencyCode, bio, birthday (date), comments, createdAt (date), createdBy.source, createdBy.workspaceMemberId, createdBy.name, interestingFacts (multi-value, {"interestingFacts": {"unnest": true}} counts each value), isGoodWithKids, location.addressStreet1, location.addressStreet2, location.addressCity, location.addressPostcode, location.addressState, location.addressCountry, location.addressLat, location.addressLng, makesOwnerThinkOf.firstName, makesOwnerThinkOf.lastName, name, pictures.primaryLinkLabel, pictures.primaryLinkUrl, polymorphicOwnerRocketId, polymorphicOwnerSurveyResultId, soundSwag, species, traits (multi-value, {"traits": {"unnest": true}} counts each value), updatedAt (date), updatedBy.source, updatedBy.workspaceMemberId, updatedBy.name, vetEmail.primaryEmail, vetPhone.primaryPhoneNumber, vetPhone.primaryPhoneCountryCode, vetPhone.primaryPhoneCallingCode.",
@@ -4244,275 +2888,11 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "minItems": 1,
       "type": "array",
     },
-    "interestingFacts": {
-      "properties": {
-        "containsIlike": {
-          "description": "Contains case-insensitive substring",
-          "type": "string",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "isEmptyArray": {
-          "description": "Is empty array",
-          "type": "boolean",
-        },
-      },
-      "type": "object",
-    },
-    "isGoodWithKids": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "boolean",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
     "limit": {
       "default": 50,
       "description": "Maximum number of groups to return (default: 50, max: 100).",
       "exclusiveMinimum": 0,
       "type": "integer",
-    },
-    "location": {
-      "properties": {
-        "addressCity": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-        "addressCountry": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-        "addressStreet1": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "makesOwnerThinkOf": {
-      "properties": {
-        "firstName": {
-          "properties": {
-            "endsWith": {
-              "description": "Ends with",
-              "type": "string",
-            },
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-            "startsWith": {
-              "description": "Starts with",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-        "lastName": {
-          "properties": {
-            "endsWith": {
-              "description": "Ends with",
-              "type": "string",
-            },
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-            "startsWith": {
-              "description": "Starts with",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "name": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "not": {
-      "$ref": "RecordFilter",
-      "description": "NOT condition - matches if the filter does NOT match",
-    },
-    "or": {
-      "description": "OR condition - matches if ANY of the filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
     },
     "orderBy": {
       "default": "DESC",
@@ -4522,304 +2902,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "DESC",
       ],
       "type": "string",
-    },
-    "pictures": {
-      "properties": {
-        "primaryLinkUrl": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "format": "uri",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "format": "uri",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "polymorphicOwnerRocket": {
-      "$ref": "rocket_RecordFilter",
-      "description": "Filter by fields of the related rocket",
-    },
-    "polymorphicOwnerRocketId": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "format": "uuid",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "format": "uuid",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "polymorphicOwnerSurveyResult": {
-      "$ref": "surveyResult_RecordFilter",
-      "description": "Filter by fields of the related surveyResult",
-    },
-    "polymorphicOwnerSurveyResultId": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "format": "uuid",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "format": "uuid",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "soundSwag": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "enum": [
-            "RATING_1",
-            "RATING_2",
-            "RATING_3",
-            "RATING_4",
-            "RATING_5",
-          ],
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "enum": [
-              "RATING_1",
-              "RATING_2",
-              "RATING_3",
-              "RATING_4",
-              "RATING_5",
-            ],
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "species": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "enum": [
-            "DOG",
-            "CAT",
-            "BIRD",
-            "FISH",
-            "RABBIT",
-            "HAMSTER",
-          ],
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "enum": [
-              "DOG",
-              "CAT",
-              "BIRD",
-              "FISH",
-              "RABBIT",
-              "HAMSTER",
-            ],
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "enum": [
-            "DOG",
-            "CAT",
-            "BIRD",
-            "FISH",
-            "RABBIT",
-            "HAMSTER",
-          ],
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "traits": {
-      "properties": {
-        "containsAny": {
-          "description": "Contains any of these values",
-          "items": {
-            "enum": [
-              "PLAYFUL",
-              "FRIENDLY",
-              "PROTECTIVE",
-              "SHY",
-              "BRAVE",
-              "CURIOUS",
-            ],
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "isEmptyArray": {
-          "description": "Is empty array",
-          "type": "boolean",
-        },
-      },
-      "type": "object",
-    },
-    "vetEmail": {
-      "properties": {
-        "primaryEmail": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "format": "email",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "format": "email",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
-    },
-    "vetPhone": {
-      "properties": {
-        "primaryPhoneNumber": {
-          "properties": {
-            "eq": {
-              "description": "Equals",
-              "type": "string",
-            },
-            "ilike": {
-              "description": "ILIKE (% wildcard, case-insensitive)",
-              "type": "string",
-            },
-            "is": {
-              "description": "Is null or not null",
-              "enum": [
-                "NULL",
-                "NOT_NULL",
-              ],
-              "type": "string",
-            },
-            "like": {
-              "description": "LIKE (% wildcard)",
-              "type": "string",
-            },
-            "neq": {
-              "description": "Not equals",
-              "type": "string",
-            },
-          },
-          "type": "object",
-        },
-      },
-      "type": "object",
     },
   },
   "required": [
@@ -4833,21 +2915,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -4862,15 +2941,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -4886,22 +2962,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "number",
             },
             "gt": {
-              "description": ">",
               "type": "number",
             },
             "gte": {
-              "description": ">=",
               "type": "number",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "number",
               },
@@ -4916,15 +2988,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "lt": {
-              "description": "<",
               "type": "number",
             },
             "lte": {
-              "description": "<=",
               "type": "number",
             },
             "neq": {
-              "description": "Not equals",
               "type": "number",
             },
           },
@@ -4933,11 +3002,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "currencyCode": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "string",
               },
@@ -4952,7 +3019,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -4964,11 +3030,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "bio": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -4976,7 +3040,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -4995,35 +3058,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
         "gt": {
-          "description": "> ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "gte": {
-          "description": ">= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "in": {
-          "description": "In array (ISO datetimes)",
           "items": {
             "format": "date-time",
             "type": "string",
@@ -5039,17 +3097,14 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "< ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "lte": {
-          "description": "<= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "neq": {
-          "description": "Not equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
@@ -5057,17 +3112,15 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "caretakers": {
-      "$ref": "petCareAgreement_RecordFilter",
-      "description": "Filter by fields of related petCareAgreement records (matches if at least one does)",
+      "description": "Filter by fields of related petCareAgreement records (matches if at least one does): same field filters as find_many_pet_care_agreements, without its relation filters",
+      "type": "object",
     },
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5075,7 +3128,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5094,11 +3146,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -5140,7 +3190,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -5149,7 +3198,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "isGoodWithKids": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "boolean",
         },
         "is": {
@@ -5168,7 +3216,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCity": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5188,7 +3235,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5197,7 +3243,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCountry": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5217,7 +3262,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5226,7 +3270,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressStreet1": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5246,7 +3289,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5260,11 +3302,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "firstName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5284,11 +3324,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5297,11 +3335,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "lastName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5321,11 +3357,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -5337,11 +3371,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5349,7 +3381,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5368,11 +3399,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -5394,7 +3423,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryLinkUrl": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "uri",
               "type": "string",
             },
@@ -5415,7 +3443,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "uri",
               "type": "string",
             },
@@ -5426,18 +3453,16 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "polymorphicOwnerRocket": {
-      "$ref": "rocket_RecordFilter",
-      "description": "Filter by fields of the related rocket",
+      "description": "Filter by fields of the related rocket: same field filters as find_many_rockets, without its relation filters",
+      "type": "object",
     },
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -5453,7 +3478,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -5461,18 +3485,16 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
       "type": "object",
     },
     "polymorphicOwnerSurveyResult": {
-      "$ref": "surveyResult_RecordFilter",
-      "description": "Filter by fields of the related surveyResult",
+      "description": "Filter by fields of the related surveyResult: same field filters as find_many_survey_results, without its relation filters",
+      "type": "object",
     },
     "polymorphicOwnerSurveyResultId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -5488,7 +3510,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -5498,7 +3519,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "soundSwag": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "RATING_1",
             "RATING_2",
@@ -5509,7 +3529,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "RATING_1",
@@ -5536,7 +3555,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "species": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "DOG",
             "CAT",
@@ -5548,7 +3566,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "DOG",
@@ -5571,7 +3588,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "enum": [
             "DOG",
             "CAT",
@@ -5611,7 +3627,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -5622,7 +3637,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryEmail": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "email",
               "type": "string",
             },
@@ -5643,7 +3657,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "email",
               "type": "string",
             },
@@ -5658,7 +3671,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryPhoneNumber": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -5678,7 +3690,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5696,21 +3707,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
 {
   "properties": {
     "age": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -5725,15 +3733,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -5749,22 +3754,18 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "averageCostOfKibblePerMonth": {
       "properties": {
         "amountMicros": {
-          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter.",
+          "description": "Currency amount in micros (1 unit = 1,000,000 micros). Multiply the user-provided amount by 1,000,000 to build this filter. Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "number",
             },
             "gt": {
-              "description": ">",
               "type": "number",
             },
             "gte": {
-              "description": ">=",
               "type": "number",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "number",
               },
@@ -5779,15 +3780,12 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "lt": {
-              "description": "<",
               "type": "number",
             },
             "lte": {
-              "description": "<=",
               "type": "number",
             },
             "neq": {
-              "description": "Not equals",
               "type": "number",
             },
           },
@@ -5796,11 +3794,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "currencyCode": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "in": {
-              "description": "In array",
               "items": {
                 "type": "string",
               },
@@ -5815,7 +3811,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -5827,11 +3822,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "bio": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5839,7 +3832,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5858,35 +3850,30 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
       "type": "object",
     },
     "birthday": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
         "gt": {
-          "description": "> ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "gte": {
-          "description": ">= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "in": {
-          "description": "In array (ISO datetimes)",
           "items": {
             "format": "date-time",
             "type": "string",
@@ -5902,17 +3889,14 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "lt": {
-          "description": "< ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "lte": {
-          "description": "<= ISO datetime",
           "format": "date-time",
           "type": "string",
         },
         "neq": {
-          "description": "Not equals (ISO datetime)",
           "format": "date-time",
           "type": "string",
         },
@@ -5922,11 +3906,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -5934,7 +3916,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -5953,11 +3934,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -5999,7 +3978,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -6008,7 +3986,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "isGoodWithKids": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "boolean",
         },
         "is": {
@@ -6027,7 +4004,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCity": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6047,7 +4023,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -6056,7 +4031,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressCountry": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6076,7 +4050,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -6085,7 +4058,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "addressStreet1": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6105,7 +4077,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -6119,11 +4090,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "firstName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6143,11 +4112,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6156,11 +4123,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "lastName": {
           "properties": {
             "endsWith": {
-              "description": "Ends with",
               "type": "string",
             },
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6180,11 +4145,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
             "startsWith": {
-              "description": "Starts with",
               "type": "string",
             },
           },
@@ -6196,11 +4159,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -6208,7 +4169,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -6227,11 +4187,9 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -6253,7 +4211,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryLinkUrl": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "uri",
               "type": "string",
             },
@@ -6274,7 +4231,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "uri",
               "type": "string",
             },
@@ -6287,12 +4243,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "polymorphicOwnerRocketId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -6308,7 +4262,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -6318,12 +4271,10 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "polymorphicOwnerSurveyResultId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -6339,7 +4290,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -6349,7 +4299,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "soundSwag": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "RATING_1",
             "RATING_2",
@@ -6360,7 +4309,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "RATING_1",
@@ -6387,7 +4335,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
     "species": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "enum": [
             "DOG",
             "CAT",
@@ -6399,7 +4346,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "enum": [
               "DOG",
@@ -6422,7 +4368,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "enum": [
             "DOG",
             "CAT",
@@ -6462,7 +4407,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
           "type": "string",
         },
         "isEmptyArray": {
-          "description": "Is empty array",
           "type": "boolean",
         },
       },
@@ -6473,7 +4417,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryEmail": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "format": "email",
               "type": "string",
             },
@@ -6494,7 +4437,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "format": "email",
               "type": "string",
             },
@@ -6509,7 +4451,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
         "primaryPhoneNumber": {
           "properties": {
             "eq": {
-              "description": "Equals",
               "type": "string",
             },
             "ilike": {
@@ -6529,7 +4470,6 @@ exports[`MCP database tool input schemas should list the input schemas of the pe
               "type": "string",
             },
             "neq": {
-              "description": "Not equals",
               "type": "string",
             },
           },
@@ -7464,157 +5404,11 @@ exports[`MCP database tool input schemas should list the input schemas of the su
 
 exports[`MCP database tool input schemas should list the input schemas of the survey_result database tools: find_many_survey_results 1`] = `
 {
+  "additionalProperties": false,
   "properties": {
-    "and": {
-      "description": "AND condition - matches if ALL filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
-    "averageEstimatedNumberOfAtomsInTheUniverse": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "comments": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "files": {
-      "properties": {
-        "ilike": {
-          "description": "ILIKE on the JSON text (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE on the JSON text (% wildcard)",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "helpedPets": {
-      "$ref": "pet_RecordFilter",
-      "description": "Filter by fields of the related pet",
-    },
-    "helpedPetsId": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "format": "uuid",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "format": "uuid",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "type": "object",
+    "filter": {
+      "$ref": "RecordFilter",
+      "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "limit": {
       "default": 10,
@@ -7622,65 +5416,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "exclusiveMinimum": 0,
       "type": "integer",
     },
-    "name": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "not": {
-      "$ref": "RecordFilter",
-      "description": "NOT condition - matches if the filter does NOT match",
-    },
     "offset": {
       "default": 0,
       "description": "Number of records to skip (default: 0)",
       "type": "integer",
-    },
-    "or": {
-      "description": "OR condition - matches if ANY of the filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
     },
     "orderBy": {
       "description": "Array of sort criteria, one field per item. Use "DescNullsLast" for descending (top/largest), "AscNullsFirst" for ascending (bottom/smallest).",
@@ -7852,142 +5591,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "type": "array",
     },
-    "ownedPets": {
-      "$ref": "pet_RecordFilter",
-      "description": "Filter by fields of related pet records (matches if at least one does)",
-    },
-    "participants": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "percentageOfCompletion": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "score": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
     "select": {
       "description": "Fields to include in the response. Required. Use '*' to return all fields, or list specific field names. Relation fields resolve to related records as {id, label} summaries: MANY_TO_ONE returns a single object (or select the '<name>Id' FK column for just the id), ONE_TO_MANY returns up to 60 related records. For more fields or more records, query the related object directly. ",
       "items": {
@@ -7995,50 +5598,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       },
       "minItems": 1,
       "type": "array",
-    },
-    "shortNotes": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
     },
   },
   "required": [
@@ -8100,121 +5659,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       ],
       "type": "string",
     },
-    "and": {
-      "description": "AND condition - matches if ALL filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
-    },
-    "averageEstimatedNumberOfAtomsInTheUniverse": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "comments": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "files": {
-      "properties": {
-        "ilike": {
-          "description": "ILIKE on the JSON text (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE on the JSON text (% wildcard)",
-          "type": "string",
-        },
-      },
-      "type": "object",
+    "filter": {
+      "$ref": "RecordFilter",
+      "description": "Conditions keyed by field name, each holding exactly one operator: { <field>: { eq | neq | in | gt | gte | lt | lte | like | ilike | startsWith | endsWith | is: "NULL" | "NOT_NULL" } }. Composite fields take their sub-field: { name: { firstName: { ilike: "%ada%" } } }, { emails: { primaryEmail: { eq: "a@b.com" } } }, { amount: { amountMicros: { gt: 1000000 } } }. Filter a relation by its join column: { companyId: { eq: "<uuid>" } }, or by fields of the related record, one relation deep: { company: { name: { ilike: "%acme%" } } }. On a supported one-to-many relation this matches if any related record matches: { people: { jobTitle: { ilike: "%cto%" } } }. Multi-select and array fields use containsAny, containsIlike or isEmptyArray. Combine with { and: [...] }, { or: [...] }, { not: {...} }. Deleted records are excluded unless the filter includes deletedAt: { deletedAt: { is: "NOT_NULL" } } lists them. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
     },
     "groupBy": {
       "description": "Fields to group by (max 2). Each entry must be an object with exactly one field key. At most one entry can use unnest. A record with several values is counted in each group, so totals can exceed the record count. Examples: {"status": true}, {"companyId": true}, {"createdAt": {"granularity": "MONTH", "timeZone": "UTC"}}. Available: averageEstimatedNumberOfAtomsInTheUniverse, comments, createdAt (date), createdBy.source, createdBy.workspaceMemberId, createdBy.name, helpedPetsId, name, participants, percentageOfCompletion, score, shortNotes, updatedAt (date), updatedBy.source, updatedBy.workspaceMemberId, updatedBy.name.",
@@ -8552,101 +5999,11 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "minItems": 1,
       "type": "array",
     },
-    "helpedPets": {
-      "$ref": "pet_RecordFilter",
-      "description": "Filter by fields of the related pet",
-    },
-    "helpedPetsId": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "format": "uuid",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array of values",
-          "items": {
-            "format": "uuid",
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "format": "uuid",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
     "limit": {
       "default": 50,
       "description": "Maximum number of groups to return (default: 50, max: 100).",
       "exclusiveMinimum": 0,
       "type": "integer",
-    },
-    "name": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
-    },
-    "not": {
-      "$ref": "RecordFilter",
-      "description": "NOT condition - matches if the filter does NOT match",
-    },
-    "or": {
-      "description": "OR condition - matches if ANY of the filters match",
-      "items": {
-        "$ref": "RecordFilter",
-      },
-      "type": "array",
     },
     "orderBy": {
       "default": "DESC",
@@ -8656,186 +6013,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
         "DESC",
       ],
       "type": "string",
-    },
-    "ownedPets": {
-      "$ref": "pet_RecordFilter",
-      "description": "Filter by fields of related pet records (matches if at least one does)",
-    },
-    "participants": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "percentageOfCompletion": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "score": {
-      "properties": {
-        "eq": {
-          "description": "Equals",
-          "type": "number",
-        },
-        "gt": {
-          "description": ">",
-          "type": "number",
-        },
-        "gte": {
-          "description": ">=",
-          "type": "number",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "number",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "lt": {
-          "description": "<",
-          "type": "number",
-        },
-        "lte": {
-          "description": "<=",
-          "type": "number",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "number",
-        },
-      },
-      "type": "object",
-    },
-    "shortNotes": {
-      "properties": {
-        "endsWith": {
-          "description": "Ends with",
-          "type": "string",
-        },
-        "eq": {
-          "description": "Equals",
-          "type": "string",
-        },
-        "ilike": {
-          "description": "ILIKE (% wildcard, case-insensitive)",
-          "type": "string",
-        },
-        "in": {
-          "description": "In array",
-          "items": {
-            "type": "string",
-          },
-          "type": "array",
-        },
-        "is": {
-          "description": "Is null or not null",
-          "enum": [
-            "NULL",
-            "NOT_NULL",
-          ],
-          "type": "string",
-        },
-        "like": {
-          "description": "LIKE (% wildcard)",
-          "type": "string",
-        },
-        "neq": {
-          "description": "Not equals",
-          "type": "string",
-        },
-        "startsWith": {
-          "description": "Starts with",
-          "type": "string",
-        },
-      },
-      "type": "object",
     },
   },
   "required": [
@@ -8856,21 +6033,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -8885,15 +6059,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -8902,11 +6073,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -8914,7 +6083,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -8933,11 +6101,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -8965,18 +6131,16 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "object",
     },
     "helpedPets": {
-      "$ref": "pet_RecordFilter",
-      "description": "Filter by fields of the related pet",
+      "description": "Filter by fields of the related pet: same field filters as find_many_pets, without its relation filters",
+      "type": "object",
     },
     "helpedPetsId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -8992,7 +6156,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -9002,11 +6165,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9014,7 +6175,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9033,11 +6193,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9055,25 +6213,22 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "ownedPets": {
-      "$ref": "pet_RecordFilter",
-      "description": "Filter by fields of related pet records (matches if at least one does)",
+      "description": "Filter by fields of related pet records (matches if at least one does): same field filters as find_many_pets, without its relation filters",
+      "type": "object",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9088,36 +6243,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9132,36 +6281,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9176,15 +6319,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -9193,11 +6333,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "shortNotes": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9205,7 +6343,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9224,11 +6361,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9250,21 +6385,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "averageEstimatedNumberOfAtomsInTheUniverse": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9279,15 +6411,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -9296,11 +6425,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "comments": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9308,7 +6435,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9327,11 +6453,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9361,12 +6485,10 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "helpedPetsId": {
       "properties": {
         "eq": {
-          "description": "Equals",
           "format": "uuid",
           "type": "string",
         },
         "in": {
-          "description": "In array of values",
           "items": {
             "format": "uuid",
             "type": "string",
@@ -9382,7 +6504,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "format": "uuid",
           "type": "string",
         },
@@ -9392,11 +6513,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "name": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9404,7 +6523,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9423,11 +6541,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },
@@ -9445,21 +6561,18 @@ exports[`MCP database tool input schemas should list the input schemas of the su
       "type": "array",
     },
     "participants": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9474,36 +6587,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "percentageOfCompletion": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9518,36 +6625,30 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
       "type": "object",
     },
     "score": {
+      "description": "Exactly ONE operator. For a range, put each bound in its own condition: and: [{ <field>: { gte: ... } }, { <field>: { lt: ... } }].",
       "properties": {
         "eq": {
-          "description": "Equals",
           "type": "number",
         },
         "gt": {
-          "description": ">",
           "type": "number",
         },
         "gte": {
-          "description": ">=",
           "type": "number",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "number",
           },
@@ -9562,15 +6663,12 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "lt": {
-          "description": "<",
           "type": "number",
         },
         "lte": {
-          "description": "<=",
           "type": "number",
         },
         "neq": {
-          "description": "Not equals",
           "type": "number",
         },
       },
@@ -9579,11 +6677,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
     "shortNotes": {
       "properties": {
         "endsWith": {
-          "description": "Ends with",
           "type": "string",
         },
         "eq": {
-          "description": "Equals",
           "type": "string",
         },
         "ilike": {
@@ -9591,7 +6687,6 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "in": {
-          "description": "In array",
           "items": {
             "type": "string",
           },
@@ -9610,11 +6705,9 @@ exports[`MCP database tool input schemas should list the input schemas of the su
           "type": "string",
         },
         "neq": {
-          "description": "Not equals",
           "type": "string",
         },
         "startsWith": {
-          "description": "Starts with",
           "type": "string",
         },
       },

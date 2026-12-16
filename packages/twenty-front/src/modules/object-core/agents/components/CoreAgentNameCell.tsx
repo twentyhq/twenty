@@ -4,7 +4,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
+import { CoreAgentRowIcon } from '@/object-core/agents/components/CoreAgentRowIcon';
 import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 
 const StyledContainer = styled.div`
@@ -22,7 +22,10 @@ const StyledIconContainer = styled.span`
 `;
 
 type CoreAgentNameCellProps = {
-  agent: Pick<CoreAgent, 'id' | 'label' | 'avatarColor' | 'avatarShape'>;
+  agent: Pick<
+    CoreAgent,
+    'id' | 'label' | 'avatarColor' | 'avatarShape' | 'avatarFace'
+  >;
 };
 
 export const CoreAgentNameCell = ({ agent }: CoreAgentNameCellProps) => {
@@ -31,10 +34,11 @@ export const CoreAgentNameCell = ({ agent }: CoreAgentNameCellProps) => {
   return (
     <StyledContainer>
       <StyledIconContainer>
-        <CoreAgentIcon
+        <CoreAgentRowIcon
           agentId={agent.id}
           avatarColor={agent.avatarColor}
           avatarShape={agent.avatarShape}
+          avatarFace={agent.avatarFace}
           size={16}
         />
       </StyledIconContainer>

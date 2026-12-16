@@ -3,7 +3,7 @@ title: Configuração Local
 description: O guia para contribuidores (ou desenvolvedores curiosos) que desejam executar o Twenty localmente.
 ---
 
-## Pré-requisitos
+## Pré-requisitos {#prerequisites}
 
 <Tabs>
 <Tab title="Linux e macOS">
@@ -70,7 +70,7 @@ corepack enable
 
 ---
 
-## Passo 1: Clonar com Git
+## Passo 1: Clonar com Git {#step-1-git-clone}
 
 No seu terminal, execute o seguinte comando.
 
@@ -90,7 +90,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## Passo 2: Posicione-se na raiz
+## Passo 2: Posicione-se na raiz {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -98,7 +98,7 @@ cd twenty
 
 Você deve executar todos os comandos nas etapas seguintes a partir da raiz do projeto.
 
-## Passo 3: Configurar um Banco de Dados PostgreSQL
+## Passo 3: Configurar um Banco de Dados PostgreSQL {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -193,7 +193,7 @@ Agora você pode acessar o banco de dados em `localhost:5432`.
 
 Se você usou a opção do Docker acima, as credenciais padrão são usuário `postgres` e senha `postgres`. Para instalações nativas do PostgreSQL, use as credenciais e os papéis configurados na sua máquina.
 
-## Passo 4: Configurar um Banco de Dados Redis (cache)
+## Passo 4: Configurar um Banco de Dados Redis (cache) {#step-4-set-up-a-redis-database-cache}
 
 O Twenty requer um cache Redis para oferecer o melhor desempenho.
 
@@ -235,7 +235,7 @@ O Twenty requer um cache Redis para oferecer o melhor desempenho.
 
 Se você precisar de uma GUI de cliente, recomendamos o [Redis Insight](https://redis.io/insight/) (versão gratuita disponível).
 
-## Passo 5: Configurar variáveis de ambiente
+## Passo 5: Configurar variáveis de ambiente {#step-5-set-up-environment-variables}
 
 Use variáveis de ambiente ou arquivos `.env` para configurar seu projeto. Mais informações [aqui](/pt/developers/self-host/capabilities/setup).
 
@@ -250,7 +250,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **Modo Multiworkspace:** Por padrão, o Twenty é executado no modo de workspace único, em que apenas um workspace pode ser criado. Para ativar o suporte a multiworkspace (útil para testar recursos baseados em subdomínio), defina `IS_MULTIWORKSPACE_ENABLED=true` no arquivo `.env` do seu servidor. Veja [Modo Multiworkspace](/pt/developers/self-host/capabilities/setup#multi-workspace-mode) para obter detalhes.
 </Info>
 
-## Passo 6: Instalando dependências
+## Passo 6: Instalando dependências {#step-6-installing-dependencies}
 
 Para compilar o servidor Twenty e popular seu banco de dados com alguns dados, execute o seguinte comando:
 
@@ -260,7 +260,7 @@ yarn
 
 Note que `npm` ou `pnpm` não funcionarão
 
-## Passo 7: Executando o projeto
+## Passo 7: Executando o projeto {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -299,7 +299,7 @@ Alternativamente, você pode iniciar todos os serviços de uma vez:
 npx nx start
 ```
 
-## Passo 8: Use Twenty
+## Passo 8: Use Twenty {#step-8-use-twenty}
 
 **Frontend**
 
@@ -312,6 +312,6 @@ Você pode fazer login usando a conta demo padrão: `tim@apple.dev` (senha: `tim
 * A API GraphQL pode ser acessada em [http://localhost:3000/graphql](http://localhost:3000/graphql)
 * A API REST pode ser acessada em [http://localhost:3000/rest](http://localhost:3000/rest)
 
-## Resolução de Problemas
+## Resolução de Problemas {#troubleshooting}
 
 Se encontrar algum problema, verifique [Resolução de Problemas](/pt/developers/self-host/capabilities/troubleshooting) para soluções.

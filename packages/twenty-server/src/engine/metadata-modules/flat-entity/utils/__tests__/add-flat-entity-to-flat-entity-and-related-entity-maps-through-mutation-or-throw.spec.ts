@@ -88,6 +88,14 @@ describe('addFlatEntityToFlatEntityAndRelatedEntityMapsThroughMutationOrThrow', 
     ).toMatchObject(mockView);
 
     expect(
+      flatEntityAndRelatedMapsToMutate.flatViewMaps.universalIdentifierById,
+    ).toEqual({ [viewId]: viewUniversalIdentifier });
+    expect(
+      flatEntityAndRelatedMapsToMutate.flatViewMaps
+        .universalIdentifiersByApplicationId,
+    ).toEqual({ [applicationId]: [viewUniversalIdentifier] });
+
+    expect(
       findFlatEntityByUniversalIdentifier({
         universalIdentifier: objectUniversalIdentifier,
         flatEntityMaps: flatEntityAndRelatedMapsToMutate.flatObjectMetadataMaps,

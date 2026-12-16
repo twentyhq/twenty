@@ -15,17 +15,22 @@ import { normalizeToolOutputToJsonValues } from 'src/engine/core-modules/tool-pr
 import { DefinedToolRegistryService } from 'src/engine/core-modules/tool-provider/services/defined-tool-registry.service';
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { type LearnToolsAspect } from 'src/engine/core-modules/tool-provider/tools/learn-tools.tool';
+import { type PermissionDeniedTool } from 'src/engine/core-modules/tool-provider/types/permission-denied-tool.type';
 import { type ToolCatalogOptions } from 'src/engine/core-modules/tool-provider/types/tool-catalog-options.type';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutputTransformOptions } from 'src/engine/core-modules/tool-provider/types/tool-output-transform-options.type';
+import { buildUnknownToolArgumentsOutput } from 'src/engine/core-modules/tool-provider/utils/build-unknown-tool-arguments-output.util';
+import { buildToolNotAvailableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-available-output.util';
 import { buildToolNotCallableOutput } from 'src/engine/core-modules/tool-provider/utils/build-tool-not-callable-output.util';
 import { buildToolExecutionFailure } from 'src/engine/core-modules/tool-provider/utils/build-tool-execution-failure.util';
 import { findDatabaseCrudToolIndexEntry } from 'src/engine/core-modules/tool-provider/utils/find-database-crud-tool-index-entry.util';
 import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/utils/find-similar-tool-names.util';
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
+import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
 export class ToolRegistryService {
@@ -153,6 +158,16 @@ export class ToolRegistryService {
       const executeFn = async (
         args: Record<string, unknown>,
       ): Promise<ToolOutput> => {
+        const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
+          toolName: descriptor.name,
+          inputSchema: schema,
+          args,
+        });
+
+        if (isDefined(unknownArgumentsOutput)) {
+          return unknownArgumentsOutput;
+        }
+
         const result = await this.toolExecutorService.dispatch(
           descriptor,
           args,
@@ -180,10 +195,14 @@ export class ToolRegistryService {
   async getToolsByName(
     names: string[],
     context: ToolContext,
-    options?: ToolOutputTransformOptions,
+    options?: ToolOutputTransformOptions & ToolCatalogOptions,
   ): Promise<ToolSet> {
     return this.hydrateToolSet(
-      await this.getDescriptorsByName({ names, context }),
+      await this.getDescriptorsByName({
+        names,
+        context,
+        categories: options?.categories,
+      }),
       context,
       options,
     );
@@ -192,16 +211,18 @@ export class ToolRegistryService {
   async getDescriptorsByName({
     names,
     context,
+    categories,
   }: {
     names: string[];
     context: ToolContext;
-  }): Promise<ToolDescriptor[]> {
-    const catalog = await this.getCatalog(context);
-    const nameSet = new Set(names);
+  } & ToolCatalogOptions): Promise<ToolDescriptor[]> {
+    const catalog = await this.getCatalog(context, { categories });
+    const resolvedNames = names.map(resolveToolNameAlias);
+    const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     const schemas = await this.resolveSchemas({
-      toolNames: names,
+      toolNames: resolvedNames,
       context: context,
       precomputedCatalog: catalog,
     });
@@ -226,14 +247,15 @@ export class ToolRegistryService {
     }>
   > {
     const catalog = await this.getCatalog(context);
-    const nameSet = new Set(names);
+    const resolvedNames = names.map(resolveToolNameAlias);
+    const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
 
     let schemas: Map<string, object> | undefined;
 
     if (aspects.includes('schema')) {
       schemas = await this.resolveSchemas({
-        toolNames: names,
+        toolNames: resolvedNames,
         context: context,
         precomputedCatalog: catalog,
       });
@@ -258,13 +280,32 @@ export class ToolRegistryService {
     });
   }
 
+  async findPermissionDeniedTools({
+    context,
+    toolNames,
+  }: {
+    context: ToolContext;
+    toolNames: string[];
+  }): Promise<PermissionDeniedTool[]> {
+    const permissionDeniedTools =
+      await this.definedToolRegistryService.findPermissionDeniedTools({
+        context: await this.resolveExecutionContext(context),
+        toolNames,
+      });
+
+    return permissionDeniedTools.filter(
+      ({ name }) => !context.excludedToolNames?.has(name),
+    );
+  }
+
   async findCatalogEntry(
     toolName: string,
     context: ToolContext,
   ): Promise<ToolIndexEntry | undefined> {
     const catalog = await this.getCatalog(context);
+    const resolvedToolName = resolveToolNameAlias(toolName);
 
-    return catalog.find((entry) => entry.name === toolName);
+    return catalog.find((entry) => entry.name === resolvedToolName);
   }
 
   async suggestSimilarToolNames(
@@ -294,11 +335,16 @@ export class ToolRegistryService {
   }
 
   async resolveAndExecute(
-    toolName: string,
-    args: Record<string, unknown> | undefined,
+    requestedToolName: string,
+    requestedArgs: Record<string, unknown> | undefined,
     context: ToolContext,
     options?: ToolOutputTransformOptions,
   ): Promise<ToolOutput> {
+    const { toolName, toolArguments } = resolveToolCallAlias({
+      toolName: requestedToolName,
+      toolArguments: requestedArgs ?? {},
+    });
+
     return this.executeOrBuildFailure({
       toolName,
       context,
@@ -311,6 +357,19 @@ export class ToolRegistryService {
         const entry = index.find((indexEntry) => indexEntry.name === toolName);
 
         if (!isDefined(entry)) {
+          const [permissionDeniedTool] = await this.findPermissionDeniedTools({
+            context,
+            toolNames: [toolName],
+          });
+
+          if (isDefined(permissionDeniedTool)) {
+            return buildToolNotAvailableOutput({
+              toolName,
+              missingPermissionFlags:
+                permissionDeniedTool.missingPermissionFlags,
+            });
+          }
+
           const similarToolNames = findSimilarToolNames(
             toolName,
             index.map((indexEntry) => indexEntry.name),
@@ -327,7 +386,27 @@ export class ToolRegistryService {
           };
         }
 
-        return this.executeCatalogEntry({ entry, args, context, options });
+        const inputSchemas = await this.resolveSchemas({
+          toolNames: [toolName],
+          context,
+          precomputedCatalog: index,
+        });
+        const unknownArgumentsOutput = buildUnknownToolArgumentsOutput({
+          toolName,
+          inputSchema: inputSchemas.get(toolName),
+          args: toolArguments,
+        });
+
+        if (isDefined(unknownArgumentsOutput)) {
+          return unknownArgumentsOutput;
+        }
+
+        return this.executeCatalogEntry({
+          entry,
+          args: toolArguments,
+          context,
+          options,
+        });
       },
     });
   }
@@ -379,7 +458,7 @@ export class ToolRegistryService {
                 lookup.similarObjectNames.length > 0
                   ? ` Did you mean: ${lookup.similarObjectNames.join(', ')}?`
                   : ''
-              } Call list_object_metadata_names for the objects of this workspace.`,
+              } Call get_workspace_schema for the objects of this workspace.`,
             };
           default:
             return assertUnreachable(lookup);
@@ -468,18 +547,6 @@ export class ToolRegistryService {
 
       return output;
     }
-  }
-
-  async spillToolOutputIfTooLarge(
-    output: ToolOutput,
-    context: ToolContext,
-    toolName: string,
-  ): Promise<ToolOutput> {
-    return this.toolOutputSpillService.spillIfTooLarge(
-      output,
-      { workspaceId: context.workspaceId },
-      { toolName },
-    );
   }
 
   async getToolsByCategories(

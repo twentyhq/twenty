@@ -5,19 +5,19 @@ description: Crea rutas paralelas y lógica condicional en tus flujos de trabajo
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 Las ramas te permiten dividir tu flujo de trabajo en varias rutas que pueden ejecutarse simultáneamente o de forma condicional según tus datos.
 
 <img src="/images/user-guide/workflows/branches.png" style={{width:'100%'}} />
 
-## Cómo funcionan las ramas
+## Cómo funcionan las ramas {#how-branches-work}
 
 Cuando creas varias conexiones desde un único nodo, cada ruta se convierte en una rama. De forma predeterminada, **todas las ramas se ejecutan en paralelo**—no esperan unas a otras.
 
-## Crear ramas
+## Crear ramas {#creating-branches}
 
-### Añadir una nueva rama
+### Añadir una nueva rama {#add-a-new-branch}
 
 1. Haz **clic con el botón derecho en el lienzo principal** del flujo de trabajo (no en un nodo existente)
 2. Haz clic en **Añadir nodo**
@@ -29,11 +29,11 @@ Cuando creas varias conexiones desde un único nodo, cada ruta se convierte en u
 Cada rama es independiente. Añadir una rama no afecta a otras rutas existentes desde ese nodo.
 </Note>
 
-### Diseño visual
+### Diseño visual {#visual-layout}
 
 Las ramas aparecen como rutas paralelas en el editor de flujos de trabajo. Puedes arrastrar nodos para reorganizar el diseño visual sin afectar la ejecución.
 
-## Ramas If/Else
+## Ramas If/Else {#if/else-branches}
 
 Para rutas mutuamente excluyentes —en las que desea que se ejecute exactamente una rama, no varias—, agregue una acción **If/else** en lugar de dividir el lienzo manualmente.
 
@@ -45,7 +45,7 @@ Para rutas mutuamente excluyentes —en las que desea que se ejecute exactamente
 
 **Cómo funciona**: Las condiciones se evalúan en orden, de arriba abajo. El flujo de trabajo continúa por la primera rama cuya condición coincide; todas las demás ramas se omiten.
 
-## Ramas condicionales (manuales, con filtro)
+## Ramas condicionales (manuales, con filtro) {#conditional-branches-manual-with-filter}
 
 Si/de lo contrario cubre la mayoría de los casos, pero también puedes crear el mismo patrón manualmente: dado que todas las ramas creadas manualmente se ejecutan de forma predeterminada, usa nodos **Filtro** para controlar qué rutas se ejecutan realmente:
 
@@ -62,7 +62,7 @@ Si/de lo contrario cubre la mayoría de los casos, pero también puedes crear el
 
 Solo continuarán ejecutándose las ramas en las que se cumpla la condición del filtro.
 
-## Combinar ramas
+## Combinar ramas {#merging-branches}
 
 **Las ramas no se combinan automáticamente.** Cada rama se ejecuta de forma independiente hasta que termina. Tienes total flexibilidad para gestionar esto:
 
@@ -76,7 +76,7 @@ Solo continuarán ejecutándose las ramas en las que se cumpla la condición del
 Aunque puedes usar un nodo [Delay](/es/user-guide/workflows/capabilities/workflow-actions#delay) para pausar la ejecución, actualmente no se puede configurar para esperar "hasta que otra rama termine".
 </Note>
 
-## Relacionado
+## Relacionado {#related}
 
 * [Cómo usar las ramas en flujos de trabajo](/es/user-guide/workflows/capabilities/use-branches-in-workflows) - Guía paso a paso
 * [Acciones de flujo de trabajo](/es/user-guide/workflows/capabilities/workflow-actions) - Acciones disponibles, incluyendo Filter

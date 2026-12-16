@@ -5,13 +5,13 @@ description: Rozšiřte Twenty pomocí kódu – vlastních objektů, serverové
 
 Většina CRM vám poskytne konfigurační panel. Twenty vám poskytne platformu. Aplikace jsou způsob, jak vývojáři rozšiřují Twenty nad rámec toho, co nabízí uživatelské rozhraní – definují datové modely, serverovou logiku, komponenty uživatelského rozhraní a schopnosti AI jako kód a nasazují je do jednoho nebo více pracovních prostorů.
 
-## Proč aplikace existují
+## Proč aplikace existují {#why-apps-exist}
 
 Pracovní postupy pokrývají automatizaci bez kódu. Ale některé věci vyžadují kód: vlastní cenový modul, proprietární obohacovací datový řetězec, kontrolu souladu, která se spouští při každé aktualizaci záznamu, vlastní panel uživatelského rozhraní, který získává data z interního nástroje.
 
 Aplikace vám umožní budovat tyto věci jako plnohodnotná rozšíření – ne křehké skripty komunikující s API zvenčí, ale kód, který běží na platformě s plným přístupem k typovému systému, modelu oprávnění a UI.
 
-## Co může aplikace definovat
+## Co může aplikace definovat {#what-an-app-can-define}
 
 Aplikace je balíček TypeScriptu, který deklaruje **entity** pomocí `twenty-sdk`:
 
@@ -25,13 +25,13 @@ Aplikace je balíček TypeScriptu, který deklaruje **entity** pomocí `twenty-s
 
 Vše je detekováno pomocí analýzy AST v čase sestavení — bez konfiguračních souborů a bez registračního boilerplate kódu. Umístěte `export default defineObject(...)` do libovolného souboru `.ts` a SDK ho načte.
 
-## Jak běží
+## Jak běží {#how-they-run}
 
 * **Logické funkce** se spouštějí v izolovaných procesech Node.js, sandboxovaných od hostitele. K datům přistupují prostřednictvím typovaného klienta API, jehož rozsah je omezen oprávněními role aplikace.
 * **Frontendové komponenty** běží ve Web Workerech s využitím Remote DOM — jsou oddělené od hlavní stránky, ale vykreslují nativní prvky DOM (nikoli iframy).
 * **Oprávnění** jsou vynucována na úrovni API. Aplikace vidí pouze to, co jí její role dovoluje.
 
-## Zkušenost vývojáře
+## Zkušenost vývojáře {#the-developer-experience}
 
 Svou aplikaci píšete jako projekt v TypeScriptu na svém počítači. CLI sleduje vaše zdrojové soubory a živě je synchronizuje s běžícím serverem Twenty — upravte soubor a změnu uvidíte v uživatelském rozhraní během sekundy. Typovaný klient API se při změně schématu automaticky znovu vygeneruje. Až budete připraveni, `yarn twenty app:publish --private` nasadí na produkční server a `yarn twenty app:publish` uvede vaši aplikaci na npm a v tržišti Twenty.
 

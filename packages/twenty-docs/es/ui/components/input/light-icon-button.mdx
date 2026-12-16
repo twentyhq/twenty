@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import LightIconButtonReference from '/snippets/ui/generated/components/input/light-icon-button.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `LightIconButton` compone [IconButton](/es/ui/components/input/icon-button) con una superficie fantasma y un tamaño pequeño. Proporciona un nombre accesible y contenido de icono decorativo.
 
 <StoryEmbed storyId="ui-input-button-lighticonbutton--display" title="Botón de Ícono Claro" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -29,25 +29,25 @@ export const SearchAction = () => (
 
 El énfasis estándar usa texto neutro secundario; el énfasis sutil usa texto terciario. La apariencia explícita del elemento secundario tiene prioridad sobre los valores de ButtonGroup, seguida de los valores predeterminados del componente. Los colores semánticos conservan su propio tratamiento de contraste. Los controles pequeños son de 24 px con un icono de 14 px; los controles medianos son de 32 px con un icono de 16 px. Los controles compactos usan `size="xs"` y son de 20 px.
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compare el énfasis en tamaños pequeño y mediano, incluidos los estados seleccionado, de carga y deshabilitado.
 
 <StoryEmbed storyId="ui-input-button-lighticonbutton--catalog" title="Énfasis, tamaños y estados del botón con icono claro" height={410} />
 
-## Estado e interacción
+## Estado e interacción {#state-and-interaction}
 
 El botón gestiona la activación mediante teclado, el comportamiento deshabilitado y de carga, las refs, los atributos nativos y la composición de renderizado. El valor predeterminado nativo es `type="button"`. Usa `aria-pressed` para los conmutadores y `aria-expanded` para los elementos desplegables. La aplicación gestiona estos estados y puede establecer `color="accent"` para resaltar una acción seleccionada. El foco del teclado usa el anillo de foco compartido.
 
 El texto de la información sobre herramientas es opcional y no sustituye un nombre accesible de `aria-label` o `aria-labelledby`. Establece `href` para un enlace. Para el enrutamiento controlado por la aplicación, proporciona `render`, `nativeButton={false}` y `role="link"`.
 
-## Actualización de controles existentes
+## Actualización de controles existentes {#updating-existing-controls}
 
 Importa `LightIconButton` desde `twenty-ui/components`. Reemplaza `Icon={IconPlus}` por elementos secundarios `<IconPlus />`, `small`/`medium` por `sm`/`md`, `accent="tertiary"` por `emphasis="subtle"` y `testId` por `data-testid`. Reemplaza las marcas sintéticas `active` y `focus` por estado semántico y foco real del teclado.
 
 Reemplaza `LightIconButtonGroup` por [ButtonGroup](/es/ui/primitives/input/button-group) usando `attached={false}` y elementos secundarios explícitos. Establece `disabled` en las acciones no disponibles, incluidas las acciones sin un controlador de clic. Los contenedores y los activadores de información sobre herramientas pueden permanecer alrededor de cada elemento secundario.
 
-## Acciones de fila
+## Acciones de fila {#row-actions}
 
 Utiliza un [ListItem](/es/ui/primitives/navigation/list-item) pasivo con una ranura `actions` para controles independientes. Pasa un `LightIconButton` directamente o usa `ButtonGroup` para varios botones. Cada botón tiene su propio nombre accesible, controlador de clic y estado deshabilitado. Envuelve los activadores de menús desplegables directamente alrededor del botón.
 

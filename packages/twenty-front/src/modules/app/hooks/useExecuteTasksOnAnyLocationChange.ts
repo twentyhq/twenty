@@ -1,3 +1,4 @@
+import { isEditedDashboardShownAtPathname } from '@/app/utils/isEditedDashboardShownAtPathname';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { fieldsWidgetEditorModeDraftComponentState } from '@/page-layout/states/fieldsWidgetEditorModeDraftComponentState';
@@ -18,6 +19,7 @@ import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { type Path } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 export const useExecuteTasksOnAnyLocationChange = () => {
@@ -126,16 +128,23 @@ export const useExecuteTasksOnAnyLocationChange = () => {
   }, [store]);
 
   // Tasks here must be idempotent: this can run several times per location change.
-  const executeTasksOnAnyLocationChange = () => {
+  const executeTasksOnAnyLocationChange = ({
+    pathname,
+  }: Pick<Path, 'pathname'>) => {
     closeAnyOpenDropdown();
 
     const isLayoutCustomizationModeEnabled = store.get(
       isLayoutCustomizationModeEnabledState.atom,
     );
 
-    if (!isLayoutCustomizationModeEnabled) {
-      resetPageLayoutEditMode();
+    if (
+      isLayoutCustomizationModeEnabled ||
+      isEditedDashboardShownAtPathname({ pathname, store })
+    ) {
+      return;
     }
+
+    resetPageLayoutEditMode();
   };
 
   return { executeTasksOnAnyLocationChange };

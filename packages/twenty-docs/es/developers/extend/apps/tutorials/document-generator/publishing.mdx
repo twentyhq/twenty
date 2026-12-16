@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Añadir metadatos de mercado
+## Añadir metadatos de mercado {#add-marketplace-metadata}
 
 La [configuración de la aplicación](/es/developers/extend/apps/config/application) lleva los enlaces
 que se muestran en el mercado: autor, categoría, logotipo y soporte
@@ -42,7 +42,7 @@ También añade la palabra clave `twenty-app` a `package.json` para que la aplic
 { "keywords": ["twenty-app"] }
 ```
 
-## Añadir capturas de pantalla de galería
+## Añadir capturas de pantalla de galería {#add-gallery-screenshots}
 
 Un listado de mercado se vende a sí mismo con capturas de pantalla. Coloca algunos PNG en `public/gallery/` y haz referencia a ellos con `galleryImages` — se muestran como una galería en la página de listado, en el orden del array.
 
@@ -68,7 +68,7 @@ Dale a `README.md` el mismo tratamiento: es la página principal de npm y GitHub
 Abre con la proposición de valor y una captura de pantalla, muestra las características de la línea de cabecera,
 y mantén los detalles de construcción debajo del plano.
 
-## Comprobar antes de enviar
+## Comprobar antes de enviar {#check-before-you-ship}
 
 Ejecuta las mismas puertas que CI hace:
 
@@ -84,7 +84,7 @@ una buena comprobación final. Ver
 [Testing](/es/developers/extend/apps/operations/testing) y
 [Sincronizando y recuperando](/es/developers/extend/apps/operations/sync-and-recovery).
 
-## Publicar
+## Publicar {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -101,7 +101,7 @@ en el mercado de una instancia, espera la sincronización del catálogo de marke
 Detalles completos y la lista de verificación de lanzamiento:
 [Publishing](/es/developers/extend/apps/operations/publishing).
 
-## Construiste una aplicación 🎉
+## Construiste una aplicación 🎉 {#you-built-an-app-}
 
 En seis capítulos utilizaste la mayor parte de la superficie SDK:
 
@@ -114,7 +114,7 @@ En seis capítulos utilizaste la mayor parte de la superficie SDK:
 La aplicación terminada está en
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## A dónde ir siguiente
+## A dónde ir siguiente {#where-to-go-next}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/es/developers/extend/apps/data/overview" img="/images/documentation/section-overview-icons-v1/apps-data.svg">

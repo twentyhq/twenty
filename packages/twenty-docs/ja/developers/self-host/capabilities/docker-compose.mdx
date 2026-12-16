@@ -6,7 +6,7 @@ title: Docker Compose
 Docker コンテナーは、本番環境でのホスティングまたはセルフホスティング向けです。 コントリビュートする場合は、[ローカルセットアップ](/ja/developers/contribute/capabilities/local-setup)を確認してください。
 </Warning>
 
-## 概要
+## 概要 {#overview}
 
 このガイドは、Docker Composeを使用してTwentyアプリケーションをインストールおよび構成するためのステップバイステップの手順を提供します。 プロセスを簡単にし、設定を破壊する可能性のある一般的な落とし穴を防止することが目的です。 プロセスを簡単にし、設定を破壊する可能性のある一般的な落とし穴を防止することが目的です。 プロセスを簡単にし、設定を破壊する可能性のある一般的な落とし穴を防止することが目的です。 プロセスを簡単にし、設定を破壊する可能性のある一般的な落とし穴を防止することが目的です。
 
@@ -14,12 +14,12 @@ Docker コンテナーは、本番環境でのホスティングまたはセル�
 
 高度な構成については、[環境変数の設定](/ja/developers/self-host/capabilities/setup)を参照してください。 すべての環境変数は、変数に応じて、サーバーレベルまたはワーカーレベル（またはその両方）で、`docker-compose.yml`ファイルに宣言する必要があります。
 
-## システム要件
+## システム要件 {#system-requirements}
 
 * RAM: 環境に最低2GBのRAMがあることを確認してください。 メモリが不足するとプロセスがクラッシュすることがあります。 メモリが不足するとプロセスがクラッシュすることがあります。 メモリが不足するとプロセスがクラッシュすることがあります。 メモリが不足するとプロセスがクラッシュすることがあります。 メモリが不足するとプロセスがクラッシュすることがあります。 メモリが不足するとプロセスがクラッシュすることがあります。 メモリが不足するとプロセスがクラッシュすることがあります。
 * Docker & Docker Compose: 両方がインストールされ、最新であることを確認してください。
 
-## オプション 1: ワンラインスクリプト
+## オプション 1: ワンラインスクリプト {#option-1-one-line-script}
 
 単一のコマンドで最新版のTwentyをインストールします:
 
@@ -36,11 +36,11 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 * x.y.zを希望するバージョン番号に置き換えます。
 * branch-nameをインストールしたいブランチの名前に置き換えます。
 
-## オプション 2: 手動の手順
+## オプション 2: 手動の手順 {#option-2-manual-steps}
 
 マニュアルセットアップには、これらの手順に従ってください。
 
-### ステップ 1: 環境ファイルを設定
+### ステップ 1: 環境ファイルを設定 {#step-1-set-up-the-environment-file}
 
 1. **.env ファイルを作成**
 
@@ -78,7 +78,7 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
    PG_DATABASE_PASSWORD=my_strong_password
    ```
 
-### ステップ 2: Docker Compose ファイルを取得
+### ステップ 2: Docker Compose ファイルを取得 {#step-2-obtain-the-docker-compose-file}
 
 作業ディレクトリに`docker-compose.yml`ファイルをダウンロードします:
 
@@ -86,7 +86,7 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### ステップ 3: アプリケーションを起動
+### ステップ 3: アプリケーションを起動 {#step-3-launch-the-application}
 
 Dockerコンテナを開始します:
 
@@ -94,7 +94,7 @@ Dockerコンテナを開始します:
 docker compose up -d
 ```
 
-### ステップ 4: アプリケーションにアクセス
+### ステップ 4: アプリケーションにアクセス {#step-4-access-the-application}
 
 自分のコンピュータでtwentyCRMをホストしている場合は、ブラウザを開いて[http://localhost:3000](http://localhost:3000)にアクセスします。
 
@@ -104,13 +104,13 @@ docker compose up -d
 curl http://localhost:3000
 ```
 
-## 構成
+## 構成 {#configuration}
 
-### Twentyを外部アクセスに公開
+### Twentyを外部アクセスに公開 {#expose-twenty-to-external-access}
 
 デフォルトでは、Twentyはポート`3000`で`localhost`上で動作します。 外部ドメインまたはIPアドレス経由でアクセスするには、`.env`ファイルで`SERVER_URL`を構成する必要があります。 UI はブラウザー自身のオリジンから API を解決するため、コンテナに到達できる任意のホスト名から読み込まれます。ただし、`SERVER_URL` には必ずパブリック URL を設定してください。サーバーは、生成されるリンク（メール、OAuth コールバック）や、安全な Cookie のための HTTPS 検出にそれを使用します。
 
-#### `SERVER_URL`の理解
+#### `SERVER_URL`の理解 {#understanding-server_url}
 
 * **プロトコル:** 設定に応じて`http`または`https`を使用します。
   * SSLを設定していない場合は`http`を使用します。
@@ -118,7 +118,7 @@ curl http://localhost:3000
 * **ドメイン/IP:** これは、アプリケーションがアクセス可能なドメイン名またはIPアドレスです。
 * **ポート:** デフォルトのポート（`http`は`80`、`https`は`443`）以外を使用している場合、ポート番号を含めます。
 
-### SSL 要件
+### SSL 要件 {#ssl-requirements}
 
 SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために必要です。 SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために必要です。 SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために必要です。 これらの機能は、ローカル開発中に動作するかもしれませんが（ブラウザがlocalhostを異なる扱い方をするため）、Twentyを通常のドメインでホスティングする場合、適切なSSLの設定が必要です。
 
@@ -126,7 +126,7 @@ SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために
 
 最適なセキュリティと機能のために、SSL終了を備えたリバースプロキシの背後にTwentyを設定することを強くお勧めします。
 
-#### `SERVER_URL`の構成
+#### `SERVER_URL`の構成 {#configuring-server_url}
 
 1. **アクセスURLを特定する**
    * **リバースプロキシがない場合（直接アクセス）:**
@@ -181,7 +181,7 @@ SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために
    docker compose up -d
    ```
 
-#### 考慮事項
+#### 考慮事項 {#considerations}
 
 * **リバースプロキシ構成:**
 
@@ -195,7 +195,7 @@ SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために
 
   `SERVER_URL`は、ユーザーがブラウザでアプリケーションにアクセスする方法と一致する必要があります。
 
-#### 永続性
+#### 永続性 {#persistence}
 
 * **データボリューム:**
 
@@ -205,17 +205,17 @@ SSL（HTTPS）は、特定のブラウザ機能が正しく動作するために
 
   ステートレス環境（例: 一部のクラウドサービス）に展開する場合、データを永続化するために外部ストレージを設定します。
 
-## バックアップと復元
+## バックアップと復元 {#backup-and-restore}
 
 定期的なバックアップは、CRM データを損失から保護します。
 
-### データベースのバックアップを作成
+### データベースのバックアップを作成 {#create-a-database-backup}
 
 ```bash
 docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
 ```
 
-### 日次バックアップを自動化
+### 日次バックアップを自動化 {#automate-daily-backups}
 
 crontab に追加 (`crontab -e`):
 
@@ -223,7 +223,7 @@ crontab に追加 (`crontab -e`):
 0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### バックアップから復元
+### バックアップから復元 {#restore-from-backup}
 
 1. アプリケーションを停止します:
 
@@ -243,18 +243,18 @@ docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
 docker compose up -d
 ```
 
-### バックアップのベストプラクティス
+### バックアップのベストプラクティス {#backup-best-practices}
 
 * **復元を定期的にテスト** — バックアップが実際に機能することを確認
 * **バックアップをオフサイトに保管** — クラウドストレージ (S3, GCS など) を使用
 * **機密データを暗号化** — バックアップを暗号化で保護
 * **複数のコピーを保持** — 日次・週次・月次のバックアップを保持
 
-## トラブルシューティング
+## トラブルシューティング {#troubleshooting}
 
 問題が発生した場合は、[トラブルシューティング](/ja/developers/self-host/capabilities/troubleshooting)を確認して解決策を見つけてください。
 
-## マネージドホスティング
+## マネージドホスティング {#managed-hosting}
 
 <Tip>
   Twenty を自分で運用・保守したくない場合は？ [認定済みの Twenty ホスティングパートナー](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose)に依頼して、インスタンスのデプロイ、ホスティング、管理をエンドツーエンドで任せましょう。 *（または、私たちのチームにご連絡ください: [contact@twenty.com](mailto:contact@twenty.com)。）*

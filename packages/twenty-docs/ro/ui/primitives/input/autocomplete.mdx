@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AutocompleteReference from '/snippets/ui/generated/input/autocomplete.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Folosiți `Autocomplete` pentru sugestii asociate unui câmp de introducere a textului. Câmpul de introducere își păstrează cursorul și focalizarea tastaturii în timp ce tastele săgeată evidențiază sugestiile. Folosiți [Select](/ro/ui/primitives/input/select) atunci când utilizatorul trebuie să aleagă o valoare dintr-o listă fixă. [Dropdown](/ro/ui/components/navigation/dropdown) rămâne componenta de nivel superior pentru meniuri și selectoare.
 
 <StoryEmbed storyId="ui-input-autocomplete--display" title="Exemplu de completare automată" height={360} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Transmiteți `items` la `Root` și redați-le prin `List`, astfel încât filtrarea să actualizeze sugestiile vizibile. `autoHighlight="always"` evidențiază primul rezultat de fiecare dată când se deschide lista.
 
@@ -50,7 +50,7 @@ export const FruitInput = () => (
 
 `mode="list"` filtrează fără a modifica textul intrării la evidențiere. `mode="both"` furnizează, de asemenea, completare în linie. `mode="inline"` păstrează toate elementele și furnizează completare în linie; `mode="none"` păstrează toate elementele fără completare în linie. `readOnly` împiedică completarea în linie să modifice intrarea.
 
-## Anatomie
+## Anatomie {#anatomy}
 
 Păstrați părțile asociate în interiorul unui `Autocomplete.Root` montat. Compuneți separat destinația portalului, învelișul de poziționare și conținutul. `InputGroup` grupează opțional intrarea cu controalele adiacente și ancorează fereastra pop-up la acel grup.
 
@@ -108,7 +108,7 @@ Părțile redate păstrează atributele native, gestionarele, referințele, `cla
 
 `Autocomplete.useFilter()` furnizează potriviri `contains`, `startsWith` și `endsWith` adaptate la setările regionale. `Autocomplete.useFilteredItems\<TItem>()` citește colecția filtrată intern din Root. Tratați acest rezultat ca fiind doar în citire.
 
-## Elemente obiect și grupate
+## Elemente obiect și grupate {#object-and-grouped-items}
 
 Elementele pot fi șiruri sau obiecte arbitrare. Utilizați `itemToStringValue` pentru a furniza textul utilizat pentru filtrare, completare și trimiterea formularului. Obiectele cu forma `{ value, label }` își folosesc automat eticheta. Redați aceeași valoare de element furnizată prin Root; nu este necesară nicio formă de element specifică Twenty sau proprietate pentru egalitatea selecției. Autocomplete gestionează intrarea de text, nu o valoare de obiect selectat separată.
 
@@ -180,7 +180,7 @@ export const GroupedCityInput = () => (
 
 `Item.startIcon`, `Item.endIcon` și `Item.description` furnizează conținut suplimentar. Compuneți `Trigger` și `Clear` cu [Button](/ro/ui/primitives/input/button) din Twenty UI prin `render`. `Icon` poate conține o pictogramă din `twenty-ui/icon`. Păstrați `Status` și `Empty` montate în timp ce actualizați elementele lor copil, astfel încât cititoarele de ecran să poată anunța modificările.
 
-## Filtrare externă și sugestii de la server
+## Filtrare externă și sugestii de la server {#external-filtering-and-server-suggestions}
 
 Utilizați `filteredItems` când aplicația dvs. gestionează filtrarea. Aceasta trebuie să păstreze structura plată sau grupată a `items`. `filter` acceptă o funcție de potrivire personalizată; `filter={null}` dezactivează filtrarea internă pentru rezultatele deja filtrate de un server.
 
@@ -227,7 +227,7 @@ Păstrați Root montat când rezultatele sosesc asincron. Controlați `open` ind
 
 `onValueChange` și `onOpenChange` primesc detaliile evenimentului din amonte, inclusiv `reason`, `event` nativ, `trigger`, `cancel()` și `allowPropagation()`. Apelanții controlați decid ce actualizări solicitate să confirme. De exemplu, ignorați modificarea valorii `escape-key` pentru a păstra o interogare a serverului sau ignorați deschiderea `input-change` până când sosesc rezultatele. `onItemHighlighted` primește elementul original tipizat și motivul evidențierii sale. Anularea păstrează semantica Base UI instalată; nu înlocuiește politica aplicației privind starea controlată.
 
-## Compunerea intrării și formulare native
+## Compunerea intrării și formulare native {#input-composition-and-native-forms}
 
 `Input` acceptă `size="sm"` sau `size="md"` și utilizează aceleași stiluri ca [Input](/ro/ui/primitives/input/input). Compuneți-l cu o intrare existentă utilizând `render`. Controlul compus își gestionează apoi propriul aspect: `Input` nu adaugă stiluri Input și ignoră `size`, dar transmite în continuare `className`, atributele native, gestionarii de evenimente, ref și atributele de stare. Transmite-le elementului de input propriu-zis. Redă `Input` din Twenty UI pentru a păstra aspectul standard.
 
@@ -239,7 +239,7 @@ Input păstrează gestionarea IME nativă a Base UI, inclusiv evenimentele de co
 
 Versiunea Base UI instalată păstrează o interogare necontrolată la resetarea formularului nativ. Pentru o interogare controlată, gestionați `onReset` al formularului și restaurați valoarea inițială a aplicației.
 
-## Poziționare, destinația portalului și închidere
+## Poziționare, destinația portalului și închidere {#placement-portal-destination-and-dismissal}
 
 `Positioner` are implicit `side="bottom"`, `align="start"` și `sideOffset={8}`. Păstrează contractul de ancorare și poziționare Base UI instalat, inclusiv ancore de element/referință/funcție/virtuale, decalaje funcționale, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `arrowPadding`, `sticky` și `disableAnchorTracking`. Configurați-le pe Positioner. DirectionProvider controlează poziționarea logică și direcția DOM.
 
@@ -253,13 +253,13 @@ Tastele săgeată modifică elementul evidențiat în timp ce intrarea păstreaz
 
 `Root.inline` cu `open` redă sugestiile fără ansamblul ferestrei pop-up. Elementele în linie își păstrează callbackurile de selecție `onClick`, dar componenta din amonte instalată completează automat intrarea numai când Popup-ul său este prezent. Gestionați `Item.onClick` când selecția în linie trebuie să actualizeze textul dvs. controlat. `Root.grid` și `Row` acceptă navigarea în grilă. Aceste moduri păstrează API-urile de colecție și randare din amonte.
 
-## Migrare
+## Migrare {#migration}
 
 Încadrați Popup cu `Autocomplete.Positioner` și `Autocomplete.Portal`. Positioner necesită contextul Portal; sugestiile în linie omit întregul ansamblu al ferestrei pop-up. Mutați proprietățile de poziționare, ancoră și coliziune din Popup în Positioner. Mutați configurația `container` și de montare în Portal. Păstrați lățimea, stilurile conținutului, proprietățile native, gestionarele și referințele pe Popup. Utilizați un element copil `Arrow` explicit pentru o săgeată.
 
 În componentele front, păstrați politica existentă a portalului cu scop delimitat. Acest API nu extinde destinațiile portalului rendererului sau capacitățile de geometrie, derulare și închidere; aceste capacități ale rendererului au responsabilitate separată. Adaptoarele de selectoare pentru producție își păstrează fluxurile de activare deliberate.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Referința este generată din tipurile componentei publice. Atributele native, numele accesibile și gestionarele de evenimente sunt acceptate și pe părțile redate.
 

@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import IconButtonReference from '/snippets/ui/generated/components/input/icon-button.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `IconButton` compone [Button](/es/ui/primitives/input/button) con una superficie cuadrada o redonda. Pase el icono como elemento secundario y proporcione un nombre accesible con `aria-label` o `aria-labelledby`. El contenido del icono es decorativo y está oculto para la tecnología de asistencia.
 
 <StoryEmbed storyId="ui-components-iconbutton--display" title="Botón de icono con un nombre accesible" height={110} />
 
-## Uso
+## Uso {#usage}
 
 ```tsx
 import { IconButton } from 'twenty-ui/components/input';
@@ -30,13 +30,13 @@ export const SearchButton = () => (
 
 Los tamaños son `xs` (20px), `sm` (24px) y `md` (32px). Los valores predeterminados son `md`, `outline` y `neutral`. Las variantes y los colores coinciden con Button. Usa `shape="round"` para un botón circular; la forma predeterminada es `square`.
 
-## Opciones visuales
+## Opciones visuales {#visual-options}
 
 Compare una opción visual a la vez. Use los ejemplos de tooltip con nombre, elevado y agrupado para la composición.
 
 <StoryEmbed storyId="ui-components-iconbutton--catalog" title="Variantes, colores, tamaños, formas, elevación y estados de botones de icono" height={810} />
 
-## Nombres accesibles
+## Nombres accesibles {#accessible-names}
 
 Use `aria-label` para un nombre proporcionado directamente en el control. Cuando el texto visible ya nombra la acción, use `aria-labelledby` para hacer referencia a él en su lugar. Se requiere al menos una prop de nombre.
 
@@ -59,7 +59,7 @@ export const LabelledSearchButton = () => (
 
 <StoryEmbed title="Botón de icono nombrado por texto visible" storyId="ui-components-iconbutton--labelled-by" height={140} />
 
-## Información sobre herramientas
+## Información sobre herramientas {#tooltip}
 
 Añade `tooltip` para mostrar texto al pasar el cursor y al enfocar con el teclado. Mantenga `aria-label` o `aria-labelledby` como el nombre accesible de la acción. Los botones deshabilitados y en carga conservan la información sobre herramientas al pasar el cursor.
 
@@ -78,11 +78,11 @@ export const SearchRecordsButton = () => (
 
 La información sobre herramientas se muestra de forma predeterminada abajo, con un retraso de 1000ms y un desplazamiento de 5px. Usa `tooltipPlace`, `tooltipDelay` y `tooltipOffset` para ajustarla. Al omitir `tooltip`, el botón se muestra directamente.
 
-## Propiedad del estado
+## Propiedad del estado {#state-ownership}
 
 Tu aplicación proporciona `loading` y `disabled`. Ambos impiden la activación. El estado de carga conserva las dimensiones cuadradas y la etiqueta accesible. El botón no realiza seguimiento de un valor seleccionado ni establece la carga automáticamente después de un clic. El enfoque nativo con el teclado sigue al navegador; usa `aria-pressed` cuando tu aplicación controle un estado de alternancia.
 
-## Acciones elevadas
+## Acciones elevadas {#elevated-actions}
 
 Usa `elevated` para añadir una sombra y desenfoque de fondo. El botón de contorno neutro predeterminado también obtiene una superficie con borde y colores de icono e interacción a juego. Otras variantes y colores semánticos conservan su paleta actual.
 
@@ -109,7 +109,7 @@ Sustituye los controles `FloatingIconButton` existentes por `IconButton elevated
 
 Se elimina `FloatingIconButtonGroup`. Combina ButtonGroup con IconButton para acciones agrupadas y conserva cualquier superficie flotante compartida en tu diseño.
 
-## Acciones agrupadas
+## Acciones agrupadas {#grouped-actions}
 
 ```tsx
 import { ButtonGroup } from 'twenty-ui/primitives/input';
@@ -144,13 +144,13 @@ Mantenga los botones unidos del mismo tamaño para que sus bordes queden alinead
 
 <StoryEmbed storyId="ui-components-iconbutton--grouped-overrides" title="Apariencia individual del botón de icono en un grupo" height={140} />
 
-## Enlaces y formularios
+## Enlaces y formularios {#links-and-forms}
 
 Sin un `render` personalizado, `href` representa un ancla, a menos que `nativeButton` sea explícitamente verdadero. Para un ancla de navegación personalizada o un enlace de enrutador, establezca `nativeButton={false}` y `role="link"`. El renderizador puede gestionar su destino sin un `href` de IconButton. Mantenga `nativeButton` en verdadero para un botón nativo personalizado y use falso para un elemento de acción no nativo. Se conservan las props explícitas de nativeButton y role. Los enlaces deshabilitados y en carga no se pueden activar. El enrutamiento permanece en la aplicación.
 
 Los atributos de botones nativos y anclas, los controladores de eventos, los detalles de eventos, las referencias y la composición de renderizado se transfieren a Button. La referencia recibe el elemento raíz real. La composición de Tooltip conserva esa raíz y su nombre accesible. El valor predeterminado es `type="button"`; establece `type="submit"` explícitamente para el envío de formularios.
 
-## Controles compactos y redondos
+## Controles compactos y redondos {#compact-and-round-controls}
 
 Usa `size="xs"` para un control de 20px y `shape="round"` para bordes circulares. Los controles `RoundedIconButton` existentes pasan a ser `IconButton` con `shape="round"`, `variant="solid"` y `color="accent"`. Asigna su antiguo tamaño `small` a `xs` y el tamaño `medium` a `sm`. Proporciona elementos secundarios de icono y un nombre accesible.
 

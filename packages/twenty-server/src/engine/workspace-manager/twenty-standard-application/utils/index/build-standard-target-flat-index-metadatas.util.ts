@@ -7,8 +7,9 @@ import {
 } from 'src/engine/workspace-manager/twenty-standard-application/utils/index/create-standard-index-flat-metadata.util';
 
 type StandardTargetObjectName =
-  | 'agentChatThreadTarget'
+  | 'inboxThreadTarget'
   | 'calendarEventTarget'
+  | 'callTarget'
   | 'messageThreadTarget'
   | 'noteTarget'
   | 'taskTarget';

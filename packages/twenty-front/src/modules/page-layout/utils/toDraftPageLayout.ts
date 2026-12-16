@@ -7,6 +7,7 @@ export const toDraftPageLayout = (pageLayout: PageLayout): DraftPageLayout => ({
   type: pageLayout.type,
   objectMetadataId: pageLayout.objectMetadataId,
   tabs: pageLayout.tabs,
+  filters: pageLayout.filters,
   defaultTabToFocusOnMobileAndSidePanelId:
     pageLayout.defaultTabToFocusOnMobileAndSidePanelId,
   isFirstTabPinned: pageLayout.isFirstTabPinned,

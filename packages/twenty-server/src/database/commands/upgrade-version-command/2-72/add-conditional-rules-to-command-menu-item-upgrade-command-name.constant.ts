@@ -1,0 +1,2 @@
+export const ADD_CONDITIONAL_RULES_TO_COMMAND_MENU_ITEM_UPGRADE_COMMAND_NAME =
+  '2.72.0_AddConditionalRulesToCommandMenuItemFastInstanceCommand_1796904882949';

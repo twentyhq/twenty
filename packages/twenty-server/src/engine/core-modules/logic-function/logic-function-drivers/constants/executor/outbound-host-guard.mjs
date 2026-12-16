@@ -16,10 +16,16 @@ const stringToLowerCase = String.prototype.toLowerCase;
 const stringStartsWith = String.prototype.startsWith;
 const stringEndsWith = String.prototype.endsWith;
 const stringSlice = String.prototype.slice;
+const { isIP } = net;
 
 const WILDCARD_SUBDOMAIN_PREFIX = '*.';
+const DECLARE_HOST_HINT =
+  'add it to allowedOutboundHosts in defineApplication()';
+const EGRESS_PROXY_HINT =
+  'on a proxied run, only fetch and the http and https modules reach the network, through the egress proxy';
 
 let allowedHostPatterns = null;
+let notAllowedHint = DECLARE_HOST_HINT;
 let isInstalled = false;
 
 const normalizeHost = (host) => {
@@ -78,7 +84,7 @@ const isHostAllowed = (host) => {
 
 const buildNotAllowedError = (target) => {
   const error = new ErrorConstructor(
-    `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed: add it to allowedOutboundHosts in defineApplication()`,
+    `Outbound connection to ${typeof target === 'string' ? target : 'a non-string host'} is not allowed: ${notAllowedHint}`,
   );
 
   error.code = 'ERR_OUTBOUND_HOST_NOT_ALLOWED';
@@ -140,20 +146,77 @@ const getConnectTarget = (connectArguments) => {
         typeof options.path === 'string'
           ? options.path
           : (options.host ?? 'localhost'),
-      lookup: options.lookup,
+      options,
     };
   }
 
   if (typeof firstArgument === 'string' && !isDigitsOnly(firstArgument)) {
-    return { isSocketPath: true, target: firstArgument, lookup: undefined };
+    return { isSocketPath: true, target: firstArgument, options: undefined };
   }
 
   return {
     isSocketPath: false,
     target: typeof secondArgument === 'string' ? secondArgument : 'localhost',
-    lookup: undefined,
+    options: undefined,
   };
 };
+
+// Reads each address once into a copy, so Node connects to exactly the addresses checked here.
+const checkLookupAddresses = (lookup) =>
+  function (hostname, lookupOptions, callback) {
+    return apply(lookup, this, [
+      hostname,
+      lookupOptions,
+      (error, address, family) => {
+        if (error) {
+          callback(error);
+
+          return;
+        }
+
+        const isAddressList = isArray(address);
+        const entries = isAddressList ? address : [{ address, family }];
+        const checkedEntries = [];
+
+        for (let index = 0; index < entries.length; index++) {
+          const entry = entries[index];
+          const checkedEntry = objectCreate(null);
+
+          defineValue({
+            target: checkedEntry,
+            key: 'address',
+            value: entry?.address,
+          });
+          defineValue({
+            target: checkedEntry,
+            key: 'family',
+            value: entry?.family,
+          });
+
+          if (
+            typeof checkedEntry.address !== 'string' ||
+            !isHostAllowed(checkedEntry.address)
+          ) {
+            callback(buildNotAllowedError(checkedEntry.address));
+
+            return;
+          }
+
+          defineValue({
+            target: checkedEntries,
+            key: index,
+            value: checkedEntry,
+          });
+        }
+
+        if (isAddressList) {
+          callback(null, checkedEntries);
+        } else {
+          callback(null, checkedEntries[0].address, checkedEntries[0].family);
+        }
+      },
+    ]);
+  };
 
 const reportNotAllowed = ({ callback, error }) => {
   if (typeof callback === 'function') {
@@ -237,19 +300,33 @@ const install = () => {
           return apply(getConnect(), this, connectArguments);
         }
 
-        const { isSocketPath, target, lookup } =
+        const { isSocketPath, target, options } =
           getConnectTarget(connectArguments);
 
-        // A custom lookup could resolve an allowed name to any address.
-        const hasCustomLookup =
-          typeof lookup === 'function' && lookup !== guardedLookup;
+        // Node resolves a name through a custom lookup, so the addresses it returns decide where the socket goes.
+        const isResolvedByCustomLookup =
+          typeof options?.lookup === 'function' &&
+          options.lookup !== guardedLookup &&
+          typeof target === 'string' &&
+          isIP(target) === 0;
 
-        if (isSocketPath || hasCustomLookup || !isHostAllowed(target)) {
+        if (
+          isSocketPath ||
+          (!isResolvedByCustomLookup && !isHostAllowed(target))
+        ) {
           const error = buildNotAllowedError(target);
 
           processNextTick(() => this.destroy(error));
 
           return this;
+        }
+
+        if (isResolvedByCustomLookup) {
+          defineValue({
+            target: options,
+            key: 'lookup',
+            value: checkLookupAddresses(options.lookup),
+          });
         }
 
         return apply(getConnect(), this, connectArguments);
@@ -322,6 +399,23 @@ const install = () => {
   syncBuiltinESMExports();
 };
 
+const copyHostPatterns = (hostPatterns) => {
+  const copiedHostPatterns = objectCreate(null);
+  let length = 0;
+
+  for (; length < hostPatterns.length; length++) {
+    defineValue({
+      target: copiedHostPatterns,
+      key: length,
+      value: hostPatterns[length],
+    });
+  }
+
+  defineValue({ target: copiedHostPatterns, key: 'length', value: length });
+
+  return copiedHostPatterns;
+};
+
 let isControllerClaimed = false;
 
 // Claimed by the bootstrap before app code loads, so a bundle cannot lift its own restriction.
@@ -335,20 +429,12 @@ export const claimOutboundHostGuardOrThrow = () => {
 
   return {
     restrict: (hostPatterns) => {
-      const copiedHostPatterns = objectCreate(null);
-      let length = 0;
-
-      for (; length < hostPatterns.length; length++) {
-        defineValue({
-          target: copiedHostPatterns,
-          key: length,
-          value: hostPatterns[length],
-        });
-      }
-
-      defineValue({ target: copiedHostPatterns, key: 'length', value: length });
-
-      allowedHostPatterns = copiedHostPatterns;
+      allowedHostPatterns = copyHostPatterns(hostPatterns);
+      notAllowedHint = DECLARE_HOST_HINT;
+    },
+    restrictToEgressProxy: (egressProxyHosts) => {
+      allowedHostPatterns = copyHostPatterns(egressProxyHosts);
+      notAllowedHint = EGRESS_PROXY_HINT;
     },
     lift: () => {
       allowedHostPatterns = null;

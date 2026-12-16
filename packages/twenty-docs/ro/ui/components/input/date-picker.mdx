@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import DatePickerReference from '/snippets/ui/generated/components/input/date-picker.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `DatePicker` partajează motorul de calendar `react-datepicker` utilizat de intrările de dată și dată-oră ale Twenty. Oferă valori care conțin doar data și control independent asupra datei selectate și a lunii vizualizate.
 
 <StoryEmbed storyId="ui-components-datepicker--display" title="Exemplu DatePicker" height={330} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -43,7 +43,7 @@ export const ChooseDate = () => {
 };
 ```
 
-## Selectare și navigare
+## Selectare și navigare {#selection-and-browsing}
 
 Schimbarea lunii sau a anului apelează `onViewedMonthChange` și lasă `value` neschimbat. Alegerea unei zile disponibile apelează `onValueChange` când data selectată se modifică.
 
@@ -51,7 +51,7 @@ Folosește `onValueSelect` pentru a confirma o dată sau a închide un selector 
 
 Actualizează fiecare prop controlat în callbackul corespunzător. Modificările prop-urilor nu selectează o dată de înlocuire. Antetul implicit oferă selectoare pentru lună și an, precum și butoane anterior și următor; selectorul său de an listează până la 100 de ani înainte și după anul vizualizat.
 
-## Valori de dată și localizare
+## Valori de dată și localizare {#date-values-and-localization}
 
 Transmite șiruri canonice de dată gregoriană fără oră: `YYYY-MM-DD` pentru `value` și limitele intervalului evidențiat, iar `YYYY-MM` pentru `viewedMonth`. Setează `value={null}` pentru nicio selecție. Aceste valori nu conțin oră sau fus orar. Anii acceptați sunt de la 0001 până la 9999.
 
@@ -61,7 +61,7 @@ Transmite șiruri canonice de dată gregoriană fără oră: `YYYY-MM-DD` pentru
 
 Afișarea zilei curente urmează comportamentul motorului calendarului bazat pe ceasul browserului. Adaptoarele de produs gestionează conversia fusului orar, datele inițiale de rezervă, preferințele membrilor și datele de programare.
 
-## Comportamentul existent al calendarului
+## Comportamentul existent al calendarului {#existing-calendar-behavior}
 
 Redarea zilelor, marcajul de accesibilitate, navigarea prin date cu tastatura și gestionarea datelor indisponibile utilizează `react-datepicker`. Zilele vizibile din lunile învecinate rămân selectabile atunci când sunt disponibile.
 
@@ -69,13 +69,13 @@ Setează `isDateUnavailable` pentru a împiedica selectarea datelor conform poli
 
 `isKeyboardNavigationDisabled` are implicit valoarea `false`. Adaptoarele existente pentru introducerea datelor de produs îl pot seta pentru a-și păstra comportamentul tastaturii. Controalele antetului își păstrează interacțiunea nativă prin tastatură.
 
-## Intervale evidențiate și vizualizări doar în citire
+## Intervale evidențiate și vizualizări doar în citire {#highlighted-ranges-and-read-only-views}
 
 Transmite `highlightedRange={{ start: '2026-10-05', end: '2026-10-11' }}` pentru a evidenția un interval de date inclusiv. Aplicația calculează intervalul; evidențierea nu selectează mai multe date și nu modifică `value`.
 
 Folosește `readOnly` pentru a afișa un interval calculat sau o dată selectată, permițând în același timp navigarea prin luni și ani. Folosește `isGridHidden` pentru un navigator doar pentru luni, care păstrează același antet.
 
-## Antete personalizate
+## Antete personalizate {#custom-headers}
 
 Folosește `renderHeader` pentru a compune un antet de produs existent cu intrări pentru dată, intrări pentru oră sau controale specifice aplicației. Argumentul său `DatePickerHeaderProps` oferă aceste valori și acțiuni:
 
@@ -141,7 +141,7 @@ export const CalendarWithProductHeader = () => {
 };
 ```
 
-## Compoziție și adaptoare de produs
+## Compoziție și adaptoare de produs {#composition-and-product-adapters}
 
 Furnizează un nume de grup cu `aria-label` sau `aria-labelledby`. Atributele native, `className`, `style` și `ref` se aplică rădăcinii. Folosește `render` pentru a compune o rădăcină diferită, păstrând prop-urile furnizate și ref.
 
@@ -151,7 +151,7 @@ Pentru antetul implicit, `portalContainer` montează ferestrele pop-up ale selec
 
 Păstrează în `twenty-front` antetele de produs, intrările de text, editarea orei, conversia fusului orar, acțiunile de ștergere și calculul filtrelor relative. Adaptoarele pentru dată, dată-oră și doar lună pot compune acest motor de calendar partajat cu `highlightedRange`, `readOnly` și `isGridHidden`, după necesități.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <DatePickerReference />
 

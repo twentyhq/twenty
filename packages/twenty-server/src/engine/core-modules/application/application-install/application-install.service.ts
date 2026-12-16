@@ -17,6 +17,7 @@ import {
 } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
+import { assertToolFrontComponentsUseApprovalCardOrThrow } from 'src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util';
 import { buildApplicationFileList } from 'src/engine/core-modules/application/application-install/utils/build-application-file-list.util';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { resolveAcceptedBillingPricesOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-prices-on-install-completed.util';
@@ -401,6 +402,10 @@ export class ApplicationInstallService {
       }
     }
 
+    assertToolFrontComponentsUseApprovalCardOrThrow({
+      manifest: resolvedPackage.manifest,
+    });
+
     const isVersionUpgrade = isDefined(existingApplication);
 
     const hasNeverCompletedInstall =
@@ -538,7 +543,7 @@ export class ApplicationInstallService {
 
       await progressReporter.reportStepCompleted('PRE_INSTALL_HOOK');
 
-      const { workspaceMigration } =
+      const { workspaceMigration, hasPendingPermissions } =
         await this.applicationManifestApplyService.applyManifestToWorkspace({
           workspaceId: params.workspaceId,
           manifest: resolvedPackage.manifest,
@@ -576,6 +581,7 @@ export class ApplicationInstallService {
         previousVersion,
         newVersion,
         isVersionUpgrade,
+        hasPendingPermissions,
         applicationUniversalIdentifier: application.universalIdentifier,
       });
 
@@ -803,6 +809,7 @@ export class ApplicationInstallService {
     previousVersion?: string;
     newVersion: string;
     isVersionUpgrade: boolean;
+    hasPendingPermissions: boolean;
     applicationUniversalIdentifier: string;
   }): Promise<void> {
     const {
@@ -811,6 +818,7 @@ export class ApplicationInstallService {
       previousVersion,
       newVersion,
       isVersionUpgrade,
+      hasPendingPermissions,
       applicationUniversalIdentifier,
     } = params;
 
@@ -849,7 +857,7 @@ export class ApplicationInstallService {
       );
     }
 
-    const payload = { previousVersion, newVersion };
+    const payload = { previousVersion, newVersion, hasPendingPermissions };
 
     this.logger.log(
       `Enqueuing post-install hook for app ${applicationUniversalIdentifier} with payload:`,

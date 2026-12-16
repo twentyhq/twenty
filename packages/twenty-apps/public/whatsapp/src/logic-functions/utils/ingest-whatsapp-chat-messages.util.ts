@@ -8,6 +8,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/ingest-messages-max-batch-size.constant';
 import { type WhatsappCounterpart } from 'src/logic-functions/types/whatsapp-counterpart.type';
 import { type WhatsappIngestResult } from 'src/logic-functions/types/whatsapp-ingest-result.type';
+import { type WhatsappIngestedMessage } from 'src/logic-functions/types/whatsapp-ingested-message.type';
 import { buildWhatsappChatSubject } from 'src/logic-functions/utils/build-whatsapp-chat-subject.util';
 import { importWhatsappMessageAttachments } from 'src/logic-functions/utils/import-whatsapp-message-attachments.util';
 import { limitWhatsappMessageParticipants } from 'src/logic-functions/utils/limit-whatsapp-message-participants.util';
@@ -32,7 +33,10 @@ export const ingestWhatsappChatMessages = async ({
   personIdByHandle: Map<string, string>;
   messages: UnipileMessage[];
 }): Promise<
-  Pick<WhatsappIngestResult, 'ingestedMessageCount' | 'importedAttachmentCount'>
+  Pick<
+    WhatsappIngestResult,
+    'ingestedMessageCount' | 'importedAttachmentCount'
+  > & { ingestedMessages: WhatsappIngestedMessage[] }
 > => {
   const mappedMessages = mapWhatsappMessages({
     messages,
@@ -102,5 +106,32 @@ export const ingestWhatsappChatMessages = async ({
   return {
     ingestedMessageCount: ingestMessagesInput.length,
     importedAttachmentCount,
+    ingestedMessages: ingestedMessages.flatMap(
+      ({ externalId, messageId, messageThreadId }) => {
+        const ingestMessage = ingestMessagesInput.find(
+          (message) => message.externalId === externalId,
+        );
+        const sender = ingestMessage?.participants.find(
+          ({ role }) => role === 'FROM',
+        );
+
+        if (!isDefined(ingestMessage) || !isDefined(sender)) {
+          return [];
+        }
+
+        return [
+          {
+            externalId,
+            messageId,
+            messageThreadId,
+            senderHandle: sender.handle,
+            ...(isDefined(sender.personId)
+              ? { senderPersonId: sender.personId }
+              : {}),
+            receivedAt: ingestMessage.receivedAt,
+          },
+        ];
+      },
+    ),
   };
 };

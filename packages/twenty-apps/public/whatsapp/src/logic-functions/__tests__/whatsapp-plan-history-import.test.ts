@@ -4,11 +4,13 @@ import { type WhatsappHistoryImportState } from 'src/types/whatsapp-history-impo
 import { getWhatsappChatJobIdSegment } from 'src/logic-functions/utils/get-whatsapp-history-import-job-id.util';
 
 const mocks = vi.hoisted(() => ({
+  scheduleWhatsappHistoryImportRefresh: vi.fn(),
   getConnection: vi.fn(),
   listMessageChannels: vi.fn(),
   enqueueJobs: vi.fn(),
   kvStore: new Map<string, unknown>(),
   listUnipileChats: vi.fn(),
+  getUnipileAccount: vi.fn(),
 }));
 
 vi.mock('twenty-sdk/define', () => ({
@@ -33,8 +35,20 @@ vi.mock('src/unipile/utils/list-unipile-chats.util', () => ({
   listUnipileChats: mocks.listUnipileChats,
 }));
 
+vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
+  getUnipileAccount: mocks.getUnipileAccount,
+}));
+
 const { UnipileRateLimitError } =
   await import('src/unipile/utils/request-unipile.util');
+
+vi.mock(
+  'src/logic-functions/utils/schedule-whatsapp-history-import-refresh.util',
+  () => ({
+    scheduleWhatsappHistoryImportRefresh:
+      mocks.scheduleWhatsappHistoryImportRefresh,
+  }),
+);
 
 const { whatsappPlanHistoryImportHandler } =
   await import('src/logic-functions/whatsapp-plan-history-import');
@@ -94,6 +108,10 @@ describe('whatsappPlanHistoryImportHandler', () => {
       { id: 'channel-id', handle: '+33600000000' },
     ]);
     mocks.listUnipileChats.mockReset();
+    mocks.getUnipileAccount.mockResolvedValue({
+      created_at: '2026-10-29T00:00:00.000Z',
+      initial_sync: { status: 'completed' },
+    });
   });
 
   it('lists the conversations most recent first and starts their contacts with the latest one only', async () => {
@@ -118,6 +136,7 @@ describe('whatsappPlanHistoryImportHandler', () => {
     ]);
     expect(mocks.kvStore.get(PLANNING_KEY)).toEqual({
       chatIds,
+      listingStartedAt: expect.any(String),
       planJobId: 'whatsapp-history-plan-run-1-0',
     });
     expect(
@@ -167,6 +186,16 @@ describe('whatsappPlanHistoryImportHandler', () => {
     );
   });
 
+  it('keeps moving the run on while nobody has its settings open', async () => {
+    mockChatPages([0]);
+
+    await whatsappPlanHistoryImportHandler(PAYLOAD);
+
+    expect(
+      mocks.scheduleWhatsappHistoryImportRefresh,
+    ).toHaveBeenCalledExactlyOnceWith(PAYLOAD);
+  });
+
   it('records a run with no conversations as fully listed', async () => {
     mockChatPages([0]);
 
@@ -206,6 +235,100 @@ describe('whatsappPlanHistoryImportHandler', () => {
     });
     vi.useRealTimers();
   });
+
+  it('waits for WhatsApp to hand the history over before listing, without announcing a rate limit', async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 0, 1, 0, 10) });
+    mocks.getUnipileAccount.mockResolvedValue({
+      created_at: '2026-01-01T00:00:00.000Z',
+      initial_sync: { status: 'running', started_at: '2026-01-01T00:00:05Z' },
+    });
+
+    await expect(whatsappPlanHistoryImportHandler(PAYLOAD)).resolves.toEqual({
+      status: 'PAUSED',
+    });
+    expect(mocks.listUnipileChats).not.toHaveBeenCalled();
+    expect(getEnqueueInputs()).toEqual([
+      expect.objectContaining({
+        delayMs: 30_000,
+        jobs: [
+          {
+            jobId: 'whatsapp-history-plan-run-1-1',
+            payload: { ...PAYLOAD, continuationIndex: 1 },
+          },
+        ],
+      }),
+    ]);
+    expect(mocks.kvStore.get(PLANNING_KEY)).toEqual({
+      planJobId: 'whatsapp-history-plan-run-1-1',
+    });
+    vi.useRealTimers();
+  });
+
+  it('waits for a sync that has not started yet', async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 0, 1, 0, 1) });
+    mocks.getUnipileAccount.mockResolvedValue({
+      created_at: '2026-01-01T00:00:00.000Z',
+      initial_sync: { status: 'pending' },
+    });
+
+    await expect(whatsappPlanHistoryImportHandler(PAYLOAD)).resolves.toEqual({
+      status: 'PAUSED',
+    });
+    vi.useRealTimers();
+  });
+
+  it('imports what is there when the sync takes too long', async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 0, 1, 0, 31) });
+    mocks.getUnipileAccount.mockResolvedValue({
+      created_at: '2026-01-01T00:00:00.000Z',
+      initial_sync: { status: 'running', started_at: '2026-01-01T00:00:05Z' },
+    });
+    mockChatPages([3]);
+
+    await expect(whatsappPlanHistoryImportHandler(PAYLOAD)).resolves.toEqual({
+      status: 'PLANNED',
+      conversationCount: 3,
+    });
+    vi.useRealTimers();
+  });
+
+  it('dates a listing from its start, so a sync completing meanwhile still counts as later', async () => {
+    vi.useFakeTimers({ now: Date.UTC(2026, 0, 1, 0, 31) });
+    mocks.getUnipileAccount.mockResolvedValue({
+      created_at: '2026-01-01T00:00:00.000Z',
+      initial_sync: { status: 'running', started_at: '2026-01-01T00:00:05Z' },
+    });
+    mocks.listUnipileChats.mockImplementation(async () => {
+      vi.setSystemTime(Date.UTC(2026, 0, 1, 0, 32));
+
+      return { items: [{ id: 'chat-0' }], nextCursor: undefined };
+    });
+
+    await whatsappPlanHistoryImportHandler(PAYLOAD);
+
+    expect(mocks.kvStore.get(PLANNING_KEY)).toEqual(
+      expect.objectContaining({
+        listingStartedAt: '2026-01-01T00:31:00.000Z',
+      }),
+    );
+    vi.useRealTimers();
+  });
+
+  it.each([{ status: 'failed' }, undefined])(
+    'imports what is there when the sync is %o',
+    async (initialSync) => {
+      mocks.getUnipileAccount.mockResolvedValue({
+        created_at: new Date().toISOString(),
+        initial_sync: initialSync,
+      });
+      mockChatPages([3]);
+
+      await expect(whatsappPlanHistoryImportHandler(PAYLOAD)).resolves.toEqual({
+        status: 'PLANNED',
+        conversationCount: 3,
+      });
+    },
+  );
 
   it('does nothing once the run is cancelled', async () => {
     mocks.kvStore.set(STATE_KEY, { ...RUNNING_STATE, status: 'CANCELLED' });

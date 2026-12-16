@@ -5,7 +5,7 @@ description: اعرض مكوّنات الواجهة الأمامية كإجرا�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يُعَدّ **عنصر قائمة الأوامر** الجسر بين المستخدم و[مكوّن الواجهة الأمامية](/ar/developers/extend/apps/layout/front-components). يسجّل هذا العنصر المكوّن في قائمة الأوامر في Twenty‏ (Cmd+K)، وبشكل اختياري، كزر إجراء سريع مُثبَّت في الزاوية العلوية اليمنى من الصفحة.
 
@@ -22,7 +22,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## حقول التكوين
+## حقول التكوين {#configuration-fields}
 
 | الحقل                                   | مطلوب | الوصف                                                                                                                                                                                                                                     |
 | --------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ export default defineCommandMenuItem({
 | `conditionalAvailabilityExpression`     | لا    | تعبير منطقي يتحكّم ديناميكيًا في الظهور (انظر أدناه)                                                                                                                                                                                      |
 | `conditionalPinnedExpression`           | لا    | تعبير منطقي يضيّق `isPinned`: يظهر الأمر كزر إجراء سريع فقط ما دام متحققًا، ويبقى في قائمة الأوامر بخلاف ذلك. نفس الصياغة والمتغيرات المستخدمة في `conditionalAvailabilityExpression`                                                     |
 
-## أوامر بدون واجهة
+## أوامر بدون واجهة {#headless-commands}
 
 يُعَدّ عنصر قائمة الأوامر المقترن بـ[مكوّن واجهة أمامية بدون واجهة](/ar/developers/extend/apps/layout/front-components#headless-vs-non-headless) الطريقة القياسية لتوفير إجراء بنقرة واحدة — لتشغيل الشفرة أو التنقّل أو التأكيد ثم التنفيذ. تغطي صفحة مكوّنات الواجهة الأمامية [مكوّنات الأوامر في SDK](/ar/developers/extend/apps/layout/front-components#sdk-command-components) ‎(`Command`, `CommandLink`, `CommandModal`, `CommandOpenSidePanelPage`)‎ التي تتعامل مع نمط الإجراء-ثم-إلغاء التركيب.
 
@@ -54,7 +54,7 @@ export default defineCommandMenuItem({
 });
 ```
 
-## تعابير الإتاحة الشرطية
+## تعابير الإتاحة الشرطية {#conditional-availability-expressions}
 
 يتيح لك الحقل `conditionalAvailabilityExpression` التحكّم في وقت ظهور الأمر بناءً على سياق الصفحة الحالي. استورد متغيّرات ومشغّلات مضبوطة الأنواع من `twenty-sdk` لبناء التعابير:
 
@@ -82,7 +82,7 @@ export default defineCommandMenuItem({
   `RECORD_SELECTION` تعني بالفعل وجود تحديد غير فارغ — استخدم `numberOfSelectedRecords` فقط لعرض الأعداد المحددة (على سبيل المثال `>= 2`).
 </Note>
 
-### متغيّرات السياق
+### متغيّرات السياق {#context-variables}
 
 تُمثّل هذه المتغيّرات الحالة الحالية للصفحة:
 
@@ -103,7 +103,7 @@ export default defineCommandMenuItem({
 | `currentView`                  | `object \| null` | العرض الظاهر في صفحة فهرس، على هيئة `{ id, universalIdentifier }`، وإلا `null` |
 | `hasAnySoftDeleteFilterOnView` | `boolean`        | ما إذا كان العرض الحالي يحتوي على مرشّح حذف منطقي                              |
 
-### المُشغِّلات
+### المُشغِّلات {#operators}
 
 جمّع المتغيّرات في تعابير منطقية:
 

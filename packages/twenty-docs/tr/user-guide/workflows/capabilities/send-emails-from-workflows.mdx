@@ -5,16 +5,16 @@ description: İş akışı eylemlerini kullanarak kişiselleştirilmiş e-postal
 
 CRM'inizde belirli olaylar gerçekleştiğinde e-postaları otomatik olarak gönderin—yeni kişilere hoş geldiniz e-postası gönderin, fırsatları takip edin veya ekip üyelerini bilgilendirin.
 
-## Ön Gereksinimler
+## Ön Gereksinimler {#prerequisites}
 
 İş akışlarından e-posta göndermeden önce:
 
 1. **Ayarlar → Hesaplar** altında bir e-posta hesabı bağlayın
 2. Hesabın gönderme izinlerinin etkin olduğundan emin olun
 
-## Temel E-posta İş Akışı
+## Temel E-posta İş Akışı {#basic-email-workflow}
 
-### Örnek: Yeni Kişiler için Hoş Geldiniz E-postası
+### Örnek: Yeni Kişiler için Hoş Geldiniz E-postası {#example-welcome-email-for-new-contacts}
 
 **Amaç**: CRM'e yeni bir kişi eklendiğinde bir hoş geldiniz e-postası gönderin.
 
@@ -37,7 +37,7 @@ CRM'inizde belirli olaylar gerçekleştiğinde e-postaları otomatik olarak gön
 
 4. **Test edin ve etkinleştirin**: Örnek bir kayıtla test edin, ardından etkinleştirin
 
-## E-postalarda Değişkenlerin Kullanımı
+## E-postalarda Değişkenlerin Kullanımı {#using-variables-in-emails}
 
 `{{variable}}` söz dizimini kullanarak önceki adımlardaki verilere başvurun:
 
@@ -52,7 +52,7 @@ Best regards,
 The Team
 ```
 
-### Tetikleyicilerden Kullanılabilir Değişkenler
+### Tetikleyicilerden Kullanılabilir Değişkenler {#available-variables-from-triggers}
 
 | Tetikleyici Türü                  | Yaygın Değişkenler                     |
 | --------------------------------- | -------------------------------------- |
@@ -60,9 +60,9 @@ The Team
 | **Manuel**                        | `{{trigger.selectedRecord.fieldName}}` |
 | **Webhook**                       | `{{trigger.body.fieldName}}`           |
 
-## Gelişmiş: Koşullu E-postalar
+## Gelişmiş: Koşullu E-postalar {#advanced-conditional-emails}
 
-### Örnek: Potansiyel Müşteri Kaynağına Göre Farklı E-postalar
+### Örnek: Potansiyel Müşteri Kaynağına Göre Farklı E-postalar {#example-different-emails-based-on-lead-source}
 
 **Amaç**: Potansiyel müşterinin geldiği kaynağa göre farklı hoş geldiniz e-postaları gönderin.
 
@@ -78,9 +78,9 @@ The Team
    * Farklı kaynaklar için paralel dallar oluşturun
    * Her dalın kendi E-posta Gönder eylemi vardır
 
-## Birden Fazla Alıcıya E-posta Gönderme
+## Birden Fazla Alıcıya E-posta Gönderme {#sending-emails-to-multiple-recipients}
 
-### Örnek: Fırsat Kapandığında Ekibi Bilgilendirin
+### Örnek: Fırsat Kapandığında Ekibi Bilgilendirin {#example-notify-team-when-deal-closes}
 
 **Amaç**: Bir fırsat kazanıldığında satış temsilcisine ve yöneticisine e-posta gönderin.
 
@@ -98,9 +98,9 @@ The Team
    * Kime: `{{searchRecords.manager.email}}`
    * Konu: `Fırsat Kazanıldı: {{trigger.object.name}}`
 
-## Zamanlanmış Takip E-postaları
+## Zamanlanmış Takip E-postaları {#scheduled-follow-up-emails}
 
-### Örnek: Toplantıdan 3 Gün Sonra Takip
+### Örnek: Toplantıdan 3 Gün Sonra Takip {#example-follow-up-3-days-after-meeting}
 
 **Amaç**: Bir toplantı kaydedildikten 3 gün sonra bir takip e-postası gönderin.
 
@@ -115,17 +115,17 @@ The Team
    * Konu: Görüşmemize ilişkin takip
    * Gövde: Tetikleyiciden toplantı ayrıntılarına referans verin
 
-## E-posta ekleri
+## E-posta ekleri {#email-attachments}
 
 İş akışlarından gönderilen e-postalara dosyalar ekleyebilirsiniz. Ek, iş akışını yapılandırırken yüklediğiniz statik bir dosyadır.
 
-### Ek nasıl eklenir
+### Ek nasıl eklenir {#how-to-add-an-attachment}
 
 1. **E-posta Gönder** eyleminde **Ekler** düğmesine tıklayın
 2. Bilgisayarınızdan bir dosya yüklemek için tıklayın
 3. Bu eylemle gönderilen tüm e-postalara dosya eklenecektir
 
-### Yaygın Kullanım Senaryoları
+### Yaygın Kullanım Senaryoları {#common-use-cases}
 
 | Kullanım Senaryosu        | Örnek dosya                      |
 | ------------------------- | -------------------------------- |
@@ -138,30 +138,30 @@ The Team
 Ekler statiktir—aynı dosya tüm alıcılara gönderilir. Kişiselleştirilmiş teklifler gibi dinamik belgeler için, bir [Mantık İşlevi](/tr/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) kullanarak dosyalar oluşturup ekleyin.
 </Note>
 
-## En İyi Uygulamalar
+## En İyi Uygulamalar {#best-practices}
 
-### E-posta İçeriği
+### E-posta İçeriği {#email-content}
 
 * Konu satırlarını öz ve ilgili tutun
 * Alıcının adıyla kişiselleştirin
 * Açık bir harekete geçirici mesaj ekleyin
 * Etkinleştirmeden önce e-postaları test edin
 
-### Teslim Edilebilirlik
+### Teslim Edilebilirlik {#deliverability}
 
 * Çok kısa sürede çok fazla e-posta göndermeyin
 * Profesyonel e-posta imzaları kullanın
 * Spam tetikleyici kelimelerden kaçının
 * Pazarlama e-postalarında abonelikten çıkma seçeneklerinin bulunduğundan emin olun
 
-### Sorun Giderme
+### Sorun Giderme {#troubleshooting}
 
 * E-posta hesabının bağlı ve aktif olduğunu doğrulayın
 * Alıcının e-posta adresinin geçerli olduğunu kontrol edin
 * Hata mesajları için iş akışı çalıştırmalarını gözden geçirin
 * Önce kendi e-posta adresinizle test edin
 
-## İlgili
+## İlgili {#related}
 
 * [İş Akışı Tetikleyicileri](/tr/user-guide/workflows/capabilities/workflow-triggers)
 * [İş Akışı Eylemleri](/tr/user-guide/workflows/capabilities/workflow-actions)

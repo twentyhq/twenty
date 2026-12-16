@@ -16,6 +16,8 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { type GenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate.input';
 import { AgentRunnerService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-runner.service';
+import { type AgentRunToolsetOverride } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-toolset-override.type';
+import { type AgentRunUsageOperationType } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/agent-run-usage-operation-type.type';
 import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/assert-agent-response-format-has-output-fields-or-throw.util';
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { readGeneratedOutputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-generated-output-or-throw.util';
@@ -57,6 +59,8 @@ export class AiGenerateService {
     callerApplication,
     callerApiKey,
     input,
+    toolsetOverride,
+    usageOperationType,
   }: {
     workspace: FlatWorkspace;
     requestUserWorkspaceId: string | null;
@@ -64,6 +68,8 @@ export class AiGenerateService {
     callerApplication?: FlatApplication;
     callerApiKey?: FlatApiKey;
     input: GenerateInputDTO;
+    toolsetOverride?: AgentRunToolsetOverride;
+    usageOperationType?: AgentRunUsageOperationType;
   }): Promise<GenerateResult> {
     const messages = resolveRunAgentMessagesOrThrow({ input: input.input });
     const jsonFields = parseAgentInputOrThrow({
@@ -75,19 +81,20 @@ export class AiGenerateService {
 
     assertAgentResponseFormatHasOutputFieldsOrThrow(responseFormat);
 
+    const { flatApplication: application, grantRoleId } =
+      await this.applicationGrantRoleLookupService.findApplicationAndGrantRoleIdOrThrow(
+        {
+          workspaceId: workspace.id,
+          applicationId:
+            callerApplication?.id ?? workspace.workspaceCustomApplicationId,
+        },
+      );
+
     // the application's role is the ceiling of what its generate may reach, so it cannot run without one. The AI
     // guard refuses other roleless applications first; an OAuth-only one acting with its member's role gets here
-    if (
-      isDefined(callerApplication) &&
-      !isDefined(
-        await this.applicationGrantRoleLookupService.findGrantRoleId({
-          workspaceId: workspace.id,
-          flatApplication: callerApplication,
-        }),
-      )
-    ) {
+    if (isDefined(callerApplication) && !isDefined(grantRoleId)) {
       throw new AiException(
-        'ai.generate needs a default role on the application; declare one with defineApplicationRole()',
+        'ai.generate needs an approved role on the application; declare one with defineApplicationRole() and have an admin approve it',
         AiExceptionCode.RUN_AGENT_NOT_ALLOWED,
       );
     }
@@ -111,7 +118,7 @@ export class AiGenerateService {
           requestWorkspaceMemberId,
         }),
         requestUserWorkspaceId,
-        application: callerApplication,
+        application,
         callerApplication,
       });
 
@@ -126,9 +133,7 @@ export class AiGenerateService {
             modelId: input.modelId ?? AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID,
             modelConfiguration: null,
             scope: jsonFields.scope ?? null,
-            // a call without an application belongs to the workspace custom application
-            applicationId:
-              callerApplication?.id ?? workspace.workspaceCustomApplicationId,
+            applicationId: application.id,
             promptCacheKey: `ai-generate:${callerApplication?.id ?? workspace.id}`,
           },
           title: 'Generate',
@@ -145,6 +150,8 @@ export class AiGenerateService {
         },
         streamChannelId,
         abortSignal,
+        toolsetOverride,
+        usageOperationType,
       });
 
     // only a followed run has an id its caller knows before it ends, so only it can be stopped

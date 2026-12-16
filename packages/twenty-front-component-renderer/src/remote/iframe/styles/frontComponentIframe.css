@@ -1,0 +1,45 @@
+@import '../../document/styles/frontComponentDocument.css';
+
+/* Fonts loaded by Twenty's page do not reach the frame, so the Latin weights twenty-ui uses travel with it */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('@fontsource/inter/files/inter-latin-400-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('@fontsource/inter/files/inter-latin-500-normal.woff2')
+    format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('@fontsource/inter/files/inter-latin-600-normal.woff2')
+    format('woff2');
+}
+
+/* twenty-ui's sizes are rem against Twenty's 13px root (twenty-front's index.css); the host's zoom reaches the frame */
+html {
+  font-size: 13px;
+}
+
+/* twenty-front's element defaults, in the same layer so component styles still override them */
+@layer twenty-ui {
+  button {
+    font-size: 13px;
+  }
+
+  form {
+    display: contents;
+  }
+}

@@ -17,7 +17,9 @@ export const askQuestionInputSchema = z.object({
     ),
   question: z
     .string()
-    .describe('The full question to ask the user. Be clear and specific.'),
+    .describe(
+      'The question itself, in one or two short sentences of plain text: markdown is not rendered here. Put any context, recap or draft the user should read in your message before the call.',
+    ),
   options: z
     .array(
       z.object({
@@ -41,8 +43,7 @@ export const askQuestionInputSchema = z.object({
     .min(2)
     .max(4)
     .refine(
-      (options) =>
-        options.filter((option) => option.isRecommended === true).length <= 1,
+      (options) => options.filter((option) => option.isRecommended).length <= 1,
       { message: 'At most one option can be marked as recommended.' },
     )
     .describe('2-4 mutually exclusive options.'),
@@ -90,10 +91,7 @@ const buildAskQuestionOutputSchema = (
         });
       }
 
-      if (
-        question.allowMultiSelect !== true &&
-        selectedOptionIndices.length > 1
-      ) {
+      if (!question.allowMultiSelect && selectedOptionIndices.length > 1) {
         context.addIssue({
           code: 'custom',
           message: 'This question allows only one selection.',

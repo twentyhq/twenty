@@ -6,7 +6,7 @@ description: "Configura la propia app: su identidad, los permisos predeterminado
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Qué cubre la capa de configuración
+## Qué cubre la capa de configuración {#what-the-config-layer-covers}
 
 La **capa de configuración** de una app de Twenty es lo que describe la app *a la plataforma*: su identidad, los permisos que posee y el código que se ejecuta durante la instalación o la actualización. Estas declaraciones no añaden nuevas estructuras de datos ni comportamiento en tiempo de ejecución; le indican a Twenty *quién es la app* y *cómo configurarla*.
 
@@ -35,7 +35,7 @@ La **capa de configuración** de una app de Twenty es lo que describe la app *a 
        └──────────────────────────────────┘
 ```
 
-## En esta sección
+## En esta sección {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/es/developers/extend/apps/config/application" img="/images/user-guide/halftone/card-page-application-config.svg">
@@ -52,7 +52,7 @@ La **capa de configuración** de una app de Twenty es lo que describe la app *a 
   </Card>
 </CardGroup>
 
-## Cómo se relacionan las piezas
+## Cómo se relacionan las piezas {#how-the-pieces-relate}
 
 * **Application** es el punto de entrada. Cada app tiene exactamente una llamada a `defineApplication()`, y apunta a un **Role** como su valor predeterminado.
 * El **Role** controla qué pueden leer y escribir las funciones lógicas y los componentes de interfaz de la app. Sigue el principio de privilegios mínimos: concede solo los permisos que tu código realmente necesita.

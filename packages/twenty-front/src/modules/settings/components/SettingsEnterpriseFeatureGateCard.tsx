@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { billingState } from '@/client-config/states/billingState';
 import { SettingsOptionCardContentButton } from '@/settings/components/SettingsOptions/SettingsOptionCardContentButton';
@@ -9,14 +10,11 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
 export const SettingsEnterpriseFeatureGateCard = ({
-  title,
   description,
-  buttonTitle,
 }: {
-  title: string;
   description: string;
-  buttonTitle: string;
 }) => {
+  const { t } = useLingui();
   const currentUser = useAtomStateValue(currentUserState);
   const billing = useAtomStateValue(billingState);
   const navigateSettings = useNavigateSettings();
@@ -32,7 +30,7 @@ export const SettingsEnterpriseFeatureGateCard = ({
     <Card.Root>
       <SettingsOptionCardContentButton
         Icon={IconLock}
-        title={title}
+        title={t`Organization feature`}
         description={description}
         Button={
           canDisplayUpgradeButton ? (
@@ -43,7 +41,7 @@ export const SettingsEnterpriseFeatureGateCard = ({
               variant="solid"
               color="accent"
             >
-              {buttonTitle}
+              {t`Activate`}
             </Button>
           ) : undefined
         }

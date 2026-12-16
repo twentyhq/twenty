@@ -6,6 +6,7 @@ export const FLAT_AGENT_EDITABLE_PROPERTIES = [
   'icon',
   'avatarColor',
   'avatarShape',
+  'avatarFace',
   'description',
   'prompt',
   'modelId',

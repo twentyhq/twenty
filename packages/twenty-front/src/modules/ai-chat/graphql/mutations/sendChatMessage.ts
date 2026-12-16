@@ -14,6 +14,7 @@ export const SEND_CHAT_MESSAGE = gql`
     $isAssistantParticipant: Boolean
     $isAssistantMentioned: Boolean
     $recipientWorkspaceMemberIds: [UUID!]
+    $quotedMessageId: UUID
   ) {
     sendChatMessage(
       threadId: $threadId
@@ -28,6 +29,7 @@ export const SEND_CHAT_MESSAGE = gql`
       isAssistantParticipant: $isAssistantParticipant
       isAssistantMentioned: $isAssistantMentioned
       recipientWorkspaceMemberIds: $recipientWorkspaceMemberIds
+      quotedMessageId: $quotedMessageId
     ) {
       messageId
       queued

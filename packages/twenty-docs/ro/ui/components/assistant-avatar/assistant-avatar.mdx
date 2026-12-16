@@ -1,0 +1,95 @@
+---
+title: Avatar asistent
+description: Un personaj asistent cu formă, expresie, culoare, dimensiune și animație inactivă configurabile.
+---
+
+import { PageBanner } from '/snippets/page-banner.mdx';
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+
+import AssistantAvatarReference from '/snippets/ui/generated/components/assistant-avatar/assistant-avatar.mdx';
+
+## Prezentare generală {#overview}
+
+Redă un personaj asistent dintr-o formă de corp, față, culoare de paletă și dimensiune. Componenta afișează valorile furnizate; aplicația ta gestionează selecția și persistența.
+
+<StoryEmbed storyId="ui-components-assistant-avatar-assistantavatar--display" title="Personaj asistent lângă numele său" height={100} />
+
+## Utilizare {#usage}
+
+```tsx
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
+import { Text } from 'twenty-ui/primitives/typography';
+
+export const AssistantLabel = () => (
+  <Text style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <AssistantAvatar shape="circle" face="default" color="blue" size={24} />
+    <Text>Workspace assistant</Text>
+  </Text>
+);
+```
+
+## Opțiuni vizuale {#visual-options}
+
+Alege formele independent de expresii și culori.
+
+| Proprietate      | Valori                                                                                     | Implicit   |
+| ---------------- | ------------------------------------------------------------------------------------------ | ---------- |
+| `shape`          | `circle`, `cookie`, `cloud`, `clover`, `flower`, `burst`, `pill`, `arch`, `gem`, `hexagon` | `circle`   |
+| `face`           | `default`, `happy`, `wink`, `surprised`, `curious`, `playful`, `love`, `sleepy`            | `implicit` |
+| `culoare`        | `blue`, `sky`, `turquoise`, `green`, `yellow`, `orange`, `red`, `pink`, `purple`, `gray`   | `albastru` |
+| `dimensiune`     | `14`, `16`, `20`, `24`, `40` pixeli                                                        | `24`       |
+| `activitate`     | `static`, `idle`, `busy`                                                                   | `static`   |
+| `followsPointer` | `true`, `false`                                                                            | `fals`     |
+
+Corpul și fața folosesc tokenurile de temă ale paletei selectate și respectă tema luminoasă sau întunecată din jur. Setează `size` pentru un personaj pătrat. Atributele native, evenimentele, `className`, `style` și `ref` vizează span-ul exterior; stilurile explicite îi suprascriu dimensiunile și valorile implicite ale paletei.
+
+```tsx
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
+
+export const CustomAssistant = () => (
+  <AssistantAvatar
+    shape="cloud"
+    face="happy"
+    color="sky"
+    size={40}
+    aria-label="Workspace assistant"
+  />
+);
+```
+
+## Activitate {#activity}
+
+Cu `activity="idle"`, avatarul păstrează fața aleasă între clipiri, priviri fugare și expresii scurte ocazionale. Folosește `activity="busy"` atât pentru gândire, cât și pentru apeluri de instrumente. Ochii pulsează alternativ în timp ce capul se întoarce.
+
+```tsx
+import { AssistantAvatar } from 'twenty-ui/components/assistant-avatar';
+
+export const AnimatedAssistant = () => (
+  <AssistantAvatar
+    face="happy"
+    activity="idle"
+    aria-label="Workspace assistant"
+  />
+);
+```
+
+<StoryEmbed storyId="ui-components-assistant-avatar-assistantavatar--idle-faces" title="Animații inactive pentru fiecare expresie" height={180} />
+
+Valoarea implicită este `static`. Pentru compatibilitate, `isAnimated` selectează `idle` când este adevărat și `static` când este fals. Un `activity` explicit are prioritate.
+
+Activează `followsPointer` pentru ca ochii să conducă capul spre mouse. Când mișcarea redusă este activată, avatarul afișează fața aleasă fără mișcare.
+
+## Accesibilitate {#accessibility}
+
+Personajul este decorativ când nu are un nume accesibil, ca în exemplul de utilizare etichetat. Pentru un personaj independent, furnizează `aria-label` sau `aria-labelledby`; rădăcina expune apoi rolul de imagine. Corpul și fața rămân ascunse pentru tehnologia de asistență, astfel încât personajul să fie anunțat o singură dată.
+
+Setează explicit `aria-hidden` când trebuie să suprascrii valoarea implicită bazată pe nume, de exemplu pentru a ascunde un personaj cu nume lângă text vizibil echivalent.
+
+Plasează personajul într-un buton sau link cu nume atunci când însoțește o acțiune. Aplicația gestionează controlul, eticheta și comportamentul acestuia.
+
+## Proprietăți {#props}
+
+<AssistantAvatarReference />
+
+<PageBanner illustration="page-cover-assistant-avatar" />

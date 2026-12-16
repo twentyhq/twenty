@@ -5,11 +5,11 @@ description: 在确认之前，直接在 UI 中查看并修复导入错误。
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## 导入前验证
+## 导入前验证 {#pre-import-validation}
 
 上传文件并完成字段映射后，Twenty 会在导入**之前**验证你的数据。 这样可以在不影响现有数据的情况下捕捉并修复错误。
 
-## 工作原理
+## 工作原理 {#how-it-works}
 
 1. **上传**您的 CSV 文件
 2. **映射**您的列到 Twenty 的字段
@@ -19,7 +19,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <VimeoEmbed videoId="1145273857" title="视频演示" />
 
-## 错误显示
+## 错误显示 {#error-display}
 
 存在问题的行会被高亮为**黄色**。 您可以：
 
@@ -28,9 +28,9 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 这种行内编辑可节省时间——无需返回电子表格、修复错误并重新上传。
 
-## 常见错误类型
+## 常见错误类型 {#common-error-types}
 
-### 重复值
+### 重复值 {#duplicate-values}
 
 **原因**：唯一字段（电子邮件、域名）已在 Twenty 中存在，或在您的文件中出现了两次。
 
@@ -41,7 +41,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 关于如何实施唯一性，详见[唯一性约束](/zh/user-guide/data-migration/capabilities/uniqueness-constraints)。
 
-### 格式无效
+### 格式无效 {#invalid-format}
 
 **原因**：数据与期望的格式不匹配（例如，电子邮件无效、日期格式错误）。
 
@@ -49,13 +49,13 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 请参见[字段映射](/zh/user-guide/data-migration/capabilities/field-mapping)，了解每种字段类型的期望格式。
 
-### 缺少必填字段
+### 缺少必填字段 {#missing-required-fields}
 
 **原因**：必填字段为空。
 
 **修复**：在必填字段中输入值，或删除该行。
 
-### 未找到关系
+### 未找到关系 {#relation-not-found}
 
 **原因**：被引用的记录不存在（例如，公司域名尚未导入）。
 
@@ -66,7 +66,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 有关正确的导入顺序及如何关联记录，参见[导入关系](/zh/user-guide/data-migration/capabilities/import-relations)。
 
-## 减少错误的建议
+## 减少错误的建议 {#tips-for-fewer-errors}
 
 1. **下载模板** 以在导入文件前查看预期格式
 2. 先在电子表格中，**清理您的数据**
