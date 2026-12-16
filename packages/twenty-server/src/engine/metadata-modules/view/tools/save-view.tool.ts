@@ -10,7 +10,10 @@ import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
-import { saveViewInputSchema } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
+import {
+  type SaveViewFieldInput,
+  saveViewInputSchema,
+} from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { isSaveViewInputEditableWithLayouts } from 'src/engine/metadata-modules/view/tools/utils/is-save-view-input-editable-with-layouts.util';
@@ -114,27 +117,9 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
 
     const fields = isDefined(input.fields)
       ? await Promise.all(
-          input.fields.map(async (field) => {
-            const references = await resolveReferences(field);
-
-            return {
-              ...references,
-              isCanonical: field.isCanonical,
-              relationScope: isDefined(field.relationScope)
-                ? await this.viewToolIdentifierService.resolveRelationScopeOrThrow(
-                    {
-                      workspaceId,
-                      relationFieldMetadataId: references.fieldMetadataId,
-                      relationScope: field.relationScope,
-                    },
-                  )
-                : field.relationScope,
-              isVisible: field.isVisible,
-              size: field.size,
-              aggregateOperation: field.aggregateOperation,
-              label: field.label,
-            };
-          }),
+          input.fields.map((field) =>
+            this.resolveField({ field, workspaceId, objectMetadataId }),
+          ),
         )
       : undefined;
 
@@ -192,6 +177,41 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
         view,
         workspaceId,
       }),
+    };
+  }
+
+  private async resolveField({
+    field,
+    workspaceId,
+    objectMetadataId,
+  }: {
+    field: SaveViewFieldInput;
+    workspaceId: string;
+    objectMetadataId: string;
+  }) {
+    const references =
+      await this.viewToolIdentifierService.resolveViewFieldReferencesOrThrow({
+        workspaceId,
+        objectMetadataId,
+        viewField: field,
+      });
+
+    const relationScope = isDefined(field.relationScope)
+      ? await this.viewToolIdentifierService.resolveRelationScopeOrThrow({
+          workspaceId,
+          relationFieldMetadataId: references.fieldMetadataId,
+          relationScope: field.relationScope,
+        })
+      : field.relationScope;
+
+    return {
+      ...references,
+      isCanonical: field.isCanonical,
+      relationScope,
+      isVisible: field.isVisible,
+      size: field.size,
+      aggregateOperation: field.aggregateOperation,
+      label: field.label,
     };
   }
 }
