@@ -1,3 +1,4 @@
+import { WIDGET_CONFIGURATION_TYPENAME_BY_CONFIGURATION_TYPE } from '@/page-layout/constants/WidgetConfigurationTypenameByConfigurationType';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { isVerticalListPosition } from '@/page-layout/utils/isVerticalListPosition';
 import {
@@ -34,7 +35,13 @@ export const buildDraftPageLayoutWidget = ({
   title,
   isActive: true,
   type,
-  configuration,
+  configuration: {
+    ...configuration,
+    __typename:
+      WIDGET_CONFIGURATION_TYPENAME_BY_CONFIGURATION_TYPE[
+        configuration.configurationType
+      ],
+  } as PageLayoutWidget['configuration'],
   position: isVerticalListPosition(position)
     ? { ...position, __typename: 'PageLayoutWidgetVerticalListPosition' }
     : { ...position, __typename: 'PageLayoutWidgetGridPosition' },

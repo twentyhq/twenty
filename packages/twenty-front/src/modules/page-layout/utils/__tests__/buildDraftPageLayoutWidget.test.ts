@@ -72,6 +72,24 @@ describe('buildDraftPageLayoutWidget', () => {
     });
   });
 
+  it('should stamp the configuration typename', () => {
+    const widget = buildDraftPageLayoutWidget({
+      id: 'widget-1',
+      pageLayoutTabId: 'tab-1',
+      title: 'My Record Table',
+      type: WidgetType.RECORD_TABLE,
+      configuration: {
+        configurationType: WidgetConfigurationType.RECORD_TABLE,
+      },
+      position: gridPosition,
+    });
+
+    expect(widget.configuration).toEqual({
+      __typename: 'RecordTableConfiguration',
+      configurationType: WidgetConfigurationType.RECORD_TABLE,
+    });
+  });
+
   it('should stamp the vertical list position typename', () => {
     const widget = buildDraftPageLayoutWidget({
       id: 'note-widget',
