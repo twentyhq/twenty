@@ -4577,10 +4577,10 @@ msgstr "Aplica-se a todos os objetos antes das substituições"
 msgid "Apply"
 msgstr "Aplicar"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "Aplicar registos privados a objetos que não são privados por predefinição. Sempre ativado para espaços de trabalho que tenham definido a partilha de registos. Desativar esta opção torna novamente visíveis os registos definidos como privados nesses objetos."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr ""
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

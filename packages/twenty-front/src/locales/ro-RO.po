@@ -4577,10 +4577,10 @@ msgstr "Se aplică tuturor obiectelor înainte de suprascrieri"
 msgid "Apply"
 msgstr "Aplică"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "Aplică înregistrări private obiectelor care nu sunt private în mod implicit. Întotdeauna activată pentru spațiile de lucru care au configurată partajarea înregistrărilor. Dezactivarea acesteia face ca înregistrările setate ca private pentru acele obiecte să devină din nou vizibile."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr ""
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx
