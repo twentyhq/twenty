@@ -38,9 +38,9 @@ export const NumberFieldInput = () => {
       numberFormat,
     });
 
-  const persistIfValid = (
+  const submitIfValid = (
     newText: string,
-    persist: (newValue: number | null) => void,
+    submit: (newValue: number | null) => void,
   ) => {
     const persistResult = getNumberValueToPersistFromText(newText);
 
@@ -50,11 +50,11 @@ export const NumberFieldInput = () => {
     }
 
     setRecordFieldInputIsFieldInError(false);
-    persist(persistResult.value);
+    submit(persistResult.value);
   };
 
   const handleEnter = (newText: string) => {
-    persistIfValid(newText, (newValue) =>
+    submitIfValid(newText, (newValue) =>
       onEnter?.({ newValue, skipPersist: false }),
     );
   };
@@ -74,19 +74,19 @@ export const NumberFieldInput = () => {
     event: MouseEvent | TouchEvent,
     newText: string,
   ) => {
-    persistIfValid(newText, (newValue) =>
+    submitIfValid(newText, (newValue) =>
       onClickOutside?.({ newValue, skipPersist: false, event }),
     );
   };
 
   const handleTab = (newText: string) => {
-    persistIfValid(newText, (newValue) =>
+    submitIfValid(newText, (newValue) =>
       onTab?.({ newValue, skipPersist: false }),
     );
   };
 
   const handleShiftTab = (newText: string) => {
-    persistIfValid(newText, (newValue) =>
+    submitIfValid(newText, (newValue) =>
       onShiftTab?.({ newValue, skipPersist: false }),
     );
   };

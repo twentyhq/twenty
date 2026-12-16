@@ -1,26 +1,24 @@
-import { NumberFormat } from '@/localization/constants/NumberFormat';
-import { detectNumberFormat } from '@/localization/utils/detection/detectNumberFormat';
-import { isNull } from '@sniptt/guards';
+import { type NumberFormat } from '@/localization/constants/NumberFormat';
+import { getSeparatorsForNumberFormat } from '@/localization/utils/getSeparatorsForNumberFormat';
 import { isDefined } from 'twenty-shared/utils';
+import { canBeCastAsNumberOrNull } from '~/utils/cast-as-number-or-null';
 
-// Intl output uses no-break spaces and typographic apostrophes, so pasted display values must match too
-const SEPARATOR_PATTERNS_BY_NUMBER_FORMAT = {
-  [NumberFormat.COMMAS_AND_DOT]: { group: ',', radix: '\\.' },
-  [NumberFormat.DOTS_AND_COMMA]: { group: '\\.', radix: ',' },
-  [NumberFormat.SPACES_AND_COMMA]: {
-    group: '[\\u0020\\u00A0\\u202F]',
-    radix: ',',
-  },
-  [NumberFormat.APOSTROPHE_AND_DOT]: {
-    group: '[\\u0027\\u2019]',
-    radix: '\\.',
-  },
-} as const;
+const DIGITS_PATTERN = /^\d+$/;
+const THOUSANDS_GROUP_PATTERN = /^\d{3}$/;
+const LEADING_THOUSANDS_GROUP_PATTERN = /^\d{1,3}$/;
 
-const resolveNumberFormat = (numberFormat: NumberFormat) =>
-  numberFormat === NumberFormat.SYSTEM
-    ? NumberFormat[detectNumberFormat()]
-    : numberFormat;
+// Displayed numbers use no-break spaces and typographic apostrophes as separators
+const unifySeparatorVariants = (text: string) =>
+  text.replace(/[\u00A0\u202F]/g, ' ').replace(/\u2019/g, '\u0027');
+
+const isValidlyGroupedInteger = (groups: string[]) => {
+  const [leadingGroup, ...thousandsGroups] = groups;
+
+  return thousandsGroups.length === 0
+    ? DIGITS_PATTERN.test(leadingGroup)
+    : LEADING_THOUSANDS_GROUP_PATTERN.test(leadingGroup) &&
+        thousandsGroups.every((group) => THOUSANDS_GROUP_PATTERN.test(group));
+};
 
 export const normalizeLocalizedNumberText = ({
   text,
@@ -29,30 +27,32 @@ export const normalizeLocalizedNumberText = ({
   text: string;
   numberFormat: NumberFormat;
 }): string => {
-  const resolvedNumberFormat = resolveNumberFormat(numberFormat);
+  if (canBeCastAsNumberOrNull(text)) {
+    return text;
+  }
+
+  const { thousandsSeparator, radix } =
+    getSeparatorsForNumberFormat(numberFormat);
+
+  const unifiedText = unifySeparatorVariants(text);
+  const sign = /^[+-]/.test(unifiedText) ? unifiedText[0] : '';
+  const unsignedText = unifiedText.slice(sign.length);
+
+  const [integerText, fractionText, ...extraParts] = unsignedText.split(radix);
+
+  const integerGroups = integerText.split(thousandsSeparator);
 
   if (
-    !Number.isNaN(Number(text)) ||
-    resolvedNumberFormat === NumberFormat.SYSTEM
+    extraParts.length > 0 ||
+    !isValidlyGroupedInteger(integerGroups) ||
+    (isDefined(fractionText) && !DIGITS_PATTERN.test(fractionText))
   ) {
     return text;
   }
 
-  const { group, radix } =
-    SEPARATOR_PATTERNS_BY_NUMBER_FORMAT[resolvedNumberFormat];
+  const integerDigits = integerGroups.join('');
 
-  const match = new RegExp(
-    `^([+-]?)(\\d{1,3}(?:${group}\\d{3})+|\\d+)(?:${radix}(\\d+))?$`,
-  ).exec(text);
-
-  if (isNull(match)) {
-    return text;
-  }
-
-  const [, sign, integerPart, fractionPart] = match;
-  const integerDigits = integerPart.replace(/\D/g, '');
-
-  return isDefined(fractionPart)
-    ? `${sign}${integerDigits}.${fractionPart}`
+  return isDefined(fractionText)
+    ? `${sign}${integerDigits}.${fractionText}`
     : `${sign}${integerDigits}`;
 };

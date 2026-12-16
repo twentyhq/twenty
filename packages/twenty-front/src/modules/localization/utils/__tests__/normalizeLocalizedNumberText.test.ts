@@ -10,9 +10,9 @@ describe('normalizeLocalizedNumberText', () => {
     ['1.500,25', NumberFormat.DOTS_AND_COMMA, '1500.25'],
     ['1,5', NumberFormat.DOTS_AND_COMMA, '1.5'],
     ['1 500,25', NumberFormat.SPACES_AND_COMMA, '1500.25'],
-    ['1 500,25', NumberFormat.SPACES_AND_COMMA, '1500.25'],
+    ['1\u202F500,25', NumberFormat.SPACES_AND_COMMA, '1500.25'],
     ["1'500.25", NumberFormat.APOSTROPHE_AND_DOT, '1500.25'],
-    ['1’500', NumberFormat.APOSTROPHE_AND_DOT, '1500'],
+    ['1\u2019500', NumberFormat.APOSTROPHE_AND_DOT, '1500'],
   ])('should normalize "%s" in %s to "%s"', (text, numberFormat, expected) => {
     expect(normalizeLocalizedNumberText({ text, numberFormat })).toBe(expected);
   });
@@ -24,6 +24,9 @@ describe('normalizeLocalizedNumberText', () => {
     ['1.500', NumberFormat.COMMAS_AND_DOT],
     ['abc', NumberFormat.COMMAS_AND_DOT],
     ['1 500', NumberFormat.COMMAS_AND_DOT],
+    ['1,500\n2', NumberFormat.COMMAS_AND_DOT],
+    ['--1,500', NumberFormat.COMMAS_AND_DOT],
+    ['1.500,', NumberFormat.DOTS_AND_COMMA],
   ])(
     'should leave "%s" unchanged in %s when its grouping is invalid',
     (text, numberFormat) => {

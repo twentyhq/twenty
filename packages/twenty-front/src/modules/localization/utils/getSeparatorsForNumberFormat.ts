@@ -1,4 +1,5 @@
 import { NumberFormat } from '@/localization/constants/NumberFormat';
+import { detectNumberFormat } from '@/localization/utils/detection/detectNumberFormat';
 
 export type NumberFormatSeparators = {
   thousandsSeparator: string;
@@ -25,6 +26,7 @@ export const getSeparatorsForNumberFormat = (
         radix: '.',
       };
     case NumberFormat.SYSTEM:
+      return getSeparatorsForNumberFormat(NumberFormat[detectNumberFormat()]);
     case NumberFormat.COMMAS_AND_DOT:
     default:
       return {
