@@ -1,1 +1,0 @@
-export const ALLO_LINK_PAST_CALLS_JOB_RETRY_LIMIT = 2;

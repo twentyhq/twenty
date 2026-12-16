@@ -6,8 +6,10 @@ import {
 } from 'twenty-sdk/logic-function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALLO_LINK_PAST_CALLS_MAX_ATTEMPTS } from 'src/constants/allo-link-past-calls-max-attempts.constant';
-import { ALLO_LINK_PAST_CALLS_RETRY_DELAY_MILLISECONDS } from 'src/constants/allo-link-past-calls-retry-delay-milliseconds.constant';
+import {
+  ALLO_LINK_PAST_CALLS_MAX_ATTEMPTS,
+  ALLO_LINK_PAST_CALLS_RETRY_DELAY_MILLISECONDS,
+} from 'src/constants/allo-link-past-calls.constant';
 import { ALLO_LINK_PAST_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import alloLinkPastCallsOnPersonCreated from 'src/logic-functions/allo-link-past-calls-on-person-created';
 import alloLinkPastCallsOnPersonUpdated from 'src/logic-functions/allo-link-past-calls-on-person-updated';
@@ -177,6 +179,7 @@ describe('alloLinkPastCallsJobHandler', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+    vi.restoreAllMocks();
   });
 
   it('should refuse a malformed job', async () => {
@@ -194,6 +197,7 @@ describe('alloLinkPastCallsJobHandler', () => {
 
   it('should try again after the API rate window when linking fails', async () => {
     twenty.fake.breakWith(new Error('Too Many Requests'));
+    vi.spyOn(Math, 'random').mockReturnValue(0.123456);
 
     await expect(
       alloLinkPastCallsJobHandler({
@@ -210,6 +214,8 @@ describe('alloLinkPastCallsJobHandler', () => {
       personIds: ['person-001'],
       attempt: 3,
     });
+    // The metadata API takes delayMs as a GraphQL Int
+    expect(Number.isInteger(retry.delayMs)).toBe(true);
     expect(retry.delayMs).toBeGreaterThanOrEqual(
       ALLO_LINK_PAST_CALLS_RETRY_DELAY_MILLISECONDS,
     );

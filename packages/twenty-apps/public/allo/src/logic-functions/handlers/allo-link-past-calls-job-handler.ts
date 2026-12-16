@@ -1,9 +1,11 @@
 import { isNonEmptyArray, isNonEmptyString, isNumber } from '@sniptt/guards';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
-import { ALLO_LINK_PAST_CALLS_MAX_ATTEMPTS } from 'src/constants/allo-link-past-calls-max-attempts.constant';
-import { ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB } from 'src/constants/allo-link-past-calls-people-per-job.constant';
-import { ALLO_LINK_PAST_CALLS_RETRY_DELAY_MILLISECONDS } from 'src/constants/allo-link-past-calls-retry-delay-milliseconds.constant';
+import {
+  ALLO_LINK_PAST_CALLS_MAX_ATTEMPTS,
+  ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB,
+  ALLO_LINK_PAST_CALLS_RETRY_DELAY_MILLISECONDS,
+} from 'src/constants/allo-link-past-calls.constant';
 import {
   AlloPastCallLinkingService,
   type AlloPastCallLinkingResult,
@@ -54,8 +56,9 @@ export const alloLinkPastCallsJobHandler = async ({
       chainId,
       personIds,
       attempt: attempt + 1,
-      delayMilliseconds:
+      delayMilliseconds: Math.floor(
         ALLO_LINK_PAST_CALLS_RETRY_DELAY_MILLISECONDS * (1 + Math.random()),
+      ),
     });
 
     return { success: false, error: message, nextAttempt: attempt + 1 };

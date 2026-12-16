@@ -1,1 +1,0 @@
-export const ALLO_LINK_PAST_CALLS_MAX_ATTEMPTS = 10;

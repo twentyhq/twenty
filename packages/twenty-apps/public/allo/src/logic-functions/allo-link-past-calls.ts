@@ -1,6 +1,6 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 
-import { ALLO_LINK_PAST_CALLS_TIMEOUT_SECONDS } from 'src/constants/allo-link-past-calls-timeout-seconds.constant';
+import { ALLO_LINK_PAST_CALLS_TIMEOUT_SECONDS } from 'src/constants/allo-link-past-calls.constant';
 import { ALLO_LINK_PAST_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { alloLinkPastCallsJobHandler } from 'src/logic-functions/handlers/allo-link-past-calls-job-handler';
 
