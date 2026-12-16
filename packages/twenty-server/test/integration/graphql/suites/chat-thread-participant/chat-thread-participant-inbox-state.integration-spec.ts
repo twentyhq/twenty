@@ -1,4 +1,8 @@
+import { parse } from 'graphql';
+
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
 import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -138,7 +142,19 @@ describe('Chat thread participant inbox state through the authenticated API', ()
       snoozedUntil: new Date(Date.now() - 60_000).toISOString(),
     });
 
-    expect(pastSnooze.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
+    const missingSnoozeTime = await makeMetadataApiRequest({
+      query: parse(
+        'mutation Snooze($ids: [UUID!]!) { updateInboxConversationState(threadIds: $ids, action: SNOOZE) { id } }',
+      ),
+      variables: { ids: [threadId] },
+    });
+
+    for (const response of [pastSnooze, missingSnoozeTime]) {
+      expect(response.body.errors[0].extensions).toMatchObject({
+        code: 'BAD_USER_INPUT',
+        subCode: AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
+      });
+    }
 
     const snoozedUntil = buildFutureSnoozedUntil();
     const snoozed = await runInboxAction('SNOOZE', threadId, { snoozedUntil });

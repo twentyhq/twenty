@@ -59,6 +59,10 @@ export class InboxThreadTriageService {
     snoozedUntil: Date | null;
     isArchivedOnlyIfFollowing?: boolean;
   }): Promise<InboxThreadParticipantDTO[]> {
+    if (action === InboxAction.SNOOZE) {
+      this.assertFutureSnoozeTimeOrThrow(snoozedUntil);
+    }
+
     const change = buildInboxThreadTriageChange({ action, snoozedUntil });
     const assignedChannelThreads = isDefined(change)
       ? await this.findAssignedChannelThreads({ ...memberArgs, threadIds })
@@ -302,6 +306,15 @@ export class InboxThreadTriageService {
     });
   }
 
+  private assertFutureSnoozeTimeOrThrow(snoozedUntil: Date | null): void {
+    if (!isDefined(snoozedUntil) || snoozedUntil.getTime() <= Date.now()) {
+      throw new AiException(
+        'Snooze time must be in the future',
+        AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
+      );
+    }
+  }
+
   private async prepareChannelCopyWritesOrThrow({
     change,
     workspaceId,
@@ -314,12 +327,7 @@ export class InboxThreadTriageService {
       return;
     }
 
-    if (change.snoozedUntil.getTime() <= Date.now()) {
-      throw new AiException(
-        'Snooze time must be in the future',
-        AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
-      );
-    }
+    this.assertFutureSnoozeTimeOrThrow(change.snoozedUntil);
 
     for (const threadId of threadIds) {
       await this.scheduleChannelSnoozeEnd({
