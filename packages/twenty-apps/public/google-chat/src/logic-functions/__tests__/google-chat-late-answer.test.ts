@@ -226,6 +226,25 @@ describe('answering a Google Chat request that outlasted the event handler', () 
     expect(enqueueJobsMock).toHaveBeenCalledTimes(1);
   });
 
+  it('checks again later when the request cannot be claimed', async () => {
+    conversationMock.mockResolvedValue(conversation({ texts: [ANSWER] }));
+    vi.spyOn(coreFake.client, 'mutation').mockRejectedValueOnce(
+      new Error('core api unavailable'),
+    );
+
+    const payload = latePayload();
+
+    await expect(googleChatLateAnswerHandler(payload)).resolves.toEqual({
+      outcome: 'STILL_RUNNING',
+    });
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(1);
+    expect(apiCalls).toEqual([]);
+
+    await expect(googleChatLateAnswerHandler(payload)).resolves.toEqual({
+      outcome: 'ANSWERED',
+    });
+  });
+
   it('stops checking when a token still cannot be fetched after the wait ended', async () => {
     conversationMock.mockResolvedValue(conversation({ texts: [ANSWER] }));
     stubGoogleChatApi({ tokenFailure: 'UNREACHABLE' });

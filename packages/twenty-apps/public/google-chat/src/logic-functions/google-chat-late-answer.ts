@@ -1,6 +1,5 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_LATE_ANSWER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { claimLateGoogleChatAssistantRequest } from 'src/logic-functions/data/claim-late-google-chat-assistant-request';
@@ -17,22 +16,28 @@ import { readGoogleChatAssistantRunOutcome } from 'src/logic-functions/utils/rea
 const TIMEOUT_SECONDS = 60;
 const DELIVERY_BUDGET_SECONDS = 40;
 
-const readEndedRunAndAccessToken = async ({
+const claimEndedRun = async ({
+  client,
   requestId,
   giveUpAtMilliseconds,
-}: GoogleChatLateAnswerPayload) => {
+}: Pick<GoogleChatLateAnswerPayload, 'requestId' | 'giveUpAtMilliseconds'> & {
+  client: CoreApiClient;
+}) => {
   const runOutcome = await readGoogleChatAssistantRunOutcome(requestId);
 
   if (runOutcome.status === 'RUNNING' && Date.now() < giveUpAtMilliseconds) {
-    return undefined;
+    return { status: 'STILL_RUNNING' } as const;
   }
 
-  return {
-    runOutcome,
-    accessToken: await getGoogleChatAccessTokenOrThrow(
-      getGoogleChatCredentialsOrThrow(),
-    ),
-  };
+  const accessToken = await getGoogleChatAccessTokenOrThrow(
+    getGoogleChatCredentialsOrThrow(),
+  );
+
+  if (!(await claimLateGoogleChatAssistantRequest({ client, id: requestId }))) {
+    return { status: 'SKIPPED' } as const;
+  }
+
+  return { status: 'CLAIMED', runOutcome, accessToken } as const;
 };
 
 export const googleChatLateAnswerHandler = async (
@@ -42,32 +47,34 @@ export const googleChatLateAnswerHandler = async (
 }> => {
   const deliveryDeadlineAtMs = Date.now() + DELIVERY_BUDGET_SECONDS * 1000;
   const { requestId, replyTarget, giveUpAtMilliseconds } = payload;
+  const client = new CoreApiClient({ runAs: 'application' });
 
-  // A failed job is not retried, so a check that fails before the claim is scheduled again like a run still in progress
-  const endedRun = await readEndedRunAndAccessToken(payload).catch(
-    (error: unknown) => {
-      if (Date.now() >= giveUpAtMilliseconds) {
-        throw error;
-      }
+  // A failed job is not retried, so a check that fails up to the claim is scheduled again like a run still in progress
+  const endedRun = await claimEndedRun({
+    client,
+    requestId,
+    giveUpAtMilliseconds,
+  }).catch((error: unknown) => {
+    if (Date.now() >= giveUpAtMilliseconds) {
+      throw error;
+    }
 
-      console.warn('[google-chat] late answer check failed', error);
+    console.warn('[google-chat] late answer check failed', error);
 
-      return undefined;
-    },
-  );
+    return { status: 'STILL_RUNNING' } as const;
+  });
 
-  if (!isDefined(endedRun)) {
+  if (endedRun.status === 'STILL_RUNNING') {
     await enqueueGoogleChatLateAnswer(payload);
 
     return { outcome: 'STILL_RUNNING' };
   }
 
-  const { runOutcome, accessToken } = endedRun;
-  const client = new CoreApiClient({ runAs: 'application' });
-
-  if (!(await claimLateGoogleChatAssistantRequest({ client, id: requestId }))) {
+  if (endedRun.status === 'SKIPPED') {
     return { outcome: 'SKIPPED' };
   }
+
+  const { runOutcome, accessToken } = endedRun;
 
   const request = {
     client,
