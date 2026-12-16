@@ -74,25 +74,26 @@ export const mergePhonesFieldValues = (
 
   const categoryByNumber: Record<string, string> = {};
 
-  sortPriorityRecordFirst(recordsWithValues, priorityRecordId).forEach(
-    (record) => {
-      const phonesOfRecord = [
-        {
-          number: record.value.primaryPhoneNumber,
-          category: record.value.primaryPhoneCategory,
-        },
-        ...(Array.isArray(record.value.additionalPhones)
-          ? record.value.additionalPhones
-          : []),
-      ];
+  sortPriorityRecordFirst({
+    records: recordsWithValues,
+    priorityRecordId,
+  }).forEach((record) => {
+    const phonesOfRecord = [
+      {
+        number: record.value.primaryPhoneNumber,
+        category: record.value.primaryPhoneCategory,
+      },
+      ...(Array.isArray(record.value.additionalPhones)
+        ? record.value.additionalPhones
+        : []),
+    ];
 
-      phonesOfRecord.forEach(({ number, category }) => {
-        if (isNonEmptyString(number) && isNonEmptyString(category)) {
-          categoryByNumber[number] ??= category;
-        }
-      });
-    },
-  );
+    phonesOfRecord.forEach(({ number, category }) => {
+      if (isNonEmptyString(number) && isNonEmptyString(category)) {
+        categoryByNumber[number] ??= category;
+      }
+    });
+  });
 
   const uniquePhones = uniqBy(allPhones, 'number')
     .filter((phone) => phone.number !== primaryPhoneNumber)

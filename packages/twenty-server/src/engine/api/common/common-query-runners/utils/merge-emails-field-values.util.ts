@@ -38,17 +38,18 @@ export const mergeEmailsFieldValues = (
   const allEmails: string[] = [];
   const categoryByEmail: Record<string, string> = {};
 
-  sortPriorityRecordFirst(recordsWithValues, priorityRecordId).forEach(
-    (record) => {
-      const categoriesOfRecord = isString(record.value.categories)
-        ? parseJson<Record<string, string>>(record.value.categories)
-        : record.value.categories;
+  sortPriorityRecordFirst({
+    records: recordsWithValues,
+    priorityRecordId,
+  }).forEach((record) => {
+    const categoriesOfRecord = isString(record.value.categories)
+      ? parseJson<Record<string, string>>(record.value.categories)
+      : record.value.categories;
 
-      Object.entries(categoriesOfRecord ?? {}).forEach(([email, category]) => {
-        categoryByEmail[email] ??= category;
-      });
-    },
-  );
+    Object.entries(categoriesOfRecord ?? {}).forEach(([email, category]) => {
+      categoryByEmail[email] ??= category;
+    });
+  });
 
   recordsWithValues.forEach((record) => {
     if (hasRecordFieldValue(record.value.primaryEmail)) {
