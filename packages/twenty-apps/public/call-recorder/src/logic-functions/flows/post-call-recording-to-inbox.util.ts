@@ -3,7 +3,10 @@ import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { inboxReferenceRecord } from 'twenty-sdk/logic-function';
 
+import { INBOX_MESSAGE_MAX_MEETING_AGE_HOURS } from 'src/logic-functions/constants/inbox-message-max-meeting-age-hours';
+import { attachRecordsToInboxThreads } from 'src/logic-functions/data/attach-records-to-inbox-threads.util';
 import { fetchCalendarChannelOwnerByCalendarChannelId } from 'src/logic-functions/data/fetch-calendar-channel-owner-by-calendar-channel-id.util';
+import { fetchCalendarEventTargetRecords } from 'src/logic-functions/data/fetch-calendar-event-target-records.util';
 import { fetchCalendarEventsByIds } from 'src/logic-functions/data/fetch-calendar-events-by-ids.util';
 import { fetchMemberApplicationVariables } from 'src/logic-functions/data/fetch-member-application-variables.util';
 import { findCallRecordingForInbox } from 'src/logic-functions/data/find-call-recording-for-inbox.util';
@@ -13,6 +16,7 @@ import { buildCallRecordingRecapMessages } from 'src/logic-functions/domain/buil
 import { getCalendarOwnerWorkspaceMemberIds } from 'src/logic-functions/domain/get-calendar-owner-workspace-member-ids.util';
 import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain/get-workspace-member-ids-with-inbox-recaps.util';
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
+import { hasMeetingEnded } from 'src/logic-functions/domain/has-meeting-ended.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
 import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
@@ -30,6 +34,7 @@ type PostCallRecordingToInboxResult =
         | 'not-found'
         | 'not-app-recording'
         | 'no-summary'
+        | 'meeting-too-old'
         | 'no-workspace-members';
     }
   | {
@@ -37,6 +42,7 @@ type PostCallRecordingToInboxResult =
       workspaceMemberCount: number;
       recapWorkspaceMemberCount: number;
       skippedWorkspaceMemberCount: number;
+      failedRecordLinkCount: number;
     };
 
 const getFollowUpProposals = ({
@@ -79,6 +85,7 @@ const sendRecordingReadyMessages = ({
     )
     // A missing link fails these sends only, so the recaps still go out.
     .catch((error: unknown) => ({
+      threadIdByWorkspaceMemberId: new Map<string, string>(),
       skippedWorkspaceMemberIds: [],
       failedSends: workspaceMemberIds.map((workspaceMemberId) => ({
         workspaceMemberId,
@@ -105,7 +112,6 @@ const getFollowUpPlanForRecaps = async ({
   }
 
   return getCallRecordingFollowUpPlan({
-    // The app proposes the actions, so it plans with its own tools whoever saved the summary.
     client: createCoreApiClientRunningAsApplication(),
     metadataClient: new MetadataApiClient({
       runAs: 'application',
@@ -127,6 +133,7 @@ export const postCallRecordingToInbox = async ({
   callRecordingId: string;
 }): Promise<PostCallRecordingToInboxResult> => {
   const metadataClient = new MetadataApiClient({
+    runAs: 'application',
     fetch: fetchWithRateLimitRetry,
   });
   const isEnabled = await isInboxEnabled({ metadataClient });
@@ -168,6 +175,19 @@ export const postCallRecordingToInbox = async ({
     return { outcome: 'no-workspace-members' };
   }
 
+  // A summary generated long after the call would bring back a meeting members have moved on from.
+  if (
+    hasMeetingEnded({
+      startsAt: calendarEvent.startsAt,
+      endsAt: calendarEvent.endsAt,
+      now: new Date(
+        Date.now() - INBOX_MESSAGE_MAX_MEETING_AGE_HOURS * 60 * 60 * 1000,
+      ),
+    })
+  ) {
+    return { outcome: 'meeting-too-old' };
+  }
+
   const [calendarChannelOwnerByCalendarChannelId, memberApplicationVariables] =
     await Promise.all([
       fetchCalendarChannelOwnerByCalendarChannelId(),
@@ -197,7 +217,11 @@ export const postCallRecordingToInbox = async ({
         callRecordingId: callRecording.id,
         workspaceMemberIds: recordingReadyWorkspaceMemberIds,
       })
-    : { skippedWorkspaceMemberIds: [], failedSends: [] };
+    : {
+        threadIdByWorkspaceMemberId: new Map<string, string>(),
+        skippedWorkspaceMemberIds: [],
+        failedSends: [],
+      };
   const followUpPlan = await getFollowUpPlanForRecaps({
     callRecording,
     summaryMarkdown,
@@ -218,6 +242,16 @@ export const postCallRecordingToInbox = async ({
         }),
       }),
   });
+  const recapThreadIds = [...recapResult.threadIdByWorkspaceMemberId.values()];
+  const { failedAttachmentCount } = isNonEmptyArray(recapThreadIds)
+    ? await attachRecordsToInboxThreads({
+        threadIds: recapThreadIds,
+        records: await fetchCalendarEventTargetRecords({
+          client,
+          calendarEventId: calendarEvent.id,
+        }),
+      })
+    : { failedAttachmentCount: 0 };
   const failedSends = [
     ...recapResult.failedSends,
     ...recordingReadyResult.failedSends,
@@ -240,5 +274,6 @@ export const postCallRecordingToInbox = async ({
     skippedWorkspaceMemberCount:
       recapResult.skippedWorkspaceMemberIds.length +
       recordingReadyResult.skippedWorkspaceMemberIds.length,
+    failedRecordLinkCount: failedAttachmentCount,
   };
 };
