@@ -53,6 +53,12 @@ jest.mock(
   }),
 );
 
+jest.mock('@/marketplace/hooks/useNavigateToInstalledApplication', () => ({
+  useNavigateToInstalledApplication: jest.fn(() => ({
+    navigateToInstalledApplication: jest.fn(),
+  })),
+}));
+
 jest.mock('@/marketplace/hooks/useCopyMarketplaceAppLink', () => ({
   useCopyMarketplaceAppLink: jest.fn(() => ({
     copyMarketplaceAppLink: jest.fn(),

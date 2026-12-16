@@ -4,11 +4,11 @@ title: Meilleures pratiques
 
 Ce document décrit les meilleures pratiques à suivre lors de votre travail sur l'interface frontend.
 
-## Gestion de l'état
+## Gestion de l'état {#state-management}
 
 React et Jotai gèrent la gestion de l'état dans la base de code.
 
-### Utilisez les atomes Jotai pour stocker l'état
+### Utilisez les atomes Jotai pour stocker l'état {#use-jotai-atoms-to-store-state}
 
 C'est une bonne pratique de créer autant d'atomes que nécessaire pour stocker votre état.
 
@@ -41,7 +41,7 @@ export const MyComponent = () => {
 }
 ```
 
-### Ne pas utiliser `useRef` pour stocker l'état
+### Ne pas utiliser `useRef` pour stocker l'état {#do-not-use-useref-to-store-state}
 
 Évitez d'utiliser `useRef` pour stocker l'état.
 
@@ -49,7 +49,7 @@ Si vous souhaitez stocker un état, vous devez utiliser `useState` ou des atomes
 
 Consultez [comment gérer les re-rendus](#managing-re-renders) si vous avez l'impression d'avoir besoin de `useRef` pour empêcher certains re-rendus.
 
-## Gestion des re-rendus
+## Gestion des re-rendus {#managing-re-renders}
 
 Les re-rendus peuvent être difficiles à gérer dans React.
 
@@ -57,7 +57,7 @@ Voici quelques règles à suivre pour éviter les re-rendus inutiles.
 
 Gardez à l'esprit que vous pouvez **toujours** éviter les re-rendus en comprenant leur cause.
 
-### Travaillez au niveau racine
+### Travaillez au niveau racine {#work-at-the-root-level}
 
 Éviter les re-rendus dans les nouvelles fonctionnalités est désormais facile en les éliminant au niveau racine.
 
@@ -65,7 +65,7 @@ Le composant latéral `PageChangeEffect` contient juste un `useEffect` qui conti
 
 De cette manière, vous savez qu'il n'y a qu'un seul endroit qui peut déclencher un re-rendu.
 
-### Réfléchissez toujours à deux fois avant d'ajouter `useEffect` dans votre code de base
+### Réfléchissez toujours à deux fois avant d'ajouter `useEffect` dans votre code de base {#always-think-twice-before-adding-useeffect-in-your-codebase}
 
 Les re-rendus sont souvent causés par un `useEffect` inutile.
 
@@ -75,7 +75,7 @@ Vous trouverez généralement facile de déplacer la logique dans une fonction `
 
 Vous pouvez également les trouver dans des bibliothèques comme Apollo : `onCompleted`, `onError`, etc.
 
-### Utilisez un composant frère pour extraire `useEffect` ou une logique de récupération de données
+### Utilisez un composant frère pour extraire `useEffect` ou une logique de récupération de données {#use-a-sibling-component-to-extract-useeffect-or-data-fetching-logic}
 
 Si vous avez le sentiment que vous avez besoin d'ajouter un `useEffect` à votre composant racine, vous devriez envisager de l'extraire dans un composant de voiture latérale.
 
@@ -132,7 +132,7 @@ export const App = () => (
 );
 ```
 
-### Utilisez les familles d'atomes et les sélecteurs
+### Utilisez les familles d'atomes et les sélecteurs {#use-atom-family-states-and-selectors}
 
 Les familles d'atomes et les sélecteurs sont un excellent moyen d'éviter les re-rendus.
 
@@ -142,7 +142,7 @@ Ils sont utiles lorsque vous devez stocker une liste d'articles.
 
 Évitez d'utiliser `React.memo()` car cela ne résout pas la cause du re-rendu, mais brise plutôt la chaîne de re-rendu, ce qui peut entraîner un comportement inattendu et rendre le code très difficile à refactoriser.
 
-### Limitez l'utilisation de `useCallback` ou `useMemo`
+### Limitez l'utilisation de `useCallback` ou `useMemo` {#limit-usecallback-or-usememo-usage}
 
 Ils ne sont souvent pas nécessaires et rendront le code plus difficile à lire et à maintenir pour un gain de performance imperceptible.
 
@@ -160,13 +160,13 @@ Les déclarations `console.log` sont précieuses pendant le développement, offr
 
 Assurez-vous de supprimer tous les `console.logs` avant de pousser le code en production.
 
-## Nommage
+## Nommage {#naming}
 
-### Nom des variables
+### Nom des variables {#variable-naming}
 
 Les noms de variables doivent décrire précisément l'objectif ou la fonction de la variable.
 
-#### Le problème avec les noms génériques
+#### Le problème avec les noms génériques {#the-issue-with-generic-names}
 
 Les noms génériques en programmation ne sont pas idéaux car ils manquent de spécificité, ce qui conduit à une ambiguïté et réduit la lisibilité du code. De tels noms ne parviennent pas à transmettre l'objectif de la variable ou de la fonction, rendant difficile pour les développeurs de comprendre l'intention du code sans une enquête plus approfondie. Cela peut entraîner un temps de débogage accru, une plus grande vulnérabilité aux erreurs et des difficultés de maintenance et de collaboration. Pendant ce temps, des noms descriptifs rendent le code explicite et plus facile à naviguer, améliorant la qualité du code et la productivité des développeurs.
 
@@ -181,11 +181,11 @@ const [value, setValue] = useState('');
 const [email, setEmail] = useState('');
 ```
 
-#### Certains mots à éviter dans les noms de variables
+#### Certains mots à éviter dans les noms de variables {#some-words-to-avoid-in-variable-names}
 
 * factice
 
-### Gestionnaires d'événements
+### Gestionnaires d'événements {#event-handlers}
 
 Les noms des gestionnaires d'événements doivent commencer par `handle`, tandis que `on` est un préfixe utilisé pour nommer les événements dans les propriétés des composants.
 
@@ -203,7 +203,7 @@ const handleEmailChange = (val: string) => {
 };
 ```
 
-## Props optionnels
+## Props optionnels {#optional-props}
 
 Évitez de passer la valeur par défaut pour un prop optionnel.
 
@@ -234,7 +234,7 @@ const Form = () => <EmailField value="username@email.com" disabled={false} />;
 const Form = () => <EmailField value="username@email.com" />;
 ```
 
-## Composant en tant que props
+## Composant en tant que props {#component-as-props}
 
 Essayez autant que possible de transmettre des composants non instanciés comme props, afin que les enfants puissent décider eux-mêmes des props qu'ils ont besoin de passer.
 
@@ -257,7 +257,7 @@ const MyComponent = ({ MyIcon }: { MyIcon: IconComponent }) => {
 
 Pour que React comprenne qu'un composant est un composant, vous devez utiliser PascalCase, pour l'instancier plus tard avec `<MyIcon>`
 
-## Forage de Props : Gardez-le Minimal
+## Forage de Props : Gardez-le Minimal {#prop-drilling-keep-it-minimal}
 
 Le forage de props, dans le contexte de React, fait référence à la pratique consistant à passer des variables d'état et leurs setters à travers de nombreuses couches de composants, même si les composants intermédiaires ne les utilisent pas. Bien que parfois nécessaire, un forage de props excessif peut entraîner :
 
@@ -303,7 +303,7 @@ import { CatalogDecorator } from '~/testing/decorators/CatalogDecorator';
 import { ComponentDecorator } from 'twenty-ui/testing';
 ```
 
-## Validation de Schéma
+## Validation de Schéma {#schema-validation}
 
 [Zod](https://github.com/colinhacks/zod) est le validateur de schéma pour les objets non typés:
 
@@ -323,6 +323,6 @@ const validationSchema = z
 type Form = z.infer<typeof validationSchema>;
 ```
 
-## Changements Radicaux
+## Changements Radicaux {#breaking-changes}
 
 Effectuez toujours des tests manuels approfondis avant de continuer pour garantir que les modifications n'ont pas causé de perturbations ailleurs, étant donné que les tests n'ont pas encore été intégrés de manière extensive.

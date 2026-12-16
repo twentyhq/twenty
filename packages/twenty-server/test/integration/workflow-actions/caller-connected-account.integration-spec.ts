@@ -245,7 +245,7 @@ describe('Email workflow actions with no sender configured (integration)', () =>
     expect(google.sentMessages).toHaveLength(sentMessageCount);
   }, 60000);
 
-  it('keeps the workspace wide fallback for runs that no user started', async () => {
+  it('sends from the workflow creator account for runs that no user started', async () => {
     const subject = `Webhook triggered send ${randomUUID()}`;
 
     const workflowRun = await runWebhookTriggeredActionStep({
@@ -265,7 +265,7 @@ describe('Email workflow actions with no sender configured (integration)', () =>
     });
     expect(workflowRun.stepResult).toMatchObject({
       subject,
-      connectedAccountId: oldestAccount.connectedAccountId,
+      connectedAccountId: callerAccount.connectedAccountId,
     });
   }, 60000);
 });

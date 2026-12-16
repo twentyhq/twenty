@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 L'itérateur vous permet de parcourir un tableau d'enregistrements et d'exécuter des actions sur chacun. Il est essentiel pour les workflows qui doivent traiter plusieurs enregistrements renvoyés par Rechercher des enregistrements ou reçus via des webhooks.
 
-## Quand utiliser l'itérateur
+## Quand utiliser l'itérateur {#when-to-use-iterator}
 
 | Scénario                               | Exemple                                                            |
 | -------------------------------------- | ------------------------------------------------------------------ |
@@ -16,7 +16,7 @@ L'itérateur vous permet de parcourir un tableau d'enregistrements et d'exécute
 | **Mises à jour en masse**              | Mettre à jour plusieurs enregistrements avec des valeurs calculées |
 | **Notifications**                      | Avertir plusieurs personnes d'un événement                         |
 
-## Comprendre l'itérateur
+## Comprendre l'itérateur {#understanding-iterator}
 
 L'itérateur attend un **tableau** en entrée. Il va ensuite :
 
@@ -25,38 +25,38 @@ L'itérateur attend un **tableau** en entrée. Il va ensuite :
 3. Passe à l'élément suivant
 4. Répète jusqu'à ce que tous les éléments soient traités
 
-### Sélection du tableau à parcourir
+### Sélection du tableau à parcourir {#selecting-the-array-to-loop-over}
 
 La plupart des sources de tableaux (Search Records, un champ de tableau de webhook, un déclencheur manuel Bulk) peuvent être sélectionnées directement dans le sélecteur de variables.
 
 Lorsqu’une étape **Code** ou **Logic Function** renvoie un *tableau de premier niveau*, sa sortie apparaît dans le sélecteur de variables sous forme d’entrées indexées (`0`, `1`, `2`, …). Pour effectuer une boucle sur le tableau dans son ensemble, sélectionnez l’option **Whole list** pour cette étape — l’Iterator en déduit alors automatiquement la structure de chaque élément à partir de la liste.
 
-## Configuration de base
+## Configuration de base {#basic-setup}
 
-### Exemple : envoyer un e-mail à toutes les personnes dans les résultats de recherche
+### Exemple : envoyer un e-mail à toutes les personnes dans les résultats de recherche {#example-email-everyone-in-search-results}
 
 **Objectif** : Trouver tous les contacts d'une entreprise spécifique et envoyer à chacun un e-mail personnalisé.
 
-### Étape 1 : Rechercher des enregistrements
+### Étape 1 : Rechercher des enregistrements {#step-1-search-for-records}
 
 1. Ajoutez l'action **Rechercher des enregistrements**
 2. Objet : **Personnes**
 3. Filtre : Entreprise égale à "Acme Inc"
 4. Cela renvoie un tableau de personnes
 
-### Étape 2 : Vérifier que des résultats existent
+### Étape 2 : Vérifier que des résultats existent {#step-2-check-results-exist}
 
 1. Ajoutez l'action **Filtre**
 2. Condition : `{{searchRecords.length}}` est supérieur à 0
 3. Cela évite les erreurs de l'itérateur sur des résultats vides
 
-### Étape 3 : Ajouter un itérateur
+### Étape 3 : Ajouter un itérateur {#step-3-add-iterator}
 
 1. Ajoutez une action **Itérateur**
 2. Entrée du tableau : sélectionnez `{{searchRecords}}`
 3. Cela crée une boucle
 
-### Étape 4 : Ajouter des actions dans l'itérateur
+### Étape 4 : Ajouter des actions dans l'itérateur {#step-4-add-actions-inside-iterator}
 
 Les actions placées dans l'itérateur s'exécutent pour chaque élément :
 
@@ -65,7 +65,7 @@ Les actions placées dans l'itérateur s'exécutent pour chaque élément :
 3. Objet : Bonjour `{{iterator.currentItem.firstName}}` !
 4. Corps : Message personnalisé utilisant les champs de l'élément en cours
 
-### Résultat
+### Résultat {#result}
 
 Si l'action Rechercher des enregistrements renvoie 5 personnes, l'itérateur :
 
@@ -73,7 +73,7 @@ Si l'action Rechercher des enregistrements renvoie 5 personnes, l'itérateur :
 * Envoie un e-mail à la personne 2
 * ... continue pour les 5
 
-## Accéder aux données de l'élément en cours
+## Accéder aux données de l'élément en cours {#accessing-current-item-data}
 
 Dans l'itérateur, utilisez `{{iterator.currentItem}}` pour accéder à l'enregistrement en cours :
 
@@ -87,9 +87,9 @@ Dans l'itérateur, utilisez `{{iterator.currentItem}}` pour accéder à l'enregi
 
 Dans le sélecteur de variables, vous pouvez soit explorer un champ spécifique de l’élément courant, soit choisir **Use the whole item** pour référencer l’intégralité de l’élément courant (`{{iterator.currentItem}}`). Sélectionner l’élément entier est pratique lorsque vous voulez transmettre un enregistrement complet directement à une étape en aval plutôt que de le reconstruire champ par champ.
 
-## Modèles courants
+## Modèles courants {#common-patterns}
 
-### Mettre à jour plusieurs enregistrements
+### Mettre à jour plusieurs enregistrements {#update-multiple-records}
 
 **Objectif** : Marquer toutes les tâches en retard comme "En retard"
 
@@ -103,7 +103,7 @@ Dans le sélecteur de variables, vous pouvez soit explorer un champ spécifique 
        - Status: Late
 ```
 
-### Créer des enregistrements à partir d'un tableau
+### Créer des enregistrements à partir d'un tableau {#create-records-from-array}
 
 **Objectif** : Le webhook reçoit une commande avec plusieurs éléments, créer un enregistrement pour chacun
 
@@ -118,7 +118,7 @@ Dans le sélecteur de variables, vous pouvez soit explorer un champ spécifique 
        - Related Order: {{trigger.body.orderId}}
 ```
 
-### Traitement conditionnel dans la boucle
+### Traitement conditionnel dans la boucle {#conditional-processing-inside-loop}
 
 **Objectif** : N'envoyer un e-mail qu'aux contacts avec des adresses valides
 
@@ -130,7 +130,7 @@ Dans le sélecteur de variables, vous pouvez soit explorer un champ spécifique 
            - To: {{iterator.currentItem.email}}
 ```
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
 ### "L'itérateur attend un tableau"
 
@@ -153,7 +153,7 @@ Dans le sélecteur de variables, vous pouvez soit explorer un champ spécifique 
 Filter: {{searchRecords.length}} > 0
 ```
 
-### Les actions s'exécutent trop de fois
+### Les actions s'exécutent trop de fois {#actions-run-too-many-times}
 
 **Cause** : Rechercher des enregistrements a renvoyé plus d'enregistrements que prévu.
 
@@ -163,14 +163,14 @@ Filter: {{searchRecords.length}} > 0
 * Définissez une limite sur Rechercher des enregistrements (max 200)
 * Ajoutez un filtre dans l'itérateur pour des conditions supplémentaires
 
-## Considérations relatives aux performances
+## Considérations relatives aux performances {#performance-considerations}
 
 * **Utilisation de crédits** : Chaque itération consomme des crédits pour ses actions
 * **Temps** : Les grands tableaux prennent plus de temps à traiter
 * **Limites** : Envisagez de traiter par lots les opérations très volumineuses
 * **Limites de débit** : Les appels d'API externes peuvent atteindre des limites de débit avec de nombreuses itérations
 
-## Meilleures pratiques
+## Meilleures pratiques {#best-practices}
 
 1. **Vérifiez toujours la longueur du tableau** avant l'itérateur pour éviter les erreurs
 2. **Ajoutez des filtres dans les boucles** quand tous les éléments n'ont pas besoin d'être traités
@@ -178,7 +178,7 @@ Filter: {{searchRecords.length}} > 0
 4. **Testez avec de petits tableaux** avant de traiter de grands ensembles de données
 5. **Surveillez l'exécution des workflows** pour vous assurer que les itérations se terminent comme prévu
 
-## Articles connexes
+## Articles connexes {#related}
 
 * [Actions de workflows](/fr/user-guide/workflows/capabilities/workflow-actions)
 * [Comment utiliser les branches](/fr/user-guide/workflows/capabilities/use-branches-in-workflows)

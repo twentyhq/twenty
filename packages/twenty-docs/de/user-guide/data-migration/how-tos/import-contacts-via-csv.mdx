@@ -3,13 +3,13 @@ title: Kontakte über CSV importieren
 description: Vollständige Schritt-für-Schritt-Anleitung zum Importieren von Personen/Kontakten in Twenty.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Diese Anleitung führt Sie durch den Import Ihrer Kontakte (Personen) in Twenty.
 
-## Bevor Sie beginnen
+## Bevor Sie beginnen {#before-you-start}
 
-### Checkliste der Voraussetzungen
+### Checkliste der Voraussetzungen {#prerequisites-checklist}
 
 <Check>
 Ihre Datei ist im CSV-, XLSX- oder XLS-Format
@@ -37,9 +37,9 @@ Alle benutzerdefinierten Felder existieren in **Einstellungen → Datenmodell**
 Wenn Sie Personen mit Unternehmen verknüpfen möchten, importieren Sie zuerst Unternehmen. Das Unternehmen muss existieren, bevor Sie darauf verweisen können.
 </Warning>
 
-## Schritt 1: Bereiten Sie Ihre Kontaktdaten vor
+## Schritt 1: Bereiten Sie Ihre Kontaktdaten vor {#step-1-prepare-your-contact-data}
 
-### Erforderliche und empfohlene Felder
+### Erforderliche und empfohlene Felder {#required-and-recommended-fields}
 
 | Feld                          | Erforderlich? | Format            | Notizen                               |
 | ----------------------------- | ------------- | ----------------- | ------------------------------------- |
@@ -51,7 +51,7 @@ Wenn Sie Personen mit Unternehmen verknüpfen möchten, importieren Sie zuerst U
 | **Berufsbezeichnung**         | Optional      | Text              |                                       |
 | **Benutzerdefinierte Felder** | Optional      | Variiert          | Muss im Datenmodell existieren        |
 
-### E-Mail-Format
+### E-Mail-Format {#email-format}
 
 * Muss ein gültiges E-Mail-Format haben: `name@domain.com`
 * **Muss eindeutig sein** — keine Duplikate in Ihrer Datei oder in Twenty
@@ -61,7 +61,7 @@ Wenn Sie Personen mit Unternehmen verknüpfen möchten, importieren Sie zuerst U
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Telefonformat
+### Telefonformat {#phone-format}
 
 Telefon ist ein **verschachteltes Feld**, das mehrere Spalten erfordert:
 
@@ -71,7 +71,7 @@ Telefon ist ein **verschachteltes Feld**, das mehrere Spalten erfordert:
 | **Phones / Primary Phone Country Code** | `US`         |
 | **Phones / Primary Phone Calling Code** | `+1`         |
 
-### Verknüpfung mit Unternehmen
+### Verknüpfung mit Unternehmen {#linking-to-companies}
 
 Fügen Sie eine Spalte mit dem eindeutigen Bezeichner des Unternehmens hinzu:
 
@@ -84,7 +84,7 @@ Fügen Sie eine Spalte mit dem eindeutigen Bezeichner des Unternehmens hinzu:
 **Domain-URL-Format verwenden** (`https://acme.com`), nicht die Bezeichnung. Dies entspricht der Art, wie Unternehmen in Twenty gespeichert werden.
 </Note>
 
-### Beispielhafte CSV-Struktur
+### Beispielhafte CSV-Struktur {#sample-csv-structure}
 
 ```csv
 firstName,lastName,email,jobTitle,companyDomain,Phones / Primary Phone Number,Phones / Primary Phone Country Code
@@ -96,7 +96,7 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 **Profi-Tipp:** Klicken Sie während des Imports auf **Beispieldatei herunterladen** oder exportieren Sie einige vorhandene Personen, um die genauen Spaltennamen zu sehen, die Twenty erwartet.
 </Note>
 
-## Schritt 2: Zugriff auf die Importfunktion
+## Schritt 2: Zugriff auf die Importfunktion {#step-2-access-the-import-feature}
 
 **Option 1: Aus der Personenansicht**
 
@@ -111,13 +111,13 @@ Jane,Doe,jane@widgets.co,CTO,https://widgets.co,2125551234,US
 3. Wählen Sie **Datensätze importieren**
 4. Wählen Sie **Personen**
 
-## Schritt 3: Laden Sie Ihre Datei hoch
+## Schritt 3: Laden Sie Ihre Datei hoch {#step-3-upload-your-file}
 
 1. Klicken Sie auf **Datei auswählen**
 2. Wählen Sie Ihre CSV-, XLSX- oder XLS-Datei aus
 3. Warten Sie, bis Twenty Ihre Datei analysiert
 
-## Schritt 4: Ordnen Sie Ihre Spalten zu
+## Schritt 4: Ordnen Sie Ihre Spalten zu {#step-4-map-your-columns}
 
 Twenty versucht automatisch, Ihre Spalten den Feldern zuzuordnen. Prüfen und anpassen:
 
@@ -125,7 +125,7 @@ Twenty versucht automatisch, Ihre Spalten den Feldern zuzuordnen. Prüfen und an
 2. **Falsche Zuordnungen korrigieren** — klicken Sie auf das Dropdown, um das richtige Feld auszuwählen
 3. **Spalten überspringen** — wählen Sie **Do not map** für Spalten, die Sie nicht importieren möchten
 
-### Wichtige Zuordnungsregeln
+### Wichtige Zuordnungsregeln {#important-mapping-rules}
 
 | Spaltentyp           | Zuordnen zu                    | Notizen                                    |
 | -------------------- | ------------------------------ | ------------------------------------------ |
@@ -136,7 +136,7 @@ Twenty versucht automatisch, Ihre Spalten den Feldern zuzuordnen. Prüfen und an
 
 <img src="/images/user-guide/import-export-data/match-columns.png" style={{width:'100%'}} />
 
-### Zuordnung der Unternehmensbeziehung
+### Zuordnung der Unternehmensbeziehung {#mapping-the-company-relation}
 
 Beim Zuordnen der Unternehmensspalte:
 
@@ -150,7 +150,7 @@ Beim Zuordnen der Unternehmensspalte:
 Ordnen Sie nicht sowohl `companyId` als auch `companyDomain` zu. Wählen Sie eines — vorzugsweise die Domain, da sie menschenlesbar ist.
 </Warning>
 
-## Schritt 5: Werte von Auswahlfeldern zuordnen
+## Schritt 5: Werte von Auswahlfeldern zuordnen {#step-5-map-select-field-values}
 
 Wenn Sie Auswahl- oder Mehrfachauswahlfelder haben (wie z. B. Lead-Quelle):
 
@@ -162,7 +162,7 @@ Wenn Sie Auswahl- oder Mehrfachauswahlfelder haben (wie z. B. Lead-Quelle):
 Auswahloptionen verwenden **API-Namen**, nicht Anzeigenamen. Prüfen Sie **Einstellungen → Datenmodell** → Aktivieren Sie den **Erweiterten Modus**, um API-Namen zu sehen.
 </Note>
 
-## Schritt 6: Fehler prüfen und beheben
+## Schritt 6: Fehler prüfen und beheben {#step-6-review-and-fix-errors}
 
 Bevor der Import abgeschlossen wird, validiert Twenty Ihre Daten:
 
@@ -171,7 +171,7 @@ Bevor der Import abgeschlossen wird, validiert Twenty Ihre Daten:
 3. **Fehler direkt beheben** — klicken Sie auf eine Zelle und bearbeiten Sie den Wert
 4. **Problematische Zeilen entfernen** — klicken Sie auf das X, um die Zeile zu überspringen
 
-### Häufige Fehler beim Kontaktimport
+### Häufige Fehler beim Kontaktimport {#common-contact-import-errors}
 
 | Fehler                        | Ursache                                              | Lösung                                                               |
 | ----------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------- |
@@ -180,14 +180,14 @@ Bevor der Import abgeschlossen wird, validiert Twenty Ihre Daten:
 | **Relation nicht gefunden**   | Unternehmen existiert nicht                          | Importieren Sie zuerst Unternehmen oder korrigieren Sie die Referenz |
 | **Erforderliches Feld fehlt** | Erforderliches Feld ist leer                         | Wert ausfüllen oder Zeile entfernen                                  |
 
-## Schritt 7: Import abschließen
+## Schritt 7: Import abschließen {#step-7-complete-the-import}
 
 1. Importzusammenfassung prüfen
 2. Klicken Sie auf **Bestätigen**, um zu importieren
 3. Warten Sie, bis der Import abgeschlossen ist
 4. Überprüfen Sie dies, indem Sie einige Datensätze und deren Unternehmensverknüpfungen kontrollieren
 
-## Nach dem Import von Kontakten
+## Nach dem Import von Kontakten {#after-importing-contacts}
 
 Ihre Kontakte sind jetzt in Twenty! Nächste Schritte:
 
@@ -195,7 +195,7 @@ Ihre Kontakte sind jetzt in Twenty! Nächste Schritte:
 2. **Verkaufschancen importieren** — verknüpfen Sie sie bei Bedarf mit Personen und Unternehmen
 3. **E-Mail-Synchronisierung einrichten** — verbinden Sie Ihr Postfach, um den E-Mail-Verlauf in Kontaktdatensätzen zu sehen
 
-## Vorhandene Kontakte aktualisieren
+## Vorhandene Kontakte aktualisieren {#updating-existing-contacts}
 
 So aktualisieren Sie Kontakte, statt neue zu erstellen:
 
@@ -233,7 +233,7 @@ Details finden Sie unter [So aktualisieren Sie vorhandene Datensätze](/de/user-
   </Accordion>
 </AccordionGroup>
 
-## Fehlerbehebung
+## Fehlerbehebung {#troubleshooting}
 
 Gibt es Probleme? Prüfen Sie:
 

@@ -4,13 +4,13 @@ import { type ContextStoreViewType } from '@/context-store/types/ContextStoreVie
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import {
-  type CommandMenuCoreObjectName,
   type ContextStorePageType,
+  type NativePageKey,
 } from 'twenty-shared/types';
 
 export type ContextStoreEntry = {
   anyFieldFilterValue: string;
-  currentCoreObjectName: CommandMenuCoreObjectName | null;
+  currentNativePageKey: NativePageKey | null;
   currentObjectMetadataItemId: string | undefined;
   currentPageType: ContextStorePageType | null;
   currentViewId: string | undefined;

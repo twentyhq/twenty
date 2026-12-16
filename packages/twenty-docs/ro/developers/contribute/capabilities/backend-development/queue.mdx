@@ -5,13 +5,13 @@ description: Rulează sarcinile de fundal prin listele de mesaje.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Cozile execută activități asincron în procesul worker, de exemplu trimiterea de e-mailuri, sincronizarea calendarelor sau rularea fluxurilor de lucru.
 
 Cozile sunt susținute de [BullMQ](https://bullmq.io/) pe Redis. Codul se află în `packages/twenty-server/src/engine/core-modules/message-queue`.
 
-## Adăugarea unei sarcini
+## Adăugarea unei sarcini {#adding-a-job}
 
 Majoritatea funcționalităților reutilizează o coadă existentă. Fiecare coadă este listată în enum-ul `MessageQueue` din `message-queue.constants.ts` (`emailQueue`, `workflowQueue`, `calendarQueue`, ...).
 
@@ -55,14 +55,14 @@ Fiecare sarcină trebuie să își declare domeniul în opțiuni: `{ workspaceId
 
 Pentru sarcini recurente, scrieți o comandă cron care apelează `messageQueueService.addCron()` și adăugați-o la `CronRegisterAllCommand` (`database/commands/cron-register-all.command.ts`), astfel încât `cron:register:all` să o preia.
 
-## Adăugarea unei cozi
+## Adăugarea unei cozi {#adding-a-queue}
 
 Adăugați o coadă numai atunci când o sarcină are nevoie de propria concurență sau de propriile limite.
 
 1. Adăugați numele cozii în enum-ul `MessageQueue`.
 2. Adăugați setările worker-ului acesteia (`concurrency`, `lockDuration`, `maxStalledCount`, ...) la `MESSAGE_QUEUE_WORKER_CONFIG` în `message-queue-worker-config.constant.ts`. Compilarea eșuează dacă o coadă lipsește din acesta.
 
-## Rularea worker-ului
+## Rularea worker-ului {#running-the-worker}
 
 Sarcinile rulează numai când un worker este activ:
 

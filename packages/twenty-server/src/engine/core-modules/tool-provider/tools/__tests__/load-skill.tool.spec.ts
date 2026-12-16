@@ -6,6 +6,7 @@ describe('createLoadSkillTool', () => {
     const tool = createLoadSkillTool(
       async () => [
         {
+          id: '20202020-aaaa-4d02-bf25-6aeccf7ea419',
           name: 'sales-playbook',
           label: 'Sales playbook',
           content: JSON.stringify({
@@ -33,6 +34,28 @@ describe('createLoadSkillTool', () => {
           content: 'Qualify the account.',
         },
       ],
+      notFound: [],
+    });
+  });
+
+  it('reports the names it could not load beside the ones it did', async () => {
+    const tool = createLoadSkillTool(
+      async () => [
+        {
+          id: '20202020-aaaa-4d02-bf25-6aeccf7ea419',
+          name: 'sales-playbook',
+          label: 'Sales playbook',
+          content: 'Qualify the account.',
+        } as FlatSkill,
+      ],
+      async () => [],
+    );
+
+    await expect(
+      tool.execute({ skillNames: ['sales-playbook', 'unknown-skill'] }),
+    ).resolves.toMatchObject({
+      skills: [{ id: '20202020-aaaa-4d02-bf25-6aeccf7ea419' }],
+      notFound: ['unknown-skill'],
     });
   });
 });

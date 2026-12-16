@@ -1,4 +1,3 @@
-import { AgentChatThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-access.service';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { type ExtendedUIMessagePart } from 'twenty-shared/ai';
@@ -6,13 +5,12 @@ import { type SendInboxMessageInput } from 'twenty-shared/application';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { AgentChatInboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-participant-writer.service';
-import { AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
+import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
+import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
 import { type AgentInboxDelivery } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-delivery.type';
 import { type AgentInboxSender } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-inbox-sender.type';
@@ -26,22 +24,19 @@ import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import { type ResolveInboxProposal } from 'src/engine/metadata-modules/ai/ai-chat/types/resolve-inbox-proposal.type';
 import { getAgentInboxSenderDetails } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-sender-details.util';
 import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
-import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { findAgentChatFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-agent-chat-flat-object-metadata.util';
-import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
 
 const findNewWorkspaceMemberIds = (
-  thread: AgentChatThreadWorkspaceEntity | null,
+  thread: InboxThreadWorkspaceEntity | null,
   workspaceMemberIds: string[],
 ) =>
   [...new Set(workspaceMemberIds)].filter(
@@ -55,20 +50,18 @@ export class AgentInboxService {
   private readonly logger = new Logger(AgentInboxService.name);
 
   constructor(
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
-    @InjectAgentHistoryRepository('agentMessage')
-    private readonly messageRepository: AgentHistoryRepository<AgentMessageWorkspaceEntity>,
-    @InjectAgentHistoryRepository('agentMessagePart')
-    private readonly messagePartRepository: AgentHistoryRepository<AgentMessagePartWorkspaceEntity>,
-    private readonly threadService: AgentChatThreadService,
-    private readonly sharingService: AgentChatSharingService,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxMessage')
+    private readonly messageRepository: AgentHistoryRepository<InboxMessageWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxMessagePart')
+    private readonly messagePartRepository: AgentHistoryRepository<InboxMessagePartWorkspaceEntity>,
+    private readonly threadService: InboxThreadService,
+    private readonly sharingService: InboxSharingService,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly inboxDeliveryService: AgentChatInboxDeliveryService,
-    private readonly inboxParticipantWriterService: AgentChatInboxParticipantWriterService,
-    private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
-    private readonly threadAccessService: AgentChatThreadAccessService,
+    private readonly inboxDeliveryService: InboxDeliveryService,
+    private readonly inboxParticipantWriterService: InboxParticipantWriterService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
@@ -79,6 +72,7 @@ export class AgentInboxService {
   async sendMessage({
     workspaceId,
     sender,
+    assignerWorkspaceMemberId,
     input,
     buildAwaitingToolCall,
     fileThreadInChannel,
@@ -87,6 +81,7 @@ export class AgentInboxService {
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
+    assignerWorkspaceMemberId?: string;
     input: Omit<SendInboxMessageInput, 'toolCall' | 'toolCalls'> & {
       toolCall?: unknown;
       toolCalls?: unknown;
@@ -151,7 +146,7 @@ export class AgentInboxService {
         ...openedThread,
         thread:
           (await this.findThread({ workspaceId, threadId })) ??
-          throwAgentChatThreadNotFound(),
+          throwInboxThreadNotFound(),
       };
     };
 
@@ -166,6 +161,19 @@ export class AgentInboxService {
           ? await this.findToolOutput({ workspaceId, toolCallId })
           : undefined,
       };
+    }
+
+    const assigneeWorkspaceMemberId =
+      isDefined(input.assigneeWorkspaceMemberId) &&
+      !isDefined(existingThread?.assigneeId)
+        ? input.assigneeWorkspaceMemberId
+        : undefined;
+
+    if (isDefined(assigneeWorkspaceMemberId)) {
+      await this.threadService.assertCanBeAssignedOrThrow({
+        workspaceId,
+        workspaceMemberId: assigneeWorkspaceMemberId,
+      });
     }
 
     const awaitingToolCall = await buildAwaitingToolCall?.({
@@ -190,7 +198,15 @@ export class AgentInboxService {
             }),
         });
 
-    const { thread } = await openThread();
+    const { thread: openedThread } = await openThread();
+    const thread = isDefined(assigneeWorkspaceMemberId)
+      ? await this.threadService.setAssigneeOrThrow({
+          workspaceId,
+          thread: openedThread,
+          assigneeWorkspaceMemberId,
+          assignerWorkspaceMemberId,
+        })
+      : openedThread;
 
     await this.ensureOpener({
       workspaceId,
@@ -217,7 +233,7 @@ export class AgentInboxService {
         id: messageId,
         threadId,
         turnId,
-        role: AgentMessageRole.ASSISTANT,
+        role: InboxMessageRole.ASSISTANT,
         agentId: null,
         senderWorkspaceMemberId: null,
         senderApplicationId: senderDetails.applicationId,
@@ -274,7 +290,7 @@ export class AgentInboxService {
     title: string;
     isArchivedOnCreate?: boolean;
   }): Promise<{
-    thread: AgentChatThreadWorkspaceEntity;
+    thread: InboxThreadWorkspaceEntity;
     isCreated: boolean;
   }> {
     const threadId = buildInboxThreadId({
@@ -307,14 +323,6 @@ export class AgentInboxService {
           isArchived: isArchivedOnCreate,
         });
 
-    if (openedThread.isCreated && sender.type === 'application') {
-      await this.grantApplicationCreatorAccess({
-        workspaceId,
-        threadId,
-        flatApplication: sender.application,
-      });
-    }
-
     if (!isDefined(openedThread.thread.deletedAt)) {
       await this.addParticipants({
         workspaceId,
@@ -324,41 +332,6 @@ export class AgentInboxService {
     }
 
     return openedThread;
-  }
-
-  // Threads are private, and the server writes them, so the sending application gets the grant an API create would give it
-  private async grantApplicationCreatorAccess({
-    workspaceId,
-    threadId,
-    flatApplication,
-  }: {
-    workspaceId: string;
-    threadId: string;
-    flatApplication: FlatApplication;
-  }): Promise<void> {
-    if (await this.threadAccessService.isRuleAccessEnabled(workspaceId)) {
-      return;
-    }
-
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-    const threadObjectMetadata = findAgentChatFlatObjectMetadata(
-      flatObjectMetadataMaps,
-      'agentChatThread',
-    );
-
-    if (!isDefined(threadObjectMetadata)) {
-      return;
-    }
-
-    await this.recordShareSystemWriteService.grantApplicationCreatorAccess({
-      workspaceId,
-      objectMetadataId: threadObjectMetadata.id,
-      recordId: threadId,
-      flatApplication,
-    });
   }
 
   private async createThread({
@@ -373,7 +346,7 @@ export class AgentInboxService {
     ownerWorkspaceMemberId: string | undefined;
     title: string;
     isArchived: boolean;
-  }): Promise<{ thread: AgentChatThreadWorkspaceEntity; isCreated: boolean }> {
+  }): Promise<{ thread: InboxThreadWorkspaceEntity; isCreated: boolean }> {
     try {
       const thread = isDefined(ownerWorkspaceMemberId)
         ? await this.threadService.createThread({
@@ -382,6 +355,7 @@ export class AgentInboxService {
             id: threadId,
             title,
             isArchived,
+            isAssignedToOwner: false,
           })
         : await this.createUnaddressedThread({ workspaceId, threadId, title });
 
@@ -408,7 +382,7 @@ export class AgentInboxService {
     workspaceMemberIds,
   }: {
     workspaceId: string;
-    thread: AgentChatThreadWorkspaceEntity;
+    thread: InboxThreadWorkspaceEntity;
     workspaceMemberIds: string[];
   }): Promise<void> {
     const newWorkspaceMemberIds = findNewWorkspaceMemberIds(
@@ -421,7 +395,7 @@ export class AgentInboxService {
     }
 
     if (!isDefined(thread.workspaceMemberId)) {
-      return throwAgentChatThreadNotFound();
+      return throwInboxThreadNotFound();
     }
 
     const deliveredWorkspaceMemberIds =
@@ -430,11 +404,11 @@ export class AgentInboxService {
         threadId: thread.id,
         workspaceMemberId: thread.workspaceMemberId,
         workspaceMemberIds: newWorkspaceMemberIds,
-        reason: AgentChatInboxDeliveryReason.RECIPIENT,
+        reason: InboxDeliveryReason.RECIPIENT,
       });
 
     if (deliveredWorkspaceMemberIds.length !== newWorkspaceMemberIds.length) {
-      throwAgentChatThreadNotFound();
+      throwInboxThreadNotFound();
     }
   }
 
@@ -445,7 +419,7 @@ export class AgentInboxService {
     workspaceMemberIds,
   }: {
     workspaceId: string;
-    thread: Pick<AgentChatThreadWorkspaceEntity, 'id' | 'workspaceMemberId'>;
+    thread: Pick<InboxThreadWorkspaceEntity, 'id' | 'workspaceMemberId'>;
     messageId: string;
     workspaceMemberIds: string[];
   }): Promise<void> {
@@ -466,14 +440,14 @@ export class AgentInboxService {
       await this.inboxDeliveryService.deliverThreadToMemberInboxes({
         ...access,
         workspaceMemberIds,
-        reason: AgentChatInboxDeliveryReason.MENTION,
+        reason: InboxDeliveryReason.MENTION,
       });
 
       if (workspaceMemberIds.includes(thread.workspaceMemberId)) {
         await this.inboxParticipantWriterService.writeParticipantInboxState({
           ...access,
           workspaceMemberIds: [thread.workspaceMemberId],
-          reason: AgentChatInboxDeliveryReason.MENTION,
+          reason: InboxDeliveryReason.MENTION,
         });
       }
     } catch (error) {
@@ -532,7 +506,7 @@ export class AgentInboxService {
         id: openingMessageId,
         threadId,
         turnId,
-        role: AgentMessageRole.SYSTEM,
+        role: InboxMessageRole.SYSTEM,
         agentId: null,
         senderWorkspaceMemberId: null,
         parts: [
@@ -565,17 +539,8 @@ export class AgentInboxService {
     workspaceId: string;
     threadId: string;
     title: string;
-  }): Promise<AgentChatThreadWorkspaceEntity> {
-    // TODO(@charlesBochet): remove isPrivate once every workspace reaches chats through access rules
-    const isPrivate =
-      !(await this.threadAccessService.isRuleAccessEnabled(workspaceId));
-
-    await this.threadRepository.query(workspaceId, ({ manager, table }) =>
-      manager.query(
-        `INSERT INTO ${table('agentChatThread')} (id, title, "${IS_PRIVATE_COLUMN_NAME}") VALUES ($1, $2, $3)`,
-        [threadId, title, isPrivate],
-      ),
-    );
+  }): Promise<InboxThreadWorkspaceEntity> {
+    await this.threadRepository.insert(workspaceId, { id: threadId, title });
 
     return this.threadRepository.findOneOrFail(workspaceId, {
       where: { id: threadId },

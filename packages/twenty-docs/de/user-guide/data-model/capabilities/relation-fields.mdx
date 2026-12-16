@@ -3,21 +3,21 @@ title: Relationsfelder
 description: Verbinden Sie Datensätze über verschiedene Objekte hinweg mithilfe von Beziehungsfeldern.
 ---
 
-## Arten von Beziehungen
+## Arten von Beziehungen {#types-of-relations}
 
-### Eins-zu-Viele
+### Eins-zu-Viele {#one-to-many}
 
 Ein Datensatz in Objekt A kann mit vielen Datensätzen in Objekt B verknüpft werden.
 
 **Beispiel:** Ein Unternehmen kann viele Personen (Mitarbeitende) haben.
 
-### Viele-zu-Eins
+### Viele-zu-Eins {#many-to-one}
 
 Viele Datensätze in Objekt A können mit einem Datensatz in Objekt B verknüpft werden.
 
 **Beispiel:** Viele Personen können zu einem Unternehmen gehören.
 
-### Beziehungen zu mehreren Objekttypen
+### Beziehungen zu mehreren Objekttypen {#relations-to-multiple-object-types}
 
 Einige Objekte können auf einer Seite der Beziehung mit mehreren Objekttypen verknüpft werden.
 
@@ -33,7 +33,7 @@ Einige Objekte können auf einer Seite der Beziehung mit mehreren Objekttypen ve
 **Einschränkung beim Import/Export**: Beziehungen, die auf mehrere Objekttypen zeigen, werden für den CSV-Import/-Export noch nicht unterstützt. Dies steht auf unserer Roadmap.
 </Warning>
 
-### Viele-zu-Viele
+### Viele-zu-Viele {#many-to-many}
 
 Viele Datensätze in Objekt A können mit vielen Datensätzen in Objekt B verknüpft werden.
 
@@ -47,7 +47,7 @@ Viele-zu-viele-Beziehungen verwenden ein **Verknüpfungsobjekt**-Muster: ein Zwi
 
 Siehe [Viele-zu-Viele-Beziehungen erstellen](/de/user-guide/data-model/how-tos/create-many-to-many-relations) für eine vollständige Schritt-für-Schritt-Anleitung.
 
-## Beziehungsfeld erstellen
+## Beziehungsfeld erstellen {#creating-a-relation-field}
 
 1. Gehen Sie zu **Einstellungen → Datenmodell**
 2. Wählen Sie das Objekt aus, dem Sie die Beziehung hinzufügen möchten
@@ -60,7 +60,7 @@ Siehe [Viele-zu-Viele-Beziehungen erstellen](/de/user-guide/data-model/how-tos/c
    * Beziehungstyp (Eins-zu-Viele, Viele-zu-Eins)
 7. Klicken Sie auf **Speichern**
 
-## Standardbeziehungen
+## Standardbeziehungen {#standard-relations}
 
 Twenty enthält vordefinierte Beziehungen zwischen Standardobjekten:
 
@@ -70,25 +70,25 @@ Twenty enthält vordefinierte Beziehungen zwischen Standardobjekten:
 | Opportunities  | Unternehmen | Viele-zu-Eins |
 | Opportunities  | Personen    | Viele-zu-Eins |
 
-## Beste Praktiken
+## Beste Praktiken {#best-practices}
 
-### Beziehungen planen
+### Beziehungen planen {#planning-relations}
 
 * **Skizzieren Sie Ihr Datenmodell**: Planen Sie Beziehungen, bevor Sie sie erstellen
 * **Berücksichtigen Sie die Richtung**: Überlegen Sie, welches Objekt die Beziehung "besitzt"
 * **Vermeiden Sie zyklische Abhängigkeiten**: Halten Sie Ihr Datenmodell sauber
 
-### Beziehungen benennen
+### Beziehungen benennen {#naming-relations}
 
 * **Verwenden Sie klare Namen**: Machen Sie deutlich, was die Beziehung repräsentiert
 * **Seien Sie konsistent**: Verwenden Sie ähnliche Benennungsschemata für alle Beziehungen
 * **Berücksichtigen Sie beide Seiten**: Benennen Sie beide Seiten der Beziehung angemessen
 
-### Leistung
+### Leistung {#performance}
 
 * **Nicht übermäßig verknüpfen**: Zu viele Beziehungen können Ihren Arbeitsbereich verlangsamen
 
-## Einschränkungen
+## Einschränkungen {#limitations}
 
 * **Das Löschen von Beziehungen** entfernt die Verknüpfung, aber nicht die zugehörigen Datensätze
 * **Zirkuläre Beziehungen** sollten zur Wahrung der Datenintegrität vermieden werden

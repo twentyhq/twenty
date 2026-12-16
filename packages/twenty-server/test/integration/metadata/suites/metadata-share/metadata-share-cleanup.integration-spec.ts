@@ -8,7 +8,10 @@ import { deleteCoreWorkflows } from 'test/integration/graphql/suites/workflow/ut
 import { createCoreWorkflowOwnedBy } from 'test/integration/graphql/suites/workflow/utils/create-core-workflow-owned-by.util';
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { findWorkflowSharing } from 'test/integration/metadata/suites/metadata-share/utils/find-workflow-sharing.util';
+import { shareWorkflow } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow.util';
 import { shareWorkflowWithMember } from 'test/integration/metadata/suites/metadata-share/utils/share-workflow-with-member.util';
+import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -70,6 +73,38 @@ describe('Metadata share cleanup', () => {
     expect(await findMetadataShareRows()).not.toContainEqual(
       expect.objectContaining({ metadataId: coreWorkflowId }),
     );
+  });
+
+  it('removes the shares of a deleted role', async () => {
+    const coreWorkflowId = await createPrivateWorkflowOwnedBy(
+      USER_WORKSPACE_DATA_SEED_IDS.JANE,
+    );
+    const roleId = await createRoleWithPermissionFlags({
+      permissionFlagKeys: [],
+    });
+
+    try {
+      const shareResponse = await shareWorkflow({
+        coreWorkflowId,
+        sharedWithRoleId: roleId,
+      });
+
+      expect(shareResponse.body.data.setMetadataShare.shares).toEqual([
+        { sharedWithUserWorkspaceId: null, sharedWithRoleId: roleId },
+      ]);
+
+      await deleteOneRole({
+        input: { idToDelete: roleId },
+        expectToFail: false,
+      });
+
+      const response = await findWorkflowSharing({ coreWorkflowId });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.metadataSharing.shares).toEqual([]);
+    } finally {
+      await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
+    }
   });
 
   describe('when a member is removed', () => {

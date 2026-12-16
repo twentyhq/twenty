@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BooleanValueReference from '/snippets/ui/generated/components/data-display/boolean-value.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `BooleanValue` afișează o pictogramă de bifare sau de cruce lângă o etichetă. Folosește-l pentru a afișa o valoare da-sau-nu în tabele, carduri și rânduri de înregistrări.
 
 <StoryEmbed storyId="ui-data-display-booleanvalue--display" title="Exemplu de valoare booleană" height={80} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { BooleanValue } from 'twenty-ui/components/data-display';
@@ -26,15 +26,15 @@ export const SubscriptionStatus = ({ isActive }: { isActive: boolean }) => (
 
 Etichetele sunt implicit `True` și `False` în engleză. Transmite etichete traduse într-o aplicație localizată.
 
-## Valori lipsă
+## Valori lipsă {#missing-values}
 
 `null` și `undefined` redau un element gol cu aceeași înălțime, astfel încât rândurile să rămână aliniate. Furnizează propriul substituent dacă absența unei valori trebuie să fie vizibilă.
 
-## Accesibilitate
+## Accesibilitate {#accessibility}
 
 Pictograma este decorativă; eticheta transmite semnificația. Atributele native, `className`, `style` și `ref` vizează elementul rădăcină `span`. `render` îl poate înlocui.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <BooleanValueReference />
 

@@ -5,7 +5,7 @@ description: Autentifică-te într-un spațiu de lucru, explorează datele acest
 
 import { PageBanner } from '/snippets/page-banner.mdx';
 
-## Rularea CLI-ului
+## Rularea CLI-ului {#running-the-cli}
 
 CLI-ul `twenty` se conectează la spațiile de lucru Twenty din terminalul dvs. Folosiți-l pentru a inspecta metadatele, a citi înregistrări, a trimite solicitări API și a crea, sincroniza și depana aplicații. CLI-ul însuși necesită **Node.js 24.5+**. Dezvoltarea aplicațiilor necesită, de asemenea, o versiune Node acceptată de SDK-ul instalat; consultați [Pornire rapidă](/ro/developers/extend/apps/getting-started/quick-start#before-you-start).
 
@@ -38,7 +38,7 @@ Exemplele de mai jos folosesc `twenty`. Înlocuiți `twenty` cu `npx twenty@late
 
 Fiecare comandă care vorbește cu un spațiu de lucru acceptă `--remote \<name>` pentru a ținti o conexiune salvată alta decât cea implicită, și `--json` pentru ieșiri structurate (comenzi de streaming cum ar fi `app dev` și `app logs` utilizați în schimb `--format ndjson`).
 
-## Conectarea la un spațiu de lucru
+## Conectarea la un spațiu de lucru {#connecting-to-a-workspace}
 
 Autentificați-vă cu browserul. `--use` face din această conexiune conexiunea implicită:
 
@@ -73,7 +73,7 @@ Comenzile selectează un spațiu de lucru în această ordine:
 
 `auth login --name \<name>` salvează o conexiune, dar păstrează un remote implicit existent. Adăugați `--use` sau rulați `twenty remote use \<name>` pentru a schimba remote-ul implicit.
 
-### În spatele unui proxy de autentificare
+### În spatele unui proxy de autentificare {#behind-an-authenticating-proxy}
 
 Dacă un proxy cu recunoaștere a identității, cum ar fi Cloudflare Access, Google IAP, Pomerium sau oauth2-proxy, se află în fața serverului, comenzile eșuează cu `PROXY_AUTH_REQUIRED`. Furnizați CLI-ului acreditările proxy-ului ca antete. Utilizați o comandă care afișează unele noi sau valori fixe pentru un token de serviciu:
 
@@ -88,7 +88,7 @@ twenty auth login --url https://twenty.example.com \
 
 Ambele sunt salvate în conexiune. Comanda afișează câte un rând `Name: value` pentru fiecare antet. CLI-ul o rulează din nou când proxy-ul respinge anteturile, iar `PROXY_HEADERS_FAILED` raportează o comandă care eșuează. În CI, setați în schimb `TWENTY_PROXY_HEADERS` (câte un `Name: value` pe rând) sau `TWENTY_PROXY_HEADER_COMMAND`. Anteturile proxy sunt trimise doar la URL-ul API al conexiunii și nu pot înlocui `Authorization`. Consultați [referința CLI](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md#authenticating-proxies) pentru fiecare opțiune.
 
-## Explorarea datelor
+## Explorarea datelor {#exploring-your-data}
 
 ```bash filename="Terminal"
 # Objects and fields
@@ -111,7 +111,7 @@ twenty open settings/developers
 
 Numele obiectelor sunt nume API exacte, la singular sau plural (`company` sau `companies`). Scrierile API brute se execută fără un pas de confirmare, iar permisiunile din spațiul de lucru se aplică în continuare.
 
-## Construirea unei aplicații
+## Construirea unei aplicații {#building-an-app}
 
 ```bash filename="Terminal"
 npx twenty@latest app init my-app
@@ -148,7 +148,7 @@ Definițiile care lipsesc din sursă sunt șterse implicit din spațiul de lucru
 
 În afara aplicației Custom din spațiul de lucru, `plan`, `apply`, `dev` și `publish` refuză rolurile pe care le pot avea membrii spațiului de lucru sau cheile API, precum și permisiunile la nivel de câmp sau rând. Consultați [Roluri în afara aplicației Custom din spațiul de lucru](/ro/developers/extend/apps/config/roles#roles-outside-the-workspace-custom-application).
 
-## Executarea funcțiilor
+## Executarea funcțiilor {#executing-functions}
 
 Rulați o funcție logică implementată fără a o declanșa printr-o rută, un cron sau un eveniment de bază de date. Sincronizați mai întâi modificările locale cu `app apply` sau `app dev`.
 
@@ -165,7 +165,7 @@ twenty app exec --permissions-approval
 
 Funcțiile executate necesită permisiuni de conectare la browser și **Aplicații Spațiu de lucru** și **Fluxuri de lucru**. Cheile API nu le pot executa.
 
-## Monitorizarea jurnalelor funcțiilor
+## Monitorizarea jurnalelor funcțiilor {#watching-function-logs}
 
 Transmiteți în flux ieșirea funcțiilor logice ale aplicației pe măsură ce execuțiile se finalizează:
 
@@ -176,7 +176,7 @@ twenty app logs --name create-new-post-card
 
 Afișează doar execuțiile noi, nu și pe cele anterioare.
 
-## Dezinstalarea unei aplicații
+## Dezinstalarea unei aplicații {#uninstalling-an-app}
 
 ```bash filename="Terminal"
 twenty app uninstall
@@ -187,7 +187,7 @@ Aceasta execută cârligul de dezinstalare al aplicației și șterge tot ce îi
 
 Cât timp o operațiune de fundal a modelului de date încă rulează în spațiul de lucru, dezinstalarea este refuzată înainte de a se executa sau șterge ceva (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`). Rulați-o din nou după finalizarea operațiunii.
 
-## Diagnosticarea problemelor
+## Diagnosticarea problemelor {#diagnosing-problems}
 
 ```bash filename="Terminal"
 twenty doctor
@@ -196,17 +196,17 @@ twenty doctor --offline
 
 `doctor` verifică versiunea Node, ce binar `twenty` se află în `PATH`, conexiunile salvate și SDK-ul aplicației, apoi raportează ce trebuie remediat.
 
-## Scripturi și teste
+## Scripturi și teste {#scripts-and-tests}
 
 Rezultatul compilării aparține CLI-ului. Nu citiți `.twenty/output/manifest.json` și nu importați cod intern de compilare; citiți `data.manifest` din `twenty app build --json`.
 
-## Referință completă
+## Referință completă {#full-reference}
 
 [Referința comenzilor](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md) acoperă fiecare opțiune, permisiune, format de ieșire și cod de ieșire.
 
 <PageBanner illustration="card-page-cli" />
 
-## Exportă înregistrările spațiului de lucru
+## Exportă înregistrările spațiului de lucru {#export-workspace-records}
 
 ```bash
 twenty data export companies --output companies.csv

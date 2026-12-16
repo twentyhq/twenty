@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import LineChartReference from '/snippets/ui/generated/components/charts/line-chart.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `LineChart` disegna una linea per ogni serie su categorie ordinate, con un'area con gradiente facoltativa, una legenda e un tooltip che segue il puntatore. Occupa l'intero contenitore, quindi assegna un'altezza al contenitore padre. Accetta le stesse righe, serie, colori e `formatValue` di [BarChart](/it/ui/components/charts/bar-chart).
 
 <StoryEmbed storyId="ui-components-charts-linechart--display" title="Esempio di grafico a linee" height={340} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { LineChart } from 'twenty-ui/components/charts';
@@ -40,7 +40,7 @@ export const SignupsChart = () => (
 );
 ```
 
-## Valori mancanti
+## Valori mancanti {#missing-values}
 
 Ometti una chiave da una riga per saltare quel punto, così la linea unisce i punti adiacenti. Impostala su `null` per interrompere la linea e mostrare uno spazio vuoto.
 

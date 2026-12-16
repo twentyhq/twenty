@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import OverflowingTextTooltipModeProviderReference from '/snippets/ui/generated/typography/overflowing-text-tooltip-mode-provider.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `OverflowingTextTooltipModeProvider` establece cómo cada [OverflowingTextWithTooltip](/es/ui/primitives/typography/overflowing-text-with-tooltip) dentro de él maneja su información sobre herramientas. No representa ningún elemento DOM.
 
 <StoryEmbed storyId="ui-typography-overflowingtexttooltipmodeprovider--display" title="Ejemplo de proveedor de modo de información sobre herramientas para texto desbordado" height={180} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import {
@@ -38,7 +38,7 @@ export const RecordCell = () => (
 
 Pasa el cursor por encima de la etiqueta truncada o selecciónala para leer su valor completo. Cambia `mode` en los controles de Storybook para comparar cuándo está disponible la información sobre herramientas.
 
-## Modos
+## Modos {#modes}
 
 * `measure-on-hover`, el valor predeterminado sin un proveedor, comprueba el truncamiento al entrar con el puntero y al recibir el foco. Una etiqueta que cabe no interfiere con el tooltip de un elemento principal.
 * `measure-on-open` comprueba el truncamiento cuando el tooltip intenta abrirse. Úsalo para etiquetas que se montan bajo el puntero, como una superposición al pasar el cursor, donde no se produce ninguna entrada del puntero.

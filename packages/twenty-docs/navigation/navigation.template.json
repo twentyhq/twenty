@@ -176,6 +176,9 @@
             "appsGettingStarted": {
               "label": "Getting Started"
             },
+            "appsGuides": {
+              "label": "Building great apps"
+            },
             "appsTutorial": {
               "label": "Tutorial"
             },
@@ -260,6 +263,9 @@
                 },
                 "uiComponentsSettings": {
                   "label": "Settings"
+                },
+                "uiComponentsAssistantAvatar": {
+                  "label": "Assistant avatar"
                 },
                 "uiComponentsCodeEditor": {
                   "label": "Code editor"

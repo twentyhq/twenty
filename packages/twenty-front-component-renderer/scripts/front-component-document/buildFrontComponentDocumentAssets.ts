@@ -41,7 +41,7 @@ const buildStylesheet = async (entryPoint: string): Promise<string> => {
     bundle: true,
     minify: true,
     legalComments: 'none',
-    loader: { '.woff2': 'dataurl' },
+    loader: { '.woff2': 'dataurl', '.webp': 'dataurl' },
     write: false,
   });
 

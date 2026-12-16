@@ -253,7 +253,8 @@ export const WorkflowDiagramCanvasBase = ({
 
     if (
       isDefined(workflowInsertStepIds.position) &&
-      !isDefined(workflowInsertStepIds.nextStepId)
+      !isDefined(workflowInsertStepIds.nextStepId) &&
+      !nodes.some((node) => node.id === workflowInsertStepIds.stepId)
     ) {
       const emptyNode = {
         ...WORKFLOW_DIAGRAM_EMPTY_NODE_DEFINITION,

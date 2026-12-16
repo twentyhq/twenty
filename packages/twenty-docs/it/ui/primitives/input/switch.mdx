@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SwitchReference from '/snippets/ui/generated/input/switch.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `Switch` per una preferenza di attivazione o disattivazione. Assegna al controllo un'etichetta visibile o un nome accessibile.
 
 <StoryEmbed storyId="ui-input-switch-switch--display" title="Esempio di switch" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
-### Stato non controllato
+### Stato non controllato {#uncontrolled-state}
 
 Usa `defaultChecked` per impostare lo stato iniziale di selezione. Lo switch gestisce le modifiche successive.
 
@@ -40,13 +40,13 @@ export const NotificationsPreference = () => {
 };
 ```
 
-## Opzioni visive
+## Opzioni visive {#visual-choices}
 
 Confronta le due dimensioni negli stati attivato, disattivato, disabilitato, di sola lettura e attivo. Utilizza gli esempi abilitati per provare ad attivare e disattivare.
 
 <StoryEmbed storyId="ui-input-switch-switch--catalog" title="Opzioni visive per l'interruttore" height={440} />
 
-## Stato controllato
+## Stato controllato {#controlled-state}
 
 Passa `checked` e aggiornalo con `onCheckedChange` per gestire la stessa preferenza nello stato di React.
 
@@ -80,13 +80,13 @@ export const NotificationsPreference = () => {
 
 Per una riga a larghezza intera coerente con un'icona, una descrizione e un interruttore, usa [SettingsRow](/it/ui/components/settings/settings-row).
 
-## Tastiera e moduli
+## Tastiera e moduli {#keyboard-and-forms}
 
 Tab sposta lo stato attivo sullo switch; Spazio lo attiva o disattiva. Facendo clic sulla relativa etichetta lo si attiva o disattiva. Usa `disabled` per impedire l'interazione oppure `readOnly` per mantenere un controllo selezionabile il cui valore non può essere modificato.
 
 Uno switch con nome invia il proprio valore quando è selezionato. Usa `value` per personalizzare tale valore e `uncheckedValue` se il modulo deve inviare un valore anche quando è disattivato.
 
-## Parti e contenuto personalizzato
+## Parti e contenuto personalizzato {#parts-and-custom-content}
 
 `Switch` assembla la root con stile e il relativo thumb predefinito. Usa `Switch.Root` con `Switch.Thumb` per gestire il contenuto del thumb. Root gestisce lo stato e l'aspetto della traccia; Thumb esegue il rendering del contenuto fornito.
 

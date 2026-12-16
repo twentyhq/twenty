@@ -8,11 +8,15 @@ import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { UpdateOneAgentDocument } from '~/generated-metadata/graphql';
 
-type CoreAgentAvatar = Pick<CoreAgent, 'avatarColor' | 'avatarShape'>;
+type CoreAgentAvatar = Partial<
+  Pick<CoreAgent, 'avatarColor' | 'avatarShape' | 'avatarFace'>
+>;
 
 export const useUpdateCoreAgentAvatar = (agent: CoreAgent) => {
   const { enqueueToast } = useToast();
-  const [updateAgent] = useMutation(UpdateOneAgentDocument);
+  const [updateAgent, { loading: isSaving }] = useMutation(
+    UpdateOneAgentDocument,
+  );
   const setCoreAgentDraft = useSetAtomFamilyState(
     coreAgentDraftFamilyState,
     agent.id,
@@ -27,6 +31,7 @@ export const useUpdateCoreAgentAvatar = (agent: CoreAgent) => {
     const persistedAvatar = {
       avatarColor: agent.avatarColor,
       avatarShape: agent.avatarShape,
+      avatarFace: agent.avatarFace,
     };
 
     setDraftAvatar(avatar);
@@ -42,5 +47,5 @@ export const useUpdateCoreAgentAvatar = (agent: CoreAgent) => {
     }
   };
 
-  return { updateCoreAgentAvatar };
+  return { updateCoreAgentAvatar, isSaving };
 };

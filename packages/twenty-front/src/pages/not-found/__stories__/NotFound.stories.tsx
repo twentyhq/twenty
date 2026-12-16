@@ -27,7 +27,10 @@ export type Story = StoryObj<typeof NotFound>;
 export const Default: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await canvas.findByText('Off the beaten path');
+    await canvas.findByRole('heading', {
+      level: 1,
+      name: 'Off the beaten path',
+    });
     await canvas.findByRole('button', { name: 'New Company' });
   },
 };

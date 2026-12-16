@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import TextLinkReference from '/snippets/ui/generated/components/data-display/text-link.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `TextLink` redă text de link subliniat, în linie, care moștenește culoarea din jur. Folosește-l pentru un singur e-mail, număr de telefon sau URL într-un aspect dens, în care un [ChipLink](/ro/ui/components/data-display/chip-link) ar fi prea voluminos.
 
 <StoryEmbed storyId="ui-data-display-textlink--display" title="Exemplu de link text" height={80} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { TextLink } from 'twenty-ui/components/data-display';
@@ -28,7 +28,7 @@ export const ContactPhone = () => (
 
 Aplicația creează destinația și formatează conținutul.
 
-## Comportament
+## Comportament {#behavior}
 
 Linkurile se deschid într-o filă nouă cu `rel="noopener noreferrer"`. Destinațiile fără o schemă primesc `https://`. Protocoalele nesigure redau conținutul fără un `href`.
 
@@ -38,7 +38,7 @@ Spre deosebire de `ChipLink`, clicurile se propagă. Oprește propagarea în `on
 
 Atributele native ale ancorei, `className`, `style` și `ref` vizează linkul. `render` îl poate înlocui, de exemplu cu un link de router.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <TextLinkReference />
 

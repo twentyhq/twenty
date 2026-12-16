@@ -1,19 +1,23 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import {
-  compositeTypeDefinitions,
-  FieldMetadataType,
+  type FieldMetadataType,
   WidgetType,
+  type PageLayoutFilterType,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type PageLayoutFilterType } from 'src/engine/metadata-modules/page-layout-filter/entities/page-layout-filter.entity';
-
-const COMPATIBLE_FIELD_TYPES_BY_FILTER_TYPE: Record<
+const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   PageLayoutFilterType,
-  readonly FieldMetadataType[]
+  MessageDescriptor
 > = {
-  DATE: [FieldMetadataType.DATE, FieldMetadataType.DATE_TIME],
+  DATE: msg`Choose a date or date-time field.`,
+  SELECT: msg`Choose a select or multi-select field.`,
+  RELATION: msg`Choose a many-to-one relation field.`,
+  NUMBER: msg`Choose a number, currency or rating field.`,
+  TEXT: msg`Choose a text, emails, phones, links or full name field.`,
+  BOOLEAN: msg`Choose a true/false field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
@@ -24,7 +28,11 @@ export const getPageLayoutFilterBindingValidationMessage = ({
   subFieldName,
   shouldIgnoreUnavailableTargets = false,
 }: {
-  filter: { pageLayoutId: string; type: PageLayoutFilterType };
+  filter: {
+    pageLayoutId: string;
+    type: PageLayoutFilterType;
+    targetObjectMetadataId: string | null;
+  };
   widget:
     | {
         type: WidgetType;
@@ -41,6 +49,8 @@ export const getPageLayoutFilterBindingValidationMessage = ({
         objectMetadataId: string;
         type: FieldMetadataType;
         isActive: boolean;
+        isManyToOneRelation: boolean;
+        relationTargetObjectMetadataId: string | null;
       }
     | undefined;
   subFieldName?: string | null;
@@ -80,22 +90,27 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return msg`Choose an active field from the widget's object.`;
   }
 
-  const subField = isDefined(subFieldName)
-    ? compositeTypeDefinitions
-        .get(field.type)
-        ?.properties.find((property) => property.name === subFieldName)
-    : undefined;
+  if (isDefined(subFieldName)) {
+    return msg`Choose the whole field, not one of its parts.`;
+  }
 
-  if (isDefined(subFieldName) && !isDefined(subField)) {
-    return msg`Choose a valid part of the field.`;
+  if (!PAGE_LAYOUT_FILTER_FIELD_TYPES[filter.type].includes(field.type)) {
+    return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE[filter.type];
+  }
+
+  if (filter.type !== 'RELATION') {
+    return undefined;
+  }
+
+  if (!field.isManyToOneRelation) {
+    return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE.RELATION;
   }
 
   if (
-    !COMPATIBLE_FIELD_TYPES_BY_FILTER_TYPE[filter.type].includes(
-      subField?.type ?? field.type,
-    )
+    isDefined(filter.targetObjectMetadataId) &&
+    field.relationTargetObjectMetadataId !== filter.targetObjectMetadataId
   ) {
-    return msg`Choose a date or date-time field.`;
+    return msg`Choose a relation field pointing to the filter's object.`;
   }
 
   return undefined;

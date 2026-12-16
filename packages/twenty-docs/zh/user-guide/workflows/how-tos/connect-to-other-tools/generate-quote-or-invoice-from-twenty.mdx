@@ -5,7 +5,7 @@ description: 在交易达成时，自动在外部工具中创建发票。
 
 自动将交易数据发送到您的开票系统（Stripe、QuickBooks、Xero 等） 当机会赢单时。
 
-## 工作流结构
+## 工作流结构 {#workflow-structure}
 
 1. **触发器**：记录已更新（机会对象）
 2. **筛选器**：阶段 = 赢单
@@ -13,13 +13,13 @@ description: 在交易达成时，自动在外部工具中创建发票。
 4. **代码**（可选）：格式化负载
 5. **HTTP 请求**：发送到开票系统
 
-## 步骤 1：设置触发器
+## 步骤 1：设置触发器 {#step-1-set-up-the-trigger}
 
 1. 创建新的工作流
 2. 选择 **记录已更新** 触发器
 3. 选择 **机会** 作为对象
 
-## 步骤 2：筛选赢单
+## 步骤 2：筛选赢单 {#step-2-filter-for-closed-won}
 
 添加一个 **筛选** 操作，仅在机会赢单时才继续：
 
@@ -33,7 +33,7 @@ description: 在交易达成时，自动在外部工具中创建发票。
 该触发器会在任何机会更新时触发。 筛选器确保仅当阶段变更为赢单时，工作流才会继续。
 </Tip>
 
-## 步骤 3：获取公司详细信息
+## 步骤 3：获取公司详细信息 {#step-3-get-company-details}
 
 机会记录可能不包含开票所需的所有公司字段。 添加一个 **搜索记录** 操作：
 
@@ -44,7 +44,7 @@ description: 在交易达成时，自动在外部工具中创建发票。
 
 这将检索包含账单地址、税号等在内的完整公司记录。
 
-## 步骤 4：格式化负载（可选）
+## 步骤 4：格式化负载（可选） {#step-4-format-the-payload-optional}
 
 如果您的开票系统需要特定格式，请添加一个 **代码** 操作：
 
@@ -84,7 +84,7 @@ export const main = async (params: {
 };
 ```
 
-## 步骤 5：发送到开票系统
+## 步骤 5：发送到开票系统 {#step-5-send-to-invoicing-system}
 
 添加一个 **HTTP 请求** 操作：
 
@@ -95,7 +95,7 @@ export const main = async (params: {
 | **请求头** | `Authorization: Bearer YOUR_API_KEY` |
 | **请求体** | `{{code.invoice}}` 或直接映射字段           |
 
-### 示例：Stripe 发票
+### 示例：Stripe 发票 {#example-stripe-invoice}
 
 ```
 POST https://api.stripe.com/v1/invoices
@@ -109,7 +109,7 @@ Body:
   days_until_due: 30
 ```
 
-### 示例：QuickBooks 发票
+### 示例：QuickBooks 发票 {#example-quickbooks-invoice}
 
 ```
 POST https://quickbooks.api.intuit.com/v3/company/{realmId}/invoice
@@ -120,7 +120,7 @@ Headers:
 Body: {{code.invoice}}
 ```
 
-## 完整的工作流摘要
+## 完整的工作流摘要 {#complete-workflow-summary}
 
 | 步骤 | 操作        | 目的              |
 | -- | --------- | --------------- |
@@ -130,13 +130,13 @@ Body: {{code.invoice}}
 | 4  | 代码        | 为开票 API 格式化数据   |
 | 5  | HTTP请求    | 在外部系统中创建发票      |
 
-## 提示
+## 提示 {#tips}
 
 * **存储外部 ID**：使用 **更新记录** 操作将 API 返回的发票 ID 保存回机会
 * **错误处理**：添加一个分支，在 HTTP 请求失败时发送通知
 * **先测试**：在上线之前，使用开票系统的沙盒/测试模式
 
-## 相关内容
+## 相关内容 {#related}
 
 * [从 Twenty 生成 PDF](/zh/user-guide/workflows/how-tos/connect-to-other-tools/generate-pdf-from-twenty) — 将生成的 PDF 附加到记录
 * [工作流触发器](/zh/user-guide/workflows/capabilities/workflow-triggers)

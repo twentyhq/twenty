@@ -6,7 +6,7 @@ info: O privire detaliată asupra arhitecturii folderului serverului nostru
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Backend-ul se află în `packages/twenty-server/src`:
 
@@ -29,7 +29,7 @@ src
 * `engine/` este platforma: API-uri, metadate, permisiuni, ORM-ul spațiului de lucru și infrastructură partajată.
 * `modules/` conține funcționalități de business construite pe motor, precum `messaging`, `calendar`, `workflow`, `company` și `person`.
 
-## Motor
+## Motor {#engine}
 
 ```
 engine
@@ -54,23 +54,23 @@ engine
 * `rest/`: API-ul REST, atât pentru înregistrări, cât și pentru metadate.
 * `mcp/`: serverul MCP utilizat de clienții AI.
 
-### Module de bază
+### Module de bază {#core-modules}
 
 `engine/core-modules` conține servicii la nivel de instanță: autentificare, facturare, utilizatori și spații de lucru, stocare de fișiere, e-mail, coadă de mesaje, cache, indicatori de funcționalități, verificări de sănătate (`/healthz`), configurația serverului (`twenty-config`) și altele.
 
-### Module de metadate
+### Module de metadate {#metadata-modules}
 
 `engine/metadata-modules` definește metadatele care descriu fiecare spațiu de lucru: obiecte, câmpuri, vizualizări, roluri și permisiuni, aspecte de pagină, funcții logice și așa mai departe. Fiecare entitate are un echivalent `flat-*`, reprezentarea stocată în cache utilizată la rulare.
 
-### ORM Twenty
+### ORM Twenty {#twenty-orm}
 
 `engine/twenty-orm` este ORM-ul care ține cont de spațiul de lucru, construit peste TypeORM. Utilizează depozitele sale pentru a citi și a scrie înregistrări din spațiul de lucru. Acestea aplică permisiuni și emit evenimente de bază de date.
 
-### Manager de spații de lucru
+### Manager de spații de lucru {#workspace-manager}
 
 `engine/workspace-manager` creează și inițializează spații de lucru și conține sistemul de migrare a spațiului de lucru (`workspace-migration/`): modificările metadatelor sunt validate, transformate în acțiuni de migrare de către un constructor, apoi aplicate schemei spațiului de lucru de către un executor.
 
-## API GraphQL pentru spațiul de lucru
+## API GraphQL pentru spațiul de lucru {#workspace-graphql-api}
 
 Fiecare spațiu de lucru primește o schemă GraphQL generată din metadatele sale. Schema este păstrată ca SDL, iar cererile sunt rulate prin execuție directă, care analizează documentul și apelează executorii de interogări fără a construi o schemă executabilă.
 
@@ -85,7 +85,7 @@ engine/api/graphql
   └───metadata-graphql-api.module.ts
 ```
 
-### Constructor Schema Spațiu de Lucru
+### Constructor Schema Spațiu de Lucru {#workspace-schema-builder}
 
 Generează tipurile GraphQL pentru un spațiu de lucru:
 
@@ -95,13 +95,13 @@ Generează tipurile GraphQL pentru un spațiu de lucru:
 
 `workspace-graphql-schema-sdl/` stochează în cache SDL-ul rezultat pentru fiecare spațiu de lucru.
 
-### Constructor de rezolvări pentru spațiul de lucru și execuție directă
+### Constructor de rezolvări pentru spațiul de lucru și execuție directă {#workspace-resolver-builder-and-direct-execution}
 
 `workspace-resolver-builder/` asociază fiecare metodă de rezolvare (`findMany`, `createOne`, ...) cu argumentele și câmpurile selectate ale acesteia.
 
 `WorkspaceResolverRunnerService` (din `direct-execution/services`) execută executorul comun de interogări corespunzător pentru o metodă, iar `graphQLFormatResultFromSelectedFields` proiectează rezultatul acestuia în răspuns dintr-o singură trecere.
 
-### Executor Întrebări Spațiu de Lucru
+### Executor Întrebări Spațiu de Lucru {#workspace-query-runner}
 
 `workspace-query-runner/` conține partea specifică GraphQL a execuției interogărilor: hook-uri de interogare pe care modulele le înregistrează pentru a rula înainte sau după o interogare și ascultători pentru evenimente de bază de date.
 

@@ -282,7 +282,8 @@
                 "user-guide/views-pipelines/how-tos/restrict-access-to-your-view",
                 "user-guide/views-pipelines/how-tos/set-up-a-sales-pipeline",
                 "user-guide/views-pipelines/how-tos/show-expected-amount-in-pipeline",
-                "user-guide/views-pipelines/how-tos/track-time-in-stage"
+                "user-guide/views-pipelines/how-tos/track-time-in-stage",
+                "user-guide/layout/how-tos/records-faq"
               ]
             }
           ]
@@ -414,6 +415,16 @@
                 "developers/extend/apps/getting-started/scaffolding",
                 "developers/extend/apps/getting-started/good-practices",
                 "developers/extend/apps/getting-started/troubleshooting"
+              ]
+            },
+            {
+              "key": "appsGuides",
+              "label": "Building great apps",
+              "pages": [
+                "developers/extend/apps/guides/designing-your-app",
+                "developers/extend/apps/guides/user-interface",
+                "developers/extend/apps/guides/logic-and-performance",
+                "developers/extend/apps/guides/checklist"
               ]
             },
             {
@@ -589,6 +600,7 @@
                     "ui/primitives/input/field",
                     "ui/primitives/input/input",
                     "ui/primitives/input/input-group",
+                    "ui/primitives/input/chips-combobox",
                     "ui/primitives/input/number-field",
                     "ui/primitives/input/textarea",
                     "ui/primitives/input/checkbox",
@@ -650,7 +662,6 @@
                   "key": "uiComponentsDataDisplay",
                   "label": "Data display",
                   "pages": [
-                    "ui/components/data-display/assistant-avatar",
                     "ui/components/data-display/auto-link-text",
                     "ui/components/data-display/avatar-group",
                     "ui/components/data-display/boolean-value",
@@ -671,6 +682,7 @@
                     "ui/components/feedback/approval-card",
                     "ui/components/feedback/callout",
                     "ui/components/feedback/inline-banner",
+                    "ui/components/feedback/skeleton-line",
                     "ui/components/feedback/toast"
                   ]
                 },
@@ -689,6 +701,9 @@
                     "ui/components/input/form-field-row",
                     "ui/components/input/image-input",
                     "ui/components/input/search-input",
+                    "ui/components/input/select-input",
+                    "ui/components/input/text-area",
+                    "ui/components/input/text-input",
                     "ui/components/input/number-stepper",
                     "ui/components/input/segmented-control"
                   ]
@@ -715,6 +730,11 @@
                   "key": "uiComponentsSettings",
                   "label": "Settings",
                   "pages": ["ui/components/settings/settings-row"]
+                },
+                {
+                  "key": "uiComponentsAssistantAvatar",
+                  "label": "Assistant avatar",
+                  "pages": ["ui/components/assistant-avatar/assistant-avatar"]
                 },
                 {
                   "key": "uiComponentsCodeEditor",

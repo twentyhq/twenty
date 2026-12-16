@@ -6,11 +6,11 @@ description: Cum funcționează maparea câmpurilor în timpul importului de dat
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Cum funcționează maparea câmpurilor
+## Cum funcționează maparea câmpurilor {#how-field-mapping-works}
 
 Când încărcați un fișier, Twenty analizează coloanele și încearcă să le potrivească cu câmpurile existente.
 
-### Mapare automată
+### Mapare automată {#automatic-mapping}
 
 Twenty încearcă să potrivească coloanele pe baza:
 
@@ -20,7 +20,7 @@ Twenty încearcă să potrivească coloanele pe baza:
 
 <Note>**Sfat rapid:** Exportați câteva rânduri din obiectul pe care doriți să-l importați. Fișierul exportat va avea exact numele de coloane pe care Twenty le așteaptă, ceea ce face ca maparea automată să fie fără probleme în timpul importului.</Note>
 
-### Opțiuni de mapare manuală
+### Opțiuni de mapare manuală {#manual-mapping-options}
 
 Pentru fiecare coloană, puteți:
 
@@ -29,7 +29,7 @@ Pentru fiecare coloană, puteți:
 
 <Note>**Câmpurile trebuie să existe înainte de import.** Importul creează înregistrări, nu câmpuri. Creați câmpuri personalizate în **Setări → Model de date** înainte de import.</Note>
 
-## Compatibilitatea tipurilor de câmp
+## Compatibilitatea tipurilor de câmp {#field-type-compatibility}
 
 Majoritatea tipurilor de câmp disponibile în Modelul de date sunt acceptate pentru import. Câmpurile Fișiere, câmpurile Actor (cum ar fi **Creat de**), relațiile care indică spre mai multe tipuri de obiecte și câmpurile de colecție unu-la-mai-mulți (cum ar fi **Persoane** într-o Companie) nu pot fi importate. Câmpurile de la mai mulți-la-unu (cum ar fi **Companie** pentru o Persoană) pot fi importate. Pentru câmpurile Text îmbogățit, este importată doar valoarea Markdown.
 
@@ -37,11 +37,11 @@ Puteți importa și valori `id` pentru a atribui un ID specific înregistrărilo
 
 <img src="/images/user-guide/fields/all-field-types.png" style={{width:'100%'}} />
 
-## Cerințe privind formatul datelor
+## Cerințe privind formatul datelor {#data-format-requirements}
 
 <Note>**Unele câmpuri au o sintaxă specială.** Vă recomandăm să descărcați fișierul exemplu înainte de pregătirea importului, pentru a vedea sintaxa așteptată pentru fiecare tip de câmp.</Note>
 
-### Câmpuri de adresă
+### Câmpuri de adresă {#address-fields}
 
 Adresa este un câmp îmbricat cu mai multe coloane. Unele pot fi lăsate necompletate.
 
@@ -52,7 +52,7 @@ Adresa este un câmp îmbricat cu mai multe coloane. Unele pot fi lăsate necomp
 * **Adresă / Țară**: Numele țării
 * **Adresă / Cod poștal**: Cod poștal/ZIP
 
-### Câmpuri de tip array
+### Câmpuri de tip array {#array-fields}
 
 Folosiți următorul format:
 
@@ -60,18 +60,18 @@ Folosiți următorul format:
 ["value1","value2"]
 ```
 
-### Câmpuri booleene
+### Câmpuri booleene {#boolean-fields}
 
 Folosiți `true` sau `false` (funcționează și `yes` și `no`). Majusculele și minusculele nu contează. Orice altă valoare este importată ca `false`.
 
-### Câmpuri de monedă
+### Câmpuri de monedă {#currency-fields}
 
 Moneda este un câmp îmbricat cu două coloane care trebuie ambele completate:
 
 * **Sumă / Sumă**: Valoarea numerică (de ex., `1234.56`)
 * **Sumă / Monedă**: Codul monedei (de ex., `USD`, `EUR`)
 
-### Câmpuri de dată
+### Câmpuri de dată {#date-fields}
 
 Formate acceptate:
 
@@ -81,14 +81,14 @@ Formate acceptate:
 
 Datele scrise cu bare oblice sunt citite începând cu luna, astfel că `DD/MM/YYYY` nu este acceptat.
 
-### Câmpuri de domeniu
+### Câmpuri de domeniu {#domain-fields}
 
 * Câmpul **Nume domeniu** al Companiilor stochează numai domeniul: `https://www.domain.com/about` este importat ca `domain.com`
 * Mapați coloana domeniului la **Nume domeniu / Adresă URL link**. **Nume domeniu / Etichetă link** este opțional
 * Domeniile trebuie să fie unice în obiectul Companii
 * **Domeniile trebuie să fie unice în fișierul de importat**
 
-### Câmpuri de e-mail
+### Câmpuri de e-mail {#email-fields}
 
 * Trebuie să fie în format de e-mail valid
 * E-mailurile trebuie să fie unice în obiectul Persoane
@@ -99,7 +99,7 @@ Datele scrise cu bare oblice sunt citite începând cu luna, astfel că `DD/MM/Y
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
-### Câmpuri ID
+### Câmpuri ID {#id-fields}
 
 Specificarea unui `id` în timpul importului este opțională. Twenty generează automat unul dacă nu este furnizat.
 
@@ -110,7 +110,7 @@ Cazuri de utilizare pentru maparea unei coloane `id`:
 
 <Note>Dacă furnizați un `id`, acesta trebuie să fie în format UUID (de ex., `c776ee49-f608-4a77-8cc8-6fe96ae1e43f`).</Note>
 
-### Câmpuri JSON
+### Câmpuri JSON {#json-fields}
 
 Folosiți un format JSON valid:
 
@@ -118,7 +118,7 @@ Folosiți un format JSON valid:
 {"key":"value","key2":"value2"}
 ```
 
-### Câmpuri pentru linkuri
+### Câmpuri pentru linkuri {#links-fields}
 
 Similar cu câmpurile de domeniu:
 
@@ -130,7 +130,7 @@ Similar cu câmpurile de domeniu:
 [{"url":"https://twenty.com","label":"Twenty"}]
 ```
 
-### Câmpuri cu selecție multiplă
+### Câmpuri cu selecție multiplă {#multi-select-fields}
 
 Folosiți opțiunea **numele API** sau etichetele de afișare, în oricare dintre aceste formate:
 
@@ -149,13 +149,13 @@ Consultați [aici](#finding-api-names) unde puteți găsi numele API.
 Dacă o înregistrare are deja selectate `VALUE2` și `VALUE3`, iar importați `["VALUE1"]`, înregistrarea va avea doar `VALUE1` după import. Selecțiile anterioare sunt înlocuite, nu îmbinate.
 </Warning>
 
-### Câmpuri numerice
+### Câmpuri numerice {#number-fields}
 
 * Doar numere
 * Zecimalele folosesc punctul: `1234.56`
 * Fără separatori pentru mii
 
-### Câmpuri de telefon
+### Câmpuri de telefon {#phone-fields}
 
 Telefonul este un câmp imbricat cu mai multe coloane. Dacă prefixul de apelare este gol, Twenty îl deduce din număr (și din codul de țară, dacă este furnizat)
 
@@ -163,15 +163,15 @@ Telefonul este un câmp imbricat cu mai multe coloane. Dacă prefixul de apelare
 * **Telefoane / Codul de țară al telefonului principal**: Codul de țară (de ex., `US`)
 * **Telefoane / Prefixul de apelare al telefonului principal**: Prefixul de apelare (de ex., `+1`)
 
-### Câmpuri de rating
+### Câmpuri de rating {#rating-fields}
 
 Folosiți formatul numelui API: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`
 
-### Câmpuri de relație
+### Câmpuri de relație {#relation-fields}
 
 Consultați articolul nostru dedicat: [Importul relațiilor dintre obiecte](/ro/user-guide/data-migration/capabilities/import-relations)
 
-### Câmpuri de selectare
+### Câmpuri de selectare {#select-fields}
 
 Folosiți **numele API** sau eticheta de afișare a opțiunii:
 
@@ -183,16 +183,16 @@ Valorile care nu corespund niciunei opțiuni pot fi asociate manual unei opțiun
 Consultați [aici](#finding-api-names) unde puteți găsi numele API.
 <Note>Opțiunile noi de selectare nu vor fi create automat în urma importului. Acestea trebuie adăugate în **Setări → Model de date** înainte de import.</Note>
 
-### Câmpuri text
+### Câmpuri text {#text-fields}
 
 * Nu este necesară nicio formatare specială
 * Spațiile de la început și de la sfârșit sunt eliminate
 
-## Găsirea numelor API
+## Găsirea numelor API {#finding-api-names}
 
 Pentru câmpurile Selectare și Selecție multiplă, **numele API** corespund întotdeauna, chiar și atunci când etichetele de afișare se modifică sau sunt traduse.
 
-### Cum găsiți numele API
+### Cum găsiți numele API {#how-to-find-api-names}
 
 1. Accesați **Setări → Model de date**
 2. Selectați obiectul și câmpul

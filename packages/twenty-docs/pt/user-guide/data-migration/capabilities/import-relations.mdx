@@ -3,22 +3,22 @@ title: Importar Relações Entre Objetos
 description: Importar relações entre registos via CSV.
 ---
 
-## Visão Geral
+## Visão Geral {#overview}
 
 O Twenty suporta a importação de relações entre objetos durante a importação por CSV. Isto permite-lhe ligar registos (por exemplo, associar Pessoas a Empresas) como parte da sua migração de dados.
 
 <Note>**Atualmente suportado para importação**: Relações um-para-muitos que apontam para um único tipo de objeto de cada lado (por exemplo, Pessoas → Empresas). Relações que apontam para vários tipos de objeto ainda não são suportadas na importação/exportação.</Note>
 
-## Como funcionam as relações no Twenty
+## Como funcionam as relações no Twenty {#how-relations-work-in-twenty}
 
-### Um para Muitos / Muitos para Um
+### Um para Muitos / Muitos para Um {#one-to-many-/-many-to-one}
 
 O Twenty suporta relações padrão em que um registo se liga a muitos outros:
 
 * **Uma Empresa → Muitas Pessoas**: Uma empresa pode ter vários colaboradores, mas cada pessoa pertence a uma empresa
 * **Uma Empresa → Muitas Oportunidades**: Uma empresa pode ter vários negócios, mas cada oportunidade pertence a uma empresa
 
-### Relações que podem apontar para vários tipos de objeto
+### Relações que podem apontar para vários tipos de objeto {#relations-that-can-point-to-multiple-object-types}
 
 Algumas relações podem ligar-se a diferentes tipos de objetos. Isto funciona de duas formas:
 
@@ -60,7 +60,7 @@ Isto está no nosso roadmap.
 
 <Note>Relações muitos-para-muitos estão planeadas para o 2.º semestre de 2026.</Note>
 
-## Ligar registos durante a importação
+## Ligar registos durante a importação {#linking-records-during-import}
 
 <Note>**Lembrete**: Só podem ser importadas relações um-para-muitos que apontem para um único tipo de objeto (por exemplo, Pessoas → Empresas). Relações que apontem para vários tipos de objeto (por exemplo, Notas → Pessoas/Empresas/Oportunidades) ainda não são suportadas.</Note>
 
@@ -84,7 +84,7 @@ Antes de importar o lado "muitos", os registos do lado "um" já devem existir no
 
 <Warning>A importação falhará se for feita referência a um registo que não existe.</Warning>
 
-### Passo 3: Prepare o seu ficheiro CSV
+### Passo 3: Prepare o seu ficheiro CSV {#step-3-prepare-your-csv-file}
 
 Adicione uma coluna no seu ficheiro CSV do lado "muitos" que referencia o registo do lado "um".
 
@@ -102,7 +102,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * Para domínios, use o **URL de domínio** (por exemplo, `https://acme.com`), não o rótulo do domínio
 * Mapeie apenas **um** identificador único por relação: isto leva a uma importação mais fluida
 
-### Passo 4: Verifique se o campo de relação existe
+### Passo 4: Verifique se o campo de relação existe {#step-4-ensure-the-relation-field-exists}
 
 Antes de carregar o seu ficheiro, garanta que o campo de relação existe entre os seus objetos.
 
@@ -112,14 +112,14 @@ Se não existir:
 2. Selecione o seu objeto (por exemplo, Pessoas)
 3. Crie um campo de relação que aponte para o objeto de destino (por exemplo, Empresa)
 
-### Passo 5: Carregue e mapeie a relação
+### Passo 5: Carregue e mapeie a relação {#step-5-upload-and-map-the-relation}
 
 1. Carregue o seu ficheiro CSV através da interface de importação
 2. No passo de mapeamento de campos, encontre a sua coluna de relação (por exemplo, `companyDomain`)
 3. Mapeie-a para o campo de relação (por exemplo, Empresa)
 4. O Twenty ligará automaticamente cada registo ao pai correspondente
 
-### Campos únicos disponíveis para relações
+### Campos únicos disponíveis para relações {#available-unique-fields-for-relations}
 
 | Objeto                                     | Campos únicos disponíveis                          |
 | ------------------------------------------ | -------------------------------------------------- |
@@ -134,7 +134,7 @@ Se não existir:
 
 <Note>**Lembrete**: Registos suavemente eliminados (visíveis em Menu de Comandos → Ver registos eliminados) contam para os critérios de unicidade. Se importar um registo com o mesmo valor único que um registo eliminado, o registo eliminado será restaurado. Veja [Restrições de unicidade](/pt/user-guide/data-migration/capabilities/uniqueness-constraints) para mais detalhes.</Note>
 
-## Regra da Ordem de Importação
+## Regra da Ordem de Importação {#import-order-rule}
 
 <Warning>
 **Importe sempre primeiro o lado "um"!**

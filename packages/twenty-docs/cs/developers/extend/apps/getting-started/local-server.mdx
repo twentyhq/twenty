@@ -3,7 +3,7 @@ title: Lokální server
 description: Spravujte lokální Docker server Twenty – spouštění, zastavení, upgrade, paralelní testovací instance a ruční nastavení SDK.
 ---
 
-## Správa lokálního serveru
+## Správa lokálního serveru {#start-twenty-locally}
 
 K ovládání lokálního kontejneru Twenty použijte `yarn twenty docker:*`:
 
@@ -21,7 +21,7 @@ K ovládání lokálního kontejneru Twenty použijte `yarn twenty docker:*`:
 
 Data přetrvávají při restartech ve dvou svazcích Dockeru (`twenty-app-dev-data` pro PostgreSQL, `twenty-app-dev-storage` pro soubory). Pomocí `reset` vymažte vše.
 
-## Fixace verze serveru
+## Fixace verze serveru {#upgrade-or-reset}
 
 Když není předána žádná verze, `docker:start` určí verzi z rozsahu `engines.twenty` vaší aplikace v `package.json` — stejného rozsahu, vůči kterému server ověřuje, když je vaše aplikace nainstalována. Spustí nejnovější publikovaný image `twenty-app-dev`, který splňuje tento rozsah, a pokud pole chybí nebo žádná publikovaná verze neodpovídá, použije `latest`:
 
@@ -35,7 +35,7 @@ Když není předána žádná verze, `docker:start` určí verzi z rozsahu `eng
 
 Předáním verze můžete rozsah pro jedno spuštění přepsat: `yarn twenty docker:start 2.3.0`. Pokud už kontejner existuje v jiné verzi, `docker:start` jej na místě aktualizuje (znovu vytvoří kontejner při zachování vašich datových svazků).
 
-## Aktualizace obrazu serveru
+## Aktualizace obrazu serveru {#integration-tests}
 
 `yarn twenty docker:upgrade` stáhne nejnovější image, porovná digesty a znovu vytvoří kontejner pouze v případě, že se skutečně něco změnilo. Svazky zůstanou zachovány — nahradí se pouze kontejner. Pokud byl stažen nový image a kontejner běžel, upgrade automaticky spustí nový kontejner; poté spusťte `yarn twenty docker:start`, abyste počkali, než bude ve stavu 'healthy'.
 
@@ -46,7 +46,7 @@ yarn twenty docker:upgrade 2.2.0      # Specific version
 
 Běžící verzi ověříte pomocí `yarn twenty docker:status` (zobrazí `APP_VERSION` zabudovanou v kontejneru).
 
-## Spuštění paralelní testovací instance
+## Spuštění paralelní testovací instance {#other-local-setups}
 
 Předejte `--test` libovolnému příkazu `docker:*` pro správu druhé, plně izolované instance — užitečné pro integrační testy nebo experimentování bez zásahu do vašich hlavních vývojových dat:
 
@@ -61,7 +61,7 @@ Předejte `--test` libovolnému příkazu `docker:*` pro správu druhé, plně i
 
 Testovací instance má vlastní kontejner (`twenty-app-dev-test`), svazky (`twenty-app-dev-test-data`, `twenty-app-dev-test-storage`) a konfiguraci — běží souběžně s vaší hlavní instancí bez konfliktů. Zkombinujte `--test` s `--port` pro změnu výchozího portu 2021.
 
-## Ruční nastavení (bez generátoru kostry)
+## Ruční nastavení (bez generátoru kostry) {#project-dependencies}
 
 Pokud přidáváte SDK do existujícího projektu, generátor kostry přeskočte:
 

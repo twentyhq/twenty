@@ -8,11 +8,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import ComponentStorybookLayoutReference from '/snippets/ui/generated/testing/component-storybook-layout.mdx';
 import GroupedCatalogReference from '/snippets/ui/generated/testing/grouped-catalog.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `twenty-ui/testing` expune decoratori Storybook, ajutoare pentru aspectul previzualizării și suprascrieri ale interogărilor media. Configurați stilurile și un [ThemeProvider](/ro/ui/theming) în previzualizarea Storybook înainte de a reda componente tematice.
 
-## Roluri pentru scenarii
+## Roluri pentru scenarii {#story-roles}
 
 Începeți fiecare ghid de componente cu un scenariu `Display` care prezintă un exemplu reprezentativ și utilizabil. Continuați cu codul de utilizare care reproduce previzualizarea folosind importuri publice. Componentele compuse își demonstrează împreună părțile. Furnizorii și ajutoarele de accesibilitate își demonstrează efectul în context.
 
@@ -41,7 +41,7 @@ export default meta;
 export const Display = { args: { children: 'Save changes' } };
 ```
 
-## Catalog grupat
+## Catalog grupat {#groupedcatalog}
 
 `GroupedCatalog` oferă cataloagelor curatoriate o structură comună pentru titluri, rânduri care se încadrează și spațiere. Fiecare grup are un `label` și o matrice `examples`. Fiecare exemplu are nevoie de un `label` unic în cadrul grupului său; poate conține orice alte date utilizate de `renderExample`.
 
@@ -121,7 +121,7 @@ export const ButtonPreview = () => (
 
 <ComponentStorybookLayoutReference />
 
-## Suprascrieri ale interogărilor media
+## Suprascrieri ale interogărilor media {#media-query-overrides}
 
 Utilizează `overrideMediaQueryMatches` în `beforeEach` al unui story pentru a forța rezultatele hookurilor responsive. Returnează funcția sa de curățare pentru a restaura `window.matchMedia` după story:
 
@@ -146,7 +146,7 @@ export const Mobile = {
 
 Interogările omise din suprascriere își păstrează comportamentul nativ. Suprascrie separat `TOUCH_DEVICE_MEDIA_QUERY` atunci când un exemplu depinde de introducerea tactilă. Aceste suprascrieri controlează rezultatele `matchMedia`; utilizează un viewport Storybook pentru a modifica interogările media CSS și lățimea previzualizării.
 
-## Previzualizări ale documentației
+## Previzualizări ale documentației {#documentation-previews}
 
 Story-urile încorporate în documentație trebuie să fie de prezentare și să nu aibă o funcție `play`. Păstrați testele de interacțiune în story-uri separate. Partajați explicit `args`, `render`, `decorators` și `parameters` atunci când este necesar, în loc să extindeți un story de interacțiune într-o previzualizare. Verificarea încorporărilor în documentație respinge story-urile marcate cu eticheta `play-fn` a Storybook, inclusiv funcțiile play moștenite.
 

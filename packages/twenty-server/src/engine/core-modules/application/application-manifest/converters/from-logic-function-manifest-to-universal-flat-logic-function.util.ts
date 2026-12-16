@@ -7,6 +7,7 @@ import {
 } from 'twenty-shared/application';
 import { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
+import { addInputSchemaPropertyPositions } from 'twenty-shared/workflow';
 
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS } from 'src/engine/core-modules/application/connection-provider/constants/connection-flow-logic-function-timeout-seconds.constant';
@@ -76,6 +77,23 @@ const toStoredEventTriggerSettings = (
   };
 };
 
+const toStoredWorkflowActionTriggerSettings = (
+  workflowActionTriggerSettings: LogicFunctionManifest['workflowActionTriggerSettings'],
+): UniversalFlatLogicFunction['workflowActionTriggerSettings'] => {
+  if (!isDefined(workflowActionTriggerSettings)) {
+    return null;
+  }
+
+  const { inputSchema } = workflowActionTriggerSettings;
+
+  return isDefined(inputSchema)
+    ? {
+        ...workflowActionTriggerSettings,
+        inputSchema: addInputSchemaPropertyPositions(inputSchema),
+      }
+    : workflowActionTriggerSettings;
+};
+
 export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
   logicFunctionManifest,
   applicationUniversalIdentifier,
@@ -128,8 +146,9 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     serverRouteTriggerSettings:
       logicFunctionManifest.serverRouteTriggerSettings ?? null,
     toolTriggerSettings: logicFunctionManifest.toolTriggerSettings ?? null,
-    workflowActionTriggerSettings:
-      logicFunctionManifest.workflowActionTriggerSettings ?? null,
+    workflowActionTriggerSettings: toStoredWorkflowActionTriggerSettings(
+      logicFunctionManifest.workflowActionTriggerSettings,
+    ),
     isBuildUpToDate: true,
     executionMode: resolveExecutionMode({
       logicFunctionManifest,

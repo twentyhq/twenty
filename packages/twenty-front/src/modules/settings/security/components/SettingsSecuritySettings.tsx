@@ -50,7 +50,7 @@ const StyledContainer = styled.div`
 const StyledMainContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[10]};
+  gap: ${themeCssVariables.spacing[8]};
   min-height: 200px;
 `;
 
@@ -188,9 +188,7 @@ export const SettingsSecuritySettings = () => {
                 <SettingsSsoIdentitiesProvidersListCard />
               ) : (
                 <SettingsEnterpriseFeatureGateCard
-                  title={t`Organization feature`}
                   description={t`Upgrade to Organization to configure SSO.`}
-                  buttonTitle={t`Activate`}
                 />
               )}
             </Section.Root>
@@ -251,9 +249,7 @@ export const SettingsSecuritySettings = () => {
               </Card.Root>
             ) : (
               <SettingsEnterpriseFeatureGateCard
-                title={t`Organization feature`}
                 description={t`Logs are kept ${proPlanEventLogRetentionInHours} hours on your plan. Upgrade to customize retention.`}
-                buttonTitle={t`Activate`}
               />
             )}
           </Section.Root>

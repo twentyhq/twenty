@@ -5,11 +5,11 @@ description: Qué comando usar y cuándo, cómo leer la salida de sincronizació
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Resumen
+## Resumen {#overview}
 
 El desarrollo de aplicaciones locales gira en torno a la **sincronización**: la CLI recompila tu manifiesto y el servidor aplica solo la diferencia entre este y los metadatos que ya se encuentran en tu espacio de trabajo. Esta página explica qué comando usar, cómo leer qué cambió una sincronización y qué hacer, en orden, cuando el estado local parece inconsistente.
 
-## Qué comando usar y cuándo
+## Qué comando usar y cuándo {#which-command-when}
 
 <Note>
   Para la iteración local del día a día casi siempre quieres `twenty app dev`.
@@ -29,11 +29,11 @@ El desarrollo de aplicaciones locales gira en torno a la **sincronización**: la
 | Publicar en el marketplace (npm)                          | `twenty app publish`           | —                                                                                                                                                                   |
 | Instalar / actualizar una versión implementada            | `twenty app install`           | Instala la versión actualmente implementada.                                                                                                                        |
 
-### La sincronización local no necesita un aumento de versión
+### La sincronización local no necesita un aumento de versión {#local-sync-does-not-need-a-version-bump}
 
 La regla de `version` estrictamente creciente (`VERSION_ALREADY_EXISTS` al implementar, `APP_ALREADY_INSTALLED` / `CANNOT_DOWNGRADE_APPLICATION` al instalar) se aplica a **`twenty app publish` / `twenty app install`** — la ruta de publicación. `twenty app dev` sincroniza tu manifiesto en su lugar y nunca requiere un cambio de versión, por lo que no necesitas tocar `package.json` para iterar. Si te encuentras aumentando la versión para probar un cambio local, estás usando la ruta de publicación cuando lo que quieres es el ciclo de desarrollo.
 
-## Leer la salida de la sincronización
+## Leer la salida de la sincronización {#reading-the-sync-output}
 
 Cada sincronización imprime los cambios de metadatos que aplicó (o aplicaría, con `plan`), al estilo de Terraform: un bloque por entidad con sus atributos y luego una línea de resumen:
 
@@ -67,7 +67,7 @@ Migration action 'create' for 'fieldMetadata' (universalIdentifier: 2020...4337)
 
 Usa ese identificador para encontrar la entidad en tu manifiesto (y, si es necesario, en el espacio de trabajo) en lugar de adivinar cuál entra en conflicto.
 
-## Previsualizar cambios (plan)
+## Previsualizar cambios (plan) {#previewing-changes-plan}
 
 `twenty app plan` compila tu manifiesto, le pide al servidor el plan de migración y lo imprime — **sin aplicar nada**. Es la forma segura de responder "¿qué cambiaría esta sincronización?" antes de comprometerte a ella.
 
@@ -99,7 +99,7 @@ Un plan:
   por lo que el plan enumera todo lo que crearía tu código fuente.
 </Note>
 
-## Extraer una aplicación instalada al código fuente
+## Extraer una aplicación instalada al código fuente {#pulling-an-installed-app-back-to-source}
 
 <Warning>
   `twenty app pull` es **experimental**. Actualmente solo cubre parte de una aplicación,
@@ -181,7 +181,7 @@ El informe al final de una extracción enumera todo ello, agrupado por tipo y mo
 
 **El archivo base.** Pull registra lo que obtuvo en `.twenty/cli/pull-base.json`, que se ignora en git y es específico de cada copia de trabajo. Ese archivo es con lo que una extracción posterior compara para dejar intactos los archivos cuya entidad no cambió y para eliminar el archivo de una entidad que ya no está en el espacio de trabajo. Un checkout sin él simplemente escribe todo y no elimina nada.
 
-## Escalera de recuperación
+## Escalera de recuperación {#recovery-ladder}
 
 Cuando los metadatos locales parezcan incorrectos, ve escalando en este orden y detente en cuanto te hayas desbloqueado. Cada paso es más disruptivo que el anterior.
 
@@ -203,13 +203,13 @@ Cuando los metadatos locales parezcan incorrectos, ve escalando en este orden y 
   la salida de `Metadata changes` de la sincronización y los comandos que ejecutaste.
 </Note>
 
-## Evita sincronizaciones concurrentes en un mismo espacio de trabajo
+## Evita sincronizaciones concurrentes en un mismo espacio de trabajo {#avoid-concurrent-syncs-on-one-workspace}
 
 La sincronización aplica migraciones de metadatos. Ejecutar varias operaciones de sincronización, implementación o instalación contra el **mismo espacio de trabajo al mismo tiempo** (por ejemplo, múltiples terminales o agentes de IA iterando en paralelo) puede entremezclar esas migraciones y dejar los metadatos en un estado parcialmente aplicado.
 
 El servidor serializa las sincronizaciones por espacio de trabajo para evitar esto, pero aun así deberías canalizar las operaciones de metadatos sensibles a través de un proceso **único** en lugar de lanzarlas de forma concurrente. Si orquestas el desarrollo con varios agentes, enruta sus llamadas de sincronización/implementación/instalación a través de una sola cola de modo que solo una se ejecute a la vez.
 
-## Distinguir los tipos de error
+## Distinguir los tipos de error {#telling-failures-apart}
 
 Cuando algo sale mal, el diff de metadatos y los errores con nombre te permiten situar el fallo:
 

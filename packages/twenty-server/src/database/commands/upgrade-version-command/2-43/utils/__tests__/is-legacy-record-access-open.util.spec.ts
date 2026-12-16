@@ -14,7 +14,7 @@ it.each([
     const legacyOpen = isLegacyRecordAccessOpen({
       flatObjectMetadataMaps: {
         byUniversalIdentifier: {
-          [STANDARD_OBJECTS.agentChatThread.universalIdentifier]: {
+          [STANDARD_OBJECTS.inboxThread.universalIdentifier]: {
             readability,
           },
         },

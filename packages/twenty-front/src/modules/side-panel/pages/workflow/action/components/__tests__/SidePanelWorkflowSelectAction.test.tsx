@@ -1,7 +1,7 @@
 import { MockedProvider } from '@apollo/client/testing/react';
-import { i18n, type MessageDescriptor } from '@lingui/core';
+import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider as JotaiProvider } from 'jotai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
@@ -25,30 +25,6 @@ let mockFeatureFlagsMap: Record<string, boolean> = {};
 jest.mock('@/workspace/hooks/useWorkspaceFeatureFlagsMap', () => ({
   useWorkspaceFeatureFlagsMap: () => mockFeatureFlagsMap,
 }));
-
-jest.mock(
-  '@/side-panel/pages/workflow/action/components/WorkflowActionMenuItems',
-  () => ({
-    WorkflowActionMenuItems: ({
-      actions,
-    }: {
-      actions: {
-        defaultLabel: MessageDescriptor;
-        type: string;
-      }[];
-    }) => {
-      const { i18n: mockI18n } = jest.requireActual('@lingui/core');
-
-      return (
-        <>
-          {actions.map((action) => (
-            <div key={action.type}>{mockI18n._(action.defaultLabel)}</div>
-          ))}
-        </>
-      );
-    },
-  }),
-);
 
 const buildAgent = ({
   id,
@@ -140,6 +116,31 @@ describe('SidePanelWorkflowSelectAction', () => {
     renderPicker();
 
     expect(screen.getByText('Generate')).toBeInTheDocument();
+  });
+
+  it('shows loading feedback until the selected action is ready', async () => {
+    let finishSelection!: () => void;
+    const pendingSelection = new Promise<void>((resolve) => {
+      finishSelection = resolve;
+    });
+    const onActionSelected = jest.fn(() => pendingSelection);
+    const { container } = renderPicker(onActionSelected);
+    const sendEmail = { name: 'Send Email' };
+
+    await userEvent.click(screen.getByRole('button', sendEmail));
+
+    expect(onActionSelected).toHaveBeenCalledWith({ type: 'SEND_EMAIL' });
+    expect(screen.queryByRole('button', sendEmail)).not.toBeInTheDocument();
+    expect(container.querySelector('[aria-busy="true"]')).toBeInTheDocument();
+
+    await act(async () => {
+      finishSelection();
+    });
+
+    expect(screen.getByRole('button', sendEmail)).toBeInTheDocument();
+    expect(
+      container.querySelector('[aria-busy="true"]'),
+    ).not.toBeInTheDocument();
   });
 
   it('lists agents whatever their output, each creating a step that runs it', async () => {

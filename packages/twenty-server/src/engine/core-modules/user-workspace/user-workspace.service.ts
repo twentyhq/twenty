@@ -1,6 +1,11 @@
 import { Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import {
+  type InboxAttentionPreferences,
+  type InboxPreferenceScope,
+  parseInboxAttentionPreferences,
+} from 'twenty-shared/ai';
 import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { FileFolder, OpenRecordIn } from 'twenty-shared/types';
 import {
@@ -128,7 +133,6 @@ export class UserWorkspaceService {
   async updateInboxNotificationSettings({
     workspaceId,
     userWorkspaceId,
-    inboxNotificationLevel,
     isInboxNotificationPreviewEnabled,
   }: InboxNotificationSettings & {
     workspaceId: string;
@@ -136,7 +140,48 @@ export class UserWorkspaceService {
   }): Promise<UserWorkspaceEntity> {
     await this.userWorkspaceRepository.update(
       { id: userWorkspaceId, workspaceId },
-      { inboxNotificationLevel, isInboxNotificationPreviewEnabled },
+      { isInboxNotificationPreviewEnabled },
+    );
+
+    return this.userWorkspaceRepository.findOneOrFail({
+      where: { id: userWorkspaceId, workspaceId },
+    });
+  }
+
+  getInboxAttentionPreferences(
+    userWorkspace: Pick<
+      UserWorkspaceEntity,
+      'id' | 'inboxAttentionPreferences'
+    >,
+  ): InboxAttentionPreferences {
+    const storedPreferences = parseInboxAttentionPreferences(
+      userWorkspace.inboxAttentionPreferences,
+    );
+
+    if (
+      isDefined(userWorkspace.inboxAttentionPreferences) &&
+      !isDefined(storedPreferences)
+    ) {
+      this.logger.warn(
+        `Ignoring corrupt inbox attention preferences of user workspace ${userWorkspace.id}`,
+      );
+    }
+
+    return storedPreferences ?? {};
+  }
+
+  async setInboxAttentionPreferences({
+    workspaceId,
+    userWorkspaceId,
+    memberPreferences,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+    memberPreferences: InboxPreferenceScope;
+  }): Promise<UserWorkspaceEntity> {
+    await this.userWorkspaceRepository.update(
+      { id: userWorkspaceId, workspaceId },
+      { inboxAttentionPreferences: { member: memberPreferences } },
     );
 
     return this.userWorkspaceRepository.findOneOrFail({
@@ -150,16 +195,25 @@ export class UserWorkspaceService {
   }: {
     workspaceId: string;
     userIds: string[];
-  }): Promise<Partial<Record<string, InboxNotificationSettings>>> {
+  }): Promise<
+    Partial<
+      Record<
+        string,
+        InboxNotificationSettings &
+          Pick<UserWorkspaceEntity, 'inboxAttentionPreferences'>
+      >
+    >
+  > {
     if (userIds.length === 0) {
       return {};
     }
 
     const userWorkspaces = await this.userWorkspaceRepository.find({
       select: {
+        id: true,
         userId: true,
-        inboxNotificationLevel: true,
         isInboxNotificationPreviewEnabled: true,
+        inboxAttentionPreferences: true,
       },
       where: { workspaceId, userId: In(userIds) },
     });
@@ -167,7 +221,11 @@ export class UserWorkspaceService {
     return Object.fromEntries(
       userWorkspaces.map((userWorkspace) => [
         userWorkspace.userId,
-        userWorkspace,
+        {
+          ...userWorkspace,
+          inboxAttentionPreferences:
+            this.getInboxAttentionPreferences(userWorkspace),
+        },
       ]),
     );
   }

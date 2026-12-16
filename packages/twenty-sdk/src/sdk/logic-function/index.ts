@@ -18,8 +18,7 @@ export type {
 
 export type {
   ApprovedPermissions,
-  ApprovedRecordsPermission,
-  ApprovedSettingsPermission,
+  ApprovedRecordsPermissions,
   PermissionsApprovalHandler,
   PermissionsApprovalPayload,
 } from '@/sdk/define/logic-functions/permissions-approval-payload-type';
@@ -114,8 +113,14 @@ export type {
   AgentConversationInput,
   AgentConversationMessage,
 } from '@/sdk/logic-function/agents/types/agent-conversation.type';
-export type { AgentChatSubscriptionEvent } from 'twenty-shared/ai';
-export { isAgentChatTurnEndEvent } from 'twenty-shared/ai';
+export type {
+  AgentStreamEvent,
+  AgentStreamEvent as AgentChatSubscriptionEvent,
+} from 'twenty-shared/ai';
+export {
+  isAgentTurnEndEvent,
+  isAgentTurnEndEvent as isAgentChatTurnEndEvent,
+} from 'twenty-shared/ai';
 
 export { ai, type GenerateInput } from '@/sdk/logic-function/ai/ai';
 export type { GenerateResult } from 'twenty-shared/application';
@@ -158,6 +163,9 @@ export type {
   CreatedTimelineActivity,
   CreateTimelineActivityInput,
 } from '@/sdk/logic-function/timeline/create-timeline-activity';
+
+export { uploadOrThrow } from '@/sdk/logic-function/files/upload-or-throw';
+export { UploadFailedError } from '@/sdk/logic-function/files/errors/upload-failed.error';
 
 export { kv } from '@/sdk/logic-function/key-value/kv';
 export type { AppKeyValue, AppKeyValueScope } from 'twenty-shared/application';

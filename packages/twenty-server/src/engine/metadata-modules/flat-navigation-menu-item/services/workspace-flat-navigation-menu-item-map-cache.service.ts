@@ -38,7 +38,7 @@ export class WorkspaceFlatNavigationMenuItemMapCacheService extends MetadataFlat
       objectMetadata: objectMetadatas,
       view: views,
       pageLayout: pageLayouts,
-      agentChatChannel: agentChatChannels,
+      agentChatChannel: inboxChannels,
       workflow: workflows,
       agent: agents,
     } = rows;
@@ -54,7 +54,7 @@ export class WorkspaceFlatNavigationMenuItemMapCacheService extends MetadataFlat
     const pageLayoutIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(pageLayouts);
     const agentChatChannelIdToUniversalIdentifierMap =
-      createIdToUniversalIdentifierMap(agentChatChannels);
+      createIdToUniversalIdentifierMap(inboxChannels);
     const workflowIdToUniversalIdentifierMap =
       createIdToUniversalIdentifierMap(workflows);
     const agentIdToUniversalIdentifierMap =

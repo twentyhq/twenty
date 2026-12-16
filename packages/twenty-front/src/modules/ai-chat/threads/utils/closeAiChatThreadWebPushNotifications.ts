@@ -1,4 +1,4 @@
-import { getAgentChatWebPushNotificationTag } from 'twenty-shared/ai';
+import { getInboxWebPushNotificationTag } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 export const closeAiChatThreadWebPushNotifications = async (
@@ -17,7 +17,7 @@ export const closeAiChatThreadWebPushNotifications = async (
   const notifications = await Promise.all(
     threadIds.map((threadId) =>
       registration.getNotifications({
-        tag: getAgentChatWebPushNotificationTag(threadId),
+        tag: getInboxWebPushNotificationTag(threadId),
       }),
     ),
   );

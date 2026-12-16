@@ -1,4 +1,4 @@
-import { contextStoreCurrentCoreObjectNameComponentState } from '@/context-store/states/contextStoreCurrentCoreObjectNameComponentState';
+import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -19,15 +19,17 @@ export const setRouteContextStoreValues = ({
   store,
   contextStoreInstanceId,
   location: { pathname, search },
+  routePath,
   routeParams,
 }: {
   store: ReturnType<typeof useStore>;
   contextStoreInstanceId: string;
   location: Pick<Location, 'pathname' | 'search'>;
+  routePath: string | undefined;
   routeParams: Params | undefined;
 }) => {
   const {
-    coreObjectName,
+    nativePageKey,
     shouldComputeContextStore,
     objectMetadataItem,
     viewId,
@@ -37,6 +39,7 @@ export const setRouteContextStoreValues = ({
     isSettingsPage,
   } = getRouteContextStoreValues({
     pathname,
+    routePath,
     routeParams,
     viewIdFromQueryParams: new URLSearchParams(search).get('viewId'),
     objectMetadataItems: store.get(objectMetadataItemsSelector.atom),
@@ -50,10 +53,10 @@ export const setRouteContextStoreValues = ({
   });
 
   store.set(
-    contextStoreCurrentCoreObjectNameComponentState.atomFamily({
+    contextStoreCurrentNativePageKeyComponentState.atomFamily({
       instanceId: contextStoreInstanceId,
     }),
-    coreObjectName,
+    nativePageKey,
   );
 
   if (!shouldComputeContextStore) {

@@ -5,7 +5,7 @@ description: Přidejte metadata tržiště a publikujte svou aplikaci.
 
 Vaše aplikace funguje. Posledním krokem je popsat jej pro tržiště a publikovat.
 
-## Přidat metadata tržiště
+## Přidat metadata tržiště {#add-marketplace-metadata}
 
 [application config](/cs/developers/extend/apps/config/application) nese
 identitu, která se objeví v tržišti: autor, kategorie, logo a podpora
@@ -40,7 +40,7 @@ Přidejte také klíčové slovo `dvacet app` do `package.json` tak, aby byla ap
 { "keywords": ["twenty-app"] }
 ```
 
-## Přidat galerii snímků obrazovky
+## Přidat galerii snímků obrazovky {#add-gallery-screenshots}
 
 tržiště se prodává se snímky obrazovky. Vložte několik souborů PNG do
 `public/gallery/` a odkažte se na ně pomocí `galleryImages` — na stránce s výpisem se zobrazí jako
@@ -68,7 +68,7 @@ Dejte `README.md` stejné ošetření — je to přední stránka na npm a GitHu
 Otevřete pomocí nabídky hodnot a snímku obrazovky, vyberte titulky,
 ponechte podrobnosti sestavení pod složkou.
 
-## Zkontrolovat před odesláním
+## Zkontrolovat před odesláním {#check-before-you-ship}
 
 Spustit tytéž brány CI:
 
@@ -84,7 +84,7 @@ dobrá závěrečná kontrola. Viz
 [Testing](/cs/developers/extend/apps/operations/testing) a
 [Synchronizace a obnovy](/cs/developers/extend/apps/operations/sync-and-recovery).
 
-## Publikovat
+## Publikovat {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -105,7 +105,7 @@ yarn twenty dev:catalog-sync -r <remote>
 Úplné podrobnosti a kontrolní seznam vydání:
 [Publishing](/cs/developers/extend/apps/operations/publishing).
 
-## Vytvořili jste aplikaci 🎉
+## Vytvořili jste aplikaci 🎉 {#you-built-an-app-}
 
 V šesti kapitolách jste použili většinu povrchu SDK:
 
@@ -118,7 +118,7 @@ V šesti kapitolách jste použili většinu povrchu SDK:
 Dokončená aplikace je na
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator).
 
-## Kde jít dál
+## Kde jít dál {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="Odkaz na údaje" icon="database" href="/cs/developers/extend/apps/data/overview">

@@ -57,7 +57,7 @@ export class RenameAgentChatObjectsToInboxCommand extends ProvisionedWorkspaceCo
 
     const hasAgentChatObjects = isDefined(
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ],
     );
 

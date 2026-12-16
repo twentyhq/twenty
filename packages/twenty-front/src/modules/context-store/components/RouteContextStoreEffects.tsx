@@ -1,5 +1,5 @@
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { RouteContextStoreCoreObjectNameEffect } from '@/context-store/components/RouteContextStoreCoreObjectNameEffect';
+import { RouteContextStoreNativePageKeyEffect } from '@/context-store/components/RouteContextStoreNativePageKeyEffect';
 import { RouteContextStoreValuesEffect } from '@/context-store/components/RouteContextStoreValuesEffect';
 import { getRouteContextStoreValues } from '@/context-store/utils/getRouteContextStoreValues';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
@@ -26,9 +26,10 @@ export const RouteContextStoreEffects = () => {
   const lastVisitedViewPerObjectMetadataItem = useAtomStateValue(
     lastVisitedViewPerObjectMetadataItemState,
   );
+  const routeMatch = matchRoutes(routeObjects, location)?.at(-1);
 
   const {
-    coreObjectName,
+    nativePageKey,
     shouldComputeContextStore,
     objectMetadataItem,
     viewId,
@@ -38,7 +39,8 @@ export const RouteContextStoreEffects = () => {
     isSettingsPage,
   } = getRouteContextStoreValues({
     pathname: location.pathname,
-    routeParams: matchRoutes(routeObjects, location)?.at(-1)?.params,
+    routePath: routeMatch?.route.path,
+    routeParams: routeMatch?.params,
     viewIdFromQueryParams: searchParams.get('viewId'),
     objectMetadataItems,
     views,
@@ -46,10 +48,10 @@ export const RouteContextStoreEffects = () => {
     isViewsMetadataUpToDate: areViewsUpToDate,
   });
 
-  // Set on every route: pages without a context store (e.g. /agents) must not keep a previous core object.
+  // Set on every route: pages without a native page must not keep the previous one.
   return (
     <>
-      <RouteContextStoreCoreObjectNameEffect coreObjectName={coreObjectName} />
+      <RouteContextStoreNativePageKeyEffect nativePageKey={nativePageKey} />
       {isDefined(objectMetadataItem) && (
         <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       )}

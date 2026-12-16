@@ -7,11 +7,11 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## À propos des Champs
+## À propos des Champs {#about-fields}
 
 Les champs sont comme les colonnes d'une feuille de calcul. Ils stockent différents types de données comme du texte, des chiffres ou des dates. Les champs peuvent être standard (intégrés) ou personnalisés (ceux que vous créez).
 
-### Champs Standards
+### Champs Standards {#standard-fields}
 
 Les champs standard sont intégrés à Twenty pour répondre aux besoins professionnels courants.
 
@@ -23,7 +23,7 @@ Vous pouvez également personnaliser les options des champs standard de type `SE
 
 <img src="/images/user-guide/fields/standard-fields.png" style={{width:'100%'}} />
 
-### Champs Personnalisés
+### Champs Personnalisés {#custom-fields}
 
 Les champs personnalisés peuvent être ajoutés à n'importe quel objet. Vous pouvez stocker du texte, des chiffres, des dates, des sélections déroulantes, et plus encore. Utilisez les champs personnalisés pour suivre des informations spécifiques à votre entreprise.
 
@@ -31,7 +31,7 @@ Par exemple, un champ personnalisé pour SpaceX pourrait être `Statut Actif de 
 
 <img src="/images/user-guide/fields/custom-fields.png" style={{width:'100%'}} />
 
-## Types de champs
+## Types de champs {#field-types}
 
 Twenty prend en charge divers types de champs :
 
@@ -56,7 +56,7 @@ Twenty prend en charge divers types de champs :
 | Sélection          | Choix unique à partir d’une liste prédéfinie                | Étape, Statut              |
 | Texte              | Texte sur une seule ligne                                   | Nom, Titre                 |
 
-## Créer un Champ Personnalisé
+## Créer un Champ Personnalisé {#create-a-custom-field}
 
 Pour ajouter un champ personnalisé à n'importe quel objet, suivez ces étapes:
 
@@ -73,7 +73,7 @@ Votre nouveau champ est maintenant disponible dans les champs de l'application. 
 
 <img src="/images/user-guide/fields/quick-new-field.png" style={{width:'100%'}} />
 
-## Désactiver un champ
+## Désactiver un champ {#deactivate-a-field}
 
 Vous pouvez désactiver un champ pour le masquer dans l'application sans perdre vos données. Considérez cela comme masquer le champ plutôt que de le supprimer.
 
@@ -93,33 +93,33 @@ Que se passe-t-il lorsque vous désactivez un champ?
 
 Vous pouvez réactiver les champs standards et personnalisés ou avoir l'option de les supprimer définitivement.
 
-## Rendre les Champs Uniques
+## Rendre les Champs Uniques {#make-fields-unique}
 
 Rendez un champ unique pour garantir que des enregistrements distincts ne peuvent pas avoir la même valeur. Par exemple, les adresses e-mail sont uniques pour chaque personne.
 
 Si vous obtenez une erreur lors de la définition de l'unicité, vérifiez les valeurs en double dans vos données (y compris les enregistrements supprimés).
 
-## Index (avancé)
+## Index (avancé) {#indexes-advanced}
 
 Les index de base de données sont gérés automatiquement — ajouter les vôtres est rarement nécessaire et il est facile de se tromper. Lorsque le mode avancé est activé, chaque objet possède une section **Index** sous `Paramètres → Modèle de données → <object>` pour les cas où vous savez que vous en avez besoin.
 
-## Bonnes pratiques de configuration des champs
+## Bonnes pratiques de configuration des champs {#field-configuration-best-practices}
 
-### Conventions de nommage et limitations
+### Conventions de nommage et limitations {#naming-conventions-and-limitations}
 
 * **Les noms au singulier et au pluriel doivent être distincts** : Notre API GraphQL nécessite des noms distincts pour les mutations
 * **Noms de champs protégés** : certains noms sont réservés à l’usage du système (par exemple, `Type`, `Application`)
 
-### Champs de devise et de téléphone
+### Champs de devise et de téléphone {#currency-and-phone-fields}
 
 * **Devise par défaut** : peut être configurée via le modèle de données
 * **Codes de pays par défaut** : peuvent être configurés pour les champs téléphoniques via le modèle de données
 
-### Champs de sélection
+### Champs de sélection {#select-fields}
 
 * **Une option par défaut peut être sélectionnée** pour chaque champ de sélection
 
-### Champs de texte d'enregistrement
+### Champs de texte d'enregistrement {#record-text-fields}
 
 * **Chaque objet a un champ d'affichage principal**: Ce champ apparaît dans la colonne la plus à gauche et représente l'enregistrement lorsqu'il est lié à d'autres objets. Il doit s'agir d'un champ de texte. Par exemple, le champ `Nom` est utilisé pour les Personnes comme champ principal, donc lorsque vous liez une personne à une entreprise, vous verrez son nom dans la vue de l'entreprise.
 

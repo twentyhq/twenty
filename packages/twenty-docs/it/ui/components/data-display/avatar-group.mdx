@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import AvatarGroupReference from '/snippets/ui/generated/components/data-display/avatar-group.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `AvatarGroup` riceve gli avatar renderizzati e ricava il conteggio nascosto. `maxVisible` conta gli avatar effettivi; l'indicatore di overflow è aggiuntivo. Otto avatar forniti con `maxVisible={3}` mostrano tre avatar e `+5`.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--display" title="Otto avatar con tre visibili" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { AvatarGroup } from 'twenty-ui/components/data-display';
@@ -49,13 +49,13 @@ export const TeamAvatars = () => (
 
 Fornisci chiavi stabili per mantenere montati gli avatar rimanenti quando cambiano il limite, il totale o l'ordine di visualizzazione. Per impostazione predefinita, gli avatar sono decorativi. Quando il gruppo è l'unica rappresentazione dei suoi membri, fornisci il nome di ciascun membro tramite `imageProps.alt` per etichettare l'immagine e il fallback predefinito. Mantieni gli avatar decorativi quando il testo visibile o un'etichetta del proprietario forniscono già tale identità.
 
-## Opzioni visive
+## Opzioni visive {#visual-options}
 
 Confronta gli avatar circolari e quadrati per ogni dimensione. Il gruppo mantiene visibili tre membri in questo confronto.
 
 <StoryEmbed storyId="ui-data-display-avatargroup--catalog" title="Confronta forme e dimensioni degli avatar" height={850} />
 
-## Raccolte parzialmente caricate
+## Raccolte parzialmente caricate {#partially-loaded-collections}
 
 Usa `total` per la dimensione dell'intera raccolta quando sono caricati solo alcuni avatar. Tre avatar forniti e visibili con `total={20}` mostrano `+17`. Passa tutti gli avatar caricati e lascia che il gruppo applichi `maxVisible`.
 
@@ -80,7 +80,7 @@ Il valore predefinito di `maxVisible` è `4`. I limiti finiti vengono arrotondat
 
 <StoryEmbed storyId="ui-data-display-avatargroup--partially-loaded" title="Tre membri caricati di un team di venti" height={100} />
 
-## Overflow personalizzato
+## Overflow personalizzato {#custom-overflow}
 
 `renderOverflow` riceve lo stesso conteggio derivato di elementi nascosti dell'indicatore predefinito `+N`. Viene eseguito solo quando tale conteggio è positivo. Restituisci `null` per nascondere l'indicatore senza modificare quali avatar sono visibili.
 
@@ -117,11 +117,11 @@ export const TeamAvatarsWithAction = ({
 
 <StoryEmbed storyId="ui-data-display-avatargroup--custom-overflow" title="Pulsante di overflow personalizzato" height={100} />
 
-## Aspetto
+## Aspetto {#appearance}
 
 Gli avatar successivi vengono sempre visualizzati sopra quelli precedenti. `overlap` seleziona il margine fisico, `left` o `right`, che include l'offset negativo. `overlapOffset` imposta tale offset come lunghezza CSS. `overflowShape` imposta la forma dell'indicatore numerico predefinito. `overflowSize` lo dimensiona come un avatar di quelle dimensioni.
 
-## Personalizzazione della radice
+## Personalizzazione della radice {#root-customization}
 
 Gli attributi nativi, i gestori di eventi, `className` e `style` raggiungono la radice. Il suo elemento predefinito è un `div`, anche quando viene fornito `onClick`. Usa elementi interattivi nativi per le azioni, come il pulsante di overflow sopra.
 

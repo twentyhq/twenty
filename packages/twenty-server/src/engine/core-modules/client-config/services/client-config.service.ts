@@ -153,6 +153,8 @@ export class ClientConfigService {
           inputCostPerMillionTokens: modelConfig.inputCostPerMillionTokens,
           outputCostPerMillionTokens: modelConfig.outputCostPerMillionTokens,
           isDeprecated: modelConfig.isDeprecated,
+          dataResidency: modelConfig.dataResidency,
+          zeroDataRetention: modelConfig.zeroDataRetention,
         }));
 
     const aiModelTiers = AI_DATA_POLICIES.flatMap((aiDataPolicy) =>

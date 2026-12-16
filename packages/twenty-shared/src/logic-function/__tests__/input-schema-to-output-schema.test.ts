@@ -34,6 +34,26 @@ describe('inputSchemaToOutputSchema', () => {
     });
   });
 
+  it('should expose a files property as an array leaf', () => {
+    const inputSchema = [
+      {
+        type: 'object' as const,
+        properties: {
+          attachments: { type: 'files' as const, label: 'Attachments' },
+        },
+      },
+    ];
+
+    expect(inputSchemaToOutputSchema(inputSchema)).toEqual({
+      attachments: {
+        isLeaf: true,
+        type: 'array',
+        label: 'Attachments',
+        value: null,
+      },
+    });
+  });
+
   it('should convert nested object properties into Node entries', () => {
     const inputSchema = [
       {

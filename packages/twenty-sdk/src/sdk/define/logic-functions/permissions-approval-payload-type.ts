@@ -2,8 +2,7 @@ import { type PermissionsApprovalPayload } from 'twenty-shared/application';
 
 export type {
   ApprovedPermissions,
-  ApprovedRecordsPermission,
-  ApprovedSettingsPermission,
+  ApprovedRecordsPermissions,
   PermissionsApprovalPayload,
 } from 'twenty-shared/application';
 

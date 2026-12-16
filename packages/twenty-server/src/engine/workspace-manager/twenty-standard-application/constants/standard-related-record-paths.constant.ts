@@ -16,12 +16,12 @@ export type StandardRelatedRecordPath = {
 
 export const STANDARD_RELATED_RECORD_PATHS: StandardRelatedRecordPath[] = [
   {
-    objectName: 'agentChatThread',
+    objectName: 'inboxThread',
     fieldNames: ['attachments'],
     isInherent: true,
   },
   {
-    objectName: 'agentChatThread',
+    objectName: 'inboxThread',
     fieldNames: ['recordTargets'],
     isInherent: true,
   },

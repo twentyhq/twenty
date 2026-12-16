@@ -3,7 +3,6 @@ import { randomUUID } from 'node:crypto';
 import { approveApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/approve-application-pending-permissions.util';
 import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
-import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -97,8 +96,6 @@ describe('Application lifecycle hooks around a grant approval', () => {
   beforeAll(async () => {
     jest.useRealTimers();
 
-    await setApplicationGrantApprovalEnabled(true);
-
     executeSpy = jest
       .spyOn(
         getAppProviderByClassName<LogicFunctionExecutorService>(
@@ -130,7 +127,6 @@ describe('Application lifecycle hooks around a grant approval', () => {
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     });
-    await setApplicationGrantApprovalEnabled(false);
 
     jest.useFakeTimers();
   });
@@ -165,16 +161,26 @@ describe('Application lifecycle hooks around a grant approval', () => {
         approvedVersion: '2.0.0',
         approvedPermissions: {
           recordsPermissions: {
-            allRecords: [],
+            canReadAllRecords: false,
+            canCreateAllRecords: false,
+            canUpdateAllRecords: false,
+            canSoftDeleteAllRecords: false,
+            canDestroyAllRecords: false,
             objects: [
               {
                 objectUniversalIdentifier:
                   STANDARD_OBJECTS.company.universalIdentifier,
-                recordsPermissions: ['CAN_READ_ALL_RECORDS'],
+                canReadAllRecords: true,
+                canCreateAllRecords: false,
+                canUpdateAllRecords: false,
+                canSoftDeleteAllRecords: false,
+                canDestroyAllRecords: false,
               },
             ],
           },
-          settings: [],
+          canUpdateAllSettings: false,
+          canAccessAllTools: false,
+          canAccessAllAgentChatChannels: false,
           permissionFlagUniversalIdentifiers: [],
         },
       },

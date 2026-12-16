@@ -3,22 +3,22 @@ title: Beziehungen zwischen Objekten importieren
 description: Beziehungen zwischen Datensätzen per CSV importieren.
 ---
 
-## Übersicht
+## Übersicht {#overview}
 
 Twenty unterstützt das Importieren von Beziehungen zwischen Objekten beim CSV-Import. So können Sie im Rahmen Ihrer Datenmigration Datensätze verknüpfen (z. B. Personen mit Unternehmen verknüpfen).
 
 <Note>**Aktuell für den Import unterstützt**: Eins-zu-viele-Beziehungen, die auf jeder Seite auf einen einzelnen Objekttyp verweisen (z. B. Personen → Unternehmen). Beziehungen, die auf mehrere Objekttypen zeigen, werden für Import/Export noch nicht unterstützt.</Note>
 
-## Wie Beziehungen in Twenty funktionieren
+## Wie Beziehungen in Twenty funktionieren {#how-relations-work-in-twenty}
 
-### Eins zu Viele / Viele zu Eins
+### Eins zu Viele / Viele zu Eins {#one-to-many-/-many-to-one}
 
 Twenty unterstützt Standardbeziehungen, bei denen ein Datensatz mit vielen anderen verknüpft wird:
 
 * **Ein Unternehmen → Viele Personen**: Ein Unternehmen kann mehrere Mitarbeitende haben, aber jede Person gehört zu einem Unternehmen
 * **Ein Unternehmen → Viele Opportunities**: Ein Unternehmen kann mehrere Deals haben, aber jede Opportunity gehört zu einem Unternehmen
 
-### Beziehungen, die auf mehrere Objekttypen zeigen können
+### Beziehungen, die auf mehrere Objekttypen zeigen können {#relations-that-can-point-to-multiple-object-types}
 
 Einige Beziehungen können verschiedene Objekttypen verbinden. Dies funktioniert auf zwei Arten:
 
@@ -60,7 +60,7 @@ Dies steht auf unserer Roadmap.
 
 <Note>Viele zu viele Beziehungen sind für H2 2026 geplant.</Note>
 
-## Datensätze während des Imports verknüpfen
+## Datensätze während des Imports verknüpfen {#linking-records-during-import}
 
 <Note>**Erinnerung**: Es können nur Eins-zu-viele-Beziehungen importiert werden, die auf einen einzelnen Objekttyp verweisen (z. B. Personen → Unternehmen). Beziehungen, die auf mehrere Objekttypen verweisen (z. B. Notizen → Personen/Unternehmen/Opportunities), werden noch nicht unterstützt.</Note>
 
@@ -84,7 +84,7 @@ Bevor Sie die "Viele"-Seite importieren, müssen die Datensätze der "Eins"-Seit
 
 <Warning>Der Import schlägt fehl, wenn auf einen nicht vorhandenen Datensatz verwiesen wird.</Warning>
 
-### Schritt 3: Bereiten Sie Ihre CSV-Datei vor
+### Schritt 3: Bereiten Sie Ihre CSV-Datei vor {#step-3-prepare-your-csv-file}
 
 Fügen Sie in Ihrer CSV-Datei der "Viele"-Seite eine Spalte hinzu, die auf den Datensatz der "Eins"-Seite verweist.
 
@@ -102,7 +102,7 @@ Jane,Doe,jane@widgets.co,https://widgets.co
 * Für Domains verwenden Sie die **Domain-URL** (z. B. `https://acme.com`), nicht das Domain-Label
 * Ordnen Sie pro Beziehung nur **einen** eindeutigen Bezeichner zu: Das führt zu einem reibungsloseren Import
 
-### Schritt 4: Stellen Sie sicher, dass das Beziehungsfeld existiert
+### Schritt 4: Stellen Sie sicher, dass das Beziehungsfeld existiert {#step-4-ensure-the-relation-field-exists}
 
 Vergewissern Sie sich vor dem Hochladen Ihrer Datei, dass das Beziehungsfeld zwischen Ihren Objekten existiert.
 
@@ -112,14 +112,14 @@ Falls es nicht existiert:
 2. Wählen Sie Ihr Objekt aus (z. B. Personen)
 3. Erstellen Sie ein Beziehungsfeld, das auf das Zielobjekt zeigt (z. B. Unternehmen)
 
-### Schritt 5: Beziehung hochladen und zuordnen
+### Schritt 5: Beziehung hochladen und zuordnen {#step-5-upload-and-map-the-relation}
 
 1. Laden Sie Ihre CSV-Datei über die Import-Benutzeroberfläche hoch
 2. Suchen Sie im Schritt der Feldzuordnung Ihre Beziehungsspalte (z. B. `companyDomain`)
 3. Ordnen Sie sie dem Beziehungsfeld zu (z. B. Unternehmen)
 4. Twenty verknüpft automatisch jeden Datensatz mit dem passenden übergeordneten Datensatz
 
-### Verfügbare eindeutige Felder für Beziehungen
+### Verfügbare eindeutige Felder für Beziehungen {#available-unique-fields-for-relations}
 
 | Objekt                                              | Verfügbare eindeutige Felder                             |
 | --------------------------------------------------- | -------------------------------------------------------- |
@@ -134,7 +134,7 @@ Falls es nicht existiert:
 
 <Note>**Erinnerung**: Softgelöschte Datensätze (sichtbar unter Befehlsmenü → Gelöschte Datensätze anzeigen) zählen für die Einzigartigkeitskriterien. Wenn Sie einen Datensatz mit demselben eindeutigen Wert wie ein gelöschter Datensatz importieren, wird der gelöschte Datensatz wiederhergestellt. Weitere Details finden Sie unter [Eindeutigkeitsbeschränkungen](/de/user-guide/data-migration/capabilities/uniqueness-constraints).</Note>
 
-## Regel für die Importreihenfolge
+## Regel für die Importreihenfolge {#import-order-rule}
 
 <Warning>
 **Importieren Sie immer zuerst die "Eins"-Seite!**

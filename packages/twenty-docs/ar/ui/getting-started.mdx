@@ -5,11 +5,11 @@ description: ثبّت Twenty UI في تطبيق React واستخدم مكونا�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 Twenty UI هي مكتبة واجهة مستخدم React مفتوحة المصدر الخاصة بـ Twenty. توفر عناصر أساسية ومكونات مشتركة وأيقونات ورموز مميزة للسمة مع CSS مُعد مسبقًا، لذلك لا يحتاج تطبيقك إلى مترجم CSS-in-JS.
 
-## تثبيت
+## تثبيت {#install}
 
 بالنسبة إلى تطبيق React موجود، ثبّت المكتبة. React 19 مطلوب.
 
@@ -25,7 +25,7 @@ yarn add @monaco-editor/react monaco-editor
 
 إذا كنت تبني تطبيق Twenty، فاتبع [استخدام مكونات Twenty UI](/ar/developers/extend/apps/layout/front-components#using-twenty-ui-components). يوفر عارض المكونات الأمامية سمة مساحة العمل، ويختلف إعداده عن تطبيق متصفح مستقل. أبقِ `twenty-ui` و`twenty-sdk` و`twenty-client-sdk` على الإصدار نفسه.
 
-## حمّل الأنماط ووفّر سمة
+## حمّل الأنماط ووفّر سمة {#load-styles-and-provide-a-theme}
 
 استورد ورقة أنماط المكونات وورقة أنماط سمة مرة واحدة عند نقطة دخول تطبيقك. يطبّق `ThemeProvider` فئة السمة النشطة ويجعل قيم السمة متاحة للمكونات.
 
@@ -49,7 +49,7 @@ export const App = () => (
 
 تتضمن ورقة أنماط المكونات إعادة تعيين عامة. راجع تأثيرها عند إضافة Twenty UI إلى تطبيق موجود.
 
-## تجاوز الأنماط
+## تجاوز الأنماط {#override-styles}
 
 تضع Twenty UI أنماط المكونات وإعادة الضبط في طبقة التسلسل `twenty-ui`. تتجاوز الأنماط التي تكتبها خارج طبقة، مثل `className` أو وحدة CSS أو قاعدة CSS-in-JS، تلك القواعد ذات الطبقات بغض النظر عن خصوصية المحدد أو ترتيب الاستيراد. تظل أوراق أنماط السمة وقواعد Monaco العامة للمحرر الاختيارية دون طبقات.
 
@@ -71,7 +71,7 @@ export const App = () => (
 @layer theme, base, twenty-ui, components, utilities;
 ```
 
-## اختر نقطة إدخال
+## اختر نقطة إدخال {#choose-an-entry-point}
 
 استورد المكونات من مسارها الفرعي العام للحفاظ على تركيز الاستيرادات:
 
@@ -119,7 +119,7 @@ Popover، وAlertDialog. تجمع المكونات المشتركة العناص
 
 استورد الأيقونات الفردية، مثل `IconCheck`، من `twenty-ui/icon`. يتضمن موفر الأيقونات الديناميكي كتالوج الأيقونات الكامل، لذا خصصه للواجهات التي تحتاج إلى البحث عن الأيقونات في وقت التشغيل.
 
-## خطافات الاستجابة
+## خطافات الاستجابة {#responsive-hooks}
 
 استورد `useIsMobile` و`useIsTouchDevice` و`useMediaQuery` من `twenty-ui/utilities`.
 
@@ -133,12 +133,12 @@ Popover، وAlertDialog. تجمع المكونات المشتركة العناص
 
 في [مكون واجهة أمامية لـ Twenty](/ar/developers/extend/apps/layout/front-components#current-limitations)، تتبع استعلامات العرض مربع الأداة. لذلك يتبع `useIsMobile` عرض الأداة، بينما يتبع `useIsTouchDevice` الإدخال الأساسي للجهاز. استخدم [تجاوزات القصص](/ar/ui/testing#media-query-overrides) لاختبار هذه الحالات في Storybook.
 
-## استمر
+## استمر {#continue}
 
 * [السمات](/ar/ui/theming): استخدم الرموز الدلالية والتجاوزات المحصورة.
 * [الوضع الداكن](/ar/ui/dark-mode): بدّل بين لوحات الألوان الفاتحة والداكنة.
 
-## استعرض المكتبة
+## استعرض المكتبة {#browse-the-library}
 
 * [الأوليات](/ar/ui/primitives/overview): عناصر تحكم أساسية مجمّعة حسب الفئة، مع أمثلة للاستخدام ومراجع API.
 * [المكونات](/ar/ui/components/overview): إعدادات تصميم مشتركة ووحدات بناء قابلة لإعادة الاستخدام للتطبيقات مكوّنة من عناصر أولية.

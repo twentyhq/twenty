@@ -19,8 +19,9 @@ const HANDLER_ENTRY_PATH_WITHOUT_EXTENSION = join(
 const FORBIDDEN_BUNDLE_INPUT_REGEX =
   /(?:^|\/)(?:@nestjs|typeorm|twenty-shared)\//;
 
-// esbuild and archiver come from the common layer: esbuild ships a native binary.
-const COMMON_LAYER_PACKAGES = ['esbuild', 'archiver'];
+// esbuild comes from the common layer: it ships a native binary. archiver is
+// bundled because the Lambda Node runtime disables require() of ES modules.
+const COMMON_LAYER_PACKAGES = ['esbuild'];
 
 export const buildSdkClientGenerationHandlerBundle =
   async (): Promise<string> => {

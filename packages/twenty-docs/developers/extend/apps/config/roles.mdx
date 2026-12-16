@@ -361,15 +361,15 @@ When a workspace upgrades an app installed from the marketplace, the new version
 - Narrower permissions, and access to the objects the app defines itself, apply at once.
 - Anything wider waits until a workspace member with both the **Workspace Apps** and **Roles** permissions approves it: access to other objects, an "all records" grant, a setting such as `canAccessAllTools`, or a new permission flag.
 
-The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app synced with `twenty app dev`, get what their role asks for.
+The upgrade itself is never blocked, auto-upgrades included, and nothing is approved automatically. Until someone approves, the app keeps running with the access it already had. A first install, and an app that `twenty app dev` installed, get what their role asks for. When the app was installed from the marketplace or a tarball, `twenty app dev` syncs over that installation, and anything wider still waits for approval.
 
 ### Checking before you use new access
 
-An app reads what is still waiting with its own token, through `findOneApplication`. `pendingPermissions` lists what an approval would add, and is `null` once everything the role asks for is granted:
+An app reads what is still waiting with its own token, through `findOneApplication`. `pendingPermissions` has the shape of a role, where `true` marks what an approval would add, and is `null` once everything the role asks for is granted:
 
-- `recordsPermissions.allRecords`: grants on every object, such as `CAN_READ_ALL_RECORDS`.
-- `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`.
-- `settings`: `CAN_UPDATE_ALL_SETTINGS`, `CAN_ACCESS_ALL_TOOLS` or `CAN_ACCESS_ALL_AGENT_CHAT_CHANNELS`.
+- `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: grants on every object.
+- `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`, with the same `can…AllRecords` fields.
+- `canUpdateAllSettings`, `canAccessAllTools` and `canAccessAllAgentChatChannels`.
 - `permissionFlagUniversalIdentifiers`: permission flags.
 
 Check it before a feature uses what a new version asks for, and keep the feature off until it is approved:
@@ -386,8 +386,13 @@ export const isOpportunityAccessPending = async (): Promise<boolean> => {
       __args: { universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER },
       pendingPermissions: {
         recordsPermissions: {
-          allRecords: true,
-          objects: { objectUniversalIdentifier: true },
+          canReadAllRecords: true,
+          canUpdateAllRecords: true,
+          objects: {
+            objectUniversalIdentifier: true,
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+          },
         },
       },
     },
@@ -397,11 +402,14 @@ export const isOpportunityAccessPending = async (): Promise<boolean> => {
     findOneApplication.pendingPermissions?.recordsPermissions;
 
   return (
-    (recordsPermissions?.allRecords.length ?? 0) > 0 ||
+    recordsPermissions?.canReadAllRecords === true ||
+    recordsPermissions?.canUpdateAllRecords === true ||
     (recordsPermissions?.objects ?? []).some(
-      ({ objectUniversalIdentifier }) =>
-        objectUniversalIdentifier ===
-        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier,
+      (objectRecordsPermissions) =>
+        objectRecordsPermissions.objectUniversalIdentifier ===
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity.universalIdentifier &&
+        (objectRecordsPermissions.canReadAllRecords ||
+          objectRecordsPermissions.canUpdateAllRecords),
     )
   );
 };

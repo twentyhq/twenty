@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import LineChartReference from '/snippets/ui/generated/components/charts/line-chart.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `LineChart` desenează câte o linie pentru fiecare serie peste categorii ordonate, cu o zonă cu gradient opțională, o legendă și un indiciu care urmărește indicatorul. Umple containerul său, deci atribuiți o înălțime părintelui. Acceptă aceleași rânduri, serii, culori și `formatValue` ca [BarChart](/ro/ui/components/charts/bar-chart).
 
 <StoryEmbed storyId="ui-components-charts-linechart--display" title="Exemplu de diagramă liniară" height={340} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { LineChart } from 'twenty-ui/components/charts';
@@ -40,7 +40,7 @@ export const SignupsChart = () => (
 );
 ```
 
-## Valori lipsă
+## Valori lipsă {#missing-values}
 
 Omiteți o cheie dintr-un rând pentru a sări peste acel punct, astfel încât linia să unească punctele învecinate. Setați-o la `null` pentru a întrerupe linia și a afișa un spațiu gol.
 

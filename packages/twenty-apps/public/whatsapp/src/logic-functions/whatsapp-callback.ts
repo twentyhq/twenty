@@ -10,35 +10,60 @@ import { WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getWhatsappAccountOwnerName } from 'src/logic-functions/utils/get-whatsapp-account-owner-name.util';
 import { getWhatsappAccountPhoneHandle } from 'src/logic-functions/utils/get-whatsapp-account-phone-handle.util';
+import { type UnipileAccount } from 'src/unipile/types/unipile-account.type';
 import { getUnipileAccount } from 'src/unipile/utils/get-unipile-account.util';
+import { getUnipileAccountClaimingWorkspaceId } from 'src/unipile/utils/get-unipile-account-claiming-workspace-id.util';
 import { setUnipileAccountWorkspaceId } from 'src/unipile/utils/set-unipile-account-workspace-id.util';
 
 const WHATSAPP_CALLBACK_TIMEOUT_SECONDS = 10;
 
 const WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS = 1000;
 
-export const whatsappCallbackHandler = async (
-  { queryStringParameters }: ConnectionCallbackPayload,
-  { workspaceId }: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
-): Promise<ConnectionCallbackResult> => {
-  const deadlineAtMs =
-    Date.now() +
-    WHATSAPP_CALLBACK_TIMEOUT_SECONDS * 1000 -
-    WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS;
-  const {
-    account_id: accountId,
-    error_title: errorTitle,
-    error_detail: errorDetail,
-  } = queryStringParameters;
+// Unipile refuses a number already linked and names the existing account in the detail
+const getAlreadyLinkedWhatsappAccountOrThrow = async ({
+  errorTitle,
+  errorDetail,
+  workspaceId,
+}: {
+  errorTitle: string;
+  errorDetail: string | undefined;
+  workspaceId: string;
+}): Promise<UnipileAccount> => {
+  if (!isNonEmptyString(errorDetail)) {
+    throw new Error(errorTitle);
+  }
 
-  if (isNonEmptyString(errorTitle)) {
+  const claimingWorkspaceId =
+    await getUnipileAccountClaimingWorkspaceId(errorDetail);
+
+  if (
+    isNonEmptyString(claimingWorkspaceId) &&
+    claimingWorkspaceId !== workspaceId
+  ) {
     throw new Error(
-      isNonEmptyString(errorDetail)
-        ? `${errorTitle}: ${errorDetail}`
-        : errorTitle,
+      'This WhatsApp account is already connected in another workspace. Disconnect it there to connect it here.',
     );
   }
 
+  // Only this workspace's claim proves the already linked account is ours to reconnect
+  if (claimingWorkspaceId === workspaceId) {
+    const account = await getUnipileAccount(errorDetail);
+
+    if (account.provider === 'whatsapp') {
+      return account;
+    }
+  }
+
+  throw new Error(`${errorTitle}: ${errorDetail}`);
+};
+
+const getNewlyLinkedWhatsappAccountOrThrow = async ({
+  accountId,
+  workspaceId,
+}: {
+  accountId: string | undefined;
+  workspaceId: string;
+}): Promise<UnipileAccount> => {
   if (!isNonEmptyString(accountId)) {
     throw new Error('WhatsApp linking returned no account');
   }
@@ -58,6 +83,66 @@ export const whatsappCallbackHandler = async (
     );
   }
 
+  const claimingWorkspaceId = await getUnipileAccountClaimingWorkspaceId(
+    account.id,
+  );
+
+  // The account id comes from the redirect query string, which anyone can forge
+  if (
+    isNonEmptyString(claimingWorkspaceId) &&
+    claimingWorkspaceId !== workspaceId
+  ) {
+    throw new Error(
+      `Unipile account ${account.id} is connected in another workspace`,
+    );
+  }
+
+  return account;
+};
+
+const getLinkedWhatsappAccountOrThrow = async ({
+  accountId,
+  errorTitle,
+  errorDetail,
+  workspaceId,
+}: {
+  accountId: string | undefined;
+  errorTitle: string | undefined;
+  errorDetail: string | undefined;
+  workspaceId: string;
+}): Promise<UnipileAccount> => {
+  if (isNonEmptyString(errorTitle)) {
+    return getAlreadyLinkedWhatsappAccountOrThrow({
+      errorTitle,
+      errorDetail,
+      workspaceId,
+    });
+  }
+
+  return getNewlyLinkedWhatsappAccountOrThrow({ accountId, workspaceId });
+};
+
+export const whatsappCallbackHandler = async (
+  { queryStringParameters }: ConnectionCallbackPayload,
+  { workspaceId }: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
+): Promise<ConnectionCallbackResult> => {
+  const deadlineAtMs =
+    Date.now() +
+    WHATSAPP_CALLBACK_TIMEOUT_SECONDS * 1000 -
+    WHATSAPP_CALLBACK_DEADLINE_MARGIN_MILLISECONDS;
+  const {
+    account_id: accountId,
+    error_title: errorTitle,
+    error_detail: errorDetail,
+  } = queryStringParameters;
+
+  const account = await getLinkedWhatsappAccountOrThrow({
+    accountId,
+    errorTitle,
+    errorDetail,
+    workspaceId,
+  });
+
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
 
   const handle =
@@ -75,7 +160,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_CALLBACK_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-callback',
   description:
-    'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned.',
+    'Confirms the WhatsApp account Unipile redirected back with once the QR code was scanned. Reuses a number already connected in this workspace to reconnect it, and refuses one connected in another workspace.',
   timeoutSeconds: WHATSAPP_CALLBACK_TIMEOUT_SECONDS,
   handler: whatsappCallbackHandler,
 });

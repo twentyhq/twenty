@@ -13,7 +13,12 @@ import {
   type Manifest,
 } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isNonEmptyArray,
+  isValidUuid,
+  validateRedirectUri,
+} from 'twenty-shared/utils';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import {
   In,
@@ -76,7 +81,6 @@ import {
   UPGRADE_APPLICATIONS_JOB_NAME,
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
-import { validateRedirectUri } from 'src/engine/core-modules/auth/utils/validate-redirect-uri.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
@@ -1400,6 +1404,30 @@ export class ApplicationRegistrationService {
     return row?.billing ?? null;
   }
 
+  async findUniversalIdentifierAndBilling(
+    applicationRegistrationId: string,
+  ): Promise<{
+    universalIdentifier: string;
+    billing: ApplicationBilling | null;
+  } | null> {
+    const row = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.universalIdentifier', 'universalIdentifier')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id = :applicationRegistrationId', {
+        applicationRegistrationId,
+      })
+      .getRawOne<{
+        universalIdentifier: string;
+        billing: ApplicationBilling | null;
+      }>();
+
+    return row ?? null;
+  }
+
   // Admin panel only, which views apps across all workspaces, so ownership is not enforced
   async getInstalledWorkspacesGlobal(
     applicationRegistrationId: string,
@@ -1563,6 +1591,13 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId: params.currentOwnerWorkspaceId,
       });
 
+    if (await this.isWorkspaceCustomApplicationRegistration(registration.id)) {
+      throw new ApplicationRegistrationException(
+        'Cannot transfer the registration of a workspace custom application',
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const targetWorkspace = await this.workspaceRepository.findOne({
       where: { subdomain: params.targetWorkspaceSubdomain },
     });
@@ -1603,6 +1638,15 @@ export class ApplicationRegistrationService {
     });
 
     return transferredRegistration;
+  }
+
+  async isWorkspaceCustomApplicationRegistration(
+    applicationRegistrationId: string,
+  ): Promise<boolean> {
+    return this.workspaceRepository.exists({
+      where: { workspaceCustomApplication: { applicationRegistrationId } },
+      withDeleted: true,
+    });
   }
 
   private async generateClientSecret(): Promise<{

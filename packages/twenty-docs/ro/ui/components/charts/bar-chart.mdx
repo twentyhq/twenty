@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import BarChartReference from '/snippets/ui/generated/components/charts/bar-chart.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `BarChart` desenează câte o bară pentru fiecare categorie și serie, grupate sau stivuite, cu axe, o legendă și un tooltip. Umple containerul său, așa că atribuiți o înălțime părintelui. Graficele provin din `twenty-ui/components/charts`, un punct de intrare separat, astfel încât restul Twenty UI să nu încarce motoarele de grafice.
 
 <StoryEmbed storyId="ui-components-charts-barchart--display" title="Exemplu de diagramă cu bare" height={340} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Transmiteți câte un rând pentru fiecare categorie. Fiecare rând conține categoria în `categoryKey` și câte un număr pentru fiecare cheie de serie.
 
@@ -43,13 +43,13 @@ export const RevenueChart = () => (
 );
 ```
 
-## Culori
+## Culori {#colors}
 
 Fără culori, seriile preiau paleta graficului în ordinea alfabetică a cheilor lor, astfel încât culorile nu depind de ordinea lui `series` și rămân aceleași atunci când legenda ascunde o serie. Setați `color` pentru o serie pentru a o fixa la o culoare a temei sau setați `color` pentru grafic pentru a nuanța fiecare serie pornind de la o singură nuanță.
 
 Pentru a afișa aceleași culori în afara unei diagrame, cum ar fi într-un selector de culori, apelează `useChartColors({ count, color })` din `twenty-ui/utilities`. Returnează `{ colorName, value }` pe care o diagramă le atribuie seriilor `count` fără culoare proprie, în ordinea alfabetică a cheilor acestora.
 
-## Formatarea valorilor
+## Formatarea valorilor {#formatting-values}
 
 `formatValue` primește numărul și locul în care este afișat: `axis`, `label` sau `tooltip`. Utilizați contextul pentru a păstra axele compacte și tooltipurile precise.
 
@@ -77,7 +77,7 @@ export const FormattedRevenueChart = () => (
 );
 ```
 
-## Etichete
+## Etichete {#labels}
 
 Textul propriu al graficului este în mod implicit în engleză: `emptyLabel`, `clickHintLabel`, `previousLabel` și `nextLabel`. Transmiteți șiruri traduse atunci când aplicația dvs. este localizată.
 

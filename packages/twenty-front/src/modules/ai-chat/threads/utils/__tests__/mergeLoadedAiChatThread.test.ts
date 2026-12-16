@@ -2,7 +2,7 @@ import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRec
 import { mergeLoadedAiChatThread } from '@/ai-chat/threads/utils/mergeLoadedAiChatThread';
 
 const LOADED_THREAD: AiChatThreadRecord = {
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: 'thread',
   title: 'Loaded title',
   lastMessageText: 'Loaded message',

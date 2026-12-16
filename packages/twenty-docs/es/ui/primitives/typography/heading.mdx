@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import HeadingReference from '/snippets/ui/generated/typography/heading.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Heading` renderiza un `h2` de forma predeterminada. Usa `children` para su contenido, `level` para la estructura del documento y `size` para la apariencia.
 
 <StoryEmbed storyId="ui-typography-heading--display" title="Ejemplo de encabezado" height={90} />
 
-## Uso
+## Uso {#usage}
 
 Elige los niveles en el orden del documento. Un tamaño visual más pequeño no cambia el nivel anunciado por la tecnología de asistencia.
 
@@ -26,7 +26,7 @@ export const WorkspaceTitle = () => <Heading>Workspace settings</Heading>;
 
 Los tamaños `xs`, `sm`, `md`, `lg`, `xl` y `xxl` usan los tokens de fuente correspondientes. Los tamaños más grandes usan `1.54rem` y `1.85rem`, respectivamente. Todos los tamaños mantienen un grosor seminegrita y una altura de línea de `1.1`. `Section.Header` y `Dialog.Title` aceptan los mismos valores de tamaño. Los encabezados no tienen margen exterior; su diseño circundante controla el espaciado.
 
-## Color y composición
+## Color y composición {#color-and-composition}
 
 <StoryEmbed storyId="ui-typography-heading--catalog" title="Tamaños y colores de los encabezados" height={480} />
 

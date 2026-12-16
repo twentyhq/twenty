@@ -6,7 +6,7 @@ description: Notifica automáticamente a los miembros del equipo sobre sus tarea
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 <img src="/images/user-guide/workflows/email_tasks_due.png" style={{width:'100%'}} />
 
@@ -19,29 +19,29 @@ Este flujo de trabajo se ejecuta según una programación y:
 3. Encuentra sus tareas que vencen hoy
 4. Da formato y envía un correo electrónico personalizado
 
-## Configuración paso a paso
+## Configuración paso a paso {#step-by-step-setup}
 
 <VimeoEmbed videoId="1147463514" title="Demostración en video" />
 
-### Paso 1: Configurar el disparador
+### Paso 1: Configurar el disparador {#step-1-configure-the-trigger}
 
 1. Ve a **Configuración → Flujos de trabajo** y crea un nuevo flujo de trabajo
 2. Selecciona **On a Schedule** como el disparador
 3. Usa una expresión cron para ejecutar diariamente a las 8:00 a. m.: `0 8 * * *`
 
-### Paso 2: Buscar a todos los miembros del espacio de trabajo
+### Paso 2: Buscar a todos los miembros del espacio de trabajo {#step-2-search-for-all-workspace-members}
 
 1. Añade la acción **Search Records**
 2. Selecciona **Workspace Members** (en objetos avanzados)
 3. No se necesitan filtros — esto devuelve a todos los miembros
 
-### Paso 3: Añadir un iterador
+### Paso 3: Añadir un iterador {#step-3-add-an-iterator}
 
 1. Añade la acción **Iterator**
 2. Configura el arreglo de entrada con los miembros del espacio de trabajo del paso anterior
 3. Todas las acciones dentro del iterador se ejecutarán una vez por miembro
 
-### Paso 4: Buscar tareas que vencen hoy (dentro del iterador)
+### Paso 4: Buscar tareas que vencen hoy (dentro del iterador) {#step-4-search-for-tasks-due-today-inside-iterator}
 
 1. Dentro del iterador, añade una acción **Search Records**
 2. Selecciona **Tasks** como el objeto
@@ -49,7 +49,7 @@ Este flujo de trabajo se ejecuta según una programación y:
    * **Assignee** = miembro actual del espacio de trabajo (del iterador)
    * **Due Date** = hoy
 
-### Paso 5: Formatear las tareas para el cuerpo del correo (dentro del iterador)
+### Paso 5: Formatear las tareas para el cuerpo del correo (dentro del iterador) {#step-5-format-tasks-into-email-body-inside-iterator}
 
 Añade una acción **Code** para dar formato a las tareas como una lista legible con enlaces:
 
@@ -83,7 +83,7 @@ export const main = async (params: {
 Reemplaza `yourSubDomain` por el subdominio real de tu espacio de trabajo de Twenty.
 </Note>
 
-### Paso 6: Enviar correo electrónico (dentro del iterador)
+### Paso 6: Enviar correo electrónico (dentro del iterador) {#step-6-send-email-inside-iterator}
 
 1. Añade una acción **Send Email** (aún dentro del iterador)
 2. Configurar:
@@ -94,13 +94,13 @@ Reemplaza `yourSubDomain` por el subdominio real de tu espacio de trabajo de Twe
 | **Asunto** | Tus tareas que vencen hoy                                                                    |
 | **Cuerpo** | `{{code.formattedTasks}}`                                                                    |
 
-### Paso 7: Probar y activar
+### Paso 7: Probar y activar {#step-7-test-and-activate}
 
 1. Haz clic en **Test** para ejecutar el flujo de trabajo manualmente
 2. Revisa las bandejas de entrada para ver los correos electrónicos
 3. Activa el flujo de trabajo
 
-## Relacionado
+## Relacionado {#related}
 
 * [Acciones de flujos de trabajo](/es/user-guide/workflows/capabilities/workflow-actions)
 * [Enviar correos electrónicos desde flujos de trabajo](/es/user-guide/workflows/capabilities/send-emails-from-workflows)

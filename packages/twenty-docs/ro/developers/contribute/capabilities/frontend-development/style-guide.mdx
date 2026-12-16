@@ -5,7 +5,7 @@ description: Reguli de urmat la scrierea codului pentru Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Scopul aici este de a avea o bază de cod coerentă, ușor de citit și ușor de întreținut.
 
@@ -17,7 +17,7 @@ Există multe reguli care nu sunt definite aici, dar care sunt verificate automa
 
 ## React
 
-### Folosește componente funcționale
+### Folosește componente funcționale {#use-functional-components}
 
 Utilizează întotdeauna componente funcționale TSX.
 
@@ -37,7 +37,7 @@ export function MyComponent() {
 };
 ```
 
-### Proprietăți
+### Proprietăți {#props}
 
 Creează tipul proprietăților și numește-l `(ComponentName)Props` dacă nu este necesar să o exporți.
 
@@ -55,7 +55,7 @@ type MyComponentProps = {
 export const MyComponent = ({ name }: MyComponentProps) => <div>Hello {name}</div>;
 ```
 
-#### Ferește-te de utilizarea `React.FC` sau `React.FunctionComponent` pentru a defini tipurile props
+#### Ferește-te de utilizarea `React.FC` sau `React.FunctionComponent` pentru a defini tipurile props {#refrain-from-using-react-fc-or-react-functioncomponent-to-define-prop-types}
 
 ```tsx
 /* ❌ - Bad, defines the component type annotations with `FC`
@@ -84,7 +84,7 @@ const EmailField = ({ value }: EmailFieldProps) => (
 );
 ```
 
-#### Fără Împrăștierea de Proprietăți cu o singură variabilă în Elemente JSX
+#### Fără Împrăștierea de Proprietăți cu o singură variabilă în Elemente JSX {#no-single-variable-prop-spreading-in-jsx-elements}
 
 Evită utilizarea împrăștierii de proprietăți cu o singură variabilă în elemente JSX, cum ar fi `{...props}`. Această practică adesea duce la cod mai puțin lizibil și mai greu de întreținut deoarece nu este clar ce proprietăți primește componenta.
 
@@ -113,7 +113,7 @@ Raționament:
 
 ## JavaScript
 
-### Utilizează operatorul de coalescență nulă `??`
+### Utilizează operatorul de coalescență nulă `??` {#use-nullish-coalescing-operator-}
 
 ```tsx
 // ❌ Bad, can return 'default' even if value is 0 or ''
@@ -123,7 +123,7 @@ const value = process.env.MY_VALUE || 'default';
 const value = process.env.MY_VALUE ?? 'default';
 ```
 
-### Folosește accesarea opțională `?.`
+### Folosește accesarea opțională `?.` {#use-optional-chaining-}
 
 ```tsx
 // ❌ Bad
@@ -135,7 +135,7 @@ onClick?.();
 
 ## TypeScript
 
-### Utilizați `type` în loc de `interface`
+### Utilizați `type` în loc de `interface` {#use-type-instead-of-interface}
 
 Utilizați întotdeauna `type` în loc de `interface`, deoarece aproape întotdeauna se suprapun, iar `type` este mai flexibil.
 
@@ -151,7 +151,7 @@ type MyType = {
 };
 ```
 
-### Folosește litere de șir în loc de enum
+### Folosește litere de șir în loc de enum {#use-string-literals-instead-of-enums}
 
 [Literele de șir](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#literal-types) sunt metoda standard pentru manipularea valorilor similare cu enum în TypeScript. Sunt mai ușor de extins cu Pick și Omit, oferind o experiență mai bună dezvoltatorilor, mai ales cu completarea codului.
 
@@ -174,7 +174,7 @@ let color = Color.Red;
 let color: "red" | "green" | "blue" = "red";
 ```
 
-#### GraphQL și biblioteci interne
+#### GraphQL și biblioteci interne {#graphql-and-internal-libraries}
 
 Ar trebui să folosești enumurile generate de GraphQL codegen.
 
@@ -194,9 +194,9 @@ pushFocusItemToFocusStack({
 });
 ```
 
-## Stilizare
+## Stilizare {#styling}
 
-### Folosește ComponentaStilizată
+### Folosește ComponentaStilizată {#use-styledcomponents}
 
 Stilizează componentele cu [Linaria styled](https://github.com/callstack/linaria).
 
@@ -228,15 +228,15 @@ const StyledTitle = styled.div`
 `;
 ```
 
-### Tematica
+### Tematica {#theming}
 
 Utilizarea temei pentru majoritatea stilizării componentelor este abordarea preferată.
 
-#### Unități de măsură
+#### Unități de măsură {#units-of-measurement}
 
 Evită utilizarea directă a valorilor `px` sau `rem` în componentele stilizate. Valorile necesare sunt de regulă deja definite în temă, așa că este recomandat să utilizezi tema pentru aceste scopuri.
 
-#### Culori
+#### Culori {#colors}
 
 Abține-te să introduci culori noi; în schimb, folosește paleta existentă din temă. În situația în care paleta nu se potrivește, te rugăm să lași un comentariu pentru ca echipa să poată remedia acest aspect.
 
@@ -262,7 +262,7 @@ const StyledButton = styled.button`
 `;
 ```
 
-## Impunerea Neprecizării Importurilor de Tip
+## Impunerea Neprecizării Importurilor de Tip {#enforcing-no-type-imports}
 
 Evită importurile de tip. Pentru a impune acest standard, o regulă Oxlint verifică și raportează orice importuri de tip. Acest lucru ajută la menținerea consistenței și lizibilității în codul TypeScript.
 
@@ -277,7 +277,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Meta, StoryObj } from '@storybook/react';
 ```
 
-### De ce Fără Importuri de Tip
+### De ce Fără Importuri de Tip {#why-no-type-imports}
 
 * **Consistență**: Evitând importurile de tip și folosind o singură abordare atât pentru importurile de tip cât și de valoare, baza de cod rămâne consistentă în stilul său de import module.
 
@@ -285,7 +285,7 @@ import { Meta, StoryObj } from '@storybook/react';
 
 * **Întreținere**: Îmbunătățește întreținerea bazei de cod, deoarece dezvoltatorii pot identifica și localiza importurile doar de tip când revizuiesc sau modifică codul.
 
-### Regula Oxlint
+### Regula Oxlint {#oxlint-rule}
 
 O regulă Oxlint, `typescript/consistent-type-imports`, impune standardul fără importuri de tip. Această regulă va genera erori sau avertismente pentru orice încălcare a importurilor de tip.
 

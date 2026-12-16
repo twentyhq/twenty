@@ -95,24 +95,6 @@ export class ApplicationService {
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
-  async findApplicationRoleId(
-    applicationId: string,
-    workspaceId: string,
-  ): Promise<string> {
-    const application = await this.applicationRepository.findOne(workspaceId, {
-      where: { id: applicationId },
-    });
-
-    if (!isDefined(application) || !isDefined(application.requestedRoleId)) {
-      throw new ApplicationException(
-        `Could not find application ${applicationId}`,
-        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
-      );
-    }
-
-    return application.requestedRoleId;
-  }
-
   async findWorkspaceTwentyStandardAndCustomApplicationOrThrow({
     workspace: workspaceInput,
     workspaceId,

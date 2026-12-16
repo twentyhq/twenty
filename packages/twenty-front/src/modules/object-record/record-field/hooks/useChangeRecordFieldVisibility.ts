@@ -43,7 +43,7 @@ export const useChangeRecordFieldVisibility = (
   }) => {
     const lastPosition = getLastPosition();
 
-    const shouldShowFieldMetadataItem = isVisible === true;
+    const shouldShowFieldMetadataItem = isVisible;
     const correspondingRecordField = isDefined(recordFieldId)
       ? currentRecordFields.find(
           (recordFieldToFind) => recordFieldToFind.id === recordFieldId,

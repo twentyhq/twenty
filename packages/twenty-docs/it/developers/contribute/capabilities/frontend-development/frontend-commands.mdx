@@ -4,15 +4,15 @@ title: Comandi frontend
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Comandi utili
+## Comandi utili {#useful-commands}
 
-### Avviare l'app
+### Avviare l'app {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### Rigenerare lo schema graphql sulla base dello schema API graphql
+### Rigenerare lo schema graphql sulla base dello schema API graphql {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -30,7 +30,7 @@ npx nx run twenty-front:graphql:generate
 npx nx run twenty-front:lint # pass --configuration=fix to fix lint errors
 ```
 
-## Traduzioni
+## Traduzioni {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
@@ -69,7 +69,7 @@ Il progetto ha una struttura chiara e semplice, con un codice boilerplate minimo
 * [Vite](https://vite.dev/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## Architettura
+## Architettura {#architecture}
 
 ### Routing
 
@@ -77,7 +77,7 @@ Il progetto ha una struttura chiara e semplice, con un codice boilerplate minimo
 
 Per evitare [re-render](/l/it/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) inutili, tutta la logica del routing è in un `useEffect` in `PageChangeEffect`.
 
-### Gestione dello stato
+### Gestione dello stato {#state-management}
 
 [Jotai](https://jotai.org/) gestisce lo stato.
 

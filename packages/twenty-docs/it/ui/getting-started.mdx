@@ -5,11 +5,11 @@ description: Installa Twenty UI in un'applicazione React e utilizza i relativi c
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Twenty UI è la libreria UI React open source di Twenty. Fornisce primitive fondamentali, componenti condivisi, icone e token del tema con CSS predefinito, quindi l'applicazione non necessita di un compilatore CSS-in-JS.
 
-## Installa
+## Installa {#install}
 
 Per un'applicazione React esistente, installa la libreria. React 19 è richiesto.
 
@@ -25,7 +25,7 @@ yarn add @monaco-editor/react monaco-editor
 
 Se stai creando un'app Twenty, segui [Utilizzo dei componenti Twenty UI](/it/developers/extend/apps/layout/front-components#using-twenty-ui-components). Il renderer dei componenti front fornisce il tema dell'area di lavoro e ha una configurazione diversa da quella di un'applicazione browser autonoma. Mantieni `twenty-ui`, `twenty-sdk` e `twenty-client-sdk` alla stessa versione.
 
-## Carica gli stili e fornisci un tema
+## Carica gli stili e fornisci un tema {#load-styles-and-provide-a-theme}
 
 Importa una volta il foglio di stile dei componenti e un foglio di stile del tema nel punto di ingresso dell'applicazione. `ThemeProvider` applica la classe del tema attivo e rende disponibili ai componenti i valori del tema.
 
@@ -49,7 +49,7 @@ export const App = () => (
 
 Il foglio di stile dei componenti include un reset globale. Verifica il suo effetto quando aggiungi Twenty UI a un'applicazione esistente.
 
-## Sostituisci gli stili
+## Sostituisci gli stili {#override-styles}
 
 Twenty UI inserisce gli stili dei componenti e il reset nel livello di cascata `twenty-ui`. Gli stili che scrivi al di fuori di un livello, come un `className`, un modulo CSS o una regola CSS-in-JS, sovrascrivono tali regole a livelli indipendentemente dalla specificità del selettore o dall'ordine di importazione. I fogli di stile del tema dichiarano le loro variabili nello stesso livello `twenty-ui`. Le regole globali dell'editore opzionali di Monaco rimangono invariate.
 
@@ -71,7 +71,7 @@ Con Tailwind CSS v4, posiziona Twenty UI tra i livelli base e di utilità di Tai
 @layer theme, base, twenty-ui, components, utilities;
 ```
 
-## Scegli un punto di ingresso
+## Scegli un punto di ingresso {#choose-an-entry-point}
 
 Importa i componenti dal relativo sottopercorso pubblico per mantenere mirate le importazioni:
 
@@ -119,7 +119,7 @@ e utilità. Le risorse, gli helper di test e l'editor di codice opzionale hanno 
 
 Importa singole icone, ad esempio `IconCheck`, da `twenty-ui/icon`. Il provider dinamico di icone include l'intero catalogo di icone, quindi riservalo alle interfacce che devono cercare icone in fase di esecuzione.
 
-## Hook responsive
+## Hook responsive {#responsive-hooks}
 
 Importa `useIsMobile`, `useIsTouchDevice` e `useMediaQuery` da `twenty-ui/utilities`.
 
@@ -133,12 +133,12 @@ Le costanti delle query provengono da `twenty-ui/utilities`; `MOBILE_VIEWPORT` p
 
 In un [componente front di Twenty](/it/developers/extend/apps/layout/front-components#current-limitations), le query di larghezza seguono il riquadro del widget. `useIsMobile` segue quindi la larghezza del widget, mentre `useIsTouchDevice` segue l'input principale del dispositivo. Usa gli [override delle storie](/it/ui/testing#media-query-overrides) per provare questi stati in Storybook.
 
-## Continua
+## Continua {#continue}
 
 * [Temi](/it/ui/theming): utilizza token semantici e override con ambito definito.
 * [Modalità scura](/it/ui/dark-mode): passa tra palette chiare e scure.
 
-## Esplora la libreria
+## Esplora la libreria {#browse-the-library}
 
 * [Primitive](/it/ui/primitives/overview): controlli fondamentali raggruppati per famiglia, con esempi di utilizzo e riferimenti API.
 * [Componenti](/it/ui/components/overview): preset di progettazione condivisi e blocchi di costruzione riutilizzabili dell'app composti da primitive.

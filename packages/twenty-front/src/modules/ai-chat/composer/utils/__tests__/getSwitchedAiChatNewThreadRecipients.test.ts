@@ -16,6 +16,23 @@ describe('getSwitchedAiChatNewThreadRecipients', () => {
     ).toEqual({ ...DRAFT_RECIPIENTS, channelId: 'new-channel' });
   });
 
+  it('addresses the assistant again when the draft was a direct message', () => {
+    expect(
+      getSwitchedAiChatNewThreadRecipients({
+        recipients: {
+          channelId: null,
+          isAssistantParticipant: false,
+          recipientWorkspaceMemberIds: ['jane'],
+        },
+        channelId: 'new-channel',
+      }),
+    ).toEqual({
+      channelId: 'new-channel',
+      isAssistantParticipant: true,
+      recipientWorkspaceMemberIds: [],
+    });
+  });
+
   it('addresses only the given members for a direct message', () => {
     expect(
       getSwitchedAiChatNewThreadRecipients({

@@ -5,15 +5,15 @@ description: Comprendere le funzionalità di integrazione delle email in Twenty.
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prima di iniziare
+## Prima di iniziare {#before-you-start}
 
 Per connettere i tuoi account email e configurare le impostazioni di sincronizzazione, visita [Configurazione email e calendario](/it/user-guide/calendar-emails/overview).
 
-## Come funziona l'integrazione dell'email
+## Come funziona l'integrazione dell'email {#how-email-integration-works}
 
 Twenty collega automaticamente le email dalle tue caselle di posta connesse ai relativi record CRM, mantenendo la cronologia di comunicazione in un unico posto.
 
-### Oggetti in cui è possibile trovare le email
+### Oggetti in cui è possibile trovare le email {#objects-where-emails-can-be-found}
 
 Le conversazioni email appaiono in tre oggetti principali:
 
@@ -21,7 +21,7 @@ Le conversazioni email appaiono in tre oggetti principali:
 * **Aziende**: Vedi tutte le email relative ad un'azienda e ai suoi dipendenti
 * **Opportunità**: Accedi ai thread di email relativi all'azienda legati all'opportunità. I thread email delle singole persone sull'opportunità non sono ancora mostrati.
 
-### Visualizzazione dei thread email
+### Visualizzazione dei thread email {#viewing-email-threads}
 
 1. **Naviga a un record**: Vai a qualsiasi record di Persona, Azienda o Opportunità
 2. **Seleziona la scheda Messaggi**: Clicca sulla scheda `Messages` per visualizzare le email sincronizzate
@@ -32,7 +32,7 @@ Le conversazioni email appaiono in tre oggetti principali:
 
 ## Cosa vedrai
 
-### Vista del thread email
+### Vista del thread email {#email-thread-view}
 
 Quando apri un thread email, puoi:
 
@@ -41,7 +41,7 @@ Quando apri un thread email, puoi:
 * **Verificare i timestamp**: Scopri esattamente quando è stata inviata ciascuna email
 * **Accedere al contesto**: Comprendi la cronologia completa delle comunicazioni
 
-### Visibilità delle email
+### Visibilità delle email {#email-visibility}
 
 A seconda delle impostazioni della casella di posta, potresti vedere:
 
@@ -49,9 +49,9 @@ A seconda delle impostazioni della casella di posta, potresti vedere:
 * **Oggetto e metadati**: Oggetto, linea, mittente, destinatario e timestamp
 * **Metadata**: Informazioni di base senza contenuto email
 
-## Comportamento di sincronizzazione delle email
+## Comportamento di sincronizzazione delle email {#email-sync-behavior}
 
-### Velocità di sincronizzazione
+### Velocità di sincronizzazione {#sync-rate}
 
 Twenty importa email a circa **400 messaggi al minuto**. Questa velocità è attualmente limitata dalle limitazioni di frequenza dell'API di Gmail (e vale in modo analogo per altri provider).
 
@@ -61,7 +61,7 @@ A titolo di riferimento:
 * 10.000 email → ~25 minuti
 * 50.000 email → ~2 ore
 
-### Cosa viene sincronizzato
+### Cosa viene sincronizzato {#what-gets-synced}
 
 * **Email esterne**: Tutte le email con contatti al di fuori della tua organizzazione
 * **Collegamento automatico**: Le email si connettono ai record di Persone e Aziende esistenti
@@ -74,14 +74,14 @@ A titolo di riferimento:
 * **Email di gruppo**: Le liste di distribuzione e le email di gruppo sono escluse per impostazione predefinita (l'opzione **Escludi email di gruppo** nelle impostazioni della tua casella di posta)
 * **Cartelle escluse**: Cartelle che hai scelto di non sincronizzare (configurate in Impostazioni → Preferenze app → Account)
 
-### Email Interne
+### Email Interne {#internal-emails}
 
 Scegli se sincronizzare le email interne in Twenty:
 
 1. Vai a **Impostazioni → Comunicazione**
 2. Attiva/disattiva **Sincronizza email interne**
 
-### Sincronizzazione selettiva delle cartelle
+### Sincronizzazione selettiva delle cartelle {#selective-folder-sync}
 
 Controlla quali cartelle email sincronizzano con Twenty:
 
@@ -89,9 +89,9 @@ Controlla quali cartelle email sincronizzano con Twenty:
 2. Nella scheda **Email** sotto **Importa**, scegli **Alcune cartelle**
 3. Scegli cartelle specifiche da includere o escludere (Posta in arrivo, Inviati, Archivio, cartelle personalizzate)
 
-## Risoluzione dei problemi di sincronizzazione delle email
+## Risoluzione dei problemi di sincronizzazione delle email {#troubleshooting-email-sync}
 
-### Problemi comuni di sincronizzazione
+### Problemi comuni di sincronizzazione {#common-sync-issues}
 
 * **Ritardi di sincronizzazione**: Le email appaiono immediatamente, ma le importazioni iniziali richiedono più tempo
 * **Email mancanti**: Verifica se:
@@ -100,7 +100,7 @@ Controlla quali cartelle email sincronizzano con Twenty:
   * L'email è di colleghi (stesso dominio) o liste di gruppo
   * La casella di posta sta ancora completando la sincronizzazione iniziale
 
-### Limitazioni delle email
+### Limitazioni delle email {#email-limitations}
 
 * **Cartelle di sistema**: Alcune cartelle email potrebbero non essere disponibili per la sincronizzazione
 * **Alias**: Solo le vere caselle di posta possono essere connesse (non gli alias email)

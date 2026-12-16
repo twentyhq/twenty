@@ -14,8 +14,7 @@ export type CachedOperationConfig = {
 export type CacheMetadataPluginConfig = {
   // oxlint-disable-next-line typescript/no-explicit-any
   cacheGetter: (key: string) => any;
-  // oxlint-disable-next-line typescript/no-explicit-any
-  cacheSetter: (key: string, value: any) => void;
+  cacheSetter: (key: string, value: unknown) => void;
   operationsToCache: Record<string, CachedOperationConfig>;
   dependencyHashGetter: (
     workspaceId: string,
@@ -48,8 +47,7 @@ export function useCachedMetadata(
     return `graphql:operations:${operationName}:${workspaceId}:${dependencyHash}:${request.locale}:${queryHash}`;
   };
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  const getOperationName = (serverContext: any) =>
+  const getOperationName = (serverContext: { req?: Pick<Request, 'body'> }) =>
     serverContext?.req?.body?.operationName;
 
   const getOperationCacheConfig = (

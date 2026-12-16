@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import SwitchReference from '/snippets/ui/generated/input/switch.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Folosește `Switch` pentru o preferință activată sau dezactivată. Oferă controlului o etichetă vizibilă sau un nume accesibil.
 
 <StoryEmbed storyId="ui-input-switch-switch--display" title="Exemplu de comutator" height={90} />
 
-## Utilizare
+## Utilizare {#usage}
 
-### Stare necontrolată
+### Stare necontrolată {#uncontrolled-state}
 
 Utilizează `defaultChecked` pentru a seta starea inițială de bifare. Comutatorul gestionează modificările ulterioare.
 
@@ -40,13 +40,13 @@ export const NotificationsPreference = () => {
 };
 ```
 
-## Opțiuni vizuale
+## Opțiuni vizuale {#visual-choices}
 
 Comparați cele două dimensiuni în stările pornit, oprit, dezactivat, doar în citire și focalizare. Folosiți exemplele active pentru a încerca comutarea.
 
 <StoryEmbed storyId="ui-input-switch-switch--catalog" title="Opțiuni vizuale pentru comutator" height={440} />
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 Transmite `checked` și actualizează-l cu `onCheckedChange` pentru a gestiona aceeași preferință în starea React.
 
@@ -80,13 +80,13 @@ export const NotificationsPreference = () => {
 
 Pentru un rând consecvent pe toată lățimea, cu o pictogramă, o descriere și un comutator, utilizați [SettingsRow](/ro/ui/components/settings/settings-row).
 
-## Tastatură și formulare
+## Tastatură și formulare {#keyboard-and-forms}
 
 Tasta Tab mută focalizarea pe comutator; tasta Spațiu îl comută. Făcând clic pe eticheta asociată, acesta este de asemenea comutat. Folosește `disabled` pentru a preveni interacțiunea sau `readOnly` pentru a păstra un control focalizabil a cărui valoare nu poate fi modificată.
 
 Un comutator cu nume trimite valoarea sa când este activat. Folosește `value` pentru a particulariza acea valoare și `uncheckedValue` dacă formularul trebuie să trimită o valoare și când acesta este dezactivat.
 
-## Părți și conținut personalizat
+## Părți și conținut personalizat {#parts-and-custom-content}
 
 `Switch` asamblează rădăcina stilizată și elementul Thumb implicit. Utilizați `Switch.Root` cu `Switch.Thumb` pentru a deține conținutul elementului Thumb. Root gestionează starea și aspectul pistei; Thumb redă conținutul pe care îl furnizați.
 
@@ -110,7 +110,7 @@ Ansamblul apelabil și tipul său `SwitchProps` rămân acceptate. Înlocuiți a
 
 Pentru resetarea controlată a formularului, gestionați `onReset` al formularului și restaurați `checked` la valoarea inițială. Base UI 1.8 nu restaurează starea componentelor necontrolate la resetarea nativă a formularului. `required`, `form`, `value` și `uncheckedValue` păstrează comportamentul upstream al inputului nativ.
 
-## Proprietăți
+## Proprietăți {#props}
 
 Documentația de referință include proprietăți specifice componentei și proprietăți Base UI moștenite. Sunt acceptate și atribute native precum `aria-label` și `data-*`.
 

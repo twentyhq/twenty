@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CollapsibleReference from '/snippets/ui/generated/layout/collapsible.mdx';
 
-## نظرة عامة
+## نظرة عامة {#overview}
 
 يكشف `Collapsible` عن عقود Root وTrigger وPanel الخاصة بـ Base UI. يتولى Root حالة التوسيع، ويوفر Trigger التفعيل عبر لوحة المفاتيح وعلاقة اللوحة، بينما يتولى Panel الرسوم المتحركة ومدة بقاء المحتوى.
 
 <StoryEmbed storyId="ui-layout-collapsible--display" title="مثال على عنصر قابل للطي" height={160} />
 
-## استخدام
+## استخدام {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -45,7 +45,7 @@ export const ImportDetails = () => (
 
 ترث المشغّلات حالة `disabled` الخاصة بـ Root ويمكنها تجاوزها باستخدام الخاصية `disabled` الخاصة بها. يدعم المشغّل الأصلي مفتاحَي Enter وSpace ويوفر `aria-expanded` و`aria-controls` تلقائيًا. امنح كل مشغّل اسمًا ذا معنى يسهل الوصول إليه.
 
-## البنية
+## البنية {#anatomy}
 
 ```text
 Collapsible.Root
@@ -54,13 +54,13 @@ Collapsible.Root
     └── Content
 ```
 
-## تخصيص أصلي
+## تخصيص أصلي {#native-customization}
 
 يعرض Root وPanel عنصر `div`؛ ويعرض Trigger عنصر `button`. يقبل كل جزء السمات الأصلية والمعالجات و`className` و`style` والمراجع وتركيب `render` الخاص بـ Base UI. تتلقى دوال الاستدعاء الخاصة بالفئة والنمط حالة الجزء. مرّر جميع الخصائص المتوفرة والمرجع من مكوّنات العرض المخصصة. اضبط `nativeButton={false}` عندما يعرض Trigger عنصرًا ليس زرًا.
 
 تتضمن الأنواع العامة `CollapsibleRootProps` و`CollapsibleTriggerProps` و`CollapsiblePanelProps` وأنواع حالة الأجزاء الثلاثة، بالإضافة إلى `CollapsibleRootChangeEventDetails` و`CollapsibleRootChangeEventReason`.
 
-## الرسوم المتحركة وعمر المحتوى
+## الرسوم المتحركة وعمر المحتوى {#animation-and-content-lifetime}
 
 تكون القيمة الافتراضية لـ Panel هي `dimension="height"`. استخدم `dimension="width"` للتوسيع الأفقي وقيّد عرض المحتوى عند الحاجة. القيمة الافتراضية لـ `containAnimation` هي `true`، وهي تقص الفائض وتنسق المحتوى في عمود. اضبطها على `false` عندما يحتاج المحتوى إلى التجاوز أثناء الانتقال.
 
@@ -68,7 +68,7 @@ Collapsible.Root
 
 يُزال Panel من التركيب بعد الإغلاق افتراضيًا. استخدم `keepMounted` للحفاظ على حالة المحتوى المحلية أثناء إخفاء اللوحة المغلقة. يتيح `hiddenUntilFound` لبحث الصفحة في المتصفح إظهار المحتوى المغلق، وله أولوية على `keepMounted`.
 
-## الإزاحة
+## الإزاحة {#props}
 
 <CollapsibleReference />
 

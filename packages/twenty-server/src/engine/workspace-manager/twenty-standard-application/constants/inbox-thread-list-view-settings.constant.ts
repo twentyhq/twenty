@@ -8,5 +8,5 @@ export const INBOX_THREAD_LIST_VIEW_SETTINGS = {
 } as const satisfies {
   type: ViewType;
   isCompact: boolean;
-  listPinnedFieldName: keyof typeof STANDARD_OBJECTS.agentChatThread.fields;
+  listPinnedFieldName: keyof typeof STANDARD_OBJECTS.inboxThread.fields;
 };

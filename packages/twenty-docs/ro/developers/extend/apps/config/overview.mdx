@@ -6,7 +6,7 @@ description: Configurează însăși aplicația — identitatea ei, permisiunile
 import { PageBanner } from "/snippets/page-banner.mdx"
 import { CardTitle } from "/snippets/card-title.mdx"
 
-## Ce acoperă stratul de configurare
+## Ce acoperă stratul de configurare {#what-the-config-layer-covers}
 
 **Stratul de configurare** al unei aplicații Twenty este cel care descrie aplicația *pentru platformă* — identitatea ei, permisiunile pe care le deține și codul care rulează în timpul instalării sau actualizării. Aceste declarații nu adaugă noi structuri de date sau comportamente la rulare; ele îi spun lui Twenty *cine este aplicația* și *cum să fie configurată*.
 
@@ -35,7 +35,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
        └──────────────────────────────────┘
 ```
 
-## În această secțiune
+## În această secțiune {#in-this-section}
 
 <CardGroup cols={2} className="documentation-card-group">
   <Card href="/ro/developers/extend/apps/config/application" img="/images/user-guide/halftone/card-page-application-config.svg">
@@ -52,7 +52,7 @@ import { CardTitle } from "/snippets/card-title.mdx"
   </Card>
 </CardGroup>
 
-## Cum se leagă piesele
+## Cum se leagă piesele {#how-the-pieces-relate}
 
 * **Cererea** este punctul de intrare. Fiecare aplicație are exact un apel `defineApplication()`, și indică ca implicit la unul **Role**.
 * **Rolul** controlează funcțiile logice ale aplicației și componentele frontale pot citi și scrie. Urmărește cel mai puțin privilegiu: acordă doar permisiunile de care are nevoie codul tău.

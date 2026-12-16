@@ -313,11 +313,11 @@ describe('ThinkingStepsDisplay', () => {
       workDurationMs: 4_000,
       parts: [createToolPart()],
       renderAuthorHeader: ({ renderTimestamp }) => (
-        <>Ada {renderTimestamp?.('2:51 PM') ?? '2:51 PM'}</>
+        <>Marcel {renderTimestamp?.('2:51 PM') ?? '2:51 PM'}</>
       ),
     });
 
-    const header = screen.getByRole('button', { name: 'Ada 2:51 PM' });
+    const header = screen.getByRole('button', { name: 'Marcel 2:51 PM' });
 
     expect(screen.queryByText('Worked for 4s')).toBeNull();
     await userEvent.click(header);

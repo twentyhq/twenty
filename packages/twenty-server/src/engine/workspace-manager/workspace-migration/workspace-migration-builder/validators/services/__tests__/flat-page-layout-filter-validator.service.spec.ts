@@ -1,4 +1,8 @@
-import { PageLayoutType, ViewFilterOperand } from 'twenty-shared/types';
+import {
+  PageLayoutType,
+  PageLayoutWidth,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 import { v4 } from 'uuid';
 
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
@@ -29,6 +33,7 @@ const buildUniversalFlatPageLayout = ({
   type,
   isSystemSideEffect: false,
   isFirstTabPinned: false,
+  width: PageLayoutWidth.WIDE,
   objectMetadataUniversalIdentifier: null,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: null,
   tabUniversalIdentifiers: [],
@@ -59,6 +64,7 @@ const EXISTING_PAGE_LAYOUT_FILTER: UniversalFlatPageLayoutFilter = {
   applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   pageLayoutUniversalIdentifier: DASHBOARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
   fieldMetadataUniversalIdentifier: null,
+  targetObjectMetadataUniversalIdentifier: null,
   type: 'DATE',
   label: 'Period',
   icon: null,
@@ -276,7 +282,9 @@ describe('FlatPageLayoutFilterValidatorService update validation', () => {
     expect(errors[0].code).toBe(
       PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
     );
-    expect(errors[0].message).toBe('A date filter cannot have a source field');
+    expect(errors[0].message).toBe(
+      'Only a select filter can have a source field',
+    );
   });
 
   it('rejects a change of the page layout', () => {

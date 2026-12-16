@@ -8,7 +8,7 @@ import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
-import { isViewVisibleToCaller } from 'src/engine/metadata-modules/view/utils/is-view-visible-to-caller.util';
+import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 
 type FlatViewChildByIdsKey = {
   viewFilterGroupIds: FlatViewFilterGroup;
@@ -37,7 +37,8 @@ export const findManyFlatViewChildrenVisibleToCaller = <
     ? [findFlatViewVisibleToCaller({ viewId, flatViewMaps })]
     : Object.values(flatViewMaps.byUniversalIdentifier).filter(
         (flatView) =>
-          isDefined(flatView) && isViewVisibleToCaller({ view: flatView }),
+          isDefined(flatView) &&
+          isPrivatableEntityVisibleToCaller({ privatableEntity: flatView }),
       );
 
   return flatViews.filter(isDefined).flatMap((flatView) =>

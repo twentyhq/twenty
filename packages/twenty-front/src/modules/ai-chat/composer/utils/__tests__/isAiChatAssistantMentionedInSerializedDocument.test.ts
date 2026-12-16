@@ -1,4 +1,4 @@
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { isAiChatAssistantMentionedInSerializedDocument } from '@/ai-chat/composer/utils/isAiChatAssistantMentionedInSerializedDocument';
@@ -17,10 +17,9 @@ describe('isAiChatAssistantMentionedInSerializedDocument', () => {
       isAiChatAssistantMentionedInSerializedDocument(
         serializeParagraph(
           getMentionTagContent({
-            recordId: AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-            objectNameSingular:
-              AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-            label: 'Ada',
+            recordId: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+            objectNameSingular: INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+            label: 'Marcel',
             imageUrl: '',
             shouldAddAsParticipant: false,
           }),

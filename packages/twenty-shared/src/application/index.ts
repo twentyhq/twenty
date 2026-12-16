@@ -298,14 +298,9 @@ export type {
 } from './permissionFlagManifestType';
 export type { PermissionsApprovalLogicFunctionApplicationManifest } from './permissionsApprovalLogicFunctionApplicationType';
 export type {
-  ApprovedRecordsPermission,
-  ApprovedSettingsPermission,
+  ApprovedRecordsPermissions,
   ApprovedPermissions,
   PermissionsApprovalPayload,
-} from './permissionsApprovalPayloadType';
-export {
-  APPLICATION_RECORDS_PERMISSIONS,
-  APPLICATION_SETTINGS_PERMISSIONS,
 } from './permissionsApprovalPayloadType';
 export type { PostInstallLogicFunctionApplicationManifest } from './postInstallLogicFunctionApplicationType';
 export type { PreInstallLogicFunctionApplicationManifest } from './preInstallLogicFunctionApplicationType';
@@ -390,6 +385,7 @@ export type {
   TimelineActivityTypeEmitManifest,
   TimelineActivityTypeManifest,
 } from './timelineActivityTypeManifestType';
+export type { ToolFrontComponentWithoutApprovalCard } from './toolFrontComponentWithoutApprovalCardType';
 export type { ToolTriggerSettings } from './toolTriggerSettingsType';
 export type { UninstallLogicFunctionApplicationManifest } from './uninstallLogicFunctionApplicationType';
 export type { UsageOperationTypeValue } from './usageOperationTypesType';
@@ -418,6 +414,7 @@ export type {
   FlattenedRowLevelPermissionRuleManifests,
 } from './utils/flattenRowLevelPermissionRuleManifests';
 export { flattenRowLevelPermissionRuleManifests } from './utils/flattenRowLevelPermissionRuleManifests';
+export { formatToolFrontComponentWithoutApprovalCard } from './utils/formatToolFrontComponentWithoutApprovalCard';
 export type { ApplicationManifestRoleViolation } from './utils/getApplicationManifestRoleViolations';
 export {
   getApplicationManifestRoleViolations,
@@ -434,12 +431,14 @@ export {
 } from './utils/getEffectiveObjectPermissionsFromRoleManifest';
 export { getEventDefinitionErrors } from './utils/getEventDefinitionErrors';
 export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErrors';
+export { getEventSchemaConnectionPropertyName } from './utils/getEventSchemaConnectionPropertyName';
 export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
 export { getReachableObjectPermissionsFromRoleManifest } from './utils/getReachableObjectPermissionsFromRoleManifest';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
 export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';
+export { getToolFrontComponentsWithoutApprovalCard } from './utils/getToolFrontComponentsWithoutApprovalCard';
 export { hasRunAgentMessageContentOrAttachments } from './utils/hasRunAgentMessageContentOrAttachments';
 export { isConnectionProviderScope } from './utils/isConnectionProviderScope';
 export { isFrontComponentWidgetPageLayoutType } from './utils/isFrontComponentWidgetPageLayoutType';
@@ -454,6 +453,7 @@ export { isSourceFileManifestList } from './utils/isSourceFileManifestList';
 export { isValidSettingsMenuItemSlug } from './utils/isValidSettingsMenuItemSlug';
 export { isValidUniversalIdentifier } from './utils/isValidUniversalIdentifier';
 export { nestRowLevelPermissionRuleManifests } from './utils/nestRowLevelPermissionRuleManifests';
+export { normalizeCommandMenuItemManifest } from './utils/normalizeCommandMenuItemManifest';
 export { normalizeConnectionProviderManifest } from './utils/normalizeConnectionProviderManifest';
 export type { LegacyRoleObjectDefaults } from './utils/normalizeLegacyCompliantRoleManifest';
 export { normalizeLegacyCompliantRoleManifest } from './utils/normalizeLegacyCompliantRoleManifest';

@@ -5,7 +5,7 @@ description: Accedi a uno spazio di lavoro, esplora i suoi dati e crea app dal t
 
 import { PageBanner } from '/snippets/page-banner.mdx';
 
-## Esecuzione della CLI
+## Esecuzione della CLI {#running-the-cli}
 
 La CLI `twenty` si connette agli spazi di lavoro Twenty dal tuo terminale. Usala per ispezionare i metadati, leggere i record, inviare richieste API e creare, sincronizzare ed eseguire il debug delle app. La CLI stessa richiede **Node.js 24.5+**. Lo sviluppo di app richiede anche una versione di Node supportata dall'SDK installato; consulta [Avvio rapido](/it/developers/extend/apps/getting-started/quick-start#before-you-start).
 
@@ -38,7 +38,7 @@ Gli esempi seguenti usano `twenty`. Sostituisci `twenty` con `npx twenty@latest`
 
 Ogni comando che parla con un workspace accetta `--remote \<name>` per raggiungere una connessione salvata diversa da quella predefinita, e `--json` per l'output strutturato (i comandi di streaming come `app dev` e `app logs` usano `--format ndjson` invece).
 
-## Connessione a uno spazio di lavoro
+## Connessione a uno spazio di lavoro {#connecting-to-a-workspace}
 
 Accedi con il browser. `--use` rende questa connessione quella predefinita:
 
@@ -73,7 +73,7 @@ I comandi selezionano un workspace in questo ordine:
 
 `auth login --name \<name>` salva una connessione ma mantiene un valore predefinito esistente. Aggiungi `--use` oppure esegui `twenty remote use \<name>` per modificare il valore predefinito.
 
-### Dietro un proxy di autenticazione
+### Dietro un proxy di autenticazione {#behind-an-authenticating-proxy}
 
 Se un proxy basato sull'identità come Cloudflare Access, Google IAP, Pomerium o oauth2-proxy si trova davanti al server, i comandi non riescono e restituiscono `PROXY_AUTH_REQUIRED`. Fornisci alla CLI le credenziali del proxy come intestazioni. Usa un comando che stampi credenziali aggiornate, oppure valori fissi per un token di servizio:
 
@@ -88,7 +88,7 @@ twenty auth login --url https://twenty.example.com \
 
 Entrambi vengono salvati nella connessione. Il comando stampa una riga `Name: value` per ogni intestazione. La CLI lo esegue nuovamente quando il proxy rifiuta le intestazioni e `PROXY_HEADERS_FAILED` segnala un comando non riuscito. In CI, imposta invece `TWENTY_PROXY_HEADERS` (un `Name: value` per riga) o `TWENTY_PROXY_HEADER_COMMAND`. Le intestazioni del proxy vengono inviate solo all'URL API della connessione e non possono sostituire `Authorization`. Consulta il [riferimento della CLI](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md#authenticating-proxies) per tutte le opzioni.
 
-## Esplorazione dei dati
+## Esplorazione dei dati {#exploring-your-data}
 
 ```bash filename="Terminal"
 # Objects and fields
@@ -111,7 +111,7 @@ twenty open settings/developers
 
 I nomi degli oggetti sono nomi API esatti, al singolare o al plurale (`company` o `companies`). Le scritture API non elaborate vengono eseguite senza un passaggio di conferma e le autorizzazioni nello spazio di lavoro continuano ad applicarsi.
 
-## Compilazione di un'app
+## Compilazione di un'app {#building-an-app}
 
 ```bash filename="Terminal"
 npx twenty@latest app init my-app
@@ -148,7 +148,7 @@ Per impostazione predefinita, le definizioni mancanti dal codice sorgente vengon
 
 Al di fuori dell'applicazione personalizzata dell'area di lavoro, `plan`, `apply`, `dev` e `publish` rifiutano i ruoli che i membri dell'area di lavoro o le chiavi API possono detenere, nonché le autorizzazioni a livello di campo o di riga. Consulta [Ruoli al di fuori dell'applicazione personalizzata dell'area di lavoro](/it/developers/extend/apps/config/roles#roles-outside-the-workspace-custom-application).
 
-## Esecuzione di funzioni
+## Esecuzione di funzioni {#executing-functions}
 
 Esegui una funzione logica distribuita senza attivarla tramite un percorso, un cron o un evento del database. Prima sincronizza le modifiche locali con `app apply` o `app dev`.
 
@@ -165,7 +165,7 @@ twenty app exec --permissions-approval
 
 L'esecuzione delle funzioni richiede l'accesso al browser e i permessi **Workspace Apps** e **Workflows**. Le chiavi API non possono eseguirle.
 
-## Monitoraggio dei log delle funzioni
+## Monitoraggio dei log delle funzioni {#watching-function-logs}
 
 Trasmetti in streaming l'output delle funzioni logiche dell'app al termine delle esecuzioni:
 
@@ -176,7 +176,7 @@ twenty app logs --name create-new-post-card
 
 Mostra solo le nuove esecuzioni, non quelle precedenti.
 
-## Disinstallazione di un'app
+## Disinstallazione di un'app {#uninstalling-an-app}
 
 ```bash filename="Terminal"
 twenty app uninstall
@@ -187,7 +187,7 @@ Esegue l'hook di disinstallazione dell'app ed elimina tutto ciò che possiede, i
 
 Mentre un'operazione del modello di dati in background è ancora in esecuzione nell'area di lavoro, la disinstallazione viene rifiutata prima che venga eseguita o eliminata qualsiasi cosa (`DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS`). Eseguilo di nuovo al termine dell'operazione.
 
-## Diagnosi dei problemi
+## Diagnosi dei problemi {#diagnosing-problems}
 
 ```bash filename="Terminal"
 twenty doctor
@@ -196,17 +196,17 @@ twenty doctor --offline
 
 `doctor` controlla la versione di Node, quale binario `twenty` si trova nel tuo `PATH`, le connessioni salvate e l'SDK dell'app, quindi segnala cosa correggere.
 
-## Script e test
+## Script e test {#scripts-and-tests}
 
 L'output di build appartiene alla CLI. Non leggere `.twenty/output/manifest.json` né importare codice di build interno; leggi `data.manifest` da `twenty app build --json`.
 
-## Riferimento completo
+## Riferimento completo {#full-reference}
 
 Il [riferimento dei comandi](https://github.com/twentyhq/twenty/blob/main/packages/twenty-cli/docs/commands.md) descrive ogni flag, autorizzazione, formato di output e codice di uscita.
 
 <PageBanner illustration="card-page-cli" />
 
-## Esporta i record dello spazio di lavoro
+## Esporta i record dello spazio di lavoro {#export-workspace-records}
 
 ```bash
 twenty data export companies --output companies.csv

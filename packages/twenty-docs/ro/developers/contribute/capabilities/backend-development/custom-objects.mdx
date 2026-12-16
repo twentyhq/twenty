@@ -5,7 +5,7 @@ description: Modul în care obiectele personalizate sunt stocate și servite de 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Obiectele sunt structuri care îți permit să stochezi date (înregistrări, atribute și valori) specifice organizației tale. Twenty oferă atât obiecte standard, cât și personalizate.
 
@@ -13,14 +13,14 @@ Obiectele standard sunt obiecte încorporate cu un set de atribute disponibile p
 
 Obiectele personalizate sunt acelea pe care le poți crea pentru a stoca informații unice pentru organizația ta. Nu sunt încorporate; membrii workspace-ului tău pot crea și personaliza obiecte personalizate pentru a deține informații pentru care obiectele standard nu sunt adecvate. Aplicațiile își pot defini și propriile obiecte.
 
-## Metadate și date
+## Metadate și date {#metadata-and-data}
 
 Twenty păstrează descrierea obiectelor separată de înregistrările lor:
 
 * **Metadatele** se află în schema `core`, partajată de toate spațiile de lucru. Tabelele principale sunt `objectMetadata` și `fieldMetadata`, alături de vizualizări, indexuri, roluri și celelalte entități de metadate. Fiecare rând de metadate aparține unui spațiu de lucru și unei aplicații: aplicația standard, aplicația personalizată a spațiului de lucru sau o aplicație instalată.
 * **Înregistrările** se află într-o schemă Postgres dedicată pentru fiecare spațiu de lucru (`workspace_<id>`). Fiecare obiect are propriul tabel, cu o coloană pentru fiecare câmp (câmpurile compuse, cum ar fi `ADDRESS`, utilizează mai multe coloane). Tabelele obiectelor personalizate au prefixul `_`, de exemplu `_rocket`.
 
-## Crearea unui obiect
+## Crearea unui obiect {#creating-an-object}
 
 Când un utilizator creează un obiect în Setări sau apelează mutația `createOneObject` în API-ul `/metadata`:
 
@@ -30,7 +30,7 @@ Când un utilizator creează un obiect în Setări sau apelează mutația `creat
 
 Adăugarea, actualizarea sau ștergerea câmpurilor urmează aceeași cale.
 
-## Interogarea înregistrărilor
+## Interogarea înregistrărilor {#querying-records}
 
 Înregistrările sunt citite și scrise prin endpointurile `/graphql` și `/rest`. Schema GraphQL a spațiului de lucru este generată din metadatele din cache, iar fiecare solicitare trece prin executorii comuni de interogări din `engine/api/common`, care utilizează ORM-ul spațiului de lucru (`engine/twenty-orm`) pentru a aplica permisiunile și a executa SQL-ul.
 

@@ -261,6 +261,9 @@
                 "uiComponentsSettings": {
                   "label": "Setări"
                 },
+                "uiComponentsAssistantAvatar": {
+                  "label": "Avatar asistent"
+                },
                 "uiComponentsCodeEditor": {
                   "label": "Editor de cod"
                 },

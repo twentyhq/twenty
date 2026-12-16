@@ -1,6 +1,6 @@
 import {
-  AGENT_CHAT_THREAD_PRESET_FILTER,
-  AgentChatThreadConversationType,
+  INBOX_THREAD_PRESET_FILTER,
+  InboxThreadConversationType,
 } from 'twenty-shared/ai';
 
 import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
@@ -51,7 +51,7 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -142,18 +142,16 @@ jest.mock('@/inbox/hooks/useLoadInboxThreadList', () => ({
   }),
 }));
 
-jest.mock('@/inbox/hooks/useInboxOpenThreadsSummary', () => ({
-  useInboxOpenThreadsSummary: () => ({
-    openThreadCount: 0,
-    unreadOpenThreadCount: 0,
-    needsInputThreadCount: 0,
-    mentionThreadCount: 0,
-    assignedToMeThreadCount: 0,
-    assignedThreadCount: 0,
-    unassignedThreadCount: 0,
-    hasUnreadOpenThread: false,
-    hasUnreadMentionThread: false,
-    hasUnreadAssignedThread: false,
+jest.mock('@/inbox/hooks/useInboxAttention', () => ({
+  useInboxAttention: () => ({
+    triageCounts: {
+      openCount: 0,
+      needsInputCount: 0,
+      mentionedCount: 0,
+      assignedToMeCount: 0,
+      assignedCount: 0,
+      unassignedCount: 0,
+    },
   }),
 }));
 
@@ -250,7 +248,7 @@ const [firstThread, secondThread, thirdThread] = THREADS;
 
 const DIRECT_MESSAGE: AiChatThreadRecord = {
   ...buildThread('8c3d5e7f-1a2b-4c6d-9e8f-0a1b2c3d4e5f', 'Marie Stoppa'),
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
 };
 
 const renderInbox = (path = `/inbox/${firstThread.id}`) =>
@@ -373,7 +371,7 @@ describe('InboxPage', () => {
   it('stays on a done chat the member writes in, though it leaves the done list', () => {
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.DONE,
     });
     jotaiStore.set(aiChatThreadParticipantsState.atom, {
       isLoaded: true,

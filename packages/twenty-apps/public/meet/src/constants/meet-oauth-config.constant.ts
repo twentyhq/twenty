@@ -20,6 +20,7 @@ export const MEET_OAUTH_CONFIG: OAuthConnectionProviderConfig = {
   scopes: [
     'openid',
     'email',
+    'profile',
     MEET_READONLY_SCOPE,
     GOOGLE_DOCS_READONLY_SCOPE,
     GOOGLE_DRIVE_MEET_READONLY_SCOPE,

@@ -9,10 +9,15 @@ import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
+import {
+  LambdaDriver,
+  type LambdaDriverOptions,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
 import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
+import { EGRESS_PROXY_URL_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { verifyEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -79,6 +84,7 @@ describe('LambdaDriver', () => {
   let payloads: unknown[];
   let functionNames: unknown[];
   let driver: LambdaDriver;
+  let driverOptions: LambdaDriverOptions;
   let client: Lambda;
   let egressInvokeOutput: { Payload?: unknown; FunctionError?: string };
   let egressInvokeErrors: Error[];
@@ -189,7 +195,7 @@ describe('LambdaDriver', () => {
           { FunctionName: functionName },
         );
       });
-    driver = new LambdaDriver({
+    driverOptions = {
       region: 'eu-west-1',
       layerBucket: 'fixture',
       layerBucketRegion: 'eu-west-1',
@@ -219,7 +225,8 @@ describe('LambdaDriver', () => {
       ).ApplicationDependencyFilesService.prototype,
       cacheStorageService,
       cacheLockService: new CacheLockService(cacheStorageService),
-    });
+    };
+    driver = new LambdaDriver(driverOptions);
   });
 
   afterEach(() => {
@@ -264,7 +271,10 @@ describe('LambdaDriver', () => {
     state = 'Active';
 
     await driver.warmUp({
-      flatLogicFunction: { id: 'logic-function-id' },
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+      },
       env: { MY_VARIABLE: 'value' },
       secretValues: [],
     });
@@ -273,6 +283,53 @@ describe('LambdaDriver', () => {
     expect(payloads).toEqual([
       { isWarmUp: true, env: { MY_VARIABLE: 'value' } },
     ]);
+  });
+
+  it('warms up a function whose runs go through the egress proxy with the same token', async () => {
+    state = 'Active';
+    const { privateKey, publicKey } = await crypto.subtle.generateKey(
+      'Ed25519',
+      true,
+      ['sign', 'verify'],
+    );
+    const proxiedDriver = new LambdaDriver({
+      ...driverOptions,
+      egressProxyConfig: {
+        url: 'http://egress-proxy:3128',
+        tokenPrivateKey: Buffer.from(
+          await crypto.subtle.exportKey('pkcs8', privateKey),
+        ).toString('base64'),
+      },
+    });
+
+    await proxiedDriver.warmUp({
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+      },
+      env: { MY_VARIABLE: 'value' },
+      secretValues: [],
+      proxiedOutboundHosts: ['api.example.com'],
+    });
+
+    const [{ env }] = payloads as {
+      env: Record<string, string>;
+    }[];
+    const egressProxyUrl = new URL(env[EGRESS_PROXY_URL_ENV_VARIABLE_NAME]);
+
+    expect(env.MY_VARIABLE).toBe('value');
+    expect(egressProxyUrl.host).toBe('egress-proxy:3128');
+    expect(
+      await verifyEgressProxyToken({
+        token: decodeURIComponent(egressProxyUrl.password),
+        publicKeys: [publicKey],
+        nowInSeconds: Math.floor(Date.now() / 1_000),
+      }),
+    ).toMatchObject({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+      allowedOutboundHosts: ['api.example.com'],
+    });
   });
 
   it('redacts secret values from a failed warm-up in the logs', async () => {
@@ -295,7 +352,10 @@ describe('LambdaDriver', () => {
       .mockImplementation(() => undefined);
 
     await driver.warmUp({
-      flatLogicFunction: { id: 'logic-function-id' },
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+      },
       env: { API_KEY: 'sk_live_secret_value' },
       secretValues: ['sk_live_secret_value'],
     });

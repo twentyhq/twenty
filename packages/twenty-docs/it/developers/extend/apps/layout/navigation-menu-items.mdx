@@ -5,7 +5,7 @@ description: Aggiungi voci personalizzate alla barra laterale dell’area di lav
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Una **voce del menu di navigazione** è un elemento nella barra laterale sinistra. Usa `defineNavigationMenuItem()` per distribuire collegamenti personalizzati nella barra laterale — in genere uno per ogni [vista](/it/developers/extend/apps/layout/views) che distribuisci — o per puntare a URL esterni.
 
@@ -27,7 +27,7 @@ export default defineNavigationMenuItem({
 });
 ```
 
-## Punti chiave
+## Punti chiave {#key-points}
 
 * `type` determina a cosa collega la voce di menu. Ogni tipo è associato a uno specifico campo identificatore:
 
@@ -54,7 +54,7 @@ export default defineNavigationMenuItem({
 
 * `twenty app pull` riscrive le voci del menu di navigazione come file `defineNavigationMenuItem()`. Un elemento che un membro dello spazio di lavoro ha aggiunto alla propria barra laterale e uno fissato a un record appartengono a quello spazio di lavoro anziché alla tua app e vengono invece segnalati; consulta [cosa pull non scrive](/it/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
-## Visibilità
+## Visibilità {#visibility}
 
 Imposta `conditionalAvailability` per mostrare una voce solo quando una regola corrisponde. Questo elemento viene visualizzato solo su desktop:
 
@@ -85,7 +85,7 @@ export default defineNavigationMenuItem({
 
 Le regole usano la stessa sintassi della [visibilità di schede e widget](/it/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). Possono leggere `device`, `currentRole` (ad esempio `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` e `permissionFlags`. Una regola che legge `currentRecord` viene rifiutata, poiché la barra laterale non ha un record corrente.
 
-Le regole di visibilità nascondono solo le voci della barra laterale. I membri possono comunque aprire la pagina tramite URL; usa i [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso. Le regole richiedono il feature flag dell'area di lavoro `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
+Le regole di visibilità nascondono solo le voci della barra laterale. I membri possono comunque aprire la pagina tramite URL; usa i [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso.
 
 <Note>
   **Problema comune:** creare un oggetto senza una voce del menu di navigazione associata rende quell'oggetto irraggiungibile dalla barra laterale. A meno che non si tratti di un oggetto tecnico/interno, ogni oggetto personalizzato dovrebbe avere una voce nella barra laterale che punti a esso.

@@ -5,7 +5,7 @@ description: Nascondi le funzionalità sperimentali dietro i flag delle funziona
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Aggiunta di un nuovo flag delle funzionalità
+## Aggiunta di un nuovo flag delle funzionalità {#adding-a-new-feature-flag}
 
 Aggiungi la chiave all'enum `FeatureFlagKey` in `packages/twenty-shared/src/types/FeatureFlagKey.ts`. Il server e il frontend la importano entrambi da `twenty-shared/types`.
 
@@ -20,7 +20,7 @@ Ricompila `twenty-shared` dopo averlo modificato (`npx nx build twenty-shared`) 
 
 Per attivare il flag negli spazi di lavoro di sviluppo locali, aggiungilo a `DEFAULT_SEEDED_FEATURE_FLAGS` in `twenty-server/src/engine/workspace-manager/dev-seeder/core/utils/seed-feature-flags.util.ts`.
 
-## Verifica di un flag
+## Verifica di un flag {#checking-a-flag}
 
 Nel **backend**, usa `FeatureFlagService`:
 
@@ -39,11 +39,11 @@ const isFeatureNameEnabled = useIsFeatureEnabled(
 );
 ```
 
-## Consentire agli utenti di aderire
+## Consentire agli utenti di aderire {#letting-users-opt-in}
 
 Per mostrare un flag in **Impostazioni → Community → Funzionalità**, dove gli amministratori dello spazio di lavoro possono attivarlo autonomamente, aggiungilo con un'etichetta, una descrizione e un'icona a `PUBLIC_FEATURE_FLAGS` in `twenty-server/src/engine/core-modules/feature-flag/constants/public-feature-flag.const.ts`.
 
-## Attivazione di un flag per uno spazio di lavoro
+## Attivazione di un flag per uno spazio di lavoro {#enabling-a-flag-for-a-workspace}
 
 I flag vengono archiviati per spazio di lavoro nella tabella `core.featureFlag`. Puoi attivarli in tre modi:
 

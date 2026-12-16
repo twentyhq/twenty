@@ -118,6 +118,13 @@ jest.mock(
   }),
 );
 
+jest.mock(
+  '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue',
+  () => ({
+    useAtomComponentSelectorValue: () => true,
+  }),
+);
+
 jest.mock('@/ui/utilities/state/jotai/hooks/useSetAtomComponentState', () => ({
   useSetAtomComponentState: () => mockSetPrerenderedTabIds,
 }));

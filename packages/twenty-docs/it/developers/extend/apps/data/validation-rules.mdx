@@ -5,7 +5,7 @@ description: Definisci le condizioni che un record deve soddisfare prima di pote
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Una regola di convalida è una condizione applicata a un record. Quando risulta falsa, Twenty rifiuta il record e mostra il messaggio della regola.
 
@@ -50,7 +50,7 @@ twenty app add validation-rule --name invoice-has-amount --object <object-uuid>
 | `description`                   | No           | Descrizione più lunga                                                                            |
 | `icon`                          | No           | Nome dell'icona                                                                                  |
 
-## Scrittura di espressioni
+## Scrittura di espressioni {#writing-expressions}
 
 `ruleExpression` fornisce:
 
@@ -86,7 +86,7 @@ expression: 'stage != "PROPOSAL" or previous.stage in ["MEETING", "PROPOSAL"]',
 
 Una regola può leggere i campi che dichiari e i [campi di sistema](/it/developers/extend/apps/data/system-fields) forniti da Twenty, come `createdAt`. La CLI verifica le espressioni rispetto agli oggetti della tua app. Su un oggetto esterno alla tua app, verifica solo la sintassi e il server verifica i campi al momento della sincronizzazione.
 
-## Campi che diventano non disponibili
+## Campi che diventano non disponibili {#fields-that-become-unavailable}
 
 | Situazione                                                                                                | Risultato                                                                                         |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |

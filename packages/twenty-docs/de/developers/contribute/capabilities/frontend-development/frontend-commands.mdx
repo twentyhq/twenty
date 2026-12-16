@@ -2,15 +2,15 @@
 title: Frontend-Befehle
 ---
 
-## Nützliche Befehle
+## Nützliche Befehle {#useful-commands}
 
-### Die App starten
+### Die App starten {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### GraphQL-Schema basierend auf API-GraphQL-Schema regenerieren
+### GraphQL-Schema basierend auf API-GraphQL-Schema regenerieren {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -28,7 +28,7 @@ npx nx run twenty-front:graphql:generate
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## Übersetzungen
+## Übersetzungen {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## Technologie-Stack
+## Technologie-Stack {#tech-stack}
 
 Das Projekt hat einen sauberen und einfachen Stack mit minimalem Boilerplate-Code.
 
@@ -67,7 +67,7 @@ Das Projekt hat einen sauberen und einfachen Stack mit minimalem Boilerplate-Cod
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## Architektur
+## Architektur {#architecture}
 
 ### Routing
 
@@ -75,13 +75,13 @@ Das Projekt hat einen sauberen und einfachen Stack mit minimalem Boilerplate-Cod
 
 Um unnötige [re-renders](/de/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) zu vermeiden, befindet sich die gesamte Routing-Logik in einem `useEffect` in `PageChangeEffect`.
 
-### Zustandsverwaltung
+### Zustandsverwaltung {#state-management}
 
 [Jotai](https://jotai.org/) übernimmt die Zustandsverwaltung.
 
 Siehe [Best Practices](/de/developers/contribute/capabilities/frontend-development/best-practices-front#state-management) für mehr Informationen zur Zustandsverwaltung.
 
-## Tests
+## Tests {#testing}
 
 [Jest](https://jestjs.io/) dient als Werkzeug für Unittests, während [Storybook](https://storybook.js.org/) für Komponententests verwendet wird.
 

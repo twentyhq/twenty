@@ -5,7 +5,7 @@ description: Ascunde caracteristicile experimentale din spatele steagurilor cara
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Adăugarea unui nou steag de caracteristici
+## Adăugarea unui nou steag de caracteristici {#adding-a-new-feature-flag}
 
 Adăugați cheia la enumul `FeatureFlagKey` din `packages/twenty-shared/src/types/FeatureFlagKey.ts`. Atât serverul, cât și frontendul o importă din `twenty-shared/types`.
 
@@ -20,7 +20,7 @@ Reconstruiți `twenty-shared` după editare (`npx nx build twenty-shared`) și r
 
 Pentru ca indicatorul să fie activ în spațiile de lucru locale de dezvoltare, adăugați-l la `DEFAULT_SEEDED_FEATURE_FLAGS` în `twenty-server/src/engine/workspace-manager/dev-seeder/core/utils/seed-feature-flags.util.ts`.
 
-## Verificarea unui indicator
+## Verificarea unui indicator {#checking-a-flag}
 
 Pe **backend**, utilizați `FeatureFlagService`:
 
@@ -39,11 +39,11 @@ const isFeatureNameEnabled = useIsFeatureEnabled(
 );
 ```
 
-## Permiterea activării de către utilizatori
+## Permiterea activării de către utilizatori {#letting-users-opt-in}
 
 Pentru a afișa un indicator în **Settings → Community → Features**, unde administratorii spațiului de lucru îl pot activa singuri, adăugați-l cu o etichetă, o descriere și o pictogramă la `PUBLIC_FEATURE_FLAGS` în `twenty-server/src/engine/core-modules/feature-flag/constants/public-feature-flag.const.ts`.
 
-## Activarea unui indicator pentru un spațiu de lucru
+## Activarea unui indicator pentru un spațiu de lucru {#enabling-a-flag-for-a-workspace}
 
 Indicatorii sunt stocați pentru fiecare spațiu de lucru în tabelul `core.featureFlag`. Îi puteți activa în trei moduri:
 

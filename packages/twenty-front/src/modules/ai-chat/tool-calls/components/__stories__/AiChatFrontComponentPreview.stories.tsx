@@ -155,11 +155,6 @@ export const RuntimeError: Story = {
   },
 };
 
-export const StaleDisabledFeatureFlag: Story = {
-  beforeEach: () => seedFrontComponentPreviewWorkspace(false),
-  play: InteractivePreview.play,
-};
-
 export const RetryDraftLoad: Story = {
   beforeEach: () => {
     getWorker().use(

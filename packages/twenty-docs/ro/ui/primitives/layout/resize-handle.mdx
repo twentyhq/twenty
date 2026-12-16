@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import ResizeHandleReference from '/snippets/ui/generated/layout/resize-handle.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `ResizeHandle` gestionează o dimensiune numerică și expune un separator care poate primi focalizarea. Aplicația aplică acea dimensiune panoului; mânerul nu redimensionează automat un alt element.
 
 <StoryEmbed storyId="ui-layout-resizehandle--display" title="Exemplu ResizeHandle" height={600} />
 
-## Utilizare
+## Utilizare {#usage}
 
 Folosește `edge` pentru o margine a panoului sau `axis="y"` pentru redimensionarea pe înălțime în linie și `axis="x"` pentru redimensionarea pe lățime în linie. Atribuie mânerului un nume accesibil specific și utilizează `aria-controls` pentru a identifica panoul.
 
@@ -71,7 +71,7 @@ export const ResizableNotes = () => {
 
 Mânerul își gestionează propria valoare. `onValueChange` copiază cea mai recentă dimensiune în aspectul panoului fără a controla mânerul. `defaultValue` setează doar dimensiunea inițială.
 
-## Stare controlată
+## Stare controlată {#controlled-state}
 
 ```tsx
 import { useId, useState } from 'react';
@@ -125,7 +125,7 @@ export const ResizableNotes = () => {
 
 Aplicația gestionează valoarea și o poate actualiza din alte controale. Reflectați modificările în timp real în `value`; utilizați `onValueCommitted` pentru a salva dimensiunea finală. Păstrați separate `value` și `defaultValue` și mențineți același mod de gestionare pe toată durata de viață a componentei.
 
-## Marginile și spațiile dintre panouri
+## Marginile și spațiile dintre panouri {#panel-edges-and-gaps}
 
 `edge="left"`, `"right"`, `"top"` sau `"bottom"` determină atât axa, cât și direcția fizică de creștere. Mișcarea spre stânga mărește o margine stângă, mișcarea în sus mărește o margine superioară, iar opusul se aplică marginilor din dreapta și de jos. Acest comportament rămâne același în conținutul de la dreapta la stânga. Utilizați fie `edge`, fie `axis` și `direction`.
 
@@ -176,7 +176,7 @@ export const ResizableDetails = ({
 
 Aplicația gestionează aspectul, dimensiunea salvată, starea de restrângere și destinația focalizării atunci când restrângerea elimină mânerul. Utilizați `onActivate` pentru o acțiune opțională de restrângere.
 
-## Tastatură și limite
+## Tastatură și limite {#keyboard-and-bounds}
 
 Pentru `axis="y"`, Săgeată în jos mărește dimensiunea, iar Săgeată în sus o micșorează. Pentru `axis="x"`, Dreapta crește, iar Stânga scade în conținutul de la stânga la dreapta; direcțiile se inversează în [DirectionProvider](/ro/ui/primitives/layout/direction-provider) cu `direction="rtl"`.
 
@@ -184,13 +184,13 @@ Tastele săgeată folosesc `step`, care are implicit valoarea `10`. Home trece l
 
 Orientarea separatorului descrie marginea de separare: orizontală pentru redimensionarea înălțimii și verticală pentru redimensionarea lățimii.
 
-## Direcții fizice și zoom
+## Direcții fizice și zoom {#physical-directions-and-zoom}
 
 Setați `direction="normal"` sau `direction="reverse"` atunci când creșterea dimensiunii trebuie să urmeze o direcție fizică fixă, indiferent de direcția textului. Normal crește odată cu mișcarea spre dreapta sau în jos. Invers crește odată cu mișcarea spre stânga sau în sus. Omiteți `direction` pentru a păstra comportamentul privind direcția textului descris mai sus.
 
 `scale` acceptă un factor de zoom pozitiv sau o funcție care returnează unul. Mânerul îl eșantionează la apăsarea indicatorului și împarte mișcarea indicatorului la acea valoare. Pașii tastaturii rămân neschimbați.
 
-## Ciclul de viață al gestului
+## Ciclul de viață al gestului {#gesture-lifecycle}
 
 `onValueChange` raportează valori în timp real. `onValueCommitted` raportează valoarea finală după o glisare reușită cu indicatorul sau o modificare efectivă de la tastatură. Tastele Home, End și săgeată confirmă imediat atunci când modifică dimensiunea.
 
@@ -200,13 +200,13 @@ Furnizați `onActivate` pentru a gestiona un clic fără glisare, Enter sau Spac
 
 Gestionarele native rulează înaintea interacțiunii mânerului. Apelarea `preventDefault()` în `onPointerDown` sau `onKeyDown` omite acea interacțiune. Prevenirea `onPointerMove` omite doar acea actualizare și menține gestul activ. Prevenirea `onPointerUp` anulează tragerea, restabilește valoarea limitată inițială și omite `onValueCommitted`. Anularea indicatorului și pierderea capturării încheie în continuare gestul.
 
-## Mâner personalizat
+## Mâner personalizat {#custom-handle}
 
 `ref`, atribute native, `className`, `style` și gestionarele de evenimente native vizează rădăcina separatorului, implicit un `div`. Referința nu vizează panoul redimensionat sau mânerul vizibil.
 
 `children` înlocuiește indicatorul de prindere vizibil, iar `children={null}` îl ascunde; nu înlocuiește comportamentul separatorului. `render` poate înlocui elementul rădăcină, iar referința vizează apoi acea înlocuire. Învelișurile personalizate trebuie să [redirecționeze props și ref furnizate](/ro/ui/primitives/overview#custom-components), astfel încât focalizarea, capturarea indicatorului, gestionarii de la tastatură și atributele de accesibilitate să ajungă la același element.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <ResizeHandleReference />
 

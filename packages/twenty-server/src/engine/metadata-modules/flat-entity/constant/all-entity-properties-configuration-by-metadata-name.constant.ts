@@ -448,7 +448,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
-      isOverridable: true,
     },
     mainGroupByFieldMetadataId: {
       toCompare: true,
@@ -1066,6 +1065,12 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
       isOverridable: true,
     },
+    avatarFace: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+      isOverridable: true,
+    },
     description: {
       toCompare: true,
       toStringify: false,
@@ -1163,6 +1168,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
         'defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier',
     },
     isFirstTabPinned: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    width: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
@@ -1374,6 +1384,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'fieldMetadataUniversalIdentifier',
     },
+    targetObjectMetadataId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'targetObjectMetadataUniversalIdentifier',
+    },
     deletedAt: {
       toCompare: true,
       toStringify: false,
@@ -1559,17 +1574,32 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
+    conditionalAvailability: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
+    conditionalPinned: {
+      toCompare: true,
+      toStringify: true,
+      universalProperty: undefined,
+    },
     availabilityObjectMetadataId: {
       toCompare: true,
       toStringify: false,
       universalProperty: 'availabilityObjectMetadataUniversalIdentifier',
       isOverridable: true,
     },
-    availabilityCoreObjectName: {
+    availabilityNativePageKey: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
       isOverridable: true,
+    },
+    availabilityCoreObjectName: {
+      toCompare: false,
+      toStringify: false,
+      universalProperty: undefined,
     },
     navigationTargetObjectMetadataId: {
       toCompare: true,

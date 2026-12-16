@@ -46,9 +46,10 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
 
   return {
     objectUniversalIdentifier,
-    rowLevelRecordsPermissions: Object.values(MessageChannelVisibility).flatMap(
-      (visibility) => {
-        const channelIds = channels
+    rowLevelRecordsPermissions: Object.values(MessageChannelVisibility)
+      .filter((visibility) => visibility !== MessageChannelVisibility.NONE)
+      .flatMap((visibility) => {
+        const channelIds = (principal.type === 'application' ? [] : channels)
           .filter(
             (channel) =>
               (isOwnedByPrincipal(channel)
@@ -93,7 +94,6 @@ export const buildChannelVisibilityObjectRecordsPermissions = ({
             ],
           },
         ];
-      },
-    ),
+      }),
   };
 };

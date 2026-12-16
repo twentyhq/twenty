@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Mit Iterator können Sie ein Array von Datensätzen durchlaufen und für jeden Datensatz Aktionen ausführen. Es ist unverzichtbar für Workflows, die mehrere Datensätze verarbeiten müssen, die von der Aktion „Datensätze suchen“ zurückgegeben oder über Webhooks empfangen werden.
 
-## Wann Sie Iterator verwenden sollten
+## Wann Sie Iterator verwenden sollten {#when-to-use-iterator}
 
 | Szenario                       | Beispiel                                                |
 | ------------------------------ | ------------------------------------------------------- |
@@ -16,7 +16,7 @@ Mit Iterator können Sie ein Array von Datensätzen durchlaufen und für jeden D
 | **Massenaktualisierungen**     | Mehrere Datensätze mit berechneten Werten aktualisieren |
 | **Benachrichtigungen**         | Mehrere Personen über ein Ereignis benachrichtigen      |
 
-## Iterator verstehen
+## Iterator verstehen {#understanding-iterator}
 
 Iterator erwartet ein **Array** als Eingabe. Dann:
 
@@ -25,38 +25,38 @@ Iterator erwartet ein **Array** als Eingabe. Dann:
 3. Wechselt zum nächsten Element
 4. Wiederholt sich, bis alle Elemente verarbeitet sind
 
-### Auswählen des Arrays, über das iteriert werden soll
+### Auswählen des Arrays, über das iteriert werden soll {#selecting-the-array-to-loop-over}
 
 Die meisten Array-Quellen (Search Records, ein Webhook-Array-Feld, ein Bulk Manual Trigger) können direkt im Variablen-Auswahldialog ausgewählt werden.
 
 Wenn ein **Code**- oder **Logic Function**-Schritt ein *Top-Level-Array* zurückgibt, erscheint dessen Ausgabe im Variablen-Auswahldialog als indizierte Einträge (`0`, `1`, `2`, …). Um über das Array als Ganzes zu iterieren, wähle für diesen Schritt die Option **Whole list** – der Iterator leitet dann die Struktur jedes Elements automatisch aus der Liste ab.
 
-## Grundlegende Einrichtung
+## Grundlegende Einrichtung {#basic-setup}
 
-### Beispiel: E-Mail an alle in den Suchergebnissen
+### Beispiel: E-Mail an alle in den Suchergebnissen {#example-email-everyone-in-search-results}
 
 **Ziel**: Alle Kontakte in einem bestimmten Unternehmen finden und jedem eine personalisierte E-Mail senden.
 
-### Schritt 1: Nach Datensätzen suchen
+### Schritt 1: Nach Datensätzen suchen {#step-1-search-for-records}
 
 1. Fügen Sie die Aktion **Datensätze suchen** hinzu
 2. Objekt: **Personen**
 3. Filter: Unternehmen ist gleich "Acme Inc"
 4. Dadurch wird ein Array von Personen zurückgegeben
 
-### Schritt 2: Prüfen, ob Ergebnisse vorhanden sind
+### Schritt 2: Prüfen, ob Ergebnisse vorhanden sind {#step-2-check-results-exist}
 
 1. Fügen Sie eine **Filter**-Aktion hinzu
 2. Bedingung: `{{searchRecords.length}}` ist größer als 0
 3. Dies verhindert Iterator-Fehler bei leeren Ergebnissen
 
-### Schritt 3: Iterator hinzufügen
+### Schritt 3: Iterator hinzufügen {#step-3-add-iterator}
 
 1. Fügen Sie eine **Iterator**-Aktion hinzu
 2. Array-Eingabe: Wählen Sie `{{searchRecords}}` aus
 3. Dadurch wird eine Schleife erstellt
 
-### Schritt 4: Aktionen im Iterator hinzufügen
+### Schritt 4: Aktionen im Iterator hinzufügen {#step-4-add-actions-inside-iterator}
 
 Aktionen, die nach dem Iterator platziert werden, werden für jedes Element ausgeführt:
 
@@ -65,7 +65,7 @@ Aktionen, die nach dem Iterator platziert werden, werden für jedes Element ausg
 3. Betreff: Hallo `{{iterator.currentItem.firstName}}`!
 4. Text: Personalisierte Nachricht unter Verwendung der Felder des aktuellen Elements
 
-### Ergebnis
+### Ergebnis {#result}
 
 Wenn Datensätze suchen 5 Personen zurückgibt, führt der Iterator Folgendes aus:
 
@@ -73,7 +73,7 @@ Wenn Datensätze suchen 5 Personen zurückgibt, führt der Iterator Folgendes au
 * Sendet E-Mail an Person 2
 * ... setzt dies für alle 5 fort
 
-## Zugriff auf Daten des aktuellen Elements
+## Zugriff auf Daten des aktuellen Elements {#accessing-current-item-data}
 
 Im Iterator verwenden Sie `{{iterator.currentItem}}`, um auf den aktuellen Datensatz zuzugreifen:
 
@@ -87,9 +87,9 @@ Im Iterator verwenden Sie `{{iterator.currentItem}}`, um auf den aktuellen Daten
 
 Im Variablen-Auswahldialog kannst du entweder in ein bestimmtes Feld des aktuellen Elements hineinnavigieren oder **Use the whole item** auswählen, um auf das gesamte aktuelle Element zu verweisen (`{{iterator.currentItem}}`). Das Auswählen des gesamten Elements ist praktisch, wenn du einen vollständigen Datensatz direkt an einen nachgelagerten Schritt übergeben möchtest, anstatt ihn Feld für Feld neu aufzubauen.
 
-## Häufige Muster
+## Häufige Muster {#common-patterns}
 
-### Mehrere Datensätze aktualisieren
+### Mehrere Datensätze aktualisieren {#update-multiple-records}
 
 **Ziel**: Alle überfälligen Aufgaben als "Late" markieren
 
@@ -103,7 +103,7 @@ Im Variablen-Auswahldialog kannst du entweder in ein bestimmtes Feld des aktuell
        - Status: Late
 ```
 
-### Datensätze aus Array erstellen
+### Datensätze aus Array erstellen {#create-records-from-array}
 
 **Ziel**: Ein Webhook erhält eine Bestellung mit mehreren Positionen; für jede Position einen Datensatz erstellen
 
@@ -118,7 +118,7 @@ Im Variablen-Auswahldialog kannst du entweder in ein bestimmtes Feld des aktuell
        - Related Order: {{trigger.body.orderId}}
 ```
 
-### Bedingte Verarbeitung innerhalb der Schleife
+### Bedingte Verarbeitung innerhalb der Schleife {#conditional-processing-inside-loop}
 
 **Ziel**: Nur E-Mails an Kontakte mit gültigen E-Mail-Adressen senden
 
@@ -130,7 +130,7 @@ Im Variablen-Auswahldialog kannst du entweder in ein bestimmtes Feld des aktuell
            - To: {{iterator.currentItem.email}}
 ```
 
-## Fehlerbehebung
+## Fehlerbehebung {#troubleshooting}
 
 ### "Iterator erwartet ein Array"
 
@@ -153,7 +153,7 @@ Im Variablen-Auswahldialog kannst du entweder in ein bestimmtes Feld des aktuell
 Filter: {{searchRecords.length}} > 0
 ```
 
-### Aktionen werden zu oft ausgeführt
+### Aktionen werden zu oft ausgeführt {#actions-run-too-many-times}
 
 **Ursache**: Datensätze suchen hat mehr Datensätze zurückgegeben als erwartet.
 
@@ -163,14 +163,14 @@ Filter: {{searchRecords.length}} > 0
 * Legen Sie für die Aktion „Datensätze suchen“ ein Limit fest (max. 200)
 * Fügen Sie innerhalb des Iterators einen Filter für zusätzliche Bedingungen hinzu
 
-## Leistungsaspekte
+## Leistungsaspekte {#performance-considerations}
 
 * **Credit-Verbrauch**: Jede Iteration verbraucht Credits für ihre Aktionen
 * **Zeit**: Große Arrays benötigen länger für die Verarbeitung
 * **Grenzwerte**: Ziehen Sie für sehr große Vorgänge eine Stapelverarbeitung in Betracht
 * **Ratenlimits**: Externe API-Aufrufe können bei vielen Iterationen auf Ratenlimits stoßen
 
-## Beste Praktiken
+## Beste Praktiken {#best-practices}
 
 1. **Prüfen Sie stets die Array-Länge** vor dem Iterator, um Fehler zu vermeiden
 2. **Fügen Sie Filter innerhalb von Schleifen hinzu**, wenn nicht alle Elemente verarbeitet werden müssen
@@ -178,7 +178,7 @@ Filter: {{searchRecords.length}} > 0
 4. **Testen Sie mit kleinen Arrays**, bevor Sie große Datenmengen verarbeiten
 5. **Überwachen Sie Workflow-Ausführungen**, um sicherzustellen, dass Iterationen wie erwartet abgeschlossen werden
 
-## Verwandt
+## Verwandt {#related}
 
 * [Workflow-Aktionen](/de/user-guide/workflows/capabilities/workflow-actions)
 * [So verwenden Sie Verzweigungen](/de/user-guide/workflows/capabilities/use-branches-in-workflows)

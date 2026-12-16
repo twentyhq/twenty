@@ -5,7 +5,7 @@ description: Verificați-vă domeniul pentru a putea trimite campanii de la prop
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Campaniile provin de la o adresă din domeniul dvs., cum ar fi `news@yourcompany.com`. Înainte ca Twenty să poată trimite de pe acesta, Gmail, Outlook și alți furnizori trebuie să aibă dovada că dețineți domeniul. Adăugați această dovadă ca înregistrări DNS acolo unde este gestionat domeniul dvs.
 
@@ -20,14 +20,14 @@ Răspundeți doar de la o căsuță poștală partajată, nu trimiteți campanii
   Twenty îl sugerează numai dacă nu aveți deja unul.
 </Note>
 
-## Înainte de a începe
+## Înainte de a începe {#before-you-start}
 
 Înainte de a începe, asigurați-vă că aveți:
 
 * **Acces la furnizorul dvs. DNS**: compania la care gestionați înregistrările domeniului dvs., cum ar fi Cloudflare, GoDaddy sau Namecheap. Nu este întotdeauna compania de la care ați cumpărat domeniul.
 * **Permisiunea Spațiului de lucru** cu privire la rolul tău în Twenty.
 
-## Partea 1: Creați adresa în Twenty
+## Partea 1: Creați adresa în Twenty {#part-1-create-the-address-in-twenty}
 
 Domeniul de expediere provine dintr-un canal de e-mail. Dacă ați configurat deja o căsuță de e-mail partajată în Twenty, domeniul este deja acolo. Treceți la Partea 2.
 
@@ -51,7 +51,7 @@ Twenty deschide canalul. Derulați la **Domeniu de expediere**. Acolo sunt lista
   este deja utilizat în altă parte.
 </Note>
 
-## Partea 2: Înțelegerea înregistrărilor
+## Partea 2: Înțelegerea înregistrărilor {#part-2-understand-the-records}
 
 | Grup                          | Înregistrări                                                                                                         | Ce face                                                                                                                                                                          |
 | ----------------------------- | -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -66,7 +66,7 @@ Adăugați fiecare înregistrare afișată de Twenty. Gmail, Yahoo și Outlook r
   furnizorii tratează două înregistrări DMARC ca și cum nu ați avea niciuna.
 </Warning>
 
-## Partea 3: Adăugați înregistrările la furnizorul dvs. DNS
+## Partea 3: Adăugați înregistrările la furnizorul dvs. DNS {#part-3-add-the-records-at-your-dns-provider}
 
 Pentru fiecare înregistrare, adăugați o intrare nouă la furnizorul dvs. DNS și copiați aceste valori din Twenty:
 
@@ -110,7 +110,7 @@ Urmați instrucțiunile furnizorului dvs., utilizând valorile din Twenty:
 
 Dacă furnizorul dvs. nu este listat, căutați **DNS**, **înregistrări DNS**, **editor de zonă** sau **DNS avansat** în setările domeniului dvs.
 
-## Partea 4: Verificare
+## Partea 4: Verificare {#part-4-verify}
 
 Twenty verifică înregistrările dvs. în fiecare oră. Pentru a verifica acum, faceți clic pe **Verificați validarea** în **Domeniu de expediere**.
 
@@ -120,7 +120,7 @@ Modificările DNS funcționează de obicei în decurs de o oră, dar unii furniz
 
 Rândul **Politică DMARC** afișează întotdeauna **Nesetat**. Acest lucru este de așteptat: Twenty sugerează înregistrarea, dar nu o verifică.
 
-## Depanare
+## Depanare {#troubleshooting}
 
 <Accordion title="Domeniul rămâne în așteptare timp de ore">
   Deschideți furnizorul dvs. DNS și comparați fiecare **Nume** cu valoarea din Twenty.
