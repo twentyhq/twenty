@@ -14,12 +14,20 @@ const HEALTHY_ROW = {
   maxConnections: 100,
   oldestTransactionSeconds: '1',
   walBytes: '0',
-  maxReplicaLagSeconds: null,
+  maxReplicaLagSeconds: null as string | null,
+  maxReplicaLagBytes: null as string | null,
+  laggingReplica: null as string | null,
 };
 
 const UNDER_PRESSURE_ROW = { ...HEALTHY_ROW, connections: '95' };
 
 const SAMPLE_INTERVAL_MS = 10_000;
+
+const WAITING_WORKSPACE = {
+  workspaceId: '20202020-0000-4000-8000-000000000005',
+  index: 4,
+  total: 30,
+};
 
 const trackSettlement = (promise: Promise<void>) => {
   const settlement = { isSettled: false };
@@ -81,12 +89,14 @@ describe('UpgradeDatabaseMonitorService', () => {
     nextSample = async () => UNDER_PRESSURE_ROW;
 
     await monitor.start({ canPause: true });
-    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+    await expect(
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
+    ).resolves.toBeUndefined();
 
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     const waitingDuringPause = trackSettlement(
-      monitor.waitUntilWorkspaceCanStart(),
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
     );
 
     nextSample = async () => HEALTHY_ROW;
@@ -103,7 +113,8 @@ describe('UpgradeDatabaseMonitorService', () => {
     await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(15 * 60_000);
 
-    const waitingWorkspace = monitor.waitUntilWorkspaceCanStart();
+    const waitingWorkspace =
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE);
     const settlement = trackSettlement(waitingWorkspace);
 
     await jest.advanceTimersByTimeAsync(9 * 60_000);
@@ -119,7 +130,65 @@ describe('UpgradeDatabaseMonitorService', () => {
     nextSample = async () => HEALTHY_ROW;
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
-    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+    await expect(
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
+    ).resolves.toBeUndefined();
+  });
+
+  it('logs how long the pause has lasted and who waits on every sample while paused', async () => {
+    nextSample = async () => UNDER_PRESSURE_ROW;
+
+    await monitor.start({ canPause: true });
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    void monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE);
+
+    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
+      expect.stringMatching(
+        /^Workspace 20202020-0000-4000-8000-000000000005 5\/30 waiting: database paused\n\[upgrade\] event=workspace.waiting /,
+      ),
+    );
+
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
+      expect.stringContaining(
+        '. Paused for 10s, under pressure (connections), 1 workspace(s) waiting, the run fails in 10m if it lasts\n',
+      ),
+    );
+    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
+      expect.stringContaining(
+        'paused=true pausedSeconds=10 waitingWorkspaces=1',
+      ),
+    );
+
+    nextSample = async () => HEALTHY_ROW;
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    expect(Logger.prototype.log).toHaveBeenLastCalledWith(
+      expect.stringContaining('. Paused for 20s, recovering, 1 workspace(s)'),
+    );
+  });
+
+  it('pauses on replica lag and logs the lagging replica', async () => {
+    nextSample = async () => ({
+      ...HEALTHY_ROW,
+      maxReplicaLagSeconds: '45.25',
+      maxReplicaLagBytes: '134217728',
+      laggingReplica: 'replica-1',
+    });
+
+    await monitor.start({ canPause: true });
+    await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
+
+    expect(Logger.prototype.log).toHaveBeenCalledWith(
+      expect.stringContaining(
+        'maxReplicaLagSeconds=45.3 maxReplicaLagBytes=134217728 laggingReplica=replica-1',
+      ),
+    );
+    expect(Logger.prototype.warn).toHaveBeenLastCalledWith(
+      expect.stringContaining('event=database.paused pressure=replicaLag'),
+    );
   });
 
   it('lets paused workspaces go when the monitor stops', async () => {
@@ -129,7 +198,7 @@ describe('UpgradeDatabaseMonitorService', () => {
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     const waitingDuringPause = trackSettlement(
-      monitor.waitUntilWorkspaceCanStart(),
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
     );
 
     await monitor.stop();
@@ -144,7 +213,9 @@ describe('UpgradeDatabaseMonitorService', () => {
     await monitor.start({ canPause: false });
     await jest.advanceTimersByTimeAsync(15 * 60_000);
 
-    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+    await expect(
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
+    ).resolves.toBeUndefined();
     expect(Logger.prototype.log).toHaveBeenCalledWith(
       expect.stringContaining('pressure=connections'),
     );
@@ -157,7 +228,7 @@ describe('UpgradeDatabaseMonitorService', () => {
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     const waitingDuringPause = trackSettlement(
-      monitor.waitUntilWorkspaceCanStart(),
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
     );
 
     isShutdownRequested = true;
@@ -175,7 +246,7 @@ describe('UpgradeDatabaseMonitorService', () => {
     await jest.advanceTimersByTimeAsync(SAMPLE_INTERVAL_MS);
 
     const waitingAfterTimeouts = trackSettlement(
-      monitor.waitUntilWorkspaceCanStart(),
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
     );
 
     await jest.advanceTimersByTimeAsync(1);
@@ -190,7 +261,9 @@ describe('UpgradeDatabaseMonitorService', () => {
     await monitor.start({ canPause: true });
     await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
 
-    await expect(monitor.waitUntilWorkspaceCanStart()).resolves.toBeUndefined();
+    await expect(
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
+    ).resolves.toBeUndefined();
 
     nextSample = async () => {
       throw new QueryFailedError(
@@ -206,7 +279,7 @@ describe('UpgradeDatabaseMonitorService', () => {
     await jest.advanceTimersByTimeAsync(2 * SAMPLE_INTERVAL_MS);
 
     const waitingAfterTimeouts = trackSettlement(
-      monitor.waitUntilWorkspaceCanStart(),
+      monitor.waitUntilWorkspaceCanStart(WAITING_WORKSPACE),
     );
 
     await jest.advanceTimersByTimeAsync(1);
