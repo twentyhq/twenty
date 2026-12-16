@@ -16832,6 +16832,11 @@ msgstr "Ten serwer MCP nie jest dostępny dla tego przepływu pracy."
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Ten członek nie może odpowiadać na tym czacie, więc nie można mu go przypisać."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr ""
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
