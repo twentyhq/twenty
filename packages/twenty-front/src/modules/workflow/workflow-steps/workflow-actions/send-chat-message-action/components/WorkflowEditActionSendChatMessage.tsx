@@ -73,7 +73,11 @@ export const WorkflowEditActionSendChatMessage = ({
   };
 
   const handleFieldChange = (
-    fieldName: 'workspaceMemberId' | 'title' | 'text',
+    fieldName:
+      | 'workspaceMemberId'
+      | 'assigneeWorkspaceMemberId'
+      | 'title'
+      | 'text',
     value: string,
   ) => {
     updateFormData({ ...formData, [fieldName]: value });
@@ -137,6 +141,20 @@ export const WorkflowEditActionSendChatMessage = ({
           }
           disabled={actionOptions.readonly}
           testId="workflow-edit-action-send-chat-message-recipient"
+          VariablePicker={WorkflowVariablePicker}
+        />
+        <FormSingleRecordPicker
+          label={t`Assignee`}
+          objectNameSingulars={[StandardObjectNameSingular.WorkspaceMember]}
+          defaultValue={formData.assigneeWorkspaceMemberId}
+          onChange={(assigneeWorkspaceMemberId) =>
+            handleFieldChange(
+              'assigneeWorkspaceMemberId',
+              assigneeWorkspaceMemberId ?? '',
+            )
+          }
+          disabled={actionOptions.readonly}
+          testId="workflow-edit-action-send-chat-message-assignee"
           VariablePicker={WorkflowVariablePicker}
         />
         <WorkflowConversationFields

@@ -2,6 +2,7 @@ import { type WorkflowConversation } from 'twenty-shared/workflow';
 
 export type WorkflowSendChatMessageActionInput = {
   workspaceMemberId: string;
+  assigneeWorkspaceMemberId?: string;
   title: string;
   text: string;
   toolCall?: {
