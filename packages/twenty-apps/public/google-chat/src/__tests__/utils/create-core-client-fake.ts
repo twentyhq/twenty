@@ -43,6 +43,11 @@ type RequestClaimFilter = {
   ];
 };
 
+type RequestLateClaimFilter = {
+  id: { eq: string };
+  status: { eq: string };
+};
+
 const LINK_FILTER_FIELDS: (keyof LinkRecord)[] = [
   'id',
   'googleChatUserId',
@@ -59,13 +64,14 @@ type FakeQuery = {
 
 type FakeMutation = {
   createGoogleChatUserLink?: { __args: { data: Omit<LinkRecord, 'id'> } };
+  destroyGoogleChatUserLink?: { __args: { id: string } };
   createGoogleChatAssistantRequest?: {
     __args: { data: Omit<RequestRecord, 'id' | 'status' | 'updatedAt'> };
   };
   updateGoogleChatAssistantRequests?: {
     __args: {
       data: Partial<RequestRecord>;
-      filter: RequestClaimFilter;
+      filter: RequestClaimFilter | RequestLateClaimFilter;
     };
   };
   updateGoogleChatAssistantRequest?: {
@@ -79,13 +85,14 @@ const toConnection = <TNode>(nodes: TNode[]) => ({
 });
 
 export const createCoreClientFake = ({
-  members,
+  members = [],
+  links = [],
 }: {
-  members: { id: string; userEmail: string }[];
-}) => {
-  const links: LinkRecord[] = [];
+  members?: { id: string; userEmail: string }[];
+  links?: LinkRecord[];
+} = {}) => {
   const requests: RequestRecord[] = [];
-  const state = { links, requests };
+  const state = { links: [...links], requests };
 
   return {
     state,
@@ -160,6 +167,12 @@ export const createCoreClientFake = ({
           state.links.push({ id: `link-${state.links.length + 1}`, ...data });
         }
 
+        if (isDefined(mutation.destroyGoogleChatUserLink)) {
+          const { id } = mutation.destroyGoogleChatUserLink.__args;
+
+          state.links = state.links.filter((link) => link.id !== id);
+        }
+
         if (isDefined(mutation.createGoogleChatAssistantRequest)) {
           const { data } = mutation.createGoogleChatAssistantRequest.__args;
 
@@ -188,14 +201,23 @@ export const createCoreClientFake = ({
         if (isDefined(mutation.updateGoogleChatAssistantRequests)) {
           const { data, filter } =
             mutation.updateGoogleChatAssistantRequests.__args;
-          const [{ id }, { or }] = filter.and;
-          const claimed = state.requests.filter(
-            (request) =>
+          const claimed = state.requests.filter((request) => {
+            if (!('and' in filter)) {
+              return (
+                request.id === filter.id.eq &&
+                request.status === filter.status.eq
+              );
+            }
+
+            const [{ id }, { or }] = filter.and;
+
+            return (
               request.id === id.eq &&
               (request.status === 'PENDING' ||
                 (request.status === 'PROCESSING' &&
-                  request.updatedAt < or[1].updatedAt.lt)),
-          );
+                  request.updatedAt < or[1].updatedAt.lt))
+            );
+          });
 
           for (const request of claimed) {
             Object.assign(request, data, {
