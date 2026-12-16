@@ -7826,6 +7826,11 @@ msgstr "Не удалось отобразить компонент."
 msgid "Component name"
 msgstr "Имя компонента"
 
+#. js-lingui-id: NXgQTE
+#: src/pages/front-components/FrontComponentPreviewPage.tsx
+msgid "Component preview"
+msgstr ""
+
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
@@ -17592,6 +17597,11 @@ msgstr "Недопустимое число"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
 msgid "Invalid or expired code."
 msgstr "Недействительный или просроченный код."
+
+#. js-lingui-id: jhMTGZ
+#: src/pages/front-components/FrontComponentPreviewPage.tsx
+msgid "Invalid preview link."
+msgstr ""
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -29165,8 +29175,14 @@ msgstr "Доступ администратора сервера обновле�
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 msgid "Server route"
 msgstr "Серверный маршрут"
+
+#. js-lingui-id: 9rG25a
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
+msgid "Server URL"
+msgstr ""
 
 #. js-lingui-id: fHVf32
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationConfigTab.tsx
@@ -33365,6 +33381,11 @@ msgstr "Запускает функцию при изменении записи
 msgid "Triggers the function with an HTTP request"
 msgstr "Запускает функцию HTTP-запросом"
 
+#. js-lingui-id: uAm20p
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
+msgid "Triggers the function with an HTTP request on the Twenty server, shared by every workspace that installs the app"
+msgstr ""
+
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
@@ -34705,6 +34726,7 @@ msgstr "URL-адрес"
 
 #. js-lingui-id: UtDm3q
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
+#: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
 msgstr "URL скопирован в буфер обмена"

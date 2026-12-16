@@ -2,6 +2,7 @@ import { type LogicFunctionFormValues } from '@/logic-functions/hooks/useLogicFu
 import { SettingsLogicFunctionCronTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionCronTriggerSection';
 import { SettingsLogicFunctionDatabaseEventTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionDatabaseEventTriggerSection';
 import { SettingsLogicFunctionHttpTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection';
+import { SettingsLogicFunctionServerRouteTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionServerRouteTriggerSection';
 import { SettingsLogicFunctionToolTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionToolTriggerSection';
 import { SettingsLogicFunctionWorkflowActionTriggerSection } from '@/settings/logic-functions/components/triggers/SettingsLogicFunctionWorkflowActionTriggerSection';
 import { styled } from '@linaria/react';
@@ -30,6 +31,7 @@ export const SettingsLogicFunctionTriggersTab = ({
   onChange,
   readonly = false,
   applicationName,
+  serverRouteUrl,
 }: {
   formValues: LogicFunctionFormValues;
   onChange: <TKey extends keyof LogicFunctionFormValues>(
@@ -37,11 +39,13 @@ export const SettingsLogicFunctionTriggersTab = ({
   ) => (value: LogicFunctionFormValues[TKey]) => void;
   readonly?: boolean;
   applicationName?: string;
+  serverRouteUrl?: string;
 }) => {
   const { t } = useLingui();
 
   const hasAnyTrigger =
     isDefined(formValues.httpRouteTriggerSettings) ||
+    isDefined(serverRouteUrl) ||
     isDefined(formValues.cronTriggerSettings) ||
     isDefined(formValues.databaseEventTriggerSettings) ||
     isDefined(formValues.toolTriggerSettings) ||
@@ -77,6 +81,11 @@ export const SettingsLogicFunctionTriggersTab = ({
         onChange={onChange('httpRouteTriggerSettings')}
         readonly={readonly}
       />
+      {isDefined(serverRouteUrl) && (
+        <SettingsLogicFunctionServerRouteTriggerSection
+          serverRouteUrl={serverRouteUrl}
+        />
+      )}
       <SettingsLogicFunctionCronTriggerSection
         value={formValues.cronTriggerSettings}
         onChange={onChange('cronTriggerSettings')}

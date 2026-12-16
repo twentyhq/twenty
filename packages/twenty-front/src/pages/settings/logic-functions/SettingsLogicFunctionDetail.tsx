@@ -27,6 +27,8 @@ import { SettingsLogicFunctionCodeEditorTab } from '@/settings/logic-functions/c
 import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogicFunction';
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
+import { getLogicFunctionServerRouteUrl } from '@/logic-functions/utils/getLogicFunctionServerRouteUrl';
+import { REACT_APP_SERVER_BASE_URL } from '~/config';
 
 const LOGIC_FUNCTION_DETAIL_ID = 'logic-function-detail';
 
@@ -73,6 +75,20 @@ export const SettingsLogicFunctionDetail = () => {
   const { executeLogicFunction, isExecuting } = useExecuteLogicFunction({
     logicFunctionId,
   });
+
+  const applicationRegistrationId =
+    data?.findOneApplication?.applicationRegistrationId;
+
+  const serverRouteUrl =
+    isDefined(logicFunction?.serverRouteTriggerSettings) &&
+    isDefined(applicationRegistrationId) &&
+    isDefined(logicFunction?.universalIdentifier)
+      ? getLogicFunctionServerRouteUrl({
+          serverBaseUrl: REACT_APP_SERVER_BASE_URL,
+          applicationRegistrationId,
+          logicFunctionUniversalIdentifier: logicFunction.universalIdentifier,
+        })
+      : undefined;
 
   const canTestFunction = logicFunction?.canRunOnDemand ?? false;
 
@@ -190,6 +206,7 @@ export const SettingsLogicFunctionDetail = () => {
             onChange={onChange}
             readonly={isReadonly}
             applicationName={applicationName}
+            serverRouteUrl={serverRouteUrl}
           />
         )}
         {isSettingsTab && (
