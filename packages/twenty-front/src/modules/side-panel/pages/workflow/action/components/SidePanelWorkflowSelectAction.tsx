@@ -148,7 +148,12 @@ export const SidePanelWorkflowSelectAction = ({
   const getMyFirstConnectedAccountIdOfApplication =
     useGetMyFirstConnectedAccountIdOfApplication();
 
-  const handleFunctionClick = (logicFunction: LogicFunction) => {
+  const handleFunctionClick = (
+    logicFunction: Pick<
+      LogicFunction,
+      'id' | 'applicationId' | 'workflowActionTriggerSettings'
+    >,
+  ) => {
     return selectAction({
       type: 'LOGIC_FUNCTION',
       defaultSettings: {
