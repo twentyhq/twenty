@@ -265,7 +265,6 @@ const getUnfinishedChatProgresses = async ({
   );
 };
 
-// The settings screen polls the run, so the conversations already finished are kept aside and not read again
 const getChatProgresses = async ({
   run,
   chatIds,

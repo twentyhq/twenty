@@ -15,10 +15,13 @@ type PersonWithInstagramProfile = {
   instagramProfile?: InstagramProfileLinks | null;
 };
 
-const findPeople = async (
-  client: CoreApiClient,
-  personIds: string[],
-): Promise<PersonWithInstagramProfile[]> => {
+const findPeople = async ({
+  client,
+  personIds,
+}: {
+  client: CoreApiClient;
+  personIds: string[];
+}): Promise<PersonWithInstagramProfile[]> => {
   const { people } = await client.query({
     people: {
       __args: { filter: { id: { in: personIds } }, first: personIds.length },
@@ -85,7 +88,7 @@ export const normalizePersonInstagramProfiles = async (
   let normalizedPersonCount = 0;
 
   // Events can arrive late, so the stored link is normalized rather than the event snapshot
-  for (const person of await findPeople(client, personIds)) {
+  for (const person of await findPeople({ client, personIds })) {
     const instagramProfile = normalizeInstagramProfileLinks(
       person.instagramProfile,
     );

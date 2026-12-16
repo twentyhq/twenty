@@ -16,25 +16,36 @@ import { getInstagramUnipileAccountLinkedAt } from 'src/logic-functions/utils/in
 import { removeInstagramUnipileAccount } from 'src/logic-functions/utils/remove-instagram-unipile-account.util';
 import { scheduleInstagramUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-instagram-unipile-account-removal.util';
 
+const isLinkedAgainSince = async ({
+  unipileAccountId,
+  disconnectedAt,
+}: {
+  unipileAccountId: string;
+  disconnectedAt: string;
+}): Promise<boolean> => {
+  const linkedAt = await getInstagramUnipileAccountLinkedAt(unipileAccountId);
+
+  return (
+    isNonEmptyString(linkedAt) &&
+    Date.parse(linkedAt) > Date.parse(disconnectedAt)
+  );
+};
+
 // A disconnected connection stays listed with the sync of its channels disabled, and a reconnect reuses its id
 const isUnipileAccountInUse = async ({
   unipileAccountId,
   connectedAccountId,
   disconnectedAt,
-}: Omit<
+}: Pick<
   InstagramRemoveUnipileAccountJobPayload,
-  'attempt'
+  'unipileAccountId' | 'connectedAccountId' | 'disconnectedAt'
 >): Promise<boolean> => {
-  if (isNonEmptyString(disconnectedAt)) {
-    const linkedAt = await getInstagramUnipileAccountLinkedAt(unipileAccountId);
-
-    // Connected again since, possibly before its onConnect enabled the sync
-    if (
-      isNonEmptyString(linkedAt) &&
-      Date.parse(linkedAt) > Date.parse(disconnectedAt)
-    ) {
-      return true;
-    }
+  // A reconnect's onConnect may not have enabled the sync yet
+  if (
+    isNonEmptyString(disconnectedAt) &&
+    (await isLinkedAgainSince({ unipileAccountId, disconnectedAt }))
+  ) {
+    return true;
   }
 
   const connectionIds = (

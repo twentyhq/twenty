@@ -15,10 +15,13 @@ type PersonWithLinkedinLink = {
   linkedinLink?: LinkedinProfileLinks | null;
 };
 
-const findPeople = async (
-  client: CoreApiClient,
-  personIds: string[],
-): Promise<PersonWithLinkedinLink[]> => {
+const findPeople = async ({
+  client,
+  personIds,
+}: {
+  client: CoreApiClient;
+  personIds: string[];
+}): Promise<PersonWithLinkedinLink[]> => {
   const { people } = await client.query({
     people: {
       __args: { filter: { id: { in: personIds } }, first: personIds.length },
@@ -85,7 +88,7 @@ export const normalizePersonLinkedinLinks = async (
   let normalizedPersonCount = 0;
 
   // Events can arrive late, so the stored link is normalized rather than the event snapshot
-  for (const person of await findPeople(client, personIds)) {
+  for (const person of await findPeople({ client, personIds })) {
     const linkedinLink = normalizeLinkedinProfileLinks(person.linkedinLink);
 
     if (!isDefined(linkedinLink)) {

@@ -18,10 +18,13 @@ const getNormalizedTelegramHandle = (
   return isDefined(handle) && handle !== telegramHandle ? handle : undefined;
 };
 
-const findPeople = async (
-  client: CoreApiClient,
-  personIds: string[],
-): Promise<TelegramPersonRecord[]> => {
+const findPeople = async ({
+  client,
+  personIds,
+}: {
+  client: CoreApiClient;
+  personIds: string[];
+}): Promise<TelegramPersonRecord[]> => {
   const { people } = await client.query({
     people: {
       __args: { filter: { id: { in: personIds } }, first: personIds.length },
@@ -66,7 +69,7 @@ export const normalizePersonTelegramHandles = async (
   let normalizedPersonCount = 0;
 
   // Events can arrive late, so the stored handle is normalized rather than the event snapshot
-  for (const person of await findPeople(client, personIds)) {
+  for (const person of await findPeople({ client, personIds })) {
     const telegramHandle = getNormalizedTelegramHandle(person.telegramHandle);
 
     if (!isDefined(telegramHandle)) {
