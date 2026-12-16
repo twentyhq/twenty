@@ -42,7 +42,7 @@ export class CalDavClientService {
     } catch (error) {
       if (
         !(error instanceof Error) ||
-        error.message !== 'cannot find homeUrl'
+        !error.message.toLowerCase().includes('cannot find homeurl')
       ) {
         throw error;
       }
