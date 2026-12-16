@@ -41,7 +41,6 @@ export const APPLICATION_TOOLS_WRITE_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
 
-// Same principals and flags as the approveApplicationPendingPermissions mutation
 export const APPROVE_APPLICATION_PERMISSIONS_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {

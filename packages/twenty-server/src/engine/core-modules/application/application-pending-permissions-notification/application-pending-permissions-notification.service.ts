@@ -1,7 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { PROPOSE_TOOL_CALL_TOOL_NAME } from 'twenty-shared/ai';
-import { buildPermissionSummaryEntries } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { FeatureFlagKey } from 'twenty-shared/types';
@@ -13,7 +12,7 @@ import { APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME } from 'src/engine/core-modul
 import { buildPendingPermissionsNoticeText } from 'src/engine/core-modules/application/application-pending-permissions-notification/utils/build-pending-permissions-notice-text.util';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
-import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
+import { findWorkspaceMemberIdsWithPermissionFlags } from 'src/engine/core-modules/application/utils/find-workspace-member-ids-with-permission-flags.util';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { resolveProposedToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/resolve-proposed-tool-call.util';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
@@ -66,19 +65,14 @@ export class ApplicationPendingPermissionsNotificationService {
     applicationId,
     version,
   }: NotifyApproversArgs): Promise<void> {
-    const {
-      featureFlagsMap,
-      flatApplicationMaps,
-      flatObjectMetadataMaps,
-      flatWorkspaceMemberMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'featureFlagsMap',
-      'flatApplicationMaps',
-      'flatObjectMetadataMaps',
-      'flatWorkspaceMemberMaps',
-    ]);
+    const { featureFlagsMap, flatApplicationMaps, flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'featureFlagsMap',
+        'flatApplicationMaps',
+        'flatWorkspaceMemberMaps',
+      ]);
 
-    if (featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED] !== true) {
+    if (!featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED]) {
       return;
     }
 
@@ -98,26 +92,25 @@ export class ApplicationPendingPermissionsNotificationService {
       return;
     }
 
-    const recipientWorkspaceMemberIds = await this.findRecipientIds({
-      workspaceId,
-      workspaceMembers: Object.values(flatWorkspaceMemberMaps.byId).filter(
-        isDefined,
-      ),
-      userWorkspaceIdByUserId: flatWorkspaceMemberMaps.userWorkspaceIdByUserId,
-    });
+    const recipientWorkspaceMemberIds =
+      await findWorkspaceMemberIdsWithPermissionFlags({
+        workspaceMembers: Object.values(flatWorkspaceMemberMaps.byId).filter(
+          isDefined,
+        ),
+        userWorkspaceIdByUserId:
+          flatWorkspaceMemberMaps.userWorkspaceIdByUserId,
+        permissionFlags: RECIPIENT_PERMISSION_FLAGS,
+        userWorkspaceHasPermissionFlag: ({ userWorkspaceId, permissionFlag }) =>
+          this.settingPermissionsService.userWorkspaceHasPermissionFlag({
+            workspaceId,
+            userWorkspaceId,
+            permissionFlag,
+          }),
+      });
 
     if (!isNonEmptyArray(recipientWorkspaceMemberIds)) {
       return;
     }
-
-    const objectLabelsByUniversalIdentifier = Object.fromEntries(
-      Object.values(flatObjectMetadataMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        .map(({ universalIdentifier, labelPlural }) => [
-          universalIdentifier,
-          labelPlural,
-        ]),
-    );
 
     await this.agentInboxService.sendMessage({
       workspaceId,
@@ -131,8 +124,6 @@ export class ApplicationPendingPermissionsNotificationService {
           version,
           applicationId: application.id,
           applicationName: application.name,
-          entries: buildPermissionSummaryEntries(pendingPermissions),
-          objectLabelsByUniversalIdentifier,
         }),
         toolCalls: [
           {
@@ -148,7 +139,7 @@ export class ApplicationPendingPermissionsNotificationService {
           },
         ],
       },
-      supersedesOwnPendingQuestion: true,
+      shouldSupersedeOwnPendingQuestion: true,
       resolveProposal: async (proposeToolCallInput) => {
         const toolContext = await this.buildApproverToolContext({
           workspaceId,
@@ -186,39 +177,5 @@ export class ApplicationPendingPermissionsNotificationService {
       });
 
     return { workspaceId, authContext };
-  }
-
-  private async findRecipientIds({
-    workspaceId,
-    workspaceMembers,
-    userWorkspaceIdByUserId,
-  }: {
-    workspaceId: string;
-    workspaceMembers: Pick<FlatWorkspaceMember, 'id' | 'userId'>[];
-    userWorkspaceIdByUserId: Partial<Record<string, string>>;
-  }): Promise<string[]> {
-    const recipientIds = await Promise.all(
-      workspaceMembers.map(async ({ id, userId }) => {
-        const userWorkspaceId = userWorkspaceIdByUserId[userId];
-
-        if (!isDefined(userWorkspaceId)) {
-          return null;
-        }
-
-        const flagChecks = await Promise.all(
-          RECIPIENT_PERMISSION_FLAGS.map((permissionFlag) =>
-            this.settingPermissionsService.userWorkspaceHasPermissionFlag({
-              workspaceId,
-              userWorkspaceId,
-              permissionFlag,
-            }),
-          ),
-        );
-
-        return flagChecks.every(Boolean) ? id : null;
-      }),
-    );
-
-    return recipientIds.filter(isDefined);
   }
 }

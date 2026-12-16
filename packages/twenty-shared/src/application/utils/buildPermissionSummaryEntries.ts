@@ -105,7 +105,6 @@ const buildPermissionFlagEntries = (
       permissionFlagUniversalIdentifier,
     }));
 
-// Order: all records, objects, data model, settings, then the other flags
 export const buildPermissionSummaryEntries = (
   role: PermissionSummaryRole,
   {
@@ -125,7 +124,7 @@ export const buildPermissionSummaryEntries = (
     : [];
 
   const settingEntries: PermissionSummaryEntry[] =
-    PERMISSION_SUMMARY_SETTINGS.filter((setting) => role[setting] === true).map(
+    PERMISSION_SUMMARY_SETTINGS.filter((setting) => role[setting]).map(
       (setting) => ({ type: 'setting', setting }),
     );
 

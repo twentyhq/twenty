@@ -69,13 +69,11 @@ describe('Application grant approval inbox notice', () => {
     jest.useFakeTimers();
   });
 
-  it('lists what the upgrade asks for and links to the app', async () => {
+  it('names the version and links to the app', async () => {
     await expectEventually(async () => {
       const [message] = await findApplicationInboxMessages(applicationId);
 
-      expect(message?.text).toContain('Version 2.0.0 asks for more access:');
-      expect(message?.text).toContain('- Read Companies');
-      expect(message?.text).toContain('- Use all tools');
+      expect(message?.text).toContain('Version 2.0.0 asks for more access.');
       expect(message?.text).toContain(`[[app:${applicationId}:`);
     });
   });
@@ -93,7 +91,7 @@ describe('Application grant approval inbox notice', () => {
     });
   });
 
-  it('offers approving what the upgrade asks for in the message', async () => {
+  it('offers approving exactly what the upgrade asks for in the message', async () => {
     await expectEventually(async () => {
       const [card] = await findApplicationInboxApprovalCards(applicationId);
 
@@ -109,7 +107,18 @@ describe('Application grant approval inbox notice', () => {
           application: {
             action: 'approvePermissions',
             version: '2.0.0',
-            role: { canAccessAllTools: true },
+            role: {
+              canAccessAllTools: true,
+              recordsPermissions: {
+                objects: [
+                  {
+                    objectUniversalIdentifier:
+                      STANDARD_OBJECTS.company.universalIdentifier,
+                    canReadAllRecords: true,
+                  },
+                ],
+              },
+            },
           },
         },
       });

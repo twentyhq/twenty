@@ -119,7 +119,7 @@ describe('Application grant approval inbox notices should not be sent', () => {
 
         expect(messages).toHaveLength(1);
         expect(messages[0].text).toContain(
-          'Version 3.0.0 asks for more access:',
+          'Version 3.0.0 asks for more access.',
         );
       });
     },
