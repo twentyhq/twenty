@@ -52,10 +52,11 @@ export const RecordTableWidgetRendererContent = ({
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
 
-  const dashboardFilter = useDashboardWidgetRecordGqlOperationFilter({
-    widgetId,
-    fieldMetadataItems: objectMetadataItem.fields,
-  });
+  const dashboardWidgetRecordGqlOperationFilter =
+    useDashboardWidgetRecordGqlOperationFilter({
+      widgetId,
+      fieldMetadataItems: objectMetadataItem.fields,
+    });
 
   const draftSnapshot = useAtomComponentFamilySelectorValue(
     recordTableWidgetViewDraftByWidgetIdComponentFamilySelector,
@@ -102,7 +103,7 @@ export const RecordTableWidgetRendererContent = ({
       viewId={viewId}
       widgetId={widgetId}
       recordLimit={recordLimit}
-      scopeFilter={dashboardFilter}
+      scopeFilter={dashboardWidgetRecordGqlOperationFilter}
       instanceIdSuffix={instanceIdSuffix}
       nestedRelationCreateThrough={nestedRelationCreateThrough}
       junctionCreateThrough={junctionCreateThrough}
