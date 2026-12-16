@@ -52,7 +52,7 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
   )?.label;
 
   const followsAdditionalRootFilters =
-    hasAdditionalRootFilters === true &&
+    hasAdditionalRootFilters &&
     !isDefined(recordFilterGroup.parentRecordFilterGroupId);
 
   return (

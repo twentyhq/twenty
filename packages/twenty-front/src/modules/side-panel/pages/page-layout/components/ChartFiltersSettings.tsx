@@ -22,7 +22,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useMemo } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
@@ -73,9 +73,10 @@ export const ChartFiltersSettings = ({
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
 
-  const { rules: chartDashboardFilterRules } = useChartDashboardFilterRules({
-    fieldMetadataItems: objectMetadataItem.fields,
-  });
+  const { widgetId: editingWidgetId, rules: chartDashboardFilterRules } =
+    useChartDashboardFilterRules({
+      fieldMetadataItems: objectMetadataItem.fields,
+    });
 
   const validFieldMetadataIds = useMemo(
     () =>
@@ -138,14 +139,15 @@ export const ChartFiltersSettings = ({
                   ? ChartDashboardRecordFilterColumn
                   : undefined
               }
-              AdditionalRootFilters={
-                isDashboardFiltersEnabled
-                  ? ChartDashboardFilterRules
-                  : undefined
-              }
-              hasAdditionalRootFilters={
+              additionalRootFilters={
                 isDashboardFiltersEnabled &&
-                isNonEmptyArray(chartDashboardFilterRules)
+                isDefined(editingWidgetId) &&
+                isNonEmptyArray(chartDashboardFilterRules) ? (
+                  <ChartDashboardFilterRules
+                    widgetId={editingWidgetId}
+                    rules={chartDashboardFilterRules}
+                  />
+                ) : undefined
               }
             />
             <ChartFiltersSettingsInitializeStateEffect

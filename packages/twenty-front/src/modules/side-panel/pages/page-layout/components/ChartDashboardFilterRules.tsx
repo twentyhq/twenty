@@ -1,20 +1,16 @@
-import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { ChartDashboardFilterRule } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterRule';
-import { useChartDashboardFilterRules } from '@/side-panel/pages/page-layout/hooks/useChartDashboardFilterRules';
-import { useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { type getChartDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardFilterRules';
 
-export const ChartDashboardFilterRules = () => {
-  const { objectMetadataItem } = useContext(AdvancedFilterContext);
-  const { widgetId, rules } = useChartDashboardFilterRules({
-    fieldMetadataItems: objectMetadataItem.fields,
-  });
+type ChartDashboardFilterRulesProps = {
+  widgetId: string;
+  rules: ReturnType<typeof getChartDashboardFilterRules>;
+};
 
-  if (!isDefined(widgetId)) {
-    return null;
-  }
-
-  return rules.map(({ filterId, fieldMetadataId }, index) => (
+export const ChartDashboardFilterRules = ({
+  widgetId,
+  rules,
+}: ChartDashboardFilterRulesProps) =>
+  rules.map(({ filterId, fieldMetadataId }, index) => (
     <ChartDashboardFilterRule
       key={filterId}
       widgetId={widgetId}
@@ -23,4 +19,3 @@ export const ChartDashboardFilterRules = () => {
       isFirstCondition={index === 0}
     />
   ));
-};
