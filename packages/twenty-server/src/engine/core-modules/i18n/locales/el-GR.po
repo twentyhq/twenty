@@ -3754,6 +3754,11 @@ msgstr "Επιλέξτε το πεδίο επιλογής από το οποίο
 msgid "Choose the whole field, not one of its parts."
 msgstr "Επιλέξτε ολόκληρο το πεδίο, όχι ένα από τα μέρη του."
 
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr ""
+
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "Choosing the role of an invitation needs the Roles permission."
@@ -20264,6 +20269,11 @@ msgstr "Πρέπει να είστε ταυτοποιημένος για να δ
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Πρέπει να είστε ταυτοποιημένος για να εκτελέσετε αυτήν την ενέργεια."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr ""
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts
