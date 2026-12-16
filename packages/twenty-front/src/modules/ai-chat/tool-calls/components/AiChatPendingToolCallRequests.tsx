@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { memo, type ReactElement } from 'react';
+import { type ReactElement } from 'react';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { CountPager } from 'twenty-ui/components/navigation';
 
@@ -25,34 +25,36 @@ type RequestCardProps = {
   isFrontComponentActive: boolean;
 };
 
-const RequestCard = memo(
-  ({ request, questionPager, isFrontComponentActive }: RequestCardProps) => {
-    if (request.status === 'pending') {
-      return (
-        <AiChatAskCard
-          pendingToolCall={request.pendingToolCall}
-          questionPager={questionPager}
-          isActive={isFrontComponentActive}
-        />
-      );
-    }
-
+const RequestCard = ({
+  request,
+  questionPager,
+  isFrontComponentActive,
+}: RequestCardProps) => {
+  if (request.status === 'pending') {
     return (
-      <ApprovalCard contentVariant="plain" actions={questionPager}>
-        <AiChatPausingToolStatusRenderer
-          toolPart={request.toolPart}
-          isStreaming={false}
-        />
-      </ApprovalCard>
+      <AiChatAskCard
+        pendingToolCall={request.pendingToolCall}
+        questionPager={questionPager}
+        isActive={isFrontComponentActive}
+      />
     );
-  },
-);
+  }
+
+  return (
+    <ApprovalCard contentVariant="plain" actions={questionPager}>
+      <AiChatPausingToolStatusRenderer
+        toolPart={request.toolPart}
+        isStreaming={false}
+      />
+    </ApprovalCard>
+  );
+};
 
 type QuestionGroupProps = {
   questions: AiChatToolCallRequest[];
 };
 
-const QuestionGroup = memo(({ questions }: QuestionGroupProps) => {
+const QuestionGroup = ({ questions }: QuestionGroupProps) => {
   const { t } = useLingui();
   const { currentIndex, selectRequest } = useAiChatRequestSelection(questions);
 
@@ -81,7 +83,7 @@ const QuestionGroup = memo(({ questions }: QuestionGroupProps) => {
       ))}
     </>
   );
-});
+};
 
 type AiChatPendingToolCallRequestsProps = {
   isReviewingRecordApprovals: boolean;
