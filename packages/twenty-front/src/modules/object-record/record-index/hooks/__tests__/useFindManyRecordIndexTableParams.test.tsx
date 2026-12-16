@@ -6,6 +6,7 @@ import { RecordGroupContext } from '@/object-record/record-group/states/context/
 import { recordGroupIdsComponentState } from '@/object-record/record-group/states/recordGroupIdsComponentState';
 import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/states/recordGroupDefinitionFamilyState';
 import { RecordGroupDefinitionType } from '@/object-record/record-group/types/RecordGroupDefinition';
+import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useFindManyRecordIndexTableParams } from '@/object-record/record-index/hooks/useFindManyRecordIndexTableParams';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
 import { recordIndexGroupLoadLimitComponentState } from '@/object-record/record-index/states/recordIndexGroupLoadLimitComponentState';
@@ -116,6 +117,44 @@ describe('useFindManyRecordIndexTableParams', () => {
     );
 
     expect(result.current).not.toHaveProperty('limit');
+  });
+
+  it('should AND the record index additional filter into the query', () => {
+    const additionalFilter = { name: { eq: 'Acme' } };
+    const RecordGroupWrapper = getWrapper({
+      recordGroupId: 'unknown-record-group-id',
+    });
+
+    const { result } = renderHook(
+      () => useFindManyRecordIndexTableParams('company', INSTANCE_ID),
+      {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <RecordGroupWrapper>
+            <RecordIndexContextProvider
+              value={{
+                indexIdentifierUrl: () => '',
+                onIndexRecordsLoaded: () => {},
+                objectNamePlural: companyObjectMetadataItem.namePlural,
+                objectNameSingular: companyObjectMetadataItem.nameSingular,
+                objectMetadataItem: companyObjectMetadataItem,
+                objectPermissionsByObjectMetadataId: {},
+                recordIndexId: INSTANCE_ID,
+                viewBarInstanceId: INSTANCE_ID,
+                recordFieldByFieldMetadataItemId: {},
+                labelIdentifierFieldMetadataItem: undefined,
+                fieldMetadataItemByFieldMetadataItemId: {},
+                fieldDefinitionByFieldMetadataItemId: {},
+                additionalFilter,
+              }}
+            >
+              {children}
+            </RecordIndexContextProvider>
+          </RecordGroupWrapper>
+        ),
+      },
+    );
+
+    expect(result.current.filter).toEqual(additionalFilter);
   });
 
   it('should not set a limit outside a record group', () => {

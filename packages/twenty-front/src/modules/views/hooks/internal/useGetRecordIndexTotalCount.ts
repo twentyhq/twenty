@@ -9,6 +9,7 @@ import { AggregateOperations } from '@/object-record/record-table/constants/Aggr
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useGetRecordGroupVisibilityFilters } from '@/views/hooks/useGetRecordGroupVisibilityFilters';
+import { useRecordIndexAdditionalFilter } from '@/object-record/record-index/hooks/useRecordIndexAdditionalFilter';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import {
   combineFilters,
@@ -61,6 +62,8 @@ export const useGetRecordIndexTotalCount = () => {
   const currentViewPresetFilterAsRecordGqlOperationFilter =
     useCurrentViewPresetFilterAsRecordGqlOperationFilter();
 
+  const additionalFilter = useRecordIndexAdditionalFilter();
+
   const { data, loading } = useAggregateRecords<{
     id: { COUNT: number };
   }>({
@@ -68,6 +71,7 @@ export const useGetRecordIndexTotalCount = () => {
     filter: combineFilters([
       { ...filter, ...anyFieldFilter },
       currentViewPresetFilterAsRecordGqlOperationFilter,
+      additionalFilter,
     ]),
     recordGqlFieldsAggregate: {
       id: [AggregateOperations.COUNT],

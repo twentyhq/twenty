@@ -10,6 +10,7 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useRecordIndexAdditionalFilter } from '@/object-record/record-index/hooks/useRecordIndexAdditionalFilter';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import { type Temporal } from 'temporal-polyfill';
 import {
@@ -56,6 +57,7 @@ export const useRecordCalendarQueryDateRangeFilter = (
   );
   const currentViewPresetFilterAsRecordGqlOperationFilter =
     useCurrentViewPresetFilterAsRecordGqlOperationFilter();
+  const additionalFilter = useRecordIndexAdditionalFilter();
   const calendarFieldMetadataItem = objectMetadataItem.fields.find(
     (field) => field.id === recordIndexCalendarFieldMetadataId,
   );
@@ -101,6 +103,7 @@ export const useRecordCalendarQueryDateRangeFilter = (
     dateRangeFilterBefore,
     viewFilter,
     anyFieldFilter,
+    additionalFilter,
   ]);
 
   return {
