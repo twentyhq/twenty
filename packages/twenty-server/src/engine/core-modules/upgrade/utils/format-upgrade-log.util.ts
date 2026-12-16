@@ -10,7 +10,7 @@ type FormatUpgradeLogParams = {
   logFields?: UpgradeLogFields;
 };
 
-const UPGRADE_LOG_PREFIX = '[upgrade]';
+export const UPGRADE_LOG_PREFIX = '[upgrade]';
 
 const NEEDS_QUOTING = /[\s"=]/;
 const CONTROL_CHARACTERS = /[\n\r\t]/;

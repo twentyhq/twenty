@@ -21,7 +21,7 @@ export default defineRole({
   label: 'My new role',
   description: 'A role that can be used in your workspace',
   canUpdateAllSettings: false,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canBeAssignedToAgents: false,
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
@@ -44,6 +44,14 @@ export default defineRole({
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKSPACE_APPS],
 });
 ```
+
+Setați `canAccessAllInboxChannels` la `true` pentru a solicita acces la fiecare canal de inbox.
+Cu `false` sau fără nicio valoare, rolul are acces doar la canalele care îl listează.
+Fiecare rol restrictiv trebuie, de asemenea, să permită canalul.
+
+`canAccessAllAgentChatChannels` este depreciat. Folosiți `canAccessAllInboxChannels` în roluri
+noi. Manifestele existente funcționează în continuare. Dacă ambele nume sunt prezente, valorile lor trebuie să
+coincidă. SDK-ul scrie cheia mai veche, astfel încât serverele anterioare să poată citi acordarea.
 
 `recordsPermissions` conține tot ce poate face un rol cu înregistrările:
 
@@ -368,7 +376,8 @@ O aplicație citește ce este încă în așteptare folosind propriul token, pri
 
 * `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: acordări pentru fiecare obiect.
 * `recordsPermissions.objects`: acordări pentru un obiect, asociate cu `objectUniversalIdentifier`, cu aceleași câmpuri `can…AllRecords`.
-* `canUpdateAllSettings`, `canAccessAllTools` și `canAccessAllAgentChatChannels`.
+* `canUpdateAllSettings`, `canAccessAllTools` și `canAccessAllInboxChannels`. Pentru evenimentele de aprobare
+  puse în coadă de servere anterioare, citiți `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` din `approvedPermissions`.
 * `permissionFlagUniversalIdentifiers`: indicatori de permisiune.
 
 Verifică-l înainte ca o funcționalitate să utilizeze ceea ce solicită o versiune nouă și menține funcționalitatea dezactivată până când este aprobată:
