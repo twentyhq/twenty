@@ -4,9 +4,11 @@ import {
   ALLO_APPLICATION_VARIABLE_KEYS,
   ALLO_CONTACT_CREATION_POLICY,
 } from 'src/constants/allo-application-variables.constant';
+import { ALLO_DIALER_ORIGIN } from 'src/constants/allo-dialer.constant';
 import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER,
+  LIVE_CALLS_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
   NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -28,7 +30,19 @@ export default defineApplication({
     'storage.withallo.com',
     'xnqvjxlmomfcdnkluulj.supabase.co',
   ],
+  requestedIframeMediaPermissions: [
+    { origin: ALLO_DIALER_ORIGIN, microphone: true, camera: false },
+  ],
   applicationVariables: {
+    [ALLO_APPLICATION_VARIABLE_KEYS.liveCallsEnabled]: {
+      universalIdentifier: LIVE_CALLS_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Live calls (beta)',
+      description:
+        'Place and receive Allo calls inside Twenty, from a dialer docked to the bottom right.',
+      type: FieldType.BOOLEAN,
+      isSecret: false,
+      value: false,
+    },
     [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
       universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Match callers by name',

@@ -114,7 +114,7 @@ export const FrontComponentRenderer = ({
       />
       {!isFrontComponentNotFound &&
         isDefined(frontComponentFieldsNeededToStartLoading) && (
-          <Fragment key={frontComponentInstanceId}>
+          <Fragment key={`${frontComponentInstanceId}-loading-effects`}>
             <FrontComponentRendererLoadingStatesResetEffect />
             <FrontComponentApplicationTokenPairEffect
               applicationId={

@@ -2,6 +2,7 @@ import '@remote-dom/core/polyfill';
 import '@remote-dom/react/polyfill';
 
 import {
+  HtmlIframeElement,
   HtmlInputElement,
   HtmlImgElement,
   HtmlTextareaElement,
@@ -14,6 +15,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { frontComponentHostCommunicationApi } from '@/remote/environment/states/frontComponentHostCommunicationApi';
 import { HTML_TAG_TO_CUSTOM_ELEMENT_TAG } from '@/constants/HtmlTagToCustomElementTag';
 import { installClipboardPolyfill } from '@/polyfills/clipboard/utils/installClipboardPolyfill';
+import { installIframeMessagingPolyfill } from '@/polyfills/iframe-messaging/utils/installIframeMessagingPolyfill';
 import { installImageLoadingPolyfill } from '@/polyfills/image/utils/installImageLoadingPolyfill';
 import { installImageObjectUrlPolyfill } from '@/polyfills/image/utils/installImageObjectUrlPolyfill';
 import { workerActiveElementStore } from '@/polyfills/dom/states/workerActiveElementStore';
@@ -211,6 +213,12 @@ installEventConstructorPolyfills({
 installStorageBridge({
   globalScope: toGlobalScopeRecord(globalThis),
   storageBridges: frontComponentStorageBridges,
+});
+
+installIframeMessagingPolyfill({
+  iframeElementPrototype: HtmlIframeElement.prototype,
+  messageTarget: window,
+  createEvent: (type) => new window.Event(type),
 });
 
 installClipboardPolyfill({

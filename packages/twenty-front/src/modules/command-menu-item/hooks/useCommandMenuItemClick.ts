@@ -17,8 +17,10 @@ import { useStore } from 'jotai';
 import { isValidElement, useContext } from 'react';
 import { ENGINE_COMPONENT_KEY_COMPONENT_MAP } from '@/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap';
 import { ExportRecordsCommand } from '@/command-menu-item/engine-command/record/components/ExportRecordsCommand';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useCommandMenuItemClick = ({
   item,
@@ -65,6 +67,13 @@ export const useCommandMenuItemClick = ({
 
   const shouldMountCommand = isHeadless || isEngineCommand;
 
+  // A docked front component stays mounted, so running it again hands it the
+  // new selection instead of being refused.
+  const isFrontComponentDockEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_FRONT_COMPONENT_DOCK_ENABLED,
+  );
+  const canRemountWithNewContext = isHeadless && isFrontComponentDockEnabled;
+
   const closeBehavior = shouldMountCommand
     ? ({
         closeSidePanelOnShowPageOptionsExecution: false,
@@ -74,11 +83,12 @@ export const useCommandMenuItemClick = ({
 
   const { closeCommandMenu } = useCloseCommandMenu(closeBehavior);
 
-  const disabled = shouldMountCommand ? isMounted : false;
+  const disabled =
+    shouldMountCommand && !canRemountWithNewContext ? isMounted : false;
 
   const handleClick = async () => {
     if (shouldMountCommand) {
-      if (isMounted) {
+      if (isMounted && !canRemountWithNewContext) {
         return;
       }
 
@@ -146,6 +156,6 @@ export const useCommandMenuItemClick = ({
     handleClick,
     disabled,
     progress: shouldMountCommand ? commandMenuItemProgress : undefined,
-    showDisabledLoader: shouldMountCommand ? isMounted : false,
+    showDisabledLoader: disabled,
   };
 };

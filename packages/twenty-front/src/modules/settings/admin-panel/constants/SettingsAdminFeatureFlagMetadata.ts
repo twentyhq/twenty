@@ -58,6 +58,10 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Front components in iframes`,
     description: msg`Render app front components in a sandboxed iframe instead of a worker. Camera and microphone capture is not available there yet.`,
   },
+  [FeatureFlagKey.IS_FRONT_COMPONENT_DOCK_ENABLED]: {
+    label: msg`Docked app components`,
+    description: msg`Show what a running app command renders in a panel docked to the bottom right, which stays open across pages.`,
+  },
   [FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED]: {
     label: msg`Command menu rule trees`,
     description: msg`Read the availability and pinning rules of command menu items from their tree form only. Enabled after the workspace upgrade copies the stored rules.`,
