@@ -45,13 +45,13 @@ If a validation command fails because of entity definitions, switch to `develop-
 
 ## Remotes
 
-A remote is a Twenty server that the app can sync or deploy to. Credentials are managed by the standalone CLI. Use `twenty auth login` and `twenty remote list`.
+A remote is a Twenty server that the app can sync or deploy to. Use `twenty remote list` to check existing remotes.
 
-Common commands:
+For [browser sign-in](../concepts/how-apps-work.md#browser-sign-in), run `twenty auth login` in an interactive terminal (TTY) and wait for login to succeed before syncing.
 
 ```bash
 # Add a remote interactively.
-twenty auth login
+twenty auth login --url <twenty-instance-url> --name dev
 
 # Connect to a local Twenty server.
 twenty auth login --url http://localhost:2020
@@ -78,7 +78,7 @@ twenty auth login --url <url> --proxy-header "CF-Access-Client-Id: <id>" --proxy
 
 In CI, set `TWENTY_PROXY_HEADERS` (one `Name: value` per line) or `TWENTY_PROXY_HEADER_COMMAND` instead. Proxy headers are only sent to the remote's API URL and cannot replace `Authorization`.
 
-When the user says "prod", "production", or "workspace de prod", identify the target remote before syncing or deploying. If it is missing, add it with `--as production` or the user-provided name.
+When the user says "prod", "production", or "workspace de prod", identify the target remote before syncing or deploying. If it is missing, add it with `--name production` or the user-provided name.
 
 ## Development Sync
 
