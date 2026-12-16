@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="164" viewBox="0 0 560 164" fill="none">
+  <title>Content width on three standalone pages</title>
+  <defs>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="8" height="8">
+      <circle cx="4" cy="4" r="0.9" fill="#9D95FA"/>
+    </pattern>
+  </defs>
+  <g>
+    <rect x="0.75" y="0.75" width="174.5" height="162.5" rx="9" fill="#FFFFFF"/>
+    <rect x="9" y="8" width="7" height="7" rx="2" fill="#B6B7C2"/>
+    <path d="M23 11.5h32" stroke="#686975" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="155" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <circle cx="160" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <circle cx="165" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <path d="M1 23H175" stroke="#E7E7ED"/>
+    <rect x="44" y="34" width="88" height="80" rx="4" fill="#EFEEFF" stroke="#9D95FA"/>
+    <path d="M53 45h24M53 76h32" stroke="#4A38F5" stroke-width="4" stroke-linecap="round"/>
+    <rect x="51" y="52" width="74" height="14" rx="3" fill="#FFFFFF" stroke="#9D95FA"/>
+    <rect x="51" y="83" width="74" height="14" rx="3" fill="#FFFFFF" stroke="#9D95FA"/>
+    <path d="M57 59h28M57 90h20" stroke="#B6B7C2" stroke-width="3" stroke-linecap="round"/>
+    <rect x="0.75" y="0.75" width="174.5" height="162.5" rx="9" stroke="#CDCED8" stroke-width="1.5"/>
+    <path d="M1 125H175" stroke="#E7E7ED"/>
+    <text x="88" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="600" fill="#393949">NARROW</text>
+  </g>
+  <g transform="translate(192 0)">
+    <rect x="0.75" y="0.75" width="174.5" height="162.5" rx="9" fill="#FFFFFF"/>
+    <rect x="9" y="8" width="7" height="7" rx="2" fill="#B6B7C2"/>
+    <path d="M23 11.5h32" stroke="#686975" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="155" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <circle cx="160" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <circle cx="165" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <path d="M1 23H175" stroke="#E7E7ED"/>
+    <rect x="12" y="34" width="152" height="80" rx="4" fill="#EFEEFF" stroke="#9D95FA"/>
+    <path d="M82 34V114" stroke="#9D95FA"/>
+    <path d="M22 45h22M22 76h31" stroke="#4A38F5" stroke-width="4" stroke-linecap="round"/>
+    <rect x="19" y="52" width="56" height="14" rx="3" fill="#FFFFFF" stroke="#9D95FA"/>
+    <rect x="19" y="83" width="56" height="14" rx="3" fill="#FFFFFF" stroke="#9D95FA"/>
+    <path d="M25 59h19M25 90h26" stroke="#B6B7C2" stroke-width="3" stroke-linecap="round"/>
+    <rect x="91" y="42" width="64" height="64" rx="3" fill="#FFFFFF" stroke="#9D95FA"/>
+    <path d="M98 51h24" stroke="#4A38F5" stroke-width="3" stroke-linecap="round"/>
+    <path d="M98 61h48M98 67h43M98 73h47M98 79h37M98 91h47M98 97h31" stroke="#D7D8E0" stroke-width="3" stroke-linecap="round"/>
+    <rect x="0.75" y="0.75" width="174.5" height="162.5" rx="9" stroke="#CDCED8" stroke-width="1.5"/>
+    <path d="M1 125H175" stroke="#E7E7ED"/>
+    <text x="88" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="600" fill="#393949">WIDE</text>
+  </g>
+  <g transform="translate(384 0)">
+    <rect x="0.75" y="0.75" width="174.5" height="162.5" rx="9" fill="#FFFFFF"/>
+    <rect x="9" y="8" width="7" height="7" rx="2" fill="#B6B7C2"/>
+    <path d="M23 11.5h32" stroke="#686975" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="155" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <circle cx="160" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <circle cx="165" cy="11.5" r="1.4" fill="#B6B7C2"/>
+    <path d="M1 23H175" stroke="#E7E7ED"/>
+    <path d="M1 23H175V125H1Z" fill="#EFEEFF"/>
+    <rect x="1" y="24" width="174" height="99" fill="url(#dots)"/>
+    <path d="M42 64H72V88H118M88 88V51H120" stroke="#4A38F5" stroke-width="2"/>
+    <rect x="16" y="54" width="38" height="20" rx="4" fill="#FFFFFF" stroke="#4A38F5" stroke-width="1.5"/>
+    <rect x="112" y="41" width="46" height="20" rx="4" fill="#FFFFFF" stroke="#4A38F5" stroke-width="1.5"/>
+    <rect x="96" y="78" width="48" height="20" rx="4" fill="#FFFFFF" stroke="#4A38F5" stroke-width="1.5"/>
+    <path d="M24 64h21M120 51h24M105 88h26" stroke="#9D95FA" stroke-width="4" stroke-linecap="round"/>
+    <rect x="0.75" y="0.75" width="174.5" height="162.5" rx="9" stroke="#CDCED8" stroke-width="1.5"/>
+    <path d="M1 125H175" stroke="#E7E7ED"/>
+    <text x="88" y="151" text-anchor="middle" font-family="system-ui, sans-serif" font-size="19" font-weight="600" fill="#393949">FULL</text>
+  </g>
+</svg>
