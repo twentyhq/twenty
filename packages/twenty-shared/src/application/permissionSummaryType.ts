@@ -1,5 +1,7 @@
-import { type RoleManifest } from '@/application/roleManifestType';
-import { type RoleRecordsPermissionsManifest } from '@/application/roleManifestType';
+import {
+  type RoleManifest,
+  type RoleRecordsPermissionsManifest,
+} from '@/application/roleManifestType';
 
 export type PermissionSummaryRole = Partial<
   Pick<
