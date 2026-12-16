@@ -595,7 +595,7 @@ describe('channel visibility through row level rules (integration)', () => {
     }
   });
 
-  it('lets an application that reads every message read each channel in full, whatever its visibility', async () => {
+  it('lets an application read each channel it does not own as a member who does not own it', async () => {
     const { applicationAccessToken } =
       await generateAppleAdminApplicationTokenPair({
         applicationId: await findWorkspaceCustomApplicationId(),
@@ -638,7 +638,14 @@ describe('channel visibility through row level rules (integration)', () => {
 
     const metadataMessages = await findJonyMessagesAsApplication();
 
-    expect(metadataMessages).toEqual(sharedMessages);
+    expect(metadataMessages.length).toBeGreaterThan(0);
+    expect(
+      metadataMessages.every(
+        ({ subject, text }: { subject: string; text: string }) =>
+          subject === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED &&
+          text === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+      ),
+    ).toBe(true);
   });
 
   it('cannot read the title of an event of a metadata calendar of another member', async () => {
