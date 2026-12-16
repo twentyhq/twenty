@@ -1,3 +1,4 @@
+import { createClient } from 'graphql-sse';
 import { OPEN_DIRECT_MESSAGE } from 'test/integration/ai/utils/open-direct-message-mutation.constant';
 import { CREATE_THREAD } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { ADD_PARTICIPANTS } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
@@ -66,6 +67,32 @@ describe('Chats reached through access rules (integration)', () => {
       );
     }
   });
+
+  it.each(['onInboxEvent', 'onAgentChatEvent'])(
+    'rejects %s for a member without access to the conversation',
+    async (subscription) => {
+      const threadId = await createThread();
+      const client = createClient({
+        url: `http://localhost:${APP_PORT}/metadata`,
+        headers: { Authorization: `Bearer ${APPLE_JONY_MEMBER_ACCESS_TOKEN}` },
+        retryAttempts: 0,
+      });
+
+      try {
+        const events = client.iterate({
+          query: `subscription WatchConversation($threadId: UUID!) {
+            ${subscription}(threadId: $threadId) { event }
+          }`,
+          variables: { threadId },
+        });
+        const result = await events.next();
+
+        expect(result.value?.errors?.[0]?.extensions?.code).toBe('NOT_FOUND');
+      } finally {
+        client.dispose();
+      }
+    },
+  );
 
   it('should open a chat to a member once they take part in it, without any share', async () => {
     const threadId = await createThread();

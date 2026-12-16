@@ -95,25 +95,22 @@ describe('Shared conversation subscriptions', () => {
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
 
-  it.each(['onInboxEvent', 'onAgentChatEvent'] as const)(
-    'refuses unauthorized %s before opening a transport',
-    async (operation) => {
-      const { resolver, conversationAccessService, subscriptionService } =
-        buildResolver();
-      conversationAccessService.resolveReadableChannelOrThrow.mockRejectedValue(
-        denied(),
-      );
-      await expect(
-        resolver[operation](
-          { threadId: THREAD_ID },
-          WORKSPACE,
-          undefined,
-          VIEWER_ID,
-        ),
-      ).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
-      expect(subscriptionService.subscribeToInbox).not.toHaveBeenCalled();
-    },
-  );
+  it('refuses unauthorized subscriptions before opening a transport', async () => {
+    const { resolver, conversationAccessService, subscriptionService } =
+      buildResolver();
+    conversationAccessService.resolveReadableChannelOrThrow.mockRejectedValue(
+      denied(),
+    );
+    await expect(
+      resolver.onAgentChatEvent(
+        { threadId: THREAD_ID },
+        WORKSPACE,
+        undefined,
+        VIEWER_ID,
+      ),
+    ).rejects.toMatchObject({ extensions: { code: 'NOT_FOUND' } });
+    expect(subscriptionService.subscribeToInbox).not.toHaveBeenCalled();
+  });
 
   it('delivers events to authorized viewers and closes cleanly on disconnect', async () => {
     const context = buildResolver();
@@ -146,7 +143,7 @@ describe('Shared conversation subscriptions', () => {
       agentUniversalIdentifier: 'agent-universal-identifier',
       threadKey: 'deal-42',
     };
-    const subscription = await context.resolver.onInboxEvent(
+    const subscription = await context.resolver.onAgentChatEvent(
       conversation,
       WORKSPACE,
       APPLICATION,
