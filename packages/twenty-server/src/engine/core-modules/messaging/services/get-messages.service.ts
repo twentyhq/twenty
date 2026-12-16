@@ -86,6 +86,16 @@ export class GetMessagesService {
     workspaceId: string;
     searchInput?: string;
   }): Promise<TimelineThreadSearchResultDTO> {
+    const isRecordReadable =
+      await this.relatedPersonIdsService.isRecordReadable({
+        objectNameSingular,
+        recordId,
+      });
+
+    if (!isRecordReadable) {
+      return { recordTimelineThreads: [], otherTimelineThreads: [] };
+    }
+
     if (!isNonEmptyString(searchInput?.trim())) {
       const { timelineThreads } = await this.getMessagesFromObjectRecord({
         objectNameSingular,
@@ -200,6 +210,20 @@ export class GetMessagesService {
     pageSize?: number;
     channel?: TimelineThreadChannelFilterInput;
   }): Promise<TimelineThreadsWithTotalDTO> {
+    const isRecordReadable =
+      await this.relatedPersonIdsService.isRecordReadable({
+        objectNameSingular,
+        recordId,
+      });
+
+    if (!isRecordReadable) {
+      return {
+        totalNumberOfThreads: 0,
+        timelineThreads: [],
+        relatedPersonIds: [],
+      };
+    }
+
     const personIds = await this.relatedPersonIdsService.getRelatedPersonIds({
       workspaceId,
       objectNameSingular,
@@ -239,6 +263,16 @@ export class GetMessagesService {
     recordId: string;
     workspaceId: string;
   }): Promise<TimelineThreadChannelDTO[]> {
+    const isRecordReadable =
+      await this.relatedPersonIdsService.isRecordReadable({
+        objectNameSingular,
+        recordId,
+      });
+
+    if (!isRecordReadable) {
+      return [];
+    }
+
     const [personIds, targetFilter] = await Promise.all([
       this.relatedPersonIdsService.getRelatedPersonIds({
         workspaceId,

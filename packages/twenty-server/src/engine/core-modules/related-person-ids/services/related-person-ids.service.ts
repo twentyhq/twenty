@@ -8,8 +8,9 @@ import {
   findRelationPathsToPerson,
   type RelationPathToPerson,
 } from 'src/engine/core-modules/related-person-ids/utils/find-relation-paths-to-person.util';
+import { getWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
+import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const PERSON_OBJECT_NAME_SINGULAR = 'person';
@@ -65,7 +66,49 @@ export class RelatedPersonIdsService {
       }
 
       return [...personIds];
-    }, buildSystemAuthContext(workspaceId));
+    }, getWorkspaceAuthContext());
+  }
+
+  async isRecordReadable({
+    objectNameSingular,
+    recordId,
+  }: {
+    objectNameSingular: string;
+    recordId: string;
+  }): Promise<boolean> {
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const repository =
+        this.workspaceOrmManager.getRepository<RelationWalkRecord>(
+          objectNameSingular,
+        );
+
+      if (!(await repository.canReadSomeRecords())) {
+        return false;
+      }
+
+      const record = await repository.findOne({
+        where: { id: recordId } as FindOptionsWhere<RelationWalkRecord>,
+        select: { id: true },
+      });
+
+      return isDefined(record);
+    }, getWorkspaceAuthContext());
+  }
+
+  private async canReadJoinColumn({
+    repository,
+    joinColumnName,
+  }: {
+    repository: WorkspaceRepository<RelationWalkRecord>;
+    joinColumnName: string;
+  }): Promise<boolean> {
+    if (!(await repository.canReadSomeRecords())) {
+      return false;
+    }
+
+    const readableColumns = await repository.findReadableColumnsSelect();
+
+    return readableColumns[joinColumnName] === true;
   }
 
   private async walkRelationPath({
@@ -83,9 +126,18 @@ export class RelatedPersonIdsService {
       }
 
       const repository =
-        this.workspaceOrmManager.getRepositoryWithoutPermissionChecks<RelationWalkRecord>(
+        this.workspaceOrmManager.getRepository<RelationWalkRecord>(
           hop.queryObjectNameSingular,
         );
+
+      if (
+        !(await this.canReadJoinColumn({
+          repository,
+          joinColumnName: hop.joinColumnName,
+        }))
+      ) {
+        return [];
+      }
 
       if (hop.direction === RelationType.MANY_TO_ONE) {
         const records = await repository.find({

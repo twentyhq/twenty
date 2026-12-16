@@ -132,6 +132,20 @@ export class TimelineCalendarEventService {
     page: number;
     pageSize: number;
   }): Promise<TimelineCalendarEventsWithTotalDTO> {
+    const isRecordReadable =
+      await this.relatedPersonIdsService.isRecordReadable({
+        objectNameSingular,
+        recordId,
+      });
+
+    if (!isRecordReadable) {
+      return {
+        totalNumberOfCalendarEvents: 0,
+        timelineCalendarEvents: [],
+        relatedPersonIds: [],
+      };
+    }
+
     const personIds = await this.relatedPersonIdsService.getRelatedPersonIds({
       workspaceId,
       objectNameSingular,
@@ -174,6 +188,19 @@ export class TimelineCalendarEventService {
     workspaceId: string;
     searchInput?: string;
   }): Promise<TimelineCalendarEventSearchResultDTO> {
+    const isRecordReadable =
+      await this.relatedPersonIdsService.isRecordReadable({
+        objectNameSingular,
+        recordId,
+      });
+
+    if (!isRecordReadable) {
+      return {
+        recordTimelineCalendarEvents: [],
+        otherTimelineCalendarEvents: [],
+      };
+    }
+
     if (!isNonEmptyString(searchInput?.trim())) {
       const { timelineCalendarEvents } =
         await this.getCalendarEventsFromObjectRecord({

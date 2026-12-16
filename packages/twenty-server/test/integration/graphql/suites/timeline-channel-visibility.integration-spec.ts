@@ -5,6 +5,7 @@ import { GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY } from 'test/integra
 import { GET_TIMELINE_THREADS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-threads-with-visibility-query.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY } from 'test/integration/graphql/utils/search-record-timeline-thread-ids-query.util';
+import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
 import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
 import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
@@ -435,6 +436,76 @@ describe('timeline channel visibility through record-level permissions (integrat
         numberOfMessagesInThread: 1,
         visibility: MessageChannelVisibility.SUBJECT,
       });
+    } finally {
+      await updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          roleId: memberRoleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+      await deleteOneRole({
+        expectToFail: false,
+        input: { idToDelete: roleId },
+      });
+    }
+  });
+
+  it('returns an empty timeline for a record the viewer cannot read', async () => {
+    await setJonyChannelsVisibility({
+      messageChannelVisibility: MessageChannelVisibility.SHARE_EVERYTHING,
+      calendarChannelVisibility: CalendarChannelVisibility.SHARE_EVERYTHING,
+    });
+
+    const memberRoleId = (await findOneRoleByLabel({ label: 'Member' })).id;
+    const { data } = await createOneRole({
+      expectToFail: false,
+      input: {
+        label: 'Timeline hidden company',
+        description: 'Timeline hidden company',
+        canReadAllObjectRecords: true,
+      },
+    });
+    const roleId: string = data.createOneRole.id;
+
+    try {
+      await upsertObjectPermissions({
+        expectToFail: false,
+        input: {
+          roleId,
+          objectPermissions: [
+            {
+              objectMetadataId: await findObjectMetadataIdByName('company'),
+              canReadObjectRecords: false,
+            },
+          ],
+        },
+      });
+      await updateWorkspaceMemberRole({
+        expectToFail: false,
+        input: {
+          roleId,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+      });
+
+      const [threads, events, search] = await Promise.all([
+        queryThreads(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+        queryCalendarEvents(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+        queryCompanyTimeline({
+          query: SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY,
+          resultField: 'searchTimelineThreads',
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+          variables: { searchInput: JONY_SUBJECT },
+        }),
+      ]);
+
+      expect(threads).toEqual({ totalNumberOfThreads: 0, timelineThreads: [] });
+      expect(events).toEqual({
+        totalNumberOfCalendarEvents: 0,
+        timelineCalendarEvents: [],
+      });
+      expect(search.recordTimelineThreads).toEqual([]);
     } finally {
       await updateWorkspaceMemberRole({
         expectToFail: false,
