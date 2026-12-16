@@ -12,6 +12,8 @@ import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/ut
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
 import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
+import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
+import { getConditionalAvailabilityDevice } from '@/conditional-availability/conditional-availability-user-context/utils/getConditionalAvailabilityDevice';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
@@ -23,6 +25,7 @@ import {
   ContextStorePageType,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
+import { useIsMobile } from 'twenty-ui/utilities';
 import {
   CommandMenuItemAvailabilityType,
   EngineComponentKey,
@@ -41,6 +44,8 @@ export const StandalonePageCommandMenu = () => {
   );
   const { targetObjectReadPermissions, targetObjectWritePermissions } =
     useAtomStateValue(commandMenuTargetObjectPermissionsSelector);
+  const currentUserContext = useConditionalAvailabilityCurrentUserContext();
+  const isMobile = useIsMobile();
 
   const commandMenuContextApi = useMemo<CommandMenuContextApi>(() => {
     const featureFlags = getWorkspaceFeatureFlagsMap(
@@ -58,6 +63,13 @@ export const StandalonePageCommandMenu = () => {
       numberOfSelectedRecords: 0,
       objectPermissions: EMPTY_COMMAND_MENU_CONTEXT_API.objectPermissions,
       selectedRecords: [],
+      currentRecord: null,
+      currentRole: currentUserContext.currentRole,
+      currentWorkspaceMember: currentUserContext.currentWorkspaceMember,
+      device: getConditionalAvailabilityDevice({
+        isMobile,
+        isInSidePanel: false,
+      }),
       featureFlags,
       permissionFlags: permissionFlagMap,
       targetObjectReadPermissions,
@@ -72,6 +84,8 @@ export const StandalonePageCommandMenu = () => {
     };
   }, [
     currentWorkspace?.featureFlags,
+    currentUserContext,
+    isMobile,
     permissionFlagMap,
     currentUser?.canImpersonate,
     currentUser?.canAccessFullAdminPanel,
