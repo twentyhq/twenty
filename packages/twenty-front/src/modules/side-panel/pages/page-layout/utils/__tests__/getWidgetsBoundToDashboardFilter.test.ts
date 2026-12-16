@@ -100,4 +100,31 @@ describe('getWidgetsBoundToDashboardFilter', () => {
       },
     ]);
   });
+
+  it('lists a new record table whose draft configuration has no typename', () => {
+    expect(
+      getWidgetsBoundToDashboardFilter({
+        filter,
+        tabs: [
+          makeTab('overview', [
+            makeBoundWidget({
+              id: 'deals-table',
+              configuration: {
+                configurationType: WidgetConfigurationType.RECORD_TABLE,
+                viewId: 'deals-view',
+              },
+            }),
+          ]),
+        ],
+      }),
+    ).toEqual([
+      {
+        id: 'deals-table',
+        title: 'deals-table',
+        tabId: 'overview',
+        Icon: IconTable,
+        sidePanelPage: SidePanelPages.DashboardRecordTableSettings,
+      },
+    ]);
+  });
 });

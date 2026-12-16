@@ -4,11 +4,13 @@ import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants
 import { type PageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/types/PageLayoutSidePanelPage';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { getPageLayoutIcon } from '@/side-panel/pages/page-layout/utils/getPageLayoutIcon';
-import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { isWidgetConfigurationOfTypeGraph } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfTypeGraph';
 import { SidePanelPages } from 'twenty-shared/types';
 import { type IconComponent } from 'twenty-ui/icon';
-import { type PageLayoutFilter } from '~/generated-metadata/graphql';
+import {
+  type PageLayoutFilter,
+  WidgetConfigurationType,
+} from '~/generated-metadata/graphql';
 
 export type DashboardFilterBoundWidget = Pick<
   PageLayoutWidget,
@@ -64,10 +66,8 @@ export const getWidgetsBoundToDashboardFilter = ({
           }
 
           if (
-            isWidgetConfigurationOfType(
-              configuration,
-              'RecordTableConfiguration',
-            )
+            configuration?.configurationType ===
+            WidgetConfigurationType.RECORD_TABLE
           ) {
             return [
               {
