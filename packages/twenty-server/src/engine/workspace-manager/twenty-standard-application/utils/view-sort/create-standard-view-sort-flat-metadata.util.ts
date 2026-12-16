@@ -4,7 +4,7 @@ import {
 } from 'twenty-shared/metadata';
 import { type ViewSortDirection } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import {
   ApplicationException,
@@ -62,7 +62,7 @@ export const createStandardViewSortFlatMetadata = <
   }
 
   return {
-    id: v4(),
+    id: v7(),
     universalIdentifier: viewSortDefinition.universalIdentifier,
     applicationId: twentyStandardApplicationId,
     applicationUniversalIdentifier:

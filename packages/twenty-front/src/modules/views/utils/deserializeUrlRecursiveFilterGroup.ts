@@ -5,7 +5,7 @@ import { type UrlFilterDeserializationResult } from '@/views/types/UrlFilterDese
 import { type UrlRecursiveFilterGroup } from '@/views/types/UrlRecursiveFilterGroup';
 import { convertUrlSingleFilterToRecordFilter } from '@/views/utils/convertUrlSingleFilterToRecordFilter';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const deserializeUrlRecursiveFilterGroup = ({
   urlRecursiveFilterGroup,
@@ -18,7 +18,7 @@ export const deserializeUrlRecursiveFilterGroup = ({
   parentGroupId?: string;
   positionInParent: number;
 }): UrlFilterDeserializationResult => {
-  const groupId = uuidv4();
+  const groupId = v7();
   const recordFilters: RecordFilter[] = [];
   const recordFilterGroups: RecordFilterGroup[] = [];
   const groupFilters: RecordFilter[] = [];

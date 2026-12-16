@@ -2,7 +2,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { NEW_VIEW_DEFAULT_SORTS_BY_OBJECT_NAME_SINGULAR } from '@/views/constants/NewViewDefaultSortsByObjectNameSingular';
 import { type ViewSort } from '@/views/types/ViewSort';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const getNewViewDefaultViewSorts = ({
   nameSingular,
@@ -21,6 +21,6 @@ export const getNewViewDefaultViewSorts = ({
       return [];
     }
 
-    return [{ id: v4(), fieldMetadataId: fieldMetadataItem.id, direction }];
+    return [{ id: v7(), fieldMetadataId: fieldMetadataItem.id, direction }];
   });
 };

@@ -4,7 +4,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type RecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/types/RecordTableWidgetViewSnapshot';
 import { getDefaultRecordTableWidgetViewFields } from 'twenty-shared/utils';
 import { t } from '@lingui/core/macro';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewType } from '~/generated-metadata/graphql';
 
 const DEFAULT_VIEW_FIELD_SIZE = 180;
@@ -12,7 +12,7 @@ const DEFAULT_VIEW_FIELD_SIZE = 180;
 export const buildRecordTableWidgetViewSnapshot = (
   objectMetadataItem: EnrichedObjectMetadataItem,
 ): RecordTableWidgetViewSnapshot => {
-  const newViewId = v4();
+  const newViewId = v7();
 
   const flatView: FlatView = {
     id: newViewId,
@@ -35,7 +35,7 @@ export const buildRecordTableWidgetViewSnapshot = (
     },
   ).map((viewField) => ({
     ...viewField,
-    id: v4(),
+    id: v7(),
     viewId: newViewId,
     size: DEFAULT_VIEW_FIELD_SIZE,
     isActive: true,
