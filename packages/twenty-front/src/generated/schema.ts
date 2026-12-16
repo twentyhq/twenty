@@ -1080,32 +1080,6 @@ export type UpdateWorkflowRunStepInput = {
   workflowRunId: Scalars['UUID']['input'];
 };
 
-export enum WorkflowActionType {
-  AI_AGENT = 'AI_AGENT',
-  CLASSIFY = 'CLASSIFY',
-  CODE = 'CODE',
-  CREATE_CALENDAR_EVENT = 'CREATE_CALENDAR_EVENT',
-  CREATE_RECORD = 'CREATE_RECORD',
-  DELAY = 'DELAY',
-  DELETE_RECORD = 'DELETE_RECORD',
-  DRAFT_EMAIL = 'DRAFT_EMAIL',
-  EMPTY = 'EMPTY',
-  FILTER = 'FILTER',
-  FIND_RECORDS = 'FIND_RECORDS',
-  FORM = 'FORM',
-  HTTP_REQUEST = 'HTTP_REQUEST',
-  IF_ELSE = 'IF_ELSE',
-  ITERATOR = 'ITERATOR',
-  LOGIC_FUNCTION = 'LOGIC_FUNCTION',
-  MCP_TOOL = 'MCP_TOOL',
-  PICK_RECORD = 'PICK_RECORD',
-  SEND_CHAT_MESSAGE = 'SEND_CHAT_MESSAGE',
-  SEND_EMAIL = 'SEND_EMAIL',
-  UPDATE_RECORD = 'UPDATE_RECORD',
-  UPSERT_RECORD = 'UPSERT_RECORD',
-  WAIT_FOR_EVENT = 'WAIT_FOR_EVENT'
-}
-
 export type WorkflowRun = {
   __typename?: 'WorkflowRun';
   id: Scalars['UUID']['output'];
