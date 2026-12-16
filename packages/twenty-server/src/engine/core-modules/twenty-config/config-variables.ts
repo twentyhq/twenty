@@ -969,7 +969,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG,
     description:
-      'URL of the egress proxy that Lambda logic functions go through when IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED is on for their workspace (e.g. http://egress-proxy:3128)',
+      'URL of the egress proxy that Lambda logic functions of apps declaring allowed outbound hosts go through (e.g. http://egress-proxy:3128)',
     type: ConfigVariableType.STRING,
   })
   @IsUrl(
