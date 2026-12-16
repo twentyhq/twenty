@@ -23,7 +23,7 @@ const getViewInputSchema = z.strictObject({
   category: ToolCategory.VIEW,
   accessPolicy: VIEW_READ_ACCESS_POLICY,
   description:
-    'Get a view with its settings, columns (extra related-record columns included), filters, filter groups, sorts and kanban groups, all by field name, in the exact shape save_view takes. To edit a view, change the result and send it back to save_view.',
+    'Get a view with its settings, columns (extra related-record columns included), filters, filter groups, sorts and kanban groups, all by field name, in the exact shape save_view takes. To edit the view, send save_view its id with only the settings and lists you change.',
 })
 export class GetViewTool extends BaseTool<typeof getViewInputSchema> {
   readonly inputSchema = getViewInputSchema;

@@ -2,19 +2,23 @@ import { Injectable } from '@nestjs/common';
 
 import {
   FieldMetadataType,
+  RelationType,
   ViewCalendarLayout,
   ViewType,
 } from 'twenty-shared/types';
 import {
   isDefined,
   isFieldMetadataDateKind,
+  isFormulaFieldMetadata,
   isValidUuid,
+  isWidgetViewType,
 } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
 import { type ViewFieldRelationScopeInput } from 'src/engine/metadata-modules/view-field/dtos/inputs/view-field-relation-scope.input';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
@@ -134,10 +138,12 @@ export class ViewToolIdentifierService {
     workspaceId,
     objectMetadataId,
     fieldName,
+    viewType,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     fieldName: string;
+    viewType: ViewType;
   }): Promise<string> {
     const fieldMetadata = await this.findFlatFieldMetadataByNameOrThrow({
       workspaceId,
@@ -145,9 +151,20 @@ export class ViewToolIdentifierService {
       fieldName,
     });
 
-    if (fieldMetadata.type !== FieldMetadataType.SELECT) {
+    // Matches the app: widgets have no add-group flow, so only server-generated SELECT groups
+    const isWidgetView = isWidgetViewType(viewType);
+    const isGroupable =
+      fieldMetadata.type === FieldMetadataType.SELECT ||
+      (!isWidgetView &&
+        isFlatFieldMetadataOfType(fieldMetadata, FieldMetadataType.RELATION) &&
+        fieldMetadata.settings.relationType === RelationType.MANY_TO_ONE &&
+        !isFormulaFieldMetadata(fieldMetadata));
+
+    if (!isGroupable) {
       throw new ViewException(
-        `Field "${fieldName}" has type "${fieldMetadata.type}" and cannot be used as a group-by field. Only SELECT fields are supported for grouping (board columns and table groups).`,
+        isWidgetView
+          ? `Field "${fieldName}" (${fieldMetadata.type}) cannot group a widget view: only SELECT fields can.`
+          : `Field "${fieldName}" (${fieldMetadata.type}) cannot group a view: use a SELECT field or a many-to-one relation (e.g. "company").`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -412,7 +429,7 @@ export class ViewToolIdentifierService {
       isChangingTypeOrGrouping
     ) {
       throw new ViewException(
-        'KANBAN views require mainGroupByFieldName. Provide a SELECT field name (e.g. "stage").',
+        'KANBAN views require mainGroupByFieldName: a SELECT field (e.g. "stage") or a many-to-one relation (e.g. "company").',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -446,6 +463,7 @@ export class ViewToolIdentifierService {
           workspaceId,
           objectMetadataId,
           fieldName,
+          viewType: nextType ?? ViewType.TABLE,
         }),
     });
 

@@ -94,13 +94,15 @@ export class ViewAccessService {
   async findModifiableViewOrThrow({
     viewId,
     authContext,
-    isLayoutsPermissionEnoughForWidgetView = false,
+    isLayoutsPermissionEnoughForWidgetView,
     nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
     // A widget view is part of its page layout, as upsertViewWidget treats it
-    isLayoutsPermissionEnoughForWidgetView?: boolean;
+    isLayoutsPermissionEnoughForWidgetView?: (
+      view: ViewDTO,
+    ) => Promise<boolean>;
     nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
@@ -126,12 +128,13 @@ export class ViewAccessService {
     }
 
     if (
-      isLayoutsPermissionEnoughForWidgetView &&
+      isDefined(isLayoutsPermissionEnoughForWidgetView) &&
       isRecordTableWidgetViewType(view.type) &&
       (await this.settingPermissionsService.hasPermissionFlag({
         authContext,
         permissionFlag: PermissionFlagType.LAYOUTS,
-      }))
+      })) &&
+      (await isLayoutsPermissionEnoughForWidgetView(view))
     ) {
       return view;
     }

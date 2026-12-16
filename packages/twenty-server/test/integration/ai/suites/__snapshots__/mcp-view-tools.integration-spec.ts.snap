@@ -22,7 +22,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
     "name": "list_views",
   },
   {
-    "description": "Get a view with its settings, columns (extra related-record columns included), filters, filter groups, sorts and kanban groups, all by field name, in the exact shape save_view takes. To edit a view, change the result and send it back to save_view.",
+    "description": "Get a view with its settings, columns (extra related-record columns included), filters, filter groups, sorts and kanban groups, all by field name, in the exact shape save_view takes. To edit the view, send save_view its id with only the settings and lists you change.",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -62,11 +62,13 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
 
 Omit "id" to create a view (objectName required); give "id" to update one, including the view behind a dashboard or record page widget. Omitted settings are kept; null clears a nullable one.
 
-fields, filters (with filterGroups), sorts and groups each describe the FULL set: entries matching an existing one (same field; for groups, same fieldValue) are updated in place, the rest created, unlisted ones removed (unlisted groups are hidden). [] clears a kind; omitting the key leaves it untouched. To edit a view, call get_view, change what you need and send it back.
+fields, filters (with filterGroups), sorts and groups each describe the FULL set: entries matching an existing one (same field; for groups, same fieldValue) are updated in place, the rest created, unlisted ones removed (unlisted groups are hidden). [] clears a kind; omitting the key leaves it untouched.
+
+To edit a view, read it with get_view, then send only "id", the settings you change, and the complete list of each kind you change (filters together with their filterGroups). Leaving the rest out keeps edits made by others meanwhile.
 
 Reference fields by name (fieldName, e.g. "amount"). For "A OR B", add filterGroups [{ id: "or-1", logicalOperator: "OR" }] and set filterGroupId: "or-1" on both filters.
 
-Types: TABLE (default), LIST, KANBAN (needs mainGroupByFieldName, a SELECT field), CALENDAR (needs calendarFieldName and calendarLayout).",
+Types: TABLE (default), LIST, KANBAN (needs mainGroupByFieldName), CALENDAR (needs calendarFieldName and calendarLayout).",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -556,7 +558,7 @@ Types: TABLE (default), LIST, KANBAN (needs mainGroupByFieldName, a SELECT field
           ],
         },
         "mainGroupByFieldName": {
-          "description": "SELECT field to group by (required for KANBAN, e.g. "stage"); null removes the grouping of a table or list.",
+          "description": "Field to group by (required for KANBAN): a SELECT field (e.g. "stage"), or a many-to-one relation (e.g. "company") except on a widget view. null removes the grouping of a table or list.",
           "type": [
             "string",
             "null",

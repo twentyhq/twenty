@@ -234,7 +234,7 @@ export const saveViewInputSchema = z.strictObject({
     .nullable()
     .optional()
     .describe(
-      'SELECT field to group by (required for KANBAN, e.g. "stage"); null removes the grouping of a table or list.',
+      'Field to group by (required for KANBAN): a SELECT field (e.g. "stage"), or a many-to-one relation (e.g. "company") except on a widget view. null removes the grouping of a table or list.',
     ),
   shouldHideEmptyGroups: z
     .boolean()

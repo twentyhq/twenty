@@ -283,6 +283,44 @@ describe('MCP view tools (integration)', () => {
     });
   });
 
+  it('should rename a kanban view grouped by a many-to-one relation from its get_view result', async () => {
+    const kanbanView = await runViewTool<SavedView>({
+      toolName: 'save_view',
+      toolArguments: {
+        name: `${VIEW_NAME_PREFIX} by company`,
+        objectName: 'opportunity',
+        type: 'KANBAN',
+        mainGroupByFieldName: 'company',
+      },
+    });
+
+    jestExpectToBeDefined(kanbanView);
+
+    const currentView = await runViewTool<SavedView>({
+      toolName: 'get_view',
+      toolArguments: { id: kanbanView.id },
+    });
+
+    const renamedView = await runViewTool<SavedView>({
+      toolName: 'save_view',
+      toolArguments: {
+        ...currentView,
+        name: `${VIEW_NAME_PREFIX} deals by company`,
+      },
+    });
+
+    expect(renamedView).toMatchObject({
+      name: `${VIEW_NAME_PREFIX} deals by company`,
+      type: 'KANBAN',
+      mainGroupByFieldName: 'company',
+    });
+
+    await runViewTool({
+      toolName: 'delete_view',
+      toolArguments: { id: kanbanView.id },
+    });
+  });
+
   it('should keep columns and groups in place when a view read with get_view is sent back', async () => {
     const createdView = await runViewTool<ViewSummary>({
       toolName: 'save_view',
@@ -526,16 +564,16 @@ describe('MCP view tools (integration)', () => {
 
   it.each([
     {
-      title: 'a kanban grouped by a relation field',
+      title: 'a kanban grouped by a one-to-many relation',
       toolName: 'save_view',
       toolArguments: {
-        name: `${VIEW_NAME_PREFIX} pipeline by company`,
-        objectName: 'opportunity',
+        name: `${VIEW_NAME_PREFIX} companies by people`,
+        objectName: 'company',
         type: 'KANBAN',
-        mainGroupByFieldName: 'company',
+        mainGroupByFieldName: 'people',
       },
       error:
-        'Field "company" has type "RELATION" and cannot be used as a group-by field. Only SELECT fields are supported for grouping (board columns and table groups).',
+        'Field "people" (RELATION) cannot group a view: use a SELECT field or a many-to-one relation (e.g. "company").',
     },
     {
       title: 'a table grouped by a text field',
@@ -547,7 +585,7 @@ describe('MCP view tools (integration)', () => {
         mainGroupByFieldName: 'name',
       },
       error:
-        'Field "name" has type "TEXT" and cannot be used as a group-by field. Only SELECT fields are supported for grouping (board columns and table groups).',
+        'Field "name" (TEXT) cannot group a view: use a SELECT field or a many-to-one relation (e.g. "company").',
     },
     {
       title: 'a calendar on a field that is not a date',

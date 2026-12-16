@@ -5,6 +5,7 @@ import {
   FieldActorSource,
   FieldMetadataType,
   OrderByDirection,
+  RelationType,
   ViewCalendarLayout,
   ViewFilterGroupLogicalOperator,
   ViewFilterOperand,
@@ -24,6 +25,7 @@ import { GetViewTool } from 'src/engine/metadata-modules/view/tools/get-view.too
 import { GetViewQueryParametersTool } from 'src/engine/metadata-modules/view/tools/get-view-query-parameters.tool';
 import { ListViewsTool } from 'src/engine/metadata-modules/view/tools/list-views.tool';
 import { SaveViewTool } from 'src/engine/metadata-modules/view/tools/save-view.tool';
+import { type SaveViewInput } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tools/services/view-tool-identifier.service';
 import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -50,6 +52,8 @@ describe('View tools', () => {
   const mockPeopleFieldMetadataId = 'c7e0a8f6-3d9b-4a1c-9e2f-8a9b0c1d2e3f';
   const mockPersonObjectMetadataId = 'person-object-metadata-id';
   const mockJobTitleFieldMetadataId = 'd8f1b9a7-4e0c-4b2d-8f3a-9b0c1d2e3f4a';
+  const mockAccountOwnerFieldMetadataId =
+    'b9a2c0d8-5f1e-4c3b-a04b-0c1d2e3f4a5b';
 
   const mockFlatFieldMetadataMaps = {
     byUniversalIdentifier: {
@@ -96,6 +100,14 @@ describe('View tools', () => {
         objectMetadataId: mockPersonObjectMetadataId,
         universalIdentifier: 'job-title-field-universal-id',
       },
+      'account-owner-field-universal-id': {
+        id: mockAccountOwnerFieldMetadataId,
+        name: 'accountOwner',
+        type: FieldMetadataType.RELATION,
+        objectMetadataId: mockObjectMetadataId,
+        settings: { relationType: RelationType.MANY_TO_ONE },
+        universalIdentifier: 'account-owner-field-universal-id',
+      },
     },
     universalIdentifierById: {
       [mockCalendarFieldMetadataId]: 'field-universal-id',
@@ -104,6 +116,7 @@ describe('View tools', () => {
       [mockStageFieldMetadataId]: 'stage-field-universal-id',
       [mockPeopleFieldMetadataId]: 'people-field-universal-id',
       [mockJobTitleFieldMetadataId]: 'job-title-field-universal-id',
+      [mockAccountOwnerFieldMetadataId]: 'account-owner-field-universal-id',
     },
   };
 
@@ -712,6 +725,10 @@ describe('View tools', () => {
         const widgetView = { ...mockView, type: ViewType.TABLE_WIDGET };
 
         viewService.findById.mockResolvedValue(widgetView as any);
+        viewService.findByIdWithRelations.mockResolvedValue({
+          ...savedView,
+          ...widgetView,
+        } as any);
         completeViewUpsertService.upsertCompleteView.mockResolvedValue({
           ...savedView,
           ...widgetView,
@@ -720,6 +737,57 @@ describe('View tools', () => {
         await buildUserTools().save_view.execute({
           id: mockViewId,
           type: ViewType.LIST_WIDGET,
+        });
+
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            settings: expect.objectContaining({ type: ViewType.LIST_WIDGET }),
+          }),
+        );
+      });
+
+      it('should let the Layouts permission send back a whole get_view result', async () => {
+        settingPermissionsService.hasPermissionFlag.mockImplementation(
+          async ({ permissionFlag }) =>
+            permissionFlag === PermissionFlagType.LAYOUTS,
+        );
+
+        const widgetView = {
+          ...savedView,
+          type: ViewType.TABLE_WIDGET,
+          viewFields: [
+            {
+              id: 'view-field-id',
+              fieldMetadataId: mockNameFieldMetadataId,
+              isCanonical: true,
+              isVisible: true,
+              size: 150,
+              position: 0,
+              label: 'Company',
+            },
+          ],
+        };
+
+        viewService.findById.mockResolvedValue(widgetView as any);
+        viewService.findByIdWithRelations.mockResolvedValue(widgetView as any);
+        viewService.findByIdWithRelationsVisibleToCallerOrThrow.mockResolvedValue(
+          widgetView as any,
+        );
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue(
+          widgetView as any,
+        );
+
+        const tools = buildUserTools();
+        const { result } = (await tools.get_view.execute({
+          id: mockViewId,
+        })) as { result: SaveViewInput };
+
+        await tools.save_view.execute({
+          ...result,
+          type: ViewType.LIST_WIDGET,
+          fields: result.fields?.map((field) => ({ ...field, size: 300 })),
         });
 
         expect(
@@ -740,6 +808,10 @@ describe('View tools', () => {
           ...mockView,
           type: ViewType.TABLE_WIDGET,
         } as any);
+        viewService.findByIdWithRelations.mockResolvedValue({
+          ...savedView,
+          type: ViewType.TABLE_WIDGET,
+        } as any);
 
         await expect(
           buildUserTools().save_view.execute({
@@ -752,7 +824,67 @@ describe('View tools', () => {
         ).not.toHaveBeenCalled();
       });
 
-      it('should keep a widget view on a widget type', async () => {
+      it.each([
+        [ViewType.TABLE_WIDGET, ViewType.TABLE],
+        [ViewType.TABLE, ViewType.LIST_WIDGET],
+        [ViewType.TABLE, ViewType.FIELDS_WIDGET],
+        [ViewType.FIELDS_WIDGET, ViewType.TABLE],
+        [ViewType.FIELDS_WIDGET, ViewType.TABLE_WIDGET],
+      ])(
+        'should refuse to turn a %s view into %s',
+        async (currentType, nextType) => {
+          viewService.findById.mockResolvedValue({
+            ...mockView,
+            type: currentType,
+          } as any);
+
+          await expect(
+            buildUserTools().save_view.execute({
+              id: mockViewId,
+              type: nextType,
+            }),
+          ).rejects.toThrow(`A ${currentType} view cannot become ${nextType}`);
+          expect(
+            completeViewUpsertService.upsertCompleteView,
+          ).not.toHaveBeenCalled();
+        },
+      );
+
+      it('should keep a board grouped by a many-to-one relation when its get_view result is sent back', async () => {
+        const kanbanView = {
+          ...savedView,
+          type: ViewType.KANBAN,
+          mainGroupByFieldMetadataId: mockAccountOwnerFieldMetadataId,
+        };
+
+        viewService.findById.mockResolvedValue(kanbanView as any);
+        viewService.findByIdWithRelationsVisibleToCallerOrThrow.mockResolvedValue(
+          kanbanView as any,
+        );
+        completeViewUpsertService.upsertCompleteView.mockResolvedValue(
+          kanbanView as any,
+        );
+
+        const tools = buildUserTools();
+        const { result } = (await tools.get_view.execute({
+          id: mockViewId,
+        })) as { result: SaveViewInput };
+
+        await tools.save_view.execute({ ...result, name: 'Accounts by owner' });
+
+        expect(
+          completeViewUpsertService.upsertCompleteView,
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            settings: expect.objectContaining({
+              name: 'Accounts by owner',
+              mainGroupByFieldMetadataId: mockAccountOwnerFieldMetadataId,
+            }),
+          }),
+        );
+      });
+
+      it('should refuse to group a widget view by a relation', async () => {
         viewService.findById.mockResolvedValue({
           ...mockView,
           type: ViewType.TABLE_WIDGET,
@@ -761,9 +893,9 @@ describe('View tools', () => {
         await expect(
           buildUserTools().save_view.execute({
             id: mockViewId,
-            type: ViewType.TABLE,
+            mainGroupByFieldName: 'accountOwner',
           }),
-        ).rejects.toThrow('A widget view keeps a *_WIDGET type');
+        ).rejects.toThrow('only SELECT fields can');
       });
 
       it('should clear the grouping and the calendar end field when given null', async () => {

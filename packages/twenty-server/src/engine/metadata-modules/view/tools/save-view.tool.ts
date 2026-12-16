@@ -1,4 +1,5 @@
 import { ToolCategory } from 'twenty-shared/ai';
+import { ViewType } from 'twenty-shared/types';
 import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
@@ -12,6 +13,7 @@ import {
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import {
   type SaveViewFieldInput,
+  type SaveViewInput,
   saveViewInputSchema,
 } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 import { CompleteViewUpsertService } from 'src/engine/metadata-modules/view/tools/services/complete-view-upsert.service';
@@ -19,6 +21,16 @@ import { ViewToolIdentifierService } from 'src/engine/metadata-modules/view/tool
 import { isSaveViewInputEditableWithLayouts } from 'src/engine/metadata-modules/view/tools/utils/is-save-view-input-editable-with-layouts.util';
 import { ViewToolOutputService } from 'src/engine/metadata-modules/view/tools/services/view-tool-output.service';
 import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/services/view-access.service';
+import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
+import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+
+const getViewTypeKind = (type: ViewType) => {
+  if (type === ViewType.FIELDS_WIDGET) {
+    return 'fieldsWidget';
+  }
+
+  return isRecordTableWidgetViewType(type) ? 'recordTableWidget' : 'view';
+};
 
 @DefineTool({
   name: 'save_view',
@@ -29,11 +41,13 @@ import { ViewAccessService } from 'src/engine/permissions/metadata-permissions/s
 
 Omit "id" to create a view (objectName required); give "id" to update one, including the view behind a dashboard or record page widget. Omitted settings are kept; null clears a nullable one.
 
-fields, filters (with filterGroups), sorts and groups each describe the FULL set: entries matching an existing one (same field; for groups, same fieldValue) are updated in place, the rest created, unlisted ones removed (unlisted groups are hidden). [] clears a kind; omitting the key leaves it untouched. To edit a view, call get_view, change what you need and send it back.
+fields, filters (with filterGroups), sorts and groups each describe the FULL set: entries matching an existing one (same field; for groups, same fieldValue) are updated in place, the rest created, unlisted ones removed (unlisted groups are hidden). [] clears a kind; omitting the key leaves it untouched.
+
+To edit a view, read it with get_view, then send only "id", the settings you change, and the complete list of each kind you change (filters together with their filterGroups). Leaving the rest out keeps edits made by others meanwhile.
 
 Reference fields by name (fieldName, e.g. "amount"). For "A OR B", add filterGroups [{ id: "or-1", logicalOperator: "OR" }] and set filterGroupId: "or-1" on both filters.
 
-Types: TABLE (default), LIST, KANBAN (needs mainGroupByFieldName, a SELECT field), CALENDAR (needs calendarFieldName and calendarLayout).`,
+Types: TABLE (default), LIST, KANBAN (needs mainGroupByFieldName), CALENDAR (needs calendarFieldName and calendarLayout).`,
 })
 export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
   readonly inputSchema = saveViewInputSchema;
@@ -41,6 +55,7 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
   constructor(
     private readonly completeViewUpsertService: CompleteViewUpsertService,
     private readonly viewAccessService: ViewAccessService,
+    private readonly viewService: ViewService,
     private readonly viewToolIdentifierService: ViewToolIdentifierService,
     private readonly viewToolOutputService: ViewToolOutputService,
   ) {
@@ -55,8 +70,8 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
       ? await this.viewAccessService.findModifiableViewOrThrow({
           viewId: input.id,
           authContext,
-          isLayoutsPermissionEnoughForWidgetView:
-            isSaveViewInputEditableWithLayouts(input),
+          isLayoutsPermissionEnoughForWidgetView: (view) =>
+            this.isEditableWithLayouts({ input, view, workspaceId }),
         })
       : undefined;
 
@@ -74,11 +89,10 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
     if (
       isDefined(existingView) &&
       isDefined(input.type) &&
-      isRecordTableWidgetViewType(existingView.type) !==
-        isRecordTableWidgetViewType(input.type)
+      getViewTypeKind(existingView.type) !== getViewTypeKind(input.type)
     ) {
       throw new ViewException(
-        'A widget view keeps a *_WIDGET type, and other views cannot take one.',
+        `A ${existingView.type} view cannot become ${input.type}: views switch between TABLE, LIST, KANBAN and CALENDAR, record table widgets between TABLE_WIDGET, LIST_WIDGET, KANBAN_WIDGET and CALENDAR_WIDGET, and a FIELDS_WIDGET view stays one.`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -177,6 +191,32 @@ export class SaveViewTool extends BaseTool<typeof saveViewInputSchema> {
         workspaceId,
       }),
     };
+  }
+
+  private async isEditableWithLayouts({
+    input,
+    view,
+    workspaceId,
+  }: {
+    input: SaveViewInput;
+    view: ViewDTO;
+    workspaceId: string;
+  }): Promise<boolean> {
+    const viewWithRelations = await this.viewService.findByIdWithRelations(
+      view.id,
+      workspaceId,
+    );
+
+    return (
+      isDefined(viewWithRelations) &&
+      isSaveViewInputEditableWithLayouts({
+        input,
+        currentView: await this.viewToolOutputService.toSaveViewShape({
+          view: viewWithRelations,
+          workspaceId,
+        }),
+      })
+    );
   }
 
   private async resolveField({
