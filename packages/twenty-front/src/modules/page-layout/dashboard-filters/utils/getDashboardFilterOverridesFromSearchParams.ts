@@ -1,51 +1,66 @@
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { PAGE_FILTER_QUERY_PARAM_KEY } from '@/page-layout/dashboard-filters/constants/PageFilterQueryParamKey';
 import { pageFilterUrlQueryParamsSchema } from '@/page-layout/dashboard-filters/schemas/pageFilterUrlQueryParamsSchema';
-import { isDashboardFilterValueValid } from '@/page-layout/dashboard-filters/utils/isDashboardFilterValueValid';
+import { pageFilterUrlValueSchema } from '@/page-layout/dashboard-filters/schemas/pageFilterUrlValueSchema';
+import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import qs from 'qs';
-import { type ViewFilterOperand } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 import {
-  type PageLayoutFilter,
-  type PageLayoutFilterDefaultValue,
-} from '~/generated-metadata/graphql';
+  StandardObjectNameSingular,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
+import { getPageLayoutFilterValueIssue, isDefined } from 'twenty-shared/utils';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterOverridesFromSearchParams = ({
   searchParams,
   filters,
+  objectMetadataItemsById,
 }: {
   searchParams: URLSearchParams;
-  filters: Pick<PageLayoutFilter, 'id' | 'type'>[];
-}): Partial<Record<string, PageLayoutFilterDefaultValue>> => {
-  const queryParamsValidation = pageFilterUrlQueryParamsSchema.safeParse(
-    qs.parse(searchParams.toString()),
-  );
-
-  if (!queryParamsValidation.success) {
-    return {};
-  }
-
-  const valueByOperandByFilterId =
-    queryParamsValidation.data[PAGE_FILTER_QUERY_PARAM_KEY] ?? {};
+  filters: Pick<PageLayoutFilter, 'id' | 'type' | 'targetObjectMetadataId'>[];
+  objectMetadataItemsById: ReadonlyMap<
+    string,
+    Pick<EnrichedObjectMetadataItem, 'nameSingular'>
+  >;
+}): DashboardFilterOverrides => {
+  const urlValueByFilterId =
+    pageFilterUrlQueryParamsSchema.safeParse(qs.parse(searchParams.toString()))
+      .data?.[PAGE_FILTER_QUERY_PARAM_KEY] ?? {};
 
   return Object.fromEntries(
-    filters.flatMap(({ id, type }) => {
-      const operandEntries = Object.entries(valueByOperandByFilterId[id] ?? {});
+    filters.flatMap(({ id, type, targetObjectMetadataId }) => {
+      const valueByOperand = pageFilterUrlValueSchema.safeParse(
+        urlValueByFilterId[id],
+      ).data;
 
-      if (operandEntries.length !== 1) {
+      if (!isDefined(valueByOperand)) {
         return [];
       }
 
-      const [[operand, value]] = operandEntries;
+      const operands = Object.values(ViewFilterOperand).filter((operand) =>
+        isDefined(valueByOperand[operand]),
+      );
 
-      if (!isDefined(value)) {
+      if (operands.length !== 1) {
         return [];
       }
 
-      const filterValue = { operand: operand as ViewFilterOperand, value };
+      const [operand] = operands;
+      const filterValue = { operand, value: valueByOperand[operand] ?? '' };
+      const targetObjectMetadataItem = objectMetadataItemsById.get(
+        targetObjectMetadataId ?? '',
+      );
 
-      return isDashboardFilterValueValid({ type, value: filterValue })
-        ? [[id, filterValue]]
-        : [];
+      const issue = getPageLayoutFilterValueIssue({
+        type,
+        filterValue,
+        isTargetObjectWorkspaceMember: isDefined(targetObjectMetadataItem)
+          ? targetObjectMetadataItem.nameSingular ===
+            StandardObjectNameSingular.WorkspaceMember
+          : undefined,
+      });
+
+      return isDefined(issue) ? [] : [[id, filterValue]];
     }),
   );
 };

@@ -6,19 +6,39 @@ import {
 
 const WORKSPACE_MEMBER_ID = '20202020-0687-4c41-b707-ed1bfca972a7';
 
+const ME_VALUE = JSON.stringify({
+  isCurrentWorkspaceMemberSelected: true,
+  selectedRecordIds: [WORKSPACE_MEMBER_ID],
+});
+
 const FILTERS = [
   { id: 'period', type: PageLayoutFilterType.DATE },
   { id: 'stage', type: PageLayoutFilterType.SELECT },
-  { id: 'owner', type: PageLayoutFilterType.RELATION },
+  {
+    id: 'owner',
+    type: PageLayoutFilterType.RELATION,
+    targetObjectMetadataId: 'workspace-member-object',
+  },
+  {
+    id: 'company',
+    type: PageLayoutFilterType.RELATION,
+    targetObjectMetadataId: 'company-object',
+  },
   { id: 'amount', type: PageLayoutFilterType.NUMBER },
   { id: 'name', type: PageLayoutFilterType.TEXT },
   { id: 'visa', type: PageLayoutFilterType.BOOLEAN },
 ];
 
+const OBJECT_METADATA_ITEMS_BY_ID = new Map([
+  ['workspace-member-object', { nameSingular: 'workspaceMember' }],
+  ['company-object', { nameSingular: 'company' }],
+]);
+
 const getOverrides = (search: string) =>
   getDashboardFilterOverridesFromSearchParams({
     searchParams: new URLSearchParams(search),
     filters: FILTERS,
+    objectMetadataItemsById: OBJECT_METADATA_ITEMS_BY_ID,
   });
 
 const toSearch = (params: Record<string, string>) =>
@@ -26,10 +46,7 @@ const toSearch = (params: Record<string, string>) =>
 
 describe('getDashboardFilterOverridesFromSearchParams', () => {
   it('should read a value of every filter type', () => {
-    const ownerValue = JSON.stringify({
-      isCurrentWorkspaceMemberSelected: true,
-      selectedRecordIds: [WORKSPACE_MEMBER_ID],
-    });
+    const ownerValue = ME_VALUE;
 
     expect(
       getOverrides(
@@ -94,7 +111,22 @@ describe('getDashboardFilterOverridesFromSearchParams', () => {
     ).toEqual({});
   });
 
-  it('should ignore everything when the params are not filter values', () => {
-    expect(getOverrides('pageFilter[period][IS_TODAY][nested]=x')).toEqual({});
+  it('should ignore relation values the server rejects', () => {
+    expect(
+      getOverrides(
+        toSearch({
+          'pageFilter[owner][IS_EMPTY]': ME_VALUE,
+          'pageFilter[company][IS]': ME_VALUE,
+        }),
+      ),
+    ).toEqual({});
+  });
+
+  it('should keep the valid picks when another param is malformed', () => {
+    expect(
+      getOverrides(
+        'pageFilter[period][GTE]=x&pageFilter[stage][IS][nested]=x&pageFilter[name][CONTAINS]=ipad',
+      ),
+    ).toEqual({ name: { operand: ViewFilterOperand.CONTAINS, value: 'ipad' } });
   });
 });

@@ -140,7 +140,7 @@ describe('useDashboardWidgetRecordFilters', () => {
 
   it('should filter on the value picked in the URL', () => {
     expect(
-      renderChartRecordFilters({
+      renderWidgetRecordFilters({
         isInEditMode: false,
         search: '?pageFilter[reporting-period][IS_TODAY]=',
       }),

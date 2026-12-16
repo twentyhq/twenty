@@ -1,13 +1,13 @@
+import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import { PAGE_FILTER_QUERY_PARAM_KEY } from '@/page-layout/dashboard-filters/constants/PageFilterQueryParamKey';
 import { isDefined } from 'twenty-shared/utils';
-import { type PageLayoutFilterDefaultValue } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterSearchParams = ({
   searchParams,
   overrides,
 }: {
   searchParams: URLSearchParams;
-  overrides: Partial<Record<string, PageLayoutFilterDefaultValue>>;
+  overrides: DashboardFilterOverrides;
 }): URLSearchParams => {
   const nextSearchParams = new URLSearchParams(
     [...searchParams.entries()].filter(
