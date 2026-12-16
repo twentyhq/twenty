@@ -14,7 +14,7 @@ type BuildSortedConnectionEdgesArgs<TEdge> = {
   readField: SortOptions['readCacheField'];
   objectMetadataItem: SortOptions['objectMetadataItem'];
   objectMetadataItems: SortOptions['objectMetadataItems'];
-  loadedBoundary?: TEdge;
+  lastLoadedEdge?: TEdge;
 };
 
 export const buildSortedConnectionEdges = <
@@ -26,7 +26,7 @@ export const buildSortedConnectionEdges = <
   readField,
   objectMetadataItem,
   objectMetadataItems,
-  loadedBoundary,
+  lastLoadedEdge,
 }: BuildSortedConnectionEdgesArgs<TEdge>): TEdge[] => {
   const firstEdges: TEdge[] = [];
   const lastEdges: TEdge[] = [];
@@ -54,7 +54,7 @@ export const buildSortedConnectionEdges = <
     edges: [
       ...currentEdges,
       ...sortableEdges,
-      ...(isDefined(loadedBoundary) ? [loadedBoundary] : []),
+      ...(isDefined(lastLoadedEdge) ? [lastLoadedEdge] : []),
     ],
     orderBy,
     readCacheField: readField,
@@ -62,14 +62,16 @@ export const buildSortedConnectionEdges = <
     objectMetadataItems,
   });
 
-  if (!isDefined(loadedBoundary)) {
+  if (!isDefined(lastLoadedEdge)) {
     return [...firstEdges, ...sorted, ...lastEdges];
   }
 
-  const end = sorted.lastIndexOf(loadedBoundary);
+  const lastLoadedEdgeIndex = sorted.lastIndexOf(lastLoadedEdge);
   const incoming = new Set(sortableEdges);
   const inRange = sorted.filter(
-    (edge, index) => index < end || (index > end && !incoming.has(edge)),
+    (edge, index) =>
+      index < lastLoadedEdgeIndex ||
+      (index > lastLoadedEdgeIndex && !incoming.has(edge)),
   );
 
   return [...firstEdges, ...inRange, ...lastEdges];

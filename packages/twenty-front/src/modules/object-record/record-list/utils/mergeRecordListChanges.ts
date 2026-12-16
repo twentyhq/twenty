@@ -33,7 +33,7 @@ export const mergeRecordListChanges = ({
         !columns.some(([column, ids]) => ids.has(node[column])),
     ),
     newEntries: matches.map((edge) => ({ edge, record: edge.node })),
-    loadedBoundary: connection.pageInfo?.hasNextPage
+    lastLoadedEdge: connection.pageInfo?.hasNextPage
       ? connection.edges.at(-1)
       : undefined,
     orderBy: isNonEmptyArray(matches)
