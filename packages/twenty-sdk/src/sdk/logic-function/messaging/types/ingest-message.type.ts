@@ -27,7 +27,6 @@ export type IngestMessage = {
   subject?: string;
   text: string;
   receivedAt: Date;
-  // Shown as edited in the conversation
   isEdited?: boolean;
   participants: IngestMessageParticipant[];
   folderExternalIds?: string[];

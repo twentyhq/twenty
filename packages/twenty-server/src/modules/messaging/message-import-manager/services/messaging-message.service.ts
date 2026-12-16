@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import chunk from 'lodash.chunk';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
@@ -10,6 +11,7 @@ import { v4 } from 'uuid';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageThreadWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-thread.workspace-entity';
 import { type MessageWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message.workspace-entity';
@@ -62,7 +64,10 @@ type MessageAccumulator = {
 export class MessagingMessageService {
   private readonly logger = new Logger(MessagingMessageService.name);
 
-  constructor(private readonly workspaceOrmManager: WorkspaceOrmManager) {}
+  constructor(
+    private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+  ) {}
 
   public async saveMessagesWithinTransaction({
     messages,
@@ -92,6 +97,9 @@ export class MessagingMessageService {
   }> {
     const authContext = buildSystemAuthContext(workspaceId);
     const refetchedMessageChannelMessageAssociationIds: string[] = [];
+    const canStoreEdits =
+      messages.some((message) => message.isEdited) &&
+      (await this.hasMessageIsEditedField(workspaceId));
 
     return this.workspaceOrmManager.executeInWorkspaceContext(
       async () => {
@@ -211,7 +219,7 @@ export class MessagingMessageService {
               text: message.text,
               messageThreadId,
               isDraft: message.isDraft,
-              ...(message.isEdited === true ? { isEdited: true } : {}),
+              ...(canStoreEdits && message.isEdited ? { isEdited: true } : {}),
               ...(isDefined(messageCreatedBy)
                 ? { createdBy: messageCreatedBy }
                 : {}),
@@ -251,8 +259,9 @@ export class MessagingMessageService {
 
           if (
             isRefetched &&
-            message.isEdited === true &&
-            (messageAccumulator.existingMessageInDB?.isEdited !== true ||
+            canStoreEdits &&
+            message.isEdited &&
+            (!messageAccumulator.existingMessageInDB?.isEdited ||
               messageAccumulator.existingMessageInDB?.text !== message.text)
           ) {
             messageAccumulator.editedMessageToRefresh = {
@@ -473,6 +482,20 @@ export class MessagingMessageService {
     }
   }
 
+  // isEdited only exists once the workspace upgrade has run
+  private async hasMessageIsEditedField(workspaceId: string): Promise<boolean> {
+    const { flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatFieldMetadataMaps',
+      ]);
+
+    return isDefined(
+      flatFieldMetadataMaps.byUniversalIdentifier[
+        STANDARD_OBJECTS.message.fields.isEdited.universalIdentifier
+      ],
+    );
+  }
+
   private async refreshEditedMessages(
     editedMessages: Pick<MessageWorkspaceEntity, 'id' | 'text'>[],
     transactionScope: WorkspaceTransactionScope,
@@ -482,7 +505,10 @@ export class MessagingMessageService {
         'message',
       );
 
-    for (const editedMessagesChunk of chunk(editedMessages, QUERY_MAX_RECORDS)) {
+    for (const editedMessagesChunk of chunk(
+      editedMessages,
+      QUERY_MAX_RECORDS,
+    )) {
       await messageRepository.updateMany(
         editedMessagesChunk.map(({ id, text }) => ({
           criteria: id,

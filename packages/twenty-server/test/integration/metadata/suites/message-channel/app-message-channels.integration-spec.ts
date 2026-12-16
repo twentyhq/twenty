@@ -1132,7 +1132,9 @@ describe('app message channels API (e2e)', () => {
       });
       const edited = await ingest({
         messageChannelId: channel.id,
-        messages: [{ ...original, text: 'Hi there, typo fixed', isEdited: true }],
+        messages: [
+          { ...original, text: 'Hi there, typo fixed', isEdited: true },
+        ],
       });
       const redelivered = await ingest({
         messageChannelId: channel.id,
