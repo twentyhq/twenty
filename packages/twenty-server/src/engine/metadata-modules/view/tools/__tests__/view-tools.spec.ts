@@ -591,9 +591,11 @@ describe('View tools', () => {
           completeViewUpsertService.upsertCompleteView,
         ).toHaveBeenCalledWith(
           expect.objectContaining({
-            type: ViewType.CALENDAR,
-            calendarLayout: ViewCalendarLayout.WEEK,
-            calendarFieldMetadataId: mockCalendarFieldMetadataId,
+            settings: expect.objectContaining({
+              type: ViewType.CALENDAR,
+              calendarLayout: ViewCalendarLayout.WEEK,
+              calendarFieldMetadataId: mockCalendarFieldMetadataId,
+            }),
           }),
         );
       });
@@ -613,7 +615,11 @@ describe('View tools', () => {
 
         expect(
           completeViewUpsertService.upsertCompleteView,
-        ).toHaveBeenCalledWith(expect.objectContaining({ isPrivate: true }));
+        ).toHaveBeenCalledWith(
+          expect.objectContaining({
+            settings: expect.objectContaining({ isPrivate: true }),
+          }),
+        );
       });
 
       it('should reject creating an unlisted view without a user', async () => {
@@ -720,7 +726,9 @@ describe('View tools', () => {
         expect(
           completeViewUpsertService.upsertCompleteView,
         ).toHaveBeenCalledWith(
-          expect.objectContaining({ type: ViewType.LIST_WIDGET }),
+          expect.objectContaining({
+            settings: expect.objectContaining({ type: ViewType.LIST_WIDGET }),
+          }),
         );
       });
 
@@ -779,9 +787,11 @@ describe('View tools', () => {
           completeViewUpsertService.upsertCompleteView,
         ).toHaveBeenCalledWith(
           expect.objectContaining({
-            mainGroupByFieldMetadataId: null,
-            calendarEndFieldMetadataId: null,
-            kanbanAggregateOperation: null,
+            settings: expect.objectContaining({
+              mainGroupByFieldMetadataId: null,
+              calendarEndFieldMetadataId: null,
+              kanbanAggregateOperation: null,
+            }),
           }),
         );
       });
@@ -917,8 +927,10 @@ describe('View tools', () => {
             authContext: expect.objectContaining({ type: 'user' }),
             existingViewId: undefined,
             objectMetadataId: mockObjectMetadataId,
-            name: 'Pipeline',
-            type: ViewType.TABLE,
+            settings: expect.objectContaining({
+              name: 'Pipeline',
+              type: ViewType.TABLE,
+            }),
             fields: [
               { fieldMetadataId: mockNameFieldMetadataId },
               { fieldMetadataId: mockStageFieldMetadataId },
@@ -1064,7 +1076,9 @@ describe('View tools', () => {
           expect.objectContaining({
             existingViewId: mockViewId,
             objectMetadataId: mockObjectMetadataId,
-            calendarEndFieldMetadataId: mockCalendarEndFieldMetadataId,
+            settings: expect.objectContaining({
+              calendarEndFieldMetadataId: mockCalendarEndFieldMetadataId,
+            }),
           }),
         );
       });
@@ -1134,8 +1148,10 @@ describe('View tools', () => {
         ).toHaveBeenCalledWith(
           expect.objectContaining({
             existingViewId: mockViewId,
-            type: ViewType.KANBAN,
-            mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            settings: expect.objectContaining({
+              type: ViewType.KANBAN,
+              mainGroupByFieldMetadataId: mockStageFieldMetadataId,
+            }),
             filterGroups: [{ id: 'or-1', logicalOperator: 'OR' }],
             filters: [
               expect.objectContaining({

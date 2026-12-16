@@ -287,7 +287,7 @@ msgstr "Ya existe un proveedor de conexión con este nombre para esta aplicació
 #. js-lingui-id: mxoS4O
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
-msgstr ""
+msgstr "Un proveedor de conexión sin una URL de recurso solo puede vincularse cuando se crea el servidor MCP"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -332,6 +332,11 @@ msgstr "Se gana un negocio"
 msgid "A DNS manager error occurred."
 msgstr "Se produjo un error del administrador de DNS."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "Un campo vinculado a muchos registros solo puede filtrarse mediante un campo de esos registros"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "Ya existe un campo con este nombre."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "Una vinculación de filtro no se puede mover a otro filtro o widget"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "Un filtro solo puede usar un campo de registro relacionado en un campo de relación de muchos a uno o de uno a muchos"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Un filtro no se puede mover a otro diseño de página"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "Un filtro no puede comparar una relación de uno a muchos: filtre por un campo de los registros relacionados en su lugar"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -709,7 +724,7 @@ msgstr "Un campo de origen de filtro de selección debe ser un campo de selecci�
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
 msgid "A signed-in chat or MCP session is required."
-msgstr ""
+msgstr "Se requiere una sesión de chat o MCP con sesión iniciada."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -3614,7 +3629,7 @@ msgstr "Elige un campo de relación de muchos a uno."
 #. js-lingui-id: iRjTN5
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a number, currency or rating field."
-msgstr ""
+msgstr "Elige un campo de número, moneda o calificación."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3641,7 +3656,12 @@ msgstr "Elige una vista compartida del widget Campos en el objeto de página de 
 #. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a text, emails, phones, links or full name field."
-msgstr ""
+msgstr "Elija un campo de texto, correos electrónicos, teléfonos, enlaces o nombre completo."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr "Elige un campo de verdadero/falso."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3744,7 +3764,7 @@ msgstr "Elige el campo Select del que proceden las opciones del filtro"
 #. js-lingui-id: XXRLNP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
-msgstr ""
+msgstr "Elija el campo completo, no una de sus partes."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -4205,12 +4225,12 @@ msgstr "oauthConfig.{label} del proveedor de conexión es obligatorio"
 #. js-lingui-id: H1FT5k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
-msgstr ""
+msgstr "El proveedor de conexión oauthDiscoveryConfig.resourceUrl no se puede cambiar después de su creación: declare un nuevo proveedor de conexión con un nuevo universalIdentifier"
 
 #. js-lingui-id: gjRoKq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider resource URL cannot be changed"
-msgstr ""
+msgstr "La URL de recurso del proveedor de conexión no se puede cambiar"
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -10621,7 +10641,7 @@ msgstr "Los campos de vista no canónicos no son compatibles en las vistas de wi
 #. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
-msgstr ""
+msgstr "Ninguna de las personas que seleccionaste puede responder en este chat. Añade a {INBOX_ASSISTANT_NAME} o a alguien que pueda responder."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11120,6 +11140,11 @@ msgstr "Solo se puede ordenar un campo que vincula a un registro por un campo de
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Solo un campo que enlace a un registro puede usar un campo de ese registro"
 
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "Solo se puede filtrar un campo de relación por un campo de los registros relacionados"
+
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "Only a relation filter can have a target object"
@@ -11193,7 +11218,7 @@ msgstr "Solo el recuento, la suma, el promedio, el mínimo y el máximo pueden a
 #. js-lingui-id: zs/Ozz
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
 msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
-msgstr ""
+msgstr "Solo Hecho, Mover a la bandeja de entrada y Posponer con una hora se aplican a un canal."
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -12741,7 +12766,7 @@ msgstr "Grabación"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Recording"
-msgstr ""
+msgstr "Grabación"
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -12760,6 +12785,11 @@ msgstr "Estado de la solicitud de grabación"
 msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "Resumen de la grabación"
+
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "Los registros no se pueden filtrar por un campo desactivado"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -13729,7 +13759,7 @@ msgstr "Guardar Tablero"
 #. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Saving a component requires a workspace member."
-msgstr ""
+msgstr "Guardar un componente requiere un miembro del espacio de trabajo."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15576,9 +15606,15 @@ msgstr "El campo \"{field}\" no puede ser actualizado. Por favor, contacte con s
 msgid "The field configured for this widget could not be found."
 msgstr "No se pudo encontrar el campo configurado para este widget."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "El campo debe pertenecer al objeto de la vista"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "El campo debe pertenecer al objeto relacionado"
@@ -15618,6 +15654,11 @@ msgstr "El archivo está vacío o supera el tamaño máximo permitido."
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "La carga del archivo no se ha completado. Vuelve a intentar la carga."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "El campo filtrado debe pertenecer al objeto de la vista"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15734,17 +15775,17 @@ msgstr "El servidor MCP expone demasiadas herramientas para sincronizarse."
 #. js-lingui-id: efDL8h
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL is not served by the connection provider resource URL"
-msgstr ""
+msgstr "La URL del servidor MCP no es proporcionada por la URL del recurso del proveedor de conexión"
 
 #. js-lingui-id: VcIRTY
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "The MCP server URL must match its connection provider."
-msgstr ""
+msgstr "La URL del servidor MCP debe coincidir con su proveedor de conexión."
 
 #. js-lingui-id: ms0huf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL must match the connection provider resource URL"
-msgstr ""
+msgstr "La URL del servidor MCP debe coincidir con la URL del recurso del proveedor de conexión"
 
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
@@ -15906,12 +15947,14 @@ msgstr "El campo de registro relacionado no admite esta operación de agregació
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "El campo de registro relacionado debe estar activo"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "El campo de registro relacionado debe pertenecer al objeto de destino de la relación"
@@ -16490,7 +16533,7 @@ msgstr "Esta conexión no está permitida."
 #. js-lingui-id: TB5RU2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "This connection provider can only be linked when the MCP server is created"
-msgstr ""
+msgstr "Este proveedor de conexión solo se puede vincular cuando se crea el servidor MCP"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -17012,13 +17055,13 @@ msgstr "Este rol no puede ser modificado porque es un rol del sistema. Solo se p
 #. js-lingui-id: FdQKsX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace"
-msgstr ""
+msgstr "Este identificador de rol está reservado para el espacio de trabajo"
 
 #. js-lingui-id: muNXSW
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace."
-msgstr ""
+msgstr "Este identificador de rol está reservado para el espacio de trabajo."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -19509,6 +19552,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "La versión del flujo de trabajo no está vinculada correctamente a su flujo de trabajo"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "La versión del flujo de trabajo no está vinculada correctamente; inténtalo más tarde"

@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { CalendarEventRecurrenceFrequencyEnum } from 'src/modules/calendar/calendar-event-creation-manager/enums/calendar-event-recurrence-frequency.enum';
 import { CalendarEventRecurrenceWeekdayEnum } from 'src/modules/calendar/calendar-event-creation-manager/enums/calendar-event-recurrence-weekday.enum';
 
-export const CreateCalendarEventToolInputZodSchema = z.object({
+export const CreateCalendarEventToolInputZodSchema = z.strictObject({
   title: z.string().describe('The title of the calendar event'),
   description: z
     .string()

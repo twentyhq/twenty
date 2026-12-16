@@ -656,12 +656,12 @@ msgstr "{fieldCount}-ի {allowedFieldCount}"
 #. js-lingui-id: 58Yel5
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "{amount} / account"
-msgstr ""
+msgstr "{amount} / հաշիվ"
 
 #. js-lingui-id: wYcsdO
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "{amount} / member"
-msgstr ""
+msgstr "{amount} / անդամ"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -2308,7 +2308,7 @@ msgstr "Ակտիվ"
 #. js-lingui-id: P8Gux2
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Active and trialing subscriptions today, whatever the selected period"
-msgstr ""
+msgstr "Այսօր ակտիվ և փորձնական բաժանորդագրություններ՝ անկախ ընտրված ժամանակահատվածից"
 
 #. js-lingui-id: Mue4oc
 #: src/pages/settings/developers/SettingsDevelopers.tsx
@@ -2318,7 +2318,7 @@ msgstr "Ձեզ կամ ձեր թիմի կողմից ստեղծված ակտիվ A
 #. js-lingui-id: O5viXu
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Active subscriptions"
-msgstr ""
+msgstr "Ակտիվ բաժանորդագրություններ"
 
 #. js-lingui-id: QHjErc
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthAccountSyncCountersTable.tsx
@@ -4206,6 +4206,7 @@ msgstr "և"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
+#: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
@@ -4235,6 +4236,11 @@ msgstr "Պատասխանված"
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Answers"
 msgstr "Պատասխաններ"
+
+#. js-lingui-id: lu2qW5
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+msgid "Any"
+msgstr "Ցանկացած"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label
@@ -7344,10 +7350,12 @@ msgstr "Փոխանակման բուֆերը պահանջում է անվտանգ
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -8345,6 +8353,7 @@ msgstr "կոնտեյներ"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "Պարունակում է"
 
@@ -8758,7 +8767,7 @@ msgstr "Չհաջողվեց ավարտել սեփականության ստանձ�
 #. js-lingui-id: FbccpN
 #: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
 msgid "Could not confirm the inbox update."
-msgstr ""
+msgstr "Չհաջողվեց հաստատել մուտքայինների թարմացումը։"
 
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
@@ -13534,7 +13543,7 @@ msgstr "Բոլորը"
 #. js-lingui-id: xifp8S
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Everyone in {workspaceName}"
-msgstr ""
+msgstr "Բոլորը {workspaceName}-ում"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -19317,11 +19326,6 @@ msgstr "տրամաբանության ֆունկցիա"
 msgid "Logic function"
 msgstr "Տրամաբանության ֆունկցիա"
 
-#. js-lingui-id: dsUzXX
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Logic function egress proxy"
-msgstr "Տրամաբանական ֆունկցիայի ելքային պրոքսի"
-
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -20435,7 +20439,7 @@ msgstr "Ամեն ամիս՝ {startDayOfMonth}-ին"
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Monthly recurring revenue"
-msgstr ""
+msgstr "Ամսական պարբերական եկամուտ"
 
 #. js-lingui-id: 6jefe3
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
@@ -20641,7 +20645,7 @@ msgstr "Փոխում է ընթացող փորձաշրջանի ավարտը՝ ն�
 #. js-lingui-id: KL/6rB
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "MRR"
-msgstr ""
+msgstr "Ամսական կրկնվող եկամուտ"
 
 #. js-lingui-id: TpHstq
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -21398,6 +21402,8 @@ msgid "Ninth"
 msgstr "Իններորդ"
 
 #. js-lingui-id: 1UzENP
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21594,7 +21600,7 @@ msgstr "Զանգի ձայնագրություն չկա"
 #. js-lingui-id: OIYY7H
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
 msgid "No call recording exists yet."
-msgstr ""
+msgstr "Զանգի ձայնագրություն դեռ չկա։"
 
 #. js-lingui-id: c3+z7H
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
@@ -22337,7 +22343,7 @@ msgstr "Այս ձայնագրության համար արտագրություն 
 #. js-lingui-id: AnNDel
 #: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
 msgid "No transcript is available yet."
-msgstr ""
+msgstr "Արտագրությունը դեռ հասանելի չէ։"
 
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -25042,7 +25048,7 @@ msgstr "Նախորդ արժեքը:"
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Price"
-msgstr ""
+msgstr "Գին"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -25360,7 +25366,7 @@ msgstr "Քանակ"
 #. js-lingui-id: mL+KVF
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
-msgstr ""
+msgstr "Ակտիվ բաժանորդագրությունների քանակ × միավորի գին՝ բացառությամբ փորձնականների, տարեկան գները բաշխված են 12 ամսվա վրա"
 
 #. js-lingui-id: 2vudsu
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
@@ -25893,7 +25899,7 @@ msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
 msgstr "Գրառումների ստեղծումը կասեցվել է։ Ստեղծվել է {formattedCreatedRecordsCount} գրառում։"
 
 #. js-lingui-id: S2Kvcv
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Record filter rule options"
 msgstr "Գրառման զտման կանոնի ընտրանքներ"
 
@@ -26547,7 +26553,7 @@ msgid "Remove redirect URI"
 msgstr "Հեռացնել վերահղման URI-ն"
 
 #. js-lingui-id: SjxzXf
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Remove rule"
 msgstr "Հեռացնել կանոնը"
 
@@ -27400,7 +27406,7 @@ msgstr "Գործարկեք աշխատանքային հոսքը և վերադար
 #. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
 msgid "Run AI agents and start AI chats"
-msgstr ""
+msgstr "Գործարկեք AI գործակալներ և սկսեք AI զրույցներ"
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -27815,7 +27821,7 @@ msgstr "Փնտրել {lowerCaseTypeLabel}..."
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Search {targetObjectLabelPlural}"
-msgstr ""
+msgstr "Որոնել {targetObjectLabelPlural}"
 
 #. js-lingui-id: g2dQp/
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
@@ -28398,7 +28404,7 @@ msgstr "Տեսեք այս օրացույցային իրադարձությանը 
 #. js-lingui-id: JEdasY
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this call"
-msgstr ""
+msgstr "Տեսնել այս զանգին կցված բոլոր ձայնագրությունները"
 
 #. js-lingui-id: B5odfQ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -28524,7 +28530,7 @@ msgstr "Ընտրել {fieldLabel}"
 #. js-lingui-id: f4ujs0
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 msgid "Select {targetObjectLabelPlural}"
-msgstr ""
+msgstr "Ընտրել {targetObjectLabelPlural}"
 
 #. js-lingui-id: XjisK1
 #: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
@@ -28697,7 +28703,7 @@ msgstr "Ընտրել բոլոր գրառումները"
 #. js-lingui-id: V5+/vK
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 msgid "Select all results"
-msgstr ""
+msgstr "Ընտրել բոլոր արդյունքները"
 
 #. js-lingui-id: /fhMKz
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderCheckboxColumn.tsx
@@ -29049,11 +29055,6 @@ msgstr "Ուղարկել փորձնական էլ․ նամակ"
 #: src/modules/side-panel/hooks/useOpenSendCampaignTestInSidePanel.ts
 msgid "Send Test Email"
 msgstr "Ուղարկել փորձնական էլ․ նամակ"
-
-#. js-lingui-id: rzmUYS
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr "Ուղարկեք ելքային հոսթեր հայտարարող հավելվածների տրամաբանական ֆունկցիաները ելքային պրոքսիի միջոցով, որը յուրաքանչյուր գործարկում կապում է միայն այդ հոսթերին։"
 
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
@@ -29926,7 +29927,7 @@ msgstr "Ամեն դեպքում բաց թողնել"
 #. js-lingui-id: 8TUMYo
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "Skip creating a Name field"
-msgstr ""
+msgstr "Բաց թողնել Name դաշտի ստեղծումը"
 
 #. js-lingui-id: TyudBs
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -33853,7 +33854,7 @@ msgstr "Միավոր"
 #. js-lingui-id: phPGy4
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Unit price"
-msgstr ""
+msgstr "Միավորի գին"
 
 #. js-lingui-id: Eh7Dql
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -33956,7 +33957,7 @@ msgstr "Անհայտ վերլուծման սխալ"
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 msgid "Unknown record"
-msgstr ""
+msgstr "Անհայտ գրառում"
 
 #. js-lingui-id: lZSo+Q
 #: src/modules/activities/emails/components/EmailThreadMessageSender.tsx
@@ -34920,7 +34921,6 @@ msgstr "Օգտագործվում է ամբողջ ինտերֆեյսում ձեզ
 
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
-#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Used by"
 msgstr "Օգտագործվում է"
@@ -35963,7 +35963,7 @@ msgstr "Ի՞նչ պետք է պարունակի այս դաշտը:"
 #. js-lingui-id: pMq6de
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "What should this object track?"
-msgstr ""
+msgstr "Այս օբյեկտը ինչի՞ պետք է հետևի:"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -36552,12 +36552,12 @@ msgstr "Աշխատանքային տարածքներ"
 #. js-lingui-id: fCq9SZ
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Workspaces in trial, not billed yet"
-msgstr ""
+msgstr "Փորձնական փուլում գտնվող, դեռ չհաշվարկված աշխատանքային տարածքներ"
 
 #. js-lingui-id: w5cxnN
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Workspaces paying for at least one price of this app today"
-msgstr ""
+msgstr "Այսօր այս հավելվածի առնվազն մեկ գնի համար վճարող աշխատանքային տարածքներ"
 
 #. js-lingui-id: 33fb3H
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminUpgradeStatusListCard.tsx
@@ -36733,6 +36733,8 @@ msgstr "այո"
 
 #. js-lingui-id: l75CjT
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx

@@ -1,7 +1,7 @@
 import { isHttpUrl } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-export const HttpRequestInputZodSchema = z.object({
+export const HttpRequestInputZodSchema = z.strictObject({
   url: z
     .string()
     .url()

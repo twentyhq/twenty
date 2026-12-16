@@ -30,7 +30,7 @@ const relationCreationPayloadSchema = z.object({
     ),
 });
 
-export const createFieldMetadataInputSchema = z.object({
+export const createFieldMetadataInputSchema = z.strictObject({
   ...objectReferenceSchema({
     description: 'Object to add the field to',
     example: 'company',

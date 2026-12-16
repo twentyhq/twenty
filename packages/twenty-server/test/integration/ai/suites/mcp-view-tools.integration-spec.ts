@@ -494,6 +494,16 @@ describe('MCP view tools (integration)', () => {
       error: expect.stringContaining('KANBAN'),
     });
 
+    expect(
+      await runFailingViewTool({
+        toolName: 'save_view',
+        toolArguments: { id: viewId, groupBy: 'stage' },
+      }),
+    ).toMatchObject({
+      success: false,
+      error: expect.stringContaining('groupBy'),
+    });
+
     await runViewTool({
       toolName: 'save_view',
       toolArguments: { id: viewId, type: 'TABLE', mainGroupByFieldName: null },

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { TELEGRAM_ASSISTANT_MAX_ATTACHMENT_SIZE_BYTES } from 'src/logic-functions/constants/telegram-assistant-max-attachment-size-bytes';
+import { TELEGRAM_ASSISTANT_MAX_ATTACHMENT_SIZE_BYTES } from 'src/constants/telegram-bot';
 import { downloadTelegramFileOrThrow } from 'src/logic-functions/utils/download-telegram-file-or-throw';
 
 const BOT_TOKEN = '123:secret-token';

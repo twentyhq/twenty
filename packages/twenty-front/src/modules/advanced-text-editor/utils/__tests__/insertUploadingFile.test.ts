@@ -76,6 +76,33 @@ const pasteFiles = ({ editor, files }: { editor: Editor; files: File[] }) => {
   );
 };
 
+const pasteClipboard = ({
+  editor,
+  files,
+  html,
+}: {
+  editor: Editor;
+  files: File[];
+  html: string;
+}) => {
+  const pasteEvent = Object.assign(
+    new Event('paste', { bubbles: true, cancelable: true }),
+    {
+      clipboardData: {
+        files,
+        types: ['text/html', 'Files'],
+        getData: (type: string) => (type === 'text/html' ? html : ''),
+      },
+    },
+  );
+
+  editor.view.dom.dispatchEvent(pasteEvent);
+};
+
+const WORD_SELECTION_RENDER = new File(['render'], 'image.png', {
+  type: 'image/png',
+});
+
 const onFileUpload = async (file: File) => ({
   url: `https://files.twenty.com/${file.name}`,
 });
@@ -265,6 +292,46 @@ describe('uploading into the editor', () => {
     expect(JSON.stringify(editor.getJSON())).not.toContain('blob:placeholder');
 
     dateNowSpy.mockRestore();
+    editor.destroy();
+  });
+
+  it('pastes Word content as editable blocks rather than its image render', async () => {
+    const onImageUpload = jest.fn(async () => ({
+      url: 'https://files.twenty.com/render.png',
+    }));
+    const { editor } = createEditorSavingEveryUpdate({ onImageUpload });
+
+    pasteClipboard({
+      editor,
+      files: [WORD_SELECTION_RENDER],
+      html: '<h2>Procedure</h2><table><tr><td>Step one</td></tr></table>',
+    });
+    await flushPromises();
+
+    expect(onImageUpload).not.toHaveBeenCalled();
+    expect(editor.getJSON().content?.map(({ type }) => type)).toEqual(
+      expect.arrayContaining(['heading', 'table']),
+    );
+    expect(editor.getText()).toContain('Step one');
+
+    editor.destroy();
+  });
+
+  it('uploads a pasted image when its HTML carries no text', async () => {
+    const onImageUpload = jest.fn(async () => ({
+      url: 'https://files.twenty.com/render.png',
+    }));
+    const { editor } = createEditorSavingEveryUpdate({ onImageUpload });
+
+    pasteClipboard({
+      editor,
+      files: [WORD_SELECTION_RENDER],
+      html: '<img src="https://example.com/render.png">',
+    });
+    await flushPromises();
+
+    expect(onImageUpload).toHaveBeenCalledWith(WORD_SELECTION_RENDER);
+
     editor.destroy();
   });
 });

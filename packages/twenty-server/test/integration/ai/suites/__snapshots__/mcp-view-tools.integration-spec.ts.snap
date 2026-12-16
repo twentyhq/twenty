@@ -5,6 +5,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "List views in the workspace: how records are displayed, filtered and sorted. key "INDEX" marks the default view of an object. get_view returns one view in full.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "limit": {
           "default": 50,
@@ -41,6 +42,7 @@ exports[`MCP view tools (integration) should describe the view tools to the mode
   {
     "description": "Get the filter and sort of a view, to query the records it shows: pass objectNameSingular as objectName, with filter and orderBy, to find_records (or find_many_<objects>).",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "viewId": {
           "description": "ID of the view to get query parameters for.",
@@ -636,6 +638,7 @@ Types: TABLE (default), LIST, KANBAN (needs mainGroupByFieldName, a SELECT field
   {
     "description": "Delete a view by its ID.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "View ID to delete",

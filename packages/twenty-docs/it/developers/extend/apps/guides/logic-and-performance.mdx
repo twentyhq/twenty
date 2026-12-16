@@ -1,0 +1,118 @@
+---
+title: Logica e prestazioni
+description: Decidere che cosa può finire in linea, che cosa batch, e quando fare la coda di lavoro che può riprendere dopo un fallimento.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Scegli come eseguire il lavoro {#choose-how-to-run-the-work}
+
+Inizia con quello che il chiamante deve fare dopo. Un modulo che prevede un fabbisogno di prezzo
+il risultato prima che l'utente possa continuare. Un comando che importa una cassetta postale può
+restituire non appena la prima pagina viene accodata.
+
+Lavorare in batch prima di dividerlo in lavori. Se una mutazione di massa può aggiornare 100
+record, l'accodamento di 100 scrive separate aggiunge 100 funzioni di esecuzione e costa ancora le richieste di API
+100.
+
+| Ciò di cui ha bisogno l'app                                 | Approccio raccomandato                                                                                                                                                                                                  |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gli utenti di automazione possono ispezionare               | Spedire una [workflow](/it/developers/extend/apps/logic/workflows#after-install) quando i suoi passi incorporati coprono l'attività. Gli utenti possono duplicarlo per personalizzare i passaggi.                          |
+| Un risultato che il chiamante ha bisogno ora                | Mantieni un'operazione delimitata in linea in una [funzione logica](/it/developers/extend/apps/logic/logic-functions). Imposta timeout su chiamate esterne in modo che il gestore possa segnalare un fallimento.           |
+| Una risposta a molti cambiamenti record                     | Guarda solo i campi che contano, abilita [modalità batch](/it/developers/extend/apps/logic/logic-functions#batching-database-events) e fai una richiesta di massa per ogni lotto, ove possibile.                           |
+| Molti cambiamenti che richiedono lo stesso ricalcolo        | [Accoda un lavoro in ritardo](/it/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) con un ID per record e finestra temporale interessati. Ricalcola dai dati correnti dopo la chiusura della finestra. |
+| Una lunga importazione o backfill                           | Processo [una pagina per lavoro](/it/developers/extend/apps/logic/background-jobs#use-it-page-through-a-long-sync). Salva il cursore successivo dopo che le scritture hanno avuto successo e accoda la pagina successiva.  |
+| Chiamate indipendenti verso un fornitore a tariffa limitata | Preferisci il suo endpoint di lotto. Se ci vuole solo un record alla volta, i lavori di passo con un [limiter](/it/developers/extend/apps/logic/background-jobs#pace-runs-with-a-limiter).                                 |
+| Una sincronizzazione ricorrente su molte installazioni      | Imposta `spreadMs` e lascia che la prossima esecuzione ritorni il lavoro perso. Controlla [Scalare tra gli spazi di lavoro](/it/developers/extend/apps/getting-started/good-practices) per i limiti condivisi.             |
+
+## Traccia un'azione di massa {#track-a-bulk-action}
+
+Quando un utente [seleziona le aziende da arricchire](/it/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+invia la selezione a un percorso autenticato. Convalida e
+[pagina attraverso le aziende corrispondenti](/it/developers/extend/apps/logic/background-jobs#fan-out-per-record)
+sotto i permessi del chiamante. Restituisce un ID di esecuzione una volta che la coda accetta il lavoro.
+
+Per un singolo lavoro, leggi la sua [status](/it/developers/extend/apps/logic/background-jobs#poll-jobs).
+Per una esecuzione con molti lavori, mantenere un risultato per `(runId, companyId)` quindi un riprovare
+aggiorna la stessa voce. Se gli utenti hanno bisogno di rivedere i fallimenti più tardi, memorizzare questi
+come [relativi record](/it/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives)
+e offrire una vista filtrata per voci non riuscite.
+
+Mostra completamento solo quando la paginazione è terminata e ogni elemento ha un risultato
+noto. Usa [`onJobFailure`](/it/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
+per registrare i fallimenti del terminale. La consegna è il miglior sforzo, in modo da riconciliare gli elementi bloccati
+con gli stati del lavoro e i risultati salvati. Un lavoro mancante può essere scaduto. Mantieni il suo risultato
+sconosciuto fino a quando non è possibile verificarlo.
+
+## Arricchimento coda dopo una modifica in blocco {#queue-enrichment-after-a-bulk-edit}
+
+Supponiamo che la tua app cerchi i dettagli aziendali quando un dominio cambia. Il provider
+accetta un dominio per chiamata e consente dieci chiamate al minuto per spazio di lavoro.
+Usa l'identificatore universale della funzione di arricchimento della tua app per
+`ENRICH_COMPANY`. Riceve `{ companyId }` e legge il dominio corrente.
+
+```ts src/logic-functions/queue-company-enrichment.ts
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import {
+  type DatabaseEventBatchPayload,
+  enqueueJobs,
+} from 'twenty-sdk/logic-function';
+
+const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
+const COMPANY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company;
+
+const handler = async ({ events }: DatabaseEventBatchPayload) => {
+  const eventIdByCompanyId = new Map(
+    events.map(({ recordId, eventId }) => [recordId, eventId]),
+  );
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+    jobs: Array.from(eventIdByCompanyId, ([companyId, eventId]) => ({
+      jobId: `company-enrichment-${eventId}`,
+      payload: { companyId },
+    })),
+    limiter: { max: 10, durationMs: 60_000 },
+    retryLimit: 2,
+  });
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '0e8a797d-200d-453d-9a9a-067e6aaec5db',
+  name: 'queue-company-enrichment',
+  timeoutSeconds: 10,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: COMPANY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      COMPANY.fields.domainName.universalIdentifier,
+    ],
+    batchMode: true,
+  },
+  handler,
+});
+```
+
+Ogni lotto di attivazione contiene 1-200 eventi. Un lavoro per azienda distinta si inserisce in una chiamata
+singola `enqueueJobs`. Scrivere i campi di arricchimento lascia intatto il dominio
+osservato, in modo che l'app eviti di innescarsi. Un successivo cambio di dominio
+ottiene un nuovo ID evento e può pianificare una nuova ricerca.
+
+## Rendere sicuri i riprovi {#make-retries-safe}
+
+* **Gestisci un provider limitato.** Uno spazio limitatore che viene eseguito inizialmente all'interno di uno spazio di lavoro. Le riprese possono ancora colpire un `429`. Lancia [`RetryableLogicFunctionError`](/it/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) per guasti transitori e imposta un `retryLimit` finito. Gli errori ordinari terminano l'esecuzione.
+* **Aspettatevi un successo parziale.** Un [job ID](/it/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) impedisce l'accodamento duplicato solo mentre la coda la trattiene. Rendere il lavoratore sicuro da riprodurre. Aggiornare l'azienda esistente, saltare un risultato stabile se il dominio è cambiato durante la ricerca, e utilizzare una chiave idempotency per le scritture esterne.
+
+## Verifica il risultato {#verify-the-result}
+
+In uno spazio di lavoro di prova, cambiare 201 domini aziendali e confrontare gli ID
+interessati con gli aggiornamenti completati. Cambia un campo non correlato e controlla che nessuna ricerca
+sia eseguita. Simula un `429` e un fallimento dopo una scrittura. Verifica che riprova
+si fermi al limite configurato e riprodurre il lavoro lascia un risultato per azienda
+. Registra le prove nella [checklist di qualità dell'app](/it/developers/extend/apps/guides/checklist#logic-and-performance).
+
+<PageBanner illustration="card-page-logic-functions" />

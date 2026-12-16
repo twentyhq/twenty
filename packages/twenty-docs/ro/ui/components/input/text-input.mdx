@@ -1,0 +1,60 @@
+---
+title: Introducere text
+description: O introducere de text cu eticheta, textul de ajutor și mesajul de eroare.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextInputReference from '/snippets/ui/generated/components/input/text-input.mdx';
+
+## Prezentare generală {#overview}
+
+`TextInput` este un câmp de text complet: o etichetă, elementul de introducere și o linie de text de ajutor sau o eroare sub acesta. Este construit din [Field](/ro/ui/primitives/input/field) și [Input](/ro/ui/primitives/input/input). Importați-l din `twenty-ui/components/input`. Utilizați doar `Input` atunci când câmpul nu necesită o etichetă sau când aranjați singur eticheta.
+
+<StoryEmbed storyId="ui-input-textinput--display" title="Exemplu TextInput" height={110} />
+
+## Utilizare {#usage}
+
+```tsx
+import { useState } from 'react';
+import { TextInput } from 'twenty-ui/components/input';
+
+export const WorkEmailField = () => {
+  const [email, setEmail] = useState('');
+
+  return (
+    <TextInput
+      label="Work email"
+      description="We send account updates to this address."
+      placeholder="name@company.com"
+      value={email}
+      onValueChange={setEmail}
+    />
+  );
+};
+```
+
+## Erori {#errors}
+
+Transmiteți `error` pentru a marca câmpul ca nevalid. Mesajul înlocuiește `description` până când `error` devine din nou gol.
+
+<StoryEmbed storyId="ui-input-textinput--with-error" title="TextInput cu o eroare" height={110} />
+
+## Fără o etichetă vizibilă {#without-a-visible-label}
+
+Când contextul denumește deja câmpul, omiteți `label` și oferiți elementului de introducere un `aria-label`.
+
+```tsx
+import { TextInput } from 'twenty-ui/components/input';
+
+export const FreeTextField = () => (
+  <TextInput placeholder="Type something" aria-label="Free text" />
+);
+```
+
+## Proprietăți {#props}
+
+<TextInputReference />
+
+<PageBanner illustration="page-cover-input" />

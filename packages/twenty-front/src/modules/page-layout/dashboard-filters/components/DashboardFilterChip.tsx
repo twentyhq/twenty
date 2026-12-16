@@ -1,3 +1,4 @@
+import { DashboardBooleanFilterChip } from '@/page-layout/dashboard-filters/components/DashboardBooleanFilterChip';
 import { DashboardDateFilterChip } from '@/page-layout/dashboard-filters/components/DashboardDateFilterChip';
 import { DashboardNumberFilterChip } from '@/page-layout/dashboard-filters/components/DashboardNumberFilterChip';
 import { DashboardRelationFilterChip } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterChip';
@@ -34,6 +35,8 @@ export const DashboardFilterChip = ({ filter }: DashboardFilterChipProps) => {
       return <DashboardNumberFilterChip numberFilter={filter} />;
     case PageLayoutFilterType.TEXT:
       return <DashboardTextFilterChip textFilter={filter} />;
+    case PageLayoutFilterType.BOOLEAN:
+      return <DashboardBooleanFilterChip booleanFilter={filter} />;
     default:
       return null;
   }

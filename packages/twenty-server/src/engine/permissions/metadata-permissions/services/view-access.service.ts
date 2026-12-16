@@ -95,11 +95,13 @@ export class ViewAccessService {
     viewId,
     authContext,
     isLayoutsPermissionEnoughForWidgetView = false,
+    nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
     // A widget view is part of its page layout, as upsertViewWidget treats it
     isLayoutsPermissionEnoughForWidgetView?: boolean;
+    nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
       this.throwModifyPermissionDenied();
@@ -134,7 +136,11 @@ export class ViewAccessService {
       return view;
     }
 
-    await this.assertCanModifyViewOrThrow({ view, authContext });
+    await this.assertCanModifyViewOrThrow({
+      view,
+      authContext,
+      nextIsPrivate,
+    });
 
     return view;
   }

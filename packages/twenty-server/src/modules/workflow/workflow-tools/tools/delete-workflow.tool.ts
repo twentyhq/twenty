@@ -9,7 +9,7 @@ import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/work
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
 
-const deleteWorkflowSchema = z.object({
+const deleteWorkflowSchema = z.strictObject({
   coreWorkflowId: z
     .string()
     .uuid()
