@@ -5,6 +5,7 @@ import { type LinkedinRemoveUnipileAccountJobPayload } from 'src/logic-functions
 
 export const scheduleLinkedinUnipileAccountRemoval = async ({
   unipileAccountId,
+  connectedAccountId,
   attempt = 0,
   delayMs,
 }: LinkedinRemoveUnipileAccountJobPayload & {
@@ -16,7 +17,7 @@ export const scheduleLinkedinUnipileAccountRemoval = async ({
     jobs: [
       {
         jobId: `linkedin-remove-unipile-account-${unipileAccountId}-${attempt}`,
-        payload: { unipileAccountId, attempt },
+        payload: { unipileAccountId, connectedAccountId, attempt },
       },
     ],
     delayMs,

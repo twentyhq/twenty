@@ -1,5 +1,9 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { listConnections } from 'twenty-sdk/logic-function';
+import {
+  listConnections,
+  listMessageChannels,
+} from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import {
@@ -11,22 +15,58 @@ import { type MessengerRemoveUnipileAccountJobPayload } from 'src/logic-function
 import { removeMessengerUnipileAccount } from 'src/logic-functions/utils/remove-messenger-unipile-account.util';
 import { scheduleMessengerUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-messenger-unipile-account-removal.util';
 
+// A plain disconnect archives the connection, which stays listed. Connections expose no archived flag,
+// but core disables the sync of an archived connection's channels.
+const isUnipileAccountInUse = async ({
+  unipileAccountId,
+  removedConnectedAccountId,
+}: {
+  unipileAccountId: string;
+  removedConnectedAccountId: string | undefined;
+}): Promise<boolean> => {
+  const otherConnectionIds = (
+    await listConnections({ providerName: MESSENGER_PROVIDER_NAME })
+  )
+    .filter(
+      (connection) =>
+        connection.externalAccountId === unipileAccountId &&
+        connection.id !== removedConnectedAccountId &&
+        !isDefined(connection.authFailedAt),
+    )
+    .map(({ id }) => id);
+
+  if (!isNonEmptyArray(otherConnectionIds)) {
+    return false;
+  }
+
+  const channels = await listMessageChannels();
+
+  return otherConnectionIds.some((connectionId) => {
+    const connectionChannels = channels.filter(
+      ({ connectedAccountId }) => connectedAccountId === connectionId,
+    );
+
+    // A connection added back with the account has no channel until its onConnect runs
+    return (
+      !isNonEmptyArray(connectionChannels) ||
+      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled)
+    );
+  });
+};
+
 export const messengerRemoveUnipileAccountHandler = async ({
   unipileAccountId,
+  connectedAccountId,
   attempt = 0,
 }: MessengerRemoveUnipileAccountJobPayload): Promise<{
   removed: boolean;
   reason?: string;
 }> => {
-  const connections = await listConnections({
-    providerName: MESSENGER_PROVIDER_NAME,
-  });
-
-  // A connection can be added back with the account before the job runs
   if (
-    connections.some(
-      (connection) => connection.externalAccountId === unipileAccountId,
-    )
+    await isUnipileAccountInUse({
+      unipileAccountId,
+      removedConnectedAccountId: connectedAccountId,
+    })
   ) {
     return { removed: false, reason: 'Account is in use by a connection' };
   }
@@ -49,6 +89,7 @@ export const messengerRemoveUnipileAccountHandler = async ({
 
     await scheduleMessengerUnipileAccountRemoval({
       unipileAccountId,
+      connectedAccountId,
       attempt: attempt + 1,
       delayMs: retryDelayMs,
     });

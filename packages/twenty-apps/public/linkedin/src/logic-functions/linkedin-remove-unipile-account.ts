@@ -1,5 +1,9 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { listConnections } from 'twenty-sdk/logic-function';
+import {
+  listConnections,
+  listMessageChannels,
+} from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_PROVIDER_NAME } from 'src/constants/linkedin-provider-name.constant';
@@ -9,22 +13,58 @@ import { type LinkedinRemoveUnipileAccountJobPayload } from 'src/logic-functions
 import { removeLinkedinUnipileAccount } from 'src/logic-functions/utils/remove-linkedin-unipile-account.util';
 import { scheduleLinkedinUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-linkedin-unipile-account-removal.util';
 
+// A plain disconnect archives the connection, which stays listed. Connections expose no archived flag,
+// but core disables the sync of an archived connection's channels.
+const isUnipileAccountInUse = async ({
+  unipileAccountId,
+  removedConnectedAccountId,
+}: {
+  unipileAccountId: string;
+  removedConnectedAccountId: string | undefined;
+}): Promise<boolean> => {
+  const otherConnectionIds = (
+    await listConnections({ providerName: LINKEDIN_PROVIDER_NAME })
+  )
+    .filter(
+      (connection) =>
+        connection.externalAccountId === unipileAccountId &&
+        connection.id !== removedConnectedAccountId &&
+        !isDefined(connection.authFailedAt),
+    )
+    .map(({ id }) => id);
+
+  if (!isNonEmptyArray(otherConnectionIds)) {
+    return false;
+  }
+
+  const channels = await listMessageChannels();
+
+  return otherConnectionIds.some((connectionId) => {
+    const connectionChannels = channels.filter(
+      ({ connectedAccountId }) => connectedAccountId === connectionId,
+    );
+
+    // A connection added back with the account has no channel until its onConnect runs
+    return (
+      !isNonEmptyArray(connectionChannels) ||
+      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled)
+    );
+  });
+};
+
 export const linkedinRemoveUnipileAccountHandler = async ({
   unipileAccountId,
+  connectedAccountId,
   attempt = 0,
 }: LinkedinRemoveUnipileAccountJobPayload): Promise<{
   removed: boolean;
   reason?: string;
 }> => {
-  const connections = await listConnections({
-    providerName: LINKEDIN_PROVIDER_NAME,
-  });
-
-  // A connection can be added back with the account before the job runs
   if (
-    connections.some(
-      (connection) => connection.externalAccountId === unipileAccountId,
-    )
+    await isUnipileAccountInUse({
+      unipileAccountId,
+      removedConnectedAccountId: connectedAccountId,
+    })
   ) {
     return { removed: false, reason: 'Account is in use by a connection' };
   }
@@ -47,6 +87,7 @@ export const linkedinRemoveUnipileAccountHandler = async ({
 
     await scheduleLinkedinUnipileAccountRemoval({
       unipileAccountId,
+      connectedAccountId,
       attempt: attempt + 1,
       delayMs: retryDelayMs,
     });

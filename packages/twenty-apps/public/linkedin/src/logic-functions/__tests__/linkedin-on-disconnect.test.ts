@@ -115,7 +115,11 @@ describe('linkedinOnDisconnectHandler', () => {
         jobs: [
           {
             jobId: 'linkedin-remove-unipile-account-acc_1-0',
-            payload: { unipileAccountId: 'acc_1', attempt: 0 },
+            payload: {
+              unipileAccountId: 'acc_1',
+              connectedAccountId: 'connection-id',
+              attempt: 0,
+            },
           },
         ],
         delayMs: 60 * 1000,

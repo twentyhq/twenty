@@ -1,5 +1,9 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { listConnections } from 'twenty-sdk/logic-function';
+import {
+  listConnections,
+  listMessageChannels,
+} from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_PROVIDER_NAME } from 'src/constants/whatsapp-provider-name.constant';
@@ -9,22 +13,58 @@ import { type WhatsappRemoveUnipileAccountJobPayload } from 'src/logic-functions
 import { removeWhatsappUnipileAccount } from 'src/logic-functions/utils/remove-whatsapp-unipile-account.util';
 import { scheduleWhatsappUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-whatsapp-unipile-account-removal.util';
 
+// A plain disconnect archives the connection, which stays listed. Connections expose no archived flag,
+// but core disables the sync of an archived connection's channels.
+const isUnipileAccountInUse = async ({
+  unipileAccountId,
+  removedConnectedAccountId,
+}: {
+  unipileAccountId: string;
+  removedConnectedAccountId: string | undefined;
+}): Promise<boolean> => {
+  const otherConnectionIds = (
+    await listConnections({ providerName: WHATSAPP_PROVIDER_NAME })
+  )
+    .filter(
+      (connection) =>
+        connection.externalAccountId === unipileAccountId &&
+        connection.id !== removedConnectedAccountId &&
+        !isDefined(connection.authFailedAt),
+    )
+    .map(({ id }) => id);
+
+  if (!isNonEmptyArray(otherConnectionIds)) {
+    return false;
+  }
+
+  const channels = await listMessageChannels();
+
+  return otherConnectionIds.some((connectionId) => {
+    const connectionChannels = channels.filter(
+      ({ connectedAccountId }) => connectedAccountId === connectionId,
+    );
+
+    // A connection added back with the account has no channel until its onConnect runs
+    return (
+      !isNonEmptyArray(connectionChannels) ||
+      connectionChannels.some(({ isSyncEnabled }) => isSyncEnabled)
+    );
+  });
+};
+
 export const whatsappRemoveUnipileAccountHandler = async ({
   unipileAccountId,
+  connectedAccountId,
   attempt = 0,
 }: WhatsappRemoveUnipileAccountJobPayload): Promise<{
   removed: boolean;
   reason?: string;
 }> => {
-  const connections = await listConnections({
-    providerName: WHATSAPP_PROVIDER_NAME,
-  });
-
-  // A connection can be added back with the account before the job runs
   if (
-    connections.some(
-      (connection) => connection.externalAccountId === unipileAccountId,
-    )
+    await isUnipileAccountInUse({
+      unipileAccountId,
+      removedConnectedAccountId: connectedAccountId,
+    })
   ) {
     return { removed: false, reason: 'Account is in use by a connection' };
   }
@@ -47,6 +87,7 @@ export const whatsappRemoveUnipileAccountHandler = async ({
 
     await scheduleWhatsappUnipileAccountRemoval({
       unipileAccountId,
+      connectedAccountId,
       attempt: attempt + 1,
       delayMs: retryDelayMs,
     });

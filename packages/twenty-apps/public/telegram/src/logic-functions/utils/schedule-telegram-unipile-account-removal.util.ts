@@ -5,6 +5,7 @@ import { type TelegramRemoveUnipileAccountJobPayload } from 'src/logic-functions
 
 export const scheduleTelegramUnipileAccountRemoval = async ({
   unipileAccountId,
+  connectedAccountId,
   attempt = 0,
   delayMs,
 }: TelegramRemoveUnipileAccountJobPayload & {
@@ -16,7 +17,7 @@ export const scheduleTelegramUnipileAccountRemoval = async ({
     jobs: [
       {
         jobId: `telegram-remove-unipile-account-${unipileAccountId}-${attempt}`,
-        payload: { unipileAccountId, attempt },
+        payload: { unipileAccountId, connectedAccountId, attempt },
       },
     ],
     delayMs,

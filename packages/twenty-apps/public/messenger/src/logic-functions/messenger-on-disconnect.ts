@@ -43,6 +43,7 @@ export const messengerOnDisconnectHandler = async ({
     if (isNonEmptyString(unipileAccountId)) {
       await scheduleMessengerUnipileAccountRemoval({
         unipileAccountId,
+        connectedAccountId,
         delayMs: MESSENGER_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS[0],
       });
     }

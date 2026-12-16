@@ -45,6 +45,7 @@ export const telegramOnDisconnectHandler = async ({
     if (isNonEmptyString(unipileAccountId)) {
       await scheduleTelegramUnipileAccountRemoval({
         unipileAccountId,
+        connectedAccountId,
         delayMs: TELEGRAM_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS[0],
       });
     }
