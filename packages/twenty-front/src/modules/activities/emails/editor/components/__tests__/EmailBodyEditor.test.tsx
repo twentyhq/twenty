@@ -11,6 +11,7 @@ import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBody
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
+import { type VariablePickerComponent } from '@/ui/input/types/VariablePickerComponent';
 
 const compileEmailDocumentHtmlOrThrow = jest.fn();
 jest.mock(
@@ -37,12 +38,20 @@ jest.mock(
   () => ({
     FormAdvancedTextFieldInput: ({
       onEditorReady,
+      VariablePicker,
     }: {
       onEditorReady?: (editor: Editor) => void;
+      VariablePicker?: VariablePickerComponent;
     }) => {
       useEffect(() => onEditorReady?.({} as Editor), [onEditorReady]);
 
-      return <div aria-label="Rich editor" />;
+      return (
+        <div aria-label="Rich editor">
+          {VariablePicker && (
+            <VariablePicker instanceId="rich" onVariableSelect={jest.fn()} />
+          )}
+        </div>
+      );
     },
   }),
 );
@@ -55,6 +64,10 @@ const DESIGNED_PROFILE = {
   emailSurface: 'designed',
   buildExtensions: () => [],
 } satisfies AdvancedTextEditorProfile;
+
+const VariablePicker: VariablePickerComponent = () => (
+  <button type="button">Insert variable</button>
+);
 
 const RICH_BODY = JSON.stringify({
   type: 'doc',
@@ -72,12 +85,14 @@ const renderEditor = ({
   onChange = jest.fn(),
   onActiveEditorChange,
   previewDevice,
+  withVariablePicker = false,
 }: {
   defaultValue?: string;
   readonly?: boolean;
   onChange?: (body: string) => void;
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
+  withVariablePicker?: boolean;
 } = {}) =>
   render(
     <I18nProvider i18n={i18n}>
@@ -90,6 +105,7 @@ const renderEditor = ({
             profile={DESIGNED_PROFILE}
             onActiveEditorChange={onActiveEditorChange}
             previewDevice={previewDevice}
+            VariablePicker={withVariablePicker ? VariablePicker : undefined}
           />
         </ToastProvider>
       </Provider>
@@ -283,6 +299,41 @@ describe('EmailBodyEditor', () => {
     } finally {
       globalThis.ResizeObserver = originalResizeObserver;
     }
+  });
+
+  it('offers a host variable picker on the HTML code only', () => {
+    const { unmount } = renderEditor({
+      onActiveEditorChange: jest.fn(),
+      withVariablePicker: true,
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'Insert variable' }),
+    ).not.toBeInTheDocument();
+    unmount();
+
+    renderEditor({
+      defaultValue: HTML_BODY,
+      onActiveEditorChange: jest.fn(),
+      withVariablePicker: true,
+    });
+
+    expect(
+      screen.getByRole('button', { name: 'Insert variable' }),
+    ).toBeInTheDocument();
+  });
+
+  it('hides the variable picker while its host shows the preview', () => {
+    renderEditor({
+      defaultValue: HTML_BODY,
+      onActiveEditorChange: jest.fn(),
+      previewDevice: 'desktop',
+      withVariablePicker: true,
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'Insert variable' }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows the preview its host asks for', () => {

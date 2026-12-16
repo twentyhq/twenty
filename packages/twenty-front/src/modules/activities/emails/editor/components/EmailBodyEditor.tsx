@@ -3,6 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { type Editor } from '@tiptap/core';
+import { type Monaco } from '@monaco-editor/react';
 import { type editor } from 'monaco-editor';
 import {
   type ComponentProps,
@@ -36,6 +37,7 @@ import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/us
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
+import { type EmailHtmlVariableCompletionComponent } from '@/activities/emails/types/EmailHtmlVariableCompletionComponent';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
@@ -53,7 +55,7 @@ const StyledLayout = styled(NodeDimension)`
   min-height: 0;
 `;
 
-const StyledHeader = styled.div`
+const StyledHeader = styled.div<{ hasFieldChrome: boolean }>`
   align-items: center;
   display: grid;
   gap: ${themeCssVariables.spacing[1]};
@@ -61,6 +63,8 @@ const StyledHeader = styled.div`
   grid-auto-flow: column;
   grid-template-columns: minmax(0, 1fr);
   min-height: ${themeCssVariables.spacing[6]};
+  padding-right: ${({ hasFieldChrome }) =>
+    hasFieldChrome ? '0' : themeCssVariables.spacing[3]};
 `;
 
 const StyledVariablePickerSlot = styled.div`
@@ -122,6 +126,7 @@ type EmailBodyEditorProps = Pick<
   // A host that receives the active editor, like the campaign page, offers view and mode itself.
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
+  HtmlVariableCompletion?: EmailHtmlVariableCompletionComponent;
 };
 
 export const EmailBodyEditor = ({
@@ -139,6 +144,7 @@ export const EmailBodyEditor = ({
   EditorComponent,
   onActiveEditorChange,
   previewDevice,
+  HtmlVariableCompletion,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
@@ -161,6 +167,7 @@ export const EmailBodyEditor = ({
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [inlineCodeEditor, setInlineCodeEditor] =
     useState<editor.IStandaloneCodeEditor>();
+  const [inlineMonaco, setInlineMonaco] = useState<Monaco>();
   const [fullScreenCodeEditor, setFullScreenCodeEditor] =
     useState<editor.IStandaloneCodeEditor>();
 
@@ -223,6 +230,7 @@ export const EmailBodyEditor = ({
   // Starts the cursor at the end of the body, so an insert before any click lands in the email.
   const handleInlineCodeEditorMount = (
     codeEditor: editor.IStandaloneCodeEditor,
+    monaco: Monaco,
   ) => {
     const model = codeEditor.getModel();
     const bodyEndOffset = model
@@ -235,6 +243,7 @@ export const EmailBodyEditor = ({
     }
 
     setInlineCodeEditor(codeEditor);
+    setInlineMonaco(monaco);
   };
 
   const handleRichEditorReady = useCallback(
@@ -328,8 +337,12 @@ export const EmailBodyEditor = ({
 
   const optionsMenu = <EmailBodyOptionsMenu sections={optionsMenuSections} />;
 
+  // A host keeps its preview open, so an insert would land in the hidden editor.
+  const isVariablePickerOffered =
+    isHtmlEditable && !(isHosted && shownView === 'preview');
+
   const variablePicker =
-    isHtmlEditable && isDefined(VariablePicker) ? (
+    isVariablePickerOffered && isDefined(VariablePicker) ? (
       <StyledVariablePickerSlot>
         <VariablePicker
           instanceId={instanceId}
@@ -365,7 +378,8 @@ export const EmailBodyEditor = ({
           profile={profile}
           readonly={readonly}
           minHeight={minHeight}
-          VariablePicker={VariablePicker}
+          // A host inserts rich content from its own panel, so its picker only serves the HTML.
+          VariablePicker={isHosted ? undefined : VariablePicker}
           enableFullScreen={enableFullScreen}
           fullScreenBreadcrumbs={fullScreenBreadcrumbs}
         />
@@ -375,6 +389,8 @@ export const EmailBodyEditor = ({
     if (readonly) {
       return null;
     }
+
+    const isFillingCodePane = isInFullScreen || !hasFieldChrome;
 
     return (
       <StyledCodePane
@@ -389,12 +405,11 @@ export const EmailBodyEditor = ({
           keepCurrentModel={isInFullScreen}
           value={mode.html}
           height={
-            isInFullScreen
+            isFillingCodePane
               ? '100%'
               : Math.max(editorMinHeight, CODE_EDITOR_MIN_HEIGHT)
           }
-          resizable={hasFieldChrome && !isInFullScreen}
-          autoHeight={!hasFieldChrome && !isInFullScreen}
+          resizable={!isFillingCodePane}
           options={{ wordWrap: 'on', minimap: { enabled: false }, tabSize: 2 }}
           onMount={
             isInFullScreen
@@ -403,6 +418,15 @@ export const EmailBodyEditor = ({
           }
           onChange={updateHtml}
         />
+        {!isInFullScreen &&
+          isDefined(HtmlVariableCompletion) &&
+          isDefined(inlineCodeEditor) &&
+          isDefined(inlineMonaco) && (
+            <HtmlVariableCompletion
+              codeEditor={inlineCodeEditor}
+              monaco={inlineMonaco}
+            />
+          )}
       </StyledCodePane>
     );
   };
@@ -439,7 +463,7 @@ export const EmailBodyEditor = ({
     <>
       <StyledLayout onDimensionChange={({ width }) => setLayoutWidth(width)}>
         {isHeaderShown && (
-          <StyledHeader>
+          <StyledHeader hasFieldChrome={hasFieldChrome}>
             <Field.Root>
               {isDefined(label) && <Field.Label>{label}</Field.Label>}
             </Field.Root>

@@ -2,6 +2,8 @@ import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { CampaignHtmlVariableCompletionEffect } from '@/activities/emails/components/CampaignHtmlVariableCompletionEffect';
+import { CampaignVariablePicker } from '@/activities/emails/components/CampaignVariablePicker';
 import { useCampaignBodyState } from '@/activities/emails/hooks/useCampaignBodyState';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { EmailEditorCanvas } from '@/activities/emails/editor/components/EmailEditorCanvas';
@@ -59,6 +61,8 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
         onActiveEditorChange={handleActiveEditorChange}
         onImageUpload={uploadEmailImage}
         previewDevice={previewDevice}
+        VariablePicker={CampaignVariablePicker}
+        HtmlVariableCompletion={CampaignHtmlVariableCompletionEffect}
       />
     </StyledWidgetScrollContainer>
   );
