@@ -73,10 +73,12 @@ describe('Storage stock limit', () => {
     resourcePath,
     content,
     fileFolder = FileFolder.Workflow,
+    shouldAssertStorageStock,
   }: {
     resourcePath: string;
     content: string;
     fileFolder?: FileFolder;
+    shouldAssertStorageStock?: boolean;
   }) => {
     writtenFiles.set(resourcePath, fileFolder);
 
@@ -87,6 +89,7 @@ describe('Storage stock limit', () => {
       resourcePath,
       sourceFile: content,
       settings: { isTemporaryFile: false, toDelete: false },
+      shouldAssertStorageStock,
     });
   };
 
@@ -193,6 +196,7 @@ describe('Storage stock limit', () => {
         resourcePath: `stock-limit/${v4()}.txt`,
         content: 'generated client',
         fileFolder: FileFolder.GeneratedSdkClient,
+        shouldAssertStorageStock: false,
       }),
     ).resolves.toBeDefined();
   });

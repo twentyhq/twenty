@@ -39,7 +39,6 @@ import { validateStoragePathIsWithinWorkspaceOrThrow } from 'src/engine/core-mod
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FILE_CONTENT_SNIFF_BYTE_COUNT } from 'src/engine/core-modules/file/file-upload/constants/file-content-sniff.constant';
 import { buildPendingUploadResourcePath } from 'src/engine/core-modules/file/file-upload/utils/build-pending-upload-resource-path.util';
-import { fileFolderConfigs } from 'src/engine/core-modules/file/interfaces/file-folder.interface';
 import { FileSettings } from 'src/engine/core-modules/file/types/file-settings.type';
 import { FILE_STATUS } from 'src/engine/core-modules/file/types/file-status.type';
 import { extractFileInfoOrThrow } from 'src/engine/core-modules/file/utils/extract-file-info-or-throw.utils';
@@ -487,12 +486,14 @@ export class FileStorageService {
     fileId,
     settings,
     queryRunner,
+    shouldAssertStorageStock = true,
   }: ResourceIdentifier & {
     sourceFile: string | Buffer | Uint8Array;
     applicationId?: string;
     fileId?: string;
     settings: FileSettings;
     queryRunner?: QueryRunner;
+    shouldAssertStorageStock?: boolean;
   }): Promise<FileEntity> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
 
@@ -541,7 +542,7 @@ export class FileStorageService {
 
         const delta = buildStockDelta({ existingFile, size });
 
-        if (!fileFolderConfigs[fileFolder].isExemptFromStorageLimit) {
+        if (shouldAssertStorageStock) {
           await this.assertStorageStockAvailable({
             workspaceId,
             applicationId: resolvedApplicationId,
