@@ -124,9 +124,8 @@ Reserve a standalone page for a task that needs its own destination.
 Choose [one width for all tabs](/developers/extend/apps/layout/page-layouts#standalone-pages).
 Check the tab with the widest content before deciding.
 
-Compare the same form at each width. Watch the edges of the **Tracking URL**
-field as you switch tabs below. In an app, put persistent defaults in
-[Settings](#settings).
+Compare the form in `NARROW` and `WIDE`. Use `FULL` for a map or canvas
+that needs to reach both edges. Keep persistent defaults in [Settings](#settings).
 
 <Tabs>
   <Tab title="NARROW">
@@ -158,7 +157,7 @@ field as you switch tabs below. In an app, put persistent defaults in
     </Frame>
   </Tab>
   <Tab title="FULL">
-    <Frame caption="The fields touch both edges. Reserve this width for a canvas or map.">
+    <Frame caption="The map reaches both edges. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)">
       <div>
         <div className="page-layout-labels">
           <span>Sidebar</span>
@@ -166,7 +165,7 @@ field as you switch tabs below. In an app, put persistent defaults in
         </div>
         <img
           src="/images/docs/developers/extends/apps/guides/page-width-full.png"
-          alt="FULL — The Shipping defaults form stretches from the sidebar to the right edge of the page."
+          alt="FULL — The delivery map extends from the sidebar to the right edge. A pin marks a sample delivery in Chicago."
         />
       </div>
     </Frame>
