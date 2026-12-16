@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app` now uses the Building great apps guides for design decisions and checks each change against the app quality checklist before handoff.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `sendInboxMessage`, for assigning a conversation that has no assignee yet.
 - `develop-app`: documented that a tool's front component must call `useToolCallApproval()` and render an `ApprovalCard`, which build, publish and install check.
 - `develop-app`: documented the optional `filter` of `APP_EVENT` workflow triggers, which skips non-matching occurrences before a run is created.

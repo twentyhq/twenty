@@ -39,6 +39,16 @@ If setup, dependencies, remotes, authentication, sync, build, deploy, logs, or C
 
 For app shape and entity file structure, read `../../references/develop-app/app-structure.md`.
 
+## Choose an Approach
+
+Identify who will use the change, what they should be able to do and how to verify the result. Inspect the existing app for objects, views, workflows and roles you can reuse.
+
+Use the [Building great apps](https://docs.twenty.com/developers/extend/apps/guides/overview.md) guides for design decisions. For a focused edit, go straight to the relevant guide.
+
+- For an open-ended feature, [capture the need](https://docs.twenty.com/developers/extend/apps/guides/designing-your-app.md) before choosing entities.
+- For UI, [choose where the task belongs](https://docs.twenty.com/developers/extend/apps/guides/user-interface.md) before adding a front component. Use [design patterns](https://docs.twenty.com/developers/extend/apps/guides/design-patterns.md) for forms, saving and recovery.
+- For triggers, imports and external calls, use [logic and performance](https://docs.twenty.com/developers/extend/apps/guides/logic-and-performance.md) to decide what to run inline, batch or enqueue.
+
 ## Plan Before Editing
 
 For any change involving more than one entity, state the plan back in 3–6 lines before editing: objects extended, fields added, logic functions and post-install hooks declared, whether the app needs UI. Confirm with the user when there is a real choice.
@@ -96,6 +106,16 @@ twenty app apply
 `twenty app typecheck` checks generated app types, `yarn lint` checks local lint rules, and `twenty app apply` syncs entity definitions to the active remote. Run all three a single time once every edit is done, not repeatedly after each step. When the user explicitly asks to run tests, follow `../../references/develop-app/tests.md`.
 
 Use the official Twenty docs or local SDK source when exact entity fields, imports, or configuration shapes matter.
+
+## Check the Result
+
+Finish every change with the [app quality checklist](https://docs.twenty.com/developers/extend/apps/guides/checklist.md). For a focused edit, cover only the behavior and permissions it affects. Use the full checklist when assessing release readiness.
+
+Verify the expected result with representative records in a test workspace. Check access as a restricted member. For native views, layouts and front components, [review the result on screen](https://docs.twenty.com/developers/extend/apps/guides/review.md) as the intended user. For background work, check batching, retries and the final effects. A successful enqueue only confirms acceptance.
+
+Summarize the checks in the reply. Give evidence for **Pass**, the observed problem for **Fail**, and a reason for **N/A**. Use **Unverified** for missing evidence and explain how to obtain it. This includes runtime checks when only the build or sync succeeded, and the checklist review itself if the guide was unavailable. Keep recommendations separate from failures and omit secrets and customer data.
+
+Mention gaps in Twenty UI in the reply. Only create or update `twenty-ui-gaps.md` if the user asks.
 
 # Develop References
 
