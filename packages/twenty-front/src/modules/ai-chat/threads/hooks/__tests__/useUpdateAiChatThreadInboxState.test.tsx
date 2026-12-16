@@ -6,10 +6,17 @@ import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpda
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
+import {
+  AgentChatInboxAction,
+  AgentChatInboxActionTarget,
+  UpdateAgentChatThreadInboxStateByFilterDocument,
+} from '~/generated-metadata/graphql';
 
 const THREAD_ID = '20202020-0000-4000-8000-0000000000aa';
 const OTHER_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
+const FILTER_EXCLUDING_OTHER_THREAD = {
+  not: { id: { in: [OTHER_THREAD_ID] } },
+};
 const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
 const READ_PARTICIPANT = {
   __typename: 'AgentChatThreadParticipant' as const,
@@ -123,6 +130,51 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(mutate).toHaveBeenCalledTimes(1);
   });
 
+  it('sends the filter once and updates only loaded threads optimistically', async () => {
+    const { result, store } = renderUpdateInboxState();
+
+    mutate.mockResolvedValue({ data: { skippedCount: 0 } });
+
+    await act(async () => {
+      await result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID],
+        filter: FILTER_EXCLUDING_OTHER_THREAD,
+        action: AgentChatInboxAction.ARCHIVE,
+      });
+    });
+
+    expect(mutate).toHaveBeenCalledTimes(1);
+    expect(mutate).toHaveBeenCalledWith({
+      mutation: UpdateAgentChatThreadInboxStateByFilterDocument,
+      variables: {
+        filter: FILTER_EXCLUDING_OTHER_THREAD,
+        action: AgentChatInboxAction.ARCHIVE,
+        target: AgentChatInboxActionTarget.PERSONAL,
+      },
+    });
+    const { rowsByThreadId } = store.get(aiChatThreadParticipantsState.atom);
+
+    expect(rowsByThreadId[THREAD_ID]?.archivedAt).toEqual(expect.any(String));
+    expect(rowsByThreadId[OTHER_THREAD_ID]).toBeUndefined();
+  });
+
+  it('waits for subscription updates when the server can skip filtered threads', async () => {
+    const { result, store } = renderUpdateInboxState();
+    mutate.mockResolvedValue({ data: { skippedCount: 1 } });
+
+    await act(async () => {
+      await result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID],
+        filter: FILTER_EXCLUDING_OTHER_THREAD,
+        action: AgentChatInboxAction.SUBSCRIBE,
+      });
+    });
+
+    expect(
+      store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
+    ).toBeUndefined();
+  });
+
   it('puts back the member state of a thread the server skipped', async () => {
     mutate.mockResolvedValue(buildAcceptedResponse([OTHER_THREAD_ID]));
     const { result, store } = renderUpdateInboxState();
@@ -148,24 +200,31 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(enqueueToast).not.toHaveBeenCalled();
   });
 
-  it('reports a missing mutation result and restores the optimistic participant', async () => {
-    mutate.mockResolvedValue({ data: undefined });
-    const { result, store } = renderUpdateInboxState();
+  it.each([
+    { selection: 'explicit', filter: undefined },
+    { selection: 'filtered', filter: FILTER_EXCLUDING_OTHER_THREAD },
+  ])(
+    'reports a missing $selection mutation result and restores the optimistic participant',
+    async ({ filter }) => {
+      mutate.mockResolvedValue({ data: undefined });
+      const { result, store } = renderUpdateInboxState();
 
-    await act(async () => {
-      await result.current.updateAiChatThreadInboxState({
-        threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.SUBSCRIBE,
+      await act(async () => {
+        await result.current.updateAiChatThreadInboxState({
+          threadIds: [THREAD_ID],
+          filter,
+          action: AgentChatInboxAction.ARCHIVE,
+        });
       });
-    });
 
-    expect(enqueueToast).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'error' }),
-    );
-    expect(
-      store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
-    ).toBeUndefined();
-  });
+      expect(enqueueToast).toHaveBeenCalledWith(
+        expect.objectContaining({ status: 'error' }),
+      );
+      expect(
+        store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
+      ).toBeUndefined();
+    },
+  );
 
   it('puts the member state back and reports a refused snooze', async () => {
     mutate.mockRejectedValue(new Error('Snooze time must be in the future'));

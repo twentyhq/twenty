@@ -40,9 +40,7 @@ export const useIncrementalUpdateManyRecords = <
 
   const { refetchAggregateQueries } = useRefetchAggregateQueries();
 
-  const { refetchFindManyRecords } = useRefetchFindManyRecords({
-    objectMetadataNamePlural: objectMetadataItem.namePlural,
-  });
+  const { refetchFindManyRecords } = useRefetchFindManyRecords();
 
   const {
     incrementalFetchAndMutate,
@@ -84,10 +82,12 @@ export const useIncrementalUpdateManyRecords = <
         },
       );
     } finally {
-      await refetchFindManyRecords();
-      await refetchAggregateQueries({
+      const refetchOptions = {
         objectMetadataNamePlural: objectMetadataItem.namePlural,
-      });
+      };
+
+      await refetchFindManyRecords(refetchOptions);
+      await refetchAggregateQueries(refetchOptions);
 
       dispatchObjectRecordOperationBrowserEvent({
         objectMetadataItem,

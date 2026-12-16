@@ -1,6 +1,7 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { type RecordGqlOperationFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -8,8 +9,13 @@ import { useApplyOptimisticAiChatThreadUpdate } from '@/ai-chat/threads/hooks/us
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { type AiChatThreadChannelCopyChange } from '@/ai-chat/threads/types/AiChatThreadChannelCopyChange';
 import { buildAiChatThreadChannelCopyUpdate } from '@/ai-chat/threads/utils/buildAiChatThreadChannelCopyUpdate';
+import { getInboxThreadActionResultOrThrow } from '@/ai-chat/threads/utils/getInboxThreadActionResultOrThrow';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
-import { UpdateAgentChatThreadChannelInboxStateDocument } from '~/generated-metadata/graphql';
+import {
+  AgentChatInboxActionTarget,
+  UpdateAgentChatThreadChannelInboxStateDocument,
+  UpdateAgentChatThreadInboxStateByFilterDocument,
+} from '~/generated-metadata/graphql';
 
 export const useUpdateAiChatThreadChannelCopy = () => {
   const client = useApolloClient();
@@ -21,9 +27,11 @@ export const useUpdateAiChatThreadChannelCopy = () => {
   const updateAiChatThreadChannelCopy = useCallback(
     async ({
       threadIds,
+      filter,
       change,
     }: {
       threadIds: string[];
+      filter?: RecordGqlOperationFilter;
       change: AiChatThreadChannelCopyChange;
     }) => {
       const { variables, optimisticUpdates } =
@@ -43,6 +51,21 @@ export const useUpdateAiChatThreadChannelCopy = () => {
       );
 
       try {
+        if (isDefined(filter)) {
+          const { data } = await client.mutate({
+            mutation: UpdateAgentChatThreadInboxStateByFilterDocument,
+            variables: {
+              filter,
+              action: variables.action,
+              target: AgentChatInboxActionTarget.CHANNEL,
+              snoozedUntil: variables.snoozedUntil,
+            },
+          });
+          getInboxThreadActionResultOrThrow(data);
+
+          return;
+        }
+
         await client.mutate({
           mutation: UpdateAgentChatThreadChannelInboxStateDocument,
           variables,

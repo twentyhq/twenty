@@ -18,9 +18,7 @@ export const RecordListSSESubscribeEffect = () => {
       objectNameSingular,
     });
 
-  const { refetchFindManyRecords } = useRefetchFindManyRecords({
-    objectMetadataNamePlural: objectMetadataItem.namePlural,
-  });
+  const { refetchFindManyRecords } = useRefetchFindManyRecords();
 
   const queryId = `record-list-${recordListId}`;
 
@@ -33,7 +31,10 @@ export const RecordListSSESubscribeEffect = () => {
         orderBy,
       },
     },
-    onSseReconnected: refetchFindManyRecords,
+    onSseReconnected: () =>
+      refetchFindManyRecords({
+        objectMetadataNamePlural: objectMetadataItem.namePlural,
+      }),
   });
 
   return null;

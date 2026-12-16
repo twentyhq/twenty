@@ -115,7 +115,9 @@ describe('useIncrementalUpdateManyRecords', () => {
 
     const { refetchFindManyRecords } =
       mockUseRefetchFindManyRecords.mock.results[0].value;
-    expect(refetchFindManyRecords).toHaveBeenCalled();
+    expect(refetchFindManyRecords).toHaveBeenCalledWith({
+      objectMetadataNamePlural: 'companies',
+    });
   });
 
   it('should pass abortSignal to updateManyRecords', async () => {
