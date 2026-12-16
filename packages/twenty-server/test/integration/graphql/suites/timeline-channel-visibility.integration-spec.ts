@@ -1,10 +1,10 @@
 import { type DocumentNode } from 'graphql';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
-import { GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-calendar-events-with-visibility-query.util';
-import { GET_TIMELINE_THREADS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-threads-with-visibility-query.util';
+import { GET_TIMELINE_CALENDAR_EVENTS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-calendar-events-with-visibility-query.constant';
+import { GET_TIMELINE_THREADS_WITH_VISIBILITY_QUERY } from 'test/integration/graphql/utils/get-timeline-threads-with-visibility-query.constant';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
-import { SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY } from 'test/integration/graphql/utils/search-record-timeline-thread-ids-query.util';
+import { SEARCH_RECORD_TIMELINE_THREAD_IDS_QUERY } from 'test/integration/graphql/utils/search-record-timeline-thread-ids-query.constant';
 import { upsertObjectPermissions } from 'test/integration/metadata/suites/object-permission/utils/upsert-object-permissions.util';
 import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
