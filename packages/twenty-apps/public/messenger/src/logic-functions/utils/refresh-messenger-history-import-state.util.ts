@@ -212,7 +212,9 @@ const checkImportingChat = async ({
   return progress;
 };
 
-const isChatFinished = ({ status }: MessengerHistoryImportChatProgress) =>
+const isChatFinished = ({
+  status,
+}: Pick<MessengerHistoryImportChatProgress, 'status'>) =>
   status === 'IMPORTED' || status === 'SKIPPED' || status === 'FAILED';
 
 const getUnfinishedChatProgresses = async ({
@@ -437,17 +439,21 @@ export const refreshMessengerHistoryImportState = async (
     });
   }
 
+  if (failedConversationCount > 0) {
+    return finishIfStillImporting({
+      connectedAccountId,
+      state: {
+        ...currentState,
+        status: 'PARTIALLY_FAILED',
+        finishedAt,
+        failedConversationCount,
+        error: chatError,
+      },
+    });
+  }
+
   return finishIfStillImporting({
     connectedAccountId,
-    state:
-      failedConversationCount > 0
-        ? {
-            ...currentState,
-            status: 'PARTIALLY_FAILED',
-            finishedAt,
-            failedConversationCount,
-            error: chatError,
-          }
-        : { ...currentState, status: 'COMPLETED', finishedAt },
+    state: { ...currentState, status: 'COMPLETED', finishedAt },
   });
 };

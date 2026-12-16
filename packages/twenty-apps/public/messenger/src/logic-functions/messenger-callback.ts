@@ -155,7 +155,7 @@ export const messengerCallbackHandler = async (
     deadlineAtMs,
     Date.now() + MESSENGER_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS,
   );
-  // A failed, slow or rate limited profile read falls back to the account name
+  // A failed, slow or rate limited profile read falls back to the account username
   const profile =
     profileDeadlineAtMs > Date.now()
       ? await getUnipileUser({

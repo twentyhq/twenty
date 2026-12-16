@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { type InstagramProfileLinks } from 'src/logic-functions/types/instagram-profile-links.type';
 import { buildInstagramProfileHandle } from 'src/utils/build-instagram-profile-handle.util';
@@ -11,7 +12,7 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
 export const normalizeInstagramProfileLinks = (
   links: InstagramProfileLinks | null | undefined,
 ): InstagramProfileLinks | undefined => {
-  if (links === null || links === undefined) {
+  if (!isDefined(links)) {
     return undefined;
   }
 

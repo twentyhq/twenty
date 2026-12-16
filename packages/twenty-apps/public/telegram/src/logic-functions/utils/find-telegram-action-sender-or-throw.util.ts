@@ -15,16 +15,22 @@ type ActionContext = Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
 const normalizeSenderAccount = (value: string): string =>
   value.trim().replace(/^@/, '').toLowerCase();
 
-const formatSenderAccount = ({ name, handle }: AppConnection): string =>
+const formatSenderAccount = ({
+  name,
+  handle,
+}: Pick<AppConnection, 'name' | 'handle'>): string =>
   name === handle ? handle : `${handle} (${name})`;
 
-const isConnectionAvailableToRun = (
-  connection: AppConnection,
-  { userWorkspaceId }: ActionContext,
-): boolean =>
-  connection.scope === 'WORKSPACE' ||
-  (isDefined(userWorkspaceId) &&
-    connection.userWorkspaceId === userWorkspaceId);
+const isConnectionAvailableToRun = ({
+  connection: { scope, userWorkspaceId },
+  context,
+}: {
+  connection: Pick<AppConnection, 'scope' | 'userWorkspaceId'>;
+  context: ActionContext;
+}): boolean =>
+  scope === 'WORKSPACE' ||
+  (isDefined(context.userWorkspaceId) &&
+    userWorkspaceId === context.userWorkspaceId);
 
 // listConnections also returns the connections core archived on disconnect, which keep no syncing channel
 const listSenderConnections = async (
@@ -32,7 +38,7 @@ const listSenderConnections = async (
 ): Promise<AppConnection[]> => {
   const connections = (
     await listConnections({ providerName: TELEGRAM_PROVIDER_NAME })
-  ).filter((connection) => isConnectionAvailableToRun(connection, context));
+  ).filter((connection) => isConnectionAvailableToRun({ connection, context }));
 
   if (connections.length < 2) {
     return connections;
@@ -83,6 +89,20 @@ const findSenderConnectionOrThrow = async ({
   return connections[0];
 };
 
+const findRequestedConnection = async ({
+  connectionId,
+  context,
+}: {
+  connectionId: string;
+  context: ActionContext;
+}): Promise<AppConnection | null> =>
+  findConnectionForRequest(
+    (await listConnections({ providerName: TELEGRAM_PROVIDER_NAME })).filter(
+      ({ id }) => id === connectionId,
+    ),
+    context,
+  );
+
 export const findTelegramActionSenderOrThrow = async ({
   connectedAccountId,
   senderAccount,
@@ -97,12 +117,7 @@ export const findTelegramActionSenderOrThrow = async ({
     : '';
 
   const connection = isNonEmptyString(connectionId)
-    ? findConnectionForRequest(
-        (
-          await listConnections({ providerName: TELEGRAM_PROVIDER_NAME })
-        ).filter(({ id }) => id === connectionId),
-        context,
-      )
+    ? await findRequestedConnection({ connectionId, context })
     : await findSenderConnectionOrThrow({
         senderAccount: isString(senderAccount) ? senderAccount.trim() : '',
         context,

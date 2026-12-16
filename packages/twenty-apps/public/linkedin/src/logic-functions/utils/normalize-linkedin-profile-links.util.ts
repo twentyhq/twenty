@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_PROFILE_BASE_URL } from 'src/constants/linkedin-profile-base-url.constant';
 import { type LinkedinProfileLinks } from 'src/logic-functions/types/linkedin-profile-links.type';
@@ -30,7 +31,7 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
 export const normalizeLinkedinProfileLinks = (
   links: LinkedinProfileLinks | null | undefined,
 ): LinkedinProfileLinks | undefined => {
-  if (links === null || links === undefined) {
+  if (!isDefined(links)) {
     return undefined;
   }
 

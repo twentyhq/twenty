@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { type MessengerProfileLinks } from 'src/logic-functions/types/messenger-profile-links.type';
 import { buildMessengerProfileHandle } from 'src/utils/build-messenger-profile-handle.util';
@@ -11,7 +12,7 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
 export const normalizeMessengerProfileLinks = (
   links: MessengerProfileLinks | null | undefined,
 ): MessengerProfileLinks | undefined => {
-  if (links === null || links === undefined) {
+  if (!isDefined(links)) {
     return undefined;
   }
 
