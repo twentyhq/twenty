@@ -22,10 +22,12 @@ import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFami
 
 type AiChatRecordApprovalDeckProps = {
   recordApprovals: AiChatPendingRecordApproval[];
+  activeIndex: number;
 };
 
 export const AiChatRecordApprovalDeck = ({
   recordApprovals,
+  activeIndex,
 }: AiChatRecordApprovalDeckProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -39,7 +41,6 @@ export const AiChatRecordApprovalDeck = ({
   ] = useAtomFamilyState(aiChatRecordApprovalAnsweringToolCallIdsFamilyState, {
     threadId,
   });
-  const [activeIndex, setActiveIndex] = useState(0);
   const [skippedToolCallIds, setSkippedToolCallIds] = useState<string[]>([]);
   const store = useStore();
 
@@ -244,8 +245,8 @@ export const AiChatRecordApprovalDeck = ({
   return (
     <AiChatApprovalReviewDeck
       cards={cards}
-      activeIndex={Math.min(activeIndex, cards.length - 1)}
-      onActiveIndexChange={setActiveIndex}
+      activeIndex={activeIndex}
+      isHeightLimited
       onRequestApproval={(groupIdsToAnswer) =>
         void answerRecordApprovals({ groupIdsToAnswer, isDenied: false })
       }

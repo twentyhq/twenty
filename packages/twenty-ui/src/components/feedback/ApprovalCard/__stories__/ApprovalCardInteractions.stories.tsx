@@ -62,3 +62,37 @@ export const ContentOnly: Story = {
     await expect(canvas.queryByRole('button')).toBeNull();
   },
 };
+
+export const ScrollableContent: Story = {
+  args: {
+    title: 'Review meetings',
+    actions: <Button size="sm">Confirm</Button>,
+    children: Array.from({ length: 12 }, (_, index) => (
+      <div key={index}>Meeting {index + 1}</div>
+    )),
+  },
+  render: (args) => (
+    <ApprovalCard.HeightLimit maxHeight="200px">
+      <ApprovalCard {...args} />
+    </ApprovalCard.HeightLimit>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const title = canvas.getByText('Review meetings');
+    const action = canvas.getByRole('button', { name: 'Confirm' });
+    const lastMeeting = canvas.getByText('Meeting 12');
+    const titleTop = title.getBoundingClientRect().top;
+    const actionTop = action.getBoundingClientRect().top;
+
+    await expect(lastMeeting.getBoundingClientRect().top).toBeGreaterThan(
+      actionTop,
+    );
+    lastMeeting.scrollIntoView({ block: 'nearest' });
+
+    await expect(lastMeeting.getBoundingClientRect().bottom).toBeLessThan(
+      actionTop,
+    );
+    await expect(title.getBoundingClientRect().top).toBe(titleTop);
+    await expect(action.getBoundingClientRect().top).toBe(actionTop);
+  },
+};

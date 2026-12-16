@@ -2,15 +2,23 @@ import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/obj
 import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import { getDashboardFilterOverridesFromSearchParams } from '@/page-layout/dashboard-filters/utils/getDashboardFilterOverridesFromSearchParams';
 import { getDashboardFilterSearchParams } from '@/page-layout/dashboard-filters/utils/getDashboardFilterSearchParams';
+import { lastDashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/lastDashboardFilterOverridesFamilyState';
+import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 export const useDashboardFilterOverridesState = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { currentPageLayout } = useCurrentPageLayoutOrThrow();
+  const setLastDashboardFilterOverrides = useSetAtomFamilyState(
+    lastDashboardFilterOverridesFamilyState,
+    currentPageLayout.id,
+  );
   const pageLayoutPersisted = useAtomComponentStateValue(
     pageLayoutPersistedComponentState,
   );
@@ -35,19 +43,27 @@ export const useDashboardFilterOverridesState = () => {
         overrides: DashboardFilterOverrides,
       ) => DashboardFilterOverrides,
     ) => {
+      const overrides = getOverrides(dashboardFilterOverrides);
+
+      setLastDashboardFilterOverrides(overrides);
       // oxlint-disable-next-line twenty/no-navigate-prefer-link
       navigate(
         {
           search: getDashboardFilterSearchParams({
             searchParams: new URLSearchParams(location.search),
-            overrides: getOverrides(dashboardFilterOverrides),
+            overrides,
           }).toString(),
           hash: location.hash,
         },
         { replace: true, state: location.state, flushSync: true },
       );
     },
-    [dashboardFilterOverrides, location, navigate],
+    [
+      dashboardFilterOverrides,
+      location,
+      navigate,
+      setLastDashboardFilterOverrides,
+    ],
   );
 
   return [dashboardFilterOverrides, setDashboardFilterOverrides] as const;
