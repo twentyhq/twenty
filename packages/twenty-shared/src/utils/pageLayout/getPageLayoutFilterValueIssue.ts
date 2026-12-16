@@ -51,7 +51,7 @@ const getRelationValueIssue = ({
 
   const relationValue = jsonRelationFilterValueSchema.safeParse(value).data;
 
-  if (relationValue?.isCurrentRecordSelected === true) {
+  if (relationValue?.isCurrentRecordSelected) {
     return { code: 'CURRENT_RECORD_SELECTED' };
   }
 
@@ -65,7 +65,7 @@ const getRelationValueIssue = ({
   }
 
   if (
-    relationValue?.isCurrentWorkspaceMemberSelected === true &&
+    relationValue?.isCurrentWorkspaceMemberSelected &&
     isTargetObjectWorkspaceMember === false
   ) {
     return { code: 'CURRENT_WORKSPACE_MEMBER_ON_OTHER_OBJECT' };

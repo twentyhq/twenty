@@ -37,16 +37,19 @@ export const getDashboardFilterOverridesFromSearchParams = ({
         return [];
       }
 
-      const operands = Object.values(ViewFilterOperand).filter((operand) =>
-        isDefined(valueByOperand[operand]),
+      const filterValues = Object.values(ViewFilterOperand).flatMap(
+        (operand) => {
+          const value = valueByOperand[operand];
+
+          return isDefined(value) ? [{ operand, value }] : [];
+        },
       );
 
-      if (operands.length !== 1) {
+      if (filterValues.length !== 1) {
         return [];
       }
 
-      const [operand] = operands;
-      const filterValue = { operand, value: valueByOperand[operand] ?? '' };
+      const [filterValue] = filterValues;
       const targetObjectMetadataItem = objectMetadataItemsById.get(
         targetObjectMetadataId ?? '',
       );

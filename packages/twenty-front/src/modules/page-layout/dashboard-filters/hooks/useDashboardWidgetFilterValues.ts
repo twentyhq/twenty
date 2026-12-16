@@ -4,16 +4,11 @@ import { dashboardDraftWidgetFilterValuesComponentFamilySelector } from '@/page-
 import { getDashboardWidgetFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardWidgetFilterValues';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
-import { useMemo } from 'react';
 
 export const useDashboardWidgetFilterValues = (widgetId: string) => {
   const isDashboardFilteringEnabled = useIsDashboardFilteringEnabled();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const viewerFilters = useDashboardViewerFilters();
-  const widgetFilterValues = useMemo(
-    () => getDashboardWidgetFilterValues({ filters: viewerFilters, widgetId }),
-    [viewerFilters, widgetId],
-  );
   const draftWidgetFilterValues = useAtomComponentFamilySelectorValue(
     dashboardDraftWidgetFilterValuesComponentFamilySelector,
     widgetId,
@@ -23,5 +18,7 @@ export const useDashboardWidgetFilterValues = (widgetId: string) => {
     return [];
   }
 
-  return isPageLayoutInEditMode ? draftWidgetFilterValues : widgetFilterValues;
+  return isPageLayoutInEditMode
+    ? draftWidgetFilterValues
+    : getDashboardWidgetFilterValues({ filters: viewerFilters, widgetId });
 };
