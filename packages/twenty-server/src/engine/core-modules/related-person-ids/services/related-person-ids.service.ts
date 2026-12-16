@@ -87,7 +87,7 @@ export class RelatedPersonIdsService {
       }
 
       const record = await repository.findOne({
-        where: { id: recordId } as FindOptionsWhere<RelationWalkRecord>,
+        where: { id: recordId },
         select: { id: true },
       });
 
@@ -108,7 +108,7 @@ export class RelatedPersonIdsService {
 
     const readableColumns = await repository.findReadableColumnsSelect();
 
-    return readableColumns[joinColumnName] === true;
+    return isDefined(readableColumns[joinColumnName]);
   }
 
   private async walkRelationPath({
