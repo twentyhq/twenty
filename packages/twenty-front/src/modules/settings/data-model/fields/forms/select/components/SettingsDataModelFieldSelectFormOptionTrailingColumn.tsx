@@ -10,7 +10,7 @@ const StyledTrailingColumn = styled.div`
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  margin-left: ${themeCssVariables.spacing[1]};
+  margin-left: ${themeCssVariables.spacing[2]};
   min-height: ${themeCssVariables.spacing[6]};
   min-width: ${themeCssVariables.spacing[6]};
 `;

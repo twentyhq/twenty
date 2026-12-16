@@ -25,15 +25,15 @@ const StyledLeadingColumn = styled.div`
   display: flex;
   flex-shrink: 0;
   justify-content: space-between;
-  padding-right: ${themeCssVariables.spacing[1]};
-  width: ${themeCssVariables.spacing[14]};
+  padding-right: ${themeCssVariables.spacing[2]};
+  width: ${themeCssVariables.spacing[15]};
 `;
 
 const StyledApiValueColumn = styled.div`
-  padding-right: ${themeCssVariables.spacing[1]};
+  padding-right: ${themeCssVariables.spacing[2]};
   white-space: nowrap;
   width: calc(
-    ${themeCssVariables.spacing[32]} + ${themeCssVariables.spacing[1]}
+    ${themeCssVariables.spacing[32]} + ${themeCssVariables.spacing[2]}
   );
 `;
 
@@ -44,7 +44,7 @@ const StyledLabelColumn = styled.div`
 
 const StyledDescriptionColumn = styled.div`
   flex: 3 1 0;
-  margin-left: ${themeCssVariables.spacing[1]};
+  margin-left: ${themeCssVariables.spacing[2]};
   min-width: 0;
 `;
 
