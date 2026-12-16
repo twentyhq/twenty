@@ -11069,11 +11069,6 @@ msgstr "같은 범용 식별자를 가진 객체가 이미 존재합니다"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "뷰를 생성하려면 ObjectMetadataId가 필요합니다."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "뷰를 생성하려면 ObjectMetadataId가 필요합니다."
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."

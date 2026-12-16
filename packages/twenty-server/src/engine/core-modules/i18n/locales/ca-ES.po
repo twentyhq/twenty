@@ -11069,11 +11069,6 @@ msgstr "L'objecte amb el mateix identificador universal ja existeix"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId és necessari per crear una visualització."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "Es requereix ObjectMetadataId quan es crea una vista"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."

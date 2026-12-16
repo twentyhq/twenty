@@ -11069,11 +11069,6 @@ msgstr "Xuddi shu universal identifikatorli obyekt allaqachon mavjud"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "Ko‘rinish yaratish uchun ObjectMetadataId talab qilinadi."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "Ko‘rinish yaratishda ObjectMetadataId talab qilinadi"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."

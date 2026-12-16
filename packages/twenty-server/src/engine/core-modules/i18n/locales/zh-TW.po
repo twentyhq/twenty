@@ -11069,11 +11069,6 @@ msgstr "具有相同通用識別碼的物件已存在"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "建立檢視需要 ObjectMetadataId。"
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "建立檢視時需要 ObjectMetadataId"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."

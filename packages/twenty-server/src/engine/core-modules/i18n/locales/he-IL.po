@@ -11069,11 +11069,6 @@ msgstr "עצם עם אותו מזהה אוניברסלי כבר קיים"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId נדרש ליצירת תצוגה."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId נדרש בעת יצירת תצוגה"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
