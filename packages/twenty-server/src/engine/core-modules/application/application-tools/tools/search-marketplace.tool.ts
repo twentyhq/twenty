@@ -14,7 +14,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 
 export const SEARCH_MARKETPLACE_TOOL_NAME = 'search_marketplace';
 
-const searchMarketplaceInputSchema = z.object({
+const searchMarketplaceInputSchema = z.strictObject({
   universalIdentifier: z
     .uuid()
     .optional()

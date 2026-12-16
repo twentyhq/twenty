@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { ViewFilterService } from 'src/engine/metadata-modules/view-filter/services/view-filter.service';
 import { VIEW_FILTER_ACCESS_POLICY } from 'src/engine/metadata-modules/view-filter/constants/view-filter-access-policy.constant';
 
-const listViewFiltersInputSchema = z.object({
+const listViewFiltersInputSchema = z.strictObject({
   viewId: z
     .string()
     .uuid()

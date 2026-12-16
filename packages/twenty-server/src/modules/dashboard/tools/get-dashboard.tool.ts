@@ -18,7 +18,7 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { buildResolvedGroupBy } from 'src/engine/metadata-modules/page-layout/tools/utils/build-resolved-group-by.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
-const getDashboardSchema = z.object({
+const getDashboardSchema = z.strictObject({
   id: z.string().uuid().describe('The UUID of the dashboard to fetch'),
 });
 

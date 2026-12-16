@@ -211,13 +211,20 @@ describe('validateWorkflowVariableReferences', () => {
   });
 
   describe('filter conditions', () => {
-    const filterWith = (stepOutputKey: string) => ({
+    const filterWith = ({
+      stepOutputKey,
+      compositeFieldSubFieldName,
+    }: {
+      stepOutputKey: string;
+      compositeFieldSubFieldName?: string;
+    }) => ({
       stepFilterGroups: [{ id: 'group-1', logicalOperator: 'AND' }],
       stepFilters: [
         {
           id: 'filter-1',
           type: 'boolean',
           stepOutputKey,
+          compositeFieldSubFieldName,
           operand: 'IS',
           value: 'true',
           stepFilterGroupId: 'group-1',
@@ -248,7 +255,7 @@ describe('validateWorkflowVariableReferences', () => {
           id: 'condition',
           name: 'Is Google',
           type,
-          settings: { input: filterWith(stepOutputKey) },
+          settings: { input: filterWith({ stepOutputKey }) },
         },
       ],
     });
@@ -306,7 +313,7 @@ describe('validateWorkflowVariableReferences', () => {
         settings: {
           eventName,
           outputSchema: {},
-          filter: filterWith(stepOutputKey),
+          filter: filterWith({ stepOutputKey }),
         },
       },
       steps: [],
@@ -339,6 +346,89 @@ describe('validateWorkflowVariableReferences', () => {
         ]);
       },
     );
+
+    describe('filter conditions on a composite sub-field', () => {
+      const subFieldConditionWorkflow = ({
+        stepOutputKey,
+        compositeFieldSubFieldName,
+      }: {
+        stepOutputKey: string;
+        compositeFieldSubFieldName?: string;
+      }): ValidatableWorkflow => ({
+        trigger: {
+          type: 'DATABASE_EVENT',
+          nextStepIds: ['condition'],
+          settings: { eventName: 'opportunity.created', outputSchema: {} },
+        },
+        steps: [
+          {
+            id: 'condition',
+            name: 'Big deal',
+            type: 'IF_ELSE',
+            settings: {
+              input: filterWith({ stepOutputKey, compositeFieldSubFieldName }),
+            },
+          },
+        ],
+      });
+
+      it('should flag a condition naming a sub-field its variable does not end on', () => {
+        expect(
+          getIssues(
+            subFieldConditionWorkflow({
+              stepOutputKey: '{{trigger.properties.after.amount}}',
+              compositeFieldSubFieldName: 'amountMicros',
+            }),
+          ),
+        ).toEqual([
+          expect.objectContaining({
+            code: 'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+            stepId: 'condition',
+            message: expect.stringContaining(
+              'set stepOutputKey to "{{trigger.properties.after.amount.amountMicros}}"',
+            ),
+          }),
+        ]);
+      });
+
+      it('should accept a condition whose variable ends on the sub-field it names, or names none', () => {
+        expect(
+          getIssues(
+            subFieldConditionWorkflow({
+              stepOutputKey: '{{trigger.properties.after.amount.amountMicros}}',
+              compositeFieldSubFieldName: 'amountMicros',
+            }),
+          ),
+        ).toEqual([]);
+        expect(
+          getIssues(
+            subFieldConditionWorkflow({
+              stepOutputKey: '{{trigger.properties.after.amount}}',
+            }),
+          ),
+        ).toEqual([]);
+      });
+
+      it('should flag the same mismatch in a trigger filter', () => {
+        expect(
+          getCodes({
+            trigger: {
+              type: 'DATABASE_EVENT',
+              nextStepIds: [],
+              settings: {
+                eventName: 'person.created',
+                outputSchema: {},
+                filter: filterWith({
+                  stepOutputKey: '{{trigger.properties.after.createdBy}}',
+                  compositeFieldSubFieldName: 'source',
+                }),
+              },
+            },
+            steps: [],
+          }),
+        ).toEqual(['STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE']);
+      });
+    });
   });
 
   describe('filter operands', () => {

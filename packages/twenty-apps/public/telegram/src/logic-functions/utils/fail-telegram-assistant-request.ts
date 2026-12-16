@@ -1,6 +1,6 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
+import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/constants/telegram-bot';
 import { updateTelegramAssistantRequest } from 'src/logic-functions/data/update-telegram-assistant-request';
 import { getTelegramAssistantFailureText } from 'src/logic-functions/utils/get-telegram-assistant-failure-text';
 import { sendTelegramMessage } from 'src/logic-functions/utils/send-telegram-message';

@@ -111,7 +111,7 @@ const resetFakeTwenty = ({
 };
 
 const syncCall = (call: AlloCallCompletedEvent = CALL) =>
-  new AlloCallSyncService().syncCallOrThrow({ call });
+  new AlloCallSyncService().syncCallOrThrow({ call, canCreatePerson: true });
 
 const turnOffContactCreation = () =>
   vi.stubEnv(
@@ -597,6 +597,7 @@ describe('AlloCallSyncService', () => {
             ...NAMESAKE,
             name: { firstName: 'marie', lastName: 'DUPONT' },
             phones: { primaryPhoneNumber: '+33612345678' },
+            updatedAt: expect.any(String),
           },
         ]);
         expect(getExternalPersonId()).toBe('person-namesake');
