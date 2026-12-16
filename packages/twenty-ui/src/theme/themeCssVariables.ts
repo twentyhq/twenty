@@ -3,10 +3,10 @@
 export const themeCssVariables = {
   component: {
     height: {
-      '20': 'var(--t-component-height-20)',
-      '24': 'var(--t-component-height-24)',
-      '28': 'var(--t-component-height-28)',
-      '32': 'var(--t-component-height-32)',
+      xs: 'var(--t-component-height-xs)',
+      sm: 'var(--t-component-height-sm)',
+      md: 'var(--t-component-height-md)',
+      lg: 'var(--t-component-height-lg)',
     },
   },
   icon: {
@@ -119,7 +119,20 @@ export const themeCssVariables = {
     'var(--t-clickable-element-background-transition)',
   lastLayerZIndex: 'var(--t-last-layer-z-index)',
   buttons: {
+    height: {
+      xs: 'var(--t-buttons-height-xs)',
+      sm: 'var(--t-buttons-height-sm)',
+      md: 'var(--t-buttons-height-md)',
+    },
     secondaryTextColor: 'var(--t-buttons-secondary-text-color)',
+  },
+  input: {
+    height: {
+      xs: 'var(--t-input-height-xs)',
+      sm: 'var(--t-input-height-sm)',
+      md: 'var(--t-input-height-md)',
+      lg: 'var(--t-input-height-lg)',
+    },
   },
   accent: {
     primary: 'var(--t-accent-primary)',

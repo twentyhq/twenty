@@ -17,7 +17,7 @@ const StyledButtonContainer = styled.div`
   box-sizing: border-box;
   cursor: pointer;
   display: flex;
-  height: ${themeCssVariables.component.height[32]};
+  height: ${themeCssVariables.buttons.height.md};
   margin: ${themeCssVariables.spacing[1]};
   padding: ${themeCssVariables.spacing[1]};
   width: auto;

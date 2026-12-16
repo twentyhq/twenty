@@ -13,4 +13,5 @@ export const THEME_COMMON_ROOT_KEYS: readonly string[] = [
   'clickableElementBackgroundTransition',
   'lastLayerZIndex',
   'buttons',
+  'input',
 ];
