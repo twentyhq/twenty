@@ -51,7 +51,7 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
     (option) => option.value === recordFilterGroup.logicalOperator,
   )?.label;
 
-  const followsAdditionalRootFilters =
+  const isAfterAdditionalRootFilters =
     hasAdditionalRootFilters &&
     !isDefined(recordFilterGroup.parentRecordFilterGroupId);
 
@@ -59,7 +59,7 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
     <StyledContainer>
       {index === 0 ? (
         <StyledText>
-          {followsAdditionalRootFilters ? t`And` : t`Where`}
+          {isAfterAdditionalRootFilters ? t`And` : t`Where`}
         </StyledText>
       ) : index === 1 ? (
         readonly ? (
