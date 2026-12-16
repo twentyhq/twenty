@@ -10,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'LinkedIn function role',
   description:
-    'Matches LinkedIn participants to People by profile link or name, creates People for new contacts, sets their LinkedIn profile picture when missing and reads company names to tell namesakes apart, and reads imported messages to tell which one a LinkedIn read receipt is about.',
+    'Matches LinkedIn participants to People by profile link or name, creates People for new contacts, sets their LinkedIn profile picture when missing and reads company names to tell namesakes apart, reads imported messages to tell which one a LinkedIn read receipt is about and soft-deletes the ones deleted in LinkedIn.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
@@ -44,7 +44,7 @@ export default defineApplicationRole({
       objectUniversalIdentifier,
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
+      canSoftDeleteObjectRecords: true,
       canDestroyObjectRecords: false,
     })),
   ],

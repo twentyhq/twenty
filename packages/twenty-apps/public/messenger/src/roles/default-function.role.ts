@@ -10,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Messenger function role',
   description:
-    'Matches Messenger participants to People by their Messenger profile, creates People for new contacts, sets their Messenger profile picture when missing and reads imported messages to tell which one a Messenger read receipt is about.',
+    'Matches Messenger participants to People by their Messenger profile, creates People for new contacts, sets their Messenger profile picture when missing, reads imported messages to tell which one a Messenger read receipt is about and soft-deletes the ones deleted in Messenger.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
@@ -36,7 +36,7 @@ export default defineApplicationRole({
       objectUniversalIdentifier,
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
+      canSoftDeleteObjectRecords: true,
       canDestroyObjectRecords: false,
     })),
   ],

@@ -10,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'WhatsApp function role',
   description:
-    'Matches WhatsApp participants to People by phone number, creates People for new contacts, sets their WhatsApp profile picture when missing and reads imported messages to tell which one a WhatsApp read receipt is about.',
+    'Matches WhatsApp participants to People by phone number, creates People for new contacts, sets their WhatsApp profile picture when missing, reads imported messages to tell which one a WhatsApp read receipt is about and soft-deletes the ones deleted in WhatsApp.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
@@ -36,7 +36,7 @@ export default defineApplicationRole({
       objectUniversalIdentifier,
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
+      canSoftDeleteObjectRecords: true,
       canDestroyObjectRecords: false,
     })),
   ],

@@ -24,6 +24,7 @@ import { handleLinkedinNewConnection } from 'src/logic-functions/utils/handle-li
 import { ingestLinkedinMessages } from 'src/logic-functions/utils/ingest-linkedin-messages.util';
 import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-chat-selected.util';
 import { isTransientLinkedinError } from 'src/logic-functions/utils/is-transient-linkedin-error.util';
+import { softDeleteLinkedinMessage } from 'src/logic-functions/utils/soft-delete-linkedin-message.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
 import { getUnipileMessageIfExists } from 'src/unipile/utils/get-unipile-message-if-exists.util';
@@ -162,6 +163,29 @@ const handleEditedMessage = async ({
   return { handled, reason };
 };
 
+const handleDeletedMessage = async ({
+  connectedAccountId,
+  message,
+}: {
+  connectedAccountId: string;
+  message: Pick<UnipileMessage, 'id'>;
+}): Promise<LinkedinWebhookEventResult> => {
+  const [channel] = await listMessageChannels({ connectedAccountId });
+
+  if (!isDefined(channel)) {
+    return { handled: false, reason: 'Connection has no message channel' };
+  }
+
+  const isDeleted = await softDeleteLinkedinMessage({
+    messageChannelId: channel.id,
+    messageExternalId: message.id,
+  });
+
+  return isDeleted
+    ? { handled: true }
+    : { handled: false, reason: 'Message is not in Twenty' };
+};
+
 const handleWebhookEvent = async (
   event: LinkedinWebhookEventJobPayload,
 ): Promise<LinkedinWebhookEventResult> => {
@@ -195,6 +219,11 @@ const handleWebhookEvent = async (
         unipileAccountId: event.account_id,
         message: event.payload,
         attachmentDeadlineAtMs,
+      });
+    case 'message.delete':
+      return handleDeletedMessage({
+        connectedAccountId: connection.id,
+        message: event.payload,
       });
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleLinkedinMessageRead({
@@ -286,7 +315,7 @@ export default defineLogicFunction({
   universalIdentifier: LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-handle-webhook-event',
   description:
-    'Imports new and edited LinkedIn messages into the connection message channel, emits the new connection and message read events, and flags connections LinkedIn signed out.',
+    'Imports new and edited LinkedIn messages into the connection message channel, soft-deletes the ones deleted in LinkedIn, emits the new connection and message read events, and flags connections LinkedIn signed out.',
   timeoutSeconds: LINKEDIN_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

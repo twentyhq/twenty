@@ -29,6 +29,7 @@ import { isMessengerGroupChat } from 'src/logic-functions/utils/is-messenger-gro
 import { refreshMessengerHistoryImportState } from 'src/logic-functions/utils/refresh-messenger-history-import-state.util';
 import { resolveMessengerWebhookChat } from 'src/logic-functions/utils/resolve-messenger-webhook-chat.util';
 import { restartMessengerHistoryImport } from 'src/logic-functions/utils/restart-messenger-history-import.util';
+import { softDeleteMessengerMessage } from 'src/logic-functions/utils/soft-delete-messenger-message.util';
 import { withMessengerGroupParticipants } from 'src/logic-functions/utils/with-messenger-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileMessageIfExists } from 'src/unipile/utils/get-unipile-message-if-exists.util';
@@ -199,6 +200,29 @@ const handleEditedMessage = async ({
   return { handled, reason };
 };
 
+const handleDeletedMessage = async ({
+  connectedAccountId,
+  message,
+}: {
+  connectedAccountId: string;
+  message: Pick<UnipileMessage, 'id'>;
+}): Promise<MessengerWebhookEventResult> => {
+  const [channel] = await listMessageChannels({ connectedAccountId });
+
+  if (!isDefined(channel)) {
+    return { handled: false, reason: 'Connection has no message channel' };
+  }
+
+  const isDeleted = await softDeleteMessengerMessage({
+    messageChannelId: channel.id,
+    messageExternalId: message.id,
+  });
+
+  return isDeleted
+    ? { handled: true }
+    : { handled: false, reason: 'Message is not in Twenty' };
+};
+
 const restartHistoryImportAfterInitialSync = async ({
   connectedAccountId,
   completedAt,
@@ -291,6 +315,11 @@ const handleWebhookEvent = async (
         unipileAccountId: event.account_id,
         message: event.payload,
         attachmentDeadlineAtMs,
+      });
+    case 'message.delete':
+      return handleDeletedMessage({
+        connectedAccountId: connection.id,
+        message: event.payload,
       });
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleMessengerMessageRead({
@@ -387,7 +416,7 @@ export default defineLogicFunction({
   universalIdentifier: MESSENGER_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'messenger-handle-webhook-event',
   description:
-    'Imports new and edited Messenger messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections signed out of Messenger and imports the history again once Messenger has handed it over.',
+    'Imports new and edited Messenger messages into the connection message channel, soft-deletes the ones deleted in Messenger, emits the Message Received and Message Read workflow triggers, flags connections signed out of Messenger and imports the history again once Messenger has handed it over.',
   timeoutSeconds: MESSENGER_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

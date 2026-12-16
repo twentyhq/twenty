@@ -29,6 +29,7 @@ import { isInstagramChatSelected } from 'src/logic-functions/utils/is-instagram-
 import { isInstagramGroupChat } from 'src/logic-functions/utils/is-instagram-group-chat.util';
 import { refreshInstagramHistoryImportState } from 'src/logic-functions/utils/refresh-instagram-history-import-state.util';
 import { restartInstagramHistoryImport } from 'src/logic-functions/utils/restart-instagram-history-import.util';
+import { softDeleteInstagramMessage } from 'src/logic-functions/utils/soft-delete-instagram-message.util';
 import { withInstagramGroupParticipants } from 'src/logic-functions/utils/with-instagram-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
@@ -197,6 +198,29 @@ const handleEditedMessage = async ({
   return { handled, reason };
 };
 
+const handleDeletedMessage = async ({
+  connectedAccountId,
+  message,
+}: {
+  connectedAccountId: string;
+  message: Pick<UnipileMessage, 'id'>;
+}): Promise<InstagramWebhookEventResult> => {
+  const [channel] = await listMessageChannels({ connectedAccountId });
+
+  if (!isDefined(channel)) {
+    return { handled: false, reason: 'Connection has no message channel' };
+  }
+
+  const isDeleted = await softDeleteInstagramMessage({
+    messageChannelId: channel.id,
+    messageExternalId: message.id,
+  });
+
+  return isDeleted
+    ? { handled: true }
+    : { handled: false, reason: 'Message is not in Twenty' };
+};
+
 const restartHistoryImportAfterInitialSync = async ({
   connectedAccountId,
   completedAt,
@@ -289,6 +313,11 @@ const handleWebhookEvent = async (
         unipileAccountId: event.account_id,
         message: event.payload,
         attachmentDeadlineAtMs,
+      });
+    case 'message.delete':
+      return handleDeletedMessage({
+        connectedAccountId: connection.id,
+        message: event.payload,
       });
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleInstagramMessageRead({
@@ -385,7 +414,7 @@ export default defineLogicFunction({
   universalIdentifier: INSTAGRAM_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'instagram-handle-webhook-event',
   description:
-    'Imports new and edited Instagram messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections signed out of Instagram and imports the history again once Instagram has handed it over.',
+    'Imports new and edited Instagram messages into the connection message channel, soft-deletes the ones deleted in Instagram, emits the Message Received and Message Read workflow triggers, flags connections signed out of Instagram and imports the history again once Instagram has handed it over.',
   timeoutSeconds: INSTAGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

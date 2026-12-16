@@ -121,6 +121,11 @@ const buildMessageUpdateEvent = (
   type: 'message.update',
 });
 
+const MESSAGE_DELETE_EVENT: UnipileWebhookEvent = {
+  ...buildMessageEvent({ sender_id: DAPHNE.id, is_sender: false }),
+  type: 'message.delete',
+};
+
 const INITIAL_SYNC_COMPLETED_EVENT: UnipileWebhookEvent = {
   id: 'evt_2',
   created_at: '2026-10-29T07:44:08.382Z',
@@ -258,6 +263,56 @@ describe('telegramHandleWebhookEventHandler', () => {
         }),
       ],
     });
+  });
+
+  it('soft-deletes a deleted message and its association', async () => {
+    mocks.query.mockResolvedValue({
+      messageChannelMessageAssociations: {
+        edges: [{ node: { id: 'association-id', messageId: 'message-id' } }],
+      },
+    });
+
+    await expect(
+      telegramHandleWebhookEventHandler(MESSAGE_DELETE_EVENT),
+    ).resolves.toEqual({ handled: true });
+
+    expect(mocks.query).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        messageChannelMessageAssociations: expect.objectContaining({
+          __args: {
+            filter: {
+              messageChannelId: { eq: 'channel-id' },
+              messageExternalId: { eq: 'message-1' },
+            },
+          },
+        }),
+      }),
+    );
+    expect(mocks.mutation).toHaveBeenNthCalledWith(1, {
+      deleteMessages: {
+        __args: { filter: { id: { in: ['message-id'] } } },
+        id: true,
+      },
+    });
+    expect(mocks.mutation).toHaveBeenNthCalledWith(2, {
+      deleteMessageChannelMessageAssociations: {
+        __args: { filter: { id: { in: ['association-id'] } } },
+        id: true,
+      },
+    });
+    expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  it('skips a deleted message that is not in Twenty', async () => {
+    mocks.query.mockResolvedValue({
+      messageChannelMessageAssociations: { edges: [] },
+    });
+
+    await expect(
+      telegramHandleWebhookEventHandler(MESSAGE_DELETE_EVENT),
+    ).resolves.toEqual({ handled: false, reason: 'Message is not in Twenty' });
+
+    expect(mocks.mutation).not.toHaveBeenCalled();
   });
 
   it('skips an edit of a message that no longer exists', async () => {

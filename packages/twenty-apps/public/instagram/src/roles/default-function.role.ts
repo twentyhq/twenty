@@ -10,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Instagram function role',
   description:
-    'Matches Instagram participants to People by their Instagram profile, creates People for new contacts, sets their Instagram profile picture when missing and reads imported messages to tell which one an Instagram read receipt is about.',
+    'Matches Instagram participants to People by their Instagram profile, creates People for new contacts, sets their Instagram profile picture when missing, reads imported messages to tell which one an Instagram read receipt is about and soft-deletes the ones deleted in Instagram.',
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
   canSoftDeleteAllObjectRecords: false,
@@ -36,7 +36,7 @@ export default defineApplicationRole({
       objectUniversalIdentifier,
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
-      canSoftDeleteObjectRecords: false,
+      canSoftDeleteObjectRecords: true,
       canDestroyObjectRecords: false,
     })),
   ],

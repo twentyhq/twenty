@@ -27,6 +27,7 @@ import { isWhatsappChatSelected } from 'src/logic-functions/utils/is-whatsapp-ch
 import { isWhatsappGroupChat } from 'src/logic-functions/utils/is-whatsapp-group-chat.util';
 import { refreshWhatsappHistoryImportState } from 'src/logic-functions/utils/refresh-whatsapp-history-import-state.util';
 import { restartWhatsappHistoryImport } from 'src/logic-functions/utils/restart-whatsapp-history-import.util';
+import { softDeleteWhatsappMessage } from 'src/logic-functions/utils/soft-delete-whatsapp-message.util';
 import { withWhatsappGroupParticipants } from 'src/logic-functions/utils/with-whatsapp-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
@@ -195,6 +196,29 @@ const handleEditedMessage = async ({
   return { handled, reason };
 };
 
+const handleDeletedMessage = async ({
+  connectedAccountId,
+  message,
+}: {
+  connectedAccountId: string;
+  message: Pick<UnipileMessage, 'id'>;
+}): Promise<WhatsappWebhookEventResult> => {
+  const [channel] = await listMessageChannels({ connectedAccountId });
+
+  if (!isDefined(channel)) {
+    return { handled: false, reason: 'Connection has no message channel' };
+  }
+
+  const isDeleted = await softDeleteWhatsappMessage({
+    messageChannelId: channel.id,
+    messageExternalId: message.id,
+  });
+
+  return isDeleted
+    ? { handled: true }
+    : { handled: false, reason: 'Message is not in Twenty' };
+};
+
 const restartHistoryImportAfterInitialSync = async ({
   connectedAccountId,
   completedAt,
@@ -287,6 +311,11 @@ const handleWebhookEvent = async (
         unipileAccountId: event.account_id,
         message: event.payload,
         attachmentDeadlineAtMs,
+      });
+    case 'message.delete':
+      return handleDeletedMessage({
+        connectedAccountId: connection.id,
+        message: event.payload,
       });
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleWhatsappMessageRead({
@@ -383,7 +412,7 @@ export default defineLogicFunction({
   universalIdentifier: WHATSAPP_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-handle-webhook-event',
   description:
-    'Imports new and edited WhatsApp messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections unlinked from the phone and imports the history again once WhatsApp has handed it over.',
+    'Imports new and edited WhatsApp messages into the connection message channel, soft-deletes the ones deleted in WhatsApp, emits the Message Received and Message Read workflow triggers, flags connections unlinked from the phone and imports the history again once WhatsApp has handed it over.',
   timeoutSeconds: WHATSAPP_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,
