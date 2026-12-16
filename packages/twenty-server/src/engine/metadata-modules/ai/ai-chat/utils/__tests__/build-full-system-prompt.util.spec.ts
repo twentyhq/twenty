@@ -255,7 +255,7 @@ describe('buildFullSystemPrompt', () => {
 
   it('should end by scoping actions to the current participant', () => {
     expect(buildPrompt()).toMatch(
-      /\n\nThis conversation can have multiple participants\. .*workspace membership user-workspace-id;.*$/,
+      /\n\nThis conversation can have multiple participants\. .*workspace member workspace-member-id, the person "me" and "I" refer to;.*$/,
     );
   });
 });
