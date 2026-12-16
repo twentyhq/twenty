@@ -38,6 +38,15 @@ const renderIdentifierBar = ({
 };
 
 describe('CoreObjectIdentifierBar', () => {
+  it('shows the workflow initial without record metadata', () => {
+    renderIdentifierBar({
+      newRecordTitleCellToOpen: null,
+      name: 'Automatic follow-up',
+    });
+
+    expect(screen.getByText('A')).toBeInTheDocument();
+  });
+
   it('opens the name in edit mode when the record was just created', async () => {
     const { onRename } = renderIdentifierBar({
       newRecordTitleCellToOpen: { recordId: RECORD_ID, fieldName: 'name' },

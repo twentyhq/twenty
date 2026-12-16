@@ -68,9 +68,42 @@ export const ConnectedToOneChart: Story = {
 
     expect(await canvas.findByText('Dashboard filter')).toBeVisible();
     expect(canvas.getByText('Reporting period')).toBeVisible();
+    expect(canvas.getByText('Used by')).toBeVisible();
     await canvas.findByRole('button', {
       name: CHART_SETTINGS_STORY_DATA.widgetId,
     });
+
+    jotaiStore.set(
+      pageLayoutEditingWidgetIdComponentState.atomFamily({
+        instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+      }),
+      null,
+    );
+    await userEvent.keyboard('{Enter}');
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(
+          pageLayoutEditingWidgetIdComponentState.atomFamily({
+            instanceId: CHART_SETTINGS_STORY_DATA.pageLayoutId,
+          }),
+        ),
+      ).toBe(CHART_SETTINGS_STORY_DATA.widgetId),
+    );
+  },
+};
+
+export const NotConnected: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const [reportingPeriod] = jotaiStore.get(draftState).filters ?? [];
+    jotaiStore.set(draftState, {
+      ...jotaiStore.get(draftState),
+      filters: [{ ...reportingPeriod, bindings: [] }],
+    });
+
+    expect(await canvas.findByText('No connected widgets')).toBeVisible();
+    expect(canvas.queryByText('Used by')).not.toBeInTheDocument();
   },
 };
 

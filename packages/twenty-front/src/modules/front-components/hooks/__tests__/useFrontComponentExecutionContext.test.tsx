@@ -104,9 +104,19 @@ jest.mock(
   }),
 );
 
+const mockOpenAskAiPageWithPreprompt = jest.fn();
+
 jest.mock('@/ai-chat/composer/hooks/useOpenAskAiPageWithPreprompt', () => ({
   useOpenAskAiPageWithPreprompt: () => ({
-    openAskAiPageWithPreprompt: jest.fn(),
+    openAskAiPageWithPreprompt: mockOpenAskAiPageWithPreprompt,
+  }),
+}));
+
+const mockStartFrontComponentAiChat = jest.fn();
+
+jest.mock('@/front-components/hooks/useStartFrontComponentAiChat', () => ({
+  useStartFrontComponentAiChat: () => ({
+    startFrontComponentAiChat: mockStartFrontComponentAiChat,
   }),
 }));
 
@@ -738,6 +748,55 @@ describe('useFrontComponentExecutionContext', () => {
         pageIcon: 'icon-IconSparkles',
       });
       expect(mockSetSidePanelSearch).toHaveBeenCalledWith('');
+    });
+
+    it('starts the AskAI chat through the application when the preprompt is sent', async () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      await act(async () => {
+        await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
+          {
+            page: SidePanelPages.AskAI,
+            pageTitle: 'Ask AI',
+            preprompt: {
+              text: 'Summarize this company',
+              mode: 'SEND',
+              model: 'FAST',
+            },
+          },
+        );
+      });
+
+      expect(mockStartFrontComponentAiChat).toHaveBeenCalledWith({
+        applicationId: APPLICATION_ID,
+        text: 'Summarize this company',
+        model: 'FAST',
+      });
+      expect(mockOpenAskAiPageWithPreprompt).not.toHaveBeenCalled();
+      expect(mockNavigateSidePanel).not.toHaveBeenCalled();
+    });
+
+    it('stages the AskAI preprompt as a draft when it is not sent', async () => {
+      const { result } = renderUseFrontComponentExecutionContext({
+        frontComponentId: FRONT_COMPONENT_ID,
+      });
+
+      await act(async () => {
+        await result.current.frontComponentHostCommunicationApi.openSidePanelPage(
+          {
+            page: SidePanelPages.AskAI,
+            pageTitle: 'Ask AI',
+            preprompt: { text: 'Summarize this company', mode: 'PREFILL' },
+          },
+        );
+      });
+
+      expect(mockStartFrontComponentAiChat).not.toHaveBeenCalled();
+      expect(mockOpenAskAiPageWithPreprompt).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'PREFILL' }),
+      );
     });
   });
 

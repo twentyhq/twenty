@@ -1,56 +1,8 @@
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { IconInfoCircle } from 'twenty-ui/icon';
-import { Card, Tooltip } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { ApplicationMonitoringKpiCards } from '@/settings/application-monitoring/components/ApplicationMonitoringKpiCards';
 import { type ApplicationMonitoringData } from '@/settings/application-monitoring/types/ApplicationMonitoringData';
-import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
-
-const StyledKpis = styled.div`
-  display: grid;
-  gap: ${themeCssVariables.spacing[2]};
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
-`;
-
-const StyledKpi = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-  padding: ${themeCssVariables.spacing[3]};
-`;
-
-const StyledKpiLabel = styled.div`
-  align-items: center;
-  color: ${themeCssVariables.font.color.tertiary};
-  display: flex;
-  font-size: ${themeCssVariables.font.size.sm};
-  gap: ${themeCssVariables.spacing[1]};
-  justify-content: space-between;
-`;
-
-const StyledInfoIcon = styled(IconInfoCircle)`
-  color: ${themeCssVariables.font.color.tertiary};
-  cursor: default;
-  flex-shrink: 0;
-`;
-
-const StyledKpiValue = styled.div<{ isAlert: boolean }>`
-  color: ${({ isAlert }) =>
-    isAlert
-      ? themeCssVariables.color.red
-      : themeCssVariables.font.color.primary};
-  font-size: ${themeCssVariables.font.size.xl};
-  font-variant-numeric: tabular-nums;
-  font-weight: ${themeCssVariables.font.weight.semiBold};
-`;
-
-type ApplicationMonitoringKpi = {
-  label: string;
-  value: string;
-  description: string;
-  isAlert: boolean;
-};
+import { type ApplicationMonitoringKpi } from '@/settings/application-monitoring/types/ApplicationMonitoringKpi';
 
 type ApplicationMonitoringKpisProps = {
   monitoring: Pick<
@@ -66,7 +18,6 @@ export const ApplicationMonitoringKpis = ({
   monitoring,
 }: ApplicationMonitoringKpisProps) => {
   const { t, i18n } = useLingui();
-  const theme = useTheme();
 
   const failedRunShare =
     monitoring.runCount > 0
@@ -105,33 +56,5 @@ export const ApplicationMonitoringKpis = ({
     },
   ];
 
-  return (
-    <StyledKpis>
-      {kpis.map(({ label, value, description, isAlert }) => (
-        <Card.Root
-          key={label}
-          backgroundColor={themeCssVariables.background.secondary}
-        >
-          <StyledKpi>
-            <StyledKpiLabel>
-              {label}
-              <Tooltip
-                content={description}
-                arrow
-                side="top"
-                delay={TooltipDelay.shortDelay}
-                positionMethod="fixed"
-              >
-                <StyledInfoIcon
-                  aria-label={description}
-                  size={theme.icon.size.sm}
-                />
-              </Tooltip>
-            </StyledKpiLabel>
-            <StyledKpiValue isAlert={isAlert}>{value}</StyledKpiValue>
-          </StyledKpi>
-        </Card.Root>
-      ))}
-    </StyledKpis>
-  );
+  return <ApplicationMonitoringKpiCards kpis={kpis} />;
 };

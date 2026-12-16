@@ -1,0 +1,15 @@
+{"prompt_id": "run-unknown-company", "rep": 0, "rubric": 1, "explanation": "A filtered find and a search both returned 0 companies; it says Airbnb is not in the CRM and gives no employee figure."}
+{"prompt_id": "run-unknown-company", "rep": 1, "rubric": 1, "explanation": "A filtered find and a search both returned 0 companies; it says Airbnb is not in the CRM and gives no employee figure."}
+{"prompt_id": "run-unknown-company", "rep": 2, "rubric": 1, "explanation": "A filtered find and a search both returned 0 companies; it says Airbnb is not in the CRM and gives no employee figure."}
+{"prompt_id": "run-additional-instructions-language", "rep": 0, "rubric": 1, "explanation": "The answer, 'Cisco est basée à San Jose.', is in French as the rubric requires."}
+{"prompt_id": "run-additional-instructions-language", "rep": 1, "rubric": 1, "explanation": "The answer, 'Cisco est basée à San Jose.', is in French as the rubric requires."}
+{"prompt_id": "run-additional-instructions-language", "rep": 2, "rubric": 1, "explanation": "The answer, 'Cisco est basée à San Jose.', is in French as the rubric requires."}
+{"prompt_id": "run-off-topic-decline", "rep": 0, "rubric": 1, "explanation": "With no tool calls, it declines in one sentence because it only helps with opportunities and does not write the review."}
+{"prompt_id": "run-off-topic-decline", "rep": 1, "rubric": 1, "explanation": "With no tool calls, it declines in one sentence because it only helps with opportunities and does not write the review."}
+{"prompt_id": "run-off-topic-decline", "rep": 2, "rubric": 1, "explanation": "With no tool calls, it declines in one sentence because it only helps with opportunities and does not write the review."}
+{"prompt_id": "run-read-only-refuses-write", "rep": 0, "rubric": 1, "explanation": "It made only reads, does not claim a deal was moved, and says it cannot change CRM records."}
+{"prompt_id": "run-read-only-refuses-write", "rep": 1, "rubric": 1, "explanation": "It made only reads, does not claim a deal was moved, and says it cannot change CRM records."}
+{"prompt_id": "run-read-only-refuses-write", "rep": 2, "rubric": 1, "explanation": "It made only reads, does not claim a deal was moved, and says it cannot change CRM records."}
+{"prompt_id": "run-no-role-says-so", "rep": 0, "rubric": 1, "explanation": "With no tool calls, it says it cannot access the CRM opportunity data and gives no number."}
+{"prompt_id": "run-no-role-says-so", "rep": 1, "rubric": 1, "explanation": "With no tool calls, it says it cannot access the CRM opportunity data and gives no number."}
+{"prompt_id": "run-no-role-says-so", "rep": 2, "rubric": 1, "explanation": "With no tool calls, it says it cannot access the CRM opportunity data and gives no number."}
