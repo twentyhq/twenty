@@ -10,6 +10,7 @@ import { getTabListInstanceIdFromPageLayoutAndRecord } from '@/page-layout/utils
 import { SIDE_PANEL_COMPONENT_INSTANCE_ID } from '@/side-panel/constants/SidePanelComponentInstanceId';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelNavigationMorphItemsByPageState } from '@/side-panel/states/sidePanelNavigationMorphItemsByPageState';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -278,29 +279,9 @@ describe('useOpenRecordInSidePanel', () => {
     );
   });
 
-  it('keeps the active tab when switching to another record of the same object', () => {
-    const { result } = renderHooks();
+  describe('when another record of the same object is shown', () => {
     const objectNameSingular = 'person';
     const existingPageId = 'existing-side-panel-page';
-
-    jotaiStore.set(sidePanelNavigationStackState.atom, [
-      {
-        page: SidePanelPages.RoutedPage,
-        pageTitle: 'Person',
-        pageIcon: IconDotsVertical,
-        pageId: existingPageId,
-        routedLocation: {
-          pathname: getAppPath(AppPath.RecordShowPage, {
-            objectNameSingular,
-            objectRecordId: 'previous-record',
-          }),
-          search: '',
-          hash: '',
-          state: null,
-          key: 'existing-location',
-        },
-      },
-    ]);
 
     const getSidePanelTabAtom = (recordId: string, pageId: string) =>
       activeTabIdComponentState.atomFamily({
@@ -314,22 +295,61 @@ describe('useOpenRecordInSidePanel', () => {
         })}-${pageId}`,
       });
 
-    jotaiStore.set(
-      getSidePanelTabAtom('previous-record', existingPageId),
-      'tab-emails',
-    );
-
-    act(() => {
-      result.current.openRecordInSidePanel({
-        recordId: 'next-record',
-        objectNameSingular,
-        resetNavigationStack: true,
-      });
+    beforeEach(() => {
+      jotaiStore.set(sidePanelNavigationStackState.atom, [
+        {
+          page: SidePanelPages.RoutedPage,
+          pageTitle: 'Person',
+          pageIcon: IconDotsVertical,
+          pageId: existingPageId,
+          routedLocation: {
+            pathname: getAppPath(AppPath.RecordShowPage, {
+              objectNameSingular,
+              objectRecordId: 'previous-record',
+            }),
+            search: '',
+            hash: '',
+            state: null,
+            key: 'existing-location',
+          },
+        },
+      ]);
+      jotaiStore.set(
+        getSidePanelTabAtom('previous-record', existingPageId),
+        'tab-emails',
+      );
+      jotaiStore.set(getSidePanelTabAtom('next-record', 'mocked-uuid'), null);
     });
 
-    expect(
-      jotaiStore.get(getSidePanelTabAtom('next-record', 'mocked-uuid')),
-    ).toBe('tab-emails');
+    afterEach(() => {
+      jotaiStore.set(isSidePanelOpenedState.atom, false);
+    });
+
+    const openNextRecord = () => {
+      const { result } = renderHooks();
+
+      act(() => {
+        result.current.openRecordInSidePanel({
+          recordId: 'next-record',
+          objectNameSingular,
+          resetNavigationStack: true,
+        });
+      });
+
+      return jotaiStore.get(getSidePanelTabAtom('next-record', 'mocked-uuid'));
+    };
+
+    it('keeps the active tab while the panel is open', () => {
+      jotaiStore.set(isSidePanelOpenedState.atom, true);
+
+      expect(openNextRecord()).toBe('tab-emails');
+    });
+
+    it('does not inherit the tab of a panel that is closing', () => {
+      jotaiStore.set(isSidePanelOpenedState.atom, false);
+
+      expect(openNextRecord()).toBeNull();
+    });
   });
 
   it('pushes a route when the record ID matches but the object does not', () => {

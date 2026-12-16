@@ -1,6 +1,7 @@
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
@@ -142,6 +143,7 @@ export const useOpenRecordInSidePanel = () => {
         : null;
 
       const currentTabListInstanceId =
+        store.get(isSidePanelOpenedState.atom) &&
         isDefined(currentNavigationStackItem) &&
         currentRecord?.objectNameSingular === objectNameSingular
           ? getRecordPageTabListInstanceId({
