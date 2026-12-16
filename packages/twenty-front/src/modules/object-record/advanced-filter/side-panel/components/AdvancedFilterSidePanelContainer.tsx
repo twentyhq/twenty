@@ -36,7 +36,7 @@ export type AdvancedFilterSidePanelContainerProps = {
   onUpdate?: () => void;
   objectMetadataItem: EnrichedObjectMetadataItem;
   VariablePicker?: VariablePickerComponent;
-  dashboardFilterRules?: ReactNode;
+  leadingFilterRules?: ReactNode;
   RootRecordFilterColumn?: ComponentType<
     Omit<AdvancedFilterSidePanelRecordFilterColumnProps, 'children'>
   >;
@@ -50,7 +50,7 @@ export const AdvancedFilterSidePanelContainer = ({
   onUpdate,
   objectMetadataItem,
   VariablePicker,
-  dashboardFilterRules,
+  leadingFilterRules,
   RootRecordFilterColumn = AdvancedFilterSidePanelRecordFilterColumn,
   isWorkflowFindRecords,
   shouldHideRelationFields,
@@ -75,13 +75,13 @@ export const AdvancedFilterSidePanelContainer = ({
         objectMetadataItem,
         shouldHideRelationFields,
         shouldOfferRecordEntryForEveryRelation,
-        hasDashboardFilterRules: isDefined(dashboardFilterRules),
+        hasLeadingFilterRules: isDefined(leadingFilterRules),
       }}
     >
       {isDefined(rootRecordFilterGroup) ? (
         <StyledContainer>
           <StyledChildContainer>
-            {dashboardFilterRules}
+            {leadingFilterRules}
             {childRecordFiltersAndRecordFilterGroups.map(
               (recordFilterGroupChild, recordFilterGroupChildIndex) =>
                 isRecordFilterGroupChildARecordFilterGroup(
@@ -111,7 +111,7 @@ export const AdvancedFilterSidePanelContainer = ({
         </StyledContainer>
       ) : (
         <StyledContainer>
-          {dashboardFilterRules}
+          {leadingFilterRules}
           <AdvancedFilterSidePanelCreateRootFilterButton
             objectMetadataItem={objectMetadataItem}
           />

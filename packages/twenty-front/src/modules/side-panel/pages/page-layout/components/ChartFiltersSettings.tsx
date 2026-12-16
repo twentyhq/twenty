@@ -139,7 +139,7 @@ export const ChartFiltersSettings = ({
                   ? ChartDashboardRecordFilterColumn
                   : undefined
               }
-              dashboardFilterRules={
+              leadingFilterRules={
                 isDashboardFiltersEnabled &&
                 isDefined(editingWidgetId) &&
                 isNonEmptyArray(chartDashboardFilterRules) ? (

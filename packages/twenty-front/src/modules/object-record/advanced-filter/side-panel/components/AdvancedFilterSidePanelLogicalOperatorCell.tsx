@@ -36,9 +36,7 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
   recordFilterGroup,
 }: AdvancedFilterSidePanelLogicalOperatorCellProps) => {
   const { t } = useLingui();
-  const { readonly, hasDashboardFilterRules } = useContext(
-    AdvancedFilterContext,
-  );
+  const { readonly, hasLeadingFilterRules } = useContext(AdvancedFilterContext);
 
   const logicalOperatorOptions = ADVANCED_FILTER_LOGICAL_OPERATOR_OPTIONS.map(
     (option) => ({
@@ -51,16 +49,14 @@ export const AdvancedFilterSidePanelLogicalOperatorCell = ({
     (option) => option.value === recordFilterGroup.logicalOperator,
   )?.label;
 
-  const isAfterDashboardFilterRules =
-    hasDashboardFilterRules &&
+  const isAfterLeadingFilterRules =
+    hasLeadingFilterRules &&
     !isDefined(recordFilterGroup.parentRecordFilterGroupId);
 
   return (
     <StyledContainer>
       {index === 0 ? (
-        <StyledText>
-          {isAfterDashboardFilterRules ? t`And` : t`Where`}
-        </StyledText>
+        <StyledText>{isAfterLeadingFilterRules ? t`And` : t`Where`}</StyledText>
       ) : index === 1 ? (
         readonly ? (
           <Select
