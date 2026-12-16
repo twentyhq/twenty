@@ -3386,6 +3386,7 @@ type LogicFunction {
   id: UUID!
   name: String!
   runtime: String!
+  serverRouteTriggerSettings: JSON
   sourceHandlerPath: String!
   timeoutSeconds: Float!
   toolTriggerSettings: JSON

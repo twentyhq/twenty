@@ -2319,6 +2319,7 @@ export interface LogicFunction {
     id: Scalars['UUID']
     name: Scalars['String']
     runtime: Scalars['String']
+    serverRouteTriggerSettings?: Scalars['JSON']
     sourceHandlerPath: Scalars['String']
     timeoutSeconds: Scalars['Float']
     toolTriggerSettings?: Scalars['JSON']
@@ -7578,6 +7579,7 @@ export interface LogicFunctionGenqlSelection{
     id?: boolean | number
     name?: boolean | number
     runtime?: boolean | number
+    serverRouteTriggerSettings?: boolean | number
     sourceHandlerPath?: boolean | number
     timeoutSeconds?: boolean | number
     toolTriggerSettings?: boolean | number

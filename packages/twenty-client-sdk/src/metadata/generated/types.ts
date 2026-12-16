@@ -7010,6 +7010,9 @@ export default {
             "runtime": [
                 4
             ],
+            "serverRouteTriggerSettings": [
+                375
+            ],
             "sourceHandlerPath": [
                 4
             ],
