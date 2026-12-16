@@ -4,7 +4,6 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   isWorkflowAiAgentGenerateStep,
   TRIGGER_STEP_ID,
-  workflowActionSchema,
   WorkflowActionType,
   workflowTriggerSchema,
 } from 'twenty-shared/workflow';
@@ -35,6 +34,7 @@ import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-b
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
+import { saveWorkflowStepSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/save-workflow-step.schema';
 import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-connection-options.schema';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
@@ -64,7 +64,7 @@ const saveWorkflowSchema = z
       ),
     trigger: workflowTriggerSchema,
     steps: z
-      .array(workflowActionSchema)
+      .array(saveWorkflowStepSchema)
       .describe(
         'Every step of the workflow. When updating, steps left out are removed.',
       ),

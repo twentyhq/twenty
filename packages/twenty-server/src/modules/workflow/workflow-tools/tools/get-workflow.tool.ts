@@ -13,6 +13,7 @@ import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/work
 import { collectWorkflowValidationIssues } from 'src/modules/workflow/workflow-tools/utils/collect-workflow-validation-issues.util';
 import { findCurrentCoreWorkflowVersion } from 'src/modules/workflow/workflow-tools/utils/find-current-core-workflow-version.util';
 import { resolveCoreWorkflowIdOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-core-workflow-id-or-throw.util';
+import { toSaveWorkflowStep } from 'src/modules/workflow/workflow-tools/utils/to-save-workflow-step.util';
 
 const getWorkflowSchema = z
   .strictObject({
@@ -134,7 +135,7 @@ export class GetWorkflowTool extends WorkflowBaseTool<
             name: version.label,
             status: version.status,
             trigger: versionContent.trigger,
-            steps: versionContent.steps,
+            steps: versionContent.steps?.map(toSaveWorkflowStep) ?? null,
             issues,
           },
           versions: coreWorkflowVersions.map((coreWorkflowVersion) => ({

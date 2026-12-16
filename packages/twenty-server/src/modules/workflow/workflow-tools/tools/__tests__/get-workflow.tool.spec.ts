@@ -62,6 +62,7 @@ const buildTool = () => {
 
   return {
     coreWorkflowLifecycleService,
+    coreWorkflowVersionListService,
     tool: buildWorkflowToolExecutor({
       tool: new GetWorkflowTool(
         coreWorkflowListService as never,
@@ -110,6 +111,35 @@ describe('GetWorkflowTool', () => {
         version: expect.objectContaining({
           coreWorkflowVersionId: ACTIVE_VERSION_ID,
         }),
+      }),
+    );
+  });
+
+  it('returns steps with only the keys save_workflow accepts', async () => {
+    const { tool, coreWorkflowVersionListService } = buildTool();
+    const step = {
+      id: '6f1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      name: 'Find opportunities',
+      type: 'FIND_RECORDS',
+      valid: true,
+      settings: { input: { objectName: 'opportunity' } },
+      nextStepIds: [],
+    };
+
+    coreWorkflowVersionListService.findOneByCoreWorkflowVersionId.mockResolvedValue(
+      {
+        ...buildVersion(DRAFT_VERSION_ID, CoreWorkflowVersionStatus.DRAFT),
+        steps: [{ ...step, __typename: 'WorkflowAction' }],
+      },
+    );
+
+    const result = await tool.execute({
+      coreWorkflowVersionId: DRAFT_VERSION_ID,
+    });
+
+    expect(result.result).toEqual(
+      expect.objectContaining({
+        version: expect.objectContaining({ steps: [step] }),
       }),
     );
   });
