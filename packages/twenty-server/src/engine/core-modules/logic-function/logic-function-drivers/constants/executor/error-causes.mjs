@@ -1,13 +1,14 @@
 const MAX_CAUSE_DEPTH = 3;
-const MAX_ERROR_DESCRIPTION_LENGTH = 500;
 const CAUSE_SEPARATOR = '; caused by ';
+
+const enrichedErrors = new WeakSet();
 
 const getNextCause = (error) =>
   error.cause ?? (Array.isArray(error.errors) ? error.errors[0] : undefined);
 
 const describeError = (error) => {
   if (typeof error !== 'object' || error === null) {
-    return String(error).slice(0, MAX_ERROR_DESCRIPTION_LENGTH);
+    return String(error);
   }
 
   const code =
@@ -19,15 +20,15 @@ const describeError = (error) => {
       ? `: ${error.message}`
       : '';
 
-  return `${String(error.name ?? 'Error')}${code}${message}`.slice(
-    0,
-    MAX_ERROR_DESCRIPTION_LENGTH,
-  );
+  return `${String(error.name ?? 'Error')}${code}${message}`;
 };
 
 const describeCauses = (error) => {
   const causeDescriptions = [];
-  let cause = getNextCause(error);
+  let cause =
+    typeof error === 'object' && error !== null
+      ? getNextCause(error)
+      : undefined;
 
   while (
     cause !== undefined &&
@@ -52,11 +53,11 @@ export const describeErrorWithCauses = (error) => {
 };
 
 export const appendCausesToErrorMessage = (error) => {
-  if (!(error instanceof Error)) {
-    return error;
-  }
-
   try {
+    if (!(error instanceof Error) || enrichedErrors.has(error)) {
+      return error;
+    }
+
     const causeDescriptions = describeCauses(error);
 
     if (causeDescriptions.length > 0) {
@@ -64,6 +65,8 @@ export const appendCausesToErrorMessage = (error) => {
         CAUSE_SEPARATOR,
       );
     }
+
+    enrichedErrors.add(error);
   } catch {}
 
   return error;

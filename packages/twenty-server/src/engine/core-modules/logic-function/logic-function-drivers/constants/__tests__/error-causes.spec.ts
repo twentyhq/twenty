@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 
+import { LOGIC_FUNCTION_ERROR_CAUSE_SEPARATOR } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-error-cause-separator.constant';
+
 const ERROR_CAUSES_MODULE_URL = pathToFileURL(
   join(__dirname, '..', 'executor', 'error-causes.mjs'),
 ).href;
@@ -17,6 +19,9 @@ const refusedConnection = new AggregateError(
   '',
 );
 refusedConnection.code = 'ECONNREFUSED';
+
+const rethrownError = new TypeError('fetch failed', { cause: new Error('refused') });
+appendCausesToErrorMessage(rethrownError);
 
 const throwingCause = new Error('outer');
 Object.defineProperty(throwingCause, 'cause', {
@@ -38,7 +43,7 @@ console.log(
         }),
       }),
     ),
-    longCause: report(new Error('outer', { cause: new Error('x'.repeat(2000)) })),
+    rethrownError: report(rethrownError),
     nonErrorCause: report(new Error('outer', { cause: 'reason' })),
     throwingCause: report(throwingCause),
     thrownString: appendCausesToErrorMessage('not an error'),
@@ -47,7 +52,7 @@ console.log(
 `;
 
 describe('appendCausesToErrorMessage', () => {
-  it('appends a bounded cause chain to the message', async () => {
+  it('appends a cause chain to the message once', async () => {
     const { stdout } = await promisify(execFile)(process.execPath, [
       '--input-type=module',
       '--eval',
@@ -65,8 +70,11 @@ describe('appendCausesToErrorMessage', () => {
       throwingCause: 'outer',
       thrownString: 'not an error',
     });
-    expect(reports.longCause).toBe(
-      `outer; caused by Error: ${'x'.repeat(500 - 'Error: '.length)}`,
+    expect(reports.rethrownError).toBe(
+      'fetch failed; caused by Error: refused',
     );
+    expect(
+      reports.deepChain.split(LOGIC_FUNCTION_ERROR_CAUSE_SEPARATOR),
+    ).toHaveLength(4);
   });
 });
