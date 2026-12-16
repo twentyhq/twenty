@@ -16,8 +16,8 @@ import {
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentRunSuspensionService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-suspension.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import {
@@ -169,7 +169,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
     private readonly agentRunConversationService: AgentRunConversationService,
     private readonly agentRunSuspensionService: AgentRunSuspensionService,
     private readonly conversationWriterService: AgentConversationWriterService,
-    private readonly threadService: AgentChatThreadService,
+    private readonly threadService: InboxThreadService,
     private readonly agentService: AgentService,
     @InjectWorkspaceScopedRepository(WorkflowEntity)
     private readonly coreWorkflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
@@ -325,7 +325,7 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
             workspaceId,
             threadId,
             turnId,
-            role: AgentMessageRole.ASSISTANT,
+            role: InboxMessageRole.ASSISTANT,
             agentId: agent.id,
             senderWorkspaceMemberId: null,
             isAwaitingAnswer: true,

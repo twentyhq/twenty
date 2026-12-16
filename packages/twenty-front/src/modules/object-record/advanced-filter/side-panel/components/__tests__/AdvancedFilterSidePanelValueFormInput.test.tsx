@@ -31,11 +31,13 @@ jest.mock(
 );
 
 jest.mock(
-  '@/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput',
+  '@/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput',
   () => ({
-    FormWorkspaceMemberFilterValueInput: () => (
-      <div data-testid="workspace-member-filter-input" />
-    ),
+    FormRelationFilterValueInput: ({
+      objectNameSingular,
+    }: {
+      objectNameSingular: string;
+    }) => <div data-testid="relation-filter-input">{objectNameSingular}</div>,
   }),
 );
 
@@ -145,9 +147,11 @@ const Seed = ({
 const renderValueInput = ({
   recordFilter,
   dropdownFieldMetadataId,
+  shouldOfferRecordEntryForEveryRelation,
 }: {
   recordFilter: RecordFilter;
   dropdownFieldMetadataId: string;
+  shouldOfferRecordEntryForEveryRelation?: boolean;
 }) => {
   return render(
     <BaseWrapper>
@@ -155,6 +159,7 @@ const renderValueInput = ({
         value={{
           objectMetadataItem: opportunity,
           isWorkflowFindRecords: false,
+          shouldOfferRecordEntryForEveryRelation,
         }}
       >
         <RecordFiltersComponentInstanceContext.Provider
@@ -204,7 +209,9 @@ describe('AdvancedFilterSidePanelValueFormInput', () => {
     });
 
     await waitFor(() => {
-      expect(getByTestId('workspace-member-filter-input')).toBeInTheDocument();
+      expect(getByTestId('relation-filter-input').textContent).toBe(
+        'workspaceMember',
+      );
     });
   });
 
@@ -217,8 +224,22 @@ describe('AdvancedFilterSidePanelValueFormInput', () => {
     await waitFor(() => {
       expect(getByTestId('form-field-input')).toBeInTheDocument();
     });
-    expect(
-      queryByTestId('workspace-member-filter-input'),
-    ).not.toBeInTheDocument();
+    expect(queryByTestId('relation-filter-input')).not.toBeInTheDocument();
+  });
+
+  it('renders the relation picker of the target object for a direct relation to another object on dashboard chart filters', async () => {
+    const { getByTestId, queryByTestId } = renderValueInput({
+      recordFilter: nonWorkspaceMemberRelationFilter,
+      dropdownFieldMetadataId: nonWorkspaceMemberRelationField.id,
+      shouldOfferRecordEntryForEveryRelation: true,
+    });
+
+    await waitFor(() => {
+      expect(getByTestId('relation-filter-input').textContent).toBe(
+        nonWorkspaceMemberRelationField.relation?.targetObjectMetadata
+          .nameSingular,
+      );
+    });
+    expect(queryByTestId('form-field-input')).not.toBeInTheDocument();
   });
 });

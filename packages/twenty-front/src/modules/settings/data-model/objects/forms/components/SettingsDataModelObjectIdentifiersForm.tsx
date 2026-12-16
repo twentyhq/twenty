@@ -14,7 +14,9 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { SettingsPath } from 'twenty-shared/types';
 import {
+  getSettingsPath,
   isImageIdentifierFieldMetadataType,
   isLabelIdentifierFieldMetadataTypes,
   isSearchableFieldType,
@@ -191,7 +193,15 @@ export const SettingsDataModelObjectIdentifiersForm = ({
                             text: t`Create Text Field`,
                             Icon: IconPlus,
                             onClick: () => {
-                              navigate('./new-field/select');
+                              navigate(
+                                getSettingsPath(
+                                  SettingsPath.ObjectNewFieldConfigure,
+                                  {
+                                    objectNamePlural:
+                                      objectMetadataItem.namePlural,
+                                  },
+                                ),
+                              );
                             },
                           }
                         : undefined

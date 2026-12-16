@@ -34,7 +34,7 @@ export class WorkspaceCommandRunnerService {
     options,
     workspaceCommands,
   }: RunWorkspaceCommandsArgs): Promise<void> {
-    const { workspaceId, index, total } = iteratorContext;
+    const { workspaceId, index, total, workerId } = iteratorContext;
 
     const dryRunPrefix = options.dryRun ? '(dry run) ' : '';
 
@@ -43,6 +43,7 @@ export class WorkspaceCommandRunnerService {
         humanMessage: `${dryRunPrefix}Upgrading workspace ${workspaceId} ${index + 1}/${total}`,
         event: 'workspace.start',
         logFields: {
+          workerId,
           workspaceId,
           index: index + 1,
           total,
@@ -70,6 +71,7 @@ export class WorkspaceCommandRunnerService {
           humanMessage: `Upgrade for workspace ${workspaceId} completed.`,
           event: 'workspace.success',
           logFields: {
+            workerId,
             workspaceId,
             executedByVersion,
             dryRun: options.dryRun ?? false,

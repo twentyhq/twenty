@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconTrendingDown, IconTrendingUp } from '@tabler/icons-react';
+import { IconTrendingDown, IconTrendingUp } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
 import { previewFontSize } from '@/app-preview/preview-font-size';

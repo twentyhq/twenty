@@ -38,8 +38,8 @@ describe('isPrivateRecordsEnabled', () => {
   });
 
   it.each([
-    STANDARD_OBJECTS.agentChatThread.universalIdentifier,
-    STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier,
+    STANDARD_OBJECTS.inboxThread.universalIdentifier,
+    STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier,
   ])(
     'should stay on for AI chat object %s with both flags off',
     (universalIdentifier) => {

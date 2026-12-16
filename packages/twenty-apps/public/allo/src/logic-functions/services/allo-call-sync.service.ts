@@ -20,13 +20,16 @@ import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-cal
 
 const RECORDS_PER_REQUEST = 200;
 
-type CallUpsertOutcome = 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED';
+type CallUpsertOutcome = 'CREATED' | 'UPDATED';
 
 export type AlloCallSyncResult = {
-  outcome: CallUpsertOutcome;
+  outcome: CallUpsertOutcome | 'SKIPPED_DELETED';
   createdParticipantCount: number;
   createdTargetCount: number;
 };
+
+export const getAlloCallId = (alloCallId: string): string =>
+  computeAlloRecordId(`call:${alloCallId}`);
 
 const CREATE_MUTATION_BY_CALL_CHILD_COLLECTION = {
   callParticipants: 'createCallParticipants',
@@ -58,25 +61,32 @@ export class AlloCallSyncService {
     this.applicationId = applicationId;
   }
 
-  async syncCallOrThrow(
-    call: AlloCallCompletedEvent,
-  ): Promise<AlloCallSyncResult> {
-    const callId = computeAlloRecordId(`call:${call.id}`);
-    const outcome = await this.upsertCallOrThrow({
-      callId,
-      fields: buildAlloCallSyncFields({
-        call,
-        applicationId: this.applicationId,
-      }),
-    });
+  async syncCallOrThrow({
+    call,
+    answeredAt,
+  }: {
+    call: AlloCallCompletedEvent;
+    answeredAt?: string;
+  }): Promise<AlloCallSyncResult & { personName: string | null }> {
+    const callId = getAlloCallId(call.id);
 
-    if (outcome === 'SKIPPED_DELETED') {
-      return { outcome, createdParticipantCount: 0, createdTargetCount: 0 };
+    if (
+      await this.doesCallMatchOrThrow({
+        id: { eq: callId },
+        deletedAt: { is: 'NOT_NULL' },
+      })
+    ) {
+      return {
+        outcome: 'SKIPPED_DELETED',
+        createdParticipantCount: 0,
+        createdTargetCount: 0,
+        personName: null,
+      };
     }
 
     const externalParty = getAlloCallExternalParty(call);
-    const [personId, workspaceMemberId] = await Promise.all([
-      this.personMatchingService.findOrCreatePersonIdOrThrow({
+    const [person, workspaceMemberId] = await Promise.all([
+      this.personMatchingService.findOrCreatePersonOrThrow({
         phoneNumber: externalParty.number,
         name: externalParty.name,
         isNameMatchingEnabled:
@@ -88,6 +98,19 @@ export class AlloCallSyncService {
         call.userEmail,
       ),
     ]);
+    const personId = person?.id ?? null;
+    const personName = person?.name ?? null;
+    const outcome = await this.upsertCallOrThrow({
+      callId,
+      fields: {
+        ...buildAlloCallSyncFields({
+          call,
+          applicationId: this.applicationId,
+          personName,
+        }),
+        ...(isNonEmptyString(answeredAt) && { answeredAt }),
+      },
+    });
 
     const createdParticipantCount = await this.createMissingRecordsOrThrow({
       collection: 'callParticipants',
@@ -105,7 +128,12 @@ export class AlloCallSyncService {
         })
       : 0;
 
-    return { outcome, createdParticipantCount, createdTargetCount };
+    return {
+      outcome,
+      createdParticipantCount,
+      createdTargetCount,
+      personName,
+    };
   }
 
   // Same targets core gives emails and meetings: the person, their company and their opportunities
@@ -194,15 +222,6 @@ export class AlloCallSyncService {
     callId: string;
     fields: CallSyncFields;
   }): Promise<CallUpsertOutcome> {
-    if (
-      await this.doesCallMatchOrThrow({
-        id: { eq: callId },
-        deletedAt: { is: 'NOT_NULL' },
-      })
-    ) {
-      return 'SKIPPED_DELETED';
-    }
-
     if (await this.doesCallMatchOrThrow({ id: { eq: callId } })) {
       await this.updateCallOrThrow({ callId, fields });
 

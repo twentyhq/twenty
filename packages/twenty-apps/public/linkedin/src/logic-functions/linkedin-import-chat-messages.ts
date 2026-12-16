@@ -56,6 +56,7 @@ const importChatMessagesPage = async ({
       counterparts: payload.counterparts,
       personIdByHandle: new Map(Object.entries(payload.personIdByHandle)),
       messages: page.items,
+      shouldEmitMessageReceivedEvents: false,
     });
   const hasImportedMessages =
     (payload.hasImportedMessages ?? false) || ingestedMessageCount > 0;

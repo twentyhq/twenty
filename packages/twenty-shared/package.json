@@ -55,7 +55,7 @@
     "lodash.escaperegexp": "^4.1.2",
     "marked": "^17.0.6",
     "microdiff": "^1.3.2",
-    "qs": "^6.15.2",
+    "qs": "^6.16.2",
     "react-router-dom": "^7.18.7",
     "temporal-polyfill": "^0.3.0",
     "transliteration": "^2.3.5",

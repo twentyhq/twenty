@@ -235,11 +235,20 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    const { flatLogicFunction, flatApplication, env, secretValues } =
-      warmUpParams;
+    const {
+      flatLogicFunction,
+      flatApplication,
+      env,
+      secretValues,
+      proxiedOutboundHosts,
+    } = warmUpParams;
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
 
-    await driver.ensureExecutorUpToDate({ flatLogicFunction, flatApplication });
+    await driver.ensureExecutorUpToDate({
+      flatLogicFunction,
+      flatApplication,
+      isEgressProxyEnabled: isDefined(proxiedOutboundHosts),
+    });
 
     // Checked right before the invoke: ensuring the executor can take minutes.
     if (
@@ -250,7 +259,12 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    await driver.warmUp({ flatLogicFunction, env, secretValues });
+    await driver.warmUp({
+      flatLogicFunction,
+      env,
+      secretValues,
+      proxiedOutboundHosts,
+    });
   }
 
   private async getWarmUpParams({
@@ -263,6 +277,7 @@ export class LogicFunctionExecutorService {
     | (LogicFunctionEnsureExecutorUpToDateParams & {
         env: Record<string, string>;
         secretValues: string[];
+        proxiedOutboundHosts: string[] | undefined;
       })
     | null
   > {
@@ -274,7 +289,7 @@ export class LogicFunctionExecutorService {
       } = await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId });
 
       // The bundle's module scope may read process.env, and real executions reuse the warmed module.
-      const { envVariables, secretValues } =
+      const { envVariables, secretValues, allowedOutboundHosts } =
         await this.getExecutionEnvVariables({
           workspaceId,
           flatApplication,
@@ -286,6 +301,10 @@ export class LogicFunctionExecutorService {
         flatApplication,
         env: envVariables,
         secretValues,
+        proxiedOutboundHosts: await this.getProxiedOutboundHosts({
+          workspaceId,
+          allowedOutboundHosts,
+        }),
       };
     } catch (error) {
       this.logger.warn(
@@ -443,10 +462,10 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+    const proxiedOutboundHosts = await this.getProxiedOutboundHosts({
       workspaceId,
-      ['featureFlagsMap'],
-    );
+      allowedOutboundHosts,
+    });
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
@@ -458,12 +477,7 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        proxiedOutboundHosts:
-          featureFlagsMap[
-            FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-          ] === true && isDefined(allowedOutboundHosts)
-            ? allowedOutboundHosts
-            : undefined,
+        proxiedOutboundHosts,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
@@ -666,6 +680,26 @@ export class LogicFunctionExecutorService {
       ]);
 
     return resolveWorkspaceMemberIdForUser({ userId, flatWorkspaceMemberMaps });
+  }
+
+  // Apps that declare no hosts keep direct internet access, so only declared hosts can go through the proxy.
+  private async getProxiedOutboundHosts({
+    workspaceId,
+    allowedOutboundHosts,
+  }: {
+    workspaceId: string;
+    allowedOutboundHosts: string[] | null;
+  }): Promise<string[] | undefined> {
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return featureFlagsMap[
+      FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
+    ] === true && isDefined(allowedOutboundHosts)
+      ? allowedOutboundHosts
+      : undefined;
   }
 
   private async getExecutionEnvVariables({

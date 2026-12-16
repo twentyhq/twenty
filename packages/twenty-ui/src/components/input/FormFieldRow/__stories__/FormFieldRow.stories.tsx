@@ -203,7 +203,7 @@ export const CalendarKeyboard: Story = {
     await waitFor(() => expect(workOption).toBeVisible());
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(workOption).not.toBeVisible());
-    await expect(selector).toHaveFocus();
+    await waitFor(() => expect(selector).toHaveFocus());
     await userEvent.tab();
     await expect(toggle).toHaveFocus();
     await expect(getComputedStyle(toggle).outlineStyle).not.toBe('none');

@@ -30,8 +30,11 @@ const PERSON_WITHOUT_PHONE_FILTER = {
 
 type PersonName = { firstName: string; lastName: string };
 
-type PersonPhones = {
+type MatchedPerson = { id: string; name: string | null };
+
+type PersonNode = {
   id: string;
+  name?: { firstName?: string | null; lastName?: string | null } | null;
   phones?: {
     primaryPhoneNumber?: string | null;
     primaryPhoneCallingCode?: string | null;
@@ -46,7 +49,7 @@ const hasPhone = ({
   person,
   digits,
 }: {
-  person: Pick<PersonPhones, 'phones'>;
+  person: Pick<PersonNode, 'phones'>;
   digits: string;
 }): boolean =>
   [
@@ -59,6 +62,28 @@ const hasPhone = ({
     ({ callingCode, number }) =>
       getPhoneDigits(callingCode) + getPhoneDigits(number) === digits,
   );
+
+const PERSON_NODE_SELECTION = {
+  id: true,
+  name: { firstName: true, lastName: true },
+  phones: {
+    primaryPhoneNumber: true,
+    primaryPhoneCallingCode: true,
+    additionalPhones: { number: true, callingCode: true },
+  },
+};
+
+const toMatchedPerson = ({
+  id,
+  name,
+}: Pick<PersonNode, 'id' | 'name'>): MatchedPerson => {
+  const fullName = [name?.firstName, name?.lastName]
+    .filter(isNonEmptyString)
+    .join(' ')
+    .trim();
+
+  return { id, name: isNonEmptyString(fullName) ? fullName : null };
+};
 
 const escapeLikePattern = (value: string): string =>
   value.replace(/[\\%_]/g, '\\$&');
@@ -77,7 +102,7 @@ const splitCallerName = (name: string | null): PersonName | undefined => {
 export class AlloPersonMatchingService {
   private readonly coreApiClient = new CoreApiClient();
 
-  async findOrCreatePersonIdOrThrow({
+  async findOrCreatePersonOrThrow({
     phoneNumber,
     name,
     isNameMatchingEnabled,
@@ -87,33 +112,34 @@ export class AlloPersonMatchingService {
     name: string | null;
     isNameMatchingEnabled: boolean;
     canCreatePerson: boolean;
-  }): Promise<string | null> {
+  }): Promise<MatchedPerson | null> {
     const digits = getPhoneDigits(phoneNumber);
 
     if (!isNonEmptyString(digits)) {
       return null;
     }
 
-    const [personId] = await this.findPersonIdsByPhoneOrThrow(digits);
-    const personName = splitCallerName(name);
+    const [person] = await this.findPeopleByPhoneOrThrow(digits);
 
-    if (isDefined(personId) || !isDefined(personName)) {
-      return personId ?? null;
+    if (isDefined(person)) {
+      return toMatchedPerson(person);
     }
 
-    const namesakePersonId = isNameMatchingEnabled
-      ? await this.findNamesakeWithoutPhoneOrThrow({ digits, personName })
-      : null;
+    const personName = splitCallerName(name);
+    const namesake =
+      isNameMatchingEnabled && isDefined(personName)
+        ? await this.findNamesakeWithoutPhoneOrThrow({ digits, personName })
+        : null;
 
-    if (isDefined(namesakePersonId) || !canCreatePerson) {
-      return namesakePersonId;
+    if (isDefined(namesake) || !canCreatePerson) {
+      return namesake;
     }
 
     return this.createPersonOrWarn({ digits, personName });
   }
 
-  private findPersonIdsByPhoneOrThrow(digits: string): Promise<string[]> {
-    return this.findPersonIdsOnPageOrThrow({
+  private findPeopleByPhoneOrThrow(digits: string): Promise<PersonNode[]> {
+    return this.findPeopleOnPageOrThrow({
       digits,
       after: undefined,
       pageNumber: 1,
@@ -126,7 +152,7 @@ export class AlloPersonMatchingService {
   }: {
     digits: string;
     personName: PersonName;
-  }): Promise<string | null> {
+  }): Promise<MatchedPerson | null> {
     if (!isNonEmptyString(lastName)) {
       return null;
     }
@@ -147,7 +173,9 @@ export class AlloPersonMatchingService {
           },
           first: 2,
         },
-        edges: { node: { id: true } },
+        edges: {
+          node: { id: true, name: { firstName: true, lastName: true } },
+        },
       },
     });
 
@@ -159,17 +187,14 @@ export class AlloPersonMatchingService {
       return null;
     }
 
-    const namesakePersonId: string = people.edges[0].node.id;
+    const namesake = toMatchedPerson(people.edges[0].node);
 
     try {
       const { updatePeople } = await this.coreApiClient.mutation({
         updatePeople: {
           __args: {
             filter: {
-              and: [
-                { id: { eq: namesakePersonId } },
-                PERSON_WITHOUT_PHONE_FILTER,
-              ],
+              and: [{ id: { eq: namesake.id } }, PERSON_WITHOUT_PHONE_FILTER],
             },
             data: { phones: { primaryPhoneNumber: `+${digits}` } },
           },
@@ -178,24 +203,29 @@ export class AlloPersonMatchingService {
       });
 
       if (isNonEmptyArray(updatePeople)) {
-        return namesakePersonId;
+        return namesake;
       }
     } catch (error) {
       console.warn(
-        `[allo] Could not add the caller's number to person ${namesakePersonId}: ${toErrorMessage(error)}`,
+        `[allo] Could not add the caller's number to person ${namesake.id}: ${toErrorMessage(error)}`,
       );
 
       return null;
     }
 
     // A concurrent delivery may have just given the namesake this number
-    const namesake = await this.findPersonOrThrow({
-      id: { eq: namesakePersonId },
+    const refreshedNamesake = await this.findPersonOrThrow({
+      id: { eq: namesake.id },
     });
 
-    return isDefined(namesake) && hasPhone({ person: namesake, digits })
-      ? namesakePersonId
-      : null;
+    if (
+      !isDefined(refreshedNamesake) ||
+      !hasPhone({ person: refreshedNamesake, digits })
+    ) {
+      return null;
+    }
+
+    return namesake;
   }
 
   private async createPersonOrWarn({
@@ -203,8 +233,8 @@ export class AlloPersonMatchingService {
     personName,
   }: {
     digits: string;
-    personName: PersonName;
-  }): Promise<string | null> {
+    personName: PersonName | undefined;
+  }): Promise<MatchedPerson | null> {
     const id = computeAlloRecordId(`person:${digits}`);
 
     try {
@@ -213,7 +243,9 @@ export class AlloPersonMatchingService {
       const existingPerson = await this.findPersonOrThrow({ id: { eq: id } });
 
       if (isDefined(existingPerson)) {
-        return hasPhone({ person: existingPerson, digits }) ? id : null;
+        return hasPhone({ person: existingPerson, digits })
+          ? toMatchedPerson(existingPerson)
+          : null;
       }
 
       // Like deleted calls, a person deleted after the app created it stays deleted
@@ -237,20 +269,11 @@ export class AlloPersonMatchingService {
   private async findPersonOrThrow(filter: {
     id: { eq: string };
     deletedAt?: { is: 'NOT_NULL' };
-  }): Promise<PersonPhones | undefined> {
+  }): Promise<PersonNode | undefined> {
     const { people } = await this.coreApiClient.query({
       people: {
         __args: { filter, first: 1 },
-        edges: {
-          node: {
-            id: true,
-            phones: {
-              primaryPhoneNumber: true,
-              primaryPhoneCallingCode: true,
-              additionalPhones: { number: true, callingCode: true },
-            },
-          },
-        },
+        edges: { node: PERSON_NODE_SELECTION },
       },
     });
 
@@ -268,18 +291,19 @@ export class AlloPersonMatchingService {
   }: {
     id: string;
     digits: string;
-    personName: PersonName;
-  }): Promise<string> {
+    personName: PersonName | undefined;
+  }): Promise<MatchedPerson> {
     const { createPerson } = await this.coreApiClient.mutation({
       createPerson: {
         __args: {
           data: {
             id,
-            name: personName,
+            ...(isDefined(personName) ? { name: personName } : {}),
             phones: { primaryPhoneNumber: `+${digits}` },
           },
         },
         id: true,
+        name: { firstName: true, lastName: true },
       },
     });
 
@@ -287,10 +311,10 @@ export class AlloPersonMatchingService {
       throw new Error('Create person returned no record');
     }
 
-    return createPerson.id;
+    return toMatchedPerson(createPerson);
   }
 
-  private async findPersonIdsOnPageOrThrow({
+  private async findPeopleOnPageOrThrow({
     digits,
     after,
     pageNumber,
@@ -298,7 +322,7 @@ export class AlloPersonMatchingService {
     digits: string;
     after: string | undefined;
     pageNumber: number;
-  }): Promise<string[]> {
+  }): Promise<PersonNode[]> {
     // Twenty stores the calling code apart from the number, and its length is unknown here
     const storedNumberCandidates = Array.from(
       { length: CALLING_CODE_MAX_DIGITS + 1 },
@@ -320,16 +344,7 @@ export class AlloPersonMatchingService {
           first: PEOPLE_PER_PAGE,
           ...(isDefined(after) ? { after } : {}),
         },
-        edges: {
-          node: {
-            id: true,
-            phones: {
-              primaryPhoneNumber: true,
-              primaryPhoneCallingCode: true,
-              additionalPhones: { number: true, callingCode: true },
-            },
-          },
-        },
+        edges: { node: PERSON_NODE_SELECTION },
         pageInfo: { hasNextPage: true, endCursor: true },
       },
     });
@@ -338,10 +353,9 @@ export class AlloPersonMatchingService {
       throw new Error('People query returned no connection');
     }
 
-    const personIds = people.edges
-      .map((edge: { node: PersonPhones }) => edge.node)
-      .filter((person: PersonPhones) => hasPhone({ person, digits }))
-      .map((person: PersonPhones) => person.id);
+    const matchingPeople = people.edges
+      .map((edge: { node: PersonNode }) => edge.node)
+      .filter((person: PersonNode) => hasPhone({ person, digits }));
     const { hasNextPage, endCursor } = people.pageInfo;
 
     if (
@@ -349,12 +363,12 @@ export class AlloPersonMatchingService {
       !isNonEmptyString(endCursor) ||
       pageNumber >= PEOPLE_PAGES_MAX
     ) {
-      return personIds;
+      return matchingPeople;
     }
 
     return [
-      ...personIds,
-      ...(await this.findPersonIdsOnPageOrThrow({
+      ...matchingPeople,
+      ...(await this.findPeopleOnPageOrThrow({
         digits,
         after: endCursor,
         pageNumber: pageNumber + 1,

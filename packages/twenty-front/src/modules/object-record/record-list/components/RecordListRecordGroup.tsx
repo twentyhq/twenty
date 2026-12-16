@@ -1,4 +1,3 @@
-import { activeRecordGroupTabIdComponentSelector } from '@/object-record/record-group/states/selectors/activeRecordGroupTabIdComponentSelector';
 import { useCurrentRecordGroupId } from '@/object-record/record-group/hooks/useCurrentRecordGroupId';
 import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
 import { useShouldHideRecordGroup } from '@/object-record/record-group/hooks/useShouldHideRecordGroup';
@@ -44,13 +43,8 @@ export const RecordListRecordGroup = () => {
     isRecordGroupTabsDisplayedComponentSelector,
   );
 
-  const activeRecordGroupTabId = useAtomComponentSelectorValue(
-    activeRecordGroupTabIdComponentSelector,
-  );
-
-  const isSectionDisplayed = isRecordGroupTabsDisplayed
-    ? activeRecordGroupTabId === currentRecordGroupId
-    : !shouldHideRecordGroup;
+  const isSectionDisplayed =
+    isRecordGroupTabsDisplayed || !shouldHideRecordGroup;
 
   const areRecordsDisplayed =
     (isRecordGroupTabsDisplayed || isRecordListGroupSectionToggled) &&

@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -9,6 +10,7 @@ import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { type JsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import defaultFunctionRole from 'src/roles/default-function.role';
 
 const mocks = vi.hoisted(() => ({
   query: vi.fn(),
@@ -36,6 +38,10 @@ const CALL: AlloCallCompletedEvent = {
   toName: 'Marie Dupont',
   lengthInMinutes: 2,
   userEmail: 'John@Acme.com',
+  hasRecording: false,
+  recordingDownloadUrl: null,
+  summary: null,
+  transcriptions: [],
 };
 
 const UNNAMED_CALL: AlloCallCompletedEvent = { ...CALL, toName: null };
@@ -105,7 +111,13 @@ const resetFakeTwenty = ({
 };
 
 const syncCall = (call: AlloCallCompletedEvent = CALL) =>
-  new AlloCallSyncService().syncCallOrThrow(call);
+  new AlloCallSyncService().syncCallOrThrow({ call });
+
+const turnOffContactCreation = () =>
+  vi.stubEnv(
+    ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy,
+    ALLO_CONTACT_CREATION_POLICY.none,
+  );
 
 describe('AlloCallSyncService', () => {
   beforeEach(() => {
@@ -123,6 +135,7 @@ describe('AlloCallSyncService', () => {
       outcome: 'CREATED',
       createdParticipantCount: 2,
       createdTargetCount: 1,
+      personName: null,
     });
     expect(twenty.fake.list('calls')).toEqual([
       {
@@ -131,7 +144,6 @@ describe('AlloCallSyncService', () => {
         direction: 'OUTBOUND',
         status: 'ANSWERED',
         startedAt: '2026-12-09T09:00:00.000Z',
-        answeredAt: null,
         endedAt: '2026-12-09T09:02:00.000Z',
         externalId: 'cll_1',
         applicationId: 'application-1',
@@ -168,11 +180,37 @@ describe('AlloCallSyncService', () => {
       outcome: 'UPDATED',
       createdParticipantCount: 0,
       createdTargetCount: 0,
+      personName: null,
     });
     expect(twenty.fake.list('calls')).toEqual([
       expect.objectContaining({ title: 'Call with Marie Martin' }),
     ]);
     expect(twenty.fake.list('callParticipants')).toHaveLength(2);
+  });
+
+  it('should name the call after the linked person', async () => {
+    resetFakeTwenty({
+      people: [{ ...MARIE, name: { firstName: 'Marie', lastName: 'Curie' } }],
+    });
+
+    await expect(syncCall(UNNAMED_CALL)).resolves.toMatchObject({
+      personName: 'Marie Curie',
+    });
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({ title: 'Call with Marie Curie' }),
+    ]);
+  });
+
+  it('should fall back on the number when the linked person has no name', async () => {
+    resetFakeTwenty({
+      people: [{ ...MARIE, name: { firstName: '', lastName: '' } }],
+    });
+
+    await syncCall(UNNAMED_CALL);
+
+    expect(twenty.fake.list('calls')).toEqual([
+      expect.objectContaining({ title: 'Call with +33 6 12 34 56 78' }),
+    ]);
   });
 
   it('should leave a call in the trash alone', async () => {
@@ -185,6 +223,7 @@ describe('AlloCallSyncService', () => {
       outcome: 'SKIPPED_DELETED',
       createdParticipantCount: 0,
       createdTargetCount: 0,
+      personName: null,
     });
     expect(twenty.fake.list('calls')).toEqual([
       { id: CALL_ID, title: 'Kept', deletedAt: '2026-12-09' },
@@ -237,6 +276,7 @@ describe('AlloCallSyncService', () => {
       outcome: 'CREATED',
       createdParticipantCount: 0,
       createdTargetCount: 1,
+      personName: null,
     });
   });
 
@@ -294,6 +334,7 @@ describe('AlloCallSyncService', () => {
       isMatched: true,
     },
   ])('should match a person by $name', async ({ person, isMatched }) => {
+    turnOffContactCreation();
     resetFakeTwenty({ people: [person] });
 
     await syncCall(UNNAMED_CALL);
@@ -316,6 +357,7 @@ describe('AlloCallSyncService', () => {
   });
 
   it('should stop looking for people after two pages', async () => {
+    turnOffContactCreation();
     resetFakeTwenty({
       people: [...buildOtherCountryPeople(400), MARIE],
     });
@@ -426,12 +468,52 @@ describe('AlloCallSyncService', () => {
       expect(getExternalPersonId()).toBeNull();
     });
 
-    it('should not create a person from a name without letters', async () => {
+    it('should create a person from the number alone when Allo sends no name', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await syncCall(UNNAMED_CALL);
+
+      expect(twenty.fake.list('people')).toEqual([
+        {
+          id: CREATED_PERSON_ID,
+          phones: { primaryPhoneNumber: '+33612345678' },
+        },
+      ]);
+      expect(getExternalPersonId()).toBe(CREATED_PERSON_ID);
+    });
+
+    it('should not save a name without letters on the person it creates', async () => {
       resetFakeTwenty({ people: [] });
 
       await syncCall({ ...CALL, toName: '+33 6 12 34 56 78' });
 
+      expect(twenty.fake.list('people')).toEqual([
+        {
+          id: CREATED_PERSON_ID,
+          phones: { primaryPhoneNumber: '+33612345678' },
+        },
+      ]);
+    });
+
+    it('should not create a person for an unnamed inbound call', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await syncCall({ ...INBOUND_CALL, fromName: null });
+
       expect(twenty.fake.list('people')).toEqual([]);
+      expect(getExternalPersonId()).toBeNull();
+    });
+
+    it('should create a person for an unnamed inbound call when contacts come from all calls', async () => {
+      vi.stubEnv(
+        ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy,
+        ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
+      );
+      resetFakeTwenty({ people: [] });
+
+      await syncCall({ ...INBOUND_CALL, fromName: null });
+
+      expect(getExternalPersonId()).toBe(CREATED_PERSON_ID);
     });
 
     it('should create a person for an inbound call when contacts come from all calls', async () => {
@@ -457,6 +539,30 @@ describe('AlloCallSyncService', () => {
 
       expect(twenty.fake.list('people')).toEqual([]);
       expect(getExternalPersonId()).toBeNull();
+    });
+
+    const syncTrashedCall = async (
+      people: Array<JsonRecord & { id: string }>,
+    ) => {
+      resetFakeTwenty({ people });
+      twenty.fake.seed({
+        collection: 'calls',
+        records: [{ id: CALL_ID, title: 'Kept', deletedAt: '2026-12-09' }],
+      });
+
+      await syncCall();
+    };
+
+    it('should not create a person for a call in the trash', async () => {
+      await syncTrashedCall([]);
+
+      expect(twenty.fake.list('people')).toEqual([]);
+    });
+
+    it('should not give the number to a namesake for a call in the trash', async () => {
+      await syncTrashedCall([NAMESAKE]);
+
+      expect(twenty.fake.list('people')).toEqual([NAMESAKE]);
     });
 
     it('should not give the number to a namesake when name matching is off', async () => {
@@ -711,6 +817,7 @@ describe('AlloCallSyncService', () => {
         outcome: 'CREATED',
         createdParticipantCount: 2,
         createdTargetCount: 0,
+        personName: null,
       });
       expect(getExternalPersonId()).toBeNull();
     });
@@ -764,6 +871,31 @@ describe('AlloCallSyncService', () => {
     });
 
     it('should file the call on the person, their company and their opportunities', async () => {
+      // Mirrors the server guard that relation targets are readable by the role
+      twenty.fake.runBeforeNextMutation({
+        mutationName: 'createCallTargets',
+        run: () => {
+          const readableObjectUniversalIdentifiers =
+            defaultFunctionRole.config.recordsPermissions?.objects
+              ?.filter((object) => object.canReadAllRecords)
+              .map((object) => object.objectUniversalIdentifier);
+
+          for (const { universalIdentifier } of [
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person,
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company,
+            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.opportunity,
+          ]) {
+            if (
+              !readableObjectUniversalIdentifiers?.includes(universalIdentifier)
+            ) {
+              throw new Error(
+                'Relation target record is not readable by your current role',
+              );
+            }
+          }
+        },
+      });
+
       await expect(syncCall()).resolves.toMatchObject({
         createdTargetCount: 3,
       });
@@ -784,7 +916,19 @@ describe('AlloCallSyncService', () => {
       ]);
     });
 
+    it('should file an unnamed call on the person created from the number', async () => {
+      resetFakeTwenty({ people: [] });
+
+      await expect(syncCall(UNNAMED_CALL)).resolves.toMatchObject({
+        createdTargetCount: 1,
+      });
+      expect(twenty.fake.list('callTargets')).toEqual([
+        buildTarget({ targetPersonId: CREATED_PERSON_ID }),
+      ]);
+    });
+
     it('should not file the call anywhere when no person matches', async () => {
+      turnOffContactCreation();
       resetFakeTwenty({ people: [] });
 
       await expect(syncCall(UNNAMED_CALL)).resolves.toMatchObject({

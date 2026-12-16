@@ -8,6 +8,7 @@ import { type ComponentFamilySelector } from '@/ui/utilities/state/jotai/types/C
 import { type ComponentFamilyStateKey } from '@/ui/utilities/state/jotai/types/ComponentFamilyState';
 import { type SelectorGetter } from '@/ui/utilities/state/jotai/types/SelectorCallbacks';
 import { buildGetHelper } from '@/ui/utilities/state/jotai/utils/buildGetHelper';
+import { serializeFamilyKey } from '@/ui/utilities/state/jotai/utils/serializeFamilyKey';
 import { isDefined } from 'twenty-shared/utils';
 
 export const createAtomComponentFamilySelector = <ValueType, FamilyKey>({
@@ -34,11 +35,7 @@ export const createAtomComponentFamilySelector = <ValueType, FamilyKey>({
   const selectorFamily = (
     componentFamilyStateKey: ComponentFamilyStateKey<FamilyKey>,
   ): Atom<ValueType> => {
-    const familyKeyStr =
-      typeof componentFamilyStateKey.familyKey === 'string'
-        ? componentFamilyStateKey.familyKey
-        : JSON.stringify(componentFamilyStateKey.familyKey);
-    const cacheKey = `${componentFamilyStateKey.instanceId}__${familyKeyStr}`;
+    const cacheKey = `${componentFamilyStateKey.instanceId}__${serializeFamilyKey(componentFamilyStateKey.familyKey)}`;
     const existing = atomCache.get(cacheKey);
 
     if (existing !== undefined) {

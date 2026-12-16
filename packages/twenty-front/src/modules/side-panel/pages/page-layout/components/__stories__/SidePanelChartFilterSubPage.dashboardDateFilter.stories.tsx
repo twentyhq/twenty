@@ -1,10 +1,13 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { RecordFieldsComponentInstanceContext } from '@/object-record/record-field/states/context/RecordFieldsComponentInstanceContext';
+import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
 import { initializeChartDateRule } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartDateRule';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
+import { getChartFiltersSettingsInstanceId } from '@/side-panel/pages/page-layout/utils/getChartFiltersSettingsInstanceId';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -15,6 +18,8 @@ import {
   PageLayoutFilterType,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { graphqlMocks } from '~/testing/graphqlMocks';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
@@ -69,6 +74,7 @@ export const ConnectedDashboardFilter: Story = {
 export const Disconnect: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
       await canvas.findByRole('button', {
@@ -76,9 +82,42 @@ export const Disconnect: Story = {
       }),
     );
 
+    await canvas.findByText('Is relative');
+    expect(canvas.queryByText('Reporting period')).toBeNull();
+
+    await userEvent.click(canvas.getByText('Day'));
+    await userEvent.click(await page.findByText('Week'));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(
+          currentRecordFiltersComponentState.atomFamily({
+            instanceId: getChartFiltersSettingsInstanceId({
+              widgetId,
+              objectMetadataItemId:
+                getMockObjectMetadataItemOrThrow('opportunity').id,
+            }).instanceId,
+          }),
+        )[0]?.value,
+      ).toContain('WEEK'),
+    );
+  },
+};
+
+export const RemoveConnectedRule: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Record filter rule options' }),
+    );
+    await userEvent.click(await page.findByText('Remove rule'));
+
     await waitFor(() =>
       expect(canvas.queryByText('Reporting period')).toBeNull(),
     );
+    expect(canvas.queryByText('Is relative')).toBeNull();
   },
 };
 
@@ -275,4 +314,43 @@ export const HiddenWhenDashboardFiltersAreOff: Story = {
     jotaiStore.set(currentWorkspaceState.atom, mockCurrentWorkspace);
   },
   play: ({ canvasElement }) => expectNoDashboardFilterRule(canvasElement),
+};
+
+export const RecordEntryForEveryRelation: Story = {
+  decorators: [
+    (Story) => (
+      <RecordFieldsComponentInstanceContext.Provider
+        value={{ instanceId: 'chart-filter-story' }}
+      >
+        <Story />
+      </RecordFieldsComponentInstanceContext.Provider>
+    ),
+    ToastDecorator,
+  ],
+  parameters: { msw: graphqlMocks },
+  beforeEach: () =>
+    initializeChartDateRule({
+      operand: ViewFilterOperand.IS_BEFORE,
+      value: '2026-12-04',
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Close date' }),
+    );
+    const popup = await body.findByRole('dialog', { name: 'Select field' });
+    await userEvent.click(
+      within(popup).getByRole('button', { name: 'Company' }),
+    );
+    await within(popup).findByRole('button', { name: 'Employees' });
+    await userEvent.click(
+      within(popup).getByRole('button', { name: 'Company' }),
+    );
+
+    await waitFor(() => expect(popup).not.toBeInTheDocument());
+    await canvas.findByRole('button', { name: 'Company' });
+    await canvas.findByRole('button', { name: 'Connect dashboard filter' });
+  },
 };
