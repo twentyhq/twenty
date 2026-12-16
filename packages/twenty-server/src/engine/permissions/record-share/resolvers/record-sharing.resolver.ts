@@ -13,7 +13,7 @@ import {
   RecordSharingDTO,
 } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
 import { RecordShareException } from 'src/engine/permissions/record-share/record-share.exception';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
+import { RecordSharingReadService } from 'src/engine/permissions/record-share/services/record-sharing-read.service';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { recordShareGraphqlApiExceptionHandler } from 'src/engine/permissions/record-share/utils/record-share-graphql-api-exception-handler.util';
 import { RecordTargetInput } from 'src/engine/permissions/record-permissions/dtos/record-target.input';
@@ -28,12 +28,12 @@ import { RECORD_SHARING_ACCESS_POLICY } from 'src/engine/permissions/record-shar
 export class RecordSharingResolver {
   constructor(
     private readonly recordSharingWriteService: RecordSharingWriteService,
-    private readonly recordSharingPermissionsService: RecordSharingPermissionsService,
+    private readonly recordSharingReadService: RecordSharingReadService,
   ) {}
 
   @Query(() => RecordSharingDTO)
   recordSharing(@Args('target') target: RecordTargetInput) {
-    return this.recordSharingPermissionsService.findRecordSharingPanel({
+    return this.recordSharingReadService.findRecordSharingPanel({
       ...target,
       authContext: this.getUserContext(),
     });

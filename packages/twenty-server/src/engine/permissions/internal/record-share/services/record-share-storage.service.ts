@@ -102,22 +102,6 @@ export class RecordShareStorageService {
     });
   }
 
-  deleteBySourceId({
-    workspaceId,
-    sourceId,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    sourceId: string;
-    transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<void> {
-    return this.recordShareRepository.deleteRecordShares({
-      workspaceId,
-      transactionScope,
-      criteria: { sourceId },
-    });
-  }
-
   transferMemberGrants({
     workspaceId,
     objectMetadataIds,

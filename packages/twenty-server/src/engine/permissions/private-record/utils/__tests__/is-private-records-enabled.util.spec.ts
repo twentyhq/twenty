@@ -1,7 +1,7 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
-import { isPrivateRecordsEnabled } from 'src/engine/permissions/internal/private-record/utils/is-private-records-enabled.util';
+import { isPrivateRecordsEnabled } from 'src/engine/permissions/private-record/utils/is-private-records-enabled.util';
 
 const ORDINARY_OBJECT = {
   universalIdentifier: STANDARD_OBJECTS.company.universalIdentifier,
@@ -41,14 +41,17 @@ describe('isPrivateRecordsEnabled', () => {
     STANDARD_OBJECTS.inboxThread.universalIdentifier,
     STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier,
   ])(
-    'should stay on for AI chat object %s with both flags off',
+    'should stay off for AI chat object %s with both flags on',
     (universalIdentifier) => {
       expect(
         isPrivateRecordsEnabled({
           flatObjectMetadata: { universalIdentifier },
-          featureFlagsMap: {},
+          featureFlagsMap: {
+            [FeatureFlagKey.IS_PRIVATE_RECORDS_ENABLED]: true,
+            [FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED]: true,
+          },
         }),
-      ).toBe(true);
+      ).toBe(false);
     },
   );
 });

@@ -61,9 +61,9 @@ describe('recordShare object', () => {
   });
 
   afterAll(async () => {
-    await recordShareStorageService.deleteBySourceId({
+    await recordShareStorageService.deleteMatching({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      sourceId,
+      criteria: { sourceId },
     });
   });
 
@@ -182,9 +182,9 @@ describe('recordShare object', () => {
       RecordShareAccessLevel.READ,
     );
 
-    await recordShareStorageService.deleteBySourceId({
+    await recordShareStorageService.deleteMatching({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      sourceId,
+      criteria: { sourceId },
     });
 
     const recordSharesAfterDelete =

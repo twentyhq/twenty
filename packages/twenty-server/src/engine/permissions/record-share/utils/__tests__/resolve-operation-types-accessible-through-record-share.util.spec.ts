@@ -48,15 +48,15 @@ describe('resolveOperationTypesAccessibleThroughRecordShare', () => {
     ).toEqual(['read', 'softDelete']);
   });
 
-  it('should grant on a private by default object while record sharing is disabled', () => {
+  it('should grant nothing on a chat even once record sharing is enabled', () => {
     expect(
       resolveOperationTypesAccessibleThroughRecordShare({
         flatObjectMetadata: {
           ...OBJECT,
           universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
         },
-        featureFlagsMap: {},
+        featureFlagsMap: RECORD_SHARING,
       }),
-    ).toEqual(['read', 'update', 'softDelete', 'destroy']);
+    ).toEqual([]);
   });
 });
