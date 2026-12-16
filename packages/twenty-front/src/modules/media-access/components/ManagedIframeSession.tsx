@@ -5,6 +5,7 @@ import { type ManagedIframeElementProps } from '@/media-access/types/ManagedIfra
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
 import { isIframeMediaPermissionCovered } from '@/media-access/utils/isIframeMediaPermissionCovered';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Fragment, useCallback, useId, useState } from 'react';
@@ -14,6 +15,7 @@ import {
   getUrlSafely,
   isDefined,
 } from 'twenty-shared/utils';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type ManagedIframeSessionProps = ManagedIframeElementProps & {
   ownerId: string;
@@ -62,8 +64,15 @@ export const ManagedIframeSession = ({
   );
   const approvalKey = `${ownerId}:${getUrlSafely(src ?? '')?.origin}`;
   const activatedPermission = iframeMediaApprovals[approvalKey] ?? null;
+  // Prototype: an admin already granted this origin, so skip the per-mount confirm.
+  const isAutoActivationEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_FRONT_COMPONENT_DOCK_ENABLED,
+  );
+  const [isStoppedByUser, setIsStoppedByUser] = useState(false);
+  const autoActivatedPermission =
+    isAutoActivationEnabled && !isStoppedByUser ? permission : null;
   const delegatedPermission = getDelegatedIframeMediaPermission({
-    activatedPermission,
+    activatedPermission: activatedPermission ?? autoActivatedPermission,
     permission,
   });
   const isActivated = isDefined(delegatedPermission);
@@ -80,6 +89,7 @@ export const ManagedIframeSession = ({
       ({ [approvalKey]: _removedApproval, ...otherApprovals }) =>
         otherApprovals,
     );
+    setIsStoppedByUser(true);
   }, [approvalKey, setIframeMediaApprovals]);
 
   const handleEnable = () => {
