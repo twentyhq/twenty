@@ -1,6 +1,5 @@
 import { ManagedIframeEnableButton } from '@/media-access/components/ManagedIframeEnableButton';
 import { ManagedIframeMediaAccessSessionEffect } from '@/media-access/components/ManagedIframeMediaAccessSessionEffect';
-import { ManagedIframeRevokedApprovalEffect } from '@/media-access/components/ManagedIframeRevokedApprovalEffect';
 import { iframeMediaApprovalsState } from '@/media-access/states/iframeMediaApprovalsState';
 import { type ManagedIframeElementProps } from '@/media-access/types/ManagedIframeElementProps';
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
@@ -121,9 +120,6 @@ export const ManagedIframeSession = ({
 
   return (
     <>
-      {isDefined(activatedPermission) && !isActivated && (
-        <ManagedIframeRevokedApprovalEffect onRevoke={handleDeactivate} />
-      )}
       {isDefined(delegatedPermission) && (
         <ManagedIframeMediaAccessSessionEffect
           id={mediaAccessSessionId}
