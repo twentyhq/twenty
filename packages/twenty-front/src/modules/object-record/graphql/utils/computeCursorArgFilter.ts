@@ -51,11 +51,11 @@ const buildBooleanCursorWhereCondition = ({
   operator: string;
   value: boolean;
 }): RecordGqlOperationFilter | undefined => {
-  if (operator === 'gt' && value === true) {
+  if (operator === 'gt' && value) {
     return undefined;
   }
 
-  if (operator === 'lt' && value === false) {
+  if (operator === 'lt' && !value) {
     return undefined;
   }
 

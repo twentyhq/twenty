@@ -332,6 +332,11 @@ msgstr "تم الفوز بصفقة"
 msgid "A DNS manager error occurred."
 msgstr "حدث خطأ في مدير DNS."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "لا يمكن تصفية حقل يرتبط بالعديد من السجلات إلا بواسطة حقل من تلك السجلات"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "يوجد حقل بهذا الاسم بالفعل."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "لا يمكن نقل ربط عامل التصفية إلى عامل تصفية أو عنصر واجهة آخر"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "لا يمكن للمرشح استخدام حقل سجل ذي صلة إلا في حقل علاقة من متعدد إلى واحد أو من واحد إلى متعدد"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "لا يمكن نقل عامل تصفية إلى تخطيط صفحة آخر"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "لا يمكن للمرشح مقارنة علاقة من واحد إلى متعدد: صفِّ بدلاً من ذلك حسب حقل من السجلات ذات الصلة"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -680,7 +695,7 @@ msgid "A required field is missing."
 msgstr "حقل مطلوب مفقود."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "حقل مطلوب مفقود. يرجى تقديم جميع القيم المطلوبة والمحاولة مرة أخرى."
 
@@ -1108,18 +1123,6 @@ msgstr "أضف حقلا واحدا على الأقل للتحديث."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "أضف حقل إخراج واحدًا على الأقل إلى تنسيق استجابة JSON"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "إضافة كتلة"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "إضافة كتلة"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -5784,12 +5787,6 @@ msgctxt "commandMenuItem.label"
 msgid "Email Style"
 msgstr "نمط البريد الإلكتروني"
 
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Email Style"
-msgstr "نمط البريد الإلكتروني"
-
 #. js-lingui-id: su92Mw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -7701,6 +7698,18 @@ msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "رموز الإدخال"
 
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr ""
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr ""
+
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Install an app"
@@ -8179,7 +8188,7 @@ msgstr "إدخال غير صالح لتسجيل التطبيق."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "تم تقديم إدخال غير صالح."
 
@@ -11054,11 +11063,6 @@ msgstr "العنصر بنفس المعرّف العالمي موجود بالف�
 msgid "ObjectMetadataId is required to create a view."
 msgstr "معرف البيانات الوصفية للعنصر مطلوب لإنشاء عرض."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId مطلوب عند إنشاء عرض"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11124,6 +11128,11 @@ msgstr "لا يمكن الفرز حسب حقل في ذلك السجل إلا ل�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "لا يمكن استخدام حقل من ذلك السجل إلا بواسطة حقل يرتبط بسجل واحد"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "لا يمكن تصفية حقل علاقة إلا بواسطة حقل من السجلات المرتبطة"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12765,6 +12774,11 @@ msgstr "حالة طلب التسجيل"
 msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "ملخص التسجيل"
+
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "لا يمكن تصفية السجلات بواسطة حقل معطّل"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -14758,6 +14772,12 @@ msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "جارٍ الإيقاف"
 
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr ""
+
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Subdomain not found."
@@ -15581,9 +15601,15 @@ msgstr "لا يمكن تحديث الحقل \"{field}\". يُرجى الاتصا
 msgid "The field configured for this widget could not be found."
 msgstr "يتعذر العثور على الحقل المُكوَّن لهذا العنصر."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "يجب أن ينتمي الحقل إلى كائن العرض"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "يجب أن ينتمي الحقل إلى الكائن ذي الصلة"
@@ -15623,6 +15649,11 @@ msgstr "الملف فارغ أو يتجاوز الحد الأقصى المسمو
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "لم يكتمل تحميل الملف. يرجى إعادة محاولة التحميل."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "يجب أن ينتمي الحقل المُصفّى إلى كائن العرض"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15911,12 +15942,14 @@ msgstr "لا يدعم حقل السجل المرتبط عملية التجميع
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "يجب أن يكون حقل السجل ذي الصلة نشطًا"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "يجب أن ينتمي حقل السجل ذي الصلة إلى كائن الهدف للعلاقة"
@@ -16562,6 +16595,11 @@ msgstr "يجري تحديث هذه المسودة. حاول مرة أخرى."
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "تم استبدال هذه المسودة أو حفظها أو أنها تخص دردشة أخرى. ابدأ مسودة جديدة."
 
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr ""
+
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
 msgid "This email is already in use."
@@ -16875,7 +16913,7 @@ msgid "This operation is not supported."
 msgstr "هذه العملية غير مدعومة."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "تشير هذه العملية إلى سجل غير موجود أو لا يمكن تعديله بسبب العلاقات القائمة."
 
@@ -16931,12 +16969,12 @@ msgid "This public domain is already registered."
 msgstr "هذا النطاق العام مُسجَّل بالفعل."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "هذا السجل موجود بالفعل. يُرجى التحقق من البيانات والمحاولة مرة أخرى."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "لا يمكن حذف هذا السجل لأنه ما زال مشارًا إليه بواسطة سجلات أخرى."
 
@@ -18953,8 +18991,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "تنطبق الحقول المُراقبة فقط على مشغّلات أحداث قاعدة البيانات \"updated\" و\"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "نحن نواجه مشكلة مؤقتة في قاعدة البيانات لدينا. يُرجى المحاولة مرة أخرى لاحقًا."
 
@@ -19514,6 +19552,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "إصدار سير العمل غير مرتبط بشكل صحيح بسير العمل الخاص به"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "إصدار سير العمل غير مرتبط بشكل صحيح، يُرجى إعادة المحاولة لاحقًا"

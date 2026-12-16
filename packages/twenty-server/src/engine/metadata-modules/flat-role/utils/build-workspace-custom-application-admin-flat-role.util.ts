@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -14,7 +14,7 @@ export const buildWorkspaceCustomApplicationAdminFlatRole = ({
   const now = new Date().toISOString();
 
   return {
-    id: v4(),
+    id: v7(),
     universalIdentifier: ADMIN_ROLE_UNIVERSAL_IDENTIFIER,
     label: 'Admin',
     description: 'Admin role',

@@ -1672,6 +1672,10 @@ enum CommandMenuItemAvailabilityType {
 
 union CommandMenuItemPayload = ObjectMetadataCommandMenuItemPayload | PathCommandMenuItemPayload
 
+type CompiledEmailDocumentHtml {
+  html: String!
+}
+
 type CompleteApplicationFileUploadsResult {
   errors: [ApplicationFileCompletionError!]!
   files: [File!]!
@@ -2691,7 +2695,6 @@ enum FeatureFlagKey {
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
-  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
@@ -4779,6 +4782,7 @@ type Query {
   checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
   commandMenuItem(id: UUID!): CommandMenuItem
   commandMenuItems: [CommandMenuItem!]!
+  compileEmailDocumentHtml(body: String!, shouldPrettify: Boolean = false): CompiledEmailDocumentHtml!
   connectionChecks(connectionProviderId: UUID!): [ConnectionCheckResult!]!
   currentUser: User!
   currentUserApplicationAuthorizations: [ApplicationAuthorization!]!

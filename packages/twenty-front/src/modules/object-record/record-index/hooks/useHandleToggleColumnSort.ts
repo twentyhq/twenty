@@ -6,7 +6,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewSortDirection } from '~/generated-metadata/graphql';
 
 type UseHandleToggleColumnSortProps = {
@@ -57,7 +57,7 @@ export const useHandleToggleColumnSort = ({
 
       const newSort: RecordSort = {
         ...existingSort,
-        id: existingSort?.id ?? v4(),
+        id: existingSort?.id ?? v7(),
         fieldMetadataId,
         relationTargetFieldMetadataId,
         direction: existingSort

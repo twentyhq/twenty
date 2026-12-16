@@ -21,7 +21,7 @@ import {
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { toWorkspaceInvitationToolResult } from 'src/modules/workspace-member/tools/utils/to-workspace-invitation-tool-result.util';
 
-const inviteWorkspaceMembersInputSchema = z.object({
+const inviteWorkspaceMembersInputSchema = z.strictObject({
   emails: z
     .array(z.email())
     .min(1)

@@ -15,7 +15,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 
 export const INSTALL_APPLICATION_TOOL_NAME = 'install_application';
 
-const installApplicationInputSchema = z.object({
+const installApplicationInputSchema = z.strictObject({
   universalIdentifier: z
     .uuid()
     .describe('The universalIdentifier of a reviewed marketplace listing.'),

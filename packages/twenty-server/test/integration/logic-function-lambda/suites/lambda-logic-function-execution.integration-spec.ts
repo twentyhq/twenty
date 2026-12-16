@@ -18,13 +18,11 @@ import { updateLogicFunctionSource } from 'test/integration/metadata/suites/logi
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteConfigVariable } from 'test/integration/twenty-config/utils/delete-config-variable.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -339,20 +337,30 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         'sign',
         'verify',
       ]);
-      const configVariables: Record<string, string | string[]> = {
+      const vpcConfigVariables: Record<string, string[]> = {
         LOGIC_FUNCTION_LAMBDA_SUBNET_IDS: ['subnet-0a1', 'subnet-0b2'],
         LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS: ['sg-0c3'],
+      };
+      const egressProxyConfigVariables: Record<string, string> = {
         LOGIC_FUNCTION_EGRESS_PROXY_URL: 'http://127.0.0.1:3128',
         LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY: Buffer.from(
           await crypto.subtle.exportKey('pkcs8', privateKey),
         ).toString('base64'),
       };
-      const setEgressProxyFlag = (value: boolean) =>
-        updateFeatureFlag({
-          featureFlag: FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED,
-          value,
-          expectToFail: false,
-        });
+      const setConfigVariables = async (
+        variables: Record<string, string | string[]>,
+      ) => {
+        for (const [key, value] of Object.entries(variables)) {
+          await updateConfigVariable({ input: { key, value } });
+        }
+      };
+      const deleteConfigVariables = async (
+        variables: Record<string, string | string[]>,
+      ) => {
+        for (const key of Object.keys(variables)) {
+          await deleteConfigVariable({ input: { key } });
+        }
+      };
       const setDeclaredHosts = async (
         allowedOutboundHosts: string[] | null,
       ) => {
@@ -378,36 +386,33 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       };
 
       try {
-        for (const [key, value] of Object.entries(configVariables)) {
-          await updateConfigVariable({ input: { key, value } });
-        }
+        await setConfigVariables(vpcConfigVariables);
         await clearCachedLambdaFunctions();
         await setDeclaredHosts(['api.example.com']);
 
         expect(await runAndGetSubnetIds()).toEqual([]);
 
-        await setEgressProxyFlag(true);
-        await setDeclaredHosts(null);
-
-        expect(await runAndGetSubnetIds()).toEqual([]);
-
-        await setDeclaredHosts(['api.example.com']);
+        await setConfigVariables(egressProxyConfigVariables);
 
         expect(await runAndGetSubnetIds()).toEqual([
           'subnet-0a1',
           'subnet-0b2',
         ]);
 
-        await setEgressProxyFlag(false);
+        await setDeclaredHosts(null);
+
+        expect(await runAndGetSubnetIds()).toEqual([]);
+
+        await setDeclaredHosts(['api.example.com']);
+        await deleteConfigVariables(egressProxyConfigVariables);
 
         expect(await runAndGetSubnetIds()).toEqual([]);
       } finally {
-        await setEgressProxyFlag(false);
         await setDeclaredHosts(originalAllowedOutboundHosts);
-
-        for (const key of Object.keys(configVariables)) {
-          await deleteConfigVariable({ input: { key } });
-        }
+        await deleteConfigVariables({
+          ...vpcConfigVariables,
+          ...egressProxyConfigVariables,
+        });
       }
     },
     LAMBDA_TEST_TIMEOUT_MS,

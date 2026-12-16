@@ -1,5 +1,5 @@
 import { type ConnectionProviderScope } from 'twenty-shared/application';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatConnectionProvider } from 'src/engine/metadata-modules/flat-connection-provider/types/flat-connection-provider.type';
 import { type FlatMcpServer } from 'src/engine/metadata-modules/flat-mcp-server/types/flat-mcp-server.type';
@@ -20,7 +20,7 @@ export const buildMcpServerSignInFlatConnectionProvider = ({
   >;
   scope: ConnectionProviderScope;
 }): FlatConnectionProvider => {
-  const id = v4();
+  const id = v7();
   const now = new Date().toISOString();
 
   return {
