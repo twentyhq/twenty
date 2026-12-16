@@ -52,7 +52,7 @@ export class MicrosoftOAuthGuard extends AuthGuard('microsoft') {
 
       const response = context.switchToHttp().getResponse<Response>();
       const callbackHostUrl =
-        this.authSsoService.bindSignInToBrowserOrFindCallbackHostUrl({
+        this.authSsoService.verifySignInReturnOrPrepareStart({
           request,
           response,
           callbackUrl: this.twentyConfigService.get(
@@ -109,11 +109,7 @@ export class MicrosoftOAuthGuard extends AuthGuard('microsoft') {
 
     if (state) {
       for (const [key, value] of Object.entries(state)) {
-        if (
-          key !== 'oauthRetryCount' &&
-          key !== 'browserNonce' &&
-          isDefined(value)
-        ) {
+        if (key !== 'oauthRetryCount' && isDefined(value)) {
           url.searchParams.set(key, String(value));
         }
       }

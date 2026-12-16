@@ -5,16 +5,18 @@ import {
   OAUTH_FLOW_SECURE_COOKIE_PREFIX,
 } from 'src/engine/core-modules/auth/constants/oauth-flow-cookie-names.constant';
 
-const FLOW_COOKIE_NAMES = Object.values(OAUTH_FLOW_COOKIE_NAMES).flatMap(
-  (name) => [name, `${OAUTH_FLOW_SECURE_COOKIE_PREFIX}${name}`],
-);
-
-export const readFlowCookie = (response: Response): string | undefined => {
+export const readFlowCookie = (
+  response: Response,
+  flow: keyof typeof OAUTH_FLOW_COOKIE_NAMES = 'appConnection',
+): string | undefined => {
+  const name = OAUTH_FLOW_COOKIE_NAMES[flow];
   const cookies: string[] = [response.headers['set-cookie'] ?? []].flat();
 
   return cookies
     .find((cookie) =>
-      FLOW_COOKIE_NAMES.some((name) => cookie.startsWith(`${name}=`)),
+      [name, `${OAUTH_FLOW_SECURE_COOKIE_PREFIX}${name}`].some((cookieName) =>
+        cookie.startsWith(`${cookieName}=`),
+      ),
     )
     ?.split(';')[0];
 };

@@ -53,7 +53,7 @@ describe.each([
         .expect(302);
       const authorizationUrl = new URL(response.headers.location);
       const state = authorizationUrl.searchParams.get('state');
-      const flowCookie = readFlowCookie(response);
+      const flowCookie = readFlowCookie(response, 'signIn');
 
       expect(authorizationUrl.hostname).toBe(authorizationHostname);
       assertIsDefinedOrThrow(state);
@@ -141,7 +141,7 @@ describe.each([
         'list-available-workspaces',
       );
       expect(callbackHostUrl.searchParams.get('returnToPath')).toBe('/tasks');
-      expect(readFlowCookie(response)).toBeUndefined();
+      expect(readFlowCookie(response, 'signIn')).toBeUndefined();
 
       const secondResponse = await client
         .get(`${callbackHostUrl.pathname}${callbackHostUrl.search}`)

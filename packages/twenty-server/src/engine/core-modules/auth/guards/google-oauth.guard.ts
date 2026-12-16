@@ -55,7 +55,7 @@ export class GoogleOauthGuard extends AuthGuard('google') {
 
       const response = context.switchToHttp().getResponse<Response>();
       const callbackHostUrl =
-        this.authSsoService.bindSignInToBrowserOrFindCallbackHostUrl({
+        this.authSsoService.verifySignInReturnOrPrepareStart({
           request,
           response,
           callbackUrl: this.twentyConfigService.get('AUTH_GOOGLE_CALLBACK_URL'),

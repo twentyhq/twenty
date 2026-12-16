@@ -15,7 +15,7 @@ import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twent
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
-const CALLBACK_HOST_SEARCH_PARAM = 'isCallbackHost';
+const MOVED_TO_CALLBACK_HOST_SEARCH_PARAM = 'movedToCallbackHost';
 
 @Injectable()
 export class AuthSsoService {
@@ -26,7 +26,7 @@ export class AuthSsoService {
     private readonly oauthFlowCookieService: OAuthFlowCookieService,
   ) {}
 
-  bindSignInToBrowserOrFindCallbackHostUrl({
+  verifySignInReturnOrPrepareStart({
     request,
     response,
     callbackUrl,
@@ -45,16 +45,19 @@ export class AuthSsoService {
       return null;
     }
 
-    const isOnCallbackHost =
+    const shouldStartHere =
       request.get('host') === new URL(callbackUrl).host ||
-      request.query[CALLBACK_HOST_SEARCH_PARAM] === 'true';
+      request.query[MOVED_TO_CALLBACK_HOST_SEARCH_PARAM] === 'true';
 
-    if (!isOnCallbackHost) {
+    if (!shouldStartHere) {
       const callbackHostUrl = new URL(callbackUrl);
 
       callbackHostUrl.pathname = request.path;
       callbackHostUrl.search = new URL(request.originalUrl, callbackUrl).search;
-      callbackHostUrl.searchParams.set(CALLBACK_HOST_SEARCH_PARAM, 'true');
+      callbackHostUrl.searchParams.set(
+        MOVED_TO_CALLBACK_HOST_SEARCH_PARAM,
+        'true',
+      );
 
       return callbackHostUrl.toString();
     }
@@ -70,7 +73,9 @@ export class AuthSsoService {
   }
 
   private verifySignInStartedInBrowser(request: Request): void {
-    const state = parseJson<SocialSsoState>(request.query.state as string);
+    const state = isNonEmptyString(request.query.state)
+      ? parseJson<SocialSsoState>(request.query.state)
+      : null;
     const browserNonces = this.oauthFlowCookieService.readBrowserNonces({
       flow: 'signIn',
       request,
