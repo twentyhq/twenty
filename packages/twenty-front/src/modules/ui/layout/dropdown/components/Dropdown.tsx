@@ -177,7 +177,6 @@ export const Dropdown = ({
           },
           ...boundaryOptions,
         },
-        // floating-ui compares functions by source, so apply only picks up a new dropdownId through deps
         [dropdownId],
       ),
     ],
