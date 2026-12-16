@@ -6,4 +6,5 @@ export const PAGE_LAYOUT_FILTER_TYPES = [
   'RELATION',
   'NUMBER',
   'TEXT',
+  'BOOLEAN',
 ] as const satisfies readonly FilterableFieldType[];

@@ -231,6 +231,28 @@ const nameFilter: NonNullable<PageLayout['filters']>[number] = {
   ],
 };
 
+const visaSponsorshipFilter: NonNullable<PageLayout['filters']>[number] = {
+  __typename: 'PageLayoutFilter',
+  id: 'visa-sponsorship',
+  type: PageLayoutFilterType.BOOLEAN,
+  label: 'Visa sponsorship',
+  icon: null,
+  position: 5,
+  defaultValue: {
+    __typename: 'PageLayoutFilterDefaultValue',
+    operand: ViewFilterOperand.IS,
+    value: 'true',
+  },
+  bindings: [
+    {
+      __typename: 'PageLayoutFilterBinding',
+      id: `visa-sponsorship-${PIPELINE_CHART_ID}`,
+      pageLayoutWidgetId: PIPELINE_CHART_ID,
+      fieldMetadataId: 'visa-sponsorship-field',
+    },
+  ],
+};
+
 const meta: Meta<typeof DashboardFiltersBar> = {
   title: 'Modules/PageLayout/DashboardFilters/DashboardFiltersBar',
   component: DashboardFiltersBar,
@@ -560,6 +582,36 @@ export const ViewerTypesTextThenResets: Story = {
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
 
     await canvas.findByText(': acme');
+  },
+};
+
+export const ViewerPicksNoThenAnyThenResets: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [visaSponsorshipFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await canvas.findByText(': Yes');
+    await userEvent.click(await canvas.findByText('Visa sponsorship'));
+    await userEvent.click(await body.findByRole('option', { name: 'No' }));
+
+    await canvas.findByText(': No');
+    expect(body.queryByRole('option', { name: 'No' })).toBeNull();
+
+    await userEvent.click(await canvas.findByText('Visa sponsorship'));
+    await userEvent.click(await body.findByRole('option', { name: 'Any' }));
+
+    await waitFor(() => expect(canvas.queryByText(/^: /)).toBeNull());
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Yes');
   },
 };
 

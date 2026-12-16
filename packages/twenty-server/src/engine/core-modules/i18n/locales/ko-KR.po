@@ -287,7 +287,7 @@ msgstr "이 이름의 연결 공급자가 이 애플리케이션에 이미 존�
 #. js-lingui-id: mxoS4O
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
-msgstr ""
+msgstr "리소스 URL이 없는 연결 공급자는 MCP 서버를 생성할 때만 연결할 수 있습니다"
 
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
@@ -332,6 +332,11 @@ msgstr "거래 성사됨"
 msgid "A DNS manager error occurred."
 msgstr "DNS 매니저 오류가 발생했습니다."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "여러 레코드에 연결되는 필드는 해당 레코드의 필드로만 필터링할 수 있습니다"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "이 이름의 필드가 이미 존재합니다."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "필터 바인딩은 다른 필터 또는 위젯으로 이동할 수 없습니다"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "필터는 다대일 또는 일대다 관계 필드에서만 관련 레코드 필드를 사용할 수 있습니다"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "필터를 다른 페이지 레이아웃으로 이동할 수 없습니다"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "필터는 일대다 관계를 비교할 수 없습니다. 대신 관련 레코드의 필드로 필터링하세요"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -680,7 +695,7 @@ msgid "A required field is missing."
 msgstr "필수 필드가 누락되었습니다."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "필수 필드가 누락되었습니다. 모든 필수 값을 입력한 후 다시 시도하세요."
 
@@ -709,7 +724,7 @@ msgstr "선택 필터의 소스 필드는 선택 또는 다중 선택 필드여�
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
 msgid "A signed-in chat or MCP session is required."
-msgstr ""
+msgstr "로그인한 채팅 또는 MCP 세션이 필요합니다."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -3614,7 +3629,7 @@ msgstr "다대일 관계 필드를 선택하세요."
 #. js-lingui-id: iRjTN5
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a number, currency or rating field."
-msgstr ""
+msgstr "숫자, 통화 또는 평점 필드를 선택하세요."
 
 #. js-lingui-id: ZcvUBO
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3641,7 +3656,12 @@ msgstr "레코드 페이지 객체에서 공유 Fields 위젯 보기를 선택�
 #. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose a text, emails, phones, links or full name field."
-msgstr ""
+msgstr "텍스트, 이메일, 전화번호, 링크 또는 전체 이름 필드를 선택하세요."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr "참/거짓 필드를 선택하세요."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3744,7 +3764,7 @@ msgstr "필터 옵션의 원본 선택 필드를 선택하세요"
 #. js-lingui-id: XXRLNP
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
-msgstr ""
+msgstr "일부가 아닌 전체 필드를 선택하세요."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -4205,12 +4225,12 @@ msgstr "연결 공급자 oauthConfig.{label}가 필요합니다"
 #. js-lingui-id: H1FT5k
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
-msgstr ""
+msgstr "연결 공급자 oauthDiscoveryConfig.resourceUrl은 생성 후 변경할 수 없습니다. 새 universalIdentifier를 사용하여 새 연결 공급자를 선언하세요"
 
 #. js-lingui-id: gjRoKq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
 msgid "Connection provider resource URL cannot be changed"
-msgstr ""
+msgstr "연결 공급자 리소스 URL은 변경할 수 없습니다"
 
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -8174,7 +8194,7 @@ msgstr "애플리케이션 등록을 위한 입력이 유효하지 않습니다.
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "잘못된 입력이 제공되었습니다."
 
@@ -10621,7 +10641,7 @@ msgstr "위젯 뷰에서는 비정규 뷰 필드가 지원되지 않습니다"
 #. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
-msgstr ""
+msgstr "선택한 사람 중 이 채팅에서 답장할 수 있는 사람이 없습니다. {INBOX_ASSISTANT_NAME} 또는 답장할 수 있는 사람을 추가하세요."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -11049,11 +11069,6 @@ msgstr "같은 범용 식별자를 가진 객체가 이미 존재합니다"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "뷰를 생성하려면 ObjectMetadataId가 필요합니다."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "뷰를 생성하려면 ObjectMetadataId가 필요합니다."
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11119,6 +11134,11 @@ msgstr "하나의 레코드에 연결된 필드만 해당 레코드의 필드를
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "하나의 레코드에 연결되는 필드만 해당 레코드의 필드를 사용할 수 있습니다"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "관련 레코드의 필드로 필터링할 수 있는 것은 관계 필드뿐입니다"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -11193,7 +11213,7 @@ msgstr "개수, 합계, 평균, 최솟값 및 최댓값만 관련 레코드를 �
 #. js-lingui-id: zs/Ozz
 #: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
 msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
-msgstr ""
+msgstr "완료만, 받은 편지함으로 이동 및 시간이 지정된 다시 알림은 채널에 적용됩니다."
 
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
@@ -12741,7 +12761,7 @@ msgstr "녹음"
 #: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Recording"
-msgstr ""
+msgstr "녹음"
 
 #. js-lingui-id: lTGIDF
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -12760,6 +12780,11 @@ msgstr "녹음 요청 상태"
 msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "녹음 요약"
+
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "비활성화된 필드로는 레코드를 필터링할 수 없습니다"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -13729,7 +13754,7 @@ msgstr "대시보드 저장"
 #. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
 msgid "Saving a component requires a workspace member."
-msgstr ""
+msgstr "구성 요소를 저장하려면 워크스페이스 멤버가 필요합니다."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -15576,9 +15601,15 @@ msgstr "\"{field}\" 필드를 업데이트할 수 없습니다. 작업 공간 �
 msgid "The field configured for this widget could not be found."
 msgstr "이 위젯에 구성된 필드를 찾을 수 없습니다."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "필드는 뷰의 객체에 속해야 합니다"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "필드는 관련 객체에 속해야 합니다"
@@ -15618,6 +15649,11 @@ msgstr "파일이 비어 있거나 허용된 최대 크기를 초과했습니다
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "파일 업로드가 완료되지 않았습니다. 다시 업로드해 주세요."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "필터링된 필드는 뷰 객체에 속해야 합니다"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15734,17 +15770,17 @@ msgstr "MCP 서버가 동기화하기에 도구를 너무 많이 노출합니다
 #. js-lingui-id: efDL8h
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL is not served by the connection provider resource URL"
-msgstr ""
+msgstr "MCP 서버 URL이 연결 공급자 리소스 URL에서 제공되지 않습니다"
 
 #. js-lingui-id: VcIRTY
 #: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
 msgid "The MCP server URL must match its connection provider."
-msgstr ""
+msgstr "MCP 서버 URL은 해당 연결 공급자와 일치해야 합니다."
 
 #. js-lingui-id: ms0huf
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
 msgid "The MCP server URL must match the connection provider resource URL"
-msgstr ""
+msgstr "MCP 서버 URL은 연결 공급자 리소스 URL과 일치해야 합니다"
 
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
@@ -15906,12 +15942,14 @@ msgstr "관련 레코드 필드는 이 집계 작업을 지원하지 않습니�
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "관련 레코드 필드는 활성 상태여야 합니다"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "관련 레코드 필드는 관계 대상 객체에 속해야 합니다"
@@ -16490,7 +16528,7 @@ msgstr "이 연결은 허용되지 않습니다."
 #. js-lingui-id: TB5RU2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "This connection provider can only be linked when the MCP server is created"
-msgstr ""
+msgstr "이 연결 공급자는 MCP 서버를 생성할 때만 연결할 수 있습니다"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -16870,7 +16908,7 @@ msgid "This operation is not supported."
 msgstr "이 작업은 지원되지 않습니다."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "이 작업은 존재하지 않거나 기존 관계로 인해 수정할 수 없는 레코드를 참조합니다."
 
@@ -16926,12 +16964,12 @@ msgid "This public domain is already registered."
 msgstr "이 공용 도메인은 이미 등록되어 있습니다."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "이 레코드는 이미 존재합니다. 데이터를 확인하고 다시 시도하십시오."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "이 레코드는 다른 레코드에서 계속 참조하고 있으므로 삭제할 수 없습니다."
 
@@ -17012,13 +17050,13 @@ msgstr "이 역할은 시스템 역할이기 때문에 수정할 수 없습니�
 #. js-lingui-id: FdQKsX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace"
-msgstr ""
+msgstr "이 역할 식별자는 워크스페이스용으로 예약되어 있습니다"
 
 #. js-lingui-id: muNXSW
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
 msgid "This role identifier is reserved for the workspace."
-msgstr ""
+msgstr "이 역할 식별자는 워크스페이스용으로 예약되어 있습니다."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -18948,8 +18986,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "감시 필드는 \"updated\" 및 \"upserted\" 데이터베이스 이벤트 트리거에만 적용됩니다"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "현재 데이터베이스에 일시적인 문제가 발생했습니다. 나중에 다시 시도해 주세요."
 
@@ -19509,6 +19547,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "워크플로우 버전이 워크플로우에 올바르게 연결되어 있지 않습니다"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "워크플로우 버전이 올바르게 연결되어 있지 않습니다. 나중에 다시 시도해 주세요"

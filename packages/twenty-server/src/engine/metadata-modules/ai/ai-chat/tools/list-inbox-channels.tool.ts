@@ -14,7 +14,7 @@ import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/serv
 import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat/utils/to-inbox-channel-tool-result.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
-const listInboxChannelsInputSchema = z.object({});
+const listInboxChannelsInputSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_inbox_channels',

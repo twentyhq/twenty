@@ -1,8 +1,10 @@
 import { isNonEmptyString, isNumber } from '@sniptt/guards';
 
-import { TELEGRAM_API_BASE_URL } from 'src/logic-functions/constants/telegram-api-base-url';
-import { TELEGRAM_ASSISTANT_ATTACHMENT_DOWNLOAD_TIMEOUT_MS } from 'src/logic-functions/constants/telegram-assistant-attachment-download-timeout-ms';
-import { TELEGRAM_ASSISTANT_MAX_ATTACHMENT_SIZE_BYTES } from 'src/logic-functions/constants/telegram-assistant-max-attachment-size-bytes';
+import {
+  TELEGRAM_API_BASE_URL,
+  TELEGRAM_ASSISTANT_ATTACHMENT_DOWNLOAD_TIMEOUT_MS,
+  TELEGRAM_ASSISTANT_MAX_ATTACHMENT_SIZE_BYTES,
+} from 'src/constants/telegram-bot';
 import { callTelegramApiOrThrow } from 'src/logic-functions/utils/call-telegram-api-or-throw';
 
 const FILE_OVER_SIZE_LIMIT_MESSAGE = 'the file is over the size limit';

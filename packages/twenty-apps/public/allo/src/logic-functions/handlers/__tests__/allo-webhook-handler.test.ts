@@ -661,7 +661,7 @@ describe('alloWebhookHandler', () => {
       );
     });
 
-    it('should name the call and its recording after the linked person', async () => {
+    it('should name the call, its recording and the caller in the transcript after the linked person', async () => {
       twenty.fake.seed({
         collection: 'people',
         records: [
@@ -687,6 +687,12 @@ describe('alloWebhookHandler', () => {
       expect(twenty.fake.list('callRecordings')).toEqual([
         expect.objectContaining({ title: 'Call with Marie Curie' }),
       ]);
+      expect(twenty.fake.list('callRecordings')[0]).toMatchObject({
+        transcript: [
+          { participant: { name: 'Marie Curie' } },
+          { participant: { name: 'Acme' } },
+        ],
+      });
     });
 
     it('should ask Allo for a fresh link when the event carries none', async () => {

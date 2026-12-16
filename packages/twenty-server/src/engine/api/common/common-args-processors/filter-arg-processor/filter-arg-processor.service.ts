@@ -254,7 +254,12 @@ export class FilterArgProcessorService {
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>,
     depth: number,
   ): ObjectRecordFilter {
-    if (!isFilterableRelationFieldMetadata(fieldMetadata)) {
+    if (
+      !isFilterableRelationFieldMetadata({
+        type: fieldMetadata.type,
+        relationType: fieldMetadata.settings?.relationType,
+      })
+    ) {
       throw new CommonQueryRunnerException(
         `Cannot filter by relation field "${key}"`,
         CommonQueryRunnerExceptionCode.INVALID_ARGS_FILTER,

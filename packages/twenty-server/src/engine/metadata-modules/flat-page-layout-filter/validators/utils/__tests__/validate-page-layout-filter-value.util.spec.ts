@@ -314,4 +314,28 @@ describe('validatePageLayoutFilterValue', () => {
       ]);
     });
   });
+
+  describe('boolean values', () => {
+    it.each(['true', 'false'])('accepts %s', (value) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'BOOLEAN',
+          filterValue: { operand: ViewFilterOperand.IS, value },
+        }),
+      ).toEqual([]);
+    });
+
+    it('rejects a value that is neither true nor false', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'BOOLEAN',
+          filterValue: { operand: ViewFilterOperand.IS, value: 'yes' },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+  });
 });

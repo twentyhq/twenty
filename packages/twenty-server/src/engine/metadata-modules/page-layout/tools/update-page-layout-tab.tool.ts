@@ -8,7 +8,7 @@ import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-ta
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 
 const updatePageLayoutTabSchema = z
-  .object({
+  .strictObject({
     id: z.uuid().describe('Tab ID from get_page_layout.'),
     title: z.string().trim().min(1).optional(),
     icon: z

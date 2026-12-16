@@ -20,4 +20,5 @@ export const PAGE_LAYOUT_FILTER_FIELD_TYPES: Record<
     FieldMetadataType.LINKS,
     FieldMetadataType.FULL_NAME,
   ],
+  BOOLEAN: [FieldMetadataType.BOOLEAN],
 };

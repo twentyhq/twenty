@@ -87,7 +87,7 @@ export const useTextVariableEditor = ({
         if (event.key === 'Enter' && !event.shiftKey) {
           event.preventDefault();
 
-          if (multiline === true) {
+          if (multiline) {
             const { state } = view;
             const { tr } = state;
             const transaction = tr.replaceSelectionWith(
