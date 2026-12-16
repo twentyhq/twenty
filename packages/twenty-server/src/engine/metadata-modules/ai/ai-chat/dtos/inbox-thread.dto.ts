@@ -1,6 +1,6 @@
 import { Field, Float, ID, Int, ObjectType } from '@nestjs/graphql';
 
-@ObjectType('AgentChatThread')
+@ObjectType('InboxConversation')
 export class InboxThreadDTO {
   @Field(() => ID)
   id: string;

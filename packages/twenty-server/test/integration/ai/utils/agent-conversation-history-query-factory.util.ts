@@ -15,7 +15,7 @@ export const agentConversationHistoryQueryFactory = (
       $agentUniversalIdentifier: UUID
       $threadKey: String
     ) {
-      chatMessages(
+      inboxConversationMessages(
         threadId: $threadId
         agentUniversalIdentifier: $agentUniversalIdentifier
         threadKey: $threadKey

@@ -10,9 +10,10 @@ import { isUndefined } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
-import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
+import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
+import { AssignInboxConversationArgs } from 'src/engine/metadata-modules/ai/ai-chat/dtos/assign-inbox-conversation.args';
 import { InboxThreadRecordInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread-record.input';
 import { InboxThreadTargetService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-target.service';
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
@@ -53,18 +54,15 @@ export class AgentInboxThreadResolver {
   ) {}
 
   @Mutation(() => Boolean)
-  async assignAgentChatThread(
-    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
-    @Args('assigneeWorkspaceMemberId', {
-      type: () => UUIDScalarType,
-      nullable: true,
-    })
-    assigneeWorkspaceMemberId: string | null | undefined,
+  async assignInboxThread(
+    @Args() { threadId, assigneeWorkspaceMemberId }: AssignInboxConversationArgs,
   ): Promise<boolean> {
     if (isUndefined(assigneeWorkspaceMemberId)) {
-      throw new AiException(
-        'Assignee must be a workspace member id, or null to unassign',
-        AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE,
+      throw new UserInputError(
+        new AiException(
+          'Assignee must be a workspace member id, or null to unassign',
+          AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE,
+        ),
       );
     }
 
@@ -75,6 +73,15 @@ export class AgentInboxThreadResolver {
     });
 
     return true;
+  }
+
+  @Mutation(() => Boolean, {
+    deprecationReason: 'Use assignInboxThread instead.',
+  })
+  assignAgentChatThread(
+    @Args() input: AssignInboxConversationArgs,
+  ): Promise<boolean> {
+    return this.assignInboxThread(input);
   }
 
   @Mutation(() => Boolean)

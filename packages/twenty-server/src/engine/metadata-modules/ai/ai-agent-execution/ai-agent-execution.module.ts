@@ -14,6 +14,8 @@ import { ToolProviderModule } from 'src/engine/core-modules/tool-provider/tool-p
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
+import { LegacyInboxMessagePartResolver } from 'src/engine/metadata-modules/ai/ai-agent-execution/legacy/legacy-inbox-message-part.resolver';
+import { LegacyInboxMessageResolver } from 'src/engine/metadata-modules/ai/ai-agent-execution/legacy/legacy-inbox-message.resolver';
 import { ContinueAgentRunJob } from 'src/engine/metadata-modules/ai/ai-agent-execution/jobs/continue-agent-run.job';
 import { DeliverAgentRunOutcomeJob } from 'src/engine/metadata-modules/ai/ai-agent-execution/jobs/deliver-agent-run-outcome.job';
 import { RunAgentJob } from 'src/engine/metadata-modules/ai/ai-agent-execution/jobs/run-agent.job';
@@ -95,7 +97,9 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     AgentRunPersonaService,
     AgentRunSuspensionService,
     InboxMessagePartResolver,
+    LegacyInboxMessagePartResolver,
     InboxMessageResolver,
+    LegacyInboxMessageResolver,
     AgentRunResolver,
     AgentRunService,
     AiGenerateService,

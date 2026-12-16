@@ -1,9 +1,13 @@
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
+const metadataUrl =
+  (process.env.REACT_APP_SERVER_BASE_URL ?? 'http://localhost:3000') +
+  '/metadata';
+
 module.exports = {
-  schema:
-    (process.env.REACT_APP_SERVER_BASE_URL ?? 'http://localhost:3000') +
-    '/metadata',
+  schema: {
+    [metadataUrl]: { inputValueDeprecation: true },
+  },
   documents: [
     './src/modules/auth/graphql/**/*.{ts,tsx}',
     './src/modules/users/graphql/**/*.{ts,tsx}',

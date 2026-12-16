@@ -16,6 +16,7 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
+import { LegacyInboxThreadDTO } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-thread.dto';
 import { type BrowsingContextType } from 'src/engine/metadata-modules/ai/ai-agent/types/browsing-context.type';
 import { InboxThreadDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread.dto';
 import { FileAttachmentInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/file-attachment.input';
@@ -76,7 +77,7 @@ export class InboxResolver {
   ) {}
 
   @Query(() => InboxThreadDTO)
-  async chatThread(
+  async inboxConversation(
     @Args('id', { type: () => UUIDScalarType }) id: string,
 
     @AuthWorkspaceMemberId() workspaceMemberId: string,
@@ -104,7 +105,7 @@ export class InboxResolver {
   }
 
   @Mutation(() => InboxThreadDTO)
-  async createChatThread(
+  async createInboxConversation(
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
@@ -239,7 +240,7 @@ export class InboxResolver {
   }
 
   @Mutation(() => Boolean)
-  async stopAgentChatStream(
+  async stopInboxStream(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
 
     @AuthWorkspaceMemberId() workspaceMemberId: string,
@@ -307,5 +308,45 @@ export class InboxResolver {
       workspaceInstructions: workspace.aiAdditionalInstructions ?? undefined,
       assistantProfile: workspace.aiChatAssistantProfile,
     });
+  }
+
+  @Query(() => LegacyInboxThreadDTO, {
+    deprecationReason: 'Use inboxConversation instead.',
+  })
+  chatThread(
+    @Args('id', { type: () => UUIDScalarType }) id: string,
+
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ) {
+    return this.inboxConversation(id, workspaceMemberId, workspace);
+  }
+
+  @Mutation(() => LegacyInboxThreadDTO, {
+    deprecationReason: 'Use createInboxConversation instead.',
+  })
+  createChatThread(
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @Args('channelId', { type: () => UUIDScalarType, nullable: true })
+    channelId?: string | null,
+  ) {
+    return this.createInboxConversation(
+      workspaceMemberId,
+      workspace,
+      channelId,
+    );
+  }
+
+  @Mutation(() => Boolean, {
+    deprecationReason: 'Use stopInboxStream instead.',
+  })
+  stopAgentChatStream(
+    @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
+
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<boolean> {
+    return this.stopInboxStream(threadId, workspaceMemberId, workspace);
   }
 }

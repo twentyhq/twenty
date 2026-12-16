@@ -2,7 +2,7 @@ import { Field, Float, InputType } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
-@InputType('UpdateAgentChatChannelInput')
+@InputType('UpdateInboxChannelInput')
 export class UpdateInboxChannelInput {
   @Field(() => String, { nullable: true })
   name?: string;

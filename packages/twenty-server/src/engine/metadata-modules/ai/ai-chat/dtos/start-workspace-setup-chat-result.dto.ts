@@ -1,5 +1,6 @@
 import { Field, ObjectType } from '@nestjs/graphql';
 
+import { LegacyInboxThreadDTO } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-thread.dto';
 import { InboxThreadDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread.dto';
 import { WorkspaceSetupChatOutcome } from 'src/engine/metadata-modules/ai/ai-chat/enums/workspace-setup-chat-outcome.enum';
 
@@ -9,5 +10,11 @@ export class StartWorkspaceSetupChatResultDTO {
   outcome: WorkspaceSetupChatOutcome;
 
   @Field(() => InboxThreadDTO, { nullable: true })
-  thread: InboxThreadDTO | null;
+  inboxThread: InboxThreadDTO | null;
+
+  @Field(() => LegacyInboxThreadDTO, {
+    nullable: true,
+    deprecationReason: 'Use inboxThread instead.',
+  })
+  thread: LegacyInboxThreadDTO | null;
 }

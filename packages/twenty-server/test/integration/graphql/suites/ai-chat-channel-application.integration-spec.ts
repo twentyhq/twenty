@@ -52,15 +52,16 @@ const CHANNEL_CONVERSATIONS = parse(
 );
 
 const VISIBLE_CHANNELS = parse(
-  `query VisibleChannels { agentChatChannels { id isAccessible } agentChatChannelSummaries { channelId } }`,
+  `query VisibleChannels {
+    agentChatChannels { id isAccessible isCustom }
+    inboxChannels { id isAccessible isCustom }
+    agentChatChannelSummaries { channelId }
+    inboxChannelSummaries { channelId }
+  }`,
 );
 
 const MOVE_AND_MARK_THREAD_DONE = parse(
   `mutation MoveAndMarkThreadDone($threadId: UUID!, $channelId: UUID) { moveAgentChatThreadToChannel(threadId: $threadId, channelId: $channelId) markAgentChatThreadAsDoneInChannel(threadId: $threadId) }`,
-);
-
-const MARK_THREAD_DONE = parse(
-  `mutation MarkThreadDone($threadId: UUID!) { markAgentChatThreadAsDoneInChannel(threadId: $threadId) }`,
 );
 
 const ARCHIVE_INBOX_THREAD = parse(
@@ -479,15 +480,24 @@ describe('Inbox channels for applications', () => {
 
       assertGraphQLSuccessfulResponse(response);
 
-      const channels: { id: string; isAccessible: boolean }[] =
-        response.body.data.agentChatChannels;
+      const {
+        agentChatChannels,
+        inboxChannels,
+        agentChatChannelSummaries,
+        inboxChannelSummaries,
+      } = response.body.data;
+
+      expect(inboxChannels).toEqual(agentChatChannels);
+      expect(inboxChannelSummaries).toEqual(agentChatChannelSummaries);
+
+      const channels: { id: string; isAccessible: boolean }[] = inboxChannels;
 
       return {
         channelIds: channels.map(({ id }) => id),
         accessibleChannelIds: channels
           .filter(({ isAccessible }) => isAccessible)
           .map(({ id }) => id),
-        summaryChannelIds: response.body.data.agentChatChannelSummaries.map(
+        summaryChannelIds: inboxChannelSummaries.map(
           ({ channelId }: { channelId: string }) => channelId,
         ),
       };

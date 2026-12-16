@@ -59,18 +59,22 @@ export class WorkspaceSetupChatResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
-    return this.workspaceSetupChatService.startWorkspaceSetupChat({
-      userId: user.id,
-      userEmail: user.email,
-      userLocale: user.locale,
-      userWorkspaceId,
-      workspaceMemberId,
-      workspace,
-      companyContext: sanitizeWorkspaceCompanyEnrichment(companyContext),
-      personContext: matchWorkspacePersonEnrichmentToUserEmail({
-        personEnrichment: sanitizeWorkspacePersonEnrichment(personContext),
+    const result = await this.workspaceSetupChatService.startWorkspaceSetupChat(
+      {
+        userId: user.id,
         userEmail: user.email,
-      }),
-    });
+        userLocale: user.locale,
+        userWorkspaceId,
+        workspaceMemberId,
+        workspace,
+        companyContext: sanitizeWorkspaceCompanyEnrichment(companyContext),
+        personContext: matchWorkspacePersonEnrichmentToUserEmail({
+          personEnrichment: sanitizeWorkspacePersonEnrichment(personContext),
+          userEmail: user.email,
+        }),
+      },
+    );
+
+    return { ...result, inboxThread: result.thread };
   }
 }
