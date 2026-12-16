@@ -21,6 +21,7 @@ import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-g
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
 import { isGoogleChatHelpRequest } from 'src/logic-functions/utils/is-google-chat-help-request';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
+import { rememberGoogleChatSpace } from 'src/logic-functions/utils/remember-google-chat-space';
 import { resolveGoogleChatSenderWorkspaceMemberId } from 'src/logic-functions/utils/resolve-google-chat-sender-workspace-member-id';
 import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
 
@@ -50,6 +51,16 @@ export const googleChatEventHandler = async (
   }
 
   const { sender, replyTarget } = event;
+
+  if (!event.isDirectMessage) {
+    await rememberGoogleChatSpace({
+      spaceName: replyTarget.spaceName,
+      displayName: event.spaceDisplayName,
+    }).catch((error: unknown) =>
+      console.warn('[google-chat] could not remember the space', error),
+    );
+  }
+
   const accessToken = await getGoogleChatAccessTokenOrThrow(
     getGoogleChatCredentialsOrThrow(),
   );
