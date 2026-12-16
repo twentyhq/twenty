@@ -1,9 +1,6 @@
 import { type FieldNode } from 'graphql';
 
-const INTROSPECTION_FIELD_NAMES = new Set(['__schema', '__type']);
-
-export const isIntrospectionTopLevelField = (field: FieldNode): boolean =>
-  INTROSPECTION_FIELD_NAMES.has(field.name.value);
+import { isIntrospectionTopLevelField } from 'src/engine/api/graphql/direct-execution/utils/is-introspection-top-level-field.util';
 
 type TopLevelFieldsClassification = {
   hasIntrospectionFields: boolean;
