@@ -1,7 +1,6 @@
 import { rewriteSingleResponseHref } from 'src/modules/calendar/calendar-event-import-manager/drivers/caldav/utils/rewrite-single-response-href.util';
 
-// A Depth: 0 PROPFIND can only describe the request URI (RFC 4918 §9.1), but
-// cPanel's cpdavd answers with href "/", which tsdav rejects as "cannot find homeUrl".
+// cPanel's cpdavd answers Depth: 0 PROPFINDs with href "/", which tsdav rejects (RFC 4918 §9.1 ties it to the request URI).
 export const createDepthZeroPropfindHrefFetch =
   (baseFetch: typeof globalThis.fetch): typeof globalThis.fetch =>
   async (input, init) => {
@@ -17,10 +16,10 @@ export const createDepthZeroPropfindHrefFetch =
 
     const requestUrl = input instanceof Request ? input.url : input.toString();
     const multistatus = await response.clone().text();
-    const rewrittenMultistatus = rewriteSingleResponseHref(
+    const rewrittenMultistatus = rewriteSingleResponseHref({
       multistatus,
       requestUrl,
-    );
+    });
 
     if (rewrittenMultistatus === multistatus) {
       return response;

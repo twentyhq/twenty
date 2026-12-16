@@ -7,10 +7,13 @@ const RESPONSE_OPENING_TAG = /<(?:[\w.-]+:)?response\b[^>]*>/g;
 const RESPONSE_HREF =
   /(<(?:[\w.-]+:)?response\b[^>]*>\s*<((?:[\w.-]+:)?href)\b[^>]*>)([^<]*)(<\/\2>)/;
 
-export const rewriteSingleResponseHref = (
-  multistatus: string,
-  requestUrl: string,
-): string => {
+export const rewriteSingleResponseHref = ({
+  multistatus,
+  requestUrl,
+}: {
+  multistatus: string;
+  requestUrl: string;
+}): string => {
   if ((multistatus.match(RESPONSE_OPENING_TAG) ?? []).length !== 1) {
     return multistatus;
   }

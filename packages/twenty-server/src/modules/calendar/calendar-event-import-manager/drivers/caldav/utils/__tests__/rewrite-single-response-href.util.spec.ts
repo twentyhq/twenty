@@ -22,7 +22,10 @@ const homeSetMultistatus = (
 describe('rewriteSingleResponseHref', () => {
   it('points the cPanel root href at the requested principal and keeps the home set', () => {
     expect(
-      rewriteSingleResponseHref(homeSetMultistatus('/'), PRINCIPAL_URL),
+      rewriteSingleResponseHref({
+        multistatus: homeSetMultistatus('/'),
+        requestUrl: PRINCIPAL_URL,
+      }),
     ).toBe(homeSetMultistatus('/principals/user@example.com/'));
   });
 
@@ -31,9 +34,9 @@ describe('rewriteSingleResponseHref', () => {
       'https://example.com:2080/principals/user@example.com',
     );
 
-    expect(rewriteSingleResponseHref(multistatus, PRINCIPAL_URL)).toBe(
-      multistatus,
-    );
+    expect(
+      rewriteSingleResponseHref({ multistatus, requestUrl: PRINCIPAL_URL }),
+    ).toBe(multistatus);
   });
 
   it('leaves a multi-resource answer untouched since its hrefs are meaningful', () => {
@@ -42,8 +45,8 @@ describe('rewriteSingleResponseHref', () => {
   <d:response><d:href>/other/</d:href></d:response>
 </d:multistatus>`;
 
-    expect(rewriteSingleResponseHref(multistatus, PRINCIPAL_URL)).toBe(
-      multistatus,
-    );
+    expect(
+      rewriteSingleResponseHref({ multistatus, requestUrl: PRINCIPAL_URL }),
+    ).toBe(multistatus);
   });
 });
