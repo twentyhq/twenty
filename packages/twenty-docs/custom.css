@@ -236,12 +236,12 @@ kbd {
 
 .app-guide-flow {
   container-type: inline-size;
-  --step-width: min(68%, 100% - 6rem);
   --loop: 1px solid var(--twenty-blue);
-  --gutter: var(--twenty-space-6);
 }
 
 .app-guide-flow ol {
+  --gutter: clamp(8rem, 20cqi, 10rem);
+  --step-width: calc(100% - var(--gutter));
   padding-left: var(--gutter);
   list-style: none;
   counter-reset: guide-step;
@@ -258,6 +258,7 @@ kbd {
 
 #content .app-guide-flow a {
   position: static;
+  z-index: auto;
   display: grid;
   grid-template-columns: auto 1fr;
   align-content: center;
@@ -289,6 +290,7 @@ kbd {
 .app-guide-flow a span {
   font-size: 14px;
   color: var(--twenty-ink-muted);
+  text-wrap: pretty;
 }
 
 .app-guide-flow li + li::before {
@@ -365,7 +367,7 @@ kbd {
 }
 
 .app-guide-flow li:first-child a::after,
-.app-guide-flow li:nth-child(-n+4) small::before {
+.app-guide-flow li:nth-child(-n+4) small:last-child::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -383,9 +385,35 @@ kbd {
   transform: translateY(-50%) rotate(-135deg);
 }
 
+.app-guide-flow .brief-return {
+  position: absolute;
+  top: 50%;
+  left: calc(12px - var(--gutter));
+  width: calc(var(--gutter) - 24px);
+  margin: 0;
+  padding-inline: 3px;
+  translate: 0 -50%;
+}
+
 @container (max-width: 520px) {
   .app-guide-flow ol {
     --gutter: var(--twenty-space-4);
+    --step-width: min(68%, 100% - 6rem);
+  }
+
+  .app-guide-flow li:nth-child(-n+2) {
+    padding-block: 22px;
+  }
+
+  .app-guide-flow li:nth-child(2)::before {
+    left: calc(var(--step-width) - 14px);
+  }
+
+  .app-guide-flow .brief-return {
+    top: 0;
+    left: -8px;
+    width: calc(var(--step-width) - 24px);
+    text-align: left;
   }
 
   #content .app-guide-flow a {
