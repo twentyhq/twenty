@@ -19,14 +19,19 @@ import { type GeoMapAutocompleteSanitizedResult } from 'src/engine/core-modules/
 const ADDRESS_AUTOCOMPLETE_GOOGLE_PLACES_API_URL =
   'https://places.googleapis.com/v1';
 
+const PLACES_API_NEW_RETRY_DELAY_MS = 60 * 60 * 1000;
+
 export class AddressAutocompleteGooglePlacesDriver implements AddressAutocompleteDriver {
   private readonly logger = new Logger(
     AddressAutocompleteGooglePlacesDriver.name,
   );
 
+  private placesApiNewUnavailableUntil = 0;
+
   constructor(
     private readonly apiKey: string,
     private readonly httpClient: AxiosInstance,
+    private readonly legacyDriver: AddressAutocompleteDriver,
   ) {}
 
   async getSuggestions({
@@ -37,6 +42,15 @@ export class AddressAutocompleteGooglePlacesDriver implements AddressAutocomplet
   }: AddressAutocompleteSuggestionsInput): Promise<
     GeoMapAutocompleteSanitizedResult[]
   > {
+    if (this.isPlacesApiNewUnavailable()) {
+      return this.legacyDriver.getSuggestions({
+        query,
+        sessionToken,
+        country,
+        isCityOnly,
+      });
+    }
+
     try {
       const result = await this.httpClient.post<{
         suggestions?: AddressAutocompleteGooglePlacesSuggestion[];
@@ -61,7 +75,16 @@ export class AddressAutocompleteGooglePlacesDriver implements AddressAutocomplet
         result.data.suggestions,
       );
     } catch (error) {
-      this.logRequestError('autocomplete', error);
+      if (this.shouldFallBackToLegacyApi(error)) {
+        return this.legacyDriver.getSuggestions({
+          query,
+          sessionToken,
+          country,
+          isCityOnly,
+        });
+      }
+
+      this.logRequestError({ request: 'autocomplete', error });
 
       return [];
     }
@@ -71,6 +94,10 @@ export class AddressAutocompleteGooglePlacesDriver implements AddressAutocomplet
     placeId,
     sessionToken,
   }: AddressAutocompleteDetailsInput): Promise<GeoMapAddressFields> {
+    if (this.isPlacesApiNewUnavailable()) {
+      return this.legacyDriver.getAddressDetails({ placeId, sessionToken });
+    }
+
     try {
       const result = await this.httpClient.get<{
         addressComponents?: AddressAutocompleteGooglePlacesAddressComponent[];
@@ -88,19 +115,48 @@ export class AddressAutocompleteGooglePlacesDriver implements AddressAutocomplet
 
       return sanitizeAddressAutocompleteGooglePlacesAddressDetails(result.data);
     } catch (error) {
-      this.logRequestError('place details', error);
+      if (this.shouldFallBackToLegacyApi(error)) {
+        return this.legacyDriver.getAddressDetails({ placeId, sessionToken });
+      }
+
+      this.logRequestError({ request: 'place details', error });
 
       return {};
     }
   }
 
-  private logRequestError(request: string, error: unknown): void {
-    const googleErrorMessage = isAxiosError(error)
-      ? error.response?.data?.error?.message
-      : undefined;
+  private isPlacesApiNewUnavailable(): boolean {
+    return Date.now() < this.placesApiNewUnavailableUntil;
+  }
+
+  // Keys that only have the legacy Places API enabled get a 403 from Places API (New)
+  private shouldFallBackToLegacyApi(error: unknown): boolean {
+    if (!isAxiosError(error) || error.response?.status !== 403) {
+      return false;
+    }
+
+    this.placesApiNewUnavailableUntil =
+      Date.now() + PLACES_API_NEW_RETRY_DELAY_MS;
 
     this.logger.warn(
-      `Google Places ${request} request failed: ${googleErrorMessage ?? String(error)}`,
+      `Places API (New) is not available for this API key, falling back to the legacy Places API. Enable Places API (New) on the key's project, the legacy API is deprecated. Google error: ${getGoogleErrorMessage(error) ?? error.message}`,
+    );
+
+    return true;
+  }
+
+  private logRequestError({
+    request,
+    error,
+  }: {
+    request: string;
+    error: unknown;
+  }): void {
+    this.logger.warn(
+      `Google Places ${request} request failed: ${getGoogleErrorMessage(error) ?? String(error)}`,
     );
   }
 }
+
+const getGoogleErrorMessage = (error: unknown): string | undefined =>
+  isAxiosError(error) ? error.response?.data?.error?.message : undefined;
