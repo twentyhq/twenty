@@ -173,6 +173,7 @@ A `RECORD_TABLE` widget embeds a saved view on a dashboard, record page, or stan
   universalIdentifier: 'd1d2d3d4-d5d6-4000-8000-000000000004',
   title: 'Open opportunities',
   type: 'RECORD_TABLE',
+  objectUniversalIdentifier: OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER,
   configuration: {
     configurationType: 'RECORD_TABLE',
     viewUniversalIdentifier: OPPORTUNITIES_VIEW_UNIVERSAL_IDENTIFIER,
@@ -182,6 +183,7 @@ A `RECORD_TABLE` widget embeds a saved view on a dashboard, record page, or stan
 }
 ```
 
+- `objectUniversalIdentifier` identifies the object the view lists. Always set it on this widget: without it, the widget stays blank and no error is reported.
 - `viewUniversalIdentifier` identifies the view to display.
 - `recordLimit` is optional and caps how many records the widget displays.
 - `isUIEditable` applies to table and kanban views. It enables table cell editing or kanban card editing, moving, and creation. It defaults to `true` on `RECORD_PAGE` layouts and `false` on other layouts.

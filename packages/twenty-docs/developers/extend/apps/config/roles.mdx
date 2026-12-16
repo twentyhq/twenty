@@ -348,6 +348,7 @@ Notes:
 
 - Exactly **one** `defineApplicationRole(...)` is allowed per app — the manifest build will fail if it finds more than one.
 - Use `defineRole()` (not `defineApplicationRole()`) for any **additional** roles your app ships.
+- In an installed app, a front component can only read and write what both this role and the signed-in member's role allow. When you add an object that a component reads, grant this role access to it too.
 - Setting `defaultRoleUniversalIdentifier` explicitly on `defineApplication()` is still supported for backward compatibility, but is deprecated in favor of `defineApplicationRole()`. It can also name a role your app does not define, such as the workspace custom application's built-in default role kept by `twenty app pull`; the build then cannot check that role, so it must exist in the target workspace.
 
 ### Agent roles
