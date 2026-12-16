@@ -40,7 +40,15 @@ export class InboxThreadRuleSyncListener {
     await this.messageQueueService.add<SyncInboxThreadRulesJobData>(
       SyncInboxThreadRulesJob.name,
       { workspaceId },
-      { isWorkspaceJob: true, workspaceId, retryLimit: 3 },
+      {
+        isWorkspaceJob: true,
+        workspaceId,
+        retryLimit: 3,
+        deduplication: {
+          id: `inbox-thread-rule-sync:${workspaceId}`,
+          keepLastIfActive: true,
+        },
+      },
     );
   }
 }
