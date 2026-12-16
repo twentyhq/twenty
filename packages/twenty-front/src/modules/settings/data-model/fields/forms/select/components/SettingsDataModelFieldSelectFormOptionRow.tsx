@@ -1,9 +1,9 @@
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { OPTION_VALUE_MAXIMUM_LENGTH } from '@/settings/data-model/constants/OptionValueMaximumLength';
-import { SELECT_OPTION_API_VALUE_COLUMN_WIDTH } from '@/settings/data-model/fields/forms/select/constants/SelectOptionApiValueColumnWidth';
-import { SELECT_OPTION_ROW_LEADING_WIDTH } from '@/settings/data-model/fields/forms/select/constants/SelectOptionRowLeadingWidth';
+import { SettingsDataModelFieldSelectFormOptionColumns } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionColumns';
 import { type SelectOptionInputColumn } from '@/settings/data-model/fields/forms/select/types/SelectOptionInputColumn';
 import { getSelectOptionInputId } from '@/settings/data-model/fields/forms/select/utils/getSelectOptionInputId';
+import { parsePastedSelectOptionLabels } from '@/settings/data-model/fields/forms/select/utils/parsePastedSelectOptionLabels';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -27,7 +27,6 @@ import {
   IconX,
 } from 'twenty-ui/icon';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
-import { Collapsible } from 'twenty-ui/primitives/layout';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
@@ -56,49 +55,16 @@ type SettingsDataModelFieldSelectFormOptionRowProps = {
   isApiValueReadOnly?: boolean;
 };
 
-const StyledRow = styled.div`
-  align-items: center;
-  display: flex;
+const StyledOptionColumns = styled(
+  SettingsDataModelFieldSelectFormOptionColumns,
+)`
   padding: ${themeCssVariables.spacing[1]} 0;
-`;
-
-const StyledLeadingContainer = styled.div`
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  justify-content: space-between;
-  padding-right: ${themeCssVariables.spacing[2]};
-  width: ${SELECT_OPTION_ROW_LEADING_WIDTH};
 `;
 
 const StyledIconGripVerticalContainer = styled.span<{ isHidden: boolean }>`
   align-items: center;
   display: flex;
   visibility: ${({ isHidden }) => (isHidden ? 'hidden' : 'visible')};
-`;
-
-const StyledApiValueInputContainer = styled.div`
-  padding-right: ${themeCssVariables.spacing[2]};
-  width: calc(
-    ${SELECT_OPTION_API_VALUE_COLUMN_WIDTH} + ${themeCssVariables.spacing[2]}
-  );
-`;
-
-const StyledLabelInputContainer = styled.div`
-  flex: 2 1 0;
-  min-width: 0;
-`;
-
-const StyledDescriptionInputContainer = styled.div`
-  flex: 3 1 0;
-  margin-left: ${themeCssVariables.spacing[2]};
-  min-width: 0;
-`;
-
-const StyledLightIconButtonContainer = styled.span`
-  align-items: center;
-  display: flex;
-  margin-left: ${themeCssVariables.spacing[2]};
 `;
 
 export const SettingsDataModelFieldSelectFormOptionRow = ({
@@ -124,6 +90,14 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
   const theme = useTheme();
   const SELECT_COLOR_DROPDOWN_ID = `select-color-dropdown-${option.id}`;
   const SELECT_ACTIONS_DROPDOWN_ID = `select-actions-dropdown-${option.id}`;
+  const labelInputId = getSelectOptionInputId({
+    optionId: option.id,
+    column: 'label',
+  });
+  const descriptionInputId = getSelectOptionInputId({
+    optionId: option.id,
+    column: 'description',
+  });
 
   const isInactive = !isFieldMetadataOptionActive(option);
 
@@ -200,11 +174,9 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
   };
 
   const handleLabelPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const pastedLabels = event.clipboardData
-      .getData('text')
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(isNonEmptyString);
+    const pastedLabels = parsePastedSelectOptionLabels(
+      event.clipboardData.getData('text'),
+    );
 
     if (pastedLabels.length < 2 || !isDefined(onLabelsPaste)) {
       return;
@@ -228,61 +200,55 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
   };
 
   return (
-    <StyledRow className={className}>
-      <StyledLeadingContainer>
-        <StyledIconGripVerticalContainer isHidden={isInactive}>
-          <IconGripVertical
-            size={theme.icon.size.md}
-            stroke={theme.icon.stroke.sm}
-            color={theme.font.color.extraLight}
-          />
-        </StyledIconGripVerticalContainer>
-        <DropdownRoot dropdownId={SELECT_COLOR_DROPDOWN_ID} type="picker">
-          <Dropdown.Trigger
-            render={
-              <LightIconButton aria-label={t`Color`}>
-                <ColorSample colorName={option.color} size="md" />
-              </LightIconButton>
-            }
-            disabled={isInactive}
-          />
-          <DropdownContent align="start">
-            <ThemeColorPickerMenu
-              selectedColor={option.color}
-              onSelectColor={(color) => onChange({ ...option, color })}
+    <StyledOptionColumns
+      className={className}
+      isApiValueVisible={isApiValueVisible}
+      leading={
+        <>
+          <StyledIconGripVerticalContainer isHidden={isInactive}>
+            <IconGripVertical
+              size={theme.icon.size.md}
+              stroke={theme.icon.stroke.sm}
+              color={theme.font.color.extraLight}
             />
-          </DropdownContent>
-        </DropdownRoot>
-      </StyledLeadingContainer>
-      <Collapsible.Root open={isApiValueVisible}>
-        <Collapsible.Panel dimension="width" containAnimation={false}>
-          <StyledApiValueInputContainer>
-            <SettingsTextInput
-              instanceId={`select-option-value-${option.id}`}
-              value={option.value}
-              onChange={(input) =>
-                onChange({
-                  ...option,
-                  value: computeOptionValueFromLabel(input),
-                })
+          </StyledIconGripVerticalContainer>
+          <DropdownRoot dropdownId={SELECT_COLOR_DROPDOWN_ID} type="picker">
+            <Dropdown.Trigger
+              render={
+                <LightIconButton aria-label={t`Color`}>
+                  <ColorSample colorName={option.color} size="md" />
+                </LightIconButton>
               }
-              RightIcon={isDefault ? IconCheck : undefined}
-              maxLength={OPTION_VALUE_MAXIMUM_LENGTH}
-              disabled={isApiValueReadOnly || isInactive}
+              disabled={isInactive}
             />
-          </StyledApiValueInputContainer>
-        </Collapsible.Panel>
-      </Collapsible.Root>
-      <StyledLabelInputContainer>
+            <DropdownContent align="start">
+              <ThemeColorPickerMenu
+                selectedColor={option.color}
+                onSelectColor={(color) => onChange({ ...option, color })}
+              />
+            </DropdownContent>
+          </DropdownRoot>
+        </>
+      }
+      apiValue={
         <SettingsTextInput
-          instanceId={`select-option-label-${option.id}`}
-          inputProps={{
-            id: getSelectOptionInputId({
-              optionId: option.id,
-              column: 'label',
-            }),
-            onPaste: handleLabelPaste,
-          }}
+          instanceId={`select-option-value-${option.id}`}
+          value={option.value}
+          onChange={(input) =>
+            onChange({
+              ...option,
+              value: computeOptionValueFromLabel(input),
+            })
+          }
+          RightIcon={isDefault ? IconCheck : undefined}
+          maxLength={OPTION_VALUE_MAXIMUM_LENGTH}
+          disabled={isApiValueReadOnly || isInactive}
+        />
+      }
+      label={
+        <SettingsTextInput
+          instanceId={labelInputId}
+          inputProps={{ id: labelInputId, onPaste: handleLabelPaste }}
           value={option.label}
           onChange={handleLabelChange}
           onKeyDown={handleLabelKeyDown}
@@ -293,16 +259,11 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
           autoFocusOnMount={isNewRow}
           autoSelectOnMount={isNewRow}
         />
-      </StyledLabelInputContainer>
-      <StyledDescriptionInputContainer>
+      }
+      description={
         <SettingsTextInput
-          instanceId={`select-option-description-${option.id}`}
-          inputProps={{
-            id: getSelectOptionInputId({
-              optionId: option.id,
-              column: 'description',
-            }),
-          }}
+          instanceId={descriptionInputId}
+          inputProps={{ id: descriptionInputId }}
           aria-label={t`Description`}
           value={option.description ?? ''}
           placeholder={isInactive ? undefined : t`Add a description`}
@@ -317,9 +278,9 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
           disabled={isInactive}
           onInputEnter={onInputEnter}
         />
-      </StyledDescriptionInputContainer>
-      <DropdownRoot dropdownId={SELECT_ACTIONS_DROPDOWN_ID} type="menu">
-        <StyledLightIconButtonContainer>
+      }
+      trailing={
+        <DropdownRoot dropdownId={SELECT_ACTIONS_DROPDOWN_ID} type="menu">
           <Dropdown.Trigger
             render={
               <LightIconButton emphasis="subtle" aria-label={t`More options`}>
@@ -328,43 +289,43 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
             }
             disabled={!hasActions}
           />
-        </StyledLightIconButtonContainer>
-        <DropdownContent side="right" align="start">
-          <Dropdown.Section>
-            {canActivate && (
-              <Dropdown.ActionItem
-                startIcon={<IconArchiveOff />}
-                onClick={() => onActivate()}
-              >{t`Activate`}</Dropdown.ActionItem>
-            )}
-            {canRemoveAsDefault && (
-              <Dropdown.ActionItem
-                startIcon={<IconX />}
-                onClick={() => onRemoveAsDefault?.()}
-              >{t`Remove as default`}</Dropdown.ActionItem>
-            )}
-            {canSetAsDefault && (
-              <Dropdown.ActionItem
-                startIcon={<IconCheck />}
-                onClick={() => onSetAsDefault?.()}
-              >{t`Set as default`}</Dropdown.ActionItem>
-            )}
-            {canDeactivate && (
-              <Dropdown.ActionItem
-                startIcon={<IconArchive />}
-                onClick={() => onDeactivate()}
-              >{t`Deactivate`}</Dropdown.ActionItem>
-            )}
-            {canRemove && (
-              <Dropdown.ActionItem
-                color="danger"
-                startIcon={<IconTrash />}
-                onClick={() => onRemove()}
-              >{t`Remove option`}</Dropdown.ActionItem>
-            )}
-          </Dropdown.Section>
-        </DropdownContent>
-      </DropdownRoot>
-    </StyledRow>
+          <DropdownContent side="right" align="start">
+            <Dropdown.Section>
+              {canActivate && (
+                <Dropdown.ActionItem
+                  startIcon={<IconArchiveOff />}
+                  onClick={() => onActivate()}
+                >{t`Activate`}</Dropdown.ActionItem>
+              )}
+              {canRemoveAsDefault && (
+                <Dropdown.ActionItem
+                  startIcon={<IconX />}
+                  onClick={() => onRemoveAsDefault?.()}
+                >{t`Remove as default`}</Dropdown.ActionItem>
+              )}
+              {canSetAsDefault && (
+                <Dropdown.ActionItem
+                  startIcon={<IconCheck />}
+                  onClick={() => onSetAsDefault?.()}
+                >{t`Set as default`}</Dropdown.ActionItem>
+              )}
+              {canDeactivate && (
+                <Dropdown.ActionItem
+                  startIcon={<IconArchive />}
+                  onClick={() => onDeactivate()}
+                >{t`Deactivate`}</Dropdown.ActionItem>
+              )}
+              {canRemove && (
+                <Dropdown.ActionItem
+                  color="danger"
+                  startIcon={<IconTrash />}
+                  onClick={() => onRemove()}
+                >{t`Remove option`}</Dropdown.ActionItem>
+              )}
+            </Dropdown.Section>
+          </DropdownContent>
+        </DropdownRoot>
+      }
+    />
   );
 };
