@@ -198,7 +198,7 @@ export class UpgradeCommand extends CommandRunner {
       }
 
       await this.upgradeDatabaseMonitorService.start({
-        canPause: options.disableDatabasePause !== true,
+        canPause: !options.disableDatabasePause,
       });
 
       const { totalSuccesses, totalFailures } =

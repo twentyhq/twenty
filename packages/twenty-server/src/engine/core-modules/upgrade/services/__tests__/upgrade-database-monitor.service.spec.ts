@@ -1,8 +1,10 @@
 import { Logger } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { getDataSourceToken } from '@nestjs/typeorm';
 
-import { type DataSource, QueryFailedError } from 'typeorm';
+import { QueryFailedError } from 'typeorm';
 
-import { type CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
 import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 
 const HEALTHY_ROW = {
@@ -35,7 +37,7 @@ describe('UpgradeDatabaseMonitorService', () => {
   let isShutdownRequested: boolean;
   let monitor: UpgradeDatabaseMonitorService;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     jest.spyOn(Logger.prototype, 'log').mockImplementation(() => {});
     jest.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
     jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
@@ -43,26 +45,31 @@ describe('UpgradeDatabaseMonitorService', () => {
     nextSample = async () => HEALTHY_ROW;
     isShutdownRequested = false;
 
-    const coreDataSource = {
-      transaction: async (
-        run: (entityManager: {
-          query: (sql: string) => Promise<unknown[]>;
-        }) => Promise<unknown>,
-      ) =>
-        run({
-          query: async (sql) =>
-            sql.startsWith('SET LOCAL') ? [] : [await nextSample()],
-        }),
-    } as unknown as DataSource;
+    const module = await Test.createTestingModule({
+      providers: [
+        UpgradeDatabaseMonitorService,
+        {
+          provide: getDataSourceToken(),
+          useValue: {
+            transaction: async (
+              run: (entityManager: {
+                query: (sql: string) => Promise<unknown[]>;
+              }) => Promise<unknown>,
+            ) =>
+              run({
+                query: async (sql) =>
+                  sql.startsWith('SET LOCAL') ? [] : [await nextSample()],
+              }),
+          },
+        },
+        {
+          provide: CommandShutdownService,
+          useValue: { isShutdownRequested: () => isShutdownRequested },
+        },
+      ],
+    }).compile();
 
-    const commandShutdownService = {
-      isShutdownRequested: () => isShutdownRequested,
-    } as unknown as CommandShutdownService;
-
-    monitor = new UpgradeDatabaseMonitorService(
-      coreDataSource,
-      commandShutdownService,
-    );
+    monitor = module.get(UpgradeDatabaseMonitorService);
   });
 
   afterEach(async () => {

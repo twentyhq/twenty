@@ -16,7 +16,16 @@ const LOCK_WAITERS_LIMIT = 20;
 const REPLICA_LAG_SECONDS_LIMIT = 30;
 const SAMPLE_DURATION_MS_LIMIT = 1_000;
 
-export const evaluateDatabasePressure = (sample: DatabaseSample): string[] => {
+export const evaluateDatabasePressure = (
+  sample: Pick<
+    DatabaseSample,
+    | 'connections'
+    | 'maxConnections'
+    | 'lockWaiters'
+    | 'maxReplicaLagSeconds'
+    | 'sampleDurationMs'
+  >,
+): string[] => {
   const pressureSignals: string[] = [];
 
   if (sample.connections >= sample.maxConnections * CONNECTIONS_RATIO_LIMIT) {
