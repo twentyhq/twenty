@@ -54,9 +54,9 @@ export const CountPager = ({
         <>
           {positionPlacement === 'start' && position}
           <PagerButton
-            variant="ghost"
+            variant={isCompact ? 'ghost' : undefined}
             size="sm"
-            shape={isCompact ? 'round' : 'square'}
+            shape={isCompact ? 'round' : undefined}
             disabled={isPreviousDisabled}
             onClick={() => onIndexChange(index - 1)}
             aria-label={previousLabel}
@@ -65,9 +65,9 @@ export const CountPager = ({
           </PagerButton>
           {positionPlacement === 'between' && position}
           <PagerButton
-            variant="ghost"
+            variant={isCompact ? 'ghost' : undefined}
             size="sm"
-            shape={isCompact ? 'round' : 'square'}
+            shape={isCompact ? 'round' : undefined}
             disabled={isNextDisabled}
             onClick={() => onIndexChange(index + 1)}
             aria-label={nextLabel}
