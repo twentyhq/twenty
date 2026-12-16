@@ -4,7 +4,6 @@ import { findApplicationInboxMessages } from 'test/integration/metadata/suites/a
 import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
 import { setAiChatInboxEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-ai-chat-inbox-enabled.util';
-import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
@@ -50,14 +49,6 @@ type TestContext = {
 
 const testCases: EachTestingContext<TestContext>[] = [
   {
-    title: 'an upgrade while grant approval is disabled',
-    context: {
-      upgradeRequest: COMPANY_READ_REQUEST,
-      disableDuringUpgrade: () => setApplicationGrantApprovalEnabled(false),
-      restoreAfterUpgrade: () => setApplicationGrantApprovalEnabled(true),
-    },
-  },
-  {
     title: 'an upgrade while the inbox is disabled',
     context: {
       upgradeRequest: COMPANY_READ_REQUEST,
@@ -74,10 +65,8 @@ const testCases: EachTestingContext<TestContext>[] = [
 describe('Application grant approval inbox notices should not be sent', () => {
   const applicationUniversalIdentifiers: string[] = [];
 
-  beforeAll(async () => {
+  beforeAll(() => {
     jest.useRealTimers();
-
-    await setApplicationGrantApprovalEnabled(true);
   });
 
   afterAll(async () => {
@@ -88,7 +77,6 @@ describe('Application grant approval inbox notices should not be sent', () => {
     }
 
     await setAiChatInboxEnabled(true);
-    await setApplicationGrantApprovalEnabled(false);
 
     jest.useFakeTimers();
   });

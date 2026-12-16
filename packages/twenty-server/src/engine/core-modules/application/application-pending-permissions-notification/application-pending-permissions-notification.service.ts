@@ -17,7 +17,7 @@ import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 
 const PENDING_PERMISSIONS_THREAD_KEY = 'pending-permissions';
 
-// AI is required by the inbox itself: a recipient without it fails the whole send
+// the inbox refuses the whole send if any recipient lacks AI
 const RECIPIENT_PERMISSION_FLAGS = [
   PermissionFlagType.APPLICATIONS,
   PermissionFlagType.ROLES,
@@ -70,11 +70,7 @@ export class ApplicationPendingPermissionsNotificationService {
       'flatWorkspaceMemberMaps',
     ]);
 
-    if (
-      featureFlagsMap[FeatureFlagKey.IS_APPLICATION_GRANT_APPROVAL_ENABLED] !==
-        true ||
-      featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED] !== true
-    ) {
+    if (featureFlagsMap[FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED] !== true) {
       return;
     }
 
