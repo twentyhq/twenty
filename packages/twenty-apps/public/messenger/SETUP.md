@@ -49,7 +49,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 ## Import rules and limits
 
 - **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
-- **Unipile allows 100 attachment downloads a day per account.** The history import uses at most 90 of them, so files sent live still come through; older files past that are imported without their attachment.
+- **Unipile limits attachment downloads per account (100 a day so far).** The history import stops at 90% of the limit Unipile reports until its window resets, so files sent live still come through; older files past that are imported without their attachment.
 - **People are matched on their Messenger profile.** The app adds a **Messenger** field to People. A message links to the Person whose **Messenger** field holds the sender's profile, as its main or one of its other links, typed as a link (`facebook.com/twentycrm`, `facebook.com/profile.php?id=<id>`, `messenger.com/t/twentycrm` or `m.me/twentycrm`) in any case. Add the profile to a Person and their messages link to it. Otherwise the app looks for the only Person with the same first and last name (case and accents ignored) and no Messenger profile yet, and saves the profile on them; homonyms are left unmatched.
 - **Hidden usernames are left out.** When Unipile does not share a participant's username, that participant is skipped, and a chat where nobody's username is known is not imported.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. A workflow can start a new conversation with **Send Message**.
