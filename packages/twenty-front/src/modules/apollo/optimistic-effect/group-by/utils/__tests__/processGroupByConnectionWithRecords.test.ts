@@ -123,7 +123,7 @@ describe('processGroupByConnectionWithRecords', () => {
     expect(result.nextEdges.length).toBe(0);
   });
 
-  it('should keep an updated record in its group when the filtered relation is not loaded', () => {
+  it('preserves group membership when updates omit the filtered relation', () => {
     const objectMetadataItems = getTestEnrichedObjectMetadataItemsMock();
     const personObjectMetadataItem = objectMetadataItems.find(
       ({ nameSingular }) => nameSingular === 'person',
@@ -138,7 +138,10 @@ describe('processGroupByConnectionWithRecords', () => {
     const result = processGroupByConnectionWithRecords({
       cachedEdges: [mockEdge],
       cachedPageInfo: { hasNextPage: false, hasPreviousPage: false },
-      records: [{ __typename: 'Person', id: '123', jobTitle: 'CTO' }],
+      records: [
+        { __typename: 'Person', id: '123', jobTitle: 'CTO' },
+        { __typename: 'Person', id: '456', jobTitle: 'CTO' },
+      ],
       operation: 'update',
       queryFilter: {
         pointOfContactForOpportunities: {

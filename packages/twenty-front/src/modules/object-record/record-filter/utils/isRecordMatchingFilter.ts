@@ -254,17 +254,20 @@ export const isRecordMatchingFilter = ({
     return true;
   }
 
+  const doesRecordMatchSubfilter = (subfilter: RecordGqlOperationFilter) =>
+    isRecordMatchingFilter({
+      record,
+      filter: subfilter,
+      objectMetadataItem,
+      objectMetadataItems,
+      isWithinNegatedFilter,
+      shouldAllowUnloadedRelationsToMatch,
+      parentRecord,
+    });
+
   if (isImplicitAndFilter(filter)) {
     return Object.entries(filter).every(([filterKey, value]) =>
-      isRecordMatchingFilter({
-        record,
-        filter: { [filterKey]: value },
-        objectMetadataItem,
-        objectMetadataItems,
-        isWithinNegatedFilter,
-        shouldAllowUnloadedRelationsToMatch,
-        parentRecord,
-      }),
+      doesRecordMatchSubfilter({ [filterKey]: value }),
     );
   }
 
@@ -278,20 +281,7 @@ export const isRecordMatchingFilter = ({
       );
     }
 
-    return (
-      filterValue.length === 0 ||
-      filterValue.every((andFilter) =>
-        isRecordMatchingFilter({
-          record,
-          filter: andFilter,
-          objectMetadataItem,
-          objectMetadataItems,
-          isWithinNegatedFilter,
-          shouldAllowUnloadedRelationsToMatch,
-          parentRecord,
-        }),
-      )
-    );
+    return filterValue.every(doesRecordMatchSubfilter);
   }
 
   if (isOrFilter(filter)) {
@@ -299,32 +289,13 @@ export const isRecordMatchingFilter = ({
 
     if (Array.isArray(filterValue)) {
       return (
-        filterValue.length === 0 ||
-        filterValue.some((orFilter) =>
-          isRecordMatchingFilter({
-            record,
-            filter: orFilter,
-            objectMetadataItem,
-            objectMetadataItems,
-            isWithinNegatedFilter,
-            shouldAllowUnloadedRelationsToMatch,
-            parentRecord,
-          }),
-        )
+        filterValue.length === 0 || filterValue.some(doesRecordMatchSubfilter)
       );
     }
 
     if (isObject(filterValue)) {
       // The API considers "or" with an object as an "and"
-      return isRecordMatchingFilter({
-        record,
-        filter: filterValue,
-        objectMetadataItem,
-        objectMetadataItems,
-        isWithinNegatedFilter,
-        shouldAllowUnloadedRelationsToMatch,
-        parentRecord,
-      });
+      return doesRecordMatchSubfilter(filterValue);
     }
 
     throw new Error(

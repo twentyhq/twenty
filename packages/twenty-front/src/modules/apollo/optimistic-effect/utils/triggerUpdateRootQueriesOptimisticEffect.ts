@@ -50,21 +50,6 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
         const rootQueryFilter = rootQueryVariables?.filter ?? {};
         const rootQueryOrderBy = rootQueryVariables?.orderBy;
 
-        const doesRecordMatchRootQueryFilter = ({
-          record,
-          shouldAllowUnloadedRelationsToMatch,
-        }: {
-          record: RecordGqlNode;
-          shouldAllowUnloadedRelationsToMatch: boolean;
-        }) =>
-          isRecordMatchingFilter({
-            record,
-            filter: rootQueryFilter,
-            objectMetadataItem,
-            objectMetadataItems,
-            shouldAllowUnloadedRelationsToMatch,
-          });
-
         // Counted from edges, not the filter: one change can reach a list several times (update, then cascaded detach),
         // so only an edge actually added or removed moves the count.
         let rootQueryNextEdges = [
@@ -81,17 +66,15 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             );
           const updatedRecordFoundInRootQueryEdges =
             updatedRecordIndexInRootQueryEdges > -1;
-          const recordMatchesFilter = doesRecordMatchRootQueryFilter({
+          const recordMatchesFilter = isRecordMatchingFilter({
             record: updatedRecord,
-            shouldAllowUnloadedRelationsToMatch: false,
+            filter: rootQueryFilter,
+            objectMetadataItem,
+            objectMetadataItems,
+            shouldAllowUnloadedRelationsToMatch:
+              shouldKeepRecordsWhenRelationMatchIsUnknown &&
+              updatedRecordFoundInRootQueryEdges,
           });
-          const recordCouldStillMatchFilter =
-            recordMatchesFilter ||
-            (shouldKeepRecordsWhenRelationMatchIsUnknown &&
-              doesRecordMatchRootQueryFilter({
-                record: updatedRecord,
-                shouldAllowUnloadedRelationsToMatch: true,
-              }));
 
           if (recordMatchesFilter && !updatedRecordFoundInRootQueryEdges) {
             const updatedRecordNodeReference = toReference(updatedRecord);
@@ -106,10 +89,7 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
             }
           }
 
-          if (
-            !recordCouldStillMatchFilter &&
-            updatedRecordFoundInRootQueryEdges
-          ) {
+          if (!recordMatchesFilter && updatedRecordFoundInRootQueryEdges) {
             rootQueryNextEdges.splice(updatedRecordIndexInRootQueryEdges, 1);
             totalCountDelta -= 1;
           }

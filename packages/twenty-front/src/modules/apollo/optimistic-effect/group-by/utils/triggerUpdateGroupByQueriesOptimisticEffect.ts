@@ -31,7 +31,7 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
   operation,
   records,
   shouldMatchRootQueryFilter = false,
-  shouldKeepRecordsWhenRelationMatchIsUnknown = true,
+  shouldKeepRecordsWhenRelationMatchIsUnknown,
 }: TriggerUpdateGroupByQueriesOptimisticEffectArgs) => {
   const groupByQueryFieldName = `${objectMetadataItem.namePlural}GroupBy`;
 
@@ -124,17 +124,15 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
           > = new Map();
 
           for (const record of records) {
-            const recordMatchesFilter = isRecordMatchingFilter({
-              record,
-              filter: queryFilter ?? {},
-              objectMetadataItem,
-              objectMetadataItems,
-            });
-
             if (
+              operation === 'create' &&
               shouldMatchRootQueryFilter &&
-              !recordMatchesFilter &&
-              operation === 'create'
+              !isRecordMatchingFilter({
+                record,
+                filter: queryFilter ?? {},
+                objectMetadataItem,
+                objectMetadataItems,
+              })
             ) {
               continue;
             }

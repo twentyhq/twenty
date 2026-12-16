@@ -62,23 +62,6 @@ export const processGroupByConnectionWithRecords = ({
   let totalCountDelta = 0;
 
   for (const record of records) {
-    const recordMatchesFilter = isRecordMatchingFilter({
-      record,
-      filter: queryFilter ?? {},
-      objectMetadataItem,
-      objectMetadataItems,
-    });
-    const recordCouldStillMatchFilter =
-      recordMatchesFilter ||
-      (shouldKeepRecordsWhenRelationMatchIsUnknown &&
-        isRecordMatchingFilter({
-          record,
-          filter: queryFilter ?? {},
-          objectMetadataItem,
-          objectMetadataItems,
-          shouldAllowUnloadedRelationsToMatch: true,
-        }));
-
     const belongsToGroup = doesRecordBelongToGroup(
       record,
       groupByDimensionValues,
@@ -95,6 +78,17 @@ export const processGroupByConnectionWithRecords = ({
       (cachedEdge) => readField('id', cachedEdge.node) === record.id,
     );
     const recordExistsInEdges = recordIndexInEdges !== -1;
+
+    const recordMatchesFilter = isRecordMatchingFilter({
+      record,
+      filter: queryFilter ?? {},
+      objectMetadataItem,
+      objectMetadataItems,
+      shouldAllowUnloadedRelationsToMatch:
+        operation === 'update' &&
+        shouldKeepRecordsWhenRelationMatchIsUnknown &&
+        recordExistsInEdges,
+    });
 
     if (operation === 'create') {
       const shouldAdd =
@@ -118,11 +112,9 @@ export const processGroupByConnectionWithRecords = ({
     }
 
     if (operation === 'update') {
-      const canAddRecordToGroup = recordMatchesFilter && belongsToGroup;
-      const canKeepRecordInGroup =
-        recordCouldStillMatchFilter && belongsToGroup;
+      const shouldBeInGroup = recordMatchesFilter && belongsToGroup;
 
-      if (canAddRecordToGroup && !recordExistsInEdges) {
+      if (shouldBeInGroup && !recordExistsInEdges) {
         const edge = createCacheEdgeWithRecordRef({
           record,
           objectMetadataItem,
@@ -133,7 +125,7 @@ export const processGroupByConnectionWithRecords = ({
           nextEdges.push(edge);
           totalCountDelta++;
         }
-      } else if (!canKeepRecordInGroup && recordExistsInEdges) {
+      } else if (!shouldBeInGroup && recordExistsInEdges) {
         nextEdges.splice(recordIndexInEdges, 1);
         totalCountDelta--;
       }

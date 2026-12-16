@@ -10,6 +10,7 @@ const personObjectMetadataItem = objectMetadataItems.find(
 )!;
 
 const PERSON_ID = '20202020-2d40-4e49-8df4-9c6a049190ef';
+const OTHER_PERSON_ID = '20202020-0000-4000-8000-000000000001';
 const OPPORTUNITY_ID = '20202020-83f4-4c4f-95c1-b7be9f2d36d1';
 
 const PEOPLE_QUERY = gql`
@@ -72,16 +73,19 @@ const readCachedPeople = (cache: InMemoryCache) => {
 };
 
 describe('triggerUpdateRootQueriesOptimisticEffect', () => {
-  it('only removes a record from a list filtered on a relation the update does not carry when another filter rejects it', () => {
+  it('preserves list membership when an update omits a relation unless another filter fails', () => {
     const cache = buildCacheWithPersonInList();
 
     triggerUpdateRootQueriesOptimisticEffect({
       cache,
       objectMetadataItem: personObjectMetadataItem,
       objectMetadataItems,
-      updatedRecords: [
-        { __typename: 'Person', id: PERSON_ID, city: 'Paris', jobTitle: 'CTO' },
-      ],
+      updatedRecords: [PERSON_ID, OTHER_PERSON_ID].map((id) => ({
+        __typename: 'Person',
+        id,
+        city: 'Paris',
+        jobTitle: 'CTO',
+      })),
     });
 
     expect(readCachedPeople(cache)).toEqual({
