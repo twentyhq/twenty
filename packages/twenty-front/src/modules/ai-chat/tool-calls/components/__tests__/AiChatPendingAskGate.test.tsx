@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getDefaultStore } from 'jotai';
 import { type ReactElement } from 'react';
@@ -11,6 +11,7 @@ import {
   type ProposedToolCall,
   type RequestFormField,
 } from 'twenty-shared/ai';
+import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatComposerDraftsState';
 import { aiChatThreadDisplayedMessagesFamilyState } from '@/ai-chat/states/display/aiChatThreadDisplayedMessagesFamilyState';
@@ -18,6 +19,7 @@ import { AiChatPendingAskGate } from '@/ai-chat/tool-calls/components/AiChatPend
 import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { type AiChatToolCallRequest } from '@/ai-chat/tool-calls/types/AiChatToolCallRequest';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 
 const useAiChatToolCallRequests = jest.fn();
 let displayedThreadId = 'thread-1';
@@ -594,6 +596,41 @@ describe('AiChatPendingAskGate', () => {
     });
 
     expect(screen.getByRole('button', { name: 'Attach files' })).toHaveFocus();
+  });
+
+  it('keeps the composer expanded while a menu opened from it has focus', async () => {
+    mockPendingToolCalls([EMAIL_APPROVAL]);
+
+    render(
+      <I18nProvider i18n={i18n}>
+        <AiChatPendingAskGate>
+          <textarea aria-label="Message" />
+          <DropdownRoot dropdownId="add-menu" type="menu">
+            <Dropdown.Trigger>Add</Dropdown.Trigger>
+            <Dropdown.Content aria-label="Add">
+              <Dropdown.ActionItem>Attach files</Dropdown.ActionItem>
+            </Dropdown.Content>
+          </DropdownRoot>
+        </AiChatPendingAskGate>
+      </I18nProvider>,
+    );
+
+    await userEvent.click(screen.getByRole('textbox', { name: 'Message' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Add' }));
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('menuitem', { name: 'Attach files' }),
+      ).toHaveFocus(),
+    );
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('menuitem')).toBeNull());
+    expect(getComposer()).not.toHaveAttribute('data-compact-composer');
+
+    await userEvent.click(document.body);
+    expect(getComposer()).toHaveAttribute('data-compact-composer');
   });
 
   it.each([4, 15])(

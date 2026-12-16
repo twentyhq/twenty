@@ -147,7 +147,9 @@ export const AiChatPendingAskGate = ({
   };
 
   const handleFocus = (event: FocusEvent<HTMLDivElement>) => {
-    if (!isDefined(event.target.closest('button'))) {
+    const isFocusInPortaledPopup = !event.currentTarget.contains(event.target);
+
+    if (isFocusInPortaledPopup || !isDefined(event.target.closest('button'))) {
       setIsComposerEditing(true);
     }
   };
