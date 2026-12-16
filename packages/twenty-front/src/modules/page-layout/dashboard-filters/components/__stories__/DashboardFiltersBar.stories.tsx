@@ -1,6 +1,5 @@
 import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
 import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
-import { dashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/dashboardFilterOverridesFamilyState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -15,9 +14,14 @@ import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { PageLayoutSidePanelTargetProvider } from '@/side-panel/pages/page-layout/components/PageLayoutSidePanelTargetProvider';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { type Meta, type StoryObj } from '@storybook/react-vite';
+import {
+  type Decorator,
+  type Meta,
+  type StoryObj,
+} from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { MemoryRouter } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import {
@@ -29,7 +33,7 @@ import {
 import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedWorkspaceMemberRecords } from '~/testing/mock-data/generated/data/workspaceMembers/mock-workspaceMembers-data';
-import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { MemoryRouterAppNavigatorProvider } from '~/testing/components/MemoryRouterAppNavigatorProvider';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
@@ -186,13 +190,15 @@ const SAVED_DAY: SavedValue = {
   value: '2020-01-15',
 };
 
-const VIEWER_OVERRIDES = {
-  'reporting-period': {
-    __typename: 'PageLayoutFilterDefaultValue' as const,
-    operand: ViewFilterOperand.IS_IN_FUTURE,
-    value: '',
-  },
-};
+const VIEWER_SEARCH = '?pageFilter[reporting-period][IS_IN_FUTURE]=';
+
+const SearchMemoryRouterDecorator: Decorator = (Story, { parameters }) => (
+  <MemoryRouter initialEntries={[{ pathname: '/', search: parameters.search }]}>
+    <MemoryRouterAppNavigatorProvider>
+      <Story />
+    </MemoryRouterAppNavigatorProvider>
+  </MemoryRouter>
+);
 
 const setSavedValue = (defaultValue: SavedValue) => {
   jotaiStore.set(
@@ -275,7 +281,7 @@ const meta: Meta<typeof DashboardFiltersBar> = {
       </PageLayoutTestWrapper>
     ),
     ComponentDecorator,
-    MemoryRouterDecorator,
+    SearchMemoryRouterDecorator,
     ObjectMetadataItemsDecorator,
   ],
   parameters: {
@@ -288,10 +294,6 @@ const meta: Meta<typeof DashboardFiltersBar> = {
         instanceId: PAGE_LAYOUT_ID,
       }),
       pageLayout,
-    );
-    jotaiStore.set(
-      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
-      {},
     );
     jotaiStore.set(
       pageLayoutDraftComponentState.atomFamily({ instanceId: PAGE_LAYOUT_ID }),
@@ -717,11 +719,8 @@ export const FilterWithoutSavedValueTakesTheHighlightedDay: Story = {
 };
 
 export const EditorChangesTheSavedDefault: Story = {
+  parameters: { search: VIEWER_SEARCH },
   beforeEach: () => {
-    jotaiStore.set(
-      dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
-      VIEWER_OVERRIDES,
-    );
     jotaiStore.set(
       isDashboardInEditModeComponentState.atomFamily({
         instanceId: PAGE_LAYOUT_ID,
@@ -759,10 +758,15 @@ export const EditorChangesTheSavedDefault: Story = {
 
     await canvas.findByText(': Today');
     expect(canvas.queryByRole('button', { name: 'Reset' })).toBeNull();
-    expect(
-      jotaiStore.get(
-        dashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
-      ),
-    ).toEqual(VIEWER_OVERRIDES);
+
+    jotaiStore.set(
+      isDashboardInEditModeComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      false,
+    );
+
+    await canvas.findByText(': Future');
+    await canvas.findByRole('button', { name: 'Reset' });
   },
 };
