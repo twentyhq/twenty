@@ -24,6 +24,7 @@ export type NewNavigationMenuItemInput = {
   targetObjectMetadataId?: string | null;
   viewId?: string | null;
   pageLayoutId?: string | null;
+  inboxChannelId?: string | null;
   workflowId?: string | null;
   agentId?: string | null;
   icon?: string | null;
@@ -97,6 +98,7 @@ export const useNavigationMenuItemEditController = (
       targetRecordIdentifier: input.targetRecordIdentifier,
       viewId: input.viewId ?? undefined,
       pageLayoutId: input.pageLayoutId ?? undefined,
+      inboxChannelId: input.inboxChannelId ?? undefined,
       workflowId: input.workflowId ?? undefined,
       agentId: input.agentId ?? undefined,
       icon: input.icon ?? undefined,
@@ -127,7 +129,10 @@ export const useNavigationMenuItemEditController = (
     if (isDefined(targetUserWorkspaceId)) {
       void createManyNavigationMenuItems([
         {
-          ...buildCreateNavigationMenuItemInput(newItem, (value) => value),
+          ...buildCreateNavigationMenuItemInput({
+            draftItem: newItem,
+            resolveFolderId: (value) => value,
+          }),
           userWorkspaceId: targetUserWorkspaceId,
         },
       ]).catch(() =>

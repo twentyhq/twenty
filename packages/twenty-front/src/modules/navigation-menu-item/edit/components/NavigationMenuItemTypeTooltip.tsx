@@ -35,6 +35,11 @@ export const NavigationMenuItemTypeTooltip = ({
 
   const iconSize = theme.icon.size.sm;
 
+  const inboxChannel = {
+    label: t`Channel`,
+    icon: <IconHash size={iconSize} />,
+  };
+
   const labelsByType: Record<
     NavigationMenuItemType,
     { label: string; icon: ReactNode }
@@ -47,10 +52,8 @@ export const NavigationMenuItemTypeTooltip = ({
     TAB: { label: t`Tab`, icon: <IconLayoutSidebar size={iconSize} /> },
     SECTION: { label: t`Section`, icon: <IconLayoutList size={iconSize} /> },
     PAGE_LAYOUT: { label: t`Page`, icon: <IconPerspective size={iconSize} /> },
-    AGENT_CHAT_CHANNEL: {
-      label: t`Channel`,
-      icon: <IconHash size={iconSize} />,
-    },
+    INBOX_CHANNEL: inboxChannel,
+    AGENT_CHAT_CHANNEL: inboxChannel,
     WORKFLOW: {
       label: t`Workflow`,
       icon: <IconSettingsAutomation size={iconSize} />,

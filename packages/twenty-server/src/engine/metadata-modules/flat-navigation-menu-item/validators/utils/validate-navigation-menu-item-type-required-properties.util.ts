@@ -198,11 +198,19 @@ export const validateNavigationMenuItemTypeRequiredProperties = ({
         userFriendlyMessage: msg`A valid pageLayoutUniversalIdentifier is required for PAGE_LAYOUT type`,
       });
     }
+    case NavigationMenuItemType.INBOX_CHANNEL: {
+      return [
+        buildInvalidInputError(
+          t`INBOX_CHANNEL must be converted before storing navigation metadata`,
+          msg`Invalid navigation menu item type.`,
+        ),
+      ];
+    }
     case NavigationMenuItemType.AGENT_CHAT_CHANNEL: {
       return validateUuidProperty({
         value: agentChatChannelUniversalIdentifier,
-        message: t`A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type`,
-        userFriendlyMessage: msg`A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type`,
+        message: t`A valid inbox channel is required for a channel navigation item`,
+        userFriendlyMessage: msg`A valid inbox channel is required for a channel navigation item`,
       });
     }
     case NavigationMenuItemType.NATIVE_PAGE: {

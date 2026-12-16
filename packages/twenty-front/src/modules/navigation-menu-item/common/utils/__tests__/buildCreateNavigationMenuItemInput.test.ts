@@ -4,8 +4,8 @@ import { buildCreateNavigationMenuItemInput } from '@/navigation-menu-item/commo
 
 describe('buildCreateNavigationMenuItemInput', () => {
   it('preserves standalone page identity and presentation when saving into a folder', () => {
-    const input = buildCreateNavigationMenuItemInput(
-      {
+    const input = buildCreateNavigationMenuItemInput({
+      draftItem: {
         id: 'navigation-item',
         type: NavigationMenuItemType.PAGE_LAYOUT,
         pageLayoutId: 'standalone-page',
@@ -18,8 +18,8 @@ describe('buildCreateNavigationMenuItemInput', () => {
         createdAt: '',
         updatedAt: '',
       },
-      () => 'saved-folder',
-    );
+      resolveFolderId: () => 'saved-folder',
+    });
 
     expect(input).toEqual({
       id: 'navigation-item',
@@ -37,8 +37,8 @@ describe('buildCreateNavigationMenuItemInput', () => {
     ['/workflows', '/workflows'],
     ['twenty.com', 'https://twenty.com'],
   ])('saves the link %s as %s', (link, expectedLink) => {
-    const input = buildCreateNavigationMenuItemInput(
-      {
+    const input = buildCreateNavigationMenuItemInput({
+      draftItem: {
         id: 'navigation-item',
         type: NavigationMenuItemType.LINK,
         name: 'Link',
@@ -48,8 +48,8 @@ describe('buildCreateNavigationMenuItemInput', () => {
         createdAt: '',
         updatedAt: '',
       },
-      () => 'saved-folder',
-    );
+      resolveFolderId: () => 'saved-folder',
+    });
 
     expect(input.link).toBe(expectedLink);
   });
@@ -66,8 +66,8 @@ describe('buildCreateNavigationMenuItemInput', () => {
       { agentId: 'agent-id', name: 'Helper' },
     ],
   ])('saves %s', (_, type, target) => {
-    const input = buildCreateNavigationMenuItemInput(
-      {
+    const input = buildCreateNavigationMenuItemInput({
+      draftItem: {
         id: 'navigation-item',
         type,
         ...target,
@@ -76,8 +76,8 @@ describe('buildCreateNavigationMenuItemInput', () => {
         createdAt: '',
         updatedAt: '',
       },
-      () => 'saved-folder',
-    );
+      resolveFolderId: () => 'saved-folder',
+    });
 
     expect(input).toEqual({
       id: 'navigation-item',

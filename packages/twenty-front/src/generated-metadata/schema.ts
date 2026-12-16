@@ -2075,6 +2075,7 @@ export type CreateNavigationMenuItemInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['UUID']['input']>;
+  inboxChannelId?: InputMaybe<Scalars['UUID']['input']>;
   link?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   nativePageKey?: InputMaybe<Scalars['String']['input']>;
@@ -5986,6 +5987,7 @@ export type NativeModelCapabilities = {
 
 export type NavigationMenuItem = {
   __typename?: 'NavigationMenuItem';
+  /** @deprecated Use inboxChannelId instead. */
   agentChatChannelId?: Maybe<Scalars['UUID']['output']>;
   agentId?: Maybe<Scalars['UUID']['output']>;
   applicationId?: Maybe<Scalars['UUID']['output']>;
@@ -5997,6 +5999,7 @@ export type NavigationMenuItem = {
   folderId?: Maybe<Scalars['UUID']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
+  inboxChannelId?: Maybe<Scalars['UUID']['output']>;
   isActive: Scalars['Boolean']['output'];
   link?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
@@ -6020,6 +6023,7 @@ export enum NavigationMenuItemType {
   AGENT = 'AGENT',
   AGENT_CHAT_CHANNEL = 'AGENT_CHAT_CHANNEL',
   FOLDER = 'FOLDER',
+  INBOX_CHANNEL = 'INBOX_CHANNEL',
   LINK = 'LINK',
   NATIVE_PAGE = 'NATIVE_PAGE',
   OBJECT = 'OBJECT',

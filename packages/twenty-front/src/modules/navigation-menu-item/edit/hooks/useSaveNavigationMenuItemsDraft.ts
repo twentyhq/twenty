@@ -83,7 +83,7 @@ export const useSaveNavigationMenuItemsDraft = () => {
     const resolveFolderId = (draftFolderId: string): string => draftFolderId;
 
     const createInputs = allItemsToCreate.map((draftItem) =>
-      buildCreateNavigationMenuItemInput(draftItem, resolveFolderId),
+      buildCreateNavigationMenuItemInput({ draftItem, resolveFolderId }),
     );
 
     await createManyNavigationMenuItems(createInputs);

@@ -105,6 +105,14 @@ export class NavigationMenuItemDTO {
   @IsUUID()
   @IsOptional()
   @Field(() => UUIDScalarType, { nullable: true })
+  inboxChannelId?: string | null;
+
+  @IsUUID()
+  @IsOptional()
+  @Field(() => UUIDScalarType, {
+    nullable: true,
+    deprecationReason: 'Use inboxChannelId instead.',
+  })
   agentChatChannelId?: string | null;
 
   @IsUUID()

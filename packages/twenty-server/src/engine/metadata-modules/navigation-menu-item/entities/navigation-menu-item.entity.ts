@@ -141,7 +141,9 @@ export class NavigationMenuItemEntity
   @Column({
     nullable: false,
     type: 'enum',
-    enum: NavigationMenuItemType,
+    enum: Object.values(NavigationMenuItemType).filter(
+      (type) => type !== NavigationMenuItemType.INBOX_CHANNEL,
+    ),
   })
   type: NavigationMenuItemType;
 
@@ -189,7 +191,7 @@ export class NavigationMenuItemEntity
     nullable: true,
   })
   @JoinColumn({ name: 'agentChatChannelId' })
-  agentChatChannel: Relation<InboxChannelEntity> | null;
+  inboxChannel: Relation<InboxChannelEntity> | null;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

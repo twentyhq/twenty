@@ -4254,6 +4254,9 @@ export default {
             "id": [
                 614
             ],
+            "inboxChannelId": [
+                614
+            ],
             "link": [
                 4
             ],
@@ -11077,6 +11080,9 @@ export default {
                 4
             ],
             "id": [
+                614
+            ],
+            "inboxChannelId": [
                 614
             ],
             "isActive": [

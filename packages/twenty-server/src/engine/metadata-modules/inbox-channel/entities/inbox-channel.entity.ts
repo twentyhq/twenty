@@ -72,7 +72,7 @@ export class InboxChannelEntity
   @OneToMany(
     () => NavigationMenuItemEntity,
     (navigationMenuItem: NavigationMenuItemEntity) =>
-      navigationMenuItem.agentChatChannel,
+      navigationMenuItem.inboxChannel,
   )
   navigationMenuItems: Relation<NavigationMenuItemEntity[]>;
 
