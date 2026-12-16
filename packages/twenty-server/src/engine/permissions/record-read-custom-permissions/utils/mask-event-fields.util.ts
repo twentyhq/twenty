@@ -3,7 +3,6 @@ import { isPlainObject } from 'twenty-shared/utils';
 
 import { maskRecordFields } from 'src/engine/permissions/record-read-custom-permissions/utils/mask-record-fields.util';
 
-// Event batches are shared between readers, so the event is copied rather than changed in place
 export const maskEventFields = <TEvent extends ObjectRecordEvent>({
   event,
   maskedValueByFieldName,
