@@ -119,8 +119,8 @@ describe('useFindManyRecordIndexTableParams', () => {
     expect(result.current).not.toHaveProperty('limit');
   });
 
-  it('should AND the record index additional filter into the query', () => {
-    const additionalFilter = { name: { eq: 'Acme' } };
+  it('should AND the record index dashboard filter into the query', () => {
+    const dashboardFilter = { name: { eq: 'Acme' } };
     const RecordGroupWrapper = getWrapper({
       recordGroupId: 'unknown-record-group-id',
     });
@@ -144,7 +144,7 @@ describe('useFindManyRecordIndexTableParams', () => {
                 labelIdentifierFieldMetadataItem: undefined,
                 fieldMetadataItemByFieldMetadataItemId: {},
                 fieldDefinitionByFieldMetadataItemId: {},
-                additionalFilter,
+                dashboardFilter,
               }}
             >
               {children}
@@ -154,7 +154,7 @@ describe('useFindManyRecordIndexTableParams', () => {
       },
     );
 
-    expect(result.current.filter).toEqual(additionalFilter);
+    expect(result.current.filter).toEqual(dashboardFilter);
   });
 
   it('should not set a limit outside a record group', () => {

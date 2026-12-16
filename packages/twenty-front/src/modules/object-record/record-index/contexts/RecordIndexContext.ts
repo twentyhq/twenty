@@ -26,7 +26,7 @@ export type RecordIndexContextValue = {
     ColumnDefinition<FieldMetadata>
   >;
   recordLimit?: number;
-  additionalFilter?: RecordGqlOperationFilter;
+  dashboardFilter?: RecordGqlOperationFilter;
 };
 
 export const [

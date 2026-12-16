@@ -52,7 +52,7 @@ export const RecordTableWidgetRendererContent = ({
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
 
-  const additionalFilter = useDashboardWidgetRecordGqlOperationFilter({
+  const dashboardFilter = useDashboardWidgetRecordGqlOperationFilter({
     widgetId,
     fieldMetadataItems: objectMetadataItem.fields,
   });
@@ -102,7 +102,7 @@ export const RecordTableWidgetRendererContent = ({
       viewId={viewId}
       widgetId={widgetId}
       recordLimit={recordLimit}
-      additionalFilter={additionalFilter}
+      dashboardFilter={dashboardFilter}
       instanceIdSuffix={instanceIdSuffix}
       nestedRelationCreateThrough={nestedRelationCreateThrough}
       junctionCreateThrough={junctionCreateThrough}

@@ -35,7 +35,7 @@ type RecordTableWidgetProviderProps = PropsWithChildren<{
   viewId: string;
   widgetId: string;
   recordLimit?: number;
-  additionalFilter?: RecordGqlOperationFilter;
+  dashboardFilter?: RecordGqlOperationFilter;
   instanceIdSuffix?: string;
   contextStoreViewType?: ContextStoreViewType;
   nestedRelationCreateThrough?: RecordTableWidgetNestedRelationCreateThrough;
@@ -47,7 +47,7 @@ export const RecordTableWidgetProvider = ({
   viewId,
   widgetId,
   recordLimit,
-  additionalFilter,
+  dashboardFilter,
   instanceIdSuffix,
   contextStoreViewType,
   nestedRelationCreateThrough,
@@ -175,7 +175,7 @@ export const RecordTableWidgetProvider = ({
             fieldMetadataItemByFieldMetadataItemId,
             fieldDefinitionByFieldMetadataItemId,
             recordLimit,
-            additionalFilter,
+            dashboardFilter,
           }}
         >
           <ViewComponentInstanceContext.Provider

@@ -23,7 +23,7 @@ import {
   turnAnyFieldFilterIntoRecordGqlFilter,
 } from 'twenty-shared/utils';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
-import { useRecordIndexAdditionalFilter } from '@/object-record/record-index/hooks/useRecordIndexAdditionalFilter';
+import { useRecordIndexDashboardFilter } from '@/object-record/record-index/hooks/useRecordIndexDashboardFilter';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 
 export const useAggregateRecordsForRecordTableFooter = () => {
@@ -86,7 +86,7 @@ export const useAggregateRecordsForRecordTableFooter = () => {
   const currentViewPresetFilterAsRecordGqlOperationFilter =
     useCurrentViewPresetFilterAsRecordGqlOperationFilter();
 
-  const additionalFilter = useRecordIndexAdditionalFilter();
+  const dashboardFilter = useRecordIndexDashboardFilter();
 
   const { data, loading, refetch } = useAggregateRecords({
     objectNameSingular: objectMetadataItem.nameSingular,
@@ -97,7 +97,7 @@ export const useAggregateRecordsForRecordTableFooter = () => {
       recordGroupFilter,
       anyFieldFilter,
       currentViewPresetFilterAsRecordGqlOperationFilter,
-      additionalFilter,
+      dashboardFilter,
     ]),
     skip: aggregateByViewFieldId.size === 0,
   });

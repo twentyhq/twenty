@@ -14,7 +14,7 @@ import { currentRecordSortsComponentState } from '@/object-record/record-sort/st
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useRecordIndexAdditionalFilter } from '@/object-record/record-index/hooks/useRecordIndexAdditionalFilter';
+import { useRecordIndexDashboardFilter } from '@/object-record/record-index/hooks/useRecordIndexDashboardFilter';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import {
   combineFilters,
@@ -96,13 +96,13 @@ export const useRecordIndexGroupCommonQueryVariables = () => {
   const currentViewPresetFilterAsRecordGqlOperationFilter =
     useCurrentViewPresetFilterAsRecordGqlOperationFilter();
 
-  const additionalFilter = useRecordIndexAdditionalFilter();
+  const dashboardFilter = useRecordIndexDashboardFilter();
 
   const combinedFiltersWithoutViewPresetFilter = combineFilters([
     anyFieldFilter,
     requestFilters,
     recordGroupOptionsFilter,
-    additionalFilter,
+    dashboardFilter,
   ]);
 
   const combinedFilters = combineFilters([

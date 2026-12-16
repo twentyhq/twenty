@@ -9,7 +9,7 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useCurrentRecordGroupDefinition } from '@/object-record/record-group/hooks/useCurrentRecordGroupDefinition';
 import { useRecordGroupFilter } from '@/object-record/record-group/hooks/useRecordGroupFilter';
 import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
-import { useRecordIndexAdditionalFilter } from '@/object-record/record-index/hooks/useRecordIndexAdditionalFilter';
+import { useRecordIndexDashboardFilter } from '@/object-record/record-index/hooks/useRecordIndexDashboardFilter';
 import { recordIndexGroupLoadLimitComponentState } from '@/object-record/record-index/states/recordIndexGroupLoadLimitComponentState';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -95,13 +95,13 @@ export const useFindManyRecordIndexTableParamsWithoutViewPresetFilter = ({
     objectMetadataItems,
   );
 
-  const additionalFilter = useRecordIndexAdditionalFilter();
+  const dashboardFilter = useRecordIndexDashboardFilter();
 
   const combinedFilter = combineFilters([
     currentFilters,
     recordGroupFilter,
     anyFieldFilter,
-    additionalFilter,
+    dashboardFilter,
   ]);
 
   return {
