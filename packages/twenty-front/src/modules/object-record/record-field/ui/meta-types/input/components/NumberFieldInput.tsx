@@ -38,10 +38,13 @@ export const NumberFieldInput = () => {
       numberFormat,
     });
 
-  const submitIfValid = (
-    newText: string,
-    submit: (newValue: number | null) => void,
-  ) => {
+  const submitIfValid = ({
+    newText,
+    submit,
+  }: {
+    newText: string;
+    submit: (newValue: number | null) => void;
+  }) => {
     const persistResult = getNumberValueToPersistFromText(newText);
 
     if (!persistResult.success) {
@@ -54,9 +57,10 @@ export const NumberFieldInput = () => {
   };
 
   const handleEnter = (newText: string) => {
-    submitIfValid(newText, (newValue) =>
-      onEnter?.({ newValue, skipPersist: false }),
-    );
+    submitIfValid({
+      newText,
+      submit: (newValue) => onEnter?.({ newValue, skipPersist: false }),
+    });
   };
 
   const handleEscape = (newText: string) => {
@@ -74,21 +78,25 @@ export const NumberFieldInput = () => {
     event: MouseEvent | TouchEvent,
     newText: string,
   ) => {
-    submitIfValid(newText, (newValue) =>
-      onClickOutside?.({ newValue, skipPersist: false, event }),
-    );
+    submitIfValid({
+      newText,
+      submit: (newValue) =>
+        onClickOutside?.({ newValue, skipPersist: false, event }),
+    });
   };
 
   const handleTab = (newText: string) => {
-    submitIfValid(newText, (newValue) =>
-      onTab?.({ newValue, skipPersist: false }),
-    );
+    submitIfValid({
+      newText,
+      submit: (newValue) => onTab?.({ newValue, skipPersist: false }),
+    });
   };
 
   const handleShiftTab = (newText: string) => {
-    submitIfValid(newText, (newValue) =>
-      onShiftTab?.({ newValue, skipPersist: false }),
-    );
+    submitIfValid({
+      newText,
+      submit: (newValue) => onShiftTab?.({ newValue, skipPersist: false }),
+    });
   };
 
   const handleChange = (newText: string) => {

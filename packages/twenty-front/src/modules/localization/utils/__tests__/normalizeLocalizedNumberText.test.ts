@@ -8,6 +8,7 @@ describe('normalizeLocalizedNumberText', () => {
     ['1,500', NumberFormat.COMMAS_AND_DOT, '1500'],
     ['-1,234,567.89', NumberFormat.COMMAS_AND_DOT, '-1234567.89'],
     ['1.500,25', NumberFormat.DOTS_AND_COMMA, '1500.25'],
+    ['1.500', NumberFormat.DOTS_AND_COMMA, '1500'],
     ['1,5', NumberFormat.DOTS_AND_COMMA, '1.5'],
     ['1 500,25', NumberFormat.SPACES_AND_COMMA, '1500.25'],
     ['1\u202F500,25', NumberFormat.SPACES_AND_COMMA, '1500.25'],

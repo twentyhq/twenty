@@ -1,13 +1,11 @@
 import { type NumberFormat } from '@/localization/constants/NumberFormat';
 import { getSeparatorsForNumberFormat } from '@/localization/utils/getSeparatorsForNumberFormat';
 import { isDefined } from 'twenty-shared/utils';
-import { canBeCastAsNumberOrNull } from '~/utils/cast-as-number-or-null';
 
 const DIGITS_PATTERN = /^\d+$/;
 const THOUSANDS_GROUP_PATTERN = /^\d{3}$/;
 const LEADING_THOUSANDS_GROUP_PATTERN = /^\d{1,3}$/;
 
-// Displayed numbers use no-break spaces and typographic apostrophes as separators
 const unifySeparatorVariants = (text: string) =>
   text.replace(/[\u00A0\u202F]/g, ' ').replace(/\u2019/g, '\u0027');
 
@@ -27,10 +25,6 @@ export const normalizeLocalizedNumberText = ({
   text: string;
   numberFormat: NumberFormat;
 }): string => {
-  if (canBeCastAsNumberOrNull(text)) {
-    return text;
-  }
-
   const { thousandsSeparator, radix } =
     getSeparatorsForNumberFormat(numberFormat);
 
