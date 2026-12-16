@@ -109,6 +109,30 @@ describe('findPersonIdsByMessengerHandle', () => {
     );
   });
 
+  it('finds a person whose numeric profile link has the id after other parameters', async () => {
+    mocks.query.mockResolvedValue({
+      people: {
+        edges: [
+          buildPerson(
+            'numeric-person',
+            'https://www.facebook.com/profile.php?ref=bookmarks&id=123',
+          ),
+        ],
+      },
+    });
+
+    await expect(findPersonIdsByMessengerHandle('123')).resolves.toEqual([
+      'numeric-person',
+    ]);
+    expect(mocks.query.mock.calls[0][0].people.__args.filter.or).toContainEqual(
+      {
+        messengerProfile: {
+          primaryLinkUrl: { ilike: '%facebook.com/profile.php?%id=123' },
+        },
+      },
+    );
+  });
+
   it('looks nobody up for a handle that is no Messenger username', async () => {
     await expect(
       findPersonIdsByMessengerHandle('not a username'),
