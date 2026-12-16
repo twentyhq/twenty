@@ -181,7 +181,8 @@ describe('Send chat message workflow step', () => {
           },
           payload: { reviewerId: JONY },
         });
-      const threadId = stepResult?.threadId as string | undefined;
+      const threadIdResult = stepResult?.threadId;
+      const threadId = isString(threadIdResult) ? threadIdResult : undefined;
 
       try {
         expect({ status, stepStatus, stepError }).toEqual({
@@ -199,7 +200,7 @@ describe('Send chat message workflow step', () => {
           await findMyParticipant(threadId!, APPLE_JONY_MEMBER_ACCESS_TOKEN),
         ).toMatchObject({ isSubscribed: true, lastReadAt: null });
       } finally {
-        if (threadId !== undefined) {
+        if (isDefined(threadId)) {
           await destroyInboxThread({ threadId });
         }
       }
