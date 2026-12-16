@@ -41,7 +41,7 @@
   --tw-switch-thumb-size: 16px;
 
   inline-size: 32px;
-  block-size: 20px;
+  block-size: var(--t-component-height-xs);
 }
 
 .thumb {

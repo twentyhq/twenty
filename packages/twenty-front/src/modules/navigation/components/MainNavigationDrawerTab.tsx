@@ -43,7 +43,7 @@ const StyledMode = styled.button<{
     isLabelShown ? themeCssVariables.spacing[1] : '0'};
   height: ${({ isExpanded, isLabelHidden }) =>
     isExpanded && !isLabelHidden
-      ? themeCssVariables.spacing[7]
+      ? themeCssVariables.component.height.md
       : `${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px`};
   justify-content: ${({ isExpanded }) =>
     isExpanded ? 'flex-start' : 'center'};

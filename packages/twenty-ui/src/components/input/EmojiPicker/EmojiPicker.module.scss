@@ -12,7 +12,7 @@
   [frimousse-category-header] {
     align-items: center;
     background: var(--t-background-primary);
-    block-size: var(--t-spacing-6);
+    block-size: var(--t-component-height-sm);
     box-sizing: border-box;
     color: var(--t-font-color-tertiary);
     display: flex;
@@ -26,7 +26,7 @@
   [frimousse-emoji] {
     align-items: center;
     background: none;
-    block-size: var(--t-spacing-8);
+    block-size: var(--t-component-height-lg);
     border: none;
     cursor: pointer;
     display: flex;
@@ -44,11 +44,11 @@
 
 .glyph {
   align-items: center;
-  block-size: var(--t-spacing-8);
+  block-size: var(--t-component-height-lg);
   border-radius: var(--t-border-radius-md);
   display: flex;
   flex: none;
-  inline-size: var(--t-spacing-8);
+  inline-size: var(--t-component-height-lg);
   justify-content: center;
 }
 

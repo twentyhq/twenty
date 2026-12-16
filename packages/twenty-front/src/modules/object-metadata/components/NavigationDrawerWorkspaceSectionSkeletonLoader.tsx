@@ -9,7 +9,7 @@ const SKELETON_ROW_LABEL_WIDTHS = [72, 48, 88];
 const StyledTitleSkeleton = styled.div`
   align-items: center;
   display: flex;
-  height: ${themeCssVariables.spacing[7]};
+  height: ${themeCssVariables.component.height.md};
   padding-left: ${themeCssVariables.spacing[1]};
 `;
 
@@ -25,7 +25,7 @@ const StyledRowSkeleton = styled.div`
   box-sizing: border-box;
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
-  height: ${themeCssVariables.spacing[7]};
+  height: ${themeCssVariables.component.height.md};
   padding-left: ${themeCssVariables.spacing[1]};
 `;
 
