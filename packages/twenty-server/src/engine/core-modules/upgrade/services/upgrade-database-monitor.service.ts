@@ -20,8 +20,6 @@ const PAUSE_AFTER_PRESSURE_SAMPLES = 2;
 const RESUME_AFTER_HEALTHY_SAMPLES = 3;
 const MAX_WAIT_MS = 10 * 60_000;
 
-// datname is null only for physical walsenders: a CDC consumer's replay_lag
-// follows its sync interval, not database pressure.
 const DATABASE_SAMPLE_QUERY = `
   SELECT
     count(*) FILTER (WHERE state = 'active') AS "activeSessions",
@@ -29,13 +27,7 @@ const DATABASE_SAMPLE_QUERY = `
     count(*) AS "connections",
     current_setting('max_connections')::int AS "maxConnections",
     coalesce(max(extract(epoch FROM now() - xact_start)), 0) AS "oldestTransactionSeconds",
-    pg_current_wal_lsn() - '0/0'::pg_lsn AS "walBytes",
-    (
-      SELECT max(extract(epoch FROM replication.replay_lag))
-      FROM pg_stat_replication replication
-      JOIN pg_stat_activity walsender ON walsender.pid = replication.pid
-      WHERE walsender.datname IS NULL
-    ) AS "maxReplicaLagSeconds"
+    pg_current_wal_lsn() - '0/0'::pg_lsn AS "walBytes"
   FROM pg_stat_activity
   WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()
 `;
@@ -47,7 +39,6 @@ type DatabaseSampleRow = {
   maxConnections: number;
   oldestTransactionSeconds: string;
   walBytes: string;
-  maxReplicaLagSeconds: string | null;
 };
 
 type Pause = {
@@ -408,9 +399,6 @@ export class UpgradeDatabaseMonitorService {
         Number(row.oldestTransactionSeconds),
       ),
       walBytesPerSecond,
-      maxReplicaLagSeconds: isDefined(row.maxReplicaLagSeconds)
-        ? Number(Number(row.maxReplicaLagSeconds).toFixed(1))
-        : null,
       sampleDurationMs,
     };
   }

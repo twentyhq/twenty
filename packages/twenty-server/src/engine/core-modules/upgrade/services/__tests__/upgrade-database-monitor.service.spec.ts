@@ -14,7 +14,6 @@ const HEALTHY_ROW = {
   maxConnections: 100,
   oldestTransactionSeconds: '1',
   walBytes: '0',
-  maxReplicaLagSeconds: null,
 };
 
 const UNDER_PRESSURE_ROW = { ...HEALTHY_ROW, connections: '95' };
