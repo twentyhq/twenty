@@ -21,7 +21,7 @@ const updateStepResponse = (
           $input: UpdateCoreWorkflowVersionStepInput!
         ) {
           updateCoreWorkflowVersionStep(input: $input) {
-            id
+            step
           }
         }
       `,
@@ -185,7 +185,7 @@ describe('Workflow version malformed validation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.updateCoreWorkflowVersionStep.id).toBe(
+    expect(response.body.data.updateCoreWorkflowVersionStep.step.id).toBe(
       createRecordStep.id,
     );
   });

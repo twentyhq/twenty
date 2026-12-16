@@ -42,7 +42,7 @@ const updateStep = (
         $input: UpdateCoreWorkflowVersionStepInput!
       ) {
         updateCoreWorkflowVersionStep(input: $input) {
-          id
+          step
         }
       }
     `,
