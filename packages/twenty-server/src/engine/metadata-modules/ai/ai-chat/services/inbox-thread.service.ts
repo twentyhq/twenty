@@ -578,8 +578,6 @@ export class InboxThreadService {
     const isSelfAssigned =
       assigneeWorkspaceMemberId === assignerWorkspaceMemberId;
 
-    // Assigned again by someone else, the chat would come back unread to an
-    // assignee who filed it. A member can still take their own chat back.
     if (!isSelfAssigned && thread.assigneeId === assigneeWorkspaceMemberId) {
       return;
     }

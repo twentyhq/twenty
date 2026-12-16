@@ -52,7 +52,7 @@ export class AgentInboxThreadResolver {
     private readonly threadService: InboxThreadService,
   ) {}
 
-  // Clears the assignee when the member is null
+  // Clears the assignee when no member is given
   @Mutation(() => Boolean)
   async assignAgentChatThread(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
@@ -62,7 +62,6 @@ export class AgentInboxThreadResolver {
     })
     assigneeWorkspaceMemberId: string | null | undefined,
   ): Promise<boolean> {
-    // GraphQL cannot require a nullable argument, and a missing assignee must not unassign
     if (isUndefined(assigneeWorkspaceMemberId)) {
       throw new AiException(
         'Assignee must be a workspace member id, or null to unassign',
