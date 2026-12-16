@@ -3754,6 +3754,11 @@ msgstr "Trieu el camp de selecció d'on provenen les opcions del filtre"
 msgid "Choose the whole field, not one of its parts."
 msgstr "Trieu el camp sencer, no una de les seves parts."
 
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr ""
+
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
 msgid "Choosing the role of an invitation needs the Roles permission."
