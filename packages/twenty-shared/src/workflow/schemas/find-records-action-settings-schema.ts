@@ -17,7 +17,7 @@ export const workflowFindRecordsActionSettingsSchema =
         ])
         .optional(),
       filter: z
-        .object({
+        .strictObject({
           recordFilterGroups: z.array(recordFilterGroupSchema).optional(),
           recordFilters: z.array(recordFilterSchema).optional(),
         })

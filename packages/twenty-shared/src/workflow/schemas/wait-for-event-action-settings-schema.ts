@@ -24,7 +24,7 @@ export const workflowWaitForEventActionSettingsSchema =
           'For update events, only resume when one of these fields changed.',
         ),
       timeout: z
-        .object({
+        .strictObject({
           days: z.union([z.number().min(0), z.string()]).optional(),
           hours: z.union([z.number().min(0), z.string()]).optional(),
           minutes: z.union([z.number().min(0), z.string()]).optional(),

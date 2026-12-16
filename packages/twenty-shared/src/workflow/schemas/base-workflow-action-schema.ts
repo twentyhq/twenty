@@ -24,7 +24,7 @@ export const baseWorkflowActionSchema = z.strictObject({
       'Array of step IDs that this step connects to. Leave empty or null for the final step.',
     ),
   position: z
-    .object({ x: z.number(), y: z.number() })
+    .strictObject({ x: z.number(), y: z.number() })
     .optional()
     .nullable()
     .describe('Position coordinates for the step in the workflow diagram.'),

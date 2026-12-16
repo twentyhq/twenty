@@ -25,7 +25,7 @@ export const workflowDatabaseEventTriggerSchema = baseTriggerSchema
       objectType: z.string().optional(),
       fields: z.array(z.string()).optional().nullable(),
       filter: z
-        .object({
+        .strictObject({
           stepFilterGroups: z.array(stepFilterGroupSchema),
           stepFilters: z.array(stepFilterSchema),
         })

@@ -7,7 +7,7 @@ export const workflowDelayActionSettingsSchema =
       delayType: z.enum(['SCHEDULED_DATE', 'DURATION']),
       scheduledDateTime: z.string().nullable().optional(),
       duration: z
-        .object({
+        .strictObject({
           days: z.union([z.number().min(0), z.string()]).optional(),
           hours: z.union([z.number().min(0), z.string()]).optional(),
           minutes: z.union([z.number().min(0), z.string()]).optional(),

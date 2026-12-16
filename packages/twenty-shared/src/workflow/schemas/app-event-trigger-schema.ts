@@ -16,7 +16,7 @@ export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
         'Connected account whose events start the run. Required when the event belongs to a connection.',
       ),
     filter: z
-      .object({
+      .strictObject({
         stepFilterGroups: z.array(stepFilterGroupSchema),
         stepFilters: z.array(stepFilterSchema),
       })
