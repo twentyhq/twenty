@@ -1,5 +1,5 @@
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 const ADDED_RECORD_FIELD_SIZE = 100;
 
@@ -13,7 +13,7 @@ export const buildAddedRecordField = ({
   RecordField,
   'fieldMetadataItemId' | 'relationTargetFieldMetadataId'
 >): RecordField => ({
-  id: v4(),
+  id: v7(),
   fieldMetadataItemId,
   size: ADDED_RECORD_FIELD_SIZE,
   isVisible: true,

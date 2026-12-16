@@ -9,10 +9,9 @@ import { CardTitle } from "/snippets/card-title.mdx"
 
 ## Panoramica {#overview}
 
-In questo momento gli oggetti sono raggiungibili solo attraverso le Impostazioni. Diamo all'app una presenza
-reale nell'UI: viste elenco, voci sidebar, un comando con un solo clic
-**Genera documento** un componente frontale della record-page per **anteprima** un documento
-e una scheda **editor** di testo ricco nativo per i modelli.
+Usa le viste native per sfogliare documenti e modelli, e l'editor rich-text
+di Twenty’s per modificare un modello. Aggiungi due componenti frontali per le parti che necessitano di un comportamento personalizzato
+, un modulo **Genera documento** e un'anteprima del documento.
 
 ## Visualizzazioni e navigazione {#views-and-navigation}
 
@@ -65,80 +64,172 @@ Aggiungi la stessa coppia per i modelli. Entrambi ora mostrano nella barra later
 
 ## Un componente anteriore {#a-front-component}
 
-Un [componente anteriore](/it/developers/extend/apps/layout/front-components) è un componente React
-sabbiato all'interno di Twenty. La nostra legge il record selezionato, carica i modelli di persona
-tramite `CoreApiClient`, e POSTs sul percorso dall'ultimo capitolo
+L'utente deve scegliere un modello mentre guarda una persona. Tienili su
+**Persone** e apri un [riquadro laterale](/it/developers/extend/apps/guides/user-interface#choose-a-surface)
+da un comando. Una finestra di conferma permetterebbe loro solo di dire sì o no.
+
+Usa il [modulo completo](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/front-components/generate-document-form.front-component.tsx)
+per `src/front-components/generate-document-form.front-component.tsx`. Gli estratti
+qui sotto mostrano le decisioni dietro di esso.
+
+### Carica le scelte {#load-the-choices}
+
+Entrambi i componenti frontali usano `isNonEmptyString` da `@sniptt/guards` per controllare gli ID, i cursori
+e i link. Installa come dipendenza da sviluppo.
+
+```bash filename="Terminal"
+yarn add -D @sniptt/guards
+```
+
+Leggi la selezione con `useSelectedRecordIds()` da `twenty-sdk/front-component`.
+Il [percorso dal capitolo precedente](/it/developers/extend/apps/tutorials/document-generator/http-routes)
+accetta un singolo record, quindi fermi quando la selezione è vuota o contiene più
+di una persona.
+
+```tsx
+const selectedRecordIds = useSelectedRecordIds();
+const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
+```
+
+Chiedi solo gli ID e i nomi dei modelli di persona. Inizia con `after` azzerato.
+Quando `hasNextPage` è vero, offre **Carica più modelli** e passa il precedente
+`endCursor` come `after`. Aggiungi le opzioni in modo che la scelta corrente rimanga selezionata.
+
+```ts
+const isNextPage = isNonEmptyString(after);
+const { documentTemplates } = await new CoreApiClient().query({
+  documentTemplates: {
+    __args: {
+      filter: { target: { eq: TEMPLATE_TARGET_PERSON } },
+      first: 100,
+      ...(isNextPage ? { after } : {}),
+    },
+    edges: { node: { id: true, name: true } },
+    pageInfo: { hasNextPage: true, endCursor: true },
+  },
+});
+```
+
+Mostra **Modelli di caricamento** durante l'esecuzione della richiesta. Se fallisce, offre **Riprova**
+in una [Callout](/it/ui/components/feedback/callout). Suggerisci di creare un modello
+solo quando una query di successo non restituisce scelte.
+
+### Costruisci un selettore etichettato {#build-a-labelled-picker}
+
+Importa `Field` e `Select` da `twenty-ui/primitives/input`. Ogni opzione ha
+l'ID del template come `value` e il nome del template come `label`.
+`Field.Label` associa il nome al controllo. Usa
+`alignItemWithTrigger={false}` in modo che il selettore possa
+[riaprire nel sandbox](/it/developers/extend/apps/layout/front-components#using-twenty-ui-components).
+
+```tsx
+<Field.Root name="template">
+  <Field.Label>{t('Template')}</Field.Label>
+  <Select.Root<string>
+    items={templates}
+    value={templateId}
+    onValueChange={setTemplateId}
+    disabled={isSubmitting}
+  >
+    <Select.Trigger>
+      <Select.Value />
+      <Select.Icon />
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Positioner alignItemWithTrigger={false}>
+        <Select.Popup>
+          {templates.map(({ value, label }) => (
+            <Select.Item key={value} value={value}>
+              <Select.ItemText>{label}</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+          ))}
+        </Select.Popup>
+      </Select.Positioner>
+    </Select.Portal>
+  </Select.Root>
+  <Field.Description>
+    {t('Twenty fills the template with the selected person’s data.')}
+  </Field.Description>
+</Field.Root>
+```
+
+Leggi [token del tema](/it/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+con `useTheme()` all'interno del componente per la spaziatura. Venti rifornisce il tema.
+Usa [`useTranslate()`](/it/developers/extend/apps/operations/translations#marking-front-component-strings)
+per le etichette.
+
+### Genera il documento {#generate-the-document}
+
+Usa `MainButton` da `twenty-ui/components/input` per l'azione principale. Il suo prop
+`loading` disabilita il pulsante durante l'esecuzione della richiesta. Mantieni il selettore e
+**Annulla** disabilitato anche in quel periodo.
+
+```tsx
+<MainButton
+  color="accent"
+  onClick={handleGenerate}
+  disabled={!isNonEmptyString(templateId) || isLoading}
+  loading={isSubmitting}
+>
+  {t('Generate')}
+</MainButton>
+```
+
+Controllare nuovamente la selezione nel gestore click, quindi inviare entrambi gli ID in una richiesta
 .
 
-```tsx filename="src/front-components/generate-document-form.front-component.tsx"
-import { useEffect, useState } from 'react';
-import { CoreApiClient } from 'twenty-client-sdk/core';
-import { RestApiClient } from 'twenty-client-sdk/rest';
-import { defineFrontComponent } from 'twenty-sdk/define';
-import { enqueueSnackbar, useSelectedRecordIds } from 'twenty-sdk/front-component';
+```ts
+const result = await new RestApiClient().post<GenerateDocumentResult>(
+  '/s/documents/generate',
+  { templateId, recordId },
+);
+```
 
-const GenerateDocumentForm = () => {
-  const selectedRecordIds = useSelectedRecordIds();
-  const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
-  const [templates, setTemplates] = useState<{ id: string; name: string }[]>([]);
-  const [templateId, setTemplateId] = useState('');
+Al successo, chiama `enqueueSnackbar` con il risultato e chiudi il pannello. In caso di fallimento
+, mantenere la selezione e spiegare il passo successivo. Una risposta persa può
+significa che il documento esiste già. Chiedi all'utente di controllare **Documenti** prima che
+riprovi in modo da evitare di creare un duplicato.
 
-  useEffect(() => {
-    new CoreApiClient()
-      .query({ documentTemplates: {
-        __args: { filter: { target: { eq: 'PERSON' } }, first: 100 },
-        edges: { node: { id: true, name: true } } } })
-      .then(({ documentTemplates }) => {
-        const list = documentTemplates?.edges?.map((e) => e.node) ?? [];
-        setTemplates(list);
-        if (list[0]) setTemplateId(list[0].id);
-      });
-  }, []);
+### Registra il componente {#register-the-component}
 
-  const generate = async () => {
-    const res = await new RestApiClient().post<{ success: boolean }>(
-      '/s/documents/generate',
-      { templateId, recordId },
-    );
-    await enqueueSnackbar({
-      message: res.success ? 'Document generated.' : 'Generation failed.',
-      variant: res.success ? 'success' : 'error',
-    });
-  };
-
-  // ...render a <select> of templates and a Generate button
-};
-
+```tsx
 export default defineFrontComponent({
-  universalIdentifier: GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+  universalIdentifier:
+    GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
   name: 'generate-document-form',
+  description: 'Form to generate a document from a template for a person.',
   component: GenerateDocumentForm,
 });
 ```
 
-<Warning>
-  Leggi `useTheme()` o `themeCssVariables` da `twenty-ui/theme` all'interno del
-  corpo del componente quando applichi stili con i token di Twenty. La CLI simula `twenty-ui`
-  durante l'estrazione del manifest, quindi il dereferenziamento delle costanti del tema importate nello
-  scope del modulo può causare l'errore della build. Consulta La tematizzazione e i token
-  del tema
-  e il componente
-  completo.
-</Warning>
-
 ## Un comando per aprirlo {#a-command-to-open-it}
 
-Una [voce del menu di comando](/it/developers/extend/apps/layout/command-menu-items) con
-`disponibilitàTipo: 'RECORD_SELECTION'` viene visualizzata quando una persona è selezionata, e
-apre il componente nel pannello laterale.
+Ambito di applicazione [command](/it/developers/extend/apps/layout/command-menu-items#conditional-availability-expressions)
+a una persona esplicitamente selezionata. Escludi **Seleziona tutto**, che fornisce un filtro
+invece degli ID di record individuali.
 
 ```ts filename="src/command-menu-items/generate-document.command-menu-item.ts"
-import { defineCommandMenuItem, STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
+import {
+  defineCommandMenuItem,
+  isSelectAll,
+  numberOfSelectedRecords,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+import {
+  GENERATE_DOCUMENT_COMMAND_UNIVERSAL_IDENTIFIER,
+  GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 export default defineCommandMenuItem({
   universalIdentifier: GENERATE_DOCUMENT_COMMAND_UNIVERSAL_IDENTIFIER,
   label: 'Generate document',
+  shortLabel: 'Generate',
+  isPinned: false,
   availabilityType: 'RECORD_SELECTION',
+  conditionalAvailabilityExpression:
+    !isSelectAll && numberOfSelectedRecords === 1,
   availabilityObjectUniversalIdentifier:
     STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
   frontComponentUniversalIdentifier:
@@ -155,12 +246,10 @@ Aprire **Persone**, spuntare una persona e premere <kbd>국K</kbd> / <kbd>Ctrl K
   <img src="/images/docs/developers/extends/apps/document-generator/06-command-menu.png" alt="Menu comandi con Genera documento" />
 </Frame>
 
-Eseguire — il componente si apre nel pannello laterale. Scegli un modello, fai clic su
-**Genera**, e un nuovo record atterra in **Documenti**.
-
-<Frame caption="Il componente anteriore, il caricamento dei modelli e la generazione al clic.">
-  <img src="/images/docs/developers/extends/apps/document-generator/06b-front-component.png" alt="Genera pannello laterale documento" />
-</Frame>
+Esegue il comando. Nel pannello laterale, utilizzare la tastiera per scegliere un modello,
+riaprire il selettore e cambiare la vostra scelta. Fare clic su **Genera** e controllare
+che esattamente un record appaia in **Documenti**. Seleziona due persone e
+verifica che il comando sparisca.
 
 Ogni documento generato registra la tua app come suo autore:
 
@@ -170,99 +259,78 @@ Ogni documento generato registra la tua app come suo autore:
 
 ## Anteprima di un documento nella sua pagina di record {#preview-a-document-on-its-record-page}
 
-Un componente frontale non è solo per i menu di comando: puoi montarne uno come \*\*scheda su una pagina di record
-\*\*. Aggiungiamo una scheda *Anteprima* al record di documenti che rende il corpo
-Markdown come una pagina lucida e stampabile.
+La scheda **Anteprima** appartiene al record del documento. Usa Twenty UI per la
+barra degli strumenti, lo stato di caricamento e gli errori. Mantieni il documento stesso sulla carta bianca
+in entrambi i temi in modo che gli utenti possano vedere come stamperanno.
 
-Il componente legge l'id del record corrente dal suo contesto di esecuzione, carica il documento
-e lo rende. I componenti anteriori vengono eseguiti in una **sandbox** che permette solo una whitelist
-di tag HTML — iniezione HTML grezza (`dangerouslySetInnerHTML`) e
-`\<style>` sono bloccati — quindi rendiamo Markdown come elementi React con stili inline
-tramite un piccolo [`Markdown`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/utils/markdown-to-react.tsx)
-helper.
+Il [visualizzatore documenti](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/front-components/document-viewer.front-component.tsx)
+legge l'ID del record da `useSelectedRecordIds()`. Tocca l'anteprima
+con quell'ID in modo che il cambio di record cancella il documento precedente.
+L'[aiutante Markdown](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/utils/markdown-to-react.tsx)
+rende gli elementi React all'interno della [sandbox](/it/developers/extend/apps/layout/front-components#current-limitations).
 
-```tsx filename="src/front-components/document-viewer.front-component.tsx"
-import { CoreApiClient } from 'twenty-client-sdk/core';
-import { RestApiClient } from 'twenty-client-sdk/rest';
-import { defineFrontComponent } from 'twenty-sdk/define';
-import { useFrontComponentExecutionContext } from 'twenty-sdk/front-component';
-import { Markdown } from 'src/utils/markdown-to-react';
+Usa [`Button` con `href`](/it/ui/primitives/input/button) per i link. Mostra solo
+l'azione PDF quando il file è disponibile. La [pagina web](/it/developers/extend/apps/tutorials/document-generator/http-routes)
+in questo esempio è pubblica. Chiunque abbia il link può leggere il documento.
 
-const DocumentViewer = () => {
-  const recordId = useFrontComponentExecutionContext((c) => c.recordId ?? null);
-  // ...load { content, file } for recordId, then derive the links:
-  const pdfUrl = document.file?.[0]?.url;
-  const webUrl = new RestApiClient().resolveUrl('/s/documents/view', {
-    query: { id: recordId },
-  });
-
-  // Render the template body, plus quick links to the web page and the PDF.
-  // Links open in a new tab so they don't navigate the embedded component.
-  return (
-    <div style={styles.scroll}>
-      <div style={styles.actions}>
-        <a style={styles.actionLink} href={webUrl} target="_blank" rel="noopener noreferrer">
-          Open web page
-        </a>
-        {pdfUrl ? (
-          <a style={styles.actionLink} href={pdfUrl} target="_blank" rel="noopener noreferrer">
-            Download PDF
-          </a>
-        ) : null}
-      </div>
-      <div style={styles.paper}>
-        <div style={styles.body}>
-          <Markdown content={document.content} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default defineFrontComponent({
-  universalIdentifier: DOCUMENT_VIEWER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
-  name: 'document-viewer',
-  component: DocumentViewer,
-});
+```tsx
+<div
+  style={{
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing[2],
+    justifyContent: 'flex-end',
+    marginBottom: theme.spacing[4],
+  }}
+>
+  <Button href={webUrl} target="_blank" rel="noopener noreferrer">
+    {t('Open web page')}
+  </Button>
+  {isNonEmptyString(preview.pdfUrl) && (
+    <Button
+      href={preview.pdfUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t('Download PDF')}
+    </Button>
+  )}
+</div>
 ```
 
-Monta con un [layout pagina](/it/developers/extend/apps/layout/page-layouts). Un layout
-`RECORD_PAGE` aggiunge schede alla vista del record di un oggetto; una scheda con un singolo widget
-`FRONT_COMPONENT` ospita il componente a tutta larghezza:
+Il [record layout](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/page-layouts/document-record.page-layout.ts)
+definisce entrambi i **Fields** e **Anteprima**. Un layout record completo sostituisce il default,
+in modo da mantenere un widget `FIELDS` per preservare l'accesso ai campi del documento. Per estendere
+un layout esistente, [aggiungi una scheda](/it/developers/extend/apps/layout/page-layouts#definepagelayouttab).
 
-```ts filename="src/page-layouts/document-record.page-layout.ts"
-import {
-  definePageLayout,
-  PageLayoutTabLayoutMode,
-} from 'twenty-sdk/define';
+Includi questa voce di anteprima nell'array `tabs` del layout.
 
-export default definePageLayout({
-  universalIdentifier: DOCUMENT_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
-  name: 'Document record page',
-  type: 'RECORD_PAGE',
-  objectUniversalIdentifier: DOCUMENT_OBJECT_UNIVERSAL_IDENTIFIER,
-  tabs: [{
-    universalIdentifier: DOCUMENT_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
-    title: 'Preview',
-    icon: 'IconEye',
-    position: 50,
-    layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-    widgets: [{
+```ts
+import { PageLayoutTabLayoutMode, type PageLayoutTabManifest } from 'twenty-sdk/define';
+
+const previewTab: PageLayoutTabManifest = {
+  universalIdentifier: DOCUMENT_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
+  title: 'Preview',
+  position: 50,
+  icon: 'IconEye',
+  layoutMode: PageLayoutTabLayoutMode.CANVAS,
+  widgets: [
+    {
       universalIdentifier: DOCUMENT_PAGE_LAYOUT_WIDGET_UNIVERSAL_IDENTIFIER,
       title: 'Document preview',
       type: 'FRONT_COMPONENT',
-      heightBehavior: 'TAB_VIEWPORT',
       configuration: {
         configurationType: 'FRONT_COMPONENT',
-        frontComponentUniversalIdentifier: DOCUMENT_VIEWER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+        frontComponentUniversalIdentifier:
+          DOCUMENT_VIEWER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
       },
-    }],
-  }],
-});
+    },
+  ],
+};
 ```
 
-Apri qualsiasi documento — una scheda **Anteprima** lo rende splendido, con link alla pagina web
-condivisibile e il PDF:
+Apre un documento e controlla entrambe le schede. Passa ad un altro documento e conferma
+che **Anteprima** mostra il nuovo contenuto.
 
 <Frame caption="La scheda Anteprima rende il documento con stili in linea, più collegamenti rapidi.">
   <img src="/images/docs/developers/extends/apps/document-generator/09-document-viewer.png" alt="Componente frontale del visualizzatore documenti in una scheda record-page" />
@@ -279,7 +347,9 @@ Aggiungi una scheda con un widget `FIELD` in modalità di visualizzazione `EDITO
 tramite `fieldMetadataId`:
 
 ```ts filename="src/page-layouts/template-record.page-layout.ts"
-{
+import { PageLayoutTabLayoutMode, type PageLayoutTabManifest } from 'twenty-sdk/define';
+
+const templateTab: PageLayoutTabManifest = {
   universalIdentifier: TEMPLATE_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
   title: 'Template',
   position: 1,
@@ -295,7 +365,7 @@ tramite `fieldMetadataId`:
       fieldDisplayMode: 'EDITOR',
     },
   }],
-}
+};
 ```
 
 Un campo `RICH_TEXT` memorizza sia il blocco dell'editor JSON che una proiezione Markdown

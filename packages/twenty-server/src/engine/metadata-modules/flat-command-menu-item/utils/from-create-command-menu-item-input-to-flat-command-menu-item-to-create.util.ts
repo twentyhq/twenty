@@ -1,5 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -26,7 +26,7 @@ export const fromCreateCommandMenuItemInputToFlatCommandMenuItemToCreate = ({
   AllFlatEntityMaps,
   'flatObjectMetadataMaps' | 'flatFrontComponentMaps' | 'flatPageLayoutMaps'
 >): FlatCommandMenuItem => {
-  const id = uuidv4();
+  const id = v7();
   const now = new Date().toISOString();
 
   const isNavigation =

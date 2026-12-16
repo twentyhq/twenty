@@ -28,7 +28,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { IconFilter } from 'twenty-ui/icon';
 import { Badge } from 'twenty-ui/primitives/data-display';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const ViewBarFilterDropdownAdvancedFilterButton = () => {
   const rootRecordFilterGroup = useAtomComponentSelectorValue(
@@ -111,7 +111,7 @@ export const ViewBarFilterDropdownAdvancedFilterButton = () => {
 
       flushSync(() => {
         const newRecordFilterGroup = {
-          id: v4(),
+          id: v7(),
           viewId: currentView.id,
           logicalOperator: RecordFilterGroupLogicalOperator.AND,
         };

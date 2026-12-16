@@ -111,7 +111,7 @@ const resetFakeTwenty = ({
 };
 
 const syncCall = (call: AlloCallCompletedEvent = CALL) =>
-  new AlloCallSyncService().syncCallOrThrow({ call });
+  new AlloCallSyncService().syncCallOrThrow({ call, canCreatePerson: true });
 
 const turnOffContactCreation = () =>
   vi.stubEnv(

@@ -15,8 +15,6 @@ import {
   AlloApiService,
   type AlloWebhook,
 } from 'src/logic-functions/services/allo-api.service';
-import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
-import { AlloUnreachableError } from 'src/logic-functions/types/allo-unreachable-error';
 import { type AlloWebhookRegistration } from 'src/logic-functions/types/allo-webhook-registration.type';
 import { type AlloWebhookState } from 'src/logic-functions/types/allo-webhook-state.type';
 import { AlloWebhookRegistrationError } from 'src/logic-functions/types/allo-webhook-registration-error';
@@ -24,6 +22,7 @@ import { getAlloConnectionClaimKey } from 'src/logic-functions/utils/get-allo-co
 import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { isTransientAlloError } from 'src/logic-functions/utils/is-transient-allo-error.util';
 import { parseAlloWebhookRegistration } from 'src/logic-functions/utils/parse-allo-webhook-registration.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -41,12 +40,7 @@ const toRetryableIfTransient = ({
   operation,
   error,
 }: FailedOperation): unknown => {
-  const isTransient =
-    error instanceof AlloUnreachableError ||
-    (error instanceof AlloApiError &&
-      (error.status === 429 || error.status >= 500));
-
-  if (!isTransient) {
+  if (!isTransientAlloError(error)) {
     return error;
   }
 

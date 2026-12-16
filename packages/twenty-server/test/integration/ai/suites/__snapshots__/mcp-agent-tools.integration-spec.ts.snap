@@ -5,6 +5,7 @@ exports[`MCP agent tools (integration) should describe the agent tools to the mo
   {
     "description": "List the AI agents of the workspace with their prompt, model, role and triggers. System agents, such as those backing workflow AI steps, and archived agents are not included. Agents installed by an application are listed, but only that application can change them.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {},
       "type": "object",
     },
@@ -17,6 +18,7 @@ Before creating it, present the plan to the user (prompt, role, triggers) and ge
 Give the agent a role with the least access it needs (use list_roles to find one); without a role it cannot read or write records.
 Write the prompt as standing instructions for every run, and put what to do for a specific trigger in that trigger's instructions.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "description": {
           "description": "Optional short description",
@@ -178,6 +180,7 @@ Write the prompt as standing instructions for every run, and put what to do for 
 
 To pause an agent without deleting it, set isActive to false on its triggers. Confirm changes to the role or triggers with the user first.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "description": {
           "type": "string",
@@ -343,6 +346,7 @@ To pause an agent without deleting it, set isActive to false on its triggers. Co
   {
     "description": "Delete an AI agent and its triggers, for example once it is no longer useful. Use list_agents first if you don't know the id.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Id of the agent to delete",

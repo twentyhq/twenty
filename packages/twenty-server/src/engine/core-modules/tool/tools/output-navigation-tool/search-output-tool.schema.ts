@@ -5,7 +5,7 @@ import { DEFAULT_SEARCH_OUTPUT_MAX_MATCHES } from 'src/engine/core-modules/tool/
 import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
 import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
 
-export const SearchOutputInputZodSchema = z.object({
+export const SearchOutputInputZodSchema = z.strictObject({
   fileId: z
     .string()
     .describe(

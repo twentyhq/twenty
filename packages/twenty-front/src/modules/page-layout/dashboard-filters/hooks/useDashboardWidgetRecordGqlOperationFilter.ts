@@ -1,7 +1,7 @@
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
-import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
+import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { computeRecordGqlOperationFilter } from 'twenty-shared/utils';
 
@@ -20,7 +20,7 @@ export const useDashboardWidgetRecordGqlOperationFilter = ({
   );
   const { filterValueDependencies } = useFilterValueDependencies();
 
-  const dashboardRecordFilters = useDashboardChartRecordFilters({
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
     widgetId,
     fieldMetadataItems,
   });

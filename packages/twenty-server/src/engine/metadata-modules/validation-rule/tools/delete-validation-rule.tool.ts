@@ -11,7 +11,7 @@ import { VALIDATION_RULE_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules
 import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-rule/dtos/validation-rule.dto';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
 
-const deleteValidationRuleInputSchema = z.object({
+const deleteValidationRuleInputSchema = z.strictObject({
   id: z.uuid().describe('Validation rule ID'),
 });
 
