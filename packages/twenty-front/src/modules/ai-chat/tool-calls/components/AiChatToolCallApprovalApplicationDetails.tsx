@@ -265,7 +265,9 @@ export const AiChatToolCallApprovalApplicationDetails = ({
               <StyledRowIcon>
                 <item.Icon size={theme.icon.size.md} aria-hidden />
               </StyledRowIcon>
-              {item.label}
+              {isDefined(item.details)
+                ? `${item.label} · ${item.details.items.join(', ')}`
+                : item.label}
             </StyledRow>
           ))}
         </StyledSection>

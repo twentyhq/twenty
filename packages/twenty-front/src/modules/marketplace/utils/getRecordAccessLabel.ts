@@ -1,11 +1,11 @@
-import { type PermissionSummaryRecordAccess } from '@/marketplace/types/PermissionSummaryRecordAccess';
+import { type RecordAccess } from '@/marketplace/types/RecordAccess';
 import { t } from '@lingui/core/macro';
 
 export const getRecordAccessLabel = ({
   access: { canRead, canWrite, canDelete },
   target,
 }: {
-  access: PermissionSummaryRecordAccess;
+  access: RecordAccess;
   target: string;
 }): string | undefined => {
   if (canRead && canWrite && canDelete) {
