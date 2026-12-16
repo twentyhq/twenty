@@ -5,7 +5,7 @@ import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
+import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
@@ -112,7 +112,7 @@ const renderChartRecordFilters = ({
 
   return renderHook(
     () =>
-      useDashboardChartRecordFilters({
+      useDashboardWidgetRecordFilters({
         widgetId: CHART_ID,
         fieldMetadataItems: [
           { id: 'close-date', type: FieldMetadataType.DATE, isActive: true },
@@ -122,7 +122,7 @@ const renderChartRecordFilters = ({
   ).result.current;
 };
 
-describe('useDashboardChartRecordFilters', () => {
+describe('useDashboardWidgetRecordFilters', () => {
   it('should filter on the saved value', () => {
     expect(renderChartRecordFilters({ isInEditMode: false })).toEqual([
       {
