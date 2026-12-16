@@ -1,0 +1,118 @@
+---
+title: Logică și performanță
+description: Decide ce poate termina în linie, ce să lovești și când să copiezi lucrarea care poate fi reluată după un eșec.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Alege cum să rulezi munca {#choose-how-to-run-the-work}
+
+Începe cu ceea ce apelantul trebuie să facă în continuare. Un formular care prezintă un preț are nevoie
+de rezultat înainte ca utilizatorul să poată continua. O comandă care importă o căsuță poștală poate
+reveni imediat ce prima pagină este pusă în coadă.
+
+Lucrări multiple înainte de a le împărți în locuri de muncă. Dacă o mutație în bloc poate actualiza 100
+înregistrări, în așteptarea a 100 de scrieri separate adaugă 100 de funcții rulează și încă costă
+100 de cereri API.
+
+| De ce are nevoie aplicația                              | Abordarea recomandată                                                                                                                                                                                                    |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Utilizatorii automați pot inspecta                      | Livrează un [workflow](/ro/developers/extend/apps/logic/workflows#after-install) când pașii săi integrați acoperă sarcina. Utilizatorii o pot duplica pentru a personaliza pașii.                                           |
+| Un rezultat de care apelantul are nevoie acum           | Păstraţi o operaţie limitată în linie într-o [funcţie logică](/ro/developers/extend/apps/logic/logic-functions). Setați timeout-uri pentru apelurile externe, astfel încât gestionarul să poată raporta un eșec.            |
+| Un răspuns la multe schimbări record                    | Uitați-vă doar la câmpurile care contează, activați [modul de lot](/ro/developers/extend/apps/logic/logic-functions#batching-database-events) și faceți o cerere în masă pentru fiecare lot atunci când este posibil.       |
+| Multe modificări care necesită aceeași recalculare      | [Coada unui post întârziat](/ro/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) cu un ID per înregistrare și fereastră de timp afectată. Recomandare din datele curente după închiderea ferestrei.     |
+| Import sau backfill lung                                | Procesează [o pagină pe job](/ro/developers/extend/apps/logic/background-jobs#use-it-page-through-a-long-sync). Salvează cursorul următor după ce scrierile au reușit și listează pagina următoare.                         |
+| Apeluri independente către un furnizor cu tarif limitat | Se preferă criteriul de evaluare a loturii. Dacă necesită doar o singură înregistrare la un moment dat, locuri de muncă în ritm cu un [limiter](/ro/developers/extend/apps/logic/background-jobs#pace-runs-with-a-limiter). |
+| O sincronizare recurentă de-a lungul multor instalări   | Setați `spreadMs` și lăsați următoarea rulare să preia munca ratată. Bifați [Scaling across workspaces](/ro/developers/extend/apps/getting-started/good-practices) pentru limitele partajate.                               |
+
+## Urmărește o acțiune în grup {#track-a-bulk-action}
+
+Atunci când un utilizator [selectează firmele pentru a îmbogăți] (/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+trimite selecția către o rută autentificată. Validează și
+[pagina prin companiile care se potrivesc](/ro/developers/extend/apps/logic/background-jobs#fan-out-per-record)
+cu permisiunea apelantului. Returnează un ID rulant odată ce coada acceptă lucrarea.
+
+Pentru un singur loc de muncă, citiți [status](/ro/developers/extend/apps/logic/background-jobs#poll-jobs).
+Pentru o execuție cu multe locuri de muncă, țineți un rezultat per `(runId, companiyId)` astfel încât o reîncercare
+actualizează aceeași intrare. Dacă utilizatorii trebuie să analizeze eșecurile mai târziu, stochează aceste
+ca [înregistrări asociate](/ro/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives)
+și oferă o vizualizare filtrată la intrări eșuate.
+
+Arată finalizarea doar când paginarea s-a terminat şi fiecare element are un rezultat cunoscut
+. Utilizaţi [`onJobFailure`](/ro/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
+pentru a înregistra erorile terminalului. Livrarea este cel mai bun efort, deci reconcilierea elementelor blocate
+cu starea jobului și rezultatele salvate. O slujbă lipsă poate să fi expirat. Păstrați rezultatul
+necunoscut până când îl puteți verifica.
+
+## Coadă îmbogățire după editare în bloc {#queue-enrichment-after-a-bulk-edit}
+
+Presupunem că aplicația dvs. caută detaliile firmei atunci când se schimbă un domeniu. Furnizorul
+acceptă un domeniu per apel și permite zece apeluri pe minut per spațiu de lucru.
+Folosiți identificatorul universal al funcției de îmbogățire a aplicației pentru
+`ENRICH_COMPANY`. Primește `{ companyId }` și citește domeniul curent.
+
+```ts src/logic-functions/queue-company-enrichment.ts
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import {
+  type DatabaseEventBatchPayload,
+  enqueueJobs,
+} from 'twenty-sdk/logic-function';
+
+const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
+const COMPANY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company;
+
+const handler = async ({ events }: DatabaseEventBatchPayload) => {
+  const eventIdByCompanyId = new Map(
+    events.map(({ recordId, eventId }) => [recordId, eventId]),
+  );
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+    jobs: Array.from(eventIdByCompanyId, ([companyId, eventId]) => ({
+      jobId: `company-enrichment-${eventId}`,
+      payload: { companyId },
+    })),
+    limiter: { max: 10, durationMs: 60_000 },
+    retryLimit: 2,
+  });
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '0e8a797d-200d-453d-9a9a-067e6aaec5db',
+  name: 'queue-company-enrichment',
+  timeoutSeconds: 10,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: COMPANY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      COMPANY.fields.domainName.universalIdentifier,
+    ],
+    batchMode: true,
+  },
+  handler,
+});
+```
+
+Fiecare lot de declanșare conține 1-200 de evenimente. Un job pentru o companie distinctă se potrivește cu un singur apel de tip
+`enqueueJobs`. Scrierea câmpurilor de îmbogățire lasă neatinsă domeniul
+urmărit, astfel încât aplicația să evite declanșarea sa. O schimbare ulterioară de domeniu
+primește un nou ID de eveniment și poate programa o nouă căutare.
+
+## Efectuează reîncercări sigure {#make-retries-safe}
+
+* **Manipulați un furnizor cu accelerație.** Un limiter spații se execută inițial într-un spațiu de lucru. Restituirile pot lovi încă `429`. Aruncă [`RetryableLogicFunctionError`](/ro/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) pentru erori tranzitorii şi setează o finită `retryLimit`. Erorile obișnuite se termină.
+* **Așteptarea unui succes parțial.** A [job ID](/ro/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) previne repetarea cozii doar în timp ce coada de așteptare îl păstrează. Fă lucrătorul sigur să răspundă. Actualizați compania existentă, săriți peste un rezultat vechi dacă domeniul s-a schimbat în timpul căutării și folosiți o cheie de idempotență pentru scrierile externe.
+
+## Verifică rezultatul {#verify-the-result}
+
+Într-un spațiu de testare, schimbați 201 domenii ale companiei și comparați ID-urile
+afectate cu actualizările complete. Modificați un câmp neasociat și verificați dacă nu se execută nicio
+căutare. Simulați un `429` și un eșec după un scris. Verifică dacă reîncearcă
+se oprește la limita configurată și reredarea lucrării lasă un rezultat per
+. Înregistrați dovezile în [lista de verificare a calității aplicației](/ro/developers/extend/apps/guides/checklist#logic-and-performance).
+
+<PageBanner illustration="card-page-logic-functions" />

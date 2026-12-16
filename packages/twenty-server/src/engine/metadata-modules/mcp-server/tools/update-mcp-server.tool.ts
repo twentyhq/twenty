@@ -13,7 +13,7 @@ import { MCP_SERVER_SIGN_IN_SCOPE_DESCRIPTION } from 'src/engine/metadata-module
 import { MCP_SERVER_URL_DESCRIPTION } from 'src/engine/metadata-modules/mcp-server/tools/constants/mcp-server-url-description.constant';
 import { buildMcpServerToolOutput } from 'src/engine/metadata-modules/mcp-server/tools/utils/build-mcp-server-tool-output.util';
 
-const updateMcpServerInputSchema = z.object({
+const updateMcpServerInputSchema = z.strictObject({
   id: z.uuid().describe('MCP server ID, from list_mcp_servers'),
   name: z.string().optional().describe(MCP_SERVER_NAME_DESCRIPTION),
   label: z.string().min(1).optional().describe('Display name'),

@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatFrontComponent } from 'src/engine/metadata-modules/flat-front-component/types/flat-front-component.type';
@@ -21,7 +21,7 @@ export const fromCreateFrontComponentInputToFlatFrontComponentToCreate = ({
     ['name'],
   );
 
-  const id = createFrontComponentInput.id ?? v4();
+  const id = createFrontComponentInput.id ?? v7();
   const universalIdentifier =
     createFrontComponentInput.universalIdentifier ?? v4();
 

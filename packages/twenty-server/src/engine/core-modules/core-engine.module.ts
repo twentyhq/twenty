@@ -37,6 +37,7 @@ import { EmailModule } from 'src/engine/core-modules/email/email.module';
 import { EmailingDomainModule } from 'src/engine/core-modules/emailing-domain/emailing-domain.module';
 import { EnvironmentModule } from 'src/engine/core-modules/environment/environment.module';
 import { ExceptionHandlerModule } from 'src/engine/core-modules/exception-handler/exception-handler.module';
+import { EmailDocumentModule } from 'src/engine/core-modules/email/email-document.module';
 import { exceptionHandlerModuleFactory } from 'src/engine/core-modules/exception-handler/exception-handler.module-factory';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { AccessPolicyModule } from 'src/engine/guards/access-policy/access-policy.module';
@@ -105,6 +106,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     ClientConfigModule,
     FeatureFlagModule,
     AccessPolicyModule,
+    EmailDocumentModule,
     FileApiModule,
     RecordShareModule,
     MetadataShareModule,

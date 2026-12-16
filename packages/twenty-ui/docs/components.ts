@@ -627,7 +627,10 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/select',
     partPropDescriptions: SELECT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: { Trigger: { size: 'md' } },
+    partPropDefaults: {
+      Trigger: { size: 'md' },
+      Icon: { children: '<IconChevronDown />' },
+    },
   },
   {
     name: 'Slider',
@@ -1146,6 +1149,23 @@ export const DOCUMENTED_COMPONENTS = [
       icon: 'decorative help icon',
       status: 'info',
       variant: 'soft',
+    },
+  },
+  {
+    name: 'ErrorState',
+    source: 'components/feedback/ErrorState/ErrorState.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/error-state',
+    partPropDescriptions: {
+      Root: { children: 'Illustration, message, and recovery actions.' },
+      Content: { children: 'Title and optional description.' },
+      Title: {
+        children: 'Short heading that identifies what failed.',
+        level: HEADING_PROP_DESCRIPTIONS.level,
+      },
+      Description: {
+        children: 'Explanation that wraps to fit the available width.',
+      },
     },
   },
   {

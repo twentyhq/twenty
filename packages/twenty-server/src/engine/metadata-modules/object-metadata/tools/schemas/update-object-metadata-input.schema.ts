@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { fieldReferenceSchema } from 'src/engine/core-modules/tool-provider/utils/field-reference-schema.util';
 
-export const updateObjectMetadataInputSchema = z.object({
+export const updateObjectMetadataInputSchema = z.strictObject({
   id: z.uuid().describe('Object ID'),
   labelSingular: z.string().optional().describe('Singular label'),
   labelPlural: z.string().optional().describe('Plural label'),

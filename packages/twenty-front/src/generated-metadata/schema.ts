@@ -1797,6 +1797,11 @@ export enum CommandMenuItemAvailabilityType {
 
 export type CommandMenuItemPayload = ObjectMetadataCommandMenuItemPayload | PathCommandMenuItemPayload;
 
+export type CompiledEmailDocumentHtml = {
+  __typename?: 'CompiledEmailDocumentHtml';
+  html: Scalars['String']['output'];
+};
+
 export type CompleteApplicationFileUploadsResult = {
   __typename?: 'CompleteApplicationFileUploadsResult';
   errors: Array<ApplicationFileCompletionError>;
@@ -2833,7 +2838,6 @@ export enum FeatureFlagKey {
   IS_DASHBOARD_FILTERS_ENABLED = 'IS_DASHBOARD_FILTERS_ENABLED',
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED = 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED',
   IS_INTERNAL_IMPORT_COLUMN_ENABLED = 'IS_INTERNAL_IMPORT_COLUMN_ENABLED',
-  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED = 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED',
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_MCP_SERVERS_ENABLED = 'IS_MCP_SERVERS_ENABLED',
   IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
@@ -6673,6 +6677,7 @@ export type Query = {
   checkWorkspaceSubdomainAvailability: SubdomainAvailabilityDto;
   commandMenuItem?: Maybe<CommandMenuItem>;
   commandMenuItems: Array<CommandMenuItem>;
+  compileEmailDocumentHtml: CompiledEmailDocumentHtml;
   connectionChecks: Array<ConnectionCheckResult>;
   currentUser: User;
   currentUserApplicationAuthorizations: Array<ApplicationAuthorization>;
@@ -6947,6 +6952,12 @@ export type QueryCheckWorkspaceSubdomainAvailabilityArgs = {
 
 export type QueryCommandMenuItemArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type QueryCompileEmailDocumentHtmlArgs = {
+  body: Scalars['String']['input'];
+  shouldPrettify?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 
@@ -7949,6 +7960,7 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  INDEX = 'INDEX',
   OBJECT = 'OBJECT',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }

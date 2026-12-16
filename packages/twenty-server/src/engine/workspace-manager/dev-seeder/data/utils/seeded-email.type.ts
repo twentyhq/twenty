@@ -1,6 +1,8 @@
+import { type EmailBodyInput } from 'twenty-shared/utils';
+
 export type SeededEmail = {
   to: string;
   cc?: string;
   subject: string;
-  html: string;
+  body: EmailBodyInput;
 };

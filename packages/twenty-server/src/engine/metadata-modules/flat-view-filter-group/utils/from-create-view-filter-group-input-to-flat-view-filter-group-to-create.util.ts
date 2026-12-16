@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewFilterGroupLogicalOperator } from 'twenty-shared/types';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -27,7 +27,7 @@ export const fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate = ({
     );
 
   const createdAt = new Date().toISOString();
-  const viewFilterGroupId = createViewFilterGroupInput.id ?? v4();
+  const viewFilterGroupId = createViewFilterGroupInput.id ?? v7();
 
   const { viewUniversalIdentifier, parentViewFilterGroupUniversalIdentifier } =
     resolveEntityRelationUniversalIdentifiers({

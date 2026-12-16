@@ -1,5 +1,6 @@
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import { version as getUuidVersion } from 'uuid';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { buildUniversalFlatPageLayoutTab } from 'src/engine/workspace-manager/workspace-migration/utils/__tests__/build-universal-flat-page-layout-tab.test-util';
@@ -161,22 +162,27 @@ describe('enrichCreateWorkspaceMigrationActionsWithIds', () => {
     ).toBe(enrichedTargetAction.createdEntityIdByUniversalIdentifier?.target);
   });
 
-  it('should use the provided external id over a generated one', () => {
-    const action = buildCreateFieldAction({ fieldUniversalIdentifier: 'a' });
+  it('should preserve the provided field id and generate a UUIDv7 for its missing relation target', () => {
+    const action = buildCreateFieldAction({
+      fieldUniversalIdentifier: 'source',
+      relatedFieldUniversalIdentifier: 'target',
+    });
 
     const workspaceMigration = enrichCreateWorkspaceMigrationActionsWithIds({
       workspaceMigration: buildWorkspaceMigration([action]),
       idByUniversalIdentifierByMetadataName: {
-        fieldMetadata: { a: 'external-id' },
+        fieldMetadata: { source: 'external-id' },
       },
     });
 
     const [enrichedAction] =
       workspaceMigration.actions as UniversalCreateFieldAction[];
 
-    expect(enrichedAction.createdEntityIdByUniversalIdentifier?.a).toBe(
-      'external-id',
-    );
+    const fieldIds = enrichedAction.createdEntityIdByUniversalIdentifier;
+
+    assertIsDefinedOrThrow(fieldIds);
+    expect(fieldIds.source).toBe('external-id');
+    expect(getUuidVersion(fieldIds.target)).toBe(7);
   });
 
   it('should mint an id for any create action so same-migration references can be preallocated', () => {

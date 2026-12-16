@@ -12,7 +12,6 @@ import { HttpRequestInputZodSchema } from 'src/engine/core-modules/tool/tools/ht
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
 import { buildHttpToolOutput } from 'src/engine/core-modules/tool/tools/http-tool/utils/build-http-tool-output.util';
-import { normalizeHttpRequestHeaderValues } from 'src/engine/core-modules/tool/tools/http-tool/utils/normalize-http-request-header-values.util';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
@@ -37,9 +36,7 @@ export class HttpTool implements Tool {
     parameters: ToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
-    const parsedInput = HttpRequestInputZodSchema.safeParse(
-      normalizeHttpRequestHeaderValues(parameters),
-    );
+    const parsedInput = HttpRequestInputZodSchema.safeParse(parameters);
 
     if (!parsedInput.success) {
       return buildInvalidToolArgumentsOutput({

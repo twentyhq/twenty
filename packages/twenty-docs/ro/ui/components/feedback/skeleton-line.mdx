@@ -1,0 +1,39 @@
+---
+title: Linie schelet
+description: Afișați o linie scurtă în timp ce se încarcă o pagină sau o secțiune.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SkeletonLineReference from '/snippets/ui/generated/components/feedback/skeleton-line.mdx';
+
+## Prezentare generală {#overview}
+
+Plasați `SkeletonLine` acolo unde va apărea primul element. Linia are înălțimea de 16 px și ocupă 40% din lățimea disponibilă, până la 160 px.
+
+<StoryEmbed storyId="ui-feedback-skeleton-line--display" title="O singură linie de încărcare limitată la 160 px" height={100} />
+
+## Utilizare {#usage}
+
+```tsx
+import { SkeletonLine } from 'twenty-ui/components/feedback';
+
+export const PagePlaceholder = () => <SkeletonLine />;
+```
+
+Mențineți vizibile antetul paginii și filele. Dacă se încarcă o singură secțiune, plasați linia în acea secțiune. Înlocuiți-o cu conținutul sau cu un mesaj de eroare când solicitarea se finalizează.
+
+Într-un panou de 300 px, linia are lățimea de 120 px. Într-un container de 400 px sau mai lat, aceasta rămâne la 160 px. Pentru un substituent care trebuie să corespundă unei forme specifice, utilizați [Skeleton](/ro/ui/primitives/feedback/skeleton).
+
+## Accesibilitate {#accessibility}
+
+Regiunea de încărcare are `aria-live="polite"` și rămâne ocupată cât timp este montată. Linia în sine este decorativă. Furnizați orice mesaj de încărcare în conținutul înconjurător.
+
+Efectul de strălucire se oprește când utilizatorul preferă mișcare redusă. Setați `isAnimated={false}` pentru a-l dezactiva explicit. Ambele opțiuni păstrează starea de ocupat.
+
+## Proprietăți {#props}
+
+<SkeletonLineReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

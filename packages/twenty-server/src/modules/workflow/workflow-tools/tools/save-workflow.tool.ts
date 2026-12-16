@@ -151,7 +151,7 @@ Common mistakes to avoid:
 - Using "RECORD_CREATED" instead of "DATABASE_EVENT"
 - Missing the "name" and "valid" fields in steps
 - Missing the "objectRecord" field in CREATE_RECORD actions
-- Omitting settings.input.code on new CODE steps: write the TypeScript source there (exporting \`main\` as an async arrow function, \`export const main = async (params: { ... }) => { ... }\`, whose params receive settings.input.logicFunctionInput); do not set settings.input.logicFunctionId.
+- Omitting settings.input.code on new CODE steps: write the TypeScript source there (exporting \`main\` as an async arrow function, \`export const main = async (params: { ... }) => { ... }\`, whose params object is settings.input.logicFunctionInput itself, so a logicFunctionInput key "count" is read as params.count, not params.logicFunctionInput.count); do not set settings.input.logicFunctionId.
 - Setting an AI_AGENT step's agentId without being asked to run that agent: a step without agentId carries its own settings.input.instructions (system prompt), prompt (the message sent on each run), modelId, responseFormat and scope (the objects it may read or change, same shape as a role manifest's permissions, with object universal identifiers; no data access when unset). A step with agentId runs that existing agent: the agent supplies the instructions, model and permissions, and its response format unless the step sets settings.input.responseFormat.
 
 Variable references: {{trigger.properties.after.fieldName}} for a DATABASE_EVENT trigger's record ({{trigger.properties.before.fieldName}} for deleted events), {{trigger.payload.fieldName}} for a MANUAL trigger's selected record, {{trigger.fieldName}} for a WEBHOOK trigger's request body, {{<step-id>.fieldName}} for step outputs (step-id is the step's UUID, not its name). The path mirrors the step's output schema exactly and is addressed directly; Twenty does not add a "result" wrapper. A FIND_RECORDS step exposes {{<find-step-id>.all}} and {{<find-step-id>.first.id}}, not {{<find-step-id>.result.all}}.
@@ -205,7 +205,11 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       });
 
       if (parameters.dryRun) {
-        return await this.checkWithoutSaving({ context, content });
+        return await this.checkWithoutSaving({
+          context,
+          coreWorkflowId,
+          content,
+        });
       }
 
       const savedVersion =
@@ -338,11 +342,21 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
   private async checkWithoutSaving({
     context,
+    coreWorkflowId,
     content,
   }: {
     context: WorkflowToolContext;
+    coreWorkflowId: string | undefined;
     content: WorkflowContent;
   }): Promise<ToolOutput> {
+    const coreWorkflow = isDefined(coreWorkflowId)
+      ? await this.coreWorkflowListService.findOneById({
+          workspaceId: context.workspaceId,
+          callerApplication: undefined,
+          coreWorkflowId,
+        })
+      : null;
+
     const steps =
       (await this.workflowSchemaService.enrichStepsOutputSchema({
         trigger: content.trigger,
@@ -354,6 +368,10 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       this.workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow(
         {
           workspaceId: context.workspaceId,
+          // a saved new workflow lands in the workspace custom application
+          applicationId:
+            coreWorkflow?.applicationId ??
+            context.authContext.workspace.workspaceCustomApplicationId,
           trigger: content.trigger,
           steps,
         },

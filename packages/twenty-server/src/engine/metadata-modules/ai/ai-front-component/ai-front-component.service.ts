@@ -4,7 +4,7 @@ import { FileStorageService } from 'src/engine/core-modules/file-storage/service
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 import { validateFrontComponentSampleRecordsOrThrow } from 'src/engine/metadata-modules/ai/ai-front-component/utils/validate-front-component-sample-records-or-throw.util';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { type FrontComponentDraft } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft.type';
 import { type FrontComponentDraftInput } from 'src/engine/metadata-modules/ai/ai-front-component/types/front-component-draft-input.type';
@@ -226,7 +226,7 @@ export class AiFrontComponentService {
     let previous = isDefined(input.previousDraftId)
       ? await getPreviousDraftOrThrow(input.previousDraftId)
       : undefined;
-    const id = v4();
+    const id = v7();
     const { workspaceCustomFlatApplication: application } =
       await this.applications.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
         { workspaceId: context.workspaceId },

@@ -1,7 +1,7 @@
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
 import { TELEGRAM_LATE_ANSWER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { TELEGRAM_LATE_ANSWER_CHECK_DELAY_MS } from 'src/logic-functions/constants/telegram-late-answer-check-delay-ms';
+import { TELEGRAM_LATE_ANSWER_CHECK_DELAY_MS } from 'src/constants/telegram-bot';
 import { type TelegramLateAnswerPayload } from 'src/logic-functions/types/telegram-late-answer-payload.type';
 
 export const enqueueTelegramLateAnswer = async (

@@ -1,14 +1,12 @@
-import {
-  type PageLayoutFilter,
-  type PageLayoutFilterDefaultValue,
-} from '~/generated-metadata/graphql';
+import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const applyDashboardFilterOverrides = ({
   filters,
   overrides,
 }: {
   filters: PageLayoutFilter[];
-  overrides: Partial<Record<string, PageLayoutFilterDefaultValue>>;
+  overrides: DashboardFilterOverrides;
 }): PageLayoutFilter[] =>
   filters.map((filter) => ({
     ...filter,
