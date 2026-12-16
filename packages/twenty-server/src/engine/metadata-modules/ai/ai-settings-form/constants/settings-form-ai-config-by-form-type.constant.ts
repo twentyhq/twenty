@@ -4,6 +4,7 @@ import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-set
 import { INDEX_SETTINGS_FORM_AI_CONFIG } from 'src/engine/metadata-modules/index-metadata/constants/index-settings-form-ai-config.constant';
 import { OBJECT_SETTINGS_FORM_AI_CONFIG } from 'src/engine/metadata-modules/object-metadata/constants/object-settings-form-ai-config.constant';
 import { ROLE_SETTINGS_FORM_AI_CONFIG } from 'src/engine/metadata-modules/role/constants/role-settings-form-ai-config.constant';
+import { SKILL_SETTINGS_FORM_AI_CONFIG } from 'src/engine/metadata-modules/skill/constants/skill-settings-form-ai-config.constant';
 import { VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG } from 'src/engine/metadata-modules/validation-rule/constants/validation-rule-settings-form-ai-config.constant';
 
 export const SETTINGS_FORM_AI_CONFIG_BY_FORM_TYPE: Record<
@@ -16,4 +17,5 @@ export const SETTINGS_FORM_AI_CONFIG_BY_FORM_TYPE: Record<
   [SettingsFormAiFormType.INDEX]: INDEX_SETTINGS_FORM_AI_CONFIG,
   [SettingsFormAiFormType.OBJECT]: OBJECT_SETTINGS_FORM_AI_CONFIG,
   [SettingsFormAiFormType.ROLE]: ROLE_SETTINGS_FORM_AI_CONFIG,
+  [SettingsFormAiFormType.SKILL]: SKILL_SETTINGS_FORM_AI_CONFIG,
 };

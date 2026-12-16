@@ -6,7 +6,7 @@ import {
   SKILL_NAME_MAX_LENGTH,
 } from 'twenty-shared/ai';
 import { SettingsPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { IconInfoCircle, IconRefresh } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -15,6 +15,7 @@ import { Card, Tooltip } from 'twenty-ui/primitives/surfaces';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
+import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { AI_INSTRUCTIONS_EDITOR_PROFILE } from '@/settings/ai/constants/AiInstructionsEditorProfile';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
 import { SettingsEditableTitle } from '@/settings/components/SettingsEditableTitle';
@@ -31,6 +32,10 @@ import { SettingsSkillDangerZone } from '~/pages/settings/ai/components/Settings
 import { useSettingsSkillSave } from '~/pages/settings/ai/hooks/useSettingsSkillSave';
 import { type SettingsSkillFormValues } from '~/pages/settings/ai/types/SettingsSkillFormValues';
 import { getSettingsAiBreadcrumbLinks } from '@/settings/ai/utils/getSettingsAiBreadcrumbLinks';
+import {
+  buildSkillSettingsFormAiIntegration,
+  type SkillSettingsFormAiValues,
+} from '~/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration';
 import { getSettingsSkillInitialFormValues } from '~/pages/settings/ai/utils/getSettingsSkillInitialFormValues';
 import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMetadataItemCustom';
 import { useLingui } from '@lingui/react/macro';
@@ -121,6 +126,14 @@ export const SettingsSkillFormContent = ({
     }
   };
 
+  const handleAiUpdate = (update: Partial<SkillSettingsFormAiValues>) => {
+    for (const [fieldName, value] of typedObjectEntries(update)) {
+      if (isDefined(value)) {
+        handleFieldChange(fieldName, value);
+      }
+    }
+  };
+
   const canSave = !isReadonlyMode && validateForm() && !isSubmitting;
 
   const handleCancel = () => {
@@ -160,6 +173,16 @@ export const SettingsSkillFormContent = ({
         ) : undefined
       }
       links={getSettingsAiBreadcrumbLinks({ currentPageLabel: breadcrumbText })}
+      floatingContent={
+        isCreateMode ? (
+          <SettingsFormAi
+            integration={buildSkillSettingsFormAiIntegration({
+              values: formValues,
+              onUpdate: handleAiUpdate,
+            })}
+          />
+        ) : undefined
+      }
     >
       <SettingsPageContainer>
         <Section.Root>
@@ -201,7 +224,7 @@ export const SettingsSkillFormContent = ({
             <FormAdvancedTextFieldInput
               label={t`Instructions`}
               readonly={isReadonlyMode}
-              defaultValue={initialFormValues.content}
+              value={formValues.content}
               profile={AI_INSTRUCTIONS_EDITOR_PROFILE}
               onChange={(content: string) =>
                 handleFieldChange('content', content)
