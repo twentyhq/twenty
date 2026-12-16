@@ -16,7 +16,6 @@ export const readGoogleChatKnownSpaces = async (): Promise<
     return [];
   }
 
-  // A space stays reachable only while the organization that brought the app into it is connected to this workspace
   const connectedDomainIds = (await readGoogleChatConnectedDomains()).map(
     ({ domainId }) => domainId,
   );
