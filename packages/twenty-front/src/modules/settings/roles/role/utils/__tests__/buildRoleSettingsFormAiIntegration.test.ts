@@ -7,9 +7,11 @@ const HIDDEN_FLAG = { id: 'hidden-id', flag: 'HIDDEN', roleId: 'role-id' };
 
 const buildIntegration = ({
   role,
+  isAiChatInboxEnabled = false,
   onUpdate = jest.fn(),
 }: {
   role?: Partial<RoleWithPartialMembers>;
+  isAiChatInboxEnabled?: boolean;
   onUpdate?: jest.Mock;
 } = {}) =>
   buildRoleSettingsFormAiIntegration({
@@ -32,6 +34,11 @@ const buildIntegration = ({
     logicPermissionFlags: [
       { key: 'IMPORT_CSV', name: 'Import CSV', description: '' },
     ],
+    objectMetadataItems: [
+      { id: 'company-id', labelPlural: 'Companies' },
+      { id: 'attachment-id', labelPlural: 'Attachments' },
+    ],
+    isAiChatInboxEnabled,
     onUpdate,
   });
 
@@ -98,6 +105,89 @@ describe('buildRoleSettingsFormAiIntegration', () => {
         expect.objectContaining({ flag: 'IMPORT_CSV' }),
       ],
     });
+  });
+
+  it('should list what an agent role can do instead of its all access', () => {
+    const { editableFields, values } = buildIntegration({
+      role: { canBeAssignedToUsers: false, canBeAssignedToAgents: true },
+    });
+
+    expect(editableFields.map(({ name }) => name)).not.toContain(
+      'hasAllLogicPermissions',
+    );
+    expect(values).toMatchObject({
+      layoutPermissions: ['ROLES'],
+      logicPermissions: ['IMPORT_CSV'],
+    });
+  });
+
+  it('should turn all access into its permissions when the role becomes one for agents', () => {
+    const onUpdate = jest.fn();
+
+    buildIntegration({ onUpdate }).onUpdate({
+      assignableTo: ['canBeAssignedToAgents'],
+      hasAllLayoutPermissions: 'true',
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({
+      canBeAssignedToUsers: false,
+      canBeAssignedToAgents: true,
+      canBeAssignedToApiKeys: false,
+      canUpdateAllSettings: false,
+      canAccessAllTools: false,
+      permissionFlags: [
+        ROLES_FLAG,
+        HIDDEN_FLAG,
+        expect.objectContaining({ flag: 'WORKSPACE' }),
+        expect.objectContaining({ flag: 'IMPORT_CSV' }),
+      ],
+    });
+  });
+
+  it('should give the objects that have their own access', () => {
+    const { context } = buildIntegration({
+      role: {
+        objectPermissions: [
+          {
+            objectMetadataId: 'attachment-id',
+            canReadObjectRecords: false,
+            canUpdateObjectRecords: false,
+            canSoftDeleteObjectRecords: false,
+            canDestroyObjectRecords: false,
+          },
+        ],
+        rowLevelPermissionRules: [
+          {
+            id: 'rule-id',
+            objectMetadataId: 'attachment-id',
+            canReadRecords: true,
+            canCreateRecords: false,
+            canUpdateRecords: false,
+            canSoftDeleteRecords: true,
+            canDestroyRecords: false,
+          },
+        ],
+      },
+    });
+
+    expect(context.objectsWithOwnAccess).toEqual([
+      {
+        object: 'Attachments',
+        allRecords: [],
+        someRecords: [['canReadObjectRecords', 'canSoftDeleteObjectRecords']],
+      },
+    ]);
+  });
+
+  it('should say when the role opens every inbox channel', () => {
+    const role = { canAccessAllAgentChatChannels: true };
+
+    expect(
+      buildIntegration({ role, isAiChatInboxEnabled: true }).context,
+    ).toMatchObject({ opensEveryInboxChannel: true });
+    expect(buildIntegration({ role }).context).not.toHaveProperty(
+      'opensEveryInboxChannel',
+    );
   });
 
   it('should report a missing name', () => {

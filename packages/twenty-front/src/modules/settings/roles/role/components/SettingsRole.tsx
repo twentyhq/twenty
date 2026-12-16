@@ -217,7 +217,11 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
       }
       floatingContent={
         isRoleEditable ? (
-          <SettingsRoleFormAi roleId={roleId} isCreateMode={isCreateMode} />
+          <SettingsRoleFormAi
+            key={roleId}
+            roleId={roleId}
+            isCreateMode={isCreateMode}
+          />
         ) : undefined
       }
     >

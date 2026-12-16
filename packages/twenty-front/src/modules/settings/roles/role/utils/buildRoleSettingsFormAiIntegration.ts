@@ -3,19 +3,23 @@ import { t } from '@lingui/core/macro';
 import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
-  type SettingsFormAiForm,
   type SettingsFormAiValue,
 } from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectLevelPermissionToRoleObjectPermissionMapping';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
+import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
+import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
@@ -73,35 +77,45 @@ export const buildRoleSettingsFormAiIntegration = ({
   isNewRole,
   layoutPermissionFlags,
   logicPermissionFlags,
+  objectMetadataItems,
+  isAiChatInboxEnabled,
   onUpdate,
 }: {
   role: RoleWithPartialMembers;
   isNewRole: boolean;
   layoutPermissionFlags: PermissionFlagConfig[];
   logicPermissionFlags: PermissionFlagConfig[];
+  objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>[];
+  isAiChatInboxEnabled: boolean;
   onUpdate: (update: Partial<RoleWithPartialMembers>) => void;
 }): SettingsFormAiIntegration => {
   const currentPermissionFlags = role.permissionFlags ?? [];
+  const canSwitchAllAccess = hasAllAccessSwitches(role);
 
-  const getGrantedPermissionFlagKeys = (
-    permissionFlags: PermissionFlagConfig[],
-  ) =>
+  const getGrantedPermissionFlagKeys = ({
+    permissionFlags,
+    hasAllAccess,
+  }: {
+    permissionFlags: PermissionFlagConfig[];
+    hasAllAccess: boolean;
+  }) =>
     permissionFlags
       .map(({ key }) => key)
-      .filter((key) => currentPermissionFlags.some(({ flag }) => flag === key));
+      .filter(
+        (key) =>
+          (hasAllAccess && !canSwitchAllAccess) ||
+          currentPermissionFlags.some(({ flag }) => flag === key),
+      );
 
-  const getUpdatedPermissionFlags = (update: SettingsFormAiForm['values']) => {
-    const updatedSections = [
-      {
-        permissionFlags: layoutPermissionFlags,
-        selectedKeys: toSelectedValues(update.layoutPermissions),
-      },
-      {
-        permissionFlags: logicPermissionFlags,
-        selectedKeys: toSelectedValues(update.logicPermissions),
-      },
-    ].flatMap(({ permissionFlags, selectedKeys }) =>
-      isDefined(selectedKeys) ? [{ permissionFlags, selectedKeys }] : [],
+  const getUpdatedPermissionFlags = (
+    sections: {
+      permissionFlags: PermissionFlagConfig[];
+      selectedKeys: string[] | undefined;
+    }[],
+  ) => {
+    const updatedSections = sections.flatMap(
+      ({ permissionFlags, selectedKeys }) =>
+        isDefined(selectedKeys) ? [{ permissionFlags, selectedKeys }] : [],
     );
 
     if (updatedSections.length === 0) {
@@ -161,7 +175,7 @@ export const buildRoleSettingsFormAiIntegration = ({
         name: 'recordPermissions',
         label: t`All objects`,
         description: doNotTranslate(
-          'What the role can do with the records of every object.',
+          'What the role can do with the records of every object that has no access of its own.',
         ),
         type: 'MULTI_SELECT',
         isNullable: false,
@@ -172,19 +186,27 @@ export const buildRoleSettingsFormAiIntegration = ({
           ),
         })),
       },
-      getAllAccessEditableField({
-        name: 'hasAllLayoutPermissions',
-        label: t`Layout All Access`,
-      }),
+      ...(canSwitchAllAccess
+        ? [
+            getAllAccessEditableField({
+              name: 'hasAllLayoutPermissions',
+              label: t`Layout All Access`,
+            }),
+          ]
+        : []),
       getPermissionFlagsEditableField({
         name: 'layoutPermissions',
         label: t`Layout permissions`,
         permissionFlags: layoutPermissionFlags,
       }),
-      getAllAccessEditableField({
-        name: 'hasAllLogicPermissions',
-        label: t`Logic All Access`,
-      }),
+      ...(canSwitchAllAccess
+        ? [
+            getAllAccessEditableField({
+              name: 'hasAllLogicPermissions',
+              label: t`Logic All Access`,
+            }),
+          ]
+        : []),
       getPermissionFlagsEditableField({
         name: 'logicPermissions',
         label: t`Logic permissions`,
@@ -204,10 +226,18 @@ export const buildRoleSettingsFormAiIntegration = ({
             ]
           ],
       ),
-      hasAllLayoutPermissions: String(role.canUpdateAllSettings),
-      layoutPermissions: getGrantedPermissionFlagKeys(layoutPermissionFlags),
-      hasAllLogicPermissions: String(role.canAccessAllTools),
-      logicPermissions: getGrantedPermissionFlagKeys(logicPermissionFlags),
+      ...(canSwitchAllAccess && {
+        hasAllLayoutPermissions: String(role.canUpdateAllSettings),
+        hasAllLogicPermissions: String(role.canAccessAllTools),
+      }),
+      layoutPermissions: getGrantedPermissionFlagKeys({
+        permissionFlags: layoutPermissionFlags,
+        hasAllAccess: role.canUpdateAllSettings,
+      }),
+      logicPermissions: getGrantedPermissionFlagKeys({
+        permissionFlags: logicPermissionFlags,
+        hasAllAccess: role.canAccessAllTools,
+      }),
     },
     validationErrors: isNonEmptyString(role.label)
       ? []
@@ -219,13 +249,87 @@ export const buildRoleSettingsFormAiIntegration = ({
         agents: role.agents.length,
         apiKeys: role.apiKeys.length,
       },
+      objectsWithOwnAccess: objectMetadataItems
+        .filter(({ id }) =>
+          hasObjectPermissionOverride({ role, objectMetadataId: id }),
+        )
+        .map(({ id, labelPlural }) => ({
+          object: labelPlural,
+          allRecords: getObjectOperations({ role, objectMetadataId: id }),
+          someRecords: (role.rowLevelPermissionRules ?? [])
+            .filter(({ objectMetadataId }) => objectMetadataId === id)
+            .map((rule) => getRecordsGrantOperations({ recordsGrant: rule })),
+        })),
+      ...(isAiChatInboxEnabled &&
+        role.canBeAssignedToUsers && {
+          opensEveryInboxChannel: role.canAccessAllAgentChatChannels,
+        }),
     },
     onUpdate: (update) => {
       const assignableTo = toSelectedValues(update.assignableTo);
       const selectedOperations = toSelectedValues(update.recordPermissions);
-      const canUpdateAllSettings = toBoolean(update.hasAllLayoutPermissions);
-      const canAccessAllTools = toBoolean(update.hasAllLogicPermissions);
-      const permissionFlags = getUpdatedPermissionFlags(update);
+      const applicability = isDefined(assignableTo)
+        ? {
+            canBeAssignedToUsers: assignableTo.includes('canBeAssignedToUsers'),
+            canBeAssignedToAgents: assignableTo.includes(
+              'canBeAssignedToAgents',
+            ),
+            canBeAssignedToApiKeys: assignableTo.includes(
+              'canBeAssignedToApiKeys',
+            ),
+          }
+        : undefined;
+      const willHaveAllAccessSwitches = hasAllAccessSwitches({
+        ...role,
+        ...applicability,
+      });
+
+      const getSectionUpdate = ({
+        permissionFlags,
+        hasAllAccess,
+        updatedHasAllAccess,
+        selectedKeys,
+      }: {
+        permissionFlags: PermissionFlagConfig[];
+        hasAllAccess: boolean;
+        updatedHasAllAccess: boolean | undefined;
+        selectedKeys: string[] | undefined;
+      }) => {
+        const shouldListAllAccess =
+          !willHaveAllAccessSwitches &&
+          (updatedHasAllAccess ?? hasAllAccess) &&
+          (isDefined(applicability) || isDefined(selectedKeys));
+
+        return shouldListAllAccess
+          ? {
+              permissionFlags,
+              hasAllAccess: false,
+              selectedKeys:
+                selectedKeys ?? permissionFlags.map(({ key }) => key),
+            }
+          : {
+              permissionFlags,
+              hasAllAccess: updatedHasAllAccess,
+              selectedKeys,
+            };
+      };
+
+      const layoutUpdate = getSectionUpdate({
+        permissionFlags: layoutPermissionFlags,
+        hasAllAccess: role.canUpdateAllSettings,
+        updatedHasAllAccess: toBoolean(update.hasAllLayoutPermissions),
+        selectedKeys: toSelectedValues(update.layoutPermissions),
+      });
+      const logicUpdate = getSectionUpdate({
+        permissionFlags: logicPermissionFlags,
+        hasAllAccess: role.canAccessAllTools,
+        updatedHasAllAccess: toBoolean(update.hasAllLogicPermissions),
+        selectedKeys: toSelectedValues(update.logicPermissions),
+      });
+      const permissionFlags = getUpdatedPermissionFlags([
+        layoutUpdate,
+        logicUpdate,
+      ]);
       const operations = isDefined(selectedOperations)
         ? getObjectOperationsWithReadDependency({
             previousOperations: [],
@@ -241,13 +345,7 @@ export const buildRoleSettingsFormAiIntegration = ({
         ...(!isUndefined(update.description) && {
           description: isString(update.description) ? update.description : '',
         }),
-        ...(isDefined(assignableTo) && {
-          canBeAssignedToUsers: assignableTo.includes('canBeAssignedToUsers'),
-          canBeAssignedToAgents: assignableTo.includes('canBeAssignedToAgents'),
-          canBeAssignedToApiKeys: assignableTo.includes(
-            'canBeAssignedToApiKeys',
-          ),
-        }),
+        ...applicability,
         ...(isDefined(operations) && {
           canReadAllObjectRecords: operations.includes('canReadObjectRecords'),
           canUpdateAllObjectRecords: operations.includes(
@@ -260,8 +358,12 @@ export const buildRoleSettingsFormAiIntegration = ({
             'canDestroyObjectRecords',
           ),
         }),
-        ...(isDefined(canUpdateAllSettings) && { canUpdateAllSettings }),
-        ...(isDefined(canAccessAllTools) && { canAccessAllTools }),
+        ...(isDefined(layoutUpdate.hasAllAccess) && {
+          canUpdateAllSettings: layoutUpdate.hasAllAccess,
+        }),
+        ...(isDefined(logicUpdate.hasAllAccess) && {
+          canAccessAllTools: logicUpdate.hasAllAccess,
+        }),
         ...(isDefined(permissionFlags) && { permissionFlags }),
       });
     },
