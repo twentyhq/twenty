@@ -13,6 +13,7 @@ import styled from '@emotion/styled';
 import 'twenty-ui/style.css';
 
 import { ALL_VIEW_FIELDS } from 'src/constants/all-view-fields';
+import { MANUAL_BACKFILL_JOB_ID } from 'src/constants/backfill';
 import {
   BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
@@ -107,7 +108,7 @@ const LastContactSettings = () => {
             input: {
               logicFunctionUniversalIdentifier:
                 BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-              jobs: [{ payload: {}, jobId: 'last-contact-backfill' }],
+              jobs: [{ payload: {}, jobId: MANUAL_BACKFILL_JOB_ID }],
             },
           },
           enqueued: true,

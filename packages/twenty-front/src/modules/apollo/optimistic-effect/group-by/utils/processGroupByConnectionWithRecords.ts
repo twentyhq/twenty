@@ -19,7 +19,7 @@ type ProcessGroupByConnectionWithRecordsArgs = {
     hasPreviousPage?: boolean;
   };
   records: RecordGqlNode[];
-  operation: 'create' | 'update' | 'delete';
+  operation: 'create' | 'update' | 'detach' | 'delete';
   queryFilter: any;
   shouldMatchRootQueryFilter: boolean;
   groupByDimensionValues: readonly string[];
@@ -60,13 +60,6 @@ export const processGroupByConnectionWithRecords = ({
   let totalCountDelta = 0;
 
   for (const record of records) {
-    const recordMatchesFilter = isRecordMatchingFilter({
-      record,
-      filter: queryFilter ?? {},
-      objectMetadataItem,
-      objectMetadataItems,
-    });
-
     const belongsToGroup = doesRecordBelongToGroup(
       record,
       groupByDimensionValues,
@@ -79,10 +72,19 @@ export const processGroupByConnectionWithRecords = ({
       continue;
     }
 
-    const recordIndexInEdges = cachedEdges.findIndex(
+    const recordIndexInEdges = nextEdges.findIndex(
       (cachedEdge) => readField('id', cachedEdge.node) === record.id,
     );
     const recordExistsInEdges = recordIndexInEdges !== -1;
+
+    const recordMatchesFilter = isRecordMatchingFilter({
+      record,
+      filter: queryFilter ?? {},
+      objectMetadataItem,
+      objectMetadataItems,
+      shouldAllowUnloadedRelationsToMatch:
+        operation === 'update' && recordExistsInEdges,
+    });
 
     if (operation === 'create') {
       const shouldAdd =
@@ -105,7 +107,7 @@ export const processGroupByConnectionWithRecords = ({
       }
     }
 
-    if (operation === 'update') {
+    if (operation === 'update' || operation === 'detach') {
       const shouldBeInGroup = recordMatchesFilter && belongsToGroup;
 
       if (shouldBeInGroup && !recordExistsInEdges) {
