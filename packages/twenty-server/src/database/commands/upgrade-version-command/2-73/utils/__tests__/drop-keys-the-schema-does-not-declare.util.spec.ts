@@ -82,9 +82,10 @@ describe('dropKeysTheSchemaDoesNotDeclare', () => {
     expect(result.value).toBe(steps);
   });
 
-  it('keeps user-shaped keys the schema leaves open', () => {
+  it('keeps user-shaped keys and the trigger identity an application sets', () => {
     const triggers = [
       {
+        universalIdentifier: '484efebd-6e9a-42dc-ace1-655e5d0e1396',
         name: 'Webhook',
         type: 'WEBHOOK',
         settings: {
