@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const settingsFormAiListItemSchema = z.object({
   label: z.string(),
+  value: z.string().optional(),
   color: z.string().optional(),
 });
 
