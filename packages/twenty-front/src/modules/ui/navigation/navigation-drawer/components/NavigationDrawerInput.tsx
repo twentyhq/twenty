@@ -1,5 +1,3 @@
-import { styled } from '@linaria/react';
-import { themeCssVariables } from 'twenty-ui/theme';
 import { TextInput } from '@/ui/input/components/TextInput';
 import { usePushFocusItemToFocusStack } from '@/ui/utilities/focus/hooks/usePushFocusItemToFocusStack';
 import { useRemoveFocusItemFromFocusStackById } from '@/ui/utilities/focus/hooks/useRemoveFocusItemFromFocusStackById';
@@ -10,12 +8,6 @@ import { type JSX, type FocusEvent, useRef } from 'react';
 import { Key } from 'ts-key-enum';
 import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent, type TablerIconsProps } from 'twenty-ui/icon';
-
-const StyledInputRow = styled.div`
-  align-items: center;
-  display: flex;
-  height: ${themeCssVariables.component.height.md};
-`;
 
 type NavigationDrawerInputProps = {
   className?: string;
@@ -103,20 +95,18 @@ export const NavigationDrawerInput = ({
   };
 
   return (
-    <StyledInputRow>
-      <TextInput
-        className={className}
-        LeftIcon={Icon}
-        ref={inputRef}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder}
-        onFocus={handleFocus}
-        onBlur={handleBlur}
-        sizeVariant="sm"
-        fullWidth
-        autoFocus
-      />
-    </StyledInputRow>
+    <TextInput
+      className={className}
+      LeftIcon={Icon}
+      ref={inputRef}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      sizeVariant="md"
+      fullWidth
+      autoFocus
+    />
   );
 };

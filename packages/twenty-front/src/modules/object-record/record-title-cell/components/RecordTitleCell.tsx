@@ -1,4 +1,3 @@
-import { type InputSize } from 'twenty-ui/primitives/input';
 import { useCallback, useContext } from 'react';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -27,7 +26,7 @@ import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/
 
 type RecordTitleCellProps = {
   loading?: boolean;
-  sizeVariant?: InputSize;
+  sizeVariant?: 'xs' | 'sm' | 'md';
   containerType: RecordTitleCellContainerType;
 };
 

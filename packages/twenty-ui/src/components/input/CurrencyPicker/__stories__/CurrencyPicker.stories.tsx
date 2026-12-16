@@ -1,7 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 
-import { Input, InputGroup } from '@ui/primitives/input';
 import { DirectionProvider } from '@ui/primitives/layout/DirectionProvider/DirectionProvider';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
 
@@ -38,27 +37,6 @@ export const Display: Story = {
     ],
     searchLabel: 'Search currencies',
     emptyLabel: 'No currencies found',
-  },
-};
-
-export const SmallInputGroup: Story = {
-  render: () => (
-    <InputGroup
-      role="group"
-      aria-label="Amount"
-      size="sm"
-      startElement={<CurrencyPickerExample />}
-    >
-      <Input aria-label="Amount" />
-    </InputGroup>
-  ),
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const group = canvas.getByRole('group', { name: 'Amount' });
-    const trigger = canvas.getByRole('button', { name: 'Currency' });
-    await expect(trigger.getBoundingClientRect().height).toBe(
-      group.getBoundingClientRect().height,
-    );
   },
 };
 

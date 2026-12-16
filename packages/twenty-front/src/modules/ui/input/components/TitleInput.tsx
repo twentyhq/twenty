@@ -1,6 +1,5 @@
-import { type InputSize } from 'twenty-ui/primitives/input';
 import { TextInput } from '@/ui/input/components/TextInput';
-import { TEXT_INPUT_HEIGHT } from '@/ui/input/constants/TextInputHeight';
+import { type TextInputSize } from '@/ui/input/types/TextInputSize';
 import { useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -22,7 +21,7 @@ type CommonInputProps = {
   onClickOutside?: () => void;
   onTab?: () => void;
   onShiftTab?: () => void;
-  sizeVariant?: InputSize;
+  sizeVariant?: TextInputSize;
 };
 
 type InputProps = CommonInputProps & {
@@ -57,7 +56,7 @@ export type TitleInputProps = CommonInputProps &
   };
 
 const StyledDiv = styled.div<{
-  sizeVariant: InputSize;
+  sizeVariant: TextInputSize;
   disabled?: boolean;
   textColor?: string;
 }>`
@@ -70,7 +69,7 @@ const StyledDiv = styled.div<{
     textColor ?? themeCssVariables.font.color.primary};
   cursor: ${({ disabled }) => (disabled ? 'default' : 'pointer')};
   display: flex;
-  height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
+  height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   overflow: hidden;
   padding: ${themeCssVariables.spacing[0]} 5px;
   &:hover {

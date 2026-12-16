@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props';
 import { type TextInputComponentProps } from '@/ui/input/types/TextInputComponentProps';
-import { TEXT_INPUT_HEIGHT } from '@/ui/input/constants/TextInputHeight';
+import { type TextInputSize } from '@/ui/input/types/TextInputSize';
 import { AutogrowWrapper } from '@/ui/input/components/internal/AutogrowWrapper/AutogrowWrapper';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
@@ -15,7 +15,7 @@ import React, {
 } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { IconEye, IconEyeOff } from 'twenty-ui/icon';
-import { Field, type InputSize } from 'twenty-ui/primitives/input';
+import { Field } from 'twenty-ui/primitives/input';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { combineRefs } from '~/utils/combineRefs';
 import { turnIntoEmptyStringIfWhitespacesOnly } from '~/utils/string/turnIntoEmptyStringIfWhitespacesOnly';
@@ -42,7 +42,7 @@ const StyledInputContainer = styled.div`
 `;
 
 type StyledAdornmentContainerProps = {
-  sizeVariant: InputSize;
+  sizeVariant: TextInputSize;
   position: 'left' | 'right';
 };
 
@@ -63,9 +63,9 @@ const StyledAdornmentContainer = styled.div<StyledAdornmentContainerProps>`
   display: flex;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
+  height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   justify-content: center;
-  line-height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
+  line-height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   min-width: fit-content;
 
   padding: ${themeCssVariables.spacing[2]};
@@ -83,7 +83,7 @@ const StyledInput = styled.input<
     | 'autoGrow'
     | 'rightAdornment'
     | 'leftAdornment'
-  > & { sizeVariant: InputSize }
+  > & { sizeVariant: TextInputSize }
 >`
   background-color: ${themeCssVariables.background.transparent.lighter};
   border: 1px solid
@@ -108,10 +108,15 @@ const StyledInput = styled.input<
     inheritFontStyles ? 'inherit' : themeCssVariables.font.size.md};
   font-weight: ${({ inheritFontStyles }) =>
     inheritFontStyles ? 'inherit' : themeCssVariables.font.weight.regular};
-  height: ${({ sizeVariant }) => TEXT_INPUT_HEIGHT[sizeVariant]};
+  height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   max-width: ${({ autoGrow }) => (autoGrow ? '100%' : 'none')};
   outline: none;
-  padding: ${({ autoGrow }) => (autoGrow ? 0 : themeCssVariables.spacing[2])};
+  padding: ${({ sizeVariant, autoGrow }) =>
+    autoGrow
+      ? 0
+      : sizeVariant === 'xs'
+        ? `${themeCssVariables.spacing[2]} 0`
+        : themeCssVariables.spacing[2]};
   padding-left: ${({ LeftIcon, autoGrow }) =>
     autoGrow
       ? themeCssVariables.spacing[1]
@@ -162,16 +167,18 @@ const StyledInput = styled.input<
   }
 `;
 
-const StyledLeftIconContainer = styled.div<{ sizeVariant: InputSize }>`
+const StyledLeftIconContainer = styled.div<{ sizeVariant: TextInputSize }>`
   align-items: center;
   bottom: 0;
   display: flex;
   justify-content: center;
   margin: auto 0;
   padding-left: ${({ sizeVariant }) =>
-    sizeVariant === 'sm'
-      ? themeCssVariables.spacing[1]
-      : themeCssVariables.spacing[2]};
+    sizeVariant === 'xs'
+      ? themeCssVariables.spacing[0.5]
+      : sizeVariant === 'md' || sizeVariant === 'sm'
+        ? themeCssVariables.spacing[1]
+        : themeCssVariables.spacing[2]};
   position: absolute;
   top: 0;
 `;
@@ -239,7 +246,7 @@ const TextInputComponent = forwardRef<
       LeftIcon,
       autoComplete,
       maxLength,
-      sizeVariant = 'md',
+      sizeVariant = 'lg',
       inheritFontStyles = false,
       dataTestId,
       autoGrow = false,
@@ -398,26 +405,34 @@ const autogrowBaseStyle = css`
   padding: 0 5px;
 `;
 
+const autogrowHeightXs = css`
+  height: ${themeCssVariables.input.height.xs};
+`;
 const autogrowHeightSm = css`
-  height: ${TEXT_INPUT_HEIGHT.sm};
+  height: ${themeCssVariables.input.height.sm};
 `;
 const autogrowHeightMd = css`
-  height: ${TEXT_INPUT_HEIGHT.md};
+  height: ${themeCssVariables.input.height.md};
+`;
+const autogrowHeightLg = css`
+  height: ${themeCssVariables.input.height.lg};
 `;
 
-const AUTOGROW_HEIGHT_MAP: Record<InputSize, string> = {
+const AUTOGROW_HEIGHT_MAP: Record<TextInputSize, string> = {
+  xs: autogrowHeightXs,
   sm: autogrowHeightSm,
   md: autogrowHeightMd,
+  lg: autogrowHeightLg,
 };
 
 type StyledAutogrowWrapperProps = React.ComponentProps<
   typeof AutogrowWrapper
 > & {
-  sizeVariant?: InputSize;
+  sizeVariant?: TextInputSize;
 };
 
 const StyledAutogrowWrapper = ({
-  sizeVariant = 'md',
+  sizeVariant = 'lg',
   className,
   children,
   node,
