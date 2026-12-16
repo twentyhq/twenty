@@ -9,6 +9,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Le funzioni logiche sono funzioni TypeScript lato server che vengono eseguite sulla piattaforma Twenty. Possono essere attivate da richieste HTTP, pianificazioni cron o eventi del database — e possono anche essere esposte come strumenti per agenti di IA.
 
+Mantieni il lavoro in linea breve e prevedibile. Per modifiche in blocco, importazioni lunghe e
+servizi con limitazione della frequenza, consulta [quando raggruppare o accodare il lavoro](/it/developers/extend/apps/guides/logic-and-performance).
+
 <AccordionGroup>
 <Accordion title="defineLogicFunction" description="Definisci funzioni logiche e i relativi trigger">
 
@@ -44,15 +47,6 @@ export default defineLogicFunction({
     httpMethod: 'POST',
     isAuthRequired: true,
   },
-  /*eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'created',
-  },*/
-  /*cronTriggerSettings: {
-    pattern: '0 0 1 1 *',
-  },*/
 });
 ```
 
@@ -380,13 +374,16 @@ const handler = async (event: RoutePayload) => {
   per i dettagli di fatturazione e operativi.
 </Note>
 
-**Contratto del resolver.** Il tipo `LogicFunctionConfig` dell'SDK impone questo a tempo di compilazione: non appena imposti `serverRouteTriggerSettings`, il tuo handler è vincolato a restituire una `Response`, oppure `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }` (o una `Promise` di uno dei due). Nel percorso di dispatch, se l'app non è installata nel `workspaceId`, non viene eseguito nulla e la richiesta viene confermata con `200` e `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, quindi il provider smette di riconsegnare un evento che nessun workspace può elaborare. Se l'app è installata lì ma non dispone di alcuna funzione con quell'`targetLogicFunctionUniversalIdentifier`, la richiesta viene rifiutata con `404`. Un risultato che non corrisponde a nessuna delle due forme — incluso uno i cui identificatori non sono UUID — viene rifiutato con `502`.
+\*\*Resolver contratto. \* Il tipo `LogicFunctionConfig` dell'SDK lo forza al momento della compilazione: non appena si imposta `serverRouteTriggerSettings`, il tuo gestore è vincolato a restituire una `Response`, o `{ workspaceId: stringa; targetLogicFunctionUniversalIdentifier: string; payload? object; response?: Response }` (o `Promise` di sia). Nel percorso di dispatch, se l'app non è installata nel `workspaceId`, non viene eseguito nulla e la richiesta viene confermata con `200` e `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, quindi il provider smette di riconsegnare un evento che nessun workspace può elaborare. Se l'app è installata lì ma non dispone di alcuna funzione con quell'`targetLogicFunctionUniversalIdentifier`, la richiesta viene rifiutata con `404`. Un risultato che non corrisponde a nessuna delle due forme — incluso uno i cui identificatori non sono UUID — viene rifiutato con `502`.
 
-| Campo                                    | Tipo                 | Note                                                                         |
-| ---------------------------------------- | -------------------- | ---------------------------------------------------------------------------- |
-| `workspaceId`                            | `string`             | UUID del workspace in cui verrà eseguita la destinazione.                    |
-| `targetLogicFunctionUniversalIdentifier` | `string`             | `universalIdentifier` della funzione logica da invocare in quel workspace.   |
-| `payload`                                | `object` (opzionale) | Se impostato, sostituisce il body della richiesta inviato alla destinazione. |
+| Campo                                    | Tipo                     | Note                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspaceId`                            | `string`                 | UUID del workspace in cui verrà eseguita la destinazione.                                                                                                                                                                                                                                                                                                                                                                                               |
+| `targetLogicFunctionUniversalIdentifier` | `string`                 | `universalIdentifier` della funzione logica da invocare in quel workspace.                                                                                                                                                                                                                                                                                                                                                                              |
+| `payload`                                | `object` (opzionale)     | Se impostato, sostituisce il body della richiesta inviato alla destinazione.                                                                                                                                                                                                                                                                                                                                                                            |
+| `response`                               | `Response` (facoltativa) | Se impostato, viene inviato al chiamante al posto di `{ queued: true }` una volta che la destinazione è stata messa in coda, oppure al posto di `{ queued: false }` quando l'app non è installata. Usalo per i provider che rifiutano un corpo di conferma che non riconoscono. Assegnagli uno stato `2xx`: un provider che interpreta qualsiasi altra cosa come un errore riconsegna l'evento e la destinazione viene eseguita una volta per consegna. |
+
+`response` ha bisogno di Twenty 2.73 o successivamente: un server precedente lo ignora e risponde ancora `{ queued: true }`, quindi dichiara `"Twenty": ">=2. 3.0"` nel `engines` di un'app che la restituisce.
 
 <Warning>
   **La verifica della firma è una tua responsabilità — eseguila nel resolver.**
@@ -450,6 +447,7 @@ Il payload include:
 | `workspaceId`                                    | Area di lavoro in cui si è verificato l'evento.                                                          |
 | `objectMetadata`                                 | Metadati per l'oggetto che è cambiato.                                                                   |
 | `recordId`                                       | ID del record modificato.                                                                                |
+| `eventId`                                        | ID stabile di questa modifica, condiviso tra consegne e riprove.                                         |
 | `userId`, `userWorkspaceId`, `workspaceMemberId` | Campi dell'attore quando l'evento è stato causato da un utente dell'area di lavoro.                      |
 | `properties`                                     | Dati del record per l'evento, con `before`, `after`, `diff` e `updatedFields` a seconda dell'operazione. |
 
@@ -572,24 +570,27 @@ const handler = async (event: PersonDestroyedEvent) => {
 
 #### Raggruppamento degli eventi del database
 
-Una scrittura in blocco genera molti eventi contemporaneamente: l'importazione di una casella di posta, ad esempio, può aggiornare migliaia di record in una singola operazione e una chiamata per record sovraccarica la coda. Imposta `batchMode` per riceverli insieme:
+Una scrittura in massa può aggiornare migliaia di record contemporaneamente. Imposta `batchMode` per ricevere insieme eventi
+e guardare i campi che il gestore utilizza. Vedi Accoda arricchimento
+dopo una modifica in massa
+per un trigger completo che ritocca le chiamate di un provider esterno.
+
+Il gestore riceve un `DatabaseEventBatchPayload` con gli stessi metadati
+di `DatabaseEventPayload` e un array `events` per le singole modifiche.
 
 ```ts
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'updated',
-    batchMode: true,
-  },
-});
-```
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import type {
+  DatabaseEventBatchPayload,
+  ObjectRecordUpdateEvent,
+} from 'twenty-sdk/logic-function';
 
-L'handler riceve quindi un `DatabaseEventBatchPayload`, che contiene gli stessi metadati di `DatabaseEventPayload` ma sostituisce i campi a livello di record con un array `events`:
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
-```ts
+type Person = { emails?: { primaryEmail?: string } };
 type PeopleUpdatedBatch = DatabaseEventBatchPayload<
   ObjectRecordUpdateEvent<Person>
 >;
@@ -601,6 +602,20 @@ const handler = async (batch: PeopleUpdatedBatch) => {
 
   return { workspaceId: batch.workspaceId, updatedEmails };
 };
+
+export default defineLogicFunction({
+  universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
+  name: 'on-person-email-updated',
+  timeoutSeconds: 5,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+    batchMode: true,
+  },
+  handler,
+});
 ```
 
 <Note>
@@ -806,17 +821,54 @@ export default defineLogicFunction({
 });
 ```
 
-Il componente legge la chiamata di cui esegue il rendering con `useToolCall()`:
+Il componente legge la chiamata di cui esegue il rendering con `useToolCall()` e risponde a una richiesta di approvazione con `useToolCallApproval()`:
 
 ```tsx src/front-components/invoice-preview.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const InvoicePreview = () => {
   const toolCall = useToolCall();
+  const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
   if (toolCall === null) {
     return null;
+  }
+
+  if (
+    toolCall.status === 'approval-requested' ||
+    toolCall.status === 'approval-responded'
+  ) {
+    return (
+      <ApprovalCard
+        title="Generate invoice"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => reject()}
+            >
+              Skip
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => approve()}
+            >
+              Generate
+            </Button>
+          </>
+        }
+      >
+        Generate an invoice for this deal
+      </ApprovalCard>
+    );
   }
 
   if (toolCall.status !== 'output-available') {
@@ -841,7 +893,7 @@ export default defineFrontComponent({
 
 Il componente viene montato non appena l'agente ha terminato lo streaming dei suoi argomenti, quindi gestisce l'intera chiamata, non solo il risultato. Quando la chiamata non richiede approvazione, `toolCall.status` passa da `input-available` a `output-available`, `output-denied` o `output-error`; `input` è ciò che l'agente ha proposto, `output` ciò che il gestore ha restituito. Esegui il rendering di ogni stato che ti interessa, poiché la riga del passaggio non è più presente per gestirli.
 
-Quando l'agente propone una chiamata in attesa dell'approvazione di una persona, il componente disegna l'intera scheda di approvazione, pulsanti inclusi, mentre `toolCall.status` è `approval-requested`, quindi `approval-responded` durante l'invio della risposta. Una volta che la persona decide, la chat mostra la decisione, gli argomenti e qualsiasi feedback nella propria scheda e non esegue più il rendering del componente per quella chiamata. Usa [`ApprovalCard`](/it/ui/components/feedback/approval-card) per corrispondere alle schede integrate e rispondi con `useToolCallApproval()`:
+Quando l'agente propone una chiamata in attesa dell'approvazione di una persona, il componente disegna l'intera scheda di approvazione, pulsanti inclusi, mentre `toolCall.status` è `approval-requested`, quindi `approval-responded` durante l'invio della risposta. Una volta che la persona decide, la chat mostra la decisione, gli argomenti e qualsiasi feedback nella propria scheda e non esegue più il rendering del componente per quella chiamata. Poiché l'agente può chiedere l'approvazione di qualsiasi strumento, il componente frontale di uno strumento deve eseguire il rendering di una [`ApprovalCard`](/it/ui/components/feedback/approval-card) e chiamare `useToolCallApproval()` per rispondere, come fa `InvoicePreview` sopra. La build verifica che i file del componente utilizzino entrambi. Un componente a cui ne manca uno riceve un avviso di build e l'app non può quindi essere né pubblicata né installata dal relativo pacchetto. Per eseguire lo strumento con argomenti diversi da quelli proposti dall'agente, passali a `approve`:
 
 ```tsx
 import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
@@ -1414,6 +1466,54 @@ Punti chiave:
 * Usa l'`universalIdentifier` del campo (non il suo ID specifico dello spazio di lavoro), quindi il tuo codice di upload funziona in qualsiasi spazio di lavoro in cui la tua app è installata.
 * Il tipo MIME viene rilevato dal contenuto del file una volta caricato, quindi non c'è nulla da dichiarare.
 * L'`url` restituito è un URL firmato che puoi usare per accedere al file caricato.
+
+Per un file troppo grande da contenere in memoria, come la registrazione di una chiamata, esegui invece lo streaming. Richiedi all'API dei metadati una destinazione di caricamento con la mutazione `createFileUpload`, invia il corpo con `uploadOrThrow` da `twenty-sdk/logic-function`, quindi confermalo con la mutazione `completeFileUpload`:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+Invia il corpo tramite `node:http` senza memorizzarlo nel buffer e genera `UploadFailedError` (con `statusCode`) quando il caricamento restituisce uno stato non 2xx. Passa `onProgress: (uploadedBytes) => ...` per monitorare il caricamento; viene chiamato dopo ogni blocco con i byte inviati finora.
 
 </Accordion>
 </AccordionGroup>

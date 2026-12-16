@@ -3828,6 +3828,15 @@
                     ]
                   },
                   {
+                    "group": "Costruire grandi app",
+                    "pages": [
+                      "it/developers/extend/apps/guides/designing-your-app",
+                      "it/developers/extend/apps/guides/user-interface",
+                      "it/developers/extend/apps/guides/logic-and-performance",
+                      "it/developers/extend/apps/guides/checklist"
+                    ]
+                  },
+                  {
                     "group": "Tutorial",
                     "root": "it/developers/extend/apps/tutorials/document-generator/overview",
                     "pages": [
@@ -4061,6 +4070,7 @@
                           "it/ui/components/feedback/approval-card",
                           "it/ui/components/feedback/callout",
                           "it/ui/components/feedback/inline-banner",
+                          "it/ui/components/feedback/skeleton-line",
                           "it/ui/components/feedback/toast"
                         ]
                       },
@@ -4078,6 +4088,9 @@
                           "it/ui/components/input/form-field-row",
                           "it/ui/components/input/image-input",
                           "it/ui/components/input/search-input",
+                          "it/ui/components/input/select-input",
+                          "it/ui/components/input/text-area",
+                          "it/ui/components/input/text-input",
                           "it/ui/components/input/number-stepper",
                           "it/ui/components/input/segmented-control"
                         ]
@@ -5885,6 +5898,15 @@
                     ]
                   },
                   {
+                    "group": "Construirea de aplicații extraordinare",
+                    "pages": [
+                      "ro/developers/extend/apps/guides/designing-your-app",
+                      "ro/developers/extend/apps/guides/user-interface",
+                      "ro/developers/extend/apps/guides/logic-and-performance",
+                      "ro/developers/extend/apps/guides/checklist"
+                    ]
+                  },
+                  {
                     "group": "Tutorial",
                     "root": "ro/developers/extend/apps/tutorials/document-generator/overview",
                     "pages": [
@@ -6118,6 +6140,7 @@
                           "ro/ui/components/feedback/approval-card",
                           "ro/ui/components/feedback/callout",
                           "ro/ui/components/feedback/inline-banner",
+                          "ro/ui/components/feedback/skeleton-line",
                           "ro/ui/components/feedback/toast"
                         ]
                       },
@@ -6135,6 +6158,9 @@
                           "ro/ui/components/input/form-field-row",
                           "ro/ui/components/input/image-input",
                           "ro/ui/components/input/search-input",
+                          "ro/ui/components/input/select-input",
+                          "ro/ui/components/input/text-area",
+                          "ro/ui/components/input/text-input",
                           "ro/ui/components/input/number-stepper",
                           "ro/ui/components/input/segmented-control"
                         ]

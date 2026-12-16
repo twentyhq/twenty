@@ -1,0 +1,87 @@
+---
+title: Proiectarea aplicației
+description: Alegeți ce trebuie să conțină înregistrările Twenty, ce necesită cod și unde ar trebui utilizatorii să vadă rezultatul.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Începeți cu o sarcină pe care un membru al spațiului de lucru o poate finaliza. De exemplu, un reprezentant de vânzări
+vrea să **găsească firme care au nevoie de îmbogățire, să completeze detaliile lipsă și
+să revizuiască eșecurile**. Aceștia lucrează deja în lista Companii. Păstrați sarcina acolo.
+
+## Alegeți unde se află datele {#choose-where-the-data-lives}
+
+| De ce aveți nevoie                                                                                                    | Începeți cu                                                                                                                   | Exemplu                                                                                                                  |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| O valoare pe care Twenty o urmărește deja                                                                             | Utilizați câmpul standard                                                                                                     | Citiți domeniul firmei din Company.                                                                                      |
+| Încă o proprietate a unei înregistrări                                                                                | [Extindeți obiectul](/ro/developers/extend/apps/data/extending-objects)                                                          | Stocați data ultimei îmbogățiri reușite în Company.                                                                      |
+| Mai multe intrări per înregistrare pe care utilizatorii trebuie să le inspecteze sau despre care trebuie să raporteze | Un [obiect nou](/ro/developers/extend/apps/data/objects) cu o [relație](/ro/developers/extend/apps/data/relations)                  | Asociați fiecare încercare de îmbogățire cu firma sa dacă utilizatorii au nevoie de un istoric.                          |
+| Progres de care are nevoie doar aplicația                                                                             | [magazinul cheie-valoare](/ro/developers/extend/apps/logic/key-value-store) al spațiului de lucru                                | Salvați un cursor de sincronizare pentru fiecare cont conectat.                                                          |
+| O valoare implicită pe care un administrator o poate modifica                                                         | O [variabilă de aplicație](/ro/developers/extend/apps/config/application#variable-types)                                         | Permiteți administratorului să aleagă cât timp rămâne actual un rezultat.                                                |
+| Acreditări                                                                                                            | O [conexiune](/ro/developers/extend/apps/logic/connections) pentru conectarea la cont sau o variabilă secretă pentru o cheie API | Apelați furnizorul dintr-o funcție logică. Nu păstrați acreditările în înregistrări, jurnale și magazinul cheie-valoare. |
+
+Pentru reprezentantul de vânzări, un câmp de dată permite filtrarea și sortarea în vizualizările existente.
+O a doua copie a Company ar obliga utilizatorii să mențină două înregistrări pentru aceeași firmă.
+
+```ts src/fields/last-enriched-at.ts
+import {
+  defineField,
+  FieldType,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+export default defineField({
+  universalIdentifier: 'd78a9c24-b056-4069-8be3-edb829b92b88',
+  objectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
+  name: 'lastEnrichedAt',
+  label: 'Last enriched at',
+  type: FieldType.DATE_TIME,
+  icon: 'IconClock',
+  isNullable: true,
+  isUIEditable: false,
+});
+```
+
+Generați propriile identificatoare cu [`twenty app add`](/ro/developers/extend/apps/getting-started/scaffolding).
+Păstrați-le stabile între versiuni, chiar și atunci când modificați o etichetă. Setați data
+numai după salvarea rezultatului. O solicitare pusă în coadă poate totuși să eșueze.
+
+## Alegeți ce se execută {#choose-what-runs}
+
+* **Un utilizator alege firme.** Livrați o [vizualizare](/ro/developers/extend/apps/layout/views) filtrată
+  și o [comandă](/ro/developers/extend/apps/layout/command-menu-items) **Îmbogățește firmele**.
+  Adăugați un formular numai dacă utilizatorul are o decizie de luat.
+* **O echipă dorește o succesiune vizibilă de pași.** Utilizați un [flux de lucru](/ro/developers/extend/apps/logic/workflows)
+  pentru declanșator, ramuri și actualizări ale înregistrărilor. Expuneți o funcție logică drept acțiune a fluxului de lucru
+  pentru pasul care apelează furnizorul.
+* **Aplicația ar trebui să reacționeze automat la modificările domeniului.** Utilizați un
+  [eveniment al înregistrării](/ro/developers/extend/apps/logic/logic-functions#batching-database-events)
+  limitat la câmpul relevant. Monitorizarea fiecărei actualizări poate face ca aplicația să se declanșeze
+  singură atunci când scrie rezultatul. Evitați să înregistrați atât un flux de lucru, cât și un
+  gestionar de evenimente pentru aceeași activitate.
+
+Pentru un import în masă, citiți [Logică și performanță](/ro/developers/extend/apps/guides/logic-and-performance)
+înainte de a alege dimensiunea lotului sau politica de reîncercare. Pentru comenzi și formulare, consultați
+[Interfața utilizatorului](/ro/developers/extend/apps/guides/user-interface).
+
+## Decideți al cui acces să îl utilizați {#decide-whose-access-to-use}
+
+Acordați [rolului aplicației](/ro/developers/extend/apps/config/roles) numai operațiunile de care
+funcționalitatea are nevoie. Îmbogățirea firmelor existente necesită acces de citire și actualizare la
+Company. Nu are nevoie de permisiunea de a șterge înregistrări.
+
+Utilizați [clientul implicit](/ro/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
+pentru acțiunile utilizatorilor. Acesta respectă atât permisiunile membrului, cât și pe cele ale aplicației.
+Activitatea programată se execută cu accesul aplicației. Rezervați `runAs: 'application'` pentru
+o operațiune specifică deținută de aplicație, cum ar fi citirea configurației private. Schimbarea
+identității după o eroare de permisiune poate expune înregistrări la care un membru nu poate accesa.
+
+## Verificați proiectarea {#check-the-design}
+
+Încercați sarcina ca un membru cu acces limitat. Confirmați că se modifică numai înregistrările selectate,
+permise, că valorile existente supraviețuiesc unei căutări eșuate și că utilizatorul
+poate găsi rezultatul înapoi în Companii. Apoi parcurgeți
+[lista de verificare a calității aplicației](/ro/developers/extend/apps/guides/checklist).
+
+<PageBanner illustration="card-page-objects" />
