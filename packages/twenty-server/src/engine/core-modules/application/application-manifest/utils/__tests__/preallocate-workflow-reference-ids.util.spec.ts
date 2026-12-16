@@ -1,3 +1,6 @@
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { version as getUuidVersion } from 'uuid';
+
 import { preallocateWorkflowReferenceIds } from 'src/engine/core-modules/application/application-manifest/utils/preallocate-workflow-reference-ids.util';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type FlatAgent } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
@@ -44,7 +47,8 @@ describe('preallocateWorkflowReferenceIds', () => {
       agent: { summarize: 'installed-summarize' },
       fieldMetadata: { name: 'installed-name', score: expect.any(String) },
     });
-    expect(ids.fieldMetadata?.score).not.toBe(ids.fieldMetadata?.name);
+    assertIsDefinedOrThrow(ids.fieldMetadata);
+    expect(getUuidVersion(ids.fieldMetadata.score)).toBe(7);
     expect(proposed.flatFieldMetadataMaps.byUniversalIdentifier.score?.id).toBe(
       undefined,
     );

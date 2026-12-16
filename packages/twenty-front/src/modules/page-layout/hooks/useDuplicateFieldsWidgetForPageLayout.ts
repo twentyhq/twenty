@@ -16,7 +16,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import { WidgetType } from '~/generated-metadata/graphql';
 
 type DuplicateFieldsWidgetParams = {
@@ -109,7 +109,7 @@ export const useDuplicateFieldsWidgetForPageLayout = ({
         if (newEditorMode === 'grouped') {
           newGroups = (sourceGroups ?? []).map((group) => ({
             ...group,
-            id: uuidv4(),
+            id: v7(),
             fields: group.fields.map(stripViewFieldId),
           }));
         } else {

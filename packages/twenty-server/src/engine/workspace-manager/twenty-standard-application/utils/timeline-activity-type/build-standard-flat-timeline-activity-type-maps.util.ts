@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -28,7 +28,7 @@ export const buildStandardFlatTimelineActivityTypeMaps = ({
   for (const definition of STANDARD_TIMELINE_ACTIVITY_TYPE_DEFINITIONS) {
     flatTimelineActivityTypeMaps = addFlatEntityToFlatEntityMapsOrThrow({
       flatEntity: {
-        id: v4(),
+        id: v7(),
         name: definition.name,
         label: i18nLabel(definition.label),
         action: definition.emit.on,

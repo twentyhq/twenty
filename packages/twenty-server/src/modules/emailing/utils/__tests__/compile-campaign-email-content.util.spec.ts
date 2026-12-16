@@ -38,7 +38,8 @@ const serializeDocument = (content?: unknown[]) =>
 const buildDocument = (text: string) =>
   serializeDocument([{ type: 'paragraph', content: [{ type: 'text', text }] }]);
 
-const compiledDocument = () => compileOutboundEmailContent.mock.calls[0][0];
+const compiledDocument = () =>
+  compileOutboundEmailContent.mock.calls[0][0].document;
 
 describe('compileCampaignEmailContent', () => {
   beforeEach(() => {

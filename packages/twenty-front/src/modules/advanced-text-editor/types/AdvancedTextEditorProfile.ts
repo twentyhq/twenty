@@ -1,6 +1,7 @@
 import { type AdvancedTextEditorExtensionContext } from '@/advanced-text-editor/types/AdvancedTextEditorExtensionContext';
 import { type AdvancedTextEditorLegacyDocumentParser } from '@/advanced-text-editor/types/AdvancedTextEditorLegacyDocumentParser';
 import { type AnyExtension } from '@tiptap/core';
+import { type EmailDocumentSurface } from 'twenty-shared/utils';
 
 export type AdvancedTextEditorChrome = 'field' | 'document';
 
@@ -16,4 +17,5 @@ export type AdvancedTextEditorProfile = {
   ) => AnyExtension[];
   documentExtension?: AnyExtension;
   parseLegacyDocument?: AdvancedTextEditorLegacyDocumentParser;
+  emailSurface?: EmailDocumentSurface;
 };
