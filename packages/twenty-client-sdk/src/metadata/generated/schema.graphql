@@ -3386,6 +3386,7 @@ type LogicFunction {
   id: UUID!
   name: String!
   runtime: String!
+  serverRouteTriggerSettings: JSON
   sourceHandlerPath: String!
   timeoutSeconds: Float!
   toolTriggerSettings: JSON
@@ -5461,6 +5462,7 @@ enum SettingsFormAiFormType {
   FIELD
   INDEX
   OBJECT
+  ROLE
   VALIDATION_RULE
 }
 
@@ -6738,6 +6740,7 @@ type UsageUserDaily {
 type User {
   availableWorkspaces: AvailableWorkspaces!
   canAccessFullAdminPanel: Boolean!
+  canDeleteUser: Boolean!
   canImpersonate: Boolean!
   createdAt: DateTime!
   currentUserWorkspace: UserWorkspace

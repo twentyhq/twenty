@@ -15064,6 +15064,13 @@
         "description": "Controlled zero-based item index. Navigation is disabled when the index is not an integer within the collection bounds."
       },
       {
+        "name": "isCompact",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Uses round buttons and keeps the position text on one line with fixed-width digits, for short counts such as 2/5."
+      },
+      {
         "name": "nextLabel",
         "type": "string",
         "required": true,
@@ -15657,6 +15664,27 @@
         "required": false,
         "defaultValue": null,
         "description": "What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
+      }
+    ],
+    "parts": [
+      {
+        "name": "HeightLimit",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "defaultValue": null,
+            "description": "The cards to cap. They do not have to be direct children."
+          },
+          {
+            "name": "maxHeight",
+            "type": "string",
+            "required": true,
+            "defaultValue": null,
+            "description": "CSS length that caps the height of every card inside. A taller card scrolls its content while its header and footer stay in place."
+          }
+        ]
       }
     ]
   },

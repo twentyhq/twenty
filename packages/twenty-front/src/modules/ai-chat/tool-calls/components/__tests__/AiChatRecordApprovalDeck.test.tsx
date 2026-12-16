@@ -66,7 +66,10 @@ const renderDeck = ({
     <I18nProvider i18n={i18n}>
       <Provider store={store}>
         <AiChatTestInstance>
-          <AiChatRecordApprovalDeck recordApprovals={recordApprovals} />
+          <AiChatRecordApprovalDeck
+            recordApprovals={recordApprovals}
+            activeIndex={0}
+          />
         </AiChatTestInstance>
       </Provider>
     </I18nProvider>,
