@@ -96,7 +96,7 @@ export const PERMISSION_FLAG_SUMMARY_CONFIGS: Record<
   },
   [PermissionFlagType.AI]: {
     Icon: IconSparkles,
-    getLabel: () => t`Run AI agents`,
+    getLabel: () => t`Run AI agents and start AI chats`,
   },
   [PermissionFlagType.VIEWS]: {
     Icon: IconTable,

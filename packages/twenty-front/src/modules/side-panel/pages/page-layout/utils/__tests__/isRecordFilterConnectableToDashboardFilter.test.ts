@@ -26,6 +26,9 @@ const fieldMetadataItems = [
   { id: 'stage', type: FieldMetadataType.SELECT, isActive: true },
   { id: 'tags', type: FieldMetadataType.MULTI_SELECT, isActive: true },
   { id: 'name', type: FieldMetadataType.TEXT, isActive: true },
+  { id: 'emails', type: FieldMetadataType.EMAILS, isActive: true },
+  { id: 'data', type: FieldMetadataType.RAW_JSON, isActive: true },
+  { id: 'amount', type: FieldMetadataType.CURRENCY, isActive: true },
   {
     id: 'company',
     type: FieldMetadataType.RELATION,
@@ -77,7 +80,7 @@ describe('isRecordFilterConnectableToDashboardFilter', () => {
   it('should reject a filter on a field of another type, a one-to-many relation, deactivated or unknown', () => {
     expect(
       isRecordFilterConnectableToDashboardFilter({
-        recordFilter: { fieldMetadataId: 'name' },
+        recordFilter: { fieldMetadataId: 'data' },
         fieldMetadataItems,
       }),
     ).toBe(false);
@@ -116,6 +119,45 @@ describe('isRecordFilterConnectableToDashboardFilter', () => {
         recordFilter: {
           fieldMetadataId: 'close-date',
           subFieldName: 'amountMicros',
+        },
+        fieldMetadataItems,
+      }),
+    ).toBe(false);
+  });
+
+  it('should accept a currency amount rule but not its currency code', () => {
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: {
+          fieldMetadataId: 'amount',
+          subFieldName: 'amountMicros',
+        },
+        fieldMetadataItems,
+      }),
+    ).toBe(true);
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: {
+          fieldMetadataId: 'amount',
+          subFieldName: 'currencyCode',
+        },
+        fieldMetadataItems,
+      }),
+    ).toBe(false);
+  });
+
+  it('should accept a whole text field rule but not one part of it', () => {
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: { fieldMetadataId: 'name' },
+        fieldMetadataItems,
+      }),
+    ).toBe(true);
+    expect(
+      isRecordFilterConnectableToDashboardFilter({
+        recordFilter: {
+          fieldMetadataId: 'emails',
+          subFieldName: 'primaryEmail',
         },
         fieldMetadataItems,
       }),

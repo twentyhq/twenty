@@ -1,16 +1,34 @@
-import { isNull } from '@sniptt/guards';
+import { isArray, isNull } from '@sniptt/guards';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { uploadOrThrow } from 'src/logic-functions/utils/upload-or-throw.util';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
+import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 import { type CallRecordingAudioFile } from 'src/logic-functions/types/call-sync-fields.type';
 
 const RECORDING_FILE_NAME = 'recording.mp3';
 // Under the 900 second limit of allo-import-recording
 const TRANSFER_TIMEOUT_MILLISECONDS = 840_000;
 const MAX_RECORDING_SIZE_BYTES = 500 * 1024 * 1024;
+
+const describeFetchFailure = (error: unknown): string => {
+  const cause =
+    error instanceof Error && 'cause' in error ? error.cause : undefined;
+
+  if (!(cause instanceof Error)) {
+    return toErrorMessage(error);
+  }
+
+  const code = 'code' in cause ? `${String(cause.code)} ` : '';
+  const reasons =
+    'errors' in cause && isArray(cause.errors)
+      ? cause.errors.map(toErrorMessage).join('; ')
+      : cause.message;
+
+  return `${toErrorMessage(error)}: ${code}${reasons}`;
+};
 
 const readContentLength = (response: Response): number | null => {
   const header = response.headers.get('content-length');
@@ -23,7 +41,13 @@ export const importAlloRecordingAudioOrThrow = async (
   downloadUrl: string,
 ): Promise<CallRecordingAudioFile[] | null> => {
   const signal = AbortSignal.timeout(TRANSFER_TIMEOUT_MILLISECONDS);
-  const download = await fetch(downloadUrl, { signal });
+  const download = await fetch(downloadUrl, { signal }).catch(
+    (error: unknown) => {
+      throw new AlloSyncError({
+        message: `downloading the Allo recording from ${new URL(downloadUrl).host} failed: ${describeFetchFailure(error)}`,
+      });
+    },
+  );
   const sizeBytes = readContentLength(download);
 
   if (!download.ok || !isDefined(download.body) || !isDefined(sizeBytes)) {
@@ -49,8 +73,7 @@ export const importAlloRecordingAudioOrThrow = async (
           size: sizeBytes,
           fileFolder: 'FilesField',
           fieldMetadataUniversalIdentifier:
-            STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.audio
-              .universalIdentifier,
+            CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER,
         },
         fileId: true,
         uploadUrl: true,

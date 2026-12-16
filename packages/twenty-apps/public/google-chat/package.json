@@ -1,11 +1,11 @@
 {
   "name": "@twentyhq/google-chat",
-  "version": "0.1.0",
-  "description": "Google Chat for Twenty. This version only installs the data model; answering in Google Chat comes in a later version.",
+  "version": "0.2.0",
+  "description": "Ask Twenty from Google Chat as the workspace member whose email matches your Google account.",
   "author": "Twenty",
   "license": "MIT",
   "engines": {
-    "twenty": ">=2.68.0",
+    "twenty": ">=2.73.0",
     "node": "^26.5.1",
     "npm": "please-use-yarn",
     "yarn": ">=4.0.2"

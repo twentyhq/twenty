@@ -809,6 +809,7 @@ type ApplicationMonitoring {
   periodStart: DateTime!
   rateLimitEventCount: Int!
   runCount: Int!
+  subscriptions: ApplicationMonitoringSubscriptions
   versions: [ApplicationMonitoringVersion!]!
 }
 
@@ -850,6 +851,24 @@ type ApplicationMonitoringLifecycleBucket {
   installCount: Int!
   uninstallCount: Int!
   upgradeCount: Int!
+}
+
+type ApplicationMonitoringSubscriptionPrice {
+  activeSubscriptionCount: Int!
+  amountCents: Int!
+  billedQuantity: Int!
+  label: String!
+  monthlyRecurringRevenueCents: Int!
+  per: ApplicationBillingPriceUnit
+  priceUniversalIdentifier: String!
+  trialingSubscriptionCount: Int!
+}
+
+type ApplicationMonitoringSubscriptions {
+  activeSubscriptionCount: Int!
+  monthlyRecurringRevenueCents: Int!
+  prices: [ApplicationMonitoringSubscriptionPrice!]!
+  trialingSubscriptionCount: Int!
 }
 
 type ApplicationMonitoringVersion {
@@ -1652,6 +1671,10 @@ enum CommandMenuItemAvailabilityType {
 }
 
 union CommandMenuItemPayload = ObjectMetadataCommandMenuItemPayload | PathCommandMenuItemPayload
+
+type CompiledEmailDocumentHtml {
+  html: String!
+}
 
 type CompleteApplicationFileUploadsResult {
   errors: [ApplicationFileCompletionError!]!
@@ -2672,7 +2695,6 @@ enum FeatureFlagKey {
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
-  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
@@ -3946,7 +3968,7 @@ type Mutation {
   initiateOTPProvisioningForAuthenticatedUser: InitiateTwoFactorAuthenticationProvisioning!
   installApplication(universalIdentifier: String!, version: String): Application!
   installMarketplaceApp(universalIdentifier: String!, version: String): Boolean! @deprecated(reason: "Use installApplication instead")
-  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean!
+  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   markAppChannelThreadAsRead(input: MarkAppChannelThreadAsReadInput!): Boolean!
   moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
   openDirectMessage(workspaceMemberId: UUID!): UUID!
@@ -3961,7 +3983,7 @@ type Mutation {
   removeRoleFromAgent(agentId: UUID!): Boolean!
   renewApplicationToken(applicationRefreshToken: String!): ApplicationTokenPair!
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
-  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean!
+  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
@@ -4007,7 +4029,7 @@ type Mutation {
   signUpInNewWorkspace(input: SignUpInNewWorkspaceInput): SignUp!
   signUpInWorkspace(captchaToken: String, email: String!, locale: String, password: String!, verifyEmailRedirectPath: String, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String): SignUp!
   skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
-  snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean!
+  snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   startAppChannelConversation(input: StartAppChannelConversationInput!): SendAppChannelMessageOutput!
   startChannelSync(connectedAccountId: UUID!): ChannelSyncSuccess!
   startWorkspaceSetupChat(companyContext: JSON, personContext: JSON): StartWorkspaceSetupChatResult!
@@ -4030,6 +4052,7 @@ type Mutation {
   triggerUpgradeApplication(input: TriggerUpgradeApplicationInput!): TriggerUpgradeApplicationResult!
   uninstallApplication(universalIdentifier: String!): Boolean!
   updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!): AgentChatChannel!
+  updateAgentChatThreadChannelInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean!
   updateAgentChatThreadInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [AgentChatThreadParticipant!]!
   updateApiKey(input: UpdateApiKeyInput!): ApiKey
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
@@ -4435,9 +4458,12 @@ input PageLayoutFilterDefaultValueInput {
 }
 
 enum PageLayoutFilterType {
+  BOOLEAN
   DATE
+  NUMBER
   RELATION
   SELECT
+  TEXT
 }
 
 type PageLayoutTab {
@@ -4756,6 +4782,7 @@ type Query {
   checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
   commandMenuItem(id: UUID!): CommandMenuItem
   commandMenuItems: [CommandMenuItem!]!
+  compileEmailDocumentHtml(body: String!, shouldPrettify: Boolean = false): CompiledEmailDocumentHtml!
   connectionChecks(connectionProviderId: UUID!): [ConnectionCheckResult!]!
   currentUser: User!
   currentUserApplicationAuthorizations: [ApplicationAuthorization!]!
@@ -5432,6 +5459,7 @@ input SetInboxAttentionPreferencesInput {
 
 enum SettingsFormAiFormType {
   FIELD
+  OBJECT
   VALIDATION_RULE
 }
 
@@ -5498,6 +5526,7 @@ enum ShareableMetadataName {
 }
 
 type SignUp {
+  isEmailVerified: Boolean!
   loginToken: AuthToken!
   workspace: WorkspaceUrlsAndId!
 }

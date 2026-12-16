@@ -1,6 +1,6 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatCommandMenuItemMaps } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item-maps.type';
 import { buildObjectNavigationFlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/utils/build-object-navigation-flat-command-menu-item.util';
@@ -35,7 +35,7 @@ export const buildStandardFlatCommandMenuItemMaps = ({
   for (const commandMenuItemName of STANDARD_COMMAND_MENU_ITEM_NAMES) {
     const flatCommandMenuItem = createStandardCommandMenuItemFlatMetadata({
       commandMenuItemName,
-      commandMenuItemId: v4(),
+      commandMenuItemId: v7(),
       workspaceId,
       twentyStandardApplicationId,
       dependencyFlatEntityMaps: {
@@ -77,7 +77,7 @@ export const buildStandardFlatCommandMenuItemMaps = ({
 
     const navigationItem = buildObjectNavigationFlatCommandMenuItem({
       objectMetadata: flatObject,
-      commandMenuItemId: v4(),
+      commandMenuItemId: v7(),
       applicationId: twentyStandardApplicationId,
       applicationUniversalIdentifier:
         TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,

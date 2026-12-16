@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type CallRecordingTranscriptEntry } from 'src/logic-functions/types/call-sync-fields.type';
-import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
+import { getAlloCallExternalPartyName } from 'src/logic-functions/utils/get-allo-call-external-party-name.util';
 
 const getSecondsSinceStart = ({
   time,
@@ -20,7 +20,10 @@ const getSecondsSinceStart = ({
 };
 
 // Same entry shape as the call recorder's, which the transcript widget reads; one segment is one word
-export const buildAlloCallTranscript = (
+export const buildAlloCallTranscript = ({
+  call,
+  personName,
+}: {
   call: Pick<
     AlloCallCompletedEvent,
     | 'type'
@@ -31,14 +34,14 @@ export const buildAlloCallTranscript = (
     | 'toName'
     | 'userEmail'
     | 'transcriptions'
-  >,
-): CallRecordingTranscriptEntry[] => {
-  const externalParty = getAlloCallExternalParty(call);
+  >;
+  personName: string | null;
+}): CallRecordingTranscriptEntry[] => {
   const teammateName =
     (call.type === 'OUTBOUND' ? call.fromName : call.toName) ?? call.userEmail;
   const nameBySource: Record<string, string | null> = {
     USER: teammateName,
-    EXTERNAL: externalParty.name ?? externalParty.number,
+    EXTERNAL: getAlloCallExternalPartyName({ call, personName }),
     AGENT: 'Allo AI',
   };
 

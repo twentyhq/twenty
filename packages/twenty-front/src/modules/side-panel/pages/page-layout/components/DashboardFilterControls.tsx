@@ -1,0 +1,73 @@
+import { AdvancedFilterSidePanelRecordFilterOperandSelect } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterOperandSelect';
+import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
+import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { DashboardFilterPickerRow } from '@/side-panel/pages/page-layout/components/DashboardFilterPickerRow';
+import { DashboardFilterValueInput } from '@/side-panel/pages/page-layout/components/DashboardFilterValueInput';
+import { RecordFilterOperand } from 'twenty-shared/types';
+
+const VALUE_INPUT_PICKER_OPERANDS = [
+  RecordFilterOperand.IS,
+  RecordFilterOperand.IS_NOT,
+  RecordFilterOperand.IS_BEFORE,
+  RecordFilterOperand.IS_AFTER,
+  RecordFilterOperand.CONTAINS,
+  RecordFilterOperand.DOES_NOT_CONTAIN,
+];
+
+type DashboardFilterControlsProps = Pick<
+  RecordFilter,
+  'fieldMetadataId' | 'operand'
+> & {
+  recordFilterId: string;
+};
+
+export const DashboardFilterControls = ({
+  recordFilterId,
+  fieldMetadataId,
+  operand,
+}: DashboardFilterControlsProps) => {
+  if (VALUE_INPUT_PICKER_OPERANDS.includes(operand)) {
+    return (
+      <>
+        <AdvancedFilterSidePanelRecordFilterOperandSelect
+          recordFilterId={recordFilterId}
+        />
+        <DashboardFilterValueInput
+          recordFilterId={recordFilterId}
+          fieldMetadataId={fieldMetadataId}
+        />
+      </>
+    );
+  }
+
+  if (!configurableViewFilterOperands.has(operand)) {
+    return (
+      <DashboardFilterPickerRow
+        recordFilterId={recordFilterId}
+        fieldMetadataId={fieldMetadataId}
+      >
+        <AdvancedFilterSidePanelRecordFilterOperandSelect
+          recordFilterId={recordFilterId}
+        />
+      </DashboardFilterPickerRow>
+    );
+  }
+
+  return (
+    <>
+      <AdvancedFilterSidePanelRecordFilterOperandSelect
+        recordFilterId={recordFilterId}
+      />
+      <DashboardFilterPickerRow
+        recordFilterId={recordFilterId}
+        fieldMetadataId={fieldMetadataId}
+        hasLabelAboveControl={operand === RecordFilterOperand.IS_BETWEEN}
+      >
+        <AdvancedFilterSidePanelValueFormInput
+          recordFilterId={recordFilterId}
+        />
+      </DashboardFilterPickerRow>
+    </>
+  );
+};

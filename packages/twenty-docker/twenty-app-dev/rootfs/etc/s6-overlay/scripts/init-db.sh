@@ -51,7 +51,7 @@ if [ "$has_schema" = "f" ]; then
 fi
 
 step_start "Flushing cache"
-if ! yarn command:prod cache:flush; then
+if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
   echo "Warning: Failed to flush cache before upgrade, but continuing startup..."
 fi
 step_done
@@ -63,7 +63,7 @@ fi
 step_done
 
 step_start "Flushing cache"
-if ! yarn command:prod cache:flush; then
+if ! yarn command:prod cache:flush --namespace engine:workspace,engine:core-entity; then
   echo "Warning: Failed to flush cache after upgrade, but continuing startup..."
 fi
 step_done

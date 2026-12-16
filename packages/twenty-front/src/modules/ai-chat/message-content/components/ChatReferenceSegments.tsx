@@ -6,7 +6,7 @@ import { isString } from '@sniptt/guards';
 import { useContext } from 'react';
 import {
   type ChatReferenceMatch,
-  isAgentChatAssistantReference,
+  isInboxAssistantReference,
 } from 'twenty-shared/ai';
 
 type ChatReferenceSegmentsProps = {
@@ -25,7 +25,7 @@ export const ChatReferenceSegments = ({
           return segment;
         }
 
-        if (isAgentChatAssistantReference(segment)) {
+        if (isInboxAssistantReference(segment)) {
           return isNavigationEnabled ? (
             <StyledChatReferenceChipContainer key={segment.index}>
               <AiChatAssistantMentionChip />

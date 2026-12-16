@@ -1,7 +1,7 @@
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import { ViewOpenRecordIn } from 'twenty-shared/types';
 import { isViewCompactByDefault } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type UniversalFlatView } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view.type';
 
@@ -30,7 +30,7 @@ export const buildBaseUniversalFlatView = ({
   const createdAt = new Date().toISOString();
 
   return {
-    id: v4(),
+    id: v7(),
     objectMetadataUniversalIdentifier,
     name,
     key,
