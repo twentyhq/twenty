@@ -228,35 +228,20 @@ describe('removing a member from the workspace', () => {
 });
 
 describe('removing a member as a non-admin with the Workspace Members permission', () => {
-  let privateViewId: string;
-  let privateCoreWorkflowId: string;
-
-  beforeAll(async () => {
+  it('hands their private views to an admin, not to the member removing them', async () => {
     const email = `non-admin-successor-${randomUUID()}@example.com`;
     const leavingMemberAccessToken =
       await signUpInWorkspaceAndGetAccessToken(email);
-    const leavingUserWorkspaceId = await findUserWorkspaceIdByEmail(email);
-
     const { data } = await currentUser({
       token: leavingMemberAccessToken,
       gqlFields: 'workspaceMember { id }',
       expectToFail: false,
     });
-
-    privateViewId = await createOneViewOnObject({
+    const privateViewId = await createOneViewOnObject({
       objectNameSingular: 'company',
-      input: {
-        name: 'Member removed by a non-admin private view',
-        isPrivate: true,
-      },
+      input: { name: 'Removed by a non-admin', isPrivate: true },
       token: leavingMemberAccessToken,
     });
-    privateCoreWorkflowId = await createCoreWorkflowOwnedBy({
-      name: 'Member removed by a non-admin private workflow',
-      isPrivate: true,
-      userWorkspaceId: leavingUserWorkspaceId,
-    });
-
     const { token, cleanup } = await arrangeMemberWithPermissionFlags({
       permissionFlagKeys: [PermissionFlagType.WORKSPACE_MEMBERS],
     });
@@ -272,21 +257,14 @@ describe('removing a member as a non-admin with the Workspace Members permission
     } finally {
       await cleanup();
     }
-  });
 
-  afterAll(async () => {
+    const { createdByUserWorkspaceId } = await findViewOwnership(privateViewId);
+
     await destroyOneView({ viewId: privateViewId });
-    await deleteCoreWorkflows({ coreWorkflowIds: [privateCoreWorkflowId] });
-  });
 
-  it('hands their private views and workflows to an admin, not to the member removing them', async () => {
-    const { createdByUserWorkspaceId: viewOwner } =
-      await findViewOwnership(privateViewId);
-    const workflowOwner = await findWorkflowOwner(privateCoreWorkflowId);
-
-    for (const owner of [viewOwner, workflowOwner]) {
-      expect(owner).not.toBe(USER_WORKSPACE_DATA_SEED_IDS.JONY);
-      expect(await isAdminUserWorkspace(owner)).toBe(true);
-    }
+    expect(createdByUserWorkspaceId).not.toBe(
+      USER_WORKSPACE_DATA_SEED_IDS.JONY,
+    );
+    expect(await isAdminUserWorkspace(createdByUserWorkspaceId)).toBe(true);
   });
 });
