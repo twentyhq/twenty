@@ -268,10 +268,7 @@ describe('refreshTelegramHistoryImportState', () => {
   it('completes the run once every conversation is done and clears its data', async () => {
     setChats({
       'chat-1': { status: 'IMPORTED' },
-      'chat-2': {
-        status: 'FAILED',
-        error: { code: 'UNKNOWN', message: 'x' },
-      },
+      'chat-2': { status: 'SKIPPED' },
     });
 
     await expect(
@@ -289,6 +286,33 @@ describe('refreshTelegramHistoryImportState', () => {
     expect(mocks.kvStore.has(PLANNING_KEY)).toBe(false);
     expect(mocks.kvStore.has(getChatKey('chat-1'))).toBe(false);
     expect(mocks.kvStore.has(FINISHED_CHATS_KEY)).toBe(false);
+  });
+
+  it('reports the run partially failed when some conversations could not be imported', async () => {
+    setChats({
+      'chat-1': { status: 'IMPORTED' },
+      'chat-2': {
+        status: 'FAILED',
+        error: { code: 'UNKNOWN', message: 'x' },
+      },
+      'chat-3': { status: 'SKIPPED' },
+    });
+
+    await expect(
+      refreshTelegramHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        status: 'PARTIALLY_FAILED',
+        importedConversationCount: 1,
+        failedConversationCount: 1,
+        processedConversationCount: 3,
+        totalConversationCount: 3,
+        error: { code: 'UNKNOWN', message: 'x' },
+      }),
+    );
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(
+      expect.objectContaining({ status: 'PARTIALLY_FAILED' }),
+    );
   });
 
   it('does not read again the conversations a previous refresh saw finished', async () => {

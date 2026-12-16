@@ -420,21 +420,34 @@ export const refreshTelegramHistoryImportState = async (
   const chatError = progresses.find((progress) =>
     isDefined(progress.error),
   )?.error;
+  const failedConversationCount = progresses.filter(
+    (progress) => progress.status === 'FAILED',
+  ).length;
+  const finishedAt = new Date().toISOString();
+
+  if (importedConversationCount === 0 && isDefined(chatError)) {
+    return finishIfStillImporting({
+      connectedAccountId,
+      state: {
+        ...currentState,
+        status: 'FAILED',
+        finishedAt,
+        error: chatError,
+      },
+    });
+  }
 
   return finishIfStillImporting({
     connectedAccountId,
     state:
-      importedConversationCount === 0 && isDefined(chatError)
+      failedConversationCount > 0
         ? {
             ...currentState,
-            status: 'FAILED',
-            finishedAt: new Date().toISOString(),
+            status: 'PARTIALLY_FAILED',
+            finishedAt,
+            failedConversationCount,
             error: chatError,
           }
-        : {
-            ...currentState,
-            status: 'COMPLETED',
-            finishedAt: new Date().toISOString(),
-          },
+        : { ...currentState, status: 'COMPLETED', finishedAt },
   });
 };

@@ -23,6 +23,20 @@ export const notifyInstagramHistoryImportEnd = ({
     });
   }
 
+  if (next.status === 'PARTIALLY_FAILED') {
+    enqueueSnackbar({
+      message: t(
+        '{count} past conversations imported, {failedCount} could not be. {reason}',
+        {
+          count: next.importedConversationCount,
+          failedCount: next.failedConversationCount ?? 0,
+          reason: getInstagramHistoryImportErrorReason(next.error),
+        },
+      ),
+      variant: 'warning',
+    });
+  }
+
   if (next.status === 'FAILED') {
     enqueueSnackbar({
       message: t('Instagram import failed. {reason}', {
