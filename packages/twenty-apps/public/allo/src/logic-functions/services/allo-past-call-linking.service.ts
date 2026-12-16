@@ -3,7 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-external-party-role-by-call-direction.constant';
-import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants/allo-interrupted-claim-resume-window-milliseconds.constant';
+import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants/allo-link-past-calls.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
