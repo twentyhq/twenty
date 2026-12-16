@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CAMERA_TILE_FONT_ASSET_PATH } from 'src/logic-functions/constants/camera-tile-asset-paths';
+import { computeCallRecordingIdForMeeting } from 'src/logic-functions/domain/compute-call-recording-id-for-meeting.util';
+import { computeRealMeetingKey } from 'src/logic-functions/domain/compute-real-meeting-key.util';
 import { checkCreditsBeforeRecallBotJoin } from 'src/logic-functions/flows/check-credits-before-recall-bot-join.util';
 
 const getCreditAvailabilityMock = vi.hoisted(() => vi.fn());
@@ -28,6 +30,7 @@ const MEETING_STARTS_AT = '2026-01-01T13:00:00.000Z';
 const JOIN_AT = '2026-01-01T12:59:00.000Z';
 const TEN_MINUTES_BEFORE_JOIN = new Date('2026-01-01T12:49:00.000Z');
 const TWENTY_MINUTES_BEFORE_JOIN = new Date('2026-01-01T12:39:00.000Z');
+const MEETING_LINK = 'https://meet.example.com/customer-sync';
 const RECALL_BOT_URL = 'https://us-west-2.recall.ai/api/v1/bot/recall-bot-1/';
 
 type CallRecordingNode = {
@@ -83,7 +86,7 @@ class FakeCoreApiClient {
             startsAt: this.meetingStartsAt,
             endsAt: '2026-01-01T14:00:00.000Z',
             conferenceLink: {
-              primaryLinkUrl: 'https://meet.example.com/customer-sync',
+              primaryLinkUrl: MEETING_LINK,
             },
           },
         ]),
@@ -98,7 +101,9 @@ class FakeCoreApiClient {
       const { filter, data } = mutation.updateCallRecordings.__args;
       const isMatch =
         filter.id.eq === this.callRecording.id &&
-        filter.status.in.includes(this.callRecording.status);
+        filter.status.in.includes(this.callRecording.status) &&
+        (filter.externalBotId === undefined ||
+          filter.externalBotId.eq === this.callRecording.externalBotId);
 
       if (isMatch) {
         Object.assign(this.callRecording, data);
@@ -131,7 +136,7 @@ const checkCredits = ({
 }) =>
   checkCreditsBeforeRecallBotJoin({
     client,
-    callRecordingId: 'call-recording-1',
+    callRecordingId: client.callRecording.id,
     bookedJoinAt: JOIN_AT,
     now,
   });
@@ -359,6 +364,63 @@ describe('checkCreditsBeforeRecallBotJoin', () => {
     expect(result.status).toBe('skipped');
     expect(getCreditAvailabilityMock).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('cancels the bot of a meeting that was removed from the calendar', async () => {
+    const client = new FakeCoreApiClient({
+      callRecording: { calendarEventId: null },
+    });
+
+    const result = await checkCredits({ client, now: TEN_MINUTES_BEFORE_JOIN });
+
+    expect(result).toEqual({ status: 'canceled' });
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      RECALL_BOT_URL,
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+    expect(client.callRecording).toMatchObject({
+      recordingRequestStatus: 'CANCELED',
+      externalBotId: null,
+      botScheduleAttemptedAt: null,
+      botScheduleIdempotencyKey: null,
+    });
+  });
+
+  it('keeps the bot of a removed event when another calendar still holds the meeting', async () => {
+    const client = new FakeCoreApiClient({
+      callRecording: {
+        id: computeCallRecordingIdForMeeting(
+          computeRealMeetingKey({
+            calendarEventId: 'calendar-event-1',
+            conferenceLinkUrl: MEETING_LINK,
+            iCalUid: undefined,
+            startsAt: MEETING_STARTS_AT,
+          }),
+        ),
+        calendarEventId: null,
+      },
+    });
+
+    const result = await checkCredits({ client, now: TEN_MINUTES_BEFORE_JOIN });
+
+    expect(result.status).toBe('skipped');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(client.callRecording.recordingRequestStatus).toBe('REQUESTED');
+  });
+
+  it('keeps the request of a removed event when its bot has already joined', async () => {
+    stubRecallBotRemoval(405);
+    const client = new FakeCoreApiClient({
+      callRecording: { calendarEventId: null },
+    });
+
+    const result = await checkCredits({ client, now: TEN_MINUTES_BEFORE_JOIN });
+
+    expect(result).toEqual({
+      status: 'skipped',
+      reason: 'bot has already joined',
+    });
+    expect(client.callRecording.recordingRequestStatus).toBe('REQUESTED');
   });
 
   it('treats a bot that is already gone as canceled so a retried job completes', async () => {
