@@ -335,7 +335,7 @@ msgstr "Une erreur du gestionnaire DNS s'est produite."
 #. js-lingui-id: A6pqe9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A field linking to many records can only be filtered by a field of those records"
-msgstr ""
+msgstr "Un champ reliant plusieurs enregistrements ne peut être filtré que par un champ de ces enregistrements"
 
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -350,7 +350,7 @@ msgstr "Une liaison de filtre ne peut pas être déplacée vers un autre filtre 
 #. js-lingui-id: /nWgg7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
-msgstr ""
+msgstr "Un filtre ne peut utiliser un champ d'enregistrement lié que sur un champ de relation plusieurs-à-un ou un-à-plusieurs"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -360,7 +360,7 @@ msgstr "Un filtre ne peut pas être déplacé vers une autre mise en page"
 #. js-lingui-id: aR+Nq1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
-msgstr ""
+msgstr "Un filtre ne peut pas comparer une relation un-à-plusieurs : filtrez plutôt sur un champ des enregistrements liés"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -11143,7 +11143,7 @@ msgstr "Seul un champ lié à un enregistrement peut utiliser un champ de cet en
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
-msgstr ""
+msgstr "Seul un champ de relation peut être filtré par un champ des enregistrements associés"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -12789,7 +12789,7 @@ msgstr "Résumé de l'enregistrement"
 #. js-lingui-id: u6R571
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Records cannot be filtered by a deactivated field"
-msgstr ""
+msgstr "Les enregistrements ne peuvent pas être filtrés par un champ désactivé"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -15609,7 +15609,7 @@ msgstr "Le champ configuré pour ce widget est introuvable."
 #. js-lingui-id: YUJSyF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The field must belong to the object of the view"
-msgstr ""
+msgstr "Le champ doit appartenir à l'objet de la vue"
 
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
@@ -15658,7 +15658,7 @@ msgstr "Le téléversement du fichier n'a pas été terminé. Veuillez réessaye
 #. js-lingui-id: s+0yXb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The filtered field must belong to the view object"
-msgstr ""
+msgstr "Le champ filtré doit appartenir à l'objet de la vue"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
