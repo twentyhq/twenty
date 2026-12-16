@@ -26,6 +26,7 @@ import { isLinkedinChatSelected } from 'src/logic-functions/utils/is-linkedin-ch
 import { isTransientLinkedinError } from 'src/logic-functions/utils/is-transient-linkedin-error.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
+import { getUnipileMessageIfExists } from 'src/unipile/utils/get-unipile-message-if-exists.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 const ingestUnipileMessage = async ({
@@ -119,6 +120,48 @@ const retryMessageReadLater = async ({
   };
 };
 
+const handleEditedMessage = async ({
+  connectedAccountId,
+  unipileAccountId,
+  message,
+  attachmentDeadlineAtMs,
+}: {
+  connectedAccountId: string;
+  unipileAccountId: string;
+  message: UnipileMessage;
+  attachmentDeadlineAtMs: number;
+}): Promise<LinkedinWebhookEventResult> => {
+  if (!message.is_edited) {
+    return { handled: false, reason: 'Message was not edited' };
+  }
+
+  // A delayed or replayed edit event can carry an older text than the provider's
+  const currentMessage = await getUnipileMessageIfExists({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
+
+  if (!isDefined(currentMessage) || currentMessage.is_deleted) {
+    return { handled: false, reason: 'Message no longer exists' };
+  }
+
+  const { handled, reason } = await ingestUnipileMessage({
+    connectedAccountId,
+    unipileAccountId,
+    message: {
+      ...message,
+      text: currentMessage.text,
+      is_edited: currentMessage.is_edited,
+    },
+    attachmentDeadlineAtMs,
+    shouldEmitMessageReceivedEvents: false,
+  });
+
+  return { handled, reason };
+};
+
 const handleWebhookEvent = async (
   event: LinkedinWebhookEventJobPayload,
 ): Promise<LinkedinWebhookEventResult> => {
@@ -147,15 +190,12 @@ const handleWebhookEvent = async (
         shouldEmitMessageReceivedEvents: true,
       });
     case 'message.update':
-      return event.payload.is_edited
-        ? ingestUnipileMessage({
-            connectedAccountId: connection.id,
-            unipileAccountId: event.account_id,
-            message: event.payload,
-            attachmentDeadlineAtMs,
-            shouldEmitMessageReceivedEvents: false,
-          })
-        : { handled: false, reason: 'Message was not edited' };
+      return handleEditedMessage({
+        connectedAccountId: connection.id,
+        unipileAccountId: event.account_id,
+        message: event.payload,
+        attachmentDeadlineAtMs,
+      });
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleLinkedinMessageRead({
         connectedAccountId: connection.id,

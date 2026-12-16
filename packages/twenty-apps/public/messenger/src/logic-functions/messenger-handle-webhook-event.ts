@@ -31,6 +31,7 @@ import { resolveMessengerWebhookChat } from 'src/logic-functions/utils/resolve-m
 import { restartMessengerHistoryImport } from 'src/logic-functions/utils/restart-messenger-history-import.util';
 import { withMessengerGroupParticipants } from 'src/logic-functions/utils/with-messenger-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
+import { getUnipileMessageIfExists } from 'src/unipile/utils/get-unipile-message-if-exists.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 type MessengerMessageIngestion = MessengerWebhookEventResult & {
@@ -172,10 +173,26 @@ const handleEditedMessage = async ({
     return { handled: false, reason: 'Message was not edited' };
   }
 
+  // A delayed or replayed edit event can carry an older text than the provider's
+  const currentMessage = await getUnipileMessageIfExists({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
+
+  if (!isDefined(currentMessage) || currentMessage.is_deleted) {
+    return { handled: false, reason: 'Message no longer exists' };
+  }
+
   const { handled, reason } = await ingestUnipileMessage({
     connectedAccountId,
     unipileAccountId,
-    message,
+    message: {
+      ...message,
+      text: currentMessage.text,
+      is_edited: currentMessage.is_edited,
+    },
     attachmentDeadlineAtMs,
   });
 

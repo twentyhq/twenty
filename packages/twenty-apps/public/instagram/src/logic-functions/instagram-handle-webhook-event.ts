@@ -32,6 +32,7 @@ import { restartInstagramHistoryImport } from 'src/logic-functions/utils/restart
 import { withInstagramGroupParticipants } from 'src/logic-functions/utils/with-instagram-group-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
+import { getUnipileMessageIfExists } from 'src/unipile/utils/get-unipile-message-if-exists.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 type InstagramMessageIngestion = InstagramWebhookEventResult & {
@@ -170,10 +171,26 @@ const handleEditedMessage = async ({
     return { handled: false, reason: 'Message was not edited' };
   }
 
+  // A delayed or replayed edit event can carry an older text than the provider's
+  const currentMessage = await getUnipileMessageIfExists({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
+
+  if (!isDefined(currentMessage) || currentMessage.is_deleted) {
+    return { handled: false, reason: 'Message no longer exists' };
+  }
+
   const { handled, reason } = await ingestUnipileMessage({
     connectedAccountId,
     unipileAccountId,
-    message,
+    message: {
+      ...message,
+      text: currentMessage.text,
+      is_edited: currentMessage.is_edited,
+    },
     attachmentDeadlineAtMs,
   });
 
