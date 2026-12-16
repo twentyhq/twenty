@@ -53,6 +53,15 @@ describe('reserveLinkedinHistoryAttachmentDownload', () => {
     );
   });
 
+  it('never allows more than 90 downloads over any 24 hours', async () => {
+    await reserveTimes(1);
+    vi.setSystemTime(Date.now() + DAY_MILLISECONDS / 2);
+    await reserveTimes(89);
+    vi.setSystemTime(Date.now() + DAY_MILLISECONDS / 2);
+
+    expect(await reserveTimes(2)).toEqual([true, false]);
+  });
+
   it('counts each connection separately', async () => {
     await reserveTimes(90);
 
