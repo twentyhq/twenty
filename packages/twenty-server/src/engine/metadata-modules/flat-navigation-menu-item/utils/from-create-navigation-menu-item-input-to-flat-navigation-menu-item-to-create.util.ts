@@ -1,3 +1,4 @@
+import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -7,7 +8,7 @@ import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-m
 import { type FlatNavigationMenuItemMaps } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item-maps.type';
 import { type FlatNavigationMenuItem } from 'src/engine/metadata-modules/flat-navigation-menu-item/types/flat-navigation-menu-item.type';
 import { type CreateNavigationMenuItemInput } from 'src/engine/metadata-modules/navigation-menu-item/dtos/create-navigation-menu-item.input';
-import { getStoredNavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/utils/get-stored-navigation-menu-item-type.util';
+import { NAVIGATION_MENU_ITEM_GRAPHQL_TYPE } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-graphql-type.enum';
 import { resolveNavigationMenuItemInboxChannelIdOrThrow } from 'src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util';
 
 export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
@@ -95,7 +96,11 @@ export const fromCreateNavigationMenuItemInputToFlatNavigationMenuItemToCreate =
 
     return {
       id,
-      type: getStoredNavigationMenuItemType(createNavigationMenuItemInput.type),
+      type:
+        createNavigationMenuItemInput.type ===
+        NAVIGATION_MENU_ITEM_GRAPHQL_TYPE.INBOX_CHANNEL
+          ? NavigationMenuItemType.AGENT_CHAT_CHANNEL
+          : createNavigationMenuItemInput.type,
       universalIdentifier: id,
       userWorkspaceId: createNavigationMenuItemInput.userWorkspaceId ?? null,
       targetRecordId: createNavigationMenuItemInput.targetRecordId ?? null,

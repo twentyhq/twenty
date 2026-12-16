@@ -1,10 +1,9 @@
 import { t } from '@lingui/core/macro';
-import type {
-  CreateNavigationMenuItemInput,
-  NavigationMenuItem,
+import {
+  type CreateNavigationMenuItemInput,
+  type NavigationMenuItem,
+  NavigationMenuItemType,
 } from '~/generated-metadata/graphql';
-
-import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getLinkNavigationMenuItemComputedLink } from '@/navigation-menu-item/common/utils/getLinkNavigationMenuItemComputedLink';

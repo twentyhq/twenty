@@ -141,9 +141,7 @@ export class NavigationMenuItemEntity
   @Column({
     nullable: false,
     type: 'enum',
-    enum: Object.values(NavigationMenuItemType).filter(
-      (type) => type !== NavigationMenuItemType.INBOX_CHANNEL,
-    ),
+    enum: NavigationMenuItemType,
   })
   type: NavigationMenuItemType;
 

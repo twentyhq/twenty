@@ -2,7 +2,7 @@ import { type ReactElement, type ReactNode } from 'react';
 import { CoreAgentIcon } from '@/object-core/agents/components/CoreAgentIcon';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import { NavigationMenuItemType } from '~/generated-metadata/graphql';
 import {
   IconAddressBook,
   IconCompass,

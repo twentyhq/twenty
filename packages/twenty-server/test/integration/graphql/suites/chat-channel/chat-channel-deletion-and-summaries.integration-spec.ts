@@ -13,6 +13,7 @@ import { type PostgresAdvisoryLockService } from 'src/database/typeorm/postgres-
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
+import { NAVIGATION_MENU_ITEM_GRAPHQL_TYPE } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-graphql-type.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -389,7 +390,7 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
     const channelId = await createChannel();
 
     const { errors: missingChannelErrors } = await createNavigationMenuItem({
-      input: { type: NavigationMenuItemType.INBOX_CHANNEL },
+      input: { type: NAVIGATION_MENU_ITEM_GRAPHQL_TYPE.INBOX_CHANNEL },
       expectToFail: true,
     });
 
@@ -411,7 +412,7 @@ describe('Chat channel deletion and summaries through the authenticated API', ()
 
     const { data: personalPin } = await createNavigationMenuItem({
       input: {
-        type: NavigationMenuItemType.INBOX_CHANNEL,
+        type: NAVIGATION_MENU_ITEM_GRAPHQL_TYPE.INBOX_CHANNEL,
         inboxChannelId: channelId,
         userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
       },

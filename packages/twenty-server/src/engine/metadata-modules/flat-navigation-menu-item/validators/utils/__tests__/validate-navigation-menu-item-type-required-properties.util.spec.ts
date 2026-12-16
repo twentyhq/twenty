@@ -35,17 +35,6 @@ const buildFlatNavigationMenuItem = (
   }) as UniversalFlatNavigationMenuItem;
 
 describe('validateNavigationMenuItemTypeRequiredProperties', () => {
-  it('rejects the API-only channel type in stored metadata', () => {
-    const errors = validateNavigationMenuItemTypeRequiredProperties({
-      flatNavigationMenuItem: buildFlatNavigationMenuItem({
-        type: NavigationMenuItemType.INBOX_CHANNEL,
-        agentChatChannelUniversalIdentifier: VALID_UUID,
-      }),
-    });
-
-    expect(errors).toHaveLength(1);
-  });
-
   it('should return an error when type is not defined', () => {
     const errors = validateNavigationMenuItemTypeRequiredProperties({
       flatNavigationMenuItem: buildFlatNavigationMenuItem({

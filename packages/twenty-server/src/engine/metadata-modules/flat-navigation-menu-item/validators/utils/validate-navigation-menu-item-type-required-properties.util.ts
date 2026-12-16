@@ -198,14 +198,6 @@ export const validateNavigationMenuItemTypeRequiredProperties = ({
         userFriendlyMessage: msg`A valid pageLayoutUniversalIdentifier is required for PAGE_LAYOUT type`,
       });
     }
-    case NavigationMenuItemType.INBOX_CHANNEL: {
-      return [
-        buildInvalidInputError(
-          t`INBOX_CHANNEL must be converted before storing navigation metadata`,
-          msg`Invalid navigation menu item type.`,
-        ),
-      ];
-    }
     case NavigationMenuItemType.AGENT_CHAT_CHANNEL: {
       return validateUuidProperty({
         value: agentChatChannelUniversalIdentifier,

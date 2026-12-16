@@ -24,7 +24,6 @@ import {
 } from 'src/engine/metadata-modules/navigation-menu-item/dtos/update-navigation-menu-item.input';
 import { NavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/enums/navigation-menu-item-type.enum';
 import { getNavigationMenuItemCreationRank } from 'src/engine/metadata-modules/navigation-menu-item/utils/get-navigation-menu-item-creation-rank.util';
-import { getStoredNavigationMenuItemType } from 'src/engine/metadata-modules/navigation-menu-item/utils/get-stored-navigation-menu-item-type.util';
 import {
   NavigationMenuItemException,
   NavigationMenuItemExceptionCode,
@@ -69,10 +68,6 @@ export class NavigationMenuItemService {
         },
       );
 
-    const storedType = isDefined(type)
-      ? getStoredNavigationMenuItemType(type)
-      : undefined;
-
     const filtered = Object.values(
       flatNavigationMenuItemMaps.byUniversalIdentifier,
     )
@@ -96,7 +91,7 @@ export class NavigationMenuItemService {
         return itemIsUserScoped && item.userWorkspaceId === userWorkspaceId;
       })
       .filter((item) => !isDefined(parentId) || item.parentId === parentId)
-      .filter((item) => !isDefined(storedType) || item.type === storedType)
+      .filter((item) => !isDefined(type) || item.type === type)
       .sort((a, b) => a.position - b.position);
 
     const bounded = isDefined(limit) ? filtered.slice(0, limit) : filtered;

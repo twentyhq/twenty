@@ -2,12 +2,14 @@ import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/ty
 import { useLingui } from '@lingui/react/macro';
 import {
   type BuiltInSectionKey,
-  type NavigationMenuItemType,
   type NativePageKey,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
-import { type NavigationMenuItem } from '~/generated-metadata/graphql';
+import {
+  type NavigationMenuItem,
+  type NavigationMenuItemType,
+} from '~/generated-metadata/graphql';
 
 import { useCreateManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useCreateManyNavigationMenuItems';
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
