@@ -1,6 +1,6 @@
-import { type AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { type InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 
 export type AgentConversationMessageText = {
-  role: AgentMessageRole.USER | AgentMessageRole.ASSISTANT;
+  role: InboxMessageRole.USER | InboxMessageRole.ASSISTANT;
   text: string;
 };

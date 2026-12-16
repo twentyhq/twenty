@@ -1,0 +1,92 @@
+import {
+  DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
+  getInboxPreviewPlainText,
+} from 'twenty-shared/ai';
+
+import { INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-last-message-text-max-length.constant';
+import { type AgentHistoryStorageContext } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
+
+// Seeded chats are inserted directly, so they get the last activity, last
+// message and owner read state a chat created through the app starts with
+export const seedInboxThreadState = async ({
+  context: { manager, table },
+}: {
+  context: Pick<AgentHistoryStorageContext, 'manager' | 'table'>;
+}): Promise<void> => {
+  const seededThreads = await manager.query<
+    { id: string; lastMessageText: string | null }[]
+  >(
+    `WITH activity AS (
+       SELECT thread.id,
+         COALESCE(last_message."createdAt", thread."createdAt") AS "lastActivityAt",
+         last_text."textContent" AS "lastMessageText",
+         last_message."senderWorkspaceMemberId",
+         writer."workspaceMemberIds"
+       FROM ${table('inboxThread')} thread
+       LEFT JOIN LATERAL (
+         SELECT message.id, message."createdAt",
+           CASE WHEN message.role = 'user'
+             THEN COALESCE(message."senderWorkspaceMemberId", thread."workspaceMemberId")
+           END AS "senderWorkspaceMemberId"
+         FROM ${table('inboxMessage')} message
+         WHERE message."threadId" = thread.id
+           AND message."deletedAt" IS NULL
+           AND message.role IN ('user', 'assistant')
+         ORDER BY message."createdAt" DESC, message.id DESC
+         LIMIT 1
+       ) last_message ON true
+       LEFT JOIN LATERAL (
+         SELECT part."textContent"
+         FROM ${table('inboxMessagePart')} part
+         WHERE part."messageId" = last_message.id
+           AND part.type = 'text'
+           AND btrim(coalesce(part."textContent", '')) <> ''
+         ORDER BY part."orderIndex" DESC
+         LIMIT 1
+       ) last_text ON true
+       LEFT JOIN LATERAL (
+         SELECT array_agg(DISTINCT COALESCE(message."senderWorkspaceMemberId", thread."workspaceMemberId")::text)
+           FILTER (WHERE COALESCE(message."senderWorkspaceMemberId", thread."workspaceMemberId") IS NOT NULL)
+           AS "workspaceMemberIds"
+         FROM ${table('inboxMessage')} message
+         WHERE message."threadId" = thread.id
+           AND message."deletedAt" IS NULL
+           AND message.role = 'user'
+       ) writer ON true
+       WHERE thread."lastActivityAt" IS NULL
+     ), seeded AS (
+       UPDATE ${table('inboxThread')} thread
+       SET "lastActivityAt" = activity."lastActivityAt",
+         "lastMessageSenderWorkspaceMemberId" = activity."senderWorkspaceMemberId",
+         "writerWorkspaceMemberIds" = activity."workspaceMemberIds"
+       FROM activity
+       WHERE thread.id = activity.id
+       RETURNING thread.id, activity."lastMessageText"
+     )
+     SELECT id, "lastMessageText" FROM seeded`,
+  );
+
+  await manager.query(
+    `UPDATE ${table('inboxThread')} thread
+     SET "lastMessageText" = left(NULLIF(btrim(preview."plainText"), ''), ${INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH})
+     FROM unnest($1::uuid[], $2::text[]) AS preview(id, "plainText")
+     WHERE thread.id = preview.id`,
+    [
+      seededThreads.map(({ id }) => id),
+      seededThreads.map(({ lastMessageText }) =>
+        getInboxPreviewPlainText({
+          markdown: lastMessageText ?? '',
+          assistantDisplayName: DEFAULT_AI_CHAT_ASSISTANT_PROFILE.displayName,
+        }),
+      ),
+    ],
+  );
+
+  await manager.query(
+    `INSERT INTO ${table('inboxThreadParticipant')} ("threadId", "workspaceMemberId", "lastReadAt")
+     SELECT thread.id, thread."workspaceMemberId", thread."lastActivityAt"
+     FROM ${table('inboxThread')} thread
+     WHERE thread."workspaceMemberId" IS NOT NULL
+     ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING`,
+  );
+};

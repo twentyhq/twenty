@@ -15,12 +15,12 @@ import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-op
 import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { WorkspaceSetupChatOutcome } from 'src/engine/metadata-modules/ai/ai-chat/enums/workspace-setup-chat-outcome.enum';
-import { AgentChatStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-streaming.service';
-import { AgentChatStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
+import { InboxStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-streaming.service';
+import { InboxStreamRecoveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
 import { buildWorkspaceSetupChatThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-chat-thread-id.util';
 import { isUniqueViolationError } from 'src/engine/workspace-query-executor/utils/is-unique-violation-error.util';
 import { buildWorkspaceSetupKickoffMessageText } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-workspace-setup-kickoff-message-text.util';
@@ -37,7 +37,7 @@ type StartWorkspaceSetupChatServiceResult =
       outcome:
         | WorkspaceSetupChatOutcome.STARTED
         | WorkspaceSetupChatOutcome.ALREADY_STARTED;
-      thread: AgentChatThreadWorkspaceEntity;
+      thread: InboxThreadWorkspaceEntity;
     }
   | {
       outcome: WorkspaceSetupChatOutcome.UNAVAILABLE;
@@ -55,10 +55,10 @@ export class WorkspaceSetupChatService {
     private readonly aiModelRegistryService: AiModelRegistryService,
     private readonly userWorkspaceService: UserWorkspaceService,
     private readonly i18nService: I18nService,
-    private readonly agentChatService: AgentChatService,
-    private readonly agentChatStreamingService: AgentChatStreamingService,
-    private readonly streamRecoveryService: AgentChatStreamRecoveryService,
-    private readonly threadService: AgentChatThreadService,
+    private readonly inboxService: InboxService,
+    private readonly inboxStreamingService: InboxStreamingService,
+    private readonly streamRecoveryService: InboxStreamRecoveryService,
+    private readonly threadService: InboxThreadService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
@@ -140,7 +140,7 @@ export class WorkspaceSetupChatService {
         }
       }
 
-      const hasMessages = await this.agentChatService.hasMessages({
+      const hasMessages = await this.inboxService.hasMessages({
         threadId,
         workspaceId: workspace.id,
       });
@@ -172,7 +172,7 @@ export class WorkspaceSetupChatService {
       locale,
     });
 
-    const openingTurn = await this.agentChatStreamingService.startOpeningTurn({
+    const openingTurn = await this.inboxStreamingService.startOpeningTurn({
       thread,
       userWorkspaceId,
       workspaceMemberId,
@@ -214,7 +214,7 @@ export class WorkspaceSetupChatService {
     workspaceMemberId: string;
     workspaceId: string;
     locale: string;
-  }): Promise<AgentChatThreadWorkspaceEntity> {
+  }): Promise<InboxThreadWorkspaceEntity> {
     const safeLocale = (locale as keyof typeof APP_LOCALES) ?? SOURCE_LOCALE;
     const title = this.i18nService
       .getI18nInstance(safeLocale)

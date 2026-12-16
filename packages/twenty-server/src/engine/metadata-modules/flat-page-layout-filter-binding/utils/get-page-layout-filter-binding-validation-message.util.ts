@@ -2,7 +2,6 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { PAGE_LAYOUT_FILTER_FIELD_TYPES } from 'twenty-shared/constants';
 import {
-  compositeTypeDefinitions,
   type FieldMetadataType,
   WidgetType,
   type PageLayoutFilterType,
@@ -16,6 +15,9 @@ const INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE: Record<
   DATE: msg`Choose a date or date-time field.`,
   SELECT: msg`Choose a select or multi-select field.`,
   RELATION: msg`Choose a many-to-one relation field.`,
+  NUMBER: msg`Choose a number, currency or rating field.`,
+  TEXT: msg`Choose a text, emails, phones, links or full name field.`,
+  BOOLEAN: msg`Choose a true/false field.`,
 };
 
 export const getPageLayoutFilterBindingValidationMessage = ({
@@ -88,21 +90,11 @@ export const getPageLayoutFilterBindingValidationMessage = ({
     return msg`Choose an active field from the widget's object.`;
   }
 
-  const subField = isDefined(subFieldName)
-    ? compositeTypeDefinitions
-        .get(field.type)
-        ?.properties.find((property) => property.name === subFieldName)
-    : undefined;
-
-  if (isDefined(subFieldName) && !isDefined(subField)) {
-    return msg`Choose a valid part of the field.`;
+  if (isDefined(subFieldName)) {
+    return msg`Choose the whole field, not one of its parts.`;
   }
 
-  if (
-    !PAGE_LAYOUT_FILTER_FIELD_TYPES[filter.type].includes(
-      subField?.type ?? field.type,
-    )
-  ) {
+  if (!PAGE_LAYOUT_FILTER_FIELD_TYPES[filter.type].includes(field.type)) {
     return INCOMPATIBLE_FIELD_MESSAGE_BY_FILTER_TYPE[filter.type];
   }
 

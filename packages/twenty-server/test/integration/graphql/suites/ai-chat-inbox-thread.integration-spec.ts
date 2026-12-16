@@ -9,7 +9,7 @@ import {
 } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
+import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { type GraphQLResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
@@ -21,13 +21,13 @@ import {
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -153,7 +153,7 @@ describe('Inbox thread mutations for members and applications', () => {
       share: {
         objectMetadataId:
           flatObjectMetadataMaps.byUniversalIdentifier[
-            STANDARD_OBJECTS.agentChatThread.universalIdentifier
+            STANDARD_OBJECTS.inboxThread.universalIdentifier
           ]!.id,
         recordId: threadId,
         principalId: applicationRoleId,
@@ -167,8 +167,8 @@ describe('Inbox thread mutations for members and applications', () => {
   const createMemberThread = async (): Promise<string> => {
     const threadId = randomUUID();
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).createThread({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -225,7 +225,7 @@ describe('Inbox thread mutations for members and applications', () => {
       name: 'Inbox Thread Application',
       permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
       canReadAndUpdateAllObjectRecords: true,
-      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
+      objectPermissions: INBOX_OBJECT_PERMISSIONS,
     });
     jest.useRealTimers();
 
@@ -246,7 +246,7 @@ describe('Inbox thread mutations for members and applications', () => {
 
   afterAll(async () => {
     for (const threadId of threadIds) {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await makeGraphqlApiRequest(

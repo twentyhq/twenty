@@ -47,7 +47,7 @@ export const runWithReadOnlyChatPermission = async <TResult>({
   const roleUniversalIdentifier = flatRoleMaps.universalIdentifierById[roleId];
   const objectMetadata =
     flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier
+      STANDARD_OBJECTS.inboxThread.universalIdentifier
     ];
 
   ok(

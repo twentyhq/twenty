@@ -1,7 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-last-message-text-max-length.constant';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-last-message-text-max-length.constant';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 
 export const buildInboxThreadActivityValues = ({
   text,
@@ -10,7 +10,7 @@ export const buildInboxThreadActivityValues = ({
   text: string | null;
   senderWorkspaceMemberId?: string | null;
 }): Pick<
-  AgentChatThreadWorkspaceEntity,
+  InboxThreadWorkspaceEntity,
   'lastActivityAt' | 'lastMessageText' | 'lastMessageSenderWorkspaceMemberId'
 > => {
   const trimmedText = text?.trim();
@@ -19,7 +19,7 @@ export const buildInboxThreadActivityValues = ({
     lastActivityAt: new Date().toISOString(),
     lastMessageText: isNonEmptyString(trimmedText)
       ? Array.from(trimmedText)
-          .slice(0, AGENT_CHAT_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH)
+          .slice(0, INBOX_THREAD_LAST_MESSAGE_TEXT_MAX_LENGTH)
           .join('')
       : null,
     lastMessageSenderWorkspaceMemberId: senderWorkspaceMemberId,

@@ -608,6 +608,43 @@ describe('Formula fields', () => {
     );
   };
 
+  it('summarizes filtered relations without selecting or hydrating child rows', async () => {
+    const builder = await getQueryBuilderPrototype();
+    const getQuerySpy = jest.spyOn(builder, 'getQuery');
+    const getManySpy = jest.spyOn(builder, 'getMany');
+
+    try {
+      const response = await makeGraphqlApiRequest({
+        query: gql`
+          query FormulaSupplier($id: UUID!) {
+            formulaSupplier(filter: { id: { eq: $id } }) {
+              gadgets(filter: { total: { gt: 0 } }, first: 1) {
+                totalCount
+                sumPrice
+              }
+              empty: gadgets(filter: { total: { lt: 0 } }) {
+                totalCount
+                sumPrice
+              }
+            }
+          }
+        `,
+        variables: { id: supplierId },
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.formulaSupplier).toEqual({
+        gadgets: { totalCount: 1, sumPrice: 12.5 },
+        empty: { totalCount: 0, sumPrice: null },
+      });
+      expect(getQuerySpy).not.toHaveBeenCalled();
+      expect(getManySpy).not.toHaveBeenCalled();
+    } finally {
+      getQuerySpy.mockRestore();
+      getManySpy.mockRestore();
+    }
+  });
+
   it.each([
     {
       label: 'the next page of a formula sort',

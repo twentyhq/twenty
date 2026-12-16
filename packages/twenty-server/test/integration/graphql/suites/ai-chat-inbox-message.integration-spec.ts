@@ -18,7 +18,7 @@ import {
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
@@ -27,7 +27,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { buildInboxMessageIds } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-message-ids.util';
 import { buildInboxMessageToolCallId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-message-tool-call-id.util';
 import { buildInboxThreadId } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-thread-id.util';
@@ -184,7 +184,7 @@ describe('Sending an inbox message as an application', () => {
         ),
         variables: { threadId },
       });
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await cleanupApplicationAndAppRegistration({
@@ -323,7 +323,7 @@ describe('Sending an inbox message as an application', () => {
         },
       ]);
     } finally {
-      await destroyAgentChatThread({
+      await destroyInboxThread({
         threadId: sharedThreadId,
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
@@ -364,7 +364,7 @@ describe('Sending an inbox message as an application', () => {
       expect(await readMessages(concurrentThreadId)).toHaveLength(2);
     } finally {
       if (concurrentThreadId !== undefined) {
-        await destroyAgentChatThread({ threadId: concurrentThreadId });
+        await destroyInboxThread({ threadId: concurrentThreadId });
       }
     }
   });
@@ -454,7 +454,7 @@ describe('Sending an inbox message as an application', () => {
       expect(messages).toHaveLength(2);
       expect(assistantParts.count).toBe(2);
     } finally {
-      await destroyAgentChatThread({ threadId: failedThreadId });
+      await destroyInboxThread({ threadId: failedThreadId });
     }
   });
 
@@ -562,7 +562,7 @@ describe('Sending an inbox message as an application', () => {
         ),
         variables: { threadId: stackThreadId },
       });
-      await destroyAgentChatThread({ threadId: stackThreadId });
+      await destroyInboxThread({ threadId: stackThreadId });
     }
   });
 
@@ -661,7 +661,7 @@ describe('Sending an inbox message as an application', () => {
         ).toEqual(['created', 'created', 'updated']);
       } finally {
         eventSpy.mockRestore();
-        await destroyAgentChatThread({ threadId: mentionThreadId });
+        await destroyInboxThread({ threadId: mentionThreadId });
       }
     });
 
@@ -710,7 +710,7 @@ describe('Sending an inbox message as an application', () => {
           new Date(resolvedParticipant!.mentionsResolvedAt!).getTime(),
         );
       } finally {
-        await destroyAgentChatThread({ threadId: mentionThreadId });
+        await destroyInboxThread({ threadId: mentionThreadId });
       }
     });
 
@@ -729,7 +729,7 @@ describe('Sending an inbox message as an application', () => {
         expect(response.body.errors).toBeUndefined();
         expect(await readMessages(mentionThreadId)).toHaveLength(2);
       } finally {
-        await destroyAgentChatThread({ threadId: mentionThreadId });
+        await destroyInboxThread({ threadId: mentionThreadId });
       }
     });
   });
@@ -786,7 +786,7 @@ describe('Sending an inbox message as an application', () => {
           ),
         ).toEqual([{ isSubscribed: true, archivedAt: null, lastReadAt: null }]);
       } finally {
-        await destroyAgentChatThread({ threadId: assignedThreadId });
+        await destroyInboxThread({ threadId: assignedThreadId });
       }
     });
 
@@ -806,7 +806,7 @@ describe('Sending an inbox message as an application', () => {
         expect(await readAssigneeId(assignedThreadId)).toBe(TIM);
         expect(await readMessages(assignedThreadId)).toHaveLength(3);
       } finally {
-        await destroyAgentChatThread({ threadId: assignedThreadId });
+        await destroyInboxThread({ threadId: assignedThreadId });
       }
     });
 
@@ -815,9 +815,7 @@ describe('Sending an inbox message as an application', () => {
       const assignedThreadId = buildThreadId(threadKey);
       const failAssignmentSpy = jest
         .spyOn(
-          getAppProviderByClassName<AgentChatThreadService>(
-            'AgentChatThreadService',
-          ),
+          getAppProviderByClassName<InboxThreadService>('InboxThreadService'),
           'setAssigneeOrThrow',
         )
         .mockRejectedValueOnce(new Error('Assignment failed'));
@@ -839,7 +837,7 @@ describe('Sending an inbox message as an application', () => {
         expect(retryResponse.body.errors).toBeUndefined();
         expect(await readAssigneeId(assignedThreadId)).toBe(TIM);
       } finally {
-        await destroyAgentChatThread({ threadId: assignedThreadId });
+        await destroyInboxThread({ threadId: assignedThreadId });
       }
     });
 
@@ -898,7 +896,7 @@ describe('Proposing a record call as an application', () => {
     );
 
     if (threadId !== undefined) {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await cleanupApplicationAndAppRegistration({

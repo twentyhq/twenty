@@ -31,9 +31,13 @@ const computeEndedAt = ({
   );
 };
 
-export const buildAlloCallTitleAndTimes = (
-  call: AlloCallCompletedEvent,
-): Pick<CallSyncFields, 'title' | 'startedAt' | 'endedAt'> => {
+export const buildAlloCallTitleAndTimes = ({
+  call,
+  personName,
+}: {
+  call: AlloCallCompletedEvent;
+  personName: string | null;
+}): Pick<CallSyncFields, 'title' | 'startedAt' | 'endedAt'> => {
   const startedAt = parseDate(call.startDate);
   const endedAt = computeEndedAt({
     startedAt,
@@ -42,7 +46,7 @@ export const buildAlloCallTitleAndTimes = (
   const externalParty = getAlloCallExternalParty(call);
 
   return {
-    title: `Call with ${externalParty.name ?? externalParty.number ?? 'unknown number'}`,
+    title: `Call with ${personName ?? externalParty.name ?? externalParty.number ?? 'unknown number'}`,
     startedAt: startedAt?.toISOString() ?? null,
     endedAt: endedAt?.toISOString() ?? null,
   };

@@ -1,11 +1,13 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { RecordFieldsComponentInstanceContext } from '@/object-record/record-field/states/context/RecordFieldsComponentInstanceContext';
+import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { SidePanelChartFilterSubPage } from '@/side-panel/pages/page-layout/components/SidePanelChartFilterSubPage';
 import { CHART_SETTINGS_STORY_DATA } from '@/side-panel/pages/page-layout/components/__stories__/chartSettingsStoryData';
 import { DashboardDateFilterStoryPanel } from '@/side-panel/pages/page-layout/components/__stories__/DashboardDateFilterStoryPanel';
 import { initializeChartDateRule } from '@/side-panel/pages/page-layout/components/__stories__/initializeChartDateRule';
 import { initializeDashboardDateFilterStory } from '@/side-panel/pages/page-layout/components/__stories__/initializeDashboardDateFilterStory';
+import { getChartFiltersSettingsInstanceId } from '@/side-panel/pages/page-layout/utils/getChartFiltersSettingsInstanceId';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
@@ -69,9 +71,62 @@ export const ConnectedDashboardFilter: Story = {
   },
 };
 
+export const NewRulesAreAddedBelowConnectedRules: Story = {
+  beforeEach: () => {
+    const createdAtField = getMockFieldMetadataItemOrThrow({
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
+      fieldName: 'createdAt',
+    });
+    const draft = jotaiStore.get(draftState);
+
+    jotaiStore.set(draftState, {
+      ...draft,
+      filters: [
+        ...(draft.filters ?? []),
+        {
+          id: 'creation-period',
+          type: PageLayoutFilterType.DATE,
+          label: 'Creation period',
+          position: 1,
+          bindings: [
+            {
+              id: `creation-period-${widgetId}`,
+              pageLayoutWidgetId: widgetId,
+              fieldMetadataId: createdAtField.id,
+            },
+          ],
+        },
+      ],
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter' }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter rule' }),
+    );
+    await userEvent.click(await page.findByText('Add rule'));
+
+    await canvas.findByText('Creation period');
+    const andLabels = await canvas.findAllByText('And');
+
+    expect(canvas.getAllByText('Where')).toHaveLength(1);
+    expect(andLabels).toHaveLength(3);
+
+    await userEvent.click(andLabels[2]);
+
+    expect(await page.findByText('Or')).toBeVisible();
+  },
+};
+
 export const Disconnect: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(
       await canvas.findByRole('button', {
@@ -79,9 +134,42 @@ export const Disconnect: Story = {
       }),
     );
 
+    await canvas.findByText('Is relative');
+    expect(canvas.queryByText('Reporting period')).toBeNull();
+
+    await userEvent.click(canvas.getByText('Day'));
+    await userEvent.click(await page.findByText('Week'));
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(
+          currentRecordFiltersComponentState.atomFamily({
+            instanceId: getChartFiltersSettingsInstanceId({
+              widgetId,
+              objectMetadataItemId:
+                getMockObjectMetadataItemOrThrow('opportunity').id,
+            }).instanceId,
+          }),
+        )[0]?.value,
+      ).toContain('WEEK'),
+    );
+  },
+};
+
+export const RemoveConnectedRule: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Record filter rule options' }),
+    );
+    await userEvent.click(await page.findByText('Remove rule'));
+
     await waitFor(() =>
       expect(canvas.queryByText('Reporting period')).toBeNull(),
     );
+    expect(canvas.queryByText('Is relative')).toBeNull();
   },
 };
 

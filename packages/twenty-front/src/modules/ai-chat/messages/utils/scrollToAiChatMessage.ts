@@ -17,7 +17,7 @@ const highlightAiChatMessage = (messageElement: Element) => {
 
 export const scrollToAiChatMessage = (messageId: string) => {
   const messageElement = document.querySelector(
-    `[data-agent-chat-message-id="${messageId}"]`,
+    `[data-inbox-message-id="${messageId}"]`,
   );
 
   if (!isDefined(messageElement)) {

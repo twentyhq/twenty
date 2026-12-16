@@ -8,30 +8,30 @@ import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/w
 import { getStandardFlatEntitiesToCreateOrThrow } from 'src/database/commands/upgrade-version-command/2-10/utils/get-standard-flat-entities-to-create-or-throw.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { type FlatAgentChatChannel } from 'src/engine/metadata-modules/flat-agent-chat-channel/types/flat-agent-chat-channel.type';
+import { type FlatInboxChannel } from 'src/engine/metadata-modules/flat-inbox-channel/types/flat-inbox-channel.type';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+import { STANDARD_INBOX_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-inbox-channel.constant';
 import { computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNames } from 'src/database/commands/upgrade-version-command/2-42/utils/compute-twenty-standard-application-all-flat-entity-maps-with-legacy-agent-chat-names.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const THREAD_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.channelId.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.channelArchivedAt.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.channelSnoozedUntil
+  STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.channelArchivedAt.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.channelSnoozedUntil
     .universalIdentifier,
 ];
 
 const THREAD_INDEX_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.indexes.channelLastActivityIndex
+  STANDARD_OBJECTS.inboxThread.indexes.channelLastActivityIndex
     .universalIdentifier,
 ];
 
 const CHANNEL_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+  STANDARD_INBOX_CHANNEL.general.universalIdentifier,
 ];
 
 @RegisteredWorkspaceCommand('2.51.0', 1792686629823)
@@ -71,7 +71,7 @@ export class AddAgentChatChannelsCommand extends ProvisionedWorkspaceCommandRunn
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {
@@ -108,7 +108,7 @@ export class AddAgentChatChannelsCommand extends ProvisionedWorkspaceCommandRunn
         universalIdentifiers: THREAD_INDEX_UNIVERSAL_IDENTIFIERS,
       });
     const channelsToCreate =
-      getStandardFlatEntitiesToCreateOrThrow<FlatAgentChatChannel>({
+      getStandardFlatEntitiesToCreateOrThrow<FlatInboxChannel>({
         standardFlatEntityMaps:
           standardAllFlatEntityMaps.flatAgentChatChannelMaps,
         existingFlatEntityMaps: flatAgentChatChannelMaps,
@@ -178,7 +178,7 @@ export class AddAgentChatChannelsCommand extends ProvisionedWorkspaceCommandRunn
     ).filter(isDefined);
     const channelsToDelete = CHANNEL_UNIVERSAL_IDENTIFIERS.map(
       (universalIdentifier) =>
-        findFlatEntityByUniversalIdentifier<FlatAgentChatChannel>({
+        findFlatEntityByUniversalIdentifier<FlatInboxChannel>({
           flatEntityMaps: flatAgentChatChannelMaps,
           universalIdentifier,
         }),
