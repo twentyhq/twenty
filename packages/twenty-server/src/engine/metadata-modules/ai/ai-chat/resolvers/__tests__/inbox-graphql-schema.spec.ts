@@ -12,6 +12,7 @@ import { InboxMessagePartResolver } from 'src/engine/metadata-modules/ai/ai-agen
 import { InboxMessageResolver } from 'src/engine/metadata-modules/ai/ai-agent-execution/resolvers/inbox-message.resolver';
 import { LegacyInboxChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-channel.resolver';
 import { LegacyInboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-thread.resolver';
+import { AgentInboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/agent-inbox-thread.resolver';
 import { InboxChannelConversationResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel-conversation.resolver';
 import { InboxChannelFieldsResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel-fields.resolver';
 import { InboxChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel.resolver';
@@ -33,6 +34,7 @@ it('accepts existing and new inbox operations and fragments', async () => {
     const schema = await application
       .get(GraphQLSchemaFactory)
       .create([
+        AgentInboxThreadResolver,
         InboxResolver,
         InboxChannelResolver,
         InboxChannelConversationResolver,
@@ -75,6 +77,10 @@ it('accepts existing and new inbox operations and fragments', async () => {
       mutation Channels($old: CreateAgentChatChannelInput!, $input: CreateInboxChannelInput!) {
         createAgentChatChannel(input: $old) { ... on AgentChatChannel { id isCustom } }
         createInboxChannel(input: $input) { ... on InboxChannel { id isCustom } }
+      }
+      mutation Assign($id: UUID!, $assignee: UUID) {
+        assignAgentChatThread(threadId: $id, assigneeWorkspaceMemberId: $assignee)
+        assignInboxConversation(threadId: $id, assigneeWorkspaceMemberId: $assignee)
       }
       mutation Triage($ids: [UUID!]!, $old: AgentChatInboxAction!, $action: InboxAction!) {
         updateAgentChatThreadInboxState(threadIds: $ids, action: $old) {

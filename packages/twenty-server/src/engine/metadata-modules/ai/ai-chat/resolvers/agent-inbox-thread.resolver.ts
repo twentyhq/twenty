@@ -55,7 +55,10 @@ export class AgentInboxThreadResolver {
 
   @Mutation(() => Boolean)
   async assignInboxConversation(
-    @Args() { threadId, assigneeWorkspaceMemberId }: AssignInboxConversationArgs,
+    @Args() {
+      threadId,
+      assigneeWorkspaceMemberId,
+    }: AssignInboxConversationArgs,
   ): Promise<boolean> {
     if (isUndefined(assigneeWorkspaceMemberId)) {
       throw new UserInputError(
