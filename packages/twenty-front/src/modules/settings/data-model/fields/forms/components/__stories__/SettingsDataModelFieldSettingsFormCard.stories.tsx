@@ -77,42 +77,25 @@ export const WithSelectForm: Story = {
     );
     await waitFor(() => expect(optionActions).not.toBeInTheDocument());
 
-    await userEvent.click(optionActionsTrigger);
-    const defaultOptionActions = await body.findByRole('menu', {
-      name: 'More options',
-    });
+    expect(optionActionsTrigger).toBeDisabled();
 
-    expect(
-      within(defaultOptionActions).queryByRole('menuitem', {
-        name: 'Remove as default',
-      }),
-    ).not.toBeInTheDocument();
-    expect(
-      within(defaultOptionActions).queryByRole('menuitem', {
-        name: 'Remove option',
-      }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      within(defaultOptionActions).getByRole('menuitem', {
-        name: 'Add description',
-      }),
-    );
-    const descriptionInput =
-      await body.findByPlaceholderText('Add a description');
+    const descriptionInput = canvas.getByPlaceholderText('Add a description');
 
     await userEvent.type(descriptionInput, 'Shown in pickers');
     expect(descriptionInput).toHaveValue('Shown in pickers');
+
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
-      expect(body.queryByRole('menu')).not.toBeInTheDocument(),
+      expect(canvas.getAllByPlaceholderText('Add a description')).toHaveLength(
+        2,
+      ),
     );
-    expect(canvas.getByLabelText('Description')).toBeVisible();
-
-    await userEvent.click(optionActionsTrigger);
-    expect(
-      await body.findByRole('menuitem', { name: 'Edit description' }),
-    ).toBeVisible();
-    await userEvent.keyboard('{Escape}');
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    await waitFor(() =>
+      expect(canvas.getAllByPlaceholderText('Add a description')).toHaveLength(
+        1,
+      ),
+    );
 
     const colorTrigger = canvas.getByRole('button', { name: 'Color' });
 

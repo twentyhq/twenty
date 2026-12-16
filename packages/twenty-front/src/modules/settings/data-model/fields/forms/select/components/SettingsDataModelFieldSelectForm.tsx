@@ -11,6 +11,11 @@ import { useSelectSettingsFormInitialValues } from '@/settings/data-model/fields
 import { convertBulkTextToOptions } from '@/settings/data-model/fields/forms/select/utils/convertBulkTextToOptions';
 import { convertOptionsToBulkText } from '@/settings/data-model/fields/forms/select/utils/convertOptionsToBulkText';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
+import { generateNewSelectOptionsFromLabels } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOptionsFromLabels';
+import { getSelectOptionInputId } from '@/settings/data-model/fields/forms/select/utils/getSelectOptionInputId';
+import { SELECT_OPTION_API_VALUE_COLUMN_WIDTH } from '@/settings/data-model/fields/forms/select/constants/SelectOptionApiValueColumnWidth';
+import { SELECT_OPTION_ROW_LEADING_WIDTH } from '@/settings/data-model/fields/forms/select/constants/SelectOptionRowLeadingWidth';
+import { type SelectOptionInputColumn } from '@/settings/data-model/fields/forms/select/types/SelectOptionInputColumn';
 import { clearSelectOptionsKeepingApplicationOnes } from '@/settings/data-model/fields/forms/select/utils/clearSelectOptionsKeepingApplicationOnes';
 import { getApplicationSelectOptionIds } from '@/settings/data-model/fields/forms/select/utils/getApplicationSelectOptionIds';
 import { keepDefaultSelectOptionsActive } from '@/settings/data-model/fields/forms/select/utils/keepDefaultSelectOptionsActive';
@@ -71,37 +76,55 @@ type SettingsDataModelFieldSelectFormProps = {
   disabled?: boolean;
 };
 
-const StyledOptionsLabel = styled.div<{
-  isApiValuesVisible: boolean;
-  isBulkInputMode: boolean;
-}>`
+const StyledOptionsHeaderContainer = styled.div`
+  align-items: center;
   color: ${themeCssVariables.font.color.light};
+  display: flex;
   font-size: ${themeCssVariables.font.size.xs};
   font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
-  margin-left: ${({ isApiValuesVisible, isBulkInputMode }) =>
-    isApiValuesVisible && !isBulkInputMode
-      ? themeCssVariables.spacing[10]
-      : themeCssVariables.spacing[0]};
-  margin-top: ${themeCssVariables.spacing[1]};
+  margin-bottom: ${themeCssVariables.spacing[1]};
   width: 100%;
 `;
 
-const StyledApiValuesLabel = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  display: block;
-  font-size: ${themeCssVariables.font.size.xs};
-  font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
-  margin-top: ${themeCssVariables.spacing[1]};
-  padding-left: ${themeCssVariables.spacing[5]};
-  white-space: nowrap;
+const StyledLeadingSpacer = styled.div`
+  flex-shrink: 0;
+  width: ${SELECT_OPTION_ROW_LEADING_WIDTH};
 `;
 
-const StyledLabelContainer = styled.div`
+const StyledApiValueLabel = styled.span`
+  display: block;
+  white-space: nowrap;
+  width: calc(
+    ${SELECT_OPTION_API_VALUE_COLUMN_WIDTH} + ${themeCssVariables.spacing[2]}
+  );
+`;
+
+const StyledOptionLabel = styled.div`
+  flex: 2 1 0;
+  min-width: 0;
+`;
+
+const StyledDescriptionLabel = styled.div`
+  flex: 3 1 0;
+  margin-left: ${themeCssVariables.spacing[2]};
+  min-width: 0;
+`;
+
+const StyledBulkOptionsLabel = styled.div`
+  flex: 1;
+`;
+
+const StyledOptionsDropdownContainer = styled.span`
   align-items: center;
   display: flex;
-  width: 100%;
+  flex-shrink: 0;
+  margin-left: ${themeCssVariables.spacing[2]};
+  min-height: ${themeCssVariables.spacing[6]};
+  min-width: ${themeCssVariables.spacing[6]};
+`;
+
+const StyledCardContent = styled(Card.Content)`
+  padding: ${themeCssVariables.spacing[3]};
 `;
 
 const StyledFooter = styled(Card.Footer)`
@@ -109,31 +132,21 @@ const StyledFooter = styled(Card.Footer)`
   padding: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledOptionsHeaderContainer = styled.div`
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
-  margin-top: ${themeCssVariables.spacing[1]};
-  width: 100%;
-`;
-
-const StyledTextAreaContainer = styled.div`
-  margin-bottom: ${themeCssVariables.spacing[2]};
+const StyledOptionRowsContainer = styled.div`
+  margin-bottom: calc(-1 * ${themeCssVariables.spacing[1]});
 `;
 
 const StyledInactiveOptionsLabel = styled.div`
   color: ${themeCssVariables.font.color.light};
   font-size: ${themeCssVariables.font.size.xs};
   font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
+  margin-bottom: ${themeCssVariables.spacing[1]};
   margin-top: ${themeCssVariables.spacing[3]};
 `;
 
 const StyledHelpText = styled.div`
   color: ${themeCssVariables.font.color.light};
   font-size: ${themeCssVariables.font.size.xs};
-  margin-bottom: ${themeCssVariables.spacing[2]};
   margin-top: ${themeCssVariables.spacing[1]};
 `;
 
@@ -319,6 +332,100 @@ export const SettingsDataModelFieldSelectForm = ({
     );
   };
 
+  const focusOptionInput = ({
+    optionId,
+    column,
+  }: {
+    optionId: string;
+    column: SelectOptionInputColumn;
+  }) => {
+    document
+      .getElementById(getSelectOptionInputId({ optionId, column }))
+      ?.focus();
+  };
+
+  const handleMoveFocus = ({
+    optionId,
+    direction,
+    column,
+  }: {
+    optionId: string;
+    direction: 'previous' | 'next';
+    column: SelectOptionInputColumn;
+  }) => {
+    const { activeOptions } = splitSelectOptionsByIsActive(
+      getValues('options'),
+    );
+    const optionIndex = activeOptions.findIndex(({ id }) => id === optionId);
+    const optionToFocus =
+      activeOptions[
+        direction === 'previous' ? optionIndex - 1 : optionIndex + 1
+      ];
+
+    if (optionIndex !== -1 && isDefined(optionToFocus)) {
+      focusOptionInput({ optionId: optionToFocus.id, column });
+    }
+  };
+
+  const handleEmptyLabelBackspace = (optionId: string) => {
+    if (disabled) {
+      return;
+    }
+
+    const { activeOptions } = splitSelectOptionsByIsActive(
+      getValues('options'),
+    );
+    const optionIndex = activeOptions.findIndex(({ id }) => id === optionId);
+    const optionToFocus =
+      activeOptions[optionIndex - 1] ?? activeOptions[optionIndex + 1];
+
+    if (isDefined(optionToFocus)) {
+      focusOptionInput({ optionId: optionToFocus.id, column: 'label' });
+    }
+
+    handleRemoveOption(optionId);
+  };
+
+  const handleLabelsPaste = ({
+    optionId,
+    labels,
+  }: {
+    optionId: string;
+    labels: string[];
+  }) => {
+    if (disabled) {
+      return;
+    }
+
+    const currentOptions = getValues('options');
+    const newOptions = generateNewSelectOptionsFromLabels({
+      options: currentOptions,
+      labels,
+    });
+    const lastNewOption = newOptions.at(-1);
+
+    if (!isDefined(lastNewOption)) {
+      return;
+    }
+
+    const { activeOptions, inactiveOptions } =
+      splitSelectOptionsByIsActive(currentOptions);
+    const insertionIndex =
+      activeOptions.findIndex(({ id }) => id === optionId) + 1;
+
+    setOptionIdToFocus(lastNewOption.id);
+    setFormValue(
+      'options',
+      [
+        ...activeOptions.slice(0, insertionIndex),
+        ...newOptions,
+        ...activeOptions.slice(insertionIndex),
+        ...inactiveOptions,
+      ].map((option, position) => ({ ...option, position })),
+      { shouldDirty: true, shouldValidate: true },
+    );
+  };
+
   const handleSetOptionIsActive = ({
     optionId,
     isActive,
@@ -360,95 +467,99 @@ export const SettingsDataModelFieldSelectForm = ({
 
           return (
             <>
-              <Card.Content>
+              <StyledCardContent>
                 <StyledOptionsHeaderContainer>
-                  <StyledLabelContainer>
-                    <Collapsible.Root
-                      open={isApiValuesVisible && !isBulkInputMode}
-                    >
-                      <Collapsible.Panel
-                        dimension="width"
-                        containAnimation={false}
+                  {isBulkInputMode ? (
+                    <StyledBulkOptionsLabel>{t`Options`}</StyledBulkOptionsLabel>
+                  ) : (
+                    <>
+                      <StyledLeadingSpacer />
+                      <Collapsible.Root open={isApiValuesVisible}>
+                        <Collapsible.Panel
+                          dimension="width"
+                          containAnimation={false}
+                        >
+                          <StyledApiValueLabel>{t`API value`}</StyledApiValueLabel>
+                        </Collapsible.Panel>
+                      </Collapsible.Root>
+                      <StyledOptionLabel>{t`Option`}</StyledOptionLabel>
+                      <StyledDescriptionLabel>{t`Description`}</StyledDescriptionLabel>
+                    </>
+                  )}
+                  <StyledOptionsDropdownContainer>
+                    {!disabled && (
+                      <DropdownRoot
+                        dropdownId={OPTIONS_DROPDOWN_ID}
+                        type="menu"
                       >
-                        <StyledApiValuesLabel>{t`API values`}</StyledApiValuesLabel>
-                      </Collapsible.Panel>
-                    </Collapsible.Root>
-                    <StyledOptionsLabel
-                      isApiValuesVisible={isApiValuesVisible}
-                      isBulkInputMode={isBulkInputMode}
-                    >
-                      {t`Options`}
-                    </StyledOptionsLabel>
-                  </StyledLabelContainer>
-                  {!disabled && (
-                    <DropdownRoot dropdownId={OPTIONS_DROPDOWN_ID} type="menu">
-                      <Dropdown.Trigger
-                        render={
-                          <LightIconButton
-                            emphasis="subtle"
-                            aria-label={t`More options`}
-                          >
-                            <IconDotsVertical />
-                          </LightIconButton>
-                        }
-                      />
-                      <DropdownContent
-                        width={GenericDropdownContentWidth.Narrow}
-                        align="end"
-                      >
-                        <Dropdown.Section>
-                          <Dropdown.ActionItem
-                            startIcon={<IconPencil />}
-                            onClick={() => {
-                              if (!isBulkInputMode) {
-                                setBulkInput({
-                                  text: optionsText,
-                                  optionsText,
-                                });
-                              }
-                              setIsBulkInputMode(
-                                (currentInputMode) => !currentInputMode,
-                              );
-                            }}
-                          >
-                            {isBulkInputMode ? t`Single edit` : t`Bulk edit`}
-                          </Dropdown.ActionItem>
-                          {!isBulkInputMode && (
+                        <Dropdown.Trigger
+                          render={
+                            <LightIconButton
+                              emphasis="subtle"
+                              aria-label={t`More options`}
+                            >
+                              <IconDotsVertical />
+                            </LightIconButton>
+                          }
+                        />
+                        <DropdownContent
+                          width={GenericDropdownContentWidth.Narrow}
+                          align="end"
+                        >
+                          <Dropdown.Section>
                             <Dropdown.ActionItem
-                              startIcon={<IconApi />}
+                              startIcon={<IconPencil />}
+                              onClick={() => {
+                                if (!isBulkInputMode) {
+                                  setBulkInput({
+                                    text: optionsText,
+                                    optionsText,
+                                  });
+                                }
+                                setIsBulkInputMode(
+                                  (currentInputMode) => !currentInputMode,
+                                );
+                              }}
+                            >
+                              {isBulkInputMode ? t`Single edit` : t`Bulk edit`}
+                            </Dropdown.ActionItem>
+                            {!isBulkInputMode && (
+                              <Dropdown.ActionItem
+                                startIcon={<IconApi />}
+                                onClick={() =>
+                                  setIsApiValuesVisible(
+                                    (currentIsApiValuesVisible) =>
+                                      !currentIsApiValuesVisible,
+                                  )
+                                }
+                              >
+                                {isApiValuesVisible
+                                  ? t`Hide API values`
+                                  : t`Show API values`}
+                              </Dropdown.ActionItem>
+                            )}
+                            <Dropdown.ActionItem
+                              color="danger"
+                              startIcon={<IconTrash />}
                               onClick={() =>
-                                setIsApiValuesVisible(
-                                  (currentIsApiValuesVisible) =>
-                                    !currentIsApiValuesVisible,
+                                onChange(
+                                  clearSelectOptionsKeepingApplicationOnes({
+                                    options,
+                                    applicationOptionIds,
+                                    isDefaultOptionValue: isOptionDefaultValue,
+                                  }),
                                 )
                               }
-                            >
-                              {isApiValuesVisible
-                                ? t`Hide API values`
-                                : t`Show API values`}
-                            </Dropdown.ActionItem>
-                          )}
-                          <Dropdown.ActionItem
-                            color="danger"
-                            startIcon={<IconTrash />}
-                            onClick={() =>
-                              onChange(
-                                clearSelectOptionsKeepingApplicationOnes({
-                                  options,
-                                  applicationOptionIds,
-                                  isDefaultOptionValue: isOptionDefaultValue,
-                                }),
-                              )
-                            }
-                          >{t`Remove all`}</Dropdown.ActionItem>
-                        </Dropdown.Section>
-                      </DropdownContent>
-                    </DropdownRoot>
-                  )}
+                            >{t`Remove all`}</Dropdown.ActionItem>
+                          </Dropdown.Section>
+                        </DropdownContent>
+                      </DropdownRoot>
+                    )}
+                  </StyledOptionsDropdownContainer>
                 </StyledOptionsHeaderContainer>
 
                 {isBulkInputMode ? (
-                  <StyledTextAreaContainer>
+                  <>
                     <TextArea
                       textAreaId="bulk-options-input"
                       placeholder={t`Enter one option per line`}
@@ -486,9 +597,9 @@ export const SettingsDataModelFieldSelectForm = ({
                         ? t`Enter one option per line. Each line will become a new option. Options that come with the field are deactivated when their line is removed.`
                         : t`Enter one option per line. Each line will become a new option.`}
                     </StyledHelpText>
-                  </StyledTextAreaContainer>
+                  </>
                 ) : (
-                  <>
+                  <StyledOptionRowsContainer>
                     <DraggableList
                       onDragEnd={(result) =>
                         !disabled
@@ -564,6 +675,25 @@ export const SettingsDataModelFieldSelectForm = ({
                                     }
                                     addNewOption();
                                   }}
+                                  onEmptyLabelBackspace={
+                                    applicationOptionIds.has(option.id)
+                                      ? undefined
+                                      : () =>
+                                          handleEmptyLabelBackspace(option.id)
+                                  }
+                                  onLabelsPaste={(labels) =>
+                                    handleLabelsPaste({
+                                      optionId: option.id,
+                                      labels,
+                                    })
+                                  }
+                                  onMoveFocus={({ direction, column }) =>
+                                    handleMoveFocus({
+                                      optionId: option.id,
+                                      direction,
+                                      column,
+                                    })
+                                  }
                                 />
                               }
                             />
@@ -596,9 +726,9 @@ export const SettingsDataModelFieldSelectForm = ({
                         ))}
                       </>
                     )}
-                  </>
+                  </StyledOptionRowsContainer>
                 )}
-              </Card.Content>
+              </StyledCardContent>
               {!disabled && !isBulkInputMode && (
                 <StyledFooter>
                   <LightButton
