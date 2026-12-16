@@ -19,7 +19,7 @@ import { TestMcpToolStepDTO } from 'src/engine/core-modules/workflow/dtos/test-m
 import { TestWorkflowCodeStepInput } from 'src/engine/core-modules/workflow/dtos/test-workflow-code-step.input';
 import { SubmitFormStepInput } from 'src/engine/core-modules/workflow/dtos/submit-form-step.input';
 import { UpdateWorkflowRunStepInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-run-step.input';
-import { WorkflowActionDTO } from 'src/engine/core-modules/workflow/dtos/workflow-action.dto';
+import { WorkflowStepDTO } from 'src/engine/core-modules/workflow/dtos/workflow-step.dto';
 import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-validation-graphql-api-exception.filter';
 import { WorkflowVersionStepGraphqlApiExceptionFilter } from 'src/engine/core-modules/workflow/filters/workflow-version-step-graphql-api-exception.filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -130,7 +130,7 @@ export class WorkflowVersionStepResolver {
     };
   }
 
-  @Mutation(() => WorkflowActionDTO)
+  @Mutation(() => WorkflowStepDTO)
   @UseGuards(
     AccessPolicyGuard({
       authPrincipals: {
@@ -151,7 +151,7 @@ export class WorkflowVersionStepResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @Args('input')
     { workflowRunId, step }: UpdateWorkflowRunStepInput,
-  ): Promise<WorkflowActionDTO> {
+  ): Promise<WorkflowStepDTO> {
     await this.assertWorkflowRunIsReadableByRequesterOrThrow(workflowRunId);
 
     const workflowRun =
@@ -176,7 +176,7 @@ export class WorkflowVersionStepResolver {
       step,
     });
 
-    return step;
+    return { step };
   }
 
   @Mutation(() => Boolean)

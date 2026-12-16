@@ -9,11 +9,8 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import {
-  computeColumnName,
-  computeCompositeColumnName,
-} from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
-import { getCompositePropertiesWithColumns } from 'src/engine/metadata-modules/field-metadata/utils/get-composite-properties-with-columns.util';
+import { computeColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-column-name.util';
+import { computeCompositeFieldColumnNames } from 'src/engine/metadata-modules/field-metadata/utils/compute-composite-field-column-names.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isCompositeFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-composite-flat-field-metadata.util';
@@ -46,9 +43,7 @@ const CATEGORY_COMPOSITE_PROPERTIES_BY_FIELD_TYPE: Partial<
 
 const computeFieldColumnNames = (flatFieldMetadata: FlatFieldMetadata) => {
   if (isCompositeFlatFieldMetadata(flatFieldMetadata)) {
-    return getCompositePropertiesWithColumns(flatFieldMetadata.type).map(
-      (property) => computeCompositeColumnName(flatFieldMetadata.name, property),
-    );
+    return computeCompositeFieldColumnNames(flatFieldMetadata);
   }
 
   if (isMorphOrRelationFlatFieldMetadata(flatFieldMetadata)) {
@@ -60,7 +55,7 @@ const computeFieldColumnNames = (flatFieldMetadata: FlatFieldMetadata) => {
   return [computeColumnName(flatFieldMetadata.name)];
 };
 
-@RegisteredWorkspaceCommand('2.73.0', 1797411558921)
+@RegisteredWorkspaceCommand('2.73.0', 1797430997476)
 @Command({
   name: 'upgrade:2-73:add-phone-and-email-category-columns',
   description:
