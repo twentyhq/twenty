@@ -10,12 +10,14 @@ import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/Drop
 import { DropdownMenuSectionLabel } from '@/ui/layout/dropdown/components/DropdownMenuSectionLabel';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
+import { DragDropItemSortableHandle } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableHandle';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useOpenCreateViewDropdown } from '@/views/hooks/useOpenCreateViewDropown';
+import { type View } from '@/views/types/View';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewPickerOptionDropdown } from '@/views/view-picker/components/ViewPickerOptionDropdown';
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
@@ -132,6 +134,32 @@ export const ViewPickerListContent = () => {
     [performViewApiUpdate, unlistedViews],
   );
 
+  const renderDraggableViews = (views: View[]) =>
+    views.map((view, index) => {
+      const isDragDisabled = views.length === 1;
+
+      return (
+        <DraggableItem
+          key={view.id}
+          draggableId={view.id}
+          index={index}
+          isDragDisabled={isDragDisabled}
+          itemComponent={
+            <DragDropItemSortableHandle fill disabled={isDragDisabled}>
+              <ViewPickerOptionDropdown
+                view={view}
+                handleViewSelect={handleViewSelect}
+                isIndexView={view.key === 'INDEX'}
+                isLastView={isLastView}
+                onEdit={handleEditViewButtonClick}
+                isCurrentView={currentView?.id === view.id}
+              />
+            </DragDropItemSortableHandle>
+          }
+        />
+      );
+    });
+
   return (
     <LegacyDropdownContent>
       {workspaceViews.length > 0 && (
@@ -142,28 +170,7 @@ export const ViewPickerListContent = () => {
           <DropdownMenuItemsContainer hasMaxHeight>
             <DraggableList
               onDragEnd={handleWorkspaceDragEnd}
-              draggableItems={workspaceViews.map((view, index) => {
-                const isIndexView = view.key === 'INDEX';
-                const isCurrentView = currentView?.id === view.id;
-                return (
-                  <DraggableItem
-                    key={view.id}
-                    draggableId={view.id}
-                    index={index}
-                    isDragDisabled={workspaceViews.length === 1}
-                    itemComponent={
-                      <ViewPickerOptionDropdown
-                        view={view}
-                        handleViewSelect={handleViewSelect}
-                        isIndexView={isIndexView}
-                        isLastView={isLastView}
-                        onEdit={handleEditViewButtonClick}
-                        isCurrentView={isCurrentView}
-                      />
-                    }
-                  />
-                );
-              })}
+              draggableItems={renderDraggableViews(workspaceViews)}
             />
           </DropdownMenuItemsContainer>
         </>
@@ -177,28 +184,7 @@ export const ViewPickerListContent = () => {
           <DropdownMenuItemsContainer hasMaxHeight>
             <DraggableList
               onDragEnd={handleUnlistedDragEnd}
-              draggableItems={unlistedViews.map((view, index) => {
-                const isIndexView = view.key === 'INDEX';
-                const isCurrentView = currentView?.id === view.id;
-                return (
-                  <DraggableItem
-                    key={view.id}
-                    draggableId={view.id}
-                    index={index}
-                    isDragDisabled={unlistedViews.length === 1}
-                    itemComponent={
-                      <ViewPickerOptionDropdown
-                        view={view}
-                        handleViewSelect={handleViewSelect}
-                        isIndexView={isIndexView}
-                        isLastView={isLastView}
-                        onEdit={handleEditViewButtonClick}
-                        isCurrentView={isCurrentView}
-                      />
-                    }
-                  />
-                );
-              })}
+              draggableItems={renderDraggableViews(unlistedViews)}
             />
           </DropdownMenuItemsContainer>
         </>
