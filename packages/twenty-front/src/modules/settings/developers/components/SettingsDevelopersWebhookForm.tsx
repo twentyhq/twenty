@@ -28,6 +28,7 @@ import { IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { SETTINGS_DEVELOPERS_TABS } from '@/settings/developers/constants/SettingsDevelopersTabs';
+import { SETTINGS_WEBHOOK_FORM_DEFINITION } from '@/settings/developers/constants/SettingsWebhookFormDefinition';
 import { SettingsDatabaseEventsForm } from '@/settings/components/SettingsDatabaseEventsForm';
 
 const DELETE_WEBHOOK_MODAL_ID = 'delete-webhook-modal';
@@ -135,7 +136,7 @@ export const SettingsDevelopersWebhookForm = ({
         <SettingsPageContainer>
           <Section.Root>
             <Section.Header
-              title={t`Endpoint URL`}
+              title={t(SETTINGS_WEBHOOK_FORM_DEFINITION.targetUrl.label)}
               description={t`We will send a POST request to this endpoint for each new event in application/json format`}
             />
             <Controller
@@ -161,7 +162,7 @@ export const SettingsDevelopersWebhookForm = ({
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Description`}
+              title={t(SETTINGS_WEBHOOK_FORM_DEFINITION.description.label)}
               description={t`We will send a POST request to this endpoint for each new event in application/json format.`}
             />
             <Controller
@@ -181,7 +182,7 @@ export const SettingsDevelopersWebhookForm = ({
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Filters`}
+              title={t(SETTINGS_WEBHOOK_FORM_DEFINITION.operations.label)}
               description={t`Select the events you wish to send to this endpoint`}
             />
             <Controller
@@ -198,7 +199,7 @@ export const SettingsDevelopersWebhookForm = ({
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Role`}
+              title={t(SETTINGS_WEBHOOK_FORM_DEFINITION.roleId.label)}
               description={t`The role attached to this webhook.`}
             />
             <Controller
@@ -215,7 +216,7 @@ export const SettingsDevelopersWebhookForm = ({
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Secret`}
+              title={t(SETTINGS_WEBHOOK_FORM_DEFINITION.secret.label)}
               description={t`Optional secret used to compute the HMAC signature for webhook payloads`}
             />
             <Controller
