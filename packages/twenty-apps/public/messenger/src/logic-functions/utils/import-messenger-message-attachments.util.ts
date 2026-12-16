@@ -140,6 +140,12 @@ export const importMessengerMessageAttachments = async ({
         return importedCount;
       }
 
+      const downloadStartedAtMs = Date.now();
+
+      console.log(
+        `[messenger] attachment ${attachment.id} of message ${message.id}: downloading, ${Math.round((deadlineAtMs - downloadStartedAtMs) / 1000)}s left before the deadline`,
+      );
+
       try {
         const content = await downloadAttachment({
           unipileAccountId,
@@ -149,6 +155,9 @@ export const importMessengerMessageAttachments = async ({
         });
 
         if (isDefined(content)) {
+          console.log(
+            `[messenger] attachment ${attachment.id} of message ${message.id}: downloaded ${content.byteLength} bytes in ${Date.now() - downloadStartedAtMs}ms`,
+          );
           downloadedAttachments.push({ attachment, content });
         } else {
           console.log(
@@ -156,6 +165,10 @@ export const importMessengerMessageAttachments = async ({
           );
         }
       } catch (error) {
+        console.warn(
+          `[messenger] attachment ${attachment.id} of message ${message.id}: download failed after ${Date.now() - downloadStartedAtMs}ms: ${error instanceof Error ? `${error.name} ${error.message}` : JSON.stringify(error)}`,
+        );
+
         if (Date.now() >= deadlineAtMs) {
           warnDeadlineReached(message);
 

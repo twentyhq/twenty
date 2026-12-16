@@ -297,6 +297,10 @@ export const messengerHandleWebhookEventHandler = async (
 
     return result;
   } catch (error) {
+    console.error(
+      `[messenger] event ${event.id} (${event.type}) failed: ${error instanceof Error ? `${error.name} ${error.message}` : JSON.stringify(error)}`,
+    );
+
     const rateLimitRetryCount = event.rateLimitRetryCount ?? 0;
 
     // Queue retries all fire within seconds, before the limit resets
