@@ -40,15 +40,18 @@ const buildMessage = (
 const importAttachments = async ({
   attachments,
   deadlineAtMs = Date.now() + 60_000,
+  reserveDownload,
 }: {
   attachments: UnipileMessageAttachment[];
   deadlineAtMs?: number;
+  reserveDownload?: () => Promise<boolean>;
 }) => {
   const importedMessages: MessengerMessageAttachments[] = [];
   const importedCount = await importMessengerMessageAttachments({
     unipileAccountId: 'acc_1',
     messages: [buildMessage(attachments)],
     deadlineAtMs,
+    reserveDownload,
     onMessageAttachments: async (messageAttachments) => {
       importedMessages.push(messageAttachments);
     },
@@ -135,6 +138,45 @@ describe('importMessengerMessageAttachments', () => {
 
     expect(uploadedContents()).toEqual(['inline']);
     expect(mocks.downloadUnipileMessageAttachment).not.toHaveBeenCalled();
+  });
+
+  it('stops downloading once the download quota is used up', async () => {
+    const reserveDownload = vi
+      .fn()
+      .mockResolvedValueOnce(true)
+      .mockResolvedValue(false);
+
+    const { importedMessages, importedCount } = await importAttachments({
+      attachments: [
+        { id: 'img-1', type: 'img', mimetype: 'image/jpeg' },
+        { id: 'img-2', type: 'img', mimetype: 'image/jpeg' },
+      ],
+      reserveDownload,
+    });
+
+    expect(importedCount).toBe(0);
+    expect(importedMessages).toEqual([]);
+    expect(mocks.downloadUnipileMessageAttachment).toHaveBeenCalledTimes(1);
+    expect(mocks.uploadMessageAttachment).not.toHaveBeenCalled();
+  });
+
+  it('does not use the download quota for inline content', async () => {
+    const reserveDownload = vi.fn().mockResolvedValue(false);
+
+    const { importedCount } = await importAttachments({
+      attachments: [
+        {
+          id: 'img-1',
+          type: 'img',
+          mimetype: 'image/png',
+          content: Buffer.from('inline').toString('base64'),
+        },
+      ],
+      reserveDownload,
+    });
+
+    expect(importedCount).toBe(1);
+    expect(reserveDownload).not.toHaveBeenCalled();
   });
 
   it('skips other, unavailable and oversized attachments', async () => {

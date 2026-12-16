@@ -131,10 +131,6 @@ const handleNewMessage = async ({
   message: UnipileMessage;
   attachmentDeadlineAtMs: number;
 }): Promise<MessengerWebhookEventResult> => {
-  console.log(
-    `[messenger] new message ${message.id} in chat ${message.chat_id}: ${message.is_sender ? 'sent by the member' : 'received'}, ${message.text?.length ?? 0} characters, ${message.attachments?.length ?? 0} attachments (${(message.attachments ?? []).map(({ type, is_unavailable }) => `${type}${is_unavailable === true ? ' unavailable' : ''}`).join(', ') || 'none'})`,
-  );
-
   const { handled, reason, accountHandle, isGroupChat, ingestedMessage } =
     await ingestUnipileMessage({
       connectedAccountId,
@@ -297,10 +293,6 @@ export const messengerHandleWebhookEventHandler = async (
 
     return result;
   } catch (error) {
-    console.error(
-      `[messenger] event ${event.id} (${event.type}) failed: ${error instanceof Error ? `${error.name} ${error.message}` : JSON.stringify(error)}`,
-    );
-
     const rateLimitRetryCount = event.rateLimitRetryCount ?? 0;
 
     // Queue retries all fire within seconds, before the limit resets

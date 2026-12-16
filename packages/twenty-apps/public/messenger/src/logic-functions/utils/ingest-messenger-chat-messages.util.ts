@@ -19,6 +19,7 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 export const ingestMessengerChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  reserveAttachmentDownload,
   channel,
   chat,
   counterparts,
@@ -27,6 +28,7 @@ export const ingestMessengerChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  reserveAttachmentDownload?: () => Promise<boolean>;
   channel: Pick<AppMessageChannel, 'id' | 'handle'>;
   chat: UnipileChat;
   counterparts: MessengerCounterpart[];
@@ -81,21 +83,13 @@ export const ingestMessengerChatMessages = async ({
       .map((ingestedMessage) => ingestedMessage.externalId),
   );
 
-  const alreadyAttachedCount =
-    ingestedMessages.length - messageExternalIdsToAttach.size;
-
-  if (alreadyAttachedCount > 0) {
-    console.log(
-      `[messenger] chat ${chat.id}: ${alreadyAttachedCount} messages already have their attachments`,
-    );
-  }
-
   const importedAttachmentCount = await importMessengerMessageAttachments({
     unipileAccountId,
     messages: mappedMessages
       .map(({ message }) => message)
       .filter((message) => messageExternalIdsToAttach.has(message.id)),
     deadlineAtMs: attachmentDeadlineAtMs,
+    reserveDownload: reserveAttachmentDownload,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,
