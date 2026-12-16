@@ -32,6 +32,7 @@ describe('Dashboard relation filters on chart data', () => {
             id: companyId,
             name: `${chartFilterValue} company`,
             accountOwnerId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+            workPolicy: ['REMOTE_WORK'],
           },
         ],
         upsert: true,
@@ -88,21 +89,26 @@ describe('Dashboard relation filters on chart data', () => {
   const queryCountsByName = async ({
     operand,
     value,
+    getFilter = () =>
+      fixture.buildRelationFilter(
+        fixture.objectMetadataIdByNameSingular.workspaceMember,
+      ),
     getBinding = () => ({
       fieldMetadataId: fixture.opportunity.findFieldId('owner'),
     }),
   }: {
     operand: ViewFilterOperand;
     value: string;
+    getFilter?: () =>
+      | ReturnType<typeof fixture.buildRelationFilter>
+      | ReturnType<typeof fixture.buildSelectFilter>;
     getBinding?: () => {
       fieldMetadataId: string;
       relationTargetFieldMetadataId?: string;
       subFieldName?: string;
     };
   }) => {
-    const filter = fixture.buildRelationFilter(
-      fixture.objectMetadataIdByNameSingular.workspaceMember,
-    );
+    const filter = getFilter();
     const chartFilterGroupId = v4();
     const configuration = {
       configurationType: WidgetConfigurationType.PIE_CHART as const,
@@ -205,6 +211,43 @@ describe('Dashboard relation filters on chart data', () => {
         [ownedByJony]: 1,
         [withoutOwner]: 1,
       }),
+    },
+    {
+      title: 'were created by a member',
+      operand: ViewFilterOperand.IS_NOT_EMPTY,
+      value: '',
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('createdBy'),
+        subFieldName: 'workspaceMemberId',
+      }),
+      getExpected: () => ({
+        [ownedByMe]: 1,
+        [ownedByJony]: 1,
+        [withoutOwner]: 1,
+      }),
+    },
+    {
+      title: 'were not created by a member',
+      operand: ViewFilterOperand.IS_EMPTY,
+      value: '',
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('createdBy'),
+        subFieldName: 'workspaceMemberId',
+      }),
+      getExpected: () => ({}),
+    },
+    {
+      title: 'belong to a company with a chosen work policy',
+      operand: ViewFilterOperand.IS,
+      value: JSON.stringify(['REMOTE_WORK']),
+      getFilter: () =>
+        fixture.buildSelectFilter(fixture.company.findFieldId('workPolicy')),
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('company'),
+        relationTargetFieldMetadataId:
+          fixture.company.findFieldId('workPolicy'),
+      }),
+      getExpected: () => ({ [ownedByMe]: 1 }),
     },
     {
       title: 'belong to a company whose account owner is a chosen member',

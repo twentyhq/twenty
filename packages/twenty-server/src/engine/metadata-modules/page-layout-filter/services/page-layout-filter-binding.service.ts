@@ -29,6 +29,7 @@ import {
 import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
 import { type UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
+import { RECORD_FILTER_FIELD_PATH_FAILURE_REASON } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/record-filter-field-path-failure-reason.constant';
 import { resolveRecordFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-record-filter-field-path.util';
 
 @Injectable()
@@ -277,7 +278,13 @@ export class PageLayoutFilterBindingService {
           throw new PageLayoutFilterException({
             message: 'Invalid page layout filter binding relation target',
             code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-            userFriendlyMessage: msg`Choose an active field on the related record.`,
+            userFriendlyMessage:
+              isDefined(relationTargetPath) &&
+              'failureReason' in relationTargetPath &&
+              relationTargetPath.failureReason ===
+                RECORD_FILTER_FIELD_PATH_FAILURE_REASON.NOT_A_TRAVERSABLE_RELATION
+                ? msg`Choose a relation field to filter on a related record.`
+                : msg`Choose an active field on the related record.`,
           });
         }
 

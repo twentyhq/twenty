@@ -119,7 +119,10 @@ export const validatePageLayoutFilterBindingTarget = ({
       }
 
       return buildPageLayoutFilterBindingValidationError(
-        msg`Choose an active field on the related record.`,
+        targetField.failureReason ===
+          RECORD_FILTER_FIELD_PATH_FAILURE_REASON.NOT_A_TRAVERSABLE_RELATION
+          ? msg`Choose a relation field to filter on a related record.`
+          : msg`Choose an active field on the related record.`,
       );
     }
 

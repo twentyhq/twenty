@@ -245,6 +245,49 @@ describe('Page layout relation filters', () => {
     });
   });
 
+  it.each([
+    {
+      title: 'a field that is not on the related record',
+      message: 'Choose an active field on the related record.',
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('company'),
+        relationTargetFieldMetadataId: fixture.opportunity.findFieldId('owner'),
+      }),
+    },
+    {
+      title: 'a field that is not a relation',
+      message: 'Choose a relation field to filter on a related record.',
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.textFieldMetadataId,
+        relationTargetFieldMetadataId:
+          fixture.company.findFieldId('accountOwner'),
+      }),
+    },
+  ])(
+    'rejects a binding that reaches the record through $title',
+    async ({ getBinding, message }) => {
+      const widget = getOpportunityWidget();
+
+      const { errors } = await updateOnePageLayoutWithTabsAndWidgets({
+        input: {
+          ...getLayoutInput(widget),
+          filters: [
+            {
+              ...buildRelationFilter(getWorkspaceMemberObjectMetadataId()),
+              bindings: [{ pageLayoutWidgetId: widget.id, ...getBinding() }],
+            },
+          ],
+        },
+        expectToFail: true,
+      });
+
+      expect(errors?.[0]?.extensions).toMatchObject({
+        code: 'BAD_USER_INPUT',
+        userFriendlyMessage: message,
+      });
+    },
+  );
+
   it('keeps the target object of a saved filter', async () => {
     const filter = buildRelationFilter(getWorkspaceMemberObjectMetadataId());
     const { errors: setupErrors } = await updateOnePageLayoutWithTabsAndWidgets(

@@ -91,6 +91,12 @@ const flatFieldMetadataMaps = {
         joinColumnName: 'companyId',
       },
     }),
+    opportunityCreatedBy: getFlatFieldMetadataMock({
+      universalIdentifier: 'opportunityCreatedBy',
+      objectMetadataId: 'opportunity',
+      objectMetadataUniversalIdentifier: 'opportunity',
+      type: FieldMetadataType.ACTOR,
+    }),
     createdBy: getFlatFieldMetadataMock({
       universalIdentifier: 'createdBy',
       objectMetadataId: 'task',
@@ -242,6 +248,20 @@ describe('validatePageLayoutFilterBindingTarget', () => {
       expect(
         validate({
           fieldMetadataUniversalIdentifier: 'createdBy',
+          subFieldName: 'workspaceMemberId',
+          pageLayoutFilter: buildRelationFilter(
+            STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+          ),
+        }),
+      ).toBeUndefined();
+    });
+
+    it('supports the workspace member of an actor field on the related record', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'opportunity',
+          relationTargetFieldMetadataUniversalIdentifier:
+            'opportunityCreatedBy',
           subFieldName: 'workspaceMemberId',
           pageLayoutFilter: buildRelationFilter(
             STANDARD_OBJECTS.workspaceMember.universalIdentifier,
