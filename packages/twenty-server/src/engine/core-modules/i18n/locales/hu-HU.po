@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Egy szükséges mező hiányzik."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Hiányzik egy kötelező mező. Adja meg az összes kötelező értéket, majd próbálja újra."
 
@@ -8194,7 +8194,7 @@ msgstr "Érvénytelen adat az alkalmazás regisztrációjához."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Érvénytelen bemenet lett megadva."
 
@@ -16913,7 +16913,7 @@ msgid "This operation is not supported."
 msgstr "Ez a művelet nem támogatott."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Ez a művelet egy olyan rekordra hivatkozik, amely nem létezik, vagy nem módosítható a meglévő kapcsolatok miatt."
 
@@ -16969,12 +16969,12 @@ msgid "This public domain is already registered."
 msgstr "Ez a nyilvános tartomány már regisztrálva van."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Ez a rekord már létezik. Kérjük, ellenőrizze az adatait és próbálja újra."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Ez a rekord nem törölhető, mert más rekordok még hivatkoznak rá."
 
@@ -18991,8 +18991,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "A figyelt mezők csak az \"updated\" és \"upserted\" adatbázis-eseményindítókra vonatkoznak"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Átmeneti problémát tapasztalunk az adatbázisunkkal. Kérjük, próbálja meg később újra."
 

@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Λείπει απαιτούμενο πεδίο."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Λείπει ένα απαιτούμενο πεδίο. Παρακαλούμε δώστε όλες τις απαιτούμενες τιμές και προσπαθήστε ξανά."
 
@@ -8194,7 +8194,7 @@ msgstr "Μη έγκυρα δεδομένα εισόδου για την κατα
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Δόθηκαν μη έγκυρα δεδομένα εισόδου."
 
@@ -16913,7 +16913,7 @@ msgid "This operation is not supported."
 msgstr "Αυτή η λειτουργία δεν υποστηρίζεται."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Αυτή η λειτουργία αναφέρεται σε εγγραφή που δεν υπάρχει ή δεν μπορεί να τροποποιηθεί λόγω υπαρχουσών σχέσεων."
 
@@ -16969,12 +16969,12 @@ msgid "This public domain is already registered."
 msgstr "Αυτός ο δημόσιος τομέας έχει ήδη καταχωρηθεί."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Αυτή η εγγραφή υπάρχει ήδη. Παρακαλώ ελέγξτε τα δεδομένα σας και δοκιμάστε ξανά."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Αυτή η εγγραφή δεν μπορεί να διαγραφεί επειδή εξακολουθεί να αναφέρεται από άλλες εγγραφές."
 
@@ -18991,8 +18991,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Τα παρακολουθούμενα πεδία ισχύουν μόνο για εναύσματα συμβάντων βάσης δεδομένων \"updated\" και \"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Αντιμετωπίζουμε προσωρινό πρόβλημα με τη βάση δεδομένων μας. Παρακαλούμε προσπαθήστε ξανά αργότερα."
 
