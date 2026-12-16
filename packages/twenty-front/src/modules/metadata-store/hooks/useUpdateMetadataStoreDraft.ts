@@ -192,7 +192,7 @@ export const useUpdateMetadataStoreDraft = () => {
       collectionHash,
     }: {
       key: K;
-      items: ({ id: string } & Partial<MetadataEntityTypeMap[K]>)[];
+      items: { id: string }[];
       collectionHash?: string;
     }) => {
       if (items.length === 0) {
@@ -260,7 +260,7 @@ export const useUpdateMetadataStoreDraft = () => {
       items,
     }: {
       key: K;
-      items: ({ id: string } & Partial<MetadataEntityTypeMap[K]>)[];
+      items: ({ id: string } & Record<string, unknown>)[];
     }) => {
       const optimisticUpdatesAtom =
         metadataStoreOptimisticUpdatesFamilyState.atomFamily(key);
