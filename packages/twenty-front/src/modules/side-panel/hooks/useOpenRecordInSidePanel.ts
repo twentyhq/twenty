@@ -5,7 +5,10 @@ import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavi
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
 import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell/states/newRecordTitleCellToOpenState';
+import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPageTabListInstanceId';
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
+import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { useRunWorkflowRunOpeningInSidePanelEffects } from '@/workflow/hooks/useRunWorkflowRunOpeningInSidePanelEffects';
@@ -134,6 +137,29 @@ export const useOpenRecordInSidePanel = () => {
         );
       }
 
+      const currentRecord = isDefined(currentRoutedLocation)
+        ? getRecordShowParamsFromPath(currentRoutedLocation.pathname)
+        : null;
+
+      const currentTabListInstanceId =
+        isDefined(currentNavigationStackItem) &&
+        currentRecord?.objectNameSingular === objectNameSingular
+          ? getRecordPageTabListInstanceId({
+              recordId: currentRecord.objectRecordId,
+              objectNameSingular,
+              sidePanelPageInstanceId: currentNavigationStackItem.pageId,
+              store,
+            })
+          : undefined;
+
+      const currentTabId = isDefined(currentTabListInstanceId)
+        ? store.get(
+            activeTabIdComponentState.atomFamily({
+              instanceId: currentTabListInstanceId,
+            }),
+          )
+        : null;
+
       const pageComponentInstanceId = openRoutedPageInSidePanel({
         path: recordPathWithTab,
         pageTitle: isNewRecord
@@ -144,6 +170,17 @@ export const useOpenRecordInSidePanel = () => {
 
       if (!isDefined(pageComponentInstanceId)) {
         return;
+      }
+
+      // Switching to another record of the same object keeps the panel on its tab
+      if (!isDefined(tab) && isDefined(currentTabId)) {
+        setRecordPageActiveTabId({
+          recordId,
+          objectNameSingular,
+          tabId: currentTabId,
+          sidePanelPageInstanceId: pageComponentInstanceId,
+          store,
+        });
       }
 
       if (objectNameSingular === StandardObjectNameSingular.WorkflowRun) {

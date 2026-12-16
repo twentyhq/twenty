@@ -278,6 +278,60 @@ describe('useOpenRecordInSidePanel', () => {
     );
   });
 
+  it('keeps the active tab when switching to another record of the same object', () => {
+    const { result } = renderHooks();
+    const objectNameSingular = 'person';
+    const existingPageId = 'existing-side-panel-page';
+
+    jotaiStore.set(sidePanelNavigationStackState.atom, [
+      {
+        page: SidePanelPages.RoutedPage,
+        pageTitle: 'Person',
+        pageIcon: IconDotsVertical,
+        pageId: existingPageId,
+        routedLocation: {
+          pathname: getAppPath(AppPath.RecordShowPage, {
+            objectNameSingular,
+            objectRecordId: 'previous-record',
+          }),
+          search: '',
+          hash: '',
+          state: null,
+          key: 'existing-location',
+        },
+      },
+    ]);
+
+    const getSidePanelTabAtom = (recordId: string, pageId: string) =>
+      activeTabIdComponentState.atomFamily({
+        instanceId: `${getTabListInstanceIdFromPageLayoutAndRecord({
+          pageLayoutId: personRecordPageLayout.id,
+          layoutType: PageLayoutType.RECORD_PAGE,
+          targetRecordIdentifier: {
+            id: recordId,
+            targetObjectNameSingular: objectNameSingular,
+          },
+        })}-${pageId}`,
+      });
+
+    jotaiStore.set(
+      getSidePanelTabAtom('previous-record', existingPageId),
+      'tab-emails',
+    );
+
+    act(() => {
+      result.current.openRecordInSidePanel({
+        recordId: 'next-record',
+        objectNameSingular,
+        resetNavigationStack: true,
+      });
+    });
+
+    expect(
+      jotaiStore.get(getSidePanelTabAtom('next-record', 'mocked-uuid')),
+    ).toBe('tab-emails');
+  });
+
   it('pushes a route when the record ID matches but the object does not', () => {
     const { result } = renderHooks();
     const recordId = 'shared-record-id';
