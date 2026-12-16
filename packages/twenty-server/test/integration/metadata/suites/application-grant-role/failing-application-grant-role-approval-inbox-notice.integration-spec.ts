@@ -3,12 +3,14 @@ import { randomUUID } from 'node:crypto';
 import { approveApplicationInboxApprovalCard } from 'test/integration/metadata/suites/application-grant-role/utils/answer-application-inbox-approval-card.util';
 import { findApplicationInboxApprovalCards } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-approval-cards.util';
 import { findApplicationPendingPermissions } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-pending-permissions.util';
+import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { findApplicationInboxMessages } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-inbox-messages.util';
 import { type GrantApprovalRoleRequest } from 'test/integration/metadata/suites/application-grant-role/utils/grant-approval-role-request.type';
 import { installGrantApprovalApplicationVersion } from 'test/integration/metadata/suites/application-grant-role/utils/install-grant-approval-application-version.util';
 import { setAiChatInboxEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-ai-chat-inbox-enabled.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   type EachTestingContext,
@@ -170,5 +172,56 @@ describe('Application grant approval inbox notices should not be sent', () => {
     expect(
       await findApplicationPendingPermissions({ applicationId }),
     ).toMatchObject({ canAccessAllTools: true });
+  });
+
+  it('should not let the application approve its own pending permissions', async () => {
+    const installVersion = createInstallVersion();
+    const withAiFlag = (request: GrantApprovalRoleRequest) => ({
+      ...request,
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+    });
+
+    const applicationId = await installVersion({
+      version: '1.0.0',
+      request: withAiFlag(PERSON_READ_REQUEST),
+    });
+
+    await installVersion({
+      version: '2.0.0',
+      request: withAiFlag(COMPANY_READ_REQUEST),
+    });
+
+    await expectEventually(async () => {
+      expect(
+        await findApplicationInboxApprovalCards(applicationId),
+      ).toHaveLength(1);
+    });
+
+    const [card] = await findApplicationInboxApprovalCards(applicationId);
+    const { applicationAccessToken } =
+      await generateAppleAdminApplicationTokenPair({ applicationId });
+
+    await approveApplicationInboxApprovalCard({
+      ...card,
+      accessToken: applicationAccessToken.token,
+    });
+
+    const [answeredCard] =
+      await findApplicationInboxApprovalCards(applicationId);
+
+    expect(answeredCard.toolOutput.result.status).not.toBe('approved');
+    expect(
+      await findApplicationPendingPermissions({ applicationId }),
+    ).toMatchObject({
+      recordsPermissions: {
+        objects: [
+          {
+            objectUniversalIdentifier:
+              STANDARD_OBJECTS.company.universalIdentifier,
+            canReadAllRecords: true,
+          },
+        ],
+      },
+    });
   });
 });
