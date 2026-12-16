@@ -98,7 +98,6 @@ const getStepFilterIssues = ({
     return [];
   }
 
-  // a filter reads stepOutputKey only from a lone {{ }} reference; anything else is compared as that text
   if (!isStandaloneVariableString(stepOutputKey)) {
     return [
       {

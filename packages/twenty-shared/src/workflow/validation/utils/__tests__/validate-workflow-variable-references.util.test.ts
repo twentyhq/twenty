@@ -211,10 +211,13 @@ describe('validateWorkflowVariableReferences', () => {
   });
 
   describe('filter conditions', () => {
-    const filterWith = (
-      stepOutputKey: string,
-      compositeFieldSubFieldName?: string,
-    ) => ({
+    const filterWith = ({
+      stepOutputKey,
+      compositeFieldSubFieldName,
+    }: {
+      stepOutputKey: string;
+      compositeFieldSubFieldName?: string;
+    }) => ({
       stepFilterGroups: [{ id: 'group-1', logicalOperator: 'AND' }],
       stepFilters: [
         {
@@ -252,7 +255,7 @@ describe('validateWorkflowVariableReferences', () => {
           id: 'condition',
           name: 'Is Google',
           type,
-          settings: { input: filterWith(stepOutputKey) },
+          settings: { input: filterWith({ stepOutputKey }) },
         },
       ],
     });
@@ -310,7 +313,7 @@ describe('validateWorkflowVariableReferences', () => {
         settings: {
           eventName,
           outputSchema: {},
-          filter: filterWith(stepOutputKey),
+          filter: filterWith({ stepOutputKey }),
         },
       },
       steps: [],
@@ -363,7 +366,7 @@ describe('validateWorkflowVariableReferences', () => {
             name: 'Big deal',
             type: 'IF_ELSE',
             settings: {
-              input: filterWith(stepOutputKey, compositeFieldSubFieldName),
+              input: filterWith({ stepOutputKey, compositeFieldSubFieldName }),
             },
           },
         ],
@@ -415,10 +418,10 @@ describe('validateWorkflowVariableReferences', () => {
               settings: {
                 eventName: 'person.created',
                 outputSchema: {},
-                filter: filterWith(
-                  '{{trigger.properties.after.createdBy}}',
-                  'source',
-                ),
+                filter: filterWith({
+                  stepOutputKey: '{{trigger.properties.after.createdBy}}',
+                  compositeFieldSubFieldName: 'source',
+                }),
               },
             },
             steps: [],
