@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -21,7 +22,7 @@ export const generateNewSelectOptionsFromLabels = ({
       findSelectOptionMatchingLabel({ options: existingOptions, label }),
     );
 
-    if (label.length === 0 || isAlreadyAnOption) {
+    if (!isNonEmptyString(label) || isAlreadyAnOption) {
       continue;
     }
 
