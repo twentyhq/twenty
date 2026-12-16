@@ -1,16 +1,30 @@
 ---
-title: User interface
-description: Choose where a task belongs, pick controls and show the outcome of a bulk action.
+title: Build the app
+description: Choose where each task belongs and compare layouts before you build.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Start where the user is already working. A sales rep who wants to **find
-companies that have never been enriched** can filter the Companies view by
-an empty [Last enriched at](/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives) field. Building a
-React table would mean recreating filtering, sorting, selection and navigation.
+This is the second of the [four stages](/developers/extend/apps/guides/overview).
+Build one piece of your [approved plan](/developers/extend/apps/guides/designing-your-app#get-the-plan-approved)
+at a time. Check design and implementation together. For example, where
+you put a table determines which columns people can see.
 
-## Choose a surface
+## Start from the app you have
+
+Check the existing app and workspace before adding anything.
+
+| Look at | So that |
+| --- | --- |
+| Objects and fields | You extend the object that exists instead of creating a copy |
+| Views and sidebar items | The new list sits next to the others, with consistent names |
+| Pages and their layouts | Width, tabs and structure match the other pages |
+| Front components | A new form looks and behaves like the existing ones |
+| Roles | Members can access only the records they need |
+
+Use an existing record page or view as a starting point for a new screen.
+
+## Choose where each task belongs
 
 | User task | Recommended surface |
 | --- | --- |
@@ -31,7 +45,60 @@ give them a dedicated page.
 A background sync can ship without a page. Remove the starter's Welcome
 component, page layout and navigation item if they serve no purpose.
 
-## Choose a control
+## Settle three choices for each piece
+
+Explain what you recommend and why. Show the trade-offs to the people
+who will use the app before you commit to a layout.
+
+| Choice | Decide | Recommendation for the guest list |
+| --- | --- | --- |
+| Functional | What the piece does for its user, and what it leaves out | Show the guests of one workshop with their status. Sending invitations waits for a later piece. |
+| Technical | What it reuses, what it adds, and what that implies for roles, plans and upgrades | Reuse People and add a registration object. A view filtered on the current event needs no logic function. |
+| Visual | Where it appears and how it looks, starting from a screen Twenty already has | A table in its own tab on the event page, because the check-in column stays visible. The other option is a board grouped by status. |
+
+Show the layout options side by side before writing the UI. For example,
+use two screenshots or mockups to compare a guest table with a board grouped
+by status. Recommend the table if organizers need to scan arrival times.
+Implement the option they choose.
+
+Call out trade-offs that affect access, pricing or scope. Ask for agreement
+before relying on a higher plan or running an operation with the app's own
+permissions.
+
+## Build the interface
+
+### Sidebar
+
+Add one item per main task, named the way users talk about it. Use a
+[`VIEW` item](/developers/extend/apps/layout/navigation-menu-items#key-points)
+to always open a specific list, such as **Upcoming events**. An `OBJECT`
+item can reopen the last view a user visited.
+
+### Views
+
+Filter and sort the view for the task. Show the columns users compare.
+When a view appears as a table on a record page,
+[filter it by the current record](/developers/extend/apps/layout/views#filter-by-the-current-record)
+so each event shows only its own guests.
+
+### Record pages
+
+Keep short details in the pinned first tab. Give a table of related records
+[its own tab](/developers/extend/apps/layout/page-layouts#field-widgets)
+when users need several columns, such as each guest's status and arrival.
+
+### Standalone pages
+
+Add one only when a view, a record page or a command cannot cover the task.
+Choose its [width and spacing](/developers/extend/apps/guides/design-patterns#page-structure)
+from its content.
+
+Check the page in Twenty before you add a second widget. A single widget
+can fill the tab without a frame or title. Multiple widgets appear as
+separate cards. For a page people read from top to bottom, try a single
+column first. Use separate cards when each section stands on its own.
+
+### Controls
 
 Use `twenty-ui` for standard interactions. Use HTML for layout and custom
 content. Check whether a [component](/ui/components/overview) in your
@@ -50,16 +117,19 @@ version of Twenty UI already does the job before combining
 | Explain a problem that needs attention | [Callout](/ui/components/feedback/callout) with a next action | `twenty-ui/components/feedback` |
 | Confirm a destructive change or acknowledge an explicit save | [Host confirmation or snackbar](/developers/extend/apps/layout/front-components#host-communication-api) via `openCommandConfirmationModal` or `enqueueSnackbar` | `twenty-sdk/front-component` |
 
-For forms, see how to [group related fields](/developers/extend/apps/guides/design-patterns#forms-and-inputs)
-and [show autosave feedback](/developers/extend/apps/guides/design-patterns#saving-and-feedback).
-
 Twenty supplies the theme and styles. Read [`useTheme()`](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
 inside the component. Use its spacing and color tokens, `Text` and `Heading`
 from `twenty-ui/primitives/typography`, and [individual icons](/developers/extend/apps/layout/front-components#icons)
 from `twenty-ui/icon`. Skip standalone theme setup and use the host for dialogs.
 Front components run in a [partial DOM](/developers/extend/apps/layout/front-components#current-limitations).
 
-## Show the outcome of a bulk action
+### Forms, saving and errors
+
+See how to [group related fields](/developers/extend/apps/guides/design-patterns#forms-and-inputs),
+[show autosave feedback](/developers/extend/apps/guides/design-patterns#saving-and-feedback)
+and [recover from errors](/developers/extend/apps/guides/design-patterns#errors-and-recovery).
+
+### Bulk actions
 
 For **Enrich companies**, scope the command to Company selections. Read
 [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all)
@@ -121,9 +191,8 @@ For a complete form with a picker and submit action, see
 Use the SDK's [translation helpers](/developers/extend/apps/operations/translations#marking-front-component-strings)
 for user-facing text.
 
-## Verify the interaction
+## Next
 
-Run the [UI checks in the app quality checklist](/developers/extend/apps/guides/checklist#user-interface)
-inside Twenty and record what you observed.
+Install the piece with sample data, then [review it on screen](/developers/extend/apps/guides/review).
 
 <PageBanner illustration="card-page-front-components" />

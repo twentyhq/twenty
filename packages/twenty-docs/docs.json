@@ -428,10 +428,12 @@
                   {
                     "group": "Building great apps",
                     "pages": [
+                      "developers/extend/apps/guides/overview",
                       "developers/extend/apps/guides/designing-your-app",
                       "developers/extend/apps/guides/user-interface",
                       "developers/extend/apps/guides/design-patterns",
                       "developers/extend/apps/guides/logic-and-performance",
+                      "developers/extend/apps/guides/review",
                       "developers/extend/apps/guides/checklist"
                     ]
                   },

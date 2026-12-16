@@ -27,7 +27,7 @@ records, queuing 100 separate writes adds 100 function runs and still costs
 
 ## Track a bulk action
 
-When a user [selects companies to enrich](/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+When a user [selects companies to enrich](/developers/extend/apps/guides/user-interface#bulk-actions),
 send the selection to one authenticated route. Validate it and
 [page through the matching companies](/developers/extend/apps/logic/background-jobs#fan-out-per-record)
 under the caller's permissions. Return a run ID once the queue accepts the work.
@@ -35,7 +35,7 @@ under the caller's permissions. Return a run ID once the queue accepts the work.
 For a single job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs).
 For a run with many jobs, keep an outcome per `(runId, companyId)` so a retry
 updates the same entry. If users need to review failures later, store these
-as [related records](/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives)
+as [related records](/developers/extend/apps/guides/designing-your-app#check-what-already-exists)
 and offer a view filtered to failed entries.
 
 Show completion only when pagination has finished and every item has a known

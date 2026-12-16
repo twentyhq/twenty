@@ -1,0 +1,49 @@
+---
+title: Building great apps
+description: Go from a business need to a reviewed app in four stages, one piece at a time.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Start with a task someone needs to complete. Decide which parts Twenty
+already handles and what your app needs to add. Follow these four stages
+whether you build the app yourself or work with a coding agent.
+
+| Stage | Question | Guide |
+| --- | --- | --- |
+| 1. Capture | What do users need, what exists already, and what will you build first? | [Capture the need](/developers/extend/apps/guides/designing-your-app) |
+| 2. Build | How do you build each piece so it fits the app and Twenty? | [Build the app](/developers/extend/apps/guides/user-interface), [Design patterns](/developers/extend/apps/guides/design-patterns), [Logic and performance](/developers/extend/apps/guides/logic-and-performance) |
+| 3. Review | Can users finish the task in Twenty? | [Review on screen](/developers/extend/apps/guides/review) |
+| 4. Check | Is the app ready to share or publish? | [App quality checklist](/developers/extend/apps/guides/checklist) |
+
+## Check in guests at a workshop
+
+An events team uses a spreadsheet for registrations. At the door, the
+organizers need to see who signed up for this workshop and who has arrived.
+
+1. **Capture the need and scope.** Reuse People and add events and
+   registrations. The first version covers check-in. Invitations can wait.
+2. **Build the guest list.** Add a Guests tab to each event page. Embed a
+   [view filtered by the current event](/developers/extend/apps/layout/views#filter-by-the-current-record).
+   Give the table enough room to show names, registration status and arrival times.
+3. **Review on screen.** Create two workshops with different guests. If four
+   people registered for the first and five for the second, the Guests tab in the first workshop
+   should show exactly four names. Check that you can record an arrival.
+4. **Run the checklist.** Test the guest list with an organizer's permissions.
+   This version uses native views, so you can skip checks specific to custom UI.
+
+## When the idea changes
+
+Compare each request with the original task. Sorting guests by status
+still helps with check-in. Sending invitations is a separate task you
+can plan for a later release.
+
+## Work with a coding agent
+
+Describe the task in your own words. Ask the agent to clarify the need,
+identify what it can reuse and wait for you to approve the scope. Where
+layouts differ, ask to see both options before choosing one.
+
+Start by [capturing the need](/developers/extend/apps/guides/designing-your-app).
+
+<PageBanner illustration="dev-apps" />

@@ -74,30 +74,34 @@ Apps are composed of **entities** — each defined as a TypeScript file with a s
 | **Views & Navigation** | Pre-configured list views and sidebar menu items                                    |
 | **Page layouts**       | Custom record detail pages with tabs and widgets                                    |
 
-Start with [Designing your app](/developers/extend/apps/guides/designing-your-app)
+Start with [Capture the need](/developers/extend/apps/guides/designing-your-app)
 to choose which entities you need. See [Concepts](/developers/extend/apps/getting-started/concepts)
 for the full list.
 
 ## Building great apps
 
-- [User interface](/developers/extend/apps/guides/user-interface) covers when to use a view, a command or a widget and which Twenty UI controls fit each interaction.
+[Follow a workshop guest list from the first request to the final checks](/developers/extend/apps/guides/overview).
+
+- [Build the app](/developers/extend/apps/guides/user-interface) covers when to use a view, a command or a widget and which Twenty UI controls fit each interaction.
 - [Design patterns](/developers/extend/apps/guides/design-patterns) shows how to arrange fields, confirm saves and recover from errors.
 - [Logic and performance](/developers/extend/apps/guides/logic-and-performance) covers when to run work inline, batch it or enqueue jobs.
+- [Review on screen](/developers/extend/apps/guides/review) shows how to test the task with sample records.
 - Use the [app quality checklist](/developers/extend/apps/guides/checklist) to test your app before sharing it.
 
 ## Build with AI agent skills
 
 The default starter includes `AGENTS.md` and `CLAUDE.md`. You can give any coding
-agent the [design guide](/developers/extend/apps/guides/designing-your-app) and
+agent the [overview](/developers/extend/apps/guides/overview) and
 [checklist](/developers/extend/apps/guides/checklist) directly. Try this in the
 starter project, replacing the first paragraph with your own task.
 
 ```text
-Let sales reps enrich selected companies and review failed lookups.
-Our provider accepts one domain per call, up to 10 calls per minute per workspace.
+We run workshops. At check-in, organizers need to see who registered
+for the current workshop and who has arrived.
 
-Read AGENTS.md and the linked Twenty app guides. Explain which native features
-you can reuse and what needs custom code. Build the smallest working version.
+Read AGENTS.md and the linked Twenty app guides. Ask me about the task
+and what already exists. Show me your plan and wait for my approval.
+Show the layout options before implementing the one I choose.
 Use the app quality checklist to review it. Include evidence for each pass
 and flag any checks you could not run.
 ```

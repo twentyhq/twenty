@@ -60,6 +60,9 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/guides/designing-your-app',
   DEVELOPERS_EXTEND_APPS_GUIDES_LOGIC_AND_PERFORMANCE:
     '/developers/extend/apps/guides/logic-and-performance',
+  DEVELOPERS_EXTEND_APPS_GUIDES_OVERVIEW:
+    '/developers/extend/apps/guides/overview',
+  DEVELOPERS_EXTEND_APPS_GUIDES_REVIEW: '/developers/extend/apps/guides/review',
   DEVELOPERS_EXTEND_APPS_GUIDES_USER_INTERFACE:
     '/developers/extend/apps/guides/user-interface',
   DEVELOPERS_EXTEND_APPS_LAYOUT_COMMAND_MENU_ITEMS:

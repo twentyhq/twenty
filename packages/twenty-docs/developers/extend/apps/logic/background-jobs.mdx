@@ -331,7 +331,7 @@ export default defineLogicFunction({
 When a provider accepts bulk lookups, send one request per page. When each
 company needs its own lookup, enqueue one job per company from a bounded page.
 
-For an [Enrich companies command](/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+For an [Enrich companies command](/developers/extend/apps/guides/user-interface#bulk-actions),
 have an authenticated route validate the Company selection filter, generate
 a UUID for the run and enqueue the first page with `{ runId, filter }`. Keep
 the default client's permissions. Carry the filter through every page so

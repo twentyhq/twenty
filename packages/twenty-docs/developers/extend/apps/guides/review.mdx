@@ -1,0 +1,43 @@
+---
+title: Review on screen
+description: Use realistic data to check whether people can complete the task in Twenty.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+This is the third of the [four stages](/developers/extend/apps/guides/overview).
+A build that passes its tests can still show the wrong records. Look at the
+piece in Twenty before you start the next one.
+
+## Try the task
+
+1. Install the app in a test workspace. Add sample records with long names,
+   missing values and records that should stay out of the results.
+2. Revisit the [expected outcome](/developers/extend/apps/guides/designing-your-app#describe-the-problem)
+   and complete the task with the permissions a user would have.
+3. Record what you expected, what you saw and which records you checked.
+
+For example, register four guests for one workshop and five for another.
+Open the first workshop. If you see all nine guests, check the
+[current record filter](/developers/extend/apps/layout/views#filter-by-the-current-record).
+Open the second workshop to confirm that its list changes too.
+
+## Check the layout in context
+
+- The sidebar, the view names and the page titles read the same way as the
+  existing ones.
+- Each page title appears once.
+- The important columns and actions are visible without scrolling sideways.
+- Light and dark themes are both readable.
+- Compare the result with the [approved layout](/developers/extend/apps/guides/user-interface#settle-three-choices-for-each-piece).
+  If you changed the layout, show the difference to the people who chose it.
+
+## Fix problems and check again
+
+If the task fails, [adjust the implementation](/developers/extend/apps/guides/user-interface)
+and repeat the same check. If the task has changed, agree on the new
+outcome before continuing.
+
+When every piece passes, run the [app quality checklist](/developers/extend/apps/guides/checklist).
+
+<PageBanner illustration="card-page-testing" />

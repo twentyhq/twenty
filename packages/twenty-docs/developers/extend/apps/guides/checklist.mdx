@@ -5,7 +5,9 @@ description: Check a Twenty app before sharing it and record what you verified, 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Use this checklist for private apps and as a self-review before
+This is the last of the [four stages](/developers/extend/apps/guides/overview).
+After the [on-screen review](/developers/extend/apps/guides/review), run these checks
+before sharing a private app or submitting it for
 [marketplace review](/developers/extend/apps/operations/marketplace-review).
 The marketplace has additional criteria for listing and a separate security review.
 
@@ -38,7 +40,8 @@ Fix failures and verify outstanding checks before submitting.
 Apply these checks to each [custom interface](/developers/extend/apps/guides/user-interface).
 A background-only app can mark this section N/A.
 
-- [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#choose-a-control) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
+- [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#controls) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
+- [ ] **Choices.** The screens match the [agreed scope and layout](/developers/extend/apps/guides/user-interface#settle-three-choices-for-each-piece).
 - [ ] **Overrides.** Check every Twenty UI control for changes to default styles, structure or behavior, including changes made by wrappers. Prefer supported props and variants. Remove unnecessary overrides. An override can pass if you explain why it's needed and verify that it preserves usability, accessibility and visual consistency.
 - [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#page-structure) appears once, fields stay aligned and actions remain reachable.
 - [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.

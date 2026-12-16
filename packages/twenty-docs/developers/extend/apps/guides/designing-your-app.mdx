@@ -1,29 +1,44 @@
 ---
-title: Designing your app
-description: Choose what belongs in Twenty records, what needs code and where users should see the result.
+title: Capture the need
+description: Describe the problem, check what already exists, split the work and get the plan approved before you build.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Start with one task a workspace member can finish. For example, a sales rep
-wants to **find companies that need enrichment, fill in missing details and
-review failures**. They already work in the Companies list. Keep the task there.
+This is the first of the [four stages](/developers/extend/apps/guides/overview).
+Spend most of your time here. You finish with a short plan that the
+people who will use the app have approved.
 
-## Choose where the data lives
+## Describe the problem
+
+Ask the people doing the work how they handle it today and where they get stuck.
+
+- **Who needs the app?** Two organizers checking in guests at a workshop.
+- **What do they use today?** A spreadsheet with one row per registration.
+- **What would success look like?** Describe an outcome you can verify in Twenty.
+
+> When I open a workshop, I see only its guests, their registration status
+> and when they arrived.
+
+## Check what already exists
+
+Twenty already stores people and companies, shows records in views and
+opens each record on its own page. Reuse these before you add anything.
 
 | What you need | Start with | Example |
 | --- | --- | --- |
-| A value Twenty already tracks | Use the standard field | Read the company's domain from Company. |
-| One more property of a record | [Extend the object](/developers/extend/apps/data/extending-objects) | Store the last successful enrichment date on Company. |
-| Several entries per record that users need to inspect or report on | A [new object](/developers/extend/apps/data/objects) with a [relation](/developers/extend/apps/data/relations) | Link each enrichment attempt to its company if users need a history. |
+| A value Twenty already tracks | Use the standard field | Read a guest's name and email from Person. |
+| One more property of a record | [Extend the object](/developers/extend/apps/data/extending-objects) | Store the date of a person's last workshop on Person. |
+| Several entries per record that users need to inspect or report on | A [new object](/developers/extend/apps/data/objects) with a [relation](/developers/extend/apps/data/relations) | Link each registration to its event and its person. |
 | Progress only the app needs | The workspace [key-value store](/developers/extend/apps/logic/key-value-store) | Save a sync cursor per connected account. |
-| A default an admin can change | An [application variable](/developers/extend/apps/config/application#variable-types) | Let the admin choose how long a result stays fresh. |
+| A default an admin can change | An [application variable](/developers/extend/apps/config/application#variable-types) | Let the admin set the default capacity of new events. |
 | Credentials | A [connection](/developers/extend/apps/logic/connections) for account sign-in or a secret variable for an API key | Call the provider from a logic function. Keep credentials out of records, logs and the key-value store. |
 
-For the sales rep, a date field unlocks filtering and sorting in existing views.
-A second copy of Company would force users to maintain two records for one business.
+Organizers can filter registrations by event and sort them by arrival time. A
+second copy of Person would force organizers to maintain two records for
+one guest.
 
-```ts src/fields/last-enriched-at.ts
+```ts src/fields/last-workshop-at.ts
 import {
   defineField,
   FieldType,
@@ -31,30 +46,31 @@ import {
 } from 'twenty-sdk/define';
 
 export default defineField({
-  universalIdentifier: 'd78a9c24-b056-4069-8be3-edb829b92b88',
+  universalIdentifier: '864bc9c8-0897-4238-a8a3-c44c25d25c86',
   objectUniversalIdentifier:
-    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
-  name: 'lastEnrichedAt',
-  label: 'Last enriched at',
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+  name: 'lastWorkshopAt',
+  label: 'Last workshop at',
   type: FieldType.DATE_TIME,
-  icon: 'IconClock',
+  icon: 'IconCalendar',
   isNullable: true,
-  isUIEditable: false,
 });
 ```
 
 Generate your own identifiers with [`twenty app add`](/developers/extend/apps/getting-started/scaffolding).
-Keep them stable across releases, even when you change a label. Set the date
-only after saving the result. A queued request can still fail.
+Keep them stable across releases, even when you change a label.
+
+When you add to an existing app, read it first. List its objects, fields,
+views, pages and roles, and note what you will reuse. If the app already has an Event object, add the guest list there.
 
 ## Choose what runs
 
-- **A user chooses companies.** Ship a filtered [view](/developers/extend/apps/layout/views)
-  and an **Enrich companies** [command](/developers/extend/apps/layout/command-menu-items).
+- **A user chooses records.** Ship a filtered [view](/developers/extend/apps/layout/views)
+  and a [command](/developers/extend/apps/layout/command-menu-items).
   Add a form only if the user has a decision to make.
 - **A team wants a visible sequence of steps.** Use a [workflow](/developers/extend/apps/logic/workflows)
   for the trigger, branches and record updates. Expose a logic function as a workflow action
-  for the step that calls the provider.
+  for a step that calls a provider.
 - **The app should react automatically to domain changes.** Use a
   [record event](/developers/extend/apps/logic/logic-functions#batching-database-events)
   scoped to the relevant field. Watching every update can cause the app to trigger
@@ -62,14 +78,13 @@ only after saving the result. A queued request can still fail.
   event handler for the same work.
 
 For a bulk import, read [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
-before choosing a batch size or retry policy. For commands and forms, see
-[User interface](/developers/extend/apps/guides/user-interface).
+before choosing a batch size or retry policy.
 
 ## Decide whose access to use
 
 Give the [app role](/developers/extend/apps/config/roles) only the operations the
-feature needs. Enriching existing companies needs read and update access to
-Company. It does not need permission to delete records.
+feature needs. Recording an arrival needs read and update access to
+registrations. It does not need permission to delete records.
 
 Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
 for user actions. It respects both the member's and the app's permissions.
@@ -77,11 +92,28 @@ Scheduled work runs with the app's access. Reserve `runAs: 'application'` for
 a specific app-owned operation, such as reading private configuration. Switching
 identity after a permission error can expose records a member cannot access.
 
-## Check the design
+## Split the work
 
-Try the task as a member with limited access. Confirm that only selected,
-permitted records change, existing values survive a failed lookup and the user
-can find the result back in Companies. Then work through the
-[app quality checklist](/developers/extend/apps/guides/checklist).
+Cut the app into pieces you can ship and check one at a time. Define how you will check each one.
+
+1. Events and registrations, with sample data.
+2. The guest list on each event page.
+3. A sidebar item for upcoming events.
+
+Take your time on the data model. Views and pages are easy to change
+later. Renaming or removing a field that holds data is not.
+
+## Get the plan approved
+
+Agree on the need, scope and implementation in that order. Keep each part
+short enough to review on one page.
+
+| Plan | What to agree on |
+| --- | --- |
+| Need brief | The problem, who, when, how it works today, one expected outcome per task |
+| Product scope | What the app does and does not do, what you reuse from Twenty and the app, what you add: data, views, pages, roles and rules |
+| Technical plan | The pieces in order, with a way to verify each one |
+
+Then [build the first piece](/developers/extend/apps/guides/user-interface).
 
 <PageBanner illustration="card-page-objects" />
