@@ -1,9 +1,9 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { useDashboardChartFilterValues } from '@/page-layout/dashboard-filters/hooks/useDashboardChartFilterValues';
-import { buildDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardChartRecordFilters';
+import { useDashboardWidgetFilterValues } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetFilterValues';
+import { buildDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardWidgetRecordFilters';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 
-export const useDashboardChartRecordFilters = ({
+export const useDashboardWidgetRecordFilters = ({
   widgetId,
   fieldMetadataItems,
 }: {
@@ -13,11 +13,11 @@ export const useDashboardChartRecordFilters = ({
     'id' | 'type' | 'isActive' | 'options'
   >[];
 }) => {
-  const chartFilterValues = useDashboardChartFilterValues(widgetId);
+  const widgetFilterValues = useDashboardWidgetFilterValues(widgetId);
   const { userTimezone } = useUserTimezone();
 
-  return buildDashboardChartRecordFilters({
-    filterValues: chartFilterValues,
+  return buildDashboardWidgetRecordFilters({
+    filterValues: widgetFilterValues,
     fieldMetadataItems,
     timeZone: userTimezone,
   });

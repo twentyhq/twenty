@@ -1,18 +1,18 @@
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
-import { type DashboardChartFilterValue } from '@/page-layout/dashboard-filters/types/DashboardChartFilterValue';
-import { getDashboardChartFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardChartFilterValues';
+import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
+import { getDashboardWidgetFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardWidgetFilterValues';
 import { PageLayoutComponentInstanceContext } from '@/page-layout/states/contexts/PageLayoutComponentInstanceContext';
 import { createAtomComponentFamilySelector } from '@/ui/utilities/state/jotai/utils/createAtomComponentFamilySelector';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
-export const dashboardDraftChartFilterValuesComponentFamilySelector =
-  createAtomComponentFamilySelector<DashboardChartFilterValue[], string>({
-    key: 'dashboardDraftChartFilterValuesComponentFamilySelector',
+export const dashboardDraftWidgetFilterValuesComponentFamilySelector =
+  createAtomComponentFamilySelector<DashboardWidgetFilterValue[], string>({
+    key: 'dashboardDraftWidgetFilterValuesComponentFamilySelector',
     componentInstanceContext: PageLayoutComponentInstanceContext,
     get:
       ({ instanceId, familyKey }) =>
       ({ get }) =>
-        getDashboardChartFilterValues({
+        getDashboardWidgetFilterValues({
           filters: get(dashboardDraftFiltersComponentSelector, {
             instanceId,
           }),
