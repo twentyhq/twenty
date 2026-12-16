@@ -29,6 +29,7 @@ export const connectionProviderGraphqlApiExceptionHandler = (error: Error) => {
       case ConnectionProviderExceptionCode.INVALID_CONNECTION_PROVIDER_INPUT:
       case ConnectionProviderExceptionCode.CONNECTION_PROVIDER_NAME_ALREADY_EXISTS:
       case ConnectionProviderExceptionCode.RECONNECT_ACCOUNT_MISMATCH:
+      case ConnectionProviderExceptionCode.ACCOUNT_CONNECTED_BY_ANOTHER_MEMBER:
       case ConnectionProviderExceptionCode.API_KEY_NOT_VERIFIED:
       case ConnectionProviderExceptionCode.API_KEY_MISSING:
       case ConnectionProviderExceptionCode.APPLICATION_CHARGE_DECLINED:

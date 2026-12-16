@@ -1,13 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { getAgentChatDirectMessagePeerWorkspaceMemberIds } from 'twenty-shared/ai';
+import { getInboxDirectMessagePeerWorkspaceMemberIds } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatMemberPresence } from '@/ai-chat/threads/components/AiChatMemberPresence';
+import { InboxDirectMessageAvatar } from '@/inbox/components/InboxDirectMessageAvatar';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
@@ -40,7 +39,7 @@ export const InboxDirectMessageTitle = ({
   );
 
   const [peerWorkspaceMemberId] = isDefined(thread)
-    ? getAgentChatDirectMessagePeerWorkspaceMemberIds({
+    ? getInboxDirectMessagePeerWorkspaceMemberIds({
         thread,
         currentWorkspaceMemberId: currentWorkspaceMember?.id,
       })
@@ -54,15 +53,12 @@ export const InboxDirectMessageTitle = ({
 
   return (
     <StyledTitle>
-      <AiChatMemberPresence workspaceMemberId={peerWorkspaceMemberId}>
-        <Avatar
-          name={peerName}
-          src={peerWorkspaceMember?.avatarUrl}
-          colorSeed={peerWorkspaceMemberId ?? threadId}
-          shape="circle"
-          size="md"
-        />
-      </AiChatMemberPresence>
+      <InboxDirectMessageAvatar
+        workspaceMemberId={peerWorkspaceMemberId}
+        name={peerName}
+        avatarUrl={peerWorkspaceMember?.avatarUrl}
+        colorSeed={peerWorkspaceMemberId ?? threadId}
+      />
       <OverflowingTextWithTooltip text={peerName} />
     </StyledTitle>
   );

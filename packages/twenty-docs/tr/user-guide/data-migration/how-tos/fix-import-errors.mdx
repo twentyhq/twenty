@@ -3,11 +3,11 @@ title: İçe aktarma hatalarını düzeltin
 description: CSV içe aktarma hatalarını çözmeye yönelik eksiksiz bir sorun giderme kılavuzu.
 ---
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 İçe aktarma çalışmıyor mu? Bu kılavuz, yaygın içe aktarma hatalarını adım adım belirlemenize ve düzeltmenize yardımcı olur.
 
-## İçe Aktarma Doğrulaması Nasıl Çalışır
+## İçe Aktarma Doğrulaması Nasıl Çalışır {#how-import-validation-works}
 
 Dosyanızı yükledikten ve sütunları eşledikten sonra, Twenty verilerinizi doğrular:
 
@@ -18,9 +18,9 @@ Dosyanızı yükledikten ve sütunları eşledikten sonra, Twenty verilerinizi d
 
 <Note>**Hataları arayüzde düzeltin.** E-tablonuza geri dönmenize gerek yok. Zamandan tasarruf etmek için içe aktarma sırasında hücreleri doğrudan düzenleyin.</Note>
 
-## Adım Adım Sorun Giderme
+## Adım Adım Sorun Giderme {#step-by-step-troubleshooting}
 
-### Adım 1: Hata Türünü Belirleyin
+### Adım 1: Hata Türünü Belirleyin {#step-1-identify-the-error-type}
 
 Özel hata mesajını görmek için vurgulanmış bir satıra tıklayın. Yaygın hata türleri:
 
@@ -32,26 +32,26 @@ Dosyanızı yükledikten ve sütunları eşledikten sonra, Twenty verilerinizi d
 | `Can't connect to {object}. No unique record found...` (içe aktarma başarısız) | Başvurulan kayıt mevcut değil                                  |
 | `Too many records. Up to 10000 allowed` (yükleme engellendi)                   | Dosyada 10.000'den fazla kayıt var                             |
 
-### Adım 2: Hatayı Düzeltin
+### Adım 2: Hatayı Düzeltin {#step-2-fix-the-error}
 
 Her hata türü için aşağıdaki özel talimatları izleyin.
 
 ---
 
-## Hata: Yinelenen Değer
+## Hata: Yinelenen Değer {#error-duplicate-value}
 
 ### Görecekleriniz
 
 İçe aktarma başlamadan önce içe aktarma arayüzünde yinelenen değerlere sahip satırlar **sarı renkle vurgulanır**.
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means}
 
 Benzersiz bir alan (e-posta, alan adı) ya:
 
 * Twenty'de zaten mevcut
 * Dosyanızda iki kez görünüyor
 
-### Nasıl Düzeltilir
+### Nasıl Düzeltilir {#how-to-fix}
 
 **Seçenek 1: Yinelenen değeri düzenleyin**
 
@@ -79,7 +79,7 @@ Benzersiz bir alan (e-posta, alan adı) ya:
 Benzersiz tanımlayıcılardan biri eşleştiği sürece Twenty kaydı günceller.
 </Note>
 
-### Bu Hata Nasıl Önlenir
+### Bu Hata Nasıl Önlenir {#how-to-prevent-this-error}
 
 İçe aktarmadan önce:
 
@@ -97,7 +97,7 @@ Daha fazla ayrıntı için: [Benzersizlik Kısıtlamaları](/tr/user-guide/data-
 
 ---
 
-## Hata: Geçersiz Biçim
+## Hata: Geçersiz Biçim {#error-invalid-format}
 
 ### Görecekleriniz
 
@@ -107,13 +107,13 @@ Hücre değeri sarı renkle vurgulanır. Hata mesajını görmek için üzerine 
 {field name} is not a valid {field type}
 ```
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means-2}
 
 Veriler, o alan türü için beklenen biçimle eşleşmiyor.
 
-### Nasıl Düzeltilir — Alan Türüne Göre
+### Nasıl Düzeltilir — Alan Türüne Göre {#how-to-fix-—-by-field-type}
 
-#### E-posta
+#### E-posta {#email}
 
 **Sorun:** Geçersiz e-posta biçimi
 **Çözüm:** `name@domain.com` biçimini kullanın
@@ -124,7 +124,7 @@ Veriler, o alan türü için beklenen biçimle eşleşmiyor.
 ✓ john.smith@acme.com
 ```
 
-#### Alan Adı
+#### Alan Adı {#domain}
 
 **Sorun:** Tutarsız biçim yinelenmelere neden olabilir
 **Çözüm:** `https://domain.com` biçimini kullanın (önerilir)
@@ -137,7 +137,7 @@ Veriler, o alan türü için beklenen biçimle eşleşmiyor.
 
 <Note>Tüm biçimler geçerlidir, ancak e-posta/takvim senkronizasyonunun kullandığı biçimle eşleştiği için `https://domain.com` önerilir. Diğer biçimlerin kullanılması yinelenen şirketler oluşturabilir.</Note>
 
-#### Tarih
+#### Tarih {#date}
 
 **Sorun:** Tanınmayan tarih biçimi
 **Çözüm:** Dosya genelinde tutarlı bir şekilde `YYYY-MM-DD` biçimini kullanın
@@ -148,7 +148,7 @@ Veriler, o alan türü için beklenen biçimle eşleşmiyor.
 ❌ 15/03/2024        (DD/MM/YYYY)
 ```
 
-#### Telefon
+#### Telefon {#phone}
 
 **Sorun:** Gerekli sütunlar eksik
 **Çözüm:** Tüm telefon sütunlarını dahil edin
@@ -172,7 +172,7 @@ Veriler, o alan türü için beklenen biçimle eşleşmiyor.
 ✓ FALSE
 ```
 
-#### Seçim / Çoklu Seçim
+#### Seçim / Çoklu Seçim {#select-/-multi-select}
 
 **Sorun:** Değer mevcut seçeneklerle eşleşmiyor
 **Çözüm:** Görünen etiketler değil, **API adlarını** kullanın
@@ -189,7 +189,7 @@ API adları nasıl bulunur:
 ✓ HIGH_PRIORITY
 ```
 
-#### Para Birimi
+#### Para Birimi {#currency}
 
 **Sorun:** Tutar veya para birimi kodu eksik
 **Çözüm:** Her iki sütunu da doldurun
@@ -199,7 +199,7 @@ API adları nasıl bulunur:
 | **Amount / Amount**   | `1234.56` |
 | **Amount / Currency** | `USD`     |
 
-#### Sayı
+#### Sayı {#number}
 
 **Sorun:** Sayısal olmayan karakterler
 **Çözüm:** Yalnızca sayılar, ondalıklar için nokta kullanın
@@ -214,17 +214,17 @@ Tam biçim başvurusu için: [Alan Eşleme Başvurusu](/tr/user-guide/data-migra
 
 ---
 
-## Hata: Zorunlu Alan Eksik
+## Hata: Zorunlu Alan Eksik {#error-required-field-missing}
 
 ### Görecekleriniz
 
 Satır, zorunlu alan hücresi işaretlenmiş şekilde sarı renkle vurgulanır.
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means-3}
 
 Bu satır için zorunlu bir alan boş.
 
-### Nasıl Düzeltilir
+### Nasıl Düzeltilir {#how-to-fix-2}
 
 **Seçenek 1: Bir değer girin**
 
@@ -236,7 +236,7 @@ Bu satır için zorunlu bir alan boş.
 
 1. Veri yoksa, satırı atlamak için X'e tıklayın
 
-### Bu Hata Nasıl Önlenir
+### Bu Hata Nasıl Önlenir {#how-to-prevent-this-error-2}
 
 İçe aktarmadan önce, zorunlu alanları belirleyin:
 
@@ -246,7 +246,7 @@ Bu satır için zorunlu bir alan boş.
 
 ---
 
-## Hata: İlişki Bulunamadı
+## Hata: İlişki Bulunamadı {#error-relation-not-found}
 
 ### Görecekleriniz
 
@@ -260,11 +260,11 @@ Bu, Twenty'de o özel tanımlayıcıya sahip bir Şirket olmadığı anlamına g
 
 <Note>Diğer hatalardan farklı olarak, bu hata veri inceleme adımında yakalanmaz. İçe aktarma başlar ve eksik ilişkiyle karşılaştığında başarısız olur.</Note>
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means-4}
 
 Twenty'de mevcut olmayan bir kayda bağlanmaya çalışıyorsunuz.
 
-### Nasıl Düzeltilir
+### Nasıl Düzeltilir {#how-to-fix-3}
 
 **Seçenek 1: Önce ana kayıtları içe aktarın**
 
@@ -283,7 +283,7 @@ Twenty'de mevcut olmayan bir kayda bağlanmaya çalışıyorsunuz.
 1. İlişki olmadan içe aktarmak için hücreyi temizleyin
 2. İlişkiyi daha sonra manuel olarak ekleyin
 
-### Bu Hata Nasıl Önlenir
+### Bu Hata Nasıl Önlenir {#how-to-prevent-this-error-3}
 
 1. **Doğru sırayla içe aktarın:**
    * Önce Şirketler
@@ -305,7 +305,7 @@ Daha fazla ayrıntı için: [İlişkileri İçe Aktarma](/tr/user-guide/data-mig
 
 ---
 
-## Hata: Dosya Çok Büyük
+## Hata: Dosya Çok Büyük {#error-file-too-large}
 
 ### Görecekleriniz
 
@@ -317,11 +317,11 @@ Too many records. Up to 10000 allowed
 
 Dosya boyutunu küçültmeden veri inceleme adımına ilerleyemezsiniz.
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means-5}
 
 Dosyanızda 10.000'den fazla kayıt var.
 
-### Nasıl Düzeltilir
+### Nasıl Düzeltilir {#how-to-fix-4}
 
 **Seçenek 1: Birden çok dosyaya bölün**
 
@@ -335,13 +335,13 @@ Bkz.: [API ile Veri Nasıl İçe Aktarılır](/tr/user-guide/data-migration/how-
 
 ---
 
-## Hata: Alan Tanınmadı
+## Hata: Alan Tanınmadı {#error-field-not-recognized}
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means-6}
 
 Dosyanızdaki bir sütun eşlenemiyor çünkü alan Twenty'de mevcut değil.
 
-### Nasıl Düzeltilir
+### Nasıl Düzeltilir {#how-to-fix-5}
 
 1. **Ayarlar → Veri Modeli** bölümüne gidin
 2. İçe aktardığınız nesneyi seçin
@@ -353,19 +353,19 @@ Dosyanızdaki bir sütun eşlenemiyor çünkü alan Twenty'de mevcut değil.
 
 ---
 
-## Hata: Kullanıcı İlişkisi Boş
+## Hata: Kullanıcı İlişkisi Boş {#error-user-relation-empty}
 
-### Ne Anlama Gelir
+### Ne Anlama Gelir {#what-it-means-7}
 
 Bir kaydı bir kullanıcıya (Sahip, Atanan) atamaya çalışıyorsunuz ancak ilişki eşlenmiyor.
 
-### Yaygın Nedenler
+### Yaygın Nedenler {#common-causes}
 
 1. **Kullanıcı davetini kabul etmedi** — kullanıcı henüz Twenty'de mevcut değil
 2. **Eski sistemdeki kullanıcı kimliğini kullanma** — Twenty başka bir sistemin kimliklerini eşleştiremez
 3. **Yanlış e-posta biçimi** — e-posta, kullanıcının Twenty hesabıyla eşleşmiyor
 
-### Nasıl Düzeltilir
+### Nasıl Düzeltilir {#how-to-fix-6}
 
 1. Tüm kullanıcıların Twenty çalışma alanınıza **davetlerini kabul ettiğinden** emin olun
 2. Kullanıcının **e-posta adresini** kullanın (adlarını veya eski sistem kimliğini değil)
@@ -379,44 +379,44 @@ Bir kullanıcı davetini kabul etmediyse, onlara referans veren kayıtların kul
 
 ---
 
-## İçe Aktarma Öncesi Kontrol Listesi
+## İçe Aktarma Öncesi Kontrol Listesi {#pre-import-checklist}
 
 İçe aktarmadan önce bunları kontrol ederek hatalardan kaçının:
 
-### Dosya Gereksinimleri
+### Dosya Gereksinimleri {#file-requirements}
 
 <Check>Dosya CSV, XLSX veya XLS biçiminde</Check>
 <Check>Dosyada 10.000'den az kayıt var</Check>
 <Check>Dosya UTF-8 kodlaması kullanıyor</Check>
 
-### Veri Kalitesi
+### Veri Kalitesi {#data-quality}
 
 <Check>Yinelenen e-postalar yok (Kişiler için)</Check>
 <Check>Yinelenen alan adları yok (Şirketler için)</Check>
 <Check>Tüm tarihler tutarlı biçim kullanır</Check>
 <Check>Tüm alan adları `https://domain.com` biçimini kullanır</Check>
 
-### Alan Biçimleri
+### Alan Biçimleri {#field-formats}
 
 <Check>Boolean alanlar `TRUE` veya `FALSE` kullanır (büyük harf)</Check>
 <Check>Seçim alanları, görünen etiketler değil API adlarını kullanır</Check>
 <Check>Telefon alanlarında gerekli tüm sütunlar vardır</Check>
 <Check>Para birimi alanlarında hem Amount hem de Currency Code bulunur</Check>
 
-### İlişkiler
+### İlişkiler {#relations}
 
 <Check>Ana kayıtlar, alt kayıtlardan önce içe aktarılır</Check>
 <Check>İlişki sütunları mevcut kayıtlara referans verir</Check>
 <Check>Alan adı biçimi, Twenty'nin biçimiyle birebir eşleşir</Check>
 
-### Veri modeli
+### Veri modeli {#data-model}
 
 <Check>Tüm özel alanlar Ayarlar → Veri Modeli'nde mevcut</Check>
 <Check>Seçim seçenekleri içe aktarmadan önce mevcut</Check>
 
 ---
 
-## Hâlâ Sorun mu Yaşıyorsunuz?
+## Hâlâ Sorun mu Yaşıyorsunuz? {#still-having-issues}
 
 Yukarıdaki çözümleri denediyseniz:
 

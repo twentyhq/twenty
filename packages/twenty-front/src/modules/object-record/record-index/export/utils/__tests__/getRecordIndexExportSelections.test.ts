@@ -65,7 +65,6 @@ describe('getRecordIndexExportSelections', () => {
   const openDealsFilter = { stage: { in: ['NEW'] } };
 
   const exportQuery = (
-    isLookupColumnsEnabled: boolean,
     objectPermissionsByObjectMetadataId: ObjectPermissionsByObjectMetadataId = {},
   ) =>
     buildRecordExportQuery({
@@ -93,31 +92,26 @@ describe('getRecordIndexExportSelections', () => {
         ],
         objectMetadataItem: person,
         objectMetadataItems,
-        isLookupColumnsEnabled,
         objectPermissionsByObjectMetadataId,
         scopedRelationAliases: [],
       }),
     }).query;
 
   it('selects own columns, relation ids and lookup fields, leaving out columns it cannot export yet', () => {
-    expect(exportQuery(true)).toContain(
+    expect(exportQuery()).toContain(
       '{ node { company { name employees } city companyId } }',
     );
   });
 
   it('leaves out lookup columns of records the user cannot read', () => {
     expect(
-      exportQuery(true, {
+      exportQuery({
         [company.id]: {
           ...getDefaultObjectPermissions(),
           canReadAllRecords: false,
         },
       }),
     ).toContain('{ node { city companyId } }');
-  });
-
-  it('exports lookup columns as their plain relation while they are disabled', () => {
-    expect(exportQuery(false)).toContain('{ node { companyId city } }');
   });
 
   it('selects the aggregate of a summary column and the records of a list column, with their scope as arguments', () => {
@@ -138,7 +132,6 @@ describe('getRecordIndexExportSelections', () => {
       ],
       objectMetadataItem: person,
       objectMetadataItems,
-      isLookupColumnsEnabled: true,
       objectPermissionsByObjectMetadataId: {},
       scopedRelationAliases: [
         {
@@ -222,7 +215,6 @@ describe('getRecordIndexExportSelections', () => {
         ],
         objectMetadataItem: person,
         objectMetadataItems,
-        isLookupColumnsEnabled: true,
         objectPermissionsByObjectMetadataId: {},
         scopedRelationAliases: [
           {
@@ -240,34 +232,12 @@ describe('getRecordIndexExportSelections', () => {
     ).toEqual([]);
   });
 
-  it('exports a scoped column without its scope as the plain relation', () => {
-    expect(
-      getRecordIndexExportSelections({
-        recordFields: [
-          {
-            id: 'scoped-company',
-            fieldMetadataItemId: personCompany.id,
-            isCanonical: false,
-            relationTargetFieldMetadataId: companyName.id,
-            relationScope,
-          },
-        ],
-        objectMetadataItem: person,
-        objectMetadataItems,
-        isLookupColumnsEnabled: false,
-        objectPermissionsByObjectMetadataId: {},
-        scopedRelationAliases: [],
-      }).map(({ fieldName }) => fieldName),
-    ).toEqual(['companyId']);
-  });
-
   it('adds the group-by field of a board, which the board may hide', () => {
     const exportSelections = (viewType: ViewType) =>
       getRecordIndexExportSelections({
         recordFields: [{ fieldMetadataItemId: city.id }],
         objectMetadataItem: person,
         objectMetadataItems,
-        isLookupColumnsEnabled: true,
         objectPermissionsByObjectMetadataId: {},
         scopedRelationAliases: [],
         viewType,

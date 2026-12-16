@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 
-import { ChatFilePreview } from '@/chat/components/ChatFilePreview';
+import { ChatAttachmentTile } from '@/chat/components/ChatAttachmentTile';
 import { type PendingChatMessage } from '@/activities/emails/types/PendingChatMessage';
 import { ChatMessageBubbleContent } from '@/chat/components/ChatMessageBubbleContent';
 import { ChatMessageReceipt } from '@/chat/components/ChatMessageReceipt';
@@ -73,7 +73,11 @@ export const ChatThreadPendingMessage = ({
       {isNonEmptyArray(pendingMessage.files) && (
         <StyledFiles isDimmed={isSending}>
           {pendingMessage.files.map((file, index) => (
-            <ChatFilePreview key={`${index}-${file.name}`} file={file} />
+            <ChatAttachmentTile
+              key={`${index}-${file.name}`}
+              fileName={file.name}
+              file={file}
+            />
           ))}
         </StyledFiles>
       )}

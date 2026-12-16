@@ -6,7 +6,7 @@ title: Docker Compose
 Docker kapsayıcıları, üretim ortamında barındırma veya kendi kendine barındırma içindir. Katkıda bulunmak için lütfen [Yerel Kurulum](/tr/developers/contribute/capabilities/local-setup) bölümüne bakın.
 </Warning>
 
-## Genel Bakış
+## Genel Bakış {#overview}
 
 Bu kılavuz, Docker Compose kullanarak Twenty uygulamasını kurmak ve yapılandırmak için adım adım yönergeler sunar. Amaç, süreci sadeleştirmek ve kurulumunuzu bozabilecek yaygın sorunları önlemektir.
 
@@ -14,12 +14,12 @@ Bu kılavuz, Docker Compose kullanarak Twenty uygulamasını kurmak ve yapıland
 
 İleri düzey yapılandırma için [Ortam Değişkenlerini Ayarlama](/tr/developers/self-host/capabilities/setup) bölümüne bakın. Tüm ortam değişkenleri, değişkene bağlı olarak sunucu ve/veya işçi düzeyinde `docker-compose.yml` dosyasında tanımlanmalıdır.
 
-## Sistem Gereksinimleri
+## Sistem Gereksinimleri {#system-requirements}
 
 * RAM: Ortamınızda en az 2GB RAM bulunduğundan emin olun. Yetersiz bellek, işlemlerin çökmesine neden olabilir.
 * Docker & Docker Compose: Her ikisinin de yüklendiğinden ve güncel olduğundan emin olun.
 
-## Seçenek 1: Tek satırlık komut dosyası
+## Seçenek 1: Tek satırlık komut dosyası {#option-1-one-line-script}
 
 Tek bir komutla en son kararlı Twenty sürümünü yükleyin:
 
@@ -36,11 +36,11 @@ VERSION=vx.y.z BRANCH=branch-name bash <(curl -sL https://raw.githubusercontent.
 * x.y.z'yi istediğiniz sürüm numarasıyla değiştirin.
 * dal-adını yüklemek istediğiniz dal adıyla değiştirin.
 
-## Seçenek 2: Manuel adımlar
+## Seçenek 2: Manuel adımlar {#option-2-manual-steps}
 
 Manuel kurulum için bu adımları uygulayın.
 
-### Adım 1: Çevre Dosyasını Kurun
+### Adım 1: Çevre Dosyasını Kurun {#step-1-set-up-the-environment-file}
 
 1. **.env Dosyasını Oluşturun**
 
@@ -78,7 +78,7 @@ Manuel kurulum için bu adımları uygulayın.
    PG_DATABASE_PASSWORD=my_strong_password
    ```
 
-### Adım 2: Docker Compose Dosyasını Edinin
+### Adım 2: Docker Compose Dosyasını Edinin {#step-2-obtain-the-docker-compose-file}
 
 `docker-compose.yml` dosyasını çalışma dizininize indirin:
 
@@ -86,7 +86,7 @@ Manuel kurulum için bu adımları uygulayın.
 curl -o docker-compose.yml https://raw.githubusercontent.com/twentyhq/twenty/refs/heads/main/packages/twenty-docker/docker-compose.yml
 ```
 
-### Adım 3: Uygulamayı Başlatın
+### Adım 3: Uygulamayı Başlatın {#step-3-launch-the-application}
 
 Docker konteynerlerini başlatın:
 
@@ -94,7 +94,7 @@ Docker konteynerlerini başlatın:
 docker compose up -d
 ```
 
-### Adım 4: Uygulamaya Erişin
+### Adım 4: Uygulamaya Erişin {#step-4-access-the-application}
 
 Eğer twentyCRM'i kendi bilgisayarınızda barındırıyorsanız, tarayıcınızı açın ve [http://localhost:3000](http://localhost:3000) adresine gidin.
 
@@ -104,13 +104,13 @@ Bir sunucuda barındırıyorsanız, sunucunun çalıştığını ve her şeyin y
 curl http://localhost:3000
 ```
 
-## Yapılandırma
+## Yapılandırma {#configuration}
 
-### Twenty'yi Dış Erişime Açma
+### Twenty'yi Dış Erişime Açma {#expose-twenty-to-external-access}
 
 Varsayılan olarak, Twenty `localhost` üzerinde `3000` portunda çalışır. UI, API'ye tarayıcının kendi origin'inden erişir; bu nedenle konteynere ulaşan herhangi bir ana bilgisayar adından yüklenir — ancak yine de `SERVER_URL` değerini herkese açık URL'nize ayarlayın: sunucu bunu oluşturulan bağlantılar (e-postalar, OAuth geri çağrıları) ve güvenli çerezler için HTTPS'i saptamak amacıyla kullanır.
 
-#### `SERVER_URL`'a Genel Bakış
+#### `SERVER_URL`'a Genel Bakış {#understanding-server_url}
 
 * **Protokol:** Yapılandırmanıza bağlı olarak `http` veya `https` kullanın.
   * SSL ayarlamadıysanız `http` kullanın.
@@ -118,7 +118,7 @@ Varsayılan olarak, Twenty `localhost` üzerinde `3000` portunda çalışır. UI
 * **Alan Adı/IP:** Uygulamanızın erişilebilir olduğu alan adı veya IP adresi.
 * **Port:** Varsayılan portları kullanmıyorsanız, port numarasını ekleyin (`80` `http` için, `443` `https` için).
 
-### SSL Gereksinimleri
+### SSL Gereksinimleri {#ssl-requirements}
 
 Belirli tarayıcı özelliklerinin düzgün çalışabilmesi için SSL (HTTPS) gereklidir. Bu özellikler yerel geliştirme sırasında çalışabilirken (tarayıcılar localhost'u farklı şekilde ele alır), Twenty'yi düzenli bir alanda barındırırken uygun bir SSL kurulumu gereklidir.
 
@@ -126,7 +126,7 @@ Belirli tarayıcı özelliklerinin düzgün çalışabilmesi için SSL (HTTPS) g
 
 Optimum güvenlik ve işlevsellik için Twenty'nin SSL sonlandırma ile bir ters proxy arkasında ayarlanmasını şiddetle öneririz.
 
-#### `SERVER_URL`'ı Yapılandırma
+#### `SERVER_URL`'ı Yapılandırma {#configuring-server_url}
 
 1. **Erişim URL'nizi Belirleyin**
    * **Ters Proxy Olmadan (Doğrudan Erişim):**
@@ -181,7 +181,7 @@ Optimum güvenlik ve işlevsellik için Twenty'nin SSL sonlandırma ile bir ters
    docker compose up -d
    ```
 
-#### Dikkat Edilmesi Gerekenler
+#### Dikkat Edilmesi Gerekenler {#considerations}
 
 * **Ters Proxy Yapılandırması:**
 
@@ -195,7 +195,7 @@ Optimum güvenlik ve işlevsellik için Twenty'nin SSL sonlandırma ile bir ters
 
   `SERVER_URL`, kullanıcıların uygulamanıza tarayıcıları ile nasıl eriştiği ile eşleşmelidir.
 
-#### Süreklilik
+#### Süreklilik {#persistence}
 
 * **Veri Hacimleri:**
 
@@ -205,17 +205,17 @@ Optimum güvenlik ve işlevsellik için Twenty'nin SSL sonlandırma ile bir ters
 
   Eğer durumsuz bir ortama (örneğin, bazı bulut hizmetleri) dağıtım yapıyorsanız, verilerin kalıcılığını sağlamak için harici depolama yapılandırın.
 
-## Yedekleme ve Geri Yükleme
+## Yedekleme ve Geri Yükleme {#backup-and-restore}
 
 Düzenli yedeklemeler CRM verilerinizi kayıptan korur.
 
-### Veritabanı Yedeği Oluşturun
+### Veritabanı Yedeği Oluşturun {#create-a-database-backup}
 
 ```bash
 docker exec twenty-postgres pg_dump -U postgres twenty > backup_$(date +%Y%m%d).sql
 ```
 
-### Günlük Yedeklemeleri Otomatikleştirin
+### Günlük Yedeklemeleri Otomatikleştirin {#automate-daily-backups}
 
 crontab'ınıza ekleyin (`crontab -e`):
 
@@ -223,7 +223,7 @@ crontab'ınıza ekleyin (`crontab -e`):
 0 2 * * * docker exec twenty-postgres pg_dump -U postgres twenty > /backups/twenty_$(date +\%Y\%m\%d).sql
 ```
 
-### Yedekten Geri Yükleyin
+### Yedekten Geri Yükleyin {#restore-from-backup}
 
 1. Uygulamayı durdurun:
 
@@ -243,18 +243,18 @@ docker exec -i twenty-postgres psql -U postgres twenty < backup_20240115.sql
 docker compose up -d
 ```
 
-### Yedekleme En İyi Uygulamaları
+### Yedekleme En İyi Uygulamaları {#backup-best-practices}
 
 * **Geri yüklemeleri düzenli olarak test edin** — yedeklerin gerçekten çalıştığını doğrulayın
 * **Yedekleri farklı bir konumda saklayın** — bulut depolama kullanın (S3, GCS, vb.)
 * **Hassas verileri şifreleyin** — yedekleri şifreleme ile koruyun
 * **Birden fazla kopya saklayın** — günlük, haftalık ve aylık yedekleri tutun
 
-## Sorun Giderme
+## Sorun Giderme {#troubleshooting}
 
 Herhangi bir sorunla karşılaşırsanız, çözümler için [Sorun Giderme](/tr/developers/self-host/capabilities/troubleshooting) sayfasına bakın.
 
-## Yönetilen Barındırma
+## Yönetilen Barındırma {#managed-hosting}
 
 <Tip>
   Twenty'yi kendiniz çalıştırıp bakımını yapmak istemiyor musunuz? [Sertifikalı bir Twenty barındırma iş ortağı bulun](https://twenty.com/partners/list?categories=HOSTING\&ref=docs-docker-compose); kurulumunuzun dağıtımını yapması, barındırması ve uçtan uca yönetmesi için. *(Veya ekibimize ulaşın: [contact@twenty.com](mailto:contact@twenty.com).)*

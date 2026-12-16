@@ -1,0 +1,77 @@
+.root,
+.idle,
+.busy {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.root {
+  display: none;
+}
+
+.eyes {
+  background-color: var(--assistant-avatar-face-color);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    display: block;
+  }
+
+  .idle,
+  .busy {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 140ms ease-out,
+      visibility 0s 140ms;
+  }
+
+  [data-activity='idle'] .idle,
+  [data-activity='busy'] .busy {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .idle {
+    transform-origin: center var(--pose-blink-origin, 50%);
+    transition:
+      transform 110ms ease-out,
+      opacity 140ms ease-out,
+      visibility 0s 140ms;
+
+    &[data-blinking] {
+      transform: scaleY(0.18);
+      transition-duration: 75ms, 140ms, 0s;
+    }
+  }
+
+  .busy .eyes {
+    animation: pulse 1.1s ease-in-out infinite paused;
+    clip-path: var(--pose-eye-clip, inset(0 50% 0 0));
+    transform-origin: 37.5% var(--pose-pulse-origin, 50%);
+  }
+
+  .busy .eyes + .eyes {
+    animation-delay: -550ms;
+    clip-path: var(--pose-eye-clip, inset(0 0 0 50%));
+    transform-origin: 62.5% var(--pose-pulse-origin, 50%);
+  }
+
+  [data-activity='busy'] .busy .eyes {
+    animation-play-state: running;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  65%,
+  100% {
+    transform: scaleY(1);
+  }
+  30% {
+    transform: scaleY(0.55);
+  }
+}

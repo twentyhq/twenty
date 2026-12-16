@@ -31,6 +31,7 @@ import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
+import { addDays } from 'date-fns';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Elements, PaymentElement } from '@stripe/react-stripe-js';
 import { AppPath } from 'twenty-shared/types';
@@ -44,6 +45,7 @@ import {
   type BillingPlanKey,
   SubscriptionInterval,
 } from '~/generated-metadata/graphql';
+import { formatToHumanReadableDate } from '~/utils/date-utils';
 
 const StyledSubtitleEmphasis = styled.span`
   color: ${themeCssVariables.font.color.primary};
@@ -236,10 +238,20 @@ const UpgradeFreeTrialContent = ({
   const requirePaymentMethod =
     billingCheckoutSession.requirePaymentMethod || !isTrialAvailable;
   const priceDisplay = formatNumber(baseProductPrice.unitAmount / 100);
-  const chargedTodayNote =
-    billingCheckoutSession.interval === SubscriptionInterval.Year
-      ? t`You'll be charged $${priceDisplay} per user today, then every year.`
-      : t`You'll be charged $${priceDisplay} per user today, then every month.`;
+  const isYearlyInterval =
+    billingCheckoutSession.interval === SubscriptionInterval.Year;
+  const chargedTodayNote = isYearlyInterval
+    ? t`You'll be charged $${priceDisplay} per user today, then every year.`
+    : t`You'll be charged $${priceDisplay} per user today, then every month.`;
+  const pricePerUser = isYearlyInterval
+    ? t`$${priceDisplay} per user/year`
+    : t`$${priceDisplay} per user/month`;
+  const trialEndDate = isDefined(trialDuration)
+    ? formatToHumanReadableDate(addDays(new Date(), trialDuration))
+    : undefined;
+  const trialNote = isDefined(trialEndDate)
+    ? t`Free until ${trialEndDate}, then ${pricePerUser}. We'll email you 7 days before, and you can cancel anytime in Settings.`
+    : t`Free during your trial, then ${pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings.`;
   const hasTrialDurationTag = isDefined(trialDuration);
   const hasUpgradeCreditsTag = upgradeCreditsReward > 0;
 
@@ -276,11 +288,7 @@ const UpgradeFreeTrialContent = ({
                 </>
               ) : undefined
             }
-            note={
-              isTrialAvailable
-                ? t`No charge will be made. You'll receive an email reminder 7 days before it ends.`
-                : chargedTodayNote
-            }
+            note={isTrialAvailable ? trialNote : chargedTodayNote}
             value={true}
           >
             {requirePaymentMethod &&

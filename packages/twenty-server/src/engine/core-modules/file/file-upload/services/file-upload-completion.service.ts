@@ -56,10 +56,18 @@ export class FileUploadCompletionService {
     return Promise.all(
       requests.map(async (request) => {
         try {
+          const storageLocation =
+            this.getApplicationFileStorageLocation(request);
           const value = await this.completeUploadedFile({
             workspaceId: request.workspaceId,
             file: request.file,
-            storageLocation: this.getApplicationFileStorageLocation(request),
+            storageLocation,
+          });
+
+          await this.fileStorageService.saveContentSha256({
+            workspaceId: request.workspaceId,
+            fileId: request.file.id,
+            resourceIdentifier: storageLocation,
           });
 
           return { success: true as const, value };

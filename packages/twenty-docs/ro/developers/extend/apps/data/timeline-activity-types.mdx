@@ -5,7 +5,7 @@ description: Definiți evenimentele de audit automat și evenimentele de aplica�
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 Un tip de activitate cronologică definește vocabularul stabil pentru un eveniment afișat într-un calendar al înregistrării. Obiectele standard și obiectele din aplicație utilizează același contract: un tip are o etichetă și o pictogramă, poate declara opțional când este emis, și pot reda opțional prin una dintre [componentele frontale](/ro/developers/extend/apps/layout/front-components).
 
@@ -32,7 +32,7 @@ export default defineTimelineActivityType({
 });
 ```
 
-## Evenimente automate și explicite
+## Evenimente automate și explicite {#automatic-and-explicit-events}
 
 Adăugați `emit` când douăzeci de persoane ar trebui să creeze acest tip automat. `emit.on` suportă `created`, `updated`, `deleted`, `restored`, `linked` şi `unlinked`, în timp ce `emit.objectalIdentifier` identifică obiectul sursă. Doar un singur tip eficient poate gestiona aceeași tastă emit — `on`, obiect și opțional prin intermediul relației — într-un spațiu de lucru.
 
@@ -87,7 +87,7 @@ export default defineTimelineActivityType({
 
 Creați evenimente explicite cu [`createTimelineActivity()`](/ro/developers/extend/apps/logic/logic-functions#create-a-timeline-activity). Codul aplicației folosește identificatori universali stabili; Douăzeci rezolvă ID-urile de metadate specifice instalației.
 
-## Redare personalizată
+## Redare personalizată {#custom-rendering}
 
 Fără o componentă din față, douăzeci face un rând nativ generic de pe eticheta tipului, pictograma și metadatele obiectelor legate. Aceasta funcționează pentru obiecte standard și personalizate fără un dispozitiv de redare specific obiectului.
 
@@ -126,7 +126,7 @@ export default defineTimelineActivityType({
 
 O suprascriere trebuie să includă `emit`, deoarece înlocuiește un slot automat existent emit mai degrabă decât un tip doar explicit. Tipul de referință trebuie să aparțină aplicației obiectului țintă și să descrie aceeași acțiune și aceeași rută. Eliminarea aplicației suprascriere restaurează tipul de bază; eliminarea tipului de bază dezactivează suprascrierea.
 
-## Suprascrie spațiul de lucru și amuțiri
+## Suprascrie spațiul de lucru și amuțiri {#workspace-overrides-and-muting}
 
 Administratorii spațiului de lucru pot schimba prezentarea unui tip sau pot bloca evenimentele sale automate și explicite fără a forja aplicația. Folosiți mutația `updateTimelineActivityType` a metadata API cu ID-ul specific instalației:
 
@@ -163,7 +163,7 @@ mutation ResetTimelineActivityType($id: UUID!) {
 }
 ```
 
-## Câmpuri de configurare
+## Câmpuri de configurare {#configuration-fields}
 
 | Câmp                                              | Obligatoriu | Descriere                                                                                                                                |
 | ------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------- |

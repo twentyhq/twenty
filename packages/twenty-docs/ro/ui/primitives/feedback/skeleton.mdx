@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import SkeletonReference from '/snippets/ui/generated/feedback/skeleton.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `Skeleton` oferă o formă substitutivă cu culorile temei și o evidențiere în mișcare. Compune forme în aspectul conținutului care se încarcă. Aplicația gestionează starea de încărcare și aspectele specifice funcționalităților.
 
 <StoryEmbed storyId="ui-feedback-skeleton--display" title="Forme de schelet" height={110} />
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { Skeleton, SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
@@ -43,7 +43,7 @@ Dimensiunile numerice folosesc pixeli. Lungimile CSS, precum procentele și `em`
 
 Fiecare `Skeleton` redă un substituent. Păstrați liniile repetate, spațierea liniilor de text și regiunile de încărcare în componentele aplicației care încadrează elementul primitiv.
 
-## Mișcare și accesibilitate
+## Mișcare și accesibilitate {#motion-and-accessibility}
 
 Scheletele sunt decorative și au implicit `aria-hidden="true"`. Păstrați anunțurile de încărcare într-o regiune de stare deținută de gazdă, în loc să anunțați fiecare formă. Skeleton nu acceptă elemente copil.
 
@@ -51,13 +51,13 @@ Evidențierea se deplasează de la stânga la dreapta într-o buclă ease-in-out
 
 <StoryEmbed storyId="ui-feedback-skeleton--static" title="Schelet static" height={90} />
 
-## Compoziție și temă
+## Compoziție și temă {#composition-and-theme}
 
 Proprietățile native, `className`, `style` și `ref` vizează span-ul substituentului. Folosiți `render` pentru a compune un alt element. Stilurile native explicite suprascriu proprietățile de dimensiune și culoare.
 
 Culorile de bază și de evidențiere folosesc implicit fundalul terțiar al temei și fundalul transparent mai deschis. Folosiți `baseColor`, `highlightColor` și `borderRadius` pentru a le suprascrie. Colțurile rămân rotunjite, inclusiv atunci când tema utilizează squircles. Raza implicită utilizează tokenul de temă `smRound` (4px). Transmite `themeCssVariables.border.radius.mdRound` din `twenty-ui/theme` pentru colțuri de 8px. Razele personalizate în pixeli și CSS rămân acceptate, inclusiv `borderRadius={80}` pentru o capsulă îngustă și `borderRadius="50%"` pentru un cerc. Nu este necesar niciun furnizor specific pentru skeleton sau import de foaie de stil după încărcarea `twenty-ui/style.css` și a temei UI.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <SkeletonReference />
 

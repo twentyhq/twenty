@@ -1,9 +1,9 @@
-import { type AgentMessageReactionSummary } from 'twenty-shared/ai';
+import { type InboxMessageReactionSummary } from 'twenty-shared/ai';
 
 import { createAtomFamilyState } from '@/ui/utilities/state/jotai/utils/createAtomFamilyState';
 
 export const aiChatMessageReactionsFamilyState = createAtomFamilyState<
-  AgentMessageReactionSummary[],
+  InboxMessageReactionSummary[],
   { messageId: string }
 >({
   key: 'aiChatMessageReactionsFamilyState',

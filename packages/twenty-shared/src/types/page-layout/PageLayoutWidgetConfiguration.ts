@@ -35,6 +35,7 @@ export type PieChartConfiguration = BaseChartConfiguration & {
   manualSortOrder?: string[];
   showCenterMetric?: boolean;
   displayLegend?: boolean;
+  displayCategoryLabel?: boolean;
   hideEmptyCategory?: boolean;
   numberFormat?: string;
   splitMultiValueFields?: boolean;

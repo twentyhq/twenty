@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressRingReference from '/snippets/ui/generated/feedback/progress-ring.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `ProgressRing` fornisce un aspetto circolare per [Progress](/it/ui/primitives/feedback/progress). Condivide il contratto del componente radice relativo a intervallo personalizzato, null, formattazione, etichettatura, prop nativa, ref e render. I figli facoltativi visualizzano un valore preformattato accanto all'anello.
 
 <StoryEmbed storyId="ui-feedback-progressring-progressring--display" title="Esempio di anello di avanzamento" height={90} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 Fornisci il valore controllato non elaborato e un nome accessibile. Usa `aria-valuetext` quando un valore formattato spiega l'avanzamento più chiaramente di una percentuale.
 
@@ -35,7 +35,7 @@ export const ImportProgress = () => (
 
 Usa `aria-labelledby` per associare l'anello a un'etichetta visibile esistente oppure componi `Progress.Label` come figlio. I figli preformattati non forniscono automaticamente il nome accessibile dell'anello.
 
-## Avanzamento e intervalli controllati
+## Avanzamento e intervalli controllati {#controlled-progress-and-ranges}
 
 L'applicazione calcola `value` e formatta il contenuto visualizzato. L'anello non recupera dati, non fa avanzare l'avanzamento né calcola quote. Il valore predefinito di `min` è `0` e quello di `max` è `100`. I valori finiti vengono limitati all'intervallo per i valori semantici e la geometria dell'arco. L'arco si riempie in base alla percentuale normalizzata, anche quando il minimo non è zero.
 
@@ -47,7 +47,7 @@ Usa `locale`, `format` e `getAriaValueText` come descritto in [Progress](/it/ui/
 
 Usa [ProgressBar](/it/ui/primitives/feedback/progress-bar) per l'avanzamento orizzontale oppure [MetricRow](/it/ui/components/data-display/metric-row) per un'etichetta e un valore allineato.
 
-## Aspetto e composizione
+## Aspetto e composizione {#appearance-and-composition}
 
 `size="md"` visualizza un anello di 16px; `size="sm"` visualizza un anello di 14px. Entrambi usano un tratto di 2px e si riempiono in senso orario dall'alto. `barColor` accetta colori CSS, incluse le variabili del tema. L'SVG è decorativo e nascosto alle API di accessibilità.
 

@@ -5,31 +5,31 @@ description: 了解如何使用看板视图来可视化并管理您的工作流�
 
 import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
-## 关于看板视图
+## 关于看板视图 {#about-kanban-views}
 
 看板视图以视觉方式映射出处理流程，其中每个列代表一个不同阶段，每个卡片代表一个记录。
 
-## 在阶段间移动卡片
+## 在阶段间移动卡片 {#move-cards-between-stages}
 
 在工作流推进过程中，您可以点击并按住卡片，然后将其拖动到下一阶段，从而在阶段之间移动每张卡片。
 
 <VimeoEmbed videoId="927888627" title="视频演示" />
 
-## 添加和删除阶段
+## 添加和删除阶段 {#add-and-delete-stages}
 
 您可以使用阶段来定制工作流以满足您的需求，每个阶段都代表选择字段中的一个值：
 
-### 添加阶段
+### 添加阶段 {#add-stages}
 
 要添加阶段，请前往 设置 > 数据模型，选择您的对象，然后选择看板所依赖的字段，进入选择字段设置。
 
 <VimeoEmbed videoId="927890428" title="视频演示" />
 
-### 移除阶段
+### 移除阶段 {#remove-stages}
 
 要删除阶段，悬停在阶段名称或 `⋮` 图标上，单击选择字段设置中的 `从设置编辑`，然后在相关阶段旁边单击 **删除**。
 
-## 显示字段
+## 显示字段 {#display-fields}
 
 您可以配置看板板以显示一些字段并隐藏其他字段。 要显示或隐藏字段，请点击右上角的 **选项**，然后点击 **字段** 以打开选项列表，再点击字段旁边的眼睛图标以显示或隐藏该字段。
 
@@ -37,7 +37,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/kanban-views/filter.png" style={{width:'100%'}} />
 
-## 紧凑视图
+## 紧凑视图 {#compact-view}
 
 您可以隐藏所有字段，从而一目了然地总览所有记录。 启用方法：
 
@@ -46,11 +46,11 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 <img src="/images/user-guide/kanban-views/compact-view.png" style={{width:'100%'}} />
 
-## 列聚合
+## 列聚合 {#column-aggregations}
 
 看板视图中的每一列都可以在顶部显示聚合值，帮助您一目了然地了解数据。
 
-### 可用的聚合
+### 可用的聚合 {#available-aggregations}
 
 | 聚合     | 描述               |
 | ------ | ---------------- |
@@ -60,7 +60,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 | **最小** | 最小值              |
 | **最大** | 最大值              |
 
-### 配置聚合
+### 配置聚合 {#configuring-aggregations}
 
 1. 单击列顶部显示在阶段值旁边的数字
 2. 选择聚合类型
@@ -68,7 +68,7 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 
 **示例：** 通过对 Amount 字段进行求和，显示每个阶段的交易总金额。
 
-## 何时使用看板视图
+## 何时使用看板视图 {#when-to-use-kanban-views}
 
 看板视图非常适用于：
 
@@ -77,21 +77,21 @@ import { VimeoEmbed } from '/snippets/vimeo-embed.mdx';
 * **招聘**：按招聘阶段跟踪候选人
 * **任何分阶段的流程**：以可视化方式呈现具有已定义阶段的任何工作流
 
-## 最佳实践
+## 最佳实践 {#best-practices}
 
-### 组织您的阶段
+### 组织您的阶段 {#organize-your-stages}
 
 * **限制阶段数量**：以 5–7 个阶段为宜
 * **命名清晰**：使用具有描述性的阶段名称
 * **逻辑顺序**：按流程顺序排列阶段
 
-### 优化卡片显示
+### 优化卡片显示 {#optimize-card-display}
 
 * **显示关键字段**：只显示最重要的信息
 * **使用紧凑视图**：用于高层级概览
 * **颜色编码**：使用阶段颜色快速识别状态
 
-### 保持数据质量
+### 保持数据质量 {#maintain-data-quality}
 
 * **定期更新**：让卡片在各阶段持续流转
 * **归档已完成项**：将已关闭的条目移出活动视图

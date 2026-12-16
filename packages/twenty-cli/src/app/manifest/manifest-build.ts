@@ -7,7 +7,10 @@ import {
   extractDefineEntity,
   DEFINE_ENTITY_KEYS,
 } from '@/app/source/extract-define-entity';
-import { extractManifestFromFile } from '@/app/source/extract-manifest-from-file';
+import {
+  bundleDefinitions,
+  extractManifestFromFile,
+} from '@/app/source/extract-manifest-from-file';
 import { addMissingFieldOptionIds } from '@/app/manifest/utils/add-missing-field-option-ids';
 import { fromRoleConfigToRoleManifest } from '@/app/manifest/utils/from-role-config-to-role-manifest';
 import { extractFrontComponentSharedDependencies } from '@/app/manifest/utils/extract-front-component-shared-dependencies';
@@ -56,6 +59,7 @@ import {
   type PageLayoutManifest,
   type PageLayoutTabManifest,
   type PermissionFlagManifest,
+  type PermissionsApprovalLogicFunctionApplicationManifest,
   type PostInstallLogicFunctionApplicationManifest,
   type PreInstallLogicFunctionApplicationManifest,
   type UninstallLogicFunctionApplicationManifest,
@@ -146,6 +150,8 @@ export const buildManifest = async (
     [];
   const uninstallLogicFunctions: UninstallLogicFunctionApplicationManifest[] =
     [];
+  const permissionsApprovalLogicFunctions: PermissionsApprovalLogicFunctionApplicationManifest[] =
+    [];
   const healthCheckLogicFunctions: HealthCheckLogicFunctionApplicationManifest[] =
     [];
   const settingsFrontComponentUniversalIdentifiers: string[] = [];
@@ -179,6 +185,21 @@ export const buildManifest = async (
   const timelineActivityTypesFilePaths: string[] = [];
   const settingsMenuItemsFilePaths: string[] = [];
 
+  const definitionFilePaths: string[] = [];
+
+  for (const filePath of filePaths) {
+    const fileContent = await readFile(filePath, 'utf-8');
+
+    if (isDefined(extractDefineEntity({ fileContent, filePath }))) {
+      definitionFilePaths.push(filePath);
+    }
+  }
+
+  const bundledDefinitions = await bundleDefinitions({
+    appPath,
+    filePaths: definitionFilePaths,
+  });
+
   for (const filePath of filePaths) {
     const fileContent = await readFile(filePath, 'utf-8');
     const relativePath = relative(appPath, filePath);
@@ -203,6 +224,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ApplicationConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         applicationConfig = extract.config;
@@ -215,6 +237,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ObjectConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         objectConfigs.push(extract.config);
@@ -228,6 +251,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<FieldManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         const fieldConfig = addMissingFieldOptionIds(extract.config);
         fields.push(fieldConfig);
@@ -240,6 +264,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<PermissionFlagManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         permissionFlags.push(extract.config);
         errors.push(...extract.errors);
@@ -251,6 +276,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<RoleConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         roleConfigs.push(extract.config);
         errors.push(...extract.errors);
@@ -269,6 +295,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<SkillManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         skills.push(extract.config);
         errors.push(...extract.errors);
@@ -280,6 +307,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<AgentManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         agents.push(extract.config);
         errors.push(...extract.errors);
@@ -291,6 +319,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<WorkflowManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         workflows.push(extract.config);
         errors.push(...extract.errors);
@@ -303,6 +332,7 @@ export const buildManifest = async (
           await extractManifestFromFile<ConnectionProviderManifest>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
         connectionProviders.push(
           withDeprecatedConnectionProviderReferences(extract.config),
@@ -317,6 +347,7 @@ export const buildManifest = async (
           await extractManifestFromFile<MessagingProviderManifest>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
         messagingProviders.push(
           withDeprecatedMessagingProviderReferences(extract.config),
@@ -330,6 +361,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<McpServerManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         mcpServers.push(withDeprecatedMcpServerReferences(extract.config));
         errors.push(...extract.errors);
@@ -342,6 +374,7 @@ export const buildManifest = async (
           await extractManifestFromFile<RelatedRecordPathManifest>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
         relatedRecordPaths.push(extract.config);
         errors.push(...extract.errors);
@@ -353,6 +386,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<InboxChannelManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         inboxChannels.push(extract.config);
         errors.push(...extract.errors);
@@ -364,6 +398,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<EventManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
         events.push(extract.config);
         errors.push(...extract.errors);
@@ -381,6 +416,7 @@ export const buildManifest = async (
         >({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         errors.push(...extract.errors);
@@ -435,6 +471,12 @@ export const buildManifest = async (
           });
         }
 
+        if (targetFunctionName === 'definePermissionsApprovalLogicFunction') {
+          permissionsApprovalLogicFunctions.push({
+            universalIdentifier: extract.config.universalIdentifier,
+          });
+        }
+
         if (targetFunctionName === 'defineHealthCheck') {
           healthCheckLogicFunctions.push({
             universalIdentifier: extract.config.universalIdentifier,
@@ -450,6 +492,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<FrontComponentConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         errors.push(...extract.errors);
@@ -475,6 +518,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ViewConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         const viewManifest: ViewManifest = {
@@ -492,6 +536,7 @@ export const buildManifest = async (
           await extractManifestFromFile<StandaloneViewFieldManifest>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
 
         viewFields.push(extract.config);
@@ -505,6 +550,7 @@ export const buildManifest = async (
           await extractManifestFromFile<NavigationMenuItemManifest>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
         navigationMenuItems.push(extract.config);
         errors.push(...extract.errors);
@@ -516,6 +562,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<PageLayoutConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         const pageLayoutManifest: PageLayoutManifest = {
@@ -532,6 +579,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<IndexConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         const indexManifest: IndexManifest = {
@@ -548,6 +596,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<ValidationRuleManifest>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         validationRules.push(extract.config);
@@ -560,6 +609,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<PageLayoutTabConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         const pageLayoutTabManifest: PageLayoutTabManifest = {
@@ -577,6 +627,7 @@ export const buildManifest = async (
           await extractManifestFromFile<StandalonePageLayoutWidgetManifest>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
 
         pageLayoutWidgets.push(extract.config);
@@ -589,6 +640,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<CommandMenuItemConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         commandMenuItems.push(
@@ -604,6 +656,7 @@ export const buildManifest = async (
           await extractManifestFromFile<TimelineActivityTypeConfig>({
             appPath,
             filePath,
+            bundledDefinitions,
           });
 
         timelineActivityTypes.push(extract.config);
@@ -616,6 +669,7 @@ export const buildManifest = async (
         const extract = await extractManifestFromFile<SettingsMenuItemConfig>({
           appPath,
           filePath,
+          bundledDefinitions,
         });
 
         settingsMenuItems.push(extract.config);
@@ -690,6 +744,12 @@ export const buildManifest = async (
 
   if (uninstallLogicFunctions.length > 1) {
     errors.push('Only one uninstall logic function is allowed per application');
+  }
+
+  if (permissionsApprovalLogicFunctions.length > 1) {
+    errors.push(
+      'Only one permissions approval logic function is allowed per application',
+    );
   }
 
   if (healthCheckLogicFunctions.length > 1) {
@@ -774,6 +834,12 @@ export const buildManifest = async (
               : {}),
             ...(uninstallLogicFunctions.length >= 1
               ? { uninstallLogicFunction: uninstallLogicFunctions[0] }
+              : {}),
+            ...(permissionsApprovalLogicFunctions.length >= 1
+              ? {
+                  permissionsApprovalLogicFunction:
+                    permissionsApprovalLogicFunctions[0],
+                }
               : {}),
             ...(isDefined(healthCheckLogicFunction)
               ? { healthCheckLogicFunction }

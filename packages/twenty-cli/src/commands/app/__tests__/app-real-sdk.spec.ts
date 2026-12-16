@@ -134,6 +134,10 @@ const server = await startTestServer((request, response) => {
     });
   }
 
+  if (query.includes('findApplicationFiles')) {
+    return sendJson(response, 200, { data: { findApplicationFiles: [] } });
+  }
+
   if (query.includes('createApplicationFileUploads')) {
     const files = isArray(variables.files) ? variables.files : [];
     sourceUploadPaths.clear();

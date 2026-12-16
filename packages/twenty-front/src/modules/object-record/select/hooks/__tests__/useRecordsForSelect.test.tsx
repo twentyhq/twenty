@@ -39,6 +39,16 @@ describe('useRecordsForSelect', () => {
     jest.clearAllMocks();
   });
 
+  it('skips counts for selected and available records', () => {
+    renderRecordsForSelect({ objectNameSingular: 'person' });
+
+    expect(useFindManyRecords).toHaveBeenCalled();
+
+    for (const [options] of jest.mocked(useFindManyRecords).mock.calls) {
+      expect(options.shouldIncludeTotalCount).toBe(false);
+    }
+  });
+
   it('searches the sub-fields of a FULL_NAME label identifier', () => {
     renderRecordsForSelect({ objectNameSingular: 'person' });
 

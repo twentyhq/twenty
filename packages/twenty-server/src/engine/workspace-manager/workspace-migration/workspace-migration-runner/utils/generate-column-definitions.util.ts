@@ -80,7 +80,7 @@ export const generateCompositeColumnDefinition = ({
   const isArrayFlag =
     compositeProperty.type === FieldMetadataType.ARRAY ||
     compositeProperty.type === FieldMetadataType.MULTI_SELECT ||
-    Boolean(compositeProperty.isArray);
+    (compositeProperty.isArray ?? false);
 
   const definition: WorkspaceSchemaColumnDefinition = {
     name: columnName,

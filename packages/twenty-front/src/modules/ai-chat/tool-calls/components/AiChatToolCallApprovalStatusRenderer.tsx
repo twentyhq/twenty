@@ -5,24 +5,38 @@ import {
   getChatReferencePlainText,
   type ProposeToolCallToolResult,
   type ProposeToolCallToolStatus,
+  type ProposedToolCall,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
-import { IconAlertTriangle, IconMail, IconTool } from 'twenty-ui/icon';
+import {
+  IconAlertTriangle,
+  IconApps,
+  IconMail,
+  IconTool,
+} from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ThinkingStepRowLayout } from '@/ai-chat/thinking-steps/components/ThinkingStepRowLayout';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { AiChatAskStatusRow } from '@/ai-chat/tool-calls/components/AiChatAskStatusRow';
 import { AiChatToolCallApprovalDecidedDetails } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalDecidedDetails';
 import { StyledAiChatAskStatusDetail } from '@/ai-chat/tool-calls/components/StyledAiChatAskStatusDetail';
+import { useAiChatTeammateDeciderName } from '@/ai-chat/tool-calls/hooks/useAiChatTeammateDeciderName';
 import { getProposedToolCallLabel } from '@/ai-chat/tool-calls/utils/getProposedToolCallLabel';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
-import { getAiChatSenderLabel } from '@/ai-chat/utils/getAiChatSenderLabel';
 import { useToolDisplayContext } from '@/ai/hooks/useToolDisplayContext';
 import { getToolIcon } from '@/ai/utils/getToolIcon';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+
+const getPendingIcon = (template: ProposedToolCall['template']) => {
+  switch (template) {
+    case 'email':
+      return IconMail;
+    case 'application':
+      return IconApps;
+    default:
+      return IconTool;
+  }
+};
 
 const IS_FAILURE_BY_DECIDED_APPROVAL_STATUS = {
   queued: false,
@@ -49,10 +63,6 @@ export const AiChatToolCallApprovalStatusRenderer = ({
   isStreaming: boolean;
 }) => {
   const { t } = useLingui();
-  const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
-  const currentWorkspaceMembers = useAtomStateValue(
-    currentWorkspaceMembersState,
-  );
   const { indexByName } = useToolDisplayContext();
   const { getIcons } = useIcons();
 
@@ -61,6 +71,9 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     | null
     | undefined;
   const result = output?.result;
+  const teammateDeciderName = useAiChatTeammateDeciderName(
+    result?.decidedByWorkspaceMemberId,
+  );
 
   if (!isDefined(result)) {
     const hasFailedToPropose =
@@ -94,25 +107,14 @@ export const AiChatToolCallApprovalStatusRenderer = ({
     );
   }
 
-  const { status, proposal, decidedByWorkspaceMemberId } = result;
-  const isDecidedByTeammate =
-    isDefined(decidedByWorkspaceMemberId) &&
-    decidedByWorkspaceMemberId !== currentWorkspaceMember?.id;
-  const teammateDeciderName = isDecidedByTeammate
-    ? getAiChatSenderLabel({
-        sender: currentWorkspaceMembers.find(
-          (member) => member.id === decidedByWorkspaceMemberId,
-        ),
-        isCurrentWorkspaceMember: false,
-      })
-    : undefined;
+  const { status, proposal } = result;
 
   if (isDecidedApprovalStatus(status)) {
     const hasFailed = IS_FAILURE_BY_DECIDED_APPROVAL_STATUS[status];
     const decidedDetailByStatus: Record<
       DecidedApprovalStatus,
       string | undefined
-    > = isDecidedByTeammate
+    > = isDefined(teammateDeciderName)
       ? {
           queued: t`Approved by ${teammateDeciderName}, runs once every request is answered`,
           running: t`Running...`,
@@ -140,6 +142,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
 
     return (
       <ThinkingStepRowLayout
+        shouldAlignWithAvatar
         icon={
           hasFailed ? (
             <IconAlertTriangle
@@ -170,7 +173,7 @@ export const AiChatToolCallApprovalStatusRenderer = ({
 
   return (
     <AiChatAskStatusRow
-      Icon={proposal.template === 'email' ? IconMail : IconTool}
+      Icon={getPendingIcon(proposal.template)}
       message={t`Waiting for your approval`}
       isShimmering={isStreaming}
     >

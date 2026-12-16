@@ -5,7 +5,7 @@ description: Formatos de archivo compatibles para la importación de datos en Tw
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Formatos compatibles
+## Formatos compatibles {#supported-formats}
 
 Twenty admite tres formatos de archivo para la importación:
 
@@ -15,7 +15,7 @@ Twenty admite tres formatos de archivo para la importación:
 | **Excel**            | .xlsx     | Formato de Excel moderno       |
 | **Excel (heredado)** | .xls      | Formato de Excel antiguo       |
 
-## Requisitos del archivo
+## Requisitos del archivo {#file-requirements}
 
 | Requisito               | Valor                                                    |
 | ----------------------- | -------------------------------------------------------- |
@@ -24,14 +24,14 @@ Twenty admite tres formatos de archivo para la importación:
 | **Estructura**          | La primera fila debe contener los encabezados de columna |
 | **Contenido**           | Un tipo de objeto por archivo                            |
 
-## Mejores prácticas para CSV
+## Mejores prácticas para CSV {#csv-best-practices}
 
 * **Delimitador**: Use coma (`,`) o punto y coma (`;`)
 * **Calificador de texto**: Use comillas dobles (`"`) para texto que contenga comas
 * **Finales de línea**: Windows (CRLF) o Unix (LF), ambos compatibles
 * **Valores vacíos**: Deje las celdas vacías; no use "NULL" ni "N/A"
 
-## Mejores prácticas para Excel
+## Mejores prácticas para Excel {#excel-best-practices}
 
 Al exportar desde Excel:
 
@@ -40,7 +40,7 @@ Al exportar desde Excel:
 * Asegúrese de que no haya celdas combinadas
 * Use solo la primera hoja
 
-## Conjuntos de datos grandes
+## Conjuntos de datos grandes {#large-datasets}
 
 Para conjuntos de datos de más de 10.000 registros:
 

@@ -5,7 +5,7 @@ description: Predă munca de durată sau supusă limitării ratei către lucrăt
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 O rulare a unei funcții de logică este limitată de `timeoutSeconds` (maximum 900 de secunde). Orice lucru care nu poate fi finalizat în acel interval — o resincronizare completă, un fan-out per înregistrare, un API de la o terță parte care aplică limitare de rată — trebuie împărțit în execuții mai mici.
 
@@ -18,7 +18,7 @@ O rulare a unei funcții de logică este limitată de `timeoutSeconds` (maximum 
   └─────────────────┘                    └──────────────┘   └────────────────────┘
 ```
 
-## Pune rulările în coadă
+## Pune rulările în coadă {#enqueue-runs}
 
 Importă `enqueueJobs` din `twenty-sdk/logic-function`, indică-l către `universalIdentifier` al funcției logice de rulat și transmite câte un payload pentru fiecare rulare funcției enqueue.
 
@@ -41,7 +41,7 @@ Fiecare rulare primește payloadul său ca argument al handlerului, exact ca ori
 Ajutorul mai vechi `enqueueJob`, care pune în coadă un singur job per apel, este depreciat. Folosiți în schimb `enqueueJobs` cu o listă `jobs` cu un singur element. Argumentul `payloads` este și el învechit — transmiteți în schimb `jobs`, care acceptă aceeași încărcătură utilă pentru fiecare execuție și vă permite să denumiți fiecare execuție. Câmpul `jobIds` al rezultatului este, de asemenea, învechit: citiți fiecare id din `jobs` în schimb.
 </Note>
 
-## Interogați periodic joburile
+## Interogați periodic joburile {#poll-jobs}
 
 `enqueueJobs` returnează câte o intrare pentru fiecare rulare pusă în coadă în `jobs`, fiecare având propriul `jobId`, în aceeași ordine ca joburile pe care le-ați transmis. `getJobs` citește stadiul la care au ajuns acele execuții, într-un singur apel.
 
@@ -77,7 +77,7 @@ O lucrare care nu a fost încă preluată apare în mod normal ca `PRIORITIZED`,
 
 Stările sunt limitate la spațiul de lucru din care se efectuează apelul, astfel încât un spațiu de lucru nu poate citi niciodată lucrarea altui spațiu de lucru.
 
-## Alege propriul ID al lucrării
+## Alege propriul ID al lucrării {#choose-your-own-job-id}
 
 Transmite `jobs` în loc de `payloads` pentru a denumi tu însuți fiecare execuție. ID-ul pe care îl transmiți este cel pe care îl acceptă `getJobs`, astfel încât un apelant poate interoga o lucrare fără a fi nevoit să stocheze ceea ce a returnat `enqueueJobs`.
 
@@ -92,7 +92,7 @@ Un ID are cel mult 128 de caractere: litere, cifre, `_`, `.` sau `-`, iar două 
 
 Un `jobId` este, de asemenea, o cheie de idempotență: punerea în coadă a unui ID pe care coada îl păstrează încă este acceptată, dar **nu** pornește o a doua execuție, iar `getJobs` continuă să raporteze prima execuție. Astfel, reîncercarea punerii în coadă este sigură. Două avertismente: garanția durează numai cât timp lucrarea este păstrată, astfel încât același ID poate porni o execuție nouă după ce cea originală a fost eliminată, iar ID-urile sunt partajate de fiecare aplicație dintr-un spațiu de lucru, așa că adaugă un prefix ID-urilor tale dacă o coliziune ar conta.
 
-## Opțiuni job
+## Opțiuni job {#job-options}
 
 Opțiunile se aplică fiecărei rulări din lot.
 
@@ -121,7 +121,7 @@ export default defineLogicFunction({
 });
 ```
 
-## Ritmați execuțiile cu un limitator
+## Ritmați execuțiile cu un limitator {#pace-runs-with-a-limiter}
 
 Transmiteți `limiter: { max, durationMs }` pentru a distanța execuțiile unui apel la intervale de `durationMs / max`, de exemplu pentru a rămâne sub limita de rată a unei terțe părți.
 
@@ -144,7 +144,7 @@ Aici, o execuție devine eligibilă la fiecare 6 secunde. Cum funcționează:
 * Limitatorul distanțează momentele în care execuțiile devin eligibile. Nu limitează câte execuții rulează în același timp, iar o execuție poate începe mai târziu decât slotul său atunci când lucrătorii sunt ocupați.
 * Dacă ritmarea nu este disponibilă din cauza unei defecțiuni tehnice, execuțiile sunt puse în coadă fără ritmare, în loc să fie refuzate.
 
-## Când este planificată o sarcină
+## Când este planificată o sarcină {#when-a-job-is-scheduled}
 
 Fiecare intrare din `jobs` returnată de `enqueueJobs` și fiecare stare returnată de `getJobs` conține `scheduledAt`: momentul în care sarcina a devenit pentru prima dată eligibilă pentru execuție, în milisecunde epoch.
 
@@ -164,7 +164,7 @@ Este stabilit o singură dată, când sarcina este acceptată, și nu se modific
 
 Rularea pusă în coadă moștenește utilizatorul activ al funcției care a pus-o în coadă, astfel încât acționează cu aceleași permisiuni.
 
-## Memoria cozii
+## Memoria cozii {#queue-memory}
 
 Sarcinile puse în coadă rămân în memorie până se finalizează, astfel încât fiecare spațiu de lucru și fiecare aplicație pot deține doar o parte din memoria cozii pe care celelalte o lasă liberă. Un singur job este, de asemenea, limitat la 20 MB de date utile serializate.
 
@@ -184,7 +184,7 @@ Când se atinge o limită, întregul apel este respins și nu se pune nimic în 
 
 Păstrați încărcăturile utile mici: transmiteți ID-urile înregistrărilor și preluați înregistrările în timpul rulării, în loc să le încorporați. Dacă `availableBytes` devine insuficient, puneți mai puține sarcini în coadă simultan sau înlănțuiți-le cu `delayMs`.
 
-## Reîncercați după un eșec temporar
+## Reîncercați după un eșec temporar {#retry-a-transient-failure}
 
 Twenty nu reîncearcă fiecare excepție din codul aplicației. O eroare obișnuită lansată este tratată ca un eșec permanent. Pentru un eșec temporar, o funcție logică pusă în coadă poate solicita până la trei reîncercări prin lansarea `RetryableLogicFunctionError`.
 
@@ -218,7 +218,7 @@ Coada întârzie încercările de reîncercare folosind backoff exponențial și
 Reîncercările rulează din nou întregul handler și se pot produce după ce unele efecte secundare au reușit. Faceți handlerul idempotent înainte de a solicita reîncercări.
 </Warning>
 
-## Reacționează când un job eșuează definitiv
+## Reacționează când un job eșuează definitiv {#react-when-a-job-fails-for-good}
 
 O execuție pusă în coadă se poate încheia fără ca codul tău să ajungă la propria gestionare a erorilor, de exemplu când atinge `timeoutSeconds`. Adaugă `onJobFailure` lângă `handler`, iar Twenty îl apelează o dată când o execuție pusă în coadă a funcției eșuează și nu va fi reîncercată.
 
@@ -272,7 +272,7 @@ Nu rulează:
 Execuția eșuată ar putea să fi finalizat unele efecte secundare înainte de a se opri. Nu rula din nou orbește aceeași activitate din `onJobFailure`; în schimb, înregistrează eșecul sau informează utilizatorul. Fă-l idempotent, deoarece coada îl reîncearcă de până la trei ori în cazul unei erori de platformă. Livrarea se face cu efort maxim: dacă un worker se oprește în momentul dintre eșecul unui job și punerea în coadă a `onJobFailure`, acesta nu rulează.
 </Warning>
 
-## Folosește-l: parcurge pe pagini o sincronizare lungă
+## Folosește-l: parcurge pe pagini o sincronizare lungă {#use-it-page-through-a-long-sync}
 
 Forma clasică este o funcție care pune în coadă *ea însăși* cu următorul cursor. Fiecare rulare procesează o pagină de lucru bine în interiorul propriului timeout, iar lanțul se oprește când nu mai rămâne nimic.
 
@@ -306,7 +306,7 @@ export default defineLogicFunction({
 });
 ```
 
-## Dispersare pe înregistrare
+## Dispersare pe înregistrare {#fan-out-per-record}
 
 Când munca este în mod natural pe element, pune în coadă un job per element într-un singur apel și lasă workerii să le proceseze în paralel în loc să iterezi inline.
 
@@ -320,7 +320,7 @@ await enqueueJobs({
 });
 ```
 
-## Bune practici pentru muncă de lungă durată
+## Bune practici pentru muncă de lungă durată {#good-practice-for-long-running-work}
 
 Două reguli acoperă aproape orice job lung: folosește recursie în locul buclelor și procesează un segment limitat per rulare.
 

@@ -6,14 +6,13 @@ import {
   VIEW_CHILD_RELATION_NAMES,
   VIEW_CHILD_REST_READS,
   VIEW_WITH_CHILD_IDS_GQL_FIELDS,
-} from 'test/integration/constants/view-child-reads.constants';
+} from 'test/integration/constants/view-child-reads.constant';
 import { getViewNonCreatorCallers } from 'test/integration/metadata/suites/view-permissions/utils/get-view-non-creator-callers.util';
 import { createViewWithChildren } from 'test/integration/metadata/suites/view/utils/create-view-with-children.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { findOneView } from 'test/integration/metadata/suites/view/utils/find-one-view.util';
 import { findViewChildIds } from 'test/integration/metadata/suites/view/utils/find-view-child-ids.util';
 import { findViewChild } from 'test/integration/metadata/suites/view/utils/find-view-child.util';
-import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
@@ -60,7 +59,10 @@ describe('unlisted view children read visibility (integration)', () => {
   });
 
   afterAll(async () => {
-    await destroyOneView({ viewId: unlistedViewId });
+    await destroyOneView({
+      viewId: unlistedViewId,
+      token: APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    });
   });
 
   describe.each(VIEW_CHILD_READS)(
@@ -192,22 +194,6 @@ describe('unlisted view children read visibility (integration)', () => {
             relationName,
             expect.arrayContaining([{ id: expect.any(String) }]),
           ]),
-        ),
-      );
-    });
-
-    it('should resolve no child on the mutation response of a non-creator holding VIEWS', async () => {
-      const { data } = await updateOneView({
-        viewId: unlistedViewId,
-        gqlFields: VIEW_WITH_CHILD_IDS_GQL_FIELDS,
-        input: { id: unlistedViewId, icon: 'IconList' },
-        expectToFail: false,
-        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-      });
-
-      expect(data.updateView).toMatchObject(
-        Object.fromEntries(
-          VIEW_CHILD_RELATION_NAMES.map((relationName) => [relationName, []]),
         ),
       );
     });

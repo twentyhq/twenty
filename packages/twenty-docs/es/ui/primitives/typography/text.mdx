@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import TextReference from '/snippets/ui/generated/typography/text.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Text` proporciona tipografía y control de desbordamiento. De forma predeterminada, representa un `div`. Omite `size`, `weight` y `color` para seguir heredando la tipografía del entorno.
 
 <StoryEmbed storyId="ui-typography-text--display" title="Ejemplo de texto" height={90} />
 
-## "Uso"
+## "Uso" {#usage}
 
 Asigne al texto un ancho restringido y, a continuación, establezca `truncate` para mostrar puntos suspensivos cuando se desborde:
 
@@ -29,7 +29,7 @@ export const ContactName = () => (
 );
 ```
 
-## Elegir tipografía
+## Elegir tipografía {#choose-typography}
 
 `size` utiliza la escala de tema existente. Cambia el tamaño de fuente, sin valores predeterminados de altura, familia de fuentes ni interlineado:
 
@@ -61,7 +61,7 @@ export const Caption = () => (
 
 Usa el `style` nativo para colores en tiempo de ejecución y restricciones de diseño del elemento principal. Las clases del llamador y la composición de renderizado se aplican al mismo elemento de texto. Text no agrega valores predeterminados de tipografía cuando se omiten estas props.
 
-## Limitar el número de líneas
+## Limitar el número de líneas {#limit-the-number-of-lines}
 
 <StoryEmbed storyId="ui-typography-text--catalog" title="Opciones de desbordamiento de texto" height={210} />
 
@@ -78,7 +78,7 @@ export const Summary = () => (
 );
 ```
 
-## Elija un elemento
+## Elija un elemento {#choose-an-element}
 
 Use `render` cuando el texto necesite otro elemento semántico:
 
@@ -98,7 +98,7 @@ Los atributos nativos, los elementos secundarios, las referencias, los nombres d
 
 <TextReference />
 
-## Migración
+## Migración {#migration}
 
 `color` ahora selecciona un color de tema semántico. Mueve los valores de color CSS arbitrarios de un atributo `color` nativo a `style={{ color: customColor }}`. Los estilos, las clases y la composición de renderizado existentes siguen aplicándose al elemento de texto.
 

@@ -32,16 +32,10 @@ describe('shouldToolPartRenderStandalone', () => {
       state: 'input-streaming',
       input: {},
     };
-    expect(
-      shouldToolPartRenderStandalone({
-        toolPart: part,
-        isFrontComponentPreviewEnabled: true,
-      }),
-    ).toBe(false);
+    expect(shouldToolPartRenderStandalone({ toolPart: part })).toBe(false);
     expect(
       shouldToolPartRenderStandalone({
         toolPart: { ...part, state: 'input-available', input: {} },
-        isFrontComponentPreviewEnabled: true,
       }),
     ).toBe(true);
   });

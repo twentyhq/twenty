@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import VisuallyHiddenReference from '/snippets/ui/generated/accessibility/visually-hidden.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `VisuallyHidden` esegue il rendering di uno `span` visivamente nascosto. Il suo contenuto rimane nell'albero di accessibilità e può fornire un nome accessibile. Accetta le props native di span, un ref di span e la composizione `render` di Base UI. Importa `VisuallyHiddenProps` dallo stesso punto di ingresso.
 
 <StoryEmbed storyId="ui-accessibility-visuallyhidden--display" title="Esempio visivamente nascosto" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Button } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ export const AddRecordAction = ({ onAdd }: AddRecordActionProps) => (
 
 Usa un'etichetta visibile quando lo spazio lo consente. Per i controlli che accettano già `aria-label`, tale attributo è un altro modo per fornire un nome accessibile.
 
-## Contenuto nascosto
+## Contenuto nascosto {#hidden-content}
 
 Inserisci il testo di supporto all'interno del wrapper. Evita di inserire al suo interno controlli attivabili con lo stato attivo: il wrapper rimane visivamente nascosto quando i relativi elementi figlio ricevono lo stato attivo. Non aggiunge un'area live, non rimuove i contenuti dalla tecnologia assistiva e non nasconde dati riservati.
 

@@ -16,7 +16,11 @@ import { SettingsDiscoveryHeroCard } from '@/settings/components/SettingsDiscove
 import { SettingsDiscoveryHeroCardFooter } from '@/settings/components/SettingsDiscoveryHeroCardFooter';
 import recordPageLayoutCoverDark from '@/settings/data-model/object-details/assets/record-page-layout-cover-dark.png';
 import recordPageLayoutCoverLight from '@/settings/data-model/object-details/assets/record-page-layout-cover-light.png';
+import { SettingsSectionAnchor } from '@/settings/components/SettingsSectionAnchor';
 import { ObjectOpenRecordInPicker } from '@/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker';
+import { SETTINGS_OBJECT_DETAIL_PAGE_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs';
+import { SETTINGS_OBJECT_DETAIL_SECTION_IDS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailSectionIds';
+import { SETTINGS_OBJECT_DETAIL_TABS } from '@/settings/data-model/object-details/constants/SettingsObjectDetailTabs';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -33,6 +37,9 @@ const StyledContentContainer = styled.div`
 
 const RESET_PAGE_LAYOUT_MODAL_ID = 'reset-page-layout-to-default-modal';
 const RECORD_PAGE_LAYOUT_HERO_INSTANCE_ID_PREFIX = 'record-page-layout-hero';
+
+const LAYOUT_TAB =
+  SETTINGS_OBJECT_DETAIL_PAGE_TABS[SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.LAYOUT];
 
 type ObjectLayoutProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -96,36 +103,44 @@ export const ObjectLayout = ({ objectMetadataItem }: ObjectLayoutProps) => {
 
   return (
     <StyledContentContainer>
-      <Section.Root>
-        <Section.Header
-          title={t`Record page`}
-          description={t`Customize the workspace record page`}
-        />
-        <SettingsDiscoveryHeroCard
-          lightSrc={recordPageLayoutCoverLight}
-          darkSrc={recordPageLayoutCoverDark}
-          coverHeight={153}
-          instanceIdPrefix={RECORD_PAGE_LAYOUT_HERO_INSTANCE_ID_PREFIX}
-          tabs={[]}
-          footer={
-            <SettingsDiscoveryHeroCardFooter
-              Icon={IconAddressBook}
-              title={t`Customize record page`}
-              description={t`Customize how your record page looks.`}
-              action={
-                <Button
-                  size="sm"
-                  startIcon={<IconPencil />}
-                  onClick={handleCustomizeRecordPage}
-                  disabled={!hasLayoutsPermission || !isDefined(firstRecord)}
-                  variant="solid"
-                  color="accent"
-                >{t`Customize`}</Button>
-              }
-            />
-          }
-        />
-      </Section.Root>
+      <SettingsSectionAnchor
+        sectionId={SETTINGS_OBJECT_DETAIL_SECTION_IDS.RECORD_PAGE}
+      >
+        <Section.Root>
+          <Section.Header
+            title={t(
+              LAYOUT_TAB.sections[
+                SETTINGS_OBJECT_DETAIL_SECTION_IDS.RECORD_PAGE
+              ].label,
+            )}
+            description={t`Customize the workspace record page`}
+          />
+          <SettingsDiscoveryHeroCard
+            lightSrc={recordPageLayoutCoverLight}
+            darkSrc={recordPageLayoutCoverDark}
+            coverHeight={153}
+            instanceIdPrefix={RECORD_PAGE_LAYOUT_HERO_INSTANCE_ID_PREFIX}
+            tabs={[]}
+            footer={
+              <SettingsDiscoveryHeroCardFooter
+                Icon={IconAddressBook}
+                title={t`Customize record page`}
+                description={t`Customize how your record page looks.`}
+                action={
+                  <Button
+                    size="sm"
+                    startIcon={<IconPencil />}
+                    onClick={handleCustomizeRecordPage}
+                    disabled={!hasLayoutsPermission || !isDefined(firstRecord)}
+                    variant="solid"
+                    color="accent"
+                  >{t`Customize`}</Button>
+                }
+              />
+            }
+          />
+        </Section.Root>
+      </SettingsSectionAnchor>
       <Section.Root>
         <Section.Header
           title={t`Navigation`}

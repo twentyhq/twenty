@@ -43,7 +43,8 @@ export type PermissionsPrincipalsRoleMaps = {
   userWorkspaceRoleMap: UserWorkspaceRoleMap;
   apiKeyRoleMap: Record<string, string>;
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
-  apiKeysIndividualRoleId?: string;
+  apiKeysBaseAccessRoleId?: string;
+  applicationBaseAccessRoleId?: string;
   flatRoleTargetByAgentIdMaps: Partial<
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
   >;
@@ -73,16 +74,13 @@ const findActiveFlatApplication = ({
 
 const findApplicationRoleId = ({
   flatApplication,
-  workspaceId,
   roleMaps,
 }: {
   flatApplication: PermissionsPrincipalsFlatApplication;
-  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined =>
   resolveApplicationRoleId({
     application: flatApplication,
-    workspaceId,
     workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
     flatRoleTargetByApplicationIdMaps:
       roleMaps.flatRoleTargetByApplicationIdMaps,
@@ -122,11 +120,9 @@ const findWorkspaceMemberRoleIds = ({
 
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
-  workspaceId,
   roleMaps,
 }: {
   mainPrincipal: PermissionsMainPrincipal;
-  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string[] => {
   switch (mainPrincipal.type) {
@@ -140,7 +136,7 @@ const findMainPrincipalRoleIds = ({
     case 'apiKey':
       return [
         roleMaps.apiKeyRoleMap[mainPrincipal.apiKeyId],
-        roleMaps.apiKeysIndividualRoleId,
+        roleMaps.apiKeysBaseAccessRoleId,
       ].filter(isDefined);
     case 'agent':
       return [
@@ -152,11 +148,15 @@ const findMainPrincipalRoleIds = ({
         roleMaps,
       });
 
-      return [
-        isDefined(flatApplication)
-          ? findApplicationRoleId({ flatApplication, workspaceId, roleMaps })
-          : undefined,
-      ].filter(isDefined);
+      const applicationRoleId = isDefined(flatApplication)
+        ? findApplicationRoleId({ flatApplication, roleMaps })
+        : undefined;
+
+      return isDefined(applicationRoleId)
+        ? [applicationRoleId, roleMaps.applicationBaseAccessRoleId].filter(
+            isDefined,
+          )
+        : [];
     }
     case 'webhook':
       return [
@@ -189,12 +189,10 @@ const resolveLimitingPrincipal = ({
 const resolveApplicationPrincipal = ({
   applicationPrincipal,
   mainPrincipal,
-  workspaceId,
   roleMaps,
 }: {
   applicationPrincipal: PermissionsApplicationPrincipal;
   mainPrincipal: PermissionsMainPrincipalWithRole;
-  workspaceId: string;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): PermissionsApplicationPrincipalWithRole | undefined => {
   if (applicationPrincipal.type !== 'application') {
@@ -212,7 +210,6 @@ const resolveApplicationPrincipal = ({
 
   const applicationRoleId = findApplicationRoleId({
     flatApplication,
-    workspaceId,
     roleMaps,
   });
 
@@ -316,7 +313,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   const workspaceId = authContext.workspace.id;
   const roleIds = findMainPrincipalRoleIds({
     mainPrincipal: identities.mainPrincipal,
-    workspaceId,
     roleMaps,
   });
 
@@ -332,7 +328,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   const applicationPrincipal = resolveApplicationPrincipal({
     applicationPrincipal: identities.applicationPrincipal,
     mainPrincipal,
-    workspaceId,
     roleMaps,
   });
 
@@ -349,7 +344,12 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   // one of the main roles narrows them to that role rather than limiting them
   const actingMainPrincipal: PermissionsMainPrincipalWithRole =
     isDefined(applicationRoleId) && roleIds.includes(applicationRoleId)
-      ? { ...mainPrincipal, roleIds: [applicationRoleId] }
+      ? {
+          ...mainPrincipal,
+          roleIds: [applicationRoleId, roleMaps.applicationBaseAccessRoleId]
+            .filter(isDefined)
+            .filter((roleId) => roleIds.includes(roleId)),
+        }
       : mainPrincipal;
 
   const { limitingPrincipal } = identities;

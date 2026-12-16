@@ -1,7 +1,7 @@
 import { useAuth } from '@/auth/hooks/useAuth';
 import { StyledTwoFactorInstructions } from '@/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationStyles';
 import { loginTokenState } from '@/auth/states/loginTokenState';
-import { qrCodeState } from '@/auth/states/qrCode';
+import { twoFactorAuthenticationProvisioningUriComponentState } from '@/auth/states/twoFactorAuthenticationProvisioningUriComponentState';
 import {
   SignInUpStep,
   signInUpStepState,
@@ -11,6 +11,7 @@ import { useGetCaptchaToken } from '@/captcha/hooks/useGetCaptchaToken';
 import { ONBOARDING_CONTENT_BLOCK_WIDTH } from '@/onboarding/constants/OnboardingContentBlockWidth';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { styled } from '@linaria/react';
 import { Trans, useLingui } from '@lingui/react/macro';
@@ -51,7 +52,9 @@ export const SignInUpTwoFactorAuthenticationRecovery = () => {
   const { getCaptchaToken } = useGetCaptchaToken();
   const loginToken = useAtomStateValue(loginTokenState);
   const setSignInUpStep = useSetAtomState(signInUpStepState);
-  const setQrCode = useSetAtomState(qrCodeState);
+  const setTwoFactorAuthenticationProvisioningUri = useSetAtomComponentState(
+    twoFactorAuthenticationProvisioningUriComponentState,
+  );
   const { t } = useLingui();
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -72,7 +75,7 @@ export const SignInUpTwoFactorAuthenticationRecovery = () => {
         );
 
       if (isDefined(provisioningUri)) {
-        setQrCode(provisioningUri);
+        setTwoFactorAuthenticationProvisioningUri(provisioningUri);
         setSignInUpStep(SignInUpStep.TwoFactorAuthenticationProvision);
         return;
       }

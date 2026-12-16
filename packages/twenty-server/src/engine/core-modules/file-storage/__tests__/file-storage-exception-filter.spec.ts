@@ -18,6 +18,10 @@ describe('FileStorageExceptionFilter', () => {
       expectedError: UserInputError,
     },
     {
+      code: FileStorageExceptionCode.INVALID_FILE_PATH,
+      expectedError: UserInputError,
+    },
+    {
       code: FileStorageExceptionCode.ACCESS_DENIED,
       expectedError: ForbiddenError,
     },

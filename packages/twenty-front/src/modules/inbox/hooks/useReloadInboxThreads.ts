@@ -3,13 +3,12 @@ import { useCallback } from 'react';
 import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
 import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
-import { useRefreshInboxOpenThreadsSummary } from '@/inbox/hooks/useRefreshInboxOpenThreadsSummary';
+import { useRefreshInboxAttention } from '@/inbox/hooks/useRefreshInboxAttention';
 
 export const useReloadInboxThreads = () => {
   const { loadInboxThreadList } = useLoadInboxThreadList();
   const { leaveRemovedInboxThread } = useLeaveRemovedInboxThread();
-  const { refreshInboxOpenThreadsSummary } =
-    useRefreshInboxOpenThreadsSummary();
+  const { refreshInboxAttention } = useRefreshInboxAttention();
 
   const refreshRecentThreads = useCallback(
     () =>
@@ -21,14 +20,10 @@ export const useReloadInboxThreads = () => {
   );
 
   const reloadThreads = useCallback(async () => {
-    refreshInboxOpenThreadsSummary();
+    refreshInboxAttention();
     await refreshRecentThreads();
     await leaveRemovedInboxThread();
-  }, [
-    leaveRemovedInboxThread,
-    refreshInboxOpenThreadsSummary,
-    refreshRecentThreads,
-  ]);
+  }, [leaveRemovedInboxThread, refreshInboxAttention, refreshRecentThreads]);
 
   return { refreshRecentThreads, reloadThreads };
 };

@@ -527,7 +527,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "conditionalAvailabilityExpression": "numberOfSelectedRecords == 1 and includesEvery(selectedRecords, \"statuses\", \"ACTIVE\") and noneEquals(selectedRecords, \"currentVersion.status\", \"ACTIVE\") and noneDefined(selectedRecords, \"deletedAt\") and noneEquals(selectedRecords, \"recordPermissions.canUpdate\", false)",
     "availabilityType": "RECORD_SELECTION",
     "availabilityObjectMetadataId": null,
-    "availabilityCoreObjectName": "workflow",
+    "availabilityNativePageKey": "workflows",
     "pageLayoutId": null,
     "isActive": true,
     "frontComponent": null,
@@ -1236,7 +1236,7 @@ export const mockedCommandMenuItems: CommandMenuItemFieldsFragment[] =
     "isPinned": false,
     "payload": {
       "__typename": "PathCommandMenuItemPayload",
-      "path": "/settings/security"
+      "path": "/settings/general#security"
     },
     "hotKeys": null,
     "conditionalAvailabilityExpression": "permissionFlags.SECURITY",

@@ -5,7 +5,7 @@ description: Ghidul pentru contribuitori (sau dezvoltatori curioși) care doresc
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Cerințe
+## Cerințe {#prerequisites}
 
 <Tabs>
 <Tab title="Linux și macOS">
@@ -72,7 +72,7 @@ corepack enable
 
 ---
 
-## Pasul 1: Clonarea Git
+## Pasul 1: Clonarea Git {#step-1-git-clone}
 
 Rulați în terminalul dvs. comanda următoare.
 
@@ -92,7 +92,7 @@ git clone https://github.com/twentyhq/twenty.git
 </Tab>
 </Tabs>
 
-## Pasul 2: Poziționați-vă la rădăcină
+## Pasul 2: Poziționați-vă la rădăcină {#step-2-position-yourself-at-the-root}
 
 ```bash
 cd twenty
@@ -100,7 +100,7 @@ cd twenty
 
 Trebuie să rulați toate comenzile în pașii următori de la rădăcina proiectului.
 
-## Pasul 3: Configurarea unei baze de date PostgreSQL
+## Pasul 3: Configurarea unei baze de date PostgreSQL {#step-3-set-up-a-postgresql-database}
 
 <Tabs>
   <Tab title="Linux">
@@ -195,7 +195,7 @@ Acum puteți accesa baza de date la `localhost:5432`.
 
 Dacă ați folosit opțiunea Docker de mai sus, datele implicite de autentificare sunt utilizatorul `postgres` și parola `postgres`. Pentru instalările native PostgreSQL, folosiți datele de autentificare și rolurile configurate pe mașina dvs.
 
-## Pasul 4: Configurați o bază de date Redis (cache)
+## Pasul 4: Configurați o bază de date Redis (cache) {#step-4-set-up-a-redis-database-cache}
 
 Twenty necesită un cache Redis pentru a oferi cea mai bună performanță.
 
@@ -237,7 +237,7 @@ Twenty necesită un cache Redis pentru a oferi cea mai bună performanță.
 
 Dacă aveți nevoie de o interfață grafică pentru client, vă recomandăm [Redis Insight](https://redis.io/insight/) (versiune gratuită disponibilă).
 
-## Pasul 5: Configurați variabilele de mediu
+## Pasul 5: Configurați variabilele de mediu {#step-5-set-up-environment-variables}
 
 Utilizați variabile de mediu sau fișiere `.env` pentru a configura proiectul dvs. Mai multe informații [aici](/ro/developers/self-host/capabilities/setup).
 
@@ -252,7 +252,7 @@ cp ./packages/twenty-server/.env.example ./packages/twenty-server/.env
 **Modul Multi-Workspace:** În mod implicit, Twenty rulează în modul cu un singur spațiu de lucru, în care poate fi creat un singur spațiu de lucru. Pentru a activa suportul multi-spațiu de lucru (util pentru testarea funcționalităților bazate pe subdomenii), setați `IS_MULTIWORKSPACE_ENABLED=true` în fișierul `.env` al serverului. Consultați [Modul Multi-Workspace](/ro/developers/self-host/capabilities/setup#multi-workspace-mode) pentru detalii.
 </Info>
 
-## Pasul 6: Instalarea dependențelor
+## Pasul 6: Instalarea dependențelor {#step-6-installing-dependencies}
 
 Pentru a instala dependențele proiectului, executați următoarea comandă:
 
@@ -262,7 +262,7 @@ yarn
 
 Rețineți că `npm` sau `pnpm` nu vor funcționa
 
-## Pasul 7: Rularea proiectului
+## Pasul 7: Rularea proiectului {#step-7-running-the-project}
 
 <Tabs>
   <Tab title="Linux">
@@ -301,7 +301,7 @@ Alternativ, puteți porni toate serviciile odată:
 npx nx start
 ```
 
-## Pasul 8: Utilizați Twenty
+## Pasul 8: Utilizați Twenty {#step-8-use-twenty}
 
 **Front-end**
 
@@ -314,7 +314,7 @@ Vă puteți loga folosind contul demo implicit: `tim@apple.dev` (parolă: `tim@a
 * API-ul GraphQL poate fi accesat la [http://localhost:3000/graphql](http://localhost:3000/graphql)
 * API-ul REST poate fi accesat la [http://localhost:3000/rest](http://localhost:3000/rest)
 
-## Depanare
+## Depanare {#troubleshooting}
 
 Dacă întâmpinați vreo problemă, verificați [Depanare](/ro/developers/self-host/capabilities/troubleshooting) pentru soluții.
 

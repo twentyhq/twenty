@@ -221,6 +221,7 @@ describe('buildCommonSelectedFields for a record', () => {
       relations: {
         [firstOneKey]: {
           fieldName: 'people',
+          shouldIncludePage: true,
           arguments: { first: 1 },
           selectedFields: {
             fields: { id: true },
@@ -230,6 +231,7 @@ describe('buildCommonSelectedFields for a record', () => {
         },
         [firstTwoKey]: {
           fieldName: 'people',
+          shouldIncludePage: true,
           arguments: { first: 2 },
           selectedFields: {
             fields: { phones: { primaryPhoneNumber: true } },
@@ -266,6 +268,7 @@ describe('buildCommonSelectedFields for a record', () => {
       relations: {
         [firstOneKey]: {
           fieldName: 'people',
+          shouldIncludePage: true,
           arguments: { first: 1 },
           selectedFields: {
             fields: { id: true },
@@ -286,6 +289,18 @@ describe('buildCommonSelectedFields for a record', () => {
     });
   });
 
+  it.each(['items: edges { cursor }', 'paging: pageInfo { endCursor }'])(
+    'keeps the nested page when another alias requests %s',
+    (pageSelection) => {
+      const { relations } = buildRecord({
+        query: `query { company { people { totalCount } other: people { ${pageSelection} } } }`,
+        flatObjectMetadata: COMPANY,
+      });
+
+      expect(relations.people.shouldIncludePage).toBe(true);
+    },
+  );
+
   it('selects only the aggregate of a to-many relation without edges', () => {
     expect(
       buildRecord({
@@ -298,6 +313,7 @@ describe('buildCommonSelectedFields for a record', () => {
       relations: {
         people: {
           fieldName: 'people',
+          shouldIncludePage: false,
           selectedFields: {
             fields: {},
             aggregates: ['totalCount'],
@@ -341,6 +357,7 @@ describe('buildCommonSelectedFields for a connection', () => {
       relations: {
         people: {
           fieldName: 'people',
+          shouldIncludePage: false,
           selectedFields: {
             fields: {},
             aggregates: ['totalCount'],

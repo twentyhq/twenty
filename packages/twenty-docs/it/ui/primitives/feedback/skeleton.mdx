@@ -9,13 +9,13 @@ import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 
 import SkeletonReference from '/snippets/ui/generated/feedback/skeleton.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `Skeleton` fornisce una forma segnaposto con i colori del tema e un'evidenziazione in movimento. Componi le forme nel layout del contenuto in caricamento. L'applicazione gestisce lo stato di caricamento e i layout specifici della funzionalità.
 
 <StoryEmbed storyId="ui-feedback-skeleton--display" title="Forme dello scheletro" height={110} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Skeleton, SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
@@ -43,7 +43,7 @@ Le dimensioni numeriche usano i pixel. Sono supportate anche le lunghezze CSS co
 
 Ogni `Skeleton` visualizza un segnaposto. Mantieni le righe ripetute, la spaziatura delle righe di testo e le aree di caricamento nei componenti dell'applicazione che racchiudono il primitivo.
 
-## Movimento e accessibilità
+## Movimento e accessibilità {#motion-and-accessibility}
 
 Gli skeleton sono decorativi e per impostazione predefinita hanno `aria-hidden="true"`. Mantieni gli annunci di caricamento in una regione di stato gestita dall'host invece di annunciare ogni forma. Skeleton non accetta elementi figlio.
 
@@ -51,7 +51,7 @@ L'evidenziazione si sposta da sinistra a destra in un ciclo ease-in-out di 1,5 s
 
 <StoryEmbed storyId="ui-feedback-skeleton--static" title="Skeleton statico" height={90} />
 
-## Composizione e tema
+## Composizione e tema {#composition-and-theme}
 
 Le props native, `className`, `style` e `ref` hanno come destinazione lo span del segnaposto. Usa `render` per comporre un altro elemento. Gli stili nativi espliciti sovrascrivono le props di dimensione e colore.
 

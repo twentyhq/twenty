@@ -5,7 +5,7 @@ description: Přijímejte data z externích služeb pro spouštění pracovních
 
 Spouštěče webhooků umožňují externím službám spustit vaše pracovní postupy zasláním dat na jedinečnou adresu URL. Použijte je k propojení formulářů, aplikací třetích stran a vlastních integrací.
 
-## Kdy použít webhooky
+## Kdy použít webhooky {#when-to-use-webhooks}
 
 | Případ použití             | Příklad                                      |
 | -------------------------- | -------------------------------------------- |
@@ -14,15 +14,15 @@ Spouštěče webhooků umožňují externím službám spustit vaše pracovní p
 | **Vlastní integrace**      | Vaše aplikace → automatizace v Twenty        |
 | **Nástroje bez kódu**      | Připojení Zapier, Make, n8n                  |
 
-## Nastavení krok za krokem
+## Nastavení krok za krokem {#step-by-step-setup}
 
-### Krok 1: Vytvořte pracovní postup
+### Krok 1: Vytvořte pracovní postup {#step-1-create-the-workflow}
 
 1. Přejděte na **Nastavení → Pracovní postupy**
 2. Klikněte na **+ Nový pracovní postup**
 3. Pojmenujte jej (např. "Odeslání webového formuláře")
 
-### Krok 2: Nakonfigurujte spouštěč webhooku
+### Krok 2: Nakonfigurujte spouštěč webhooku {#step-2-configure-the-webhook-trigger}
 
 1. Klikněte na blok spouštěče
 2. Vyberte **Webhook**
@@ -32,7 +32,7 @@ Spouštěče webhooků umožňují externím službám spustit vaše pracovní p
    ```
 4. Zkopírujte tuto adresu URL — budete ji potřebovat pro svou externí službu
 
-### Krok 3: Definujte očekávanou datovou strukturu
+### Krok 3: Definujte očekávanou datovou strukturu {#step-3-define-expected-data-structure}
 
 Pro požadavky **POST** definujte očekávanou strukturu těla:
 
@@ -51,7 +51,7 @@ Pro požadavky **POST** definujte očekávanou strukturu těla:
 
 3. Klikněte na **Uložit** — tím se vytvoří proměnné, které můžete použít v dalších krocích
 
-### Krok 4: Přidejte akce
+### Krok 4: Přidejte akce {#step-4-add-actions}
 
 Nyní přidejte akce, které využívají data z webhooku:
 
@@ -68,7 +68,7 @@ Nyní přidejte akce, které využívají data z webhooku:
 | Email      | `{{trigger.body.email}}`                                       |
 | Společnost | Vyhledejte nebo vytvořte na základě `{{trigger.body.company}}` |
 
-### Krok 5: Otestujte webhook
+### Krok 5: Otestujte webhook {#step-5-test-the-webhook}
 
 Před aktivací otestujte svůj webhook:
 
@@ -87,13 +87,13 @@ curl -X POST https://api.twenty.com/webhooks/workflow/abc123... \
 3. Přidejte své testovací tělo JSON
 4. Odešlete a zkontrolujte spuštění pracovního postupu
 
-### Krok 6: Aktivujte
+### Krok 6: Aktivujte {#step-6-activate}
 
 Po otestování klikněte na **Aktivovat**, aby byl pracovní postup aktivní.
 
-## Zpracování různých datových struktur
+## Zpracování různých datových struktur {#handling-different-data-structures}
 
-### Vnořená data
+### Vnořená data {#nested-data}
 
 Pokud váš webhook posílá vnořená data:
 
@@ -109,7 +109,7 @@ Pokud váš webhook posílá vnořená data:
 
 Odkazujte pomocí: `{{trigger.body.contact.email}}`
 
-### Pole
+### Pole {#arrays}
 
 Pokud data obsahují pole:
 
@@ -164,7 +164,7 @@ Nyní můžete v následujících krocích vybírat `product.name` a `product.qt
 Další podrobnosti o práci s poli viz [Zpracování polí v akcích Code](/cs/user-guide/workflows/how-tos/advanced-configurations/handle-arrays-in-code-actions).
 </Tip>
 
-## Související
+## Související {#related}
 
 * [Spouštěče pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-triggers)
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)

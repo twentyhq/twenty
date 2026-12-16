@@ -5,6 +5,7 @@ import { type SelectProps } from '@/ui/input/types/SelectProps';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { useSelectTriggerFocus } from '@/ui/input/hooks/useSelectTriggerFocus';
 import { hasFullFormFieldBorder } from '@/ui/input/utils/hasFullFormFieldBorder';
 import { styled } from '@linaria/react';
 import { useMemo, useRef, useState } from 'react';
@@ -76,7 +77,8 @@ export const Select = <TValue extends SelectValue>({
   const dropdownContentRef = useRef<HTMLDivElement>(null);
 
   const [searchInputValue, setSearchInputValue] = useState('');
-  const [isTriggerFocused, setIsTriggerFocused] = useState(false);
+  const { isTriggerFocused, handleTriggerFocus, handleTriggerBlur } =
+    useSelectTriggerFocus();
 
   const selectedOption = useMemo(() => {
     if (isDefined(pinnedOption) && pinnedOption.value === value) {
@@ -201,13 +203,8 @@ export const Select = <TValue extends SelectValue>({
               />
             }
             nativeButton={false}
-            onFocus={(event) =>
-              setIsTriggerFocused(
-                event.target === event.currentTarget &&
-                  event.currentTarget.matches(':focus-visible'),
-              )
-            }
-            onBlur={() => setIsTriggerFocused(false)}
+            onFocus={handleTriggerFocus}
+            onBlur={handleTriggerBlur}
           >
             {isNonEmptyString(ariaLabel) && (
               <VisuallyHidden>{ariaLabel}</VisuallyHidden>

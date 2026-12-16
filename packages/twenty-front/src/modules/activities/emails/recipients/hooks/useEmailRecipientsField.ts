@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+import { type ChipsComboboxSelection } from 'twenty-ui/primitives/input';
 
 import { type EmailRecipient } from '@/activities/emails/recipients/types/EmailRecipient';
 import { formatEmailRecipient } from '@/activities/emails/recipients/utils/formatEmailRecipient';
@@ -17,23 +19,14 @@ type ChipFlash = {
   nonce: number;
 };
 
-// Keyed by recipient, not position: a drag can reorder the field underneath the selection.
-// anchorKey starts a shift-extended range and focusKey is the keyboard cursor chip, like a text selection.
-type ChipSelection = {
-  anchorKey: string;
-  focusKey: string;
-  keys: string[];
-};
-
 export const useEmailRecipientsField = ({
   recipients,
   onChange,
 }: UseEmailRecipientsFieldArgs) => {
   const [inputValue, setInputValue] = useState('');
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [chipSelection, setChipSelection] = useState<ChipSelection | null>(
-    null,
-  );
+  const [chipSelection, setChipSelection] =
+    useState<ChipsComboboxSelection | null>(null);
   const [chipFlash, setChipFlash] = useState<ChipFlash | null>(null);
 
   const isEditing = editingIndex !== null;
@@ -45,11 +38,7 @@ export const useEmailRecipientsField = ({
   );
 
   const selectedChipIndices = useMemo(() => {
-    if (chipSelection === null) {
-      return [];
-    }
-
-    const selectedKeys = new Set(chipSelection.keys);
+    const selectedKeys = new Set(chipSelection?.keys);
 
     return recipientKeys.reduce<number[]>((indices, recipientKey, index) => {
       if (selectedKeys.has(recipientKey)) {
@@ -60,39 +49,10 @@ export const useEmailRecipientsField = ({
     }, []);
   }, [chipSelection, recipientKeys]);
 
-  const findKeyIndex = (chipKey: string | undefined): number | null => {
-    if (chipKey === undefined) {
-      return null;
-    }
-
-    const index = recipientKeys.indexOf(chipKey);
-
-    return index === -1 ? null : index;
-  };
-
-  const selectionFocusIndex = findKeyIndex(chipSelection?.focusKey);
-  const selectionAnchorIndex = findKeyIndex(chipSelection?.anchorKey);
-
-  const buildSelection = (
-    anchorIndex: number,
-    focusIndex: number,
-  ): ChipSelection | null => {
-    const anchorKey = recipientKeys[anchorIndex];
-    const focusKey = recipientKeys[focusIndex];
-
-    if (anchorKey === undefined || focusKey === undefined) {
-      return null;
-    }
-
-    return {
-      anchorKey,
-      focusKey,
-      keys: recipientKeys.slice(
-        Math.min(anchorIndex, focusIndex),
-        Math.max(anchorIndex, focusIndex) + 1,
-      ),
-    };
-  };
+  const focusedChipIndex = isDefined(chipSelection)
+    ? recipientKeys.indexOf(chipSelection.focusKey)
+    : -1;
+  const selectionFocusIndex = focusedChipIndex === -1 ? null : focusedChipIndex;
 
   const flashChip = (chipKey: string) => {
     setChipFlash((previousFlash) => ({
@@ -154,151 +114,34 @@ export const useEmailRecipientsField = ({
     setInputValue('');
   };
 
-  const removeRecipientAtIndex = (chipIndex: number) => {
-    onChange(toSpliced(recipients, chipIndex, 1));
-    setChipSelection(null);
-
-    if (editingIndex !== null && chipIndex < editingIndex) {
-      setEditingIndex(editingIndex - 1);
-    }
-  };
-
-  const removeSelectedRecipients = () => {
-    if (selectedChipIndices.length === 0) {
-      return;
-    }
-
-    const removedIndices = new Set(selectedChipIndices);
+  const removeRecipientsByKeys = (removedRecipientKeys: string[]) => {
+    const removedKeys = new Set(removedRecipientKeys);
 
     onChange(
-      recipients.filter((_recipient, index) => !removedIndices.has(index)),
+      recipients.filter((_recipient, index) => {
+        const recipientKey = recipientKeys[index];
+
+        return !isDefined(recipientKey) || !removedKeys.has(recipientKey);
+      }),
     );
 
-    // Collapses onto the chip before the removed run, like a text cursor; it always survives the removal.
-    const indexBeforeRemoved = Math.min(...selectedChipIndices) - 1;
-    const keyBeforeRemoved = recipientKeys[indexBeforeRemoved];
+    if (isDefined(editingIndex)) {
+      const removedBeforeEditedChip = recipientKeys
+        .slice(0, editingIndex)
+        .filter((recipientKey) => removedKeys.has(recipientKey)).length;
 
-    setChipSelection(
-      keyBeforeRemoved === undefined
-        ? null
-        : {
-            anchorKey: keyBeforeRemoved,
-            focusKey: keyBeforeRemoved,
-            keys: [keyBeforeRemoved],
-          },
-    );
+      setEditingIndex(editingIndex - removedBeforeEditedChip);
+    }
   };
 
-  const clearChipSelection = () => {
+  const removeRecipientAtIndex = (chipIndex: number) => {
+    const recipientKey = recipientKeys[chipIndex];
+
+    if (isDefined(recipientKey)) {
+      removeRecipientsByKeys([recipientKey]);
+    }
+
     setChipSelection(null);
-  };
-
-  const selectChipAtIndex = (chipIndex: number) => {
-    setChipSelection(buildSelection(chipIndex, chipIndex));
-  };
-
-  const extendChipSelectionToIndex = (chipIndex: number) => {
-    setChipSelection(
-      buildSelection(selectionAnchorIndex ?? chipIndex, chipIndex),
-    );
-  };
-
-  const toggleChipSelectionAtIndex = (chipIndex: number) => {
-    const chipKey = recipientKeys[chipIndex];
-
-    if (chipKey === undefined) {
-      return;
-    }
-
-    setChipSelection((previousSelection) => {
-      if (previousSelection === null) {
-        return { anchorKey: chipKey, focusKey: chipKey, keys: [chipKey] };
-      }
-
-      const isAlreadySelected = previousSelection.keys.includes(chipKey);
-
-      if (!isAlreadySelected) {
-        return {
-          anchorKey: chipKey,
-          focusKey: chipKey,
-          keys: [...previousSelection.keys, chipKey],
-        };
-      }
-
-      const nextKeys = previousSelection.keys.filter((key) => key !== chipKey);
-
-      if (nextKeys.length === 0) {
-        return null;
-      }
-
-      // Move the anchor and cursor off the removed chip, or Enter and shift+arrow would act on an unselected chip.
-      const fallbackKey = nextKeys[nextKeys.length - 1];
-
-      return {
-        anchorKey:
-          previousSelection.anchorKey === chipKey
-            ? fallbackKey
-            : previousSelection.anchorKey,
-        focusKey:
-          previousSelection.focusKey === chipKey
-            ? fallbackKey
-            : previousSelection.focusKey,
-        keys: nextKeys,
-      };
-    });
-  };
-
-  const moveChipSelection = (direction: -1 | 1): number | null => {
-    if (recipients.length === 0) {
-      return null;
-    }
-
-    if (selectionFocusIndex === null) {
-      if (direction === 1) {
-        return null;
-      }
-
-      const lastIndex = recipients.length - 1;
-      selectChipAtIndex(lastIndex);
-      return lastIndex;
-    }
-
-    const nextIndex = selectionFocusIndex + direction;
-
-    if (nextIndex >= recipients.length) {
-      setChipSelection(null);
-      return null;
-    }
-
-    const boundedIndex = Math.max(nextIndex, 0);
-    selectChipAtIndex(boundedIndex);
-    return boundedIndex;
-  };
-
-  const extendChipSelection = (direction: -1 | 1): number | null => {
-    if (recipients.length === 0) {
-      return null;
-    }
-
-    if (selectionFocusIndex === null || selectionAnchorIndex === null) {
-      if (direction === 1) {
-        return null;
-      }
-
-      const lastIndex = recipients.length - 1;
-      selectChipAtIndex(lastIndex);
-      return lastIndex;
-    }
-
-    // Unlike a plain arrow, extending past the last chip keeps the selection.
-    const nextFocusIndex = Math.min(
-      Math.max(selectionFocusIndex + direction, 0),
-      recipients.length - 1,
-    );
-
-    setChipSelection(buildSelection(selectionAnchorIndex, nextFocusIndex));
-
-    return nextFocusIndex;
   };
 
   return {
@@ -306,6 +149,9 @@ export const useEmailRecipientsField = ({
     setInputValue,
     editingIndex,
     isEditing,
+    recipientKeys,
+    chipSelection,
+    setChipSelection,
     selectedChipIndices,
     selectionFocusIndex,
     chipFlash,
@@ -315,12 +161,6 @@ export const useEmailRecipientsField = ({
     beginEditingChip,
     cancelEditing,
     removeRecipientAtIndex,
-    removeSelectedRecipients,
-    clearChipSelection,
-    selectChipAtIndex,
-    extendChipSelectionToIndex,
-    toggleChipSelectionAtIndex,
-    moveChipSelection,
-    extendChipSelection,
+    removeRecipientsByKeys,
   };
 };

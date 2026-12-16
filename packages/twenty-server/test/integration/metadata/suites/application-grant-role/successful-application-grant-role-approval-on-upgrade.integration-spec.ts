@@ -20,7 +20,6 @@ import { createAppTarball } from 'test/integration/metadata/suites/application/u
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
-import { setApplicationGrantApprovalEnabled } from 'test/integration/metadata/suites/application-grant-role/utils/set-application-grant-approval-enabled.util';
 import {
   type ObjectRecordsPermissionsManifest,
   type RoleManifest,
@@ -30,7 +29,6 @@ import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ApplicationRecordsPermission } from 'src/engine/core-modules/application/application-grant-role/enums/application-records-permission.enum';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 jest.setTimeout(240000);
@@ -145,14 +143,6 @@ const INVOICE_OBJECT = {
 };
 
 describe('Application grant approval on upgrade', () => {
-  beforeAll(async () => {
-    await setApplicationGrantApprovalEnabled(true);
-  });
-
-  afterAll(async () => {
-    await setApplicationGrantApprovalEnabled(false);
-  });
-
   let applicationId: string;
   let applicationToken: string;
   let agentToken: string;
@@ -287,14 +277,12 @@ describe('Application grant approval on upgrade', () => {
 
     expect(pendingPermissions).toMatchObject({
       recordsPermissions: {
-        allRecords: [],
+        canReadAllRecords: false,
         objects: [
           {
             objectUniversalIdentifier:
               STANDARD_OBJECTS.company.universalIdentifier,
-            recordsPermissions: [
-              ApplicationRecordsPermission.CAN_READ_ALL_RECORDS,
-            ],
+            canReadAllRecords: true,
           },
         ],
       },

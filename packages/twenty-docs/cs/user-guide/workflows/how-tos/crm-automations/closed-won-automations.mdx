@@ -7,7 +7,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Když se obchod uzavře, je potřeba provést několik věcí: aktualizovat stav společnosti, upozornit členy týmu, vytvořit onboardingové úkoly. Automatizujte to vše jediným pracovním postupem.
 
-## Problém
+## Problém {#the-problem}
 
 Když se příležitost přesune do stavu "Uzavřeno - Vyhráno":
 
@@ -18,30 +18,30 @@ Když se příležitost přesune do stavu "Uzavřeno - Vyhráno":
 
 Dělat to ručně je časově náročné a náchylné k chybám.
 
-## Řešení
+## Řešení {#the-solution}
 
 Vytvořte pracovní postup, který automaticky zajistí všechny činnosti po výhře.
 
-## Kompletní nastavení pracovního postupu
+## Kompletní nastavení pracovního postupu {#complete-workflow-setup}
 
-### Krok 1: Vytvořte pracovní postup
+### Krok 1: Vytvořte pracovní postup {#step-1-create-the-workflow}
 
 1. Přejděte na **Nastavení → Pracovní postupy**
 2. Klikněte na **+ Nový pracovní postup**
 3. Pojmenujte jej "Vyhraný obchod - Automatizace po výhře"
 
-### Krok 2: Nakonfigurujte spouštěč
+### Krok 2: Nakonfigurujte spouštěč {#step-2-configure-the-trigger}
 
 1. Vyberte **Záznam je aktualizován**
 2. Vyberte **Příležitosti**
 3. V části "Pole ke sledování" vyberte **Stádium**
 
-### Krok 3: Přidejte filtr podle stádia
+### Krok 3: Přidejte filtr podle stádia {#step-3-add-stage-filter}
 
 1. Přidejte akci **Filtr**
 2. Podmínka: `{{trigger.object.stage}}` se rovná "Uzavřeno - Vyhráno"
 
-### Krok 4: Aktualizujte typ společnosti
+### Krok 4: Aktualizujte typ společnosti {#step-4-update-company-type}
 
 1. Přidejte akci **Aktualizovat záznam**
 2. Nakonfigurujte:
@@ -54,7 +54,7 @@ Vytvořte pracovní postup, který automaticky zajistí všechny činnosti po v�
 | **Datum prvního obchodu** | `{{trigger.object.closedAt}}`   |
 | **Vlastník účtu**         | `{{trigger.object.owner.id}}`   |
 
-### Krok 5: Vytvořte onboardingový úkol
+### Krok 5: Vytvořte onboardingový úkol {#step-5-create-onboarding-task}
 
 1. Přidejte akci **Vytvořit záznam**
 2. Nakonfigurujte:
@@ -70,7 +70,7 @@ Vytvořte pracovní postup, který automaticky zajistí všechny činnosti po v�
 | **Související příležitost** | `{{trigger.object.id}}`                                                                                       |
 | **Popis**                   | `Onboarding nového zákazníka pro {{trigger.object.company.name}}. Hodnota obchodu: {{trigger.object.amount}}` |
 
-### Krok 6: Upozorněte Customer Success
+### Krok 6: Upozorněte Customer Success {#step-6-notify-customer-success}
 
 1. Přidejte akci **Odeslat e-mail**
 2. Nakonfigurujte:
@@ -99,7 +99,7 @@ An onboarding task has been created automatically.
 Let's give them a great start!
 ```
 
-### Krok 7: Potvrďte obchodnímu zástupci
+### Krok 7: Potvrďte obchodnímu zástupci {#step-7-confirm-to-sales-rep}
 
 1. Přidejte další akci **Odeslat e-mail**
 2. Nakonfigurujte:
@@ -110,7 +110,7 @@ Let's give them a great start!
 | **Předmět**     | `✅ Obchod uzavřen: {{trigger.object.name}}`                                                         |
 | **Text zprávy** | Gratulujeme! Váš obchod byl zpracován. Tým Customer Success byl upozorněn a onboarding byl zahájen. |
 
-### Krok 8: Otestujte a aktivujte
+### Krok 8: Otestujte a aktivujte {#step-8-test-and-activate}
 
 1. Otestujte přesunutím testovací příležitosti do stavu "Uzavřeno - Vyhráno"
 2. Ověřit:
@@ -120,21 +120,21 @@ Let's give them a great start!
    * Obchodní zástupce obdržel potvrzení
 3. Až budete připraveni, aktivujte
 
-## Zpracování Uzavřeno - Prohráno
+## Zpracování Uzavřeno - Prohráno {#handling-closed-lost}
 
 Vytvořte podobný pracovní postup pro prohrané obchody:
 
-### Spouštěč
+### Spouštěč {#trigger}
 
 * Záznam je aktualizován (Příležitosti, Stádium = "Uzavřeno - Prohráno")
 
-### Akce
+### Akce {#actions}
 
 1. **Vytvořit záznam**: Úkol pro "Analýzu prohraného obchodu"
 2. **Aktualizovat záznam**: Přidat důvod prohry do záznamu společnosti
 3. **Odeslat e-mail**: Upozornit manažera na prohraný obchod
 
-## Pokročilé: Vícefázový onboarding
+## Pokročilé: Vícefázový onboarding {#advanced-multi-step-onboarding}
 
 Pro složitější onboarding vytvořte více úkolů:
 
@@ -153,13 +153,13 @@ export const main = async (params) => {
 
 Použijte **Iterator** k vytvoření každého úkolu z pole.
 
-## Nápady na přizpůsobení
+## Nápady na přizpůsobení {#customization-ideas}
 
-### Udržujte své další nástroje aktuální
+### Udržujte své další nástroje aktuální {#keep-your-other-tools-up-to-date}
 
 * Vytvořte zákazníka ve fakturačním systému pomocí **HTTP Request**
 
-### Podmíněná opatření
+### Podmíněná opatření {#conditional-actions}
 
 Použijte akce **Filtr** k:
 
@@ -167,7 +167,7 @@ Použijte akce **Filtr** k:
 * Různé přiřazené osoby podle regionu
 * Přeskočit upozornění u malých obchodů
 
-### Zahrnout detaily Deal
+### Zahrnout detaily Deal {#include-deal-details}
 
 Použijte akci **Code** k formátování:
 
@@ -175,7 +175,7 @@ Použijte akci **Code** k formátování:
 * Poznámky k předání pro tým Customer Success
 * Vlastní onboardingové kontrolní seznamy
 
-## Související
+## Související {#related}
 
 * [Akce pracovních postupů](/cs/user-guide/workflows/capabilities/workflow-actions)
 * [Odesílání e-mailů z pracovních postupů](/cs/user-guide/workflows/capabilities/send-emails-from-workflows)

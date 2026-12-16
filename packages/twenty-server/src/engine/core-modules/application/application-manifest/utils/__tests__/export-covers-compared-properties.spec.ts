@@ -30,6 +30,7 @@ import {
   NavigationMenuItemType,
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   RowLevelPermissionPredicateGroupLogicalOperator,
   RowLevelPermissionPredicateOperand,
   ViewCalendarLayout,
@@ -49,8 +50,8 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { fromFlatAgentToAgentManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-to-agent-manifest.util';
 import { fromFlatRelatedRecordPathToRelatedRecordPathManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-related-record-path-to-related-record-path-manifest.util';
 import { fromRelatedRecordPathManifestToUniversalFlatRelatedRecordPath } from 'src/engine/core-modules/application/application-manifest/converters/from-related-record-path-manifest-to-universal-flat-related-record-path.util';
-import { fromFlatAgentChatChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-agent-chat-channel-to-inbox-channel-manifest.util';
-import { fromInboxChannelManifestToUniversalFlatAgentChatChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-agent-chat-channel.util';
+import { fromFlatInboxChannelToInboxChannelManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-inbox-channel-to-inbox-channel-manifest.util';
+import { fromInboxChannelManifestToUniversalFlatInboxChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-inbox-channel.util';
 import { fromFlatSkillToSkillManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-skill-to-skill-manifest.util';
 import { fromSkillManifestToUniversalFlatSkill } from 'src/engine/core-modules/application/application-manifest/converters/from-skill-manifest-to-universal-flat-skill.util';
 import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/application/utils/from-agent-manifest-to-universal-flat-agent.util';
@@ -243,6 +244,7 @@ const PAGE_LAYOUT_MANIFEST: PageLayoutManifest = {
   objectUniversalIdentifier: OBJECT_UID,
   defaultTabToFocusOnMobileAndSidePanelUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
   isFirstTabPinned: false,
+  width: PageLayoutWidth.NARROW,
   tabs: [PAGE_LAYOUT_TAB_MANIFEST],
 };
 
@@ -259,6 +261,7 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
   visibleItemLimit: 10,
+  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
   parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
@@ -359,7 +362,7 @@ const FIELD_RESTRICTION_LISTS =
   'written as unreadableFields and uneditableFields under its object or rule';
 
 const NOT_IN_APP_MANIFESTS_YET =
-  'only set on individual roles, which are not exported';
+  'only set on base access roles, which are not exported';
 
 const NESTED_IN_RULE =
   'a predicate and a predicate group are written under their rule';
@@ -438,6 +441,7 @@ const AGENT_MANIFEST: AgentManifest = {
   icon: 'IconRobot',
   avatarColor: 'pink',
   avatarShape: 'pill',
+  avatarFace: 'playful',
   description: 'Scores new leads',
   prompt: 'Score the lead.',
   modelId: 'gpt-4o',
@@ -599,7 +603,10 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {},
+    knownGaps: {
+      conditionalAvailability:
+        'no manifest slot; a view field carrying one is written without it',
+    },
   },
   {
     metadataName: 'viewFilter',
@@ -1025,14 +1032,13 @@ const EXPORTED_KINDS: ExportedKind[] = [
   {
     metadataName: 'agentChatChannel',
     emittedProperties: Object.keys(
-      fromFlatAgentChatChannelToInboxChannelManifest({
-        flatAgentChatChannel:
-          fromInboxChannelManifestToUniversalFlatAgentChatChannel({
-            inboxChannelManifest: INBOX_CHANNEL_MANIFEST,
-            position: 0,
-            applicationUniversalIdentifier: APP_UID,
-            now: NOW,
-          }),
+      fromFlatInboxChannelToInboxChannelManifest({
+        flatInboxChannel: fromInboxChannelManifestToUniversalFlatInboxChannel({
+          inboxChannelManifest: INBOX_CHANNEL_MANIFEST,
+          position: 0,
+          applicationUniversalIdentifier: APP_UID,
+          now: NOW,
+        }),
         roleUniversalIdentifiers: [],
       }),
     ),

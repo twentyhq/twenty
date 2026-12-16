@@ -8,9 +8,9 @@ import { RootStackingContextZIndices } from '@/ui/layout/constants/RootStackingC
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
-import { isDefined } from 'twenty-shared/utils';
 import { Fragment } from 'react';
 import { useLocation } from 'react-router-dom';
+import { INBOX_ATTENTION_LEVEL } from 'twenty-shared/ai';
 import { IconButton } from 'twenty-ui/components/input';
 import { Separator } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -118,7 +118,14 @@ export const MobileNavigationBar = () => {
           inert={isHidden || undefined}
         >
           {items.map(
-            ({ Icon, name, label, onClick, attention, hasDividerAfter }) => (
+            ({
+              Icon,
+              name,
+              label,
+              onClick,
+              attentionLevel = INBOX_ATTENTION_LEVEL.NONE,
+              hasDividerAfter,
+            }) => (
               <Fragment key={name}>
                 <IconButton
                   className={navigationButtonClassName}
@@ -131,9 +138,9 @@ export const MobileNavigationBar = () => {
                 >
                   <StyledIconContainer>
                     <Icon className={navigationIconClassName} aria-hidden />
-                    {isDefined(attention) && (
+                    {attentionLevel !== INBOX_ATTENTION_LEVEL.NONE && (
                       <StyledNavigationDrawerAttentionDot
-                        data-attention={attention}
+                        data-attention-level={attentionLevel}
                         aria-hidden
                       />
                     )}

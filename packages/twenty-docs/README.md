@@ -10,8 +10,9 @@ Visit the documentation at [docs.twenty.com](https://docs.twenty.com)
 
 This repository contains:
 
-- **User Guide** (46 pages) - Complete guide for Twenty users
-- **Developers** (24 pages) - Technical documentation for developers
+- **Getting Started** - Introduction and core concepts
+- **User Guide** - Complete guide for Twenty users
+- **Developers** - Technical documentation for developers
 - **UI Library** - Guides, primitives, and components
 
 ## 🚀 Local Development

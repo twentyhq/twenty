@@ -1,4 +1,5 @@
 import { type TimelineActivityTypeSnapshot } from 'twenty-shared/timeline';
+import { type ActorMetadata } from 'twenty-shared/types';
 
 import { BaseWorkspaceEntity } from 'src/engine/twenty-orm/base.workspace-entity';
 import { type CustomWorkspaceEntity } from 'src/engine/twenty-orm/custom.workspace-entity';
@@ -22,6 +23,7 @@ export class TimelineActivityWorkspaceEntity extends BaseWorkspaceEntity {
   linkedRecordCachedName: string | null;
   linkedRecordId: string | null;
   linkedObjectMetadataId: string | null;
+  createdBy: ActorMetadata;
   workspaceMember: EntityRelation<WorkspaceMemberWorkspaceEntity> | null;
   workspaceMemberId: string | null;
   targetPerson: EntityRelation<PersonWorkspaceEntity> | null;

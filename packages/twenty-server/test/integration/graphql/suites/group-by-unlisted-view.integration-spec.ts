@@ -119,7 +119,7 @@ describe('group by with an unlisted view (integration)', () => {
 
   afterAll(async () => {
     for (const viewId of [unlistedViewId, unlistedSearchViewId]) {
-      await destroyOneView({ viewId });
+      await destroyOneView({ viewId, token: APPLE_JONY_MEMBER_ACCESS_TOKEN });
     }
 
     await makeGraphqlApiRequest(

@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import OverflowingListReference from '/snippets/ui/generated/components/layout/overflowing-list.mdx';
 
-## Prezentare generală
+## Prezentare generală {#overview}
 
 `OverflowingList` își măsoară lățimea disponibilă, păstrează elementele care încap într-un rând compact și oferă un buton `+N` care deschide lista completă într-o fereastră pop-up. Numărul se actualizează când se modifică containerul, conținutul elementului sau lista ordonată. Listele goale și listele care încap nu au buton de depășire sau fereastră pop-up expusă.
 
@@ -16,7 +16,7 @@ import OverflowingListReference from '/snippets/ui/generated/components/layout/o
 
 Furnizați lista completă ordonată ca elemente cu chei. Aplicația dvs. deține conținutul, acțiunile și datele fiecărui element. Rândul compact rămâne vizibil când se deschide fereastra pop-up. Fereastra pop-up repetă lista completă, inclusiv elementele care încap în rând.
 
-## Utilizare
+## Utilizare {#usage}
 
 ```tsx
 import { OverflowingList, Section } from 'twenty-ui/components/layout';
@@ -50,7 +50,7 @@ export const CompanyTags = () => (
 );
 ```
 
-## Vizibilitatea numărului
+## Vizibilitatea numărului {#count-visibility}
 
 | `showOverflowCount` | Comportament când elementele depășesc spațiul disponibil                                                          |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------- |
@@ -64,7 +64,7 @@ Utilizați `false` când interfața înconjurătoare oferă o altă modalitate d
 
 `maxInlineCount` limitează numărul de elemente vizibile din rând. Lățimea disponibilă poate reduce și mai mult acel număr. Fereastra pop-up conține în continuare lista completă. Nu preia elementele lipsă și nu virtualizează fereastra pop-up.
 
-## Starea ferestrei pop-up
+## Starea ferestrei pop-up {#popup-state}
 
 Lista își gestionează starea ferestrei pop-up când `open` este omis. Utilizați `defaultOpen` pentru starea sa inițială. Valoarea implicită este `false`; o fereastră pop-up deschisă inițial necesită în continuare elemente care depășesc spațiul disponibil.
 
@@ -104,7 +104,7 @@ export const ControlledTeamList = () => {
 
 <StoryEmbed storyId="ui-components-overflowinglist--controlled" title="Stare controlată cu un declanșator personalizat" height={280} />
 
-## Ținte native și compoziție
+## Ținte native și compoziție {#native-targets-and-composition}
 
 Atributele, handler-ele, stilurile, numele de clase și ref-urile native `div` din `OverflowingList` vizează rădăcina rândului compact. Utilizați `triggerProps` pentru butonul cu numărul și `popupProps` pentru div-ul de conținut al ferestrei pop-up. Ambele își păstrează proprietățile native, handler-ele, ref-ul și compoziția `render` cu elemente/funcții ale părții lor Popover.
 
@@ -114,7 +114,7 @@ Personalizați declanșatorul cu `triggerProps.render`, ca în exemplul controla
 
 Când o suprascriere a clicului din fereastra pop-up permite propagarea, portalul Base UI instalat poate trimite acel clic de două ori către un strămoș React înconjurător, cu același eveniment nativ. Acest lucru se produce și cu un `Popover` simplu. OverflowingList păstrează acest comportament din amonte; nu garantează un callback al strămoșului pentru fiecare eveniment pop-up nativ când propagarea este activată.
 
-## Tastatură și focalizare
+## Tastatură și focalizare {#keyboard-and-focus}
 
 Enter, Space și activarea cu indicatorul deschid o fereastră pop-up nemodală. Escape și interacțiunea din exterior o închid. Închiderea obișnuită restabilește focalizarea pe butonul cu numărul. Focalizarea deja existentă pe un element în linie vizibil sau pe un control exterior este păstrată. Fereastra pop-up acceptă conținut, linkuri și butoane cu comportamentul lor nativ de tastatură; nu le transformă în elemente de meniu și nu adaugă navigare cu săgeți de meniu.
 
@@ -122,17 +122,17 @@ Utilizați `popupProps.initialFocus` și `popupProps.finalFocus` pentru a person
 
 Fiecare listă își gestionează independent măsurătorile responsive. Demontarea unei liste eliberează observatorii acesteia și lasă celelalte liste funcționale.
 
-## Redare pe server și hidratare
+## Redare pe server și hidratare {#server-rendering-and-hydration}
 
 Marcajul serverului include primele `maxInlineCount` elemente sau toate elementele când limita este omisă. Măsurarea lățimii și conținutul ferestrei pop-up devin disponibile după montarea clientului.
 
 Hidratarea reutilizează rândul provizoriu și aplică măsurarea responsivă după montarea clientului. Elementele copil ale rândului și ale ferestrei pop-up sunt instanțe redate separate. Păstrați starea partajată între acele locații în apelant.
 
-## Migrare
+## Migrare {#migration}
 
 Fereastra pop-up continuă să afișeze lista completă și utilizează implicit "Show all items". `showOverflowCount={false}` păstrează rândul decupat și ascunde numărul. Nu închide o fereastră pop-up deja deschisă. Declanșatorul și fereastra pop-up își păstrează blocarea implicită pentru click, mousedown, pointerdown, keydown și keyup. Suprascrieți un handler individual prin `triggerProps` sau `popupProps` când interfața înconjurătoare trebuie să primească acel eveniment.
 
-## Proprietăți
+## Proprietăți {#props}
 
 <OverflowingListReference />
 

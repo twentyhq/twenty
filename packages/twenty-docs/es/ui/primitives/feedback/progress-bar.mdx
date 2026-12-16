@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressBarReference from '/snippets/ui/generated/feedback/progress-bar.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `ProgressBar` proporciona una apariencia horizontal para [Progreso](/es/ui/primitives/feedback/progress). Preserva el contrato completo del elemento raíz, incluidos los atributos nativos, las referencias, la composición de renderizado, el formato, los rangos personalizados y el progreso indeterminado. Asígnale un `aria-label` que identifique la operación.
 
 <StoryEmbed storyId="ui-feedback-progressbar-progressbar--display" title="Ejemplo de ProgressBar" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
 ```tsx
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
@@ -34,7 +34,7 @@ export const ImportProgress = ({ importedRecords }: ImportProgressProps) => (
 );
 ```
 
-## Propiedad del estado y rangos
+## Propiedad del estado y rangos {#state-ownership-and-ranges}
 
 `value` es obligatorio y está controlado por la aplicación. No hay modo `defaultValue`. El componente no inicia una solicitud ni avanza el progreso por sí solo. Pasa `null` cuando se desconozca el progreso. Los valores no finitos también permanecen indeterminados.
 
@@ -46,7 +46,7 @@ Usa `aria-valuetext`, `getAriaValueText`, `locale` y `format` como se describe e
 
 Usa [Toast](/es/ui/components/feedback/toast) para notificaciones con una cuenta regresiva de descarte y pausa al pasar el cursor.
 
-## Apariencia y composición
+## Apariencia y composición {#appearance-and-composition}
 
 `size` selecciona una pista de 4 px, 6 px u 8 px. `barColor` y `backgroundColor` aceptan colores CSS, incluidas las variables de tema. `withBorderRadius` redondea la pista y el indicador. `withMinimumFillWidth` mantiene un pequeño relleno estético solo entre el mínimo y la finalización. Este mínimo es de como máximo 12 px y la mitad del ancho de la pista, por lo que una pista estrecha sigue distinguiendo el progreso incompleto de la finalización. No llena una barra vacía ni cambia los valores semánticos.
 
@@ -54,7 +54,7 @@ Los atributos nativos, `className`, `style` y `ref` se dirigen a la raíz. `clas
 
 Compón [partes de Progress](/es/ui/primitives/feedback/progress) para diseños personalizados o animación específica. La temporización específica, la aparición gradual, los destellos, los resortes y las devoluciones de llamada de finalización pertenecen a la composición de la aplicación.
 
-## Migración
+## Migración {#migration}
 
 Reemplaza `ariaLabel` por el atributo nativo `aria-label`. Se eliminan las props `withGrowIn`, `withGlint`, `withSpringFill` y `onGrowInComplete`. Implementa su apariencia, temporización y devoluciones de llamada de finalización en una composición de la aplicación mediante [partes de Progress](/es/ui/primitives/feedback/progress). El atributo nativo `onAnimationEnd` sigue disponible en la raíz.
 

@@ -1,4 +1,5 @@
 import { useTranslate } from 'twenty-sdk/front-component';
+import { IconBlockquote } from 'twenty-ui/icon';
 
 import { RELEASE_FLAGS } from 'src/constants/release-flags';
 import { TRANSCRIPT_SUMMARY_ENABLED_APPLICATION_VARIABLE_KEY } from 'src/features/transcripts/constants/transcript-summary-enabled-application-variable-key';
@@ -20,6 +21,7 @@ export const TranscriptSettings = () => {
   return (
     <>
       <FeatureSettingsSection
+        Icon={IconBlockquote}
         title={t('Transcripts')}
         label={t('Enable transcript summaries')}
         description={t(

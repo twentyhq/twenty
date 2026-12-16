@@ -5,13 +5,13 @@ description: Invia la posta da una cassetta postale condivisa di Microsoft 365 a
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Panoramica
+## Panoramica {#overview}
 
 Un canale email fornisce al tuo spazio di lavoro un indirizzo condiviso, ad esempio `contact@yourcompany.com`. La posta inviata a quell'indirizzo deve in qualche modo raggiungere Twenty. Puoi farlo inoltrando la cassetta postale all'indirizzo privato fornito da Twenty.
 
 La configurazione è composta da due parti: crea il canale in Twenty, quindi collegalo in Microsoft.
 
-## Parte 1: crea il canale in Twenty
+## Parte 1: crea il canale in Twenty {#part-1-create-the-channel-in-twenty}
 
 1. Vai a **Impostazioni → Comunicazione**.
 2. Fai clic su **Aggiungi canale email**.
@@ -33,7 +33,7 @@ La configurazione è composta da due parti: crea il canale in Twenty, quindi col
   stesso indirizzo, altrimenti la loro posta finirà nello stesso posto.
 </Note>
 
-## Parte 2: crea la cassetta postale condivisa
+## Parte 2: crea la cassetta postale condivisa {#part-2-create-the-shared-mailbox}
 
 Salta questa parte se `contact@yourcompany.com` esiste già in Microsoft 365.
 
@@ -49,7 +49,7 @@ Salta questa parte se `contact@yourcompany.com` esiste già in Microsoft 365.
 
 <img src="/images/user-guide/emails/inbound-channels/02-exchange-shared-mailbox-form.png" style={{ width: '100%' }} />
 
-## Parte 3: inoltra la cassetta postale a Twenty
+## Parte 3: inoltra la cassetta postale a Twenty {#part-3-forward-the-mailbox-to-twenty}
 
 1. In **Destinatari → Cassette postali**, fai clic sulla cassetta postale per aprirla.
 2. Fai clic su **Inoltro email**.
@@ -67,7 +67,7 @@ Salta questa parte se `contact@yourcompany.com` esiste già in Microsoft 365.
 
 Microsoft indica che l'applicazione delle modifiche può richiedere fino a 5 minuti.
 
-## Parte 4: consenti l'inoltro a indirizzi esterni
+## Parte 4: consenti l'inoltro a indirizzi esterni {#part-4-allow-forwarding-to-external-addresses}
 
 È facile non notare questo passaggio. Senza di esso, nessuna email raggiunge Twenty.
 
@@ -92,11 +92,11 @@ Per consentirlo:
   collegando, anziché modificare quello predefinito.
 </Warning>
 
-## Parte 5: testalo
+## Parte 5: testalo {#part-5-test-it}
 
 Invia un'email da un indirizzo esterno (va bene un Gmail personale) a `contact@yourcompany.com`. Dovrebbe comparire in Twenty entro uno o due minuti.
 
-## Risoluzione dei problemi
+## Risoluzione dei problemi {#troubleshooting}
 
 <Accordion title="I mittenti ricevono un messaggio di mancato recapito 5.7.520">
   L'inoltro esterno è ancora bloccato. Ripeti la Parte 4 e conferma che il criterio modificato

@@ -5,6 +5,8 @@ import {
   Post,
   UseFilters,
   UseGuards,
+  UsePipes,
+  ValidationPipe,
 } from '@nestjs/common';
 
 import { generateText } from 'ai';
@@ -75,6 +77,7 @@ export class AiGenerateTextController {
   // deprecated: use the `generate` GraphQL mutation, or ai.generate in a logic function
   @Post('generate-text')
   @Header('Deprecation', AI_GENERATE_TEXT_DEPRECATION_HEADER_VALUE)
+  @UsePipes(new ValidationPipe())
   async handleGenerateText(
     @Body() body: GenerateTextInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

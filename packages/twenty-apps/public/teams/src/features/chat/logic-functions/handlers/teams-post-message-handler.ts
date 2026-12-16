@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
@@ -6,6 +6,8 @@ import { isDefined } from 'twenty-sdk/utils';
 import { findTeamsMemberConversationReference } from 'src/features/chat/logic-functions/data/find-teams-member-conversation-reference';
 import { type TeamsPostMessageInput } from 'src/features/chat/logic-functions/types/teams-post-message-input.type';
 import { type TeamsPostMessageResult } from 'src/features/chat/logic-functions/types/teams-post-message-result.type';
+import { buildTeamsImBackSuggestedActions } from 'src/features/chat/logic-functions/utils/build-teams-im-back-suggested-actions';
+import { collectTeamsSuggestedReplies } from 'src/features/chat/logic-functions/utils/collect-teams-suggested-replies';
 import { isTeamsChatEnabled } from 'src/features/chat/logic-functions/utils/is-teams-chat-enabled';
 import { sendTeamsMessage } from 'src/features/chat/logic-functions/utils/send-teams-message';
 import { toErrorMessage } from 'src/utils/to-error-message';
@@ -33,6 +35,7 @@ export const teamsPostMessageHandler = async (
 
   const textFormat =
     parameters.messageFormat === 'plain' ? 'plain' : 'extendedmarkdown';
+  const suggestedReplies = collectTeamsSuggestedReplies(parameters);
 
   const client = new CoreApiClient({ runAs: 'application' });
 
@@ -55,6 +58,9 @@ export const teamsPostMessageHandler = async (
       conversationId: reference.conversationId,
       text: messageText,
       textFormat,
+      suggestedActions: isNonEmptyArray(suggestedReplies)
+        ? buildTeamsImBackSuggestedActions(suggestedReplies)
+        : undefined,
     });
 
     return { success: true, messageId: id };

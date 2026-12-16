@@ -65,6 +65,7 @@ export const buildWorkspaceNavigationMenuSectionOperations = ({
     nativePageKey: null,
     builtInSectionKey: null,
     visibleItemLimit: null,
+    conditionalAvailability: null,
     isActive: true,
     overrides: null,
     userWorkspaceId: null,

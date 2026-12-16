@@ -2,15 +2,15 @@
 title: フロントエンドコマンド
 ---
 
-## 便利なコマンド
+## 便利なコマンド {#useful-commands}
 
-### アプリの開始
+### アプリの開始 {#starting-the-app}
 
 ```bash
 npx nx start twenty-front
 ```
 
-### APIのGraphQLスキーマに基づいてGraphQLスキーマを再生成する
+### APIのGraphQLスキーマに基づいてGraphQLスキーマを再生成する {#regenerate-graphql-schema-based-on-api-graphql-schema}
 
 ```bash
 npx nx run twenty-front:graphql:generate --configuration=metadata
@@ -22,20 +22,20 @@ npx nx run twenty-front:graphql:generate --configuration=metadata
 npx nx run twenty-front:graphql:generate
 ```
 
-### リント
+### リント {#lint}
 
 ```bash
 npx nx run twenty-front:lint # pass --fix to fix lint errors
 ```
 
-## 翻訳
+## 翻訳 {#translations}
 
 ```bash
 npx nx run twenty-front:lingui:extract
 npx nx run twenty-front:lingui:compile
 ```
 
-### テスト
+### テスト {#test}
 
 ```bash
 npx nx run twenty-front:test # run jest tests
@@ -44,7 +44,7 @@ npx nx run twenty-front:storybook:test # run tests # (needs yarn storybook:serve
 npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to be running)
 ```
 
-## 技術スタック
+## 技術スタック {#tech-stack}
 
 プロジェクトは、最小限のボイラープレートコードを持つシンプルでクリーンなスタックを持っています。
 
@@ -67,21 +67,21 @@ npx nx run twenty-front:storybook:coverage # (needs yarn storybook:serve:dev to 
 * [Craco](https://craco.js.org/docs/)
 * [Oxlint](https://oxc.rs/docs/guide/usage/linter.html)
 
-## アーキテクチャ
+## アーキテクチャ {#architecture}
 
-### ルーティング
+### ルーティング {#routing}
 
 [React Router](https://reactrouter.com/)はルーティングを処理します。
 
 不要な [re-renders](/ja/developers/contribute/capabilities/frontend-development/best-practices-front#managing-re-renders) を避けるために、すべてのルーティングロジックは `PageChangeEffect` の `useEffect` にあります。
 
-### 状態管理
+### 状態管理 {#state-management}
 
 [Jotai](https://jotai.org/)は状態管理を行います。
 
 状態管理に関する詳細な情報は[ベストプラクティス](/ja/developers/contribute/capabilities/frontend-development/best-practices-front#state-management)を参照してください。
 
-## テスト
+## テスト {#testing}
 
 [Jest](https://jestjs.io/)はユニットテストのツールであり、[Storybook](https://storybook.js.org/)はコンポーネントテスト用です。
 

@@ -1,6 +1,8 @@
-import { getUrlSafely, isDefined } from 'twenty-shared/utils';
-
-import { isLoopbackHostname } from 'src/engine/core-modules/auth/utils/is-loopback-hostname.util';
+import {
+  getUrlSafely,
+  isDefined,
+  isLoopbackHostname,
+} from 'twenty-shared/utils';
 
 export const doRedirectUrisMatch = ({
   registeredRedirectUri,

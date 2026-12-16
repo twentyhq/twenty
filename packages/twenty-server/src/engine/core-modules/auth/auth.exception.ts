@@ -39,6 +39,7 @@ export const AuthExceptionCode = appendCommonExceptionCode({
   TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED:
     'TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED',
   USER_ALREADY_EXISTS: 'USER_ALREADY_EXISTS',
+  MAILBOX_CONNECTED_BY_ANOTHER_MEMBER: 'MAILBOX_CONNECTED_BY_ANOTHER_MEMBER',
 } as const);
 
 const getAuthExceptionUserFriendlyMessage = (
@@ -88,6 +89,8 @@ const getAuthExceptionUserFriendlyMessage = (
       return msg`Two-factor authentication verification is required.`;
     case AuthExceptionCode.USER_ALREADY_EXISTS:
       return msg`A user with this email already exists.`;
+    case AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER:
+      return msg`This mailbox is already connected by another workspace member.`;
     case AuthExceptionCode.ENTERPRISE_VALIDITY_TOKEN_NOT_VALID:
       return msg`Enterprise validity token is not valid.`;
     case AuthExceptionCode.INTERNAL_SERVER_ERROR:
@@ -123,6 +126,7 @@ const getAuthExceptionStatusCode = (
     case AuthExceptionCode.INVALID_JWT_TOKEN_TYPE:
     case AuthExceptionCode.USER_ALREADY_EXISTS:
     case AuthExceptionCode.ENTERPRISE_VALIDITY_TOKEN_NOT_VALID:
+    case AuthExceptionCode.MAILBOX_CONNECTED_BY_ANOTHER_MEMBER:
       return 403;
     case AuthExceptionCode.TWO_FACTOR_AUTHENTICATION_PROVISION_REQUIRED:
     case AuthExceptionCode.TWO_FACTOR_AUTHENTICATION_VERIFICATION_REQUIRED:

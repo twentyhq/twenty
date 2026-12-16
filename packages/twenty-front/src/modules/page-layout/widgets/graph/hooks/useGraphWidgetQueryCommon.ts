@@ -2,6 +2,7 @@ import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMeta
 import { findFieldMetadataItemByFieldMetadataId } from '@/object-metadata/utils/findFieldMetadataItemByFieldMetadataId';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
+import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { sanitizeChartRecordFilters } from '@/side-panel/pages/page-layout/utils/sanitizeChartRecordFilters';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
@@ -19,6 +20,7 @@ import {
 export const useGraphWidgetQueryCommon = ({
   objectMetadataItemId,
   configuration,
+  dashboardRecordFilters = [],
 }: {
   objectMetadataItemId: string;
   configuration:
@@ -26,6 +28,7 @@ export const useGraphWidgetQueryCommon = ({
     | AggregateChartConfiguration
     | LineChartConfiguration
     | PieChartConfiguration;
+  dashboardRecordFilters?: PersistedRecordFilter[];
 }) => {
   const { objectMetadataItem } = useObjectMetadataItemById({
     objectId: objectMetadataItemId,
@@ -56,7 +59,10 @@ export const useGraphWidgetQueryCommon = ({
   const gqlOperationFilter = computeRecordGqlOperationFilter({
     fieldMetadataItems: flattenedFieldMetadataItems,
     filterValueDependencies,
-    recordFilters: (sanitizedRecordFilters ?? []).map((recordFilter) => ({
+    recordFilters: [
+      ...(sanitizedRecordFilters ?? []),
+      ...dashboardRecordFilters,
+    ].map((recordFilter) => ({
       ...recordFilter,
       value: recordFilter.value ?? '',
     })),

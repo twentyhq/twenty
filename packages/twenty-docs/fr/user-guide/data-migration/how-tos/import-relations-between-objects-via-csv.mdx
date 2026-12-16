@@ -3,13 +3,13 @@ title: Importer des relations entre objets via CSV
 description: Guide complet étape par étape pour lier des enregistrements lors de l'importation CSV.
 ---
 
-## Vue d'ensemble
+## Vue d'ensemble {#overview}
 
 Ce guide vous accompagne dans l'importation des relations entre objets — par exemple, lier des Personnes à des Entreprises, ou des Opportunités à des Personnes.
 
 <Note>**Ce qui peut être importé :** Uniquement des relations un-à-plusieurs pointant vers un seul type d'objet. Les relations pointant vers plusieurs types d'objet (comme des Notes liées à des Personnes ET à des Entreprises) ne sont pas encore prises en charge pour l'importation.</Note>
 
-## Comprendre les relations
+## Comprendre les relations {#understanding-relations}
 
 ### Qu'est-ce qu'une relation "un-à-plusieurs" ?
 
@@ -21,7 +21,7 @@ Dans une relation un-à-plusieurs :
 
 Le côté "un" est le **parent**. Le côté "plusieurs" est l'**enfant**.
 
-### Relations courantes dans Twenty
+### Relations courantes dans Twenty {#common-relations-in-twenty}
 
 | Relation                   | Côté "un" (Parent) | Côté "plusieurs" (Enfant) |
 | -------------------------- | ------------------ | ------------------------- |
@@ -39,7 +39,7 @@ Avant l'importation, déterminez quel objet est le parent et lequel est l'enfant
 * Une Entreprise → Plusieurs Personnes ✓ (l'Entreprise est le parent)
 * Une Personne → Plusieurs Entreprises ✗ (C'est faux — une personne appartient à une seule entreprise)
 
-## Étape 2 : Importer d'abord les enregistrements parents
+## Étape 2 : Importer d'abord les enregistrements parents {#step-2-import-the-parent-records-first}
 
 Le parent (côté "un") doit exister dans Twenty avant que vous ne puissiez y faire référence.
 
@@ -69,7 +69,7 @@ Vous devez référencer l'enregistrement parent à l'aide d'un **identifiant uni
 
 <Note>**Recommandé :** Utilisez `domain` pour les Entreprises et `email` pour les Personnes. Ils sont lisibles par l'humain et faciles à vérifier dans votre feuille de calcul.</Note>
 
-### Trouver l'identifiant
+### Trouver l'identifiant {#finding-the-identifier}
 
 Si vous avez besoin de l'`id` :
 
@@ -77,7 +77,7 @@ Si vous avez besoin de l'`id` :
 2. L'export comprend la colonne `id`
 3. Utilisez ces identifiants dans votre fichier d'enregistrements enfants
 
-## Étape 4 : Vérifier que le champ de relation existe
+## Étape 4 : Vérifier que le champ de relation existe {#step-4-verify-the-relation-field-exists}
 
 Avant l'importation, assurez-vous que le champ de relation existe entre vos objets.
 
@@ -91,11 +91,11 @@ Avant l'importation, assurez-vous que le champ de relation existe entre vos obje
    * Sélectionnez le type **Relation**
    * Choisissez l'objet parent
 
-## Étape 5 : Préparer votre fichier CSV
+## Étape 5 : Préparer votre fichier CSV {#step-5-prepare-your-csv-file}
 
 Ajoutez une colonne à votre CSV enfant qui référence le parent en utilisant son identifiant unique.
 
-### Exemple : Personnes liées aux Entreprises
+### Exemple : Personnes liées aux Entreprises {#example-people-linking-to-companies}
 
 **Votre CSV Personnes :**
 
@@ -108,7 +108,7 @@ Bob,Johnson,bob@techstart.io,Developer,https://techstart.io
 
 La colonne `companyDomain` référence le domaine de l'Entreprise.
 
-### Exigences de format
+### Exigences de format {#format-requirements}
 
 | Identifiant | Format                  | Exemple                                |
 | ----------- | ----------------------- | -------------------------------------- |
@@ -122,13 +122,13 @@ La colonne `companyDomain` référence le domaine de l'Entreprise.
 Utilisez `https://domain.com` (et non simplement `domain.com`). Cela correspond à la manière dont Twenty stocke les domaines des Entreprises et évite les erreurs d'association.
 </Warning>
 
-### Règles importantes
+### Règles importantes {#important-rules}
 
 1. **Correspondance exacte requise** — la valeur doit correspondre exactement à l'enregistrement parent
 2. **N'associez qu'UN SEUL identifiant unique** — n'incluez pas à la fois `companyId` ET `companyDomain`
 3. **Sensible à la casse** — `Acme.com` ≠ `acme.com`
 
-## Étape 6 : Téléverser et associer la relation
+## Étape 6 : Téléverser et associer la relation {#step-6-upload-and-map-the-relation}
 
 1. Accédez à l'objet enfant (par ex., Personnes)
 2. Cliquez sur **⋮** → **Importer des enregistrements**
@@ -141,7 +141,7 @@ Utilisez `https://domain.com` (et non simplement `domain.com`). Cela correspond 
 
 Twenty liera automatiquement chaque enregistrement enfant au parent correspondant.
 
-## Étape 7 : Vérifier l'importation
+## Étape 7 : Vérifier l'importation {#step-7-verify-the-import}
 
 Après l'importation :
 
@@ -149,7 +149,7 @@ Après l'importation :
 2. Vérifiez que le champ de relation affiche le parent correct (par ex., Entreprise)
 3. Ouvrez un enregistrement parent et vérifiez la section des enregistrements liés
 
-## Erreurs courantes à éviter
+## Erreurs courantes à éviter {#common-mistakes-to-avoid}
 
 | Erreur                          | Problème                                                    | Solution                                                                       |
 | ------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------ |
@@ -160,7 +160,7 @@ Après l'importation :
 | **Enregistrements inexistants** | L'enregistrement parent n'existe pas dans Twenty            | Importez d'abord les enregistrements parents, ou vérifiez les fautes de frappe |
 | **Incohérence de casse**        | `Acme.com` dans le fichier mais `acme.com` dans Twenty      | Assurez une correspondance exacte de la casse                                  |
 
-## Liaison aux membres de l'espace de travail
+## Liaison aux membres de l'espace de travail {#linking-to-workspace-members}
 
 Lors de la liaison à des membres de l'espace de travail (votre équipe) :
 
@@ -216,7 +216,7 @@ Review proposal,jane@yourcompany.com
 Si vous obtenez des erreurs "introuvable" mais que l'enregistrement semble exister, vérifiez le menu de commande → Voir les enregistrements supprimés. Le parent a peut-être été supprimé de façon logique.
 </Warning>
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
 Vous rencontrez des problèmes ? Consultez :
 

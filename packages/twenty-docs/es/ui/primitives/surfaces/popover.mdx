@@ -8,15 +8,15 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import PopoverReference from '/snippets/ui/generated/surfaces/popover.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 Usa `Popover` para información contextual o controles ligeros. Componga su portal, contenedor de posicionamiento y ventana emergente por separado. Use [Dropdown](/es/ui/components/navigation/dropdown) para menús, selectores y paneles con navegación de nivel superior.
 
 <StoryEmbed storyId="ui-surfaces-popover--display" title="Ejemplo de Popover" height={280} />
 
-## "Uso"
+## "Uso" {#usage}
 
-### Estado no controlado
+### Estado no controlado {#uncontrolled-state}
 
 Usa `defaultOpen` para establecer la visibilidad inicial. El popover gestiona los cambios posteriores de su disparador, controles de cierre e interacciones de descarte.
 
@@ -49,13 +49,13 @@ export const ContactDetailsPopover = () => (
 
 `defaultOpen` tiene como valor predeterminado `false`, por lo que se puede omitir. Usa `Title` y `Description` para identificar la ventana emergente. El activador muestra un botón de forma predeterminada; `render` te permite proporcionar un elemento compatible.
 
-## Comparación de posiciones
+## Comparación de posiciones {#placement-comparison}
 
 Compara los lados compatibles con y sin flecha. Estos ejemplos abiertos mantienen cada ventana emergente junto a su activador para su inspección; usa el ejemplo Display para intentar abrir y cerrar un popover.
 
 <StoryEmbed storyId="ui-surfaces-popover--catalog" title="Comparación de posiciones para popover" height={640} />
 
-## Anatomía
+## Anatomía {#anatomy}
 
 Mantén el activador y la ventana emergente dentro de `Popover.Root`. La ventana emergente puede contener texto, controles de formulario y acciones.
 
@@ -89,7 +89,7 @@ Popover.Root
 
 Todas las partes representadas admiten los atributos nativos, controladores, refs y composición de `render` de elemento/función de Base UI instalados. Los componentes personalizados deben reenviar las props y la ref proporcionadas. Cada parte tiene un tipo público `Popover\<Part>Props` y `Popover\<Part>State`. `PopoverRootProps` y `PopoverTriggerProps` conservan los genéricos de carga útil. `PopoverHandle`, `PopoverRootActions`, `PopoverRootChangeEventDetails` y `PopoverRootChangeEventReason` también se exportan desde `twenty-ui/primitives/surfaces`.
 
-## Estado controlado
+## Estado controlado {#controlled-state}
 
 Pasa `open` y actualízalo con `onOpenChange` para gestionar la visibilidad del mismo popover en el estado de React.
 
@@ -132,7 +132,7 @@ export const ContactDetailsPopover = () => {
 
 `onOpenChange` recibe el siguiente valor booleano y los detalles del evento, incluidos los cambios solicitados por el disparador, los controles de cierre, Escape y la interacción externa.
 
-## Componer con botones
+## Componer con botones {#compose-with-buttons}
 
 Pasa un `Button` de Twenty UI mediante `render` para usarlo como activador o control de cierre. La ventana emergente mantiene su estado abierto, comportamiento del teclado y gestión del foco.
 
@@ -166,7 +166,7 @@ export const ImportHelp = () => (
 
 `render` compone el comportamiento en el botón proporcionado. Los componentes contenedores personalizados deben [reenviar las props y la ref proporcionadas](/es/ui/primitives/overview#custom-components) para conservar ese comportamiento.
 
-## Ubicación y foco
+## Ubicación y foco {#placement-and-focus}
 
 `Positioner` tiene como valores predeterminados `side="bottom"`, `align="center"` y `sideOffset={8}`. Acepta el contrato completo de Base UI instalado, incluidas las anclas de elemento/ref/función/virtuales, los desplazamientos funcionales, `positionMethod`, `collisionBoundary`, `collisionPadding`, `collisionAvoidance`, `arrowPadding`, `sticky` y `disableAnchorTracking`. DirectionProvider controla el posicionamiento lógico y proporciona la dirección DOM. Un `dir` explícito puede anular el atributo nativo; use el proveedor para cambiar la ubicación del lado lógico.
 
@@ -206,7 +206,7 @@ export const AnchoredHelp = () => {
 
 Escape cierra la ventana emergente y restaura el foco en su activador. La interacción externa la descarta de forma predeterminada. `Popup.initialFocus` y `Popup.finalFocus` aceptan los destinos de foco y las devoluciones de llamada ascendentes. `Root.modal` conserva los modos predeterminados no modales, modales y de captura de foco de Base UI para uso independiente.
 
-## Destinos del portal y tema
+## Destinos del portal y tema {#portal-destinations-and-theme}
 
 Establezca `container` y `keepMounted` en `Portal`:
 
@@ -218,7 +218,7 @@ Establezca `container` y `keepMounted` en `Portal`:
 
 El destino con ámbito predeterminado conserva sus tokens CSS y su esquema de color. Un destino explícito hereda CSS de su ámbito DOM real. Colóquelo dentro del ámbito de tema previsto o proporcione allí los estilos del tema. Los destinos ShadowRoot necesitan el CSS y los estilos del tema de la biblioteca en ese árbol de sombra. El contexto de tema de React y la dirección de texto proporcionada permanecen disponibles a través de los portales. Esta API no amplía los destinos de portal permitidos por el renderizador.
 
-## Activadores y cargas útiles desacoplados
+## Activadores y cargas útiles desacoplados {#detached-triggers-and-payloads}
 
 `Popover.createHandle\<TPayload>()` conecta activadores desacoplados a una raíz y expone `open(triggerId)`, `close()` e `isOpen`. `Popover.Handle` es el constructor de identificadores ascendente instalado. La función de renderizado de Root recibe la carga útil activa. Llame a las acciones imperativas desde los controladores de eventos o los efectos.
 
@@ -253,7 +253,7 @@ export const OwnerHelp = () => {
 
 `onOpenChange` conserva `reason`, `event`, `trigger`, `cancel()` y `preventUnmountOnClose()`. Las raíces controladas conservan `triggerId`; las raíces no controladas conservan `defaultTriggerId`. `actionsRef` expone las acciones ascendentes de cierre/desmontaje.
 
-## Migración
+## Migración {#migration}
 
 Mueva `container` y `keepMounted` de Popup a Portal. Mueva las props de ubicación, ancla y colisión a Positioner. Sustituya `Popup.arrow` por un elemento secundario explícito `Popover.Arrow`. Las props nativas, los controladores, las props de foco y la ref de Popup siguen dirigiéndose al elemento de contenido. Dropdown.Content conserva su ensamblaje práctico existente.
 

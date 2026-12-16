@@ -60,9 +60,6 @@ export const useSwitchNavigationDrawerTab = () => {
   const setCurrentNavigationMenuTabId = useSetAtomState(
     currentNavigationMenuTabIdState,
   );
-  const isCustomizableSidebarEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -139,7 +136,6 @@ export const useSwitchNavigationDrawerTab = () => {
   const switchToNavigationMenuTab = (tabId: string | null) => {
     const previousTabId = store.get(currentNavigationMenuTabIdState.atom);
     const shouldOpenTabPage =
-      isCustomizableSidebarEnabled &&
       !store.get(isLayoutCustomizationModeEnabledState.atom) &&
       tabId !== previousTabId;
     const shouldOpenAiChatPage =

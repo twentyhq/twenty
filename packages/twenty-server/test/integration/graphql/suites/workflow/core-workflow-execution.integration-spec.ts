@@ -44,6 +44,7 @@ import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/cre
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/utils/wait-for-deferred-workspace-operations-or-throw.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   buildAgentExecutionResult,
@@ -53,7 +54,7 @@ import {
 import { type ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 
 import { type CoreWorkflowVersionWriteService } from 'src/engine/core-modules/workflow/services/core-workflow-version-write.service';
@@ -816,6 +817,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
     const runId = await runFixture(fixture);
 
     await waitForStep(runId, form.id, 'PENDING');
+    await waitForAllJobsToFinish();
     await global.testDataSource.query(
       `UPDATE "${schema}"."workflowRun" SET status = 'STOPPING' WHERE id = $1`,
       [runId],
@@ -1357,9 +1359,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       mockAgent();
       const recordThreadActivity = jest
         .spyOn(
-          getAppProviderByClassName<AgentChatThreadService>(
-            'AgentChatThreadService',
-          ),
+          getAppProviderByClassName<InboxThreadService>('InboxThreadService'),
           'recordThreadActivity',
         )
         .mockRejectedValueOnce(new Error('Database unavailable'));
@@ -1456,7 +1456,7 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       ]);
     });
 
-    it('takes the answer to a question from a run no member started, whose prompt has no sender', async () => {
+    it('takes the answer to a question from a run no member started, whose prompt comes from the workflow creator', async () => {
       mockAgent();
       const finalStep = emptyStep();
       const agent = agentStep([finalStep.id]);
@@ -1483,7 +1483,10 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       );
 
       expect(prompts).toEqual([
-        { senderWorkspaceMemberId: null, senderApplicationId: null },
+        {
+          senderWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+          senderApplicationId: null,
+        },
       ]);
 
       const response = await answer({ threadId });

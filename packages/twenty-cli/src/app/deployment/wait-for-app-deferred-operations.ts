@@ -1,31 +1,11 @@
-import { isArray, isNumber, isString } from '@sniptt/guards';
+import { isNumber } from '@sniptt/guards';
 import { setTimeout as delay } from 'node:timers/promises';
-import { isPlainObject } from 'twenty-shared/utils';
 
 import { APP_APPLY } from '@/app/deployment/constants/app-apply.constant';
+import { isFieldUnsupportedByServer } from '@/app/deployment/is-field-unsupported-by-server';
 import { CliError } from '@/output/cli-error';
 import { type ResolvedTarget } from '@/target/types/resolved-target.type';
 import { createMetadataClient } from '@/transport/metadata/create-metadata-client';
-
-const isQueryUnsupportedByServer = (error: unknown) => {
-  if (!(error instanceof CliError) || error.code !== 'GRAPHQL_ERROR') {
-    return false;
-  }
-
-  const errors = error.details?.errors;
-
-  return (
-    isArray(errors) &&
-    errors.some(
-      (entry: unknown) =>
-        isPlainObject(entry) &&
-        isString(entry.message) &&
-        entry.message.startsWith(
-          'Cannot query field "findApplicationPendingDeferredOperationCount" on type "Query".',
-        ),
-    )
-  );
-};
 
 export const waitForAppDeferredOperations = async ({
   universalIdentifier,
@@ -49,7 +29,13 @@ export const waitForAppDeferredOperations = async ({
         },
       })
       .catch((error: unknown) => {
-        if (isQueryUnsupportedByServer(error)) {
+        if (
+          isFieldUnsupportedByServer({
+            error,
+            fieldName: 'findApplicationPendingDeferredOperationCount',
+            typeName: 'Query',
+          })
+        ) {
           return { findApplicationPendingDeferredOperationCount: 0 };
         }
 

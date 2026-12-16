@@ -99,6 +99,41 @@ describe('getRecordFromRecordNode', () => {
     });
   });
 
+  it('keeps zero and null aggregates without inventing a list of records', () => {
+    const recordNode = {
+      id: '123',
+      __typename: 'Company',
+      opportunities_0123456789abcdef: {
+        __typename: 'OpportunityConnection',
+        totalCount: 0,
+        minCloseDate: null,
+      },
+    };
+
+    expect(getRecordFromRecordNode({ recordNode })).toStrictEqual({
+      id: '123',
+      __typename: 'Company',
+      opportunities_0123456789abcdefTotalCount: 0,
+      opportunities_0123456789abcdefMinCloseDate: null,
+    });
+  });
+
+  it('keeps raw JSON and to-one records with aggregate-like fields intact', () => {
+    const recordNode = {
+      id: '123',
+      __typename: 'Company',
+      metadata: { totalCount: 2, minCloseDate: null },
+      details_0123456789abcdef: { totalCount: 4 },
+      owner_0123456789abcdef: {
+        id: '456',
+        __typename: 'SocialConnection',
+        totalCount: 3,
+      },
+    };
+
+    expect(getRecordFromRecordNode({ recordNode })).toStrictEqual(recordNode);
+  });
+
   it('should handle null and undefined values', () => {
     const recordNode = {
       id: '123',

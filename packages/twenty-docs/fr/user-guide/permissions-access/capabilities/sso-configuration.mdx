@@ -3,7 +3,7 @@ title: Configuration du SSO
 description: Configurez l'authentification unique (SSO) pour une authentification d'entreprise sécurisée.
 ---
 
-## À propos du SSO
+## À propos du SSO {#about-sso}
 
 L'authentification unique (SSO) permet aux membres de votre équipe de se connecter à Twenty en utilisant le fournisseur d'identité de votre organisation. Cela offre :
 
@@ -11,7 +11,7 @@ L'authentification unique (SSO) permet aux membres de votre équipe de se connec
 * **Sécurité renforcée** : Exploitez vos politiques de sécurité existantes
 * **Meilleure expérience utilisateur** : Un seul jeu d'identifiants pour tous les outils
 
-## Fournisseurs pris en charge
+## Fournisseurs pris en charge {#supported-providers}
 
 Twenty prend en charge le SSO avec :
 
@@ -19,27 +19,27 @@ Twenty prend en charge le SSO avec :
 * **Google Workspace** : Pour les organisations utilisant Google
 * **Microsoft Entra ID** (anciennement Azure AD): Pour les environnements Microsoft
 
-## Configuration du SSO
+## Configuration du SSO {#setting-up-sso}
 
-### Prérequis
+### Prérequis {#prerequisites}
 
 * Offre Organization (espaces de travail cloud et auto-hébergés)
 * Accès administrateur à votre fournisseur d'identité
 * Accès administrateur à votre espace de travail de 20 ans
 
-### Étapes de configuration
+### Étapes de configuration {#configuration-steps}
 
-#### 1. Accédez aux paramètres du SSO
+#### 1. Accédez aux paramètres du SSO {#1-access-sso-settings}
 
 1. Allez dans **Paramètres → Sécurité**
 2. Retrouvez la section Configuration du SSO
 3. Cliquez sur **Configurer le SSO**
 
-#### 2) Choisissez votre fournisseur
+#### 2) Choisissez votre fournisseur {#2-name-the-connection-and-choose-a-type}
 
 Sélectionnez votre fournisseur d'identité dans la liste ou choisissez "Custom SAML" pour d'autres fournisseurs.
 
-#### 3. Configurez votre fournisseur d'identité
+#### 3. Configurez votre fournisseur d'identité {#3-configure-your-identity-provider}
 
 Vous devrez configurer votre fournisseur d'identité avec :
 
@@ -47,35 +47,35 @@ Vous devrez configurer votre fournisseur d'identité avec :
 * **URL ACS** : L'URL de rappel pour l'authentification
 * **Certificat** : Pour une communication sécurisée
 
-#### 4. Saisissez les informations du fournisseur dans Twenty
+#### 4. Saisissez les informations du fournisseur dans Twenty {#4-enter-provider-details-in-twenty}
 
 * **URL SSO** : L'URL de connexion fournie par votre fournisseur
 * **Entity ID** : L'identifiant de votre fournisseur
 * **Certificat** : Certificat X.509 de votre fournisseur
 
-#### 5. Tester et activer
+#### 5. Tester et activer {#5-save-and-activate}
 
 1. Cliquez sur **Tester la configuration** pour vérifier la configuration
 2. Activez le SSO lorsque le test est réussi
 3. Configurez les préférences d'approvisionnement des utilisateurs
 
-## Approvisionnement des utilisateurs
+## Approvisionnement des utilisateurs {#user-provisioning}
 
-### Approvisionnement Just-in-Time (JIT)
+### Approvisionnement Just-in-Time (JIT) {#just-in-time-jit-provisioning}
 
 * Les utilisateurs sont créés automatiquement lors de la première connexion
 * Les utilisateurs sont assignés automatiquement un rôle par défaut
 * Aucune création manuelle d'utilisateurs nécessaire
 
-### Approvisionnement manuel
+### Approvisionnement manuel {#manual-provisioning}
 
 * Invitez les utilisateurs avant qu'ils ne puissent se connecter
 * Préattribuez des rôles spécifiques
 * Plus de contrôle sur qui peut accéder à l'espace de travail
 
-## Gestion des utilisateurs SSO
+## Gestion des utilisateurs SSO {#managing-sso-users}
 
-### Attribution des rôles
+### Attribution des rôles {#role-assignment}
 
 Les utilisateurs SSO peuvent se voir attribuer des rôles comme les utilisateurs classiques :
 
@@ -83,36 +83,36 @@ Les utilisateurs SSO peuvent se voir attribuer des rôles comme les utilisateurs
 2. Recherchez l'utilisateur
 3. Modifiez leur rôle selon les besoins
 
-### Révocation de l'accès
+### Révocation de l'accès {#access-revocation}
 
 Pour supprimer l'accès des utilisateurs SSO :
 
 * Retirez-les de votre fournisseur d'identité, ou
 * Retirez-les de l'espace de travail Twenty
 
-## Meilleures pratiques
+## Meilleures pratiques {#best-practices}
 
-### Sécurité
+### Sécurité {#security}
 
 * **Exiger le SSO** : Désactivez la connexion par mot de passe pour les utilisateurs SSO
 * **Audits réguliers** : Passez en revue les accès régulièrement
 * **Politiques IdP strictes** : Imposez l'AMF au niveau du fournisseur d'identité
 
-### Gestion des utilisateurs
+### Gestion des utilisateurs {#user-management}
 
 * Utilisez un nommage cohérent avec votre annuaire
 * **Correspondance de groupes** : Faites correspondre les groupes IdP aux rôles Twenty (si disponible)
 * **Processus de départ** : Incluez Twenty dans votre workflow de déprovisionnement
 
-## Résolution des problèmes
+## Résolution des problèmes {#troubleshooting}
 
-### Problèmes courants
+### Problèmes courants {#common-issues}
 
 * **Erreurs de certificats** : Assurez-vous que le certificat n'a pas expiré
 * **Incompatibilité des URLs**: Vérifiez que l'URL ACS correspond exactement à
 * **Utilisateur introuvable** : Vérifiez les paramètres d'approvisionnement JIT
 
-### Obtenir de l'aide
+### Obtenir de l'aide {#getting-help}
 
 Si vous rencontrez des problèmes, contactez le support avec :
 

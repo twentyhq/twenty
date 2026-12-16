@@ -28,6 +28,8 @@ export interface StorageDriver {
     filePath: string;
   }): Promise<FileStorageMetadata | null>;
 
+  getContentSha256(params: { filePath: string }): Promise<string | null>;
+
   downloadFile(params: {
     onStoragePath: string;
     localPath: string;

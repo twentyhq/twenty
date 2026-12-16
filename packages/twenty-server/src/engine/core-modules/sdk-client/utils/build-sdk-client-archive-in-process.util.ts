@@ -5,12 +5,16 @@ import { replaceCoreClient } from 'twenty-client-sdk/generate';
 
 import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
 import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
-import { copySdkClientPackageTemplate } from 'src/engine/core-modules/sdk-client/utils/copy-sdk-client-package-template.util';
+import { SDK_CLIENT_PACKAGE_DIRNAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-package-dirname';
+import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-content.type';
+import { copySdkClientPackageContent } from 'src/engine/core-modules/sdk-client/utils/copy-sdk-client-package-content.util';
 
 export const buildSdkClientArchiveInProcess = async ({
   schema,
+  content,
 }: {
   schema: string;
+  content: SdkClientArchiveContent;
 }): Promise<Buffer> => {
   const temporaryDirManager = new TemporaryDirManager();
 
@@ -19,8 +23,12 @@ export const buildSdkClientArchiveInProcess = async ({
     const packageRoot = join(sourceTemporaryDir, 'twenty-client-sdk');
     const archivePath = join(sourceTemporaryDir, 'twenty-client-sdk.zip');
 
-    await copySdkClientPackageTemplate(packageRoot);
-    await replaceCoreClient({ packageRoot, schema });
+    await copySdkClientPackageContent({
+      packageRoot: SDK_CLIENT_PACKAGE_DIRNAME,
+      destination: packageRoot,
+      content,
+    });
+    await replaceCoreClient({ packageRoot, schema, content });
     await createZipFile(packageRoot, archivePath);
 
     return await fs.readFile(archivePath);

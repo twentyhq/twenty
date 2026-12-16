@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import FieldReference from '/snippets/ui/generated/input/field.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 Usa `Field` per raggruppare un controllo con la relativa etichetta accessibile e il testo di supporto. Componenti come [Input](/it/ui/primitives/input/input) si integrano direttamente con il campo.
 
 <StoryEmbed storyId="ui-input-field--display" title="Esempio di campo" height={180} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { Field, Input } from 'twenty-ui/primitives/input';
@@ -34,7 +34,7 @@ export const EmailField = () => (
 
 `Field.Root` gestisce il nome del controllo, lo stato disabilitato e la validità. `Field.Label` e `Field.Description` collegano il loro contenuto al controllo. Imposta la tempistica della convalida con `validationMode`; usa `validate` per la convalida personalizzata.
 
-## Anatomia
+## Anatomia {#anatomy}
 
 Inserisci un controllo e le relative parti di supporto all'interno di `Field.Root`. Questo albero mostra un campo creato con il componente `Input` stilizzato.
 
@@ -59,7 +59,7 @@ Field.Root
 
 `Input` e `Textarea` si integrano già con il campo. Inseriscili direttamente all'interno di `Root`; forniscono autonomamente il comportamento del controllo. I controlli composti come [Select](/it/ui/primitives/input/select#compose-with-a-field) mantengono la propria radice e le proprie parti all'interno del campo.
 
-## Errori esterni
+## Errori esterni {#external-errors}
 
 Usa `invalid` quando la tua applicazione gestisce lo stato di errore. Un `match` esplicito rende visibile il messaggio di errore.
 
@@ -79,7 +79,7 @@ export const UsernameField = ({ error }: UsernameFieldProps) => (
 
 Mantieni i messaggi di errore orientati all'azione e fornisci un'etichetta visibile anche quando il controllo ha un segnaposto.
 
-## Controlli raggruppati
+## Controlli raggruppati {#grouped-controls}
 
 Usa `Field.Item` all'interno di un gruppo di pulsanti di opzione o caselle di controllo per associare ogni scelta alla relativa etichetta e descrizione. Mantieni l'etichetta del gruppo al di fuori degli elementi. Un elemento può essere disabilitato indipendentemente; un `Field.Root` disabilitato disabilita ogni elemento.
 
@@ -124,7 +124,7 @@ export const NotificationsField = () => (
 );
 ```
 
-## Integrazione nativa e tipi
+## Integrazione nativa e tipi {#native-integration-and-types}
 
 Field preserva la tempistica di convalida di Base UI, la convalida personalizzata, i valori dei controlli gestiti e non gestiti e i dettagli dell'evento di modifica del valore. `Validity` espone il risultato della convalida tramite la sua funzione children. I controlli integrati mantengono il loro comportamento nativo nei moduli.
 

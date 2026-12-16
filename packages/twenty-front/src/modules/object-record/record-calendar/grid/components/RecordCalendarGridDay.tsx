@@ -63,7 +63,7 @@ const StyledDayHeaderDay = styled.span<{ isToday: boolean }>`
   border-radius: ${({ isToday }) => (isToday ? '4px' : '0')};
   color: ${({ isToday }) =>
     isToday
-      ? themeCssVariables.font.color.inverted
+      ? themeCssVariables.font.color.onAccent
       : themeCssVariables.font.color.primary};
   display: flex;
   font-size: ${themeCssVariables.font.size.sm};

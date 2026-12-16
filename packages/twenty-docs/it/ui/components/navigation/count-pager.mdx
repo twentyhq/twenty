@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import CountPagerReference from '/snippets/ui/generated/components/navigation/count-pager.mdx';
 
-## Panoramica
+## Panoramica {#overview}
 
 `CountPager` combina i pulsanti precedente e successivo con testo di posizione formattato dal chiamante. Usalo per spostarti in una piccola raccolta, ad esempio elementi da rivedere o richieste.
 
 <StoryEmbed storyId="ui-components-countpager--display" title="Esempio di pager di conteggio" height={100} />
 
-## Utilizzo
+## Utilizzo {#usage}
 
 ```tsx
 import { useState } from 'react';
@@ -37,7 +37,7 @@ export const ReviewPager = () => {
 };
 ```
 
-## Navigazione controllata
+## Navigazione controllata {#controlled-navigation}
 
 Fornisci un `index` con base zero, il `count` della raccolta e `onIndexChange`. L'attivazione di un pulsante disponibile richiede l'indice adiacente. L'applicazione aggiorna l'indice ed esegue il rendering del contenuto corrispondente.
 
@@ -45,7 +45,7 @@ Precedente è disabilitato sul primo elemento e Successivo è disabilitato sull'
 
 La modifica delle props non chiama mai `onIndexChange`. Quando gli elementi scompaiono o la raccolta cambia, l'applicazione sceglie il successivo elemento attivo. Il caricamento dei dati, le identità stabili degli elementi, la conservazione delle bozze e l'esecuzione dell'elemento visualizzato rimangono di competenza dell'applicazione.
 
-## Testo di posizione e posizionamento
+## Testo di posizione e posizionamento {#position-text-and-placement}
 
 `positionText` è obbligatorio e rimane sotto il controllo dell'applicazione. Formatta numeri, unità e traduzioni prima di passarli al pager. Per una raccolta vuota, fornisci un valore significativo come `No items`; il componente non crea un'etichetta per lo stato vuoto.
 
@@ -74,7 +74,7 @@ export const RequestPager = () => {
 };
 ```
 
-## Accessibilità e composizione
+## Accessibilità e composizione {#accessibility-and-composition}
 
 L'elemento radice è per impostazione predefinita un gruppo. Fornisci un nome accessibile contestuale con `aria-label` o `aria-labelledby`, oltre a `previousLabel` e `nextLabel` per i due pulsanti con icona. Il testo di posizione usa un'area live con priorità bassa affinché le modifiche possano essere annunciate senza spostare lo stato attivo.
 

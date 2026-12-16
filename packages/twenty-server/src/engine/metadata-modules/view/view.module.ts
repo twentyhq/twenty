@@ -38,6 +38,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     provideWorkspaceScopedRepository(ViewEntity),
   ],
   exports: [
+    ViewWidgetUpsertService,
     ViewPermissionsModule,
     CompleteViewUpsertService,
     ViewQueryParamsService,

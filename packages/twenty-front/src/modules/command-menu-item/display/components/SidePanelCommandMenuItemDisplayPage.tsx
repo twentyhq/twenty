@@ -19,11 +19,13 @@ import { getCommandMenuDefaultSelectedItemId } from '@/command-menu-item/display
 import { getCommandMenuInlineSearchRecordRows } from '@/command-menu-item/display/utils/getCommandMenuInlineSearchRecordRows';
 import { interpolateCommandMenuItemFields } from '@/command-menu-item/display/utils/interpolateCommandMenuItemFields';
 import { type CommandMenuItemSection } from '@/command-menu-item/types/CommandMenuItemSection';
+import { getCommandMenuItemSectionsInDisplayOrder } from '@/command-menu-item/utils/getCommandMenuItemSectionsInDisplayOrder';
 import { getCommandMenuItemSectionPreview } from '@/command-menu-item/utils/getCommandMenuItemSectionPreview';
 import { groupCommandMenuItems } from '@/command-menu-item/utils/groupCommandMenuItems';
 import { getCommandMenuItemNavigationPaths } from '@/command-menu-item/utils/getCommandMenuItemNavigationPaths';
 import { groupCommandMenuItemsBySection } from '@/command-menu-item/utils/groupCommandMenuItemsBySection';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { CoreObjectsCommands } from '@/object-core/commands/components/CoreObjectsCommands';
 import { useCoreObjectsCommands } from '@/object-core/commands/hooks/useCoreObjectsCommands';
@@ -40,7 +42,6 @@ import { sidePanelSearchState } from '@/side-panel/states/sidePanelSearchState';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext, useMemo, useState } from 'react';
@@ -56,6 +57,7 @@ import {
   IconPlus,
   IconSearch,
   IconSearchOff,
+  IconSettings,
   IconSparkles,
   IconTable,
   type IconComponent,
@@ -63,7 +65,6 @@ import {
 import {
   CommandMenuItemAvailabilityType,
   EngineComponentKey,
-  FeatureFlagKey,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 
@@ -76,6 +77,7 @@ const SECTION_ICONS: Record<DisplayedCommandMenuItemSection, IconComponent> = {
   THIS_OBJECT: IconBox,
   WORKSPACE: IconApps,
   GO_TO: IconArrowUpRight,
+  SETTINGS: IconSettings,
   CREATE_RECORD: IconPlus,
   DEVELOPER: IconCommand,
   ASK_AI: IconSparkles,
@@ -92,9 +94,6 @@ const INITIAL_SECTIONS_TOGGLE_STATE: SectionsToggleState = {
   isOpenBySection: {},
 };
 
-const COLLAPSIBLE_SECTIONS: readonly CommandMenuItemSection[] =
-  COLLAPSIBLE_COMMAND_MENU_ITEM_SECTIONS;
-
 const getSectionHeaderItemId = (section: CommandMenuItemSection) =>
   `command-menu-section-header-${section}`;
 
@@ -103,6 +102,12 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
   const { appActions } = useCommandMenuAppActions();
   const { closeSidePanelMenu, navigateSidePanelMenu } = useSidePanelMenu();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const isSettingsPage = useIsSettingsPage();
+
+  const collapsibleSections: readonly CommandMenuItemSection[] =
+    COLLAPSIBLE_COMMAND_MENU_ITEM_SECTIONS.filter(
+      (section) => !(isSettingsPage && section === 'SETTINGS'),
+    );
 
   const sidePanelSearch = useAtomStateValue(sidePanelSearchState);
   const setSidePanelSearchObjectFilter = useSetAtomState(
@@ -126,9 +131,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     coreObjectSectionContext ?? metadataObjectSectionContext;
   const workspaceSectionContext = useCommandMenuItemWorkspaceSectionContext();
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
-  const isInlineRecordSearchEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_CUSTOMIZABLE_SIDEBAR_ENABLED,
-  );
 
   const [sectionsToggleState, setSectionsToggleState] = useState(
     INITIAL_SECTIONS_TOGGLE_STATE,
@@ -141,7 +143,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     isWaitingForDebouncedSearch,
     error: searchRecordsError,
   } = useSidePanelSearchRecords({
-    shouldSkip: !isInlineRecordSearchEnabled,
     shouldSkipEmptySearch: true,
     shouldIgnoreObjectFilter: true,
     limit: MAX_SEARCH_RESULTS,
@@ -186,9 +187,6 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
 
   const shouldDisplayAskAiPrompt = isSearchActive && hasAiPermission;
 
-  const isInlineRecordSearchActive =
-    isSearchActive && isInlineRecordSearchEnabled;
-
   const matchingItems = filterCommandMenuItemsWithSidePanelSearch(
     nonFallbackCommandMenuItems,
   );
@@ -198,9 +196,10 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
 
   const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
     search: sidePanelSearch,
-    excludedLinks: getCommandMenuItemNavigationPaths(
-      commandMenuItemsBySection.GO_TO,
-    ),
+    excludedLinks: getCommandMenuItemNavigationPaths([
+      ...commandMenuItemsBySection.GO_TO,
+      ...commandMenuItemsBySection.SETTINGS,
+    ]),
   });
 
   const {
@@ -210,7 +209,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     shouldDisplayNoRecordsFound,
   } = getCommandMenuInlineSearchRecordRows({
     searchResultItems,
-    isInlineRecordSearchActive,
+    isInlineRecordSearchActive: isSearchActive,
     isSearchingRecords,
   });
 
@@ -219,7 +218,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     : `${searchResultItems.length}`;
 
   const isSectionOpen = (section: CommandMenuItemSection) => {
-    if (!COLLAPSIBLE_SECTIONS.includes(section)) {
+    if (!collapsibleSections.includes(section)) {
       return true;
     }
 
@@ -261,6 +260,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
         return t`Workspace`;
       case 'GO_TO':
         return t`Go to`;
+      case 'SETTINGS':
+        return t`Settings`;
       case 'CREATE_RECORD':
         return t`Create record`;
       case 'DEVELOPER':
@@ -302,7 +303,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
       return coreSelectionCommandIds;
     }
 
-    if (section === 'GO_TO') {
+    if (section === 'SETTINGS') {
       return [
         ...getSectionAppActions(section).map((item) => item.id),
         ...settingsSearchEntries.map((entry) => entry.id),
@@ -322,9 +323,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     isSearchActive && !hasMatchingCommand
       ? fallbackCommandMenuItems.filter(
           (item) =>
-            !isInlineRecordSearchActive ||
             item.engineComponentKey !==
-              EngineComponentKey.SEARCH_RECORDS_FALLBACK,
+            EngineComponentKey.SEARCH_RECORDS_FALLBACK,
         )
       : [];
 
@@ -362,13 +362,14 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     (section === 'SEARCH' &&
       (shouldDisplayNoRecordsFound || shouldDisplaySearchingRecords));
 
-  const displayedSections =
-    COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER.filter(isSectionDisplayed);
+  const displayedSections = getCommandMenuItemSectionsInDisplayOrder({
+    isSettingsPage,
+  }).filter(isSectionDisplayed);
 
   const getSelectableSectionItemIds = (
     section: DisplayedCommandMenuItemSection,
   ) => {
-    if (!COLLAPSIBLE_SECTIONS.includes(section)) {
+    if (!collapsibleSections.includes(section)) {
       return getSectionRowItemIds(section);
     }
 
@@ -409,7 +410,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           navigationTargetObjectMetadataId:
             item.navigationTargetObjectMetadataId,
         })),
-        ...(section === 'GO_TO'
+        ...(section === 'SETTINGS'
           ? settingsSearchEntries.map(({ label }) => ({ label }))
           : []),
       ],
@@ -496,7 +497,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
           </SelectableListItem>
         );
       })}
-      {section === 'GO_TO' && (
+      {section === 'SETTINGS' && (
         <SettingsSearchCommandMenuItems entries={settingsSearchEntries} />
       )}
     </>
@@ -540,7 +541,7 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
               Icon={SECTION_ICONS[section]}
               context={getSectionContext(section)}
               collapsible={
-                COLLAPSIBLE_SECTIONS.includes(section)
+                collapsibleSections.includes(section)
                   ? {
                       headerItemId: getSectionHeaderItemId(section),
                       isOpen: isSectionOpen(section),

@@ -5,7 +5,7 @@ description: 마켓플레이스 메타데이터를 추가하고 앱을 게시하
 
 앱이 작동합니다. 마지막 단계는 마켓플레이스를 위한 설명을 추가하고 게시하는 것입니다.
 
-## 마켓플레이스 메타데이터 추가
+## 마켓플레이스 메타데이터 추가 {#add-marketplace-metadata}
 
 [application config](/ko/developers/extend/apps/config/application)는 마켓플레이스에 표시되는 식별 정보를 포함합니다. 작성자, 카테고리, 로고, 지원 링크 등이 여기에 포함됩니다. `public/`에 로고를 넣고 `logo`로 참조하세요.
 
@@ -37,7 +37,7 @@ export default defineApplication({
 { "keywords": ["twenty-app"] }
 ```
 
-## 갤러리 스크린샷 추가
+## 갤러리 스크린샷 추가 {#add-gallery-screenshots}
 
 마켓플레이스 등록 정보는 스크린샷만으로도 충분히 어필됩니다. 몇 개의 PNG 파일을
 `public/gallery/`에 넣고 `galleryImages`로 참조하세요. 그러면 목록 페이지에서 배열 순서대로 갤러리로 렌더링됩니다.
@@ -61,7 +61,7 @@ export default defineApplication({
 `README.md`도 동일한 방식으로 다뤄 주세요. npm과 GitHub에서의 첫 페이지 역할을 합니다.
 가치 제안과 스크린샷으로 시작하고 핵심 기능을 나열한 다음, 빌드 세부 정보는 접힌 영역 아래에 배치하세요.
 
-## 출시 전 점검
+## 출시 전 점검 {#check-before-you-ship}
 
 CI에서 수행하는 것과 동일한 검증 단계를 실행하세요:
 
@@ -76,7 +76,7 @@ yarn twenty plan   # preview the metadata diff
 마지막으로 확인하기에 좋은 방법입니다. [테스트](/ko/developers/extend/apps/operations/testing)와
 [동기화 및 복구](/ko/developers/extend/apps/operations/sync-and-recovery)를 참조하세요.
 
-## 게시
+## 게시 {#publish}
 
 ```bash filename="Terminal"
 # Public app → npm (default)
@@ -95,7 +95,7 @@ yarn twenty dev:catalog-sync -r <remote>
 자세한 내용과 릴리스 체크리스트는
 [게시](/ko/developers/extend/apps/operations/publishing)를 참조하세요.
 
-## 앱을 만들었습니다 🎉
+## 앱을 만들었습니다 🎉 {#you-built-an-app-}
 
 여섯 개의 장에서 SDK의 대부분 기능 영역을 사용했습니다:
 
@@ -108,7 +108,7 @@ yarn twenty dev:catalog-sync -r <remote>
 완성된 앱은
 [`packages/twenty-apps/examples/document-generator`](https://github.com/twentyhq/twenty/tree/main/packages/twenty-apps/examples/document-generator)에 있습니다.
 
-## 다음 단계
+## 다음 단계 {#where-to-go-next}
 
 <CardGroup cols={2}>
   <Card title="데이터 참고" icon="database" href="/ko/developers/extend/apps/data/overview">

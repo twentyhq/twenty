@@ -8,13 +8,13 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
 import ProgressReference from '/snippets/ui/generated/feedback/progress.mdx';
 
-## Resumen
+## Resumen {#overview}
 
 `Progress` expone las partes de Base UI disponibles: `Root`, `Track`, `Indicator`, `Label` y `Value`. Impórtelas desde `twenty-ui/primitives/feedback`. Use [ProgressBar](/es/ui/primitives/feedback/progress-bar) o [ProgressRing](/es/ui/primitives/feedback/progress-ring) para obtener una apariencia práctica con el mismo contrato semántico.
 
 <StoryEmbed storyId="ui-feedback-progress--display" title="Ejemplo de progreso compuesto" height={100} />
 
-## "Uso"
+## "Uso" {#usage}
 
 `Root` gestiona el valor controlado y la semántica accesible de la barra de progreso. `Label` proporciona su nombre accesible. `Value` muestra el valor formateado. `Track` e `Indicator` describen el relleno visual; el ancho del indicador proviene del intervalo normalizado de la raíz. Las partes no imponen una apariencia.
 
@@ -58,7 +58,7 @@ export const ImportProgress = () => (
 
 Este intervalo muestra `50%`, mientras que `aria-valuenow` es `70`, `aria-valuemin` es `20` y `aria-valuemax` es `120`. La aplicación gestiona las solicitudes, la temporización y las actualizaciones de progreso. No hay `defaultValue` ni avance automático.
 
-## Valores, intervalos y progreso indeterminado
+## Valores, intervalos y progreso indeterminado {#values-ranges-and-indeterminate-progress}
 
 `min` tiene como valor predeterminado `0` y `max` tiene como valor predeterminado `100`. Proporcione límites finitos con `min \< max`. Los valores finitos fuera del intervalo se limitan para el valor semántico, el valor formateado y el relleno visual. La finalización ocurre en el máximo. Cambiar el intervalo vuelve a calcular el porcentaje sin cambiar el valor sin procesar proporcionado por la aplicación.
 
@@ -72,7 +72,7 @@ export const PendingImport = () => (
 );
 ```
 
-## Etiquetas y formato
+## Etiquetas y formato {#labels-and-formatting}
 
 Componga `Progress.Label` dentro de `Root`, o establezca `aria-label` o `aria-labelledby` nativos. Use `aria-valuetext` para una alternativa legible por personas cuando un porcentaje sea insuficiente.
 
@@ -98,7 +98,7 @@ export const RecordCount = () => (
 
 `Progress.Value` recibe tanto el valor formateado como el valor sin procesar mediante su callback de elemento secundario opcional. Para el progreso indeterminado, el callback recibe `indeterminate` como texto formateado; sin un callback, la parte de valor no muestra contenido. El contenido mostrado no se convierte automáticamente en el nombre accesible ni en el texto de valor accesible.
 
-## Props nativas, refs y composición
+## Props nativas, refs y composición {#native-props-refs-and-composition}
 
 | Parte       | DOM predeterminado y destino de la ref           |
 | ----------- | ------------------------------------------------ |

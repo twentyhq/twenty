@@ -54,6 +54,8 @@ const parseEventName = (
     created: DatabaseEventAction.CREATED,
     updated: DatabaseEventAction.UPDATED,
     deleted: DatabaseEventAction.DELETED,
+    destroyed: DatabaseEventAction.DESTROYED,
+    restored: DatabaseEventAction.RESTORED,
     upserted: DatabaseEventAction.UPSERTED,
   };
 
@@ -174,6 +176,7 @@ export const computeStepOutputSchema = ({
                 label: objectLabelPlural,
                 type: 'array',
                 value: t`Array of ${objectLabelPlural}`,
+                objectMetadataId: objectMetadataItem.id,
               },
             },
           },

@@ -6,6 +6,8 @@ import {
   isStorableRichTextUrl,
 } from 'twenty-shared/utils';
 
+import { getEditorDocumentWithoutNodes } from '@/advanced-text-editor/utils/getEditorDocumentWithoutNodes';
+
 const isUnstorableUploadNode = (node: Node) => {
   const fileUrlAttributeName = getTipTapFileUrlAttributeName(node.type.name);
 
@@ -15,29 +17,8 @@ const isUnstorableUploadNode = (node: Node) => {
   );
 };
 
-export const getStorableEditorDocument = (editor: Editor): JSONContent => {
-  const unstorableNodeRanges: { from: number; to: number }[] = [];
-
-  editor.state.doc.descendants((node, position) => {
-    if (isUnstorableUploadNode(node)) {
-      unstorableNodeRanges.push({
-        from: position,
-        to: position + node.nodeSize,
-      });
-
-      return false;
-    }
+export const getStorableEditorDocument = (editor: Editor): JSONContent =>
+  getEditorDocumentWithoutNodes({
+    editor,
+    shouldRemoveNode: isUnstorableUploadNode,
   });
-
-  if (unstorableNodeRanges.length === 0) {
-    return editor.getJSON();
-  }
-
-  const transaction = editor.state.tr;
-
-  for (const { from, to } of unstorableNodeRanges.reverse()) {
-    transaction.delete(from, to);
-  }
-
-  return transaction.doc.toJSON();
-};
