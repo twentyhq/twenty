@@ -1,16 +1,19 @@
 import { type PageLayoutTab } from '@/page-layout/types/PageLayoutTab';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
 import { GRAPH_TYPE_INFORMATION } from '@/side-panel/pages/page-layout/constants/GraphTypeInformation';
+import { type PageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/types/PageLayoutSidePanelPage';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { getPageLayoutIcon } from '@/side-panel/pages/page-layout/utils/getPageLayoutIcon';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { isWidgetConfigurationOfTypeGraph } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfTypeGraph';
 import { SidePanelPages } from 'twenty-shared/types';
-import { type PageLayoutSidePanelPage } from '@/side-panel/pages/page-layout/types/PageLayoutSidePanelPage';
 import { type IconComponent } from 'twenty-ui/icon';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
-type DashboardFilterBoundWidget = Pick<PageLayoutWidget, 'id' | 'title'> & {
+export type DashboardFilterBoundWidget = Pick<
+  PageLayoutWidget,
+  'id' | 'title'
+> & {
   tabId: string;
   Icon: IconComponent;
   sidePanelPage: PageLayoutSidePanelPage;

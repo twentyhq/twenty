@@ -5,10 +5,8 @@ import { RecordFiltersComponentInstanceContext } from '@/object-record/record-fi
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { useRecordTableWidgetFilterCallbacks } from '@/page-layout/widgets/record-table/hooks/useRecordTableWidgetFilterCallbacks';
-import { ChartDashboardFilterRules } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterRules';
-import { ChartDashboardRecordFilterColumn } from '@/side-panel/pages/page-layout/components/ChartDashboardRecordFilterColumn';
-import { useChartDashboardFilterRules } from '@/side-panel/pages/page-layout/hooks/useChartDashboardFilterRules';
 import { RecordTableSettingsFiltersInitializeStateEffect } from '@/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFiltersInitializeStateEffect';
+import { useDashboardFilterAdvancedFilterProps } from '@/side-panel/pages/page-layout/hooks/useDashboardFilterAdvancedFilterProps';
 import { InputLabel } from '@/ui/input/components/internal/InputLabel/InputLabel';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { type View } from '@/views/types/View';
@@ -16,7 +14,6 @@ import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { FeatureFlagKey, PageLayoutType } from '~/generated-metadata/graphql';
 
 const StyledFilterSettingsContainer = styled.div`
@@ -61,14 +58,16 @@ export const RecordTableSettingsFilters = ({
     pageLayoutDraftComponentState,
     pageLayoutId,
   );
-  const canConnectDashboardFilters =
-    isDashboardFiltersEnabled &&
-    pageLayoutDraft.type === PageLayoutType.DASHBOARD;
-
-  const { widgetId: editingWidgetId, rules: dashboardFilterRules } =
-    useChartDashboardFilterRules({
-      fieldMetadataItems: objectMetadataItem.fields,
-    });
+  const {
+    shouldOfferRecordEntryForEveryRelation,
+    RootRecordFilterColumn,
+    leadingFilterRules,
+  } = useDashboardFilterAdvancedFilterProps({
+    fieldMetadataItems: objectMetadataItem.fields,
+    isEnabled:
+      isDashboardFiltersEnabled &&
+      pageLayoutDraft.type === PageLayoutType.DASHBOARD,
+  });
 
   return (
     <StyledFilterSettingsContainer>
@@ -83,22 +82,11 @@ export const RecordTableSettingsFilters = ({
             objectMetadataItem={objectMetadataItem}
             isWorkflowFindRecords={false}
             onUpdate={handleFilterUpdate}
-            shouldOfferRecordEntryForEveryRelation={canConnectDashboardFilters}
-            RootRecordFilterColumn={
-              canConnectDashboardFilters
-                ? ChartDashboardRecordFilterColumn
-                : undefined
+            shouldOfferRecordEntryForEveryRelation={
+              shouldOfferRecordEntryForEveryRelation
             }
-            leadingFilterRules={
-              canConnectDashboardFilters &&
-              isDefined(editingWidgetId) &&
-              isNonEmptyArray(dashboardFilterRules) ? (
-                <ChartDashboardFilterRules
-                  widgetId={editingWidgetId}
-                  rules={dashboardFilterRules}
-                />
-              ) : undefined
-            }
+            RootRecordFilterColumn={RootRecordFilterColumn}
+            leadingFilterRules={leadingFilterRules}
           />
           <RecordTableSettingsFiltersInitializeStateEffect view={view} />
         </RecordFiltersComponentInstanceContext.Provider>

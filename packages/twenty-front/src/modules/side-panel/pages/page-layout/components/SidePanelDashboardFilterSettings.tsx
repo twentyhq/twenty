@@ -9,7 +9,10 @@ import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { DashboardFilterSettingsFooter } from '@/side-panel/pages/page-layout/components/DashboardFilterSettingsFooter';
 import { useNavigatePageLayoutSidePanel } from '@/side-panel/pages/page-layout/hooks/useNavigatePageLayoutSidePanel';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
-import { getWidgetsBoundToDashboardFilter } from '@/side-panel/pages/page-layout/utils/getWidgetsBoundToDashboardFilter';
+import {
+  type DashboardFilterBoundWidget,
+  getWidgetsBoundToDashboardFilter,
+} from '@/side-panel/pages/page-layout/utils/getWidgetsBoundToDashboardFilter';
 import { useCloseAnyOpenDropdown } from '@/ui/layout/dropdown/hooks/useCloseAnyOpenDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
@@ -79,7 +82,10 @@ export const SidePanelDashboardFilterSettings = () => {
     tabId,
     title,
     sidePanelPage,
-  }: (typeof boundWidgets)[number]) => {
+  }: Pick<
+    DashboardFilterBoundWidget,
+    'id' | 'tabId' | 'title' | 'sidePanelPage'
+  >) => {
     closeAnyOpenDropdown();
     setActiveTabId(tabId);
     setPageLayoutEditingWidgetId(id);
