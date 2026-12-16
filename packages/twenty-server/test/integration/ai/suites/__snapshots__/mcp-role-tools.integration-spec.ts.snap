@@ -10,6 +10,7 @@ With includeRowLevelPermissionRules: the row-level rules of each role, with thei
 With includeAssignments: who holds each role.
 Roles with isEditable=false (like Admin) are system-managed and cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "includeAssignments": {
           "description": "When true, include the workspace members, agents and API keys holding each role.",
@@ -36,6 +37,7 @@ Global record permissions (canReadAllObjectRecords, canUpdateAllObjectRecords, .
 After creating the role, use set_object_permissions to set per-object overrides and set_row_level_permission_rules to restrict which records are visible.
 Granting write access on an object without read access is invalid.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "canAccessAllTools": {
           "description": "Grants access to all workspace tools",
@@ -99,6 +101,7 @@ Granting write access on an object without read access is invalid.",
 
 System-managed roles (isEditable=false, like Admin) cannot be updated. Updates that would remove your own access to role management are rejected.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "canAccessAllTools": {
           "description": "Grants access to all workspace tools",
@@ -167,6 +170,7 @@ System-managed roles (isEditable=false, like Admin) cannot be updated. Updates t
 
 System-managed roles (isEditable=false, like Admin), the workspace default role, and roles you are assigned to cannot be deleted.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Id of the role to delete",
@@ -186,6 +190,7 @@ System-managed roles (isEditable=false, like Admin), the workspace default role,
 
 You cannot change your own role, assign a role that does not allow user assignment (canBeAssignedToUsers=false), or remove the admin role from the last administrator.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "roleId": {
           "description": "Id of the role to assign",
@@ -271,6 +276,7 @@ Restricting a relation field on the whole object also restricts its inverse fiel
 On a rule, pass the rule's top-level predicate group as rowLevelPermissionPredicateGroupId: wrap the rule's conditions in one top-level group with set_row_level_permission_rules first if it has none. Required fields and morph relations cannot be restricted on a rule, and system objects cannot be restricted at all.
 Read the current restrictions with list_roles. System-managed roles (like Admin) cannot be changed.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "fieldPermissions": {
           "description": "Field restrictions to set. Restrictions not listed are kept as they are.",

@@ -8,7 +8,7 @@ import { buildAddedRecordField } from '@/object-record/record-field/utils/buildA
 import { findCanonicalRecordField } from '@/object-record/record-field/utils/findCanonicalRecordField';
 import { mapRecordFieldToViewField } from '@/views/utils/mapRecordFieldToViewField';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { sortByProperty } from '~/utils/array/sortByProperty';
 
 export const useChangeRecordFieldVisibility = (
@@ -57,7 +57,7 @@ export const useChangeRecordFieldVisibility = (
 
     if (noExistingRecordField) {
       const recordFieldToUpsert: RecordField = {
-        id: v4(),
+        id: v7(),
         fieldMetadataItemId: fieldMetadataId,
         size: 100,
         isVisible: shouldShowFieldMetadataItem,

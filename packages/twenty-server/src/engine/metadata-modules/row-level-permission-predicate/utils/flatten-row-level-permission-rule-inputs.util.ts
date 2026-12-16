@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import {
   type RowLevelPermissionRuleInput,
@@ -19,7 +19,7 @@ export const flattenRowLevelPermissionRuleInputs = (
   };
 
   for (const rule of rules) {
-    const rowLevelPermissionRuleId = rule.id ?? v4();
+    const rowLevelPermissionRuleId = rule.id ?? v7();
 
     flattened.rules.push({
       id: rowLevelPermissionRuleId,
@@ -42,7 +42,7 @@ export const flattenRowLevelPermissionRuleInputs = (
       for (const { id, position, ...predicate } of predicates ?? []) {
         flattened.predicates.push({
           ...predicate,
-          id: id ?? v4(),
+          id: id ?? v7(),
           rowLevelPermissionRuleId,
           rowLevelPermissionPredicateGroupId: parentPredicateGroupId,
           positionInRowLevelPermissionPredicateGroup: position ?? null,
@@ -50,7 +50,7 @@ export const flattenRowLevelPermissionRuleInputs = (
       }
 
       for (const predicateGroup of predicateGroups ?? []) {
-        const predicateGroupId = predicateGroup.id ?? v4();
+        const predicateGroupId = predicateGroup.id ?? v7();
 
         flattened.predicateGroups.push({
           id: predicateGroupId,

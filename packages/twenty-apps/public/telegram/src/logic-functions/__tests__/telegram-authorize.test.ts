@@ -1,0 +1,44 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  createAuthLink: vi.fn(),
+}));
+
+vi.mock('@unipile/sdk', () => ({
+  UnipileHostedAuth: class {
+    createAuthLink = mocks.createAuthLink;
+  },
+}));
+
+const { telegramAuthorizeHandler } =
+  await import('src/logic-functions/telegram-authorize');
+
+describe('telegramAuthorizeHandler', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
+    mocks.createAuthLink.mockResolvedValue({
+      data: { link: 'https://account.unipile.com/qr-page' },
+    });
+  });
+
+  it('sends the member to the Unipile page that links a Telegram account', async () => {
+    await expect(
+      telegramAuthorizeHandler({
+        connectionProviderId: 'provider-id',
+        connectionProviderName: 'telegram',
+        callbackUrl: 'https://twenty.example/apps/callback?state=signed-state',
+      }),
+    ).resolves.toEqual({
+      authorizationUrl: 'https://account.unipile.com/qr-page',
+    });
+
+    const { body } = mocks.createAuthLink.mock.calls[0][0];
+
+    expect(body).toMatchObject({
+      providers: ['telegram'],
+      redirect_uri: 'https://twenty.example/apps/callback?state=signed-state',
+    });
+    expect(body).not.toHaveProperty('state');
+  });
+});

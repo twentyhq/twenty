@@ -34,13 +34,13 @@ export const compileCampaignEmailContent = async (
     );
   }
 
-  return compileOutboundEmailContent(
-    isDefined(variables)
+  return compileOutboundEmailContent({
+    document: isDefined(variables)
       ? resolveEmailDocumentBindings(parseResult.document, (value, context) =>
           renderCampaignTemplate(value, variables, {
             escapeValues: context === 'html' || context === 'rawHtml',
           }),
         )
       : parseResult.document,
-  );
+  });
 };

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import {
   FlatCreateObjectPermissionAction,
@@ -44,7 +44,7 @@ export class CreateObjectPermissionActionHandlerService extends WorkspaceMigrati
             id:
               action.createdEntityIdByUniversalIdentifier?.[
                 universalFlatEntity.universalIdentifier
-              ] ?? v4(),
+              ] ?? v7(),
             workspaceId,
           };
         },

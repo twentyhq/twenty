@@ -3,7 +3,7 @@ import { getRoleWithRuleOperations } from '@/settings/roles/role-permissions/obj
 import { getRoleWithoutRowLevelPermissionRules } from '@/settings/roles/role-permissions/object-overrides/utils/getRoleWithoutRowLevelPermissionRules';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const useRowLevelPermissionRulesInDraftRole = (roleId: string) => {
   const setSettingsDraftRole = useSetAtomFamilyState(
@@ -12,7 +12,7 @@ export const useRowLevelPermissionRulesInDraftRole = (roleId: string) => {
   );
 
   const createRule = (objectMetadataId: string) => {
-    const rowLevelPermissionRuleId = v4();
+    const rowLevelPermissionRuleId = v7();
 
     setSettingsDraftRole((currentSettingsDraftRole) => ({
       ...currentSettingsDraftRole,

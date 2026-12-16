@@ -424,7 +424,9 @@ export class EmailComposerService {
     const attachments = await this.getAttachments(files || [], workspaceId);
 
     const { html: sanitizedHtmlBody, plainText: plainTextBody } =
-      await compileOutboundEmailContent(parseEmailDocumentOrThrow(body));
+      await compileOutboundEmailContent({
+        document: parseEmailDocumentOrThrow(body),
+      });
     const sanitizedSubject = await sanitizeOutboundEmailSubject(subject || '');
 
     const { threadExternalId, references } =

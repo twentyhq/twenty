@@ -5,7 +5,7 @@ import {
   type NativePageKey,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   type NavigationMenuItem,
   type NavigationMenuItemType,
@@ -87,7 +87,7 @@ export const useNavigationMenuItemEditController = (
       index,
     );
 
-    const id = v4();
+    const id = v7();
     const newItem: NavigationMenuItem = {
       __typename: 'NavigationMenuItem',
       id,

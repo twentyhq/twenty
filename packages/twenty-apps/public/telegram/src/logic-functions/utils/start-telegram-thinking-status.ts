@@ -1,5 +1,7 @@
-import { TELEGRAM_THINKING_DRAFT_REFRESH_INTERVAL_MS } from 'src/logic-functions/constants/telegram-thinking-draft-refresh-interval-ms';
-import { TELEGRAM_TYPING_REFRESH_INTERVAL_MS } from 'src/logic-functions/constants/telegram-typing-refresh-interval-ms';
+import {
+  TELEGRAM_THINKING_DRAFT_REFRESH_INTERVAL_MS,
+  TELEGRAM_TYPING_REFRESH_INTERVAL_MS,
+} from 'src/constants/telegram-bot';
 import { callTelegramApiOrThrow } from 'src/logic-functions/utils/call-telegram-api-or-throw';
 
 export const startTelegramThinkingStatus = ({

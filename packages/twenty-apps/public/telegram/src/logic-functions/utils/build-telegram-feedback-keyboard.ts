@@ -1,5 +1,7 @@
-import { TELEGRAM_ASSISTANT_FEEDBACK } from 'src/logic-functions/constants/telegram-assistant-feedback';
-import { TELEGRAM_FEEDBACK_CALLBACK_PREFIX } from 'src/logic-functions/constants/telegram-feedback-callback-prefix';
+import {
+  TELEGRAM_ASSISTANT_FEEDBACK,
+  TELEGRAM_FEEDBACK_CALLBACK_PREFIX,
+} from 'src/constants/telegram-bot';
 import { type TelegramInlineKeyboardMarkup } from 'src/logic-functions/types/telegram-inline-keyboard-markup.type';
 
 const FEEDBACK_BUTTON_TEXTS = {

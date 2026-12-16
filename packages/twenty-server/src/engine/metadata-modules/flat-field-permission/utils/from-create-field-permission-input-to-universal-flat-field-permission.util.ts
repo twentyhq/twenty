@@ -1,6 +1,6 @@
 import { getFieldPermissionUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -62,7 +62,7 @@ export const fromCreateFieldPermissionInputToUniversalFlatFieldPermission = ({
     : undefined;
 
   return {
-    id: v4(),
+    id: v7(),
     universalIdentifier: getFieldPermissionUniversalIdentifier({
       applicationUniversalIdentifier: flatApplication.universalIdentifier,
       roleUniversalIdentifier,

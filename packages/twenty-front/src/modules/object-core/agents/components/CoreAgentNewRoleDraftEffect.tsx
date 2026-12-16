@@ -2,7 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { coreAgentDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentDraftRoleFamilyState';
 import { coreAgentInitialDraftRoleFamilyState } from '@/object-core/agents/states/coreAgentInitialDraftRoleFamilyState';
@@ -43,7 +43,7 @@ export const CoreAgentNewRoleDraftEffect = ({
 
   useEffect(() => {
     if (!isNonEmptyString(coreAgentNewRoleId)) {
-      setCoreAgentNewRoleId(v4());
+      setCoreAgentNewRoleId(v7());
 
       return;
     }
