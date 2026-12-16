@@ -36,13 +36,7 @@ const CATEGORY_COMPOSITE_PROPERTIES_BY_FIELD_TYPE: Partial<
   ],
   [FieldMetadataType.EMAILS]: [
     {
-      name: 'primaryEmailCategory',
-      type: FieldMetadataType.TEXT,
-      hidden: false,
-      isRequired: false,
-    },
-    {
-      name: 'additionalEmailCategories',
+      name: 'categories',
       type: FieldMetadataType.RAW_JSON,
       hidden: false,
       isRequired: false,
