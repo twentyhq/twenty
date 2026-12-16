@@ -31,6 +31,7 @@ import {
   BUILDER_LAMBDA_MEMORY_MB,
   BUILDER_LAMBDA_TIMEOUT_SECONDS,
   COMMON_LAYER_NAME_PREFIX,
+  EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
   HTTP_EGRESS_FUNCTION_NAME_PREFIX,
   HTTP_EGRESS_LAMBDA_INVOKE_OVERHEAD_MS,
   HTTP_EGRESS_LAMBDA_MAX_INVOKE_ATTEMPTS,
@@ -58,6 +59,7 @@ import {
   type BuilderLambdaPayload,
   type BuilderLambdaResult,
   type LambdaDriverOptions,
+  type LambdaVpcConfig,
   type YarnInstallLambdaPayload,
   type YarnInstallLambdaResult,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
@@ -74,6 +76,7 @@ import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/l
 import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
+import { getLambdaVpcNameContents } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-name-contents.util';
 import {
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
@@ -124,17 +127,27 @@ export class LambdaToolFunctionsService {
   private sdkClientGeneratorFunctionPromise:
     | Promise<{ functionName: string; handlerCode: string }>
     | undefined;
+  private readonly systemFunctionVpcConfig: LambdaVpcConfig | undefined;
 
   constructor(
     private readonly options: Pick<
       LambdaDriverOptions,
-      'lambdaRole' | 'resourceNamespace' | 'resourceTags'
+      | 'lambdaRole'
+      | 'resourceNamespace'
+      | 'resourceTags'
+      | 'vpcConfig'
+      | 'egressProxyConfig'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly cacheLockService: CacheLockService,
     // Retrying an invoke that may already have run would send a user's request twice.
     private readonly httpEgressAwsClient: LambdaAwsClientService,
-  ) {}
+  ) {
+    // Same rule as logic functions: the VPC settings only apply once the egress proxy is configured.
+    this.systemFunctionVpcConfig = isDefined(options.egressProxyConfig)
+      ? options.vpcConfig
+      : undefined;
+  }
 
   async transpile(
     params: LogicFunctionTranspileParams,
@@ -243,10 +256,15 @@ export class LambdaToolFunctionsService {
       );
     }
     const isDependenciesBuild = input.action === 'buildDependencies';
+    // Dependency builds install packages from the internet, so they stay outside the VPC.
+    const vpcConfig = isDependenciesBuild
+      ? undefined
+      : this.systemFunctionVpcConfig;
     const functionName = await getFrontComponentBuilderName({
       workspaceId,
       namespace: this.options.resourceNamespace,
       action: input.action,
+      vpcConfig,
     });
     const timeoutSeconds = isDependenciesBuild
       ? YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS
@@ -257,6 +275,7 @@ export class LambdaToolFunctionsService {
         ? YARN_INSTALL_LAMBDA_MEMORY_MB
         : BUILDER_LAMBDA_MEMORY_MB,
       timeoutSeconds,
+      vpcConfig,
       copyFiles: async (directory) => {
         await copyFrontComponentBuilder(directory);
         if (isDependenciesBuild) {
@@ -492,6 +511,7 @@ export class LambdaToolFunctionsService {
       functionName,
       memoryMb: SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB,
       timeoutSeconds: SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS,
+      vpcConfig: this.systemFunctionVpcConfig,
       copyFiles: async (directory) => {
         await fs.writeFile(join(directory, 'index.js'), handlerCode);
         await copySdkClientPackageTemplate(
@@ -622,6 +642,7 @@ export class LambdaToolFunctionsService {
     copyFiles,
     withCommonLayer = true,
     isTenantIsolated = false,
+    vpcConfig,
   }: {
     functionName: string;
     memoryMb: number;
@@ -629,7 +650,13 @@ export class LambdaToolFunctionsService {
     copyFiles: (directory: string) => Promise<void>;
     withCommonLayer?: boolean;
     isTenantIsolated?: boolean;
+    vpcConfig?: LambdaVpcConfig;
   }): Promise<void> {
+    // The first function on a subnet and security group pair can take minutes to get its network.
+    const activeWaitSeconds = isDefined(vpcConfig)
+      ? EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS
+      : undefined;
+
     const existingFunction = await this.awsClient.getFunction(functionName);
 
     if (existingFunction?.Configuration?.State === 'Active') {
@@ -653,7 +680,10 @@ export class LambdaToolFunctionsService {
             );
           }
 
-          await this.awsClient.waitFunctionActive(functionName);
+          await this.awsClient.waitFunctionActive(
+            functionName,
+            activeWaitSeconds,
+          );
 
           return;
         }
@@ -686,6 +716,12 @@ export class LambdaToolFunctionsService {
                 TenantIsolationMode: TenantIsolationMode.PER_TENANT,
               },
             }),
+            ...(isDefined(vpcConfig) && {
+              VpcConfig: {
+                SubnetIds: vpcConfig.subnetIds,
+                SecurityGroupIds: vpcConfig.securityGroupIds,
+              },
+            }),
           };
 
           await lambdaClient.send(new CreateFunctionCommand(params));
@@ -693,7 +729,10 @@ export class LambdaToolFunctionsService {
           await temporaryDirManager.clean();
         }
 
-        await this.awsClient.waitFunctionActive(functionName);
+        await this.awsClient.waitFunctionActive(
+          functionName,
+          activeWaitSeconds,
+        );
       },
       `lambda-tool-build:${functionName}`,
       {
@@ -720,6 +759,7 @@ export class LambdaToolFunctionsService {
       memoryMb: BUILDER_LAMBDA_MEMORY_MB,
       timeoutSeconds: BUILDER_LAMBDA_TIMEOUT_SECONDS,
       copyFiles: copyBuilder,
+      vpcConfig: this.systemFunctionVpcConfig,
     });
   }
 
@@ -847,6 +887,7 @@ export class LambdaToolFunctionsService {
           String(SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB),
           String(SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS),
           String(LAMBDA_EPHEMERAL_STORAGE_MB),
+          ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
         ],
       }),
     };
@@ -868,6 +909,7 @@ export class LambdaToolFunctionsService {
         String(BUILDER_LAMBDA_MEMORY_MB),
         String(BUILDER_LAMBDA_TIMEOUT_SECONDS),
         String(LAMBDA_EPHEMERAL_STORAGE_MB),
+        ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
       ],
     });
 
