@@ -27,6 +27,8 @@ export { ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME } from './constants/attach-con
 export type { AutoSelectModelId } from './constants/auto-select-model-id-by-tier.const';
 export { AUTO_SELECT_MODEL_ID_BY_TIER } from './constants/auto-select-model-id-by-tier.const';
 export { AUTO_SELECT_WORKSPACE_DEFAULT_MODEL_ID } from './constants/auto-select-workspace-default-model-id.const';
+export type { ChannelInboxViewPresetFilter } from './constants/channel-inbox-view-preset-filters.const';
+export { CHANNEL_INBOX_VIEW_PRESET_FILTERS } from './constants/channel-inbox-view-preset-filters.const';
 export { CHAT_REFERENCE_BODY_PATTERN } from './constants/chat-reference-body-pattern.const';
 export { CHAT_REFERENCE_IDENTITY_SHAPE_BY_KIND } from './constants/chat-reference-identity-shape-by-kind.const';
 export { CHAT_REFERENCE_MALFORMED_REGEX } from './constants/chat-reference-malformed-regex.const';
@@ -123,7 +125,6 @@ export type { AskQuestionsToolResult } from './types/AskQuestionsToolResult';
 export type { AskQuestionToolInput } from './types/AskQuestionToolInput';
 export type { AskQuestionToolResult } from './types/AskQuestionToolResult';
 export type { AskQuestionToolStatus } from './types/AskQuestionToolStatus';
-export type { ChannelInboxViewPresetFilter } from './types/ChannelInboxViewPresetFilter';
 export type { ChatReferenceIdentity } from './types/ChatReferenceIdentity';
 export type { ChatReferenceKind } from './types/ChatReferenceKind';
 export type { ChatReferenceMatch } from './types/ChatReferenceMatch';

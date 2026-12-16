@@ -1,4 +1,4 @@
-import { type ChannelInboxViewPresetFilter } from '@/ai/types/ChannelInboxViewPresetFilter';
+import { type ChannelInboxViewPresetFilter } from '@/ai/constants/channel-inbox-view-preset-filters.const';
 import { type RecordGqlOperationFilter } from '@/types/RecordGqlOperationFilter';
 
 export const turnChannelInboxViewPresetFilterIntoRecordGqlOperationFilter = (
