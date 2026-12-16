@@ -1,4 +1,5 @@
 import { type ApplicationProposal } from 'twenty-shared/ai';
+import { type ApprovedPermissions } from 'twenty-shared/application';
 
 export type ApplicationToolSummary = Omit<
   ApplicationProposal,
@@ -23,4 +24,5 @@ export type InstalledApplicationSummary = ApplicationToolSummary & {
   canBeUninstalled: boolean;
   isConfigured: boolean;
   variables: InstalledApplicationVariableSummary[];
+  pendingPermissions?: ApprovedPermissions;
 };
