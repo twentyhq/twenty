@@ -7969,7 +7969,8 @@ export enum SettingsFormAiFormType {
   OBJECT = 'OBJECT',
   ROLE = 'ROLE',
   SKILL = 'SKILL',
-  VALIDATION_RULE = 'VALIDATION_RULE'
+  VALIDATION_RULE = 'VALIDATION_RULE',
+  WEBHOOK = 'WEBHOOK'
 }
 
 export type SettingsFormAiResult = {

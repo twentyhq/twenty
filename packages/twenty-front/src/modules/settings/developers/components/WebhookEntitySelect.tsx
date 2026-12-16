@@ -1,5 +1,6 @@
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
+import { WEBHOOK_METADATA_OPTIONS } from '@/settings/developers/constants/WebhookMetadataOptions';
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -7,14 +8,7 @@ import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import {
-  IconBox,
-  IconDatabase,
-  IconFileInfo,
-  IconListDetails,
-  IconTable,
-  IconWebhook,
-} from 'twenty-ui/icon';
+import { IconBox } from 'twenty-ui/icon';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import { useLingui } from '@lingui/react/macro';
 
@@ -39,19 +33,9 @@ export const WebhookEntitySelect = ({
   const [searchInput, setSearchInput] = useState('');
   const { objectMetadataItems } = useObjectMetadataItems();
 
-  const metadataOptions: SelectOption<string>[] = [
-    { label: t`All Metadata`, value: 'metadata.*', Icon: IconFileInfo },
-    { label: t`Object`, value: 'metadata.objectMetadata', Icon: IconBox },
-    { label: t`Field`, value: 'metadata.fieldMetadata', Icon: IconListDetails },
-    { label: t`View`, value: 'metadata.view', Icon: IconTable },
-    {
-      label: t`View Field`,
-      value: 'metadata.viewField',
-      Icon: IconListDetails,
-    },
-    { label: t`Index`, value: 'metadata.index', Icon: IconDatabase },
-    { label: t`Webhook`, value: 'metadata.webhook', Icon: IconWebhook },
-  ];
+  const metadataOptions: SelectOption<string>[] = WEBHOOK_METADATA_OPTIONS.map(
+    ({ label, value, Icon }) => ({ label: t(label), value, Icon }),
+  );
 
   const objectOptions: SelectOption<string>[] = [
     { label: t`All Objects`, value: '*', Icon: IconBox },
