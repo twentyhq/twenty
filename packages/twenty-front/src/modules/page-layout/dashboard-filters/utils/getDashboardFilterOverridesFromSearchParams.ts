@@ -4,11 +4,12 @@ import { pageFilterUrlQueryParamsSchema } from '@/page-layout/dashboard-filters/
 import { pageFilterUrlValueSchema } from '@/page-layout/dashboard-filters/schemas/pageFilterUrlValueSchema';
 import { type DashboardFilterOverrides } from '@/page-layout/dashboard-filters/types/DashboardFilterOverrides';
 import qs from 'qs';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import {
-  StandardObjectNameSingular,
-  ViewFilterOperand,
-} from 'twenty-shared/types';
-import { getPageLayoutFilterValueIssue, isDefined } from 'twenty-shared/utils';
+  getPageLayoutFilterOperands,
+  getPageLayoutFilterValueIssue,
+  isDefined,
+} from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 export const getDashboardFilterOverridesFromSearchParams = ({
@@ -37,7 +38,7 @@ export const getDashboardFilterOverridesFromSearchParams = ({
         return [];
       }
 
-      const filterValues = Object.values(ViewFilterOperand).flatMap(
+      const filterValues = getPageLayoutFilterOperands(type).flatMap(
         (operand) => {
           const value = valueByOperand[operand];
 
@@ -50,9 +51,9 @@ export const getDashboardFilterOverridesFromSearchParams = ({
       }
 
       const [filterValue] = filterValues;
-      const targetObjectMetadataItem = objectMetadataItemsById.get(
-        targetObjectMetadataId ?? '',
-      );
+      const targetObjectMetadataItem = isDefined(targetObjectMetadataId)
+        ? objectMetadataItemsById.get(targetObjectMetadataId)
+        : undefined;
 
       const issue = getPageLayoutFilterValueIssue({
         type,

@@ -98,11 +98,11 @@ export const validatePageLayoutFilterValue = ({
       : undefined,
   });
 
-  const errors: FilterValueError[] = isDefined(issue)
-    ? [getFilterValueIssueError({ issue, type, operand: filterValue.operand })]
-    : [];
+  const issueError = isDefined(issue)
+    ? getFilterValueIssueError({ issue, type, operand: filterValue.operand })
+    : undefined;
 
-  if (
+  const selectOptionError =
     type === 'SELECT' &&
     issue?.code !== 'UNSUPPORTED_OPERAND' &&
     isDefined(sourceFlatFieldMetadata) &&
@@ -110,20 +110,15 @@ export const validatePageLayoutFilterValue = ({
       FieldMetadataType.SELECT,
       FieldMetadataType.MULTI_SELECT,
     ])
-  ) {
-    errors.push(
-      ...[
-        getInvalidViewFilterSelectOptionError({
+      ? getInvalidViewFilterSelectOptionError({
           referencedFieldMetadata: sourceFlatFieldMetadata,
           flatFieldMetadataOptionMaps,
           operand: filterValue.operand,
           value: filterValue.value,
-        }),
-      ].filter(isDefined),
-    );
-  }
+        })
+      : undefined;
 
-  return errors.map((error) => ({
+  return [issueError, selectOptionError].filter(isDefined).map((error) => ({
     ...error,
     code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
   }));

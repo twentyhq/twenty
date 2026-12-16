@@ -74,7 +74,6 @@ const getRelationValueIssue = ({
   return undefined;
 };
 
-// Shape only: select options are checked where the source field is known.
 export const getPageLayoutFilterValueIssue = ({
   type,
   filterValue: { operand, value },
