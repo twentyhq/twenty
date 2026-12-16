@@ -222,6 +222,7 @@ export class ApplicationMessageIngestionService {
       text: message.text,
       receivedAt: message.receivedAt,
       isDraft: false,
+      isEdited: message.isEdited,
       externalId: message.externalId,
       messageThreadExternalId: message.threadExternalId,
       messageFolderExternalIds: [...new Set(message.folderExternalIds ?? [])],

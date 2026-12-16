@@ -32,6 +32,7 @@ export const fetchAllThreadMessagesOperationSignatureFactory: RecordGqlOperation
     text: true,
     receivedAt: true,
     isDraft: true,
+    isEdited: true,
     attachments: {
       id: true,
       file: true,

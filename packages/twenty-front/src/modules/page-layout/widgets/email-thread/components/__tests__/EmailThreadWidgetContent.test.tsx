@@ -28,6 +28,7 @@ const LAST_MESSAGE: EmailThreadMessageWithSender = {
   messageParticipants: [],
   messageThread: { id: THREAD_ID },
   isDraft: false,
+  isEdited: false,
 };
 
 jest.mock('@apollo/client/react', () => ({

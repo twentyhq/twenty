@@ -5,6 +5,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsDate,
   IsEnum,
   IsNotEmpty,
@@ -77,7 +78,7 @@ export class AppMessageAttachmentInput {
 
 @InputType('AppMessageInput')
 export class AppMessageInput {
-  // re-ingesting the same externalId is a no-op, so redelivered webhooks are safe
+  // re-ingesting the same externalId is a no-op unless isEdited is set, which replaces the stored text
   @Field()
   @IsString()
   @IsNotEmpty()
@@ -107,6 +108,11 @@ export class AppMessageInput {
   @Type(() => Date)
   @IsDate()
   receivedAt: Date;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  isEdited?: boolean;
 
   @Field(() => [AppMessageParticipantInput])
   @IsArray()

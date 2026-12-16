@@ -41,8 +41,9 @@ type MessageAccumulator = {
     | 'messageThreadId'
     | 'isDraft'
   > &
-    Partial<Pick<MessageWorkspaceEntity, 'createdBy'>>;
+    Partial<Pick<MessageWorkspaceEntity, 'createdBy' | 'isEdited'>>;
   sentDraftToRefresh?: MessageToRefresh;
+  editedMessageToRefresh?: Pick<MessageWorkspaceEntity, 'id' | 'text'>;
   threadToCreate?: Pick<MessageThreadWorkspaceEntity, 'id' | 'subject'> &
     Partial<Pick<MessageThreadWorkspaceEntity, 'createdBy'>>;
   messageChannelMessageAssociationToCreate?: Pick<
@@ -210,6 +211,7 @@ export class MessagingMessageService {
               text: message.text,
               messageThreadId,
               isDraft: message.isDraft,
+              ...(message.isEdited === true ? { isEdited: true } : {}),
               ...(isDefined(messageCreatedBy)
                 ? { createdBy: messageCreatedBy }
                 : {}),
@@ -244,6 +246,18 @@ export class MessagingMessageService {
               receivedAt: message.receivedAt,
               text: message.text,
               isDraft: message.isDraft,
+            };
+          }
+
+          if (
+            isRefetched &&
+            message.isEdited === true &&
+            (messageAccumulator.existingMessageInDB?.isEdited !== true ||
+              messageAccumulator.existingMessageInDB?.text !== message.text)
+          ) {
+            messageAccumulator.editedMessageToRefresh = {
+              id: newOrExistingMessageId,
+              text: message.text,
             };
           }
 
@@ -363,6 +377,13 @@ export class MessagingMessageService {
 
         await this.refreshSentDrafts(sentDraftsToRefresh, transactionScope);
 
+        await this.refreshEditedMessages(
+          Array.from(messageAccumulatorMap.values())
+            .map((accumulator) => accumulator.editedMessageToRefresh)
+            .filter(isDefined),
+          transactionScope,
+        );
+
         const messageChannelMessageAssociationsToCreate = Array.from(
           associationToCreateByMessageId.values(),
         );
@@ -447,6 +468,25 @@ export class MessagingMessageService {
         sentDraftsChunk.map(({ id, subject, receivedAt, text, isDraft }) => ({
           criteria: id,
           partialEntity: { subject, receivedAt, text, isDraft },
+        })),
+      );
+    }
+  }
+
+  private async refreshEditedMessages(
+    editedMessages: Pick<MessageWorkspaceEntity, 'id' | 'text'>[],
+    transactionScope: WorkspaceTransactionScope,
+  ) {
+    const messageRepository =
+      transactionScope.getRepositoryWithoutPermissionChecks<MessageWorkspaceEntity>(
+        'message',
+      );
+
+    for (const editedMessagesChunk of chunk(editedMessages, QUERY_MAX_RECORDS)) {
+      await messageRepository.updateMany(
+        editedMessagesChunk.map(({ id, text }) => ({
+          criteria: id,
+          partialEntity: { text, isEdited: true },
         })),
       );
     }

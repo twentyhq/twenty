@@ -36,6 +36,7 @@ const buildMessage = (
     headerMessageId: 'app:application-id:channel-id:external-id',
     messageThreadId: 'thread-id',
     isDraft: false,
+    isEdited: false,
     messageParticipants: [],
     sender: undefined,
     ...overrides,
@@ -127,6 +128,67 @@ describe('ChatThreadMessageGroup', () => {
     expect(
       within(screen.getByText('On my way').closest('div')!).queryByRole('time'),
     ).not.toBeInTheDocument();
+  });
+
+  it('marks an edited message next to its time', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: false,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              id: 'edited-message-id',
+              text: 'See you on Thursday',
+              receivedAt: '2026-11-07T10:07:00.000Z',
+              isEdited: true,
+            }),
+            buildMessage({
+              id: 'unedited-message-id',
+              text: 'Bring the contract',
+              receivedAt: '2026-11-07T10:12:00.000Z',
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getAllByText('Edited')).toHaveLength(1);
+    expect(
+      within(screen.getByText('See you on Thursday').closest('div')!).getByText(
+        'Edited',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the edited mark on a message whose time is shown on the next one', () => {
+    renderWithProviders(
+      <ChatThreadMessageGroup
+        group={{
+          id: 'group-id',
+          isOutgoing: true,
+          isFirstOfDay: false,
+          messages: [
+            buildMessage({
+              id: 'edited-message-id',
+              text: 'On my way',
+              receivedAt: '2026-11-07T10:07:00.000Z',
+              isEdited: true,
+            }),
+            buildMessage({
+              id: 'next-message-id',
+              text: 'Five minutes',
+              receivedAt: '2026-11-07T10:07:30.000Z',
+            }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Edited')).toBeInTheDocument();
+    expect(screen.getAllByRole('time')).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: 'Sent' })).toHaveLength(1);
   });
 
   it('shows the time of a message that only holds files', () => {
