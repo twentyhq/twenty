@@ -99,15 +99,18 @@ export const DashboardFilterRule = ({
   );
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filter.type];
   const dropdownId = `dashboard-filter-rule-${widgetId}-${filterId}`;
-  const fieldLabel =
+  const subFieldLabel =
     isCompositeFieldType(fieldTypeAndLabel.type) &&
     isNonEmptyString(bindingField.subFieldName) &&
     isValidSubFieldName(bindingField.subFieldName)
-      ? `${fieldTypeAndLabel.label} / ${getCompositeSubFieldLabel(
+      ? getCompositeSubFieldLabel(
           fieldTypeAndLabel.type,
           bindingField.subFieldName,
-        )}`
-      : fieldTypeAndLabel.label;
+        )
+      : '';
+  const fieldLabel = isNonEmptyString(subFieldLabel)
+    ? `${fieldTypeAndLabel.label} / ${subFieldLabel}`
+    : fieldTypeAndLabel.label;
   const filterLabel = filter.label;
 
   return (
@@ -179,6 +182,7 @@ export const DashboardFilterRule = ({
                   disconnectDashboardFilter({
                     filterId,
                     bindingField,
+                    fieldTypeAndLabel,
                   })
                 }
                 removeAriaLabel={t`Disconnect ${filterLabel}`}
