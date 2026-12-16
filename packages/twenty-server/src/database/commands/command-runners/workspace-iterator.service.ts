@@ -34,7 +34,12 @@ export type WorkspaceIteratorArgs = {
   shard?: WorkspaceIteratorShard;
   dryRun?: boolean;
   maxWorkers?: number;
-  waitUntilWorkspaceCanStart?: () => Promise<void>;
+  waitUntilWorkspaceCanStart?: (
+    workspace: Pick<
+      WorkspaceIteratorContext,
+      'workspaceId' | 'index' | 'total'
+    >,
+  ) => Promise<void>;
   callback: (context: WorkspaceIteratorContext) => Promise<void>;
 };
 
@@ -116,7 +121,11 @@ export class WorkspaceIteratorService {
         runWithConcurrencyLimit(async () => {
           if (!shouldStop()) {
             try {
-              await options.waitUntilWorkspaceCanStart?.();
+              await options.waitUntilWorkspaceCanStart?.({
+                workspaceId,
+                index,
+                total,
+              });
             } catch (error) {
               hasUnexpectedError = true;
               throw error;

@@ -37,6 +37,7 @@ const getWorkerColor = (workerId: number) =>
 const getDatabaseMonitorColor = (event: string | undefined) => {
   switch (event) {
     case 'database.paused':
+    case 'workspace.waiting':
       return DATABASE_PAUSED_COLOR;
     case 'database.resumed':
       return DATABASE_RESUMED_COLOR;
