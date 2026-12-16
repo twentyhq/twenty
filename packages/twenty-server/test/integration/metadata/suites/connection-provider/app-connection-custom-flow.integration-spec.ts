@@ -1,6 +1,7 @@
 import { createHash, createHmac } from 'crypto';
 
 import request from 'supertest';
+import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
@@ -13,10 +14,11 @@ import { type MarkerServer } from 'test/integration/types/marker-server.type';
 import { startMarkerServer } from 'test/integration/utils/start-marker-server.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type Manifest } from 'twenty-shared/application';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { type ConnectionProviderEntity } from 'src/engine/core-modules/application/connection-provider/connection-provider.entity';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type ConnectedAccountTokenEncryptionService } from 'src/engine/metadata-modules/connected-account/services/connected-account-token-encryption.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -29,6 +31,7 @@ const CALLBACK_IDENTIFIER = v4();
 const ON_CONNECT_IDENTIFIER = v4();
 const HOSTED_AUTH_ORIGIN = 'https://hosted-auth.example.com';
 const WEBHOOK_SECRET = 'webhook-secret';
+const NAVIGATION_HEADERS = { 'Sec-Fetch-Mode': 'navigate' };
 
 const AUTHORIZE_SOURCE = `export const handler = ({ callbackUrl, reconnectingConnection }) => ({
   authorizationUrl: ${JSON.stringify(HOSTED_AUTH_ORIGIN)} + '/connect?notify=' + encodeURIComponent(callbackUrl)
@@ -36,8 +39,8 @@ const AUTHORIZE_SOURCE = `export const handler = ({ callbackUrl, reconnectingCon
 });`;
 
 const CALLBACK_SOURCE = `import { createHmac } from 'node:crypto';
-export const handler = ({ httpMethod, headers, body, rawBody }) => {
-  if (httpMethod === 'GET') return null;
+export const handler = ({ httpMethod, headers, queryStringParameters, body, rawBody }) => {
+  if (httpMethod === 'GET') return queryStringParameters.account_id ? { externalAccountId: queryStringParameters.account_id } : null;
   if (headers.cookie !== undefined) throw new Error('cookie header reached the app');
   if (headers['x-signature'] !== undefined && headers['x-signature'] !== createHmac('sha256', ${JSON.stringify(WEBHOOK_SECRET)}).update(rawBody).digest('hex')) {
     throw new Error('invalid signature');
@@ -55,6 +58,8 @@ describe('app connection custom flow', () => {
   let logicFunctionManifests: Manifest['logicFunctions'];
   let markerServer: MarkerServer;
   let onConnectExecutionsUrl: string;
+
+  const appleWorkspaceHost = new URL(buildAppleWorkspaceOrigin()).host;
 
   const readOnConnectExecutions = (): string[] =>
     markerServer.hasMarker(onConnectExecutionsUrl)
@@ -127,10 +132,29 @@ describe('app connection custom flow', () => {
     return response;
   };
 
-  const returnInBrowser = async (callbackUrl: URL): Promise<URL> => {
-    const response = await request(`http://localhost:${APP_PORT}`).get(
-      `${callbackUrl.pathname}${callbackUrl.search}`,
-    );
+  const buildBrowserHeaders = async (
+    token = APPLE_JANE_ADMIN_ACCESS_TOKEN,
+  ): Promise<Record<string, string>> => {
+    const transient = await generateTransientTokenResponse({ token });
+
+    return buildSignedInBrowserHeaders({
+      transientToken:
+        transient.data.generateTransientToken.transientToken.token,
+    });
+  };
+
+  const returnInBrowser = async ({
+    callbackUrl,
+    browserHeaders,
+    host,
+  }: {
+    callbackUrl: URL;
+    browserHeaders: Record<string, string>;
+    host?: string;
+  }): Promise<URL> => {
+    const response = await request(`http://localhost:${APP_PORT}`)
+      .get(`${callbackUrl.pathname}${callbackUrl.search}`)
+      .set({ ...browserHeaders, ...(isDefined(host) ? { Host: host } : {}) });
 
     expect(response.status).toBe(302);
     await waitForAllJobsToFinish();
@@ -319,7 +343,10 @@ describe('app connection custom flow', () => {
   });
 
   it('returns the browser to the app settings without saving anything itself', async () => {
-    const redirect = await returnInBrowser(await authorize());
+    const redirect = await returnInBrowser({
+      callbackUrl: await authorize(),
+      browserHeaders: await buildBrowserHeaders(),
+    });
 
     expect(redirect.searchParams.has('errorMessage')).toBe(false);
     expect(redirect.pathname).toBe(
@@ -327,6 +354,76 @@ describe('app connection custom flow', () => {
     );
     expect(await readAccounts()).toHaveLength(0);
     expect(readOnConnectExecutions()).toEqual([]);
+  });
+
+  it('saves the account the browser brings back when signed in as the requesting user', async () => {
+    const callbackUrl = await authorize();
+
+    callbackUrl.searchParams.set('account_id', 'account-a');
+
+    const redirect = await returnInBrowser({
+      callbackUrl,
+      browserHeaders: await buildBrowserHeaders(),
+    });
+
+    expect(redirect.searchParams.has('errorMessage')).toBe(false);
+    expect(await readAccounts()).toEqual([
+      expect.objectContaining({ externalAccountId: 'account-a' }),
+    ]);
+  });
+
+  it.each([
+    {
+      browser: 'without a session',
+      getBrowserHeaders: async () => NAVIGATION_HEADERS,
+    },
+    {
+      browser: 'signed in as another user',
+      getBrowserHeaders: () =>
+        buildBrowserHeaders(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    },
+  ])(
+    'refuses the account a browser $browser brings back',
+    async ({ getBrowserHeaders }) => {
+      const callbackUrl = await authorize();
+
+      callbackUrl.searchParams.set('account_id', 'account-a');
+
+      const redirect = await returnInBrowser({
+        callbackUrl,
+        browserHeaders: await getBrowserHeaders(),
+        host: appleWorkspaceHost,
+      });
+
+      expect(redirect.searchParams.get('errorMessage')).toBe(
+        'Authentication error: App connection sign-in must finish in a browser signed in as the requesting user',
+      );
+      expect(await readAccounts()).toHaveLength(0);
+      expect(readOnConnectExecutions()).toEqual([]);
+    },
+  );
+
+  it('sends a server host return without a session to the workspace host', async () => {
+    const callbackUrl = await authorize();
+
+    callbackUrl.searchParams.set('account_id', 'account-a');
+
+    const redirect = await returnInBrowser({
+      callbackUrl,
+      browserHeaders: NAVIGATION_HEADERS,
+      host: new URL(
+        getAppProviderByClassName<TwentyConfigService>(
+          'TwentyConfigService',
+        ).get('SERVER_URL'),
+      ).host,
+    });
+
+    expect(redirect.host).toBe(appleWorkspaceHost);
+    expect(redirect.pathname).toBe(callbackUrl.pathname);
+    expect(Object.fromEntries(redirect.searchParams)).toEqual(
+      Object.fromEntries(callbackUrl.searchParams),
+    );
+    expect(await readAccounts()).toHaveLength(0);
   });
 
   it('stores an access token the callback returns, encrypted', async () => {
