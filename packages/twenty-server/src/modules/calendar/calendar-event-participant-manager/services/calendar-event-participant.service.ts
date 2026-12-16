@@ -82,7 +82,7 @@ export class CalendarEventParticipantService {
   public async matchParticipantsAndEnqueueContactCreationJob({
     savedParticipantIds,
     participantsOfLinkedEvents,
-    resourceHandles,
+    contactCreationHandles,
     calendarChannel,
     connectedAccount,
     workspaceId,
@@ -90,7 +90,7 @@ export class CalendarEventParticipantService {
   }: {
     savedParticipantIds: string[];
     participantsOfLinkedEvents: FetchedCalendarEventParticipant[];
-    resourceHandles: string[];
+    contactCreationHandles: string[];
     calendarChannel: CalendarChannelEntity;
     connectedAccount: ConnectedAccountEntity;
     workspaceId: string;
@@ -129,9 +129,8 @@ export class CalendarEventParticipantService {
                 ...savedParticipants,
                 ...participantsOfLinkedEvents,
               ]
-                .filter(
-                  (participant) =>
-                    !resourceHandles.includes(participant.handle ?? ''),
+                .filter((participant) =>
+                  contactCreationHandles.includes(participant.handle ?? ''),
                 )
                 .map((participant) => ({
                   handle: participant.handle ?? '',

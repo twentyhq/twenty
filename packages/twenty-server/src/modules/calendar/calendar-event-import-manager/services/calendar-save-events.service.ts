@@ -20,6 +20,7 @@ import { getCalendarChannelHandles } from 'src/modules/calendar/calendar-event-i
 import { resolveCalendarEventSharing } from 'src/modules/calendar/calendar-event-import-manager/utils/resolve-calendar-event-sharing.util';
 import { CalendarEventParticipantService } from 'src/modules/calendar/calendar-event-participant-manager/services/calendar-event-participant.service';
 import { buildCalendarEventParticipantSaveOperations } from 'src/modules/calendar/calendar-event-participant-manager/utils/build-calendar-event-participant-save-operations.util';
+import { getCalendarEventContactCreationHandles } from 'src/modules/calendar/calendar-event-participant-manager/utils/get-calendar-event-contact-creation-handles.util';
 import { type CalendarChannelEventAssociationWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-channel-event-association.workspace-entity';
 import { type CalendarEventWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event.workspace-entity';
 import { type FetchedCalendarEvent } from 'src/modules/calendar/common/types/fetched-calendar-event.type';
@@ -295,9 +296,11 @@ export class CalendarSaveEventsService {
       {
         savedParticipantIds,
         participantsOfLinkedEvents,
-        resourceHandles: fetchedCalendarEvents.flatMap(
-          (event) => event.resourceHandles,
-        ),
+        contactCreationHandles: getCalendarEventContactCreationHandles({
+          fetchedCalendarEvents,
+          channelHandles,
+          contactAutoCreationPolicy: calendarChannel.contactAutoCreationPolicy,
+        }),
         calendarEventIds,
         calendarChannel,
         connectedAccount,
