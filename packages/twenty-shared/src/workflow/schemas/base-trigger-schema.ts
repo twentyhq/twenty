@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
 export const baseTriggerSchema = z.object({
+  universalIdentifier: z
+    .string()
+    .optional()
+    .describe(
+      'Set by the application that installed the workflow. Leave it out.',
+    ),
   name: z
     .string()
     .optional()
