@@ -67,6 +67,8 @@ export const SettingsDataModelFieldCategoriesForm = ({
     existingFieldMetadataId,
   );
   const [optionIdToFocus, setOptionIdToFocus] = useState<string>();
+  const [categoriesBeforeDisabling, setCategoriesBeforeDisabling] =
+    useState<FieldMetadataCategoryOption[]>();
 
   const isPhonesField = fieldType === FieldMetadataType.PHONES;
 
@@ -75,8 +77,8 @@ export const SettingsDataModelFieldCategoriesForm = ({
     isDefined(savedSettings) && 'categories' in savedSettings
       ? (savedSettings.categories ?? [])
       : [];
-  const savedCategoryValues = new Set(
-    savedCategories.map((category) => category.value),
+  const savedCategoryIds = new Set(
+    savedCategories.map((category) => category.id),
   );
 
   const description = isPhonesField
@@ -139,7 +141,7 @@ export const SettingsDataModelFieldCategoriesForm = ({
           );
 
         const handleDragEnd = (result: DraggableListDropResult) => {
-          if (!result.destination) {
+          if (!isDefined(result.destination)) {
             return;
           }
 
@@ -160,9 +162,21 @@ export const SettingsDataModelFieldCategoriesForm = ({
               checked={isEnabled}
               disabled={disabled}
               divider={isEnabled}
-              onChange={(checked) =>
-                setCategories(checked ? getDefaultCategories() : null)
-              }
+              onChange={(checked) => {
+                if (!checked) {
+                  setCategoriesBeforeDisabling(categories);
+                  setCategories(null);
+
+                  return;
+                }
+
+                setCategories(
+                  categoriesBeforeDisabling ??
+                    (isNonEmptyArray(savedCategories)
+                      ? savedCategories
+                      : getDefaultCategories()),
+                );
+              }}
             />
             {isEnabled && (
               <>
@@ -178,9 +192,7 @@ export const SettingsDataModelFieldCategoriesForm = ({
                         itemComponent={
                           <SettingsDataModelFieldCategoryFormOptionRow
                             category={category}
-                            isValueLocked={savedCategoryValues.has(
-                              category.value,
-                            )}
+                            isValueLocked={savedCategoryIds.has(category.id)}
                             isNewRow={category.id === optionIdToFocus}
                             disabled={disabled}
                             onChange={handleCategoryChange}

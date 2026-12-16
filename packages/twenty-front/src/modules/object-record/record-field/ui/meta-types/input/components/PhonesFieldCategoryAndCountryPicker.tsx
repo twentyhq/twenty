@@ -122,7 +122,6 @@ export const PhonesFieldCategoryAndCountryPicker = ({
           side="bottom"
           align="start"
           sideOffset={4}
-          // Back to the number so Enter saves the item
           finalFocus={inputRef}
         >
           <Dropdown.Page id="root">

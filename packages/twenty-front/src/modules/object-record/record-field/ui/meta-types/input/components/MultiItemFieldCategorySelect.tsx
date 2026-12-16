@@ -53,7 +53,6 @@ export const MultiItemFieldCategorySelect = ({
         side="bottom"
         align="start"
         sideOffset={4}
-        // Back to the text input so Enter saves the item
         finalFocus={inputRef}
       >
         <MultiItemFieldCategoryOptions

@@ -13,7 +13,7 @@ const StyledIconContainer = styled.span`
 `;
 
 type FieldCategoryIconProps = {
-  category: FieldMetadataCategoryOption;
+  category: Pick<FieldMetadataCategoryOption, 'label' | 'icon'>;
   size?: 'sm' | 'md';
 };
 

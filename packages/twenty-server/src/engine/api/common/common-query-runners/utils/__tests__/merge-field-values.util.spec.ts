@@ -90,6 +90,37 @@ describe('mergeFieldValues', () => {
       });
     });
 
+    it('should keep the category of the priority record for a shared email', () => {
+      const result = mergeFieldValues(
+        FieldMetadataType.EMAILS,
+        [
+          {
+            value: {
+              primaryEmail: 'shared@example.com',
+              additionalEmails: null,
+              categories: { 'shared@example.com': 'PERSONAL' },
+            },
+            recordId: 'record1',
+          },
+          {
+            value: {
+              primaryEmail: 'shared@example.com',
+              additionalEmails: null,
+              categories: { 'shared@example.com': 'WORK' },
+            },
+            recordId: PRIORITY_RECORD_ID,
+          },
+        ],
+        PRIORITY_RECORD_ID,
+      );
+
+      expect(result).toEqual({
+        primaryEmail: 'shared@example.com',
+        additionalEmails: null,
+        categories: { 'shared@example.com': 'WORK' },
+      });
+    });
+
     it('should merge phones for PHONES field', () => {
       const phoneRecords = [
         {

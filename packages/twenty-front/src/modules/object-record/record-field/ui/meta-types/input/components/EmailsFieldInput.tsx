@@ -30,7 +30,7 @@ import { moveArrayItem } from '~/utils/array/moveArrayItem';
 import { toSpliced } from '~/utils/array/toSpliced';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
-const getEmailText = ({ email }: EmailRecord) => email;
+const getEmailText = ({ email }: Pick<EmailRecord, 'email'>) => email;
 
 const validateEmail = (input: string) => ({
   isValid: emailSchema.safeParse(input).success,
