@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { APPLICATION_PERMISSIONS_PENDING_EVENT } from 'src/engine/core-modules/application/application-pending-permissions-notification/constants/application-permissions-pending-event.constant';
+import { APPLICATION_PERMISSIONS_PENDING_EVENT } from 'src/engine/core-modules/application/application-install/constants/application-permissions-pending-event.constant';
 import { ApplicationPendingPermissionsNotificationService } from 'src/engine/core-modules/application/application-pending-permissions-notification/application-pending-permissions-notification.service';
-import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-pending-permissions-notification/types/application-permissions-pending-event.type';
+import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-install/types/application-permissions-pending-event.type';
 import { OnCustomBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-custom-batch-event.decorator';
 import { CustomWorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/custom-workspace-batch-event.type';
 

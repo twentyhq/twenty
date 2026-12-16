@@ -7,7 +7,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
-import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-pending-permissions-notification/types/application-permissions-pending-event.type';
+import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-install/types/application-permissions-pending-event.type';
 import { APPROVE_APPLICATION_PERMISSIONS_TOOL_NAME } from 'src/engine/core-modules/application/application-tools/tools/approve-application-permissions.tool';
 import { buildPendingPermissionsNoticeText } from 'src/engine/core-modules/application/application-pending-permissions-notification/utils/build-pending-permissions-notice-text.util';
 import { ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
