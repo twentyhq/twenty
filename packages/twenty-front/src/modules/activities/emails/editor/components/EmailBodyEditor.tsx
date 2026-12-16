@@ -221,6 +221,23 @@ export const EmailBodyEditor = ({
     codeEditor.focus();
   };
 
+  // Starts the cursor at the end of the body, so an insert before any click lands in the email.
+  const handleInlineCodeEditorMount = (
+    codeEditor: editor.IStandaloneCodeEditor,
+  ) => {
+    const model = codeEditor.getModel();
+    const bodyEndOffset = model
+      ?.getValue()
+      .toLowerCase()
+      .lastIndexOf('</body>');
+
+    if (isDefined(model) && isDefined(bodyEndOffset) && bodyEndOffset !== -1) {
+      codeEditor.setPosition(model.getPositionAt(bodyEndOffset));
+    }
+
+    setInlineCodeEditor(codeEditor);
+  };
+
   const handleRichEditorReady = useCallback(
     (richEditor: Editor | null) =>
       onActiveEditorChange?.(
@@ -381,7 +398,9 @@ export const EmailBodyEditor = ({
           autoHeight={!hasFieldChrome && !isInFullScreen}
           options={{ wordWrap: 'on', minimap: { enabled: false }, tabSize: 2 }}
           onMount={
-            isInFullScreen ? setFullScreenCodeEditor : setInlineCodeEditor
+            isInFullScreen
+              ? setFullScreenCodeEditor
+              : handleInlineCodeEditorMount
           }
           onChange={updateHtml}
         />
