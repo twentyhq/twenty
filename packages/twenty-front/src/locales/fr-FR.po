@@ -2543,11 +2543,6 @@ msgstr "Ajouter en tant que personne"
 msgid "Add BCC"
 msgstr "Ajouter Cci"
 
-#. js-lingui-id: 4gCq8e
-#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
-msgid "Add block"
-msgstr "Ajouter un bloc"
-
 #. js-lingui-id: 46YgRZ
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 msgid "Add block below"
@@ -3390,6 +3385,7 @@ msgstr "Recherche Web par agent"
 #: src/modules/object-core/commands/hooks/useCoreAgentSectionContexts.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
 #: src/modules/side-panel/pages/workflow/action/components/SidePanelWorkflowSelectAction.tsx
 #: src/pages/object-core/AgentCoreIndexPage.tsx
@@ -3791,6 +3787,7 @@ msgstr "tous les objets"
 
 #. js-lingui-id: zIk4M6
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAllObjectsCard.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
 msgstr "Tous les objets"
@@ -4321,6 +4318,7 @@ msgstr "Rôles de la clé API"
 
 #. js-lingui-id: 5h8ooz
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "API keys"
 msgstr "Clés API"
 
@@ -4485,6 +4483,7 @@ msgstr "Apple"
 
 #. js-lingui-id: d7+zQ6
 #: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Applicability"
 msgstr "Applicabilité"
 
@@ -4640,7 +4639,7 @@ msgid "Approved Domains"
 msgstr "Domaines approuvés"
 
 #. js-lingui-id: or2K1Z
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Approved requests run once this one is answered"
 msgstr "Les requêtes approuvées s'exécutent une fois que celle-ci a reçu une réponse"
 
@@ -4933,6 +4932,11 @@ msgstr "Demandez à un administrateur pouvant gérer les applications et les rô
 #: src/modules/settings/privacy/components/SettingsPrivacyAiDataPolicyCard.tsx
 msgid "Ask an admin with security access to change this"
 msgstr "Demandez à un administrateur disposant d'un accès de sécurité de modifier ceci"
+
+#. js-lingui-id: v5scV8
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
+msgid "Ask for changes..."
+msgstr ""
 
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
@@ -7456,6 +7460,7 @@ msgid "code"
 msgstr "code"
 
 #. js-lingui-id: EWPtMO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/advanced-text-editor/components/TextBubbleMenu.tsx
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
@@ -7829,7 +7834,7 @@ msgstr "Nom du composant"
 #. js-lingui-id: NXgQTE
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Component preview"
-msgstr ""
+msgstr "Aperçu du composant"
 
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
@@ -8368,6 +8373,7 @@ msgstr "Contient"
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 msgid "Content"
 msgstr "Contenu"
 
@@ -10275,7 +10281,7 @@ msgid "Date field"
 msgstr "Champ de date"
 
 #. js-lingui-id: Lhd0oQ
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
@@ -10435,13 +10441,13 @@ msgstr "Par défaut"
 
 #. js-lingui-id: mC21D6
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Default Country"
 msgstr "Pays par défaut"
 
 #. js-lingui-id: 4zuPQL
 #: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Default Country Code"
 msgstr "Code du pays par défaut"
 
@@ -10470,8 +10476,8 @@ msgstr "Rôle par défaut"
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm.tsx
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Default Value"
 msgstr "Valeur par défaut"
 
@@ -11113,18 +11119,21 @@ msgstr "Décrivez ce que vous voulez que l'IA fasse..."
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
+#: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
@@ -11145,12 +11154,14 @@ msgid "Description provided by the application"
 msgstr "Description fournie par l'application"
 
 #. js-lingui-id: BBqGS9
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Desktop"
 msgstr "Ordinateur"
 
 #. js-lingui-id: rZHq1P
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Destination object"
 msgstr "Objet de destination"
 
@@ -11356,6 +11367,22 @@ msgstr "Désactivé"
 msgid "Discard"
 msgstr "Abandonner"
 
+#. js-lingui-id: VMZx2w
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML"
+msgstr "Abandonner le HTML"
+
+#. js-lingui-id: 1AAQfm
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Discard HTML and start over"
+msgstr "Abandonner le HTML et recommencer"
+
+#. js-lingui-id: nDBkVj
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML?"
+msgstr "Abandonner le HTML ?"
+
 #. js-lingui-id: DXsVbj
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Disconnect {filterLabel}"
@@ -11434,7 +11461,7 @@ msgstr "Afficher comme un nombre simple ou un pourcentage"
 
 #. js-lingui-id: e/xgrw
 #: src/modules/settings/data-model/fields/forms/date/components/SettingsDataModelFieldDateForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Display Format"
 msgstr "Format d'affichage"
 
@@ -11959,6 +11986,7 @@ msgid "eddy@gmail.com, @apple.com"
 msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -11970,6 +11998,7 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "Éditer"
@@ -12294,6 +12323,11 @@ msgstr "E-mail et chat"
 msgid "Email and password are required"
 msgstr "L'e-mail et le mot de passe sont requis"
 
+#. js-lingui-id: HZ02A6
+#: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
+msgid "Email body options"
+msgstr "Options du corps de l'e-mail"
+
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Email cannot be empty"
@@ -12348,6 +12382,11 @@ msgstr "Le courriel ou le domaine est déjà dans la liste de blocage"
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageHeaderDescription.ts
 msgid "Email preferences for {recipientEmailAddress}"
 msgstr "Préférences d'e-mail pour {recipientEmailAddress}"
+
+#. js-lingui-id: ccVY/K
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "Email preview"
+msgstr "Aperçu de l'e-mail"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -13746,6 +13785,7 @@ msgid "Expand sidebar"
 msgstr "Développer la barre latérale"
 
 #. js-lingui-id: 4bQAS8
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 #: src/modules/advanced-text-editor/components/FormAdvancedTextFieldInput.tsx
 msgid "Expand to full screen"
 msgstr "Agrandir en plein écran"
@@ -14579,6 +14619,7 @@ msgstr "Utilise une solution de repli"
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -14756,6 +14797,7 @@ msgstr "Champ : {fieldLabel}"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -15287,7 +15329,7 @@ msgstr "Formulaire mis à jour"
 
 #. js-lingui-id: kI1qVD
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Format"
@@ -15325,7 +15367,7 @@ msgstr "Les formulaires sont destinés aux déclencheurs manuels"
 #. js-lingui-id: lpxWKi
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Formule"
@@ -15333,7 +15375,7 @@ msgstr "Formule"
 #. js-lingui-id: 2eN5Wv
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
 #: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Formula currency"
 msgstr "Devise de la formule"
 
@@ -15486,7 +15528,7 @@ msgstr "Composants frontaux dans des iframes"
 
 #. js-lingui-id: g2Tj8R
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Full"
 msgstr "Complet"
@@ -16545,8 +16587,14 @@ msgstr "html"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "HTML"
 msgstr "HTML"
+
+#. js-lingui-id: zsK9mH
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "HTML email"
+msgstr "E-mail HTML"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -16653,10 +16701,12 @@ msgid "iCal UID"
 msgstr "UID iCal"
 
 #. js-lingui-id: wwu18a
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
@@ -16673,7 +16723,7 @@ msgid "Icon and Name"
 msgstr "Icône et nom"
 
 #. js-lingui-id: PHl3wn
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Icon on destination"
 msgstr "Icône sur la destination"
 
@@ -16775,7 +16825,7 @@ msgstr "image"
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
 msgstr "Image"
@@ -17221,6 +17271,11 @@ msgstr "Paramètres d'entrée"
 msgid "Input tokens"
 msgstr "Jetons d'entrée"
 
+#. js-lingui-id: S8Yqbl
+#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
+msgid "Insert"
+msgstr "Insérer"
+
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
 msgid "Insert a JSON input, then press \"Run Function\"."
@@ -17387,6 +17442,7 @@ msgstr "Instruction pour l'IA"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 #: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 msgid "Instructions"
 msgstr "Instructions"
 
@@ -17601,7 +17657,7 @@ msgstr "Code non valide ou expiré."
 #. js-lingui-id: jhMTGZ
 #: src/pages/front-components/FrontComponentPreviewPage.tsx
 msgid "Invalid preview link."
-msgstr ""
+msgstr "Lien d’aperçu non valide."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17844,6 +17900,11 @@ msgstr "URI de l'émetteur"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
 msgstr "Il est déplacé vers Éléments supprimés, où vous pouvez le restaurer"
+
+#. js-lingui-id: 5Z7p63
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
+msgstr "Il a été rédigé en HTML, un format que les e-mails de l'assistant n'utilisent plus. Ignorez-le et demandez à l'assistant de le rédiger à nouveau."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -18516,6 +18577,7 @@ msgstr "Disposition"
 
 #. js-lingui-id: MZiD3f
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Layout All Access"
 msgstr "Accès complet à la mise en page"
 
@@ -18537,6 +18599,7 @@ msgstr "Mode de mise en page : {0}"
 
 #. js-lingui-id: Yu6DEI
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Layout permissions"
 msgstr "Autorisations de mise en page"
 
@@ -19321,6 +19384,7 @@ msgstr "Logique"
 
 #. js-lingui-id: j6smJJ
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Logic All Access"
 msgstr "Accès complet à la logique"
 
@@ -19351,6 +19415,7 @@ msgstr "Fonctions logiques"
 
 #. js-lingui-id: k2kPUY
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Logic permissions"
 msgstr "Autorisations de logique"
 
@@ -20281,7 +20346,9 @@ msgid "Mission accomplished!"
 msgstr "Mission accomplie !"
 
 #. js-lingui-id: dMsM20
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Mobile"
 msgstr "Mobile"
 
@@ -20757,7 +20824,7 @@ msgstr "N/A"
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
@@ -20774,6 +20841,7 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
@@ -20789,6 +20857,7 @@ msgstr "N/A"
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
+#: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -20867,7 +20936,7 @@ msgid "Name on {sourceObjectLabelPlural}"
 msgstr "Nom sur {sourceObjectLabelPlural}"
 
 #. js-lingui-id: 1Ec5/z
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Name on destination"
 msgstr "Nom sur la destination"
 
@@ -21326,6 +21395,7 @@ msgstr "Suivant"
 
 #. js-lingui-id: IbfvuD
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next approval"
 msgstr "Approbation suivante"
 
@@ -21375,13 +21445,18 @@ msgstr "Paire suivante"
 msgid "Next period"
 msgstr "Période suivante"
 
+#. js-lingui-id: jdU2p1
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Next question"
+msgstr ""
+
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Next record"
 msgstr "Enregistrement suivant"
 
 #. js-lingui-id: +VXdSO
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next request"
 msgstr "Demande suivante"
 
@@ -22738,7 +22813,7 @@ msgid "Nothing has gone out yet. The campaign returns to your drafts and you can
 msgstr "Rien n'a encore été envoyé. La campagne retourne dans vos brouillons et vous pouvez la modifier ou la planifier de nouveau."
 
 #. js-lingui-id: aU2N2e
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Nothing runs until every request is answered"
 msgstr "Rien ne s'exécute tant que toutes les requêtes n'ont pas reçu de réponse"
 
@@ -22853,7 +22928,7 @@ msgstr "Nombre de jours de conservation des journaux ({minEventLogRetentionInDay
 #. js-lingui-id: 0fRFSb
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Number of decimals"
 msgstr "Nombre de décimales"
 
@@ -22874,7 +22949,7 @@ msgstr "Nombre d'enregistrements à ignorer. Combinez avec Limite pour parcourir
 
 #. js-lingui-id: qg5nhQ
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 msgid "Number type"
 msgstr "Type de nombre"
 
@@ -23708,7 +23783,7 @@ msgstr "Secret facultatif utilisé pour calculer la signature HMAC des charges u
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/side-panel/components/SidePanelOptionsDropdown.tsx
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
@@ -24140,6 +24215,11 @@ msgstr "Nom de la page"
 #: src/pages/not-found/NotFound.tsx
 msgid "Page Not Found | Twenty"
 msgstr "Page non trouvée | Twenty"
+
+#. js-lingui-id: 2OTzV/
+#: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
+msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
+msgstr "Les styles de page ne s'appliquent pas à un e-mail HTML : son code HTML définit ses propres styles."
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -24954,6 +25034,7 @@ msgstr "Empêcher d'assigner la même valeur à différents enregistrements"
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -24970,6 +25051,11 @@ msgstr "Aperçu non disponible"
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribePreview.tsx
 msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Aperçu de la page que voient les destinataires lorsqu’ils se désinscrivent"
+
+#. js-lingui-id: ln3cDc
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
+msgid "Preview on"
+msgstr "Aperçu sur"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -24991,6 +25077,7 @@ msgstr "7 derniers jours"
 
 #. js-lingui-id: ap92qV
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "Approbation précédente"
 
@@ -25030,13 +25117,18 @@ msgstr "Paire précédente"
 msgid "Previous period"
 msgstr "Période précédente"
 
+#. js-lingui-id: iyJQ/j
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Previous question"
+msgstr ""
+
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Previous record"
 msgstr "Enregistrement précédent"
 
 #. js-lingui-id: ToM1t/
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous request"
 msgstr "Demande précédente"
 
@@ -25423,6 +25515,11 @@ msgstr "Question répondue par {teammateDeciderName} :"
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered:"
 msgstr "Question répondue :"
+
+#. js-lingui-id: VAp2U8
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Question navigation"
+msgstr ""
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26262,7 +26359,7 @@ msgid "Relation between this object and other objects"
 msgstr "Relation entre cet objet et d'autres objets"
 
 #. js-lingui-id: UiAJoB
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "Relation type"
 msgstr "Type de relation"
 
@@ -26789,7 +26886,7 @@ msgid "requests"
 msgstr "requêtes"
 
 #. js-lingui-id: PWfg7v
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Requêtes"
@@ -27248,6 +27345,7 @@ msgstr "Nom du rôle"
 
 #. js-lingui-id: gF4nBH
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Role name cannot be empty"
 msgstr "Le nom du rôle ne peut pas être vide"
 
@@ -29175,6 +29273,7 @@ msgstr "Accès administrateur au serveur mis à jour."
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Server route"
 msgstr "Route du serveur"
 
@@ -29503,7 +29602,7 @@ msgstr "Maj"
 #. js-lingui-id: RRXpo1
 #: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
 #: src/modules/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions.ts
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Short"
 msgstr "Court"
@@ -29714,6 +29813,11 @@ msgstr ""
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "Affiché au-dessus des champs, par exemple ce qu'il faut remplir et pourquoi"
+
+#. js-lingui-id: Uy4iQO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
+msgid "Side by side"
+msgstr "Côte à côte"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -31050,6 +31154,18 @@ msgstr "Passer à {planLabel} ?"
 msgid "Switch to annual"
 msgstr "Passer à l'annuel"
 
+#. js-lingui-id: Do1ETM
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Switch to HTML"
+msgstr "Passer au HTML"
+
+#. js-lingui-id: PTP2QJ
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Switch to HTML?"
+msgstr "Passer au HTML ?"
+
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Switch to monthly"
@@ -31678,6 +31794,11 @@ msgstr "L'e-mail associé à ce compte"
 msgid "The email associated to your account"
 msgstr "L'email associé à votre compte"
 
+#. js-lingui-id: FWwYdf
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
+msgstr "L'e-mail devient un document HTML unique que vous modifiez sous forme de code, à partir de son apparence actuelle. Vous ne pouvez pas revenir à l'éditeur visuel ; vous pouvez uniquement supprimer le HTML et recommencer."
+
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "The end date can't be before the first event."
@@ -31717,6 +31838,11 @@ msgstr "La première valeur définie, ou rien lorsqu'aucune ne l'est."
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The full agreement with fields resolved for your deployment."
 msgstr "L'accord complet avec les champs renseignés pour votre déploiement."
+
+#. js-lingui-id: bkDiMp
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The HTML is deleted and the email starts again empty in the visual editor."
+msgstr "Le HTML est supprimé et l'e-mail recommence vide dans l'éditeur visuel."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32395,6 +32521,16 @@ msgstr "Cette valeur de base de données remplace les paramètres d'environnemen
 #: src/modules/settings/profile/devices/components/SettingsDeviceSessionRowRightComponent.tsx
 msgid "This device"
 msgstr "Cet appareil"
+
+#. js-lingui-id: saW355
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "This email can't be previewed."
+msgstr "Cet e-mail ne peut pas être prévisualisé."
+
+#. js-lingui-id: XOfYdV
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "This email can't be sent"
+msgstr "Cet e-mail ne peut pas être envoyé"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
@@ -33377,12 +33513,18 @@ msgstr "Déclenche la fonction lorsqu'un enregistrement est modifié"
 msgid "Triggers the function with an HTTP request"
 msgstr "Déclenche la fonction avec une requête HTTP"
 
+#. js-lingui-id: jejLb4
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+msgid "Triggers the function with an HTTP request on the server"
+msgstr ""
+
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -33633,6 +33775,7 @@ msgstr "L'authentification à deux facteurs a été réinitialisée pour cet esp
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -34709,6 +34852,7 @@ msgstr "L'URI est requise"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -34716,6 +34860,7 @@ msgid "URL"
 msgstr "URL"
 
 #. js-lingui-id: UtDm3q
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
@@ -35164,6 +35309,7 @@ msgstr "Variable introuvable"
 #. js-lingui-id: gpmbqk
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Variables"
@@ -35273,6 +35419,7 @@ msgid "view"
 msgstr "vue"
 
 #. js-lingui-id: jpctdh
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/navigation-menu-item/display/object/utils/getObjectNavigationMenuItemSecondaryLabel.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -35284,6 +35431,8 @@ msgstr "vue"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/developers/components/WebhookEntitySelect.tsx
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "Vue"
@@ -35957,6 +36106,16 @@ msgstr "Ce que les personnes voient lorsque la condition est fausse, et où cela
 msgid "What should be classified?"
 msgstr "Que faut-il classifier ?"
 
+#. js-lingui-id: 0pCmeE
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
+msgid "What should change on this field?"
+msgstr "Que faut-il modifier dans ce champ ?"
+
+#. js-lingui-id: SJ5I01
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
+msgid "What should change on this role?"
+msgstr ""
+
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 msgid "What should the agent do every time it runs?"
@@ -35968,7 +36127,7 @@ msgid "What should the model decide?"
 msgstr "Que doit décider le modèle ?"
 
 #. js-lingui-id: /AYAHr
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should this field hold?"
 msgstr "Que doit contenir ce champ ?"
 
@@ -35976,6 +36135,16 @@ msgstr "Que doit contenir ce champ ?"
 #: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 msgid "What should this object track?"
 msgstr "Que cet objet doit-il suivre ?"
+
+#. js-lingui-id: r6dEtT
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
+msgid "What should this role be able to do?"
+msgstr ""
+
+#. js-lingui-id: 1C70Ft
+#: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
+msgid "What should this skill teach agents?"
+msgstr ""
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -36117,6 +36286,11 @@ msgstr "Les {objectLabelPlural} auxquelles cette autorisation au niveau des enre
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Which conversation with the recipient this step writes to"
 msgstr "La conversation avec le destinataire dans laquelle cette étape écrit"
+
+#. js-lingui-id: lYKLiI
+#: src/modules/settings/data-model/indexes/forms/utils/buildIndexSettingsFormAiIntegration.ts
+msgid "Which query should be faster?"
+msgstr "Quelle requête devrait être plus rapide ?"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -36534,6 +36708,7 @@ msgstr "ID du membre de l'espace de travail"
 
 #. js-lingui-id: wtxjAY
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 msgid "Workspace members"
@@ -36937,6 +37112,11 @@ msgstr "Vous êtes sur le point de changer le sous-domaine de votre espace de tr
 #: src/modules/ai-chat/usage/components/AiChatWorkspaceCreditsExhaustedBanner.tsx
 msgid "You’ve reached your AI usage limit."
 msgstr "Vous avez atteint votre limite d'utilisation de l'IA."
+
+#. js-lingui-id: tJWnYF
+#: src/modules/settings/profile/components/DeleteAccount.tsx
+msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+msgstr ""
 
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts

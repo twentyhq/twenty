@@ -23,6 +23,7 @@ vi.mock('twenty-client-sdk/metadata', () => ({
 }));
 
 import { ALL_VIEW_FIELDS } from 'src/constants/all-view-fields';
+import { LAST_CONTACT_ITEM_MORPH_ID } from 'src/constants/universal-identifiers';
 
 import healthCheck from '../health-check';
 
@@ -174,6 +175,21 @@ describe('health-check', () => {
       title: 'Last contact columns are not shown',
       description: expect.stringContaining('All Companies views'),
       action: { label: 'Open settings', location: '#settings' },
+    });
+  });
+
+  it('should point to the settings tab when a view hides the last contact item', async () => {
+    mockParticipants({
+      messageParticipantIds: ['message-participant-1'],
+      calendarEventParticipantIds: [],
+    });
+    mockAllViews({
+      hiddenFieldUniversalIdentifier: LAST_CONTACT_ITEM_MORPH_ID,
+    });
+
+    await expect(healthCheck.config.handler()).resolves.toMatchObject({
+      status: 'WARNING',
+      description: expect.stringContaining('All People views'),
     });
   });
 

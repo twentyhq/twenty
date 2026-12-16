@@ -485,9 +485,9 @@ export type Mutation = {
   testWorkflowCodeStep: LogicFunctionExecutionResult;
   updateCoreWorkflow?: Maybe<CoreWorkflowDto>;
   updateCoreWorkflowVersionPositions: Scalars['Boolean']['output'];
-  updateCoreWorkflowVersionStep: WorkflowAction;
+  updateCoreWorkflowVersionStep: WorkflowStep;
   updateCoreWorkflowVersionTrigger: WorkflowVersionTrigger;
-  updateWorkflowRunStep: WorkflowAction;
+  updateWorkflowRunStep: WorkflowStep;
 };
 
 
@@ -1080,43 +1080,6 @@ export type UpdateWorkflowRunStepInput = {
   workflowRunId: Scalars['UUID']['input'];
 };
 
-export type WorkflowAction = {
-  __typename?: 'WorkflowAction';
-  id: Scalars['UUID']['output'];
-  name: Scalars['String']['output'];
-  nextStepIds?: Maybe<Array<Scalars['UUID']['output']>>;
-  position?: Maybe<WorkflowStepPosition>;
-  settings: Scalars['JSON']['output'];
-  type: WorkflowActionType;
-  valid: Scalars['Boolean']['output'];
-};
-
-export enum WorkflowActionType {
-  AI_AGENT = 'AI_AGENT',
-  CLASSIFY = 'CLASSIFY',
-  CODE = 'CODE',
-  CREATE_CALENDAR_EVENT = 'CREATE_CALENDAR_EVENT',
-  CREATE_RECORD = 'CREATE_RECORD',
-  DELAY = 'DELAY',
-  DELETE_RECORD = 'DELETE_RECORD',
-  DRAFT_EMAIL = 'DRAFT_EMAIL',
-  EMPTY = 'EMPTY',
-  FILTER = 'FILTER',
-  FIND_RECORDS = 'FIND_RECORDS',
-  FORM = 'FORM',
-  HTTP_REQUEST = 'HTTP_REQUEST',
-  IF_ELSE = 'IF_ELSE',
-  ITERATOR = 'ITERATOR',
-  LOGIC_FUNCTION = 'LOGIC_FUNCTION',
-  MCP_TOOL = 'MCP_TOOL',
-  PICK_RECORD = 'PICK_RECORD',
-  SEND_CHAT_MESSAGE = 'SEND_CHAT_MESSAGE',
-  SEND_EMAIL = 'SEND_EMAIL',
-  UPDATE_RECORD = 'UPDATE_RECORD',
-  UPSERT_RECORD = 'UPSERT_RECORD',
-  WAIT_FOR_EVENT = 'WAIT_FOR_EVENT'
-}
-
 export type WorkflowRun = {
   __typename?: 'WorkflowRun';
   id: Scalars['UUID']['output'];
@@ -1133,10 +1096,9 @@ export enum WorkflowRunStatusEnum {
   STOPPING = 'STOPPING'
 }
 
-export type WorkflowStepPosition = {
-  __typename?: 'WorkflowStepPosition';
-  x: Scalars['Float']['output'];
-  y: Scalars['Float']['output'];
+export type WorkflowStep = {
+  __typename?: 'WorkflowStep';
+  step: Scalars['JSON']['output'];
 };
 
 export type WorkflowStepPositionInput = {

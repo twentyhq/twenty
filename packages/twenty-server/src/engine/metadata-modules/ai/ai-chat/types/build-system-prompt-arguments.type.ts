@@ -23,5 +23,5 @@ export type BuildSystemPromptArguments = {
   userContext?: UserContext;
   threadMembers?: InboxThreadMember[];
   canMentionThreadMembers?: boolean;
-  userWorkspaceId: string;
+  workspaceMemberId: string;
 };

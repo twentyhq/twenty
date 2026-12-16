@@ -11,7 +11,7 @@ import { IconCheck, IconLock } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import {
-  type ApplicationPendingPermissions,
+  type ApplicationPendingPermissionsFieldsFragment,
   ApproveApplicationPendingPermissionsDocument,
   FindOneApplicationDocument,
   PermissionFlagType,
@@ -20,7 +20,7 @@ import {
 type SettingsApplicationPendingPermissionsSectionProps = {
   applicationId: string;
   version: string;
-  pendingPermissions: ApplicationPendingPermissions;
+  pendingPermissions: ApplicationPendingPermissionsFieldsFragment;
 };
 
 const StyledPermissionList = styled.ul`
@@ -50,17 +50,15 @@ export const SettingsApplicationPendingPermissionsSection = ({
     ApproveApplicationPendingPermissionsDocument,
   );
 
-  const permissionItems = buildPermissionSummaryFromRoleManifest(
-    pendingPermissions,
-    {
-      objectLabelsByUniversalIdentifier: Object.fromEntries(
-        objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [
-          universalIdentifier,
-          labelPlural,
-        ]),
-      ),
-    },
-  );
+  const permissionItems = buildPermissionSummaryFromRoleManifest({
+    defaultRole: pendingPermissions,
+    objectLabelsByUniversalIdentifier: Object.fromEntries(
+      objectMetadataItems.map(({ universalIdentifier, labelPlural }) => [
+        universalIdentifier,
+        labelPlural,
+      ]),
+    ),
+  });
 
   const handleApprove = async () => {
     try {

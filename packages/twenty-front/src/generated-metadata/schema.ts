@@ -89,7 +89,9 @@ export enum AgentChatChannelAssignmentFilter {
 
 export type AgentChatChannelRole = {
   __typename?: 'AgentChatChannelRole';
+  /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllInboxChannels: Scalars['Boolean']['output'];
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   label: Scalars['String']['output'];
@@ -958,7 +960,9 @@ export type ApplicationPendingObjectRecordsPermissions = {
 
 export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
+  /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
   canUpdateAllSettings: Scalars['Boolean']['output'];
   permissionFlagUniversalIdentifiers: Array<Scalars['String']['output']>;
@@ -2080,6 +2084,7 @@ export type CreateNavigationMenuItemInput = {
   conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   icon?: InputMaybe<Scalars['String']['input']>;
   id?: InputMaybe<Scalars['UUID']['input']>;
+  inboxChannelId?: InputMaybe<Scalars['UUID']['input']>;
   link?: InputMaybe<Scalars['String']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
   nativePageKey?: InputMaybe<Scalars['String']['input']>;
@@ -2166,7 +2171,7 @@ export type CreateRelatedRecordPathInput = {
 };
 
 export type CreateRoleInput = {
-  canAccessAllAgentChatChannels?: InputMaybe<Scalars['Boolean']['input']>;
+  canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToApiKeys?: InputMaybe<Scalars['Boolean']['input']>;
@@ -3571,6 +3576,7 @@ export type LogicFunction = {
   id: Scalars['UUID']['output'];
   name: Scalars['String']['output'];
   runtime: Scalars['String']['output'];
+  serverRouteTriggerSettings?: Maybe<Scalars['JSON']['output']>;
   sourceHandlerPath: Scalars['String']['output'];
   timeoutSeconds: Scalars['Float']['output'];
   toolTriggerSettings?: Maybe<Scalars['JSON']['output']>;
@@ -3695,6 +3701,7 @@ export type MarketplaceAppObject = {
 
 export type MarketplaceAppRole = {
   __typename?: 'MarketplaceAppRole';
+  canAccessAllInboxChannels?: Maybe<Scalars['Boolean']['output']>;
   canAccessAllTools?: Maybe<Scalars['Boolean']['output']>;
   canDestroyAllObjectRecords?: Maybe<Scalars['Boolean']['output']>;
   canReadAllObjectRecords?: Maybe<Scalars['Boolean']['output']>;
@@ -5991,6 +5998,7 @@ export type NativeModelCapabilities = {
 
 export type NavigationMenuItem = {
   __typename?: 'NavigationMenuItem';
+  /** @deprecated Use inboxChannelId instead. */
   agentChatChannelId?: Maybe<Scalars['UUID']['output']>;
   agentId?: Maybe<Scalars['UUID']['output']>;
   applicationId?: Maybe<Scalars['UUID']['output']>;
@@ -6002,6 +6010,7 @@ export type NavigationMenuItem = {
   folderId?: Maybe<Scalars['UUID']['output']>;
   icon?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
+  inboxChannelId?: Maybe<Scalars['UUID']['output']>;
   isActive: Scalars['Boolean']['output'];
   link?: Maybe<Scalars['String']['output']>;
   name?: Maybe<Scalars['String']['output']>;
@@ -6025,6 +6034,7 @@ export enum NavigationMenuItemType {
   AGENT = 'AGENT',
   AGENT_CHAT_CHANNEL = 'AGENT_CHAT_CHANNEL',
   FOLDER = 'FOLDER',
+  INBOX_CHANNEL = 'INBOX_CHANNEL',
   LINK = 'LINK',
   NATIVE_PAGE = 'NATIVE_PAGE',
   OBJECT = 'OBJECT',
@@ -7570,7 +7580,9 @@ export type Role = {
   apiKeys: Array<ApiKeyForRole>;
   applicationId: Scalars['UUID']['output'];
   areRecordPermissionsEditable: Scalars['Boolean']['output'];
+  /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
   canBeAssignedToAgents: Scalars['Boolean']['output'];
   canBeAssignedToApiKeys: Scalars['Boolean']['output'];
@@ -7960,8 +7972,12 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  INDEX = 'INDEX',
   OBJECT = 'OBJECT',
-  VALIDATION_RULE = 'VALIDATION_RULE'
+  ROLE = 'ROLE',
+  SKILL = 'SKILL',
+  VALIDATION_RULE = 'VALIDATION_RULE',
+  WEBHOOK = 'WEBHOOK'
 }
 
 export type SettingsFormAiResult = {
@@ -8728,7 +8744,7 @@ export type UpdateRoleInput = {
 };
 
 export type UpdateRolePayload = {
-  canAccessAllAgentChatChannels?: InputMaybe<Scalars['Boolean']['input']>;
+  canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToApiKeys?: InputMaybe<Scalars['Boolean']['input']>;
@@ -9274,6 +9290,7 @@ export type User = {
   __typename?: 'User';
   availableWorkspaces: AvailableWorkspaces;
   canAccessFullAdminPanel: Scalars['Boolean']['output'];
+  canDeleteUser: Scalars['Boolean']['output'];
   canImpersonate: Scalars['Boolean']['output'];
   createdAt: Scalars['DateTime']['output'];
   currentUserWorkspace?: Maybe<UserWorkspace>;

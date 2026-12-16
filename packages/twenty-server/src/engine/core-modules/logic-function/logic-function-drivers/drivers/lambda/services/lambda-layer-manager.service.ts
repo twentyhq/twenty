@@ -124,7 +124,11 @@ export class LambdaLayerManagerService {
       );
     }
 
-    return this.buildDepsLayer({ layerName, dependencies });
+    return this.buildDepsLayer({
+      layerName,
+      dependencies,
+      workspaceId: flatApplication.workspaceId,
+    });
   }
 
   private async ensureApplicationDepsLayer(
@@ -143,6 +147,7 @@ export class LambdaLayerManagerService {
     return this.buildDepsLayer({
       layerName,
       dependencies: await this.getVerifiedDependencies(flatApplication),
+      workspaceId: flatApplication.workspaceId,
     });
   }
 
@@ -354,12 +359,15 @@ export class LambdaLayerManagerService {
     });
   }
 
+  // Layers are shared by name, so the proxy token names the workspace that first needs one.
   private async buildDepsLayer({
     layerName,
     dependencies,
+    workspaceId,
   }: {
     layerName: string;
     dependencies: DepsLayerDependencies;
+    workspaceId: string;
   }): Promise<string> {
     return this.cacheLockService.withLock(
       async () => {
@@ -370,7 +378,11 @@ export class LambdaLayerManagerService {
           return arnCreatedWhileWaiting;
         }
 
-        await this.createDepsLayer({ layerName, ...dependencies });
+        await this.createDepsLayer({
+          layerName,
+          workspaceId,
+          ...dependencies,
+        });
 
         const newArn = await this.awsClient.getExistingLayerArn(layerName);
 
@@ -389,10 +401,12 @@ export class LambdaLayerManagerService {
 
   private async createDepsLayer({
     layerName,
+    workspaceId,
     packageJson,
     yarnLock,
   }: {
     layerName: string;
+    workspaceId: string;
   } & DepsLayerDependencies): Promise<void> {
     const existingArn = await this.awsClient.getExistingLayerArn(layerName);
 
@@ -406,6 +420,7 @@ export class LambdaLayerManagerService {
 
     await this.toolFunctions.runYarnInstallCreateLayer({
       tenantId: layerName,
+      workspaceId,
       packageJson,
       yarnLock: yarnLock ?? EMPTY_YARN_LOCK_CONTENT,
       presignedUploadUrl,

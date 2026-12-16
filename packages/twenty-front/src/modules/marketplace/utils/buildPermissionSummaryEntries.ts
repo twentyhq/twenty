@@ -1,4 +1,7 @@
-import { type AllRecordsPermissionsManifest } from 'twenty-shared/application';
+import {
+  type AllRecordsPermissionsManifest,
+  getInboxChannelPermission,
+} from 'twenty-shared/application';
 import {
   PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER,
   SystemPermissionFlag,
@@ -18,11 +21,19 @@ type AllRecordsPermissions = Pick<
   | 'canDestroyAllRecords'
 >;
 
-const PERMISSION_SUMMARY_SETTINGS: PermissionSummarySetting[] = [
-  'canUpdateAllSettings',
-  'canAccessAllTools',
-  'canAccessAllAgentChatChannels',
-];
+const getGrantedSettings = (
+  role: PermissionSummaryRole,
+): PermissionSummarySetting[] => {
+  const settingGrants: [PermissionSummarySetting, boolean | undefined][] = [
+    ['canUpdateAllSettings', role.canUpdateAllSettings],
+    ['canAccessAllTools', role.canAccessAllTools],
+    ['canAccessAllInboxChannels', getInboxChannelPermission(role)],
+  ];
+
+  return settingGrants
+    .filter(([, isGranted]) => isGranted)
+    .map(([setting]) => setting);
+};
 
 const hasAccess = ({
   canRead,
@@ -124,10 +135,9 @@ export const buildPermissionSummaryEntries = (
     ? [{ type: 'allRecords', access: allRecordsAccess }]
     : [];
 
-  const settingEntries: PermissionSummaryEntry[] =
-    PERMISSION_SUMMARY_SETTINGS.filter((setting) => role[setting]).map(
-      (setting) => ({ type: 'setting', setting }),
-    );
+  const settingEntries: PermissionSummaryEntry[] = getGrantedSettings(role).map(
+    (setting) => ({ type: 'setting', setting }),
+  );
 
   return [
     ...allRecordsEntries,

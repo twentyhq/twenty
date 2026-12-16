@@ -8,16 +8,19 @@ export const setRecordPageActiveTabId = ({
   recordId,
   objectNameSingular,
   tabId,
+  sidePanelPageInstanceId,
   store,
 }: {
   recordId: string;
   objectNameSingular: string;
   tabId: string | null;
+  sidePanelPageInstanceId?: string;
   store: ReturnType<typeof getDefaultStore>;
 }) => {
   const tabListInstanceId = getRecordPageTabListInstanceId({
     recordId,
     objectNameSingular,
+    sidePanelPageInstanceId,
     store,
   });
 

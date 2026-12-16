@@ -2,7 +2,7 @@ import { t } from '@lingui/core/macro';
 import { type ApplicationProposal } from 'twenty-shared/ai';
 import { IconCreditCard, IconPlug } from 'twenty-ui/icon';
 
-import { type PermissionSummaryItem } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
+import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
 type ProposedBillingPrice = ApplicationProposal['billingPrices'][number];

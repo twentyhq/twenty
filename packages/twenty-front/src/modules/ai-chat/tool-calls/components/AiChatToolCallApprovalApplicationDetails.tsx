@@ -160,7 +160,8 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     ]);
 
     const rolePermissionItems = isDefined(role)
-      ? buildPermissionSummaryFromRoleManifest(role, {
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole: role,
           objectLabelsByUniversalIdentifier,
           appObjectUniversalIdentifiers: new Set(
             objects.map(({ universalIdentifier }) => universalIdentifier),

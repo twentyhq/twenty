@@ -16,10 +16,12 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
   packageJson,
   yarnLock,
   yarnEngineDirectory,
+  proxyUrl,
 }: {
   packageJson: string;
   yarnLock: string;
   yarnEngineDirectory: string;
+  proxyUrl?: string;
 }) => {
   const packageJsonContent = z
     .object({
@@ -50,6 +52,7 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
       directory,
       yarnEngineDirectory,
       args: ['install', '--immutable'],
+      proxyUrl,
       env: {
         YARN_ENABLE_SCRIPTS: 'false',
         YARN_ENABLE_GLOBAL_CACHE: 'false',

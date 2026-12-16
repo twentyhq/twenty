@@ -17,9 +17,8 @@ import {
   IconTool,
 } from 'twenty-ui/icon';
 
-export type { PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-
-export type BuildPermissionSummaryOptions = {
+type BuildPermissionSummaryOptions = {
+  defaultRole: PermissionSummaryRole;
   objectLabelsByUniversalIdentifier?: Record<string, string>;
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
@@ -33,7 +32,7 @@ const SETTING_SUMMARY_CONFIGS: Record<
     getLabel: () => t`Update all workspace settings`,
   },
   canAccessAllTools: { Icon: IconTool, getLabel: () => t`Use all tools` },
-  canAccessAllAgentChatChannels: {
+  canAccessAllInboxChannels: {
     Icon: IconHash,
     getLabel: () => t`Read and reply in all channels`,
   },
@@ -81,13 +80,11 @@ const toPermissionSummaryItem = ({
   }
 };
 
-export const buildPermissionSummaryFromRoleManifest = (
-  defaultRole: PermissionSummaryRole,
-  {
-    objectLabelsByUniversalIdentifier = {},
-    appObjectUniversalIdentifiers = new Set(),
-  }: BuildPermissionSummaryOptions = {},
-): PermissionSummaryItem[] =>
+export const buildPermissionSummaryFromRoleManifest = ({
+  defaultRole,
+  objectLabelsByUniversalIdentifier = {},
+  appObjectUniversalIdentifiers = new Set(),
+}: BuildPermissionSummaryOptions): PermissionSummaryItem[] =>
   buildPermissionSummaryEntries(defaultRole, {
     appObjectUniversalIdentifiers,
   })
