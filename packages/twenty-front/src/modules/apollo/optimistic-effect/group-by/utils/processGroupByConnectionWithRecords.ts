@@ -19,10 +19,9 @@ type ProcessGroupByConnectionWithRecordsArgs = {
     hasPreviousPage?: boolean;
   };
   records: RecordGqlNode[];
-  operation: 'create' | 'update' | 'delete';
+  operation: 'create' | 'update' | 'detach' | 'delete';
   queryFilter: any;
   shouldMatchRootQueryFilter: boolean;
-  shouldKeepRecordsWhenRelationMatchIsUnknown?: boolean;
   groupByDimensionValues: readonly string[];
   groupByConfig?:
     | Array<Record<string, boolean | Record<string, string>>>
@@ -40,7 +39,6 @@ export const processGroupByConnectionWithRecords = ({
   operation,
   queryFilter,
   shouldMatchRootQueryFilter,
-  shouldKeepRecordsWhenRelationMatchIsUnknown = true,
   groupByDimensionValues,
   groupByConfig,
   objectMetadataItem,
@@ -85,9 +83,7 @@ export const processGroupByConnectionWithRecords = ({
       objectMetadataItem,
       objectMetadataItems,
       shouldAllowUnloadedRelationsToMatch:
-        operation === 'update' &&
-        shouldKeepRecordsWhenRelationMatchIsUnknown &&
-        recordExistsInEdges,
+        operation === 'update' && recordExistsInEdges,
     });
 
     if (operation === 'create') {
@@ -111,7 +107,7 @@ export const processGroupByConnectionWithRecords = ({
       }
     }
 
-    if (operation === 'update') {
+    if (operation === 'update' || operation === 'detach') {
       const shouldBeInGroup = recordMatchesFilter && belongsToGroup;
 
       if (shouldBeInGroup && !recordExistsInEdges) {

@@ -3,13 +3,13 @@ import { type ApolloCache, type StoreObject } from '@apollo/client';
 import { triggerUpdateGroupByQueriesOptimisticEffect } from '@/apollo/optimistic-effect/group-by/utils/triggerUpdateGroupByQueriesOptimisticEffect';
 import { sortCachedObjectEdges } from '@/apollo/optimistic-effect/utils/sortCachedObjectEdges';
 import { type CachedObjectRecordQueryVariables } from '@/apollo/types/CachedObjectRecordQueryVariables';
-import { encodeCursor } from '@/apollo/utils/encodeCursor';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordGqlRefEdge } from '@/object-record/cache/types/RecordGqlRefEdge';
+import { createCacheEdgeWithRecordRef } from '@/object-record/cache/utils/createCacheEdgeWithRecordRef';
 import { isObjectRecordConnectionWithRefs } from '@/object-record/cache/utils/isObjectRecordConnectionWithRefs';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { isRecordMatchingFilter } from '@/object-record/record-filter/utils/isRecordMatchingFilter';
-import { getEdgeTypename, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { parseApolloStoreFieldName } from '~/utils/parseApolloStoreFieldName';
 
 export const triggerUpdateRootQueriesOptimisticEffect = ({
@@ -17,13 +17,13 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
   objectMetadataItem,
   objectMetadataItems,
   updatedRecords,
-  shouldKeepRecordsWhenRelationMatchIsUnknown = true,
+  operation = 'update',
 }: {
   cache: ApolloCache;
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   updatedRecords: RecordGqlNode[];
-  shouldKeepRecordsWhenRelationMatchIsUnknown?: boolean;
+  operation?: 'update' | 'detach';
 }) => {
   cache.modify<StoreObject>({
     fields: {
@@ -59,39 +59,38 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
         let totalCountDelta = 0;
 
         for (const updatedRecord of updatedRecords) {
-          const updatedRecordIndexInRootQueryEdges =
-            rootQueryNextEdges.findIndex(
-              (cachedEdge) =>
-                readField('id', cachedEdge.node) === updatedRecord.id,
-            );
-          const updatedRecordFoundInRootQueryEdges =
-            updatedRecordIndexInRootQueryEdges > -1;
-          const recordMatchesFilter = isRecordMatchingFilter({
+          const recordEdgeIndex = rootQueryNextEdges.findIndex(
+            (edge) => readField('id', edge.node) === updatedRecord.id,
+          );
+          const isRecordInList = recordEdgeIndex !== -1;
+          const shouldBeInList = isRecordMatchingFilter({
             record: updatedRecord,
             filter: rootQueryFilter,
             objectMetadataItem,
             objectMetadataItems,
             shouldAllowUnloadedRelationsToMatch:
-              shouldKeepRecordsWhenRelationMatchIsUnknown &&
-              updatedRecordFoundInRootQueryEdges,
+              operation === 'update' && isRecordInList,
           });
 
-          if (recordMatchesFilter && !updatedRecordFoundInRootQueryEdges) {
-            const updatedRecordNodeReference = toReference(updatedRecord);
-
-            if (isDefined(updatedRecordNodeReference)) {
-              rootQueryNextEdges.push({
-                __typename: getEdgeTypename(objectMetadataItem.nameSingular),
-                node: updatedRecordNodeReference,
-                cursor: encodeCursor(updatedRecord),
-              });
-              totalCountDelta += 1;
-            }
+          if (isRecordInList === shouldBeInList) {
+            continue;
           }
 
-          if (!recordMatchesFilter && updatedRecordFoundInRootQueryEdges) {
-            rootQueryNextEdges.splice(updatedRecordIndexInRootQueryEdges, 1);
+          if (isRecordInList) {
+            rootQueryNextEdges.splice(recordEdgeIndex, 1);
             totalCountDelta -= 1;
+            continue;
+          }
+
+          const edge = createCacheEdgeWithRecordRef({
+            record: updatedRecord,
+            objectMetadataItem,
+            toReference,
+          });
+
+          if (isDefined(edge)) {
+            rootQueryNextEdges.push(edge);
+            totalCountDelta += 1;
           }
         }
 
@@ -123,9 +122,8 @@ export const triggerUpdateRootQueriesOptimisticEffect = ({
     cache,
     objectMetadataItem,
     objectMetadataItems,
-    operation: 'update',
+    operation,
     records: updatedRecords,
     shouldMatchRootQueryFilter: true,
-    shouldKeepRecordsWhenRelationMatchIsUnknown,
   });
 };

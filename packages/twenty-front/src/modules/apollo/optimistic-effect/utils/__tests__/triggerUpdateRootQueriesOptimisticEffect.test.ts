@@ -43,12 +43,17 @@ const peopleQuery = {
 };
 
 describe('triggerUpdateRootQueriesOptimisticEffect', () => {
-  it.each([
-    { city: 'Paris', expectedIds: CACHED_PERSON_IDS },
-    { city: 'London', expectedIds: [] },
+  it.each<{
+    operation: 'update' | 'detach';
+    city: string;
+    expectedIds: string[];
+  }>([
+    { operation: 'update', city: 'Paris', expectedIds: CACHED_PERSON_IDS },
+    { operation: 'update', city: 'London', expectedIds: [] },
+    { operation: 'detach', city: 'Paris', expectedIds: [] },
   ])(
-    'updates list and group membership when the relation is omitted and the city is $city',
-    ({ city, expectedIds }) => {
+    'checks list and group membership on $operation with city $city and an omitted relation',
+    ({ operation, city, expectedIds }) => {
       const cache = new InMemoryCache();
       const people = generateMockRecordConnection({
         objectNameSingular: 'person',
@@ -71,6 +76,7 @@ describe('triggerUpdateRootQueriesOptimisticEffect', () => {
 
       triggerUpdateRootQueriesOptimisticEffect({
         cache,
+        operation,
         objectMetadataItem: getMockObjectMetadataItemOrThrow('person'),
         objectMetadataItems: getTestEnrichedObjectMetadataItemsMock(),
         updatedRecords: [...CACHED_PERSON_IDS, OTHER_PERSON_ID].map((id) => ({

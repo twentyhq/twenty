@@ -18,10 +18,9 @@ type TriggerUpdateGroupByQueriesOptimisticEffectArgs = {
   cache: Pick<ApolloCache, 'modify'>;
   objectMetadataItem: EnrichedObjectMetadataItem;
   objectMetadataItems: EnrichedObjectMetadataItem[];
-  operation: 'create' | 'update' | 'delete';
+  operation: 'create' | 'update' | 'detach' | 'delete';
   records: RecordGqlNode[];
   shouldMatchRootQueryFilter?: boolean;
-  shouldKeepRecordsWhenRelationMatchIsUnknown?: boolean;
 };
 
 export const triggerUpdateGroupByQueriesOptimisticEffect = ({
@@ -31,7 +30,6 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
   operation,
   records,
   shouldMatchRootQueryFilter = false,
-  shouldKeepRecordsWhenRelationMatchIsUnknown,
 }: TriggerUpdateGroupByQueriesOptimisticEffectArgs) => {
   const groupByQueryFieldName = `${objectMetadataItem.namePlural}GroupBy`;
 
@@ -85,7 +83,6 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
                 operation,
                 queryFilter,
                 shouldMatchRootQueryFilter,
-                shouldKeepRecordsWhenRelationMatchIsUnknown,
                 groupByDimensionValues: Array.isArray(groupByDimensionValues)
                   ? groupByDimensionValues
                   : [],
@@ -114,7 +111,7 @@ export const triggerUpdateGroupByQueriesOptimisticEffect = ({
           },
         );
 
-        if (operation === 'create' || operation === 'update') {
+        if (operation !== 'delete') {
           const recordsToAddToNewGroups: Map<
             string,
             {
