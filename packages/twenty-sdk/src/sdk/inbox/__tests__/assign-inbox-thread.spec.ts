@@ -41,9 +41,9 @@ describe('assignInboxThread', () => {
     fetchSpy.mockRestore();
   });
 
-  it('calls the assignInboxThread mutation on the metadata API', async () => {
+  it('calls the assignAgentChatThread mutation on the metadata API', async () => {
     fetchSpy.mockResolvedValue(
-      graphqlResponse({ data: { assignInboxThread: true } }),
+      graphqlResponse({ data: { assignAgentChatThread: true } }),
     );
 
     const assignInboxThread = await importAssignInboxThread();
@@ -58,24 +58,34 @@ describe('assignInboxThread', () => {
 
     const sentBody = JSON.parse(String(requestInit?.body));
 
-    expect(sentBody.query).toContain('assignInboxThread(input:$v1)');
-    expect(Object.values(sentBody.variables)).toEqual([ASSIGN_INPUT]);
+    expect(sentBody.query).toContain(
+      'assignAgentChatThread(threadId:$v1,assigneeWorkspaceMemberId:$v2)',
+    );
+    expect(sentBody.variables).toEqual({
+      v1: ASSIGN_INPUT.threadId,
+      v2: ASSIGN_INPUT.assigneeWorkspaceMemberId,
+    });
   });
 
   it('sends a null assignee to unassign the conversation', async () => {
     fetchSpy.mockResolvedValue(
-      graphqlResponse({ data: { assignInboxThread: true } }),
+      graphqlResponse({ data: { assignAgentChatThread: true } }),
     );
 
     const assignInboxThread = await importAssignInboxThread();
-    const unassignInput = { ...ASSIGN_INPUT, assigneeWorkspaceMemberId: null };
 
-    await assignInboxThread(unassignInput);
+    await assignInboxThread({
+      ...ASSIGN_INPUT,
+      assigneeWorkspaceMemberId: null,
+    });
 
     const [, requestInit] = fetchSpy.mock.calls[0];
     const sentBody = JSON.parse(String(requestInit?.body));
 
-    expect(Object.values(sentBody.variables)).toEqual([unassignInput]);
+    expect(sentBody.variables).toEqual({
+      v1: ASSIGN_INPUT.threadId,
+      v2: null,
+    });
   });
 
   it('surfaces GraphQL errors as a rejection', async () => {

@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import { Args, Mutation } from '@nestjs/graphql';
 
-import { isUndefined } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -19,7 +18,6 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { ArchiveInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/archive-inbox-thread.input';
-import { AssignInboxThreadInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/assign-inbox-thread.input';
 import { SendInboxMessageResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message-result.dto';
 import { SendInboxMessageInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/send-inbox-message.input';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
@@ -30,10 +28,6 @@ import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -130,27 +124,6 @@ export class AgentInboxResolver {
       workspaceId: authContext.workspace.id,
       threadId: input.threadId,
       workspaceMemberIds: input.workspaceMemberIds,
-    });
-
-    return true;
-  }
-
-  @Mutation(() => Boolean)
-  async assignInboxThread(
-    @Args('input') input: AssignInboxThreadInputDTO,
-  ): Promise<boolean> {
-    // GraphQL cannot require a nullable field, and a missing assignee must not unassign
-    if (isUndefined(input.assigneeWorkspaceMemberId)) {
-      throw new AiException(
-        'Assignee must be a workspace member id, or null to unassign',
-        AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE,
-      );
-    }
-
-    await this.threadService.assign({
-      authContext: getAgentInboxCallerAuthContextOrThrow(),
-      threadId: input.threadId,
-      assigneeWorkspaceMemberId: input.assigneeWorkspaceMemberId,
     });
 
     return true;

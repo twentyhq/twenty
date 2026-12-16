@@ -7,6 +7,6 @@ export const assignInboxThread = async (
   const client = new MetadataApiClient();
 
   await client.mutation({
-    assignInboxThread: { __args: { input } },
+    assignAgentChatThread: { __args: input },
   });
 };

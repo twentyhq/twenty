@@ -1086,11 +1086,6 @@ export type ArchiveInboxThreadInput = {
   workspaceMemberIds?: InputMaybe<Array<Scalars['UUID']['input']>>;
 };
 
-export type AssignInboxThreadInput = {
-  assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
-  threadId: Scalars['UUID']['input'];
-};
-
 export type AuthBypassProviders = {
   __typename?: 'AuthBypassProviders';
   google: Scalars['Boolean']['output'];
@@ -4026,7 +4021,6 @@ export type Mutation = {
   approveApplicationPendingPermissions: Application;
   archiveInboxThread: Scalars['Boolean']['output'];
   assignAgentChatThread: Scalars['Boolean']['output'];
-  assignInboxThread: Scalars['Boolean']['output'];
   assignRoleToAgent: Scalars['Boolean']['output'];
   assignRoleToApiKey: Scalars['Boolean']['output'];
   attachRecordToInboxThread: Scalars['Boolean']['output'];
@@ -4402,11 +4396,6 @@ export type MutationArchiveInboxThreadArgs = {
 export type MutationAssignAgentChatThreadArgs = {
   assigneeWorkspaceMemberId?: InputMaybe<Scalars['UUID']['input']>;
   threadId: Scalars['UUID']['input'];
-};
-
-
-export type MutationAssignInboxThreadArgs = {
-  input: AssignInboxThreadInput;
 };
 
 

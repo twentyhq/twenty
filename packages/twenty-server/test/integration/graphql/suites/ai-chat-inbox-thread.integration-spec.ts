@@ -48,8 +48,8 @@ const ARCHIVE_INBOX_THREAD = parse(
   'mutation ArchiveInboxThread($input: ArchiveInboxThreadInput!) { archiveInboxThread(input: $input) }',
 );
 
-const ASSIGN_INBOX_THREAD = parse(
-  'mutation AssignInboxThread($input: AssignInboxThreadInput!) { assignInboxThread(input: $input) }',
+const ASSIGN_THREAD = parse(
+  'mutation AssignThread($threadId: UUID!, $assigneeWorkspaceMemberId: UUID) { assignAgentChatThread(threadId: $threadId, assigneeWorkspaceMemberId: $assigneeWorkspaceMemberId) }',
 );
 
 const SEND_INBOX_MESSAGE = parse(
@@ -131,8 +131,8 @@ describe('Inbox thread mutations for members and applications', () => {
   }) =>
     makeMetadataApiRequest(
       {
-        query: ASSIGN_INBOX_THREAD,
-        variables: { input: { threadId, assigneeWorkspaceMemberId } },
+        query: ASSIGN_THREAD,
+        variables: { threadId, assigneeWorkspaceMemberId },
       },
       token,
     );
@@ -531,7 +531,7 @@ describe('Inbox thread mutations for members and applications', () => {
 
       expect(
         (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM })).body,
-      ).toEqual({ data: { assignInboxThread: true } });
+      ).toEqual({ data: { assignAgentChatThread: true } });
       expect(await readAssignment(threadId)).toEqual({
         assigneeId: TIM,
         writerWorkspaceMemberIds: [TIM],
@@ -556,7 +556,7 @@ describe('Inbox thread mutations for members and applications', () => {
       expect(
         (await assignThread({ threadId, assigneeWorkspaceMemberId: null }))
           .body,
-      ).toEqual({ data: { assignInboxThread: true } });
+      ).toEqual({ data: { assignAgentChatThread: true } });
       expect(await readAssignment(threadId)).toEqual({
         assigneeId: null,
         writerWorkspaceMemberIds: [TIM, JONY],
@@ -582,7 +582,7 @@ describe('Inbox thread mutations for members and applications', () => {
       ]);
       expect(
         (await assignThread({ threadId, assigneeWorkspaceMemberId: TIM })).body,
-      ).toEqual({ data: { assignInboxThread: true } });
+      ).toEqual({ data: { assignAgentChatThread: true } });
       expect(
         await readInboxState({ threadId, workspaceMemberId: TIM }),
       ).toEqual(inboxStateBefore);
@@ -604,7 +604,7 @@ describe('Inbox thread mutations for members and applications', () => {
             token: memberApplicationToken,
           })
         ).body,
-      ).toEqual({ data: { assignInboxThread: true } });
+      ).toEqual({ data: { assignAgentChatThread: true } });
       expect(await readAssignment(threadId)).toMatchObject({
         assigneeId: TIM,
       });
@@ -664,7 +664,7 @@ describe('Inbox thread mutations for members and applications', () => {
               token,
             })
           ).body,
-        ).toEqual({ data: { assignInboxThread: true } });
+        ).toEqual({ data: { assignAgentChatThread: true } });
         expect(await readAssignment(applicationThreadId)).toMatchObject({
           assigneeId: TIM,
         });
