@@ -251,7 +251,7 @@ export class LambdaToolFunctionsService {
     const isDependenciesBuild = input.action === 'buildDependencies';
     const vpcConfig = this.systemFunctionVpcConfig;
     const payload = JSON.stringify(
-      isDependenciesBuild && isDefined(vpcConfig)
+      isDependenciesBuild && isDefined(this.options.egressProxyConfig)
         ? {
             ...input,
             egressProxyUrl: await this.buildSystemFunctionEgressProxyUrl({
@@ -570,7 +570,7 @@ export class LambdaToolFunctionsService {
     const payload: YarnInstallLambdaPayload = {
       action: 'createLayer',
       ...params,
-      ...(isDefined(this.systemFunctionVpcConfig) && {
+      ...(isDefined(this.options.egressProxyConfig) && {
         egressProxyUrl: await this.buildSystemFunctionEgressProxyUrl({
           workspaceId,
           functionNamePrefix: YARN_INSTALL_FUNCTION_NAME_PREFIX,
