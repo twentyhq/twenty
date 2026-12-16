@@ -7010,6 +7010,9 @@ export default {
             "runtime": [
                 4
             ],
+            "serverRouteTriggerSettings": [
+                375
+            ],
             "sourceHandlerPath": [
                 4
             ],
@@ -17466,6 +17469,9 @@ export default {
                 116
             ],
             "canAccessFullAdminPanel": [
+                1
+            ],
+            "canDeleteUser": [
                 1
             ],
             "canImpersonate": [

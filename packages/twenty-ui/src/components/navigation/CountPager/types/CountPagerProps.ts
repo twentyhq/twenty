@@ -11,5 +11,6 @@ export type CountPagerProps = Omit<
   previousLabel: string;
   nextLabel: string;
   disabled?: boolean;
+  isCompact?: boolean;
   positionPlacement?: 'between' | 'start';
 };

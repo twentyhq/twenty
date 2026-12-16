@@ -344,6 +344,8 @@ export { normalizeViewFieldLabel } from './normalizeViewFieldLabel';
 export { buildPageFilterRecordFilters } from './pageLayout/buildPageFilterRecordFilters';
 export { getDefaultTabLayoutMode } from './pageLayout/getDefaultTabLayoutMode';
 export { getPageLayoutFilterOperands } from './pageLayout/getPageLayoutFilterOperands';
+export type { PageLayoutFilterValueIssue } from './pageLayout/getPageLayoutFilterValueIssue';
+export { getPageLayoutFilterValueIssue } from './pageLayout/getPageLayoutFilterValueIssue';
 export { getPageLayoutWidgetHeightBehavior } from './pageLayout/getPageLayoutWidgetHeightBehavior';
 export { isFrontComponentAvailableInWidgetPicker } from './pageLayout/isFrontComponentAvailableInWidgetPicker';
 export { reindexWidgetsToVerticalListPositions } from './pageLayout/reindexWidgetsToVerticalListPositions';

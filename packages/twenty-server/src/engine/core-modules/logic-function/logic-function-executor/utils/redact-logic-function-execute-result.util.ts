@@ -2,6 +2,7 @@ import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type LogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
+import { capLogicFunctionErrorCauses } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/cap-logic-function-error-causes.util';
 import { redactSecretValues } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-secret-values.util';
 
 export const redactLogicFunctionExecuteResult = ({
@@ -28,7 +29,9 @@ export const redactLogicFunctionExecuteResult = ({
               secretValues: secretValues ?? [],
             })
           : result.error.errorType,
-        errorMessage: redact(result.error.errorMessage),
+        errorMessage: isString(result.error.errorMessage)
+          ? capLogicFunctionErrorCauses(redact(result.error.errorMessage))
+          : result.error.errorMessage,
         stackTrace: Array.isArray(result.error.stackTrace)
           ? result.error.stackTrace.map(redact)
           : redact(result.error.stackTrace),
