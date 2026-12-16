@@ -31,7 +31,6 @@ import {
   BUILDER_LAMBDA_MEMORY_MB,
   BUILDER_LAMBDA_TIMEOUT_SECONDS,
   COMMON_LAYER_NAME_PREFIX,
-  EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
   HTTP_EGRESS_FUNCTION_NAME_PREFIX,
   HTTP_EGRESS_LAMBDA_INVOKE_OVERHEAD_MS,
   HTTP_EGRESS_LAMBDA_MAX_INVOKE_ATTEMPTS,
@@ -652,11 +651,6 @@ export class LambdaToolFunctionsService {
     isTenantIsolated?: boolean;
     vpcConfig?: LambdaVpcConfig;
   }): Promise<void> {
-    // The first function on a subnet and security group pair can take minutes to get its network.
-    const activeWaitSeconds = isDefined(vpcConfig)
-      ? EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS
-      : undefined;
-
     const existingFunction = await this.awsClient.getFunction(functionName);
 
     if (existingFunction?.Configuration?.State === 'Active') {
@@ -680,10 +674,7 @@ export class LambdaToolFunctionsService {
             );
           }
 
-          await this.awsClient.waitFunctionActive(
-            functionName,
-            activeWaitSeconds,
-          );
+          await this.awsClient.waitFunctionActive(functionName);
 
           return;
         }
@@ -729,10 +720,7 @@ export class LambdaToolFunctionsService {
           await temporaryDirManager.clean();
         }
 
-        await this.awsClient.waitFunctionActive(
-          functionName,
-          activeWaitSeconds,
-        );
+        await this.awsClient.waitFunctionActive(functionName);
       },
       `lambda-tool-build:${functionName}`,
       {
