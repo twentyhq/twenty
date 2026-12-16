@@ -13,7 +13,6 @@ import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 import { type ViewType } from '@/views/types/ViewType';
-import { isUndefined } from '@sniptt/guards';
 import { useCallback, useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
@@ -153,6 +152,6 @@ export const useRecordGroupActions = ({
   ];
 
   return recordGroupActions.filter(
-    ({ condition }) => isUndefined(condition) || condition !== false,
+    ({ condition }) => !isDefined(condition) || condition,
   );
 };

@@ -1,1 +1,0 @@
-export const TELEGRAM_USER_CONNECTION_PROVIDER_NAME = 'telegram';

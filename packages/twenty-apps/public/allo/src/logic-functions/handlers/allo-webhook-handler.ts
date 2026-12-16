@@ -215,6 +215,7 @@ const syncCompletedCallOrThrow = async ({
     await new AlloCallSyncService().syncCallOrThrow({
       call,
       answeredAt: answer?.answeredAt,
+      canCreatePerson: true,
     });
 
   if (isDefined(answer)) {

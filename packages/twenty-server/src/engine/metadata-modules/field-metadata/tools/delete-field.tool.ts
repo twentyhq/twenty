@@ -8,7 +8,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { FIELD_METADATA_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/field-metadata/constants/field-metadata-write-access-policy.constant';
 import { FieldMetadataService } from 'src/engine/metadata-modules/field-metadata/services/field-metadata.service';
 
-const deleteFieldInputSchema = z.object({
+const deleteFieldInputSchema = z.strictObject({
   id: z.string().uuid().describe('Field ID'),
 });
 

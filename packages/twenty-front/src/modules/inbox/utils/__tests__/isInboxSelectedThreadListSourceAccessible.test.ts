@@ -1,4 +1,4 @@
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { type InboxSelectedThreadListSource } from '@/inbox/types/InboxSelectedThreadListSource';
 import { isInboxSelectedThreadListSourceAccessible } from '@/inbox/utils/isInboxSelectedThreadListSourceAccessible';
@@ -24,7 +24,7 @@ describe('isInboxSelectedThreadListSourceAccessible', () => {
       isInboxSelectedThreadListSourceAccessible({
         source: {
           type: 'presetFilter',
-          presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+          presetFilter: INBOX_THREAD_PRESET_FILTER.DONE,
         },
         channels: [],
       }),

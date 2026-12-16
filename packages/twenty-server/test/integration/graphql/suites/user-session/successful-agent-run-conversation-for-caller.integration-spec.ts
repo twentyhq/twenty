@@ -1,7 +1,7 @@
 import { type StepResult, type ToolSet } from 'ai';
 import { ATTACH_CONVERSATION_TO_RECORDS_TOOL_NAME } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
+import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { buildToolCallStepResult } from 'test/utils/mock-agent-run-turns.util';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'graphql';
@@ -35,7 +35,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
 import { type AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -104,7 +104,7 @@ const findRecordedTurn = async (threadId: string) => {
       `SELECT "senderWorkspaceMemberId", "senderApplicationId"
        FROM "${WORKSPACE_SCHEMA}"."inboxMessage"
        WHERE "threadId" = $1 AND role = $2`,
-      [threadId, AgentMessageRole.USER],
+      [threadId, InboxMessageRole.USER],
     ),
     globalThis.testDataSource.query(
       `SELECT "createdByWorkspaceMemberId"
@@ -290,7 +290,7 @@ describe('Agent run conversation should be recorded for the caller', () => {
           canReadObjectRecords: true,
           canUpdateObjectRecords: true,
         },
-        ...AGENT_CHAT_OBJECT_PERMISSIONS,
+        ...INBOX_OBJECT_PERMISSIONS,
       ],
       shouldAssignDefaultRoleToAgent: true,
     });

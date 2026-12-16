@@ -1,4 +1,4 @@
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -32,7 +32,7 @@ jest.mock('@/inbox/hooks/useLoadInboxThreadList', () => ({
 
 const ACTIVE_PRESET_FILTER_SOURCE: InboxThreadListSource = {
   type: 'presetFilter',
-  presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+  presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
 };
 
 const THREADS = [{ id: 'thread-1' }, { id: 'thread-2' }, { id: 'thread-3' }];

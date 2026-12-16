@@ -9,18 +9,18 @@ import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/def
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { AGENT_CHAT_CHANNEL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-channel-access-policy.constant';
-import { AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
+import { INBOX_CHANNEL_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-channel-access-policy.constant';
+import { InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 import { toInboxChannelToolResult } from 'src/engine/metadata-modules/ai/ai-chat/utils/to-inbox-channel-tool-result.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 
-const listInboxChannelsInputSchema = z.object({});
+const listInboxChannelsInputSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_inbox_channels',
   isReadOnly: true,
   category: ToolCategory.INBOX_CHANNEL,
-  accessPolicy: AGENT_CHAT_CHANNEL_ACCESS_POLICY,
+  accessPolicy: INBOX_CHANNEL_ACCESS_POLICY,
   description: `List the inbox channels: shared spaces of the AI chat inbox that conversations are filed in. A channel is open to the roles in its roleIds and to roles that can access every channel.
 
 Callers who can manage channels (AI settings permission) see every channel, with isAccessible telling whether they can open it themselves, and the roles they can open a channel to under assignableRoles.`,
@@ -31,7 +31,7 @@ export class ListInboxChannelsTool extends BaseTool<
   readonly inputSchema = listInboxChannelsInputSchema;
 
   constructor(
-    private readonly channelService: AgentChatChannelService,
+    private readonly channelService: InboxChannelService,
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {
     super();

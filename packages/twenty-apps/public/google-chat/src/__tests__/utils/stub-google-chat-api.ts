@@ -14,10 +14,12 @@ type GoogleChatApiCall = {
 export const stubGoogleChatApi = ({
   googleIdTokenKeys,
   nextFailureStatuses = [],
+  tokenFailure,
 }: {
-  googleIdTokenKeys: JSONWebKeySet;
+  googleIdTokenKeys?: JSONWebKeySet;
   nextFailureStatuses?: number[];
-}): GoogleChatApiCall[] => {
+  tokenFailure?: { status: number; error: string } | 'UNREACHABLE';
+} = {}): GoogleChatApiCall[] => {
   const calls: GoogleChatApiCall[] = [];
   const pendingFailures = [...nextFailureStatuses];
 
@@ -32,6 +34,18 @@ export const stubGoogleChatApi = ({
         }
 
         if (url.hostname === 'oauth2.googleapis.com') {
+          if (tokenFailure === 'UNREACHABLE') {
+            throw new TypeError('fetch failed');
+          }
+
+          if (isDefined(tokenFailure)) {
+            return {
+              ok: false,
+              status: tokenFailure.status,
+              json: async () => ({ error: tokenFailure.error }),
+            };
+          }
+
           return {
             ok: true,
             status: 200,

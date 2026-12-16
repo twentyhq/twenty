@@ -364,7 +364,7 @@ de către agent și cheia `thread` pe care o treci la \`runAgent()"; tu
 
 ```ts src/logic-functions/follow-conversation.ts
 import {
-  isAgentChatTurnEndEvent,
+  isAgentTurnEndEvent,
   listConversationMessages,
   streamConversation,
 } from 'twenty-sdk/logic-function';
@@ -399,16 +399,19 @@ for await (const event of streamConversation({
   }
 
   // the reply's save, or why it stopped, such as credits-exhausted
-  if (isAgentChatTurnEndEvent(event)) {
+  if (isAgentTurnEndEvent(event)) {
     abortController.abort();
   }
 }
 ```
 
-* Evenimentele sunt ale chatului: `stream-chunk` transportă un AI SDK
-  `UIMessageChunk` şi un `seq`, şi notificări precum `mesaj` persistă`  (un mesaj a fost salvat: un membru sau răspunsul, care transportă contul său`turnId`), `credits-exhausted`(răspunsul s-a oprit atunci când spațiul de lucru a expirat
-    din credite),`queue-updated`sau`stream-error\` spune când
-  să citească din nou istoria. Un "keepalive" vine odată conectat, apoi la fiecare
+* `streamConversation()` produce evenimente de tipul `AgentStreamEvent`.
+  Un eveniment `stream-chunk` conține un `UIMessageChunk` AI SDK
+  și un `seq`, iar notificările precum `message-persisted`
+  (un mesaj a fost salvat: al unui membru sau răspunsul, care conține
+  `turnId` al rulării sale), `credits-exhausted` (răspunsul s-a oprit când spațiul de lucru a rămas
+  fără credite), `queue-updated` sau `stream-error` indică momentul în care
+  să citiți din nou istoricul. Un "keepalive" vine odată conectat, apoi la fiecare
   câteva secunde: citește istoria din primul, de când ce s-a întâmplat înainte de
   este acolo.
 * Pentru a transforma bucățile în mesaje cum face chatul, țineți-le în

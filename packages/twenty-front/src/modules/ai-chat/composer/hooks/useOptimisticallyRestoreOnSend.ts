@@ -1,6 +1,6 @@
 import { useStore } from 'jotai';
 import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
-import { getAgentChatMentionsResolvedAt } from 'twenty-shared/ai';
+import { getInboxMentionsResolvedAt } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AI_CHAT_THREAD_PARTICIPANT_UNSAVED_UPDATED_AT } from '@/ai-chat/threads/constants/AiChatThreadParticipantUnsavedUpdatedAt';
@@ -44,7 +44,7 @@ export const useOptimisticallyRestoreOnSend = () => {
           ...rows[threadId],
           threadId,
           lastReadAt: optimisticUpdatedAt,
-          mentionsResolvedAt: getAgentChatMentionsResolvedAt(
+          mentionsResolvedAt: getInboxMentionsResolvedAt(
             previousParticipant ?? {},
           ),
           archivedAt: null,

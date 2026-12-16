@@ -33,6 +33,7 @@ export default defineApplicationRole({
         objectUniversalIdentifier: CALL_PARTICIPANT_OBJECT_UNIVERSAL_IDENTIFIER,
         canReadAllRecords: true,
         canCreateAllRecords: true,
+        canUpdateAllRecords: true,
       },
       {
         objectUniversalIdentifier: CALL_TARGET_OBJECT_UNIVERSAL_IDENTIFIER,

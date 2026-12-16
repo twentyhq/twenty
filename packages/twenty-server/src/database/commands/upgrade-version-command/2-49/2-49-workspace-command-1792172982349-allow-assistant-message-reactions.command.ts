@@ -16,7 +16,7 @@ import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/wo
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-const REACTION = STANDARD_OBJECTS.agentMessageReaction;
+const REACTION = STANDARD_OBJECTS.inboxMessageReaction;
 const WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER =
   REACTION.fields.workspaceMember.universalIdentifier;
 const AGENT_ID_FIELD_UNIVERSAL_IDENTIFIER =
