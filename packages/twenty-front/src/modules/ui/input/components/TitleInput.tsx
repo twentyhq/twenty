@@ -69,7 +69,14 @@ const StyledDiv = styled.div<{
     textColor ?? themeCssVariables.font.color.primary};
   cursor: ${({ disabled }) => (disabled ? 'default' : 'pointer')};
   display: flex;
-  height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
+  height: ${({ sizeVariant }) =>
+    sizeVariant === 'xs'
+      ? '20px'
+      : sizeVariant === 'sm'
+        ? '24px'
+        : sizeVariant === 'md'
+          ? '28px'
+          : '32px'};
   overflow: hidden;
   padding: ${themeCssVariables.spacing[0]} 5px;
   &:hover {
