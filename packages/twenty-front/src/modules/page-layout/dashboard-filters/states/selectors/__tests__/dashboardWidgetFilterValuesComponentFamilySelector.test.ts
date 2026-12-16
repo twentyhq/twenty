@@ -14,13 +14,13 @@ import { MOCKED_DATE } from '~/testing/constants/MockedDate';
 
 const INSTANCE_ID = 'dashboard-instance';
 const PAGE_LAYOUT_ID = 'dashboard';
-const CHART_ID = 'pipeline-chart';
+const WIDGET_ID = 'pipeline-chart';
 
-const getChartFilterValues = (store: ReturnType<typeof createStore>) =>
+const getWidgetFilterValues = (store: ReturnType<typeof createStore>) =>
   store.get(
     dashboardWidgetFilterValuesComponentFamilySelector.selectorFamily({
       instanceId: INSTANCE_ID,
-      familyKey: CHART_ID,
+      familyKey: WIDGET_ID,
     }),
   );
 
@@ -53,7 +53,7 @@ describe('dashboardWidgetFilterValuesComponentFamilySelector', () => {
             bindings: [
               {
                 id: 'binding',
-                pageLayoutWidgetId: CHART_ID,
+                pageLayoutWidgetId: WIDGET_ID,
                 fieldMetadataId: 'close-date',
               },
             ],
@@ -73,7 +73,7 @@ describe('dashboardWidgetFilterValuesComponentFamilySelector', () => {
       {},
     );
 
-    expect(getChartFilterValues(store)).toEqual([
+    expect(getWidgetFilterValues(store)).toEqual([
       {
         pageLayoutFilterId: 'reporting-period',
         fieldMetadataId: 'close-date',
@@ -94,7 +94,7 @@ describe('dashboardWidgetFilterValuesComponentFamilySelector', () => {
       },
     });
 
-    expect(getChartFilterValues(store)).toEqual([
+    expect(getWidgetFilterValues(store)).toEqual([
       {
         pageLayoutFilterId: 'reporting-period',
         fieldMetadataId: 'close-date',

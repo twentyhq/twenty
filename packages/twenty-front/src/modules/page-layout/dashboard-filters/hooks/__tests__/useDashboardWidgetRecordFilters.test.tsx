@@ -26,7 +26,7 @@ import {
 } from '~/testing/mock-data/users';
 
 const PAGE_LAYOUT_ID = 'dashboard';
-const CHART_ID = 'pipeline-chart';
+const WIDGET_ID = 'pipeline-chart';
 
 const pageLayout: PageLayout = {
   ...makeDraft([]),
@@ -49,7 +49,7 @@ const pageLayout: PageLayout = {
       bindings: [
         {
           id: 'binding',
-          pageLayoutWidgetId: CHART_ID,
+          pageLayoutWidgetId: WIDGET_ID,
           fieldMetadataId: 'close-date',
         },
       ],
@@ -57,7 +57,7 @@ const pageLayout: PageLayout = {
   ],
 };
 
-const renderChartRecordFilters = ({
+const renderWidgetRecordFilters = ({
   isDashboardFiltersEnabled = true,
   isInEditMode,
 }: {
@@ -113,7 +113,7 @@ const renderChartRecordFilters = ({
   return renderHook(
     () =>
       useDashboardWidgetRecordFilters({
-        widgetId: CHART_ID,
+        widgetId: WIDGET_ID,
         fieldMetadataItems: [
           { id: 'close-date', type: FieldMetadataType.DATE, isActive: true },
         ],
@@ -124,7 +124,7 @@ const renderChartRecordFilters = ({
 
 describe('useDashboardWidgetRecordFilters', () => {
   it('should filter on the saved value', () => {
-    expect(renderChartRecordFilters({ isInEditMode: false })).toEqual([
+    expect(renderWidgetRecordFilters({ isInEditMode: false })).toEqual([
       {
         fieldMetadataId: 'close-date',
         operand: ViewFilterOperand.IS_IN_PAST,
@@ -134,7 +134,7 @@ describe('useDashboardWidgetRecordFilters', () => {
   });
 
   it('should filter on the draft value in edit mode', () => {
-    expect(renderChartRecordFilters({ isInEditMode: true })).toEqual([
+    expect(renderWidgetRecordFilters({ isInEditMode: true })).toEqual([
       {
         fieldMetadataId: 'close-date',
         operand: ViewFilterOperand.IS_TODAY,
@@ -145,7 +145,7 @@ describe('useDashboardWidgetRecordFilters', () => {
 
   it('should not filter when dashboard filters are disabled', () => {
     expect(
-      renderChartRecordFilters({
+      renderWidgetRecordFilters({
         isDashboardFiltersEnabled: false,
         isInEditMode: true,
       }),
