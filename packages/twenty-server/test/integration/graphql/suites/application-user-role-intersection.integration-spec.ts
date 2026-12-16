@@ -12,6 +12,7 @@ import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/g
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { createOneRole } from 'test/integration/metadata/suites/role/utils/create-one-role.util';
+import { makeRestApiRequest } from 'test/integration/rest/utils/make-rest-api-request.util';
 import { type Manifest } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
@@ -193,6 +194,18 @@ describe('An application acting for a user is bound by both roles', () => {
     });
 
     expect(errors).toBeDefined();
+  });
+
+  it('should leave out relations to objects reachable only through an unreadable path source', async () => {
+    const response = await makeRestApiRequest({
+      method: 'get',
+      path: `/companies/${VISIBLE_COMPANY_ID}?depth=1`,
+      bearer: applicationAccessToken,
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.company.id).toBe(VISIBLE_COMPANY_ID);
+    expect(response.body.data.company).not.toHaveProperty('inboxThreadTargets');
   });
 
   it('should let the same update through when the user acts on their own', async () => {

@@ -868,6 +868,7 @@ export type ApplicationMonitoring = {
   periodStart: Scalars['DateTime']['output'];
   rateLimitEventCount: Scalars['Int']['output'];
   runCount: Scalars['Int']['output'];
+  subscriptions?: Maybe<ApplicationMonitoringSubscriptions>;
   versions: Array<ApplicationMonitoringVersion>;
 };
 
@@ -914,6 +915,26 @@ export type ApplicationMonitoringLifecycleBucket = {
   installCount: Scalars['Int']['output'];
   uninstallCount: Scalars['Int']['output'];
   upgradeCount: Scalars['Int']['output'];
+};
+
+export type ApplicationMonitoringSubscriptionPrice = {
+  __typename?: 'ApplicationMonitoringSubscriptionPrice';
+  activeSubscriptionCount: Scalars['Int']['output'];
+  amountCents: Scalars['Int']['output'];
+  billedQuantity: Scalars['Int']['output'];
+  label: Scalars['String']['output'];
+  monthlyRecurringRevenueCents: Scalars['Int']['output'];
+  per?: Maybe<ApplicationBillingPriceUnit>;
+  priceUniversalIdentifier: Scalars['String']['output'];
+  trialingSubscriptionCount: Scalars['Int']['output'];
+};
+
+export type ApplicationMonitoringSubscriptions = {
+  __typename?: 'ApplicationMonitoringSubscriptions';
+  activeSubscriptionCount: Scalars['Int']['output'];
+  monthlyRecurringRevenueCents: Scalars['Int']['output'];
+  prices: Array<ApplicationMonitoringSubscriptionPrice>;
+  trialingSubscriptionCount: Scalars['Int']['output'];
 };
 
 export type ApplicationMonitoringVersion = {
@@ -2811,7 +2832,6 @@ export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
-  IS_APPLICATION_GRANT_APPROVAL_ENABLED = 'IS_APPLICATION_GRANT_APPROVAL_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',
@@ -4158,6 +4178,7 @@ export type Mutation = {
   installApplication: Application;
   /** @deprecated Use installApplication instead */
   installMarketplaceApp: Scalars['Boolean']['output'];
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   markAgentChatThreadAsDoneInChannel: Scalars['Boolean']['output'];
   markAppChannelThreadAsRead: Scalars['Boolean']['output'];
   moveAgentChatThreadToChannel: Scalars['Boolean']['output'];
@@ -4174,6 +4195,7 @@ export type Mutation = {
   renewApplicationToken: ApplicationTokenPair;
   /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
   renewToken: AuthTokens;
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   reopenAgentChatThreadInChannel: Scalars['Boolean']['output'];
   reportAppConnectionAuthFailure: Scalars['Boolean']['output'];
   resendEmailVerificationToken: ResendEmailVerificationToken;
@@ -4220,6 +4242,7 @@ export type Mutation = {
   signUpInNewWorkspace: SignUp;
   signUpInWorkspace: SignUp;
   skipSyncEmailOnboardingStep: OnboardingStepSuccess;
+  /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
   snoozeAgentChatThreadInChannel: Scalars['Boolean']['output'];
   startAppChannelConversation: SendAppChannelMessageOutput;
   startChannelSync: ChannelSyncSuccess;
@@ -4245,6 +4268,7 @@ export type Mutation = {
   triggerUpgradeApplication: TriggerUpgradeApplicationResult;
   uninstallApplication: Scalars['Boolean']['output'];
   updateAgentChatChannel: AgentChatChannel;
+  updateAgentChatThreadChannelInboxState: Scalars['Boolean']['output'];
   updateAgentChatThreadInboxState: Array<AgentChatThreadParticipant>;
   updateApiKey?: Maybe<ApiKey>;
   updateAppMessageChannel: MessageChannel;
@@ -5562,6 +5586,13 @@ export type MutationUpdateAgentChatChannelArgs = {
 };
 
 
+export type MutationUpdateAgentChatThreadChannelInboxStateArgs = {
+  action: AgentChatInboxAction;
+  snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
+  threadIds: Array<Scalars['UUID']['input']>;
+};
+
+
 export type MutationUpdateAgentChatThreadInboxStateArgs = {
   action: AgentChatInboxAction;
   snoozedUntil?: InputMaybe<Scalars['DateTime']['input']>;
@@ -6300,9 +6331,12 @@ export type PageLayoutFilterDefaultValueInput = {
 };
 
 export enum PageLayoutFilterType {
+  BOOLEAN = 'BOOLEAN',
   DATE = 'DATE',
+  NUMBER = 'NUMBER',
   RELATION = 'RELATION',
-  SELECT = 'SELECT'
+  SELECT = 'SELECT',
+  TEXT = 'TEXT'
 }
 
 export type PageLayoutTab = {
@@ -7927,6 +7961,7 @@ export type SetInboxAttentionPreferencesInput = {
 
 export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
+  OBJECT = 'OBJECT',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 
@@ -7997,6 +8032,7 @@ export enum ShareableMetadataName {
 
 export type SignUp = {
   __typename?: 'SignUp';
+  isEmailVerified: Scalars['Boolean']['output'];
   loginToken: AuthToken;
   workspace: WorkspaceUrlsAndId;
 };

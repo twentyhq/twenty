@@ -29,7 +29,7 @@ import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorato
 import { WasRenamedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-renamed-in-upgrade.decorator';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
-import { AgentChatChannelEntity } from 'src/engine/metadata-modules/agent-chat-channel/entities/agent-chat-channel.entity';
+import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
 import { AgentEntity } from 'src/engine/metadata-modules/ai/ai-agent/entities/agent.entity';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entities/page-layout.entity';
@@ -184,12 +184,12 @@ export class NavigationMenuItemEntity
   @Column({ nullable: true, type: 'uuid' })
   pageLayoutId: string | null;
 
-  @ManyToOne(() => AgentChatChannelEntity, {
+  @ManyToOne(() => InboxChannelEntity, {
     onDelete: 'CASCADE',
     nullable: true,
   })
   @JoinColumn({ name: 'agentChatChannelId' })
-  agentChatChannel: Relation<AgentChatChannelEntity> | null;
+  agentChatChannel: Relation<InboxChannelEntity> | null;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

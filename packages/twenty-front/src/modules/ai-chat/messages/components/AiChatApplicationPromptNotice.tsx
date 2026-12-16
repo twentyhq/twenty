@@ -65,7 +65,7 @@ export const AiChatApplicationPromptNotice = ({
   return (
     <StyledNotice
       data-application-prompt-notice
-      data-agent-chat-message-id={message.id}
+      data-inbox-message-id={message.id}
     >
       <StyledSentence>
         <AiChatApplicationPromptSentence triggerDetails={triggerDetails} />

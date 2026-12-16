@@ -669,6 +669,7 @@ export interface ApplicationMonitoring {
     periodStart: Scalars['DateTime']
     rateLimitEventCount: Scalars['Int']
     runCount: Scalars['Int']
+    subscriptions?: ApplicationMonitoringSubscriptions
     versions: ApplicationMonitoringVersion[]
     __typename: 'ApplicationMonitoring'
 }
@@ -716,6 +717,26 @@ export interface ApplicationMonitoringLifecycleBucket {
     uninstallCount: Scalars['Int']
     upgradeCount: Scalars['Int']
     __typename: 'ApplicationMonitoringLifecycleBucket'
+}
+
+export interface ApplicationMonitoringSubscriptionPrice {
+    activeSubscriptionCount: Scalars['Int']
+    amountCents: Scalars['Int']
+    billedQuantity: Scalars['Int']
+    label: Scalars['String']
+    monthlyRecurringRevenueCents: Scalars['Int']
+    per?: ApplicationBillingPriceUnit
+    priceUniversalIdentifier: Scalars['String']
+    trialingSubscriptionCount: Scalars['Int']
+    __typename: 'ApplicationMonitoringSubscriptionPrice'
+}
+
+export interface ApplicationMonitoringSubscriptions {
+    activeSubscriptionCount: Scalars['Int']
+    monthlyRecurringRevenueCents: Scalars['Int']
+    prices: ApplicationMonitoringSubscriptionPrice[]
+    trialingSubscriptionCount: Scalars['Int']
+    __typename: 'ApplicationMonitoringSubscriptions'
 }
 
 export interface ApplicationMonitoringVersion {
@@ -1769,7 +1790,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT' | 'IS_SETTINGS_FORM_AI_ENABLED'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2802,6 +2823,7 @@ export interface Mutation {
     installApplication: Application
     /** @deprecated Use installApplication instead */
     installMarketplaceApp: Scalars['Boolean']
+    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     markAgentChatThreadAsDoneInChannel: Scalars['Boolean']
     markAppChannelThreadAsRead: Scalars['Boolean']
     moveAgentChatThreadToChannel: Scalars['Boolean']
@@ -2818,6 +2840,7 @@ export interface Mutation {
     renewApplicationToken: ApplicationTokenPair
     /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
     renewToken: AuthTokens
+    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     reopenAgentChatThreadInChannel: Scalars['Boolean']
     reportAppConnectionAuthFailure: Scalars['Boolean']
     resendEmailVerificationToken: ResendEmailVerificationToken
@@ -2864,6 +2887,7 @@ export interface Mutation {
     signUpInNewWorkspace: SignUp
     signUpInWorkspace: SignUp
     skipSyncEmailOnboardingStep: OnboardingStepSuccess
+    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     snoozeAgentChatThreadInChannel: Scalars['Boolean']
     startAppChannelConversation: SendAppChannelMessageOutput
     startChannelSync: ChannelSyncSuccess
@@ -2889,6 +2913,7 @@ export interface Mutation {
     triggerUpgradeApplication: TriggerUpgradeApplicationResult
     uninstallApplication: Scalars['Boolean']
     updateAgentChatChannel: AgentChatChannel
+    updateAgentChatThreadChannelInboxState: Scalars['Boolean']
     updateAgentChatThreadInboxState: AgentChatThreadParticipant[]
     updateApiKey?: ApiKey
     updateAppMessageChannel: MessageChannel
@@ -3235,7 +3260,7 @@ export interface PageLayoutFilterDefaultValue {
     __typename: 'PageLayoutFilterDefaultValue'
 }
 
-export type PageLayoutFilterType = 'DATE' | 'RELATION' | 'SELECT'
+export type PageLayoutFilterType = 'BOOLEAN' | 'DATE' | 'NUMBER' | 'RELATION' | 'SELECT' | 'TEXT'
 
 export interface PageLayoutTab {
     applicationId: Scalars['UUID']
@@ -3985,7 +4010,7 @@ export interface Sentry {
     __typename: 'Sentry'
 }
 
-export type SettingsFormAiFormType = 'FIELD' | 'VALIDATION_RULE'
+export type SettingsFormAiFormType = 'FIELD' | 'OBJECT' | 'VALIDATION_RULE'
 
 export interface SettingsFormAiResult {
     error?: Scalars['String']
@@ -4027,6 +4052,7 @@ export interface SetupSso {
 export type ShareableMetadataName = 'WORKFLOW'
 
 export interface SignUp {
+    isEmailVerified: Scalars['Boolean']
     loginToken: AuthToken
     workspace: WorkspaceUrlsAndId
     __typename: 'SignUp'
@@ -5608,6 +5634,7 @@ export interface ApplicationMonitoringGenqlSelection{
     periodStart?: boolean | number
     rateLimitEventCount?: boolean | number
     runCount?: boolean | number
+    subscriptions?: ApplicationMonitoringSubscriptionsGenqlSelection
     versions?: ApplicationMonitoringVersionGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -5659,6 +5686,28 @@ export interface ApplicationMonitoringLifecycleBucketGenqlSelection{
     installCount?: boolean | number
     uninstallCount?: boolean | number
     upgradeCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationMonitoringSubscriptionPriceGenqlSelection{
+    activeSubscriptionCount?: boolean | number
+    amountCents?: boolean | number
+    billedQuantity?: boolean | number
+    label?: boolean | number
+    monthlyRecurringRevenueCents?: boolean | number
+    per?: boolean | number
+    priceUniversalIdentifier?: boolean | number
+    trialingSubscriptionCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationMonitoringSubscriptionsGenqlSelection{
+    activeSubscriptionCount?: boolean | number
+    monthlyRecurringRevenueCents?: boolean | number
+    prices?: ApplicationMonitoringSubscriptionPriceGenqlSelection
+    trialingSubscriptionCount?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8033,6 +8082,7 @@ export interface MutationGenqlSelection{
     installApplication?: (ApplicationGenqlSelection & { __args: {universalIdentifier: Scalars['String'], version?: (Scalars['String'] | null)} })
     /** @deprecated Use installApplication instead */
     installMarketplaceApp?: { __args: {universalIdentifier: Scalars['String'], version?: (Scalars['String'] | null)} }
+    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     markAgentChatThreadAsDoneInChannel?: { __args: {threadId: Scalars['UUID']} }
     markAppChannelThreadAsRead?: { __args: {input: MarkAppChannelThreadAsReadInput} }
     moveAgentChatThreadToChannel?: { __args: {channelId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
@@ -8049,6 +8099,7 @@ export interface MutationGenqlSelection{
     renewApplicationToken?: (ApplicationTokenPairGenqlSelection & { __args: {applicationRefreshToken: Scalars['String']} })
     /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
     renewToken?: (AuthTokensGenqlSelection & { __args: {appToken: Scalars['String']} })
+    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     reopenAgentChatThreadInChannel?: { __args: {threadId: Scalars['UUID']} }
     reportAppConnectionAuthFailure?: { __args: {input: ReportAppConnectionAuthFailureInput} }
     resendEmailVerificationToken?: (ResendEmailVerificationTokenGenqlSelection & { __args: {affiliatePartnerName?: (Scalars['String'] | null), email: Scalars['String'], origin: Scalars['String']} })
@@ -8095,6 +8146,7 @@ export interface MutationGenqlSelection{
     signUpInNewWorkspace?: (SignUpGenqlSelection & { __args?: {input?: (SignUpInNewWorkspaceInput | null)} })
     signUpInWorkspace?: (SignUpGenqlSelection & { __args: {captchaToken?: (Scalars['String'] | null), email: Scalars['String'], locale?: (Scalars['String'] | null), password: Scalars['String'], verifyEmailRedirectPath?: (Scalars['String'] | null), workspaceId?: (Scalars['UUID'] | null), workspaceInviteHash?: (Scalars['String'] | null), workspacePersonalInviteToken?: (Scalars['String'] | null)} })
     skipSyncEmailOnboardingStep?: (OnboardingStepSuccessGenqlSelection & { __args: {isAutoSkipped: Scalars['Boolean']} })
+    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
     snoozeAgentChatThreadInChannel?: { __args: {snoozedUntil: Scalars['DateTime'], threadId: Scalars['UUID']} }
     startAppChannelConversation?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: StartAppChannelConversationInput} })
     startChannelSync?: (ChannelSyncSuccessGenqlSelection & { __args: {connectedAccountId: Scalars['UUID']} })
@@ -8120,6 +8172,7 @@ export interface MutationGenqlSelection{
     triggerUpgradeApplication?: (TriggerUpgradeApplicationResultGenqlSelection & { __args: {input: TriggerUpgradeApplicationInput} })
     uninstallApplication?: { __args: {universalIdentifier: Scalars['String']} }
     updateAgentChatChannel?: (AgentChatChannelGenqlSelection & { __args: {channelId: Scalars['UUID'], input: UpdateAgentChatChannelInput} })
+    updateAgentChatThreadChannelInboxState?: { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} }
     updateAgentChatThreadInboxState?: (AgentChatThreadParticipantGenqlSelection & { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} })
     updateApiKey?: (ApiKeyGenqlSelection & { __args: {input: UpdateApiKeyInput} })
     updateAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: UpdateAppMessageChannelInput} })
@@ -9385,6 +9438,7 @@ export interface SetupSsoGenqlSelection{
 export interface ShareableMetadataInput {metadataId: Scalars['UUID'],metadataName: ShareableMetadataName}
 
 export interface SignUpGenqlSelection{
+    isEmailVerified?: boolean | number
     loginToken?: AuthTokenGenqlSelection
     workspace?: WorkspaceUrlsAndIdGenqlSelection
     __typename?: boolean | number
@@ -11054,6 +11108,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationMonitoringLifecycleBucket = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringLifecycleBucket => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringLifecycleBucket"')
       return ApplicationMonitoringLifecycleBucket_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationMonitoringSubscriptionPrice_possibleTypes: string[] = ['ApplicationMonitoringSubscriptionPrice']
+    export const isApplicationMonitoringSubscriptionPrice = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringSubscriptionPrice => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringSubscriptionPrice"')
+      return ApplicationMonitoringSubscriptionPrice_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationMonitoringSubscriptions_possibleTypes: string[] = ['ApplicationMonitoringSubscriptions']
+    export const isApplicationMonitoringSubscriptions = (obj?: { __typename?: any } | null): obj is ApplicationMonitoringSubscriptions => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationMonitoringSubscriptions"')
+      return ApplicationMonitoringSubscriptions_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14261,7 +14331,6 @@ export const enumFeatureFlagKey = {
    IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED: 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' as const,
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
-   IS_APPLICATION_GRANT_APPROVAL_ENABLED: 'IS_APPLICATION_GRANT_APPROVAL_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,
@@ -14552,9 +14621,12 @@ export const enumOpenRecordIn = {
 }
 
 export const enumPageLayoutFilterType = {
+   BOOLEAN: 'BOOLEAN' as const,
    DATE: 'DATE' as const,
+   NUMBER: 'NUMBER' as const,
    RELATION: 'RELATION' as const,
-   SELECT: 'SELECT' as const
+   SELECT: 'SELECT' as const,
+   TEXT: 'TEXT' as const
 }
 
 export const enumPageLayoutTabLayoutMode = {
@@ -14675,6 +14747,7 @@ export const enumSsoIdentityProviderStatus = {
 
 export const enumSettingsFormAiFormType = {
    FIELD: 'FIELD' as const,
+   OBJECT: 'OBJECT' as const,
    VALIDATION_RULE: 'VALIDATION_RULE' as const
 }
 

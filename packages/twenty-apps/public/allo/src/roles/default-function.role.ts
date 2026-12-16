@@ -56,6 +56,11 @@ export default defineApplicationRole({
       },
       {
         objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
+        canReadAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.workspaceMember
             .universalIdentifier,
         canReadAllRecords: true,

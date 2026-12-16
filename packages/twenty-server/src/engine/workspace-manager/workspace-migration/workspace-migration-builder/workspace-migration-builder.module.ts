@@ -41,8 +41,8 @@ import { WorkspaceMigrationConnectionProviderActionsBuilderService } from 'src/e
 import { WorkspaceMigrationMessagingProviderActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/messaging-provider/workspace-migration-messaging-provider-actions-builder.service';
 import { WorkspaceMigrationEventMetadataActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/event-metadata/workspace-migration-event-metadata-actions-builder.service';
 import { WorkspaceMigrationTimelineActivityTypeActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/timeline-activity-type/workspace-migration-timeline-activity-type-actions-builder.service';
-import { WorkspaceMigrationAgentChatChannelActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel/workspace-migration-agent-chat-channel-actions-builder.service';
-import { WorkspaceMigrationAgentChatChannelRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/agent-chat-channel-role/workspace-migration-agent-chat-channel-role-actions-builder.service';
+import { WorkspaceMigrationInboxChannelActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/inbox-channel/workspace-migration-inbox-channel-actions-builder.service';
+import { WorkspaceMigrationInboxChannelRoleActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/inbox-channel-role/workspace-migration-inbox-channel-role-actions-builder.service';
 import { WorkspaceMigrationSettingsMenuItemActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/settings-menu-item/workspace-migration-settings-menu-item-actions-builder.service';
 import { WorkspaceMigrationFieldMetadataOptionActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/field-metadata-option/workspace-migration-field-metadata-option-actions-builder.service';
 import { WorkspaceMigrationRelatedRecordPathActionsBuilderService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/related-record-path/workspace-migration-related-record-path-actions-builder.service';
@@ -94,8 +94,8 @@ import { WorkspaceMigrationBuilderValidatorsModule } from 'src/engine/workspace-
     WorkspaceMigrationEventMetadataActionsBuilderService,
     WorkspaceMigrationTimelineActivityTypeActionsBuilderService,
     WorkspaceMigrationSettingsMenuItemActionsBuilderService,
-    WorkspaceMigrationAgentChatChannelActionsBuilderService,
-    WorkspaceMigrationAgentChatChannelRoleActionsBuilderService,
+    WorkspaceMigrationInboxChannelActionsBuilderService,
+    WorkspaceMigrationInboxChannelRoleActionsBuilderService,
     WorkspaceMigrationFieldMetadataOptionActionsBuilderService,
     WorkspaceMigrationRelatedRecordPathActionsBuilderService,
     WorkspaceMigrationValidationRuleActionsBuilderService,
@@ -142,8 +142,8 @@ import { WorkspaceMigrationBuilderValidatorsModule } from 'src/engine/workspace-
     WorkspaceMigrationEventMetadataActionsBuilderService,
     WorkspaceMigrationTimelineActivityTypeActionsBuilderService,
     WorkspaceMigrationSettingsMenuItemActionsBuilderService,
-    WorkspaceMigrationAgentChatChannelActionsBuilderService,
-    WorkspaceMigrationAgentChatChannelRoleActionsBuilderService,
+    WorkspaceMigrationInboxChannelActionsBuilderService,
+    WorkspaceMigrationInboxChannelRoleActionsBuilderService,
     WorkspaceMigrationFieldMetadataOptionActionsBuilderService,
     WorkspaceMigrationRelatedRecordPathActionsBuilderService,
     WorkspaceMigrationValidationRuleActionsBuilderService,
