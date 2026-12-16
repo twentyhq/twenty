@@ -14,7 +14,7 @@ WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/c667f8d9-3b73-4319-b655-ccc0293631ec`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
+   - **Events**: `message.new`, `message.update`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The LinkedIn app can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.

@@ -33,11 +33,13 @@ const ingestUnipileMessage = async ({
   unipileAccountId,
   message,
   attachmentDeadlineAtMs,
+  shouldEmitMessageReceivedEvents,
 }: {
   connectedAccountId: string;
   unipileAccountId: string;
   message: UnipileMessage;
   attachmentDeadlineAtMs: number;
+  shouldEmitMessageReceivedEvents: boolean;
 }): Promise<LinkedinWebhookEventResult> => {
   const [channel] = await listMessageChannels({ connectedAccountId });
 
@@ -77,6 +79,7 @@ const ingestUnipileMessage = async ({
       deadlineAtMs: attachmentDeadlineAtMs,
     }),
     messages: [message],
+    shouldEmitMessageReceivedEvents,
   });
 
   if (ingestedMessageCount === 0) {
@@ -141,7 +144,18 @@ const handleWebhookEvent = async (
         unipileAccountId: event.account_id,
         message: event.payload,
         attachmentDeadlineAtMs,
+        shouldEmitMessageReceivedEvents: true,
       });
+    case 'message.update':
+      return event.payload.is_edited === true
+        ? ingestUnipileMessage({
+            connectedAccountId: connection.id,
+            unipileAccountId: event.account_id,
+            message: event.payload,
+            attachmentDeadlineAtMs,
+            shouldEmitMessageReceivedEvents: false,
+          })
+        : { handled: false, reason: 'Message was not edited' };
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleLinkedinMessageRead({
         connectedAccountId: connection.id,
@@ -232,7 +246,7 @@ export default defineLogicFunction({
   universalIdentifier: LINKEDIN_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-handle-webhook-event',
   description:
-    'Imports new LinkedIn messages into the connection message channel, emits the new connection and message read events, and flags connections LinkedIn signed out.',
+    'Imports new and edited LinkedIn messages into the connection message channel, emits the new connection and message read events, and flags connections LinkedIn signed out.',
   timeoutSeconds: LINKEDIN_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

@@ -155,6 +155,31 @@ const handleNewMessage = async ({
   return { handled, reason };
 };
 
+const handleEditedMessage = async ({
+  connectedAccountId,
+  unipileAccountId,
+  message,
+  attachmentDeadlineAtMs,
+}: {
+  connectedAccountId: string;
+  unipileAccountId: string;
+  message: UnipileMessage;
+  attachmentDeadlineAtMs: number;
+}): Promise<InstagramWebhookEventResult> => {
+  if (message.is_edited !== true) {
+    return { handled: false, reason: 'Message was not edited' };
+  }
+
+  const { handled, reason } = await ingestUnipileMessage({
+    connectedAccountId,
+    unipileAccountId,
+    message,
+    attachmentDeadlineAtMs,
+  });
+
+  return { handled, reason };
+};
+
 const restartHistoryImportAfterInitialSync = async ({
   connectedAccountId,
   completedAt,
@@ -236,6 +261,13 @@ const handleWebhookEvent = async (
   switch (event.type) {
     case 'message.new':
       return handleNewMessage({
+        connectedAccountId: connection.id,
+        unipileAccountId: event.account_id,
+        message: event.payload,
+        attachmentDeadlineAtMs,
+      });
+    case 'message.update':
+      return handleEditedMessage({
         connectedAccountId: connection.id,
         unipileAccountId: event.account_id,
         message: event.payload,
@@ -336,7 +368,7 @@ export default defineLogicFunction({
   universalIdentifier: INSTAGRAM_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'instagram-handle-webhook-event',
   description:
-    'Imports new Instagram messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections signed out of Instagram and imports the history again once Instagram has handed it over.',
+    'Imports new and edited Instagram messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections signed out of Instagram and imports the history again once Instagram has handed it over.',
   timeoutSeconds: INSTAGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

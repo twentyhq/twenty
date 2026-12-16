@@ -96,12 +96,13 @@ const DAPHNE = {
 const buildMessageEvent = (
   payload: Pick<UnipileMessage, 'sender_id' | 'is_sender'> &
     Partial<UnipileMessage>,
+  type: 'message.new' | 'message.update' = 'message.new',
 ): UnipileWebhookEvent => ({
   id: 'evt_1',
   created_at: '2026-10-29T07:44:08.382Z',
   account_id: 'acc_1',
   account_provider: 'instagram',
-  type: 'message.new',
+  type,
   payload: {
     id: 'message-1',
     chat_id: 'chat-1',
@@ -178,6 +179,73 @@ describe('instagramHandleWebhookEventHandler', () => {
         }),
       ],
     });
+  });
+
+  it('ingests the new text of an edited message, flagged as edited', async () => {
+    await expect(
+      instagramHandleWebhookEventHandler(
+        buildMessageEvent(
+          {
+            sender_id: DAPHNE.id,
+            sender: DAPHNE,
+            is_sender: false,
+            text: 'Hello, see you at 3pm',
+            is_edited: true,
+          },
+          'message.update',
+        ),
+      ),
+    ).resolves.toEqual({ handled: true });
+
+    expect(mocks.ingestMessages).toHaveBeenCalledExactlyOnceWith({
+      messageChannelId: 'channel-id',
+      messages: [
+        expect.objectContaining({
+          externalId: 'message-1',
+          text: 'Hello, see you at 3pm',
+          isEdited: true,
+        }),
+      ],
+    });
+  });
+
+  it('ignores an update that is not an edit, without reading the chat', async () => {
+    await expect(
+      instagramHandleWebhookEventHandler(
+        buildMessageEvent(
+          { sender_id: DAPHNE.id, sender: DAPHNE, is_sender: false },
+          'message.update',
+        ),
+      ),
+    ).resolves.toEqual({ handled: false, reason: 'Message was not edited' });
+
+    expect(mocks.getUnipileChat).not.toHaveBeenCalled();
+    expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
+  it('does not emit Message Received for an edited message', async () => {
+    mocks.ingestMessages.mockResolvedValue([
+      {
+        externalId: 'message-1',
+        messageId: 'message-id',
+        messageThreadId: 'thread-id',
+        hasAttachments: false,
+      },
+    ]);
+
+    await instagramHandleWebhookEventHandler(
+      buildMessageEvent(
+        {
+          sender_id: DAPHNE.id,
+          sender: DAPHNE,
+          is_sender: false,
+          is_edited: true,
+        },
+        'message.update',
+      ),
+    );
+
+    expect(mocks.emitEvent).not.toHaveBeenCalled();
   });
 
   it('stores the image of a received message as a message attachment', async () => {
