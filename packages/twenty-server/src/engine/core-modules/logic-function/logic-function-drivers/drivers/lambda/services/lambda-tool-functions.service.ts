@@ -75,10 +75,8 @@ import { buildHttpEgressUnavailableResponse } from 'src/engine/core-modules/logi
 import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-sdk-client-generation-handler-bundle.util';
 import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
-import { buildEgressProxyUrl } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-url.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
 import { getBucketSpecificUploadHostOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-bucket-specific-upload-host-or-throw.util';
-import { importEgressProxyTokenKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/import-egress-proxy-token-key.util';
 import { getLambdaVpcNameContents } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-name-contents.util';
 import {
   type LogicFunctionTranspileParams,
@@ -124,7 +122,6 @@ export class LambdaToolFunctionsService {
   private commonLayerName: string | undefined;
   private yarnInstallFunctionName: string | undefined;
   private builderFunctionName: string | undefined;
-  private egressProxyTokenPrivateKey: Promise<CryptoKey> | undefined;
   private httpEgressFunction:
     | { functionName: string; handlerCode: string }
     | undefined;
@@ -141,7 +138,7 @@ export class LambdaToolFunctionsService {
       | 'resourceNamespace'
       | 'resourceTags'
       | 'vpcConfig'
-      | 'egressProxyConfig'
+      | 'lambdaNetworkService'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly cacheLockService: CacheLockService,
@@ -149,7 +146,9 @@ export class LambdaToolFunctionsService {
     private readonly httpEgressAwsClient: LambdaAwsClientService,
   ) {
     // Same rule as logic functions: the VPC settings only apply once the egress proxy is configured.
-    this.systemFunctionVpcConfig = isDefined(options.egressProxyConfig)
+    this.systemFunctionVpcConfig = isDefined(
+      options.lambdaNetworkService.getEgressProxyConfig(),
+    )
       ? options.vpcConfig
       : undefined;
   }
@@ -251,15 +250,17 @@ export class LambdaToolFunctionsService {
     const isDependenciesBuild = input.action === 'buildDependencies';
     const vpcConfig = this.systemFunctionVpcConfig;
     const payload = JSON.stringify(
-      isDependenciesBuild && isDefined(this.options.egressProxyConfig)
+      isDependenciesBuild
         ? {
             ...input,
-            egressProxyUrl: await this.buildSystemFunctionEgressProxyUrl({
-              workspaceId,
-              functionNamePrefix: 'twenty-front-component-dependencies',
-              allowedOutboundHosts: PACKAGE_REGISTRY_HOSTS,
-              timeoutSeconds: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
-            }),
+            egressProxyUrl:
+              await this.options.lambdaNetworkService.getEgressProxyUrl({
+                workspaceId,
+                // The proxy only logs this claim, so a system Lambda puts its name there.
+                logicFunctionId: 'twenty-front-component-dependencies',
+                allowedOutboundHosts: PACKAGE_REGISTRY_HOSTS,
+                timeoutMs: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS * 1_000,
+              }),
           }
         : input,
     );
@@ -570,19 +571,22 @@ export class LambdaToolFunctionsService {
     const payload: YarnInstallLambdaPayload = {
       action: 'createLayer',
       ...params,
-      ...(isDefined(this.options.egressProxyConfig) && {
-        egressProxyUrl: await this.buildSystemFunctionEgressProxyUrl({
-          workspaceId,
-          functionNamePrefix: YARN_INSTALL_FUNCTION_NAME_PREFIX,
-          allowedOutboundHosts: [
-            ...PACKAGE_REGISTRY_HOSTS,
-            getBucketSpecificUploadHostOrThrow({
-              uploadUrl: params.presignedUploadUrl,
-              bucket: this.options.layerBucket,
-            }),
-          ],
-          timeoutSeconds: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
-        }),
+      ...(isDefined(
+        this.options.lambdaNetworkService.getEgressProxyConfig(),
+      ) && {
+        egressProxyUrl:
+          await this.options.lambdaNetworkService.getEgressProxyUrl({
+            workspaceId,
+            logicFunctionId: YARN_INSTALL_FUNCTION_NAME_PREFIX,
+            allowedOutboundHosts: [
+              ...PACKAGE_REGISTRY_HOSTS,
+              getBucketSpecificUploadHostOrThrow({
+                uploadUrl: params.presignedUploadUrl,
+                bucket: this.options.layerBucket,
+              }),
+            ],
+            timeoutMs: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS * 1_000,
+          }),
       }),
     };
 
@@ -837,39 +841,6 @@ export class LambdaToolFunctionsService {
     });
 
     return this.yarnInstallFunctionName;
-  }
-
-  // The proxy only logs the function id claim, so a system Lambda names itself in it.
-  private async buildSystemFunctionEgressProxyUrl({
-    workspaceId,
-    functionNamePrefix,
-    allowedOutboundHosts,
-    timeoutSeconds,
-  }: {
-    workspaceId: string;
-    functionNamePrefix: string;
-    allowedOutboundHosts: string[];
-    timeoutSeconds: number;
-  }): Promise<string | undefined> {
-    const { egressProxyConfig } = this.options;
-
-    if (!isDefined(egressProxyConfig)) {
-      return undefined;
-    }
-
-    this.egressProxyTokenPrivateKey ??= importEgressProxyTokenKey({
-      key: egressProxyConfig.tokenPrivateKey,
-      usage: 'sign',
-    });
-
-    return buildEgressProxyUrl({
-      egressProxyUrl: egressProxyConfig.url,
-      tokenPrivateKey: await this.egressProxyTokenPrivateKey,
-      workspaceId,
-      logicFunctionId: functionNamePrefix,
-      allowedOutboundHosts,
-      timeoutMs: timeoutSeconds * 1_000,
-    });
   }
 
   private async getHttpEgressFunction(): Promise<{
