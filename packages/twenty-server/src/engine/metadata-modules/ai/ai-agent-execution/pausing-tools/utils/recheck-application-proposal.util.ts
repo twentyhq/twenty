@@ -13,10 +13,20 @@ const toComparableProposal = ({
   logoUrl: _logoUrl,
   settingsUrl: _settingsUrl,
   ...application
-}: ApplicationProposal) =>
-  application.action === 'updateVariable'
-    ? removeUndefinedFields(application.variable)
-    : removeUndefinedFields(application);
+}: ApplicationProposal) => {
+  switch (application.action) {
+    case 'updateVariable':
+      return removeUndefinedFields(application.variable);
+    // the card shows only these, so other app details changing must not block the approval
+    case 'approvePermissions':
+      return removeUndefinedFields({
+        version: application.version,
+        role: application.role,
+      });
+    default:
+      return removeUndefinedFields(application);
+  }
+};
 
 type ApplicationProposalRecheck =
   | { status: 'unchanged' | 'changed' }
