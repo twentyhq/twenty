@@ -229,7 +229,6 @@ export class ViewToolIdentifierService {
     });
   }
 
-  // Scope filter groups take caller keys like the view's own; stored ids must be UUIDs
   async resolveRelationScopeOrThrow({
     workspaceId,
     relationFieldMetadataId,
