@@ -73,7 +73,7 @@ const getSelectOptionError = ({
   sourceFlatFieldMetadata,
   flatFieldMetadataOptionMaps,
 }: {
-  filterValue: PageLayoutFilterDefaultValue;
+  filterValue: Pick<PageLayoutFilterDefaultValue, 'operand' | 'value'>;
   sourceFlatFieldMetadata: UniversalFlatFieldMetadata | undefined;
   flatFieldMetadataOptionMaps: FlatFieldMetadataOptionMapsForOptions;
 }): FilterValueError | undefined => {
