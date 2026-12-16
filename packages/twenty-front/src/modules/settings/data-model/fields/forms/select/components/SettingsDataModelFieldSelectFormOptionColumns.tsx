@@ -1,10 +1,11 @@
+import { SettingsDataModelFieldSelectFormOptionTrailingColumn } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionTrailingColumn';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 type SettingsDataModelFieldSelectFormOptionColumnsProps = {
-  className?: string;
   isApiValueVisible: boolean;
   leading?: ReactNode;
   apiValue: ReactNode;
@@ -16,6 +17,7 @@ type SettingsDataModelFieldSelectFormOptionColumnsProps = {
 const StyledColumns = styled.div`
   align-items: center;
   display: flex;
+  width: 100%;
 `;
 
 const StyledLeadingColumn = styled.div`
@@ -46,17 +48,7 @@ const StyledDescriptionColumn = styled.div`
   min-width: 0;
 `;
 
-const StyledTrailingColumn = styled.div`
-  align-items: center;
-  display: flex;
-  flex-shrink: 0;
-  margin-left: ${themeCssVariables.spacing[2]};
-  min-height: ${themeCssVariables.spacing[6]};
-  min-width: ${themeCssVariables.spacing[6]};
-`;
-
 export const SettingsDataModelFieldSelectFormOptionColumns = ({
-  className,
   isApiValueVisible,
   leading,
   apiValue,
@@ -64,7 +56,7 @@ export const SettingsDataModelFieldSelectFormOptionColumns = ({
   description,
   trailing,
 }: SettingsDataModelFieldSelectFormOptionColumnsProps) => (
-  <StyledColumns className={className}>
+  <StyledColumns>
     <StyledLeadingColumn>{leading}</StyledLeadingColumn>
     <Collapsible.Root open={isApiValueVisible}>
       <Collapsible.Panel dimension="width" containAnimation={false}>
@@ -73,6 +65,10 @@ export const SettingsDataModelFieldSelectFormOptionColumns = ({
     </Collapsible.Root>
     <StyledLabelColumn>{label}</StyledLabelColumn>
     <StyledDescriptionColumn>{description}</StyledDescriptionColumn>
-    <StyledTrailingColumn>{trailing}</StyledTrailingColumn>
+    {isDefined(trailing) && (
+      <SettingsDataModelFieldSelectFormOptionTrailingColumn>
+        {trailing}
+      </SettingsDataModelFieldSelectFormOptionTrailingColumn>
+    )}
   </StyledColumns>
 );

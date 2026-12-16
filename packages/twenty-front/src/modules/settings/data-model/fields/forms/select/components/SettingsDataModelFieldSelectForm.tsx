@@ -11,10 +11,11 @@ import { useSelectSettingsFormInitialValues } from '@/settings/data-model/fields
 import { convertBulkTextToOptions } from '@/settings/data-model/fields/forms/select/utils/convertBulkTextToOptions';
 import { convertOptionsToBulkText } from '@/settings/data-model/fields/forms/select/utils/convertOptionsToBulkText';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
-import { generateNewSelectOptionsFromLabels } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOptionsFromLabels';
 import { getSelectOptionInputId } from '@/settings/data-model/fields/forms/select/utils/getSelectOptionInputId';
 import { insertSelectOptions } from '@/settings/data-model/fields/forms/select/utils/insertSelectOptions';
+import { pasteLabelsIntoSelectOptions } from '@/settings/data-model/fields/forms/select/utils/pasteLabelsIntoSelectOptions';
 import { SettingsDataModelFieldSelectFormOptionColumns } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionColumns';
+import { SettingsDataModelFieldSelectFormOptionTrailingColumn } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionTrailingColumn';
 import { type SelectOptionInputColumn } from '@/settings/data-model/fields/forms/select/types/SelectOptionInputColumn';
 import { clearSelectOptionsKeepingApplicationOnes } from '@/settings/data-model/fields/forms/select/utils/clearSelectOptionsKeepingApplicationOnes';
 import { getApplicationSelectOptionIds } from '@/settings/data-model/fields/forms/select/utils/getApplicationSelectOptionIds';
@@ -76,17 +77,17 @@ type SettingsDataModelFieldSelectFormProps = {
 };
 
 const StyledOptionsHeaderContainer = styled.div`
+  align-items: center;
   color: ${themeCssVariables.font.color.light};
+  display: flex;
   font-size: ${themeCssVariables.font.size.xs};
   font-weight: ${themeCssVariables.font.weight.semiBold};
   margin-bottom: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledBulkOptionsHeader = styled.div`
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  min-height: ${themeCssVariables.spacing[6]};
+const StyledOptionsHeaderLabels = styled.div`
+  flex: 1;
+  min-width: 0;
 `;
 
 const StyledCardContent = styled(Card.Content)`
@@ -268,35 +269,32 @@ export const SettingsDataModelFieldSelectForm = ({
     }
   };
 
-  const insertNewOptions = ({
-    newOptions,
-    afterOptionId,
-  }: {
-    newOptions: FieldMetadataItemOption[];
-    afterOptionId?: string;
-  }) => {
-    const lastNewOption = newOptions.at(-1);
+  const addNewOption = () => {
+    const currentOptions = getValues('options');
+    const newOption = generateNewSelectOption(currentOptions);
 
-    if (!isDefined(lastNewOption)) {
-      return;
-    }
-
-    setOptionIdToFocus(lastNewOption.id);
+    setOptionIdToFocus(newOption.id);
     setFormValue(
       'options',
-      insertSelectOptions({
-        options: getValues('options'),
-        newOptions,
-        afterOptionId,
-      }),
+      insertSelectOptions({ options: currentOptions, newOptions: [newOption] }),
       { shouldDirty: true, shouldValidate: true },
     );
   };
 
-  const addNewOption = () =>
-    insertNewOptions({
-      newOptions: [generateNewSelectOption(getValues('options'))],
-    });
+  const moveDefaultToOptionValue = ({
+    previousValue,
+    nextValue,
+  }: {
+    previousValue: FieldMetadataItemOption['value'];
+    nextValue: FieldMetadataItemOption['value'];
+  }) => {
+    if (previousValue === nextValue || !isOptionDefaultValue(previousValue)) {
+      return;
+    }
+
+    handleRemoveOptionAsDefault(previousValue);
+    handleSetOptionAsDefault(nextValue);
+  };
 
   const handleRemoveOption = (optionId: string) => {
     if (disabled) {
@@ -369,21 +367,42 @@ export const SettingsDataModelFieldSelectForm = ({
   const handleLabelsPaste = ({
     optionId,
     labels,
+    shouldReplaceLabel,
   }: {
     optionId: string;
     labels: string[];
+    shouldReplaceLabel: boolean;
   }) => {
     if (disabled) {
       return;
     }
 
-    insertNewOptions({
-      newOptions: generateNewSelectOptionsFromLabels({
-        options: getValues('options'),
+    const currentOptions = getValues('options');
+    const { options: nextOptions, lastNewOptionId } =
+      pasteLabelsIntoSelectOptions({
+        options: currentOptions,
+        optionId,
         labels,
-      }),
-      afterOptionId: optionId,
+        shouldReplaceLabel,
+        isApiValueReadOnly: applicationOptionIds.has(optionId),
+      });
+    const previousValue = currentOptions.find(
+      ({ id }) => id === optionId,
+    )?.value;
+    const nextValue = nextOptions.find(({ id }) => id === optionId)?.value;
+
+    if (isDefined(lastNewOptionId)) {
+      setOptionIdToFocus(lastNewOptionId);
+    }
+
+    setFormValue('options', nextOptions, {
+      shouldDirty: true,
+      shouldValidate: true,
     });
+
+    if (isDefined(previousValue) && isDefined(nextValue)) {
+      moveDefaultToOptionValue({ previousValue, nextValue });
+    }
   };
 
   const handleSetOptionIsActive = ({
@@ -494,20 +513,21 @@ export const SettingsDataModelFieldSelectForm = ({
             <>
               <StyledCardContent>
                 <StyledOptionsHeaderContainer>
-                  {isBulkInputMode ? (
-                    <StyledBulkOptionsHeader>
-                      {t`Options`}
-                      {optionsMenu}
-                    </StyledBulkOptionsHeader>
-                  ) : (
-                    <SettingsDataModelFieldSelectFormOptionColumns
-                      isApiValueVisible={isApiValuesVisible}
-                      apiValue={t`API value`}
-                      label={t`Option`}
-                      description={t`Description`}
-                      trailing={optionsMenu}
-                    />
-                  )}
+                  <StyledOptionsHeaderLabels>
+                    {isBulkInputMode ? (
+                      t`Options`
+                    ) : (
+                      <SettingsDataModelFieldSelectFormOptionColumns
+                        isApiValueVisible={isApiValuesVisible}
+                        apiValue={t`API value`}
+                        label={t`Option`}
+                        description={t`Description`}
+                      />
+                    )}
+                  </StyledOptionsHeaderLabels>
+                  <SettingsDataModelFieldSelectFormOptionTrailingColumn>
+                    {optionsMenu}
+                  </SettingsDataModelFieldSelectFormOptionTrailingColumn>
                 </StyledOptionsHeaderContainer>
 
                 {isBulkInputMode ? (
@@ -586,15 +606,10 @@ export const SettingsDataModelFieldSelectForm = ({
                                       ),
                                     );
 
-                                    if (
-                                      nextOption.value !== option.value &&
-                                      isOptionDefaultValue(option.value)
-                                    ) {
-                                      handleRemoveOptionAsDefault(option.value);
-                                      handleSetOptionAsDefault(
-                                        nextOption.value,
-                                      );
-                                    }
+                                    moveDefaultToOptionValue({
+                                      previousValue: option.value,
+                                      nextValue: nextOption.value,
+                                    });
                                   }}
                                   onRemove={
                                     applicationOptionIds.has(option.id)
@@ -633,10 +648,14 @@ export const SettingsDataModelFieldSelectForm = ({
                                       : () =>
                                           handleEmptyLabelBackspace(option.id)
                                   }
-                                  onLabelsPaste={(labels) =>
+                                  onLabelsPaste={({
+                                    labels,
+                                    shouldReplaceLabel,
+                                  }) =>
                                     handleLabelsPaste({
                                       optionId: option.id,
                                       labels,
+                                      shouldReplaceLabel,
                                     })
                                   }
                                   onMoveFocus={({ direction, column }) =>

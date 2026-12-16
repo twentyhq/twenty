@@ -1,8 +1,9 @@
 import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
 
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
-import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
+import { findSelectOptionMatchingLabel } from '@/settings/data-model/fields/forms/select/utils/findSelectOptionMatchingLabel';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
+import { parseSelectOptionLabelsFromText } from '@/settings/data-model/fields/forms/select/utils/parseSelectOptionLabelsFromText';
 
 export const convertBulkTextToOptions = ({
   text,
@@ -13,17 +14,12 @@ export const convertBulkTextToOptions = ({
   currentOptions: FieldMetadataItemOption[];
   nonRemovableOptionIds?: ReadonlySet<string>;
 }): FieldMetadataItemOption[] => {
-  const parsedBulkTextOptions = text
-    .trim()
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(
-      (line, index, lines) =>
-        line.length > 0 &&
-        lines.findIndex(
-          (otherLine) => otherLine.toLowerCase() === line.toLowerCase(),
-        ) === index,
-    );
+  const parsedBulkTextOptions = parseSelectOptionLabelsFromText(text).filter(
+    (line, index, lines) =>
+      lines.findIndex(
+        (otherLine) => otherLine.toLowerCase() === line.toLowerCase(),
+      ) === index,
+  );
 
   const listedOptions: FieldMetadataItemOption[] = [];
 
@@ -31,16 +27,17 @@ export const convertBulkTextToOptions = ({
     const unlistedOptions = currentOptions.filter(
       (option) => !listedOptions.some(({ id }) => id === option.id),
     );
-    const optionWithLabel = unlistedOptions.find(
-      (option) => option.label.toLowerCase() === label.toLowerCase(),
-    );
+    const matchingOption = findSelectOptionMatchingLabel({
+      options: unlistedOptions,
+      label,
+    });
+    const isMatchingByLabel =
+      matchingOption?.label.toLowerCase() === label.toLowerCase();
     // A new option reusing a kept option's value would be a duplicate, so the line renames it.
-    const optionWithValue = unlistedOptions.find(
-      (option) => option.value === computeOptionValueFromLabel(label),
-    );
     const existingOption =
-      optionWithLabel ??
-      (isDefined(optionWithValue) ? { ...optionWithValue, label } : undefined);
+      isDefined(matchingOption) && !isMatchingByLabel
+        ? { ...matchingOption, label }
+        : matchingOption;
 
     if (isDefined(existingOption)) {
       const { isActive: _isActive, ...activeExistingOption } = existingOption;
