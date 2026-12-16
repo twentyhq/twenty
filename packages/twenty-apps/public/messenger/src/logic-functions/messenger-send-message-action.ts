@@ -61,7 +61,7 @@ export const messengerSendMessageActionHandler = async (
   // Messenger keeps one 1:1 chat per user, so this also sends into an existing conversation
   return startUnipileChat({
     accountId: unipileAccountId,
-    userIds: recipientUserId,
+    userId: recipientUserId,
     text,
     attachments: unipileAttachments,
     deadlineAtMs,

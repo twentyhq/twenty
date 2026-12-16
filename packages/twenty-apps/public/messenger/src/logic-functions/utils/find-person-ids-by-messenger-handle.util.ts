@@ -9,7 +9,7 @@ const STORED_USERNAME_ENDINGS = ['', '/%', '?%', '&%', '#%'];
 const PROFILE_URL_PREFIXES = [
   'facebook.com/',
   'facebook.com/profile.php?id=',
-  'facebook.com/t/',
+  'messenger.com/t/',
   'm.me/',
 ];
 

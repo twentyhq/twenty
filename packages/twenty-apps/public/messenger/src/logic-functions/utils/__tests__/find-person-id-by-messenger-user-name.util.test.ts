@@ -19,9 +19,11 @@ const givePeople = (
     primaryLinkUrl?: string;
     secondaryLinkUrl?: string;
   }[],
+  { hasNextPage = false }: { hasNextPage?: boolean } = {},
 ) =>
   mocks.query.mockResolvedValue({
     people: {
+      pageInfo: { hasNextPage },
       edges: people.map(
         ({ id, firstName, lastName, primaryLinkUrl, secondaryLinkUrl }) => ({
           node: {
@@ -57,21 +59,31 @@ describe('findPersonIdByMessengerUserName', () => {
       }),
     ).resolves.toBe('thomas');
     expect(mocks.query.mock.calls[0][0].people.__args.filter).toEqual({
-      name: { firstName: { ilike: 'thomas%' } },
+      searchVector: { search: 'thomas des francs' },
     });
   });
 
-  it('matches accented names and escapes the search', async () => {
+  it('searches the unaccented search vector so accented names are candidates', async () => {
     givePeople([{ id: 'daphne', firstName: 'Daphné', lastName: 'Müller' }]);
 
     await expect(
       findPersonIdByMessengerUserName({ display_name: 'Daphne Muller' }),
     ).resolves.toBe('daphne');
+    expect(mocks.query.mock.calls[0][0].people.__args.filter).toEqual({
+      searchVector: { search: 'Daphne Muller' },
+    });
+  });
 
-    givePeople([]);
-    await findPersonIdByMessengerUserName({ display_name: 'Ana_% Lima' });
-    expect(mocks.query.mock.calls[1][0].people.__args.filter).toEqual({
-      name: { firstName: { ilike: 'Ana\\_\\%%' } },
+  it('matches nobody when the candidates do not fit in one page', async () => {
+    givePeople([{ id: 'john', firstName: 'John', lastName: 'Smith' }], {
+      hasNextPage: true,
+    });
+
+    await expect(
+      findPersonIdByMessengerUserName({ display_name: 'John Smith' }),
+    ).resolves.toBeUndefined();
+    expect(mocks.query.mock.calls[0][0].people.pageInfo).toEqual({
+      hasNextPage: true,
     });
   });
 

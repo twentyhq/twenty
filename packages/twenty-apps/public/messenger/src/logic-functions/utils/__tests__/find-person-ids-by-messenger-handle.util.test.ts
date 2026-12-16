@@ -39,10 +39,7 @@ describe('findPersonIdsByMessengerHandle', () => {
             'full-url-person',
             'https://www.facebook.com/ada.lovelace?ref=x',
           ),
-          buildPerson(
-            'other-person',
-            'https://www.facebook.com/ada.lovelace2',
-          ),
+          buildPerson('other-person', 'https://www.facebook.com/ada.lovelace2'),
         ],
       },
     });
@@ -88,6 +85,28 @@ describe('findPersonIdsByMessengerHandle', () => {
         primaryLinkUrl: { ilike: '%facebook.com/ada.lovelace' },
       },
     });
+  });
+
+  it('finds a person whose profile is stored as a Messenger conversation link', async () => {
+    mocks.query.mockResolvedValue({
+      people: {
+        edges: [
+          buildPerson(
+            'messenger-link-person',
+            'https://www.messenger.com/t/123',
+          ),
+        ],
+      },
+    });
+
+    await expect(findPersonIdsByMessengerHandle('123')).resolves.toEqual([
+      'messenger-link-person',
+    ]);
+    expect(mocks.query.mock.calls[0][0].people.__args.filter.or).toContainEqual(
+      {
+        messengerProfile: { primaryLinkUrl: { ilike: '%messenger.com/t/123' } },
+      },
+    );
   });
 
   it('looks nobody up for a handle that is no Messenger username', async () => {

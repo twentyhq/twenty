@@ -2,7 +2,6 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { escapeSqlLikePattern } from 'src/logic-functions/utils/escape-sql-like-pattern.util';
 import { splitMessengerUserName } from 'src/logic-functions/utils/split-messenger-user-name.util';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
 
@@ -46,15 +45,15 @@ export const findPersonIdByMessengerUserName = async (
   const { people } = await new CoreApiClient({ runAs: 'application' }).query({
     people: {
       __args: {
+        // The search vector is unaccented, a plain ILIKE would miss "Daphné" for "Daphne"
         filter: {
-          name: {
-            firstName: {
-              ilike: `${escapeSqlLikePattern(splitName.firstName)}%`,
-            },
+          searchVector: {
+            search: `${splitName.firstName} ${splitName.lastName}`,
           },
         },
         first: 50,
       },
+      pageInfo: { hasNextPage: true },
       edges: {
         node: {
           id: true,
@@ -67,6 +66,11 @@ export const findPersonIdByMessengerUserName = async (
       },
     },
   });
+
+  // Uniqueness cannot be told from a partial page
+  if (people?.pageInfo?.hasNextPage === true) {
+    return undefined;
+  }
 
   const matchingPeople = (people?.edges ?? [])
     .map((edge: { node: PersonNameRecord }) => edge.node)
