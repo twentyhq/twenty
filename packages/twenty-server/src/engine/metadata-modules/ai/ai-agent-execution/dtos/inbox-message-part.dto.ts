@@ -5,7 +5,7 @@ import GraphQLJSON from 'graphql-type-json';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
-@ObjectType('AgentMessagePart')
+@ObjectType('InboxConversationMessagePart')
 export class InboxMessagePartDTO {
   @Field(() => UUIDScalarType)
   id: string;

@@ -16,6 +16,11 @@ input AddAgentChatThreadParticipantsInput {
   workspaceMemberIds: [UUID!]!
 }
 
+input AddInboxThreadParticipantsInput {
+  threadId: UUID!
+  workspaceMemberIds: [UUID!]!
+}
+
 input AddQuerySubscriptionInput {
   eventStreamId: String!
   operationSignature: JSON!
@@ -1900,6 +1905,13 @@ input CreateFrontComponentInput {
   sourceComponentPath: String!
 }
 
+input CreateInboxChannelInput {
+  color: String
+  icon: String
+  name: String!
+  roleIds: [UUID!]! = []
+}
+
 input CreateIndexFieldInput {
   fieldMetadataId: UUID!
   subFieldName: String
@@ -3119,6 +3131,16 @@ type Impersonate {
   workspace: WorkspaceUrlsAndId!
 }
 
+enum InboxAction {
+  ARCHIVE
+  MOVE_TO_INBOX
+  READ
+  SNOOZE
+  SUBSCRIBE
+  UNREAD
+  UNSUBSCRIBE
+}
+
 type InboxAttention {
   channels: [InboxChannelAttention!]!
   directMessages: [InboxDirectMessageAttention!]!
@@ -3142,15 +3164,156 @@ type InboxAttentionPreferences {
   member: [InboxPreference!]!
 }
 
+type InboxChannel {
+  applicationId: UUID!
+  color: String
+  icon: String
+  id: UUID!
+  isAccessible: Boolean
+  isCustom: Boolean! @deprecated(reason: "Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead.")
+  name: String!
+  position: Float!
+  roleIds: [UUID!]!
+}
+
+enum InboxChannelAssignmentFilter {
+  ANY
+  ASSIGNED
+  ASSIGNED_TO_ME
+  UNASSIGNED
+}
+
 type InboxChannelAttention {
   channelId: UUID!
   count: Int!
   level: InboxAttentionLevel!
 }
 
+type InboxChannelRole {
+  canAccessAllAgentChatChannels: Boolean!
+  icon: String
+  id: UUID!
+  label: String!
+}
+
+type InboxChannelSummary {
+  assignedCount: Int!
+  assignedToMeCount: Int!
+  channelId: UUID!
+  doneCount: Int!
+  mentionedCount: Int!
+  needsInputCount: Int!
+  openCount: Int!
+  snoozedCount: Int!
+  unassignedCount: Int!
+}
+
+enum InboxChannelThreadFilter {
+  ANY
+  MENTIONED
+  NEEDS_INPUT
+}
+
+type InboxChannelThreadIds {
+  endCursor: String
+  hasNextPage: Boolean!
+  threadIds: [UUID!]!
+}
+
+enum InboxChannelThreadStatus {
+  DONE
+  OPEN
+  SNOOZED
+}
+
+type InboxConversation {
+  contextWindowTokens: Int
+  conversationSize: Int!
+  createdAt: DateTime!
+  deletedAt: DateTime
+  id: ID!
+  isAssistantParticipant: Boolean!
+  title: String
+  totalCacheReadTokens: Int!
+  totalInputCredits: Float!
+  totalInputTokens: Int!
+  totalOutputCredits: Float!
+  totalOutputTokens: Int!
+  updatedAt: DateTime!
+}
+
+type InboxConversationMessage {
+  agentId: UUID
+  createdAt: DateTime!
+  id: UUID!
+  isBuiltInAssistant: Boolean!
+  parts: [InboxConversationMessagePart!]!
+  processedAt: DateTime
+  reactions: [InboxMessageReactionSummary!]!
+  role: String!
+  senderApplicationId: UUID
+  senderWorkspaceMemberId: UUID
+  status: String!
+  threadId: UUID!
+  turnId: UUID
+}
+
+type InboxConversationMessagePart {
+  createdAt: DateTime!
+  errorMessage: String
+  fileFilename: String
+  fileId: UUID
+  fileMediaType: String
+  fileUrl: String
+  id: UUID!
+  messageId: UUID!
+  orderIndex: Int!
+  providerExecuted: Boolean
+  providerMetadata: JSON
+  reasoningContent: String
+  sourceDocumentFilename: String
+  sourceDocumentMediaType: String
+  sourceDocumentSourceId: String
+  sourceDocumentTitle: String
+  sourceUrlSourceId: String
+  sourceUrlTitle: String
+  sourceUrlUrl: String
+  state: String
+  textContent: String
+  toolCallId: String
+  toolInput: JSON
+  toolName: String
+  toolOutput: JSON
+  type: String!
+}
+
+type InboxConversationParticipant {
+  archivedAt: DateTime
+  id: UUID!
+  isSubscribed: Boolean!
+  lastMentionedAt: DateTime
+  lastReadAt: DateTime
+  mentionsResolvedAt: DateTime
+  snoozedUntil: DateTime
+  threadId: UUID!
+  updatedAt: DateTime!
+}
+
 type InboxDirectMessageAttention {
   level: InboxAttentionLevel!
   threadId: UUID!
+}
+
+type InboxEvent {
+  event: JSON!
+  threadId: String
+}
+
+type InboxMessageReactionSummary {
+  agentIds: [UUID!]!
+  emoji: String!
+  hasAssistantReacted: Boolean!
+  workspaceMemberIds: [UUID!]!
 }
 
 type InboxPreference {
@@ -3809,13 +3972,16 @@ enum ModelFamily {
 type Mutation {
   activateSkill(id: UUID!): Skill!
   activateWorkspace(data: ActivateWorkspaceInput!): Workspace!
-  addAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
-  addAgentChatThreadParticipants(input: AddAgentChatThreadParticipantsInput!): [UUID!]!
+  addAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]! @deprecated(reason: "Use addInboxMessageReaction instead.")
+  addAgentChatThreadParticipants(input: AddAgentChatThreadParticipantsInput!): [UUID!]! @deprecated(reason: "Use addInboxThreadParticipants instead.")
+  addInboxMessageReaction(emoji: String!, messageId: UUID!): [InboxMessageReactionSummary!]!
+  addInboxThreadParticipants(input: AddInboxThreadParticipantsInput!): [UUID!]!
   addQueryToEventStream(input: AddQuerySubscriptionInput!): Boolean!
   approveApplicationIframeMediaPermissions(applicationId: UUID!, approvedIframeMediaPermissions: [IframeMediaPermissionInput!]!): Application!
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
-  assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+  assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean! @deprecated(reason: "Use assignInboxThread instead.")
+  assignInboxThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
@@ -3835,7 +4001,7 @@ type Mutation {
   completeWorkspaceLogoUpload(fileId: String!): FileWithSignedUrl!
   completeWorkspaceMemberProfilePictureUpload(fileId: String!): FileWithSignedUrl!
   connectApplicationWithApiKey(input: ConnectApplicationWithApiKeyInput!): UUID!
-  createAgentChatChannel(input: CreateAgentChatChannelInput!): AgentChatChannel!
+  createAgentChatChannel(input: CreateAgentChatChannelInput!): AgentChatChannel! @deprecated(reason: "Use createInboxChannel instead.")
   createApiKey(input: CreateApiKeyInput!): ApiKey!
   createAppMessageChannel(input: CreateAppMessageChannelInput!): MessageChannel!
   createApplicationFileUploads(applicationUniversalIdentifier: String!, files: [ApplicationFileUploadRequestInput!]!): CreateApplicationFileUploadsResult!
@@ -3843,13 +4009,15 @@ type Mutation {
   createApprovedAccessDomain(input: CreateApprovedAccessDomainInput!): ApprovedAccessDomain!
   createBillingPaymentMethodSetupIntent: BillingPaymentIntent!
   createCalendarEvent(input: CreateCalendarEventInput!): CreateCalendarEventOutput!
-  createChatThread(channelId: UUID): AgentChatThread!
+  createChatThread(channelId: UUID): AgentChatThread! @deprecated(reason: "Use createInboxConversation instead.")
   createCommandMenuItem(input: CreateCommandMenuItemInput!): CommandMenuItem!
   createDevelopmentApplication(name: String!, universalIdentifier: String!): DevelopmentApplication!
   createEmailGroupChannel(input: CreateEmailGroupChannelInput!): CreateEmailGroupChannelOutput!
   createEmailingDomain(input: CreateEmailingDomainInput!): EmailingDomain!
   createFileUpload(fieldMetadataId: String, fieldMetadataUniversalIdentifier: String, fileFolder: FileFolder!, filename: String!, size: Float!): FileUploadTarget!
   createFrontComponent(input: CreateFrontComponentInput!): FrontComponent!
+  createInboxChannel(input: CreateInboxChannelInput!): InboxChannel!
+  createInboxConversation(channelId: UUID): InboxConversation!
   createManyNavigationMenuItems(inputs: [CreateNavigationMenuItemInput!]!): [NavigationMenuItem!]!
   createManyViewFieldGroups(inputs: [CreateViewFieldGroupInput!]!): [ViewFieldGroup!]!
   createManyViewFields(inputs: [CreateViewFieldInput!]!): [ViewField!]!
@@ -3886,7 +4054,7 @@ type Mutation {
   createViewSort(input: CreateViewSortInput!): ViewSort!
   createWebhook(input: CreateWebhookInput!): Webhook!
   deactivateSkill(id: UUID!): Skill!
-  deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
+  deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean! @deprecated(reason: "Use deleteInboxChannel instead.")
   deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
   deleteAppMessageChannel(id: UUID!): MessageChannel!
   deleteApplicationRegistration(id: String!): Boolean!
@@ -3897,6 +4065,7 @@ type Mutation {
   deleteEmailGroupChannel(id: UUID!): MessageChannel!
   deleteEmailingDomain(id: String!): Boolean!
   deleteFrontComponent(id: UUID!): FrontComponent!
+  deleteInboxChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
   deleteManyNavigationMenuItems(ids: [UUID!]!): [NavigationMenuItem!]!
   deleteMcpServer(id: UUID!): McpServer!
   deleteMessageSuppression(id: UUID!): Boolean!
@@ -3970,22 +4139,24 @@ type Mutation {
   initiateOTPProvisioningForAuthenticatedUser: InitiateTwoFactorAuthenticationProvisioning!
   installApplication(universalIdentifier: String!, version: String): Application!
   installMarketplaceApp(universalIdentifier: String!, version: String): Boolean! @deprecated(reason: "Use installApplication instead")
-  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
+  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateInboxThreadChannelState instead.")
   markAppChannelThreadAsRead(input: MarkAppChannelThreadAsReadInput!): Boolean!
-  moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
+  moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean! @deprecated(reason: "Use moveInboxThreadToChannel instead.")
+  moveInboxThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
   openDirectMessage(workspaceMemberId: UUID!): UUID!
   prepareGettingStartedWorkflow(stepActionKey: GettingStartedStepActionKey!): GettingStartedWorkflow!
   purchaseCreditOneTimeTopUp(creditAmount: Int!, idempotencyKey: UUID!): BillingCreditOneTimeTopUp!
   refreshEnterpriseValidityToken: Boolean!
   releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO!
-  removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]!
+  removeAgentChatMessageReaction(emoji: String!, messageId: UUID!): [AgentMessageReactionSummary!]! @deprecated(reason: "Use removeInboxMessageReaction instead.")
+  removeInboxMessageReaction(emoji: String!, messageId: UUID!): [InboxMessageReactionSummary!]!
   removeMetadataShare(metadata: ShareableMetadataInput!, sharedWithRoleId: UUID, sharedWithUserWorkspaceId: UUID): MetadataSharingDTO!
   removeQueryFromEventStream(input: RemoveQueryFromEventStreamInput!): Boolean!
   removeRecordShare(principal: RecordSharePrincipalInput!, target: RecordTargetInput!): RecordSharingDTO!
   removeRoleFromAgent(agentId: UUID!): Boolean!
   renewApplicationToken(applicationRefreshToken: String!): ApplicationTokenPair!
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
-  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
+  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateInboxThreadChannelState instead.")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
@@ -4031,13 +4202,14 @@ type Mutation {
   signUpInNewWorkspace(input: SignUpInNewWorkspaceInput): SignUp!
   signUpInWorkspace(captchaToken: String, email: String!, locale: String, password: String!, verifyEmailRedirectPath: String, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String): SignUp!
   skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
-  snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
+  snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean! @deprecated(reason: "Use updateInboxThreadChannelState instead.")
   startAppChannelConversation(input: StartAppChannelConversationInput!): SendAppChannelMessageOutput!
   startChannelSync(connectedAccountId: UUID!): ChannelSyncSuccess!
   startWorkspaceSetupChat(companyContext: JSON, personContext: JSON): StartWorkspaceSetupChatResult!
-  stopAgentChatStream(threadId: UUID!): Boolean!
+  stopAgentChatStream(threadId: UUID!): Boolean! @deprecated(reason: "Use stopInboxStream instead.")
   stopGenerate(input: StopGenerateInput!): Boolean!
   stopImpersonation: StopImpersonation!
+  stopInboxStream(threadId: UUID!): Boolean!
   switchBillingPlan(plan: BillingPlanKey): BillingUpdate!
   switchSubscriptionInterval: BillingUpdate!
   syncAppMessageFolders(input: SyncAppMessageFoldersInput!): [MessageFolder!]!
@@ -4053,9 +4225,9 @@ type Mutation {
   triggerUninstallApplicationJob(input: TriggerUninstallApplicationJobInput!): TriggerUninstallApplicationJobResult! @deprecated(reason: "Use triggerUninstallApplication instead")
   triggerUpgradeApplication(input: TriggerUpgradeApplicationInput!): TriggerUpgradeApplicationResult!
   uninstallApplication(universalIdentifier: String!): Boolean!
-  updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!): AgentChatChannel!
-  updateAgentChatThreadChannelInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean!
-  updateAgentChatThreadInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [AgentChatThreadParticipant!]!
+  updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!): AgentChatChannel! @deprecated(reason: "Use updateInboxChannel instead.")
+  updateAgentChatThreadChannelInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean! @deprecated(reason: "Use updateInboxThreadChannelState instead.")
+  updateAgentChatThreadInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [AgentChatThreadParticipant!]! @deprecated(reason: "Use updateInboxThreadState instead.")
   updateApiKey(input: UpdateApiKeyInput!): ApiKey
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
   updateApplication(id: UUID!, input: UpdateApplicationInput!): Application!
@@ -4066,7 +4238,10 @@ type Mutation {
   updateEmailGroupChannel(input: UpdateEmailGroupChannelInput!): MessageChannel!
   updateFrontComponent(input: UpdateFrontComponentInput!): FrontComponent!
   updateGettingStarted(input: UpdateGettingStartedInput!): GettingStartedProgress!
+  updateInboxChannel(channelId: UUID!, input: UpdateInboxChannelInput!): InboxChannel!
   updateInboxNotificationSettings(input: UpdateInboxNotificationSettingsInput!): UserWorkspace!
+  updateInboxThreadChannelState(action: InboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean!
+  updateInboxThreadState(action: InboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [InboxConversationParticipant!]!
   updateLabPublicFeatureFlag(input: UpdateLabPublicFeatureFlagInput!): FeatureFlag!
   updateManyNavigationMenuItems(inputs: [UpdateOneNavigationMenuItemInput!]!): [NavigationMenuItem!]!
   updateManyObjects(inputs: [UpdateOneObjectInput!]!): [Object!]!
@@ -4744,10 +4919,10 @@ type PublicWorkspaceDataSummary {
 
 type Query {
   accessGroupPropagationProgress: AccessGroupPropagationProgress!
-  agentChatChannelRoles: [AgentChatChannelRole!]!
-  agentChatChannelSummaries: [AgentChatChannelSummary!]!
-  agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds!
-  agentChatChannels: [AgentChatChannel!]!
+  agentChatChannelRoles: [AgentChatChannelRole!]! @deprecated(reason: "Use inboxChannelRoles instead.")
+  agentChatChannelSummaries: [AgentChatChannelSummary!]! @deprecated(reason: "Use inboxChannelSummaries instead.")
+  agentChatChannelThreadIds(after: String, assignment: AgentChatChannelAssignmentFilter, channelId: UUID!, filter: AgentChatChannelThreadFilter, first: Int, status: AgentChatChannelThreadStatus): AgentChatChannelThreadIds! @deprecated(reason: "Use inboxChannelThreadIds instead.")
+  agentChatChannels: [AgentChatChannel!]! @deprecated(reason: "Use inboxChannels instead.")
   agentRunInsights(
     agentId: UUID!
 
@@ -4778,9 +4953,9 @@ type Query {
   calendarChannels: [PublicCalendarChannel!]!
   callRecordingIdForCalendarEvent(calendarEventId: UUID!): UUID
   callRecordingIdForCall(callId: UUID!): UUID
-  chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]!
+  chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]! @deprecated(reason: "Use inboxConversationMessages instead.")
   chatStreamCatchupChunks(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): ChatStreamCatchupChunks!
-  chatThread(id: UUID!): AgentChatThread!
+  chatThread(id: UUID!): AgentChatThread! @deprecated(reason: "Use inboxConversation instead.")
   checkUserExists(captchaToken: String, email: String!): CheckUserExist!
   checkWorkspaceInviteHashIsValid(inviteHash: String!): WorkspaceInviteHashValid!
   checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
@@ -4882,6 +5057,12 @@ type Query {
   gettingStartedWorkflowPreviews: [GettingStartedWorkflowPreview!]!
   githubClaimAuthorizationUrl(applicationRegistrationId: String!): String!
   inboxAttention: InboxAttention!
+  inboxChannelRoles: [InboxChannelRole!]!
+  inboxChannelSummaries: [InboxChannelSummary!]!
+  inboxChannelThreadIds(after: String, assignment: InboxChannelAssignmentFilter, channelId: UUID!, filter: InboxChannelThreadFilter, first: Int, status: InboxChannelThreadStatus): InboxChannelThreadIds!
+  inboxChannels: [InboxChannel!]!
+  inboxConversation(id: UUID!): InboxConversation!
+  inboxConversationMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [InboxConversationMessage!]!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
   listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")
@@ -5574,8 +5755,9 @@ input StartAppChannelConversationInput {
 }
 
 type StartWorkspaceSetupChatResult {
+  inboxThread: InboxConversation
   outcome: WorkspaceSetupChatOutcome!
-  thread: AgentChatThread
+  thread: AgentChatThread @deprecated(reason: "Use inboxThread instead.")
 }
 
 input StopGenerateInput {
@@ -5598,8 +5780,13 @@ type Subscription {
   exportQueryResults(input: ExportQueryResultsInput!): RecordExport!
   exportRecords(input: CreateRecordExportInput!): RecordExport! @deprecated(reason: "Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records.")
   logicFunctionLogs(input: LogicFunctionLogsInput!): LogicFunctionLogs!
-  onAgentChatEvent(agentUniversalIdentifier: UUID, runId: UUID, threadId: UUID, threadKey: String): AgentChatEvent!
+
+  """
+  Subscribe by runId for ai.generate(). For conversations use onInboxEvent.
+  """
+  onAgentChatEvent(agentUniversalIdentifier: UUID @deprecated(reason: "Use onInboxEvent for conversations instead."), runId: UUID, threadId: UUID @deprecated(reason: "Use onInboxEvent for conversations instead."), threadKey: String @deprecated(reason: "Use onInboxEvent for conversations instead.")): AgentChatEvent!
   onEventSubscription(eventStreamId: String!): EventSubscription
+  onInboxEvent(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): InboxEvent!
 }
 
 enum SubscriptionInterval {
@@ -5958,6 +6145,14 @@ input UpdateGettingStartedInput {
   isHidden: Boolean
   selectedStepActionKey: GettingStartedStepActionKey
   snoozedUntil: String
+}
+
+input UpdateInboxChannelInput {
+  color: String
+  icon: String
+  name: String
+  position: Float
+  roleIds: [UUID!]
 }
 
 input UpdateInboxNotificationSettingsInput {

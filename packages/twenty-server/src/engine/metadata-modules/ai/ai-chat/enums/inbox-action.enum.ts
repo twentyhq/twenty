@@ -12,7 +12,7 @@ export enum InboxAction {
   UNSUBSCRIBE = 'UNSUBSCRIBE',
 }
 
-registerEnumType(InboxAction, { name: 'AgentChatInboxAction' });
+registerEnumType(InboxAction, { name: 'InboxAction' });
 
 // Fails to compile when an action is added on only one side
 const _assertActionsMatchShared: Record<SharedInboxAction, InboxAction> =

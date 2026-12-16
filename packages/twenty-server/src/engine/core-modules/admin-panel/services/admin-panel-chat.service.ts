@@ -136,6 +136,7 @@ export class AdminPanelChatService {
       messages: messages.map((message) => ({
         id: message.id,
         role: message.role,
+        inboxRole: message.role,
         parts: (message.parts ?? [])
           .sort((a, b) => a.orderIndex - b.orderIndex)
           .map((part) => ({

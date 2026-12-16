@@ -6,7 +6,7 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { InboxMessagePartDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/inbox-message-part.dto';
 import { InboxMessageReactionSummaryDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/inbox-message-reaction-summary.dto';
 
-@ObjectType('AgentMessage')
+@ObjectType('InboxConversationMessage')
 export class InboxMessageDTO {
   @Field(() => UUIDScalarType)
   id: string;

@@ -16,6 +16,9 @@ import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/re
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
+import { LegacyAddInboxThreadParticipantsInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-add-inbox-thread-participants.input';
+import { LegacyInboxThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-thread-participant.dto';
+import { LEGACY_INBOX_ACTION } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-action.enum';
 import { AddInboxThreadParticipantsInputDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/add-inbox-thread-participants.input';
 import { InboxThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread-participant.dto';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
@@ -56,7 +59,7 @@ export class InboxThreadParticipantResolver {
   ) {}
 
   @Mutation(() => [InboxThreadParticipantDTO])
-  async updateAgentChatThreadInboxState(
+  async updateInboxThreadState(
     @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
     @Args('action', { type: () => InboxAction })
     action: InboxAction,
@@ -85,7 +88,7 @@ export class InboxThreadParticipantResolver {
   }
 
   @Mutation(() => [UUIDScalarType])
-  async addAgentChatThreadParticipants(
+  async addInboxThreadParticipants(
     @Args('input')
     { threadId, workspaceMemberIds }: AddInboxThreadParticipantsInputDTO,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
@@ -98,5 +101,38 @@ export class InboxThreadParticipantResolver {
       workspaceId,
       reason: InboxDeliveryReason.RECIPIENT,
     });
+  }
+
+  @Mutation(() => [LegacyInboxThreadParticipantDTO], {
+    deprecationReason: 'Use updateInboxThreadState instead.',
+  })
+  updateAgentChatThreadInboxState(
+    @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
+    @Args('action', { type: () => LEGACY_INBOX_ACTION })
+    action: InboxAction,
+    @Args('snoozedUntil', { type: () => Date, nullable: true })
+    snoozedUntil: Date | null,
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<LegacyInboxThreadParticipantDTO[]> {
+    return this.updateInboxThreadState(
+      threadIds,
+      action,
+      snoozedUntil,
+      workspaceMemberId,
+      workspace,
+    );
+  }
+
+  @Mutation(() => [UUIDScalarType], {
+    deprecationReason: 'Use addInboxThreadParticipants instead.',
+  })
+  addAgentChatThreadParticipants(
+    @Args('input')
+    input: LegacyAddInboxThreadParticipantsInputDTO,
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<string[]> {
+    return this.addInboxThreadParticipants(input, workspaceMemberId, workspace);
   }
 }

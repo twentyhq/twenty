@@ -67,7 +67,7 @@ export class InboxChannelResolver {
 
   @Query(() => InboxChannelThreadIdsDTO)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async agentChatChannelThreadIds(
+  async inboxChannelThreadIds(
     @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
     @Args('status', {
       type: () => InboxChannelThreadStatus,
@@ -100,7 +100,7 @@ export class InboxChannelResolver {
 
   @Query(() => [InboxChannelSummaryDTO])
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async agentChatChannelSummaries(): Promise<InboxChannelSummaryDTO[]> {
+  async inboxChannelSummaries(): Promise<InboxChannelSummaryDTO[]> {
     return this.channelThreadsService.findSummaries({
       authContext: getAgentInboxCallerAuthContextOrThrow(),
     });
@@ -108,7 +108,7 @@ export class InboxChannelResolver {
 
   @Query(() => [InboxChannelDTO])
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async agentChatChannels(): Promise<InboxChannelDTO[]> {
+  async inboxChannels(): Promise<InboxChannelDTO[]> {
     const authContext = getAgentInboxCallerAuthContextOrThrow();
 
     return this.channelService.findChannels({
@@ -124,7 +124,7 @@ export class InboxChannelResolver {
 
   @Query(() => [InboxChannelRoleDTO])
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
-  async agentChatChannelRoles(
+  async inboxChannelRoles(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<InboxChannelRoleDTO[]> {
     return this.channelService.findAssignableRoles(workspaceId);
@@ -132,7 +132,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => InboxChannelDTO)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
-  async createAgentChatChannel(
+  async createInboxChannel(
     @Args('input', { type: () => CreateInboxChannelInput })
     input: CreateInboxChannelInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
@@ -148,7 +148,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => InboxChannelDTO)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
-  async updateAgentChatChannel(
+  async updateInboxChannel(
     @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
     @Args('input', { type: () => UpdateInboxChannelInput })
     input: UpdateInboxChannelInput,
@@ -169,7 +169,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_SETTINGS_ACCESS_POLICY))
-  async deleteAgentChatChannel(
+  async deleteInboxChannel(
     @Args('channelId', { type: () => UUIDScalarType }) channelId: string,
     @Args('destinationChannelId', {
       type: () => UUIDScalarType,
@@ -190,7 +190,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async moveAgentChatThreadToChannel(
+  async moveInboxThreadToChannel(
     @Args('threadId', { type: () => UUIDScalarType }) threadId: string,
     @Args('channelId', { type: () => UUIDScalarType, nullable: true })
     channelId: string | null,
@@ -205,7 +205,7 @@ export class InboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateAgentChatThreadChannelInboxState instead',
+    deprecationReason: 'Use updateInboxThreadChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async markAgentChatThreadAsDoneInChannel(
@@ -221,7 +221,7 @@ export class InboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateAgentChatThreadChannelInboxState instead',
+    deprecationReason: 'Use updateInboxThreadChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async snoozeAgentChatThreadInChannel(
@@ -239,7 +239,7 @@ export class InboxChannelResolver {
   }
 
   @Mutation(() => Boolean, {
-    deprecationReason: 'Use updateAgentChatThreadChannelInboxState instead',
+    deprecationReason: 'Use updateInboxThreadChannelState instead.',
   })
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
   async reopenAgentChatThreadInChannel(
@@ -256,7 +256,7 @@ export class InboxChannelResolver {
 
   @Mutation(() => Boolean)
   @UseGuards(AccessPolicyGuard(INBOX_CHANNEL_ACCESS_POLICY))
-  async updateAgentChatThreadChannelInboxState(
+  async updateInboxThreadChannelState(
     @Args('threadIds', { type: () => [UUIDScalarType] }) threadIds: string[],
     @Args('action', { type: () => InboxAction })
     action: InboxAction,

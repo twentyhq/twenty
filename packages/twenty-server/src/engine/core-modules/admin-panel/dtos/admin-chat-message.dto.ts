@@ -4,8 +4,7 @@ import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/
 import { AdminChatMessagePartDTO } from 'src/engine/core-modules/admin-panel/dtos/admin-chat-message-part.dto';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 
-// Ensure the enum is registered with GraphQL
-import 'src/engine/core-modules/admin-panel/enums/inbox-message-role.enum';
+import { LEGACY_INBOX_MESSAGE_ROLE } from 'src/engine/core-modules/admin-panel/enums/inbox-message-role.enum';
 
 @ObjectType('AdminChatMessage')
 export class AdminChatMessageDTO {
@@ -13,6 +12,11 @@ export class AdminChatMessageDTO {
   id: string;
 
   @Field(() => InboxMessageRole)
+  inboxRole: InboxMessageRole;
+
+  @Field(() => LEGACY_INBOX_MESSAGE_ROLE, {
+    deprecationReason: 'Use inboxRole instead.',
+  })
   role: InboxMessageRole;
 
   @Field(() => [AdminChatMessagePartDTO])

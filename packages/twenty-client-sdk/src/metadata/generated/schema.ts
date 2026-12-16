@@ -2105,6 +2105,8 @@ export interface Impersonate {
     __typename: 'Impersonate'
 }
 
+export type InboxAction = 'ARCHIVE' | 'MOVE_TO_INBOX' | 'READ' | 'SNOOZE' | 'SUBSCRIBE' | 'UNREAD' | 'UNSUBSCRIBE'
+
 export interface InboxAttention {
     channels: InboxChannelAttention[]
     directMessages: InboxDirectMessageAttention[]
@@ -2127,6 +2129,22 @@ export interface InboxAttentionPreferences {
     __typename: 'InboxAttentionPreferences'
 }
 
+export interface InboxChannel {
+    applicationId: Scalars['UUID']
+    color?: Scalars['String']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    isAccessible?: Scalars['Boolean']
+    /** @deprecated Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead. */
+    isCustom: Scalars['Boolean']
+    name: Scalars['String']
+    position: Scalars['Float']
+    roleIds: Scalars['UUID'][]
+    __typename: 'InboxChannel'
+}
+
+export type InboxChannelAssignmentFilter = 'ANY' | 'ASSIGNED' | 'ASSIGNED_TO_ME' | 'UNASSIGNED'
+
 export interface InboxChannelAttention {
     channelId: Scalars['UUID']
     count: Scalars['Int']
@@ -2134,10 +2152,133 @@ export interface InboxChannelAttention {
     __typename: 'InboxChannelAttention'
 }
 
+export interface InboxChannelRole {
+    canAccessAllAgentChatChannels: Scalars['Boolean']
+    icon?: Scalars['String']
+    id: Scalars['UUID']
+    label: Scalars['String']
+    __typename: 'InboxChannelRole'
+}
+
+export interface InboxChannelSummary {
+    assignedCount: Scalars['Int']
+    assignedToMeCount: Scalars['Int']
+    channelId: Scalars['UUID']
+    doneCount: Scalars['Int']
+    mentionedCount: Scalars['Int']
+    needsInputCount: Scalars['Int']
+    openCount: Scalars['Int']
+    snoozedCount: Scalars['Int']
+    unassignedCount: Scalars['Int']
+    __typename: 'InboxChannelSummary'
+}
+
+export type InboxChannelThreadFilter = 'ANY' | 'MENTIONED' | 'NEEDS_INPUT'
+
+export interface InboxChannelThreadIds {
+    endCursor?: Scalars['String']
+    hasNextPage: Scalars['Boolean']
+    threadIds: Scalars['UUID'][]
+    __typename: 'InboxChannelThreadIds'
+}
+
+export type InboxChannelThreadStatus = 'DONE' | 'OPEN' | 'SNOOZED'
+
+export interface InboxConversation {
+    contextWindowTokens?: Scalars['Int']
+    conversationSize: Scalars['Int']
+    createdAt: Scalars['DateTime']
+    deletedAt?: Scalars['DateTime']
+    id: Scalars['ID']
+    isAssistantParticipant: Scalars['Boolean']
+    title?: Scalars['String']
+    totalCacheReadTokens: Scalars['Int']
+    totalInputCredits: Scalars['Float']
+    totalInputTokens: Scalars['Int']
+    totalOutputCredits: Scalars['Float']
+    totalOutputTokens: Scalars['Int']
+    updatedAt: Scalars['DateTime']
+    __typename: 'InboxConversation'
+}
+
+export interface InboxConversationMessage {
+    agentId?: Scalars['UUID']
+    createdAt: Scalars['DateTime']
+    id: Scalars['UUID']
+    isBuiltInAssistant: Scalars['Boolean']
+    parts: InboxConversationMessagePart[]
+    processedAt?: Scalars['DateTime']
+    reactions: InboxMessageReactionSummary[]
+    role: Scalars['String']
+    senderApplicationId?: Scalars['UUID']
+    senderWorkspaceMemberId?: Scalars['UUID']
+    status: Scalars['String']
+    threadId: Scalars['UUID']
+    turnId?: Scalars['UUID']
+    __typename: 'InboxConversationMessage'
+}
+
+export interface InboxConversationMessagePart {
+    createdAt: Scalars['DateTime']
+    errorMessage?: Scalars['String']
+    fileFilename?: Scalars['String']
+    fileId?: Scalars['UUID']
+    fileMediaType?: Scalars['String']
+    fileUrl?: Scalars['String']
+    id: Scalars['UUID']
+    messageId: Scalars['UUID']
+    orderIndex: Scalars['Int']
+    providerExecuted?: Scalars['Boolean']
+    providerMetadata?: Scalars['JSON']
+    reasoningContent?: Scalars['String']
+    sourceDocumentFilename?: Scalars['String']
+    sourceDocumentMediaType?: Scalars['String']
+    sourceDocumentSourceId?: Scalars['String']
+    sourceDocumentTitle?: Scalars['String']
+    sourceUrlSourceId?: Scalars['String']
+    sourceUrlTitle?: Scalars['String']
+    sourceUrlUrl?: Scalars['String']
+    state?: Scalars['String']
+    textContent?: Scalars['String']
+    toolCallId?: Scalars['String']
+    toolInput?: Scalars['JSON']
+    toolName?: Scalars['String']
+    toolOutput?: Scalars['JSON']
+    type: Scalars['String']
+    __typename: 'InboxConversationMessagePart'
+}
+
+export interface InboxConversationParticipant {
+    archivedAt?: Scalars['DateTime']
+    id: Scalars['UUID']
+    isSubscribed: Scalars['Boolean']
+    lastMentionedAt?: Scalars['DateTime']
+    lastReadAt?: Scalars['DateTime']
+    mentionsResolvedAt?: Scalars['DateTime']
+    snoozedUntil?: Scalars['DateTime']
+    threadId: Scalars['UUID']
+    updatedAt: Scalars['DateTime']
+    __typename: 'InboxConversationParticipant'
+}
+
 export interface InboxDirectMessageAttention {
     level: InboxAttentionLevel
     threadId: Scalars['UUID']
     __typename: 'InboxDirectMessageAttention'
+}
+
+export interface InboxEvent {
+    event: Scalars['JSON']
+    threadId?: Scalars['String']
+    __typename: 'InboxEvent'
+}
+
+export interface InboxMessageReactionSummary {
+    agentIds: Scalars['UUID'][]
+    emoji: Scalars['String']
+    hasAssistantReacted: Scalars['Boolean']
+    workspaceMemberIds: Scalars['UUID'][]
+    __typename: 'InboxMessageReactionSummary'
 }
 
 export interface InboxPreference {
@@ -2661,13 +2802,19 @@ export type ModelFamily = 'CLAUDE' | 'GEMINI' | 'GPT' | 'GROK' | 'MISTRAL'
 export interface Mutation {
     activateSkill: Skill
     activateWorkspace: Workspace
+    /** @deprecated Use addInboxMessageReaction instead. */
     addAgentChatMessageReaction: AgentMessageReactionSummary[]
+    /** @deprecated Use addInboxThreadParticipants instead. */
     addAgentChatThreadParticipants: Scalars['UUID'][]
+    addInboxMessageReaction: InboxMessageReactionSummary[]
+    addInboxThreadParticipants: Scalars['UUID'][]
     addQueryToEventStream: Scalars['Boolean']
     approveApplicationIframeMediaPermissions: Application
     approveApplicationPendingPermissions: Application
     archiveInboxThread: Scalars['Boolean']
+    /** @deprecated Use assignInboxThread instead. */
     assignAgentChatThread: Scalars['Boolean']
+    assignInboxThread: Scalars['Boolean']
     assignRoleToAgent: Scalars['Boolean']
     assignRoleToApiKey: Scalars['Boolean']
     attachRecordToInboxThread: Scalars['Boolean']
@@ -2687,6 +2834,7 @@ export interface Mutation {
     completeWorkspaceLogoUpload: FileWithSignedUrl
     completeWorkspaceMemberProfilePictureUpload: FileWithSignedUrl
     connectApplicationWithApiKey: Scalars['UUID']
+    /** @deprecated Use createInboxChannel instead. */
     createAgentChatChannel: AgentChatChannel
     createApiKey: ApiKey
     createAppMessageChannel: MessageChannel
@@ -2695,6 +2843,7 @@ export interface Mutation {
     createApprovedAccessDomain: ApprovedAccessDomain
     createBillingPaymentMethodSetupIntent: BillingPaymentIntent
     createCalendarEvent: CreateCalendarEventOutput
+    /** @deprecated Use createInboxConversation instead. */
     createChatThread: AgentChatThread
     createCommandMenuItem: CommandMenuItem
     createDevelopmentApplication: DevelopmentApplication
@@ -2702,6 +2851,8 @@ export interface Mutation {
     createEmailingDomain: EmailingDomain
     createFileUpload: FileUploadTarget
     createFrontComponent: FrontComponent
+    createInboxChannel: InboxChannel
+    createInboxConversation: InboxConversation
     createManyNavigationMenuItems: NavigationMenuItem[]
     createManyViewFieldGroups: ViewFieldGroup[]
     createManyViewFields: ViewField[]
@@ -2738,6 +2889,7 @@ export interface Mutation {
     createViewSort: ViewSort
     createWebhook: Webhook
     deactivateSkill: Skill
+    /** @deprecated Use deleteInboxChannel instead. */
     deleteAgentChatChannel: Scalars['Boolean']
     deleteAppKeyValue: Scalars['Boolean']
     deleteAppMessageChannel: MessageChannel
@@ -2749,6 +2901,7 @@ export interface Mutation {
     deleteEmailGroupChannel: MessageChannel
     deleteEmailingDomain: Scalars['Boolean']
     deleteFrontComponent: FrontComponent
+    deleteInboxChannel: Scalars['Boolean']
     deleteManyNavigationMenuItems: NavigationMenuItem[]
     deleteMcpServer: McpServer
     deleteMessageSuppression: Scalars['Boolean']
@@ -2824,16 +2977,20 @@ export interface Mutation {
     installApplication: Application
     /** @deprecated Use installApplication instead */
     installMarketplaceApp: Scalars['Boolean']
-    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     markAgentChatThreadAsDoneInChannel: Scalars['Boolean']
     markAppChannelThreadAsRead: Scalars['Boolean']
+    /** @deprecated Use moveInboxThreadToChannel instead. */
     moveAgentChatThreadToChannel: Scalars['Boolean']
+    moveInboxThreadToChannel: Scalars['Boolean']
     openDirectMessage: Scalars['UUID']
     prepareGettingStartedWorkflow: GettingStartedWorkflow
     purchaseCreditOneTimeTopUp: BillingCreditOneTimeTopUp
     refreshEnterpriseValidityToken: Scalars['Boolean']
     releaseEnterpriseServerBinding: EnterpriseLicenseInfoDTO
+    /** @deprecated Use removeInboxMessageReaction instead. */
     removeAgentChatMessageReaction: AgentMessageReactionSummary[]
+    removeInboxMessageReaction: InboxMessageReactionSummary[]
     removeMetadataShare: MetadataSharingDTO
     removeQueryFromEventStream: Scalars['Boolean']
     removeRecordShare: RecordSharingDTO
@@ -2841,7 +2998,7 @@ export interface Mutation {
     renewApplicationToken: ApplicationTokenPair
     /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
     renewToken: AuthTokens
-    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     reopenAgentChatThreadInChannel: Scalars['Boolean']
     reportAppConnectionAuthFailure: Scalars['Boolean']
     resendEmailVerificationToken: ResendEmailVerificationToken
@@ -2888,14 +3045,16 @@ export interface Mutation {
     signUpInNewWorkspace: SignUp
     signUpInWorkspace: SignUp
     skipSyncEmailOnboardingStep: OnboardingStepSuccess
-    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     snoozeAgentChatThreadInChannel: Scalars['Boolean']
     startAppChannelConversation: SendAppChannelMessageOutput
     startChannelSync: ChannelSyncSuccess
     startWorkspaceSetupChat: StartWorkspaceSetupChatResult
+    /** @deprecated Use stopInboxStream instead. */
     stopAgentChatStream: Scalars['Boolean']
     stopGenerate: Scalars['Boolean']
     stopImpersonation: StopImpersonation
+    stopInboxStream: Scalars['Boolean']
     switchBillingPlan: BillingUpdate
     switchSubscriptionInterval: BillingUpdate
     syncAppMessageFolders: MessageFolder[]
@@ -2913,8 +3072,11 @@ export interface Mutation {
     triggerUninstallApplicationJob: TriggerUninstallApplicationJobResult
     triggerUpgradeApplication: TriggerUpgradeApplicationResult
     uninstallApplication: Scalars['Boolean']
+    /** @deprecated Use updateInboxChannel instead. */
     updateAgentChatChannel: AgentChatChannel
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     updateAgentChatThreadChannelInboxState: Scalars['Boolean']
+    /** @deprecated Use updateInboxThreadState instead. */
     updateAgentChatThreadInboxState: AgentChatThreadParticipant[]
     updateApiKey?: ApiKey
     updateAppMessageChannel: MessageChannel
@@ -2926,7 +3088,10 @@ export interface Mutation {
     updateEmailGroupChannel: MessageChannel
     updateFrontComponent: FrontComponent
     updateGettingStarted: GettingStartedProgress
+    updateInboxChannel: InboxChannel
     updateInboxNotificationSettings: UserWorkspace
+    updateInboxThreadChannelState: Scalars['Boolean']
+    updateInboxThreadState: InboxConversationParticipant[]
     updateLabPublicFeatureFlag: FeatureFlag
     updateManyNavigationMenuItems: NavigationMenuItem[]
     updateManyObjects: Object[]
@@ -3503,9 +3668,13 @@ export interface PublicWorkspaceDataSummary {
 
 export interface Query {
     accessGroupPropagationProgress: AccessGroupPropagationProgress
+    /** @deprecated Use inboxChannelRoles instead. */
     agentChatChannelRoles: AgentChatChannelRole[]
+    /** @deprecated Use inboxChannelSummaries instead. */
     agentChatChannelSummaries: AgentChatChannelSummary[]
+    /** @deprecated Use inboxChannelThreadIds instead. */
     agentChatChannelThreadIds: AgentChatChannelThreadIds
+    /** @deprecated Use inboxChannels instead. */
     agentChatChannels: AgentChatChannel[]
     agentRunInsights: AgentRunInsights
     agentRunSummaries: AgentRunSummary[]
@@ -3532,8 +3701,10 @@ export interface Query {
     calendarChannels: PublicCalendarChannel[]
     callRecordingIdForCalendarEvent?: Scalars['UUID']
     callRecordingIdForCall?: Scalars['UUID']
+    /** @deprecated Use inboxConversationMessages instead. */
     chatMessages: AgentMessage[]
     chatStreamCatchupChunks: ChatStreamCatchupChunks
+    /** @deprecated Use inboxConversation instead. */
     chatThread: AgentChatThread
     checkUserExists: CheckUserExist
     checkWorkspaceInviteHashIsValid: WorkspaceInviteHashValid
@@ -3627,6 +3798,12 @@ export interface Query {
     gettingStartedWorkflowPreviews: GettingStartedWorkflowPreview[]
     githubClaimAuthorizationUrl: Scalars['String']
     inboxAttention: InboxAttention
+    inboxChannelRoles: InboxChannelRole[]
+    inboxChannelSummaries: InboxChannelSummary[]
+    inboxChannelThreadIds: InboxChannelThreadIds
+    inboxChannels: InboxChannel[]
+    inboxConversation: InboxConversation
+    inboxConversationMessages: InboxConversationMessage[]
     isApplicationStopped: Scalars['Boolean']
     lineChartData: LineChartData
     /** @deprecated Use billingPlans instead. */
@@ -4085,7 +4262,9 @@ export interface StandaloneRichTextConfiguration {
 }
 
 export interface StartWorkspaceSetupChatResult {
+    inboxThread?: InboxConversation
     outcome: WorkspaceSetupChatOutcome
+    /** @deprecated Use inboxThread instead. */
     thread?: AgentChatThread
     __typename: 'StartWorkspaceSetupChatResult'
 }
@@ -4109,8 +4288,10 @@ export interface Subscription {
     /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords: RecordExport
     logicFunctionLogs: LogicFunctionLogs
+    /** Subscribe by runId for ai.generate(). For conversations use onInboxEvent. */
     onAgentChatEvent: AgentChatEvent
     onEventSubscription?: EventSubscription
+    onInboxEvent: InboxEvent
     __typename: 'Subscription'
 }
 
@@ -4954,6 +5135,8 @@ export interface ActivateWorkspaceInput {
 displayName?: (Scalars['String'] | null)}
 
 export interface AddAgentChatThreadParticipantsInput {threadId: Scalars['UUID'],workspaceMemberIds: Scalars['UUID'][]}
+
+export interface AddInboxThreadParticipantsInput {threadId: Scalars['UUID'],workspaceMemberIds: Scalars['UUID'][]}
 
 export interface AddQuerySubscriptionInput {eventStreamId: Scalars['String'],operationSignature: Scalars['JSON'],queryId: Scalars['String']}
 
@@ -6605,6 +6788,8 @@ export interface CreateFieldInput {defaultValue?: (Scalars['JSON'] | null),descr
 
 export interface CreateFrontComponentInput {builtComponentChecksum: Scalars['String'],builtComponentPath: Scalars['String'],componentName: Scalars['String'],description?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),name: Scalars['String'],sourceComponentPath: Scalars['String']}
 
+export interface CreateInboxChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name: Scalars['String'],roleIds: Scalars['UUID'][]}
+
 export interface CreateIndexFieldInput {fieldMetadataId: Scalars['UUID'],subFieldName?: (Scalars['String'] | null)}
 
 export interface CreateIndexInput {fields: CreateIndexFieldInput[],indexType: IndexType,objectMetadataId: Scalars['UUID']}
@@ -7366,6 +7551,21 @@ export interface InboxAttentionPreferencesGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface InboxChannelGenqlSelection{
+    applicationId?: boolean | number
+    color?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    isAccessible?: boolean | number
+    /** @deprecated Derived from applicationId and removed in 2.54: compare applicationId with the workspace custom application instead. */
+    isCustom?: boolean | number
+    name?: boolean | number
+    position?: boolean | number
+    roleIds?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface InboxChannelAttentionGenqlSelection{
     channelId?: boolean | number
     count?: boolean | number
@@ -7374,9 +7574,137 @@ export interface InboxChannelAttentionGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface InboxChannelRoleGenqlSelection{
+    canAccessAllAgentChatChannels?: boolean | number
+    icon?: boolean | number
+    id?: boolean | number
+    label?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxChannelSummaryGenqlSelection{
+    assignedCount?: boolean | number
+    assignedToMeCount?: boolean | number
+    channelId?: boolean | number
+    doneCount?: boolean | number
+    mentionedCount?: boolean | number
+    needsInputCount?: boolean | number
+    openCount?: boolean | number
+    snoozedCount?: boolean | number
+    unassignedCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxChannelThreadIdsGenqlSelection{
+    endCursor?: boolean | number
+    hasNextPage?: boolean | number
+    threadIds?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxConversationGenqlSelection{
+    contextWindowTokens?: boolean | number
+    conversationSize?: boolean | number
+    createdAt?: boolean | number
+    deletedAt?: boolean | number
+    id?: boolean | number
+    isAssistantParticipant?: boolean | number
+    title?: boolean | number
+    totalCacheReadTokens?: boolean | number
+    totalInputCredits?: boolean | number
+    totalInputTokens?: boolean | number
+    totalOutputCredits?: boolean | number
+    totalOutputTokens?: boolean | number
+    updatedAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxConversationMessageGenqlSelection{
+    agentId?: boolean | number
+    createdAt?: boolean | number
+    id?: boolean | number
+    isBuiltInAssistant?: boolean | number
+    parts?: InboxConversationMessagePartGenqlSelection
+    processedAt?: boolean | number
+    reactions?: InboxMessageReactionSummaryGenqlSelection
+    role?: boolean | number
+    senderApplicationId?: boolean | number
+    senderWorkspaceMemberId?: boolean | number
+    status?: boolean | number
+    threadId?: boolean | number
+    turnId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxConversationMessagePartGenqlSelection{
+    createdAt?: boolean | number
+    errorMessage?: boolean | number
+    fileFilename?: boolean | number
+    fileId?: boolean | number
+    fileMediaType?: boolean | number
+    fileUrl?: boolean | number
+    id?: boolean | number
+    messageId?: boolean | number
+    orderIndex?: boolean | number
+    providerExecuted?: boolean | number
+    providerMetadata?: boolean | number
+    reasoningContent?: boolean | number
+    sourceDocumentFilename?: boolean | number
+    sourceDocumentMediaType?: boolean | number
+    sourceDocumentSourceId?: boolean | number
+    sourceDocumentTitle?: boolean | number
+    sourceUrlSourceId?: boolean | number
+    sourceUrlTitle?: boolean | number
+    sourceUrlUrl?: boolean | number
+    state?: boolean | number
+    textContent?: boolean | number
+    toolCallId?: boolean | number
+    toolInput?: boolean | number
+    toolName?: boolean | number
+    toolOutput?: boolean | number
+    type?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxConversationParticipantGenqlSelection{
+    archivedAt?: boolean | number
+    id?: boolean | number
+    isSubscribed?: boolean | number
+    lastMentionedAt?: boolean | number
+    lastReadAt?: boolean | number
+    mentionsResolvedAt?: boolean | number
+    snoozedUntil?: boolean | number
+    threadId?: boolean | number
+    updatedAt?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface InboxDirectMessageAttentionGenqlSelection{
     level?: boolean | number
     threadId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxEventGenqlSelection{
+    event?: boolean | number
+    threadId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface InboxMessageReactionSummaryGenqlSelection{
+    agentIds?: boolean | number
+    emoji?: boolean | number
+    hasAssistantReacted?: boolean | number
+    workspaceMemberIds?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -7924,13 +8252,19 @@ export interface MinimalViewGenqlSelection{
 export interface MutationGenqlSelection{
     activateSkill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
     activateWorkspace?: (WorkspaceGenqlSelection & { __args: {data: ActivateWorkspaceInput} })
+    /** @deprecated Use addInboxMessageReaction instead. */
     addAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
+    /** @deprecated Use addInboxThreadParticipants instead. */
     addAgentChatThreadParticipants?: { __args: {input: AddAgentChatThreadParticipantsInput} }
+    addInboxMessageReaction?: (InboxMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
+    addInboxThreadParticipants?: { __args: {input: AddInboxThreadParticipantsInput} }
     addQueryToEventStream?: { __args: {input: AddQuerySubscriptionInput} }
     approveApplicationIframeMediaPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], approvedIframeMediaPermissions: IframeMediaPermissionInput[]} })
     approveApplicationPendingPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], applicationVersion: Scalars['String']} })
     archiveInboxThread?: { __args: {input: ArchiveInboxThreadInput} }
+    /** @deprecated Use assignInboxThread instead. */
     assignAgentChatThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
+    assignInboxThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     assignRoleToAgent?: { __args: {agentId: Scalars['UUID'], roleId: Scalars['UUID']} }
     assignRoleToApiKey?: { __args: {apiKeyId: Scalars['UUID'], roleId: Scalars['UUID']} }
     attachRecordToInboxThread?: { __args: {input: InboxThreadRecordInput} }
@@ -7950,6 +8284,7 @@ export interface MutationGenqlSelection{
     completeWorkspaceLogoUpload?: (FileWithSignedUrlGenqlSelection & { __args: {fileId: Scalars['String']} })
     completeWorkspaceMemberProfilePictureUpload?: (FileWithSignedUrlGenqlSelection & { __args: {fileId: Scalars['String']} })
     connectApplicationWithApiKey?: { __args: {input: ConnectApplicationWithApiKeyInput} }
+    /** @deprecated Use createInboxChannel instead. */
     createAgentChatChannel?: (AgentChatChannelGenqlSelection & { __args: {input: CreateAgentChatChannelInput} })
     createApiKey?: (ApiKeyGenqlSelection & { __args: {input: CreateApiKeyInput} })
     createAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: CreateAppMessageChannelInput} })
@@ -7958,6 +8293,7 @@ export interface MutationGenqlSelection{
     createApprovedAccessDomain?: (ApprovedAccessDomainGenqlSelection & { __args: {input: CreateApprovedAccessDomainInput} })
     createBillingPaymentMethodSetupIntent?: BillingPaymentIntentGenqlSelection
     createCalendarEvent?: (CreateCalendarEventOutputGenqlSelection & { __args: {input: CreateCalendarEventInput} })
+    /** @deprecated Use createInboxConversation instead. */
     createChatThread?: (AgentChatThreadGenqlSelection & { __args?: {channelId?: (Scalars['UUID'] | null)} })
     createCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {input: CreateCommandMenuItemInput} })
     createDevelopmentApplication?: (DevelopmentApplicationGenqlSelection & { __args: {name: Scalars['String'], universalIdentifier: Scalars['String']} })
@@ -7965,6 +8301,8 @@ export interface MutationGenqlSelection{
     createEmailingDomain?: (EmailingDomainGenqlSelection & { __args: {input: CreateEmailingDomainInput} })
     createFileUpload?: (FileUploadTargetGenqlSelection & { __args: {fieldMetadataId?: (Scalars['String'] | null), fieldMetadataUniversalIdentifier?: (Scalars['String'] | null), fileFolder: FileFolder, filename: Scalars['String'], size: Scalars['Float']} })
     createFrontComponent?: (FrontComponentGenqlSelection & { __args: {input: CreateFrontComponentInput} })
+    createInboxChannel?: (InboxChannelGenqlSelection & { __args: {input: CreateInboxChannelInput} })
+    createInboxConversation?: (InboxConversationGenqlSelection & { __args?: {channelId?: (Scalars['UUID'] | null)} })
     createManyNavigationMenuItems?: (NavigationMenuItemGenqlSelection & { __args: {inputs: CreateNavigationMenuItemInput[]} })
     createManyViewFieldGroups?: (ViewFieldGroupGenqlSelection & { __args: {inputs: CreateViewFieldGroupInput[]} })
     createManyViewFields?: (ViewFieldGenqlSelection & { __args: {inputs: CreateViewFieldInput[]} })
@@ -8001,6 +8339,7 @@ export interface MutationGenqlSelection{
     createViewSort?: (ViewSortGenqlSelection & { __args: {input: CreateViewSortInput} })
     createWebhook?: (WebhookGenqlSelection & { __args: {input: CreateWebhookInput} })
     deactivateSkill?: (SkillGenqlSelection & { __args: {id: Scalars['UUID']} })
+    /** @deprecated Use deleteInboxChannel instead. */
     deleteAgentChatChannel?: { __args: {channelId: Scalars['UUID'], destinationChannelId?: (Scalars['UUID'] | null)} }
     deleteAppKeyValue?: { __args: {key: Scalars['String'], scope?: (AppKeyValueScope | null)} }
     deleteAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -8012,6 +8351,7 @@ export interface MutationGenqlSelection{
     deleteEmailGroupChannel?: (MessageChannelGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteEmailingDomain?: { __args: {id: Scalars['String']} }
     deleteFrontComponent?: (FrontComponentGenqlSelection & { __args: {id: Scalars['UUID']} })
+    deleteInboxChannel?: { __args: {channelId: Scalars['UUID'], destinationChannelId?: (Scalars['UUID'] | null)} }
     deleteManyNavigationMenuItems?: (NavigationMenuItemGenqlSelection & { __args: {ids: Scalars['UUID'][]} })
     deleteMcpServer?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteMessageSuppression?: { __args: {id: Scalars['UUID']} }
@@ -8087,16 +8427,20 @@ export interface MutationGenqlSelection{
     installApplication?: (ApplicationGenqlSelection & { __args: {universalIdentifier: Scalars['String'], version?: (Scalars['String'] | null)} })
     /** @deprecated Use installApplication instead */
     installMarketplaceApp?: { __args: {universalIdentifier: Scalars['String'], version?: (Scalars['String'] | null)} }
-    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     markAgentChatThreadAsDoneInChannel?: { __args: {threadId: Scalars['UUID']} }
     markAppChannelThreadAsRead?: { __args: {input: MarkAppChannelThreadAsReadInput} }
+    /** @deprecated Use moveInboxThreadToChannel instead. */
     moveAgentChatThreadToChannel?: { __args: {channelId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
+    moveInboxThreadToChannel?: { __args: {channelId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
     openDirectMessage?: { __args: {workspaceMemberId: Scalars['UUID']} }
     prepareGettingStartedWorkflow?: (GettingStartedWorkflowGenqlSelection & { __args: {stepActionKey: GettingStartedStepActionKey} })
     purchaseCreditOneTimeTopUp?: (BillingCreditOneTimeTopUpGenqlSelection & { __args: {creditAmount: Scalars['Int'], idempotencyKey: Scalars['UUID']} })
     refreshEnterpriseValidityToken?: boolean | number
     releaseEnterpriseServerBinding?: EnterpriseLicenseInfoDTOGenqlSelection
+    /** @deprecated Use removeInboxMessageReaction instead. */
     removeAgentChatMessageReaction?: (AgentMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
+    removeInboxMessageReaction?: (InboxMessageReactionSummaryGenqlSelection & { __args: {emoji: Scalars['String'], messageId: Scalars['UUID']} })
     removeMetadataShare?: (MetadataSharingDTOGenqlSelection & { __args: {metadata: ShareableMetadataInput, sharedWithRoleId?: (Scalars['UUID'] | null), sharedWithUserWorkspaceId?: (Scalars['UUID'] | null)} })
     removeQueryFromEventStream?: { __args: {input: RemoveQueryFromEventStreamInput} }
     removeRecordShare?: (RecordSharingDTOGenqlSelection & { __args: {principal: RecordSharePrincipalInput, target: RecordTargetInput} })
@@ -8104,7 +8448,7 @@ export interface MutationGenqlSelection{
     renewApplicationToken?: (ApplicationTokenPairGenqlSelection & { __args: {applicationRefreshToken: Scalars['String']} })
     /** @deprecated Refresh tokens are no longer issued; this is removed once the last one expires. */
     renewToken?: (AuthTokensGenqlSelection & { __args: {appToken: Scalars['String']} })
-    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     reopenAgentChatThreadInChannel?: { __args: {threadId: Scalars['UUID']} }
     reportAppConnectionAuthFailure?: { __args: {input: ReportAppConnectionAuthFailureInput} }
     resendEmailVerificationToken?: (ResendEmailVerificationTokenGenqlSelection & { __args: {affiliatePartnerName?: (Scalars['String'] | null), email: Scalars['String'], origin: Scalars['String']} })
@@ -8151,14 +8495,16 @@ export interface MutationGenqlSelection{
     signUpInNewWorkspace?: (SignUpGenqlSelection & { __args?: {input?: (SignUpInNewWorkspaceInput | null)} })
     signUpInWorkspace?: (SignUpGenqlSelection & { __args: {captchaToken?: (Scalars['String'] | null), email: Scalars['String'], locale?: (Scalars['String'] | null), password: Scalars['String'], verifyEmailRedirectPath?: (Scalars['String'] | null), workspaceId?: (Scalars['UUID'] | null), workspaceInviteHash?: (Scalars['String'] | null), workspacePersonalInviteToken?: (Scalars['String'] | null)} })
     skipSyncEmailOnboardingStep?: (OnboardingStepSuccessGenqlSelection & { __args: {isAutoSkipped: Scalars['Boolean']} })
-    /** @deprecated Use updateAgentChatThreadChannelInboxState instead */
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     snoozeAgentChatThreadInChannel?: { __args: {snoozedUntil: Scalars['DateTime'], threadId: Scalars['UUID']} }
     startAppChannelConversation?: (SendAppChannelMessageOutputGenqlSelection & { __args: {input: StartAppChannelConversationInput} })
     startChannelSync?: (ChannelSyncSuccessGenqlSelection & { __args: {connectedAccountId: Scalars['UUID']} })
     startWorkspaceSetupChat?: (StartWorkspaceSetupChatResultGenqlSelection & { __args?: {companyContext?: (Scalars['JSON'] | null), personContext?: (Scalars['JSON'] | null)} })
+    /** @deprecated Use stopInboxStream instead. */
     stopAgentChatStream?: { __args: {threadId: Scalars['UUID']} }
     stopGenerate?: { __args: {input: StopGenerateInput} }
     stopImpersonation?: StopImpersonationGenqlSelection
+    stopInboxStream?: { __args: {threadId: Scalars['UUID']} }
     switchBillingPlan?: (BillingUpdateGenqlSelection & { __args?: {plan?: (BillingPlanKey | null)} })
     switchSubscriptionInterval?: BillingUpdateGenqlSelection
     syncAppMessageFolders?: (MessageFolderGenqlSelection & { __args: {input: SyncAppMessageFoldersInput} })
@@ -8176,8 +8522,11 @@ export interface MutationGenqlSelection{
     triggerUninstallApplicationJob?: (TriggerUninstallApplicationJobResultGenqlSelection & { __args: {input: TriggerUninstallApplicationJobInput} })
     triggerUpgradeApplication?: (TriggerUpgradeApplicationResultGenqlSelection & { __args: {input: TriggerUpgradeApplicationInput} })
     uninstallApplication?: { __args: {universalIdentifier: Scalars['String']} }
+    /** @deprecated Use updateInboxChannel instead. */
     updateAgentChatChannel?: (AgentChatChannelGenqlSelection & { __args: {channelId: Scalars['UUID'], input: UpdateAgentChatChannelInput} })
+    /** @deprecated Use updateInboxThreadChannelState instead. */
     updateAgentChatThreadChannelInboxState?: { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} }
+    /** @deprecated Use updateInboxThreadState instead. */
     updateAgentChatThreadInboxState?: (AgentChatThreadParticipantGenqlSelection & { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} })
     updateApiKey?: (ApiKeyGenqlSelection & { __args: {input: UpdateApiKeyInput} })
     updateAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: UpdateAppMessageChannelInput} })
@@ -8189,7 +8538,10 @@ export interface MutationGenqlSelection{
     updateEmailGroupChannel?: (MessageChannelGenqlSelection & { __args: {input: UpdateEmailGroupChannelInput} })
     updateFrontComponent?: (FrontComponentGenqlSelection & { __args: {input: UpdateFrontComponentInput} })
     updateGettingStarted?: (GettingStartedProgressGenqlSelection & { __args: {input: UpdateGettingStartedInput} })
+    updateInboxChannel?: (InboxChannelGenqlSelection & { __args: {channelId: Scalars['UUID'], input: UpdateInboxChannelInput} })
     updateInboxNotificationSettings?: (UserWorkspaceGenqlSelection & { __args: {input: UpdateInboxNotificationSettingsInput} })
+    updateInboxThreadChannelState?: { __args: {action: InboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} }
+    updateInboxThreadState?: (InboxConversationParticipantGenqlSelection & { __args: {action: InboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} })
     updateLabPublicFeatureFlag?: (FeatureFlagGenqlSelection & { __args: {input: UpdateLabPublicFeatureFlagInput} })
     updateManyNavigationMenuItems?: (NavigationMenuItemGenqlSelection & { __args: {inputs: UpdateOneNavigationMenuItemInput[]} })
     updateManyObjects?: (ObjectGenqlSelection & { __args: {inputs: UpdateOneObjectInput[]} })
@@ -8811,9 +9163,13 @@ export interface PublicWorkspaceDataSummaryGenqlSelection{
 
 export interface QueryGenqlSelection{
     accessGroupPropagationProgress?: AccessGroupPropagationProgressGenqlSelection
+    /** @deprecated Use inboxChannelRoles instead. */
     agentChatChannelRoles?: AgentChatChannelRoleGenqlSelection
+    /** @deprecated Use inboxChannelSummaries instead. */
     agentChatChannelSummaries?: AgentChatChannelSummaryGenqlSelection
+    /** @deprecated Use inboxChannelThreadIds instead. */
     agentChatChannelThreadIds?: (AgentChatChannelThreadIdsGenqlSelection & { __args: {after?: (Scalars['String'] | null), assignment?: (AgentChatChannelAssignmentFilter | null), channelId: Scalars['UUID'], filter?: (AgentChatChannelThreadFilter | null), first?: (Scalars['Int'] | null), status?: (AgentChatChannelThreadStatus | null)} })
+    /** @deprecated Use inboxChannels instead. */
     agentChatChannels?: AgentChatChannelGenqlSelection
     agentRunInsights?: (AgentRunInsightsGenqlSelection & { __args: {agentId: Scalars['UUID'], 
     /** IANA time zone the days are counted in */
@@ -8842,8 +9198,10 @@ export interface QueryGenqlSelection{
     calendarChannels?: PublicCalendarChannelGenqlSelection
     callRecordingIdForCalendarEvent?: { __args: {calendarEventId: Scalars['UUID']} }
     callRecordingIdForCall?: { __args: {callId: Scalars['UUID']} }
+    /** @deprecated Use inboxConversationMessages instead. */
     chatMessages?: (AgentMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     chatStreamCatchupChunks?: (ChatStreamCatchupChunksGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
+    /** @deprecated Use inboxConversation instead. */
     chatThread?: (AgentChatThreadGenqlSelection & { __args: {id: Scalars['UUID']} })
     checkUserExists?: (CheckUserExistGenqlSelection & { __args: {captchaToken?: (Scalars['String'] | null), email: Scalars['String']} })
     checkWorkspaceInviteHashIsValid?: (WorkspaceInviteHashValidGenqlSelection & { __args: {inviteHash: Scalars['String']} })
@@ -8943,6 +9301,12 @@ export interface QueryGenqlSelection{
     gettingStartedWorkflowPreviews?: GettingStartedWorkflowPreviewGenqlSelection
     githubClaimAuthorizationUrl?: { __args: {applicationRegistrationId: Scalars['String']} }
     inboxAttention?: InboxAttentionGenqlSelection
+    inboxChannelRoles?: InboxChannelRoleGenqlSelection
+    inboxChannelSummaries?: InboxChannelSummaryGenqlSelection
+    inboxChannelThreadIds?: (InboxChannelThreadIdsGenqlSelection & { __args: {after?: (Scalars['String'] | null), assignment?: (InboxChannelAssignmentFilter | null), channelId: Scalars['UUID'], filter?: (InboxChannelThreadFilter | null), first?: (Scalars['Int'] | null), status?: (InboxChannelThreadStatus | null)} })
+    inboxChannels?: InboxChannelGenqlSelection
+    inboxConversation?: (InboxConversationGenqlSelection & { __args: {id: Scalars['UUID']} })
+    inboxConversationMessages?: (InboxConversationMessageGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     isApplicationStopped?: { __args: {applicationUniversalIdentifier: Scalars['String']} }
     lineChartData?: (LineChartDataGenqlSelection & { __args: {input: LineChartDataInput} })
     /** @deprecated Use billingPlans instead. */
@@ -9482,7 +9846,9 @@ export interface StandaloneRichTextConfigurationGenqlSelection{
 export interface StartAppChannelConversationInput {idempotencyKey: Scalars['UUID'],messageChannelId: Scalars['UUID'],personId: Scalars['UUID'],text: Scalars['String']}
 
 export interface StartWorkspaceSetupChatResultGenqlSelection{
+    inboxThread?: InboxConversationGenqlSelection
     outcome?: boolean | number
+    /** @deprecated Use inboxThread instead. */
     thread?: AgentChatThreadGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -9511,8 +9877,10 @@ export interface SubscriptionGenqlSelection{
     /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
     exportRecords?: (RecordExportGenqlSelection & { __args: {input: CreateRecordExportInput} })
     logicFunctionLogs?: (LogicFunctionLogsGenqlSelection & { __args: {input: LogicFunctionLogsInput} })
+    /** Subscribe by runId for ai.generate(). For conversations use onInboxEvent. */
     onAgentChatEvent?: (AgentChatEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), runId?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     onEventSubscription?: (EventSubscriptionGenqlSelection & { __args: {eventStreamId: Scalars['String']} })
+    onInboxEvent?: (InboxEventGenqlSelection & { __args?: {agentUniversalIdentifier?: (Scalars['UUID'] | null), threadId?: (Scalars['UUID'] | null), threadKey?: (Scalars['String'] | null)} })
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -9739,6 +10107,8 @@ update: UpdateFrontComponentInputUpdates}
 export interface UpdateFrontComponentInputUpdates {description?: (Scalars['String'] | null),name?: (Scalars['String'] | null)}
 
 export interface UpdateGettingStartedInput {completedStepActionKey?: (GettingStartedStepActionKey | null),completedStepChatThreadId?: (Scalars['String'] | null),isHidden?: (Scalars['Boolean'] | null),selectedStepActionKey?: (GettingStartedStepActionKey | null),snoozedUntil?: (Scalars['String'] | null)}
+
+export interface UpdateInboxChannelInput {color?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),name?: (Scalars['String'] | null),position?: (Scalars['Float'] | null),roleIds?: (Scalars['UUID'][] | null)}
 
 export interface UpdateInboxNotificationSettingsInput {isInboxNotificationPreviewEnabled: Scalars['Boolean']}
 
@@ -12248,6 +12618,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InboxChannel_possibleTypes: string[] = ['InboxChannel']
+    export const isInboxChannel = (obj?: { __typename?: any } | null): obj is InboxChannel => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannel"')
+      return InboxChannel_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InboxChannelAttention_possibleTypes: string[] = ['InboxChannelAttention']
     export const isInboxChannelAttention = (obj?: { __typename?: any } | null): obj is InboxChannelAttention => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannelAttention"')
@@ -12256,10 +12634,82 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const InboxChannelRole_possibleTypes: string[] = ['InboxChannelRole']
+    export const isInboxChannelRole = (obj?: { __typename?: any } | null): obj is InboxChannelRole => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannelRole"')
+      return InboxChannelRole_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxChannelSummary_possibleTypes: string[] = ['InboxChannelSummary']
+    export const isInboxChannelSummary = (obj?: { __typename?: any } | null): obj is InboxChannelSummary => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannelSummary"')
+      return InboxChannelSummary_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxChannelThreadIds_possibleTypes: string[] = ['InboxChannelThreadIds']
+    export const isInboxChannelThreadIds = (obj?: { __typename?: any } | null): obj is InboxChannelThreadIds => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxChannelThreadIds"')
+      return InboxChannelThreadIds_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxConversation_possibleTypes: string[] = ['InboxConversation']
+    export const isInboxConversation = (obj?: { __typename?: any } | null): obj is InboxConversation => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxConversation"')
+      return InboxConversation_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxConversationMessage_possibleTypes: string[] = ['InboxConversationMessage']
+    export const isInboxConversationMessage = (obj?: { __typename?: any } | null): obj is InboxConversationMessage => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxConversationMessage"')
+      return InboxConversationMessage_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxConversationMessagePart_possibleTypes: string[] = ['InboxConversationMessagePart']
+    export const isInboxConversationMessagePart = (obj?: { __typename?: any } | null): obj is InboxConversationMessagePart => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxConversationMessagePart"')
+      return InboxConversationMessagePart_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxConversationParticipant_possibleTypes: string[] = ['InboxConversationParticipant']
+    export const isInboxConversationParticipant = (obj?: { __typename?: any } | null): obj is InboxConversationParticipant => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxConversationParticipant"')
+      return InboxConversationParticipant_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const InboxDirectMessageAttention_possibleTypes: string[] = ['InboxDirectMessageAttention']
     export const isInboxDirectMessageAttention = (obj?: { __typename?: any } | null): obj is InboxDirectMessageAttention => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxDirectMessageAttention"')
       return InboxDirectMessageAttention_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxEvent_possibleTypes: string[] = ['InboxEvent']
+    export const isInboxEvent = (obj?: { __typename?: any } | null): obj is InboxEvent => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxEvent"')
+      return InboxEvent_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxMessageReactionSummary_possibleTypes: string[] = ['InboxMessageReactionSummary']
+    export const isInboxMessageReactionSummary = (obj?: { __typename?: any } | null): obj is InboxMessageReactionSummary => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxMessageReactionSummary"')
+      return InboxMessageReactionSummary_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14442,10 +14892,39 @@ export const enumIdentityProviderType = {
    SAML: 'SAML' as const
 }
 
+export const enumInboxAction = {
+   ARCHIVE: 'ARCHIVE' as const,
+   MOVE_TO_INBOX: 'MOVE_TO_INBOX' as const,
+   READ: 'READ' as const,
+   SNOOZE: 'SNOOZE' as const,
+   SUBSCRIBE: 'SUBSCRIBE' as const,
+   UNREAD: 'UNREAD' as const,
+   UNSUBSCRIBE: 'UNSUBSCRIBE' as const
+}
+
 export const enumInboxAttentionLevel = {
    GRAY: 'GRAY' as const,
    NONE: 'NONE' as const,
    RED: 'RED' as const
+}
+
+export const enumInboxChannelAssignmentFilter = {
+   ANY: 'ANY' as const,
+   ASSIGNED: 'ASSIGNED' as const,
+   ASSIGNED_TO_ME: 'ASSIGNED_TO_ME' as const,
+   UNASSIGNED: 'UNASSIGNED' as const
+}
+
+export const enumInboxChannelThreadFilter = {
+   ANY: 'ANY' as const,
+   MENTIONED: 'MENTIONED' as const,
+   NEEDS_INPUT: 'NEEDS_INPUT' as const
+}
+
+export const enumInboxChannelThreadStatus = {
+   DONE: 'DONE' as const,
+   OPEN: 'OPEN' as const,
+   SNOOZED: 'SNOOZED' as const
 }
 
 export const enumInboxPreferenceKey = {

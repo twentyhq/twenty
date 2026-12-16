@@ -8,5 +8,5 @@ export enum InboxChannelAssignmentFilter {
 }
 
 registerEnumType(InboxChannelAssignmentFilter, {
-  name: 'AgentChatChannelAssignmentFilter',
+  name: 'InboxChannelAssignmentFilter',
 });

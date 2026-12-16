@@ -79,7 +79,9 @@ export type AdminChatMessage = {
   __typename?: 'AdminChatMessage';
   createdAt: Scalars['DateTime']['output'];
   id: Scalars['UUID']['output'];
+  inboxRole: InboxMessageRole;
   parts: Array<AdminChatMessagePart>;
+  /** @deprecated Use inboxRole instead. */
   role: AgentMessageRole;
 };
 
@@ -652,6 +654,13 @@ export enum HealthIndicatorId {
   database = 'database',
   redis = 'redis',
   worker = 'worker'
+}
+
+/** Role of a message in a chat thread */
+export enum InboxMessageRole {
+  ASSISTANT = 'ASSISTANT',
+  SYSTEM = 'SYSTEM',
+  USER = 'USER'
 }
 
 export type InstalledWorkspace = {

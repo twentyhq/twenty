@@ -26,6 +26,8 @@ import { FileModule } from 'src/engine/core-modules/file/file.module';
 import { ToolProviderModule } from 'src/engine/core-modules/tool-provider/tool-provider.module';
 import { UserWorkspaceModule } from 'src/engine/core-modules/user-workspace/user-workspace.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { LegacyInboxChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-channel.resolver';
+import { LegacyInboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-thread.resolver';
 import { AiAgentExecutionModule } from 'src/engine/metadata-modules/ai/ai-agent-execution/ai-agent-execution.module';
 import { MetricsModule } from 'src/engine/core-modules/metrics/metrics.module';
 import { AiBillingModule } from 'src/engine/metadata-modules/ai/ai-billing/ai-billing.module';
@@ -104,8 +106,10 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     AiChatUsageResolver,
     InboxResolver,
     InboxThreadResolver,
+    LegacyInboxThreadResolver,
     InboxHistoryResolver,
     InboxChannelResolver,
+    LegacyInboxChannelResolver,
     InboxThreadParticipantResolver,
     InboxMessageReactionResolver,
     InboxMessageReactionService,

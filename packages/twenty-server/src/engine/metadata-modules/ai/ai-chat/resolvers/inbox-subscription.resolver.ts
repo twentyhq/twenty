@@ -18,9 +18,11 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
+import { LegacyInboxEventDTO } from 'src/engine/metadata-modules/ai/ai-chat/legacy/legacy-inbox-event.dto';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { INBOX_KEEPALIVE_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-keepalive-interval-ms.constant';
 import { INBOX_STREAM_REAP_CHECK_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-stream-reap-check-interval-ms.constant';
+import { InboxConversationInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-conversation.input';
 import { InboxEventInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-event.input';
 import { type InboxChannel } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-channel.type';
 import { InboxEventDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-event.dto';
@@ -64,7 +66,29 @@ export class InboxSubscriptionResolver {
     private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
   ) {}
 
-  @Subscription(() => InboxEventDTO)
+  @Subscription(() => InboxEventDTO, {
+    resolve: ({ onAgentChatEvent }: InboxEventPayload) => onAgentChatEvent,
+  })
+  onInboxEvent(
+    @Args() source: InboxConversationInput,
+    @AuthWorkspace()
+    workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: ApplicationCallerOperation['callingApplication'],
+    @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
+  ) {
+    return this.onAgentChatEvent(
+      source,
+      workspace,
+      callerApplication,
+      workspaceMemberId,
+    );
+  }
+
+  @Subscription(() => LegacyInboxEventDTO, {
+    description:
+      'Subscribe by runId for ai.generate(). For conversations use onInboxEvent.',
+  })
   async onAgentChatEvent(
     @Args() source: InboxEventInput,
     @AuthWorkspace()

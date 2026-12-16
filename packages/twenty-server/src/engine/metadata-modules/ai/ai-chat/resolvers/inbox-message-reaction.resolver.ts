@@ -9,6 +9,7 @@ import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filt
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
+import { LegacyInboxMessageReactionSummaryDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/legacy/legacy-inbox-message-reaction-summary.dto';
 import { InboxMessageReactionSummaryDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/inbox-message-reaction-summary.dto';
 import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
@@ -39,7 +40,7 @@ export class InboxMessageReactionResolver {
   ) {}
 
   @Mutation(() => [InboxMessageReactionSummaryDTO])
-  async addAgentChatMessageReaction(
+  async addInboxMessageReaction(
     @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
     @Args('emoji', { type: () => String }) emoji: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
@@ -54,7 +55,7 @@ export class InboxMessageReactionResolver {
   }
 
   @Mutation(() => [InboxMessageReactionSummaryDTO])
-  async removeAgentChatMessageReaction(
+  async removeInboxMessageReaction(
     @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
     @Args('emoji', { type: () => String }) emoji: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
@@ -66,5 +67,39 @@ export class InboxMessageReactionResolver {
       workspaceMemberId,
       workspaceId,
     });
+  }
+
+  @Mutation(() => [LegacyInboxMessageReactionSummaryDTO], {
+    deprecationReason: 'Use addInboxMessageReaction instead.',
+  })
+  addAgentChatMessageReaction(
+    @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
+    @Args('emoji', { type: () => String }) emoji: string,
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<LegacyInboxMessageReactionSummaryDTO[]> {
+    return this.addInboxMessageReaction(
+      messageId,
+      emoji,
+      workspaceMemberId,
+      workspace,
+    );
+  }
+
+  @Mutation(() => [LegacyInboxMessageReactionSummaryDTO], {
+    deprecationReason: 'Use removeInboxMessageReaction instead.',
+  })
+  removeAgentChatMessageReaction(
+    @Args('messageId', { type: () => UUIDScalarType }) messageId: string,
+    @Args('emoji', { type: () => String }) emoji: string,
+    @AuthWorkspaceMemberId() workspaceMemberId: string,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<LegacyInboxMessageReactionSummaryDTO[]> {
+    return this.removeInboxMessageReaction(
+      messageId,
+      emoji,
+      workspaceMemberId,
+      workspace,
+    );
   }
 }

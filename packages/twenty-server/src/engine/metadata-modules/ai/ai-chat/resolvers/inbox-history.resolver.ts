@@ -11,6 +11,7 @@ import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
+import { LegacyInboxMessageDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/legacy/legacy-inbox-message.dto';
 import { InboxMessageDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/inbox-message.dto';
 import { InboxConversationInput } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-conversation.input';
 import { ChatStreamCatchupChunksDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/chat-stream-catchup-chunks.dto';
@@ -58,7 +59,7 @@ export class InboxHistoryResolver {
   ) {}
 
   @Query(() => [InboxMessageDTO])
-  async chatMessages(
+  async inboxConversationMessages(
     @Args() conversation: InboxConversationInput,
     @AuthWorkspace() workspace: FlatWorkspace,
     @AuthApplication({ allowUndefined: true })
@@ -138,5 +139,23 @@ export class InboxHistoryResolver {
         ? { code: turnError.code, message: turnError.message }
         : null,
     };
+  }
+
+  @Query(() => [LegacyInboxMessageDTO], {
+    deprecationReason: 'Use inboxConversationMessages instead.',
+  })
+  chatMessages(
+    @Args() conversation: InboxConversationInput,
+    @AuthWorkspace() workspace: FlatWorkspace,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+    @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
+  ) {
+    return this.inboxConversationMessages(
+      conversation,
+      workspace,
+      callerApplication,
+      workspaceMemberId,
+    );
   }
 }

@@ -2,7 +2,7 @@ import { Field, Float, ObjectType } from '@nestjs/graphql';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 
-@ObjectType('AgentChatChannel')
+@ObjectType('InboxChannel')
 export class InboxChannelDTO {
   @Field(() => UUIDScalarType)
   id: string;

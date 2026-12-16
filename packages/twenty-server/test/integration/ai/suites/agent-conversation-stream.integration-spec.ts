@@ -141,7 +141,7 @@ describe('Agent conversations read by their application (integration)', () => {
     );
 
     expect(historyResponse.body.errors).toBeUndefined();
-    expect(historyResponse.body.data.chatMessages).toEqual([
+    expect(historyResponse.body.data.inboxConversationMessages).toEqual([
       {
         threadId,
         turnId: runId,
@@ -276,7 +276,7 @@ describe('Agent conversations read by their application (integration)', () => {
     );
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.chatMessages).toEqual([
+    expect(response.body.data.inboxConversationMessages).toEqual([
       {
         threadId,
         turnId,
@@ -310,7 +310,7 @@ describe('Agent conversations read by their application (integration)', () => {
     );
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.chatMessages).toEqual([]);
+    expect(response.body.data.inboxConversationMessages).toEqual([]);
   });
 
   it('refuses the conversations of an agent of another application', async () => {
