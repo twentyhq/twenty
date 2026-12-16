@@ -15,7 +15,10 @@ export const buildCreateNavigationMenuItemInput = ({
   draftItem,
   resolveFolderId,
 }: {
-  draftItem: NavigationMenuItem;
+  draftItem: Pick<
+    NavigationMenuItem,
+    Exclude<keyof CreateNavigationMenuItemInput, 'userWorkspaceId'>
+  >;
   resolveFolderId: (draftFolderId: string) => string;
 }): CreateNavigationMenuItemInput => {
   const input: CreateNavigationMenuItemInput = {

@@ -14,9 +14,6 @@ describe('buildCreateNavigationMenuItemInput', () => {
         color: 'blue',
         parentId: 'draft-folder',
         position: 0,
-        isActive: true,
-        createdAt: '',
-        updatedAt: '',
       },
       resolveFolderId: () => 'saved-folder',
     });
@@ -44,9 +41,6 @@ describe('buildCreateNavigationMenuItemInput', () => {
         name: 'Link',
         link,
         position: 0,
-        isActive: true,
-        createdAt: '',
-        updatedAt: '',
       },
       resolveFolderId: () => 'saved-folder',
     });
@@ -72,9 +66,6 @@ describe('buildCreateNavigationMenuItemInput', () => {
         type,
         ...target,
         position: 0,
-        isActive: true,
-        createdAt: '',
-        updatedAt: '',
       },
       resolveFolderId: () => 'saved-folder',
     });
