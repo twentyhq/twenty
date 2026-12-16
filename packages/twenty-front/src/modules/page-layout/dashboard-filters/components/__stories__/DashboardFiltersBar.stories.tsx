@@ -1,4 +1,5 @@
 import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
+import { lastDashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/lastDashboardFilterOverridesFamilyState';
 import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
 import { PageLayoutTestWrapper } from '@/page-layout/hooks/__tests__/PageLayoutTestWrapper';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
@@ -312,6 +313,10 @@ const meta: Meta<typeof DashboardFiltersBar> = {
       null,
     );
     jotaiStore.set(sidePanelNavigationStackState.atom, []);
+    jotaiStore.set(
+      lastDashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {},
+    );
   },
 };
 
@@ -325,6 +330,33 @@ export const ShowsFiltersOfTheActiveTab: Story = {
     await canvas.findByText('Reporting period');
     await canvas.findByText(': Past');
     expect(canvas.queryByText('Team period')).toBeNull();
+  },
+};
+
+export const RestoresTheLastPicksOfThisTab: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      lastDashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      {
+        'reporting-period': {
+          operand: ViewFilterOperand.IS_IN_FUTURE,
+          value: '',
+        },
+      },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(': Future');
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await canvas.findByText(': Past');
+    expect(
+      jotaiStore.get(
+        lastDashboardFilterOverridesFamilyState.atomFamily(PAGE_LAYOUT_ID),
+      ),
+    ).toEqual({});
   },
 };
 
