@@ -16,6 +16,12 @@ const CREATE_MUTATION_BY_CALL_CHILD_COLLECTION = {
   callTargets: 'createCallTargets',
 } as const;
 
+type RecordNode = {
+  id: string;
+  companyId?: unknown;
+  pointOfContactId?: unknown;
+};
+
 type CallChildCollection =
   keyof typeof CREATE_MUTATION_BY_CALL_CHILD_COLLECTION;
 
@@ -61,13 +67,13 @@ export class AlloCallChildRecordsService {
     }
 
     const [people, opportunities] = await Promise.all([
-      this.findAllNodesOrThrow<{ id: string; companyId: string | null }>({
+      this.findAllNodesOrThrow({
         collection: 'people',
         filter: { id: { in: personIds } },
         fields: { id: true, companyId: true },
         after: undefined,
       }),
-      this.findAllNodesOrThrow<{ id: string; pointOfContactId: string }>({
+      this.findAllNodesOrThrow({
         collection: 'opportunities',
         filter: { pointOfContactId: { in: personIds } },
         fields: { id: true, pointOfContactId: true },
@@ -78,6 +84,10 @@ export class AlloCallChildRecordsService {
     const opportunityIdsByPersonId = new Map<string, string[]>();
 
     for (const { id, pointOfContactId } of opportunities) {
+      if (!isNonEmptyString(pointOfContactId)) {
+        continue;
+      }
+
       opportunityIdsByPersonId.set(pointOfContactId, [
         ...(opportunityIdsByPersonId.get(pointOfContactId) ?? []),
         id,
@@ -101,7 +111,7 @@ export class AlloCallChildRecordsService {
     });
   }
 
-  private async findAllNodesOrThrow<TNode>({
+  private async findAllNodesOrThrow({
     collection,
     filter,
     fields,
@@ -109,9 +119,9 @@ export class AlloCallChildRecordsService {
   }: {
     collection: 'people' | 'opportunities';
     filter: { id: { in: string[] } } | { pointOfContactId: { in: string[] } };
-    fields: Record<keyof TNode, true>;
+    fields: Partial<Record<keyof RecordNode, true>>;
     after: string | undefined;
-  }): Promise<TNode[]> {
+  }): Promise<RecordNode[]> {
     const { [collection]: connection } = await this.coreApiClient.query({
       [collection]: {
         __args: {
@@ -130,7 +140,9 @@ export class AlloCallChildRecordsService {
       });
     }
 
-    const nodes = connection.edges.map((edge: { node: TNode }) => edge.node);
+    const nodes = connection.edges.map(
+      (edge: { node: RecordNode }) => edge.node,
+    );
     const { hasNextPage, endCursor } = connection.pageInfo;
 
     if (!hasNextPage) {

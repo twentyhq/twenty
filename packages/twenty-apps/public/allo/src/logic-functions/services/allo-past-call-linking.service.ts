@@ -21,8 +21,8 @@ export type LinkablePerson = PersonPhones & { id: string };
 type CallerParticipant = {
   id: string;
   callId: string;
-  handle: string;
-  personId: string | null;
+  handle?: string;
+  personId?: string | null;
 };
 
 type ClaimedParticipant = Pick<CallerParticipant, 'id' | 'callId'>;
@@ -142,8 +142,10 @@ export class AlloPastCallLinkingService {
     const participantsByPersonId = new Map<string, CallerParticipant[]>();
 
     for (const participant of participants) {
-      const personId =
-        participant.personId ?? personIdByHandle.get(participant.handle);
+      const matchedPersonId = isDefined(participant.handle)
+        ? personIdByHandle.get(participant.handle)
+        : undefined;
+      const personId = participant.personId ?? matchedPersonId;
 
       if (isDefined(personId)) {
         participantsByPersonId.set(personId, [

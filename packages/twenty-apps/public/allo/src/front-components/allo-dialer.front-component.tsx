@@ -43,9 +43,9 @@ const PERSON_SELECTION = {
   phones: {
     primaryPhoneNumber: true,
     primaryPhoneCallingCode: true,
-    additionalPhones: true,
+    additionalPhones: { number: true, callingCode: true },
   },
-} as const;
+};
 
 const parseDialerMessage = (event: MessageEvent): DialerMessage | null => {
   const { data } = event;
