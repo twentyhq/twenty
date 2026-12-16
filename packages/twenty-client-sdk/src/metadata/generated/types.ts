@@ -297,6 +297,9 @@ export default {
             "canAccessAllAgentChatChannels": [
                 1
             ],
+            "canAccessAllInboxChannels": [
+                1
+            ],
             "icon": [
                 4
             ],
@@ -1967,6 +1970,9 @@ export default {
         },
         "ApplicationPendingPermissions": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [
@@ -4472,6 +4478,9 @@ export default {
         },
         "CreateRoleInput": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [
@@ -7263,6 +7272,9 @@ export default {
             ]
         },
         "MarketplaceAppRole": {
+            "canAccessAllInboxChannels": [
+                1
+            ],
             "canAccessAllTools": [
                 1
             ],
@@ -13846,6 +13858,9 @@ export default {
             "canAccessAllAgentChatChannels": [
                 1
             ],
+            "canAccessAllInboxChannels": [
+                1
+            ],
             "canAccessAllTools": [
                 1
             ],
@@ -16313,6 +16328,9 @@ export default {
         },
         "UpdateRolePayload": {
             "canAccessAllAgentChatChannels": [
+                1
+            ],
+            "canAccessAllInboxChannels": [
                 1
             ],
             "canAccessAllTools": [

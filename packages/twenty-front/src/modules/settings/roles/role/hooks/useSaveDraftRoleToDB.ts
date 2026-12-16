@@ -10,6 +10,7 @@ import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settin
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { getOperationName } from '~/utils/getOperationName';
+import { toLegacyInboxChannelPermission } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useApolloClient, useMutation } from '@apollo/client/react';
@@ -26,13 +27,13 @@ import {
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
 
-const ROLE_BASIC_KEYS: Array<keyof Role> = [
+const ROLE_BASIC_KEYS: Array<keyof RoleWithPartialMembers> = [
   'label',
   'description',
   'icon',
   'canUpdateAllSettings',
   'canAccessAllTools',
-  'canAccessAllAgentChatChannels',
+  'canAccessAllInboxChannels',
   'canReadAllObjectRecords',
   'canUpdateAllObjectRecords',
   'canSoftDeleteAllObjectRecords',
@@ -139,6 +140,10 @@ export const useSaveDraftRoleToDB = ({
     });
   };
 
+  const inboxChannelPermission = toLegacyInboxChannelPermission({
+    canAccessAllInboxChannels: draftRole.canAccessAllInboxChannels,
+  });
+
   const createNewRole = async () => {
     const { data } = await createRole({
       variables: {
@@ -149,8 +154,7 @@ export const useSaveDraftRoleToDB = ({
           icon: draftRole.icon,
           canUpdateAllSettings: draftRole.canUpdateAllSettings,
           canAccessAllTools: draftRole.canAccessAllTools,
-          canAccessAllAgentChatChannels:
-            draftRole.canAccessAllAgentChatChannels,
+          ...inboxChannelPermission,
           canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
           canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
           canSoftDeleteAllObjectRecords:
@@ -233,8 +237,7 @@ export const useSaveDraftRoleToDB = ({
               icon: draftRole.icon,
               canUpdateAllSettings: draftRole.canUpdateAllSettings,
               canAccessAllTools: draftRole.canAccessAllTools,
-              canAccessAllAgentChatChannels:
-                draftRole.canAccessAllAgentChatChannels,
+              ...inboxChannelPermission,
               canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
               canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
               canSoftDeleteAllObjectRecords:

@@ -1,32 +1,24 @@
-import { type RoleRecordsPermissionsManifest } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 
 import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { buildPermissionSummaryFromRoleManifest as buildPermissionSummaryFromSummaryRole } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 
-type TestRole = RoleRecordsPermissionsManifest &
-  Omit<PermissionSummaryRole, 'recordsPermissions'>;
+type TestSummaryOptions = Partial<PermissionSummaryRole> &
+  Omit<
+    Parameters<typeof buildPermissionSummaryFromSummaryRole>[0],
+    'defaultRole'
+  >;
 
-const toSummaryRole = ({
-  canUpdateAllSettings,
-  canAccessAllTools,
-  canAccessAllAgentChatChannels,
-  permissionFlagUniversalIdentifiers,
-  ...recordsPermissions
-}: TestRole): PermissionSummaryRole => ({
-  canUpdateAllSettings,
-  canAccessAllTools,
-  canAccessAllAgentChatChannels,
-  permissionFlagUniversalIdentifiers,
-  recordsPermissions,
-});
-
-const buildPermissionSummaryFromRoleManifest = (
-  role: TestRole,
-  options?: Parameters<typeof buildPermissionSummaryFromSummaryRole>[1],
-) => buildPermissionSummaryFromSummaryRole(toSummaryRole(role), options);
-
-const baseRole: TestRole = {};
+const buildPermissionSummaryFromRoleManifest = ({
+  objectLabelsByUniversalIdentifier,
+  appObjectUniversalIdentifiers,
+  ...role
+}: TestSummaryOptions) =>
+  buildPermissionSummaryFromSummaryRole({
+    defaultRole: { recordsPermissions: {}, ...role },
+    objectLabelsByUniversalIdentifier,
+    appObjectUniversalIdentifiers,
+  });
 
 const PERSON_OBJECT_UNIVERSAL_IDENTIFIER =
   '20202020-e674-48e5-a542-72570eee7213';
@@ -41,25 +33,27 @@ const objectLabelsByUniversalIdentifier = {
   [TASK_OBJECT_UNIVERSAL_IDENTIFIER]: 'Task',
 };
 
-const getLabels = (
-  role: TestRole,
-  options?: Parameters<typeof buildPermissionSummaryFromRoleManifest>[1],
-) =>
-  buildPermissionSummaryFromRoleManifest(role, options).map(
-    ({ label }) => label,
-  );
+const getLabels = (options: TestSummaryOptions) =>
+  buildPermissionSummaryFromRoleManifest(options).map(({ label }) => label);
 
-const getDetails = (
-  role: TestRole,
-  options?: Parameters<typeof buildPermissionSummaryFromRoleManifest>[1],
-) =>
-  buildPermissionSummaryFromRoleManifest(role, options).map(
+const getDetails = (options: TestSummaryOptions) =>
+  buildPermissionSummaryFromRoleManifest(options).map(
     ({ details }) => details?.items,
   );
 
 describe('buildPermissionSummaryFromRoleManifest', () => {
+  it('shows the same permission for old proposals and new pending requests', () => {
+    const expected = ['Read and reply in all channels'];
+
+    expect(getLabels({ canAccessAllAgentChatChannels: true })).toEqual(
+      expected,
+    );
+    expect(getLabels({ canAccessAllInboxChannels: true })).toEqual(expected);
+    expect(getLabels({ canAccessAllInboxChannels: false })).toEqual([]);
+  });
+
   it('returns nothing for a role without permissions', () => {
-    expect(buildPermissionSummaryFromRoleManifest(baseRole)).toEqual([]);
+    expect(buildPermissionSummaryFromRoleManifest({})).toEqual([]);
   });
 
   describe('all-record permissions', () => {
@@ -92,16 +86,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         'Read, write, and delete all records',
       ],
     ])('summarizes %o as "%s"', (permissions, expectedLabel) => {
-      expect(getLabels({ ...baseRole, ...permissions })).toEqual([
+      expect(getLabels({ recordsPermissions: permissions })).toEqual([
         expectedLabel,
       ]);
     });
 
     it('lists object-level grants that go beyond the all-record access', () => {
       expect(
-        getLabels(
-          {
-            ...baseRole,
+        getLabels({
+          recordsPermissions: {
             canReadAllRecords: true,
             objects: [
               {
@@ -118,16 +111,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual(['Read all records', 'Write 1 object', 'Delete 1 object']);
     });
 
     it('does not repeat object-level grants already covered by the all-record access', () => {
       expect(
-        getLabels(
-          {
-            ...baseRole,
+        getLabels({
+          recordsPermissions: {
             canReadAllRecords: true,
             canUpdateAllRecords: true,
             objects: [
@@ -139,16 +131,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual(['Read and write all records']);
     });
 
     it('lists an object update grant when the all-record access only creates', () => {
       expect(
-        getLabels(
-          {
-            ...baseRole,
+        getLabels({
+          recordsPermissions: {
             canCreateAllRecords: true,
             objects: [
               {
@@ -158,8 +149,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual(['Write all records', 'Write 1 object']);
     });
   });
@@ -167,9 +158,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
   describe('object-level permissions', () => {
     it('counts the objects and groups them by access level', () => {
       expect(
-        getLabels(
-          {
-            ...baseRole,
+        getLabels({
+          recordsPermissions: {
             objects: [
               {
                 universalIdentifier: 'perm-1',
@@ -190,16 +180,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual(['Read and write 2 objects', 'Read 1 object']);
     });
 
     it('counts objects whose label is unknown too', () => {
       expect(
-        getLabels(
-          {
-            ...baseRole,
+        getLabels({
+          recordsPermissions: {
             objects: [
               {
                 universalIdentifier: 'perm-1',
@@ -218,16 +207,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual(['Read 3 objects']);
     });
 
     it('does not resolve object labels from Object prototype properties', () => {
       expect(
-        getDetails(
-          {
-            ...baseRole,
+        getDetails({
+          recordsPermissions: {
             objects: [
               {
                 universalIdentifier: 'perm-1',
@@ -246,15 +234,14 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual([['Person', '2 other objects']]);
     });
 
     it('lists the singular labels of the resolved objects as details', () => {
-      const [item] = buildPermissionSummaryFromRoleManifest(
-        {
-          ...baseRole,
+      const [item] = buildPermissionSummaryFromRoleManifest({
+        recordsPermissions: {
           objects: [
             {
               universalIdentifier: 'perm-1',
@@ -273,8 +260,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
             },
           ],
         },
-        { objectLabelsByUniversalIdentifier },
-      );
+        objectLabelsByUniversalIdentifier,
+      });
 
       expect(item.label).toBe('Read 3 objects');
       expect(item.details).toEqual({
@@ -285,14 +272,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
 
     it('has no details when no object label is resolved', () => {
       const [item] = buildPermissionSummaryFromRoleManifest({
-        ...baseRole,
-        objects: [
-          {
-            universalIdentifier: 'perm-1',
-            objectUniversalIdentifier: 'unknown-object-1',
-            canReadAllRecords: true,
-          },
-        ],
+        recordsPermissions: {
+          objects: [
+            {
+              universalIdentifier: 'perm-1',
+              objectUniversalIdentifier: 'unknown-object-1',
+              canReadAllRecords: true,
+            },
+          ],
+        },
       });
 
       expect(item.label).toBe('Read 1 object');
@@ -300,9 +288,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
     });
 
     it('leaves out grants on objects the application defines itself', () => {
-      const [item, ...otherItems] = buildPermissionSummaryFromRoleManifest(
-        {
-          ...baseRole,
+      const [item, ...otherItems] = buildPermissionSummaryFromRoleManifest({
+        recordsPermissions: {
           objects: [
             {
               universalIdentifier: 'perm-1',
@@ -318,13 +305,11 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
             },
           ],
         },
-        {
-          objectLabelsByUniversalIdentifier,
-          appObjectUniversalIdentifiers: new Set([
-            APP_OBJECT_UNIVERSAL_IDENTIFIER,
-          ]),
-        },
-      );
+        objectLabelsByUniversalIdentifier,
+        appObjectUniversalIdentifiers: new Set([
+          APP_OBJECT_UNIVERSAL_IDENTIFIER,
+        ]),
+      });
 
       expect(otherItems).toEqual([]);
       expect(item.label).toBe('Read 1 object');
@@ -336,9 +321,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
 
     it('requests nothing when the role only grants access to its own objects', () => {
       expect(
-        buildPermissionSummaryFromRoleManifest(
-          {
-            ...baseRole,
+        buildPermissionSummaryFromRoleManifest({
+          recordsPermissions: {
             objects: [
               {
                 universalIdentifier: 'perm-1',
@@ -348,36 +332,34 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          {
-            appObjectUniversalIdentifiers: new Set([
-              APP_OBJECT_UNIVERSAL_IDENTIFIER,
-            ]),
-          },
-        ),
+          appObjectUniversalIdentifiers: new Set([
+            APP_OBJECT_UNIVERSAL_IDENTIFIER,
+          ]),
+        }),
       ).toEqual([]);
     });
 
     it('falls back to a count when no labels are provided at all', () => {
       expect(
         getLabels({
-          ...baseRole,
-          objects: [
-            {
-              universalIdentifier: 'perm-1',
-              objectUniversalIdentifier: 'obj-1',
-              canReadAllRecords: true,
-              canSoftDeleteAllRecords: true,
-            },
-          ],
+          recordsPermissions: {
+            objects: [
+              {
+                universalIdentifier: 'perm-1',
+                objectUniversalIdentifier: 'obj-1',
+                canReadAllRecords: true,
+                canSoftDeleteAllRecords: true,
+              },
+            ],
+          },
         }),
       ).toEqual(['Read and delete 1 object']);
     });
 
     it('skips object permissions that grant nothing and deduplicates objects', () => {
       expect(
-        getLabels(
-          {
-            ...baseRole,
+        getLabels({
+          recordsPermissions: {
             objects: [
               {
                 universalIdentifier: 'perm-1',
@@ -397,8 +379,8 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               },
             ],
           },
-          { objectLabelsByUniversalIdentifier },
-        ),
+          objectLabelsByUniversalIdentifier,
+        }),
       ).toEqual(['Delete 1 object']);
     });
   });
@@ -406,7 +388,6 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
   describe('permission flags', () => {
     it('labels every system permission flag', () => {
       const labels = getLabels({
-        ...baseRole,
         permissionFlagUniversalIdentifiers: Object.values(SystemPermissionFlag),
       });
 
@@ -427,7 +408,6 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
     it('deduplicates repeated flags and ignores unknown ones', () => {
       expect(
         getLabels({
-          ...baseRole,
           permissionFlagUniversalIdentifiers: [
             SystemPermissionFlag.WORKFLOWS,
             SystemPermissionFlag.WORKFLOWS,
@@ -440,7 +420,6 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
     it('ignores identifiers that name Object prototype properties', () => {
       expect(
         getLabels({
-          ...baseRole,
           permissionFlagUniversalIdentifiers: [
             'constructor',
             'toString',
@@ -456,9 +435,10 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
     it('lists records, data model, settings, tools, then other flags', () => {
       expect(
         getLabels({
-          ...baseRole,
-          canReadAllRecords: true,
-          canUpdateAllRecords: true,
+          recordsPermissions: {
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+          },
           canUpdateAllSettings: true,
           canAccessAllTools: true,
           permissionFlagUniversalIdentifiers: [
@@ -478,14 +458,15 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
     it('treats explicit false values as no permission', () => {
       expect(
         getLabels({
-          ...baseRole,
-          canReadAllRecords: false,
-          canUpdateAllRecords: false,
-          canSoftDeleteAllRecords: false,
-          canDestroyAllRecords: false,
+          recordsPermissions: {
+            canReadAllRecords: false,
+            canUpdateAllRecords: false,
+            canSoftDeleteAllRecords: false,
+            canDestroyAllRecords: false,
+            objects: [],
+          },
           canUpdateAllSettings: false,
           canAccessAllTools: false,
-          objects: [],
           permissionFlagUniversalIdentifiers: [],
         }),
       ).toEqual([]);

@@ -1,3 +1,4 @@
+import { inboxChannelPermissionSchema } from '@/application/inboxChannelPermissionSchema';
 import { type DisableableObjectPermissionAction } from '@/application/objectPermissionActionType';
 import { getRowLevelPermissionRuleUniversalIdentifier } from '@/application/deterministic-identifier/get-row-level-permission-rule-universal-identifier.util';
 import {
@@ -115,6 +116,8 @@ export const normalizeLegacyCompliantRoleManifest = ({
   >;
 }): RoleManifest => {
   const {
+    canAccessAllAgentChatChannels,
+    canAccessAllInboxChannels,
     recordsPermissions = {},
     canReadAllObjectRecords,
     canUpdateAllObjectRecords,
@@ -126,6 +129,13 @@ export const normalizeLegacyCompliantRoleManifest = ({
     rowLevelPermissionPredicates: predicates = [],
     ...roleWithoutRecordsPermissions
   } = role;
+  const channelAccess = inboxChannelPermissionSchema.parse({
+    canAccessAllInboxChannels,
+    canAccessAllAgentChatChannels,
+  });
+  const canAccessAllChannels =
+    channelAccess.canAccessAllInboxChannels ??
+    channelAccess.canAccessAllAgentChatChannels;
   const allRecordsPermissions = pickDefinedAllRecordsPermissions({
     canReadAllRecords:
       recordsPermissions.canReadAllRecords ?? canReadAllObjectRecords,
@@ -317,6 +327,9 @@ export const normalizeLegacyCompliantRoleManifest = ({
 
   return {
     ...roleWithoutRecordsPermissions,
+    ...(isDefined(canAccessAllChannels)
+      ? { canAccessAllInboxChannels: canAccessAllChannels }
+      : {}),
     recordsPermissions: {
       ...allRecordsPermissions,
       objects: [...objectByUniversalIdentifier.values()],

@@ -1,3 +1,5 @@
+import { aiRunScopeSchema } from '@/ai/schemas/internal/ai-run-scope-schema';
+import { rolePermissionGrantsSchema } from '@/application/rolePermissionGrantsSchema';
 import { getRowLevelPermissionRuleUniversalIdentifier } from '@/application/deterministic-identifier/get-row-level-permission-rule-universal-identifier.util';
 import { type LegacyCompliantRoleManifest } from '@/application/roleManifestType';
 import { normalizeLegacyCompliantRoleManifest } from '@/application/utils/normalizeLegacyCompliantRoleManifest';
@@ -26,6 +28,39 @@ const NO_ALL_RECORDS_PERMISSIONS = {
 };
 
 describe('normalizeLegacyCompliantRoleManifest', () => {
+  it.each([true, false])(
+    'keeps inbox access set to %s under either name',
+    (access) => {
+      const current = { canAccessAllInboxChannels: access };
+      const legacy = { canAccessAllAgentChatChannels: access };
+
+      for (const grant of [legacy, current, { ...legacy, ...current }]) {
+        expect(
+          normalize(rolePermissionGrantsSchema.parse(grant)),
+        ).toStrictEqual({
+          ...ROLE,
+          ...current,
+          recordsPermissions: { objects: [] },
+        });
+        expect(aiRunScopeSchema.safeParse(grant).success).toBe(false);
+      }
+    },
+  );
+
+  it('rejects conflicting channel grants and keeps the grant schema strict', () => {
+    const conflict = {
+      canAccessAllAgentChatChannels: false,
+      canAccessAllInboxChannels: true,
+    };
+
+    expect(() => normalize(conflict)).toThrow('must agree');
+    expect(rolePermissionGrantsSchema.safeParse(conflict).success).toBe(false);
+    expect(
+      rolePermissionGrantsSchema.safeParse({ canAccessAllChannels: true })
+        .success,
+    ).toBe(false);
+  });
+
   it('should leave a role already written with recordsPermissions as it is', () => {
     const recordsPermissions = {
       canReadAllRecords: true,

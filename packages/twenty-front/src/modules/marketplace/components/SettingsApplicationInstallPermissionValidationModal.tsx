@@ -8,10 +8,8 @@ import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
-import {
-  buildPermissionSummaryFromRoleManifest,
-  type PermissionSummaryItem,
-} from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
+import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
+import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
@@ -202,7 +200,8 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
 
   const permissionItems: PermissionSummaryItem[] = useMemo(() => {
     const rolePermissionItems = defaultRole
-      ? buildPermissionSummaryFromRoleManifest(defaultRole, {
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole,
           objectLabelsByUniversalIdentifier,
           appObjectUniversalIdentifiers,
         })

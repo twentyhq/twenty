@@ -167,7 +167,7 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
       }
       if (isRoleInboxChannelAccessDirty) {
         await saveRoleInboxChannelAccess();
-      } else if (isDefined(dirtyFields.canAccessAllAgentChatChannels)) {
+      } else if (isDefined(dirtyFields.canAccessAllInboxChannels)) {
         await refreshInboxChannels();
       }
     } catch (error) {

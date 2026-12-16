@@ -262,7 +262,7 @@ export const buildRoleSettingsFormAiIntegration = ({
         })),
       ...(isAiChatInboxEnabled &&
         role.canBeAssignedToUsers && {
-          opensEveryInboxChannel: role.canAccessAllAgentChatChannels,
+          opensEveryInboxChannel: role.canAccessAllInboxChannels,
         }),
     },
     onUpdate: (update) => {

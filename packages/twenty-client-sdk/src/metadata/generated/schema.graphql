@@ -67,7 +67,8 @@ enum AgentChatChannelAssignmentFilter {
 }
 
 type AgentChatChannelRole {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   icon: String
   id: UUID!
   label: String!
@@ -889,7 +890,8 @@ type ApplicationPendingObjectRecordsPermissions {
 }
 
 type ApplicationPendingPermissions {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canUpdateAllSettings: Boolean!
   permissionFlagUniversalIdentifiers: [String!]!
@@ -2036,7 +2038,8 @@ input CreateRelatedRecordPathInput {
 }
 
 input CreateRoleInput {
-  canAccessAllAgentChatChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean
@@ -3506,6 +3509,7 @@ type MarketplaceAppObject {
 }
 
 type MarketplaceAppRole {
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canDestroyAllObjectRecords: Boolean
   canReadAllObjectRecords: Boolean
@@ -5086,7 +5090,8 @@ type Role {
   apiKeys: [ApiKeyForRole!]!
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canBeAssignedToAgents: Boolean!
   canBeAssignedToApiKeys: Boolean!
@@ -6169,7 +6174,8 @@ input UpdateRoleInput {
 }
 
 input UpdateRolePayload {
-  canAccessAllAgentChatChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean

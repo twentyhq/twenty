@@ -22,7 +22,9 @@ export const fromRoleManifestToUniversalFlatRole = ({
     canUpdateAllSettings: roleManifest.canUpdateAllSettings ?? false,
     canAccessAllTools: roleManifest.canAccessAllTools ?? false,
     canAccessAllAgentChatChannels:
-      roleManifest.canAccessAllAgentChatChannels ?? false,
+      roleManifest.canAccessAllInboxChannels ??
+      roleManifest.canAccessAllAgentChatChannels ??
+      false,
     canReadAllObjectRecords: recordsPermissions.canReadAllRecords ?? false,
     canCreateAllObjectRecords:
       recordsPermissions.canCreateAllRecords ??

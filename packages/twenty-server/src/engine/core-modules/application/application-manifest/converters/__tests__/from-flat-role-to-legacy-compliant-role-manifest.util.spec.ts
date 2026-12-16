@@ -55,6 +55,19 @@ const forward = (roleManifest: LegacyCompliantRoleManifest) =>
   });
 
 describe('fromFlatRoleToLegacyCompliantRoleManifest', () => {
+  it('round-trips an inbox grant through the same stored switch as a legacy grant', () => {
+    const { canAccessAllAgentChatChannels: _legacyAccess, ...role } =
+      ROLE_MANIFEST;
+    const legacy = { ...role, canAccessAllAgentChatChannels: true };
+    const flatRole = forward({ ...role, canAccessAllInboxChannels: true });
+
+    expect(flatRole).toEqual(forward(legacy));
+    expect(fromFlatRoleToLegacyCompliantRoleManifest({ flatRole })).toEqual(
+      legacy,
+    );
+    expect(forward(role).canAccessAllAgentChatChannels).toBe(false);
+  });
+
   it('should reproduce the manifest after a forward then an inverse conversion', () => {
     expect(
       fromFlatRoleToLegacyCompliantRoleManifest({

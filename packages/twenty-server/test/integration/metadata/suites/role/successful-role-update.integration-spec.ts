@@ -14,6 +14,7 @@ describe('Role update should succeed', () => {
         icon: 'IconSettings',
         canUpdateAllSettings: false,
         canAccessAllTools: false,
+        canAccessAllAgentChatChannels: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: false,
         canSoftDeleteAllObjectRecords: false,
@@ -31,6 +32,37 @@ describe('Role update should succeed', () => {
     await deleteOneRole({
       expectToFail: false,
       input: { idToDelete: testRoleId },
+    });
+  });
+
+  it('keeps one permission when older and newer clients edit the role', async () => {
+    const gqlFields = 'canAccessAllInboxChannels canAccessAllAgentChatChannels';
+    const preserved = await updateOneRole({
+      expectToFail: false,
+      gqlFields,
+      input: {
+        idToUpdate: testRoleId,
+        updatePayload: { description: 'Updated' },
+      },
+    });
+
+    expect(preserved.data.updateOneRole).toEqual({
+      canAccessAllInboxChannels: true,
+      canAccessAllAgentChatChannels: true,
+    });
+
+    const revoked = await updateOneRole({
+      expectToFail: false,
+      gqlFields,
+      input: {
+        idToUpdate: testRoleId,
+        updatePayload: { canAccessAllInboxChannels: false },
+      },
+    });
+
+    expect(revoked.data.updateOneRole).toEqual({
+      canAccessAllInboxChannels: false,
+      canAccessAllAgentChatChannels: false,
     });
   });
 

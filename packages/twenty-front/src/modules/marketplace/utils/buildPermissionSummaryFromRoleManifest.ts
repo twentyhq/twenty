@@ -14,9 +14,8 @@ import {
   IconTool,
 } from 'twenty-ui/icon';
 
-export type { PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
-
-export type BuildPermissionSummaryOptions = {
+type BuildPermissionSummaryOptions = {
+  defaultRole: PermissionSummaryRole;
   objectLabelsByUniversalIdentifier?: Record<string, string>;
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
@@ -33,14 +32,15 @@ const getRoleAccess = ({
     (recordsPermissions.canDestroyAllRecords ?? false),
 });
 
-export const buildPermissionSummaryFromRoleManifest = (
-  defaultRole: PermissionSummaryRole,
-  {
-    objectLabelsByUniversalIdentifier = {},
-    appObjectUniversalIdentifiers = new Set(),
-  }: BuildPermissionSummaryOptions = {},
-): PermissionSummaryItem[] => {
+export const buildPermissionSummaryFromRoleManifest = ({
+  defaultRole,
+  objectLabelsByUniversalIdentifier = {},
+  appObjectUniversalIdentifiers = new Set(),
+}: BuildPermissionSummaryOptions): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
+  const canAccessAllInboxChannels =
+    defaultRole.canAccessAllInboxChannels ??
+    defaultRole.canAccessAllAgentChatChannels;
 
   const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
     ...defaultRole,
@@ -80,7 +80,7 @@ export const buildPermissionSummaryFromRoleManifest = (
     ...(defaultRole.canAccessAllTools
       ? [{ Icon: IconTool, label: t`Use all tools` }]
       : []),
-    ...(defaultRole.canAccessAllAgentChatChannels
+    ...(canAccessAllInboxChannels
       ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
       : []),
     ...buildPermissionFlagSummary(
