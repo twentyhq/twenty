@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const createObjectMetadataInputSchema = z.object({
+export const createObjectMetadataInputSchema = z.strictObject({
   nameSingular: z.string().describe('Singular name (e.g. "company")'),
   namePlural: z.string().describe('Plural name (e.g. "companies")'),
   labelSingular: z.string().describe('Singular label (e.g. "Company")'),
