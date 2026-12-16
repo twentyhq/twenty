@@ -7962,6 +7962,7 @@ export enum SettingsFormAiFormType {
   FIELD = 'FIELD',
   INDEX = 'INDEX',
   OBJECT = 'OBJECT',
+  ROLE = 'ROLE',
   VALIDATION_RULE = 'VALIDATION_RULE'
 }
 

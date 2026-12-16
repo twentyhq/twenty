@@ -10,6 +10,7 @@ import { useResetRoleInboxChannelAccess } from '@/settings/roles/role-permission
 import { useSaveRoleInboxChannelAccess } from '@/settings/roles/role-permissions/inbox-channels/hooks/useSaveRoleInboxChannelAccess';
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
 import { SettingsRoleSettings } from '@/settings/roles/role-settings/components/SettingsRoleSettings';
+import { SettingsRoleFormAi } from '@/settings/roles/role/components/SettingsRoleFormAi';
 import { SettingsRoleLabelContainer } from '@/settings/roles/role/components/SettingsRoleLabelContainer';
 import { SETTINGS_ROLE_DETAIL_TABS } from '@/settings/roles/role/constants/SettingsRoleDetailTabs';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
@@ -213,6 +214,11 @@ export const SettingsRole = ({ roleId, isCreateMode }: SettingsRoleProps) => {
             isLoading={isSaving}
           />
         )
+      }
+      floatingContent={
+        isRoleEditable ? (
+          <SettingsRoleFormAi roleId={roleId} isCreateMode={isCreateMode} />
+        ) : undefined
       }
     >
       <SettingsPageContainer>

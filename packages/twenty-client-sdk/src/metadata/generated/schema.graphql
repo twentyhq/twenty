@@ -5461,6 +5461,7 @@ enum SettingsFormAiFormType {
   FIELD
   INDEX
   OBJECT
+  ROLE
   VALIDATION_RULE
 }
 
