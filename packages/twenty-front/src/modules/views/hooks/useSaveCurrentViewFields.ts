@@ -176,7 +176,6 @@ export const useSaveCurrentViewFields = () => {
 
       if (!isSuccessful) {
         rollback();
-        applyChanges();
       }
 
       return isSuccessful;

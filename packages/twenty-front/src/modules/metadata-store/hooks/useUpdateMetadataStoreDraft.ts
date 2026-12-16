@@ -1,3 +1,4 @@
+import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { metadataStoreOptimisticUpdatesFamilyState } from '@/metadata-store/states/metadataStoreOptimisticUpdatesFamilyState';
 import {
@@ -13,15 +14,12 @@ import { type MetadataOneToManyParentEntityKey } from '@/metadata-store/types/Me
 import { getDraftOrCurrentMetadataItems } from '@/metadata-store/utils/getDraftOrCurrentMetadataItems';
 import { getMetadataOneToManyRelations } from '@/metadata-store/utils/getMetadataOneToManyRelations';
 import { isMetadataStoreDraftConsistent } from '@/metadata-store/utils/isMetadataStoreDraftConsistent';
-import { reconcileIncomingMetadataItem } from '@/metadata-store/utils/reconcileIncomingMetadataItem';
 import { useStore, type createStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 type JotaiStore = ReturnType<typeof createStore>;
-
-let lastOptimisticUpdateToken = 0;
 
 const EMPTY_ENTRY: MetadataStoreItem = {
   current: [],
@@ -35,6 +33,18 @@ export const resetMetadataStore = (store: JotaiStore) => {
   }
 
   store.set(isMinimalMetadataReadyState.atom, false);
+};
+
+const isOutdated = (incomingItem: object, existingItem: object | undefined) => {
+  const incomingUpdatedAt = (incomingItem as { updatedAt?: string }).updatedAt;
+  const existingUpdatedAt = (existingItem as { updatedAt?: string } | undefined)
+    ?.updatedAt;
+
+  return (
+    isDefined(incomingUpdatedAt) &&
+    isDefined(existingUpdatedAt) &&
+    new Date(incomingUpdatedAt) < new Date(existingUpdatedAt)
+  );
 };
 
 const changeMetadataEntityAsUpToDate = (
@@ -56,6 +66,52 @@ const changeMetadataEntityAsUpToDate = (
 
 export const useUpdateMetadataStoreDraft = () => {
   const store = useStore();
+  const { invalidateMetadataStore } = useInvalidateMetadataStore();
+
+  const reconcileIncomingItems = useCallback(
+    <K extends MetadataEntityKey>(
+      key: K,
+      items: MetadataEntityTypeMap[K][],
+    ): MetadataEntityTypeMap[K][] => {
+      const existingItems = getDraftOrCurrentMetadataItems({
+        store,
+        metadataEntityKey: key,
+      });
+      const optimisticUpdatesAtom =
+        metadataStoreOptimisticUpdatesFamilyState.atomFamily(key);
+      const optimisticUpdates = { ...store.get(optimisticUpdatesAtom) };
+
+      const reconciledItems = items.flatMap((item) => {
+        const existingItem = existingItems.find(({ id }) => id === item.id);
+        const optimisticUpdate = optimisticUpdates[item.id];
+
+        if (isOutdated(item, existingItem)) {
+          return [];
+        }
+
+        if (!isDefined(optimisticUpdate)) {
+          return [item];
+        }
+
+        if (
+          Object.entries(optimisticUpdate).every(([property, value]) =>
+            isDeeplyEqual((item as Record<string, unknown>)[property], value),
+          )
+        ) {
+          delete optimisticUpdates[item.id];
+
+          return [item];
+        }
+
+        return [{ ...item, ...optimisticUpdate }];
+      });
+
+      store.set(optimisticUpdatesAtom, optimisticUpdates);
+
+      return reconciledItems;
+    },
+    [store],
+  );
 
   const replaceDraft = useCallback(
     <K extends MetadataEntityKey>(
@@ -92,44 +148,6 @@ export const useUpdateMetadataStoreDraft = () => {
           ? { draftCollectionHash: collectionHash }
           : {}),
       }));
-    },
-    [store],
-  );
-
-  const reconcileIncomingItems = useCallback(
-    <K extends MetadataEntityKey>(
-      key: K,
-      items: MetadataEntityTypeMap[K][],
-    ): MetadataEntityTypeMap[K][] => {
-      const baseItems = getDraftOrCurrentMetadataItems({
-        store,
-        metadataEntityKey: key,
-      });
-      const optimisticUpdatesAtom =
-        metadataStoreOptimisticUpdatesFamilyState.atomFamily(key);
-      const optimisticUpdates = { ...store.get(optimisticUpdatesAtom) };
-
-      const reconciledItems = items.map((incomingItem) => {
-        const { item, optimisticUpdate } = reconcileIncomingMetadataItem({
-          existingItem: baseItems.find(
-            (existing) => existing.id === incomingItem.id,
-          ),
-          incomingItem,
-          optimisticUpdate: optimisticUpdates[incomingItem.id],
-        });
-
-        if (isDefined(optimisticUpdate)) {
-          optimisticUpdates[incomingItem.id] = optimisticUpdate;
-        } else {
-          delete optimisticUpdates[incomingItem.id];
-        }
-
-        return item;
-      });
-
-      store.set(optimisticUpdatesAtom, optimisticUpdates);
-
-      return reconciledItems;
     },
     [store],
   );
@@ -272,81 +290,33 @@ export const useUpdateMetadataStoreDraft = () => {
     <K extends MetadataEntityKey>(
       key: K,
       items: ({ id: string } & Partial<MetadataEntityTypeMap[K]>)[],
-    ): { rollback: () => void } => {
-      lastOptimisticUpdateToken += 1;
-
-      const token = lastOptimisticUpdateToken;
-      const baseItems = getDraftOrCurrentMetadataItems({
-        store,
-        metadataEntityKey: key,
-      });
+    ) => {
       const optimisticUpdatesAtom =
         metadataStoreOptimisticUpdatesFamilyState.atomFamily(key);
+      const optimisticUpdatesById = Object.fromEntries(
+        items.map(({ id, ...values }) => [id, values]),
+      );
 
       store.set(optimisticUpdatesAtom, (optimisticUpdates) => ({
         ...optimisticUpdates,
-        ...Object.fromEntries(
-          items.map(({ id, ...values }) => {
-            const previousServerValues = optimisticUpdates[id]?.serverValues;
-            const existingItem = baseItems.find((item) => item.id === id) as
-              | Record<string, unknown>
-              | undefined;
-
-            return [
-              id,
-              {
-                token,
-                values,
-                serverValues: Object.fromEntries(
-                  Object.keys(values).map((valueKey) => [
-                    valueKey,
-                    isDefined(previousServerValues) &&
-                    valueKey in previousServerValues
-                      ? previousServerValues[valueKey]
-                      : existingItem?.[valueKey],
-                  ]),
-                ),
-              },
-            ];
-          }),
-        ),
+        ...optimisticUpdatesById,
       }));
-
       mergeIntoDraft(key, items as MetadataEntityTypeMap[K][]);
 
       const rollback = () => {
-        const optimisticUpdates = store.get(optimisticUpdatesAtom);
-        const rolledBackIds = items
-          .map(({ id }) => id)
-          .filter((id) => optimisticUpdates[id]?.token === token);
-
-        if (rolledBackIds.length === 0) {
-          return;
-        }
-
-        mergeIntoDraft(
-          key,
-          rolledBackIds.map(
-            (id) =>
-              ({
-                id,
-                ...optimisticUpdates[id].serverValues,
-              }) as MetadataEntityTypeMap[K],
-          ),
-        );
-        store.set(
-          optimisticUpdatesAtom,
+        store.set(optimisticUpdatesAtom, (optimisticUpdates) =>
           Object.fromEntries(
             Object.entries(optimisticUpdates).filter(
-              ([id]) => !rolledBackIds.includes(id),
+              ([id, values]) => optimisticUpdatesById[id] !== values,
             ),
           ),
         );
+        invalidateMetadataStore([key]);
       };
 
       return { rollback };
     },
-    [store, mergeIntoDraft],
+    [store, mergeIntoDraft, invalidateMetadataStore],
   );
 
   const removeFromDraft = useCallback(
