@@ -14,9 +14,8 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { DisabledDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/disabled.driver';
 import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
 import { LocalDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local.driver';
-import { buildEgressProxyConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-config.util';
+import { LambdaNetworkConfigService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network-config.service';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
-import { buildLambdaVpcConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-lambda-vpc-config.util';
 import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
@@ -40,6 +39,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
     @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
     private readonly cacheStorageService: CacheStorageService,
     private readonly secureHttpClientService: SecureHttpClientService,
+    private readonly lambdaNetworkConfigService: LambdaNetworkConfigService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -87,22 +87,9 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           coreEntityCacheService: this.coreEntityCacheService,
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
-          egressProxyConfig: buildEgressProxyConfig({
-            url: this.twentyConfigService.get(
-              'LOGIC_FUNCTION_EGRESS_PROXY_URL',
-            ),
-            tokenPrivateKey: this.twentyConfigService.get(
-              'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',
-            ),
-          }),
-          vpcConfig: buildLambdaVpcConfig({
-            subnetIds: this.twentyConfigService.get(
-              'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
-            ),
-            securityGroupIds: this.twentyConfigService.get(
-              'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
-            ),
-          }),
+          egressProxyConfig:
+            this.lambdaNetworkConfigService.getEgressProxyConfig(),
+          vpcConfig: this.lambdaNetworkConfigService.getVpcConfig(),
         });
       }
 

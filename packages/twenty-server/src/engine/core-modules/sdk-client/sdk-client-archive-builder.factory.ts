@@ -5,10 +5,9 @@ import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decora
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { LambdaNetworkConfigService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network-config.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
-import { buildEgressProxyConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-config.util';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
-import { buildLambdaVpcConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-lambda-vpc-config.util';
 import { LogicFunctionDriverType } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type SdkClientArchiveBuilder } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-builder.type';
 import { buildSdkClientArchiveInProcess } from 'src/engine/core-modules/sdk-client/utils/build-sdk-client-archive-in-process.util';
@@ -27,6 +26,7 @@ export class SdkClientArchiveBuilderFactory extends DriverFactoryBase<SdkClientA
     private readonly cacheLockService: CacheLockService,
     @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
     private readonly cacheStorageService: CacheStorageService,
+    private readonly lambdaNetworkConfigService: LambdaNetworkConfigService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -45,20 +45,8 @@ export class SdkClientArchiveBuilderFactory extends DriverFactoryBase<SdkClientA
     const lambdaOptions = {
       ...getLambdaConnectionOptions(this.twentyConfigService),
       cacheStorageService: this.cacheStorageService,
-      vpcConfig: buildLambdaVpcConfig({
-        subnetIds: this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_SUBNET_IDS',
-        ),
-        securityGroupIds: this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LAMBDA_SECURITY_GROUP_IDS',
-        ),
-      }),
-      egressProxyConfig: buildEgressProxyConfig({
-        url: this.twentyConfigService.get('LOGIC_FUNCTION_EGRESS_PROXY_URL'),
-        tokenPrivateKey: this.twentyConfigService.get(
-          'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY',
-        ),
-      }),
+      vpcConfig: this.lambdaNetworkConfigService.getVpcConfig(),
+      egressProxyConfig: this.lambdaNetworkConfigService.getEgressProxyConfig(),
     };
 
     const lambdaToolFunctions = new LambdaToolFunctionsService(
