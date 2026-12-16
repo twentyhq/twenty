@@ -122,18 +122,33 @@ export class AlloPastCallLinkingService {
       }
     }
 
-    const personResults: AlloPastCallLinkingResult[] = [];
+    const callIdsByPersonId = new Map<string, string[]>();
+    let linkedParticipantCount = 0;
 
     for (const [personId, personParticipants] of participantsByPersonId) {
-      personResults.push(
-        await this.linkParticipantsOrThrow({
-          personId,
-          participants: personParticipants,
-        }),
-      );
+      const { callIds, newlyClaimedCount } = await this.claimCallsOrThrow({
+        personId,
+        participants: personParticipants,
+      });
+
+      linkedParticipantCount += newlyClaimedCount;
+
+      if (isNonEmptyArray(callIds)) {
+        callIdsByPersonId.set(personId, callIds);
+      }
     }
 
-    const pageResult = sumLinkingResults(personResults);
+    // Filing the whole page at once keeps a large batch within the application's API rate limit
+    const pageResult = {
+      linkedParticipantCount,
+      createdTargetCount:
+        await this.callChildRecordsService.createMissingRecordsOrThrow({
+          collection: 'callTargets',
+          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+            callIdsByPersonId,
+          }),
+        }),
+    };
 
     if (!isNonEmptyString(endCursor)) {
       return pageResult;
@@ -186,6 +201,8 @@ export class AlloPastCallLinkingService {
               CALLER_SIDE_FILTER,
             ],
           },
+          // Keeps a person's callers together, so each page claims once per person
+          orderBy: [{ handle: 'AscNullsLast' }],
           first: PARTICIPANTS_PER_PAGE,
           ...(isDefined(after) ? { after } : {}),
         },
@@ -214,13 +231,13 @@ export class AlloPastCallLinkingService {
   }
 
   // Claiming first keeps a concurrent run for another person off these calls
-  private async linkParticipantsOrThrow({
+  private async claimCallsOrThrow({
     personId,
     participants,
   }: {
     personId: string;
     participants: Pick<CallerParticipant, 'id' | 'callId' | 'personId'>[];
-  }): Promise<AlloPastCallLinkingResult> {
+  }): Promise<{ callIds: string[]; newlyClaimedCount: number }> {
     const unlinkedParticipantIds = participants
       .filter((participant) => !isDefined(participant.personId))
       .map(({ id }) => id);
@@ -230,29 +247,16 @@ export class AlloPastCallLinkingService {
           personId,
         })
       : [];
-    const claimedCallIds = new Set([
+    const callIds = new Set([
       ...participants
         .filter((participant) => participant.personId === personId)
         .map(({ callId }) => callId),
       ...newlyClaimedParticipants.map(({ callId }) => callId),
     ]);
 
-    if (claimedCallIds.size === 0) {
-      return NOTHING_LINKED;
-    }
-
-    const createdTargetCount =
-      await this.callChildRecordsService.createMissingRecordsOrThrow({
-        collection: 'callTargets',
-        records: await this.callChildRecordsService.buildCallTargetsOrThrow({
-          callIds: [...claimedCallIds],
-          personId,
-        }),
-      });
-
     return {
-      linkedParticipantCount: newlyClaimedParticipants.length,
-      createdTargetCount,
+      callIds: [...callIds],
+      newlyClaimedCount: newlyClaimedParticipants.length,
     };
   }
 

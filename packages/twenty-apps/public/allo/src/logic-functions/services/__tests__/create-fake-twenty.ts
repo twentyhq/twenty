@@ -119,6 +119,7 @@ const matchesFilter = ({
 export const createFakeTwenty = () => {
   const collections = new Map<string, Map<string, FakeRecord>>();
   const failure: { error: Error | null } = { error: null };
+  const apiAllowance = { remaining: Number.POSITIVE_INFINITY };
   const beforeMutation = new Map<string, () => void>();
 
   const getCollection = (name: string): Map<string, FakeRecord> => {
@@ -145,10 +146,19 @@ export const createFakeTwenty = () => {
     ...getCollection(collection).values(),
   ];
 
-  const failIfBrokenOrThrow = () => {
+  // Like Twenty's application API rate limit: every root field is one request
+  const failIfBrokenOrThrow = (request: JsonRecord) => {
     if (isDefined(failure.error)) {
       throw failure.error;
     }
+
+    const requestCount = Object.keys(request).length;
+
+    if (apiAllowance.remaining < requestCount) {
+      throw new Error('Too Many Requests');
+    }
+
+    apiAllowance.remaining -= requestCount;
   };
 
   const readConnection = ({
@@ -162,13 +172,42 @@ export const createFakeTwenty = () => {
       isJsonRecord(selection) && isJsonRecord(selection.__args)
         ? selection.__args
         : {};
-    // Like Twenty's keyset cursors: ordered by id, a page starts after the cursor id even once that record no longer matches
+    const orderByField =
+      isArray(parameters.orderBy) && isJsonRecord(parameters.orderBy[0])
+        ? Object.keys(parameters.orderBy[0])[0]
+        : undefined;
+    const sortKey = (record: FakeRecord): string[] => [
+      isDefined(orderByField) ? String(record[orderByField] ?? '') : '',
+      record.id,
+    ];
+    const compareRecords = (left: FakeRecord, right: FakeRecord): number => {
+      const [leftKey, rightKey] = [sortKey(left), sortKey(right)];
+      const differingIndex = leftKey.findIndex(
+        (part, index) => part !== rightKey[index],
+      );
+
+      if (differingIndex === -1) {
+        return 0;
+      }
+
+      return leftKey[differingIndex] < rightKey[differingIndex] ? -1 : 1;
+    };
+    const cursorRecord = isString(parameters.after)
+      ? getCollection(collection).get(parameters.after)
+      : undefined;
+
+    if (isString(parameters.after) && !isDefined(cursorRecord)) {
+      throw new Error(`Unknown cursor ${parameters.after}`);
+    }
+
+    // Like Twenty's keyset cursors: ordered by orderBy then id, a page starts after the cursor even once that record no longer matches
     const matchingRecords = list(collection)
       .filter(
-        (record) => !isString(parameters.after) || record.id > parameters.after,
+        (record) =>
+          !isDefined(cursorRecord) || compareRecords(record, cursorRecord) > 0,
       )
       .filter((record) => matchesFilter({ record, filter: parameters.filter }))
-      .sort((left, right) => (left.id < right.id ? -1 : 1));
+      .sort(compareRecords);
     const pageRecords = matchingRecords.slice(
       0,
       Math.min(
@@ -187,7 +226,7 @@ export const createFakeTwenty = () => {
   };
 
   const query = async (request: JsonRecord) => {
-    failIfBrokenOrThrow();
+    failIfBrokenOrThrow(request);
 
     return Object.fromEntries(
       Object.entries(request).map(([collection, selection]) => [
@@ -271,7 +310,7 @@ export const createFakeTwenty = () => {
   };
 
   const mutation = async (request: JsonRecord) => {
-    failIfBrokenOrThrow();
+    failIfBrokenOrThrow(request);
 
     return Object.fromEntries(
       Object.entries(request).map(([mutationName, selection]) => {
@@ -299,6 +338,9 @@ export const createFakeTwenty = () => {
     mutation,
     seed,
     list,
+    setApiAllowance: (requestCount: number) => {
+      apiAllowance.remaining = requestCount;
+    },
     breakWith: (error: Error) => {
       failure.error = error;
     },

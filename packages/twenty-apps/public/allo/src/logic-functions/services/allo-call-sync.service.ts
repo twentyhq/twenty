@@ -103,8 +103,7 @@ export class AlloCallSyncService {
       ? await this.callChildRecordsService.createMissingRecordsOrThrow({
           collection: 'callTargets',
           records: await this.callChildRecordsService.buildCallTargetsOrThrow({
-            callIds: [callId],
-            personId,
+            callIdsByPersonId: new Map([[personId, [callId]]]),
           }),
         })
       : 0;

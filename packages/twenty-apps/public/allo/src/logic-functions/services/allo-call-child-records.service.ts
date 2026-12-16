@@ -50,56 +50,102 @@ export class AlloCallChildRecordsService {
 
   // Same targets core gives emails and meetings: the person, their company and their opportunities
   async buildCallTargetsOrThrow({
-    callIds,
-    personId,
+    callIdsByPersonId,
   }: {
-    callIds: string[];
-    personId: string;
+    callIdsByPersonId: Map<string, string[]>;
   }): Promise<CallTargetRecord[]> {
-    const [{ people }, { opportunities }] = await Promise.all([
-      this.coreApiClient.query({
-        people: {
-          __args: { filter: { id: { eq: personId } }, first: 1 },
-          edges: { node: { id: true, companyId: true } },
-        },
-      }),
-      this.coreApiClient.query({
-        opportunities: {
-          __args: {
-            filter: { pointOfContactId: { eq: personId } },
-            first: RECORDS_PER_REQUEST,
-          },
-          edges: { node: { id: true } },
-        },
-      }),
-    ]);
+    const personIds = [...callIdsByPersonId.keys()];
 
-    if (!isDefined(people) || !isDefined(opportunities)) {
-      throw new AlloSyncError({
-        message: 'People or opportunities query returned no connection',
-      });
-    }
-
-    const person: { companyId?: string | null } | undefined =
-      people.edges[0]?.node;
-
-    if (!isDefined(person)) {
+    if (!isNonEmptyArray(personIds)) {
       return [];
     }
 
-    const targets: CallTargetReference[] = [
-      { targetPersonId: personId },
-      ...(isNonEmptyString(person.companyId)
-        ? [{ targetCompanyId: person.companyId }]
-        : []),
-      ...opportunities.edges.map((edge: { node: { id: string } }) => ({
-        targetOpportunityId: edge.node.id,
+    const [people, opportunities] = await Promise.all([
+      this.findAllNodesOrThrow<{ id: string; companyId: string | null }>({
+        collection: 'people',
+        filter: { id: { in: personIds } },
+        fields: { id: true, companyId: true },
+        after: undefined,
+      }),
+      this.findAllNodesOrThrow<{ id: string; pointOfContactId: string }>({
+        collection: 'opportunities',
+        filter: { pointOfContactId: { in: personIds } },
+        fields: { id: true, pointOfContactId: true },
+        after: undefined,
+      }),
+    ]);
+
+    const opportunityIdsByPersonId = new Map<string, string[]>();
+
+    for (const { id, pointOfContactId } of opportunities) {
+      opportunityIdsByPersonId.set(pointOfContactId, [
+        ...(opportunityIdsByPersonId.get(pointOfContactId) ?? []),
+        id,
+      ]);
+    }
+
+    return people.flatMap((person) => {
+      const targets: CallTargetReference[] = [
+        { targetPersonId: person.id },
+        ...(isNonEmptyString(person.companyId)
+          ? [{ targetCompanyId: person.companyId }]
+          : []),
+        ...(opportunityIdsByPersonId.get(person.id) ?? []).map(
+          (opportunityId) => ({ targetOpportunityId: opportunityId }),
+        ),
+      ];
+
+      return (callIdsByPersonId.get(person.id) ?? []).flatMap((callId) =>
+        targets.map((target) => buildCallTarget({ callId, target })),
+      );
+    });
+  }
+
+  private async findAllNodesOrThrow<TNode>({
+    collection,
+    filter,
+    fields,
+    after,
+  }: {
+    collection: 'people' | 'opportunities';
+    filter: { id: { in: string[] } } | { pointOfContactId: { in: string[] } };
+    fields: Record<keyof TNode, true>;
+    after: string | undefined;
+  }): Promise<TNode[]> {
+    const { [collection]: connection } = await this.coreApiClient.query({
+      [collection]: {
+        __args: {
+          filter,
+          first: RECORDS_PER_REQUEST,
+          ...(isDefined(after) ? { after } : {}),
+        },
+        edges: { node: fields },
+        pageInfo: { hasNextPage: true, endCursor: true },
+      },
+    });
+
+    if (!isDefined(connection)) {
+      throw new AlloSyncError({
+        message: `${collection} query returned no connection`,
+      });
+    }
+
+    const nodes = connection.edges.map((edge: { node: TNode }) => edge.node);
+    const { hasNextPage, endCursor } = connection.pageInfo;
+
+    if (!hasNextPage || !isNonEmptyString(endCursor)) {
+      return nodes;
+    }
+
+    return [
+      ...nodes,
+      ...(await this.findAllNodesOrThrow({
+        collection,
+        filter,
+        fields,
+        after: endCursor,
       })),
     ];
-
-    return callIds.flatMap((callId) =>
-      targets.map((target) => buildCallTarget({ callId, target })),
-    );
   }
 
   async createMissingRecordsOrThrow({

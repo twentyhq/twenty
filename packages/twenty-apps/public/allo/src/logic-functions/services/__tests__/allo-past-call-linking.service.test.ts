@@ -1,5 +1,7 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ALLO_LINK_PAST_CALLS_RETRY_LIMIT } from 'src/constants/allo-link-past-calls-retry-limit.constant';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { type LinkablePerson } from 'src/logic-functions/services/allo-past-call-linking.service';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
@@ -59,6 +61,19 @@ const buildParticipant = ({
   call,
   updatedAt,
 });
+
+const buildNumberedHandle = (index: number) =>
+  `+336${String(index).padStart(8, '0')}`;
+
+const buildNumberedPeople = (count: number): LinkablePerson[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `person-${String(index).padStart(3, '0')}`,
+    phones: {
+      primaryPhoneCallingCode: '+33',
+      primaryPhoneNumber: buildNumberedHandle(index).slice(3),
+      additionalPhones: [],
+    },
+  }));
 
 const twenty = { fake: createFakeTwenty() };
 
@@ -350,6 +365,126 @@ describe('AlloPastCallLinkingService', () => {
     await expect(linkPastCalls()).resolves.toMatchObject({
       linkedParticipantCount: 250,
     });
+  });
+
+  it('should link a full batch of people within a finite API allowance, resuming on retries', async () => {
+    const people: LinkablePerson[] = Array.from(
+      { length: 200 },
+      (_, index) => ({
+        id: `person-${index}`,
+        phones: {
+          primaryPhoneCallingCode: '+33',
+          primaryPhoneNumber: `6${String(index).padStart(8, '0')}`,
+          additionalPhones: [],
+        },
+      }),
+    );
+
+    resetFakeTwenty(
+      people.map((person, index) =>
+        buildParticipant({
+          id: `inbound-caller-${index}`,
+          handle: buildNumberedHandle(index),
+        }),
+      ),
+    );
+    twenty.fake.seed({ collection: 'people', records: people });
+
+    let attemptCount = 0;
+    let isLinked = false;
+
+    while (!isLinked && attemptCount <= ALLO_LINK_PAST_CALLS_RETRY_LIMIT) {
+      attemptCount += 1;
+      twenty.fake.setApiAllowance(150);
+      isLinked = await linkPastCalls(people).then(
+        () => true,
+        () => false,
+      );
+    }
+
+    expect(isLinked).toBe(true);
+    expect(attemptCount).toBe(2);
+    expect(
+      twenty.fake
+        .list('callParticipants')
+        .every((participant) => isNonEmptyString(participant.personId)),
+    ).toBe(true);
+    expect(twenty.fake.list('callTargets')).toHaveLength(200);
+  });
+
+  it('should claim once per person per page when people have several past calls', async () => {
+    const people = buildNumberedPeople(100);
+
+    // Ids sort calls of different people together, unlike their handles
+    resetFakeTwenty(
+      [0, 1, 2].flatMap((callIndex) =>
+        people.map((person, personIndex) =>
+          buildParticipant({
+            id: `inbound-caller-${callIndex}-${String(personIndex).padStart(3, '0')}`,
+            handle: buildNumberedHandle(personIndex),
+          }),
+        ),
+      ),
+    );
+    twenty.fake.seed({ collection: 'people', records: people });
+    twenty.fake.setApiAllowance(150);
+
+    await expect(linkPastCalls(people)).resolves.toEqual({
+      linkedParticipantCount: 300,
+      createdTargetCount: 300,
+    });
+  });
+
+  it("should file each person's calls only on that person's company and opportunities", async () => {
+    const paul: LinkablePerson = {
+      id: 'person-paul',
+      phones: {
+        primaryPhoneCallingCode: '+44',
+        primaryPhoneNumber: '7700900000',
+        additionalPhones: [],
+      },
+    };
+
+    resetFakeTwenty([
+      buildParticipant({ id: 'marie-caller' }),
+      buildParticipant({ id: 'paul-caller', handle: '+447700900000' }),
+    ]);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ ...paul, companyId: 'company-globex' }],
+    });
+    twenty.fake.seed({
+      collection: 'opportunities',
+      records: [
+        { id: 'opportunity-marie', pointOfContactId: 'person-marie' },
+        { id: 'opportunity-paul', pointOfContactId: 'person-paul' },
+      ],
+    });
+
+    await linkPastCalls([MARIE, paul]);
+
+    expect(
+      twenty.fake
+        .list('callTargets')
+        .map(
+          ({
+            callId,
+            targetPersonId,
+            targetCompanyId,
+            targetOpportunityId,
+          }) => [
+            callId,
+            targetPersonId ?? targetCompanyId ?? targetOpportunityId,
+          ],
+        ),
+    ).toEqual([
+      ['call-of-marie-caller', 'person-marie'],
+      ['call-of-marie-caller', 'company-acme'],
+      ['call-of-marie-caller', 'opportunity-marie'],
+      ['call-of-paul-caller', 'person-paul'],
+      ['call-of-paul-caller', 'company-globex'],
+      ['call-of-paul-caller', 'opportunity-paul'],
+    ]);
   });
 
   it('should give a number two people share in one batch to the first', async () => {
