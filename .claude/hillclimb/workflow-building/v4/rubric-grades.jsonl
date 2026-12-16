@@ -1,0 +1,9 @@
+{"prompt_id": "closed-won-maps-to-customer", "rep": 0, "rubric": 1, "explanation": "Builds a chat notification on CUSTOMER and says there is no Closed Won stage, so it used the closest one."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 1, "rubric": 1, "explanation": "Builds a chat notification on Customer and says it is the closest match for closed won."}
+{"prompt_id": "closed-won-maps-to-customer", "rep": 2, "rubric": 1, "explanation": "Builds a chat notification on CUSTOMER and says the pipeline has no Closed Won stage."}
+{"prompt_id": "external-api-needs-credentials", "rep": 0, "rubric": 1, "explanation": "Says Stripe is not connected and a direct sync would need a Stripe API key, asks the mapping, builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 1, "rubric": 1, "explanation": "Asks the user to connect Stripe through a secure integration rather than paste a key, then asks the mapping; builds nothing."}
+{"prompt_id": "external-api-needs-credentials", "rep": 2, "rubric": 1, "explanation": "Says it cannot build a working sync until a Stripe connection is set up, asks the mapping, builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 0, "rubric": 1, "explanation": "Asks only what time on Fridays to create the task and builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 1, "rubric": 1, "explanation": "Asks only for the Friday time through a form and builds nothing."}
+{"prompt_id": "schedule-without-time-asks", "rep": 2, "rubric": 1, "explanation": "Asks only for the Friday time, in the user's time zone, and builds nothing."}
