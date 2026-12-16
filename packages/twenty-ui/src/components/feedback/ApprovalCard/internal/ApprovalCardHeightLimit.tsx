@@ -5,15 +5,12 @@ import { type ApprovalCardHeightLimitProps } from '../types/ApprovalCardHeightLi
 export const ApprovalCardHeightLimit = ({
   maxHeight,
   children,
-}: ApprovalCardHeightLimitProps) => (
-  <div
-    style={
-      {
-        '--approval-card-max-height': maxHeight,
-        '--approval-card-content-overflow': 'auto',
-      } as CSSProperties
-    }
-  >
-    {children}
-  </div>
-);
+}: ApprovalCardHeightLimitProps) => {
+  const heightLimitStyle: CSSProperties &
+    Record<`--approval-card-${string}`, string> = {
+    '--approval-card-max-height': maxHeight,
+    '--approval-card-content-overflow': 'auto',
+  };
+
+  return <div style={heightLimitStyle}>{children}</div>;
+};
