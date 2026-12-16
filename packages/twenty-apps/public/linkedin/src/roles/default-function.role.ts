@@ -36,17 +36,23 @@ export default defineApplicationRole({
       canSoftDeleteObjectRecords: false,
       canDestroyObjectRecords: false,
     },
-    ...[
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageChannelMessageAssociation
-        .universalIdentifier,
-    ].map((objectUniversalIdentifier) => ({
-      objectUniversalIdentifier,
+    {
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.message.universalIdentifier,
       canReadObjectRecords: true,
       canUpdateObjectRecords: false,
       canSoftDeleteObjectRecords: true,
       canDestroyObjectRecords: false,
-    })),
+    },
+    {
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageChannelMessageAssociation
+          .universalIdentifier,
+      canReadObjectRecords: true,
+      canUpdateObjectRecords: false,
+      canSoftDeleteObjectRecords: false,
+      canDestroyObjectRecords: false,
+    },
   ],
   fieldPermissions: [],
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],

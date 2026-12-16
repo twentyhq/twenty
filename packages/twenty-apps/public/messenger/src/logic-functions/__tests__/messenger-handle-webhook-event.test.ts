@@ -282,10 +282,10 @@ describe('messengerHandleWebhookEventHandler', () => {
     });
   });
 
-  it('soft-deletes a deleted message and its association', async () => {
+  it('soft-deletes a deleted message', async () => {
     mocks.query.mockResolvedValue({
       messageChannelMessageAssociations: {
-        edges: [{ node: { id: 'association-id', messageId: 'message-id' } }],
+        edges: [{ node: { messageId: 'message-id' } }],
       },
     });
 
@@ -305,15 +305,9 @@ describe('messengerHandleWebhookEventHandler', () => {
         }),
       }),
     );
-    expect(mocks.mutation).toHaveBeenNthCalledWith(1, {
+    expect(mocks.mutation).toHaveBeenCalledExactlyOnceWith({
       deleteMessages: {
         __args: { filter: { id: { in: ['message-id'] } } },
-        id: true,
-      },
-    });
-    expect(mocks.mutation).toHaveBeenNthCalledWith(2, {
-      deleteMessageChannelMessageAssociations: {
-        __args: { filter: { id: { in: ['association-id'] } } },
         id: true,
       },
     });

@@ -17,34 +17,22 @@ export const softDeleteTelegramMessage = async ({
           messageExternalId: { eq: messageExternalId },
         },
       },
-      edges: { node: { id: true, messageId: true } },
+      edges: { node: { messageId: true } },
     },
   });
 
-  const associations: { id: string; messageId: string }[] = (
+  const messageIds: string[] = (
     messageChannelMessageAssociations?.edges ?? []
-  ).map((edge: { node: { id: string; messageId: string } }) => edge.node);
+  ).map((edge: { node: { messageId: string } }) => edge.node.messageId);
 
-  if (associations.length === 0) {
+  if (messageIds.length === 0) {
     return false;
   }
 
-  // Message first: if the association delete fails, a retry still finds it and its messageId
+  // Only the message: channel associations are written by the platform alone
   await client.mutation({
     deleteMessages: {
-      __args: {
-        filter: {
-          id: { in: associations.map(({ messageId }) => messageId) },
-        },
-      },
-      id: true,
-    },
-  });
-  await client.mutation({
-    deleteMessageChannelMessageAssociations: {
-      __args: {
-        filter: { id: { in: associations.map(({ id }) => id) } },
-      },
+      __args: { filter: { id: { in: messageIds } } },
       id: true,
     },
   });
