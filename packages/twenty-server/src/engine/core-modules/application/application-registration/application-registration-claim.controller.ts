@@ -18,7 +18,6 @@ import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspac
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 
-// Public: the signed state carries the auth context, the session cookie proves whose browser this is
 @Controller(ApiPath.ApplicationRegistrationClaim)
 export class ApplicationRegistrationClaimController {
   constructor(

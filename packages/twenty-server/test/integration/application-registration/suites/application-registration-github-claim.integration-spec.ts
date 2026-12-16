@@ -338,7 +338,7 @@ describe('Application registration GitHub claim (integration)', () => {
 
     expect(response.body.errors).toEqual([
       expect.objectContaining({
-        message: 'This endpoint requires a token bound to a user.',
+        message: 'This endpoint is not available to this caller',
       }),
     ]);
   });

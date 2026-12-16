@@ -69,7 +69,7 @@ const getExceptionUserFriendlyMessage = (
     case ApplicationRegistrationExceptionCode.GITHUB_ORG_OWNERSHIP_REQUIRED:
       return msg`Your GitHub account does not own the organization that publishes this package. If you are an owner, make sure you granted this app access to the organization on GitHub's authorization screen (Organization access section).`;
     case ApplicationRegistrationExceptionCode.CLAIM_BROWSER_NOT_SIGNED_IN:
-      return msg`Finish the claim in the browser where you are signed in to this workspace, with the same user who started it.`;
+      return msg`This claim must finish in a browser signed in as the user who started it. Please start it again.`;
     case ApplicationRegistrationExceptionCode.TARBALL_UPLOAD_NOT_FOUND:
       return msg`Tarball upload not found.`;
     case ApplicationRegistrationExceptionCode.TARBALL_UPLOAD_COMPLETION_IN_PROGRESS:
