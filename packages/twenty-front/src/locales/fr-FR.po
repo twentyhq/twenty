@@ -36219,6 +36219,11 @@ msgstr "Que faut-il modifier dans ce champ ?"
 msgid "What should change on this role?"
 msgstr "Que faut-il modifier pour ce rôle ?"
 
+#. js-lingui-id: sFV192
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "What should change on this rule?"
+msgstr ""
+
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
