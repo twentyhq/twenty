@@ -84,6 +84,16 @@ describe('EventStreamService.updateQueries', () => {
     expect(cache.set).not.toHaveBeenCalled();
   });
 
+  it('does not refresh the stream when a removed query is already gone', async () => {
+    cache.get.mockResolvedValueOnce({ authContext, queries: {} });
+
+    await expect(
+      service.updateQueries({ ...update, queriesToAdd: [] }),
+    ).resolves.toBe(true);
+
+    expect(cache.set).not.toHaveBeenCalled();
+  });
+
   it('reports an expired stream without recreating it', async () => {
     cache.get.mockResolvedValueOnce(undefined);
 

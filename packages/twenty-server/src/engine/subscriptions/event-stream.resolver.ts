@@ -7,19 +7,13 @@ import { type APP_LOCALES } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
-import { type ApiKeyEntity } from 'src/engine/core-modules/api-key/api-key.entity';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
-import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { type SerializableAuthContext } from 'src/engine/core-modules/auth/types/serializable-auth-context.type';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AuthApiKey } from 'src/engine/decorators/auth/auth-api-key.decorator';
-import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
-import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
-import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
-import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
+import { AuthSerializableContext } from 'src/engine/decorators/auth/auth-serializable-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { RequestLocale } from 'src/engine/decorators/locale/request-locale.decorator';
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
@@ -92,13 +86,7 @@ export class EventStreamResolver {
     @Args('eventStreamId') eventStreamId: string,
     @RequestLocale() locale: keyof typeof APP_LOCALES | undefined,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUser({ allowUndefined: true }) user: AuthContextUser | undefined,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
-    @AuthWorkspaceMemberId() workspaceMemberId: string | undefined,
-    @AuthApiKey() apiKey: ApiKeyEntity | undefined,
-    @AuthApplication({ allowUndefined: true })
-    application: FlatApplication | undefined,
+    @AuthSerializableContext() authContext: SerializableAuthContext,
   ) {
     const eventStreamChannelId = eventStreamIdToChannelId(eventStreamId);
 
@@ -108,13 +96,9 @@ export class EventStreamResolver {
     );
 
     if (isDefined(existingStreamData)) {
-      const isAuthorized = await this.eventStreamService.isAuthorized({
+      const isAuthorized = this.eventStreamService.isAuthorized({
         streamData: existingStreamData,
-        authContext: {
-          userWorkspaceId,
-          apiKeyId: apiKey?.id,
-          applicationId: application?.id,
-        },
+        authContext,
       });
 
       if (!isAuthorized) {
@@ -133,13 +117,7 @@ export class EventStreamResolver {
     await this.eventStreamService.createEventStream({
       workspaceId: workspace.id,
       eventStreamChannelId,
-      authContext: {
-        userId: user?.id,
-        userWorkspaceId,
-        workspaceMemberId,
-        apiKeyId: apiKey?.id,
-        applicationId: application?.id,
-      },
+      authContext,
     });
 
     let iterator: AsyncIterableIterator<EventStreamPayload>;
@@ -219,20 +197,12 @@ export class EventStreamResolver {
   async updateEventStreamQueries(
     @Args('input') input: UpdateEventStreamQueriesInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
-    @AuthApiKey() apiKey: ApiKeyEntity | undefined,
-    @AuthApplication({ allowUndefined: true })
-    application: FlatApplication | undefined,
+    @AuthSerializableContext() authContext: SerializableAuthContext,
   ): Promise<boolean> {
     return this.eventStreamService.updateQueries({
       workspaceId: workspace.id,
       eventStreamChannelId: eventStreamIdToChannelId(input.eventStreamId),
-      authContext: {
-        userWorkspaceId,
-        apiKeyId: apiKey?.id,
-        applicationId: application?.id,
-      },
+      authContext,
       queriesToAdd: input.queriesToAdd,
       queryIdsToRemove: input.queryIdsToRemove,
     });
@@ -242,20 +212,12 @@ export class EventStreamResolver {
   async addQueryToEventStream(
     @Args('input') input: AddQuerySubscriptionInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
-    @AuthApiKey() apiKey: ApiKeyEntity | undefined,
-    @AuthApplication({ allowUndefined: true })
-    application: FlatApplication | undefined,
+    @AuthSerializableContext() authContext: SerializableAuthContext,
   ): Promise<boolean> {
     return this.eventStreamService.updateQueries({
       workspaceId: workspace.id,
       eventStreamChannelId: eventStreamIdToChannelId(input.eventStreamId),
-      authContext: {
-        userWorkspaceId,
-        apiKeyId: apiKey?.id,
-        applicationId: application?.id,
-      },
+      authContext,
       queriesToAdd: [input],
       queryIdsToRemove: [],
     });
@@ -265,20 +227,12 @@ export class EventStreamResolver {
   async removeQueryFromEventStream(
     @Args('input') input: RemoveQueryFromEventStreamInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUserWorkspaceId({ allowUndefined: true })
-    userWorkspaceId: string | undefined,
-    @AuthApiKey() apiKey: ApiKeyEntity | undefined,
-    @AuthApplication({ allowUndefined: true })
-    application: FlatApplication | undefined,
+    @AuthSerializableContext() authContext: SerializableAuthContext,
   ): Promise<boolean> {
     return this.eventStreamService.updateQueries({
       workspaceId: workspace.id,
       eventStreamChannelId: eventStreamIdToChannelId(input.eventStreamId),
-      authContext: {
-        userWorkspaceId,
-        apiKeyId: apiKey?.id,
-        applicationId: application?.id,
-      },
+      authContext,
       queriesToAdd: [],
       queryIdsToRemove: [input.queryId],
     });

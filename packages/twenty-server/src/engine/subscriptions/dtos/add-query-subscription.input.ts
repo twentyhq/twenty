@@ -1,9 +1,17 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { UpdateEventStreamQueryInput } from 'src/engine/subscriptions/dtos/update-event-stream-queries.input';
+import GraphQLJSON from 'graphql-type-json';
+
+import { type RecordOrMetadataGqlOperationSignature } from 'src/engine/subscriptions/types/event-stream-data.type';
 
 @InputType()
-export class AddQuerySubscriptionInput extends UpdateEventStreamQueryInput {
+export class AddQuerySubscriptionInput {
   @Field()
   eventStreamId: string;
+
+  @Field()
+  queryId: string;
+
+  @Field(() => GraphQLJSON)
+  operationSignature: RecordOrMetadataGqlOperationSignature;
 }

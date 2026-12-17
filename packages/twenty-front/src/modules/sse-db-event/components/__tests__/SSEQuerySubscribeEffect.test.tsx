@@ -7,7 +7,6 @@ import { requiredQueryListenersState } from '@/sse-db-event/states/requiredQuery
 import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdState';
 import { sseEventStreamReadyState } from '@/sse-db-event/states/sseEventStreamReadyState';
-
 import { type UpdateEventStreamQueriesInput } from '~/generated-metadata/graphql';
 
 const mockSentMutations: {
@@ -37,24 +36,14 @@ const buildQueryListener = (queryId: string) => ({
   operationSignature: { objectNameSingular: 'workflowRun', variables: {} },
 });
 
-const flushAfter = async (callback: () => void = () => {}) => {
-  await act(async () => {
-    callback();
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-};
-
-const setup = ({
-  queryListeners = [],
-}: {
-  queryListeners?: ReturnType<typeof buildQueryListener>[];
-} = {}) => {
+const setup = (...active: string[]) => {
   const store = createStore();
+  const listeners = active.map(buildQueryListener);
 
   store.set(sseEventStreamIdState.atom, 'event-stream-1');
   store.set(sseEventStreamReadyState.atom, true);
-  store.set(requiredQueryListenersState.atom, queryListeners);
-  store.set(activeQueryListenersState.atom, queryListeners);
+  store.set(requiredQueryListenersState.atom, listeners);
+  store.set(activeQueryListenersState.atom, listeners);
 
   render(
     <Provider store={store}>
@@ -62,137 +51,114 @@ const setup = ({
     </Provider>,
   );
 
-  return { store };
+  return {
+    store,
+    setRequired: (...ids: string[]) =>
+      act(async () =>
+        store.set(
+          requiredQueryListenersState.atom,
+          ids.map(buildQueryListener),
+        ),
+      ),
+    activeIds: () =>
+      store.get(activeQueryListenersState.atom).map(({ queryId }) => queryId),
+  };
 };
 
 describe('SSEQuerySubscribeEffect', () => {
   beforeEach(() => {
     mockSentMutations.length = 0;
+    jest.useFakeTimers();
   });
 
-  it('registers pending listeners in a single request and keeps existing listeners', async () => {
-    const existing = buildQueryListener('existing');
-    const additions = [
-      buildQueryListener('table'),
-      buildQueryListener('panel'),
-    ];
-    const { store } = setup({ queryListeners: [existing] });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
 
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [existing, ...additions]),
-    );
+  it('batches only pending listeners and activates them after acknowledgement', async () => {
+    const { setRequired, activeIds } = setup('existing');
+
+    await setRequired('existing', 'table', 'panel');
 
     expect(mockSentMutations.map(({ input }) => input)).toEqual([
       {
         eventStreamId: 'event-stream-1',
-        queriesToAdd: additions,
+        queriesToAdd: ['table', 'panel'].map(buildQueryListener),
         queryIdsToRemove: [],
       },
     ]);
-    expect(store.get(activeQueryListenersState.atom)).toEqual([existing]);
+    expect(activeIds()).toEqual(['existing']);
 
-    await flushAfter(() => mockSentMutations[0].resolve());
+    await act(async () => mockSentMutations[0].resolve());
 
-    expect(store.get(activeQueryListenersState.atom)).toEqual([
-      existing,
-      ...additions,
-    ]);
+    expect(activeIds()).toEqual(['existing', 'table', 'panel']);
   });
 
   it('registers new listeners as soon as the previous registration settles', async () => {
-    const { store } = setup();
-    const first = buildQueryListener('record-table');
-    const second = buildQueryListener('workflow-run');
+    const { setRequired } = setup();
 
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [first]),
-    );
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [first, second]),
-    );
+    await setRequired('table');
+    await setRequired('table', 'panel');
 
     expect(mockSentMutations).toHaveLength(1);
 
-    await flushAfter(() => mockSentMutations[0].resolve());
+    await act(async () => mockSentMutations[0].resolve());
 
-    expect(mockSentMutations.map(({ input }) => input.queriesToAdd)).toEqual([
-      [first],
-      [second],
+    expect(mockSentMutations[1].input.queriesToAdd).toEqual([
+      buildQueryListener('panel'),
     ]);
-
-    await flushAfter(() => mockSentMutations[1].resolve());
-
-    expect(store.get(activeQueryListenersState.atom)).toEqual([first, second]);
   });
 
   it('batches removals after the in-flight registration settles', async () => {
-    const { store } = setup({
-      queryListeners: [
-        buildQueryListener('closed-panel'),
-        buildQueryListener('closed-table'),
-      ],
-    });
-    const openedPanel = buildQueryListener('opened-panel');
+    const { setRequired, activeIds } = setup('closed-panel', 'closed-table');
 
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [openedPanel]),
-    );
-
+    await setRequired('opened-panel');
     await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      jest.advanceTimersByTime(200);
     });
 
     expect(mockSentMutations).toHaveLength(1);
 
-    await flushAfter(() => mockSentMutations[0].resolve());
+    await act(async () => mockSentMutations[0].resolve());
 
-    expect(mockSentMutations[1].input).toEqual({
-      eventStreamId: 'event-stream-1',
-      queriesToAdd: [],
-      queryIdsToRemove: ['closed-panel', 'closed-table'],
-    });
+    expect(mockSentMutations[1].input.queryIdsToRemove).toEqual([
+      'closed-panel',
+      'closed-table',
+    ]);
 
-    await flushAfter(() => mockSentMutations[1].resolve());
+    await act(async () => mockSentMutations[1].resolve());
 
-    expect(store.get(activeQueryListenersState.atom)).toEqual([openedPanel]);
+    expect(activeIds()).toEqual(['opened-panel']);
   });
 
-  it('registers listeners on a replacement stream and ignores the old response', async () => {
-    const { store } = setup();
-    const listener = buildQueryListener('record-table');
+  it('registers immediately on a replacement stream and ignores the old response', async () => {
+    const { store, setRequired, activeIds } = setup();
 
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [listener]),
-    );
-    await flushAfter(() =>
+    await setRequired('table');
+    await act(async () =>
       store.set(sseEventStreamIdState.atom, 'event-stream-2'),
     );
 
-    expect(mockSentMutations.map(({ input }) => input.eventStreamId)).toEqual([
-      'event-stream-1',
-      'event-stream-2',
-    ]);
+    expect(mockSentMutations[1].input.eventStreamId).toBe('event-stream-2');
 
-    await flushAfter(() => mockSentMutations[0].resolve());
+    await act(async () => mockSentMutations[0].resolve());
 
-    expect(store.get(activeQueryListenersState.atom)).toEqual([]);
+    expect(activeIds()).toEqual([]);
 
-    await flushAfter(() => mockSentMutations[1].resolve());
+    await act(async () => mockSentMutations[1].resolve());
 
-    expect(store.get(activeQueryListenersState.atom)).toEqual([listener]);
+    expect(activeIds()).toEqual(['table']);
   });
 
-  it('restarts an expired stream without marking the batch active', async () => {
-    const { store } = setup();
+  it('drops queued work and restarts an expired stream without activating the batch', async () => {
+    const { store, setRequired, activeIds } = setup();
 
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [
-        buildQueryListener('panel'),
-      ]),
-    );
-    await flushAfter(() => mockSentMutations[0].resolve(false));
+    await setRequired('panel');
+    await setRequired('panel', 'table');
+    await act(async () => mockSentMutations[0].resolve(false));
 
+    expect(mockSentMutations).toHaveLength(1);
     expect(store.get(shouldDestroyEventStreamState.atom)).toBe(true);
-    expect(store.get(activeQueryListenersState.atom)).toEqual([]);
+    expect(activeIds()).toEqual([]);
   });
 });

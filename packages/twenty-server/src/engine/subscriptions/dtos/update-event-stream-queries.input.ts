@@ -1,19 +1,15 @@
-import { Field, InputType } from '@nestjs/graphql';
+import { Field, InputType, OmitType } from '@nestjs/graphql';
 
 import { ArrayMaxSize } from 'class-validator';
-import GraphQLJSON from 'graphql-type-json';
 import { BACKEND_BATCH_REQUEST_MAX_COUNT } from 'twenty-shared/constants';
 
-import { type RecordOrMetadataGqlOperationSignature } from 'src/engine/subscriptions/types/event-stream-data.type';
+import { AddQuerySubscriptionInput } from 'src/engine/subscriptions/dtos/add-query-subscription.input';
 
 @InputType()
-export class UpdateEventStreamQueryInput {
-  @Field()
-  queryId: string;
-
-  @Field(() => GraphQLJSON)
-  operationSignature: RecordOrMetadataGqlOperationSignature;
-}
+export class UpdateEventStreamQueryInput extends OmitType(
+  AddQuerySubscriptionInput,
+  ['eventStreamId'] as const,
+) {}
 
 @InputType()
 export class UpdateEventStreamQueriesInput {

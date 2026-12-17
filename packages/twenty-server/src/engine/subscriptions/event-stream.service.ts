@@ -164,13 +164,13 @@ export class EventStreamService implements OnModuleInit {
     return result;
   }
 
-  async isAuthorized({
+  isAuthorized({
     authContext,
     streamData,
   }: {
     authContext: SerializableAuthContext;
     streamData: EventStreamData;
-  }): Promise<boolean> {
+  }): boolean {
     if (isDefined(authContext.userWorkspaceId)) {
       return (
         streamData.authContext.userWorkspaceId ===
@@ -208,11 +208,20 @@ export class EventStreamService implements OnModuleInit {
       return false;
     }
 
-    if (!(await this.isAuthorized({ streamData, authContext }))) {
+    if (!this.isAuthorized({ streamData, authContext })) {
       throw new EventStreamException(
         'You are not authorized to update queries on this event stream',
         EventStreamExceptionCode.NOT_AUTHORIZED,
       );
+    }
+
+    if (
+      queriesToAdd.length === 0 &&
+      !queryIdsToRemove.some((queryId) =>
+        isDefined(streamData.queries[queryId]),
+      )
+    ) {
+      return true;
     }
 
     for (const queryId of queryIdsToRemove) {

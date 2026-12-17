@@ -13,12 +13,9 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useCallback, useEffect, useMemo } from 'react';
 import { BACKEND_BATCH_REQUEST_MAX_COUNT } from 'twenty-shared/constants';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { useDebouncedCallback } from 'use-debounce';
 import { UpdateEventStreamQueriesDocument } from '~/generated-metadata/graphql';
 import { getGraphqlErrorExtensionsFromError } from '~/utils/get-graphql-error-extensions-from-error.util';
-
-type QueryListenerAction = 'add' | 'remove';
 
 const getMissingQueryListeners = <TListener extends { queryId: string }>(
   listeners: TListener[],
@@ -43,45 +40,20 @@ export const SSEQuerySubscribeEffect = () => {
   const requiredQueryListeners = useAtomStateValue(requiredQueryListenersState);
   const activeQueryListeners = useAtomStateValue(activeQueryListenersState);
 
-  const handleError = useCallback(
-    (error: unknown) => {
-      const extensions = getGraphqlErrorExtensionsFromError(error);
-
-      if (
-        !isGracefullyHandledEventStreamError({
-          subCode: extensions?.subCode,
-          code: extensions?.code,
-        })
-      ) {
-        captureException(
-          new Error(
-            doNotTranslate(
-              `Unhandled error for event stream: ${
-                error instanceof Error ? error.message : String(error)
-              }`,
-            ),
-            { cause: error },
-          ),
-        );
-      }
-
-      store.set(shouldDestroyEventStreamState.atom, true);
-    },
-    [store],
-  );
+  const queues = useMemo(() => createSerialTaskQueuesByKey(), []);
 
   const syncQueryListeners = useCallback(
-    async (eventStreamId: string, action: QueryListenerAction) => {
+    async (eventStreamId: string, action: 'add' | 'remove') => {
       if (
         !isCurrentEventStream({ store, eventStreamId }) ||
-        !store.get(sseEventStreamReadyState.atom)
+        !store.get(sseEventStreamReadyState.atom) ||
+        store.get(shouldDestroyEventStreamState.atom)
       ) {
         return;
       }
 
       const required = store.get(requiredQueryListenersState.atom);
       const active = store.get(activeQueryListenersState.atom);
-
       const queriesToAdd =
         action === 'add' ? getMissingQueryListeners(required, active) : [];
       const queryIdsToRemove =
@@ -96,7 +68,7 @@ export const SSEQuerySubscribeEffect = () => {
       }
 
       try {
-        const result = await updateEventStreamQueries({
+        const { data } = await updateEventStreamQueries({
           variables: {
             input: { eventStreamId, queriesToAdd, queryIdsToRemove },
           },
@@ -106,55 +78,46 @@ export const SSEQuerySubscribeEffect = () => {
           return;
         }
 
-        if (!result.data?.updateEventStreamQueries) {
+        if (!data?.updateEventStreamQueries) {
           store.set(shouldDestroyEventStreamState.atom, true);
 
           return;
         }
       } catch (error) {
-        if (isCurrentEventStream({ store, eventStreamId })) {
-          handleError(error);
+        if (!isCurrentEventStream({ store, eventStreamId })) {
+          return;
         }
+
+        if (
+          !isGracefullyHandledEventStreamError(
+            getGraphqlErrorExtensionsFromError(error) ?? {},
+          )
+        ) {
+          captureException(error);
+        }
+
+        store.set(shouldDestroyEventStreamState.atom, true);
 
         return;
       }
 
       const removedIds = new Set(queryIdsToRemove);
 
-      store.set(activeQueryListenersState.atom, (currentActive) => [
-        ...currentActive.filter(({ queryId }) => !removedIds.has(queryId)),
-        ...queriesToAdd,
-      ]);
+      store.set(activeQueryListenersState.atom, (currentActive) =>
+        action === 'add'
+          ? [...currentActive, ...queriesToAdd]
+          : currentActive.filter(({ queryId }) => !removedIds.has(queryId)),
+      );
     },
-    [handleError, store, updateEventStreamQueries],
+    [store, updateEventStreamQueries],
   );
 
-  const queryListenersSyncQueuesByEventStreamId = useMemo(
-    () => createSerialTaskQueuesByKey(),
-    [],
-  );
-
-  const enqueueQueryListenersSync = useCallback(
-    (action: QueryListenerAction) => {
-      const eventStreamId = store.get(sseEventStreamIdState.atom);
-
-      if (!isNonEmptyString(eventStreamId)) {
-        return;
-      }
-
-      void queryListenersSyncQueuesByEventStreamId.enqueue({
-        key: eventStreamId,
-        task: () => syncQueryListeners(eventStreamId, action),
-      });
-    },
-    [queryListenersSyncQueuesByEventStreamId, store, syncQueryListeners],
-  );
-
-  const debouncedEnqueueSyncRemovals = useDebouncedCallback(
-    () => enqueueQueryListenersSync('remove'),
-    200,
-    { leading: false },
-  );
+  const enqueueRemovals = useDebouncedCallback((eventStreamId: string) => {
+    void queues.enqueue({
+      key: eventStreamId,
+      task: () => syncQueryListeners(eventStreamId, 'remove'),
+    });
+  }, 200);
 
   useEffect(() => {
     if (!isNonEmptyString(sseEventStreamId) || !sseEventStreamReady) {
@@ -165,22 +128,26 @@ export const SSEQuerySubscribeEffect = () => {
       getMissingQueryListeners(requiredQueryListeners, activeQueryListeners)
         .length > 0
     ) {
-      enqueueQueryListenersSync('add');
+      void queues.enqueue({
+        key: sseEventStreamId,
+        task: () => syncQueryListeners(sseEventStreamId, 'add'),
+      });
     }
 
     if (
       getMissingQueryListeners(activeQueryListeners, requiredQueryListeners)
         .length > 0
     ) {
-      debouncedEnqueueSyncRemovals();
+      enqueueRemovals(sseEventStreamId);
     }
   }, [
     sseEventStreamId,
     sseEventStreamReady,
     requiredQueryListeners,
     activeQueryListeners,
-    enqueueQueryListenersSync,
-    debouncedEnqueueSyncRemovals,
+    queues,
+    syncQueryListeners,
+    enqueueRemovals,
   ]);
 
   return null;
