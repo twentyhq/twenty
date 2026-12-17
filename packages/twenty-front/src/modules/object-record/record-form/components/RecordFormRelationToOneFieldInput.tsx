@@ -1,4 +1,5 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import {
   FormSingleRecordPicker,
@@ -30,15 +31,18 @@ export const RecordFormRelationToOneFieldInput = ({
     objectNameSingular: relationObjectMetadataNameSingular,
   });
 
+  const { buildRecordInputFromRLSPredicates } =
+    useBuildRecordInputFromRLSPredicates({ objectMetadataItem });
+
   const { requestRecordCreation } = useRecordCreationForm();
 
   const handleCreate = async (searchInput?: string) => {
     const createdRecord = await requestRecordCreation({
       objectMetadataItem,
-      initialDraftRecord: buildRecordLabelPayload({
-        searchInput,
-        objectMetadataItem,
-      }),
+      initialDraftRecord: {
+        ...buildRecordInputFromRLSPredicates(),
+        ...buildRecordLabelPayload({ searchInput, objectMetadataItem }),
+      },
       canCreateAnother: false,
       isRequestedFromCreationForm: true,
       createRecord: createOneRecord,

@@ -46,26 +46,41 @@ export const buildRecordInputFromFilter = ({
       return;
     }
 
-    const value = buildValueFromFilter({
-      filter,
-      options: fieldMetadataItem.options ?? undefined,
-      relationType: fieldMetadataItem.relation?.type,
-      currentWorkspaceMember,
-      currentRecordId,
-      timeZone,
-    });
+    if (fieldMetadataItem.type === 'RELATION') {
+      const value = buildValueFromFilter({
+        filter,
+        options: fieldMetadataItem.options ?? undefined,
+        relationType: fieldMetadataItem.relation?.type,
+        currentWorkspaceMember: currentWorkspaceMember ?? undefined,
+        currentRecordId,
+        label: filter.label,
+        timeZone,
+      });
 
-    if (!isDefined(value)) {
-      return;
-    }
+      if (!isDefined(value)) {
+        return;
+      }
 
-    const { name, type } = fieldMetadataItem;
-    if (type === 'RELATION') {
-      recordInput[`${name}Id`] = value;
-    } else if (isCompositeFieldType(type)) {
-      recordInput[name] = deepMerge(recordInput[name] ?? {}, value);
+      recordInput[`${fieldMetadataItem.name}Id`] = value;
     } else {
-      recordInput[name] = value;
+      const value = buildValueFromFilter({
+        filter,
+        options: fieldMetadataItem.options ?? undefined,
+        timeZone,
+      });
+
+      if (!isDefined(value)) {
+        return;
+      }
+
+      if (isCompositeFieldType(fieldMetadataItem.type)) {
+        recordInput[fieldMetadataItem.name] = deepMerge(
+          recordInput[fieldMetadataItem.name] ?? {},
+          value,
+        );
+      } else {
+        recordInput[fieldMetadataItem.name] = value;
+      }
     }
   });
 

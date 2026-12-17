@@ -7,6 +7,7 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
+import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { findTargetFieldInfo } from '@/object-record/record-field/ui/utils/junction/findTargetFieldInfo';
 import { getSourceJoinColumnName } from '@/object-record/record-field/ui/utils/junction/getSourceJoinColumnName';
@@ -38,6 +39,8 @@ export const useCreateJunctionRecordWithNestedTarget = ({
   const { objectMetadataItems } = useObjectMetadataItems();
   const { enqueueToast } = useToast();
   const { requestRecordCreation } = useRecordCreationForm();
+  const { buildRecordInputFromRLSPredicates } =
+    useBuildRecordInputFromRLSPredicates();
   const { createOneRecord: createJunctionRecord } = useCreateOneRecord({
     objectNameSingular:
       junctionConfig?.junctionObjectMetadata.nameSingular ??
@@ -120,10 +123,15 @@ export const useCreateJunctionRecordWithNestedTarget = ({
       try {
         const targetRecord = await requestRecordCreation({
           objectMetadataItem: targetObjectMetadataItem,
-          initialDraftRecord: buildRecordLabelPayload({
-            searchInput,
-            objectMetadataItem: targetObjectMetadataItem,
-          }),
+          initialDraftRecord: {
+            ...buildRecordInputFromRLSPredicates({
+              objectMetadataItem: targetObjectMetadataItem,
+            }),
+            ...buildRecordLabelPayload({
+              searchInput,
+              objectMetadataItem: targetObjectMetadataItem,
+            }),
+          },
           createRecord,
         });
 
@@ -145,6 +153,7 @@ export const useCreateJunctionRecordWithNestedTarget = ({
       }
     },
     [
+      buildRecordInputFromRLSPredicates,
       createJunctionRecord,
       requestRecordCreation,
       enqueueToast,
