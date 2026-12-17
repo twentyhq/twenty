@@ -1,6 +1,6 @@
 import { ViewFilterOperand } from 'twenty-shared/types';
 
-import { getInboxViewScope } from '@/inbox/utils/getInboxViewScope';
+import { filterInboxViewsByChannel } from '@/inbox/utils/filterInboxViewsByChannel';
 import { ViewPresetFilter } from '~/generated-metadata/graphql';
 
 const supportId = '60ad8440-7588-4e8d-9b26-9ffb77d1ad15';
@@ -11,7 +11,7 @@ const channelFilter = {
   operand: ViewFilterOperand.IS,
   value: JSON.stringify([supportId]),
 };
-const custom = { id: 'custom', viewFilters: [channelFilter] };
+const custom = { id: 'custom', isPrivate: true, viewFilters: [channelFilter] };
 const mentions = {
   id: 'mentions',
   presetFilter: ViewPresetFilter.INBOX_MENTIONS,
@@ -28,19 +28,17 @@ const sales = {
 };
 const options = {
   channelFieldMetadataId: channelFilter.fieldMetadataId,
-  channels: [supportId, salesId].map((id) => ({ id, isAccessible: true })),
+  accessibleChannels: [{ id: supportId }, { id: salesId }],
   views: [custom, mentions, sales, open],
+  currentViewId: mentions.id,
 };
 
-describe('getInboxViewScope', () => {
-  it('keeps custom views and Mentions together and excludes other accessible channels', () => {
-    expect(getInboxViewScope({ ...options, viewId: mentions.id })).toEqual({
-      currentView: mentions,
-      views: [custom, mentions],
-    });
+describe('filterInboxViewsByChannel', () => {
+  it('keeps private views and Mentions together and excludes other accessible channels', () => {
+    expect(filterInboxViewsByChannel(options)).toEqual([custom, mentions]);
   });
 
-  it('defaults to Inbox Open and keeps grouped, negative and multi-channel filters in Inbox', () => {
+  it('keeps grouped, negative and multi-channel filters in Inbox', () => {
     const inboxViews = [
       { ...channelFilter, viewFilterGroupId: 'or' },
       { ...channelFilter, operand: ViewFilterOperand.IS_NOT },
@@ -48,25 +46,29 @@ describe('getInboxViewScope', () => {
     ].map((filter, index) => ({ id: String(index), viewFilters: [filter] }));
 
     expect(
-      getInboxViewScope({
+      filterInboxViewsByChannel({
         ...options,
         views: [...inboxViews, ...options.views],
-        viewId: null,
+        currentViewId: open.id,
       }),
-    ).toEqual({ currentView: open, views: [...inboxViews, open] });
+    ).toEqual([...inboxViews, open]);
   });
 
-  it('waits for channel access and rejects missing or inaccessible links', () => {
-    const link = { ...options, viewId: mentions.id };
-
-    expect(getInboxViewScope({ ...link, channels: null })).toBeNull();
-    expect(getInboxViewScope({ ...link, viewId: 'missing' })).toBeUndefined();
-    expect(getInboxViewScope({ ...link, channels: [] })).toBeUndefined();
+  it('shows no views if the current view, field metadata or channel access is missing', () => {
     expect(
-      getInboxViewScope({
-        ...link,
-        channels: [{ id: supportId, isAccessible: false }],
+      filterInboxViewsByChannel({ ...options, currentViewId: 'missing' }),
+    ).toEqual([]);
+    expect(
+      filterInboxViewsByChannel({
+        ...options,
+        channelFieldMetadataId: undefined,
       }),
-    ).toBeUndefined();
+    ).toEqual([]);
+    expect(
+      filterInboxViewsByChannel({
+        ...options,
+        accessibleChannels: [{ id: salesId }],
+      }),
+    ).toEqual([]);
   });
 });

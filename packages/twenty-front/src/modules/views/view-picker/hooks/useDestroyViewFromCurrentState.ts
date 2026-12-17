@@ -2,11 +2,12 @@ import { useCallback } from 'react';
 import { useStore } from 'jotai';
 
 import { useOptimisticRemoveNavigationMenuItemsByViewId } from '@/navigation-menu-item/edit/hooks/useOptimisticRemoveNavigationMenuItemsByViewId';
+import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewApiPersist';
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
-import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
+import { viewPickerViewsComponentSelector } from '@/views/view-picker/states/viewPickerViewsComponentSelector';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
 import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
@@ -31,7 +32,9 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       viewBarInstanceId,
     );
 
-  const { currentView, views } = useViewPickerViews();
+  const { currentView, views } = useAtomComponentSelectorValue(
+    viewPickerViewsComponentSelector,
+  );
 
   const { changeView } = useChangeView();
 
@@ -56,7 +59,7 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       (view) => view.id !== viewPickerReferenceViewId,
     );
 
-    if (remainingViews.length === 0) {
+    if (remainingViews.length === 0 || remainingViews.length === views.length) {
       return;
     }
 
