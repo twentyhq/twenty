@@ -1,10 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  getFilterOperandsForFilterableFieldType,
-  getFilterTypeFromFieldType,
-  getFilterValueValidationIssue,
-  isDefined,
-} from 'twenty-shared/utils';
+import { getFilterValueValidationIssue, isDefined } from 'twenty-shared/utils';
 import {
   CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX,
   recordFilterSchema,
@@ -15,6 +10,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getEffectiveFilterFieldType } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-effective-filter-field-type.util';
+import { getUnsupportedFilterOperand } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-unsupported-filter-operand.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { getFindRecordsFilterFieldIssue } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-field-issue.util';
 import { type WorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -76,28 +72,28 @@ export const getFindRecordsFilterIssues = ({
           })
         : undefined;
 
-      const fieldType = getEffectiveFilterFieldType({
+      const unsupportedOperand = getUnsupportedFilterOperand({
+        operand: recordFilter.operand,
         fieldType: flatFieldMetadata.type,
+        subFieldName: recordFilter.subFieldName,
         relationTargetFieldType: relationTargetFlatFieldMetadata?.type,
       });
 
-      const filterType = getFilterTypeFromFieldType(fieldType);
-
-      const supportedOperands = getFilterOperandsForFilterableFieldType({
-        filterType,
-        subFieldName: recordFilter.subFieldName,
-      });
-
-      if (!supportedOperands.includes(recordFilter.operand)) {
+      if (isDefined(unsupportedOperand)) {
         return [
           {
             severity: 'error',
             code: 'RECORD_FILTER_OPERAND_NOT_SUPPORTED',
-            message: `Step "${step.name ?? step.id}" filters "${flatFieldMetadata.name}" with operand "${recordFilter.operand}", which field type "${filterType}" does not support. Supported operands: ${supportedOperands.join(', ')}.`,
+            message: `Step "${step.name ?? step.id}" filters "${flatFieldMetadata.name}" with operand "${recordFilter.operand}", which field type "${unsupportedOperand.filterType}" does not support. Supported operands: ${unsupportedOperand.allowedOperands.join(', ')}.`,
             stepId: step.id,
           },
         ];
       }
+
+      const fieldType = getEffectiveFilterFieldType({
+        fieldType: flatFieldMetadata.type,
+        relationTargetFieldType: relationTargetFlatFieldMetadata?.type,
+      });
 
       // Variables are only resolved when the step runs
       if (

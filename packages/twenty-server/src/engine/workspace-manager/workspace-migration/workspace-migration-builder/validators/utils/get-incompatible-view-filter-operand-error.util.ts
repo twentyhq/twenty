@@ -1,11 +1,11 @@
 import { msg, t } from '@lingui/core/macro';
-import { FieldMetadataType, type ViewFilterOperand } from 'twenty-shared/types';
 import {
-  getFilterOperandsForFilterableFieldType,
-  getFilterTypeFromFieldType,
-} from 'twenty-shared/utils';
+  type FieldMetadataType,
+  type ViewFilterOperand,
+} from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
-import { getEffectiveFilterFieldType } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-effective-filter-field-type.util';
+import { getUnsupportedFilterOperand } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-unsupported-filter-operand.util';
 import { ViewFilterExceptionCode } from 'src/engine/metadata-modules/view-filter/exceptions/view-filter.exception';
 
 export const getIncompatibleViewFilterOperandError = ({
@@ -19,21 +19,18 @@ export const getIncompatibleViewFilterOperandError = ({
   subFieldName: string | null | undefined;
   relationTargetFieldType: FieldMetadataType | undefined;
 }) => {
-  const effectiveFieldType = getEffectiveFilterFieldType({
+  const unsupportedOperand = getUnsupportedFilterOperand({
+    operand,
     fieldType,
+    subFieldName,
     relationTargetFieldType,
   });
 
-  const filterType = getFilterTypeFromFieldType(effectiveFieldType);
-
-  const allowedOperands = getFilterOperandsForFilterableFieldType({
-    filterType,
-    subFieldName,
-  });
-
-  if (allowedOperands.includes(operand)) {
+  if (!isDefined(unsupportedOperand)) {
     return undefined;
   }
+
+  const { filterType, allowedOperands } = unsupportedOperand;
 
   return {
     code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
