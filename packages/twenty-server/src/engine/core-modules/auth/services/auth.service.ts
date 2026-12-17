@@ -163,7 +163,11 @@ export class AuthService {
   private async getValidWorkspaceInvitationOrThrow(
     workspace: WorkspaceEntity,
     user: UserEntity,
-  ): Promise<WorkspaceInvitation> {
+    workspacePersonalInviteToken?: string,
+  ): Promise<{
+    workspaceInvitation: WorkspaceInvitation;
+    hasMatchingPersonalInviteToken: boolean;
+  }> {
     const invitation =
       await this.workspaceInvitationService.getOneWorkspaceInvitation(
         workspace.id,
@@ -185,7 +189,11 @@ export class AuthService {
       email: user.email,
     });
 
-    return castAppTokenToWorkspaceInvitationUtil(invitation);
+    return {
+      workspaceInvitation: castAppTokenToWorkspaceInvitationUtil(invitation),
+      hasMatchingPersonalInviteToken:
+        workspacePersonalInviteToken === invitation.value,
+    };
   }
 
   private async resendVerificationEmailIfEmailIsNotVerified({
@@ -222,6 +230,7 @@ export class AuthService {
   async validateLoginWithPasswordAndJoinWorkspaceIfInvited(
     input: UserCredentialsInput,
     workspace: WorkspaceEntity,
+    workspacePersonalInviteToken?: string,
   ): Promise<UserEntity> {
     const user = await this.findUserByEmailOrThrow(input.email);
 
@@ -234,9 +243,13 @@ export class AuthService {
         workspace.id,
       );
 
-    const workspaceInvitation = isWorkspaceMember
+    const invitationCheck = isWorkspaceMember
       ? undefined
-      : await this.getValidWorkspaceInvitationOrThrow(workspace, user);
+      : await this.getValidWorkspaceInvitationOrThrow(
+          workspace,
+          user,
+          workspacePersonalInviteToken,
+        );
 
     await assertUserPasswordIsValidOrThrow({ user, password: input.password });
 
@@ -244,21 +257,25 @@ export class AuthService {
 
     await this.checkIsEmailVerified(user.isEmailVerified);
 
-    if (isDefined(workspaceInvitation)) {
+    if (isDefined(invitationCheck)) {
       if (!user.isEmailVerified) {
-        throw new AuthException(
-          'Accept the invitation from the email link to join this workspace.',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-          {
-            userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
-          },
-        );
+        if (!invitationCheck.hasMatchingPersonalInviteToken) {
+          throw new AuthException(
+            'Accept the invitation from the email link to join this workspace.',
+            AuthExceptionCode.FORBIDDEN_EXCEPTION,
+            {
+              userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
+            },
+          );
+        }
+
+        await this.userService.markEmailAsVerified(user.id);
       }
 
       await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
         user,
         workspace,
-        workspaceInvitation.roleId,
+        invitationCheck.workspaceInvitation.roleId,
       );
     }
 

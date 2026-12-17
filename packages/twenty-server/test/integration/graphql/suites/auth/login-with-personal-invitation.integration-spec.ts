@@ -27,15 +27,29 @@ const signUpUser = async (email: string): Promise<string> => {
   return data.signUp.tokens.accessOrWorkspaceAgnosticToken.token;
 };
 
-const loginOnAppleWorkspace = (email: string, password: string) =>
+const loginOnAppleWorkspace = (
+  email: string,
+  password: string,
+  workspacePersonalInviteToken?: string,
+) =>
   makeMetadataApiRequest(
     getLoginTokenFromCredentialsQueryFactory({
       email,
       password,
       origin: buildAppleWorkspaceOrigin(),
+      workspacePersonalInviteToken,
     }),
     null,
   );
+
+const isEmailVerified = async (email: string): Promise<boolean> => {
+  const [user] = await testDataSource.query(
+    'SELECT "isEmailVerified" FROM core."user" WHERE email = $1',
+    [email],
+  );
+
+  return user.isEmailVerified;
+};
 
 describe('getLoginTokenFromCredentials with a personal invitation (integration)', () => {
   let email: string;
@@ -70,6 +84,32 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
     );
     expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(1);
     expect(await countAppleWorkspaceMemberships(email)).toBe(0);
+  });
+
+  it('joins the workspace from the invitation link while the email is unverified', async () => {
+    const [invitation] = await findWorkspaceInvitationsByEmail({ email });
+
+    const response = await loginOnAppleWorkspace(
+      email,
+      PASSWORD,
+      invitation.value,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(0);
+    expect(await countAppleWorkspaceMemberships(email)).toBe(1);
+    expect(await isEmailVerified(email)).toBe(true);
+  });
+
+  it('does not join the workspace with a token that is not the invitation token', async () => {
+    const response = await loginOnAppleWorkspace(email, PASSWORD, randomUUID());
+
+    expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
+    expect(response.body.errors[0].message).toBe(
+      'Accept the invitation from the email link to join this workspace.',
+    );
+    expect(await countAppleWorkspaceMemberships(email)).toBe(0);
+    expect(await isEmailVerified(email)).toBe(false);
   });
 
   it('joins the workspace through the invitation on the right password once the email is verified', async () => {

@@ -133,6 +133,7 @@ export const useSignInUp = (form: UseFormReturn<Form>) => {
             data.email.toLowerCase().trim(),
             data.password,
             token,
+            workspacePersonalInviteToken,
           );
         }
 

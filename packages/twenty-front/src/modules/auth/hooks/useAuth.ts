@@ -189,7 +189,12 @@ export const useAuth = () => {
   );
 
   const handleGetLoginTokenFromCredentials = useCallback(
-    async (email: string, password: string, captchaToken?: string) => {
+    async (
+      email: string,
+      password: string,
+      captchaToken?: string,
+      workspacePersonalInviteToken?: string,
+    ) => {
       try {
         const getLoginTokenResult = await getLoginTokenFromCredentials({
           variables: {
@@ -197,6 +202,9 @@ export const useAuth = () => {
             password,
             captchaToken,
             origin,
+            ...(isDefined(workspacePersonalInviteToken)
+              ? { workspacePersonalInviteToken }
+              : {}),
           },
         });
         if (isDefined(getLoginTokenResult.error)) {
@@ -447,11 +455,17 @@ export const useAuth = () => {
   );
 
   const handleCredentialsSignInInWorkspace = useCallback(
-    async (email: string, password: string, captchaToken?: string) => {
+    async (
+      email: string,
+      password: string,
+      captchaToken?: string,
+      workspacePersonalInviteToken?: string,
+    ) => {
       const { loginToken } = await handleGetLoginTokenFromCredentials(
         email,
         password,
         captchaToken,
+        workspacePersonalInviteToken,
       );
       await handleGetAuthTokensFromLoginToken(loginToken.token);
     },
