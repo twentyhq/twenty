@@ -983,6 +983,11 @@ msgstr "O relație de membru al spațiului de lucru necesită câmpul de citit d
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "O intrare din lista de blocare la nivelul întregului spațiu de lucru nu poate viza un membru al spațiului de lucru."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr ""
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

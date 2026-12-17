@@ -983,6 +983,11 @@ msgstr "工作区成员关系需要指定要在其关联记录上读取的字段
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "工作区范围的阻止列表条目不能以工作区成员为目标。"
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr ""
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

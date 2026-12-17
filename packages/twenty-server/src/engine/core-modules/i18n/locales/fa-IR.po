@@ -983,6 +983,11 @@ msgstr "یک رابطه عضو فضای کاری به فیلدی برای خوا
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "یک ورودی فهرست مسدودسازی در سطح فضای کاری نمی‌تواند عضو فضای کاری را هدف قرار دهد."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr ""
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

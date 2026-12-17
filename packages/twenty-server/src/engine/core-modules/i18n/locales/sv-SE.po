@@ -983,6 +983,11 @@ msgstr "En relation för en arbetsytemedlem behöver fältet som ska läsas i de
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "En post i blocklistan för hela arbetsytan kan inte avse en medlem i arbetsytan."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr ""
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"

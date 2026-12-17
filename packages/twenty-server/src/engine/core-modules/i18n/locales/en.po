@@ -978,6 +978,11 @@ msgstr "A workspace member relation needs the field to read on its related recor
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "A workspace-wide blocklist entry cannot target a workspace member."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Accept the invitation from the email link to join this workspace."
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
