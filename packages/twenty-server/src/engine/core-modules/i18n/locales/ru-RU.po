@@ -7077,6 +7077,7 @@ msgstr "Действие формы должно иметь хотя бы одн
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Бывший участник"
 
@@ -10516,6 +10517,7 @@ msgstr "Для вашей учетной записи были созданы н
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Новый чат"
 

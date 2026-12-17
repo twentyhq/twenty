@@ -7077,6 +7077,7 @@ msgstr "Forma amali kamida bitta maydonga ega bo‘lishi kerak"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Sobiq a’zo"
 
@@ -10516,6 +10517,7 @@ msgstr "Hisobingiz uchun yangi zaxira kodlari yaratildi"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Yangi chat"
 
