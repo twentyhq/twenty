@@ -983,6 +983,11 @@ msgstr "Työtilan jäsenen relaatiolle on määritettävä kenttä, jota luetaan
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "Koko työtilan kattava estolistan merkintä ei voi kohdistua työtilan jäseneen."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr ""
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1052,6 +1057,11 @@ msgstr "Yrityksen Tilin Omistaja"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Tilit, joilla on pääsy ylläpitopaneeliin tai toisen käyttäjänä toimimiseen, eivät voi liittyä työtilaan SSO:n kautta. Hyväksy kutsu toisella kirjautumistavalla."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Tilit, joilla on pääsy hallintapaneeliin tai toisen käyttäjänä esiintymiseen, eivät voi liittyä toiseen työtilaan tällä palvelimella."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -2061,7 +2071,7 @@ msgid "Assigned tasks"
 msgstr "Määrätyt tehtävät"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Minulle määrätty"
@@ -5532,6 +5542,7 @@ msgid "Done"
 msgstr "Valmis"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -6924,6 +6935,21 @@ msgstr "Files-kenttää ei tueta yksilöllisille kentille."
 msgid "Filter binding not found"
 msgstr "Suodatinsidosta ei löytynyt"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "Suodatinryhmä \"{missingParentFilterGroupId}\" ei ole kohteessa filterGroups"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "Suodatinryhmä \"{reference}\" ei ole kohteessa filterGroups"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Suodatinryhmät eivät voi sisältää toisiaan"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6957,6 +6983,16 @@ msgstr "Suodatin käyttää valintavaihtoehtoa, jota ei ole olemassa"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Suodattimen arvo ei ole kelvollinen tälle operaandille"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups voi sisältää vain yhden ryhmän ilman parentFilterGroupId:tä; sisennä muut sen alle"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups on lähetettävä niiden sisältämien suodattimien kanssa"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7337,6 +7373,11 @@ msgstr "Ryhmittelykentän on kuuluttava näkymäobjektiin"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Ryhmän tiiviste"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups edellyttää näkymää, joka on ryhmitelty kentän (mainGroupByFieldName) mukaan"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7861,6 +7902,11 @@ msgstr "Virheellinen Captcha, yritä toista laitetta"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Virheellinen captcha. Yritä uudelleen."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Virheelliset luokat kenttäasetuksissa"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8825,6 +8871,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "On luonnos"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "On muokattu"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8855,7 +8907,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED on palvelimellasi asetettu arvoon false. Lisää ENTERPRISE_KEY manuaalisesti tiedostoon .env."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Se voidaan jakaa vain tämän työtilan toiselle jäsenelle tai roolille."
 
@@ -9666,6 +9718,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Roolin jäsenet, jotka saavat saman arvioidun myönnön"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10440,7 +10493,7 @@ msgid "Needs Action"
 msgstr "Vaatii toimenpiteitä"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Tarvitsee syötettä"
@@ -10670,7 +10723,7 @@ msgid "Not found"
 msgstr "Ei löytynyt"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Ei löytynyt."
 
@@ -11255,7 +11308,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Välilehdellä sallitaan vain yksi täyskorkea pienoisohjelma"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Vain yksityisiä kohteita voidaan jakaa."
 
@@ -11301,6 +11354,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Vain työtilan jäsen, joka loi tämän työnkulun, voi poistaa sen"
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -14391,6 +14445,7 @@ msgid "Snooze time must be in the future."
 msgstr "Torkutusajan on oltava tulevaisuudessa."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -16232,12 +16287,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Työtilan jäsen, joka viimeksi päivitti tietueen"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Heidän roolillaan ei ole pääsyä näihin tietueisiin, ja tämä objekti on jaettu vain rooleille, joilla on pääsy."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Heidän roolinsa ei voi nähdä tätä tietuetta, ja tämä objekti on jaettu vain henkilöille, jotka voivat."
 
@@ -16407,6 +16462,11 @@ msgstr "Tätä sovellusta päivitetään. Odota, että päivitys valmistuu, enne
 #: src/engine/core-modules/application/application-install/services/application-lifecycle-job.service.ts
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Tätä sovellusta päivitetään. Odota, että päivitys valmistuu, ennen kuin poistat sen."
+
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Tätä sovellusta ei ole asennettu tähän työtilaan. Pyydä ylläpitäjää asentamaan se ensin."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16831,6 +16891,11 @@ msgstr "Tämä MCP-palvelin ei ole tämän työnkulun käytettävissä."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Tämä jäsen ei voi vastata tässä keskustelussa, joten sitä ei voi määrittää hänelle."
+
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Tätä jäsentä ei voida poistaa: yhtään ylläpitäjää ei ole jäljellä ottamaan haltuunsa hänen yhdistettyjä tilejään, yksityisiä näkymiään ja työnkulkujaan."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -17884,6 +17949,12 @@ msgstr "AI-historiaan ei päästy käsiksi. Yritä uudelleen."
 msgid "Unable to retrieve the application package."
 msgstr "Sovelluspakettia ei voitu noutaa."
 
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr ""
+
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -18748,6 +18819,11 @@ msgstr "Päivitettävää suodatinta ei löytynyt"
 msgid "View filter with this universal identifier already exists"
 msgstr "Tällä universaalitunnisteella oleva suodatin on jo olemassa"
 
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "Näkymäryhmää \"{unknownFieldValue}\" ei ole olemassa. Käytettävissä olevat arvot: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -19270,6 +19346,12 @@ msgstr "Onko puhelu vastaanotettu vai soitettu"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Onko tunniste estetty yksittäiseltä työtilan jäseneltä vai koko työtilalta"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Onko lähettäjä muokannut tätä viestiä lähettämisen jälkeen"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

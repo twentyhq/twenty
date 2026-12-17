@@ -18,6 +18,8 @@ import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { IconCheckbox, IconCurrencyDollar, IconDecimal } from 'twenty-ui/icon';
 import { DEFAULT_DECIMAL_VALUE } from '@/localization/utils/formatNumber';
+import { CURRENCY_FORMAT_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/currency/constants/CurrencyFormatSelectOptions';
+import { SETTINGS_CURRENCY_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition';
 import { applySimpleQuotesToString } from '~/utils/string/applySimpleQuotesToString';
 
 export const settingsDataModelFieldCurrencyFormSchema = z.object({
@@ -65,7 +67,9 @@ export const SettingsDataModelFieldCurrencyForm = ({
         render={({ field: { onChange, value } }) => (
           <SettingsOptionCardContentSelect
             Icon={IconCurrencyDollar}
-            title={t`Default Value`}
+            title={t(
+              SETTINGS_CURRENCY_FIELD_FORM_DEFINITION.currencyCode.label,
+            )}
             description={t`Choose the default currency that will apply`}
           >
             <Select<string>
@@ -98,7 +102,7 @@ export const SettingsDataModelFieldCurrencyForm = ({
             <>
               <SettingsOptionCardContentSelect
                 Icon={IconCheckbox}
-                title={t`Format`}
+                title={t(SETTINGS_CURRENCY_FIELD_FORM_DEFINITION.format.label)}
                 description={t`Choose between Short and Full`}
               >
                 <Select<FieldCurrencyFormat>
@@ -115,10 +119,10 @@ export const SettingsDataModelFieldCurrencyForm = ({
                   }
                   disabled={disabled}
                   dropdownId="object-field-format-select"
-                  options={[
-                    { label: t`Short`, value: fieldMetadataCurrencyFormat[0] },
-                    { label: t`Full`, value: fieldMetadataCurrencyFormat[1] },
-                  ]}
+                  options={CURRENCY_FORMAT_SELECT_OPTIONS.map((option) => ({
+                    ...option,
+                    label: t(option.label),
+                  }))}
                   selectSizeVariant="small"
                   withSearchInput={false}
                 />
@@ -127,7 +131,9 @@ export const SettingsDataModelFieldCurrencyForm = ({
               {format === 'full' && (
                 <SettingsOptionCardContentCounter
                   Icon={IconDecimal}
-                  title={t`Number of decimals`}
+                  title={t(
+                    SETTINGS_CURRENCY_FIELD_FORM_DEFINITION.decimals.label,
+                  )}
                   description={plural(decimals, {
                     one: `E.g. ${example} for # decimal`,
                     other: `E.g. ${example} for # decimals`,

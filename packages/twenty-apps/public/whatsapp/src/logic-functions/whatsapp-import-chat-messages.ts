@@ -17,6 +17,7 @@ import { type WhatsappImportChatMessagesJobPayload } from 'src/logic-functions/t
 import { type WhatsappLegacyImportHistoryJobPayload } from 'src/logic-functions/types/whatsapp-legacy-import-history-job-payload.type';
 import { finishWhatsappHistoryImportChat } from 'src/logic-functions/utils/finish-whatsapp-history-import-chat.util';
 import { getActiveWhatsappHistoryImportState } from 'src/logic-functions/utils/get-active-whatsapp-history-import-state.util';
+import { getWhatsappHistoryAttachmentDownloadBudget } from 'src/logic-functions/utils/get-whatsapp-history-attachment-download-budget.util';
 import { getNextWhatsappChatMessagesPage } from 'src/logic-functions/utils/get-next-whatsapp-chat-messages-page.util';
 import { handleWhatsappHistoryImportChatJobError } from 'src/logic-functions/utils/handle-whatsapp-history-import-chat-job-error.util';
 import { ingestWhatsappChatMessages } from 'src/logic-functions/utils/ingest-whatsapp-chat-messages.util';
@@ -54,6 +55,8 @@ const importChatMessagesPage = async ({
     await ingestWhatsappChatMessages({
       unipileAccountId,
       attachmentDeadlineAtMs,
+      attachmentDownloadBudget:
+        getWhatsappHistoryAttachmentDownloadBudget(connectedAccountId),
       channel,
       chat,
       counterparts: payload.counterparts,

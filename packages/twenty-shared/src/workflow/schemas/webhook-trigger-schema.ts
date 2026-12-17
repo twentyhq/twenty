@@ -4,12 +4,12 @@ import { baseTriggerSchema } from './base-trigger-schema';
 export const workflowWebhookTriggerSchema = baseTriggerSchema.extend({
   type: z.literal('WEBHOOK'),
   settings: z.discriminatedUnion('httpMethod', [
-    z.object({
+    z.strictObject({
       outputSchema: z.looseObject({}),
       httpMethod: z.literal('GET'),
       authentication: z.literal('API_KEY').nullable(),
     }),
-    z.object({
+    z.strictObject({
       outputSchema: z.looseObject({}),
       expectedOutputSchema: z.looseObject({}).optional(),
       httpMethod: z.literal('POST'),

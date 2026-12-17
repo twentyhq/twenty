@@ -3,6 +3,7 @@ import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useCampaignBodyState } from '@/activities/emails/hooks/useCampaignBodyState';
+import { useCampaignVariables } from '@/activities/emails/hooks/useCampaignVariables';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { EmailEditorCanvas } from '@/activities/emails/editor/components/EmailEditorCanvas';
 import { CAMPAIGN_BODY_EDITOR_PROFILE } from '@/activities/emails/editor/constants/CampaignBodyEditorProfile';
@@ -27,6 +28,7 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
     campaign,
   });
   const setActiveEmailEditor = useSetAtomState(activeEmailEditorState);
+  const campaignVariables = useCampaignVariables();
   const setActiveEmailCampaignId = useSetAtomState(activeEmailCampaignIdState);
   const { uploadEmailImage } = useUploadEmailImage();
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
@@ -59,6 +61,7 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
         onActiveEditorChange={handleActiveEditorChange}
         onImageUpload={uploadEmailImage}
         previewDevice={previewDevice}
+        templateVariables={campaignVariables}
       />
     </StyledWidgetScrollContainer>
   );

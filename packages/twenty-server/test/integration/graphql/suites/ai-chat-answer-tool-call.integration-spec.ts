@@ -61,7 +61,6 @@ describe('Answering a chat tool call', () => {
   const threadId = randomUUID();
   let chat: InboxService;
   let enqueueStream: jest.SpyInstance;
-  let wasRecordSharingEnabled: boolean;
   const spies: jest.SpyInstance[] = [];
 
   const pauseOnQuestions = async (...toolCallIds: string[]) => {
@@ -252,16 +251,6 @@ describe('Answering a chat tool call', () => {
 
   beforeAll(async () => {
     chat = getAppProviderByClassName<InboxService>('InboxService');
-    wasRecordSharingEnabled = await getFeatureFlagService().isFeatureEnabled(
-      FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      workspaceId,
-    );
-    await getFeatureFlagService().upsertWorkspaceFeatureFlag({
-      workspaceId,
-      featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      value: true,
-    });
-
     const aiModelRegistryService =
       getAppProviderByClassName<AiModelRegistryService>(
         'AiModelRegistryService',
@@ -296,11 +285,6 @@ describe('Answering a chat tool call', () => {
   afterAll(async () => {
     spies.forEach((spy) => spy.mockRestore());
     await destroyInboxThread({ threadId });
-    await getFeatureFlagService().upsertWorkspaceFeatureFlag({
-      workspaceId,
-      featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      value: wasRecordSharingEnabled,
-    });
   });
 
   afterEach(async () => {
@@ -547,7 +531,7 @@ describe('Answering a chat tool call', () => {
 
   it('runs each queued approval as the member who approved it', async () => {
     expect(
-      await getSharingService().shareThreadWithMembers({
+      await getSharingService().findEligibleParticipantWorkspaceMemberIds({
         workspaceId,
         workspaceMemberId,
         threadId,

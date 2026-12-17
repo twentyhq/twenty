@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const baseWorkflowActionSchema = z.object({
+export const baseWorkflowActionSchema = z.strictObject({
   id: z
     .uuid()
     .describe(
@@ -24,7 +24,7 @@ export const baseWorkflowActionSchema = z.object({
       'Array of step IDs that this step connects to. Leave empty or null for the final step.',
     ),
   position: z
-    .object({ x: z.number(), y: z.number() })
+    .strictObject({ x: z.number(), y: z.number() })
     .optional()
     .nullable()
     .describe('Position coordinates for the step in the workflow diagram.'),

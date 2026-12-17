@@ -38,13 +38,6 @@ const setAiChatInboxEnabled = (value: boolean) =>
     expectToFail: false,
   });
 
-const setRecordSharingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-    value,
-    expectToFail: false,
-  });
-
 describe('Send chat message workflow step', () => {
   afterAll(async () => {
     await setAiChatInboxEnabled(true);
@@ -110,7 +103,6 @@ describe('Send chat message workflow step', () => {
 
   it('mentions a member its text names through a variable', async () => {
     await setAiChatInboxEnabled(true);
-    await setRecordSharingEnabled(true);
 
     let threadId: string | undefined;
 
@@ -149,8 +141,6 @@ describe('Send chat message workflow step', () => {
         mentionsResolvedAt: null,
       });
     } finally {
-      await setRecordSharingEnabled(false);
-
       if (isDefined(threadId)) {
         await destroyInboxThread({ threadId });
       }

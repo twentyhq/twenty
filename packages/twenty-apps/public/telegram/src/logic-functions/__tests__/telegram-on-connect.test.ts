@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getConnection: vi.fn(),
   listMessageChannels: vi.fn(),
   createMessageChannel: vi.fn(),
+  updateMessageChannel: vi.fn(),
   reportConnectionAuthFailure: vi.fn(),
   kvSet: vi.fn(),
   kvGet: vi.fn(),
@@ -23,6 +24,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   getConnection: mocks.getConnection,
   listMessageChannels: mocks.listMessageChannels,
   createMessageChannel: mocks.createMessageChannel,
+  updateMessageChannel: mocks.updateMessageChannel,
   reportConnectionAuthFailure: mocks.reportConnectionAuthFailure,
   enqueueJobs: mocks.enqueueJobs,
   kv: { get: mocks.kvGet, set: mocks.kvSet },
@@ -43,6 +45,10 @@ vi.mock('src/logic-functions/utils/link-telegram-bot-user.util', () => ({
 const { telegramOnConnectHandler } =
   await import('src/logic-functions/telegram-on-connect');
 
+const LINKED_ACCOUNT_KV: Record<string, string> = {
+  'telegram-unipile-account-linked-at:acc_1': '2026-12-01T09:00:00.000Z',
+};
+
 const PAYLOAD = {
   connectionProviderId: 'provider-id',
   connectionProviderName: 'telegram',
@@ -57,7 +63,7 @@ const setContactsOnlySettings = () =>
   mocks.kvGet.mockImplementation(async (key: string) =>
     key === 'telegram-settings:connected-account-id'
       ? { importPolicy: 'CONTACTS_ONLY' }
-      : null,
+      : (LINKED_ACCOUNT_KV[key] ?? null),
   );
 
 describe('telegramOnConnectHandler', () => {
@@ -86,7 +92,9 @@ describe('telegramOnConnectHandler', () => {
       display_name: 'Ada',
     });
     mocks.createMessageChannel.mockResolvedValue({ id: 'channel-id' });
-    mocks.kvGet.mockResolvedValue(null);
+    mocks.kvGet.mockImplementation(
+      async (key: string) => LINKED_ACCOUNT_KV[key] ?? null,
+    );
   });
 
   it('creates a private channel on the member Telegram username and imports nothing until conversations are selected', async () => {
@@ -214,7 +222,7 @@ describe('telegramOnConnectHandler', () => {
   it('reuses the channel of a reconnected account and imports its conversations again', async () => {
     setContactsOnlySettings();
     mocks.listMessageChannels.mockResolvedValue([
-      { id: 'existing-channel-id' },
+      { id: 'existing-channel-id', isSyncEnabled: true },
     ]);
 
     await expect(connect()).resolves.toEqual({
@@ -222,10 +230,42 @@ describe('telegramOnConnectHandler', () => {
       messageChannelId: 'existing-channel-id',
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
     expect(mocks.kvSet).not.toHaveBeenCalledWith(
       'telegram-settings:connected-account-id',
       expect.anything(),
     );
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a connection disconnected since this attempt was queued as it is', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(connect()).resolves.toEqual({
+      messageChannelId: null,
+    });
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('turns sync back on for the channel a disconnect kept', async () => {
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(connect()).resolves.toEqual({
+      botOutcome: 'LINKED',
+      messageChannelId: 'existing-channel-id',
+    });
+    expect(mocks.updateMessageChannel).toHaveBeenCalledExactlyOnceWith({
+      id: 'existing-channel-id',
+      isSyncEnabled: true,
+    });
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
   });
 });

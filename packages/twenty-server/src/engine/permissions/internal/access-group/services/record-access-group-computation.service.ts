@@ -22,7 +22,6 @@ import { buildAccessGroupIdChangesRecordSQLCondition } from 'src/engine/permissi
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
 import { RecordAccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-access-group.repository';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
-import { AccessGroupReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group-read.repository';
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { isObjectRestrictedByRecordAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-object-restricted-by-record-access-groups.util';
 import { isRecordUpdateAffectingAccessGroupsOfWrittenRecords } from 'src/engine/permissions/internal/access-group/utils/is-record-update-affecting-access-groups-of-written-records.util';
@@ -42,47 +41,10 @@ export class RecordAccessGroupComputationService {
   constructor(
     private readonly cacheLockService: CacheLockService,
     private readonly accessGroupRepository: AccessGroupRepository,
-    private readonly accessGroupReadRepository: AccessGroupReadRepository,
     private readonly recordAccessGroupRepository: RecordAccessGroupRepository,
     private readonly recordAccessGroupMetadataMapsService: RecordAccessGroupMetadataMapsService,
     private readonly metricsService: MetricsService,
   ) {}
-
-  async recomputeRecordAccessGroupIdsOfAllObjectRecords({
-    workspaceId,
-    objectMetadataId,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-  }): Promise<void> {
-    const recordsToRecompute = await this.findRecordsToRecompute({
-      workspaceId,
-      objectMetadataId,
-    });
-
-    if (!isDefined(recordsToRecompute)) {
-      return;
-    }
-
-    let recordIds = await this.findRecordIdsToRecompute({
-      workspaceId,
-      recordsToRecompute,
-      afterRecordId: null,
-    });
-
-    while (isNonEmptyArray(recordIds)) {
-      await this.recomputeRecordAccessGroupIdsOfRecords({
-        workspaceId,
-        objectMetadataId,
-        recordIds,
-      });
-      recordIds = await this.findRecordIdsToRecompute({
-        workspaceId,
-        recordsToRecompute,
-        afterRecordId: recordIds[recordIds.length - 1],
-      });
-    }
-  }
 
   async findRecordsToRecompute({
     workspaceId,
@@ -130,7 +92,7 @@ export class RecordAccessGroupComputationService {
     )
       ? await this.cacheLockService.withLock(
           () =>
-            this.accessGroupReadRepository.findCompactIdsByGroupHashes({
+            this.accessGroupRepository.findCompactIdsByGroupHashes({
               workspaceId,
               groupHashes: accessGroupIdChanges.addedGroupHashes,
             }),

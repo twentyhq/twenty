@@ -36,6 +36,26 @@ export class AccessGroupRepository {
     });
   }
 
+  async findCompactIdsByGroupHashes({
+    workspaceId,
+    groupHashes,
+  }: {
+    workspaceId: string;
+    groupHashes: string[];
+  }): Promise<number[]> {
+    const rows = await this.recordPermissionQueryService.execute<{
+      compactId: number;
+    }>({
+      workspaceId,
+      query: {
+        sql: `SELECT "compactId" FROM ${buildAccessGroupTableExpression(workspaceId)} WHERE "groupHash" = ANY(:groupHashes)`,
+        parameters: { groupHashes },
+      },
+    });
+
+    return rows.map(({ compactId }) => compactId);
+  }
+
   async findAccessGroupsOfObjects({
     workspaceId,
     objectMetadataIds,

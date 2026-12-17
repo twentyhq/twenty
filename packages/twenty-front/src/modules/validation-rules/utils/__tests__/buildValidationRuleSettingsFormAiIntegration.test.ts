@@ -37,7 +37,7 @@ describe('buildValidationRuleSettingsFormAiIntegration', () => {
       description: null,
       icon: 'IconListCheck',
       expression: 'amount.amountMicros >',
-      message: '',
+      message: null,
       errorFieldMetadataId: null,
     });
   });

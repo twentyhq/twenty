@@ -19,6 +19,8 @@ Available in Twenty workflows, and as tools for AI agents:
 
 - **Send Google Chat Message**: post in a space as the Twenty app, or reply in
   a thread started by an earlier step.
+- **Update Google Chat Message** and **Delete Google Chat Message**: edit or
+  remove a message an earlier step sent.
 - **List Google Chat Spaces**: the spaces the workspace can post to.
 
 A workspace can post to the spaces where a member of a connected organization

@@ -5,9 +5,9 @@ import { isDefined } from 'twenty-sdk/utils';
 import { type MessengerHistoryImportChatJobResult } from 'src/logic-functions/types/messenger-history-import-chat-job-result.type';
 import { type MessengerImportChatMessagesJobPayload } from 'src/logic-functions/types/messenger-import-chat-messages-job-payload.type';
 import { finishMessengerHistoryImportChat } from 'src/logic-functions/utils/finish-messenger-history-import-chat.util';
+import { getMessengerHistoryAttachmentDownloadBudget } from 'src/logic-functions/utils/get-messenger-history-attachment-download-budget.util';
 import { getNextMessengerChatMessagesPage } from 'src/logic-functions/utils/get-next-messenger-chat-messages-page.util';
 import { ingestMessengerChatMessages } from 'src/logic-functions/utils/ingest-messenger-chat-messages.util';
-import { reserveMessengerHistoryAttachmentDownload } from 'src/logic-functions/utils/reserve-messenger-history-attachment-download.util';
 import { scheduleMessengerHistoryImportChatJob } from 'src/logic-functions/utils/schedule-messenger-history-import-chat-job.util';
 import { listUnipileChatMessagesPage } from 'src/unipile/utils/list-unipile-chat-messages-page.util';
 
@@ -41,8 +41,8 @@ export const importMessengerChatMessagesPage = async ({
     await ingestMessengerChatMessages({
       unipileAccountId,
       attachmentDeadlineAtMs,
-      reserveAttachmentDownload: () =>
-        reserveMessengerHistoryAttachmentDownload(connectedAccountId),
+      attachmentDownloadBudget:
+        getMessengerHistoryAttachmentDownloadBudget(connectedAccountId),
       channel,
       chat,
       counterparts: payload.counterparts,

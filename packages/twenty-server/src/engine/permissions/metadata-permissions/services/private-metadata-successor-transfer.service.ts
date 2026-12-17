@@ -66,14 +66,12 @@ export class PrivateMetadataSuccessorTransferService {
     }
 
     const successorUserWorkspace =
-      await this.userWorkspaceSuccessorService.findSuccessorUserWorkspace({
-        removedUserWorkspace,
-        actingUserWorkspaceId,
-      });
-
-    if (!isDefined(successorUserWorkspace)) {
-      return;
-    }
+      await this.userWorkspaceSuccessorService.findSuccessorUserWorkspaceOrThrow(
+        {
+          removedUserWorkspace,
+          actingUserWorkspaceId,
+        },
+      );
 
     await this.coreDataSource.transaction(async (transactionManager) => {
       for (const {
