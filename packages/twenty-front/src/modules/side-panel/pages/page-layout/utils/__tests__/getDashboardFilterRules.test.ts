@@ -149,4 +149,37 @@ describe('getDashboardFilterRules', () => {
       }),
     ).toEqual([]);
   });
+
+  it('lists a filter bound through a relation to a field of the related object', () => {
+    const filters = [
+      makeDateFilter({
+        id: 'company-period',
+        bindings: [
+          {
+            widgetId: 'pipeline-chart',
+            fieldMetadataId: 'company',
+            relationTargetFieldMetadataId: 'company-created-at',
+          },
+        ],
+      }),
+    ];
+
+    expect(
+      getDashboardFilterRules({
+        filters,
+        widgetId: 'pipeline-chart',
+        fieldMetadataItems: opportunityFieldMetadataItems,
+        fieldMetadataItemByIdMap,
+      }),
+    ).toEqual([
+      {
+        filterId: 'company-period',
+        bindingField: {
+          fieldMetadataId: 'company',
+          relationTargetFieldMetadataId: 'company-created-at',
+          subFieldName: null,
+        },
+      },
+    ]);
+  });
 });
