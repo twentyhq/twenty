@@ -126,9 +126,12 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
       id: CURRENT_WORKSPACE_MEMBER_ID,
     });
     (useUserTimezone as jest.Mock).mockReturnValue({ userTimezone: 'UTC' });
-    (useFindOneRecord as jest.Mock).mockReturnValue({
-      record: { id: CURRENT_WORKSPACE_MEMBER_ID },
-    });
+    jest.mocked(useFindOneRecord).mockImplementation(({ skip }) => ({
+      record: undefined,
+      error: undefined,
+      loading: !skip,
+      refetch: jest.fn(),
+    }));
     (useObjectMetadataItem as jest.Mock).mockReturnValue({
       objectMetadataItem: workspaceMemberObjectMetadataItem,
     });
@@ -153,7 +156,6 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
 
   it('only queries referenced member fields and preserves other defaults while loading', () => {
     mockCreateRuleWith([ownerPredicate, timeZonePredicate]);
-    (useFindOneRecord as jest.Mock).mockReturnValue({ loading: true });
 
     const { result } = renderHook(() =>
       useBuildRecordInputFromRLSPredicates({
