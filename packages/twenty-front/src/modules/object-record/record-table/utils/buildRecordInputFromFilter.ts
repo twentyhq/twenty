@@ -53,7 +53,6 @@ export const buildRecordInputFromFilter = ({
         relationType: fieldMetadataItem.relation?.type,
         currentWorkspaceMember: currentWorkspaceMember ?? undefined,
         currentRecordId,
-        label: filter.label,
         timeZone,
       });
 

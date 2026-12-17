@@ -2,7 +2,6 @@ import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStore
 import { buildRecordShowParentViewInitialization } from '@/context-store/utils/buildRecordShowParentViewInitialization';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
-import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
@@ -54,43 +53,16 @@ export const useCreateNewRecord = ({
   const { openRecordShowPage } = useOpenRecordShowPage();
   const contextStoreInstanceId = useContextStoreInstanceId();
 
-  const { buildRecordInputFromRLSPredicates } =
-    useBuildRecordInputFromRLSPredicates({
-      objectMetadataItem,
-    });
-
-  const createRecord = useCallback(
-    async (recordInput?: Partial<ObjectRecord>) => {
-      const recordId = v4();
-      const recordInputFromRLSPredicates = buildRecordInputFromRLSPredicates();
-      const additionalRecordInput = buildRecordInput?.();
-
-      const mergedRecordInput = {
-        ...recordInputFromRLSPredicates,
-        ...additionalRecordInput,
-        ...recordInput,
-      };
-
-      const createdRecord = await createOneRecord({
-        id: recordId,
-        ...mergedRecordInput,
-      });
-
-      return createdRecord;
-    },
-    [buildRecordInputFromRLSPredicates, buildRecordInput, createOneRecord],
-  );
-
   const createAndStoreRecord = useCallback(
-    async (recordInput?: Partial<ObjectRecord>) => {
-      const createdRecord = await createRecord(recordInput);
+    async (recordInput: Partial<ObjectRecord>) => {
+      const createdRecord = await createOneRecord({ id: v4(), ...recordInput });
 
       onRecordCreated?.({ record: createdRecord, recordInput });
       upsertRecordsInStore({ partialRecords: [createdRecord] });
 
       return createdRecord;
     },
-    [createRecord, onRecordCreated, upsertRecordsInStore],
+    [createOneRecord, onRecordCreated, upsertRecordsInStore],
   );
 
   const createNewRecord = useCallback(
@@ -100,7 +72,6 @@ export const useCreateNewRecord = ({
       const createdRecord = await requestRecordCreation({
         objectMetadataItem,
         initialDraftRecord: {
-          ...buildRecordInputFromRLSPredicates(),
           ...buildRecordInput?.(),
           ...recordInput,
         },
@@ -178,7 +149,6 @@ export const useCreateNewRecord = ({
       return createdRecord;
     },
     [
-      buildRecordInputFromRLSPredicates,
       buildRecordInput,
       createAndStoreRecord,
       store,

@@ -1,3 +1,4 @@
+import { SidePanelSkeletonLoader } from '~/loading/components/SidePanelSkeletonLoader';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
@@ -10,6 +11,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
+import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
 import { RecordFormFieldInputs } from '@/object-record/record-form/components/RecordFormFieldInputs';
@@ -106,7 +108,7 @@ export const SidePanelRecordCreationFormPage = () => {
 const SidePanelRecordCreationForm = ({
   requestId,
   objectMetadataId,
-  initialDraftRecord,
+  initialDraftRecord: suppliedDraft,
   canCreateAnother,
 }: {
   requestId: string;
@@ -150,6 +152,14 @@ const SidePanelRecordCreationForm = ({
   const { validationRules } = useValidationRules({ objectMetadataId });
   const currentFocusId = useAtomStateValue(currentFocusIdSelector);
 
+  const objectPermissions = useObjectPermissionsForObject(
+    objectMetadataItem.id,
+  );
+  const { recordInput, loading } = useBuildRecordInputFromRLSPredicates({
+    objectMetadataItem,
+    objectPermissions,
+  });
+  const initialDraftRecord = { ...recordInput, ...suppliedDraft };
   const draftRecord = recordCreationFormDraft ?? initialDraftRecord;
 
   const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
@@ -158,9 +168,6 @@ const SidePanelRecordCreationForm = ({
     useOpenRecordCreationFormSettingsInSidePanel();
 
   const { recordFormFields } = useRecordFormFields({ objectMetadataItem });
-  const objectPermissions = useObjectPermissionsForObject(
-    objectMetadataItem.id,
-  );
 
   const editableRecordFormFields = recordFormFields.filter(
     ({ fieldMetadataItem }) =>
@@ -275,7 +282,7 @@ const SidePanelRecordCreationForm = ({
   }: {
     shouldKeepOpen: boolean;
   }) => {
-    if (isSubmitting) {
+    if (loading || isSubmitting) {
       return;
     }
 
@@ -379,6 +386,10 @@ const SidePanelRecordCreationForm = ({
       handleCreateAnotherClick,
     ],
   });
+
+  if (loading) {
+    return <SidePanelSkeletonLoader />;
+  }
 
   const isOptionsDropdownShown = canCreateAnother || hasLayoutsPermission;
 

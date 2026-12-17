@@ -320,17 +320,15 @@ describe('buildValueFromFilter', () => {
           selectedRecordIds: ['record-1'],
         }),
         relationType: RelationType.MANY_TO_ONE,
-        label: 'belongs to one',
         expected: 'record-1',
       },
       {
         operand: ViewFilterOperand.IS,
         value: JSON.stringify({
           isCurrentWorkspaceMemberSelected: true,
-          selectedRecordIds: ['record-1'],
+          selectedRecordIds: [],
         }),
         relationType: RelationType.MANY_TO_ONE,
-        label: 'Assignee',
         expected: 'current-workspace-member-id',
       },
       {
@@ -340,7 +338,6 @@ describe('buildValueFromFilter', () => {
           selectedRecordIds: ['record-1', 'record-2'],
         }),
         relationType: RelationType.ONE_TO_MANY,
-        label: 'hasmany',
         expected: undefined,
       },
       {
@@ -350,7 +347,6 @@ describe('buildValueFromFilter', () => {
           selectedRecordIds: ['record-1'],
         }),
         relationType: RelationType.MANY_TO_ONE,
-        label: 'Assignee',
         expected: undefined,
       },
       {
@@ -360,21 +356,19 @@ describe('buildValueFromFilter', () => {
           selectedRecordIds: ['record-1'],
         }),
         relationType: RelationType.MANY_TO_ONE,
-        label: 'Assignee',
         expected: undefined,
       },
     ];
 
     it.each(testCases)(
       'should handle $operand with value "$value" for $relationType relation',
-      ({ operand, value, relationType, label, expected }) => {
+      ({ operand, value, relationType, expected }) => {
         const filter = createTestFilter(operand, value, 'RELATION');
         expect(
           buildValueFromFilter({
             filter,
             relationType,
             currentWorkspaceMember: mockCurrentWorkspaceMember,
-            label,
           }),
         ).toEqual(expected);
       },

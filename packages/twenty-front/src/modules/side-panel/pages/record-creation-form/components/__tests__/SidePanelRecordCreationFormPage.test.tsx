@@ -8,6 +8,7 @@ import { type createElement, type Fragment, type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
+import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { SidePanelRecordCreationFormPage } from '@/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage';
 import { recordCreationFormRequestComponentState } from '@/side-panel/pages/record-creation-form/states/recordCreationFormRequestComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -106,6 +107,10 @@ const scrollIntoView = jest.fn();
 jest.mock('twenty-ui/components/feedback', () => ({
   ...jest.requireActual('twenty-ui/components/feedback'),
   useToast: () => ({ enqueueToast: mockEnqueueToast }),
+}));
+
+jest.mock('@/object-record/hooks/useBuildRecordInputFromRLSPredicates', () => ({
+  useBuildRecordInputFromRLSPredicates: jest.fn(),
 }));
 
 jest.mock('@/object-metadata/hooks/useObjectMetadataItemById', () => ({
@@ -309,6 +314,9 @@ const renderPage = () =>
 describe('SidePanelRecordCreationFormPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    jest
+      .mocked(useBuildRecordInputFromRLSPredicates)
+      .mockReturnValue({ recordInput: {}, loading: false });
     Element.prototype.scrollIntoView = scrollIntoView;
     resetJotaiStore();
     mockValidationRules = [];
@@ -326,6 +334,43 @@ describe('SidePanelRecordCreationFormPage', () => {
         canCreateAnother: true,
       },
     );
+  });
+
+  it('waits for member defaults and keeps explicit draft values when submitting', async () => {
+    const user = userEvent.setup();
+    const defaults = jest.mocked(useBuildRecordInputFromRLSPredicates);
+    defaults.mockReturnValue({ recordInput: {}, loading: true });
+    jotaiStore.set(
+      recordCreationFormRequestComponentState.atomFamily({
+        instanceId: REQUEST_ID,
+      }),
+      {
+        requestId: REQUEST_ID,
+        objectMetadataId: OBJECT_METADATA_ID,
+        initialDraftRecord: { name: 'Explicit' },
+        canCreateAnother: true,
+      },
+    );
+
+    const { rerender } = renderPage();
+    expect(
+      screen.queryByTestId('record-creation-form-create-button'),
+    ).not.toBeInTheDocument();
+
+    defaults.mockReturnValue({
+      recordInput: { name: 'Default', secret: 'West' },
+      loading: false,
+    });
+    rerender(<SidePanelRecordCreationFormPage />);
+
+    expect(screen.getByLabelText('Name')).toHaveValue('Explicit');
+    expect(screen.queryByLabelText('Secret')).not.toBeInTheDocument();
+    await user.click(screen.getByTestId('record-creation-form-create-button'));
+    expect(settleRecordCreationDraft).toHaveBeenCalledWith({
+      requestId: REQUEST_ID,
+      draftRecord: { name: 'Explicit', secret: 'West' },
+      shouldKeepOpen: false,
+    });
   });
 
   it('shows the visible fields the user can update', () => {

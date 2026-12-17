@@ -42,7 +42,6 @@ type ValueComputeContext = {
   relationType?: RelationType;
   currentWorkspaceMember?: CurrentWorkspaceMember;
   currentRecordId?: string;
-  label?: string;
   timeZone?: string;
 };
 
@@ -52,7 +51,6 @@ type CompositeFilterContext = {
   filter: RecordFilter;
   relationType?: RelationType;
   currentWorkspaceMember?: CurrentWorkspaceMember;
-  label?: string;
 };
 
 const getCompositeSubFieldProperty = ({
@@ -281,7 +279,6 @@ const computeValueFromFilterRelation = (
   value: string,
   relationType?: RelationType,
   currentWorkspaceMember?: CurrentWorkspaceMember,
-  label?: string,
   currentRecordId?: string,
 ) => {
   switch (operand) {
@@ -295,12 +292,9 @@ const computeValueFromFilterRelation = (
         if (parsedValue?.isCurrentRecordSelected) {
           return currentRecordId;
         }
-        if (label === 'Assignee') {
-          return parsedValue?.isCurrentWorkspaceMemberSelected
-            ? currentWorkspaceMember?.id
-            : undefined;
-        }
-        return parsedValue?.selectedRecordIds?.[0];
+        return parsedValue?.isCurrentWorkspaceMemberSelected
+          ? currentWorkspaceMember?.id
+          : parsedValue?.selectedRecordIds?.[0];
       }
       return undefined; // todo
     }
@@ -404,14 +398,12 @@ const VALUE_HANDLER_REGISTRY: Partial<Record<FieldMetadataType, ValueHandler>> =
       relationType,
       currentWorkspaceMember,
       currentRecordId,
-      label,
     }) =>
       computeValueFromFilterRelation(
         operand as RecordFilterToRecordInputOperand<'RELATION'>,
         value,
         relationType,
         currentWorkspaceMember,
-        label,
         currentRecordId,
       ),
     [FieldMetadataType.TS_VECTOR]: ({ operand, value }) =>
@@ -454,14 +446,12 @@ const computeValueFromSubFieldType = ({
   options,
   relationType,
   currentWorkspaceMember,
-  label,
 }: {
   fieldType: FieldMetadataType;
   filter: RecordFilter;
   options?: FieldMetadataOptions | null;
   relationType?: RelationType;
   currentWorkspaceMember?: CurrentWorkspaceMember;
-  label?: string;
 }) => {
   const handler = VALUE_HANDLER_REGISTRY[fieldType];
   if (!handler) {
@@ -474,7 +464,6 @@ const computeValueFromSubFieldType = ({
     options: options as FilterOption[] | null | undefined,
     relationType,
     currentWorkspaceMember,
-    label,
   });
 };
 
@@ -507,7 +496,6 @@ const buildCompositeValueFromFilter = ({
   filter,
   relationType,
   currentWorkspaceMember,
-  label,
 }: CompositeFilterContext) => {
   if (!filter.subFieldName) {
     return;
@@ -545,7 +533,6 @@ const buildCompositeValueFromFilter = ({
     options: subFieldProperty.options,
     relationType,
     currentWorkspaceMember,
-    label,
   });
 
   if (subFieldValue === undefined) {
@@ -571,7 +558,6 @@ export const buildValueFromFilter = ({
   relationType,
   currentWorkspaceMember,
   currentRecordId,
-  label,
   timeZone,
 }: {
   filter: RecordFilter;
@@ -579,7 +565,6 @@ export const buildValueFromFilter = ({
   relationType?: RelationType;
   currentWorkspaceMember?: CurrentWorkspaceMember;
   currentRecordId?: string;
-  label?: string;
   timeZone?: string;
 }) => {
   if (isCompositeFieldType(filter.type)) {
@@ -587,7 +572,6 @@ export const buildValueFromFilter = ({
       filter,
       relationType,
       currentWorkspaceMember,
-      label,
     });
   }
 
@@ -614,7 +598,6 @@ export const buildValueFromFilter = ({
     relationType,
     currentWorkspaceMember,
     currentRecordId,
-    label,
     timeZone,
   });
 };
