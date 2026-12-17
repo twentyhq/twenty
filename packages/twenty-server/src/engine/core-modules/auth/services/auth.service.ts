@@ -1155,21 +1155,7 @@ export class AuthService {
       return user;
     }
 
-    await this.userRepository.update(user.id, {
-      passwordHash: () => 'NULL',
-      isEmailVerified: true,
-    });
-
-    await this.appTokenRepository.update(
-      {
-        userId: user.id,
-        type: AppTokenType.RefreshToken,
-        revokedAt: IsNull(),
-      },
-      {
-        revokedAt: new Date(),
-      },
-    );
+    await this.userService.clearPasswordAndMarkEmailAsVerified(user.id);
 
     await this.userSessionService.revokeAllSessionsForUser({
       userId: user.id,
