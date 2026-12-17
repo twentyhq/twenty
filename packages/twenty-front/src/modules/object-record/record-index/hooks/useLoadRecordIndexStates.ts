@@ -1,4 +1,4 @@
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
 import { availableFieldMetadataItemsForFilterFamilySelector } from '@/object-metadata/states/availableFieldMetadataItemsForFilterFamilySelector';
@@ -53,7 +53,7 @@ import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 
 export const useLoadRecordIndexStates = () => {
   const store = useStore();
-  const lockedFilterId = useRecordIndexViewScope()?.lockedFilter?.id;
+  const viewScopeAtom = useRecordIndexViewScopeAtom();
 
   const contextStoreTargetedRecordsRuleAtom =
     useAtomComponentStateCallbackState(
@@ -259,6 +259,7 @@ export const useLoadRecordIndexStates = () => {
         flattenedFieldMetadataItems,
       );
 
+      const lockedFilterId = store.get(viewScopeAtom)?.lockedFilter?.id;
       const recordFilters = isDefined(lockedFilterId)
         ? contextStoreFilters.filter((filter) => filter.id !== lockedFilterId)
         : contextStoreFilters;
@@ -422,7 +423,7 @@ export const useLoadRecordIndexStates = () => {
       store,
       ambientViewInstanceId,
       contextStoreTargetedRecordsRuleAtom,
-      lockedFilterId,
+      viewScopeAtom,
       recordIndexGroupFieldMetadataItemAtom,
       recordIndexGroupAggregateOperationAtom,
       recordIndexGroupAggregateFieldMetadataItemAtom,

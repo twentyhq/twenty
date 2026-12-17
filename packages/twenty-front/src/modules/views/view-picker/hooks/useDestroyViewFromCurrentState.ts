@@ -1,6 +1,3 @@
-import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -13,37 +10,20 @@ import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewA
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
-import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
+import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { getViewDeletionDecision } from '@/views/view-picker/utils/getViewDeletionDecision';
 
-export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
+export const useDestroyViewFromCurrentState = () => {
   const { closeAndResetViewPicker } = useCloseAndResetViewPicker();
   const { enqueueToast } = useToast();
 
-  const viewPickerIsPersistingCallbackState =
-    useAtomComponentStateCallbackState(
-      viewPickerIsPersistingComponentState,
-      viewBarInstanceId,
-    );
-
-  const viewPickerIsDirtyCallbackState = useAtomComponentStateCallbackState(
+  const pickerAtom = useViewPickerViewsAtom();
+  const dirtyAtom = useAtomComponentStateCallbackState(
     viewPickerIsDirtyComponentState,
-    viewBarInstanceId,
   );
-
-  const viewPickerReferenceViewIdCallbackState =
-    useAtomComponentStateCallbackState(
-      viewPickerReferenceViewIdComponentState,
-      viewBarInstanceId,
-    );
-
-  const {
-    objectMetadataItem: { id: objectMetadataItemId },
-    viewScopeAtom,
-  } = useRecordIndexContextOrThrow();
-  const currentViewIdCallbackState = useAtomComponentStateCallbackState(
-    contextStoreCurrentViewIdComponentState,
+  const referenceViewIdAtom = useAtomComponentStateCallbackState(
+    viewPickerReferenceViewIdComponentState,
   );
 
   const { changeView } = useChangeView();
@@ -55,20 +35,10 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
   const store = useStore();
 
   const destroyViewFromCurrentState = useCallback(async () => {
-    const viewId = store.get(viewPickerReferenceViewIdCallbackState);
-    const source = isDefined(viewScopeAtom)
-      ? { viewScope: store.get(viewScopeAtom) }
-      : {
-          objectViews: store.get(
-            viewsFromObjectMetadataItemFamilySelector.selectorFamily({
-              objectMetadataItemId,
-            }),
-          ),
-        };
+    const viewId = store.get(referenceViewIdAtom);
     const decision = getViewDeletionDecision({
       viewId,
-      currentViewId: store.get(currentViewIdCallbackState),
-      ...source,
+      ...store.get(pickerAtom),
     });
 
     if (decision.status !== 'allowed') {
@@ -82,9 +52,8 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       return;
     }
 
-    store.set(viewPickerIsPersistingCallbackState, true);
     closeAndResetViewPicker();
-    store.set(viewPickerIsDirtyCallbackState, false);
+    store.set(dirtyAtom, false);
 
     if (isDefined(decision.nextViewId)) {
       changeView(decision.nextViewId);
@@ -93,18 +62,15 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
     await performViewApiDestroy({ id: viewId });
     removeNavigationMenuItemsByViewIds([viewId]);
   }, [
-    currentViewIdCallbackState,
+    pickerAtom,
     closeAndResetViewPicker,
     changeView,
     enqueueToast,
     performViewApiDestroy,
     removeNavigationMenuItemsByViewIds,
     store,
-    viewPickerIsDirtyCallbackState,
-    viewPickerIsPersistingCallbackState,
-    viewPickerReferenceViewIdCallbackState,
-    objectMetadataItemId,
-    viewScopeAtom,
+    dirtyAtom,
+    referenceViewIdAtom,
   ]);
 
   return {

@@ -10,7 +10,7 @@ import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerform
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
 import { usePerformViewSortApiPersist } from '@/views/hooks/internal/usePerformViewSortApiPersist';
-import { useGetCurrentViewSnapshot } from '@/views/hooks/useGetCurrentViewSnapshot';
+import { useCurrentViewAtom } from '@/views/hooks/useCurrentViewAtom';
 import { type GraphQLView } from '@/views/types/GraphQLView';
 import { ViewType } from '@/views/types/ViewType';
 import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
@@ -28,12 +28,11 @@ import { v7 } from 'uuid';
 import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 import { removeTypenames } from '~/utils/removeTypenames';
 
-export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
+export const useCreateViewFromCurrentView = () => {
   const { performViewApiCreate, performViewApiDestroy } =
     usePerformViewApiPersist();
   const { objectMetadataItem, recordIndexId } = useRecordIndexContextOrThrow();
-  const { getCurrentViewSnapshot } =
-    useGetCurrentViewSnapshot(viewBarComponentId);
+  const currentViewAtom = useCurrentViewAtom();
 
   const anyFieldFilterValueState = useAtomComponentStateCallbackState(
     anyFieldFilterValueComponentState,
@@ -68,37 +67,40 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
 
   const createViewFromCurrentView = useCallback(
     async ({
-      id,
-      name,
-      icon,
-      mainGroupByFieldMetadataId,
-      calendarFieldMetadataId,
-      calendarEndFieldMetadataId,
-      type,
-      isPrivate,
+      view: {
+        id,
+        name,
+        icon,
+        mainGroupByFieldMetadataId,
+        calendarFieldMetadataId,
+        calendarEndFieldMetadataId,
+        type,
+        isPrivate,
+      },
       shouldCopyFiltersAndSortsAndAggregate,
-    }: Partial<
-      Pick<
-        GraphQLView,
-        | 'id'
-        | 'name'
-        | 'icon'
-        | 'mainGroupByFieldMetadataId'
-        | 'calendarFieldMetadataId'
-        | 'calendarEndFieldMetadataId'
-        | 'type'
-        | 'isPrivate'
-      >
-    > & { shouldCopyFiltersAndSortsAndAggregate: boolean }): Promise<
-      string | undefined
-    > => {
-      const snapshot = getCurrentViewSnapshot();
+    }: {
+      view: Partial<
+        Pick<
+          GraphQLView,
+          | 'id'
+          | 'name'
+          | 'icon'
+          | 'mainGroupByFieldMetadataId'
+          | 'calendarFieldMetadataId'
+          | 'calendarEndFieldMetadataId'
+          | 'type'
+          | 'isPrivate'
+        >
+      >;
+      shouldCopyFiltersAndSortsAndAggregate: boolean;
+    }): Promise<string | undefined> => {
+      const { currentView: sourceView, viewScope } =
+        store.get(currentViewAtom) ?? {};
 
-      if (!isDefined(snapshot)) {
+      if (!isDefined(sourceView)) {
         return undefined;
       }
 
-      const { currentView: sourceView, viewScope } = snapshot;
       const currentRecordFilters = store.get(currentRecordFiltersState);
       const currentRecordFilterGroups = store.get(
         currentRecordFilterGroupsState,
@@ -172,17 +174,10 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       const lockedFilter = viewScope?.lockedFilter;
 
       if (isDefined(lockedFilter)) {
-        const lockedFilterResult = await performViewFilterApiCreate([
-          {
-            input: {
-              id: v7(),
-              viewId: newViewId,
-              fieldMetadataId: lockedFilter.fieldMetadataId,
-              operand: lockedFilter.operand,
-              value: lockedFilter.value,
-            },
-          },
-        ]);
+        const lockedFilterResult = await performViewFilterApiCreate({
+          viewId: newViewId,
+          filters: [{ ...lockedFilter, id: v7() }],
+        });
 
         if (lockedFilterResult.status === 'failed') {
           await performViewApiDestroy({ id: newViewId });
@@ -274,26 +269,10 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           return undefined;
         }
 
-        const createViewFilterInputs = viewFiltersToCreate.map(
-          (viewFilter) => ({
-            input: {
-              id: viewFilter.id,
-              fieldMetadataId: viewFilter.fieldMetadataId,
-              viewId: newViewId,
-              value: viewFilter.value,
-              operand: viewFilter.operand,
-              viewFilterGroupId: viewFilter.viewFilterGroupId,
-              positionInViewFilterGroup: viewFilter.positionInViewFilterGroup,
-              subFieldName: viewFilter.subFieldName ?? null,
-              relationTargetFieldMetadataId:
-                viewFilter.relationTargetFieldMetadataId ?? null,
-            },
-          }),
-        );
-
-        const filterResult = await performViewFilterApiCreate(
-          createViewFilterInputs,
-        );
+        const filterResult = await performViewFilterApiCreate({
+          viewId: newViewId,
+          filters: viewFiltersToCreate,
+        });
 
         if (filterResult.status === 'failed') {
           return undefined;
@@ -316,7 +295,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       return newViewId;
     },
     [
-      getCurrentViewSnapshot,
+      currentViewAtom,
       performViewApiCreate,
       performViewApiDestroy,
       anyFieldFilterValueState,

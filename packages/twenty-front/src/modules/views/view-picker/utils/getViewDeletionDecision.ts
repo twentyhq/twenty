@@ -5,26 +5,18 @@ type ViewReference = Pick<View, 'id'>;
 
 export const getViewDeletionDecision = ({
   viewId,
-  currentViewId,
-  viewScope,
-  objectViews,
+  currentView,
+  views,
+  fallbackViewId,
 }: {
   viewId: string;
-  currentViewId: string | undefined;
-  viewScope?: {
-    views: ViewReference[];
-    currentView: ViewReference;
-    fallbackViewId?: string;
-  };
-  objectViews?: ViewReference[];
+  currentView?: ViewReference;
+  views: ViewReference[];
+  fallbackViewId?: string;
 }):
   | { status: 'stale' | 'last-view' }
   | { status: 'allowed'; nextViewId?: string } => {
-  const views = viewScope?.views ?? objectViews;
-  const hasViewChanged =
-    isDefined(viewScope) && viewScope.currentView.id !== currentViewId;
-
-  if (hasViewChanged || !views?.some((view) => view.id === viewId)) {
+  if (!views.some((view) => view.id === viewId)) {
     return { status: 'stale' };
   }
 
@@ -37,8 +29,8 @@ export const getViewDeletionDecision = ({
   return {
     status: 'allowed',
     nextViewId:
-      viewId === currentViewId
-        ? (viewScope?.fallbackViewId ?? remainingView.id)
+      viewId === currentView?.id
+        ? (fallbackViewId ?? remainingView.id)
         : undefined,
   };
 };

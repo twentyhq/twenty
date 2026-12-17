@@ -2,7 +2,7 @@ import { useStore } from 'jotai';
 import { useSearchParams } from 'react-router-dom';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
@@ -19,7 +19,7 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
   const store = useStore();
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const [searchParams, setSearchParams] = useSearchParams();
-  const viewScope = useRecordIndexViewScope();
+  const viewScopeAtom = useRecordIndexViewScopeAtom();
 
   const {
     hasSortsQueryParams,
@@ -54,7 +54,8 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
         ),
       ],
       recordFilterGroups: filterGroupsFromQueryParams.recordFilterGroups,
-      reservedFieldMetadataId: viewScope?.reservedFieldMetadataId,
+      reservedFieldMetadataId:
+        store.get(viewScopeAtom)?.reservedFieldMetadataId,
     });
 
     if (isNonEmptyArray(recordSorts)) {

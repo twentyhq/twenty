@@ -1,5 +1,6 @@
+import { useAtomValue } from 'jotai';
 import { availableFieldMetadataItemsForFilterFamilySelector } from '@/object-metadata/states/availableFieldMetadataItemsForFilterFamilySelector';
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -7,8 +8,9 @@ import { isDefined } from 'twenty-shared/utils';
 export const useFilterableFieldMetadataItems = (
   objectMetadataItemId: string,
 ) => {
-  const reservedFieldMetadataId =
-    useRecordIndexViewScope()?.reservedFieldMetadataId;
+  const reservedFieldMetadataId = useAtomValue(
+    useRecordIndexViewScopeAtom(),
+  )?.reservedFieldMetadataId;
   const fields = useAtomFamilySelectorValue(
     availableFieldMetadataItemsForFilterFamilySelector,
     {

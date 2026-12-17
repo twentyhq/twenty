@@ -7,7 +7,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
-import { useGetCurrentViewSnapshot } from '@/views/hooks/useGetCurrentViewSnapshot';
+import { useCurrentViewAtom } from '@/views/hooks/useCurrentViewAtom';
 import { getViewFilterGroupsToCreate } from '@/views/utils/getViewFilterGroupsToCreate';
 import { getViewFilterGroupsToDelete } from '@/views/utils/getViewFilterGroupsToDelete';
 import { getViewFilterGroupsToUpdate } from '@/views/utils/getViewFilterGroupsToUpdate';
@@ -23,7 +23,7 @@ import { isDefined } from 'twenty-shared/utils';
 export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
   () => {
     const { canPersistChanges } = useCanPersistViewChanges();
-    const { getCurrentViewSnapshot } = useGetCurrentViewSnapshot();
+    const currentViewAtom = useCurrentViewAtom();
 
     const store = useStore();
 
@@ -49,13 +49,12 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
 
     const saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
       useCallback(async () => {
-        const snapshot = getCurrentViewSnapshot();
+        const { currentView, viewScope } = store.get(currentViewAtom) ?? {};
 
-        if (!canPersistChanges || !isDefined(snapshot)) {
+        if (!canPersistChanges || !isDefined(currentView)) {
           return;
         }
 
-        const { currentView, viewScope } = snapshot;
         const currentViewFilterGroups = currentView.viewFilterGroups ?? [];
         const currentRecordFilterGroups = store.get(
           currentRecordFilterGroupsCallbackState,
@@ -138,23 +137,6 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           newViewFilters,
         );
 
-        const createViewFilterInputs = viewFiltersToCreate.map(
-          (viewFilter) => ({
-            input: {
-              id: viewFilter.id,
-              fieldMetadataId: viewFilter.fieldMetadataId,
-              viewId: currentView.id,
-              value: viewFilter.value,
-              operand: viewFilter.operand,
-              viewFilterGroupId: viewFilter.viewFilterGroupId,
-              positionInViewFilterGroup: viewFilter.positionInViewFilterGroup,
-              subFieldName: viewFilter.subFieldName ?? null,
-              relationTargetFieldMetadataId:
-                viewFilter.relationTargetFieldMetadataId ?? null,
-            },
-          }),
-        );
-
         const updateViewFilterInputs = viewFiltersToUpdate.map(
           (viewFilter) => ({
             input: {
@@ -180,9 +162,10 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           }),
         );
 
-        const createResult = await performViewFilterApiCreate(
-          createViewFilterInputs,
-        );
+        const createResult = await performViewFilterApiCreate({
+          viewId: currentView.id,
+          filters: viewFiltersToCreate,
+        });
         if (createResult.status === 'failed') {
           return;
         }
@@ -223,7 +206,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         }
       }, [
         canPersistChanges,
-        getCurrentViewSnapshot,
+        currentViewAtom,
         store,
         currentRecordFilterGroupsCallbackState,
         currentRecordFiltersCallbackState,

@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { type FlatViewFilter } from '@/metadata-store/types/FlatViewFilter';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { usePerformViewEntityApiPersistOperation } from '@/views/hooks/internal/usePerformViewEntityApiPersistOperation';
+import { type ViewFilter } from '@/views/types/ViewFilter';
 import { useMutation } from '@apollo/client/react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { CrudOperationType } from 'twenty-shared/types';
@@ -12,7 +13,6 @@ import {
   isDefined,
 } from 'twenty-shared/utils';
 import {
-  type CreateViewFilterMutationVariables,
   type DestroyViewFilterMutationVariables,
   type UpdateViewFilterMutationVariables,
   type ViewFilterFragmentFragment,
@@ -40,34 +40,42 @@ export const usePerformViewFilterApiPersist = () => {
     usePerformViewEntityApiPersistOperation('viewFilter');
 
   const performViewFilterApiCreate = useCallback(
-    async (
-      createViewFilterInputs: CreateViewFilterMutationVariables[],
-    ): Promise<
-      MetadataRequestResult<
-        Awaited<ReturnType<typeof createViewFilterMutation>>[]
-      >
-    > =>
+    async ({ viewId, filters }: { viewId: string; filters: ViewFilter[] }) =>
       performViewEntityApiPersistBatchOperation({
-        inputs: createViewFilterInputs,
-        mutate: async (variables) => {
-          const result = await createViewFilterMutation({ variables });
+        inputs: filters,
+        mutate: async (filter) => {
+          const result = await createViewFilterMutation({
+            variables: {
+              input: {
+                id: filter.id,
+                viewId,
+                fieldMetadataId: filter.fieldMetadataId,
+                value: filter.value,
+                operand: filter.operand,
+                viewFilterGroupId: filter.viewFilterGroupId,
+                positionInViewFilterGroup: filter.positionInViewFilterGroup,
+                subFieldName: filter.subFieldName ?? null,
+                relationTargetFieldMetadataId:
+                  filter.relationTargetFieldMetadataId ?? null,
+              },
+            },
+          });
 
-          if (!isDefined(result.data?.createViewFilter)) {
+          const createdFilter = result.data?.createViewFilter;
+
+          if (!isDefined(createdFilter)) {
             throw new CustomError(
               doNotTranslate('Failed to create view filter'),
               'VIEW_FILTER_CREATE_FAILED',
             );
           }
 
-          return result;
+          return toFlatViewFilter(createdFilter);
         },
         applyResultToDraft: (fulfilledMutations, { addToDraft }) =>
           addToDraft({
             key: 'viewFilters',
-            items: fulfilledMutations
-              .map(({ result }) => result.data?.createViewFilter)
-              .filter(isDefined)
-              .map(toFlatViewFilter),
+            items: fulfilledMutations.map(({ result }) => result),
           }),
         operationType: CrudOperationType.CREATE,
       }),

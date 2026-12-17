@@ -1,10 +1,10 @@
 import { type View } from '@/views/types/View';
-import { type ViewFilter } from '@/views/types/ViewFilter';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 
 export type RecordIndexViewScope = {
   views: View[];
   currentView: View;
   fallbackViewId?: string;
-  lockedFilter?: ViewFilter;
+  lockedFilter?: RecordFilter;
   reservedFieldMetadataId: string;
 };

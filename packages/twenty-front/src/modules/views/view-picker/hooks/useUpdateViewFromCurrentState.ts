@@ -1,5 +1,4 @@
-import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { isDefined } from 'twenty-shared/utils';
+import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
 import { useCallback } from 'react';
 import { useStore } from 'jotai';
 
@@ -17,7 +16,7 @@ import { viewPickerIsPrivateComponentState } from '@/views/view-picker/states/vi
 
 export const useUpdateViewFromCurrentState = () => {
   const { canPersistChanges } = useCanPersistViewChanges();
-  const { viewScopeAtom } = useRecordIndexContextOrThrow();
+  const pickerAtom = useViewPickerViewsAtom();
   const { closeAndResetViewPicker } = useCloseAndResetViewPicker();
 
   const viewPickerInputNameCallbackState = useAtomComponentStateCallbackState(
@@ -53,11 +52,9 @@ export const useUpdateViewFromCurrentState = () => {
     const viewPickerReferenceViewId = store.get(
       viewPickerReferenceViewIdCallbackState,
     );
-    const isViewInScope =
-      !isDefined(viewScopeAtom) ||
-      store
-        .get(viewScopeAtom)
-        ?.views.some((view) => view.id === viewPickerReferenceViewId);
+    const isViewInScope = store
+      .get(pickerAtom)
+      .views.some((view) => view.id === viewPickerReferenceViewId);
 
     if (!canPersistChanges || !isViewInScope) {
       closeAndResetViewPicker();
@@ -88,7 +85,7 @@ export const useUpdateViewFromCurrentState = () => {
     }
   }, [
     canPersistChanges,
-    viewScopeAtom,
+    pickerAtom,
     viewPickerIsPersistingCallbackState,
     viewPickerIsDirtyCallbackState,
     viewPickerModeCallbackState,

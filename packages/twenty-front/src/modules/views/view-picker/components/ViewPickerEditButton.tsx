@@ -1,4 +1,5 @@
-import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
+import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
+import { useAtomValue } from 'jotai';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { ViewType } from '@/views/types/ViewType';
 import { useCreateViewFromCurrentState } from '@/views/view-picker/hooks/useCreateViewFromCurrentState';
@@ -16,7 +17,7 @@ export const ViewPickerEditButton = () => {
   const { availableFieldsForGrouping, navigateToSelectSettings } =
     useGetAvailableFieldsToGroupRecordsBy();
 
-  const { visibleViews } = useViewPickerViews();
+  const { visibleViews } = useAtomValue(useViewPickerViewsAtom());
   const isLastView = visibleViews.length <= 1;
 
   const { viewPickerMode } = useViewPickerMode();

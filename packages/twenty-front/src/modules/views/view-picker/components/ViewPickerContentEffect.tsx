@@ -1,4 +1,5 @@
-import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
+import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
+import { useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -58,9 +59,9 @@ export const ViewPickerContentEffect = () => {
     viewPickerIsPersistingComponentState,
   );
 
-  const { viewsOnCurrentObject } = useViewPickerViews();
+  const { views } = useAtomValue(useViewPickerViewsAtom());
 
-  const referenceView = viewsOnCurrentObject.find(
+  const referenceView = views.find(
     (view) => view.id === viewPickerReferenceViewId,
   );
 

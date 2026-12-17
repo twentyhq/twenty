@@ -81,14 +81,16 @@ export const useCreateViewFromCurrentState = () => {
     store.set(viewPickerIsDirtyCallbackState, false);
 
     const createdViewId = await createViewFromCurrentView({
-      name,
-      icon: iconKey,
-      type,
-      mainGroupByFieldMetadataId:
-        type === ViewType.KANBAN ? mainGroupByFieldMetadataId : null,
-      calendarFieldMetadataId,
-      calendarEndFieldMetadataId: null,
-      isPrivate,
+      view: {
+        name,
+        icon: iconKey,
+        type,
+        mainGroupByFieldMetadataId:
+          type === ViewType.KANBAN ? mainGroupByFieldMetadataId : null,
+        calendarFieldMetadataId,
+        calendarEndFieldMetadataId: null,
+        isPrivate,
+      },
       shouldCopyFiltersAndSortsAndAggregate,
     });
 

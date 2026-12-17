@@ -1,4 +1,5 @@
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { useAtomValue } from 'jotai';
+import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { isFieldMetadataItemFilterableAndSortableSelector } from '@/object-metadata/states/isFieldMetadataItemFilterableAndSortableSelector';
@@ -126,8 +127,9 @@ export const RecordTableColumnHeadDropdownMenu = ({
       { fieldMetadataItemId },
     );
 
-  const reservedFieldMetadataId =
-    useRecordIndexViewScope()?.reservedFieldMetadataId;
+  const reservedFieldMetadataId = useAtomValue(
+    useRecordIndexViewScopeAtom(),
+  )?.reservedFieldMetadataId;
   const isFilterable =
     isFieldFilterable &&
     !isSummaryColumn &&

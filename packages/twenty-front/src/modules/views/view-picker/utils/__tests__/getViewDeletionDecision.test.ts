@@ -2,58 +2,32 @@ import { getViewDeletionDecision } from '@/views/view-picker/utils/getViewDeleti
 
 const currentView = { id: 'current' };
 const otherView = { id: 'other' };
-const fallbackView = { id: 'fallback' };
-const viewScope = {
-  currentView,
-  views: [currentView, otherView, fallbackView],
-  fallbackViewId: fallbackView.id,
-};
-const selection = { viewId: currentView.id, currentViewId: currentView.id };
+const selection = { viewId: currentView.id, currentView };
 
 describe('getViewDeletionDecision', () => {
-  it('blocks deletion after the active view or available views change', () => {
-    for (const scope of [
-      undefined,
-      { ...viewScope, currentView: otherView },
-      { ...viewScope, views: [otherView, fallbackView] },
-    ]) {
-      expect(
-        getViewDeletionDecision({ ...selection, viewScope: scope }),
-      ).toEqual({
-        status: 'stale',
-      });
-    }
-  });
-
-  it('protects the last view in the scope', () => {
+  it('blocks deletion of a missing or last view', () => {
     expect(
-      getViewDeletionDecision({
-        ...selection,
-        viewScope: { ...viewScope, views: [currentView] },
-      }),
-    ).toEqual({ status: 'last-view' });
+      getViewDeletionDecision({ ...selection, views: [otherView] }).status,
+    ).toBe('stale');
+    expect(
+      getViewDeletionDecision({ ...selection, views: [currentView] }).status,
+    ).toBe('last-view');
   });
 
-  it('uses the preferred fallback only when deleting the active view', () => {
-    expect(getViewDeletionDecision({ ...selection, viewScope })).toEqual({
+  it('navigates only when deleting the active view and prefers its fallback', () => {
+    const views = [currentView, otherView, { id: 'open' }];
+    const picker = { ...selection, views, fallbackViewId: 'open' };
+
+    expect(getViewDeletionDecision(picker)).toEqual({
       status: 'allowed',
-      nextViewId: fallbackView.id,
+      nextViewId: 'open',
     });
     expect(
-      getViewDeletionDecision({
-        ...selection,
-        viewId: otherView.id,
-        viewScope,
-      }),
+      getViewDeletionDecision({ ...picker, viewId: otherView.id }),
     ).toEqual({ status: 'allowed', nextViewId: undefined });
-  });
-
-  it('uses the first remaining object view outside a scope', () => {
-    expect(
-      getViewDeletionDecision({
-        ...selection,
-        objectViews: [currentView, otherView],
-      }),
-    ).toEqual({ status: 'allowed', nextViewId: otherView.id });
+    expect(getViewDeletionDecision({ ...selection, views })).toEqual({
+      status: 'allowed',
+      nextViewId: otherView.id,
+    });
   });
 });

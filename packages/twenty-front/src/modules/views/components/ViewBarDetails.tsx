@@ -1,4 +1,5 @@
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { useAtomValue } from 'jotai';
+import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { styled } from '@linaria/react';
@@ -217,10 +218,9 @@ export const ViewBarDetails = ({
   const { currentView } = useGetCurrentViewOnly();
 
   const currentViewPresetFilter = currentView?.presetFilter;
-  const lockedFilter = useRecordIndexViewScope()?.lockedFilter;
-  const lockedField = isDefined(lockedFilter)
-    ? fieldMetadataItemByFieldMetadataItemId[lockedFilter.fieldMetadataId]
-    : undefined;
+  const lockedFilter = useAtomValue(
+    useRecordIndexViewScopeAtom(),
+  )?.lockedFilter;
   const hasLockedFilter =
     isDefined(lockedFilter) || isDefined(currentViewPresetFilter);
 
@@ -272,11 +272,15 @@ export const ViewBarDetails = ({
                   <StyledSeparator />
                 </StyledSeparatorContainer>
               )}
-            {isDefined(lockedFilter) && isDefined(lockedField) && (
+            {isDefined(lockedFilter) && (
               <SortOrFilterChip
-                labelKey={lockedField.label}
-                labelValue={`: ${lockedFilter.displayValue ?? lockedFilter.value}`}
-                Icon={getIcon(lockedField.icon)}
+                labelKey={lockedFilter.label}
+                labelValue={`: ${lockedFilter.displayValue}`}
+                Icon={getIcon(
+                  fieldMetadataItemByFieldMetadataItemId[
+                    lockedFilter.fieldMetadataId
+                  ]?.icon,
+                )}
                 type="filter"
               />
             )}

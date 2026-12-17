@@ -1,4 +1,5 @@
-import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
+import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
+import { useAtomValue } from 'jotai';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { ObjectOptionsDropdownMenuViewName } from '@/object-record/object-options-dropdown/components/ObjectOptionsDropdownMenuViewName';
@@ -55,7 +56,7 @@ export const ObjectOptionsDropdownCustomView = ({
     dropdownId,
   } = useObjectOptionsDropdown();
 
-  const { currentView, viewsOnCurrentObject } = useViewPickerViews();
+  const { currentView, views } = useAtomValue(useViewPickerViewsAtom());
 
   const customViewData = currentView
     ? {
@@ -79,7 +80,7 @@ export const ObjectOptionsDropdownCustomView = ({
     : undefined;
 
   const isDefaultView = currentView?.key === ViewKey.INDEX;
-  const isLastView = viewsOnCurrentObject.length <= 1;
+  const isLastView = views.length <= 1;
 
   const recordIndexCalendarLayout = useAtomComponentStateValue(
     recordIndexCalendarLayoutComponentState,

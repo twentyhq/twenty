@@ -83,6 +83,8 @@ const viewScopeAtom = atom<RecordIndexViewScope>({
   reservedFieldMetadataId: companyView.viewFields[0].fieldMetadataId,
   lockedFilter: {
     id: 'channel',
+    type: 'UUID',
+    label: 'Channel',
     fieldMetadataId: companyView.viewFields[0].fieldMetadataId,
     operand: ViewFilterOperand.IS,
     value: JSON.stringify(['support']),

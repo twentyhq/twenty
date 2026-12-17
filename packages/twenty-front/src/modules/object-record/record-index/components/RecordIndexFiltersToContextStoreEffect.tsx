@@ -1,8 +1,6 @@
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { isDefined } from 'twenty-shared/utils';
-import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
-import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
-import { type PrimitiveAtom, useStore } from 'jotai';
+import { type PrimitiveAtom, useAtomValue, useStore } from 'jotai';
 import { useEffect } from 'react';
 
 import { contextStoreAnyFieldFilterValueComponentState } from '@/context-store/states/contextStoreAnyFieldFilterValueComponentState';
@@ -38,7 +36,9 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
     recordIndexId,
   );
 
-  const lockedFilter = useRecordIndexViewScope()?.lockedFilter;
+  const lockedFilter = useAtomValue(
+    useRecordIndexViewScopeAtom(),
+  )?.lockedFilter;
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
     currentRecordFilterGroupsComponentState,
@@ -152,17 +152,12 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
       }),
     );
 
-    const filters = isDefined(lockedFilter)
-      ? [
-          ...mapViewFiltersToFilters(
-            [lockedFilter],
-            store.get(flattenedFieldMetadataItemsSelector.atom),
-          ),
-          ...currentRecordFilters,
-        ]
-      : currentRecordFilters;
-
-    setIfChanged(contextStoreFiltersAtom, filters);
+    setIfChanged(
+      contextStoreFiltersAtom,
+      isDefined(lockedFilter)
+        ? [lockedFilter, ...currentRecordFilters]
+        : currentRecordFilters,
+    );
     setIfChanged(contextStoreFilterGroupsAtom, currentRecordFilterGroups);
     setIfChanged(contextStoreAnyFieldFilterValueAtom, anyFieldFilterValue);
 

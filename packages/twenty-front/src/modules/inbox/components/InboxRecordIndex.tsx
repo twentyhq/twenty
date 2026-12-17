@@ -27,29 +27,24 @@ export const InboxRecordIndex = () => {
   const isInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const channelFieldMetadataId = objectMetadataItem.fields.find(
+  const channelField = objectMetadataItem.fields.find(
     (field) => field.name === 'channelId',
-  )?.id;
+  );
 
+  const viewsAtom = viewsFromObjectMetadataItemFamilySelector.selectorFamily({
+    objectMetadataItemId: objectMetadataItem.id,
+  });
   const viewScopeAtom = useMemo(
     () =>
-      atom((get) => {
-        if (!isDefined(channelFieldMetadataId)) {
-          return;
-        }
-
-        return getInboxViewScope({
-          views: get(
-            viewsFromObjectMetadataItemFamilySelector.selectorFamily({
-              objectMetadataItemId: objectMetadataItem.id,
-            }),
-          ),
+      atom((get) =>
+        getInboxViewScope({
+          views: get(viewsAtom),
           channels: get(aiChatChannelsState.atom),
           viewId,
-          channelFieldMetadataId,
-        });
-      }),
-    [channelFieldMetadataId, objectMetadataItem.id, viewId],
+          channelField,
+        }),
+      ),
+    [channelField, viewsAtom, viewId],
   );
   const scope = useAtomValue(viewScopeAtom);
 
