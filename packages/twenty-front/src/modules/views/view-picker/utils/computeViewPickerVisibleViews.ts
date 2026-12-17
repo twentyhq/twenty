@@ -26,7 +26,7 @@ export const computeViewPickerVisibleViews = <
 }): TView[] => {
   let scopedViews = views;
 
-  // TODO: Remove this temporary override once Inbox passes channel-scoped views to the picker.
+  // TODO(@bosiraphael): Remove this temporary override once Inbox passes channel-scoped views to the picker.
   if (
     objectMetadataItem.nameSingular === StandardObjectNameSingular.InboxThread
   ) {
