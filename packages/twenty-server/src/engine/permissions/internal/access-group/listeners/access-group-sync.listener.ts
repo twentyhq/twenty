@@ -4,7 +4,10 @@ import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 
 import { type ObjectRecordUpdateEvent } from 'twenty-shared/database-events';
+import { isDefined } from 'twenty-shared/utils';
 
+import { WORKSPACE_MEMBER_CACHE_INVALIDATED_EVENT } from 'src/engine/core-modules/user/constants/workspace-member-cache-invalidated-event.constant';
+import { type WorkspaceMemberCacheInvalidatedEvent } from 'src/engine/core-modules/user/types/workspace-member-cache-invalidated-event.type';
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { AccessGroupSyncSchedulerService } from 'src/engine/permissions/internal/access-group/services/access-group-sync-scheduler.service';
@@ -12,7 +15,6 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 import { findWorkspaceMemberRelationFieldNamesOfObject } from 'src/engine/permissions/internal/access-group/utils/find-workspace-member-relation-field-names-of-object.util';
 import { isWorkspaceMemberUpdateAffectingAccessGroups } from 'src/engine/permissions/internal/access-group/utils/is-workspace-member-update-affecting-access-groups.util';
-import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 import { type MetadataEventBatch } from 'src/engine/subscriptions/metadata-event/types/metadata-event-batch.type';
 import { buildRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/build-rls-workspace-member-predicates.util';
 
@@ -48,16 +50,21 @@ export class AccessGroupSyncListener {
     });
   }
 
-  @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.UPDATED)
-  async handleWorkspaceMemberUpdated({
+  @OnEvent(WORKSPACE_MEMBER_CACHE_INVALIDATED_EVENT)
+  async handleWorkspaceMemberCacheInvalidated({
     workspaceId,
-    events,
-  }: Pick<
-    WorkspaceEventBatch<
-      ObjectRecordUpdateEvent<WorkspaceMemberWorkspaceEntity>
-    >,
-    'workspaceId' | 'events'
-  >): Promise<void> {
+    updatedFields,
+  }: WorkspaceMemberCacheInvalidatedEvent): Promise<void> {
+    if (!isDefined(updatedFields)) {
+      await this.accessGroupSyncSchedulerService.scheduleSync({ workspaceId });
+
+      return;
+    }
+
+    if (updatedFields.length === 0) {
+      return;
+    }
+
     const { rolesPermissions, flatFieldMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'rolesPermissions',
@@ -66,26 +73,14 @@ export class AccessGroupSyncListener {
 
     if (
       isWorkspaceMemberUpdateAffectingAccessGroups({
-        updatedFields: events.flatMap(
-          ({ properties }) => properties.updatedFields,
-        ),
+        updatedFields,
         rlsWorkspaceMemberPredicates:
           buildRlsWorkspaceMemberPredicates(rolesPermissions),
         flatFieldMetadataMaps,
       })
     ) {
-      await this.refreshMembersAndScheduleSync(workspaceId);
+      await this.accessGroupSyncSchedulerService.scheduleSync({ workspaceId });
     }
-  }
-
-  @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.CREATED)
-  @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.DELETED)
-  @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.DESTROYED)
-  @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.RESTORED)
-  async handleWorkspaceMemberEvent({
-    workspaceId,
-  }: Pick<WorkspaceEventBatch<never>, 'workspaceId'>): Promise<void> {
-    await this.refreshMembersAndScheduleSync(workspaceId);
   }
 
   @OnDatabaseBatchEvent('*', DatabaseEventAction.UPDATED)
@@ -165,18 +160,6 @@ export class AccessGroupSyncListener {
     await this.workspaceCacheService.flush(workspaceId, [
       'rlsWorkspaceMemberRelationValueMaps',
     ]);
-    await this.accessGroupSyncSchedulerService.scheduleSync({
-      workspaceId,
-    });
-  }
-
-  private async refreshMembersAndScheduleSync(
-    workspaceId: string,
-  ): Promise<void> {
-    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
-      'flatWorkspaceMemberMaps',
-    ]);
-
     await this.accessGroupSyncSchedulerService.scheduleSync({
       workspaceId,
     });
