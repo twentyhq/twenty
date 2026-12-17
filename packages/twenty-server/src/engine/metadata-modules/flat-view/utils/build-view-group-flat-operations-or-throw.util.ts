@@ -24,7 +24,7 @@ export const buildViewGroupFlatOperationsOrThrow = ({
   flatViewGroupMaps,
 }: {
   viewId: string;
-  flatApplication: FlatApplication;
+  flatApplication: Pick<FlatApplication, 'universalIdentifier'>;
   viewGroups: CompleteViewGroupSpec[];
   viewGroupOperations: FlatEntityToCreateDeleteUpdate<'viewGroup'>;
 } & Pick<

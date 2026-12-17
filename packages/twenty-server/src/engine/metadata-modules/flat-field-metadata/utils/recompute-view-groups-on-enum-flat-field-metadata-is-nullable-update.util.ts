@@ -9,7 +9,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { type FlatViewGroupsToDeleteUpdateAndCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-groups-on-flat-field-metadata-options-update.util';
 import { isSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/is-same-view-group.util';
-import { findManyFlatViewsGroupedByField } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-views-grouped-by-field.util';
+import { findFlatViewsByMainGroupByFieldMetadataId } from 'src/engine/metadata-modules/flat-view/utils/find-flat-views-by-main-group-by-field-metadata-id.util';
 import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
 import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
@@ -32,7 +32,7 @@ export const recomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdate = ({
 }: RecomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdateArgs): FlatViewGroupsToDeleteUpdateAndCreate => {
   const flatViewGroupsToCreate: FlatViewGroup[] = [];
   const flatViewGroupsToDelete: FlatViewGroup[] = [];
-  const flatViewsAffected = findManyFlatViewsGroupedByField({
+  const flatViewsAffected = findFlatViewsByMainGroupByFieldMetadataId({
     flatViewMaps,
     fieldMetadataId: fromFlatFieldMetadata.id,
   });

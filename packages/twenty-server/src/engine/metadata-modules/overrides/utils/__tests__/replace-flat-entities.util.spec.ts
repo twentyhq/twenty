@@ -1,8 +1,12 @@
+import { ViewSortDirection } from 'twenty-shared/types';
+
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { isSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/is-same-view-group.util';
+import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
+import { isSameViewSort } from 'src/engine/metadata-modules/flat-view-sort/utils/is-same-view-sort.util';
 import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
 
 const WORKSPACE = 'workspace-application';
@@ -98,6 +102,57 @@ describe('replaceFlatEntities', () => {
         },
       ],
     });
+  });
+
+  it('keeps a value of the application cleared when the workspace brings the element back without it', () => {
+    const removedSort: FlatViewSort = {
+      id: 'sort-id',
+      universalIdentifier: 'sort',
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      applicationUniversalIdentifier: 'application',
+      viewId: 'view-id',
+      viewUniversalIdentifier: 'view',
+      fieldMetadataId: 'field-id',
+      fieldMetadataUniversalIdentifier: 'field',
+      relationTargetFieldMetadataId: null,
+      relationTargetFieldMetadataUniversalIdentifier: null,
+      direction: ViewSortDirection.ASC,
+      subFieldName: 'firstName',
+      isActive: true,
+      overrides: REMOVED,
+      universalOverrides: REMOVED,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      deletedAt: null,
+    };
+
+    const { flatEntityToUpdate } = replaceFlatEntities({
+      metadataName: 'viewSort',
+      flatEntitiesToRemove: [],
+      flatEntitiesToCreate: [
+        {
+          ...removedSort,
+          universalIdentifier: 'new',
+          subFieldName: null,
+          overrides: null,
+          universalOverrides: null,
+        },
+      ],
+      flatEntityMaps: addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: removedSort,
+        flatEntityMaps: createEmptyFlatEntityMaps(),
+      }),
+      isSameElement: isSameViewSort,
+      workspaceCustomApplicationUniversalIdentifier: WORKSPACE,
+    });
+
+    expect(flatEntityToUpdate).toEqual([
+      expect.objectContaining({
+        universalIdentifier: 'sort',
+        universalOverrides: { [WORKSPACE]: { subFieldName: null } },
+      }),
+    ]);
   });
 
   it('creates an element that only looks like an active one', () => {

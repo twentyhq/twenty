@@ -1,3 +1,4 @@
+import { isUndefined } from '@sniptt/guards';
 import fastDeepEqual from 'fast-deep-equal';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -45,7 +46,7 @@ const buildReactivatedFlatEntity = <TFlatEntity extends ReusableFlatEntity>({
     .map((property) => [property, createdRecord.get(property)] as const)
     .filter(
       ([property, value]) =>
-        value !== undefined &&
+        !isUndefined(value) &&
         !fastDeepEqual(value, removedRecord.get(property) ?? null),
     );
   const otherEntries = Object.entries(

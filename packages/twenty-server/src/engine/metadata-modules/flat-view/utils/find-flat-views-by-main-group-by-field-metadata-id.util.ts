@@ -4,11 +4,11 @@ import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/f
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
-export const findManyFlatViewsGroupedByField = ({
+export const findFlatViewsByMainGroupByFieldMetadataId = ({
   flatViewMaps,
   fieldMetadataId,
 }: {
-  flatViewMaps: FlatViewMaps;
+  flatViewMaps: Pick<FlatViewMaps, 'byUniversalIdentifier'>;
   fieldMetadataId: string;
 }): FlatView[] =>
   Object.values(flatViewMaps.byUniversalIdentifier)
