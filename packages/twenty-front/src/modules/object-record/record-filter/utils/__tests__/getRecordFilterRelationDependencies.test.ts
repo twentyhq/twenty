@@ -70,6 +70,28 @@ describe('getRecordFilterRelationDependencies', () => {
     });
   });
 
+  it('only adds fields to one-to-many collections already requested by the list', () => {
+    const params = {
+      filter: { people: { city: { eq: 'Paris' } } },
+      objectMetadataItem: company,
+      objectMetadataItemsByIdMap,
+    };
+
+    expect(
+      getRecordFilterRelationDependencies({
+        ...params,
+        selectedFields: { id: true },
+      }).filterFields,
+    ).not.toHaveProperty('people');
+
+    expect(
+      getRecordFilterRelationDependencies({
+        ...params,
+        selectedFields: { people: { id: true } },
+      }).filterFields,
+    ).toMatchObject({ people: { city: true } });
+  });
+
   it('keeps the subscription unrestricted when one branch only compares fields', () => {
     expect(
       getCompanyDependencies({
@@ -96,6 +118,7 @@ describe('getRecordFilterRelationDependencies', () => {
       getRecordFilterRelationDependencies({
         filter: { company: { name: { eq: 'Acme' } } },
         objectMetadataItem: person,
+        selectedFields: { id: true },
         objectMetadataItemsByIdMap,
       });
 

@@ -40,18 +40,6 @@ export const useRecordIndexTableQuery = ({
     objectMetadataItemsByIdMapSelector,
   );
 
-  const dependencies =
-    recordIndexViewType === ViewType.LIST
-      ? getRecordFilterRelationDependencies({
-          filter: params.filter,
-          objectMetadataItem,
-          objectMetadataItemsByIdMap,
-        })
-      : undefined;
-  const shouldIncludeFilterFields = isNonEmptyArray(
-    dependencies?.subscriptions,
-  );
-
   const recordIndexGroupFieldMetadataItem = useAtomComponentStateValue(
     recordIndexGroupFieldMetadataItemComponentState,
   );
@@ -68,6 +56,19 @@ export const useRecordIndexTableQuery = ({
       ...additionalFieldMetadataIds,
     ],
   });
+
+  const dependencies =
+    recordIndexViewType === ViewType.LIST
+      ? getRecordFilterRelationDependencies({
+          filter: params.filter,
+          objectMetadataItem,
+          objectMetadataItemsByIdMap,
+          selectedFields: recordGqlFields,
+        })
+      : undefined;
+  const shouldIncludeFilterFields = isNonEmptyArray(
+    dependencies?.subscriptions,
+  );
 
   const {
     records,

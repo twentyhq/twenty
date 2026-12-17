@@ -45,7 +45,9 @@ export const getRecordFilterRelationDependencies = ({
   filter,
   objectMetadataItem,
   objectMetadataItemsByIdMap,
+  selectedFields,
 }: {
+  selectedFields?: RecordGqlFields;
   filter: RecordGqlOperationFilter;
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'fields'>;
   objectMetadataItemsByIdMap: ReadonlyMap<
@@ -132,7 +134,14 @@ export const getRecordFilterRelationDependencies = ({
       id: true,
       updatedAt: true,
     };
-    relatedFields.set(name, nestedFields);
+    if (
+      !isOneToMany ||
+      !isDefined(selectedFields) ||
+      isDefined(selectedFields[name])
+    ) {
+      relatedFields.set(name, nestedFields);
+    }
+
     const joinSelection = isOneToMany ? nestedFields : filterFields;
     joinSelection[joinColumn] = true;
 
