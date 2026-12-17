@@ -12,6 +12,7 @@ import crypto from 'crypto';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { msg } from '@lingui/core/macro';
+import { isNonEmptyString } from '@sniptt/guards';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
@@ -753,6 +754,10 @@ export class UserResolver {
       authProvider,
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: isDefined(workspace),
+        isCredentialWorkspaceOnCustomDomain:
+          isDefined(workspace) &&
+          workspace.isCustomDomainEnabled &&
+          isNonEmptyString(workspace.customDomain),
         authenticatedAt,
         autoLoginWindow: this.twentyConfigService.get(
           'WORKSPACE_AUTO_LOGIN_WINDOW',
