@@ -7,9 +7,7 @@ import {
   parseTemplateVariableWithFallback,
 } from 'twenty-shared/utils';
 
-// Monaco compiles searches with the unicode flag, where an unescaped `{` is a syntax error.
 const TEMPLATE_VARIABLE_SEARCH = String.raw`\{\{[^{}]+\}\}`;
-// A `{{` that opens no variable (`{{{name}}}` is braces around one), up to the next `}}` on its line.
 const UNCLOSED_TEMPLATE_VARIABLE_SEARCH = String.raw`\{\{(?!\{?[^{}]+\}\}).*?(?:\}\}|$)`;
 const TEMPLATE_VARIABLE_SYNTAX_EXAMPLE = doNotTranslate(
   '{{jobTitle}} or {{jobTitle | default: "there"}}',

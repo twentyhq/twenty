@@ -246,7 +246,6 @@ export const EmailBodyEditor = ({
     }
   };
 
-  // Handled before Monaco sees the drag: its own drop inserts text as a snippet, mangling {{variables}}.
   const handleCodePaneDragOver = (event: DragEvent<HTMLDivElement>) => {
     if (!isHtmlInsertDrag(event)) {
       return;
@@ -286,7 +285,6 @@ export const EmailBodyEditor = ({
       codeEditor.setPosition(model.getPositionAt(bodyEndOffset));
     }
 
-    // The full screen editor shares this model, so one registration serves both.
     if (isDefined(templateVariables)) {
       registerTemplateVariableCompletion({
         monaco,
