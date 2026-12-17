@@ -169,6 +169,35 @@ describe('buildFieldSettingsFormAiIntegration', () => {
     ]);
   });
 
+  it('should refuse an empty list of options', () => {
+    const { isValueAccepted } = buildFieldSettingsFormAiIntegration({
+      objectMetadataItem: company,
+      objectMetadataItems: [],
+      fieldType: FieldMetadataType.SELECT,
+      values: { label: 'Stage', icon: 'IconTag', options: [] },
+      validationErrors: [],
+      onUpdate: jest.fn(),
+    });
+
+    expect(isValueAccepted?.('options', { options: [] })).toBe(false);
+    expect(
+      isValueAccepted?.('options', {
+        options: [{ label: 'Won', color: 'green' }],
+      }),
+    ).toBe(true);
+  });
+
+  it('should refuse the values its type refuses', () => {
+    const { isValueAccepted } = buildIntegration();
+
+    expect(isValueAccepted?.('label', { label: 'Renewal' })).toBe(true);
+    expect(
+      isValueAccepted?.('customUnicodeDateFormat', {
+        customUnicodeDateFormat: 'DD/MM/YYYY',
+      }),
+    ).toBe(false);
+  });
+
   it('should pass on only the fields the update sets', () => {
     const onUpdate = jest.fn();
 

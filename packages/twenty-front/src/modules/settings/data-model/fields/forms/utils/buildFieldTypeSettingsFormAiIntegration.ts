@@ -88,6 +88,10 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
         ...integration,
         definition: SETTINGS_NUMBER_FIELD_FORM_DEFINITION,
         form: { values: numberSettings },
+        isValueAccepted: (key, update) =>
+          key !== 'decimals' ||
+          update.decimals === DEFAULT_DECIMAL_VALUE ||
+          (update.type ?? numberSettings.type) !== 'shortNumber',
         onUpdate: getUpdateHandler((update) => {
           const updatedSettings = { ...numberSettings, ...update };
 
@@ -118,6 +122,10 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
             ...currencySettings,
           },
         },
+        isValueAccepted: (key, update) =>
+          key !== 'decimals' ||
+          update.decimals === DEFAULT_DECIMAL_VALUE ||
+          (update.format ?? currencySettings.format) !== 'short',
         onUpdate: getUpdateHandler(({ currencyCode, ...settingsUpdate }) => {
           const updatedSettings = { ...currencySettings, ...settingsUpdate };
 
@@ -143,24 +151,28 @@ export const buildFieldTypeSettingsFormAiIntegration = ({
       });
     }
     case FieldMetadataType.DATE:
-    case FieldMetadataType.DATE_TIME:
+    case FieldMetadataType.DATE_TIME: {
+      const isCustomDateFormatMissing = (
+        update: SettingsDateFieldForm['values'],
+      ) =>
+        update.displayFormat === FieldDateDisplayFormat.CUSTOM &&
+        !isNonEmptyString(
+          update.customUnicodeDateFormat ?? settings?.customUnicodeDateFormat,
+        );
+
       return buildSettingsFormAiIntegration<SettingsDateFieldForm>({
         ...integration,
         definition: SETTINGS_DATE_FIELD_FORM_DEFINITION,
         form: { values: settings ?? {} },
-        onUpdate: getUpdateHandler((update) => {
-          const isCustomDateFormatMissing =
-            update.displayFormat === FieldDateDisplayFormat.CUSTOM &&
-            !isNonEmptyString(
-              update.customUnicodeDateFormat ??
-                settings?.customUnicodeDateFormat,
-            );
-
-          return isCustomDateFormatMissing
+        isValueAccepted: (key, update) =>
+          key !== 'displayFormat' || !isCustomDateFormatMissing(update),
+        onUpdate: getUpdateHandler((update) =>
+          isCustomDateFormatMissing(update)
             ? {}
-            : { settings: { ...settings, ...update } };
-        }),
+            : { settings: { ...settings, ...update } },
+        ),
       });
+    }
     case FieldMetadataType.BOOLEAN:
       return buildSettingsFormAiIntegration<SettingsBooleanFieldForm>({
         ...integration,

@@ -4,6 +4,7 @@ import { isNonEmptyString, isString } from '@sniptt/guards';
 import { type SettingsFormAiListItem } from 'twenty-shared/ai';
 import { TAG_COLORS } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
@@ -56,7 +57,7 @@ export const SETTINGS_FIELD_FORM_DEFINITION = {
       isAvailable: ({ hasOptions }) => hasOptions,
       toAiValue: (options) => options,
       fromAiValue: (options) =>
-        Array.isArray(options)
+        Array.isArray(options) && isNonEmptyArray(options)
           ? options.filter(
               (option): option is SettingsFormAiListItem => !isString(option),
             )

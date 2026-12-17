@@ -2,27 +2,23 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { CREATED_BY_WORKSPACE_MEMBER_ID_COLUMN_NAME } from 'src/engine/permissions/internal/record-permission-repository/constants/created-by-workspace-member-id-column-name.constant';
-import { buildWorkspaceTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-workspace-table-expression.util';
 import { hasCreatedByField } from 'src/engine/permissions/internal/record-permission-repository/utils/has-created-by-field.util';
-import { IS_PRIVATE_COLUMN_NAME } from 'src/engine/permissions/private-record/constants/is-private-column-name.constant';
+import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/utils/temporary-exclude-permission-storage-object.util';
-import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
-import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
 // These writes don't check any caller, so the calling code is responsible
 @Injectable()
 export class RecordShareSystemWriteService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordShareStorageService: RecordShareStorageService,
+    private readonly recordShareRepository: RecordShareRepository,
     private readonly userWorkspaceSuccessorService: UserWorkspaceSuccessorService,
   ) {}
 
@@ -47,7 +43,7 @@ export class RecordShareSystemWriteService {
       actingUserWorkspaceId,
     });
 
-    await this.recordShareStorageService.transferMemberGrants({
+    await this.recordShareRepository.transferMemberRecordShares({
       workspaceId,
       objectMetadataIds: flatObjectMetadatas.map(({ id }) => id),
       fromWorkspaceMemberId: removedWorkspaceMemberId,
@@ -65,10 +61,22 @@ export class RecordShareSystemWriteService {
     }
   }
 
-  deleteRecordSharesByRecordIds(
-    args: Parameters<RecordShareStorageService['deleteByRecordIds']>[0],
-  ): Promise<void> {
-    return this.recordShareStorageService.deleteByRecordIds(args);
+  deleteRecordSharesByRecordIds({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope?: RecordPermissionTransactionScope;
+  }): Promise<void> {
+    return this.recordShareRepository.deleteRecordShares({
+      workspaceId,
+      transactionScope,
+      criteria: { objectMetadataId, recordIds },
+    });
   }
 
   private async findFlatObjectMetadatas(
@@ -136,46 +144,15 @@ export class RecordShareSystemWriteService {
         'flatFieldMetadataMaps',
       ]);
 
-    const objectsWithCreator = flatObjectMetadatas.filter(
-      (flatObjectMetadata) =>
-        !temporaryExcludePermissionStorageObject(flatObjectMetadata) &&
-        hasCreatedByField({ flatObjectMetadata, flatFieldMetadataMaps }),
-    );
-
-    if (!isNonEmptyArray(objectsWithCreator)) {
-      return;
-    }
-
-    const privateRecordSelects = objectsWithCreator.map(
-      (flatObjectMetadata, index) =>
-        `SELECT CAST(:objectMetadataId${index} AS uuid) AS "objectMetadataId", "id" AS "recordId" FROM ${buildTableExpression({ workspaceId, flatObjectMetadata })} WHERE ${escapeIdentifier(IS_PRIVATE_COLUMN_NAME)} AND ${escapeIdentifier(CREATED_BY_WORKSPACE_MEMBER_ID_COLUMN_NAME)} = :creatorWorkspaceMemberId`,
-    );
-
-    await this.recordShareStorageService.insertOwnerGrantsFromSelect({
+    await this.recordShareRepository.insertOwnerRecordSharesOfPrivateRecords({
       workspaceId,
-      recordSelect: privateRecordSelects.join(' UNION ALL '),
-      parameters: {
-        creatorWorkspaceMemberId,
-        ...Object.fromEntries(
-          objectsWithCreator.map(({ id }, index) => [
-            `objectMetadataId${index}`,
-            id,
-          ]),
-        ),
-      },
+      flatObjectMetadatas: flatObjectMetadatas.filter(
+        (flatObjectMetadata) =>
+          !temporaryExcludePermissionStorageObject(flatObjectMetadata) &&
+          hasCreatedByField({ flatObjectMetadata, flatFieldMetadataMaps }),
+      ),
+      creatorWorkspaceMemberId,
       granteeWorkspaceMemberId,
     });
   }
 }
-
-const buildTableExpression = ({
-  workspaceId,
-  flatObjectMetadata,
-}: {
-  workspaceId: string;
-  flatObjectMetadata: Parameters<typeof computeObjectTargetTable>[0];
-}): string =>
-  buildWorkspaceTableExpression({
-    workspaceId,
-    tableName: computeObjectTargetTable(flatObjectMetadata),
-  });
