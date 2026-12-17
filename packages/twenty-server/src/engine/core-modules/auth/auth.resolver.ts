@@ -381,6 +381,10 @@ export class AuthResolver {
       });
     }
 
+    await this.authService.revokeSessionsOpenedBeforeFirstEmailVerification(
+      appToken.user,
+    );
+
     const user = await this.userService.markEmailAsVerified(appToken.user.id);
 
     await this.appTokenRepository.remove(appToken);
@@ -427,6 +431,10 @@ export class AuthResolver {
         email: appToken.context.email,
       });
     }
+
+    await this.authService.revokeSessionsOpenedBeforeFirstEmailVerification(
+      appToken.user,
+    );
 
     const user = await this.userService.markEmailAsVerified(appToken.user.id);
 

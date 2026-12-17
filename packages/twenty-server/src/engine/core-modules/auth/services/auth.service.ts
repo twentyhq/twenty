@@ -791,6 +791,30 @@ export class AuthService {
     ].filter(isDefined);
   }
 
+  async revokeSessionsOpenedBeforeFirstEmailVerification(
+    user: Pick<UserEntity, 'id' | 'isEmailVerified' | 'passwordHash'>,
+  ): Promise<void> {
+    if (user.isEmailVerified || !isNonEmptyString(user.passwordHash)) {
+      return;
+    }
+
+    await this.appTokenRepository.update(
+      {
+        userId: user.id,
+        type: AppTokenType.RefreshToken,
+        revokedAt: IsNull(),
+      },
+      {
+        revokedAt: new Date(),
+      },
+    );
+
+    await this.userSessionService.revokeAllSessionsForUser({
+      userId: user.id,
+      reason: UserSessionRevokedReason.EmailVerified,
+    });
+  }
+
   async updatePassword(
     userId: string,
     newPassword: string,
