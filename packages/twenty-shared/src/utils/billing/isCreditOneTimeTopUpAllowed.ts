@@ -19,5 +19,5 @@ export const isCreditOneTimeTopUpAllowed = ({
   isActive &&
   !isPaidByInvoice &&
   !isDefined(cancelAt) &&
-  cancelAtPeriodEnd !== true &&
+  !cancelAtPeriodEnd &&
   currency === CurrencyCode.USD;
