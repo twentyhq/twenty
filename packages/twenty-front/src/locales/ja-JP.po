@@ -14714,14 +14714,7 @@ msgstr "偽"
 msgid "Fast"
 msgstr "高速"
 
-#. js-lingui-id: x77Ptp
-#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatFavoritesSection.tsx
-msgid "Favorite chats"
-msgstr "お気に入りのチャット"
-
 #. js-lingui-id: X9kySA
-#: src/modules/inbox/components/NavigationDrawerInboxFavoritesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
 msgid "Favorites"
@@ -23895,15 +23888,15 @@ msgstr "Webhookペイロード用HMAC署名の計算に使用するオプショ�
 msgid "Options"
 msgstr "オプション"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr "オプションには一意の API 値が必要です"
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "オプションには一意の id が必要です"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "オプションには一意の値が必要です"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -31785,7 +31778,6 @@ msgstr "管理者が承認するまで、アプリは現在のアクセス権限
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "アシスタントは回答できませんでした。"
 
@@ -36216,6 +36208,11 @@ msgstr "このフィールドで何を変更しますか？"
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should change on this role?"
 msgstr "このロールで何を変更しますか？"
+
+#. js-lingui-id: sFV192
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "What should change on this rule?"
+msgstr "このルールで何を変更すべきですか？"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx

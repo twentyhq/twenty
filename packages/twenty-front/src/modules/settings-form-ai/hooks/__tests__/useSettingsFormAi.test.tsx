@@ -63,19 +63,22 @@ const renderSettingsFormAi = ({
 
   store.set(integrationAtom, integration);
 
-  const { result } = renderHook(() => useSettingsFormAi(), {
-    wrapper: ({ children }: { children: ReactNode }) => (
-      <Provider store={store}>
-        <ToastProvider>
-          <SettingsFormAiComponentInstanceContext.Provider
-            value={{ instanceId }}
-          >
-            {children}
-          </SettingsFormAiComponentInstanceContext.Provider>
-        </ToastProvider>
-      </Provider>
-    ),
-  });
+  const { result } = renderHook(
+    () => useSettingsFormAi({ onAnswered: jest.fn() }),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <Provider store={store}>
+          <ToastProvider>
+            <SettingsFormAiComponentInstanceContext.Provider
+              value={{ instanceId }}
+            >
+              {children}
+            </SettingsFormAiComponentInstanceContext.Provider>
+          </ToastProvider>
+        </Provider>
+      ),
+    },
+  );
 
   return {
     result,
@@ -221,6 +224,21 @@ describe('useSettingsFormAi', () => {
     expect(onUpdate).not.toHaveBeenCalled();
     expect(result.current.isRunning).toBe(false);
     expect(result.current.reply).toMatchObject({ isStopped: true });
+  });
+
+  it('should ask Apollo not to resend a run the server already registered', async () => {
+    startRun();
+    const { result } = renderSettingsFormAi({
+      integration: buildIntegration({
+        values: { expression: 'a', message: 'm' },
+      }),
+    });
+
+    await sendMessage({ result, text: 'Require an amount' });
+
+    expect(mockMutate).toHaveBeenCalledWith(
+      expect.objectContaining({ context: { skipRetry: true } }),
+    );
   });
 
   it('should show the error of a failed run and free the input', async () => {

@@ -7077,6 +7077,7 @@ msgstr "Akcja formularza musi zawierać co najmniej jedno pole"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Były członek"
 
@@ -10516,6 +10517,7 @@ msgstr "Dla Twojego konta wygenerowano nowe kody zapasowe"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Nowa rozmowa"
 

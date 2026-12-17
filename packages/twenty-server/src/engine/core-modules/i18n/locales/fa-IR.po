@@ -7077,6 +7077,7 @@ msgstr "اقدام فرم باید حداقل یک فیلد داشته باشد"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "عضو پیشین"
 
@@ -10516,6 +10517,7 @@ msgstr "کدهای پشتیبان جدید برای حساب شما ایجاد �
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "گفت‌وگوی جدید"
 

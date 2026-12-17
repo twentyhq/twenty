@@ -7077,6 +7077,7 @@ msgstr "Formulieractie moet ten minste één veld hebben."
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Voormalig lid"
 
@@ -10516,6 +10517,7 @@ msgstr "Er zijn nieuwe back-upcodes gegenereerd voor je account"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Nieuw gesprek"
 
