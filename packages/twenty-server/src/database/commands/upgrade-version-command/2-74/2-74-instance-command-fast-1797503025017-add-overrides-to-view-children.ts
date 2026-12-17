@@ -10,7 +10,7 @@ const VIEW_CHILDREN_TABLES = [
   'viewSort',
 ] as const;
 
-@RegisteredInstanceCommand('2.73.0', 1797434275727)
+@RegisteredInstanceCommand('2.74.0', 1797503025017)
 export class AddOverridesToViewChildrenFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     for (const table of VIEW_CHILDREN_TABLES) {
