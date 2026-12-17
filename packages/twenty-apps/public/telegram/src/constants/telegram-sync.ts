@@ -29,6 +29,12 @@ export const TELEGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY = {
   format: 'connection',
 };
 
+export const TELEGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY = {
+  type: 'string' as const,
+  description:
+    'Handle of the connected Telegram account to use. Only needed when several accounts are available: the tool then fails and lists their handles.',
+};
+
 export const TELEGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS = 30;
 
 export const TELEGRAM_PROVIDER_NAME = 'telegram';
