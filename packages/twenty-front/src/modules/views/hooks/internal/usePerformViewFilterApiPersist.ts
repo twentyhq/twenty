@@ -6,7 +6,11 @@ import { usePerformViewEntityApiPersistOperation } from '@/views/hooks/internal/
 import { useMutation } from '@apollo/client/react';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { CrudOperationType } from 'twenty-shared/types';
-import { convertViewFilterValueToString, isDefined } from 'twenty-shared/utils';
+import {
+  convertViewFilterValueToString,
+  CustomError,
+  isDefined,
+} from 'twenty-shared/utils';
 import {
   type CreateViewFilterMutationVariables,
   type DestroyViewFilterMutationVariables,
@@ -49,7 +53,10 @@ export const usePerformViewFilterApiPersist = () => {
           const result = await createViewFilterMutation({ variables });
 
           if (!isDefined(result.data?.createViewFilter)) {
-            throw new Error(doNotTranslate('Failed to create view filter'));
+            throw new CustomError(
+              doNotTranslate('Failed to create view filter'),
+              'VIEW_FILTER_CREATE_FAILED',
+            );
           }
 
           return result;
