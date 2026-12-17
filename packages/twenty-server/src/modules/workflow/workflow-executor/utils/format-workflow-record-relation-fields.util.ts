@@ -165,10 +165,7 @@ const formatWorkflowRecordMorphRelationFields = (
 const formatWorkflowRecordSimpleRelationFields = (
   record: Record<string, unknown>,
   objectMetadataInfo: ObjectMetadataInfo,
-): {
-  formattedRecord: Record<string, unknown>;
-  joinColumnNamesByRelationFieldName: Record<string, string[]>;
-} => {
+): Record<string, unknown> => {
   const { flatObjectMetadata, flatFieldMetadataMaps } = objectMetadataInfo;
 
   const objectFields = getFlatFieldsFromFlatObjectMetadata(
@@ -189,7 +186,6 @@ const formatWorkflowRecordSimpleRelationFields = (
   }
 
   const formattedRecord: Record<string, unknown> = {};
-  const joinColumnNamesByRelationFieldName: Record<string, string[]> = {};
 
   for (const [key, value] of Object.entries(record)) {
     if (!manyToOneRelationFieldNames.has(key)) {
@@ -210,14 +206,12 @@ const formatWorkflowRecordSimpleRelationFields = (
       name: key,
     });
 
-    joinColumnNamesByRelationFieldName[key] = [joinColumnName];
-
     if (!isDefined(record[joinColumnName])) {
       formattedRecord[joinColumnName] = joinColumnValue;
     }
   }
 
-  return { formattedRecord, joinColumnNamesByRelationFieldName };
+  return formattedRecord;
 };
 
 export const formatWorkflowRecordRelationFields = (
@@ -225,24 +219,17 @@ export const formatWorkflowRecordRelationFields = (
   objectMetadataInfo: ObjectMetadataInfo,
 ): {
   formattedRecord: Record<string, unknown>;
-  joinColumnNamesByRelationFieldName: Record<string, string[]>;
+  joinColumnNamesByMorphFieldName: Record<string, string[]>;
 } => {
   const {
     formattedRecord: recordWithMorphRelations,
     joinColumnNamesByMorphFieldName,
   } = formatWorkflowRecordMorphRelationFields(record, objectMetadataInfo);
 
-  const { formattedRecord, joinColumnNamesByRelationFieldName } =
-    formatWorkflowRecordSimpleRelationFields(
-      recordWithMorphRelations,
-      objectMetadataInfo,
-    );
+  const formattedRecord = formatWorkflowRecordSimpleRelationFields(
+    recordWithMorphRelations,
+    objectMetadataInfo,
+  );
 
-  return {
-    formattedRecord,
-    joinColumnNamesByRelationFieldName: {
-      ...joinColumnNamesByMorphFieldName,
-      ...joinColumnNamesByRelationFieldName,
-    },
-  };
+  return { formattedRecord, joinColumnNamesByMorphFieldName };
 };

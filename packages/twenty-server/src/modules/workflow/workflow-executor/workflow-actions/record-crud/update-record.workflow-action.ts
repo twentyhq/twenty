@@ -100,7 +100,7 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
 
     const {
       formattedRecord: formattedObjectRecord,
-      joinColumnNamesByRelationFieldName,
+      joinColumnNamesByMorphFieldName,
     } = formatWorkflowRecordRelationFields(
       recordWithoutJunctionRelations,
       objectMetadataInfo,
@@ -113,8 +113,7 @@ export class UpdateRecordWorkflowAction implements WorkflowAction {
     );
 
     const expandedFieldsToUpdate = workflowActionInput.fieldsToUpdate?.flatMap(
-      (fieldName) =>
-        joinColumnNamesByRelationFieldName[fieldName] ?? [fieldName],
+      (fieldName) => joinColumnNamesByMorphFieldName[fieldName] ?? [fieldName],
     );
 
     const filteredFieldsToUpdate = expandedFieldsToUpdate?.filter(

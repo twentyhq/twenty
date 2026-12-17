@@ -13,6 +13,7 @@ import { getFindRecordsFilterValueIssues } from 'src/modules/workflow/workflow-b
 import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
 import { getPickRecordLoadBalanceConfigError } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-pick-record-load-balance-config-error.util';
 import { getRecordCrudRichTextIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-crud-rich-text-issues.util';
+import { getUpdateRecordFieldsToUpdateIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-update-record-fields-to-update-issues.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const RECORD_CRUD_ACTION_TYPES_WITH_OBJECT_RECORD = new Set<WorkflowActionType>(
@@ -121,6 +122,20 @@ export const getWorkflowRecordStepMetadataIssues = ({
         stepId: step.id,
       }),
     );
+
+    if (
+      step.type === WorkflowActionType.UPDATE_RECORD &&
+      Array.isArray(step.settings.input.fieldsToUpdate)
+    ) {
+      issues.push(
+        ...getUpdateRecordFieldsToUpdateIssues({
+          fieldsToUpdate: step.settings.input.fieldsToUpdate,
+          objectMetadataInfo: { flatObjectMetadata, flatFieldMetadataMaps },
+          stepLabel: step.name ?? step.id,
+          stepId: step.id,
+        }),
+      );
+    }
   }
 
   return issues;
