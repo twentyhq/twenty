@@ -835,14 +835,14 @@ msgstr "{countNonRelation, plural, one {# polje} few {# polja} other {# polja}}"
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {{creditAmountDisplay} kredit je dodat.} few {{creditAmountDisplay} kredita je dodato.} other {{creditAmountDisplay} kredita je dodato.}}"
 
 #. js-lingui-id: XZs77J
 #. placeholder {0}: formatNumber(creditAmount)
 #. placeholder {1}: formatNumber(creditAmount)
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {Kupi {0} kredit} few {Kupi {1} kredita} other {Kupi {1} kredita}}"
 
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -5612,7 +5612,7 @@ msgstr "BCC"
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "before tax"
-msgstr ""
+msgstr "bez poreza"
 
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -6031,13 +6031,13 @@ msgstr "Dugme"
 #. js-lingui-id: 34+TCH
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy credits"
-msgstr ""
+msgstr "Kupi kredite"
 
 #. js-lingui-id: QUjEEO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy one-time credits"
-msgstr ""
+msgstr "Kupi jednokratne kredite"
 
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -6785,7 +6785,7 @@ msgstr "Kanali"
 #. js-lingui-id: dNtGzS
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
-msgstr ""
+msgstr "Naplaćuju se jednom, odmah, putem vašeg sačuvanog načina plaćanja. Ne obnavljaju se i ne ističu, za razliku od vaših mesečnih kredita."
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -8188,7 +8188,7 @@ msgstr "Potvrdite da ste to vi pre nego što promenite svoju imejl adresu."
 #. js-lingui-id: oBe5E+
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm payment"
-msgstr ""
+msgstr "Potvrdi plaćanje"
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -8198,7 +8198,7 @@ msgstr "Potvrdi ažuriranje uloge"
 #. js-lingui-id: VfSFPx
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Potvrdite plaćanje na stranici koja se upravo otvorila. Krediti se dodaju čim plaćanje prođe."
 
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -8208,7 +8208,7 @@ msgstr "Potvrdi unapređenje"
 #. js-lingui-id: lYgvzc
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm your payment"
-msgstr ""
+msgstr "Potvrdite svoje plaćanje"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -14751,7 +14751,7 @@ msgstr "Povratne informacije: {feedback}"
 #. js-lingui-id: w9PLs0
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Fewer credits"
-msgstr ""
+msgstr "Manje kredita"
 
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -15566,7 +15566,7 @@ msgstr "Od {0}, biće vam naplaćeno {priceLabel}."
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
-msgstr ""
+msgstr "Od {minimumDisplay} do {maximumDisplay} kredita, ${unitPriceDisplay} po kreditu."
 
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -20643,7 +20643,7 @@ msgstr "Još radnji"
 #. js-lingui-id: plW9To
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "More credits"
-msgstr ""
+msgstr "Više kredita"
 
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
@@ -37252,7 +37252,7 @@ msgstr "Vaša verzija aplikacije je zastarela. Molimo osvežite stranicu."
 #. js-lingui-id: VH/FPp
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
-msgstr ""
+msgstr "Vaša banka traži da potvrdite ovo plaćanje na bezbednoj stranici. Krediti se dodaju kada plaćanje prođe."
 
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37382,12 +37382,12 @@ msgstr "Vaši detalji plaćanja su nepotpuni. Proverite ih i pokušajte ponovo."
 #. js-lingui-id: c8dSu6
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Vaše plaćanje još nije potvrđeno. Krediti se dodaju čim plaćanje prođe."
 
 #. js-lingui-id: t8lswh
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is processing. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Vaše plaćanje se obrađuje. Krediti se dodaju čim plaćanje prođe."
 
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

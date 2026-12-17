@@ -835,14 +835,14 @@ msgstr "{countNonRelation, plural, one {# mező} other {# mező}}"
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {{creditAmountDisplay} kredit hozzáadva.} other {{creditAmountDisplay} kredit hozzáadva.}}"
 
 #. js-lingui-id: XZs77J
 #. placeholder {0}: formatNumber(creditAmount)
 #. placeholder {1}: formatNumber(creditAmount)
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {Vásároljon {0} kreditet} other {Vásároljon {1} kreditet}}"
 
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -5612,7 +5612,7 @@ msgstr "Titkos másolat"
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "before tax"
-msgstr ""
+msgstr "adó előtt"
 
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -6031,13 +6031,13 @@ msgstr "Gomb"
 #. js-lingui-id: 34+TCH
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy credits"
-msgstr ""
+msgstr "Kreditek vásárlása"
 
 #. js-lingui-id: QUjEEO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy one-time credits"
-msgstr ""
+msgstr "Egyszeri kreditek vásárlása"
 
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -6785,7 +6785,7 @@ msgstr "Csatornák"
 #. js-lingui-id: dNtGzS
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
-msgstr ""
+msgstr "Most egyszer terheljük a mentett fizetési módját. A havi kreditekkel ellentétben nem újulnak meg, és nem járnak le."
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -8188,7 +8188,7 @@ msgstr "Az e-mail-cím módosítása előtt erősítse meg, hogy Ön az."
 #. js-lingui-id: oBe5E+
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm payment"
-msgstr ""
+msgstr "Fizetés megerősítése"
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -8198,7 +8198,7 @@ msgstr "Szerepkör frissítésének megerősítése"
 #. js-lingui-id: VfSFPx
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Erősítse meg a fizetést az imént megnyílt oldalon. A kreditek a tranzakció sikeres végrehajtása után azonnal hozzáadódnak."
 
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -8208,7 +8208,7 @@ msgstr "Bővítés megerősítése"
 #. js-lingui-id: lYgvzc
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm your payment"
-msgstr ""
+msgstr "Fizetés megerősítése"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -14751,7 +14751,7 @@ msgstr "Visszajelzés: {feedback}"
 #. js-lingui-id: w9PLs0
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Fewer credits"
-msgstr ""
+msgstr "Kevesebb kredit"
 
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -15566,7 +15566,7 @@ msgstr "{0}-tól/-től {priceLabel} díjat számítunk fel Önnek."
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
-msgstr ""
+msgstr "{minimumDisplay} és {maximumDisplay} kredit között, kreditenként ${unitPriceDisplay}."
 
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -20643,7 +20643,7 @@ msgstr "További műveletek"
 #. js-lingui-id: plW9To
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "More credits"
-msgstr ""
+msgstr "Több kredit"
 
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
@@ -37252,7 +37252,7 @@ msgstr "Az ön szoftververziója elavult. Kérjük, frissítse az oldalt."
 #. js-lingui-id: VH/FPp
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
-msgstr ""
+msgstr "A bankja arra kéri, hogy egy biztonságos oldalon erősítse meg ezt a fizetést. A kreditek a tranzakció sikeres végrehajtása után hozzáadódnak."
 
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37382,12 +37382,12 @@ msgstr "A fizetési adatai hiányosak. Kérjük, ellenőrizze és próbálja új
 #. js-lingui-id: c8dSu6
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Fizetése még nincs megerősítve. A kreditek a tranzakció sikeres végrehajtása után azonnal hozzáadódnak."
 
 #. js-lingui-id: t8lswh
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is processing. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Fizetése feldolgozás alatt áll. A kreditek a tranzakció sikeres végrehajtása után azonnal hozzáadódnak."
 
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

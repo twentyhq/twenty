@@ -835,14 +835,14 @@ msgstr "{countNonRelation, plural, one {# maydon} other {# maydon}}"
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {{creditAmountDisplay} kredit qo‘shildi.} other {{creditAmountDisplay} kredit qo‘shildi.}}"
 
 #. js-lingui-id: XZs77J
 #. placeholder {0}: formatNumber(creditAmount)
 #. placeholder {1}: formatNumber(creditAmount)
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {{0} kredit sotib olish} other {{1} kredit sotib olish}}"
 
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -5612,7 +5612,7 @@ msgstr "BCC"
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "before tax"
-msgstr ""
+msgstr "soliqdan oldin"
 
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -6031,13 +6031,13 @@ msgstr "Tugma"
 #. js-lingui-id: 34+TCH
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy credits"
-msgstr ""
+msgstr "Kreditlarni sotib olish"
 
 #. js-lingui-id: QUjEEO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy one-time credits"
-msgstr ""
+msgstr "Bir martalik kreditlarni sotib olish"
 
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -6785,7 +6785,7 @@ msgstr "Kanallar"
 #. js-lingui-id: dNtGzS
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
-msgstr ""
+msgstr "Saqlangan to‘lov usulingizdan hozir bir marta yechib olinadi. Oylik kreditlaringizdan farqli o‘laroq, ular yangilanmaydi va muddati tugamaydi."
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -8188,7 +8188,7 @@ msgstr "Elektron pochta manzilingizni o‘zgartirishdan oldin bu siz ekaningizni
 #. js-lingui-id: oBe5E+
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm payment"
-msgstr ""
+msgstr "To‘lovni tasdiqlash"
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -8198,7 +8198,7 @@ msgstr "Rol o‘zgarishini tasdiqlash"
 #. js-lingui-id: VfSFPx
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Hozirgina ochilgan sahifada to‘lovni tasdiqlang. To‘lov amalga oshishi bilan kreditlar qo‘shiladi."
 
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -8208,7 +8208,7 @@ msgstr "Tarifni oshirishni tasdiqlash"
 #. js-lingui-id: lYgvzc
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm your payment"
-msgstr ""
+msgstr "To‘lovingizni tasdiqlang"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -14751,7 +14751,7 @@ msgstr "Fikr-mulohaza: {feedback}"
 #. js-lingui-id: w9PLs0
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Fewer credits"
-msgstr ""
+msgstr "Kamroq kreditlar"
 
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -15566,7 +15566,7 @@ msgstr "{0} dan boshlab sizdan {priceLabel} undiriladi."
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
-msgstr ""
+msgstr "{minimumDisplay} dan {maximumDisplay} tagacha kredit, har bir kredit uchun ${unitPriceDisplay}."
 
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -20643,7 +20643,7 @@ msgstr "Koʻproq amallar"
 #. js-lingui-id: plW9To
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "More credits"
-msgstr ""
+msgstr "Ko‘proq kreditlar"
 
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
@@ -37252,7 +37252,7 @@ msgstr "Ilovangiz versiyasi eskirgan. Iltimos, sahifani yangilang."
 #. js-lingui-id: VH/FPp
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
-msgstr ""
+msgstr "Bankingiz ushbu to‘lovni xavfsiz sahifada tasdiqlashingizni so‘raydi. To‘lov amalga oshishi bilan kreditlar qo‘shiladi."
 
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37382,12 +37382,12 @@ msgstr "To‘lov ma’lumotlaringiz to‘liq emas. Iltimos, ko‘rib chiqing va 
 #. js-lingui-id: c8dSu6
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "To‘lovingiz hali tasdiqlanmagan. To‘lov amalga oshishi bilan kreditlar qo‘shiladi."
 
 #. js-lingui-id: t8lswh
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is processing. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "To‘lovingiz qayta ishlanmoqda. To‘lov amalga oshishi bilan kreditlar qo‘shiladi."
 
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
