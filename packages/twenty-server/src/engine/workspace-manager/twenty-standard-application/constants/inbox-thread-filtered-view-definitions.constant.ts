@@ -29,17 +29,6 @@ export const INBOX_THREAD_FILTERED_VIEW_DEFINITIONS = {
       }),
     },
   },
-  assigned: {
-    view: {
-      name: i18nLabel(msg({ message: 'Assigned', context: 'view.name' })),
-      icon: 'IconUsers',
-    },
-    filter: {
-      fieldName: 'assignee',
-      operand: ViewFilterOperand.IS_NOT_EMPTY,
-      value: '',
-    },
-  },
   unassigned: {
     view: {
       name: i18nLabel(msg({ message: 'Unassigned', context: 'view.name' })),

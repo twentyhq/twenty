@@ -40,7 +40,6 @@ export const INBOX_CHANNEL_VIEW_DEFINITIONS = [
     filter: null,
   },
   { ...buildFilteredChannelView('assignedToMe'), position: 1.25 },
-  { ...buildFilteredChannelView('assigned'), position: 1.5 },
   { ...buildFilteredChannelView('unassigned'), position: 1.75 },
   {
     name: i18nLabel(msg({ message: 'Snoozed', context: 'view.name' })),

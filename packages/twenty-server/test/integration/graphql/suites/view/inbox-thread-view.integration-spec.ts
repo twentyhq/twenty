@@ -133,7 +133,6 @@ const INBOX_CHANNEL_VIEWS = [
   { name: 'Needs input', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
   { name: 'Mentions', presetFilter: ViewPresetFilter.INBOX_MENTIONS },
   { name: 'Assigned to me', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
-  { name: 'Assigned', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
   { name: 'Unassigned', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
   { name: 'Snoozed', presetFilter: ViewPresetFilter.INBOX_CHANNEL_SNOOZED },
   { name: 'Done', presetFilter: ViewPresetFilter.INBOX_CHANNEL_DONE },

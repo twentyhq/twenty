@@ -9,7 +9,8 @@ import {
 import { buildInboxChannelViewsToCreateForChannels } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-views-to-create-for-channels.util';
 
 const CHANNEL_WITH_OPEN_VIEW_ID = '20202020-0000-4000-8000-00000000000a';
-const CHANNEL_WITH_ASSIGNED_VIEW_ID = '20202020-0000-4000-8000-00000000000b';
+const CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID =
+  '20202020-0000-4000-8000-00000000000b';
 const WORKSPACE_CUSTOM_APPLICATION = '20202020-0000-4000-8000-0000000000c1';
 
 const {
@@ -17,6 +18,11 @@ const {
   channelId: channelField,
   pendingQuestionMessageId,
 } = STANDARD_OBJECTS.inboxThread.fields;
+
+const CURRENT_MEMBER_FILTER_VALUE = JSON.stringify({
+  isCurrentWorkspaceMemberSelected: true,
+  selectedRecordIds: [],
+});
 
 const EXPECTED_INBOX_THREAD_VIEW_FIELDS = [
   { fieldName: 'title', isVisible: true },
@@ -28,7 +34,7 @@ const EXPECTED_INBOX_THREAD_VIEW_FIELDS = [
 ] as const;
 
 describe('buildInboxChannelViewsToCreateForChannels', () => {
-  it('saves the four Open variants with their own top-level filters', () => {
+  it('saves the Open variants with their own top-level filters', () => {
     const { viewsToCreate, viewFiltersToCreate } =
       buildInboxChannelViewsToCreateForChannels({
         channelIds: [CHANNEL_WITH_OPEN_VIEW_ID],
@@ -65,17 +71,7 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
         name: 'Assigned to me',
         field: assignee.universalIdentifier,
         operand: ViewFilterOperand.IS,
-        value: JSON.stringify({
-          isCurrentWorkspaceMemberSelected: true,
-          selectedRecordIds: [],
-        }),
-        group: null,
-      },
-      {
-        name: 'Assigned',
-        field: assignee.universalIdentifier,
-        operand: ViewFilterOperand.IS_NOT_EMPTY,
-        value: '',
+        value: CURRENT_MEMBER_FILTER_VALUE,
         group: null,
       },
       {
@@ -104,10 +100,10 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
     };
     const assigneeFilter = {
       ...openViewFilter,
-      viewUniversalIdentifier: 'assignedView',
+      viewUniversalIdentifier: 'assignedToMeView',
       fieldMetadataUniversalIdentifier: assignee.universalIdentifier,
-      operand: ViewFilterOperand.IS_NOT_EMPTY,
-      value: '',
+      operand: ViewFilterOperand.IS,
+      value: CURRENT_MEMBER_FILTER_VALUE,
     };
 
     const {
@@ -116,11 +112,14 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
       viewFieldsToCreate,
       viewSortsToCreate,
     } = buildInboxChannelViewsToCreateForChannels({
-      channelIds: [CHANNEL_WITH_OPEN_VIEW_ID, CHANNEL_WITH_ASSIGNED_VIEW_ID],
+      channelIds: [
+        CHANNEL_WITH_OPEN_VIEW_ID,
+        CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID,
+      ],
       flatViewMaps: {
         byUniversalIdentifier: {
           openView: channelOpenPreset,
-          assignedView: channelOpenPreset,
+          assignedToMeView: channelOpenPreset,
           customView: channelOpenPreset,
         },
       },
@@ -128,10 +127,10 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
         byUniversalIdentifier: {
           openViewFilter,
           assigneeFilter,
-          assignedViewFilter: {
+          assignedToMeViewFilter: {
             ...openViewFilter,
-            viewUniversalIdentifier: 'assignedView',
-            value: JSON.stringify([CHANNEL_WITH_ASSIGNED_VIEW_ID]),
+            viewUniversalIdentifier: 'assignedToMeView',
+            value: JSON.stringify([CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID]),
           },
           customChannelFilter: {
             ...openViewFilter,
@@ -166,16 +165,14 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
       'Needs input',
       'Mentions',
       'Assigned to me',
-      'Assigned',
       'Unassigned',
       'Snoozed',
       'Done',
     ]);
-    expect(createdViewNames(CHANNEL_WITH_ASSIGNED_VIEW_ID)).toEqual([
+    expect(createdViewNames(CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID)).toEqual([
       'Open',
       'Needs input',
       'Mentions',
-      'Assigned to me',
       'Unassigned',
       'Snoozed',
       'Done',
