@@ -635,7 +635,11 @@ export class AuthResolver {
       workspaceId: signUpInput.workspaceId,
     });
 
-    const invitation =
+    const existingUser = await this.userService.findUserByEmail(
+      signUpInput.email,
+    );
+
+    const invitationFromToken =
       currentWorkspace && signUpInput.workspacePersonalInviteToken
         ? await this.authService.findInvitationForSignInUp({
             currentWorkspace,
@@ -644,9 +648,16 @@ export class AuthResolver {
           })
         : undefined;
 
-    const existingUser = await this.userService.findUserByEmail(
-      signUpInput.email,
-    );
+    const invitation =
+      invitationFromToken?.context?.email?.toLowerCase() ===
+      signUpInput.email.toLowerCase()
+        ? invitationFromToken
+        : currentWorkspace && existingUser?.isEmailVerified
+          ? await this.authService.findInvitationForSignInUp({
+              currentWorkspace,
+              email: signUpInput.email,
+            })
+          : undefined;
 
     const { userData } = this.authService.formatUserDataPayload(
       {
