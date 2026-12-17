@@ -11,7 +11,7 @@ import { RecordEventPermissionsReadService } from 'src/engine/permissions/record
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
-import { TimelineActivityPermissionsReadService } from 'src/engine/permissions/timeline-activity/timeline-activity-permissions-read.service';
+import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
@@ -38,7 +38,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
   providers: [
     AccessGroupPropagationProgressReadService,
     SettingPermissionsService,
-    TimelineActivityPermissionsReadService,
+    RecordValuePermissionsReadService,
     PermissionsMetadataMapsService,
     PrincipalPermissionsReadService,
     RecordAccessGroupWriteService,
@@ -58,7 +58,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     RecordPermissionsReadService,
     RolePermissionsService,
     SettingPermissionsService,
-    TimelineActivityPermissionsReadService,
+    RecordValuePermissionsReadService,
     UserWorkspacePermissionsReadService,
   ],
 })

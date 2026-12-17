@@ -27,27 +27,27 @@ import {
 } from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
 
 @Injectable()
-export class TimelineActivityPermissionsReadService {
+export class RecordValuePermissionsReadService {
   constructor(
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
-  async omitUnreadableFieldsFromTimelineActivities({
-    timelineActivities: allTimelineActivities,
+  async omitUnreadableValuesFromRecords({
+    findRecordsOfObject,
     authContext,
     recordReadRestrictions,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   }: {
-    timelineActivities: ObjectRecord[];
+    findRecordsOfObject: (objectNameSingular: string) => ObjectRecord[];
     authContext: WorkspaceAuthContext;
     recordReadRestrictions: RecordReadRestrictions;
     flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   }): Promise<void> {
-    const timelineActivities = allTimelineActivities.filter(
+    const timelineActivities = findRecordsOfObject('timelineActivity').filter(
       (timelineActivity) => 'properties' in timelineActivity,
     );
 
@@ -86,21 +86,25 @@ export class TimelineActivityPermissionsReadService {
     }
   }
 
-  async omitUnreadableFieldsFromTimelineActivityEvents<
-    TEvent extends ObjectRecordEvent,
-  >({
+  async omitUnreadableValuesFromEvents<TEvent extends ObjectRecordEvent>({
+    objectNameSingular,
     events,
     permissionsPrincipals,
     recordReadRestrictions,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   }: {
+    objectNameSingular: string;
     events: TEvent[];
     permissionsPrincipals: PermissionsPrincipalsWithRolesContext;
     recordReadRestrictions: RecordReadRestrictions;
     flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   }): Promise<TEvent[]> {
+    if (objectNameSingular !== 'timelineActivity' || events.length === 0) {
+      return events;
+    }
+
     const timelineActivitySnapshots = events.flatMap(({ properties }) =>
       [
         'before' in properties ? properties.before : undefined,

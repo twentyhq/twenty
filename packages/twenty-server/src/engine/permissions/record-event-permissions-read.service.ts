@@ -25,7 +25,7 @@ import { PrincipalPermissionsReadService } from 'src/engine/permissions/principa
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
-import { TimelineActivityPermissionsReadService } from 'src/engine/permissions/timeline-activity/timeline-activity-permissions-read.service';
+import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 
 type EventBatchAccessLoaders = {
@@ -48,7 +48,7 @@ export class RecordEventPermissionsReadService {
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
-    private readonly timelineActivityPermissionsReadService: TimelineActivityPermissionsReadService,
+    private readonly recordValuePermissionsReadService: RecordValuePermissionsReadService,
   ) {}
 
   async filterReadableEvents<TEvent extends ObjectRecordEvent>({
@@ -108,15 +108,9 @@ export class RecordEventPermissionsReadService {
       metadataMaps,
     });
 
-    if (
-      eventBatch.objectMetadata.nameSingular !== 'timelineActivity' ||
-      eventsWithoutUnreadableFields.length === 0
-    ) {
-      return eventsWithoutUnreadableFields;
-    }
-
-    return this.timelineActivityPermissionsReadService.omitUnreadableFieldsFromTimelineActivityEvents(
+    return this.recordValuePermissionsReadService.omitUnreadableValuesFromEvents(
       {
+        objectNameSingular: eventBatch.objectMetadata.nameSingular,
         events: eventsWithoutUnreadableFields,
         permissionsPrincipals: principals,
         recordReadRestrictions: buildRecordReadRestrictions({

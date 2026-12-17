@@ -16,7 +16,7 @@ import { OrderByWithGroupByArgProcessorService } from 'src/engine/api/common/com
 import { QueryRunnerArgsFactory } from 'src/engine/api/common/common-args-processors/query-runner-args.factory';
 import { ProcessNestedRelationsHelper } from 'src/engine/api/common/common-nested-relations-processor/process-nested-relations.helper';
 import { collectRecordsOfObject } from 'src/engine/api/common/utils/collect-records-of-object.util';
-import { TimelineActivityPermissionsReadService } from 'src/engine/permissions/timeline-activity/timeline-activity-permissions-read.service';
+import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
@@ -113,7 +113,7 @@ export abstract class CommonBaseQueryRunnerService<
   @Inject()
   protected readonly commonResultGettersService: CommonResultGettersService;
   @Inject()
-  protected readonly timelineActivityPermissionsReadService: TimelineActivityPermissionsReadService;
+  protected readonly recordValuePermissionsReadService: RecordValuePermissionsReadService;
   @Inject()
   protected readonly usageLimitSpeedService: UsageLimitSpeedService;
   @Inject()
@@ -376,16 +376,17 @@ export abstract class CommonBaseQueryRunnerService<
       selection,
     });
 
-    await this.timelineActivityPermissionsReadService.omitUnreadableFieldsFromTimelineActivities(
+    await this.recordValuePermissionsReadService.omitUnreadableValuesFromRecords(
       {
-        timelineActivities: collectRecordsOfObject({
-          records: this.getResultRecords(resultWithGetters),
-          flatObjectMetadata,
-          selection,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
-          objectNameSingular: 'timelineActivity',
-        }),
+        findRecordsOfObject: (objectNameSingular) =>
+          collectRecordsOfObject({
+            records: this.getResultRecords(resultWithGetters),
+            flatObjectMetadata,
+            selection,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+            objectNameSingular,
+          }),
         authContext,
         recordReadRestrictions,
         flatObjectMetadataMaps,
