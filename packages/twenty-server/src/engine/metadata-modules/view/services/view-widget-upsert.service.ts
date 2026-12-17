@@ -34,6 +34,7 @@ import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filte
 import { getDefaultViewFilterOperand } from 'src/engine/metadata-modules/flat-view-filter/utils/get-default-view-filter-operand.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
+import { filterFlatViewFiltersInGroups } from 'src/engine/metadata-modules/flat-view-filter/utils/filter-flat-view-filters-in-groups.util';
 import { isSameViewChild } from 'src/engine/metadata-modules/flat-view/utils/is-same-view-child.util';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
@@ -386,17 +387,9 @@ export class ViewWidgetUpsertService {
     );
     const viewFiltersInRemovedGroups = isDefined(input.viewFilters)
       ? []
-      : existingViewFilters.filter((flatViewFilter) => {
-          const viewFilterGroupId = resolveEffectiveFlatEntityProperty({
-            metadataName: 'viewFilter',
-            flatEntity: flatViewFilter,
-            property: 'viewFilterGroupId',
-          });
-
-          return (
-            isDefined(viewFilterGroupId) &&
-            removedViewFilterGroupIds.has(viewFilterGroupId)
-          );
+      : filterFlatViewFiltersInGroups({
+          flatViewFilters: existingViewFilters,
+          viewFilterGroupIds: removedViewFilterGroupIds,
         });
 
     const removalContext = {
