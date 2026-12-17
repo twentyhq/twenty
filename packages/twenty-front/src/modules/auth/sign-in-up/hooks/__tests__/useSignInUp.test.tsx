@@ -17,6 +17,7 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
+import { mockedPublicWorkspaceDataBySubdomain } from '~/testing/mock-data/publicWorkspaceDataBySubdomain';
 import { type PublicWorkspaceData } from '~/generated-metadata/graphql';
 
 jest.mock('@/auth/hooks/useAuth', () => ({ useAuth: jest.fn() }));
@@ -64,13 +65,15 @@ const credentials: Form = {
   captchaToken: '',
 };
 
-const renderUseSignInUp = (
-  workspacePublicData: PublicWorkspaceData | null,
-  {
-    signInUpMode = SignInUpMode.SignUp,
-    path = '/welcome',
-  }: { signInUpMode?: SignInUpMode; path?: string } = {},
-) => {
+const renderUseSignInUp = ({
+  workspacePublicData,
+  signInUpMode = SignInUpMode.SignUp,
+  path = '/welcome',
+}: {
+  workspacePublicData: PublicWorkspaceData | null;
+  signInUpMode?: SignInUpMode;
+  path?: string;
+}) => {
   jotaiStore.set(workspacePublicDataState.atom, workspacePublicData);
   jotaiStore.set(signInUpModeState.atom, signInUpMode);
 
@@ -96,8 +99,8 @@ describe('useSignInUp > submitCredentials > sign-up routing', () => {
 
   it('signs up in the workspace when the location resolves one, so its approved access domains are checked', async () => {
     const { result } = renderUseSignInUp({
-      id: 'workspace-id',
-    } as PublicWorkspaceData);
+      workspacePublicData: mockedPublicWorkspaceDataBySubdomain,
+    });
 
     await act(() => result.current.submitCredentials(credentials));
 
@@ -113,7 +116,7 @@ describe('useSignInUp > submitCredentials > sign-up routing', () => {
   });
 
   it('signs up without a workspace when the location has none yet', async () => {
-    const { result } = renderUseSignInUp(null);
+    const { result } = renderUseSignInUp({ workspacePublicData: null });
 
     await act(() => result.current.submitCredentials(credentials));
 
@@ -134,13 +137,11 @@ describe('useSignInUp > submitCredentials > sign-in routing', () => {
   });
 
   it('accepts the invitation with its token when an existing user signs in from the invitation link', async () => {
-    const { result } = renderUseSignInUp(
-      { id: 'workspace-id' } as PublicWorkspaceData,
-      {
-        signInUpMode: SignInUpMode.SignIn,
-        path: '/welcome?inviteToken=personal-invite-token',
-      },
-    );
+    const { result } = renderUseSignInUp({
+      workspacePublicData: mockedPublicWorkspaceDataBySubdomain,
+      signInUpMode: SignInUpMode.SignIn,
+      path: '/welcome?inviteToken=personal-invite-token',
+    });
 
     await act(() => result.current.submitCredentials(credentials));
 
@@ -155,10 +156,10 @@ describe('useSignInUp > submitCredentials > sign-in routing', () => {
   });
 
   it('signs in to the workspace when there is no invitation link', async () => {
-    const { result } = renderUseSignInUp(
-      { id: 'workspace-id' } as PublicWorkspaceData,
-      { signInUpMode: SignInUpMode.SignIn },
-    );
+    const { result } = renderUseSignInUp({
+      workspacePublicData: mockedPublicWorkspaceDataBySubdomain,
+      signInUpMode: SignInUpMode.SignIn,
+    });
 
     await act(() => result.current.submitCredentials(credentials));
 
@@ -191,7 +192,7 @@ describe('useSignInUp > continueWithCredentials > errors', () => {
       }),
     );
 
-    const { result } = renderUseSignInUp(null);
+    const { result } = renderUseSignInUp({ workspacePublicData: null });
 
     await act(() => result.current.continueWithCredentials());
 
@@ -208,7 +209,7 @@ describe('useSignInUp > continueWithCredentials > errors', () => {
       new TypeError('Failed to fetch'),
     );
 
-    const { result } = renderUseSignInUp(null);
+    const { result } = renderUseSignInUp({ workspacePublicData: null });
 
     await act(() => result.current.continueWithCredentials());
 
