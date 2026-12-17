@@ -2,20 +2,17 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type Expression } from 'expr-eval-fork';
 
 import { type ConditionalEvaluationMetadataName } from '@/conditional-evaluation/common/types/ConditionalEvaluationMetadataName';
-import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
+import { CONDITIONAL_EVALUATION_CURRENT_RECORD_VARIABLE_NAME } from '@/conditional-evaluation/expression-to-nodes/constants/ConditionalEvaluationCurrentRecordVariableName';
 import { CONDITIONAL_EVALUATION_EXPRESSION_MAX_LENGTH } from '@/conditional-evaluation/expression-to-nodes/constants/ConditionalEvaluationExpressionMaxLength';
 import { type ConditionalEvaluationParseResult } from '@/conditional-evaluation/expression-to-nodes/types/ConditionalEvaluationParseResult';
+import { findConditionalEvaluationCurrentRecordPathError } from '@/conditional-evaluation/expression-to-nodes/utils/findConditionalEvaluationCurrentRecordPathError';
 import { conditionalEvaluationStrictParser } from '@/conditional-evaluation/expression-to-nodes/utils/conditionalEvaluationStrictParser';
 import { toConditionalEvaluationNode } from '@/conditional-evaluation/expression-to-nodes/utils/toConditionalEvaluationNode';
-import { listConditionalEvaluationNodes } from '@/conditional-evaluation/validate/utils/listConditionalEvaluationNodes';
 import { validateConditionalEvaluationNode } from '@/conditional-evaluation/validate/utils/validateConditionalEvaluationNode';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { getExpressionSyntaxError } from '@/utils/expression/getExpressionSyntaxError';
 import { resolveExpressionFieldReferences } from '@/utils/expression/resolveExpressionFieldReferences';
-import { resolveExpressionIdentifierPath } from '@/utils/expression/resolveExpressionIdentifierPath';
 import { isDefined } from '@/utils/validation/isDefined';
-
-const CURRENT_RECORD_VARIABLE_NAME = 'currentRecord';
 
 const safeParseExpression = ({
   expression,
@@ -29,51 +26,6 @@ const safeParseExpression = ({
   } catch (error) {
     return { error };
   }
-};
-
-const findCurrentRecordPathError = ({
-  node,
-  fields,
-}: {
-  node: ConditionalEvaluationNode;
-  fields: ExpressionFieldDescriptor[];
-}): ConditionalEvaluationParseResult | undefined => {
-  for (const currentNode of listConditionalEvaluationNodes({ node })) {
-    if (currentNode.type !== 'VARIABLE') {
-      continue;
-    }
-
-    const [variableName, ...fieldPath] = currentNode.path.split('.');
-
-    if (
-      variableName !== CURRENT_RECORD_VARIABLE_NAME ||
-      fieldPath.length === 0
-    ) {
-      continue;
-    }
-
-    const resolution = resolveExpressionIdentifierPath({
-      path: fieldPath.join('.'),
-      fields,
-    });
-
-    if (!resolution.isResolved) {
-      const { errorMessage, errorCode, errorParams } = resolution;
-
-      return { isValid: false, errorMessage, errorCode, errorParams };
-    }
-
-    if (isDefined(resolution.toManyRelationName)) {
-      return {
-        isValid: false,
-        errorMessage: `"${resolution.toManyRelationName}" is not a to-one relation`,
-        errorCode: 'NOT_A_TO_ONE_RELATION',
-        errorParams: { fieldName: resolution.toManyRelationName },
-      };
-    }
-  }
-
-  return undefined;
 };
 
 export const parseConditionalEvaluationExpression = ({
@@ -136,12 +88,15 @@ export const parseConditionalEvaluationExpression = ({
   }
 
   return (
-    findCurrentRecordPathError({ node: validationResult.node, fields }) ??
+    findConditionalEvaluationCurrentRecordPathError({
+      node: validationResult.node,
+      fields,
+    }) ??
     validateConditionalEvaluationNode({
       node: resolveExpressionFieldReferences({
         node: validationResult.node,
         fields,
-        recordVariableName: CURRENT_RECORD_VARIABLE_NAME,
+        recordVariableName: CONDITIONAL_EVALUATION_CURRENT_RECORD_VARIABLE_NAME,
       }),
       metadataName,
     })
