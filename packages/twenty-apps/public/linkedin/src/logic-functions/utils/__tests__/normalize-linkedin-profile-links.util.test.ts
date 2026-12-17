@@ -63,6 +63,8 @@ describe('normalizeLinkedinProfileLinks', () => {
           { url: 'https://www.linkedin.com/in/j\u00fcrgen' },
           { url: 'HTTP://WWW.LINKEDIN.COM/in/grace-hopper#about' },
           { url: 'https://www.linkedin.com/company/twenty' },
+          { url: 'https://example.com/archive/linkedin.com/in/ada' },
+          { url: 'https://linkedin.com.example.com/in/ada' },
           { url: 'https://example.com/some/page' },
         ],
       }),

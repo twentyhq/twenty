@@ -5,7 +5,8 @@ import { LINKEDIN_PROFILE_BASE_URL } from 'src/constants/linkedin-profile-base-u
 import { type LinkedinProfileLinks } from 'src/logic-functions/types/linkedin-profile-links.type';
 import { getLinkedinProfileIdentifier } from 'src/logic-functions/utils/get-linkedin-profile-identifier.util';
 
-const LINKEDIN_PROFILE_IDENTIFIER_PATTERN = /linkedin\.com\/in\/([^/?#]+)/i;
+const LINKEDIN_PROFILE_URL_PATTERN =
+  /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:[a-z0-9-]+\.)*linkedin\.com\/in\/([^/?#]+)/i;
 
 // Twenty ignores the scheme, www, case, trailing slashes and fragment when it matches a link
 const MATCHABLE_LINKEDIN_PROFILE_URL_PATTERN =
@@ -20,7 +21,10 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
     return url;
   }
 
-  const identifier = getLinkedinProfileIdentifier(url);
+  const typedIdentifier = LINKEDIN_PROFILE_URL_PATTERN.exec(url.trim())?.[1];
+  const identifier = isNonEmptyString(typedIdentifier)
+    ? getLinkedinProfileIdentifier(url)
+    : null;
 
   if (
     !isNonEmptyString(identifier) ||
@@ -31,7 +35,7 @@ const normalizeUrl = <TUrl extends string | null | undefined>(
 
   const isMatchableAsTyped =
     MATCHABLE_LINKEDIN_PROFILE_URL_PATTERN.test(url.trim()) &&
-    LINKEDIN_PROFILE_IDENTIFIER_PATTERN.exec(url)?.[1] === identifier;
+    typedIdentifier === identifier;
 
   return isMatchableAsTyped ? url : `${LINKEDIN_PROFILE_BASE_URL}${identifier}`;
 };
