@@ -6,10 +6,12 @@ import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 export const getDashboardFilterRules = ({
   filters,
   widgetId,
+  fieldMetadataItems,
   fieldMetadataItemByIdMap,
 }: {
   filters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   widgetId: string;
+  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
   fieldMetadataItemByIdMap: Map<
     string,
     Pick<FieldMetadataItem, 'isActive' | 'relation'>
@@ -22,6 +24,7 @@ export const getDashboardFilterRules = ({
 
     if (
       !isDefined(binding) ||
+      !fieldMetadataItems.some(({ id }) => id === binding.fieldMetadataId) ||
       !isDefined(
         getDashboardFilterBindingFilteredField({
           bindingField: binding,

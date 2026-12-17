@@ -75,6 +75,7 @@ export const ChartFiltersSettings = ({
     RootRecordFilterColumn,
     leadingFilterRules,
   } = useDashboardFilterAdvancedFilterProps({
+    fieldMetadataItems: objectMetadataItem.fields,
     isEnabled: isDashboardFiltersEnabled,
   });
 
