@@ -16,16 +16,22 @@ const buildEvent = (primaryLinkUrl: string) => ({
   properties: { after: { id: 'person-1', linkedinLink: { primaryLinkUrl } } },
 });
 
-const mockStoredLink = (primaryLinkUrl: string) =>
+const READ_AT = '2026-12-17T10:00:00.123Z';
+
+const mockStoredLink = (
+  primaryLinkUrl: string,
+  { updatedAt = READ_AT, primaryLinkLabel = '' } = {},
+) =>
   mocks.query.mockResolvedValueOnce({
     people: {
       edges: [
         {
           node: {
             id: 'person-1',
+            updatedAt,
             linkedinLink: {
               primaryLinkUrl,
-              primaryLinkLabel: '',
+              primaryLinkLabel,
               secondaryLinks: [],
             },
           },
@@ -75,10 +81,9 @@ describe('normalizePersonLinkedinLinks', () => {
             and: [
               { id: { eq: 'person-1' } },
               {
-                linkedinLink: {
-                  primaryLinkUrl: {
-                    eq: 'https://uk.linkedin.com/in/ada-lovelace',
-                  },
+                updatedAt: {
+                  gt: '2026-12-17T10:00:00.122Z',
+                  lt: '2026-12-17T10:00:00.124Z',
                 },
               },
             ],
@@ -109,14 +114,77 @@ describe('normalizePersonLinkedinLinks', () => {
     expect(mocks.mutation).not.toHaveBeenCalled();
   });
 
-  it('does not count a person whose link changed before the update', async () => {
+  it('reads again a person edited after the read, and keeps their edit', async () => {
     mockStoredLink('https://uk.linkedin.com/in/ada-lovelace');
     mocks.mutation.mockResolvedValueOnce({ updatePeople: [] });
+    mockStoredLink('https://uk.linkedin.com/in/ada-lovelace', {
+      updatedAt: '2026-12-17T10:00:01.500Z',
+      primaryLinkLabel: 'Ada',
+    });
+    mocks.mutation.mockResolvedValueOnce({
+      updatePeople: [{ id: 'person-1' }],
+    });
+
+    await expect(
+      normalizePersonLinkedinLinks({
+        events: [buildEvent('https://uk.linkedin.com/in/ada-lovelace')],
+      }),
+    ).resolves.toEqual({ normalizedPersonCount: 1 });
+
+    expect(mocks.mutation).toHaveBeenCalledTimes(2);
+    expect(mocks.mutation).toHaveBeenLastCalledWith({
+      updatePeople: expect.objectContaining({
+        __args: {
+          filter: {
+            and: [
+              { id: { eq: 'person-1' } },
+              {
+                updatedAt: {
+                  gt: '2026-12-17T10:00:01.499Z',
+                  lt: '2026-12-17T10:00:01.501Z',
+                },
+              },
+            ],
+          },
+          data: {
+            linkedinLink: {
+              primaryLinkUrl: 'https://www.linkedin.com/in/ada-lovelace',
+              primaryLinkLabel: 'Ada',
+              secondaryLinks: [],
+            },
+          },
+        },
+      }),
+    });
+  });
+
+  it('does not count a person whose link was normalized before the update', async () => {
+    mockStoredLink('https://uk.linkedin.com/in/ada-lovelace');
+    mocks.mutation.mockResolvedValueOnce({ updatePeople: [] });
+    mockStoredLink('https://www.linkedin.com/in/ada-lovelace');
 
     await expect(
       normalizePersonLinkedinLinks({
         events: [buildEvent('https://uk.linkedin.com/in/ada-lovelace')],
       }),
     ).resolves.toEqual({ normalizedPersonCount: 0 });
+
+    expect(mocks.mutation).toHaveBeenCalledOnce();
+  });
+
+  it('gives up on a person edited before each update', async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      mockStoredLink('https://uk.linkedin.com/in/ada-lovelace');
+      mocks.mutation.mockResolvedValueOnce({ updatePeople: [] });
+    }
+
+    await expect(
+      normalizePersonLinkedinLinks({
+        events: [buildEvent('https://uk.linkedin.com/in/ada-lovelace')],
+      }),
+    ).resolves.toEqual({ normalizedPersonCount: 0 });
+
+    expect(mocks.mutation).toHaveBeenCalledTimes(3);
+    expect(mocks.query).toHaveBeenCalledTimes(3);
   });
 });
