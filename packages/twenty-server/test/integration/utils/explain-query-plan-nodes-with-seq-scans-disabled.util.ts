@@ -5,8 +5,6 @@ export type QueryPlanNode = {
   'Relation Name'?: string;
   'Index Name'?: string;
   'Index Cond'?: string;
-  'Recheck Cond'?: string;
-  Filter?: string;
   Plans?: QueryPlanNode[];
 };
 
