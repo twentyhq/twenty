@@ -9,4 +9,4 @@ export type InboxThreadListItemData = Pick<
   | 'directMessageSecondWorkspaceMemberId'
   | 'deletedAt'
   | 'lastActivityAt'
->;
+> & { isUnread: boolean };
