@@ -31,6 +31,7 @@ export const ViewPickerEditButton = () => {
 
   const { currentView } = useGetCurrentViewOnly();
 
+  // TODO: Remove this channel lookup with the temporary Inbox override.
   const aiChatAccessibleChannels = useAtomStateValue(
     aiChatAccessibleChannelsSelector,
   );
