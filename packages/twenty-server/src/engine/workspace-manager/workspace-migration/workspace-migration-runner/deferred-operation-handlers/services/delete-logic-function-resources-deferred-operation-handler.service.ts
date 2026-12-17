@@ -32,10 +32,23 @@ export class DeleteLogicFunctionResourcesDeferredOperationHandlerService impleme
   async execute({
     workspaceId,
     applicationUniversalIdentifier,
+    allFlatEntityMaps,
     payload: { flatLogicFunction },
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'delete_logicFunctionResources'>
   >): Promise<DeferredWorkspaceOperationOutcome> {
+    const isBuiltFileUsedByAnotherLogicFunction = Object.values(
+      allFlatEntityMaps.flatLogicFunctionMaps.byUniversalIdentifier,
+    ).some(
+      (otherFlatLogicFunction) =>
+        isDefined(otherFlatLogicFunction) &&
+        otherFlatLogicFunction.id !== flatLogicFunction.id &&
+        otherFlatLogicFunction.applicationUniversalIdentifier ===
+          applicationUniversalIdentifier &&
+        otherFlatLogicFunction.builtHandlerPath ===
+          flatLogicFunction.builtHandlerPath,
+    );
+
     const results = await Promise.allSettled([
       this.fileStorageService.deleteFolder({
         workspaceId,
@@ -45,12 +58,16 @@ export class DeleteLogicFunctionResourcesDeferredOperationHandlerService impleme
           flatLogicFunction.id,
         ),
       }),
-      this.fileStorageService.deleteFile({
-        workspaceId,
-        applicationUniversalIdentifier,
-        fileFolder: FileFolder.BuiltLogicFunction,
-        resourcePath: flatLogicFunction.builtHandlerPath,
-      }),
+      ...(isBuiltFileUsedByAnotherLogicFunction
+        ? []
+        : [
+            this.fileStorageService.deleteFile({
+              workspaceId,
+              applicationUniversalIdentifier,
+              fileFolder: FileFolder.BuiltLogicFunction,
+              resourcePath: flatLogicFunction.builtHandlerPath,
+            }),
+          ]),
       this.logicFunctionDriverFactory
         .getCurrentDriver()
         .delete(flatLogicFunction),
