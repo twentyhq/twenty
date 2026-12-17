@@ -1,6 +1,5 @@
 import { useListenToMetadataOperationBrowserEvent } from '@/browser-event/hooks/useListenToMetadataOperationBrowserEvent';
 import { useUpdateFrontComponentApolloCache } from '@/front-components/hooks/useUpdateFrontComponentApolloCache';
-import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
 import {
   AllMetadataName,
   type FrontComponent,
@@ -13,18 +12,6 @@ type UseOnFrontComponentUpdatedArgs = {
 export const useOnFrontComponentUpdated = ({
   frontComponentId,
 }: UseOnFrontComponentUpdatedArgs) => {
-  const queryId = `front-component-updated-${frontComponentId}`;
-
-  useListenToEventsForQuery({
-    queryId,
-    operationSignature: {
-      metadataName: AllMetadataName.frontComponent,
-      variables: {
-        filter: { id: { eq: frontComponentId } },
-      },
-    },
-  });
-
   const { updateFrontComponentApolloCache } =
     useUpdateFrontComponentApolloCache({
       frontComponentId,

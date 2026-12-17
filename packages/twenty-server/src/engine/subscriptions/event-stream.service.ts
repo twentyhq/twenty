@@ -9,14 +9,12 @@ import { CacheStorageService } from 'src/engine/core-modules/cache-storage/servi
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { EVENT_STREAM_TTL_MS } from 'src/engine/subscriptions/constants/event-stream-ttl.constant';
+import { type UpdateEventStreamQueryInput } from 'src/engine/subscriptions/dtos/update-event-stream-queries.input';
 import {
   EventStreamException,
   EventStreamExceptionCode,
 } from 'src/engine/subscriptions/event-stream.exception';
-import {
-  type EventStreamData,
-  type RecordOrMetadataGqlOperationSignature,
-} from 'src/engine/subscriptions/types/event-stream-data.type';
+import { type EventStreamData } from 'src/engine/subscriptions/types/event-stream-data.type';
 
 const ACTIVE_STREAM_COUNT_REFRESH_MS = 5 * 60 * 1_000;
 const ACTIVE_STREAM_EXPIRATIONS_KEY = 'activeStreamExpirations';
@@ -190,46 +188,50 @@ export class EventStreamService implements OnModuleInit {
   }
 
   @WithLock('eventStreamChannelId')
-  async addQuery({
+  async updateQueries({
     workspaceId,
     eventStreamChannelId,
-    queryId,
-    operationSignature,
+    authContext,
+    queriesToAdd,
+    queryIdsToRemove,
   }: {
     workspaceId: string;
     eventStreamChannelId: string;
-    queryId: string;
-    operationSignature: RecordOrMetadataGqlOperationSignature;
-  }): Promise<void> {
+    authContext: SerializableAuthContext;
+    queriesToAdd: UpdateEventStreamQueryInput[];
+    queryIdsToRemove: string[];
+  }): Promise<boolean> {
     const key = this.getEventStreamKey(workspaceId, eventStreamChannelId);
-    const existing = await this.cacheStorageService.get<EventStreamData>(key);
+    const streamData = await this.cacheStorageService.get<EventStreamData>(key);
 
-    if (!isDefined(existing)) {
-      return;
+    if (!isDefined(streamData)) {
+      return false;
     }
 
-    existing.queries[queryId] = operationSignature;
-
-    await this.cacheStorageService.set(key, existing, EVENT_STREAM_TTL_MS);
-  }
-
-  @WithLock('eventStreamChannelId')
-  async removeQuery({
-    workspaceId,
-    eventStreamChannelId,
-    queryId,
-  }: {
-    workspaceId: string;
-    eventStreamChannelId: string;
-    queryId: string;
-  }): Promise<void> {
-    const key = this.getEventStreamKey(workspaceId, eventStreamChannelId);
-    const existing = await this.cacheStorageService.get<EventStreamData>(key);
-
-    if (isDefined(existing) && isDefined(existing.queries[queryId])) {
-      delete existing.queries[queryId];
-      await this.cacheStorageService.set(key, existing, EVENT_STREAM_TTL_MS);
+    if (!(await this.isAuthorized({ streamData, authContext }))) {
+      throw new EventStreamException(
+        'You are not authorized to update queries on this event stream',
+        EventStreamExceptionCode.NOT_AUTHORIZED,
+      );
     }
+
+    for (const queryId of queryIdsToRemove) {
+      delete streamData.queries[queryId];
+    }
+
+    streamData.queries = {
+      ...streamData.queries,
+      ...Object.fromEntries(
+        queriesToAdd.map(({ queryId, operationSignature }) => [
+          queryId,
+          operationSignature,
+        ]),
+      ),
+    };
+
+    await this.cacheStorageService.set(key, streamData, EVENT_STREAM_TTL_MS);
+
+    return true;
   }
 
   async refreshEventStreamTTL({

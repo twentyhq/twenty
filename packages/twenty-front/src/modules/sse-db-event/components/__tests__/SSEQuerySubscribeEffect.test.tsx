@@ -1,72 +1,41 @@
 import { act, render } from '@testing-library/react';
-import { type DocumentNode } from 'graphql';
 import { createStore, Provider } from 'jotai';
 
 import { SSEQuerySubscribeEffect } from '@/sse-db-event/components/SSEQuerySubscribeEffect';
 import { activeQueryListenersState } from '@/sse-db-event/states/activeQueryListenersState';
 import { requiredQueryListenersState } from '@/sse-db-event/states/requiredQueryListenersState';
+import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
 import { sseEventStreamIdState } from '@/sse-db-event/states/sseEventStreamIdState';
 import { sseEventStreamReadyState } from '@/sse-db-event/states/sseEventStreamReadyState';
 
-type MockSentMutation = {
-  operationName: string;
-  eventStreamId: string;
-  queryId: string;
-  resolve: () => void;
-};
+import { type UpdateEventStreamQueriesInput } from '~/generated-metadata/graphql';
 
-const mockSentMutations: MockSentMutation[] = [];
+const mockSentMutations: {
+  input: UpdateEventStreamQueriesInput;
+  resolve: (success?: boolean) => void;
+}[] = [];
 
-const mockSendMutation =
-  (operationName: string) =>
-  ({
-    variables,
-  }: {
-    variables: { input: { eventStreamId: string; queryId: string } };
-  }) =>
-    new Promise((resolve) => {
-      mockSentMutations.push({
-        operationName,
-        eventStreamId: variables.input.eventStreamId,
-        queryId: variables.input.queryId,
-        resolve: () =>
-          resolve({
-            data: {
-              [operationName === 'AddQueryToEventStream'
-                ? 'addQueryToEventStream'
-                : 'removeQueryFromEventStream']: true,
-            },
-          }),
-      });
+const mockUpdateEventStreamQueries = ({
+  variables,
+}: {
+  variables: { input: UpdateEventStreamQueriesInput };
+}) =>
+  new Promise((resolve) => {
+    mockSentMutations.push({
+      input: variables.input,
+      resolve: (success = true) =>
+        resolve({ data: { updateEventStreamQueries: success } }),
     });
-
-const mockAddQueryToEventStream = mockSendMutation('AddQueryToEventStream');
-const mockRemoveQueryFromEventStream = mockSendMutation(
-  'RemoveQueryFromEventStream',
-);
+  });
 
 jest.mock('@apollo/client/react', () => ({
-  useMutation: (document: DocumentNode) => {
-    const definition = document.definitions[0];
-
-    return [
-      'name' in definition && definition.name?.value === 'AddQueryToEventStream'
-        ? mockAddQueryToEventStream
-        : mockRemoveQueryFromEventStream,
-    ];
-  },
+  useMutation: () => [mockUpdateEventStreamQueries],
 }));
 
 const buildQueryListener = (queryId: string) => ({
   queryId,
   operationSignature: { objectNameSingular: 'workflowRun', variables: {} },
 });
-
-const getSentMutations = () =>
-  mockSentMutations.map(({ operationName, queryId }) => ({
-    operationName,
-    queryId,
-  }));
 
 const flushAfter = async (callback: () => void = () => {}) => {
   await act(async () => {
@@ -101,88 +70,129 @@ describe('SSEQuerySubscribeEffect', () => {
     mockSentMutations.length = 0;
   });
 
-  it('should register a listener as soon as the previous registration settles', async () => {
-    const { store } = setup();
+  it('registers pending listeners in a single request and keeps existing listeners', async () => {
+    const existing = buildQueryListener('existing');
+    const additions = [
+      buildQueryListener('table'),
+      buildQueryListener('panel'),
+    ];
+    const { store } = setup({ queryListeners: [existing] });
 
     await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [
-        buildQueryListener('record-table'),
-      ]),
+      store.set(requiredQueryListenersState.atom, [existing, ...additions]),
     );
 
-    await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [
-        buildQueryListener('record-table'),
-        buildQueryListener('workflow-run'),
-      ]),
-    );
-
-    expect(getSentMutations()).toEqual([
-      { operationName: 'AddQueryToEventStream', queryId: 'record-table' },
+    expect(mockSentMutations.map(({ input }) => input)).toEqual([
+      {
+        eventStreamId: 'event-stream-1',
+        queriesToAdd: additions,
+        queryIdsToRemove: [],
+      },
     ]);
+    expect(store.get(activeQueryListenersState.atom)).toEqual([existing]);
 
     await flushAfter(() => mockSentMutations[0].resolve());
 
-    expect(getSentMutations()).toEqual([
-      { operationName: 'AddQueryToEventStream', queryId: 'record-table' },
-      { operationName: 'AddQueryToEventStream', queryId: 'workflow-run' },
+    expect(store.get(activeQueryListenersState.atom)).toEqual([
+      existing,
+      ...additions,
+    ]);
+  });
+
+  it('registers new listeners as soon as the previous registration settles', async () => {
+    const { store } = setup();
+    const first = buildQueryListener('record-table');
+    const second = buildQueryListener('workflow-run');
+
+    await flushAfter(() =>
+      store.set(requiredQueryListenersState.atom, [first]),
+    );
+    await flushAfter(() =>
+      store.set(requiredQueryListenersState.atom, [first, second]),
+    );
+
+    expect(mockSentMutations).toHaveLength(1);
+
+    await flushAfter(() => mockSentMutations[0].resolve());
+
+    expect(mockSentMutations.map(({ input }) => input.queriesToAdd)).toEqual([
+      [first],
+      [second],
     ]);
 
     await flushAfter(() => mockSentMutations[1].resolve());
 
-    expect(
-      store.get(activeQueryListenersState.atom).map(({ queryId }) => queryId),
-    ).toEqual(['record-table', 'workflow-run']);
+    expect(store.get(activeQueryListenersState.atom)).toEqual([first, second]);
   });
 
-  it('should wait for an in-flight registration before removing a listener', async () => {
+  it('batches removals after the in-flight registration settles', async () => {
     const { store } = setup({
-      queryListeners: [buildQueryListener('closed-panel')],
+      queryListeners: [
+        buildQueryListener('closed-panel'),
+        buildQueryListener('closed-table'),
+      ],
     });
+    const openedPanel = buildQueryListener('opened-panel');
 
     await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [
-        buildQueryListener('opened-panel'),
-      ]),
+      store.set(requiredQueryListenersState.atom, [openedPanel]),
     );
 
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 250));
     });
 
-    expect(getSentMutations()).toEqual([
-      { operationName: 'AddQueryToEventStream', queryId: 'opened-panel' },
-    ]);
+    expect(mockSentMutations).toHaveLength(1);
 
     await flushAfter(() => mockSentMutations[0].resolve());
 
-    expect(getSentMutations()).toEqual([
-      { operationName: 'AddQueryToEventStream', queryId: 'opened-panel' },
-      { operationName: 'RemoveQueryFromEventStream', queryId: 'closed-panel' },
-    ]);
+    expect(mockSentMutations[1].input).toEqual({
+      eventStreamId: 'event-stream-1',
+      queriesToAdd: [],
+      queryIdsToRemove: ['closed-panel', 'closed-table'],
+    });
+
+    await flushAfter(() => mockSentMutations[1].resolve());
+
+    expect(store.get(activeQueryListenersState.atom)).toEqual([openedPanel]);
   });
 
-  it('should register listeners on a new stream while a request to the previous one is still pending', async () => {
+  it('registers listeners on a replacement stream and ignores the old response', async () => {
     const { store } = setup();
+    const listener = buildQueryListener('record-table');
 
     await flushAfter(() =>
-      store.set(requiredQueryListenersState.atom, [
-        buildQueryListener('record-table'),
-      ]),
+      store.set(requiredQueryListenersState.atom, [listener]),
     );
-
     await flushAfter(() =>
       store.set(sseEventStreamIdState.atom, 'event-stream-2'),
     );
 
-    expect(
-      mockSentMutations.map(({ eventStreamId, queryId }) => ({
-        eventStreamId,
-        queryId,
-      })),
-    ).toEqual([
-      { eventStreamId: 'event-stream-1', queryId: 'record-table' },
-      { eventStreamId: 'event-stream-2', queryId: 'record-table' },
+    expect(mockSentMutations.map(({ input }) => input.eventStreamId)).toEqual([
+      'event-stream-1',
+      'event-stream-2',
     ]);
+
+    await flushAfter(() => mockSentMutations[0].resolve());
+
+    expect(store.get(activeQueryListenersState.atom)).toEqual([]);
+
+    await flushAfter(() => mockSentMutations[1].resolve());
+
+    expect(store.get(activeQueryListenersState.atom)).toEqual([listener]);
+  });
+
+  it('restarts an expired stream without marking the batch active', async () => {
+    const { store } = setup();
+
+    await flushAfter(() =>
+      store.set(requiredQueryListenersState.atom, [
+        buildQueryListener('panel'),
+      ]),
+    );
+    await flushAfter(() => mockSentMutations[0].resolve(false));
+
+    expect(store.get(shouldDestroyEventStreamState.atom)).toBe(true);
+    expect(store.get(activeQueryListenersState.atom)).toEqual([]);
   });
 });

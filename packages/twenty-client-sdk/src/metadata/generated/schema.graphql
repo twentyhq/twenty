@@ -4068,6 +4068,7 @@ type Mutation {
   updateCalendarChannel(input: UpdateCalendarChannelInput!): CalendarChannel!
   updateCommandMenuItem(input: UpdateCommandMenuItemInput!): CommandMenuItem!
   updateEmailGroupChannel(input: UpdateEmailGroupChannelInput!): MessageChannel!
+  updateEventStreamQueries(input: UpdateEventStreamQueriesInput!): Boolean!
   updateFrontComponent(input: UpdateFrontComponentInput!): FrontComponent!
   updateGettingStarted(input: UpdateGettingStartedInput!): GettingStartedProgress!
   updateInboxNotificationSettings(input: UpdateInboxNotificationSettingsInput!): UserWorkspace!
@@ -5920,6 +5921,17 @@ input UpdateCommandMenuItemInput {
 input UpdateEmailGroupChannelInput {
   displayName: String
   id: UUID!
+}
+
+input UpdateEventStreamQueriesInput {
+  eventStreamId: String!
+  queriesToAdd: [UpdateEventStreamQueryInput!]!
+  queryIdsToRemove: [String!]!
+}
+
+input UpdateEventStreamQueryInput {
+  operationSignature: JSON!
+  queryId: String!
 }
 
 input UpdateFieldInput {

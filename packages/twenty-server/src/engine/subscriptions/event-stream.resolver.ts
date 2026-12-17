@@ -28,6 +28,7 @@ import { EVENT_STREAM_TTL_MS } from 'src/engine/subscriptions/constants/event-st
 import { AddQuerySubscriptionInput } from 'src/engine/subscriptions/dtos/add-query-subscription.input';
 import { EventSubscriptionDTO } from 'src/engine/subscriptions/dtos/event-subscription.dto';
 import { RemoveQueryFromEventStreamInput } from 'src/engine/subscriptions/dtos/remove-query-subscription.input';
+import { UpdateEventStreamQueriesInput } from 'src/engine/subscriptions/dtos/update-event-stream-queries.input';
 import { EventStreamExceptionFilter } from 'src/engine/subscriptions/event-stream-exception.filter';
 import {
   EventStreamException,
@@ -215,96 +216,71 @@ export class EventStreamResolver {
   }
 
   @Mutation(() => Boolean)
-  async addQueryToEventStream(
-    @Args('input') input: AddQuerySubscriptionInput,
+  async updateEventStreamQueries(
+    @Args('input') input: UpdateEventStreamQueriesInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUser({ allowUndefined: true }) user: AuthContextUser | undefined,
     @AuthUserWorkspaceId({ allowUndefined: true })
     userWorkspaceId: string | undefined,
     @AuthApiKey() apiKey: ApiKeyEntity | undefined,
     @AuthApplication({ allowUndefined: true })
     application: FlatApplication | undefined,
   ): Promise<boolean> {
-    const eventStreamChannelId = eventStreamIdToChannelId(input.eventStreamId);
-    const streamData = await this.eventStreamService.getStreamData(
-      workspace.id,
-      eventStreamChannelId,
-    );
-
-    if (!isDefined(streamData)) {
-      return false;
-    }
-
-    const isAuthorized = await this.eventStreamService.isAuthorized({
-      streamData,
+    return this.eventStreamService.updateQueries({
+      workspaceId: workspace.id,
+      eventStreamChannelId: eventStreamIdToChannelId(input.eventStreamId),
       authContext: {
         userWorkspaceId,
         apiKeyId: apiKey?.id,
         applicationId: application?.id,
       },
+      queriesToAdd: input.queriesToAdd,
+      queryIdsToRemove: input.queryIdsToRemove,
     });
+  }
 
-    if (!isAuthorized) {
-      throw new EventStreamException(
-        'You are not authorized to add a query to this event stream',
-        EventStreamExceptionCode.NOT_AUTHORIZED,
-      );
-    }
-
-    await this.eventStreamService.addQuery({
+  @Mutation(() => Boolean)
+  async addQueryToEventStream(
+    @Args('input') input: AddQuerySubscriptionInput,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    userWorkspaceId: string | undefined,
+    @AuthApiKey() apiKey: ApiKeyEntity | undefined,
+    @AuthApplication({ allowUndefined: true })
+    application: FlatApplication | undefined,
+  ): Promise<boolean> {
+    return this.eventStreamService.updateQueries({
       workspaceId: workspace.id,
-      eventStreamChannelId,
-      queryId: input.queryId,
-      operationSignature: input.operationSignature,
+      eventStreamChannelId: eventStreamIdToChannelId(input.eventStreamId),
+      authContext: {
+        userWorkspaceId,
+        apiKeyId: apiKey?.id,
+        applicationId: application?.id,
+      },
+      queriesToAdd: [input],
+      queryIdsToRemove: [],
     });
-
-    return true;
   }
 
   @Mutation(() => Boolean)
   async removeQueryFromEventStream(
     @Args('input') input: RemoveQueryFromEventStreamInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUser({ allowUndefined: true }) user: AuthContextUser | undefined,
     @AuthUserWorkspaceId({ allowUndefined: true })
     userWorkspaceId: string | undefined,
     @AuthApiKey() apiKey: ApiKeyEntity | undefined,
     @AuthApplication({ allowUndefined: true })
     application: FlatApplication | undefined,
   ): Promise<boolean> {
-    const eventStreamChannelId = eventStreamIdToChannelId(input.eventStreamId);
-
-    const streamData = await this.eventStreamService.getStreamData(
-      workspace.id,
-      eventStreamChannelId,
-    );
-
-    if (!isDefined(streamData)) {
-      return false;
-    }
-
-    const isAuthorized = await this.eventStreamService.isAuthorized({
-      streamData,
+    return this.eventStreamService.updateQueries({
+      workspaceId: workspace.id,
+      eventStreamChannelId: eventStreamIdToChannelId(input.eventStreamId),
       authContext: {
         userWorkspaceId,
         apiKeyId: apiKey?.id,
         applicationId: application?.id,
       },
+      queriesToAdd: [],
+      queryIdsToRemove: [input.queryId],
     });
-
-    if (!isAuthorized) {
-      throw new EventStreamException(
-        'You are not authorized to remove a query from this event stream',
-        EventStreamExceptionCode.NOT_AUTHORIZED,
-      );
-    }
-
-    await this.eventStreamService.removeQuery({
-      workspaceId: workspace.id,
-      eventStreamChannelId,
-      queryId: input.queryId,
-    });
-
-    return true;
   }
 }

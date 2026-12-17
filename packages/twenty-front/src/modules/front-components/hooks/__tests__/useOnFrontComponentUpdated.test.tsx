@@ -1,85 +1,44 @@
 import { renderHook } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
 
+import { dispatchMetadataOperationBrowserEvent } from '@/browser-event/utils/dispatchMetadataOperationBrowserEvent';
 import { useOnFrontComponentUpdated } from '@/front-components/hooks/useOnFrontComponentUpdated';
-import { AllMetadataName } from '~/generated-metadata/graphql';
+import { requiredQueryListenersState } from '@/sse-db-event/states/requiredQueryListenersState';
 
-const mockUseListenToEventsForQuery = jest.fn();
-const mockUseListenToMetadataOperationBrowserEvent = jest.fn();
-const mockUpdateFrontComponentApolloCache = jest.fn();
+const mockUpdateQuery = jest.fn();
 
-jest.mock('@/sse-db-event/hooks/useListenToEventsForQuery', () => ({
-  useListenToEventsForQuery: (...args: unknown[]) =>
-    mockUseListenToEventsForQuery(...args),
+jest.mock('@apollo/client/react', () => ({
+  ...jest.requireActual('@apollo/client/react'),
+  useApolloClient: () => ({ cache: { updateQuery: mockUpdateQuery } }),
 }));
 
-jest.mock(
-  '@/browser-event/hooks/useListenToMetadataOperationBrowserEvent',
-  () => ({
-    useListenToMetadataOperationBrowserEvent: (...args: unknown[]) =>
-      mockUseListenToMetadataOperationBrowserEvent(...args),
-  }),
-);
-
-jest.mock(
-  '@/front-components/hooks/useUpdateFrontComponentApolloCache',
-  () => ({
-    useUpdateFrontComponentApolloCache: () => ({
-      updateFrontComponentApolloCache: mockUpdateFrontComponentApolloCache,
-    }),
-  }),
-);
-
-const FRONT_COMPONENT_ID = 'fc-test-id';
-
 describe('useOnFrontComponentUpdated', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+  it('updates the matching component from a broadcast without registering a stream query', () => {
+    const store = createStore();
 
-  it('should call useListenToEventsForQuery with correct queryId and operationSignature', () => {
-    renderHook(() =>
-      useOnFrontComponentUpdated({
-        frontComponentId: FRONT_COMPONENT_ID,
-      }),
-    );
-
-    expect(mockUseListenToEventsForQuery).toHaveBeenCalledWith({
-      queryId: `front-component-updated-${FRONT_COMPONENT_ID}`,
-      operationSignature: {
-        metadataName: AllMetadataName.frontComponent,
-        variables: {
-          filter: { id: { eq: FRONT_COMPONENT_ID } },
-        },
+    renderHook(
+      () => {
+        useOnFrontComponentUpdated({ frontComponentId: 'first' });
+        useOnFrontComponentUpdated({ frontComponentId: 'second' });
       },
-    });
-  });
-
-  it('should call useListenToMetadataOperationBrowserEvent with frontComponent metadata name', () => {
-    renderHook(() =>
-      useOnFrontComponentUpdated({
-        frontComponentId: FRONT_COMPONENT_ID,
-      }),
+      {
+        wrapper: ({ children }) => (
+          <Provider store={store}>{children}</Provider>
+        ),
+      },
     );
 
-    expect(mockUseListenToMetadataOperationBrowserEvent).toHaveBeenCalledWith({
-      metadataName: AllMetadataName.frontComponent,
-      onMetadataOperationBrowserEvent: mockUpdateFrontComponentApolloCache,
+    expect(store.get(requiredQueryListenersState.atom)).toEqual([]);
+
+    dispatchMetadataOperationBrowserEvent({
+      metadataName: 'frontComponent',
+      operation: { type: 'update', updatedRecord: { id: 'second' } },
     });
-  });
 
-  it('should derive queryId from frontComponentId', () => {
-    const customId = 'custom-fc-123';
-
-    renderHook(() =>
-      useOnFrontComponentUpdated({
-        frontComponentId: customId,
-      }),
-    );
-
-    expect(mockUseListenToEventsForQuery).toHaveBeenCalledWith(
-      expect.objectContaining({
-        queryId: `front-component-updated-${customId}`,
-      }),
+    expect(mockUpdateQuery).toHaveBeenCalledTimes(1);
+    expect(mockUpdateQuery).toHaveBeenCalledWith(
+      expect.objectContaining({ variables: { id: 'second' } }),
+      expect.any(Function),
     );
   });
 });

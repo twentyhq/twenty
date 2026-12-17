@@ -4284,6 +4284,7 @@ export type Mutation = {
   updateCalendarChannel: CalendarChannel;
   updateCommandMenuItem: CommandMenuItem;
   updateEmailGroupChannel: MessageChannel;
+  updateEventStreamQueries: Scalars['Boolean']['output'];
   updateFrontComponent: FrontComponent;
   updateGettingStarted: GettingStartedProgress;
   updateInboxNotificationSettings: UserWorkspace;
@@ -5644,6 +5645,11 @@ export type MutationUpdateCommandMenuItemArgs = {
 
 export type MutationUpdateEmailGroupChannelArgs = {
   input: UpdateEmailGroupChannelInput;
+};
+
+
+export type MutationUpdateEventStreamQueriesArgs = {
+  input: UpdateEventStreamQueriesInput;
 };
 
 
@@ -8491,6 +8497,17 @@ export type UpdateCommandMenuItemInput = {
 export type UpdateEmailGroupChannelInput = {
   displayName?: InputMaybe<Scalars['String']['input']>;
   id: Scalars['UUID']['input'];
+};
+
+export type UpdateEventStreamQueriesInput = {
+  eventStreamId: Scalars['String']['input'];
+  queriesToAdd: Array<UpdateEventStreamQueryInput>;
+  queryIdsToRemove: Array<Scalars['String']['input']>;
+};
+
+export type UpdateEventStreamQueryInput = {
+  operationSignature: Scalars['JSON']['input'];
+  queryId: Scalars['String']['input'];
 };
 
 export type UpdateFieldInput = {

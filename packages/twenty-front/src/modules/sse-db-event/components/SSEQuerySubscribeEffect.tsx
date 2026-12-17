@@ -1,5 +1,3 @@
-import { ADD_QUERY_TO_EVENT_STREAM_MUTATION } from '@/sse-db-event/graphql/mutations/AddQueryToEventStreamMutation';
-import { REMOVE_QUERY_FROM_EVENT_STREAM_MUTATION } from '@/sse-db-event/graphql/mutations/RemoveQueryFromEventStreamMutation';
 import { activeQueryListenersState } from '@/sse-db-event/states/activeQueryListenersState';
 import { requiredQueryListenersState } from '@/sse-db-event/states/requiredQueryListenersState';
 import { shouldDestroyEventStreamState } from '@/sse-db-event/states/shouldDestroyEventStreamState';
@@ -14,29 +12,33 @@ import { useMutation } from '@apollo/client/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useCallback, useEffect, useMemo } from 'react';
-import { compareArraysOfObjectsByProperty } from 'twenty-shared/utils';
+import { BACKEND_BATCH_REQUEST_MAX_COUNT } from 'twenty-shared/constants';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useDebouncedCallback } from 'use-debounce';
-import {
-  type AddQuerySubscriptionInput,
-  type RemoveQueryFromEventStreamInput,
-} from '~/generated-metadata/graphql';
+import { UpdateEventStreamQueriesDocument } from '~/generated-metadata/graphql';
 import { getGraphqlErrorExtensionsFromError } from '~/utils/get-graphql-error-extensions-from-error.util';
+
+type QueryListenerAction = 'add' | 'remove';
+
+const getMissingQueryListeners = <TListener extends { queryId: string }>(
+  listeners: TListener[],
+  otherListeners: TListener[],
+) => {
+  const otherIds = new Set(otherListeners.map(({ queryId }) => queryId));
+
+  return listeners
+    .filter(({ queryId }) => !otherIds.has(queryId))
+    .slice(0, BACKEND_BATCH_REQUEST_MAX_COUNT);
+};
 
 export const SSEQuerySubscribeEffect = () => {
   const store = useStore();
   const sseEventStreamId = useAtomStateValue(sseEventStreamIdState);
   const sseEventStreamReady = useAtomStateValue(sseEventStreamReadyState);
 
-  const [addQueryToEventStream] = useMutation<
-    { addQueryToEventStream: boolean },
-    { input: AddQuerySubscriptionInput }
-  >(ADD_QUERY_TO_EVENT_STREAM_MUTATION);
-
-  const [removeQueryFromEventStream] = useMutation<
-    { removeQueryFromEventStream: boolean },
-    { input: RemoveQueryFromEventStreamInput }
-  >(REMOVE_QUERY_FROM_EVENT_STREAM_MUTATION);
+  const [updateEventStreamQueries] = useMutation(
+    UpdateEventStreamQueriesDocument,
+  );
 
   const requiredQueryListeners = useAtomStateValue(requiredQueryListenersState);
   const activeQueryListeners = useAtomStateValue(activeQueryListenersState);
@@ -68,8 +70,8 @@ export const SSEQuerySubscribeEffect = () => {
     [store],
   );
 
-  const syncAdditions = useCallback(
-    async ({ eventStreamId }: { eventStreamId: string }) => {
+  const syncQueryListeners = useCallback(
+    async (eventStreamId: string, action: QueryListenerAction) => {
       if (
         !isCurrentEventStream({ store, eventStreamId }) ||
         !store.get(sseEventStreamReadyState.atom)
@@ -77,43 +79,37 @@ export const SSEQuerySubscribeEffect = () => {
         return;
       }
 
-      const requiredQueryListeners = store.get(
-        requiredQueryListenersState.atom,
-      );
-      const activeQueryListeners = store.get(activeQueryListenersState.atom);
+      const required = store.get(requiredQueryListenersState.atom);
+      const active = store.get(activeQueryListenersState.atom);
 
-      const queryListenersToAdd = requiredQueryListeners.filter(
-        (listener) =>
-          !activeQueryListeners.some(
-            (activeListener) => activeListener.queryId === listener.queryId,
-          ),
-      );
+      const queriesToAdd =
+        action === 'add' ? getMissingQueryListeners(required, active) : [];
+      const queryIdsToRemove =
+        action === 'remove'
+          ? getMissingQueryListeners(active, required).map(
+              ({ queryId }) => queryId,
+            )
+          : [];
 
-      if (queryListenersToAdd.length === 0) {
+      if (queriesToAdd.length === 0 && queryIdsToRemove.length === 0) {
         return;
       }
 
       try {
-        for (const queryListenerToAdd of queryListenersToAdd) {
-          const result = await addQueryToEventStream({
-            variables: {
-              input: {
-                eventStreamId,
-                queryId: queryListenerToAdd.queryId,
-                operationSignature: queryListenerToAdd.operationSignature,
-              },
-            },
-          });
+        const result = await updateEventStreamQueries({
+          variables: {
+            input: { eventStreamId, queriesToAdd, queryIdsToRemove },
+          },
+        });
 
-          if (!isCurrentEventStream({ store, eventStreamId })) {
-            return;
-          }
+        if (!isCurrentEventStream({ store, eventStreamId })) {
+          return;
+        }
 
-          if (result.data?.addQueryToEventStream === false) {
-            store.set(shouldDestroyEventStreamState.atom, true);
+        if (!result.data?.updateEventStreamQueries) {
+          store.set(shouldDestroyEventStreamState.atom, true);
 
-            return;
-          }
+          return;
         }
       } catch (error) {
         if (isCurrentEventStream({ store, eventStreamId })) {
@@ -123,84 +119,14 @@ export const SSEQuerySubscribeEffect = () => {
         return;
       }
 
-      const currentActive = store.get(activeQueryListenersState.atom);
+      const removedIds = new Set(queryIdsToRemove);
 
-      store.set(activeQueryListenersState.atom, [
-        ...currentActive,
-        ...queryListenersToAdd,
+      store.set(activeQueryListenersState.atom, (currentActive) => [
+        ...currentActive.filter(({ queryId }) => !removedIds.has(queryId)),
+        ...queriesToAdd,
       ]);
     },
-    [addQueryToEventStream, handleError, store],
-  );
-
-  const syncRemovals = useCallback(
-    async ({ eventStreamId }: { eventStreamId: string }) => {
-      if (
-        !isCurrentEventStream({ store, eventStreamId }) ||
-        !store.get(sseEventStreamReadyState.atom)
-      ) {
-        return;
-      }
-
-      const freshRequiredQueryListeners = store.get(
-        requiredQueryListenersState.atom,
-      );
-      const activeQueryListeners = store.get(activeQueryListenersState.atom);
-
-      const queryListenersToRemove = activeQueryListeners.filter(
-        (listener) =>
-          !freshRequiredQueryListeners.some(
-            (requiredListener) => requiredListener.queryId === listener.queryId,
-          ),
-      );
-
-      if (queryListenersToRemove.length === 0) {
-        return;
-      }
-
-      const removedQueryIds = new Set(
-        queryListenersToRemove.map((listener) => listener.queryId),
-      );
-
-      try {
-        for (const queryListenerToRemove of queryListenersToRemove) {
-          const result = await removeQueryFromEventStream({
-            variables: {
-              input: {
-                eventStreamId,
-                queryId: queryListenerToRemove.queryId,
-              },
-            },
-          });
-
-          if (!isCurrentEventStream({ store, eventStreamId })) {
-            return;
-          }
-
-          if (result.data?.removeQueryFromEventStream === false) {
-            store.set(shouldDestroyEventStreamState.atom, true);
-
-            return;
-          }
-        }
-      } catch (error) {
-        if (isCurrentEventStream({ store, eventStreamId })) {
-          handleError(error);
-        }
-
-        return;
-      }
-
-      const currentActive = store.get(activeQueryListenersState.atom);
-
-      store.set(
-        activeQueryListenersState.atom,
-        currentActive.filter(
-          (listener) => !removedQueryIds.has(listener.queryId),
-        ),
-      );
-    },
-    [handleError, removeQueryFromEventStream, store],
+    [handleError, store, updateEventStreamQueries],
   );
 
   const queryListenersSyncQueuesByEventStreamId = useMemo(
@@ -209,7 +135,7 @@ export const SSEQuerySubscribeEffect = () => {
   );
 
   const enqueueQueryListenersSync = useCallback(
-    (sync: (params: { eventStreamId: string }) => Promise<void>) => {
+    (action: QueryListenerAction) => {
       const eventStreamId = store.get(sseEventStreamIdState.atom);
 
       if (!isNonEmptyString(eventStreamId)) {
@@ -218,14 +144,14 @@ export const SSEQuerySubscribeEffect = () => {
 
       void queryListenersSyncQueuesByEventStreamId.enqueue({
         key: eventStreamId,
-        task: () => sync({ eventStreamId }),
+        task: () => syncQueryListeners(eventStreamId, action),
       });
     },
-    [queryListenersSyncQueuesByEventStreamId, store],
+    [queryListenersSyncQueuesByEventStreamId, store, syncQueryListeners],
   );
 
   const debouncedEnqueueSyncRemovals = useDebouncedCallback(
-    () => enqueueQueryListenersSync(syncRemovals),
+    () => enqueueQueryListenersSync('remove'),
     200,
     { leading: false },
   );
@@ -235,35 +161,17 @@ export const SSEQuerySubscribeEffect = () => {
       return;
     }
 
-    const areDifferent = compareArraysOfObjectsByProperty(
-      requiredQueryListeners,
-      activeQueryListeners,
-      'queryId',
-    );
-
-    if (!areDifferent) {
-      return;
+    if (
+      getMissingQueryListeners(requiredQueryListeners, activeQueryListeners)
+        .length > 0
+    ) {
+      enqueueQueryListenersSync('add');
     }
 
-    const hasAdditions = requiredQueryListeners.some(
-      (listener) =>
-        !activeQueryListeners.some(
-          (activeListener) => activeListener.queryId === listener.queryId,
-        ),
-    );
-
-    const hasRemovals = activeQueryListeners.some(
-      (listener) =>
-        !requiredQueryListeners.some(
-          (requiredListener) => requiredListener.queryId === listener.queryId,
-        ),
-    );
-
-    if (hasAdditions) {
-      enqueueQueryListenersSync(syncAdditions);
-    }
-
-    if (hasRemovals) {
+    if (
+      getMissingQueryListeners(activeQueryListeners, requiredQueryListeners)
+        .length > 0
+    ) {
       debouncedEnqueueSyncRemovals();
     }
   }, [
@@ -272,7 +180,6 @@ export const SSEQuerySubscribeEffect = () => {
     requiredQueryListeners,
     activeQueryListeners,
     enqueueQueryListenersSync,
-    syncAdditions,
     debouncedEnqueueSyncRemovals,
   ]);
 
