@@ -4,6 +4,7 @@ import {
   isDefined,
   parseTemplateVariableWithFallback,
   TEMPLATE_VARIABLE_PATTERN,
+  TEMPLATE_VARIABLE_SYNTAX_EXAMPLE,
 } from 'twenty-shared/utils';
 
 import {
@@ -23,7 +24,7 @@ export const collectCampaignVariableNamesFromStringOrThrow = (
   const malformedTemplateVariable = findMalformedTemplateVariable(value);
 
   if (isDefined(malformedTemplateVariable)) {
-    const expectedSyntax = '{{jobTitle}} or {{jobTitle | default: "there"}}';
+    const expectedSyntax = TEMPLATE_VARIABLE_SYNTAX_EXAMPLE;
 
     throw new EmailingDomainException(
       `Malformed campaign variable: ${malformedTemplateVariable}. Expected ${expectedSyntax}`,

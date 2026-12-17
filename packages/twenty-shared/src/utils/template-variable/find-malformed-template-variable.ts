@@ -1,25 +1,18 @@
-import { replaceTemplateVariables } from './replace-template-variables';
+import { isDefined } from '@/utils/validation/isDefined';
+
+import { findMalformedTemplateVariableRanges } from './find-malformed-template-variable-ranges';
 
 export const findMalformedTemplateVariable = (
   template: string,
 ): string | undefined => {
-  const templateWithoutValidVariables = replaceTemplateVariables(
-    template,
-    () => '',
-  );
-  const malformedStartIndex = templateWithoutValidVariables.indexOf('{{');
+  const [firstMalformedRange] = findMalformedTemplateVariableRanges(template);
 
-  if (malformedStartIndex === -1) {
+  if (!isDefined(firstMalformedRange)) {
     return undefined;
   }
 
-  const malformedEndIndex = templateWithoutValidVariables.indexOf(
-    '}}',
-    malformedStartIndex,
-  );
-
-  return templateWithoutValidVariables.slice(
-    malformedStartIndex,
-    malformedEndIndex === -1 ? undefined : malformedEndIndex + 2,
+  return template.slice(
+    firstMalformedRange.startOffset,
+    firstMalformedRange.endOffset,
   );
 };

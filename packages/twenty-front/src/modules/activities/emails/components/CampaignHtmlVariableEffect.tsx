@@ -1,7 +1,9 @@
 import { useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
-import { doNotTranslate } from 'twenty-shared/i18n';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  isDefined,
+  TEMPLATE_VARIABLE_SYNTAX_EXAMPLE,
+} from 'twenty-shared/utils';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
 import { type EmailHtmlVariableEffectComponent } from '@/activities/emails/types/EmailHtmlVariableEffectComponent';
@@ -10,9 +12,6 @@ import { findCampaignHtmlVariableProblems } from '@/activities/emails/utils/find
 const OPEN_TEMPLATE_VARIABLE_BEFORE_CURSOR_REGEX = /\{\{[^{}]*$/;
 const AUTO_CLOSED_BRACES_AFTER_CURSOR_REGEX = /^\}{0,2}/;
 const CAMPAIGN_VARIABLE_MARKER_OWNER = 'campaign-variables';
-const EXPECTED_VARIABLE_SYNTAX = doNotTranslate(
-  '{{jobTitle}} or {{jobTitle | default: "there"}}',
-);
 
 export const CampaignHtmlVariableEffect: EmailHtmlVariableEffectComponent = ({
   codeEditor,
@@ -99,7 +98,7 @@ export const CampaignHtmlVariableEffect: EmailHtmlVariableEffectComponent = ({
             message:
               problem.type === 'unknown'
                 ? t`${problem.name} is not a campaign variable.`
-                : t`Write a variable as ${EXPECTED_VARIABLE_SYNTAX}.`,
+                : t`Write a variable as ${TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}.`,
             startLineNumber: start.lineNumber,
             startColumn: start.column,
             endLineNumber: end.lineNumber,

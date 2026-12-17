@@ -45,10 +45,10 @@ describe('findCampaignHtmlVariableProblems', () => {
   it('marks braces that never close into a variable', () => {
     expect(
       findCampaignHtmlVariableProblems({
-        html: '<p>{{fullName there</p>',
+        html: '<p>{{fullName there</p>\n<p>Bye</p>',
         knownVariableNames: KNOWN_VARIABLE_NAMES,
       }),
-    ).toEqual([{ type: 'malformed', startOffset: 3, endOffset: 5 }]);
+    ).toEqual([{ type: 'malformed', startOffset: 3, endOffset: 23 }]);
 
     expect(
       findCampaignHtmlVariableProblems({

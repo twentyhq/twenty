@@ -1,4 +1,5 @@
 import {
+  findMalformedTemplateVariableRanges,
   isDefined,
   parseTemplateVariableWithFallback,
   TEMPLATE_VARIABLE_PATTERN,
@@ -18,43 +19,37 @@ export const findCampaignHtmlVariableProblems = ({
 }): CampaignHtmlVariableProblem[] => {
   const problems: CampaignHtmlVariableProblem[] = [];
 
-  for (const { 0: rawTemplateVariable, index } of html.matchAll(
-    TEMPLATE_VARIABLE_PATTERN,
+  for (const { startOffset, endOffset } of findMalformedTemplateVariableRanges(
+    html,
   )) {
-    const startOffset = index;
-    const endOffset = index + rawTemplateVariable.length;
-    const templateVariable =
-      parseTemplateVariableWithFallback(rawTemplateVariable);
+    const lineEndOffset = html.indexOf('\n', startOffset);
 
-    if (!isDefined(templateVariable)) {
-      problems.push({ type: 'malformed', startOffset, endOffset });
-      continue;
-    }
-
-    if (!knownVariableNames.has(templateVariable.name)) {
-      problems.push({
-        type: 'unknown',
-        name: templateVariable.name,
-        startOffset,
-        endOffset,
-      });
-    }
-  }
-
-  // Same rule as findMalformedTemplateVariable: any "{{" outside a variable fails the send.
-  const htmlWithoutVariables = html.replace(
-    TEMPLATE_VARIABLE_PATTERN,
-    (rawTemplateVariable) => ' '.repeat(rawTemplateVariable.length),
-  );
-
-  for (const { index: startOffset } of htmlWithoutVariables.matchAll(/{{/g)) {
-    const closingOffset = htmlWithoutVariables.indexOf('}}', startOffset);
-
+    // An unclosed "{{" runs to the end of the HTML; underline only its line.
     problems.push({
       type: 'malformed',
       startOffset,
-      endOffset: closingOffset === -1 ? startOffset + 2 : closingOffset + 2,
+      endOffset:
+        lineEndOffset === -1 ? endOffset : Math.min(endOffset, lineEndOffset),
     });
+  }
+
+  for (const { 0: rawTemplateVariable, index } of html.matchAll(
+    TEMPLATE_VARIABLE_PATTERN,
+  )) {
+    const templateVariable =
+      parseTemplateVariableWithFallback(rawTemplateVariable);
+
+    if (
+      isDefined(templateVariable) &&
+      !knownVariableNames.has(templateVariable.name)
+    ) {
+      problems.push({
+        type: 'unknown',
+        name: templateVariable.name,
+        startOffset: index,
+        endOffset: index + rawTemplateVariable.length,
+      });
+    }
   }
 
   return problems;
