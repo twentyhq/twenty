@@ -73,7 +73,7 @@ import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 import { logError } from '~/utils/logError';
 import { useStore } from 'jotai';
 
-type CredentialsSignInInput = {
+type CredentialsSignInParams = {
   email: string;
   password: string;
   captchaToken?: string;
@@ -201,7 +201,7 @@ export const useAuth = () => {
       password,
       captchaToken,
       workspacePersonalInviteToken,
-    }: CredentialsSignInInput) => {
+    }: CredentialsSignInParams) => {
       try {
         const getLoginTokenResult = await getLoginTokenFromCredentials({
           variables: {
@@ -462,9 +462,9 @@ export const useAuth = () => {
   );
 
   const handleCredentialsSignInInWorkspace = useCallback(
-    async (credentialsSignInInput: CredentialsSignInInput) => {
+    async (credentialsSignInParams: CredentialsSignInParams) => {
       const { loginToken } = await handleGetLoginTokenFromCredentials(
-        credentialsSignInInput,
+        credentialsSignInParams,
       );
       await handleGetAuthTokensFromLoginToken(loginToken.token);
     },

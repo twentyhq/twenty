@@ -269,7 +269,7 @@ export class AuthService {
 
     const user =
       !foundUser.isEmailVerified &&
-      invitationCheck?.hasMatchingPersonalInviteToken === true
+      invitationCheck?.hasMatchingPersonalInviteToken
         ? await this.userService.markEmailAsVerified(foundUser.id)
         : foundUser;
 
