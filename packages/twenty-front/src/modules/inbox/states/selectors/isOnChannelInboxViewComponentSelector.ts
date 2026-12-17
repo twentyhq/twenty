@@ -1,4 +1,4 @@
-import { isChannelInboxViewPresetFilter } from '@/ai-chat/threads/utils/isChannelInboxViewPresetFilter';
+import { isChannelInboxViewPresetFilter } from '@/inbox/utils/isChannelInboxViewPresetFilter';
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
