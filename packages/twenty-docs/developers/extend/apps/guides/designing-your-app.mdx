@@ -6,44 +6,53 @@ description: Identify the problem, who it affects and how you’ll know the app 
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-You can start with an open question. Write down what you know about the problem,
-any ideas you have for solving it and what you still need to find out.
+Start with the outcome someone needs. If the request names a feature,
+ask what the person would do with it.
+
+For example, turn “Build a payouts dashboard” into “At month end, help
+the finance lead find unpaid payouts and contact the right owners.”
+Keep the dashboard as one option until you’ve tried the task in Twenty.
 
 ## Start a new app
 
-- Who needs to do this task, and when?
-- How do they do it today? Where do they get stuck?
-- Do you have a solution in mind? What would it change for them?
+- Identify who needs to act and what prompts them to start.
+- Ask them to walk you through the last time they did the work. Note where they got stuck.
+- Write down what you still need to learn. Leave the solution open if the need is unclear.
 
 ## Improve an existing app
 
-Open the app and complete the task from start to finish. Where do you have to
-hunt for information, go back a step or leave Twenty? Note what slows you down
-and what already works well.
+Complete the task in the current app. Mark each point where you have to
+hunt for information, go back a step or leave Twenty. Keep the parts
+that already work well.
 
 If you’re building for someone else, watch them do the task. When they
 hesitate, ask what they were trying to do at that point.
 
 ## Choose a first outcome {#break-up-the-work-if-needed}
 
-If the request covers several tasks, separate them by the outcome each one
-delivers. Pick one task that someone can finish and whose result you can
-check. Keep steps that depend on each other in the same release.
+Pick one task people can finish and whose result you can check. Keep
+dependent steps together. Finding a pending payout only helps the finance
+lead if they can also see whom to contact. Save a separate request, such
+as comparing monthly totals, for the next task.
 
 ## Define success
 
 Describe the starting data, the action and the change you expect to see
-in Twenty. If you’re improving an app, record what happens now so you can
+in Twenty. For the payout review, start with paid and pending payouts from
+two months. Ask the lead to find only the pending payouts for November
+and identify whom to contact for each one.
+
+If you’re improving an app, record what happens now so you can
 [compare the results later](/developers/extend/apps/guides/review#try-the-task).
 
 ## Checklist
 
 Write a short brief and update it as you learn.
 
-- [ ] The brief identifies the person, the problem and when it occurs.
-- [ ] It distinguishes the desired outcome from a possible solution and lists open questions.
-- [ ] You know which data, action and observable change will let you test the first task.
-- [ ] You’ve noted which tasks can wait and which behaviors to preserve.
+- [ ] Name the person, the problem and when it occurs.
+- [ ] State the outcome in the user’s words. List possible solutions and open questions separately.
+- [ ] Specify the starting data, the action and the result you’ll check.
+- [ ] List what can wait and which existing behaviors to preserve.
 
 Next, [define the user journey](/developers/extend/apps/guides/user-interface).
 

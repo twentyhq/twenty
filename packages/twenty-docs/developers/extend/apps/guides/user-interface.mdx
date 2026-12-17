@@ -12,36 +12,31 @@ Note what they can already do and where they get stuck.
 
 ## Map the task
 
-Write one line per step in the user’s own words. Some steps may repeat or
-involve more than one person.
+Write one line per step in the user’s own words. Include repeated steps
+and handoffs. Distinguish what the user does from what the app handles.
 
-| Stage | What to find out |
-| --- | --- |
-| Start | What prompts the user to start? Where are they working at that point? |
-| Decision | What do they need to know or compare before they act? |
-| Action | What does the user do? What does the app handle? Who acts next? |
-| Result | What change tells the user they’re done? Where do they continue working? |
+1. **Identify the starting point.** “At month end, I open Payouts.”
+2. **List what the user compares.** “I check which November payouts are still pending and who owns them.”
+3. **Name who does what.** “I contact each owner and enter a follow-up date.”
+4. **Describe how to check the result.** “I see the date on the payout and move to the next one.”
 
-For an automated step, note what triggers it, what it changes and when
-someone needs to intervene. If work stops partway through, which information
-should the app keep and where should the user resume?
+For automated work, record what triggers it, what changes and when someone
+needs to intervene. Decide what to save if the task stops halfway through
+and where the user should resume.
 
 ## Trace the information each person needs
 
-For each decision, find the record that holds the answer. Check which
-values the person needs to read and which ones they need to change.
-
-For example, a finance lead needs to find unpaid payouts for November
-and follow up with the right person. Try filtering existing payouts by
-period and status. If the lead can already identify the owner and amount,
-keep the records as they are.
+Check existing records before adding fields. For the monthly
+review, filter payouts by period and status. Check whether the finance lead
+can already find the amount and owner of each pending payout. Reuse those
+fields wherever the team needs them.
 
 ### Decide what to store {#define-the-data-model}
 
 - **Track the next follow-up.** Look for a follow-up date on the payout. If there’s no field for it, [add one](/developers/extend/apps/data/extending-objects).
 - **Keep a history.** If the team needs every follow-up, create a [related object](/developers/extend/apps/data/objects). [Link each follow-up](/developers/extend/apps/data/relations) to the payout so a new entry preserves the earlier ones.
 
-<Accordion title="Implementation notes for new fields, objects and configuration">
+<Accordion title="Set up identifiers, configuration and progress tracking">
 
 - Generate stable identifiers for new fields and objects with [`twenty app add`](/developers/extend/apps/getting-started/scaffolding). Keep them across releases.
 - Store a sync cursor or other internal progress in the [workspace key-value store](/developers/extend/apps/logic/key-value-store).
@@ -58,22 +53,23 @@ Give the [app role](/developers/extend/apps/config/roles) only the operations
 the feature needs. Check that both the member and the app can access
 the objects a front component reads.
 
-For user actions, use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
-It respects both sets of permissions. Scheduled work runs with the app's
-access. Reserve `runAs: 'application'` for a specific app-owned operation,
-such as reading private configuration. Switching identity after a permission
-error can expose records a member cannot access.
+Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
+for user actions so both the member’s and the app’s permissions apply.
+Check scheduled work against the app’s own permissions. Reserve
+`runAs: 'application'` for an operation the app owns, such as reading
+private configuration. Never switch identities to bypass a permission error.
 
-Hiding a control on screen doesn’t restrict access to the underlying data.
+Test access with a limited role. If a member can review payouts but can’t
+mark them as paid, verify that the underlying update is denied even when
+the button is hidden.
 
 ## Check for missing steps {#walk-through-the-task}
 
-Read through your notes. At each step, can you tell what the user already
-knows, what they can do and what they’ll see next? If they need more
-information to decide, note when they’ll get it.
+Walk through the task twice. At each decision, check that the person
+already has the information they need.
 
-- **First use.** If there are no records yet, how does the user start? Do they create a record, import data or wait for someone else?
-- **Everyday use.** When records already exist, how does the user find the right one, take action and check the result?
+- **Start with no records.** Decide whether the user creates the first record, imports data or waits for someone else. Give them a way to tell which applies.
+- **Start with existing records.** Follow the steps to find the right record, act on it and verify the result.
 
 If you’re working with a user, ask them to describe what happens next in
 their own words. If they expect a different outcome, [revisit the brief in 01](/developers/extend/apps/guides/designing-your-app#checklist).
@@ -85,14 +81,13 @@ before you add a new entry point for the next one.
 
 ## Checklist
 
-Write down one complete journey. For example, “At month end, I check pending
-payouts, contact each owner and record when to follow up.”
+Read the journey back to the person who does the work.
 
-- [ ] The user can explain how to start and how they know they’re done.
-- [ ] Each decision has the information it needs. Each action has an owner.
-- [ ] You know which records and permissions each person and the app need.
-- [ ] You know how to resume after an interruption or failure.
-- [ ] You’ve identified which steps can wait without blocking the task.
+- [ ] Ask the user to explain where they start and how they know they’re done.
+- [ ] Match each decision to the information it needs and each action to an owner.
+- [ ] List the records and permissions each person and the app need.
+- [ ] Identify what survives an interruption and where to resume.
+- [ ] Mark the steps you can defer without blocking the task.
 
 Next, [choose a screen or action](/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface).
 

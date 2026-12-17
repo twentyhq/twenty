@@ -6,15 +6,14 @@ description: Choose when to run work, how to track it and how to recover after a
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-When does the user need the result? What starts the work, and how many
-records can it affect? For a fully automated task, start here after
-[mapping the task](/developers/extend/apps/guides/user-interface#map-the-task).
+Start with the action you identified when [mapping the task](/developers/extend/apps/guides/user-interface#map-the-task).
+Decide whether the user can continue while the work runs.
 
 ## Choose how to run the work
 
-- **Timing.** Does the next step depend on the result? If so, wait for the operation to finish before continuing. Otherwise, you can queue the work and show its status.
-- **Trigger.** What starts the operation? Choose one trigger per change. A [workflow](/developers/extend/apps/logic/workflows) and a record event handler can otherwise run the same operation twice.
-- **Volume.** Can one request handle multiple records? Batch reads and writes before splitting the work into jobs.
+- **Wait for a result** when the next step depends on it. Otherwise, queue the work and show its status.
+- **Choose one trigger per change.** Check whether a [workflow](/developers/extend/apps/logic/workflows) already handles the event before adding a record event handler.
+- **Batch reads and writes** before splitting the work into jobs. Check how many records the provider accepts per request.
 
 | What the app needs | Recommended approach |
 | --- | --- |
@@ -28,9 +27,9 @@ records can it affect? For a fully automated task, start here after
 
 ## Respect the user’s permissions
 
-For a user action, use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
-It respects the member’s permissions and the app’s role. If access is denied,
-keep that decision in place. Check the selection again on the server.
+Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
+for user actions so both the member’s permissions and the app’s role apply.
+Respect access denials and check the selection again on the server.
 
 ## Track a bulk action
 
@@ -105,10 +104,11 @@ Keep the fields it writes out of the trigger to avoid a loop.
 
 <Accordion title="Code · Queue enrichment after a bulk edit">
 
-This function watches the company domain. The provider accepts one
-domain per call and allows ten calls per minute per workspace. Replace
-`ENRICH_COMPANY` with the universal identifier of your worker. It receives
-`{ companyId }` and reads the current domain.
+Use this example when a domain change should trigger a company lookup.
+Replace `ENRICH_COMPANY` with your worker’s universal identifier. Have the
+worker read the current domain using the `{ companyId }` payload. Adjust
+the limiter to match your provider. This example assumes one domain per
+call and ten calls per minute per workspace.
 
 ```ts src/logic-functions/queue-company-enrichment.ts
 import {
@@ -156,10 +156,10 @@ export default defineLogicFunction({
 });
 ```
 
-Each trigger batch holds 1–200 events. One job per distinct company fits in a
-single `enqueueJobs` call. Writing the enrichment fields leaves the watched
-domain untouched, so the app avoids triggering itself. A later domain change
-gets a new event ID and can schedule a fresh lookup.
+Keep one job per distinct company so a batch of 1–200 events fits in
+one `enqueueJobs` call. Write the enrichment results without changing the
+watched domain. Use the event ID so a later domain change can trigger a
+fresh lookup.
 
 </Accordion>
 
@@ -173,10 +173,10 @@ of completed and failed items so users can review them after leaving the screen.
 
 ## Checklist {#verify-the-result}
 
-- [ ] The action respects the user’s permissions and selection, including unchecked rows.
-- [ ] Users can leave the screen and find the progress and outcome of a long operation when they return.
-- [ ] After an interruption, resuming processes only the remaining items.
-- [ ] The work stays within the time, volume and rate limits of the installed Twenty version and any external service.
+- [ ] Run the action with limited permissions. Check that it skips unchecked records and respects access restrictions.
+- [ ] Leave the screen during a long operation. Return and find its progress and final result.
+- [ ] Interrupt the operation and resume it. Verify that only unfinished work runs.
+- [ ] Compare execution time, volume and request rates with the limits of the installed Twenty version and each external service.
 
 Next, [test the experience](/developers/extend/apps/guides/review).
 

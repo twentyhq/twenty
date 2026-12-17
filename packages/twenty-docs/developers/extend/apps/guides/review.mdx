@@ -17,6 +17,12 @@ Watch for the first time they hesitate, go back or leave the app.
 3. **Vary the conditions.** Try a large screen and a narrow window, long labels, missing values and light and dark themes. Complete the task using only the keyboard.
 4. **Check recovery.** Simulate a slow response, an empty result and a failure. Check that users can tell what happened and continue without losing their work.
 
+For the payout review, ask the lead which owners to contact about
+November’s pending payouts. Let them find the answer without naming a
+filter. Check each owner against the payout record. Verify that the list
+includes every pending November payout and excludes paid payouts and
+payouts from other months.
+
 For an automation, trigger the work and check its effect on the data.
 Record the starting conditions, steps and results so someone else can repeat the test.
 
@@ -26,8 +32,8 @@ Record the starting conditions, steps and results so someone else can repeat the
 | --- | --- |
 | The user expects a different outcome. | [01 · Understand the need](/developers/extend/apps/guides/designing-your-app#checklist) — Revise the brief and the success criteria. |
 | A step is missing or happens too late. | [02 · Define the user journey](/developers/extend/apps/guides/user-interface#map-the-task) — Add the missing step or change the order. |
-| The user looks elsewhere for the action or keeps switching screens. | [03 · Choose a screen or action](/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface) — Revisit the entry point and what belongs together. |
-| The user finds the screen but can’t tell what to do, or the action has the wrong effect. | [03 · Show what an action does](/developers/extend/apps/guides/screens-and-actions#show-what-an-action-does) — Check the layout, feedback and [how the action runs](/developers/extend/apps/guides/logic-and-performance). |
+| The user looks elsewhere for the action or keeps switching screens. | [03 · Choose a screen or action](/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface) — Put the action where the user looked for it. Show the values they compare side by side. |
+| The user finds the screen but can’t tell what to do, or the action has the wrong effect. | [03 · Show what an action does](/developers/extend/apps/guides/screens-and-actions#show-what-an-action-does) — Check whether the user can spot the next action. Compare the result on screen with the saved record. If the record is wrong, check [how the action runs](/developers/extend/apps/guides/logic-and-performance). |
 
 Fix the first problem, then repeat the test with the same data and permissions.
 If another task belongs in this release, [return to 02 to map it](/developers/extend/apps/guides/user-interface#map-the-task).
@@ -35,10 +41,10 @@ Reuse what works and make sure earlier tasks still succeed.
 
 ## Checklist
 
-- [ ] You observed the expected result in Twenty.
-- [ ] The user finished without being told what to do next.
-- [ ] You corrected each problem and verified the fix under the same conditions.
-- [ ] Previously tested tasks still work after the change.
+- [ ] Compare the result in Twenty with the outcome in the brief.
+- [ ] Let the user finish the task without hints.
+- [ ] Repeat each failed test with the same data and permissions after the fix.
+- [ ] Rerun earlier tasks to catch regressions.
 
 Once every planned task passes, run the [final checklist](/developers/extend/apps/guides/checklist).
 
