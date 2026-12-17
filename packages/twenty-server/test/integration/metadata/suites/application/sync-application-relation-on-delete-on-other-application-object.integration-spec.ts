@@ -15,6 +15,7 @@ import {
   RelationOnDeleteAction,
   RelationType,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -162,7 +163,7 @@ const findPersonBatchForeignKey = async (): Promise<
 const makeInstalledPersonRelationCascade = async () => {
   const foreignKey = await findPersonBatchForeignKey();
 
-  if (foreignKey === undefined) {
+  if (!isDefined(foreignKey)) {
     throw new Error('Person batch foreign key not found');
   }
 
@@ -181,10 +182,13 @@ const makeInstalledPersonRelationCascade = async () => {
   ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatFieldMetadataMaps']);
 };
 
-const createRecord = async (
-  objectMetadataSingularName: string,
-  input: object,
-): Promise<string> => {
+const createRecord = async ({
+  objectMetadataSingularName,
+  input,
+}: {
+  objectMetadataSingularName: string;
+  input: object;
+}): Promise<string> => {
   const { data, errors } = await createOneOperation({
     objectMetadataSingularName,
     input,
@@ -258,9 +262,18 @@ describe('Sync application with a relation on the object of another application'
 
     expect(errors).toBeUndefined();
 
-    const batchId = await createRecord('onDeleteBatch', {});
-    const itemId = await createRecord('onDeleteItem', { batchId });
-    const personId = await createRecord('person', { onDeleteBatchId: batchId });
+    const batchId = await createRecord({
+      objectMetadataSingularName: 'onDeleteBatch',
+      input: {},
+    });
+    const itemId = await createRecord({
+      objectMetadataSingularName: 'onDeleteItem',
+      input: { batchId },
+    });
+    const personId = await createRecord({
+      objectMetadataSingularName: 'person',
+      input: { onDeleteBatchId: batchId },
+    });
 
     try {
       const { errors: destroyErrors } = await destroyOneOperation({

@@ -1,15 +1,8 @@
-import {
-  FieldMetadataType,
-  RelationOnDeleteAction,
-  RelationType,
-} from 'twenty-shared/types';
+import { RelationOnDeleteAction, RelationType } from 'twenty-shared/types';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
-import { type MorphOrRelationFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/morph-or-relation-field-metadata-type.type';
-import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { validateCrossApplicationRelationOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
 const APPLICATION_ID = 'application-universal-identifier';
 const OWN_OBJECT_ID = 'own-object-universal-identifier';
@@ -32,29 +25,23 @@ const buildField = ({
   onDelete,
   relationType = RelationType.MANY_TO_ONE,
   objectMetadataUniversalIdentifier = OTHER_OBJECT_ID,
-  type = FieldMetadataType.RELATION,
 }: {
   onDelete?: RelationOnDeleteAction;
   relationType?: RelationType;
   objectMetadataUniversalIdentifier?: string;
-  type?: MorphOrRelationFieldMetadataType;
-} = {}) =>
-  getFlatFieldMetadataMock({
-    universalIdentifier: 'field-universal-identifier',
-    objectMetadataId: 'object-id',
-    type,
-    applicationUniversalIdentifier: APPLICATION_ID,
-    objectMetadataUniversalIdentifier,
-    universalSettings: { relationType, onDelete },
-  }) as UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>;
+} = {}) => ({
+  applicationUniversalIdentifier: APPLICATION_ID,
+  objectMetadataUniversalIdentifier,
+  universalSettings: { relationType, onDelete },
+});
 
 const validate = ({
   field,
   existingField,
   isSystemBuild = false,
 }: {
-  field: UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>;
-  existingField?: UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>;
+  field: ReturnType<typeof buildField>;
+  existingField?: ReturnType<typeof buildField>;
   isSystemBuild?: boolean;
 }) =>
   validateCrossApplicationRelationOnDelete({
@@ -72,19 +59,13 @@ const CASCADE_ERROR = expect.objectContaining({
 
 describe('validateCrossApplicationRelationOnDelete', () => {
   describe('on creation', () => {
-    it.each([FieldMetadataType.RELATION, FieldMetadataType.MORPH_RELATION])(
-      'should refuse a cascading %s on the object of another application',
-      (type) => {
-        expect(
-          validate({
-            field: buildField({
-              type,
-              onDelete: RelationOnDeleteAction.CASCADE,
-            }),
-          }),
-        ).toEqual([CASCADE_ERROR]);
-      },
-    );
+    it('should refuse a cascade on the object of another application', () => {
+      expect(
+        validate({
+          field: buildField({ onDelete: RelationOnDeleteAction.CASCADE }),
+        }),
+      ).toEqual([CASCADE_ERROR]);
+    });
 
     it('should refuse an omitted onDelete, which the foreign key turns into a cascade', () => {
       expect(validate({ field: buildField() })).toEqual([CASCADE_ERROR]);

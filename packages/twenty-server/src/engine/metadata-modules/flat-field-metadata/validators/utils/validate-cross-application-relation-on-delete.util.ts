@@ -9,11 +9,18 @@ import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
-import { computeForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-foreign-key-on-delete.util';
+import { computeForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/utils/compute-foreign-key-on-delete.util';
+
+type CrossApplicationRelationFieldMetadata = Pick<
+  UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>,
+  | 'applicationUniversalIdentifier'
+  | 'objectMetadataUniversalIdentifier'
+  | 'universalSettings'
+>;
 
 const isCascading = ({
   universalSettings,
-}: UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>) =>
+}: Pick<CrossApplicationRelationFieldMetadata, 'universalSettings'>) =>
   computeForeignKeyOnDelete({ onDelete: universalSettings?.onDelete }) ===
   'CASCADE';
 
@@ -23,8 +30,8 @@ export const validateCrossApplicationRelationOnDelete = ({
   flatObjectMetadataMaps,
   buildOptions,
 }: {
-  universalFlatFieldMetadata: UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>;
-  existingUniversalFlatFieldMetadata?: UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>;
+  universalFlatFieldMetadata: CrossApplicationRelationFieldMetadata;
+  existingUniversalFlatFieldMetadata?: CrossApplicationRelationFieldMetadata;
   flatObjectMetadataMaps: MetadataUniversalFlatEntityAndRelatedFlatEntityMapsForValidation<'fieldMetadata'>['flatObjectMetadataMaps'];
   buildOptions: Pick<WorkspaceMigrationBuilderOptions, 'isSystemBuild'>;
 }): FlatFieldMetadataValidationError[] => {
