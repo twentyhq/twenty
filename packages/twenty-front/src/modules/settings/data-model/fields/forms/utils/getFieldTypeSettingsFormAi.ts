@@ -18,6 +18,7 @@ import {
   fieldMetadataCurrencyFormat,
   type FieldNumberVariant,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { BOOLEAN_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions';
 import { CURRENCY_MAXIMUM_DECIMALS } from '@/object-record/record-field/ui/constants/CurrencyMaximumDecimals';
 import { getDisplayFormatLabel } from '@/settings/data-model/fields/forms/date/utils/getDisplayFormatLabel';
@@ -52,9 +53,10 @@ export type FieldTypeSettingsFormAiValues = {
     | null;
 };
 
-type FieldTypeSettingsFormAi = {
-  editableFields: SettingsFormAiEditableField[];
-  values: SettingsFormAiForm['values'];
+type FieldTypeSettingsFormAi = Pick<
+  SettingsFormAiIntegration,
+  'editableFields' | 'values' | 'isValueAccepted'
+> & {
   toFormValues: (
     update: SettingsFormAiForm['values'],
   ) => FieldTypeSettingsFormAiValues;
@@ -84,6 +86,14 @@ const toDecimals = ({
   return isDefined(decimals) ? Number(decimals) : currentDecimals;
 };
 
+const isDecimalsUpdateAccepted = ({
+  hasDecimals,
+  decimals,
+}: {
+  hasDecimals: boolean;
+  decimals: SettingsFormAiValue | undefined;
+}) => hasDecimals || decimals === String(DEFAULT_DECIMAL_VALUE);
+
 const getDecimalValues = (maximumDecimals: number) =>
   Array.from({ length: maximumDecimals + 1 }, (_, decimals) =>
     String(decimals),
@@ -112,6 +122,9 @@ const getNumberSettingsFormAi = ({
   const currentNumberType = settings?.type ?? 'number';
   const currentDecimals = settings?.decimals ?? DEFAULT_DECIMAL_VALUE;
 
+  const getUpdatedNumberType = ({ numberType }: SettingsFormAiForm['values']) =>
+    findAllowedValue({ allowedValues: numberTypes, value: numberType });
+
   return {
     editableFields: [
       {
@@ -133,11 +146,15 @@ const getNumberSettingsFormAi = ({
       numberType: currentNumberType,
       decimals: String(currentDecimals),
     },
+    isValueAccepted: (fieldName, update) =>
+      fieldName !== 'decimals' ||
+      isDecimalsUpdateAccepted({
+        hasDecimals:
+          (getUpdatedNumberType(update) ?? currentNumberType) !== 'shortNumber',
+        decimals: update.decimals,
+      }),
     toFormValues: (update) => {
-      const numberType = findAllowedValue({
-        allowedValues: numberTypes,
-        value: update.numberType,
-      });
+      const numberType = getUpdatedNumberType(update);
       const decimals = findAllowedValue({
         allowedValues: decimalValues,
         value: update.decimals,
@@ -179,6 +196,12 @@ const getCurrencySettingsFormAi = ({
   const currentFormat = settings?.format ?? fieldMetadataCurrencyFormat[0];
   const currentDecimals = settings?.decimals ?? DEFAULT_DECIMAL_VALUE;
 
+  const getUpdatedFormat = ({ currencyFormat }: SettingsFormAiForm['values']) =>
+    findAllowedValue({
+      allowedValues: fieldMetadataCurrencyFormat,
+      value: currencyFormat,
+    });
+
   return {
     editableFields: [
       {
@@ -212,15 +235,20 @@ const getCurrencySettingsFormAi = ({
       currencyFormat: currentFormat,
       decimals: String(currentDecimals),
     },
+    isValueAccepted: (fieldName, update) =>
+      fieldName !== 'decimals' ||
+      isDecimalsUpdateAccepted({
+        hasDecimals:
+          (getUpdatedFormat(update) ?? currentFormat) !==
+          fieldMetadataCurrencyFormat[0],
+        decimals: update.decimals,
+      }),
     toFormValues: (update) => {
       const currencyCode = findAllowedValue({
         allowedValues: currencyCodes,
         value: update.defaultCurrency,
       });
-      const format = findAllowedValue({
-        allowedValues: fieldMetadataCurrencyFormat,
-        value: update.currencyFormat,
-      });
+      const format = getUpdatedFormat(update);
       const decimals = findAllowedValue({
         allowedValues: decimalValues,
         value: update.decimals,
@@ -260,6 +288,20 @@ const getDateSettingsFormAi = ({
   const displayFormats = Object.values(FieldDateDisplayFormat);
   const currentCustomUnicodeDateFormat = settings?.customUnicodeDateFormat;
 
+  const getCustomUnicodeDateFormat = ({
+    customDateFormat,
+  }: SettingsFormAiForm['values']) =>
+    isNonEmptyString(customDateFormat) &&
+    validateCustomDateFormat(customDateFormat)
+      ? customDateFormat
+      : undefined;
+
+  const isCustomFormatMissing = (update: SettingsFormAiForm['values']) =>
+    update.displayFormat === FieldDateDisplayFormat.CUSTOM &&
+    !isNonEmptyString(
+      getCustomUnicodeDateFormat(update) ?? currentCustomUnicodeDateFormat,
+    );
+
   return {
     editableFields: [
       {
@@ -290,25 +332,25 @@ const getDateSettingsFormAi = ({
         ? currentCustomUnicodeDateFormat
         : null,
     },
+    isValueAccepted: (fieldName, update) => {
+      switch (fieldName) {
+        case 'displayFormat':
+          return !isCustomFormatMissing(update);
+        case 'customDateFormat':
+          return isDefined(getCustomUnicodeDateFormat(update));
+        default:
+          return true;
+      }
+    },
     toFormValues: (update) => {
       const displayFormat = findAllowedValue({
         allowedValues: displayFormats,
         value: update.displayFormat,
       });
-      const customUnicodeDateFormat =
-        isNonEmptyString(update.customDateFormat) &&
-        validateCustomDateFormat(update.customDateFormat)
-          ? update.customDateFormat
-          : undefined;
-
-      const isCustomFormatMissing =
-        displayFormat === FieldDateDisplayFormat.CUSTOM &&
-        !isNonEmptyString(
-          customUnicodeDateFormat ?? currentCustomUnicodeDateFormat,
-        );
+      const customUnicodeDateFormat = getCustomUnicodeDateFormat(update);
 
       if (
-        isCustomFormatMissing ||
+        isCustomFormatMissing(update) ||
         (!isDefined(displayFormat) && !isDefined(customUnicodeDateFormat))
       ) {
         return {};

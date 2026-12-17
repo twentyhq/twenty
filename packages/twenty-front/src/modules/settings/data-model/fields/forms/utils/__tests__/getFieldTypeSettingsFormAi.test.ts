@@ -47,6 +47,35 @@ describe('getFieldTypeSettingsFormAi', () => {
     ).toEqual({ settings: { type: 'shortNumber', decimals: 0 } });
   });
 
+  it.each([
+    {
+      fieldType: FieldMetadataType.NUMBER,
+      settings: { type: 'shortNumber' as const },
+      updateWithDecimals: { numberType: 'number' },
+    },
+    {
+      fieldType: FieldMetadataType.CURRENCY,
+      settings: { format: 'short' as const },
+      updateWithDecimals: { currencyFormat: 'full' },
+    },
+  ])(
+    'should refuse decimals while a short $fieldType has none',
+    ({ fieldType, settings, updateWithDecimals }) => {
+      const typeSettingsFormAi = getFieldTypeSettingsFormAi({
+        fieldType,
+        values: { settings },
+      });
+      const isDecimalsAccepted = (update: Record<string, string>) =>
+        typeSettingsFormAi?.isValueAccepted?.('decimals', update);
+
+      expect(isDecimalsAccepted({ decimals: '2' })).toBe(false);
+      expect(isDecimalsAccepted({ decimals: '0' })).toBe(true);
+      expect(isDecimalsAccepted({ ...updateWithDecimals, decimals: '2' })).toBe(
+        true,
+      );
+    },
+  );
+
   it('should ignore number settings outside the allowed values', () => {
     const typeSettingsFormAi = getFieldTypeSettingsFormAi({
       fieldType: FieldMetadataType.NUMBER,
@@ -109,6 +138,47 @@ describe('getFieldTypeSettingsFormAi', () => {
         customDateFormat: 'YYYY',
       }),
     ).toEqual({ settings: { displayFormat: 'RELATIVE' } });
+  });
+
+  it('should refuse a date format that formats nothing, and the display that needs it', () => {
+    const getRefusedFieldNames = ({
+      customUnicodeDateFormat,
+      update,
+    }: {
+      customUnicodeDateFormat?: string;
+      update: Record<string, string>;
+    }) => {
+      const typeSettingsFormAi = getFieldTypeSettingsFormAi({
+        fieldType: FieldMetadataType.DATE,
+        values: { settings: { customUnicodeDateFormat } },
+      });
+
+      return Object.keys(update).filter(
+        (fieldName) =>
+          !typeSettingsFormAi?.isValueAccepted?.(fieldName, update),
+      );
+    };
+    const unusableUpdate = {
+      label: 'Signed on',
+      displayFormat: 'CUSTOM',
+      customDateFormat: 'DD/MM/YYYY',
+    };
+
+    expect(getRefusedFieldNames({ update: unusableUpdate })).toEqual([
+      'displayFormat',
+      'customDateFormat',
+    ]);
+    expect(
+      getRefusedFieldNames({
+        customUnicodeDateFormat: 'd-MMM-y',
+        update: unusableUpdate,
+      }),
+    ).toEqual(['customDateFormat']);
+    expect(
+      getRefusedFieldNames({
+        update: { displayFormat: 'CUSTOM', customDateFormat: 'dd/MM/yyyy' },
+      }),
+    ).toEqual([]);
   });
 
   it('should not switch to a custom date display without a usable format', () => {

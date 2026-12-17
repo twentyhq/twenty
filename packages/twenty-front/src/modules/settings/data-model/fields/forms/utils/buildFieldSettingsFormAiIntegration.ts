@@ -407,6 +407,10 @@ export const buildFieldSettingsFormAiIntegration = ({
         .filter(({ id }) => id !== existingFieldMetadataItem?.id)
         .map(({ name, label, type }) => ({ name, label, type })),
     },
+    isValueAccepted: (fieldName, update) =>
+      fieldName === 'options'
+        ? Array.isArray(update.options) && isNonEmptyArray(update.options)
+        : (typeSettingsFormAi?.isValueAccepted?.(fieldName, update) ?? true),
     onUpdate: (update) => {
       const description = toTextValue(update.description);
       const formula = toTextValue(update.formula);

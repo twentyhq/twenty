@@ -113,6 +113,17 @@ describe('buildSettingsFormAiIntegration', () => {
     expect(onUpdate).toHaveBeenCalledWith({ description: '', color: null });
   });
 
+  it('should tell which values the form accepts', () => {
+    const { isValueAccepted } = buildIntegration();
+
+    expect(isValueAccepted?.('name', { name: 'Leads' })).toBe(true);
+    expect(isValueAccepted?.('name', { name: null })).toBe(false);
+    expect(isValueAccepted?.('description', { description: null })).toBe(true);
+    expect(isValueAccepted?.('color', { color: null })).toBe(true);
+    expect(isValueAccepted?.('count', { count: 'many' })).toBe(false);
+    expect(isValueAccepted?.('secret', { secret: 'other' })).toBe(false);
+  });
+
   it('should ignore a field the AI does not fill', () => {
     const onUpdate = jest.fn();
 

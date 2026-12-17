@@ -1,5 +1,6 @@
 import { i18n } from '@lingui/core';
 import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
+import { type SettingsFormAiValue } from 'twenty-shared/ai';
 
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import {
@@ -9,6 +10,14 @@ import {
 
 const toTextOrNull = (value: unknown) =>
   isNonEmptyString(value) ? value : null;
+
+const toFormValue = <TForm>(
+  ai: SettingsFormFieldAi<unknown, TForm>,
+  aiValue: SettingsFormAiValue,
+) =>
+  ai.fromAiValue
+    ? ai.fromAiValue(aiValue)
+    : (toTextOrNull(aiValue) ?? (ai.isNullable ? '' : undefined));
 
 export const buildSettingsFormAiIntegration = <
   TForm extends { values: object },
@@ -58,6 +67,12 @@ export const buildSettingsFormAiIntegration = <
         (ai.toAiValue ?? toTextOrNull)(value),
       ]),
     ),
+    isValueAccepted: (fieldName, update) =>
+      fields.some(
+        ({ name, ai }) =>
+          name === fieldName &&
+          !isUndefined(toFormValue(ai, update[fieldName])),
+      ),
     onUpdate: (update) =>
       onUpdate(
         Object.fromEntries(
@@ -68,9 +83,7 @@ export const buildSettingsFormAiIntegration = <
               return [];
             }
 
-            const value = ai.fromAiValue
-              ? ai.fromAiValue(aiValue)
-              : (toTextOrNull(aiValue) ?? (ai.isNullable ? '' : undefined));
+            const value = toFormValue(ai, aiValue);
 
             return isUndefined(value) ? [] : [[name, value]];
           }),

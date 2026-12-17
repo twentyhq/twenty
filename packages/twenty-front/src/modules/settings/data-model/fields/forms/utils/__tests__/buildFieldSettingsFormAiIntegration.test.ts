@@ -169,6 +169,21 @@ describe('buildFieldSettingsFormAiIntegration', () => {
     ]);
   });
 
+  it('should refuse an empty list of options and the values its type refuses', () => {
+    const { isValueAccepted } = buildIntegration();
+
+    expect(isValueAccepted?.('options', { options: [] })).toBe(false);
+    expect(
+      isValueAccepted?.('options', {
+        options: [{ label: 'Won', color: 'green' }],
+      }),
+    ).toBe(true);
+    expect(
+      isValueAccepted?.('customDateFormat', { customDateFormat: 'DD/MM/YYYY' }),
+    ).toBe(false);
+    expect(isValueAccepted?.('label', { label: 'Renewal' })).toBe(true);
+  });
+
   it('should pass on only the fields the update sets', () => {
     const onUpdate = jest.fn();
 
