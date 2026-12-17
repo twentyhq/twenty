@@ -1,4 +1,3 @@
-import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
 import { useCallback } from 'react';
 import { useStore } from 'jotai';
 
@@ -16,7 +15,6 @@ import { viewPickerIsPrivateComponentState } from '@/views/view-picker/states/vi
 
 export const useUpdateViewFromCurrentState = () => {
   const { canPersistChanges } = useCanPersistViewChanges();
-  const pickerAtom = useViewPickerViewsAtom();
   const { closeAndResetViewPicker } = useCloseAndResetViewPicker();
 
   const viewPickerInputNameCallbackState = useAtomComponentStateCallbackState(
@@ -49,14 +47,7 @@ export const useUpdateViewFromCurrentState = () => {
   const store = useStore();
 
   const updateViewFromCurrentState = useCallback(async () => {
-    const viewPickerReferenceViewId = store.get(
-      viewPickerReferenceViewIdCallbackState,
-    );
-    const isViewInScope = store
-      .get(pickerAtom)
-      .views.some((view) => view.id === viewPickerReferenceViewId);
-
-    if (!canPersistChanges || !isViewInScope) {
+    if (!canPersistChanges) {
       closeAndResetViewPicker();
       return;
     }
@@ -65,6 +56,9 @@ export const useUpdateViewFromCurrentState = () => {
     store.set(viewPickerIsDirtyCallbackState, false);
     store.set(viewPickerModeCallbackState, 'list');
 
+    const viewPickerReferenceViewId = store.get(
+      viewPickerReferenceViewIdCallbackState,
+    );
     const viewPickerInputName = store.get(viewPickerInputNameCallbackState);
     const viewPickerSelectedIcon = store.get(
       viewPickerSelectedIconCallbackState,
@@ -85,7 +79,6 @@ export const useUpdateViewFromCurrentState = () => {
     }
   }, [
     canPersistChanges,
-    pickerAtom,
     viewPickerIsPersistingCallbackState,
     viewPickerIsDirtyCallbackState,
     viewPickerModeCallbackState,

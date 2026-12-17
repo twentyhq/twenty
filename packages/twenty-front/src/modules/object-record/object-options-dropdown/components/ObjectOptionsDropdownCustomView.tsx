@@ -1,5 +1,3 @@
-import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
-import { useAtomValue } from 'jotai';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { ObjectOptionsDropdownMenuViewName } from '@/object-record/object-options-dropdown/components/ObjectOptionsDropdownMenuViewName';
@@ -25,6 +23,7 @@ import {
   viewTypeIconMapping,
 } from '@/views/types/ViewType';
 import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
+import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
@@ -56,7 +55,7 @@ export const ObjectOptionsDropdownCustomView = ({
     dropdownId,
   } = useObjectOptionsDropdown();
 
-  const { currentView, views } = useAtomValue(useViewPickerViewsAtom());
+  const { currentView, views } = useViewPickerViews();
 
   const customViewData = currentView
     ? {

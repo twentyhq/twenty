@@ -1,5 +1,3 @@
-import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
-import { useAtomValue } from 'jotai';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { type DraggableListDropResult } from '@/ui/layout/draggable-list/types/DraggableListDropResult';
 import { type MouseEvent, useCallback } from 'react';
@@ -18,6 +16,7 @@ import { useChangeView } from '@/views/hooks/useChangeView';
 import { useOpenCreateViewDropdown } from '@/views/hooks/useOpenCreateViewDropown';
 import { ViewPickerOptionDropdown } from '@/views/view-picker/components/ViewPickerOptionDropdown';
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
+import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { IconPlus } from 'twenty-ui/icon';
@@ -26,7 +25,7 @@ import { moveArrayItem } from '~/utils/array/moveArrayItem';
 export const ViewPickerListContent = () => {
   const { t } = useLingui();
 
-  const { currentView, visibleViews } = useAtomValue(useViewPickerViewsAtom());
+  const { currentView, visibleViews } = useViewPickerViews();
 
   const workspaceViews = visibleViews.filter((view) => !view.isPrivate);
 

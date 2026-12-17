@@ -1,13 +1,12 @@
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { type FlatViewFilter } from '@/metadata-store/types/FlatViewFilter';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
-import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
-import { type View } from '@/views/types/View';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { getViewFilterGroupsToCreate } from '@/views/utils/getViewFilterGroupsToCreate';
 import { getViewFilterGroupsToDelete } from '@/views/utils/getViewFilterGroupsToDelete';
 import { getViewFilterGroupsToUpdate } from '@/views/utils/getViewFilterGroupsToUpdate';
@@ -17,16 +16,13 @@ import { getViewFiltersToUpdate } from '@/views/utils/getViewFiltersToUpdate';
 import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
 import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
 import { useStore } from 'jotai';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-
-type SaveFiltersInput = {
-  currentView: View;
-  reservedFieldMetadataId?: string;
-};
 
 export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
   () => {
     const { canPersistChanges } = useCanPersistViewChanges();
+    const { currentView } = useGetCurrentViewOnly();
 
     const store = useStore();
 
@@ -51,8 +47,8 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
       useAtomComponentStateCallbackState(currentRecordFiltersComponentState);
 
     const saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
-      async ({ currentView, reservedFieldMetadataId }: SaveFiltersInput) => {
-        if (!canPersistChanges) {
+      useCallback(async () => {
+        if (!canPersistChanges || !isDefined(currentView)) {
           return;
         }
 
@@ -60,20 +56,6 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         const currentRecordFilterGroups = store.get(
           currentRecordFilterGroupsCallbackState,
         );
-
-        const currentViewFilters = currentView.viewFilters ?? [];
-        const currentRecordFilters = store.get(
-          currentRecordFiltersCallbackState,
-        );
-
-        const {
-          recordFilters: editableFilters,
-          recordFilterGroups: editableGroups,
-        } = getEditableRecordFilters({
-          recordFilters: currentRecordFilters,
-          recordFilterGroups: currentRecordFilterGroups,
-          reservedFieldMetadataId,
-        });
 
         const newViewFilterGroups = currentRecordFilterGroups.map(
           (recordFilterGroup) =>
@@ -86,7 +68,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         const viewFilterGroupsToCreate = getViewFilterGroupsToCreate(
           currentViewFilterGroups,
           newViewFilterGroups,
-        ).filter((group) => editableGroups.some(({ id }) => id === group.id));
+        );
 
         const viewFilterGroupsToDelete = getViewFilterGroupsToDelete(
           currentViewFilterGroups,
@@ -117,7 +99,14 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           return;
         }
 
-        const newViewFilters = editableFilters.map(mapRecordFilterToViewFilter);
+        const currentViewFilters = currentView.viewFilters ?? [];
+        const currentRecordFilters = store.get(
+          currentRecordFiltersCallbackState,
+        );
+
+        const newViewFilters = currentRecordFilters.map(
+          mapRecordFilterToViewFilter,
+        );
 
         const viewFiltersToCreate = getViewFiltersToCreate(
           currentViewFilters,
@@ -126,7 +115,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
 
         const viewFiltersToDelete = getViewFiltersToDelete(
           currentViewFilters,
-          currentRecordFilters,
+          newViewFilters,
         ).filter(
           (viewFilter) =>
             !isDefined(viewFilter.viewFilterGroupId) ||
@@ -136,6 +125,23 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         const viewFiltersToUpdate = getViewFiltersToUpdate(
           currentViewFilters,
           newViewFilters,
+        );
+
+        const createViewFilterInputs = viewFiltersToCreate.map(
+          (viewFilter) => ({
+            input: {
+              id: viewFilter.id,
+              fieldMetadataId: viewFilter.fieldMetadataId,
+              viewId: currentView.id,
+              value: viewFilter.value,
+              operand: viewFilter.operand,
+              viewFilterGroupId: viewFilter.viewFilterGroupId,
+              positionInViewFilterGroup: viewFilter.positionInViewFilterGroup,
+              subFieldName: viewFilter.subFieldName ?? null,
+              relationTargetFieldMetadataId:
+                viewFilter.relationTargetFieldMetadataId ?? null,
+            },
+          }),
         );
 
         const updateViewFilterInputs = viewFiltersToUpdate.map(
@@ -163,10 +169,9 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           }),
         );
 
-        const createResult = await performViewFilterApiCreate({
-          viewId: currentView.id,
-          filters: viewFiltersToCreate,
-        });
+        const createResult = await performViewFilterApiCreate(
+          createViewFilterInputs,
+        );
         if (createResult.status === 'failed') {
           return;
         }
@@ -205,7 +210,19 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
             ),
           }));
         }
-      };
+      }, [
+        canPersistChanges,
+        currentView,
+        store,
+        currentRecordFilterGroupsCallbackState,
+        currentRecordFiltersCallbackState,
+        performViewFilterGroupApiCreate,
+        performViewFilterGroupApiUpdate,
+        performViewFilterGroupApiDestroy,
+        performViewFilterApiCreate,
+        performViewFilterApiUpdate,
+        performViewFilterApiDestroy,
+      ]);
 
     return {
       saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters,

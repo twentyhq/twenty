@@ -1,5 +1,3 @@
-import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
-import { useAtomValue } from 'jotai';
 import { useEffect } from 'react';
 
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -10,6 +8,7 @@ import { viewTypeIconKeyMapping } from '@/views/types/ViewType';
 import { useGetAvailableFieldsForCalendar } from '@/views/view-picker/hooks/useGetAvailableFieldsForCalendar';
 import { useGetAvailableFieldsToGroupRecordsBy } from '@/views/view-picker/hooks/useGetAvailableFieldsToGroupRecordsBy';
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
+import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
 import { viewPickerCalendarFieldMetadataIdComponentState } from '@/views/view-picker/states/viewPickerCalendarFieldMetadataIdComponentState';
 import { viewPickerInputNameComponentState } from '@/views/view-picker/states/viewPickerInputNameComponentState';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
@@ -59,7 +58,7 @@ export const ViewPickerContentEffect = () => {
     viewPickerIsPersistingComponentState,
   );
 
-  const { views } = useAtomValue(useViewPickerViewsAtom());
+  const { views } = useViewPickerViews();
 
   const referenceView = views.find(
     (view) => view.id === viewPickerReferenceViewId,

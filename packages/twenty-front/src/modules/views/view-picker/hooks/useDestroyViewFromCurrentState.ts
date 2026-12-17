@@ -1,6 +1,3 @@
-import { t } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
-import { useToast } from 'twenty-ui/components/feedback';
 import { useCallback } from 'react';
 import { useStore } from 'jotai';
 
@@ -9,22 +6,32 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewApiPersist';
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
+import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
-import { useViewPickerViewsAtom } from '@/views/view-picker/hooks/useViewPickerViewsAtom';
+import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
-import { getViewDeletionDecision } from '@/views/view-picker/utils/getViewDeletionDecision';
 
-export const useDestroyViewFromCurrentState = () => {
+export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
   const { closeAndResetViewPicker } = useCloseAndResetViewPicker();
-  const { enqueueToast } = useToast();
 
-  const pickerAtom = useViewPickerViewsAtom();
-  const dirtyAtom = useAtomComponentStateCallbackState(
+  const viewPickerIsPersistingCallbackState =
+    useAtomComponentStateCallbackState(
+      viewPickerIsPersistingComponentState,
+      viewBarInstanceId,
+    );
+
+  const viewPickerIsDirtyCallbackState = useAtomComponentStateCallbackState(
     viewPickerIsDirtyComponentState,
+    viewBarInstanceId,
   );
-  const referenceViewIdAtom = useAtomComponentStateCallbackState(
-    viewPickerReferenceViewIdComponentState,
-  );
+
+  const viewPickerReferenceViewIdCallbackState =
+    useAtomComponentStateCallbackState(
+      viewPickerReferenceViewIdComponentState,
+      viewBarInstanceId,
+    );
+
+  const { currentView, views } = useViewPickerViews();
 
   const { changeView } = useChangeView();
 
@@ -35,42 +42,41 @@ export const useDestroyViewFromCurrentState = () => {
   const store = useStore();
 
   const destroyViewFromCurrentState = useCallback(async () => {
-    const viewId = store.get(referenceViewIdAtom);
-    const decision = getViewDeletionDecision({
-      viewId,
-      ...store.get(pickerAtom),
-    });
+    store.set(viewPickerIsPersistingCallbackState, true);
+    closeAndResetViewPicker();
+    store.set(viewPickerIsDirtyCallbackState, false);
 
-    if (decision.status !== 'allowed') {
-      enqueueToast({
-        status: 'error',
-        children:
-          decision.status === 'stale'
-            ? t`The view list changed. Reopen it and try again.`
-            : t`Cannot delete the only view`,
-      });
+    const viewPickerReferenceViewId = store.get(
+      viewPickerReferenceViewIdCallbackState,
+    );
+
+    const shouldChangeView = viewPickerReferenceViewId === currentView?.id;
+
+    const remainingViews = views.filter(
+      (view) => view.id !== viewPickerReferenceViewId,
+    );
+
+    if (remainingViews.length === 0) {
       return;
     }
 
-    closeAndResetViewPicker();
-    store.set(dirtyAtom, false);
-
-    if (isDefined(decision.nextViewId)) {
-      changeView(decision.nextViewId);
+    if (shouldChangeView) {
+      changeView(remainingViews[0].id);
     }
 
-    await performViewApiDestroy({ id: viewId });
-    removeNavigationMenuItemsByViewIds([viewId]);
+    await performViewApiDestroy({ id: viewPickerReferenceViewId });
+    removeNavigationMenuItemsByViewIds([viewPickerReferenceViewId]);
   }, [
-    pickerAtom,
+    currentView,
     closeAndResetViewPicker,
     changeView,
-    enqueueToast,
     performViewApiDestroy,
     removeNavigationMenuItemsByViewIds,
     store,
-    dirtyAtom,
-    referenceViewIdAtom,
+    viewPickerIsDirtyCallbackState,
+    viewPickerIsPersistingCallbackState,
+    viewPickerReferenceViewIdCallbackState,
+    views,
   ]);
 
   return {

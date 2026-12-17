@@ -80,8 +80,8 @@ export const useCreateViewFromCurrentState = () => {
     store.set(viewPickerIsPersistingCallbackState, true);
     store.set(viewPickerIsDirtyCallbackState, false);
 
-    const createdViewId = await createViewFromCurrentView({
-      view: {
+    const createdViewId = await createViewFromCurrentView(
+      {
         name,
         icon: iconKey,
         type,
@@ -92,16 +92,12 @@ export const useCreateViewFromCurrentState = () => {
         isPrivate,
       },
       shouldCopyFiltersAndSortsAndAggregate,
-    });
+    );
 
-    if (!isDefined(createdViewId)) {
-      store.set(viewPickerIsPersistingCallbackState, false);
-      store.set(viewPickerIsDirtyCallbackState, true);
-      return;
+    if (isDefined(createdViewId)) {
+      closeAndResetViewPicker();
+      changeView(createdViewId);
     }
-
-    closeAndResetViewPicker();
-    changeView(createdViewId);
   }, [
     store,
     closeAndResetViewPicker,

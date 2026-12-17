@@ -1,4 +1,3 @@
-import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
 import { availableFieldMetadataItemsForFilterFamilySelector } from '@/object-metadata/states/availableFieldMetadataItemsForFilterFamilySelector';
@@ -53,7 +52,6 @@ import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 
 export const useLoadRecordIndexStates = () => {
   const store = useStore();
-  const viewScopeAtom = useRecordIndexViewScopeAtom();
 
   const contextStoreTargetedRecordsRuleAtom =
     useAtomComponentStateCallbackState(
@@ -250,6 +248,11 @@ export const useLoadRecordIndexStates = () => {
       const flattenedFieldMetadataItems = store.get(
         flattenedFieldMetadataItemsSelector.atom,
       );
+      const recordFilters = mapViewFiltersToFilters(
+        view.viewFilters,
+        flattenedFieldMetadataItems,
+      );
+
       const recordFilterGroups = mapViewFilterGroupsToRecordFilterGroups(
         view.viewFilterGroups ?? [],
       );
@@ -258,11 +261,6 @@ export const useLoadRecordIndexStates = () => {
         view.viewFilters,
         flattenedFieldMetadataItems,
       );
-
-      const lockedFilterId = store.get(viewScopeAtom)?.lockedFilter?.id;
-      const recordFilters = isDefined(lockedFilterId)
-        ? contextStoreFilters.filter((filter) => filter.id !== lockedFilterId)
-        : contextStoreFilters;
 
       let recordIndexGroupFieldMetadataItemValue = undefined;
       if (isDefined(view.mainGroupByFieldMetadataId)) {
@@ -423,7 +421,6 @@ export const useLoadRecordIndexStates = () => {
       store,
       ambientViewInstanceId,
       contextStoreTargetedRecordsRuleAtom,
-      viewScopeAtom,
       recordIndexGroupFieldMetadataItemAtom,
       recordIndexGroupAggregateOperationAtom,
       recordIndexGroupAggregateFieldMetadataItemAtom,

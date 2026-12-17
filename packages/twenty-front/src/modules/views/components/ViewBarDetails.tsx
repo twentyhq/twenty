@@ -1,7 +1,3 @@
-import { useAtomValue } from 'jotai';
-import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { useIcons } from 'twenty-ui/icon/provider';
 import { styled } from '@linaria/react';
 import { type ReactNode, useMemo } from 'react';
 
@@ -113,9 +109,7 @@ export const ViewBarDetails = ({
   objectNamePlural,
 }: ViewBarDetailsProps) => {
   const { t } = useLingui();
-  const { recordIndexId, fieldMetadataItemByFieldMetadataItemId } =
-    useRecordIndexContextOrThrow();
-  const { getIcon } = useIcons();
+  const { recordIndexId } = useRecordIndexContextOrThrow();
 
   const isViewBarExpanded = useAtomComponentStateValue(
     isViewBarExpandedComponentState,
@@ -218,14 +212,9 @@ export const ViewBarDetails = ({
   const { currentView } = useGetCurrentViewOnly();
 
   const currentViewPresetFilter = currentView?.presetFilter;
-  const lockedFilter = useAtomValue(
-    useRecordIndexViewScopeAtom(),
-  )?.lockedFilter;
-  const hasLockedFilter =
-    isDefined(lockedFilter) || isDefined(currentViewPresetFilter);
 
   const shouldExpandViewBar =
-    hasLockedFilter ||
+    isDefined(currentViewPresetFilter) ||
     shouldShowAnyFieldSearchChip ||
     viewFiltersAreDifferentFromRecordFilters ||
     viewSortsAreDifferentFromRecordSorts ||
@@ -266,24 +255,13 @@ export const ViewBarDetails = ({
                 recordSort={recordSort}
               />
             ))}
-            {(hasLockedFilter || isNonEmptyArray(recordFilters)) &&
+            {(isDefined(currentViewPresetFilter) ||
+              isNonEmptyArray(recordFilters)) &&
               isNonEmptyArray(currentRecordSorts) && (
                 <StyledSeparatorContainer>
                   <StyledSeparator />
                 </StyledSeparatorContainer>
               )}
-            {isDefined(lockedFilter) && (
-              <SortOrFilterChip
-                labelKey={lockedFilter.label}
-                labelValue={`: ${lockedFilter.displayValue}`}
-                Icon={getIcon(
-                  fieldMetadataItemByFieldMetadataItemId[
-                    lockedFilter.fieldMetadataId
-                  ]?.icon,
-                )}
-                type="filter"
-              />
-            )}
             {isDefined(currentViewPresetFilter) && (
               <ViewPresetFilterChip presetFilter={currentViewPresetFilter} />
             )}

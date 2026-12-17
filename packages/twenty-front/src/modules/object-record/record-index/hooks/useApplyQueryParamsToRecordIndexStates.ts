@@ -2,8 +2,6 @@ import { useStore } from 'jotai';
 import { useSearchParams } from 'react-router-dom';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
-import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { removeRecordIndexQueryParams } from '@/object-record/record-index/utils/removeRecordIndexQueryParams';
@@ -19,7 +17,6 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
   const store = useStore();
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const [searchParams, setSearchParams] = useSearchParams();
-  const viewScopeAtom = useRecordIndexViewScopeAtom();
 
   const {
     hasSortsQueryParams,
@@ -45,18 +42,13 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
 
     const recordSorts = getSortsFromQueryParams();
     const filterGroupsFromQueryParams = getFilterGroupsFromQueryParams();
-    const { recordFilters, recordFilterGroups } = getEditableRecordFilters({
-      recordFilters: [
-        ...filterGroupsFromQueryParams.recordFilters,
-        ...mapViewFiltersToFilters(
-          getFiltersFromQueryParams(),
-          store.get(flattenedFieldMetadataItemsSelector.atom),
-        ),
-      ],
-      recordFilterGroups: filterGroupsFromQueryParams.recordFilterGroups,
-      reservedFieldMetadataId:
-        store.get(viewScopeAtom)?.reservedFieldMetadataId,
-    });
+    const recordFilters = [
+      ...filterGroupsFromQueryParams.recordFilters,
+      ...mapViewFiltersToFilters(
+        getFiltersFromQueryParams(),
+        store.get(flattenedFieldMetadataItemsSelector.atom),
+      ),
+    ];
 
     if (isNonEmptyArray(recordSorts)) {
       store.set(
@@ -67,12 +59,12 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
       );
     }
 
-    if (isNonEmptyArray(recordFilterGroups)) {
+    if (isNonEmptyArray(filterGroupsFromQueryParams.recordFilterGroups)) {
       store.set(
         currentRecordFilterGroupsComponentState.atomFamily({
           instanceId: recordIndexId,
         }),
-        recordFilterGroups,
+        filterGroupsFromQueryParams.recordFilterGroups,
       );
     }
 

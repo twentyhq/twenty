@@ -1,5 +1,3 @@
-import { useAtomValue } from 'jotai';
-import { useRecordIndexViewScopeAtom } from '@/object-record/record-index/hooks/useRecordIndexViewScopeAtom';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { isFieldMetadataItemFilterableAndSortableSelector } from '@/object-metadata/states/isFieldMetadataItemFilterableAndSortableSelector';
@@ -119,21 +117,16 @@ export const RecordTableColumnHeadDropdownMenu = ({
 
   const isSummaryColumn = columnKind.kind === 'summary';
 
-  const fieldMetadataItemId =
-    lookupTargetFieldMetadataItem?.id ?? recordField.fieldMetadataItemId;
   const { isFilterable: isFieldFilterable, isSortable: isFieldSortable } =
     useAtomFamilySelectorValue(
       isFieldMetadataItemFilterableAndSortableSelector,
-      { fieldMetadataItemId },
+      {
+        fieldMetadataItemId:
+          lookupTargetFieldMetadataItem?.id ?? recordField.fieldMetadataItemId,
+      },
     );
 
-  const reservedFieldMetadataId = useAtomValue(
-    useRecordIndexViewScopeAtom(),
-  )?.reservedFieldMetadataId;
-  const isFilterable =
-    isFieldFilterable &&
-    !isSummaryColumn &&
-    fieldMetadataItemId !== reservedFieldMetadataId;
+  const isFilterable = isFieldFilterable && !isSummaryColumn;
   const isSortable = isFieldSortable && !isSummaryColumn;
 
   const { canPersistChanges } = useCanPersistViewChanges();

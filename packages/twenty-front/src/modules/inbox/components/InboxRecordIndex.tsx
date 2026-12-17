@@ -1,5 +1,4 @@
-import { atom, useAtomValue } from 'jotai';
-import { useMemo } from 'react';
+import { isNull, isUndefined } from '@sniptt/guards';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -12,6 +11,8 @@ import { RecordIndexContainerGater } from '@/object-record/record-index/componen
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -27,29 +28,26 @@ export const InboxRecordIndex = () => {
   const isInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const channelField = objectMetadataItem.fields.find(
-    (field) => field.name === 'channelId',
+  const aiChatChannels = useAtomStateValue(aiChatChannelsState);
+  const views = useAtomFamilySelectorValue(
+    viewsFromObjectMetadataItemFamilySelector,
+    { objectMetadataItemId: objectMetadataItem.id },
   );
-
-  const viewsAtom = viewsFromObjectMetadataItemFamilySelector.selectorFamily({
-    objectMetadataItemId: objectMetadataItem.id,
+  const scope = getInboxViewScope({
+    views,
+    viewId,
+    channels: aiChatChannels,
+    channelFieldMetadataId: objectMetadataItem.fields.find(
+      (field) => field.name === 'channelId',
+    )?.id,
   });
-  const viewScopeAtom = useMemo(
-    () =>
-      atom((get) =>
-        getInboxViewScope({
-          views: get(viewsAtom),
-          channels: get(aiChatChannelsState.atom),
-          viewId,
-          channelField,
-        }),
-      ),
-    [channelField, viewsAtom, viewId],
-  );
-  const scope = useAtomValue(viewScopeAtom);
 
-  if (!isInboxEnabled || !canSyncInbox || !isDefined(scope)) {
+  if (!isInboxEnabled || !canSyncInbox || isUndefined(scope)) {
     return <WorkspaceRouteUnavailable />;
+  }
+
+  if (isNull(scope)) {
+    return <RecordIndexSkeletonLoader />;
   }
 
   if (!isDefined(viewId)) {
@@ -59,22 +57,9 @@ export const InboxRecordIndex = () => {
     return <Navigate replace to={{ search: params.toString() }} />;
   }
 
-  if (
-    viewId !== contextStoreCurrentViewId ||
-    (isDefined(scope.lockedFilter) && !isDefined(scope.channel))
-  ) {
+  if (viewId !== contextStoreCurrentViewId) {
     return <RecordIndexSkeletonLoader />;
   }
 
-  return (
-    <RecordIndexContainerGater
-      key={scope.lockedFilter?.id}
-      viewScopeAtom={viewScopeAtom}
-      scopeFilter={
-        isDefined(scope.channel)
-          ? { channelId: { in: [scope.channel.id] } }
-          : undefined
-      }
-    />
-  );
+  return <RecordIndexContainerGater viewPickerViews={scope.views} />;
 };

@@ -1,22 +1,32 @@
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { useCurrentViewAtom } from '@/views/hooks/useCurrentViewAtom';
-import { useMapViewFiltersToFilters } from '@/views/hooks/useMapViewFiltersToFilters';
+import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { useMapViewFiltersToFilters } from './useMapViewFiltersToFilters';
 
 export const useApplyCurrentViewFiltersToCurrentRecordFilters = () => {
-  const store = useStore();
-  const currentViewAtom = useCurrentViewAtom();
+  const contextStoreCurrentViewId = useAtomComponentStateValue(
+    contextStoreCurrentViewIdComponentState,
+  );
+
   const setCurrentRecordFilters = useSetAtomComponentState(
     currentRecordFiltersComponentState,
   );
 
   const { mapViewFiltersToRecordFilters } = useMapViewFiltersToFilters();
 
+  const store = useStore();
+
   const applyCurrentViewFiltersToCurrentRecordFilters = useCallback(() => {
-    const currentView = store.get(currentViewAtom)?.currentView;
+    const currentView = store.get(
+      viewFromViewIdFamilySelector.selectorFamily({
+        viewId: contextStoreCurrentViewId ?? '',
+      }),
+    );
 
     if (isDefined(currentView)) {
       setCurrentRecordFilters(
@@ -24,7 +34,7 @@ export const useApplyCurrentViewFiltersToCurrentRecordFilters = () => {
       );
     }
   }, [
-    currentViewAtom,
+    contextStoreCurrentViewId,
     mapViewFiltersToRecordFilters,
     setCurrentRecordFilters,
     store,

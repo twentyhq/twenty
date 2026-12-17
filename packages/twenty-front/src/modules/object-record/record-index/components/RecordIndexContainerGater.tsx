@@ -39,12 +39,11 @@ const StyledIndexContainer = styled.div`
 
 type RecordIndexContainerGaterComponentProps = Pick<
   RecordIndexContextValue,
-  'scopeFilter' | 'viewScopeAtom'
+  'viewPickerViews'
 >;
 
 const RecordIndexContainerGaterComponent = ({
-  scopeFilter,
-  viewScopeAtom,
+  viewPickerViews,
 }: RecordIndexContainerGaterComponentProps) => {
   const setLastShowPageRecordId = useSetAtomComponentState(
     lastShowPageRecordIdState,
@@ -102,8 +101,7 @@ const RecordIndexContainerGaterComponent = ({
         objectPermissionsByObjectMetadataId,
         recordIndexId,
         viewBarInstanceId: recordIndexId,
-        scopeFilter,
-        viewScopeAtom,
+        viewPickerViews,
         objectNamePlural: objectMetadataItem.namePlural,
         objectNameSingular: objectMetadataItem.nameSingular,
         objectMetadataItem,

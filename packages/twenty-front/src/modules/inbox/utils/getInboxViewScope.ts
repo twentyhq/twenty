@@ -8,8 +8,6 @@ import { ViewFilterOperand } from 'twenty-shared/types';
 import { isDefined, isValidUuid, parseJson } from 'twenty-shared/utils';
 
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { type View } from '@/views/types/View';
 import { computeViewPickerVisibleViews } from '@/views/view-picker/utils/computeViewPickerVisibleViews';
 import { ViewPresetFilter } from '~/generated-metadata/graphql';
@@ -23,21 +21,21 @@ export const getInboxViewScope = <
   views,
   viewId,
   channels,
-  channelField,
+  channelFieldMetadataId,
 }: {
   views: TView[];
   viewId: string | null;
-  channels: Pick<AiChatChannel, 'id' | 'name' | 'isAccessible'>[] | null;
-  channelField?: Pick<FieldMetadataItem, 'id' | 'label'>;
+  channels: Pick<AiChatChannel, 'id' | 'isAccessible'>[] | null;
+  channelFieldMetadataId?: string;
 }) => {
-  if (!isDefined(channelField)) {
+  if (!isDefined(channelFieldMetadataId)) {
     return;
   }
 
-  const getChannelFilter = (view: TView) => {
+  const getChannelId = (view: TView) => {
     for (const filter of view.viewFilters) {
       if (
-        filter.fieldMetadataId !== channelField.id ||
+        filter.fieldMetadataId !== channelFieldMetadataId ||
         filter.operand !== ViewFilterOperand.IS ||
         isDefined(filter.viewFilterGroupId)
       ) {
@@ -52,88 +50,52 @@ export const getInboxViewScope = <
         isString(value[0]) &&
         isValidUuid(value[0])
       ) {
-        return { channelId: value[0], filter };
+        return value[0];
       }
     }
   };
 
-  const candidates = views.map((view) => ({
-    view,
-    membership: getChannelFilter(view),
-  }));
-  const selected = candidates.find(
-    ({ view }) => view.id === viewId,
-  )?.membership;
-  const channelId = selected?.channelId;
-  const channel = channels?.find(
-    ({ id, isAccessible }) => id === channelId && isAccessible,
-  );
+  const selectedView = views.find((view) => view.id === viewId);
 
-  if (isDefined(channelId) && isDefined(channels) && !isDefined(channel)) {
+  if (isDefined(viewId) && !isDefined(selectedView)) {
     return;
   }
 
-  const viewsInScope = candidates
-    .filter((candidate) => candidate.membership?.channelId === channelId)
-    .map(({ view, membership }) => {
-      if (!isDefined(membership)) {
-        return view;
-      }
+  const channelId = isDefined(selectedView)
+    ? getChannelId(selectedView)
+    : undefined;
 
-      return {
-        ...view,
-        viewFilters: view.viewFilters.filter(
-          (filter) => filter.id !== membership.filter.id,
-        ),
-      };
-    });
+  if (isDefined(channelId) && !isDefined(channels)) {
+    return null;
+  }
+
+  if (
+    isDefined(channelId) &&
+    !channels?.some(
+      (channel) => channel.id === channelId && channel.isAccessible,
+    )
+  ) {
+    return;
+  }
+
   const visibleViews = computeViewPickerVisibleViews({
-    views: viewsInScope,
+    views: views.filter((view) => getChannelId(view) === channelId),
     currentViewId: viewId ?? undefined,
   });
-  const openPreset = isDefined(channelId)
-    ? ViewPresetFilter.INBOX_CHANNEL_OPEN
-    : ViewPresetFilter.INBOX_OPEN;
-  const getDefaultView = (availableViews: TView[]) =>
-    availableViews.find(
+
+  const currentView =
+    selectedView ??
+    visibleViews.find(
       (view) =>
-        view.presetFilter === openPreset &&
+        view.presetFilter === ViewPresetFilter.INBOX_OPEN &&
         !isNonEmptyArray(view.viewFilters) &&
         !isNonEmptyString(view.anyFieldFilterValue),
-    ) ?? availableViews[0];
-
-  const currentView = isDefined(viewId)
-    ? visibleViews.find((view) => view.id === viewId)
-    : getDefaultView(visibleViews);
+    ) ??
+    visibleViews[0];
 
   if (!isDefined(currentView)) {
     return;
   }
 
-  const getLockedFilter = (): RecordFilter | undefined => {
-    if (!isDefined(selected)) {
-      return;
-    }
-
-    return {
-      id: selected.filter.id,
-      fieldMetadataId: channelField.id,
-      operand: selected.filter.operand,
-      value: selected.filter.value,
-      type: 'UUID',
-      label: channelField.label,
-      displayValue: channel?.name ?? '',
-    };
-  };
-
-  return {
-    views: visibleViews,
-    currentView,
-    fallbackViewId: getDefaultView(
-      visibleViews.filter((view) => view.id !== currentView.id),
-    )?.id,
-    channel,
-    reservedFieldMetadataId: channelField.id,
-    lockedFilter: getLockedFilter(),
-  };
+  return { currentView, views: visibleViews };
 };
