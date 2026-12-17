@@ -12,12 +12,12 @@ import crypto from 'crypto';
 
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { msg } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { SupportDriver } from 'src/engine/core-modules/twenty-config/interfaces/support.interface';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -142,6 +142,7 @@ export class UserResolver {
     private readonly userWorkspacePermissionsReadService: UserWorkspacePermissionsReadService,
     @Inject(forwardRef(() => TwoFactorAuthenticationService))
     private readonly twoFactorAuthenticationService: TwoFactorAuthenticationService,
+    private readonly workspaceDomainsService: WorkspaceDomainsService,
   ) {}
 
   @Query(() => UserEntity)
@@ -756,8 +757,9 @@ export class UserResolver {
         isWorkspaceScopedCredential: isDefined(workspace),
         isCredentialWorkspaceOnCustomDomain:
           isDefined(workspace) &&
-          workspace.isCustomDomainEnabled &&
-          isNonEmptyString(workspace.customDomain),
+          isDefined(
+            this.workspaceDomainsService.getWorkspaceUrls(workspace).customUrl,
+          ),
         authenticatedAt,
         autoLoginWindow: this.twentyConfigService.get(
           'WORKSPACE_AUTO_LOGIN_WINDOW',
