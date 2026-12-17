@@ -36217,6 +36217,11 @@ msgstr "Šta bi trebalo promeniti u ovom polju?"
 msgid "What should change on this role?"
 msgstr "Šta bi trebalo promeniti u ovoj ulozi?"
 
+#. js-lingui-id: sFV192
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "What should change on this rule?"
+msgstr ""
+
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
