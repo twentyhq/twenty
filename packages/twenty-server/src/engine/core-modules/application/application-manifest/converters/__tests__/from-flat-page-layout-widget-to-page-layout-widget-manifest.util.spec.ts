@@ -71,7 +71,6 @@ describe('fromFlatPageLayoutWidgetToPageLayoutWidgetManifest', () => {
     });
     const pulled = fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
       flatPageLayoutWidget,
-      conditionalAvailability: 'device == "DESKTOP"',
     });
 
     expect(pulled.conditionalDisplay).toEqual(conditionalDisplay);
@@ -87,12 +86,7 @@ describe('fromFlatPageLayoutWidgetToPageLayoutWidgetManifest', () => {
   it('should reproduce the manifest after a forward then an inverse conversion', () => {
     expect(
       fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
-        flatPageLayoutWidget: {
-          ...forward(WIDGET_MANIFEST),
-          conditionalAvailability:
-            buildDeviceConditionalEvaluationNode('MOBILE'),
-        },
-        conditionalAvailability: WIDGET_MANIFEST.conditionalAvailability,
+        flatPageLayoutWidget: forward(WIDGET_MANIFEST),
       }),
     ).toEqual(WIDGET_MANIFEST);
   });

@@ -52,8 +52,6 @@ describe('fromFlatNavigationMenuItemToNavigationMenuItemManifest', () => {
     expect(
       fromFlatNavigationMenuItemToNavigationMenuItemManifest({
         flatNavigationMenuItem: forward(NAVIGATION_MENU_ITEM_MANIFEST),
-        conditionalAvailability:
-          NAVIGATION_MENU_ITEM_MANIFEST.conditionalAvailability,
       }),
     ).toEqual(NAVIGATION_MENU_ITEM_MANIFEST);
   });

@@ -64,7 +64,6 @@ describe('fromFlatPageLayoutTabToPageLayoutTabManifest', () => {
     expect(
       fromFlatPageLayoutTabToPageLayoutTabManifest({
         flatPageLayoutTab: forward(TAB_MANIFEST),
-        conditionalAvailability: TAB_MANIFEST.conditionalAvailability,
         widgets: [WIDGET_MANIFEST],
       }),
     ).toEqual({ ...TAB_MANIFEST, widgets: [WIDGET_MANIFEST] });

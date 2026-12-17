@@ -97,7 +97,6 @@ export const isSavedValidationRuleTreeRenamedFromManifest = ({
   const isRenamedFieldPath: IsRenamedFieldPath = ({
     path,
     fieldNode: {
-      record,
       fieldUniversalIdentifier,
       relationFieldUniversalIdentifier,
       subFieldName,
@@ -106,7 +105,6 @@ export const isSavedValidationRuleTreeRenamedFromManifest = ({
   }) => {
     const segments = path.split('.');
     const savedSegments: SavedPathSegment[] = [
-      isDefined(record) ? { name: record } : undefined,
       isPreviousValue ? { name: EXPRESSION_PREVIOUS_VARIABLE_NAME } : undefined,
       isDefined(relationFieldUniversalIdentifier)
         ? { fieldUniversalIdentifier: relationFieldUniversalIdentifier }

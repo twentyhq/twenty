@@ -92,7 +92,6 @@ describe('fromFlatViewFieldToViewFieldManifest', () => {
     expect(
       fromFlatViewFieldToViewFieldManifest({
         flatViewField: forward(VIEW_FIELD_MANIFEST),
-        conditionalAvailability: VIEW_FIELD_MANIFEST.conditionalAvailability,
       }),
     ).toEqual(VIEW_FIELD_MANIFEST);
   });
@@ -148,7 +147,6 @@ describe('fromFlatViewFieldToStandaloneViewFieldManifest', () => {
     expect(
       fromFlatViewFieldToStandaloneViewFieldManifest({
         flatViewField: forward(VIEW_FIELD_MANIFEST),
-        conditionalAvailability: VIEW_FIELD_MANIFEST.conditionalAvailability,
       }),
     ).toEqual({
       ...VIEW_FIELD_MANIFEST,

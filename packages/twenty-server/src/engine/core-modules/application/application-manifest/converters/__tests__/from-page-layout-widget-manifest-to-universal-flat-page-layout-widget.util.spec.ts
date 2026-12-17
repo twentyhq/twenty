@@ -88,7 +88,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
     expect(result.type).toBe('IFRAME');
     expect(result.objectMetadataUniversalIdentifier).toBe('obj-uuid-1');
     expect(result.conditionalAvailability).toEqual(
-      buildDeviceConditionalEvaluationNode('DESKTOP'),
+      buildDeviceConditionalEvaluationNode('MOBILE'),
     );
     expect(result.conditionalDisplay).toEqual(conditionalDisplay);
     expect(result.position).toEqual({

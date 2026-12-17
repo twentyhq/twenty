@@ -1,3 +1,4 @@
+import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
@@ -54,7 +55,9 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
     expect(result.title).toBe('Details');
     expect(result.position).toBe(1);
     expect(result.icon).toBe('IconLayout');
-    expect(result.conditionalAvailability).toBeNull();
+    expect(result.conditionalAvailability).toEqual(
+      buildDeviceConditionalEvaluationNode('MOBILE'),
+    );
     expect(result.layoutMode).toBe(PageLayoutTabLayoutMode.VERTICAL_LIST);
   });
 });

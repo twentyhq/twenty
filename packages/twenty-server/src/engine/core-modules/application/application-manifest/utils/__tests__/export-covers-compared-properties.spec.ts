@@ -23,7 +23,6 @@ import {
   type WorkflowManifest,
   normalizeLegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -600,8 +599,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
           viewFieldManifest: STANDALONE_VIEW_FIELD_MANIFEST,
           ...VIEW_CHILD_CONVERSION_CONTEXT,
         }),
-        conditionalAvailability:
-          STANDALONE_VIEW_FIELD_MANIFEST.conditionalAvailability,
       }),
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
@@ -690,8 +687,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
           }),
-        conditionalAvailability:
-          NAVIGATION_MENU_ITEM_MANIFEST.conditionalAvailability,
       }),
     ),
     renamedProperties: {},
@@ -727,8 +722,6 @@ const EXPORTED_KINDS: ExportedKind[] = [
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
           }),
-        conditionalAvailability:
-          PAGE_LAYOUT_TAB_MANIFEST.conditionalAvailability,
         widgets: [PAGE_LAYOUT_WIDGET_MANIFEST],
       }),
     ),
@@ -740,18 +733,13 @@ const EXPORTED_KINDS: ExportedKind[] = [
     metadataName: 'pageLayoutWidget',
     emittedProperties: Object.keys(
       fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest({
-        flatPageLayoutWidget: {
-          ...fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+        flatPageLayoutWidget:
+          fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
             pageLayoutWidgetManifest: PAGE_LAYOUT_WIDGET_MANIFEST,
             pageLayoutTabUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
           }),
-          conditionalAvailability:
-            buildDeviceConditionalEvaluationNode('MOBILE'),
-        },
-        conditionalAvailability:
-          PAGE_LAYOUT_WIDGET_MANIFEST.conditionalAvailability,
         position: {
           layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
           index: 0,
