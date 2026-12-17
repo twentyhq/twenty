@@ -12,6 +12,7 @@ import { BillingWorkspaceCreditAllowanceService } from 'src/engine/core-modules/
 import { NO_BILLING_SUBSCRIPTION } from 'src/engine/core-modules/billing/constants/no-billing-subscription.constant';
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
 import { type CurrentBillingSubscription } from 'src/engine/core-modules/billing/types/flat-billing-subscription.type';
+import { getCurrentPeriodMaxSeats } from 'src/engine/core-modules/billing/utils/get-current-period-max-seats.util';
 import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
@@ -73,6 +74,7 @@ export class WorkspaceCurrentBillingSubscriptionCacheService extends WorkspaceCa
         subscription.billingSubscriptionItems.find(
           isBaseProductSubscriptionItem,
         )?.billingProduct?.metadata.planKey ?? null,
+      seats: getCurrentPeriodMaxSeats(subscription),
       userCreditsFallback:
         billingCustomer?.userCreditsFallback ??
         UserCreditsFallback.WORKSPACE_CREDITS,

@@ -24,7 +24,11 @@ import { ApiPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AppBillingService } from 'src/engine/core-modules/billing/app-billing/app-billing.service';
+import { APP_BILLING_CHARGE_ACCESS_POLICY } from 'src/engine/core-modules/billing/app-billing/constants/app-billing-charge-access-policy.constant';
+import { APP_BILLING_SUBSCRIPTION_ACCESS_POLICY } from 'src/engine/core-modules/billing/app-billing/constants/app-billing-subscription-access-policy.constant';
 import { ChargeDto } from 'src/engine/core-modules/billing/app-billing/dtos/charge.dto';
+import { BillingCreditAllowanceService } from 'src/engine/core-modules/billing/services/billing-credit-allowance.service';
+import { type SubscriptionPlan } from 'src/engine/core-modules/billing/types/subscription-plan.type';
 import { type SubscriptionInactiveReason } from 'src/engine/core-modules/billing/types/subscription-inactive-reason.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -47,21 +51,11 @@ const CREDIT_UNAVAILABLE_REASON_BY_SUBSCRIPTION_INACTIVE_REASON: Record<
 };
 
 @Controller(`${ApiPath.App}/billing`)
-@UseGuards(
-  JwtAuthGuard,
-  AccessPolicyGuard({
-    authPrincipals: {
-      userSession: false,
-      apiKey: false,
-      oauthClient: false,
-      application: { withUser: false, withoutUser: true },
-    },
-    requiredPermissionFlags: [],
-  }),
-)
+@UseGuards(JwtAuthGuard)
 export class AppBillingController {
   constructor(
     private readonly appBillingService: AppBillingService,
+    private readonly billingCreditAllowanceService: BillingCreditAllowanceService,
     private readonly usageQuotaAdmissionService: UsageQuotaAdmissionService,
     private readonly throttlerService: ThrottlerService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -69,6 +63,7 @@ export class AppBillingController {
 
   // Lets an app check credits before starting work; returns a verdict, never a balance an app has no business reading
   @Get('credits')
+  @UseGuards(AccessPolicyGuard(APP_BILLING_CHARGE_ACCESS_POLICY))
   async credits(@Req() request: Request): Promise<CreditAvailability> {
     if (!isDefined(request.application) || !isDefined(request.workspace)) {
       throw new ForbiddenException(
@@ -109,7 +104,27 @@ export class AppBillingController {
     return { hasAvailableCredits: false, reason: 'no-credits' };
   }
 
+  @Get('subscription')
+  @UseGuards(AccessPolicyGuard(APP_BILLING_SUBSCRIPTION_ACCESS_POLICY))
+  async subscription(
+    @Req() request: Request,
+  ): Promise<{ subscription: SubscriptionPlan | null }> {
+    if (!isDefined(request.application) || !isDefined(request.workspace)) {
+      throw new ForbiddenException(
+        'App billing endpoint requires an APPLICATION_ACCESS token.',
+      );
+    }
+
+    return {
+      subscription:
+        await this.billingCreditAllowanceService.getSubscriptionPlan(
+          request.workspace.id,
+        ),
+    };
+  }
+
   @Post('charge')
+  @UseGuards(AccessPolicyGuard(APP_BILLING_CHARGE_ACCESS_POLICY))
   @HttpCode(HttpStatus.NO_CONTENT)
   @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
   async charge(

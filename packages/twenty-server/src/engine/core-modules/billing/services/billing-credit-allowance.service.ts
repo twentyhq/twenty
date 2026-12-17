@@ -8,6 +8,7 @@ import { NO_BILLING_SUBSCRIPTION } from 'src/engine/core-modules/billing/constan
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
 import { type FlatBillingSubscription } from 'src/engine/core-modules/billing/types/flat-billing-subscription.type';
+import { type SubscriptionPlan } from 'src/engine/core-modules/billing/types/subscription-plan.type';
 import { computePlanAllowanceMicro } from 'src/engine/core-modules/billing/utils/compute-plan-allowance-micro.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type CreditAllowance } from 'src/engine/core-modules/usage-limit/types/credit-allowance.type';
@@ -68,7 +69,7 @@ export class BillingCreditAllowanceService {
 
   async getSubscriptionPlan(
     workspaceId: string,
-  ): Promise<{ planKey: string | null; isTrialing: boolean } | null> {
+  ): Promise<SubscriptionPlan | null> {
     const subscription = await this.findCurrentBillingSubscription(workspaceId);
 
     if (!isDefined(subscription)) {
@@ -78,6 +79,9 @@ export class BillingCreditAllowanceService {
     return {
       planKey: subscription.planKey,
       isTrialing: subscription.status === SubscriptionStatus.Trialing,
+      seats: subscription.seats,
+      currentPeriodStart: new Date(subscription.currentPeriodStart),
+      currentPeriodEnd: new Date(subscription.currentPeriodEnd),
     };
   }
 

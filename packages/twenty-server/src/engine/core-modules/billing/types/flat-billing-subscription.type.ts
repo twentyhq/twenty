@@ -30,6 +30,7 @@ export type FlatBillingSubscription = {
   workspaceCreditsForPackMicro: number;
   workspaceCreditAllowances: WorkspaceCreditAllowanceWindow[];
   planKey: BillingPlanKey | null;
+  seats: number;
   userCreditsFallback: UserCreditsFallback;
   creditGrants: CreditAllowanceGrant[];
 };

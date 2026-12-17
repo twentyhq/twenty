@@ -285,6 +285,10 @@ export const APPLICATION_ONLY_REST_REQUEST_FACTORIES = {
     method: 'get',
     path: '/app/billing/credits',
   }),
+  'GET /app/billing/subscription': (): ApplicationOnlyRestRequest => ({
+    method: 'get',
+    path: '/app/billing/subscription',
+  }),
   'POST /app/billing/charge': (): ApplicationOnlyRestRequest => ({
     method: 'post',
     path: '/app/billing/charge',
