@@ -23,7 +23,9 @@ type IsPlainText<TValue> = [TValue, string] extends [string | undefined, TValue]
 export type SettingsFormFieldAi<TValue, TForm> =
   SettingsFormFieldAiType<TForm> &
     Pick<SettingsFormAiEditableField, 'isNullable' | 'description'> &
-    Partial<SettingsFormFieldAiConversion<TValue>>;
+    Partial<SettingsFormFieldAiConversion<TValue>> & {
+      isAvailable?: (form: TForm) => boolean;
+    };
 
 type SettingsFormFieldAiWithRequiredConversion<TValue, TForm> =
   SettingsFormFieldAi<TValue, TForm> & SettingsFormFieldAiConversion<TValue>;

@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { WHATSAPP_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/whatsapp-attachment-deadline-margin-milliseconds.constant';
 import { WHATSAPP_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/whatsapp-connected-account-input-schema-property.constant';
+import { WHATSAPP_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/whatsapp-sender-account-tool-input-schema-property.constant';
 import { WHATSAPP_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/whatsapp-send-message-timeout-seconds.constant';
 import { WHATSAPP_CREATE_GROUP_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findWhatsappActionSenderOrThrow } from 'src/logic-functions/utils/find-whatsapp-action-sender-or-throw.util';
@@ -13,6 +14,7 @@ import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
 
 type WhatsappCreateGroupActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   groupName?: unknown;
   memberPhoneNumbers?: unknown;
   messageText?: unknown;
@@ -35,6 +37,7 @@ const splitPhoneNumbers = (phoneNumbers: unknown): unknown[] =>
 export const whatsappCreateGroupActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     groupName,
     memberPhoneNumbers,
     messageText,
@@ -68,6 +71,7 @@ export const whatsappCreateGroupActionHandler = async (
 
   const { unipileAccountId } = await findWhatsappActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -97,6 +101,7 @@ export default defineLogicFunction({
           description: 'Comma-separated phone numbers with country code.',
         },
         messageText: { type: 'string', description: 'Optional first message.' },
+        senderAccount: WHATSAPP_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['groupName', 'memberPhoneNumbers'],
     },

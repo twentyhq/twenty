@@ -3,6 +3,7 @@ import type * as LogicFunctionRuntime from 'twenty-sdk/logic-function';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
+  listMessageChannels: vi.fn(),
   startChat: vi.fn(),
   downloadSendMessageAttachmentOrThrow: vi.fn(),
   getUnipileUser: vi.fn(),
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<typeof LogicFunctionRuntime>()),
   listConnections: mocks.listConnections,
+  listMessageChannels: mocks.listMessageChannels,
 }));
 
 vi.mock('@unipile/sdk', () => ({
@@ -56,6 +58,12 @@ const CONTEXT = { userWorkspaceId: CONNECTION.userWorkspaceId };
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.listConnections.mockResolvedValue([OTHER_CONNECTION, CONNECTION]);
+  mocks.listMessageChannels.mockResolvedValue(
+    [CONNECTION, OTHER_CONNECTION].map(({ id }) => ({
+      connectedAccountId: id,
+      isSyncEnabled: true,
+    })),
+  );
   mocks.startChat.mockResolvedValue({
     data: { chat_id: 'chat-1', message_id: 'message-1' },
   });

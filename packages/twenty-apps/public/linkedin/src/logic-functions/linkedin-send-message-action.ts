@@ -4,6 +4,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_RECIPIENT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-recipient-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -15,6 +16,7 @@ import { sendLinkedinMessageToProfileOrThrow } from 'src/logic-functions/utils/s
 
 type LinkedinSendMessageActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientProfileUrl?: unknown;
   messageText?: unknown;
   attachments?: unknown;
@@ -23,6 +25,7 @@ type LinkedinSendMessageActionInput = {
 export const linkedinSendMessageActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipientProfileUrl,
     messageText,
     attachments,
@@ -40,6 +43,7 @@ export const linkedinSendMessageActionHandler = async (
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -70,6 +74,7 @@ export default defineLogicFunction({
       properties: {
         recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
         messageText: { type: 'string', description: 'Message text.' },
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipientProfileUrl', 'messageText'],
     },
