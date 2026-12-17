@@ -832,6 +832,18 @@ msgstr "{count} người nhận"
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, other {# trường}}"
 
+#. js-lingui-id: Ml3Iez
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
+msgstr "{creditAmount, plural, other {{creditAmountDisplay} tín dụng đã được thêm.}}"
+
+#. js-lingui-id: XZs77J
+#. placeholder {0}: formatNumber(creditAmount)
+#. placeholder {1}: formatNumber(creditAmount)
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
+msgstr "{creditAmount, plural, other {Mua {1} tín dụng}}"
+
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
 msgid "{credits} credits/month"
@@ -4155,6 +4167,7 @@ msgstr "Đã xảy ra lỗi khi tải lên ảnh."
 #: src/modules/page-layout/hooks/useUpdatePageLayoutWithTabsAndWidgets.ts
 #: src/modules/related-record-paths/hooks/useRelatedRecordPathMutations.ts
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/views/hooks/internal/usePerformViewApiUpdate.ts
 #: src/modules/views/hooks/internal/usePerformViewEntityApiPersistOperation.ts
@@ -5596,6 +5609,11 @@ msgstr "Bcc"
 msgid "BCC"
 msgstr "BCC"
 
+#. js-lingui-id: 0RN/5C
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "before tax"
+msgstr "trước thuế"
+
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Behavior"
@@ -6010,6 +6028,17 @@ msgstr "nút"
 msgid "Button"
 msgstr "Nút"
 
+#. js-lingui-id: 34+TCH
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Buy credits"
+msgstr "Mua tín dụng"
+
+#. js-lingui-id: QUjEEO
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Buy one-time credits"
+msgstr "Mua tín dụng một lần"
+
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 #: src/pages/settings/applications/components/SettingsAvailableApplicationCard.tsx
@@ -6330,6 +6359,8 @@ msgstr "Ca-na-đa"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/billing/components/AddCreditCardModal.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/CancelButton.tsx
@@ -6750,6 +6781,11 @@ msgstr "Khả năng hiển thị kênh trên khóa API"
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "Kênh"
+
+#. js-lingui-id: dNtGzS
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
+msgstr "Được tính phí một lần ngay bây giờ vào phương thức thanh toán đã lưu của bạn. Chúng không gia hạn và không hết hạn, không giống tín dụng hằng tháng của bạn."
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -8149,15 +8185,30 @@ msgstr "Xác nhận hạ cấp"
 msgid "Confirm it is you before changing your email address."
 msgstr "Xác nhận đó là bạn trước khi thay đổi địa chỉ email của bạn."
 
+#. js-lingui-id: oBe5E+
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Confirm payment"
+msgstr "Xác nhận thanh toán"
+
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Confirm role update"
 msgstr "Xác nhận cập nhật vai trò"
 
+#. js-lingui-id: VfSFPx
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
+msgstr "Xác nhận thanh toán trên trang vừa mở. Tín dụng được thêm ngay khi thanh toán hoàn tất."
+
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 msgid "Confirm upgrade"
 msgstr "Xác nhận nâng cấp"
+
+#. js-lingui-id: lYgvzc
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Confirm your payment"
+msgstr "Xác nhận thanh toán của bạn"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -9546,6 +9597,7 @@ msgstr "tín dụng"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentCreditsPerDayChart.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -14696,6 +14748,11 @@ msgstr "Tính năng hoạt động đến"
 msgid "Feedback: {feedback}"
 msgstr "Phản hồi: {feedback}"
 
+#. js-lingui-id: w9PLs0
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Fewer credits"
+msgstr "Ít tín dụng hơn"
+
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "field"
@@ -15506,6 +15563,11 @@ msgstr "Từ"
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "Từ {0}, bạn sẽ bị tính phí {priceLabel}."
 
+#. js-lingui-id: aCXNJO
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
+msgstr "Từ {minimumDisplay} đến {maximumDisplay} tín dụng, ${unitPriceDisplay} cho mỗi tín dụng."
+
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
 msgid "from {startDay} to {endDay}"
@@ -15908,6 +15970,7 @@ msgid "Go to"
 msgstr "Đi đến"
 
 #. js-lingui-id: y0SPQU
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
 msgid "Go to billing"
 msgstr "Đi tới thanh toán"
@@ -20576,6 +20639,11 @@ msgstr "Xem thêm ({remainingCount})"
 #: src/modules/settings/applications/components/SettingsApplicationMoreActionsDropdown.tsx
 msgid "More actions"
 msgstr "Hành động khác"
+
+#. js-lingui-id: plW9To
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "More credits"
+msgstr "Nhiều tín dụng hơn"
 
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
@@ -33313,6 +33381,7 @@ msgstr "Chủ đề"
 
 #. js-lingui-id: 72c5Qo
 #: src/modules/page-layout/widgets/graph/graph-widget-pie-chart/hooks/usePieChartCenterMetricData.ts
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 msgid "Total"
 msgstr ""
@@ -36148,6 +36217,11 @@ msgstr "Trường này cần thay đổi gì?"
 msgid "What should change on this role?"
 msgstr "Vai trò này cần thay đổi gì?"
 
+#. js-lingui-id: sFV192
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "What should change on this rule?"
+msgstr ""
+
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
@@ -37180,6 +37254,11 @@ msgstr "Trợ lý AI của bạn"
 msgid "Your app version is out of date. Please refresh the page."
 msgstr "Phiên bản ứng dụng của bạn đã lỗi thời. Vui lòng làm mới trang."
 
+#. js-lingui-id: VH/FPp
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
+msgstr "Ngân hàng của bạn yêu cầu bạn xác nhận thanh toán này trên một trang bảo mật. Tín dụng được thêm sau khi thanh toán hoàn tất."
+
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your billing switches to {intervalAdjective} immediately and your trial continues."
@@ -37304,6 +37383,16 @@ msgstr "Câu trả lời của riêng bạn"
 #: src/modules/settings/billing/hooks/useSubmitSubscriptionPayment.ts
 msgid "Your payment details are incomplete. Please review and retry."
 msgstr "Chi tiết thanh toán của bạn chưa đầy đủ. Vui lòng kiểm tra và thử lại."
+
+#. js-lingui-id: c8dSu6
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
+msgstr "Thanh toán của bạn chưa được xác nhận. Tín dụng được thêm ngay khi thanh toán hoàn tất."
+
+#. js-lingui-id: t8lswh
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Your payment is processing. Credits are added as soon as it goes through."
+msgstr "Thanh toán của bạn đang được xử lý. Tín dụng được thêm ngay khi thanh toán hoàn tất."
 
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

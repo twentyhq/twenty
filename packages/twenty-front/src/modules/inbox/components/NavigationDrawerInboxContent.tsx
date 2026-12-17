@@ -6,7 +6,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/NavigationDrawerInboxChannelsSection';
-import { NavigationDrawerInboxFavoritesSection } from '@/inbox/components/NavigationDrawerInboxFavoritesSection';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
 import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
 import { NavigationDrawerInboxDirectMessagesSection } from '@/inbox/components/NavigationDrawerInboxDirectMessagesSection';
@@ -20,7 +19,6 @@ import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors
 import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
-import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { filterInboxRecentThreads } from '@/inbox/utils/filterInboxRecentThreads';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -57,7 +55,6 @@ export const NavigationDrawerInboxContent = () => {
   const { threads, isLoading } = useInboxThreadList(
     INBOX_RECENT_THREAD_LIST_SOURCE,
   );
-  const inboxFavoriteThreads = useAtomStateValue(inboxFavoriteThreadsSelector);
   const inboxDirectMessageSidebarItems = useAtomStateValue(
     inboxDirectMessageSidebarItemsSelector,
   );
@@ -78,7 +75,6 @@ export const NavigationDrawerInboxContent = () => {
 
   const recentThreads = filterInboxRecentThreads({
     threads,
-    favoriteThreads: inboxFavoriteThreads,
     shouldExcludeDirectMessages: true,
   }).slice(0, INBOX_RECENT_THREADS_MAX_COUNT);
 
@@ -87,11 +83,6 @@ export const NavigationDrawerInboxContent = () => {
       <StyledThreadList>
         <StyledSectionsContainer>
           <NavigationDrawerInboxTriageSection />
-          <NavigationDrawerInboxFavoritesSection
-            threads={inboxFavoriteThreads}
-            currentThreadId={aiChatPageThreadId}
-            onThreadClick={handleThreadClick}
-          />
           <NavigationDrawerInboxChannelsSection />
           {(isNonEmptyArray(inboxDirectMessageSidebarItems) ||
             isNonEmptyArray(inboxDirectMessageSuggestedMembers)) && (

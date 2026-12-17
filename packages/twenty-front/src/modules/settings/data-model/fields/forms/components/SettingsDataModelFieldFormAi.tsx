@@ -1,4 +1,3 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { useFormContext, useWatch } from 'react-hook-form';
 import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
@@ -10,6 +9,7 @@ import { computeMetadataNameFromLabel } from '@/object-metadata/utils/computeMet
 import { getErrorMessageFromError } from '@/object-metadata/utils/metadataLabelErrorMessages';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { useCanUseSettingsFormAi } from '@/settings-form-ai/hooks/useCanUseSettingsFormAi';
+import { getSettingsFormAiValidationErrors } from '@/settings-form-ai/utils/getSettingsFormAiValidationErrors';
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import {
   buildFieldSettingsFormAiIntegration,
@@ -41,9 +41,6 @@ export const SettingsDataModelFieldFormAi = ({
   const getIsMetadataItemCustom = useGetIsMetadataItemCustom();
   const isCustomField =
     isDefined(fieldMetadataItem) && getIsMetadataItemCustom(fieldMetadataItem);
-  const labelErrorMessage = getErrorMessageFromError(
-    formState.errors.label?.message,
-  );
 
   const handleUpdate = ({
     label,
@@ -62,13 +59,18 @@ export const SettingsDataModelFieldFormAi = ({
       }
       setValue('label', truncatedLabel, {
         shouldDirty: true,
+        shouldTouch: true,
         shouldValidate: true,
       });
     }
 
     for (const [name, value] of typedObjectEntries(otherUpdates)) {
       if (isDefined(value)) {
-        setValue(name, value, { shouldDirty: true, shouldValidate: true });
+        setValue(name, value, {
+          shouldDirty: true,
+          shouldTouch: true,
+          shouldValidate: true,
+        });
       }
     }
   };
@@ -87,9 +89,12 @@ export const SettingsDataModelFieldFormAi = ({
           : undefined,
         fieldType,
         values: getValues(),
-        validationErrors: isNonEmptyString(labelErrorMessage)
-          ? [{ field: 'label', message: labelErrorMessage }]
-          : [],
+        validationErrors: getSettingsFormAiValidationErrors(
+          formState.errors,
+        ).map(({ field, message }) => ({
+          field,
+          message: getErrorMessageFromError(message) || message,
+        })),
         onUpdate: handleUpdate,
       })}
     />

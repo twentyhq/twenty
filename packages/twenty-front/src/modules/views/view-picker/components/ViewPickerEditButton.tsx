@@ -1,6 +1,8 @@
+import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewType } from '@/views/types/ViewType';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
@@ -29,7 +31,14 @@ export const ViewPickerEditButton = () => {
 
   const { currentView } = useGetCurrentViewOnly();
 
+  // TODO(@bosiraphael): Remove this channel lookup with the temporary Inbox override.
+  const aiChatAccessibleChannels = useAtomStateValue(
+    aiChatAccessibleChannelsSelector,
+  );
+
   const visibleViews = computeViewPickerVisibleViews({
+    objectMetadataItem,
+    accessibleChannels: aiChatAccessibleChannels,
     views: viewsOnCurrentObject,
     currentViewId: currentView?.id,
   });
