@@ -38,6 +38,7 @@ export const removeLinkedinConnectionResources = async ({
     });
   }
 
+  // Settings stay with a kept channel, so a reconnect imports the same chats
   await Promise.all(
     (
       [
@@ -47,9 +48,11 @@ export const removeLinkedinConnectionResources = async ({
         'sales-lead-list-options',
         'sales-account-list-options',
       ] as const
-    ).map((kind) =>
-      kv.delete(getLinkedinConnectionKvKey({ kind, connectedAccountId })),
-    ),
+    )
+      .filter((kind) => shouldDeleteMessageChannels || kind !== 'settings')
+      .map((kind) =>
+        kv.delete(getLinkedinConnectionKvKey({ kind, connectedAccountId })),
+      ),
   );
 
   if (isNonEmptyString(unipileAccountId)) {

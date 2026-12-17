@@ -54,7 +54,7 @@ describe('removeTelegramConnectionResources', () => {
     );
   });
 
-  it('keeps the channel and its messages on a plain disconnect, and deletes the sync state, the Unipile account and the routing claim', async () => {
+  it('keeps the channel, its messages and the import settings on a plain disconnect, and deletes the history import state, the Unipile account and the routing claim', async () => {
     await removeTelegramConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
@@ -67,7 +67,6 @@ describe('removeTelegramConnectionResources', () => {
       'acc_1',
     );
     expect(mocks.kvDelete.mock.calls).toEqual([
-      ['telegram-settings:connection-id'],
       ['telegram-history-import:connection-id'],
       ['telegram-bot-user:connection-id'],
       ['telegram-unipile-account-linked-at:acc_1'],

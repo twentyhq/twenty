@@ -38,10 +38,13 @@ export const removeTelegramConnectionResources = async ({
     });
   }
 
+  // Settings stay with a kept channel, so a reconnect imports the same chats
   await Promise.all(
-    (['settings', 'history-import', 'bot-user'] as const).map((kind) =>
-      kv.delete(getTelegramConnectionKvKey({ kind, connectedAccountId })),
-    ),
+    (['settings', 'history-import', 'bot-user'] as const)
+      .filter((kind) => shouldDeleteMessageChannels || kind !== 'settings')
+      .map((kind) =>
+        kv.delete(getTelegramConnectionKvKey({ kind, connectedAccountId })),
+      ),
   );
 
   if (isNonEmptyString(unipileAccountId)) {

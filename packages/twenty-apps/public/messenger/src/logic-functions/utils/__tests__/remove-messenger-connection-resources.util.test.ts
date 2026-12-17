@@ -54,7 +54,7 @@ describe('removeMessengerConnectionResources', () => {
     );
   });
 
-  it('keeps the channel and its messages on a plain disconnect, and deletes the sync state, the Unipile account and the routing claim', async () => {
+  it('keeps the channel, its messages and the import settings on a plain disconnect, and deletes the history import state, the Unipile account and the routing claim', async () => {
     await removeMessengerConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
@@ -67,7 +67,6 @@ describe('removeMessengerConnectionResources', () => {
       'acc_1',
     );
     expect(mocks.kvDelete.mock.calls).toEqual([
-      ['messenger-settings:connection-id'],
       ['messenger-history-import:connection-id'],
       ['messenger-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],

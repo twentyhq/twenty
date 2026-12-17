@@ -39,10 +39,13 @@ export const removeInstagramConnectionResources = async ({
     });
   }
 
+  // Settings stay with a kept channel, so a reconnect imports the same chats
   await Promise.all(
-    (['settings', 'history-import'] as const).map((kind) =>
-      kv.delete(getInstagramConnectionKvKey({ kind, connectedAccountId })),
-    ),
+    (['settings', 'history-import'] as const)
+      .filter((kind) => shouldDeleteMessageChannels || kind !== 'settings')
+      .map((kind) =>
+        kv.delete(getInstagramConnectionKvKey({ kind, connectedAccountId })),
+      ),
   );
 
   if (isNonEmptyString(unipileAccountId)) {
