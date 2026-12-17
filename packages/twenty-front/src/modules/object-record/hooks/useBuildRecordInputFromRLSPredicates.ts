@@ -10,6 +10,7 @@ import {
   StandardObjectNameSingular,
   RelationType,
   type RecordGqlFields,
+  type RowLevelPermissionPredicate,
 } from 'twenty-shared/types';
 import { findSingleCreateRowLevelPermissionRule } from '@/object-metadata/utils/findSingleCreateRowLevelPermissionRule';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
@@ -25,6 +26,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import {
   isDefined,
   isFieldValueRestricted,
+  isNonEmptyArray,
   isPlainObject,
 } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -63,8 +65,13 @@ export const useBuildRecordInputFromRLSPredicates = ({
         doNotTranslate(`${fieldMetadataItem.name}Id`)
       : fieldMetadataItem.name;
 
-  const recordGqlFields = useMemo(() => {
-    const fields: RecordGqlFields = { id: true };
+  const { recordGqlFields, predicatesByObjectId } = useMemo(() => {
+    const recordGqlFields: RecordGqlFields = { id: true };
+    const predicatesByObjectId = new Map<
+      string,
+      RowLevelPermissionPredicate[]
+    >();
+
     // Junction creation only supplies the target object when building the draft.
     const objectIds = defaultObjectMetadataItem
       ? [defaultObjectMetadataItem.id]
@@ -77,9 +84,18 @@ export const useBuildRecordInputFromRLSPredicates = ({
       );
       const rule = findSingleCreateRowLevelPermissionRule(permissions);
 
-      for (const predicate of rule?.predicates ?? []) {
+      const predicates = rule?.predicates.filter(
+        (predicate) => predicate.objectMetadataId === objectId,
+      );
+
+      if (!isNonEmptyArray(predicates)) {
+        continue;
+      }
+
+      predicatesByObjectId.set(objectId, predicates);
+
+      for (const predicate of predicates) {
         if (
-          predicate.objectMetadataId !== objectId ||
           !isDefined(predicate.workspaceMemberFieldMetadataId) ||
           isDefined(predicate.workspaceMemberRelationFieldMetadataId)
         ) {
@@ -95,12 +111,12 @@ export const useBuildRecordInputFromRLSPredicates = ({
           (field.type !== 'RELATION' ||
             field.settings?.relationType === RelationType.MANY_TO_ONE)
         ) {
-          fields[getRecordInputFieldName(field)] = true;
+          recordGqlFields[getRecordInputFieldName(field)] = true;
         }
       }
     }
 
-    return fields;
+    return { recordGqlFields, predicatesByObjectId };
   }, [
     defaultObjectMetadataItem,
     objectPermissionsByObjectMetadataId,
@@ -175,16 +191,11 @@ export const useBuildRecordInputFromRLSPredicates = ({
       );
     }
 
-    const objectPermissions = getObjectPermissionsForObject(
-      objectPermissionsByObjectMetadataId,
-      objectMetadataItem.id,
-    );
-    const rlsPredicates = (
-      findSingleCreateRowLevelPermissionRule(objectPermissions)?.predicates ??
-      []
-    ).filter(
-      (predicate) => predicate.objectMetadataId === objectMetadataItem.id,
-    );
+    const rlsPredicates = predicatesByObjectId.get(objectMetadataItem.id);
+
+    if (!isDefined(rlsPredicates)) {
+      return {};
+    }
 
     const fieldMetadataItemMap = new Map(
       objectMetadataItem.fields.map((field) => [field.id, field]),
