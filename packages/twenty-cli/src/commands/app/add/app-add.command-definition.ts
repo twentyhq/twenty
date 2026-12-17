@@ -73,7 +73,7 @@ export const APP_ADD_COMMAND_DEFINITION: LocalCommandDefinition = {
     {
       flags: '--on-delete <action>',
       description:
-        'CASCADE, RESTRICT, SET_NULL, NO_ACTION or None (relation field; default: CASCADE)',
+        'CASCADE, RESTRICT, SET_NULL, NO_ACTION or None (relation field; default: None)',
     },
   ],
   examples: [

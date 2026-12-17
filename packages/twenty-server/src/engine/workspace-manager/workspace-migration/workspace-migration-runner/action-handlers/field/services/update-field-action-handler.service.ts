@@ -355,8 +355,8 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
           | FieldMetadataSettingsMapping['RELATION'];
 
         const isManyToOne =
-          optimisticFlatFieldMetadata.settings?.relationType ===
-          RelationType.MANY_TO_ONE;
+          fromSettings?.relationType === RelationType.MANY_TO_ONE &&
+          toSettings?.relationType === RelationType.MANY_TO_ONE;
 
         const fromForeignKeyOnDelete = computeForeignKeyOnDelete({
           onDelete: fromSettings?.onDelete,

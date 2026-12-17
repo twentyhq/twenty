@@ -21,8 +21,9 @@ type CrossApplicationRelationFieldMetadata = Pick<
 const isCascading = ({
   universalSettings,
 }: Pick<CrossApplicationRelationFieldMetadata, 'universalSettings'>) =>
-  computeForeignKeyOnDelete({ onDelete: universalSettings?.onDelete }) ===
-  'CASCADE';
+  universalSettings?.relationType === RelationType.MANY_TO_ONE &&
+  computeForeignKeyOnDelete({ onDelete: universalSettings.onDelete }) ===
+    'CASCADE';
 
 export const validateCrossApplicationRelationOnDelete = ({
   universalFlatFieldMetadata,
@@ -50,14 +51,6 @@ export const validateCrossApplicationRelationOnDelete = ({
     flatObjectMetadata.applicationUniversalIdentifier ===
       universalFlatFieldMetadata.applicationUniversalIdentifier
   ) {
-    return [];
-  }
-
-  // The foreign key of an existing many to one field outlives a relation type change
-  const { universalSettings } =
-    existingUniversalFlatFieldMetadata ?? universalFlatFieldMetadata;
-
-  if (universalSettings?.relationType !== RelationType.MANY_TO_ONE) {
     return [];
   }
 

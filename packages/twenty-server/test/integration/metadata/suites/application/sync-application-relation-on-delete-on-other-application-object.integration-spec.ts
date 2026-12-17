@@ -37,9 +37,11 @@ const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const buildPersonBatchField = ({
   onDelete,
   label,
+  relationType,
 }: {
   onDelete?: RelationOnDeleteAction;
   label: string;
+  relationType: RelationType;
 }): FieldManifest => ({
   universalIdentifier: PERSON_BATCH_FIELD_ID,
   type: FieldMetadataType.RELATION,
@@ -49,18 +51,22 @@ const buildPersonBatchField = ({
   relationTargetFieldMetadataUniversalIdentifier: BATCH_PEOPLE_FIELD_ID,
   relationTargetObjectMetadataUniversalIdentifier: BATCH_OBJECT_ID,
   universalSettings: {
-    relationType: RelationType.MANY_TO_ONE,
-    joinColumnName: 'onDeleteBatchId',
+    relationType,
     onDelete,
+    ...(relationType === RelationType.MANY_TO_ONE && {
+      joinColumnName: 'onDeleteBatchId',
+    }),
   },
 });
 
 const buildManifest = ({
   personOnDelete,
   personFieldLabel = 'Batch',
+  personRelationType = RelationType.MANY_TO_ONE,
 }: {
   personOnDelete?: RelationOnDeleteAction;
   personFieldLabel?: string;
+  personRelationType?: RelationType;
 } = {}): Manifest =>
   buildBaseManifest({
     appId: APP_ID,
@@ -125,6 +131,7 @@ const buildManifest = ({
         buildPersonBatchField({
           onDelete: personOnDelete,
           label: personFieldLabel,
+          relationType: personRelationType,
         }),
       ],
     },
@@ -320,6 +327,29 @@ describe('Sync application with a relation on the object of another application'
     expect((await findPersonBatchForeignKey())?.definition).toContain(
       'ON DELETE SET NULL',
     );
+  }, 60000);
+
+  it('leaves the foreign key untouched when an installed relation switches to one to many and back', async () => {
+    await syncApplication({ manifest: buildManifest(), expectToFail: false });
+
+    const { errors: oneToManyErrors } = await syncApplication({
+      manifest: buildManifest({
+        personRelationType: RelationType.ONE_TO_MANY,
+      }),
+      expectToFail: false,
+    });
+    const oneToManyForeignKey = await findPersonBatchForeignKey();
+
+    const { errors: manyToOneErrors } = await syncApplication({
+      manifest: buildManifest(),
+      expectToFail: false,
+    });
+    const manyToOneForeignKey = await findPersonBatchForeignKey();
+
+    expect(oneToManyErrors).toBeUndefined();
+    expect(oneToManyForeignKey?.definition).toContain('ON DELETE SET NULL');
+    expect(manyToOneErrors).toBeUndefined();
+    expect(manyToOneForeignKey).toEqual(oneToManyForeignKey);
   }, 60000);
 
   it('lets an app installed with a cascade relabel the field, then drops the cascade once onDelete is omitted', async () => {

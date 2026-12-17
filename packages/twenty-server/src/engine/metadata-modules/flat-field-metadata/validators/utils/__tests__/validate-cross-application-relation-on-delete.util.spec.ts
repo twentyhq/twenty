@@ -126,13 +126,22 @@ describe('validateCrossApplicationRelationOnDelete', () => {
       },
     );
 
-    it('should refuse to drop onDelete by switching to one to many', () => {
+    it('should accept a switch from many to one to one to many', () => {
       expect(
         validate({
           field: buildField({ relationType: RelationType.ONE_TO_MANY }),
           existingField: buildField({
             onDelete: RelationOnDeleteAction.SET_NULL,
           }),
+        }),
+      ).toEqual([]);
+    });
+
+    it('should refuse a switch from one to many to a cascading many to one', () => {
+      expect(
+        validate({
+          field: buildField({ onDelete: RelationOnDeleteAction.CASCADE }),
+          existingField: buildField({ relationType: RelationType.ONE_TO_MANY }),
         }),
       ).toEqual([CASCADE_ERROR]);
     });
