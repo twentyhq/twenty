@@ -98,6 +98,10 @@ const buildService = async ({
                 ROLES.map((role) => [role.id, role.id]),
               ),
             },
+            userWorkspaceRoleMap: {
+              'member-user-workspace': ['exa-role'],
+              'no-app-user-workspace': ['no-app-role'],
+            },
             flatRoleApplicationMaps: {
               byUniversalIdentifier: {
                 'exa-grant': {
@@ -209,5 +213,22 @@ describe('ApplicationAccessService', () => {
     await expect(findUnauthorized(service, undefined)).resolves.toEqual([
       EXA_APPLICATION_ID,
     ]);
+  });
+
+  it('lists the installed applications no role of a member authorizes, leaving out the workspace and standard ones', async () => {
+    const service = await buildService({ mainRoleIds: [] });
+
+    await expect(
+      service.findUnauthorizedApplicationIdsForUserWorkspace({
+        workspaceId: WORKSPACE_ID,
+        userWorkspaceId: 'no-app-user-workspace',
+      }),
+    ).resolves.toEqual([EXA_APPLICATION_ID]);
+    await expect(
+      service.findUnauthorizedApplicationIdsForUserWorkspace({
+        workspaceId: WORKSPACE_ID,
+        userWorkspaceId: 'member-user-workspace',
+      }),
+    ).resolves.toEqual([]);
   });
 });

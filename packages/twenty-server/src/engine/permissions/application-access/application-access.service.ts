@@ -89,6 +89,57 @@ export class ApplicationAccessService {
     return new Set(unauthorizedApplicationIds.filter(isDefined));
   }
 
+  // What the workspace's screens hide from a member: installed applications none of their roles authorize
+  async findUnauthorizedApplicationIdsForUserWorkspace({
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+  }): Promise<string[]> {
+    const {
+      flatApplicationMaps,
+      userWorkspaceRoleMap,
+      flatRoleMaps,
+      flatRoleApplicationMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatApplicationMaps',
+      'userWorkspaceRoleMap',
+      'flatRoleMaps',
+      'flatRoleApplicationMaps',
+    ]);
+    const workspace = await this.coreEntityCacheService.get(
+      'workspaceEntity',
+      workspaceId,
+    );
+    const flatRoles = (userWorkspaceRoleMap[userWorkspaceId] ?? [])
+      .map((roleId) =>
+        findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: roleId,
+          flatEntityMaps: flatRoleMaps,
+        }),
+      )
+      .filter(isDefined);
+
+    return Object.values(flatApplicationMaps.byId)
+      .filter(isDefined)
+      .filter(
+        (application) =>
+          !isDefined(application.deletedAt) &&
+          application.id !== workspace?.workspaceCustomApplicationId &&
+          application.universalIdentifier !==
+            TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER &&
+          !flatRoles.some((flatRole) =>
+            isApplicationAuthorizedToFlatRole({
+              flatRole,
+              applicationId: application.id,
+              flatRoleApplicationMaps,
+            }),
+          ),
+      )
+      .map(({ id }) => id);
+  }
+
   private async isApplicationAuthorizedToCaller({
     workspaceId,
     authContext,
