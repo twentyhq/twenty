@@ -1,30 +1,30 @@
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 
-import { isConditionalAvailabilityReadingField } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/utils/is-conditional-availability-reading-field.util';
+import { isConditionalAvailabilityReadingDeletedField } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/utils/is-conditional-availability-reading-deleted-field.util';
 import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
 import { mapAuthoredOverrideEntries } from 'src/engine/metadata-modules/overrides/utils/map-authored-override-entries.util';
 
-export const removeOverriddenConditionalAvailabilityReadingField = <
+export const removeOverriddenConditionalAvailabilityReadingDeletedField = <
   TOverrideEntry extends {
     conditionalAvailability?: ConditionalEvaluationNode | null;
   },
 >({
   metadataName,
   overrides,
-  fieldMetadataUniversalIdentifier,
+  deletedFieldMetadataUniversalIdentifiers,
 }: {
   metadataName: AllMetadataName;
   overrides: AuthoredOverrides<TOverrideEntry>;
-  fieldMetadataUniversalIdentifier: string;
+  deletedFieldMetadataUniversalIdentifiers: Set<string>;
 }): AuthoredOverrides<TOverrideEntry> =>
   mapAuthoredOverrideEntries({
     metadataName,
     overrides,
     mapEntry: (overrideEntry) =>
-      isConditionalAvailabilityReadingField({
+      isConditionalAvailabilityReadingDeletedField({
         conditionalAvailability: overrideEntry.conditionalAvailability,
-        fieldMetadataUniversalIdentifier,
+        deletedFieldMetadataUniversalIdentifiers,
       })
         ? { ...overrideEntry, conditionalAvailability: undefined }
         : overrideEntry,

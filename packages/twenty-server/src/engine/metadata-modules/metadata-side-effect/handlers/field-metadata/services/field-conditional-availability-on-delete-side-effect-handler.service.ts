@@ -5,8 +5,9 @@ import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityOperationRecord } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-operation-record-by-metadata-name.type';
 import { type MetadataUniversalFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/metadata-universal-flat-entity.type';
-import { isConditionalAvailabilityReadingField } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/utils/is-conditional-availability-reading-field.util';
-import { removeOverriddenConditionalAvailabilityReadingField } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/utils/remove-overridden-conditional-availability-reading-field.util';
+import { isConditionalAvailabilityReadingDeletedField } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/utils/is-conditional-availability-reading-deleted-field.util';
+import { removeOverriddenConditionalAvailabilityReadingDeletedField } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/utils/remove-overridden-conditional-availability-reading-deleted-field.util';
+import { resolveFlatEntityAfterStateForSideEffect } from 'src/engine/metadata-modules/metadata-side-effect/handlers/utils/resolve-flat-entity-after-state-for-side-effect.util';
 import {
   type BuildSideEffectsArgs,
   MetadataSideEffectHandler,
@@ -26,7 +27,7 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
     metadataName: 'fieldMetadata',
     name: 'fieldConditionalAvailabilityOnDelete',
     description:
-      'When a field is deleted, clear every visibility rule that reads it on page layout tabs, page layout widgets and view fields, overrides included, so no rule points at a missing field. A cleared override falls back to the rule beneath it. Noop when the object is deleted too, since its layouts go with it.',
+      'When fields are deleted, clear every visibility rule that reads one of them on page layout tabs, page layout widgets and view fields, overrides included, so no rule points at a missing field. A cleared override falls back to the rule beneath it. Fields of a deleted object are skipped, since its layouts go with it.',
   },
 ) {
   buildSideEffects({
@@ -34,26 +35,39 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
     allFlatEntityOperationRecordByMetadataName,
     relatedFlatEntityMaps,
   }: BuildSideEffectsArgs<'fieldMetadata'>): MetadataSideEffectResult {
-    if (
-      isDefined(
-        allFlatEntityOperationRecordByMetadataName.objectMetadata
-          ?.flatEntityToDelete[
-          flatFieldMetadata.objectMetadataUniversalIdentifier
-        ],
-      )
-    ) {
+    const deletedFlatObjectMetadatas =
+      allFlatEntityOperationRecordByMetadataName.objectMetadata
+        ?.flatEntityToDelete ?? {};
+
+    // The engine keeps only the first update per entity, so one run must cover every field deleted in the migration
+    const deletedFieldMetadataUniversalIdentifiers = new Set(
+      [
+        flatFieldMetadata,
+        ...Object.values(
+          allFlatEntityOperationRecordByMetadataName.fieldMetadata
+            ?.flatEntityToDelete ?? {},
+        ),
+      ]
+        .filter(isDefined)
+        .filter(
+          ({ objectMetadataUniversalIdentifier }) =>
+            !isDefined(
+              deletedFlatObjectMetadatas[objectMetadataUniversalIdentifier],
+            ),
+        )
+        .map(({ universalIdentifier }) => universalIdentifier),
+    );
+
+    if (deletedFieldMetadataUniversalIdentifiers.size === 0) {
       return { status: 'noop' };
     }
 
-    const fieldMetadataUniversalIdentifier =
-      flatFieldMetadata.universalIdentifier;
-
-    const isReadingField = (
+    const isReadingDeletedField = (
       conditionalAvailability: ConditionalEvaluationNode | null,
     ) =>
-      isConditionalAvailabilityReadingField({
+      isConditionalAvailabilityReadingDeletedField({
         conditionalAvailability,
-        fieldMetadataUniversalIdentifier,
+        deletedFieldMetadataUniversalIdentifiers,
       });
 
     const operations: MetadataSideEffectOperationsByMetadataName = {};
@@ -66,16 +80,16 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
         allFlatEntityOperationRecordByMetadataName.pageLayoutTab,
       computeUpdatedFlatEntity: (flatPageLayoutTab) => ({
         ...flatPageLayoutTab,
-        conditionalAvailability: isReadingField(
+        conditionalAvailability: isReadingDeletedField(
           flatPageLayoutTab.conditionalAvailability,
         )
           ? null
           : flatPageLayoutTab.conditionalAvailability,
         overrides: isDefined(flatPageLayoutTab.overrides)
-          ? removeOverriddenConditionalAvailabilityReadingField({
+          ? removeOverriddenConditionalAvailabilityReadingDeletedField({
               metadataName: 'pageLayoutTab',
               overrides: flatPageLayoutTab.overrides,
-              fieldMetadataUniversalIdentifier,
+              deletedFieldMetadataUniversalIdentifiers,
             })
           : flatPageLayoutTab.overrides,
       }),
@@ -93,16 +107,16 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
         allFlatEntityOperationRecordByMetadataName.pageLayoutWidget,
       computeUpdatedFlatEntity: (flatPageLayoutWidget) => ({
         ...flatPageLayoutWidget,
-        conditionalAvailability: isReadingField(
+        conditionalAvailability: isReadingDeletedField(
           flatPageLayoutWidget.conditionalAvailability,
         )
           ? null
           : flatPageLayoutWidget.conditionalAvailability,
         universalOverrides: isDefined(flatPageLayoutWidget.universalOverrides)
-          ? removeOverriddenConditionalAvailabilityReadingField({
+          ? removeOverriddenConditionalAvailabilityReadingDeletedField({
               metadataName: 'pageLayoutWidget',
               overrides: flatPageLayoutWidget.universalOverrides,
-              fieldMetadataUniversalIdentifier,
+              deletedFieldMetadataUniversalIdentifiers,
             })
           : flatPageLayoutWidget.universalOverrides,
       }),
@@ -121,16 +135,16 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
       pendingOperations: allFlatEntityOperationRecordByMetadataName.viewField,
       computeUpdatedFlatEntity: (flatViewField) => ({
         ...flatViewField,
-        conditionalAvailability: isReadingField(
+        conditionalAvailability: isReadingDeletedField(
           flatViewField.conditionalAvailability,
         )
           ? null
           : flatViewField.conditionalAvailability,
         universalOverrides: isDefined(flatViewField.universalOverrides)
-          ? removeOverriddenConditionalAvailabilityReadingField({
+          ? removeOverriddenConditionalAvailabilityReadingDeletedField({
               metadataName: 'viewField',
               overrides: flatViewField.universalOverrides,
-              fieldMetadataUniversalIdentifier,
+              deletedFieldMetadataUniversalIdentifiers,
             })
           : flatViewField.universalOverrides,
       }),
@@ -166,21 +180,19 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
     > = {};
 
     for (const existingFlatEntity of flatEntities) {
-      if (
-        !isDefined(existingFlatEntity) ||
-        isDefined(
-          pendingOperations?.flatEntityToDelete[
-            existingFlatEntity.universalIdentifier
-          ],
-        )
-      ) {
+      if (!isDefined(existingFlatEntity)) {
         continue;
       }
 
-      const flatEntity =
-        pendingOperations?.flatEntityToUpdate[
-          existingFlatEntity.universalIdentifier
-        ] ?? existingFlatEntity;
+      const flatEntity = resolveFlatEntityAfterStateForSideEffect({
+        universalIdentifier: existingFlatEntity.universalIdentifier,
+        flatEntityOperations: pendingOperations,
+        existingFlatEntity,
+      });
+
+      if (!isDefined(flatEntity)) {
+        continue;
+      }
 
       const updatedFlatEntity = computeUpdatedFlatEntity(flatEntity);
 

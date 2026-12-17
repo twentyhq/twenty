@@ -1,16 +1,19 @@
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isDefined, listExpressionFieldNodes } from 'twenty-shared/utils';
 
-export const isConditionalAvailabilityReadingField = ({
+export const isConditionalAvailabilityReadingDeletedField = ({
   conditionalAvailability,
-  fieldMetadataUniversalIdentifier,
+  deletedFieldMetadataUniversalIdentifiers,
 }: {
   conditionalAvailability: ConditionalEvaluationNode | null | undefined;
-  fieldMetadataUniversalIdentifier: string;
+  deletedFieldMetadataUniversalIdentifiers: Set<string>;
 }): boolean =>
   isDefined(conditionalAvailability) &&
   listExpressionFieldNodes(conditionalAvailability).some(
     ({ fieldUniversalIdentifier, relationFieldUniversalIdentifier }) =>
-      fieldUniversalIdentifier === fieldMetadataUniversalIdentifier ||
-      relationFieldUniversalIdentifier === fieldMetadataUniversalIdentifier,
+      deletedFieldMetadataUniversalIdentifiers.has(fieldUniversalIdentifier) ||
+      (isDefined(relationFieldUniversalIdentifier) &&
+        deletedFieldMetadataUniversalIdentifiers.has(
+          relationFieldUniversalIdentifier,
+        )),
   );

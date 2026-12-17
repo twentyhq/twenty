@@ -223,6 +223,61 @@ describe('FieldConditionalAvailabilityOnDeleteSideEffectHandlerService', () => {
     });
   });
 
+  it('clears every field deleted in the same migration in one run', () => {
+    const viewFieldReadingBothDeletedFields = buildFlatViewField({
+      universalIdentifier: 'view-field-reading-employees-and-name',
+      conditionalAvailability: buildRuleReadingField({
+        fieldUniversalIdentifier: EMPLOYEES_FIELD_UNIVERSAL_IDENTIFIER,
+      }),
+      universalOverrides: {
+        'workspace-custom-application': {
+          conditionalAvailability: buildRuleReadingField({
+            fieldUniversalIdentifier: NAME_FIELD_UNIVERSAL_IDENTIFIER,
+          }),
+        },
+      },
+    });
+    const deletedNameField = getFlatFieldMetadataMock({
+      objectMetadataId: 'company-object-id',
+      objectMetadataUniversalIdentifier:
+        COMPANY_FLAT_OBJECT_MOCK.universalIdentifier,
+      universalIdentifier: NAME_FIELD_UNIVERSAL_IDENTIFIER,
+      type: FieldMetadataType.TEXT,
+    });
+
+    expect(
+      buildSideEffects({
+        flatViewFields: [viewFieldReadingBothDeletedFields],
+        allFlatEntityOperationRecordByMetadataName: {
+          fieldMetadata: {
+            flatEntityToCreate: {},
+            flatEntityToUpdate: {},
+            flatEntityToDelete: {
+              [NAME_FIELD_UNIVERSAL_IDENTIFIER]: deletedNameField,
+            },
+          },
+        },
+      }),
+    ).toEqual({
+      status: 'success',
+      operations: {
+        viewField: {
+          flatEntityToUpdate: {
+            [viewFieldReadingBothDeletedFields.universalIdentifier]: {
+              ...viewFieldReadingBothDeletedFields,
+              conditionalAvailability: null,
+              universalOverrides: {
+                'workspace-custom-application': {
+                  conditionalAvailability: undefined,
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+  });
+
   it('leaves entities deleted in the same migration alone', () => {
     const tabBeingDeleted = buildFlatPageLayoutTab({
       universalIdentifier: 'tab-being-deleted',
