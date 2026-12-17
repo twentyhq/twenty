@@ -55,7 +55,7 @@ describe('AuthResolver', () => {
   let appTokenRepository: { remove: jest.Mock };
   let authService: {
     checkAccessForSignIn: jest.Mock;
-    findInvitationForSignInUp: jest.Mock;
+    findPersonalInvitationForSignInUp: jest.Mock;
     findWorkspaceForSignInUp: jest.Mock;
     formatUserDataPayload: jest.Mock;
     isInvitedByEmailOnly: jest.Mock;
@@ -104,7 +104,7 @@ describe('AuthResolver', () => {
           provide: AuthService,
           useValue: {
             checkAccessForSignIn: jest.fn(),
-            findInvitationForSignInUp: jest.fn(),
+            findPersonalInvitationForSignInUp: jest.fn(),
             findWorkspaceForSignInUp: jest.fn(),
             formatUserDataPayload: jest.fn(),
             isInvitedByEmailOnly: jest.fn(),
