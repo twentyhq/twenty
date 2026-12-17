@@ -9,10 +9,12 @@ import { createUnipileHostedAuthLink } from 'src/unipile/utils/create-unipile-ho
 
 export const messengerAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload): Promise<AuthorizeConnectionResult> => ({
   authorizationUrl: await createUnipileHostedAuthLink({
     provider: 'facebook',
     callbackUrl,
+    reconnectingAccountId: reconnectingConnection?.externalAccountId,
     // Page inboxes are answered as the Page, not as the member
     config: { facebook: { products: ['messaging'] } },
   }),

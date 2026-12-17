@@ -58,15 +58,6 @@ export const linkedinCallbackHandler = async (
     throw new Error(`Unipile account ${accountId} is not a LinkedIn account`);
   }
 
-  if (
-    Date.now() - new Date(account.created_at).getTime() >
-    UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
-  ) {
-    throw new Error(
-      `Unipile account ${accountId} was not created by this sign-in`,
-    );
-  }
-
   const claimingWorkspaceId = await getUnipileAccountClaimingWorkspaceId(
     account.id,
   );
@@ -78,6 +69,17 @@ export const linkedinCallbackHandler = async (
   ) {
     throw new Error(
       `Unipile account ${account.id} is connected in another workspace`,
+    );
+  }
+
+  // A reconnect returns an account this workspace claimed long ago; core refuses it if it belongs to another connection or member
+  if (
+    claimingWorkspaceId !== workspaceId &&
+    Date.now() - new Date(account.created_at).getTime() >
+      UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
+  ) {
+    throw new Error(
+      `Unipile account ${accountId} was not created by this sign-in`,
     );
   }
 

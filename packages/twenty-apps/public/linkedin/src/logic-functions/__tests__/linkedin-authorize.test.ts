@@ -57,4 +57,24 @@ describe('linkedinAuthorizeHandler', () => {
       domain: 'auth.example.com',
     });
   });
+
+  it('re-authenticates the Unipile account of the connection being reconnected', async () => {
+    await linkedinAuthorizeHandler({
+      connectionProviderId: 'provider-id',
+      connectionProviderName: 'linkedin',
+      callbackUrl: 'https://twenty.example/apps/callback?state=signed-state',
+      reconnectingConnection: {
+        id: 'connection-id',
+        externalAccountId: 'acc_1',
+      },
+    });
+
+    const { body } = mocks.createAuthLink.mock.calls[0][0];
+
+    expect(body).toMatchObject({
+      account_id: 'acc_1',
+      redirect_uri: 'https://twenty.example/apps/callback?state=signed-state',
+    });
+    expect(body).not.toHaveProperty('providers');
+  });
 });
