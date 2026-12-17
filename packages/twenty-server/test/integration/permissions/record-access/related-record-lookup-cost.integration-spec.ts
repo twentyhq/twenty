@@ -33,7 +33,11 @@ describe('related record lookups of a destroyed message (integration)', () => {
           receivedAt: new Date().toISOString(),
         },
       }),
+      API_KEY_ACCESS_TOKEN,
     );
+
+    expect(createResponse.body.errors).toBeUndefined();
+
     const executeSpy = jest.spyOn(
       getAppProviderByClassName<RecordPermissionQueryService>(
         'RecordPermissionQueryService',
@@ -47,6 +51,7 @@ describe('related record lookups of a destroyed message (integration)', () => {
         gqlFields: 'id',
         recordId: createResponse.body.data.createMessage.id,
       }),
+      API_KEY_ACCESS_TOKEN,
     );
 
     expect(destroyResponse.body.errors).toBeUndefined();
