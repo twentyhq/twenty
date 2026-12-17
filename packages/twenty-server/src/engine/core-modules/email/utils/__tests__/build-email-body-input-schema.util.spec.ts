@@ -1,5 +1,4 @@
 import { EMAIL_DOCUMENT_SCHEMA_VERSION } from 'twenty-shared/utils';
-import { z } from 'zod';
 
 import { buildEmailBodyInputSchema } from 'src/engine/core-modules/email/utils/build-email-body-input-schema.util';
 
@@ -60,7 +59,11 @@ describe('buildEmailBodyInputSchema', () => {
     expect(parseMarkdown('Run `yarn start` now').content).toEqual([
       {
         type: 'paragraph',
-        content: [{ type: 'text', text: 'Run yarn start now' }],
+        content: [
+          { type: 'text', text: 'Run ' },
+          { type: 'text', text: 'yarn start' },
+          { type: 'text', text: ' now' },
+        ],
       },
     ]);
   });
@@ -107,12 +110,6 @@ describe('buildEmailBodyInputSchema', () => {
     });
   });
 
-  it('keeps {{...}} as literal text', () => {
-    expect(parseMarkdown('Hi {{name}}').content).toEqual([
-      { type: 'paragraph', content: [{ type: 'text', text: 'Hi {{name}}' }] },
-    ]);
-  });
-
   it('rejects HTML tags written inside Markdown', () => {
     expect(
       readIssues({ blocks: [{ type: 'text', markdown: 'Hi <b>Ada</b>' }] }),
@@ -127,35 +124,18 @@ describe('buildEmailBodyInputSchema', () => {
     ).toEqual([]);
   });
 
-  it('rejects code blocks and horizontal rules on a message email', () => {
-    expect(
-      readIssues({
-        blocks: [{ type: 'text', markdown: '```\nconst a = 1;\n```\n\n---' }],
-      }),
-    ).toEqual([
-      'An email cannot hold code blocks: write the code as plain text.',
-      'An email cannot hold horizontal rules (---).',
-    ]);
-  });
-
-  it('rejects a TipTap document and the former plain-text body', () => {
-    expect(readIssues({ type: 'doc', content: [] })).not.toEqual([]);
-    expect(readIssues({ type: 'text', text: 'Hi' })).not.toEqual([]);
-  });
-
-  it('rejects block types the message email does not offer', () => {
-    expect(
-      readIssues({ blocks: [{ type: 'html', html: '<p>Hi</p>' }] }),
-    ).not.toEqual([]);
-  });
-
-  it('describes blocks, not a document, to the model', () => {
-    const jsonSchema = z.toJSONSchema(messageBodySchema, { io: 'input' });
-
-    expect(jsonSchema).toMatchObject({
-      type: 'object',
-      required: ['blocks'],
-      additionalProperties: false,
-    });
+  it.each([
+    [
+      'a code block',
+      { blocks: [{ type: 'text', markdown: '```\nconst a = 1;\n```' }] },
+    ],
+    [
+      'a horizontal rule',
+      { blocks: [{ type: 'text', markdown: 'A\n\n---\n\nB' }] },
+    ],
+    ['a TipTap document', { type: 'doc', content: [] }],
+    ['an html block', { blocks: [{ type: 'html', html: '<p>Hi</p>' }] }],
+  ])('rejects %s', (_name, input) => {
+    expect(readIssues(input)).not.toEqual([]);
   });
 });

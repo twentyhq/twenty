@@ -117,14 +117,6 @@ const htmlNodeSchema = z.looseObject({
   attrs: z.looseObject({ html: z.string().max(100_000) }),
 });
 
-const tableCellAttributesSchema = z
-  .looseObject({
-    colspan: z.int().min(1).optional(),
-    rowspan: z.int().min(1).optional(),
-    colwidth: z.array(z.number()).nullable().optional(),
-  })
-  .optional();
-
 const htmlDocumentNodeSchema = z.looseObject({
   type: z.literal(TIPTAP_NODE_TYPES.HTML_DOCUMENT),
   attrs: z.looseObject({ html: z.string() }),
@@ -194,29 +186,17 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     content: blockContentSchema.min(1),
   });
 
-  const buildTableCellNodeSchema = <
-    TTableCellType extends
-      | typeof TIPTAP_NODE_TYPES.TABLE_CELL
-      | typeof TIPTAP_NODE_TYPES.TABLE_HEADER,
-  >(
-    tableCellType: TTableCellType,
-  ) =>
-    z.looseObject({
-      type: z.literal(tableCellType),
-      attrs: tableCellAttributesSchema,
-      content: blockContentSchema.min(1),
-    });
+  const tableCellNodeSchema = z.looseObject({
+    type: z.enum([
+      TIPTAP_NODE_TYPES.TABLE_CELL,
+      TIPTAP_NODE_TYPES.TABLE_HEADER,
+    ]),
+    content: blockContentSchema.min(1),
+  });
 
   const tableRowNodeSchema = z.looseObject({
     type: z.literal(TIPTAP_NODE_TYPES.TABLE_ROW),
-    content: z
-      .array(
-        z.discriminatedUnion('type', [
-          buildTableCellNodeSchema(TIPTAP_NODE_TYPES.TABLE_CELL),
-          buildTableCellNodeSchema(TIPTAP_NODE_TYPES.TABLE_HEADER),
-        ]),
-      )
-      .min(1),
+    content: z.array(tableCellNodeSchema).min(1),
   });
 
   const blockNodeSchemaByType = {

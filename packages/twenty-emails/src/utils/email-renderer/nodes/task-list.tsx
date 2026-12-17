@@ -11,7 +11,6 @@ import { type InheritedTypography } from 'src/utils/email-renderer/utils/inherit
 const CHECKED_BOX = '☑';
 const UNCHECKED_BOX = '☐';
 
-// Email clients can't run checkboxes, so each item shows its state as a box character.
 export const taskList = (
   node: JSONContent,
   inherited: InheritedTypography,
@@ -43,7 +42,7 @@ export const taskList = (
                   color: EMAIL_TYPOGRAPHY.accentColor,
                 }}
               >
-                {item.attrs?.checked === true ? CHECKED_BOX : UNCHECKED_BOX}
+                {item.attrs?.checked ? CHECKED_BOX : UNCHECKED_BOX}
               </td>
               <td style={{ verticalAlign: 'top', paddingBottom: itemSpacing }}>
                 {mappedNodeContent(item, inherited)}

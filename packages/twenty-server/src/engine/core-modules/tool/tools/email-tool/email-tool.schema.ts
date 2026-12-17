@@ -55,7 +55,6 @@ export const EmailToolInputZodSchema = z.strictObject({
     .optional(),
 });
 
-// an approved call carries the document the person reviewed, and maybe edited, in the approval card
 export const ApprovedEmailToolInputZodSchema = EmailToolInputZodSchema.extend({
   body: messageEmailDocumentSchema,
 });
