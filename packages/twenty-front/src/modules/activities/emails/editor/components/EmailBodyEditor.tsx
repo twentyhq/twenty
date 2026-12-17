@@ -230,15 +230,10 @@ export const EmailBodyEditor = ({
     codeEditor.focus();
   };
 
-  // Handled before Monaco sees the drop: its own drop inserts text as a snippet, mangling {{variables}}.
+  const isHtmlInsertDrag = (event: DragEvent<HTMLDivElement>) =>
+    event.dataTransfer.types.includes(EMAIL_HTML_INSERT_DRAG_MIME_TYPE);
+
   const moveCodeCursorToDragPoint = (event: DragEvent<HTMLDivElement>) => {
-    if (!event.dataTransfer.types.includes(EMAIL_HTML_INSERT_DRAG_MIME_TYPE)) {
-      return false;
-    }
-
-    event.preventDefault();
-    event.stopPropagation();
-
     const codeEditor = getActiveCodeEditor();
     const position = codeEditor?.getTargetAtClientPoint(
       event.clientX,
@@ -249,22 +244,31 @@ export const EmailBodyEditor = ({
       codeEditor.setPosition(position);
       codeEditor.focus();
     }
-
-    return true;
   };
 
+  // Handled before Monaco sees the drag: its own drop inserts text as a snippet, mangling {{variables}}.
   const handleCodePaneDragOver = (event: DragEvent<HTMLDivElement>) => {
-    if (moveCodeCursorToDragPoint(event)) {
-      event.dataTransfer.dropEffect = 'copy';
+    if (!isHtmlInsertDrag(event)) {
+      return;
     }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'copy';
+    moveCodeCursorToDragPoint(event);
   };
 
   const handleCodePaneDrop = (event: DragEvent<HTMLDivElement>) => {
-    if (moveCodeCursorToDragPoint(event)) {
-      insertHtmlAtCursor(
-        event.dataTransfer.getData(EMAIL_HTML_INSERT_DRAG_MIME_TYPE),
-      );
+    if (!isHtmlInsertDrag(event)) {
+      return;
     }
+
+    event.preventDefault();
+    event.stopPropagation();
+    moveCodeCursorToDragPoint(event);
+    insertHtmlAtCursor(
+      event.dataTransfer.getData(EMAIL_HTML_INSERT_DRAG_MIME_TYPE),
+    );
   };
 
   const getHtmlMarkers = isDefined(templateVariables)
