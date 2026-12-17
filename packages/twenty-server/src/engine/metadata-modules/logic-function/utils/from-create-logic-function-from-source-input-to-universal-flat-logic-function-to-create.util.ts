@@ -42,6 +42,7 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
       timeoutSeconds: createLogicFunctionFromSourceInput.timeoutSeconds ?? 300,
       jobFailureHandlerName: null,
       retryLimit: null,
+      requiredPermissionFlagUniversalIdentifiers: null,
       checksum,
       isBuildUpToDate,
       executionMode: LogicFunctionExecutionMode.LIVE,

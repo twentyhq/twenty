@@ -237,6 +237,11 @@ export class WorkspaceMigrationBuildOrchestratorService {
         ALL_METADATA_NAME.searchFieldMetadata,
         workspaceMigrationSearchFieldMetadataActionsBuilderService,
       ),
+      // logic functions validate the permission flags they require
+      createEntityActionsBuilderTask(
+        ALL_METADATA_NAME.permissionFlag,
+        workspaceMigrationPermissionFlagActionsBuilderService,
+      ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.logicFunction,
         workspaceMigrationLogicFunctionActionsBuilderService,
@@ -264,10 +269,6 @@ export class WorkspaceMigrationBuildOrchestratorService {
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.fieldPermission,
         workspaceMigrationFieldPermissionActionsBuilderService,
-      ),
-      createEntityActionsBuilderTask(
-        ALL_METADATA_NAME.permissionFlag,
-        workspaceMigrationPermissionFlagActionsBuilderService,
       ),
       createEntityActionsBuilderTask(
         ALL_METADATA_NAME.rolePermissionFlag,

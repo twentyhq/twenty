@@ -28,6 +28,12 @@ export const fromFlatLogicFunctionToLogicFunctionManifest = ({
     ...(isDefined(logicFunction.retryLimit)
       ? { retryLimit: logicFunction.retryLimit }
       : {}),
+    ...(isDefined(logicFunction.requiredPermissionFlagUniversalIdentifiers)
+      ? {
+          requiredPermissionFlagUniversalIdentifiers:
+            logicFunction.requiredPermissionFlagUniversalIdentifiers,
+        }
+      : {}),
     ...(isDefined(logicFunction.jobFailureHandlerName)
       ? { jobFailureHandlerName: logicFunction.jobFailureHandlerName }
       : {}),

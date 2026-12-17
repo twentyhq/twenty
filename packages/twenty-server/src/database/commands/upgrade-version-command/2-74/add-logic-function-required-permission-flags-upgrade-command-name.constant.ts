@@ -1,0 +1,2 @@
+export const ADD_LOGIC_FUNCTION_REQUIRED_PERMISSION_FLAGS_UPGRADE_COMMAND_NAME =
+  '2.74.0_AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand_1797520461295';
