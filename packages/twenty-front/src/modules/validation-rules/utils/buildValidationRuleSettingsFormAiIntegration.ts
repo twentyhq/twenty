@@ -9,11 +9,13 @@ import { type ValidationRuleFormValues } from '@/validation-rules/types/Validati
 import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 export const buildValidationRuleSettingsFormAiIntegration = ({
+  isNewRule,
   objectMetadataItem,
   values,
   validationErrors,
   onUpdate,
 }: ValidationRuleForm & {
+  isNewRule: boolean;
   validationErrors: ValidationRuleFormError[];
   onUpdate: (update: Partial<ValidationRuleFormValues>) => void;
 }): SettingsFormAiIntegration => {
@@ -23,9 +25,12 @@ export const buildValidationRuleSettingsFormAiIntegration = ({
     definition: VALIDATION_RULE_FORM_DEFINITION,
     form: { values, objectMetadataItem },
     formType: SettingsFormAiFormType.VALIDATION_RULE,
-    examplePrompt: t`Every ${objectLabel} needs a name`,
+    examplePrompt: isNewRule
+      ? t`Every ${objectLabel} needs a name`
+      : t`What should change on this rule?`,
     validationErrors,
     context: {
+      isNewRule,
       object: {
         nameSingular: objectMetadataItem.nameSingular,
         label: objectMetadataItem.labelSingular,
