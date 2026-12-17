@@ -115,6 +115,7 @@
     },
     "types": {
       "ApprovalCardContentVariant": "components/feedback/ApprovalCard/types/ApprovalCardContentVariant",
+      "ApprovalCardHeightLimitProps": "components/feedback/ApprovalCard/types/ApprovalCardHeightLimitProps",
       "ApprovalCardProps": "components/feedback/ApprovalCard/types/ApprovalCardProps",
       "CalloutActionProps": "components/feedback/Callout/types/CalloutActionProps",
       "CalloutColor": "components/feedback/Callout/types/CalloutColor",

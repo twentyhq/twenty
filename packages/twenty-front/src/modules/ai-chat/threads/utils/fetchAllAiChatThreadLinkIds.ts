@@ -45,7 +45,7 @@ export const fetchAllAiChatThreadLinkIds = async ({
       linkIds.push(node.id);
     }
 
-    hasNextPage = connection?.pageInfo?.hasNextPage === true;
+    hasNextPage = connection?.pageInfo?.hasNextPage ?? false;
 
     const nextCursor = connection?.pageInfo?.endCursor;
     const canAdvanceCursor =

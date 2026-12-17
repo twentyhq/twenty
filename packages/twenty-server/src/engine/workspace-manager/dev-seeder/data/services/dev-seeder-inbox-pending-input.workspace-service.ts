@@ -1,25 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
 import { type AskQuestionItem, type RequestFormField } from 'twenty-shared/ai';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  FieldMetadataType,
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-  RecordShareRowCause,
-} from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 } from 'uuid';
 
-import { RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { PAUSING_TOOLS } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/constants/pausing-tools.constant';
 import { mapAiStepsToUIMessageParts } from 'src/engine/metadata-modules/ai/ai-history/utils/map-ai-steps-to-ui-message-parts.util';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
+import { AgentHistoryWorkspaceStorageService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-history-workspace-storage.service';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
-import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { INBOX_PENDING_INPUT_THREAD_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/inbox-seeds.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { COMPANY_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/company-data-seeds.constant';
@@ -306,7 +299,7 @@ type ConversationToSeed = {
       recordSnapshot?: Record<string, unknown>;
     };
   };
-  sharedWith?: { member: Member; accessLevel: RecordShareAccessLevel };
+  sharedWith?: Member;
 };
 
 const buildSeededToolOutput = ({
@@ -347,10 +340,7 @@ const CONVERSATIONS_TO_SEED: ConversationToSeed[] = [
     prompt: 'Draft the follow-up to Airbnb after Tuesday’s demo.',
     intro: 'Here is a draft. Review it before it goes out:',
     calls: [proposeEmailCall(AIRBNB_FOLLOW_UP_EMAIL)],
-    sharedWith: {
-      member: 'JONY',
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    },
+    sharedWith: 'JONY',
   },
   {
     threadId: INBOX_PENDING_INPUT_THREAD_DATA_SEED_IDS.SENT_EMAIL_APPROVAL,
@@ -371,7 +361,7 @@ const CONVERSATIONS_TO_SEED: ConversationToSeed[] = [
       reply:
         'Sent. I copied Phil so he can follow up on the signature. Want me to set a reminder for Friday if Stripe hasn’t signed?',
     },
-    sharedWith: { member: 'PHIL', accessLevel: RecordShareAccessLevel.READ },
+    sharedWith: 'PHIL',
   },
   {
     threadId: INBOX_PENDING_INPUT_THREAD_DATA_SEED_IDS.ANSWERED_QUESTION,
@@ -385,7 +375,7 @@ const CONVERSATIONS_TO_SEED: ConversationToSeed[] = [
       reply:
         'Phil owns the Linear onboarding. I will create the kickoff, the SSO setup and the data import tasks for him.',
     },
-    sharedWith: { member: 'PHIL', accessLevel: RecordShareAccessLevel.READ },
+    sharedWith: 'PHIL',
   },
   {
     threadId: INBOX_PENDING_INPUT_THREAD_DATA_SEED_IDS.PENDING_EMAIL_APPROVALS,
@@ -406,7 +396,7 @@ const CONVERSATIONS_TO_SEED: ConversationToSeed[] = [
       'Google signed the iPad deployment. Update the deal and hand it to Phil for onboarding.',
     intro: 'Here is the change. Approve it and I will update the deal:',
     calls: [IPAD_DEAL_HANDOVER_CALL],
-    sharedWith: { member: 'PHIL', accessLevel: RecordShareAccessLevel.READ },
+    sharedWith: 'PHIL',
   },
   {
     threadId: INBOX_PENDING_INPUT_THREAD_DATA_SEED_IDS.PENDING_RECORD_CREATE,
@@ -552,8 +542,7 @@ export class DevSeederInboxPendingInputWorkspaceService {
     @InjectAgentHistoryRepository('inboxThread')
     private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
     private readonly conversationWriterService: AgentConversationWriterService,
-    private readonly recordShareSystemWriteService: RecordShareSystemWriteService,
-    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly agentHistoryStorageService: AgentHistoryWorkspaceStorageService,
   ) {}
 
   async seed({ workspaceId }: { workspaceId: string }): Promise<void> {
@@ -565,7 +554,7 @@ export class DevSeederInboxPendingInputWorkspaceService {
       await this.seedConversation({ workspaceId, conversation });
     }
 
-    await this.shareConversations(workspaceId);
+    await this.addParticipants(workspaceId);
   }
 
   private async seedConversation({
@@ -723,37 +712,32 @@ export class DevSeederInboxPendingInputWorkspaceService {
     });
   }
 
-  private async shareConversations(workspaceId: string): Promise<void> {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-    const threadObjectMetadataId =
-      flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.inboxThread.universalIdentifier
-      ]?.id;
-
-    if (!isDefined(threadObjectMetadataId)) {
-      return;
-    }
-
-    await this.recordShareSystemWriteService.insertRecordShares({
-      workspaceId,
-      recordShares: CONVERSATIONS_TO_SEED.flatMap(({ threadId, sharedWith }) =>
+  private async addParticipants(workspaceId: string): Promise<void> {
+    const participants = CONVERSATIONS_TO_SEED.flatMap(
+      ({ threadId, sharedWith }) =>
         isDefined(sharedWith)
           ? [
               {
-                recordId: threadId,
-                objectMetadataId: threadObjectMetadataId,
-                principalId: MEMBERS[sharedWith.member].workspaceMemberId,
-                principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-                accessLevel: sharedWith.accessLevel,
-                rowCause: RecordShareRowCause.MANUAL,
-                sourceId: threadId,
+                threadId,
+                workspaceMemberId: MEMBERS[sharedWith].workspaceMemberId,
               },
             ]
           : [],
-      ),
-    });
+    );
+
+    await this.agentHistoryStorageService.run(
+      workspaceId,
+      async ({ manager, table }) => {
+        await manager.query(
+          `INSERT INTO ${table('inboxThreadParticipant')} ("threadId", "workspaceMemberId")
+           SELECT * FROM unnest($1::uuid[], $2::uuid[])
+           ON CONFLICT ("threadId", "workspaceMemberId") DO NOTHING`,
+          [
+            participants.map(({ threadId }) => threadId),
+            participants.map(({ workspaceMemberId }) => workspaceMemberId),
+          ],
+        );
+      },
+    );
   }
 }

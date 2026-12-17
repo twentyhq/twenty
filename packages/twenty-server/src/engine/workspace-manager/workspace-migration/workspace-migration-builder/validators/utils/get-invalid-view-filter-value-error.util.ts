@@ -1,11 +1,9 @@
-import { msg, t } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { FieldMetadataType, type ViewFilterOperand } from 'twenty-shared/types';
 import { getFilterValueValidationIssue, isDefined } from 'twenty-shared/utils';
 
 import { getEffectiveFilterFieldType } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-effective-filter-field-type.util';
-import { ViewFilterExceptionCode } from 'src/engine/metadata-modules/view-filter/exceptions/view-filter.exception';
 import { type ViewFilterValue } from 'src/engine/metadata-modules/view-filter/types/view-filter-value.type';
+import { getInvalidViewFilterValueErrorFromIssue } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util';
 
 export const getInvalidViewFilterValueError = ({
   operand,
@@ -30,17 +28,7 @@ export const getInvalidViewFilterValueError = ({
     value,
   });
 
-  if (!isDefined(issue)) {
-    return undefined;
-  }
-
-  const { stringifiedValue, filterType, hint } = issue;
-
-  return {
-    code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
-    message: isNonEmptyString(hint)
-      ? t`Value "${stringifiedValue}" is not valid for operand "${operand}" on field type "${filterType}". ${hint}`
-      : t`Value "${stringifiedValue}" is not valid for operand "${operand}" on field type "${filterType}".`,
-    userFriendlyMessage: msg`Filter value is not valid for this operand`,
-  };
+  return isDefined(issue)
+    ? getInvalidViewFilterValueErrorFromIssue(issue)
+    : undefined;
 };

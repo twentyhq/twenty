@@ -2,28 +2,12 @@
 
 import { Injectable } from '@nestjs/common';
 
-import chunk from 'lodash.chunk';
-import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
-import {
-  type RecordShareAccessLevel,
-  type RecordSharePrincipalType,
-  RecordShareRowCause,
-} from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
-import { type RuleRecordSharesScope } from 'src/engine/permissions/internal/record-permission-repository/utils/build-find-rule-record-shares-query.util';
 import { RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
-import { buildApplicationCreatorRecordShare } from 'src/engine/permissions/internal/record-share/utils/build-application-creator-record-share.util';
-import { diffRuleRecordShares } from 'src/engine/permissions/internal/record-share/utils/diff-rule-record-shares.util';
-import { type RuleRecordShareGrant } from 'src/engine/permissions/record-share/types/rule-record-share-grant.type';
-import { isPrivateByDefaultObject } from 'src/engine/permissions/private-record/utils/is-private-by-default-object.util';
-import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { CREATED_BY_WORKSPACE_MEMBER_ID_COLUMN_NAME } from 'src/engine/permissions/internal/record-permission-repository/constants/created-by-workspace-member-id-column-name.constant';
 import { buildWorkspaceTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-workspace-table-expression.util';
@@ -39,49 +23,8 @@ export class RecordShareSystemWriteService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareStorageService: RecordShareStorageService,
-    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
     private readonly userWorkspaceSuccessorService: UserWorkspaceSuccessorService,
-    private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
   ) {}
-
-  async grantApplicationCreatorAccess({
-    workspaceId,
-    objectMetadataId,
-    recordId,
-    flatApplication,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    recordId: string;
-    flatApplication: Pick<
-      FlatApplication,
-      'id' | 'requestedRoleId' | 'sourceType'
-    >;
-  }): Promise<void> {
-    const applicationRoleId =
-      await this.applicationGrantRoleLookupService.findGrantRoleId({
-        workspaceId,
-        flatApplication,
-      });
-
-    if (!isDefined(applicationRoleId)) {
-      return;
-    }
-
-    await this.recordShareStorageService.insertMany({
-      workspaceId,
-      recordShares: [
-        {
-          objectMetadataId,
-          recordId,
-          ...buildApplicationCreatorRecordShare({
-            applicationRoleId,
-            applicationId: flatApplication.id,
-          }),
-        },
-      ],
-    });
-  }
 
   async transferRecordSharesToSuccessor({
     removedUserWorkspace,
@@ -93,9 +36,9 @@ export class RecordShareSystemWriteService {
     actingUserWorkspaceId?: string;
   }): Promise<void> {
     const { workspaceId } = removedUserWorkspace;
-    const transferableObjects = await this.findTransferableObjects(workspaceId);
+    const flatObjectMetadatas = await this.findFlatObjectMetadatas(workspaceId);
 
-    if (transferableObjects.length === 0) {
+    if (flatObjectMetadatas.length === 0) {
       return;
     }
 
@@ -106,7 +49,7 @@ export class RecordShareSystemWriteService {
 
     await this.recordShareStorageService.transferMemberGrants({
       workspaceId,
-      objectMetadataIds: transferableObjects.map(({ id }) => id),
+      objectMetadataIds: flatObjectMetadatas.map(({ id }) => id),
       fromWorkspaceMemberId: removedWorkspaceMemberId,
       toWorkspaceMemberId,
     });
@@ -115,69 +58,11 @@ export class RecordShareSystemWriteService {
       // Nobody passes the creator check of a removed member's private records, admins included
       await this.grantPrivateRecordsCreatedBy({
         workspaceId,
-        flatObjectMetadatas: transferableObjects,
+        flatObjectMetadatas,
         creatorWorkspaceMemberId: removedWorkspaceMemberId,
         granteeWorkspaceMemberId: toWorkspaceMemberId,
       });
     }
-  }
-
-  // Deletes RULE rows no grant asks for, so the caller must own every RULE row in the scope
-  async syncRuleRecordShares({
-    workspaceId,
-    objectMetadataId,
-    scope,
-    ruleGrants,
-    principalType,
-    accessLevel,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    scope: RuleRecordSharesScope;
-    ruleGrants: RuleRecordShareGrant[];
-    principalType: RecordSharePrincipalType;
-    accessLevel: RecordShareAccessLevel;
-    transactionScope: RecordPermissionTransactionScope;
-  }): Promise<void> {
-    const { obsoleteRecordShareIds, missingGrants } = diffRuleRecordShares({
-      ruleGrants,
-      existingRuleRecordShares:
-        await this.recordPermissionReadRepository.findRuleRecordShares({
-          workspaceId,
-          objectMetadataId,
-          scope,
-          transactionScope,
-        }),
-    });
-
-    if (isNonEmptyArray(obsoleteRecordShareIds)) {
-      await this.recordShareStorageService.deleteMatching({
-        workspaceId,
-        criteria: { ids: obsoleteRecordShareIds },
-        transactionScope,
-      });
-    }
-
-    for (const missingGrantBatch of chunk(missingGrants, QUERY_MAX_RECORDS)) {
-      await this.recordShareStorageService.insertMany({
-        workspaceId,
-        recordShares: missingGrantBatch.map((missingGrant) => ({
-          ...missingGrant,
-          objectMetadataId,
-          principalType,
-          accessLevel,
-          rowCause: RecordShareRowCause.RULE,
-        })),
-        transactionScope,
-      });
-    }
-  }
-
-  insertRecordShares(
-    args: Parameters<RecordShareStorageService['insertMany']>[0],
-  ): Promise<void> {
-    return this.recordShareStorageService.insertMany(args);
   }
 
   deleteRecordSharesByRecordIds(
@@ -186,7 +71,7 @@ export class RecordShareSystemWriteService {
     return this.recordShareStorageService.deleteByRecordIds(args);
   }
 
-  private async findTransferableObjects(
+  private async findFlatObjectMetadatas(
     workspaceId: string,
   ): Promise<FlatObjectMetadata[]> {
     const { flatObjectMetadataMaps } =
@@ -194,13 +79,8 @@ export class RecordShareSystemWriteService {
         'flatObjectMetadataMaps',
       ]);
 
-    return (
-      Object.values(flatObjectMetadataMaps.byUniversalIdentifier)
-        .filter(isDefined)
-        // Rows written while sharing was enabled still need a successor
-        .filter(
-          (flatObjectMetadata) => !isPrivateByDefaultObject(flatObjectMetadata),
-        )
+    return Object.values(flatObjectMetadataMaps.byUniversalIdentifier).filter(
+      isDefined,
     );
   }
 

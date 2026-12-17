@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Logic function runs report why the outbound host guard refused a fetch (integration) reports the refused host for a host the app does not declare 1`] = `
+{
+  "errorMessage": "fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed",
+  "errorType": "TypeError",
+}
+`;
+
+exports[`Logic function runs report why the outbound host guard refused a fetch (integration) reports the refused host for any other host when the app declares an empty list 1`] = `
+{
+  "errorMessage": "fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to api.example.com is not allowed",
+  "errorType": "TypeError",
+}
+`;

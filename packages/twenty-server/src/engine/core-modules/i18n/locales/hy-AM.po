@@ -803,12 +803,6 @@ msgstr "Ձեզ համար ստեղծվել է երկգործոն նույնակ�
 msgid "A user with this email already exists."
 msgstr "Այս էլ. փոստով օգտվող արդեն գոյություն ունի։"
 
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "Վավեր agentChatChannelUniversalIdentifier-ը պարտադիր է AGENT_CHAT_CHANNEL տիպի համար"
-
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -820,6 +814,12 @@ msgstr "AGENT տիպի համար պահանջվում է վավեր agentUniver
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "Ներկառուցված SECTION-ի համար պահանջվում է վավեր builtInSectionKey"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr "Ալիքի նավարկման տարրի համար անհրաժեշտ է վավեր մուտքային արկղի ալիք"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1052,6 +1052,11 @@ msgstr "Ընկերությունների հաշվի սեփականատեր"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Կառավարման վահանակ կամ անձնավորում օգտագործելու հասանելիություն ունեցող հաշիվները չեն կարող SSO-ի միջոցով միանալ աշխատանքային տարածքին։ Ընդունեք հրավերը մուտք գործելու այլ եղանակով։"
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Ադմինիստրատորի վահանակի կամ անձնավորման հասանելիություն ունեցող հաշիվները չեն կարող միանալ այս սերվերի մեկ այլ աշխատանքային տարածքի։"
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -3624,6 +3629,11 @@ msgstr "Ընտրեք թվի, արժույթի կամ գնահատման դաշտ
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Ընտրեք զտիչի օբյեկտին մատնանշող կապի դաշտ։"
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Ընտրեք կապի դաշտ՝ կապված գրառման վրա զտելու համար։"
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3658,7 +3668,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Ընտրեք վիջեթի օբյեկտի ակտիվ դաշտ։"
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Ընտրեք կապված գրառման ակտիվ դաշտ։"
 
@@ -3753,6 +3763,11 @@ msgstr "Ընտրեք այն ընտրության դաշտը, որտեղից գա
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
 msgstr "Ընտրեք ամբողջ դաշտը, ոչ թե դրա մասերից մեկը:"
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr "Ընտրեք, թե ում նշանակել այս զրույցը։"
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -6914,6 +6929,21 @@ msgstr "\"Files\" դաշտը չի աջակցվում եզակի դաշտերի �
 msgid "Filter binding not found"
 msgstr "Զտիչի կապումը չի գտնվել"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "Զտիչների խումբ \"{missingParentFilterGroupId}\"-ը filterGroups-ում չէ"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "Զտիչների խումբ \"{reference}\"-ը filterGroups-ում չէ"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Զտիչների խմբերը չեն կարող պարունակել միմյանց"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6944,9 +6974,19 @@ msgstr "Ֆիլտրն օգտագործում է select տարբերակ, որը �
 
 #. js-lingui-id: NCkLG1
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Զտիչի արժեքը վավեր չէ այս օպերանդի համար"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups-ը կարող է ունենալ parentFilterGroupId չունեցող միայն մեկ խումբ. մյուսները ներդրեք դրա տակ"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups-ը պետք է ուղարկվի իր պարունակած զտիչների հետ"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7328,6 +7368,11 @@ msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Խմբի հեշ"
 
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups-ի համար անհրաժեշտ է դաշտով խմբավորված դիտում (mainGroupByFieldName)"
+
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Hand over won deals"
@@ -7604,6 +7649,11 @@ msgstr "Մուտքային"
 msgid "Inbox is not enabled for this workspace."
 msgstr "Մուտքայինը միացված չէ այս աշխատանքային տարածքի համար։"
 
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr "inboxChannelId-ը և agentChatChannelId-ը պետք է համընկնեն։"
+
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7846,6 +7896,11 @@ msgstr "Անվավեր Captcha, խնդրում ենք փորձել այլ սար
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Captcha-ն անվավեր է։ Խնդրում ենք փորձել կրկին։"
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Դաշտի կարգավորումներում անվավեր կատեգորիաներ"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8810,6 +8865,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Սևագիր է"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Խմբագրված է"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8840,7 +8901,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED-ը ձեր սերվերում false է։ Խնդրում ենք ձեռքով ավելացնել ENTERPRISE_KEY-ը ձեր .env ֆայլում։"
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Այն կարող է համօգտագործվել միայն այս աշխատանքային տարածքի մեկ այլ անդամի կամ դերի հետ։"
 
@@ -10655,7 +10716,7 @@ msgid "Not found"
 msgstr "Չի գտնվել"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Չի գտնվել։"
 
@@ -11240,7 +11301,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Յուրաքանչյուր ներդիրում թույլատրվում է միայն մեկ ամբողջ բարձրությամբ վիջեթ"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Միայն մասնավոր տարրերը կարող են համօգտագործվել։"
 
@@ -16101,6 +16162,11 @@ msgstr "Ժամանակագծի գործողության տեսակի վերաս�
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Այս ժամանակագծի գործողության տեսակի կողմից օգտագործվող գործարկման դաշտերը հասանելի չեն"
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "Բոլոր մուտքային արկղի ալիքներին հասանելիության երկու կարգավորումները պետք է համընկնեն։"
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16212,12 +16278,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Աշխատանքային տարածքի այն անդամը, ով վերջինը թարմացրել է գրառումը"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Նրանց դերը չի կարող մուտք գործել այս գրառումներին, և այս օբյեկտը համօգտագործված է միայն այն դերերի հետ, որոնք կարող են։"
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Նրանց դերը չի կարող տեսնել այս գրառումը, և այս օբյեկտը համօգտագործված է միայն այն մարդկանց հետ, որոնք կարող են։"
 
@@ -16387,6 +16453,11 @@ msgstr "Այս հավելվածը թարմացվում է։ Խնդրում են�
 #: src/engine/core-modules/application/application-install/services/application-lifecycle-job.service.ts
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Այս հավելվածը թարմացվում է։ Խնդրում ենք սպասել, մինչև դրա ավարտվելը, նախքան այն ապատեղադրելը։"
+
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Այս հավելվածը տեղադրված չէ այս աշխատանքային տարածքում։ Խնդրեք ադմինիստրատորին նախ տեղադրել այն։"
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16811,6 +16882,11 @@ msgstr "Այս MCP սերվերը հասանելի չէ այս աշխատահո�
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Այս անդամը չի կարող պատասխանել այս զրույցում, ուստի այն չի կարող վերագրվել նրան։"
+
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Այս անդամը չի կարող հեռացվել. չի մնացել որևէ ադմինիստրատոր, որը կստանձնի նրա միացված հաշիվները, մասնավոր դիտումները և աշխատանքային հոսքերը։"
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -18473,13 +18549,13 @@ msgstr "Վավերացման կանոնները պահանջում են Organiza
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "Արժեքը \"{stringifiedValue}\" վավեր չէ \"{operand}\" օպերանդի համար \"{filterType}\" դաշտի տիպի համար։"
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "Արժեքը \"{stringifiedValue}\" վավեր չէ \"{operand}\" օպերանդի համար \"{filterType}\" դաշտի տիպի համար։ {hint}"
 
@@ -18727,6 +18803,11 @@ msgstr "Թարմացման համար նախատեսված տեսքի ֆիլտր
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 msgid "View filter with this universal identifier already exists"
 msgstr "Տեսքի ֆիլտրը այս ունիվերսալ նույնացուցիչով արդեն գոյություն ունի"
+
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "Դիտման խումբ \"{unknownFieldValue}\" գոյություն չունի. Հասանելի արժեքներ՝ {availableFieldValueList}"
 
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
@@ -19250,6 +19331,12 @@ msgstr "Արդյոք զանգը ստացվել է, թե կատարվել"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Արդյոք handle-ն արգելափակված է մեկ աշխատանքային տարածքի անդամի, թե ամբողջ աշխատանքային տարածքի համար"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Արդյոք ուղարկողը խմբագրել է այս հաղորդագրությունն այն ուղարկելուց հետո"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -20264,6 +20351,11 @@ msgstr "Պետք է վավերացված լինեք արգելափակման ց�
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Այս գործողությունը կատարելու համար դուք պետք է նույնականացված լինեք։"
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr "Ձեր հաշիվը պատկանում է այլ աշխատանքային տարածքների։ Փոխարենը լքեք այս աշխատանքային տարածքը կամ մուտք գործեք այլ եղանակով՝ ձեր հաշիվը ջնջելու համար։"
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

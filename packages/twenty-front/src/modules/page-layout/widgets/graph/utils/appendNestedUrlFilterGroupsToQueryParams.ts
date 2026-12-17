@@ -33,6 +33,12 @@ export const appendNestedUrlFilterGroupsToQueryParams = (
             urlFilter.subField,
           );
         }
+        if (isDefined(urlFilter.relationTargetField)) {
+          targetQueryParams.set(
+            `${currentGroupPrefix}[filters][${filterIndex}][relationTargetField]`,
+            urlFilter.relationTargetField,
+          );
+        }
       }
     }
 

@@ -2,6 +2,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
@@ -22,6 +23,8 @@ export const useSaveCurrentViewFields = () => {
     usePerformViewFieldApiPersist();
 
   const { getViewFromState } = useGetViewFromState();
+  const { optimisticUpdateInDraft, applyChanges } =
+    useUpdateMetadataStoreDraft();
 
   const currentViewIdCallbackState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
@@ -153,12 +156,31 @@ export const useSaveCurrentViewFields = () => {
           },
         );
 
+      const { commit, rollback } = optimisticUpdateInDraft({
+        key: 'viewFields',
+        items: viewFieldsToUpdate.map(({ input }) => ({
+          id: input.id,
+          ...input.update,
+        })),
+      });
+      applyChanges();
+
       const results = await Promise.all([
         performViewFieldApiCreate({ inputs: viewFieldsToCreate }),
         performViewFieldApiUpdate(viewFieldsToUpdate),
       ]);
 
-      return results.every(({ status }) => status === 'successful');
+      const isSuccessful = results.every(
+        ({ status }) => status === 'successful',
+      );
+
+      if (isSuccessful) {
+        commit();
+      } else {
+        rollback();
+      }
+
+      return isSuccessful;
     },
     [
       store,
@@ -166,6 +188,8 @@ export const useSaveCurrentViewFields = () => {
       performViewFieldApiCreate,
       currentViewIdCallbackState,
       getViewFromState,
+      optimisticUpdateInDraft,
+      applyChanges,
       performViewFieldApiUpdate,
     ],
   );

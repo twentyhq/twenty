@@ -1,16 +1,14 @@
+import { useDashboardViewerFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardViewerFilters';
 import { useIsDashboardFilteringEnabled } from '@/page-layout/dashboard-filters/hooks/useIsDashboardFilteringEnabled';
-import { dashboardWidgetFilterValuesComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardWidgetFilterValuesComponentFamilySelector';
 import { dashboardDraftWidgetFilterValuesComponentFamilySelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftWidgetFilterValuesComponentFamilySelector';
+import { getDashboardWidgetFilterValues } from '@/page-layout/dashboard-filters/utils/getDashboardWidgetFilterValues';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 
 export const useDashboardWidgetFilterValues = (widgetId: string) => {
   const isDashboardFilteringEnabled = useIsDashboardFilteringEnabled();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-  const widgetFilterValues = useAtomComponentFamilySelectorValue(
-    dashboardWidgetFilterValuesComponentFamilySelector,
-    widgetId,
-  );
+  const viewerFilters = useDashboardViewerFilters();
   const draftWidgetFilterValues = useAtomComponentFamilySelectorValue(
     dashboardDraftWidgetFilterValuesComponentFamilySelector,
     widgetId,
@@ -20,5 +18,7 @@ export const useDashboardWidgetFilterValues = (widgetId: string) => {
     return [];
   }
 
-  return isPageLayoutInEditMode ? draftWidgetFilterValues : widgetFilterValues;
+  return isPageLayoutInEditMode
+    ? draftWidgetFilterValues
+    : getDashboardWidgetFilterValues({ filters: viewerFilters, widgetId });
 };

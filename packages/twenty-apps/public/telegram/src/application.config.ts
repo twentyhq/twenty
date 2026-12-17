@@ -18,6 +18,10 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  galleryImages: [
+    'public/gallery/telegram-cover.png',
+    'public/gallery/telegram-in-twenty.png',
+  ],
   billing: {
     description: '$7 per month per connected Telegram account',
     prices: [

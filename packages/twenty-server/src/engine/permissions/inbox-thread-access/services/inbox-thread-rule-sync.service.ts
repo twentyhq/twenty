@@ -10,13 +10,13 @@ import {
   WORKSPACE_LOCK_OPTIONS,
 } from 'src/engine/core-modules/workspace/constants/workspace-lock.constant';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
-import { buildInboxThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/inbox-thread-access/utils/build-inbox-thread-principal-object-records-permissions.util';
-import { findInboxThreadAccessibleChannelIdsByApplicationId } from 'src/engine/permissions/inbox-thread-access/utils/find-inbox-thread-accessible-channel-ids-by-application-id.util';
-import { findInboxThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/inbox-thread-access/utils/find-inbox-thread-accessible-channel-ids-by-user-workspace-id.util';
+import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
+import { buildInboxThreadPrincipalObjectRecordsPermissions } from 'src/engine/permissions/internal/inbox-thread-access/utils/build-inbox-thread-principal-object-records-permissions.util';
+import { findInboxThreadAccessibleChannelIdsByApplicationId } from 'src/engine/permissions/internal/inbox-thread-access/utils/find-inbox-thread-accessible-channel-ids-by-application-id.util';
+import { findInboxThreadAccessibleChannelIdsByUserWorkspaceId } from 'src/engine/permissions/internal/inbox-thread-access/utils/find-inbox-thread-accessible-channel-ids-by-user-workspace-id.util';
 import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
-import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
-import { getBaseAccessRolePrincipals } from 'src/engine/permissions/principal-base-access-role/utils/get-base-access-role-principals.util';
+import { buildPrincipalBaseAccessRoleObjectsRecordsPermissions } from 'src/engine/permissions/internal/principal-base-access-role/utils/build-principal-base-access-role-objects-records-permissions.util';
+import { getBaseAccessRolePrincipals } from 'src/engine/permissions/internal/principal-base-access-role/utils/get-base-access-role-principals.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()

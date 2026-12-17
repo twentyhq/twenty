@@ -42,6 +42,8 @@ export const fromFlatLogicFunctionToLogicFunctionDto = ({
       : undefined,
     httpRouteTriggerSettings:
       flatLogicFunction.httpRouteTriggerSettings ?? undefined,
+    serverRouteTriggerSettings:
+      flatLogicFunction.serverRouteTriggerSettings ?? undefined,
     toolTriggerSettings: flatLogicFunction.toolTriggerSettings ?? undefined,
     workflowActionTriggerSettings:
       flatLogicFunction.workflowActionTriggerSettings ?? undefined,

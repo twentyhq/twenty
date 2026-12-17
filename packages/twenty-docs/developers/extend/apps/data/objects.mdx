@@ -137,7 +137,7 @@ The full set of `FieldType` values, exported from `twenty-sdk/define`:
 | Identifiers & relations | `UUID`, `RELATION`, `MORPH_RELATION` (see [Relations](/developers/extend/apps/data/relations))                                                                                                                                                                                             |
 | System                  | `TS_VECTOR` (full-text search vector, managed by the server)                                                                                                                                                                                                                               |
 
-Composite types store multiple sub-fields (e.g. `FULL_NAME` = first + last name; `CURRENCY` = `amountMicros` + `currencyCode`). `SELECT` and `MULTI_SELECT` require an `options` array as in the example above.
+Composite types store multiple sub-fields (e.g. `FULL_NAME` = first + last name; `CURRENCY` = `amountMicros` + `currencyCode`). Options specific to a field type go in `universalSettings`, which the SDK types per field type, so your editor lists what each type accepts (for example `categories` on `EMAILS` and `PHONES`). `SELECT` and `MULTI_SELECT` require an `options` array as in the example above.
 
 ### Select options
 

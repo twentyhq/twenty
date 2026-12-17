@@ -1,6 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -60,9 +61,11 @@ const pageLayout: PageLayout = {
 const renderWidgetRecordFilters = ({
   isDashboardFiltersEnabled = true,
   isInEditMode,
+  search = '',
 }: {
   isDashboardFiltersEnabled?: boolean;
   isInEditMode: boolean;
+  search?: string;
 }) => {
   const store = createStore();
   const draftPageLayout = toDraftPageLayout(pageLayout);
@@ -101,13 +104,15 @@ const renderWidgetRecordFilters = ({
   );
 
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <PageLayoutTestWrapper
-      instanceId={PAGE_LAYOUT_ID}
-      layoutType={PageLayoutType.DASHBOARD}
-      store={store}
-    >
-      {children}
-    </PageLayoutTestWrapper>
+    <MemoryRouter initialEntries={[{ pathname: '/', search }]}>
+      <PageLayoutTestWrapper
+        instanceId={PAGE_LAYOUT_ID}
+        layoutType={PageLayoutType.DASHBOARD}
+        store={store}
+      >
+        {children}
+      </PageLayoutTestWrapper>
+    </MemoryRouter>
   );
 
   return renderHook(
@@ -128,6 +133,21 @@ describe('useDashboardWidgetRecordFilters', () => {
       {
         fieldMetadataId: 'close-date',
         operand: ViewFilterOperand.IS_IN_PAST,
+        value: '',
+      },
+    ]);
+  });
+
+  it('should filter on the value picked in the URL', () => {
+    expect(
+      renderWidgetRecordFilters({
+        isInEditMode: false,
+        search: '?pageLayoutFilter[reporting-period][IS_TODAY]=',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_TODAY,
         value: '',
       },
     ]);

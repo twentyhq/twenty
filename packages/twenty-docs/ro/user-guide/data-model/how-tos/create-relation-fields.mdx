@@ -29,20 +29,19 @@ Consultați [Câmpuri de relație](/ro/user-guide/data-model/capabilities/relati
 1. Accesați **Setări → Model de date**
 2. Selectați obiectul în care doriți relația (de obicei partea „mulți”)
 3. Click **+ Câmp nou**
-4. Selectați **Relație** ca tip de câmp
-5. Alegeți obiectul țintă în **Destinația obiectului**
-6. În **Tipul relației**, selectați **Are mai multe** (unu-la-mulți) sau **Aparține unuia** (mulți-la-unu)
-7. Introduceți nume de câmp pentru **ambele părți** ale relației
-8. Faceți clic pe **Salvare**
+4. Sub **Nume și tip**, setați **Tip** la **Relație**
+5. În secțiunea **Relație**, completați propoziția: în **Fiecare [obiect]**, selectați **Are mai multe** (unu-la-mai-multe) sau **Aparține de unul** (mai-multe-la-unu), apoi alegeți obiectul țintă în **Dintre**
+6. Introduceți numele câmpurilor pentru **ambele părți** ale relației, sub **Nume pe [obiectul dvs.]** și **Nume pe [obiectul țintă]**
+7. Faceți clic pe **Salvare**
 
 ## Exemplu: Persoane → Companii {#example-people-→-companies}
 
 * Accesați **Setări → Model de date → Persoane**
 * Adăugați un câmp Relație
-* Țintă: **Companii**
-* Tipul relației: **Aparține unuia** (mulți-la-unu)
-* Câmp pe Persoane: **Companie**
-* Câmp pe Companii: **Angajați**
+* Fiecare Persoană: **Aparține de unul** (mai-multe-la-unu)
+* Dintre: **Companii**
+* Nume pe Persoane: **Companie**
+* Nume pe Companii: **Angajați**
 
 Acum fiecare persoană poate fi legată de o companie, iar fiecare companie își afișează persoanele.
 

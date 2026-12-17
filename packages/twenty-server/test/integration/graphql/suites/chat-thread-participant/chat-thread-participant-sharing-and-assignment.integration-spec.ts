@@ -1,5 +1,5 @@
+import { addMinutes } from 'date-fns';
 import { EventEmitter, once } from 'node:events';
-import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
 import {
@@ -7,6 +7,7 @@ import {
   openDirectMessageWithJony,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
@@ -27,9 +28,10 @@ import {
   runInboxAction,
   findThreadParticipants,
   findMyParticipant,
+  findParticipantEvents,
+  spyOnParticipantEvents,
   readThreadActivity,
-  setShareWithMember,
-  setShareWithJony,
+  runWithJonyReadingEveryChat,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 
 describe('Chat thread participant sharing, subscription and assignment through the authenticated API', () => {
@@ -38,47 +40,46 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it('brings the thread back and marks it read for the member who writes in it', async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
-    await runInboxAction('ARCHIVE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-    await runInboxAction('ARCHIVE', threadId);
-    await runInboxAction('UNREAD', threadId);
-
-    const { lastActivityAt } =
-      await getAppProviderByClassName<InboxThreadParticipantService>(
-        'InboxThreadParticipantService',
-      ).recordMemberActivity({
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-        threadId,
-        text: 'Can you check the Stripe renewal?',
+    await runWithJonyReadingEveryChat(async () => {
+      await runInboxAction('ARCHIVE', threadId, {
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
+      await runInboxAction('ARCHIVE', threadId);
+      await runInboxAction('UNREAD', threadId);
 
-    const owner = await findMyParticipant(threadId);
+      const { lastActivityAt } =
+        await getAppProviderByClassName<InboxThreadParticipantService>(
+          'InboxThreadParticipantService',
+        ).recordMemberActivity({
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+          threadId,
+          text: 'Can you check the Stripe renewal?',
+        });
 
-    expect(lastActivityAt).not.toBeNull();
-    expect(await readThreadActivity(threadId)).toMatchObject({
-      lastMessageText: 'Can you check the Stripe renewal?',
-      lastMessageSenderWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-      writerWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      const owner = await findMyParticipant(threadId);
+
+      expect(lastActivityAt).not.toBeNull();
+      expect(await readThreadActivity(threadId)).toMatchObject({
+        lastMessageText: 'Can you check the Stripe renewal?',
+        lastMessageSenderWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        writerWorkspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],
+      });
+      expect(owner).toMatchObject({ archivedAt: null, snoozedUntil: null });
+      expect(new Date(owner!.lastReadAt!).getTime()).toBe(
+        lastActivityAt!.getTime(),
+      );
+
+      const member = await findMyParticipant(
+        threadId,
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
+
+      expect(new Date(member!.archivedAt!).getTime()).toBeLessThan(
+        lastActivityAt!.getTime(),
+      );
+      expect(member!.lastReadAt).toBeNull();
     });
-    expect(owner).toMatchObject({ archivedAt: null, snoozedUntil: null });
-    expect(new Date(owner!.lastReadAt!).getTime()).toBe(
-      lastActivityAt!.getTime(),
-    );
-
-    // The other member archived before this activity, so it is back in their
-    // inbox and unread, without anyone touching their row
-    const member = await findMyParticipant(
-      threadId,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-
-    expect(new Date(member!.archivedAt!).getTime()).toBeLessThan(
-      lastActivityAt!.getTime(),
-    );
-    expect(member!.lastReadAt).toBeNull();
   });
 
   it('brings a thread back for its members on activity no member wrote', async () => {
@@ -118,7 +119,10 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it("only lists the caller's own rows", async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
+    await addParticipants({
+      threadId,
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    });
     await runInboxAction('ARCHIVE', threadId, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
@@ -184,15 +188,6 @@ describe('Chat thread participant sharing, subscription and assignment through t
       WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
     ];
-
-    for (const workspaceMemberId of workspaceMemberIds) {
-      await setShareWithMember({
-        threadId,
-        workspaceMemberId,
-        accessLevel: RecordShareAccessLevel.READ_WRITE,
-        enabled: true,
-      });
-    }
 
     const threadRepository = global.app.get<
       string,
@@ -276,18 +271,18 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it('refuses a member who can only read the thread', async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
-
-    await expect(
-      addParticipants({
-        threadId,
-        workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).rejects.toMatchObject({ code: AiExceptionCode.THREAD_NOT_FOUND });
-    expect(
-      (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
-    ).toEqual([]);
+    await runWithJonyReadingEveryChat(async () => {
+      await expect(
+        addParticipants({
+          threadId,
+          workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        }),
+      ).rejects.toMatchObject({ code: AiExceptionCode.THREAD_NOT_FOUND });
+      expect(
+        (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
+      ).toEqual([]);
+    });
   });
 
   it('keeps an unsubscribed chat done through new activity', async () => {
@@ -430,6 +425,105 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
   });
 
+  it('preserves chats already assigned to the selected member without counting them as skipped', async () => {
+    const alreadyAssignedId = await createTestThread();
+    const otherThreadId = await createTestThread();
+    const assigneeWorkspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
+    const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+
+    await assign(alreadyAssignedId, assigneeWorkspaceMemberId);
+    await runInboxAction('READ', alreadyAssignedId, { token });
+    await runInboxAction('ARCHIVE', alreadyAssignedId, { token });
+
+    const before = await findMyParticipant(alreadyAssignedId, token);
+
+    expect(before).toMatchObject({
+      lastReadAt: expect.anything(),
+      archivedAt: expect.anything(),
+    });
+
+    const skippedCount = await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
+    ).assignBatch({
+      authContext: await resolveWorkspaceMemberAuthContext({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      }),
+      threadIds: [alreadyAssignedId, otherThreadId],
+      assigneeWorkspaceMemberId,
+    });
+
+    expect(skippedCount).toBe(0);
+    expect(await readAssigneeId(otherThreadId)).toBe(assigneeWorkspaceMemberId);
+    expect(await findMyParticipant(alreadyAssignedId, token)).toEqual(before);
+  });
+
+  it('keeps both writers when two members are assigned the same chat concurrently', async () => {
+    const threadId = await createTestThread();
+    const assigneeIds = [
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    ];
+
+    const responses = await Promise.all(
+      assigneeIds.map((assigneeId) => assign(threadId, assigneeId)),
+    );
+
+    for (const response of responses) {
+      expect(response.body.errors).toBeUndefined();
+    }
+
+    expect(
+      (await readThreadActivity(threadId)).writerWorkspaceMemberIds?.sort(),
+    ).toEqual([...assigneeIds].sort());
+  });
+
+  it('uses the latest participant state when an archive commits during assignment', async () => {
+    const threadId = await createTestThread();
+    const workspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JANE;
+    const eventSpy = spyOnParticipantEvents();
+    const archiveUpdatedAt = addMinutes(new Date(), 1);
+
+    const { pendingAssignment } = await global.testDataSource.transaction(
+      async (manager) => {
+        const [{ processId }] = await manager.query<{ processId: number }[]>(
+          `SELECT pg_backend_pid() AS "processId"
+           FROM ${SCHEMA}."inboxThreadParticipant"
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2 FOR UPDATE`,
+          [threadId, workspaceMemberId],
+        );
+        const pendingAssignment = Promise.resolve(
+          assign(threadId, workspaceMemberId),
+        );
+
+        await waitForBlockedDatabaseQueryOrThrow(processId);
+
+        await manager.query(
+          `UPDATE ${SCHEMA}."inboxThreadParticipant"
+           SET "archivedAt" = now(), "updatedAt" = $3
+           WHERE "threadId" = $1 AND "workspaceMemberId" = $2`,
+          [threadId, workspaceMemberId, archiveUpdatedAt],
+        );
+
+        return { pendingAssignment };
+      },
+    );
+
+    const response = await pendingAssignment;
+
+    expect(response.body.errors).toBeUndefined();
+
+    const participant = await findMyParticipant(threadId);
+
+    expect(participant!.archivedAt).toBeNull();
+    expect(findParticipantEvents(eventSpy, threadId)).toEqual([
+      { action: 'updated', updatedFields: ['archivedAt', 'updatedAt'] },
+    ]);
+    expect(new Date(participant!.updatedAt).getTime()).toBeGreaterThan(
+      archiveUpdatedAt.getTime(),
+    );
+  });
+
   it('keeps a chat read for a member who assigns it to themselves', async () => {
     const threadId = await createTestThread();
 
@@ -540,17 +634,17 @@ describe('Chat thread participant sharing, subscription and assignment through t
   it('refuses to assign a chat for a member who can only read it', async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
+    await runWithJonyReadingEveryChat(async () => {
+      const response = await assign(
+        threadId,
+        WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
 
-    const response = await assign(
-      threadId,
-      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-
-    expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
-    expect(await readAssigneeId(threadId)).toBe(
-      WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    );
+      expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
+      expect(await readAssigneeId(threadId)).toBe(
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      );
+    });
   });
 });

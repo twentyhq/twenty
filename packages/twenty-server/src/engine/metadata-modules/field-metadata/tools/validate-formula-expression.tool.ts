@@ -170,8 +170,8 @@ export class ValidateFormulaExpressionTool extends BaseTool<
     const validationErrors = validateFlatFieldMetadataFormula({
       flatFieldMetadataToValidate: {
         ...formulaTranspilationResult.result,
-        isUnique: false,
-        isSearchable: false,
+        isUnique: existingFlatFieldMetadata?.isUnique ?? false,
+        isSearchable: existingFlatFieldMetadata?.isSearchable ?? false,
       },
       existingFormula: existingFlatFieldMetadata?.formula,
       universalFlatObjectMetadataMaps: flatObjectMetadataMaps,
