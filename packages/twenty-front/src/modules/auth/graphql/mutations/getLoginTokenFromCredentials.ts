@@ -6,14 +6,12 @@ export const GET_LOGIN_TOKEN_FROM_CREDENTIALS = gql`
     $password: String!
     $captchaToken: String
     $origin: String!
-    $workspacePersonalInviteToken: String
   ) {
     getLoginTokenFromCredentials(
       email: $email
       password: $password
       captchaToken: $captchaToken
       origin: $origin
-      workspacePersonalInviteToken: $workspacePersonalInviteToken
     ) {
       loginToken {
         ...AuthTokenFragment

@@ -160,18 +160,10 @@ export class AuthService {
     }
   }
 
-  private async getValidWorkspaceInvitationOrThrow({
-    workspace,
-    user,
-    workspacePersonalInviteToken,
-  }: {
-    workspace: Pick<WorkspaceEntity, 'id'>;
-    user: Pick<UserEntity, 'email'>;
-    workspacePersonalInviteToken?: string;
-  }): Promise<{
-    workspaceInvitation: WorkspaceInvitation;
-    hasMatchingPersonalInviteToken: boolean;
-  }> {
+  private async getValidWorkspaceInvitationOrThrow(
+    workspace: WorkspaceEntity,
+    user: UserEntity,
+  ): Promise<WorkspaceInvitation> {
     const invitation =
       await this.workspaceInvitationService.getOneWorkspaceInvitation(
         workspace.id,
@@ -193,11 +185,7 @@ export class AuthService {
       email: user.email,
     });
 
-    return {
-      workspaceInvitation: castAppTokenToWorkspaceInvitationUtil(invitation),
-      hasMatchingPersonalInviteToken:
-        workspacePersonalInviteToken === invitation.value,
-    };
+    return castAppTokenToWorkspaceInvitationUtil(invitation);
   }
 
   private async resendVerificationEmailIfEmailIsNotVerified({
@@ -231,53 +219,32 @@ export class AuthService {
     return user;
   }
 
-  async validateLoginWithPasswordAndJoinWorkspaceIfInvited({
-    input,
-    workspace,
-    workspacePersonalInviteToken,
-  }: {
-    input: UserCredentialsInput;
-    workspace: WorkspaceEntity;
-    workspacePersonalInviteToken?: string;
-  }): Promise<UserEntity> {
-    const foundUser = await this.findUserByEmailOrThrow(input.email);
+  async validateLoginWithPasswordAndJoinWorkspaceIfInvited(
+    input: UserCredentialsInput,
+    workspace: WorkspaceEntity,
+  ): Promise<UserEntity> {
+    const user = await this.findUserByEmailOrThrow(input.email);
 
-    await this.assertPasswordAuthAllowedOnWorkspaceOrThrow(
-      foundUser,
-      workspace,
-    );
+    await this.assertPasswordAuthAllowedOnWorkspaceOrThrow(user, workspace);
 
     // Access is checked before the password so that a non-member cannot tell a right password from a wrong one
     const isWorkspaceMember =
       await this.userWorkspaceService.checkUserWorkspaceExists(
-        foundUser.id,
+        user.id,
         workspace.id,
       );
 
-    const invitationCheck = isWorkspaceMember
+    const workspaceInvitation = isWorkspaceMember
       ? undefined
-      : await this.getValidWorkspaceInvitationOrThrow({
-          workspace,
-          user: foundUser,
-          workspacePersonalInviteToken,
-        });
+      : await this.getValidWorkspaceInvitationOrThrow(workspace, user);
 
-    await assertUserPasswordIsValidOrThrow({
-      user: foundUser,
-      password: input.password,
-    });
-
-    const user =
-      !foundUser.isEmailVerified &&
-      invitationCheck?.hasMatchingPersonalInviteToken
-        ? await this.userService.markEmailAsVerified(foundUser.id)
-        : foundUser;
+    await assertUserPasswordIsValidOrThrow({ user, password: input.password });
 
     await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });
 
     await this.checkIsEmailVerified(user.isEmailVerified);
 
-    if (isDefined(invitationCheck)) {
+    if (isDefined(workspaceInvitation)) {
       if (!user.isEmailVerified) {
         throw new AuthException(
           'Accept the invitation from the email link to join this workspace.',
@@ -291,7 +258,7 @@ export class AuthService {
       await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
         user,
         workspace,
-        invitationCheck.workspaceInvitation.roleId,
+        workspaceInvitation.roleId,
       );
     }
 

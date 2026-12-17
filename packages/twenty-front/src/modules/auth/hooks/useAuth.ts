@@ -73,13 +73,6 @@ import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 import { logError } from '~/utils/logError';
 import { useStore } from 'jotai';
 
-type CredentialsSignInParams = {
-  email: string;
-  password: string;
-  captchaToken?: string;
-  workspacePersonalInviteToken?: string;
-};
-
 export const useAuth = () => {
   const store = useStore();
   const markSessionActive = useMarkSessionActive();
@@ -196,12 +189,7 @@ export const useAuth = () => {
   );
 
   const handleGetLoginTokenFromCredentials = useCallback(
-    async ({
-      email,
-      password,
-      captchaToken,
-      workspacePersonalInviteToken,
-    }: CredentialsSignInParams) => {
+    async (email: string, password: string, captchaToken?: string) => {
       try {
         const getLoginTokenResult = await getLoginTokenFromCredentials({
           variables: {
@@ -209,9 +197,6 @@ export const useAuth = () => {
             password,
             captchaToken,
             origin,
-            ...(isDefined(workspacePersonalInviteToken)
-              ? { workspacePersonalInviteToken }
-              : {}),
           },
         });
         if (isDefined(getLoginTokenResult.error)) {
@@ -462,9 +447,11 @@ export const useAuth = () => {
   );
 
   const handleCredentialsSignInInWorkspace = useCallback(
-    async (credentialsSignInParams: CredentialsSignInParams) => {
+    async (email: string, password: string, captchaToken?: string) => {
       const { loginToken } = await handleGetLoginTokenFromCredentials(
-        credentialsSignInParams,
+        email,
+        password,
+        captchaToken,
       );
       await handleGetAuthTokensFromLoginToken(loginToken.token);
     },

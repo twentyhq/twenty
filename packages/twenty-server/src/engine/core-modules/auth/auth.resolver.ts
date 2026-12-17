@@ -286,11 +286,6 @@ export class AuthResolver {
     @Args()
     getLoginTokenFromCredentialsInput: UserCredentialsInput,
     @Args('origin') origin: string,
-    @Args('workspacePersonalInviteToken', {
-      type: () => String,
-      nullable: true,
-    })
-    workspacePersonalInviteToken?: string,
   ): Promise<LoginTokenDTO> {
     const workspace =
       await this.workspaceDomainsService.getWorkspaceByOriginOrDefaultWorkspace(
@@ -307,12 +302,8 @@ export class AuthResolver {
 
     const user =
       await this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
-        {
-          input: getLoginTokenFromCredentialsInput,
-          workspace,
-          workspacePersonalInviteToken:
-            workspacePersonalInviteToken ?? undefined,
-        },
+        getLoginTokenFromCredentialsInput,
+        workspace,
       );
 
     const loginToken = await this.loginTokenService.generateLoginToken(

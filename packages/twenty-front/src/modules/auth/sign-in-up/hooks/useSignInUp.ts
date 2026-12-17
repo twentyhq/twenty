@@ -127,14 +127,14 @@ export const useSignInUp = (form: UseFormReturn<Form>) => {
         if (
           !isInviteMode &&
           signInUpMode === SignInUpMode.SignIn &&
-          isOnAWorkspace
+          isOnAWorkspace &&
+          !isDefined(workspacePersonalInviteToken)
         ) {
-          return await signInWithCredentialsInWorkspace({
-            email: data.email.toLowerCase().trim(),
-            password: data.password,
-            captchaToken: token,
-            workspacePersonalInviteToken,
-          });
+          return await signInWithCredentialsInWorkspace(
+            data.email.toLowerCase().trim(),
+            data.password,
+            token,
+          );
         }
 
         if (

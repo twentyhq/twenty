@@ -47,9 +47,11 @@ jest.mock(
 
 const signUpWithCredentialsMock = jest.fn();
 const signUpWithCredentialsInWorkspaceMock = jest.fn();
+const signInWithCredentialsInWorkspaceMock = jest.fn();
 const checkUserExistsQueryMock = jest.fn();
 
 (useAuth as jest.Mock).mockReturnValue({
+  signInWithCredentialsInWorkspace: signInWithCredentialsInWorkspaceMock,
   signUpWithCredentialsInWorkspace: signUpWithCredentialsInWorkspaceMock,
   signUpWithCredentials: signUpWithCredentialsMock,
   checkUserExists: { checkUserExistsQuery: checkUserExistsQueryMock },
@@ -62,9 +64,15 @@ const credentials: Form = {
   captchaToken: '',
 };
 
-const renderUseSignInUp = (workspacePublicData: PublicWorkspaceData | null) => {
+const renderUseSignInUp = (
+  workspacePublicData: PublicWorkspaceData | null,
+  {
+    signInUpMode = SignInUpMode.SignUp,
+    path = '/welcome',
+  }: { signInUpMode?: SignInUpMode; path?: string } = {},
+) => {
   jotaiStore.set(workspacePublicDataState.atom, workspacePublicData);
-  jotaiStore.set(signInUpModeState.atom, SignInUpMode.SignUp);
+  jotaiStore.set(signInUpModeState.atom, signInUpMode);
 
   return renderHook(
     () => useSignInUp(useForm<Form>({ defaultValues: credentials })),
@@ -72,7 +80,7 @@ const renderUseSignInUp = (workspacePublicData: PublicWorkspaceData | null) => {
       wrapper: ({ children }) => (
         <JotaiProvider store={jotaiStore}>
           <I18nProvider i18n={i18n}>
-            <MemoryRouter>{children}</MemoryRouter>
+            <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter>
           </I18nProvider>
         </JotaiProvider>
       ),
@@ -115,6 +123,50 @@ describe('useSignInUp > submitCredentials > sign-up routing', () => {
       'captcha-token',
     );
     expect(signUpWithCredentialsMock).toHaveBeenCalledTimes(1);
+    expect(signUpWithCredentialsInWorkspaceMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('useSignInUp > submitCredentials > sign-in routing', () => {
+  beforeEach(() => {
+    resetJotaiStore();
+    jest.clearAllMocks();
+  });
+
+  it('accepts the invitation with its token when an existing user signs in from the invitation link', async () => {
+    const { result } = renderUseSignInUp(
+      { id: 'workspace-id' } as PublicWorkspaceData,
+      {
+        signInUpMode: SignInUpMode.SignIn,
+        path: '/welcome?inviteToken=personal-invite-token',
+      },
+    );
+
+    await act(() => result.current.submitCredentials(credentials));
+
+    expect(signUpWithCredentialsInWorkspaceMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'someone@example.com',
+        password: 'Passw0rd!',
+        workspacePersonalInviteToken: 'personal-invite-token',
+      }),
+    );
+    expect(signInWithCredentialsInWorkspaceMock).not.toHaveBeenCalled();
+  });
+
+  it('signs in to the workspace when there is no invitation link', async () => {
+    const { result } = renderUseSignInUp(
+      { id: 'workspace-id' } as PublicWorkspaceData,
+      { signInUpMode: SignInUpMode.SignIn },
+    );
+
+    await act(() => result.current.submitCredentials(credentials));
+
+    expect(signInWithCredentialsInWorkspaceMock).toHaveBeenCalledWith(
+      'someone@example.com',
+      'Passw0rd!',
+      'captcha-token',
+    );
     expect(signUpWithCredentialsInWorkspaceMock).not.toHaveBeenCalled();
   });
 });

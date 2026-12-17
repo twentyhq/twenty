@@ -5126,7 +5126,6 @@ export type MutationGetLoginTokenFromCredentialsArgs = {
   origin: Scalars['String']['input'];
   password: Scalars['String']['input'];
   verifyEmailRedirectPath?: InputMaybe<Scalars['String']['input']>;
-  workspacePersonalInviteToken?: InputMaybe<Scalars['String']['input']>;
 };
 
 
