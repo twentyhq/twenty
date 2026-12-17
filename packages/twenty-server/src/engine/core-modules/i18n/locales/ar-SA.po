@@ -1056,7 +1056,7 @@ msgstr "لا يمكن للحسابات التي لديها صلاحية الوص
 #. js-lingui-id: B4EqXY
 #: src/engine/core-modules/user-workspace/user-workspace.service.ts
 msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
-msgstr ""
+msgstr "لا يمكن للحسابات التي لديها إمكانية الوصول إلى لوحة الإدارة أو انتحال الهوية الانضمام إلى مساحة عمل أخرى على هذا الخادم."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -6932,17 +6932,17 @@ msgstr "لم يتم العثور على ربط عامل التصفية"
 #. js-lingui-id: t6luI0
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
-msgstr ""
+msgstr "مجموعة عوامل التصفية \"{missingParentFilterGroupId}\" غير موجودة في filterGroups"
 
 #. js-lingui-id: 5ALFbX
 #: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
 msgid "Filter group \"{reference}\" is not in filterGroups"
-msgstr ""
+msgstr "مجموعة عوامل التصفية \"{reference}\" غير موجودة في filterGroups"
 
 #. js-lingui-id: IQzagE
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "Filter groups cannot contain each other"
-msgstr ""
+msgstr "لا يمكن لمجموعات عوامل التصفية أن تحتوي بعضها بعضًا"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6981,12 +6981,12 @@ msgstr "قيمة عامل التصفية غير صالحة لهذا المعام
 #. js-lingui-id: YFjJGZ
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
-msgstr ""
+msgstr "يمكن أن تحتوي filterGroups على مجموعة واحدة فقط دون parentFilterGroupId؛ ضع المجموعات الأخرى متداخلة تحتها"
 
 #. js-lingui-id: lbRvDA
 #: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
 msgid "filterGroups must be sent with the filters they contain"
-msgstr ""
+msgstr "يجب إرسال filterGroups مع عوامل التصفية التي تحتويها"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7371,7 +7371,7 @@ msgstr "تجزئة المجموعة"
 #. js-lingui-id: Fy9zo0
 #: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
 msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
-msgstr ""
+msgstr "يتطلب groups عرضًا مجمّعًا حسب حقل (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7900,7 +7900,7 @@ msgstr "كابتشا غير صالحة. يرجى المحاولة مرة أخر�
 #. js-lingui-id: 3w8D0Z
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
 msgid "Invalid categories in field settings"
-msgstr ""
+msgstr "فئات غير صالحة في إعدادات الحقل"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8869,7 +8869,7 @@ msgstr "هل هي مسودة"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Is edited"
-msgstr ""
+msgstr "تم تعديله"
 
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -18807,7 +18807,7 @@ msgstr "مرشح العرض بهذا المعرّف العالمي موجود ب
 #. js-lingui-id: 9/YdJt
 #: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
 msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
-msgstr ""
+msgstr "مجموعة العرض \"{unknownFieldValue}\" غير موجودة. القيم المتاحة: {availableFieldValueList}"
 
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
@@ -19336,7 +19336,7 @@ msgstr "ما إذا كان handle محظورًا لعضو واحد في مساح
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the sender edited this message after sending it"
-msgstr ""
+msgstr "ما إذا كان المُرسِل قد عدّل هذه الرسالة بعد إرسالها"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

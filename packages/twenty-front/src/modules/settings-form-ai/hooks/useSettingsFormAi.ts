@@ -129,6 +129,7 @@ export const useSettingsFormAi = () => {
         valuesKnownToAssistant: run.valuesKnownToAssistant,
         resolveIconName: (requestedIconName) =>
           findClosestIconName({ requestedIconName, iconNames }),
+        isValueAccepted: currentIntegration.isValueAccepted,
       });
 
       if (Object.keys(appliedValues).length > 0) {

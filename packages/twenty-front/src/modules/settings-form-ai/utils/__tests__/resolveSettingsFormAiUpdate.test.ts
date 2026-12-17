@@ -37,6 +37,39 @@ describe('resolveSettingsFormAiUpdate', () => {
     );
   });
 
+  it('should leave out a value the form does not accept', () => {
+    const { appliedValues, outcomes } = resolveSettingsFormAiUpdate({
+      update: { expression: '', errorFieldMetadataId: 'amount-id' },
+      editableFields: EDITABLE_FIELDS,
+      currentValues: VALUES,
+      valuesKnownToAssistant: VALUES,
+      resolveIconName: (iconName) => iconName,
+      isValueAccepted: (fieldName, update) => update[fieldName] !== '',
+    });
+
+    expect(appliedValues).toEqual({ errorFieldMetadataId: 'amount-id' });
+    expect(outcomes.map(({ status }) => status)).toEqual([
+      'REJECTED_BY_FORM',
+      'APPLIED',
+    ]);
+  });
+
+  it('should judge a value without the ones the person changed since', () => {
+    const { outcomes } = resolveSettingsFormAiUpdate({
+      update: { expression: 'false', errorFieldMetadataId: 'amount-id' },
+      editableFields: EDITABLE_FIELDS,
+      currentValues: { ...VALUES, expression: 'typed' },
+      valuesKnownToAssistant: VALUES,
+      resolveIconName: (iconName) => iconName,
+      isValueAccepted: (_fieldName, update) => update.expression === 'false',
+    });
+
+    expect(outcomes.map(({ status }) => status)).toEqual([
+      'REJECTED_EDITED_BY_USER',
+      'REJECTED_BY_FORM',
+    ]);
+  });
+
   it('should apply values to fields the person did not change', () => {
     expect(
       resolveSettingsFormAiUpdate({

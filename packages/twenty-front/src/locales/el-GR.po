@@ -395,7 +395,7 @@ msgstr "{0, plural, one {Αποστολή πρόσκλησης} other {Αποσ�
 #. placeholder {0}: invalidLabels.length
 #: src/modules/settings/data-model/fields/forms/select/hooks/useSelectOptionLabelsPaste.ts
 msgid "{0, plural, one {Skipped one option with an invalid API value} other {Skipped # options with invalid API values}}"
-msgstr ""
+msgstr "{0, plural, one {Παραλείφθηκε μία επιλογή με μη έγκυρη τιμή API} other {Παραλείφθηκαν # επιλογές με μη έγκυρες τιμές API}}"
 
 #. js-lingui-id: ZibzHZ
 #. placeholder {0}: records.length
@@ -1610,6 +1610,11 @@ msgstr "{unreadableFieldCount, plural, one {Δεν είναι δυνατή η π
 #: src/modules/marketplace/utils/buildObjectRecordsPermissionSummary.ts
 msgid "{unresolvedCount, plural, one {# other object} other {# other objects}}"
 msgstr "{unresolvedCount, plural, one {# άλλο αντικείμενο} other {# άλλα αντικείμενα}}"
+
+#. js-lingui-id: eq7NWs
+#: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
+msgid "{variableName} is not an available variable."
+msgstr ""
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -4382,7 +4387,7 @@ msgstr "Απορρίφθηκαν αιτήματα API και παραλείφθ�
 #. js-lingui-id: FdZ2SL
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "API value"
-msgstr ""
+msgstr "Τιμή API"
 
 #. js-lingui-id: 0UMxlw
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -6561,24 +6566,24 @@ msgstr "Ο συγχρονισμός του καταλόγου ξεκίνησε. 
 #. js-lingui-id: NUrY9o
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Categories"
-msgstr ""
+msgstr "Κατηγορίες"
 
 #. js-lingui-id: K7tIrx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category"
-msgstr ""
+msgstr "Κατηγορία"
 
 #. js-lingui-id: HaT0w4
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "Category and country: {categoryLabel}, {countryLabel}"
-msgstr ""
+msgstr "Κατηγορία και χώρα: {categoryLabel}, {countryLabel}"
 
 #. js-lingui-id: 4WV9YV
 #. placeholder {0}: selectedCategory.label
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category: {0}"
-msgstr ""
+msgstr "Κατηγορία: {0}"
 
 #. js-lingui-id: RpYfjZ
 #: src/modules/activities/emails/recipients/components/EmailRecipientsFieldRows.tsx
@@ -12253,7 +12258,7 @@ msgstr ""
 #. js-lingui-id: MRZxAn
 #: src/modules/activities/emails/components/ChatThreadMessage.tsx
 msgid "Edited"
-msgstr ""
+msgstr "Επεξεργάστηκε"
 
 #. js-lingui-id: uBAxNB
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
@@ -12353,7 +12358,7 @@ msgstr "Το email δεν μπορεί να είναι κενό"
 #. js-lingui-id: 0yFyUn
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Email Categories"
-msgstr ""
+msgstr "Κατηγορίες email"
 
 #. js-lingui-id: ioPfqt
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -15188,7 +15193,7 @@ msgid "First event"
 msgstr "Πρώτο συμβάν"
 
 #. js-lingui-id: V1EGGU
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
@@ -15568,7 +15573,7 @@ msgid "full admin panel access"
 msgstr "πλήρης πρόσβαση στον πίνακα διαχείρισης"
 
 #. js-lingui-id: 0W0FHK
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
 msgid "Full name"
@@ -18432,7 +18437,7 @@ msgid "Last message"
 msgstr "Τελευταίο μήνυμα"
 
 #. js-lingui-id: 1ZaQUH
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
@@ -18772,12 +18777,12 @@ msgstr "Επιτρέψτε σε αυτό το μέλος να συνδεθεί �
 #. js-lingui-id: lVGTDt
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Let users pick a category for each email address, e.g. Work or Personal"
-msgstr ""
+msgstr "Επιτρέψτε στους χρήστες να επιλέγουν μια κατηγορία για κάθε διεύθυνση email, π.χ. Εργασία ή Προσωπικό"
 
 #. js-lingui-id: WQwPmc
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Let users pick a category for each phone number, e.g. Mobile or Work"
-msgstr ""
+msgstr "Επιτρέψτε στους χρήστες να επιλέγουν μια κατηγορία για κάθε αριθμό τηλεφώνου, π.χ. Κινητό ή Εργασία"
 
 #. js-lingui-id: RIWS8s
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
@@ -21714,7 +21719,7 @@ msgstr "Χωρίς κωδικό κλήσης"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "No category"
-msgstr ""
+msgstr "Χωρίς κατηγορία"
 
 #. js-lingui-id: ydE3k+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -24616,14 +24621,14 @@ msgid "Person created"
 msgstr "Το άτομο δημιουργήθηκε"
 
 #. js-lingui-id: 9Ch1Ry
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 msgid "Person ID"
 msgstr "ID ατόμου"
 
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Personal"
-msgstr ""
+msgstr "Προσωπικό"
 
 #. js-lingui-id: Lz7jRL
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -25223,7 +25228,7 @@ msgstr "Κύριος κωδικός κλήσης τηλεφώνου"
 #. js-lingui-id: fSkHa4
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Primary Phone Category"
-msgstr ""
+msgstr "Κύρια κατηγορία τηλεφώνου"
 
 #. js-lingui-id: IKC0Ab
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -36431,7 +36436,7 @@ msgstr "χωρίς πιστωτική κάρτα"
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Work"
-msgstr ""
+msgstr "Εργασία"
 
 #. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -36855,6 +36860,11 @@ msgstr "Γράψτε ένα μήνυμα"
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Write a message..."
 msgstr "Γράψτε ένα μήνυμα..."
+
+#. js-lingui-id: lJzKwX
+#: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
+msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
+msgstr ""
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts

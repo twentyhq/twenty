@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/ai';
 
 import { type SettingsFormAiFieldUpdateOutcome } from '@/settings-form-ai/types/SettingsFormAiFieldUpdateOutcome';
+import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 type SettingsFormAiValues = SettingsFormAiForm['values'];
@@ -16,12 +17,14 @@ export const resolveSettingsFormAiUpdate = ({
   currentValues,
   valuesKnownToAssistant,
   resolveIconName,
+  isValueAccepted = () => true,
 }: {
   update: SettingsFormAiValues;
   editableFields: SettingsFormAiEditableField[];
   currentValues: SettingsFormAiValues;
   valuesKnownToAssistant: SettingsFormAiValues;
   resolveIconName: (requestedIconName: string) => string | null;
+  isValueAccepted?: SettingsFormAiIntegration['isValueAccepted'];
 }): {
   appliedValues: SettingsFormAiValues;
   outcomes: SettingsFormAiFieldUpdateOutcome[];
@@ -39,6 +42,19 @@ export const resolveSettingsFormAiUpdate = ({
     }),
   );
 
+  const isEditedByUser = (fieldName: string) =>
+    !isDeeplyEqual(
+      currentValues[fieldName] ?? null,
+      valuesKnownToAssistant[fieldName] ?? null,
+      { strict: true },
+    );
+
+  const valuesNotEditedByUser = Object.fromEntries(
+    Object.entries(resolvedValues).filter(
+      ([fieldName]) => !isEditedByUser(fieldName),
+    ),
+  );
+
   const getStatus = ({
     fieldName,
     field,
@@ -46,18 +62,16 @@ export const resolveSettingsFormAiUpdate = ({
     fieldName: string;
     field: SettingsFormAiEditableField | undefined;
   }): SettingsFormAiFieldUpdateOutcome['status'] => {
-    if (
-      !isDeeplyEqual(
-        currentValues[fieldName] ?? null,
-        valuesKnownToAssistant[fieldName] ?? null,
-        { strict: true },
-      )
-    ) {
+    if (isEditedByUser(fieldName)) {
       return 'REJECTED_EDITED_BY_USER';
     }
 
     if (field?.type === 'ICON' && !isDefined(resolvedValues[fieldName])) {
       return 'REJECTED_UNKNOWN_ICON';
+    }
+
+    if (!isValueAccepted(fieldName, valuesNotEditedByUser)) {
+      return 'REJECTED_BY_FORM';
     }
 
     return 'APPLIED';

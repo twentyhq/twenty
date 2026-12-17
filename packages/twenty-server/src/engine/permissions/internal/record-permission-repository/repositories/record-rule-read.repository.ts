@@ -3,85 +3,28 @@
 import { Injectable } from '@nestjs/common';
 
 import { isObject } from '@sniptt/guards';
-import { type RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type WorkspaceMemberRelationValueLookup } from 'src/engine/permissions/internal/record-permission-repository/types/workspace-member-relation-value-lookup.type';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';
-import { buildFindRecordSharesQuery } from 'src/engine/permissions/internal/record-permission-repository/utils/build-find-record-shares-query.util';
-import { buildRecordShareTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-record-share-table-expression.util';
 import { buildWorkspaceTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-workspace-table-expression.util';
-import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
+type WorkspaceMemberRelationValueRow = {
+  lookupIndex: number;
+  workspaceMemberId: string;
+  values: string[];
+};
+
 @Injectable()
-export class RecordPermissionReadRepository {
+export class RecordRuleReadRepository {
   constructor(
     private readonly recordPermissionQueryService: RecordPermissionQueryService,
   ) {}
-
-  async findRecordShares({
-    workspaceId,
-    objectMetadataId,
-    recordIds,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    recordIds: string[];
-    transactionScope?: RecordPermissionTransactionScope;
-  }): Promise<RecordShare[]> {
-    if (recordIds.length === 0) {
-      return [];
-    }
-
-    return this.recordPermissionQueryService.execute<RecordShare>({
-      workspaceId,
-      transactionScope,
-      query: buildFindRecordSharesQuery({
-        recordShareTableExpression: buildRecordShareTableExpression({
-          workspaceId,
-        }),
-        objectMetadataId,
-        recordIds,
-      }),
-    });
-  }
-
-  async findRecordShareAccessLevelsByObjectMetadataId({
-    workspaceId,
-    principalIds,
-  }: {
-    workspaceId: string;
-    principalIds: string[];
-  }): Promise<Map<string, RecordShareAccessLevel[]>> {
-    if (principalIds.length === 0) {
-      return new Map();
-    }
-
-    const rows = await this.recordPermissionQueryService.execute<{
-      objectMetadataId: string;
-      accessLevel: RecordShareAccessLevel;
-    }>({
-      workspaceId,
-      query: {
-        sql: `SELECT DISTINCT "objectMetadataId", "accessLevel" FROM ${buildRecordShareTableExpression({ workspaceId })} WHERE "principalId" = ANY(:principalIds) AND "deletedAt" IS NULL`,
-        parameters: { principalIds },
-      },
-    });
-
-    return rows.reduce((accessLevelsByObjectMetadataId, row) => {
-      accessLevelsByObjectMetadataId.set(row.objectMetadataId, [
-        ...(accessLevelsByObjectMetadataId.get(row.objectMetadataId) ?? []),
-        row.accessLevel,
-      ]);
-
-      return accessLevelsByObjectMetadataId;
-    }, new Map<string, RecordShareAccessLevel[]>());
-  }
 
   async findRecordIdsMatchingSQLConditions({
     workspaceId,
@@ -226,5 +169,60 @@ export class RecordPermissionReadRepository {
     });
 
     return new Set(rows.map(({ id }) => id));
+  }
+
+  async findRelationValuesByWorkspaceMemberId({
+    workspaceId,
+    lookups,
+  }: {
+    workspaceId: string;
+    lookups: WorkspaceMemberRelationValueLookup[];
+  }): Promise<WorkspaceMemberRelationValueRow[]> {
+    if (lookups.length === 0) {
+      return [];
+    }
+
+    return this.recordPermissionQueryService.execute<WorkspaceMemberRelationValueRow>(
+      {
+        workspaceId,
+        query: {
+          sql: lookups
+            .map((lookup, lookupIndex) => {
+              const relatedValueColumn = `"related".${escapeIdentifier(lookup.valueColumnName)}`;
+              const filterCondition = isDefined(lookup.filter)
+                ? `AND CAST("related".${escapeIdentifier(lookup.filter.columnName)} AS text) = ANY(:filterValues${lookupIndex})`
+                : '';
+
+              return `SELECT ${lookupIndex} AS "lookupIndex", "member"."id" AS "workspaceMemberId", array_agg(DISTINCT CAST(${relatedValueColumn} AS text)) AS "values"
+              FROM ${buildWorkspaceTableExpression({
+                workspaceId,
+                tableName: computeObjectTargetTable(
+                  lookup.workspaceMemberFlatObjectMetadata,
+                ),
+              })} AS "member"
+              JOIN ${buildWorkspaceTableExpression({
+                workspaceId,
+                tableName: computeObjectTargetTable(
+                  lookup.relatedFlatObjectMetadata,
+                ),
+              })} AS "related"
+                ON "related".${escapeIdentifier(lookup.relatedColumnName)} = "member".${escapeIdentifier(lookup.workspaceMemberColumnName)}
+              WHERE "member"."deletedAt" IS NULL
+                AND "related"."deletedAt" IS NULL
+                AND ${relatedValueColumn} IS NOT NULL
+                ${filterCondition}
+              GROUP BY "member"."id"`;
+            })
+            .join(' UNION ALL '),
+          parameters: Object.fromEntries(
+            lookups.flatMap((lookup, lookupIndex) =>
+              isDefined(lookup.filter)
+                ? [[`filterValues${lookupIndex}`, lookup.filter.values]]
+                : [],
+            ),
+          ),
+        },
+      },
+    );
   }
 }
