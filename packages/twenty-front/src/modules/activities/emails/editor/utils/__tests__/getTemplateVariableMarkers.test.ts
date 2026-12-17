@@ -1,13 +1,13 @@
 import { getTemplateVariableMarkers } from '@/activities/emails/editor/utils/getTemplateVariableMarkers';
 
-const KNOWN_VARIABLE_NAMES = new Set(['name.firstName', 'fullName']);
+const TEMPLATE_VARIABLES = [{ name: 'name.firstName' }, { name: 'fullName' }];
 
 describe('getTemplateVariableMarkers', () => {
   it('marks nothing when every variable is known and well formed', () => {
     expect(
       getTemplateVariableMarkers({
         html: '<p>Hi {{name.firstName | default: "there"}}, {{ fullName }}</p>',
-        knownVariableNames: KNOWN_VARIABLE_NAMES,
+        templateVariables: TEMPLATE_VARIABLES,
       }),
     ).toEqual([]);
   });
@@ -16,7 +16,7 @@ describe('getTemplateVariableMarkers', () => {
     expect(
       getTemplateVariableMarkers({
         html: '<p>\n<style>{{name.lastNamex}}</style>',
-        knownVariableNames: KNOWN_VARIABLE_NAMES,
+        templateVariables: TEMPLATE_VARIABLES,
       }),
     ).toMatchObject([
       {
@@ -32,7 +32,7 @@ describe('getTemplateVariableMarkers', () => {
     expect(
       getTemplateVariableMarkers({
         html: '<p>{{fullName there</p>\n<p>Bye</p>',
-        knownVariableNames: KNOWN_VARIABLE_NAMES,
+        templateVariables: TEMPLATE_VARIABLES,
       }),
     ).toMatchObject([
       {

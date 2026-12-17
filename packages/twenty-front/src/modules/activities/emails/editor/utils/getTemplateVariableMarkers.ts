@@ -13,12 +13,14 @@ const ERROR_MARKER_SEVERITY = 8;
 
 export const getTemplateVariableMarkers = ({
   html,
-  knownVariableNames,
+  templateVariables,
 }: {
   html: string;
-  knownVariableNames: ReadonlySet<string>;
-}): editor.IMarkerData[] =>
-  html.split('\n').flatMap((line, lineIndex) => {
+  templateVariables: { name: string }[];
+}): editor.IMarkerData[] => {
+  const knownVariableNames = new Set(templateVariables.map(({ name }) => name));
+
+  return html.split('\n').flatMap((line, lineIndex) => {
     const malformedVariables = findMalformedTemplateVariableRanges(line).map(
       (range) => ({
         ...range,
@@ -56,3 +58,4 @@ export const getTemplateVariableMarkers = ({
       }),
     );
   });
+};

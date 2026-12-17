@@ -267,6 +267,10 @@ export const EmailBodyEditor = ({
     }
   };
 
+  const getHtmlMarkers = isDefined(templateVariables)
+    ? (html: string) => getTemplateVariableMarkers({ html, templateVariables })
+    : undefined;
+
   // Starts the cursor at the end of the body, so an insert before any click lands in the email.
   const handleInlineCodeEditorMount = (
     codeEditor: editor.IStandaloneCodeEditor,
@@ -467,17 +471,7 @@ export const EmailBodyEditor = ({
               : handleInlineCodeEditorMount
           }
           onChange={updateHtml}
-          setMarkers={
-            isDefined(templateVariables)
-              ? (html) =>
-                  getTemplateVariableMarkers({
-                    html,
-                    knownVariableNames: new Set(
-                      templateVariables.map(({ name }) => name),
-                    ),
-                  })
-              : undefined
-          }
+          setMarkers={getHtmlMarkers}
         />
       </StyledCodePane>
     );
