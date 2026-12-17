@@ -2,8 +2,6 @@
 
 An eval for the Ask AI chat agent (`sendChatMessage` → worker → model + tools), run against a local server with the seeded Apple workspace. It has 61 cases in three sets, described below. Every prompt is synthetic and written against the demo seed; the trace ids in `meta.provenance` are the only link to production. The 2026-12-16 review kept only the cases rated two or three stars. `cases-review.md` lists every case with its expected behaviour and how it is checked, one section per set.
 
-Synthetic cases that exercise each tool the agent can request are a separate regression suite, scored apart: [`ask-ai-chat-coverage`](../ask-ai-chat-coverage/README.md). It uses this runner.
-
 ## Case sets
 
 The sets are for reading results, not for scoring: the runner and the report treat every case the same.

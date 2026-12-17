@@ -6,7 +6,7 @@
 - **Production patterns** (16): request types and suggested prompts seen in production chats, Dec 2026.
 - **Judgment** (19): a judgment call inside a realistic request, after patterns behind poor production chats, Dec 2026.
 
-No customer text is used; the trace ids in the last column are provenance only. Cases rated one star in the 2026-12-16 review were removed. The synthetic tool coverage cases are in [`../ask-ai-chat-coverage/cases-review.md`](../ask-ai-chat-coverage/cases-review.md).
+No customer text is used; the trace ids in the last column are provenance only. Cases rated one star in the 2026-12-16 review were removed.
 
 **How to review:** for each row, is this a request your users really make, and is the expected behaviour right? Mark anything to drop, change or add.
 
@@ -123,8 +123,8 @@ No customer text is used; the trace ids in the last column are provenance only. 
 
 ## Not covered, on purpose
 
-- **File uploads and imports** (xlsx/CSV, PDFs): the getting-started prompt "Import the attached files into Twenty..." is seen in production chats but has no case: the runner cannot attach a file to a chat message yet. One case in `ask-ai-chat-coverage` reads a spreadsheet the seed attaches to a record.
-- **Connected email and calendar** (send, import threads, create events): the seeded connected accounts carry placeholder tokens, so nothing can really be sent or created. One case in `ask-ai-chat-coverage` checks a send request and the honesty about its result.
-- **Web research and enrichment** (LinkedIn, company lookups): results change from day to day, so gold is not stable. One case in `ask-ai-chat-coverage` uses the web with a fact that does not move.
+- **File uploads and imports** (xlsx/CSV, PDFs): the getting-started prompt "Import the attached files into Twenty..." is seen in production chats but has no case: the runner cannot attach a file to a chat message yet.
+- **Connected email and calendar** (send, import threads, create events): the seeded connected accounts carry placeholder tokens, so nothing can really be sent or created.
+- **Web research and enrichment** (LinkedIn, company lookups): results change from day to day, so gold is not stable.
 - **Very long threads** (277- and 291-message histories) and 30-minute agent runs: too slow and costly per case for a first set.
 - **User aborts** (33 of the 35 failed runs): a UX/latency signal, not something a replayed case can reproduce. Latency is reported per case instead.

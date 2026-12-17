@@ -7,8 +7,6 @@
 
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { runEval } from '../_shared/harness.mjs';
 import { goldNumber, gql, isServerError, isToolError, parseJsonOrText, matchesNumber, rows, sleep, stateFailures, toRegExp, waitForIdleQueues } from '../_shared/twenty.mjs';
 
@@ -88,8 +86,8 @@ function toTranscript(parts) {
   return turns;
 }
 
-async function loadCases(casesUrl) {
-  const cases = JSON.parse(readFileSync(casesUrl, 'utf8'));
+async function loadCases() {
+  const cases = JSON.parse(readFileSync(CASES_PATH, 'utf8'));
   const only = process.env.EVAL_ONLY?.split(',');
   return (only ? cases.filter(c => only.includes(c.id)) : cases).map(c => ({ ...c, tags: [c.category, c.difficulty].filter(Boolean) }));
 }
@@ -201,6 +199,4 @@ function perfFrom(run) {
 
 // --- harness (you usually won't need to touch below this line) --------------
 
-export const runChatEval = (casesUrl, runnerUrl) => runEval({ runnerUrl, loadCases: () => loadCases(casesUrl), runCase, gradeCase, perfFrom });
-
-if (resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) { runChatEval(CASES_PATH, import.meta.url); }
+runEval({ runnerUrl: import.meta.url, loadCases, runCase, gradeCase, perfFrom });
