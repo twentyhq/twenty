@@ -59,7 +59,7 @@ import {
   type SignInUpBaseParams,
   type SignInUpNewUserPayload,
 } from 'src/engine/core-modules/auth/types/sign-in-up.type';
-import { assertInvitationIsNotAcceptedByUnverifiedPasswordAccount } from 'src/engine/core-modules/auth/utils/assert-invitation-is-not-accepted-by-unverified-password-account.util';
+import { assertInvitationIsNotAcceptedByUnverifiedPasswordAccountOrThrow } from 'src/engine/core-modules/auth/utils/assert-invitation-is-not-accepted-by-unverified-password-account-or-throw.util';
 import { assertUserPasswordIsValidOrThrow } from 'src/engine/core-modules/auth/utils/assert-user-password-is-valid-or-throw.util';
 import { isOAuthIssuerServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-issuer-served-by-origins.util';
 import { isOAuthResourceServedByOrigins } from 'src/engine/core-modules/application/application-oauth/utils/is-oauth-resource-served-by-origins.util';
@@ -1223,7 +1223,7 @@ export class AuthService {
             })
           : undefined;
 
-      assertInvitationIsNotAcceptedByUnverifiedPasswordAccount({
+      assertInvitationIsNotAcceptedByUnverifiedPasswordAccountOrThrow({
         existingUser,
         invitation,
       });

@@ -42,7 +42,7 @@ exports[`OIDC callback sign-in existing accounts that are not members of the wor
 
 exports[`OIDC callback sign-in unverified password accounts refuses an unverified password account presenting its personal invite token and leaves it unverified 1`] = `
 {
-  "errorMessage": "An unverified account already exists for this email. Verify its email or reset its password before accepting the invitation through SSO.",
+  "errorMessage": "An unverified account already exists for this email. Verify its email or reset its password before accepting the invitation.",
   "loginToken": null,
   "pathname": "/verify",
 }
