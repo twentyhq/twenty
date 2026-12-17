@@ -2,23 +2,26 @@ import { SEARCH_QUERY } from '@/command-menu/graphql/queries/search';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
-import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { buildRecordLabelPayload } from '@/object-record/utils/buildRecordLabelPayload';
-import { v4 } from 'uuid';
 import { getOperationName } from '~/utils/getOperationName';
 
-type UseCreateRelationTargetRecordWithFormProps = {
+type UseRequestRelationTargetRecordCreationProps = {
   relationObjectMetadataItem: EnrichedObjectMetadataItem;
 };
 
-export const useCreateRelationTargetRecordWithForm = ({
-  relationObjectMetadataItem,
-}: UseCreateRelationTargetRecordWithFormProps) => {
-  const { createOneRecord } = useCreateOneRecord({
-    objectNameSingular: relationObjectMetadataItem.nameSingular,
-  });
+type RelationTargetRecordCreationRequest = {
+  searchInput?: string;
+  additionalDraftRecord?: Partial<ObjectRecord>;
+  canCreateAnother: boolean;
+  canStackOnSameObjectForm?: boolean;
+  createRecord: (draftRecord: Partial<ObjectRecord>) => Promise<ObjectRecord>;
+};
 
+export const useRequestRelationTargetRecordCreation = ({
+  relationObjectMetadataItem,
+}: UseRequestRelationTargetRecordCreationProps) => {
   const { buildRecordInputFromRLSPredicates } =
     useBuildRecordInputFromRLSPredicates({
       objectMetadataItem: relationObjectMetadataItem,
@@ -28,7 +31,13 @@ export const useCreateRelationTargetRecordWithForm = ({
 
   const apolloCoreClient = useApolloCoreClient();
 
-  const createRelationTargetRecordWithForm = (searchInput?: string) =>
+  const requestRelationTargetRecordCreation = ({
+    searchInput,
+    additionalDraftRecord,
+    canCreateAnother,
+    canStackOnSameObjectForm,
+    createRecord,
+  }: RelationTargetRecordCreationRequest) =>
     requestRecordCreation({
       objectMetadataItem: relationObjectMetadataItem,
       initialDraftRecord: {
@@ -37,14 +46,12 @@ export const useCreateRelationTargetRecordWithForm = ({
           searchInput,
           objectMetadataItem: relationObjectMetadataItem,
         }),
+        ...additionalDraftRecord,
       },
-      canCreateAnother: false,
-      canStackOnSameObjectForm: true,
+      canCreateAnother,
+      canStackOnSameObjectForm,
       createRecord: async (draftRecord) => {
-        const createdRecord = await createOneRecord({
-          ...draftRecord,
-          id: v4(),
-        });
+        const createdRecord = await createRecord(draftRecord);
 
         apolloCoreClient.refetchQueries({
           include: [getOperationName(SEARCH_QUERY) ?? ''],
@@ -54,5 +61,5 @@ export const useCreateRelationTargetRecordWithForm = ({
       },
     });
 
-  return { createRelationTargetRecordWithForm };
+  return { requestRelationTargetRecordCreation };
 };

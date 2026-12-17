@@ -1,18 +1,20 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
-import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
-import { type FieldRelationToOneValue } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { isFieldRelationManyToOneValue } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOneValue';
-import { useCreateRelationTargetRecordWithForm } from '@/object-record/record-form/hooks/useCreateRelationTargetRecordWithForm';
+import {
+  FormRelationToOneFieldInput,
+  type FormRelationToOneFieldInputProps,
+} from '@/object-record/record-field/ui/form-types/components/FormRelationToOneFieldInput';
+import { useRequestRelationTargetRecordCreation } from '@/object-record/record-form/hooks/useRequestRelationTargetRecordCreation';
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 import { isDefined } from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
-type RecordFormRelationToOneFieldInputProps = {
-  label?: string;
+type RecordFormRelationToOneFieldInputProps = Pick<
+  FormRelationToOneFieldInputProps,
+  'label' | 'defaultValue' | 'onChange' | 'onClear'
+> & {
   relationObjectMetadataNameSingular: string;
-  defaultValue?: FieldRelationToOneValue | string;
-  onChange: (value: string | null) => void;
-  onClear?: () => void;
 };
 
 export const RecordFormRelationToOneFieldInput = ({
@@ -27,8 +29,12 @@ export const RecordFormRelationToOneFieldInput = ({
       objectNameSingular: relationObjectMetadataNameSingular,
     });
 
-  const { createRelationTargetRecordWithForm } =
-    useCreateRelationTargetRecordWithForm({ relationObjectMetadataItem });
+  const { createOneRecord } = useCreateOneRecord({
+    objectNameSingular: relationObjectMetadataNameSingular,
+  });
+
+  const { requestRelationTargetRecordCreation } =
+    useRequestRelationTargetRecordCreation({ relationObjectMetadataItem });
 
   const relationObjectPermissions = useObjectPermissionsForObject(
     relationObjectMetadataItem.id,
@@ -40,7 +46,13 @@ export const RecordFormRelationToOneFieldInput = ({
   });
 
   const handleCreate = async (searchInput?: string) => {
-    const createdRecord = await createRelationTargetRecordWithForm(searchInput);
+    const createdRecord = await requestRelationTargetRecordCreation({
+      searchInput,
+      canCreateAnother: false,
+      canStackOnSameObjectForm: true,
+      createRecord: (draftRecord) =>
+        createOneRecord({ ...draftRecord, id: v4() }),
+    });
 
     if (isDefined(createdRecord)) {
       onChange(createdRecord.id);
@@ -48,17 +60,13 @@ export const RecordFormRelationToOneFieldInput = ({
   };
 
   return (
-    <FormSingleRecordPicker
+    <FormRelationToOneFieldInput
       label={label}
-      defaultValue={
-        isFieldRelationManyToOneValue(defaultValue)
-          ? (defaultValue?.id ?? null)
-          : defaultValue
-      }
+      objectNameSingular={relationObjectMetadataNameSingular}
+      defaultValue={defaultValue}
       onChange={onChange}
       onClear={onClear}
       onCreate={canCreateRelationTargetRecord ? handleCreate : undefined}
-      objectNameSingulars={[relationObjectMetadataNameSingular]}
     />
   );
 };
