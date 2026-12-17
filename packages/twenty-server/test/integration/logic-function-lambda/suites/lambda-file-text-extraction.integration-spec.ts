@@ -5,7 +5,7 @@ import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/t
 import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 
-import { FILE_TEXT_EXTRACTOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/file-text-extractor-function-name-prefix.constant';
+import { FILE_TEXT_EXTRACTOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extractor-function-name-prefix.constant';
 
 const LAMBDA_TEST_TIMEOUT_MS = 300_000;
 

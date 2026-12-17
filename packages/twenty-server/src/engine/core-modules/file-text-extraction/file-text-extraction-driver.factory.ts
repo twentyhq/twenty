@@ -62,6 +62,7 @@ export class FileTextExtractionDriverFactory extends DriverFactoryBase<FileTextE
         this.cacheLockService,
         new LambdaAwsClientService(lambdaOptions, 1),
       ),
+      this.lambdaNetworkService,
       this.fileService,
     );
   }
