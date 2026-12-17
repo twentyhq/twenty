@@ -9009,6 +9009,11 @@ msgstr "به‌روزرسانی مورد دلخواه انجام نشد."
 msgid "Couldn't upload the attachment."
 msgstr "بارگذاری پیوست انجام نشد."
 
+#. js-lingui-id: 020jSh
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't use that value for {label}, kept the current one"
+msgstr ""
+
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterDropdownContent.tsx
