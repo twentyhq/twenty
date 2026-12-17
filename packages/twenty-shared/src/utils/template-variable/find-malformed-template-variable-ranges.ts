@@ -8,7 +8,6 @@ type MalformedTemplateVariableRange = {
   endOffset: number;
 };
 
-// Valid variables are skipped while scanning, so "{{" split around one still counts as malformed.
 export const findMalformedTemplateVariableRanges = (
   template: string,
 ): MalformedTemplateVariableRange[] => {

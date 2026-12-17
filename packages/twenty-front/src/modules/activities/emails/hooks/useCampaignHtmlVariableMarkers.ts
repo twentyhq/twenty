@@ -4,24 +4,10 @@ import { TEMPLATE_VARIABLE_SYNTAX_EXAMPLE } from 'twenty-shared/utils';
 
 import { useCampaignVariables } from '@/activities/emails/hooks/useCampaignVariables';
 import { findCampaignHtmlVariableProblems } from '@/activities/emails/utils/findCampaignHtmlVariableProblems';
+import { getCodePositionAtOffset } from '@/activities/emails/utils/getCodePositionAtOffset';
 
 // monaco.MarkerSeverity.Error; markers are built outside onMount, where the enum is not in reach.
 const ERROR_MARKER_SEVERITY = 8;
-
-const getCodePositionAtOffset = ({
-  code,
-  offset,
-}: {
-  code: string;
-  offset: number;
-}) => {
-  const codeBeforeOffset = code.slice(0, offset);
-
-  return {
-    lineNumber: codeBeforeOffset.split('\n').length,
-    column: offset - codeBeforeOffset.lastIndexOf('\n'),
-  };
-};
 
 export const useCampaignHtmlVariableMarkers = () => {
   const { t } = useLingui();
