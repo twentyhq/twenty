@@ -165,8 +165,8 @@ export class AuthService {
     user,
     workspacePersonalInviteToken,
   }: {
-    workspace: WorkspaceEntity;
-    user: UserEntity;
+    workspace: Pick<WorkspaceEntity, 'id'>;
+    user: Pick<UserEntity, 'email'>;
     workspacePersonalInviteToken?: string;
   }): Promise<{
     workspaceInvitation: WorkspaceInvitation;
