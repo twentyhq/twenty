@@ -13,10 +13,15 @@ import {
 } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isOneToManyRelationField } from '@/object-metadata/utils/isOneToManyRelationField';
 import { getRecordGqlOperationFilterFieldEntries } from '@/object-record/record-filter/utils/getRecordGqlOperationFilterFieldEntries';
 import { getRelationSubscriptionFilter } from '@/object-record/record-filter/utils/getRelationSubscriptionFilter';
 import { isNestedRelationFilter } from '@/object-record/record-filter/utils/isNestedRelationFilter';
+
+const isUnsupportedFilterField = (field: FieldMetadataItem | undefined) =>
+  field?.type === FieldMetadataType.MORPH_RELATION ||
+  field?.type === FieldMetadataType.TS_VECTOR;
 
 const getReferencedFields = (
   entries: ReturnType<typeof getRecordGqlOperationFilterFieldEntries>,
@@ -63,8 +68,7 @@ export const getRecordFilterRelationDependencies = ({
     const field = objectMetadataItem.fields.find((item) => item.name === name);
 
     if (
-      field?.type === FieldMetadataType.MORPH_RELATION ||
-      field?.type === FieldMetadataType.TS_VECTOR ||
+      isUnsupportedFilterField(field) ||
       (isDefined(field) &&
         isOneToManyRelationField(field) &&
         !isNestedRelationFilter(value))
@@ -140,8 +144,7 @@ export const getRecordFilterRelationDependencies = ({
 
       if (
         nestedField?.type === FieldMetadataType.RELATION ||
-        nestedField?.type === FieldMetadataType.MORPH_RELATION ||
-        nestedField?.type === FieldMetadataType.TS_VECTOR
+        isUnsupportedFilterField(nestedField)
       ) {
         canEvaluateFilter = false;
         continue;
