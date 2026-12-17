@@ -9,6 +9,7 @@
 
 export { ApprovalCard } from './ApprovalCard/ApprovalCard';
 export type { ApprovalCardContentVariant } from './ApprovalCard/types/ApprovalCardContentVariant';
+export type { ApprovalCardHeaderDragProps } from './ApprovalCard/types/ApprovalCardHeaderDragProps';
 export type { ApprovalCardHeightLimitProps } from './ApprovalCard/types/ApprovalCardHeightLimitProps';
 export type { ApprovalCardProps } from './ApprovalCard/types/ApprovalCardProps';
 export { Callout } from './Callout/Callout';

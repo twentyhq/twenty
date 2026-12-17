@@ -1,4 +1,1 @@
-export type AiChatApprovalStackCard = {
-  id: string;
-  isPending: boolean;
-};
+export type AiChatApprovalStackCard = { isPending: boolean };

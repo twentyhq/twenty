@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, fireEvent, fn, within } from 'storybook/test';
 
 import { ApprovalCard } from '@ui/components/feedback/ApprovalCard/ApprovalCard';
 import { Button } from '@ui/primitives/input/Button/Button';
@@ -94,5 +94,36 @@ export const ScrollableContent: Story = {
     );
     await expect(title.getBoundingClientRect().top).toBe(titleTop);
     await expect(action.getBoundingClientRect().top).toBe(actionTop);
+  },
+};
+
+const handleHeaderPointerDown = fn();
+
+export const HeaderDrag: Story = {
+  args: {
+    title: (
+      <>
+        <span>Update</span>
+        <Button size="sm">Ada Lovelace</Button>
+      </>
+    ),
+    children: 'Job title: Analyst to Lead engineer',
+  },
+  render: (args) => (
+    <ApprovalCard.HeaderDrag onPointerDown={handleHeaderPointerDown}>
+      <ApprovalCard {...args} />
+    </ApprovalCard.HeaderDrag>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    handleHeaderPointerDown.mockClear();
+
+    await fireEvent.pointerDown(canvas.getByText('Update'));
+    await expect(handleHeaderPointerDown).toHaveBeenCalledTimes(1);
+
+    await fireEvent.pointerDown(
+      canvas.getByRole('button', { name: 'Ada Lovelace' }),
+    );
+    await expect(handleHeaderPointerDown).toHaveBeenCalledTimes(1);
   },
 };

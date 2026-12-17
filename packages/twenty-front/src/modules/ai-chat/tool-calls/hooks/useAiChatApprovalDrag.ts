@@ -1,7 +1,6 @@
 import { type MouseEvent, type PointerEvent, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getAiChatApprovalDragHandle } from '@/ai-chat/tool-calls/utils/getAiChatApprovalDragHandle';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 
 const DRAG_THRESHOLD = 5;
@@ -27,31 +26,24 @@ export const useAiChatApprovalDrag = ({
   const [drag, setDrag] = useState<ApprovalDrag | null>(null);
   const [didDrag, setDidDrag] = useState(false);
 
-  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDragStart = (
+    event: PointerEvent<HTMLElement>,
+    grabbedIndex: number,
+  ) => {
     if (
       isDefined(drag) ||
       pendingIndexes.length === 0 ||
       !event.isPrimary ||
-      event.button !== 0 ||
-      !(event.target instanceof Element)
+      event.button !== 0
     ) {
       return;
     }
 
-    setDidDrag(false);
-    const handle = getAiChatApprovalDragHandle(event.target);
-
-    if (!isDefined(handle)) {
-      return;
-    }
-
-    const { edge } = handle;
     event.preventDefault();
-    (edge ?? event.currentTarget).setPointerCapture?.(event.pointerId);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    setDidDrag(false);
     setDrag({
-      grabbedIndex: isDefined(edge)
-        ? Number(edge.dataset.stackIndex)
-        : activeIndex,
+      grabbedIndex,
       pointerId: event.pointerId,
       startY: event.clientY,
       zoom: getUiZoom(),
@@ -59,7 +51,7 @@ export const useAiChatApprovalDrag = ({
     });
   };
 
-  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
     if (
       !isDefined(drag) ||
       event.pointerId !== drag.pointerId ||
@@ -90,7 +82,7 @@ export const useAiChatApprovalDrag = ({
     onSelect(selected);
   };
 
-  const finishDrag = (event: PointerEvent<HTMLDivElement>) => {
+  const handleDragEnd = (event: PointerEvent<HTMLDivElement>) => {
     if (
       drag?.pointerId !== event.pointerId ||
       (didDrag &&
@@ -101,9 +93,14 @@ export const useAiChatApprovalDrag = ({
     }
 
     setDrag(null);
+
+    // No click follows a cancelled drag, so nothing would reset the suppression.
+    if (event.type === 'pointercancel') {
+      setDidDrag(false);
+    }
   };
 
-  const onClickCapture = (event: MouseEvent<HTMLDivElement>) => {
+  const handleClickCapture = (event: MouseEvent<HTMLDivElement>) => {
     if (didDrag && event.detail > 0) {
       event.preventDefault();
       event.stopPropagation();
@@ -114,9 +111,9 @@ export const useAiChatApprovalDrag = ({
   return {
     grabbedIndex: drag?.grabbedIndex,
     isDragging: isDefined(drag) && didDrag,
-    onPointerDown,
-    onPointerMove,
-    finishDrag,
-    onClickCapture,
+    handleDragStart,
+    handlePointerMove,
+    handleDragEnd,
+    handleClickCapture,
   };
 };

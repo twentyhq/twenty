@@ -31,27 +31,25 @@ export const AiChatPendingToolCallRequests = () => {
   return (
     <StyledRequests>
       <AiChatApprovalStack
-        shouldKeepCardsMounted
         isHeightLimited
         activeIndex={currentIndex}
-        cards={requestCards.map(({ toolCallId, status }) => ({
-          id: toolCallId,
+        cards={requestCards.map(({ status }) => ({
           isPending: status === 'pending',
         }))}
         onCardSelect={selectCard}
       >
-        {({ index, isCurrent }) => {
-          const { requests } = requestCards[index];
-
-          return requests.length > 1 ? (
-            <AiChatQuestionGroup questions={requests} />
-          ) : (
-            <AiChatToolCallRequestCard
-              request={requests[0]}
-              isFrontComponentActive={isCurrent}
-            />
-          );
-        }}
+        {requestCards.map((card, index) => (
+          <div key={card.toolCallId} hidden={index !== currentIndex}>
+            {card.requests.length > 1 ? (
+              <AiChatQuestionGroup questions={card.requests} />
+            ) : (
+              <AiChatToolCallRequestCard
+                request={card.requests[0]}
+                isFrontComponentActive={index === currentIndex}
+              />
+            )}
+          </div>
+        ))}
       </AiChatApprovalStack>
     </StyledRequests>
   );

@@ -32,7 +32,7 @@
   border-radius: var(--header-radius) var(--header-radius) 0 0;
   padding-inline: var(--t-spacing-3);
 
-  &[data-approval-card-header] {
+  &[data-draggable] {
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -46,7 +46,7 @@
     border-bottom: 1px solid var(--t-border-color-medium);
   }
 
-  &[data-approval-card-header='grabbed'] {
+  &[data-grabbed] {
     background-color: var(--t-background-tertiary);
     border-color: var(--t-border-color-strong);
   }

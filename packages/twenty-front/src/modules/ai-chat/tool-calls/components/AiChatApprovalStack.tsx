@@ -1,15 +1,15 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 import { useAiChatApprovalDrag } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalDrag';
 import { type AiChatApprovalStackCard } from '@/ai-chat/tool-calls/types/AiChatApprovalStackCard';
+import { getAiChatApprovalPendingIndexes } from '@/ai-chat/tool-calls/utils/getAiChatApprovalPendingIndexes';
+import { getAiChatApprovalStackEdgeIndexes } from '@/ai-chat/tool-calls/utils/getAiChatApprovalStackEdgeIndexes';
 
-const MAX_VISIBLE_CARDS = 10;
 const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
 
 const getStackOffset = (depth: number) =>
@@ -100,7 +100,6 @@ const StyledCardSurface = styled.div`
       transparent
     );
   position: relative;
-  z-index: 1;
 `;
 
 const StyledCardScroller = styled.div`
@@ -111,17 +110,15 @@ const StyledCardScroller = styled.div`
 `;
 
 type AiChatApprovalStackProps = {
-  shouldKeepCardsMounted?: boolean;
   isHeightLimited?: boolean;
   activeIndex: number;
   cards: readonly AiChatApprovalStackCard[];
   onCardSelect: (index: number) => void;
   disabled?: boolean;
-  children: (state: { index: number; isCurrent: boolean }) => ReactNode;
+  children: ReactNode;
 };
 
 export const AiChatApprovalStack = ({
-  shouldKeepCardsMounted = false,
   isHeightLimited = false,
   activeIndex,
   cards,
@@ -130,59 +127,41 @@ export const AiChatApprovalStack = ({
   children,
 }: AiChatApprovalStackProps) => {
   const { t } = useLingui();
-  // Inline reviews share one surface to preserve pager focus and the live status region.
-  const shouldReuseSurface = !shouldKeepCardsMounted;
-  const pendingIndexes: number[] = [];
-
-  for (let offset = 1; offset < cards.length; offset++) {
-    const index = (activeIndex + offset) % cards.length;
-
-    if (cards[index].isPending) {
-      pendingIndexes.push(index);
-    }
-  }
-
-  const visibleIndexes = pendingIndexes.slice(0, MAX_VISIBLE_CARDS - 1);
+  const pendingIndexes = getAiChatApprovalPendingIndexes({
+    activeIndex,
+    cards,
+  });
   const canDrag = !disabled && pendingIndexes.length > 0;
   const {
     grabbedIndex,
     isDragging,
-    onPointerDown,
-    onPointerMove,
-    finishDrag,
-    onClickCapture,
+    handleDragStart,
+    handlePointerMove,
+    handleDragEnd,
+    handleClickCapture,
   } = useAiChatApprovalDrag({
     activeIndex,
     pendingIndexes: canDrag ? pendingIndexes : [],
     onSelect: onCardSelect,
   });
-
-  const activeHeaderDragState =
-    activeIndex === grabbedIndex ? 'grabbed' : 'available';
-
-  // Reserve the back edge for the held card when it passes the visible stack limit.
-  if (
-    isDefined(grabbedIndex) &&
-    pendingIndexes.indexOf(grabbedIndex) >= MAX_VISIBLE_CARDS - 1
-  ) {
-    visibleIndexes[visibleIndexes.length - 1] = grabbedIndex;
-  }
+  const edgeIndexes = getAiChatApprovalStackEdgeIndexes({
+    pendingIndexes,
+    grabbedIndex,
+  });
 
   return (
     <StyledStack
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={finishDrag}
-      onPointerCancel={finishDrag}
-      onLostPointerCapture={finishDrag}
-      onClickCapture={onClickCapture}
-      count={visibleIndexes.length}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handleDragEnd}
+      onPointerCancel={handleDragEnd}
+      onLostPointerCapture={handleDragEnd}
+      onClickCapture={handleClickCapture}
+      count={edgeIndexes.length}
       data-dragging={isDragging || undefined}
     >
-      {visibleIndexes.map((index, position) => (
+      {edgeIndexes.map((index, position) => (
         <StyledStackEdge
           key={index}
-          data-stack-index={index}
           data-grabbed={index === grabbedIndex || undefined}
           type="button"
           aria-label={t`Show request ${index + 1} of ${cards.length}`}
@@ -190,34 +169,21 @@ export const AiChatApprovalStack = ({
           depth={position + 1}
           tabIndex={-1}
           onMouseDown={(event) => event.preventDefault()}
+          onPointerDown={(event) => handleDragStart(event, index)}
           onClick={() => onCardSelect(index)}
         />
       ))}
-      {cards.map((card, index) => {
-        const isCurrent = index === activeIndex;
-
-        if (shouldReuseSurface && !isCurrent) {
-          return null;
-        }
-
-        const headerDragState =
-          isCurrent && canDrag ? activeHeaderDragState : undefined;
-
-        return (
-          <StyledCardSurface
-            key={shouldReuseSurface ? 'inline' : card.id}
-            hidden={!isCurrent}
+      <StyledCardSurface>
+        <StyledCardScroller data-height-limited={isHeightLimited || undefined}>
+          <ApprovalCard.HeaderDrag
+            disabled={!canDrag}
+            isGrabbed={grabbedIndex === activeIndex}
+            onPointerDown={(event) => handleDragStart(event, activeIndex)}
           >
-            <StyledCardScroller
-              data-height-limited={isHeightLimited || undefined}
-            >
-              <ApprovalCard.HeaderDragContext value={headerDragState}>
-                {children({ index, isCurrent })}
-              </ApprovalCard.HeaderDragContext>
-            </StyledCardScroller>
-          </StyledCardSurface>
-        );
-      })}
+            {children}
+          </ApprovalCard.HeaderDrag>
+        </StyledCardScroller>
+      </StyledCardSurface>
     </StyledStack>
   );
 };
