@@ -7,7 +7,9 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
+import { isPermissionFlagGrantedByGrants } from 'src/engine/permissions/role/utils/is-permission-flag-granted-by-grants.util';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
+import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 import { isObjectOperationDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-object-operation-denied-to-principals.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -60,16 +62,21 @@ flatFieldMetadataMaps.universalIdentifierById[EMAIL_FIELD_ID] = 'email';
 const resolve = (
   scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
 ) => {
-  const { recordsPermissions, permissionFlags } = resolveRuntimeLimitingRole({
-    scope,
-    flatObjectMetadataMaps,
-    flatFieldMetadataMaps,
-  });
+  const { recordsPermissions, permissionFlagGrants } =
+    resolveRuntimeLimitingRole({
+      scope,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
 
   return {
     recordsPermissions,
     grantedPermissionFlags: Object.values(PermissionFlagType).filter(
-      (permissionFlag) => permissionFlags[permissionFlag],
+      (permissionFlag) =>
+        isPermissionFlagGrantedByGrants({
+          permissionFlagGrants,
+          permissionFlag: toSystemPermissionFlagReference(permissionFlag),
+        }),
     ),
   };
 };

@@ -171,7 +171,11 @@ describe('isRowAccessDeniedToPrincipals', () => {
             },
           },
         },
-        permissionFlags: {},
+        permissionFlagGrants: {
+          canUpdateAllSettings: false,
+          canAccessAllTools: false,
+          permissionFlagUniversalIdentifiers: [],
+        },
       },
     });
 
@@ -201,7 +205,11 @@ describe('isRowAccessDeniedToPrincipals', () => {
               },
             },
           },
-          permissionFlags: {},
+          permissionFlagGrants: {
+            canUpdateAllSettings: false,
+            canAccessAllTools: false,
+            permissionFlagUniversalIdentifiers: [],
+          },
         },
       };
 

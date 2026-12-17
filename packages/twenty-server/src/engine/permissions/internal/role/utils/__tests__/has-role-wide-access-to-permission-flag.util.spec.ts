@@ -1,5 +1,3 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
-
 import { hasRoleWideAccessToPermissionFlag } from 'src/engine/permissions/role/utils/has-role-wide-access-to-permission-flag.util';
 
 describe('hasRoleWideAccessToPermissionFlag', () => {
@@ -7,14 +5,14 @@ describe('hasRoleWideAccessToPermissionFlag', () => {
     expect(
       hasRoleWideAccessToPermissionFlag({
         role: { canUpdateAllSettings: true, canAccessAllTools: false },
-        permissionFlag: PermissionFlagType.DATA_MODEL,
+        permissionType: 'settings',
       }),
     ).toBe(true);
 
     expect(
       hasRoleWideAccessToPermissionFlag({
         role: { canUpdateAllSettings: false, canAccessAllTools: true },
-        permissionFlag: PermissionFlagType.DATA_MODEL,
+        permissionType: 'settings',
       }),
     ).toBe(false);
   });
@@ -23,14 +21,14 @@ describe('hasRoleWideAccessToPermissionFlag', () => {
     expect(
       hasRoleWideAccessToPermissionFlag({
         role: { canUpdateAllSettings: false, canAccessAllTools: true },
-        permissionFlag: PermissionFlagType.SEND_EMAIL_TOOL,
+        permissionType: 'tool',
       }),
     ).toBe(true);
 
     expect(
       hasRoleWideAccessToPermissionFlag({
         role: { canUpdateAllSettings: true, canAccessAllTools: false },
-        permissionFlag: PermissionFlagType.SEND_EMAIL_TOOL,
+        permissionType: 'tool',
       }),
     ).toBe(false);
   });

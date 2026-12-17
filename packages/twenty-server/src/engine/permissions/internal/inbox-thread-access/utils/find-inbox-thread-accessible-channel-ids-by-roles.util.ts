@@ -9,6 +9,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
+import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 
 export const findInboxThreadAccessibleChannelIdsByRoles = ({
   rolesByKey,
@@ -35,7 +36,9 @@ export const findInboxThreadAccessibleChannelIdsByRoles = ({
       const isAiGranted = roles.some((flatRole) =>
         isPermissionFlagGrantedToFlatRole({
           flatRole,
-          permissionFlag: PermissionFlagType.AI,
+          permissionFlag: toSystemPermissionFlagReference(
+            PermissionFlagType.AI,
+          ),
           flatRolePermissionFlagMaps,
         }),
       );

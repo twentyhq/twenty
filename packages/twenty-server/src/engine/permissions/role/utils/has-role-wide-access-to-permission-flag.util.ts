@@ -1,17 +1,13 @@
-import {
-  type PermissionFlagType,
-  TOOL_PERMISSION_FLAGS,
-} from 'twenty-shared/constants';
-
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { type PermissionFlagPermissionType } from 'src/engine/metadata-modules/permission-flag/constants/permission-flag-permission-type.constant';
 
 export const hasRoleWideAccessToPermissionFlag = ({
   role,
-  permissionFlag,
+  permissionType,
 }: {
   role: Pick<FlatRole, 'canUpdateAllSettings' | 'canAccessAllTools'>;
-  permissionFlag: PermissionFlagType;
+  permissionType: PermissionFlagPermissionType;
 }): boolean =>
-  TOOL_PERMISSION_FLAGS.includes(permissionFlag)
+  permissionType === 'tool'
     ? role.canAccessAllTools
     : role.canUpdateAllSettings;

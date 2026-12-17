@@ -17,6 +17,9 @@ import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
+import { type PermissionFlagReference } from 'src/engine/permissions/role/types/permission-flag-reference.type';
+import { isPermissionFlagGrantedByGrants } from 'src/engine/permissions/role/utils/is-permission-flag-granted-by-grants.util';
+import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 
@@ -64,7 +67,7 @@ export class SettingPermissionsService {
         roleIds.some((roleId) =>
           this.isPermissionFlagGrantedToRole({
             roleId,
-            permissionFlag,
+            permissionFlag: toSystemPermissionFlagReference(permissionFlag),
             flatRoleMaps,
             flatRolePermissionFlagMaps,
           }),
@@ -109,6 +112,54 @@ export class SettingPermissionsService {
     authContext: WorkspaceAuthContext | undefined;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
+    return this.hasEveryPermissionFlag({
+      authContext,
+      resolvePermissionFlags: async () => [
+        toSystemPermissionFlagReference(permissionFlag),
+      ],
+    });
+  }
+
+  // flags declared by applications as well as system ones; a flag the workspace lacks is never granted
+  public async hasPermissionFlagsByUniversalIdentifiers({
+    authContext,
+    permissionFlagUniversalIdentifiers,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    permissionFlagUniversalIdentifiers: string[];
+  }): Promise<boolean> {
+    return this.hasEveryPermissionFlag({
+      authContext,
+      resolvePermissionFlags: async (workspaceId) => {
+        const { flatPermissionFlagMaps } =
+          await this.workspaceCacheService.getOrRecompute(workspaceId, [
+            'flatPermissionFlagMaps',
+          ]);
+
+        const permissionFlags = permissionFlagUniversalIdentifiers.map(
+          (universalIdentifier) =>
+            flatPermissionFlagMaps.byUniversalIdentifier[universalIdentifier],
+        );
+
+        return permissionFlags.every(isDefined)
+          ? permissionFlags.map(({ universalIdentifier, permissionType }) => ({
+              universalIdentifier,
+              permissionType,
+            }))
+          : undefined;
+      },
+    });
+  }
+
+  private async hasEveryPermissionFlag({
+    authContext,
+    resolvePermissionFlags,
+  }: {
+    authContext: WorkspaceAuthContext | undefined;
+    resolvePermissionFlags: (
+      workspaceId: string,
+    ) => Promise<PermissionFlagReference[] | undefined>;
+  }): Promise<boolean> {
     if (!isDefined(authContext)) {
       return false;
     }
@@ -126,6 +177,14 @@ export class SettingPermissionsService {
       return false;
     }
 
+    const permissionFlags = await resolvePermissionFlags(
+      principals.workspaceId,
+    );
+
+    if (!isDefined(permissionFlags)) {
+      return false;
+    }
+
     const { flatRoleMaps, flatRolePermissionFlagMaps } =
       await this.workspaceCacheService.getOrRecompute(principals.workspaceId, [
         'flatRoleMaps',
@@ -133,22 +192,27 @@ export class SettingPermissionsService {
       ]);
 
     const { runtimeLimitingRole } = principals;
-    const isPermissionFlagGrantedToRole = (roleId: string) =>
-      this.isPermissionFlagGrantedToRole({
-        roleId,
-        permissionFlag,
-        flatRoleMaps,
-        flatRolePermissionFlagMaps,
-      });
+    const limitingRoleIds = getPermissionsPrincipalsLimitingRoleIds(principals);
 
-    return (
-      (!isDefined(runtimeLimitingRole) ||
-        (runtimeLimitingRole.permissionFlags[permissionFlag] ?? false)) &&
-      principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
-      getPermissionsPrincipalsLimitingRoleIds(principals).every(
-        isPermissionFlagGrantedToRole,
-      )
-    );
+    return permissionFlags.every((permissionFlag) => {
+      const isPermissionFlagGrantedToRole = (roleId: string) =>
+        this.isPermissionFlagGrantedToRole({
+          roleId,
+          permissionFlag,
+          flatRoleMaps,
+          flatRolePermissionFlagMaps,
+        });
+
+      return (
+        (!isDefined(runtimeLimitingRole) ||
+          isPermissionFlagGrantedByGrants({
+            permissionFlagGrants: runtimeLimitingRole.permissionFlagGrants,
+            permissionFlag,
+          })) &&
+        principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
+        limitingRoleIds.every(isPermissionFlagGrantedToRole)
+      );
+    });
   }
 
   public async userWorkspaceHasPermissionFlag({
@@ -170,7 +234,7 @@ export class SettingPermissionsService {
     return (userWorkspaceRoleMap[userWorkspaceId] ?? []).some((roleId) =>
       this.isPermissionFlagGrantedToRole({
         roleId,
-        permissionFlag,
+        permissionFlag: toSystemPermissionFlagReference(permissionFlag),
         flatRoleMaps,
         flatRolePermissionFlagMaps,
       }),
@@ -205,7 +269,7 @@ export class SettingPermissionsService {
 
     return this.isPermissionFlagGrantedToRole({
       roleId: grantRoleId,
-      permissionFlag,
+      permissionFlag: toSystemPermissionFlagReference(permissionFlag),
       flatRoleMaps,
       flatRolePermissionFlagMaps,
     });
@@ -219,7 +283,7 @@ export class SettingPermissionsService {
     flatRolePermissionFlagMaps,
   }: {
     roleId: string | undefined;
-    permissionFlag: PermissionFlagType;
+    permissionFlag: PermissionFlagReference;
     flatRoleMaps: FlatRoleMaps;
     flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
   }): boolean {

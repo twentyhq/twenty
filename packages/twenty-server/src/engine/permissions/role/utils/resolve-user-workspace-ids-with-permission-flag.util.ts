@@ -7,6 +7,7 @@ import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-t
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
+import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 
 export const resolveUserWorkspaceIdsWithPermissionFlag = ({
   permissionFlag,
@@ -26,7 +27,7 @@ export const resolveUserWorkspaceIdsWithPermissionFlag = ({
     .filter((flatRole) =>
       isPermissionFlagGrantedToFlatRole({
         flatRole,
-        permissionFlag,
+        permissionFlag: toSystemPermissionFlagReference(permissionFlag),
         flatRolePermissionFlagMaps,
       }),
     );

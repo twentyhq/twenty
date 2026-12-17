@@ -1,4 +1,3 @@
-import { PermissionFlagType } from 'twenty-shared/constants';
 import {
   type AiRunScope,
   type AiRunScopeObjectPermission,
@@ -111,13 +110,17 @@ export const resolveRuntimeLimitingRole = ({
     return objectMetadataId;
   };
 
-  const isPermissionFlagGranted = buildIsPermissionFlagGranted({
-    role: {
-      canUpdateAllSettings: scope.canUpdateAllSettings ?? false,
-      canAccessAllTools: scope.canAccessAllTools ?? false,
-    },
+  const permissionFlagGrants = {
+    canUpdateAllSettings: scope.canUpdateAllSettings ?? false,
+    canAccessAllTools: scope.canAccessAllTools ?? false,
     permissionFlagUniversalIdentifiers:
       scope.permissionFlagUniversalIdentifiers ?? [],
+  };
+
+  const isPermissionFlagGranted = buildIsPermissionFlagGranted({
+    role: permissionFlagGrants,
+    permissionFlagUniversalIdentifiers:
+      permissionFlagGrants.permissionFlagUniversalIdentifiers,
   });
 
   const objectPermissions = (scope.objectPermissions ?? []).map(
@@ -207,11 +210,6 @@ export const resolveRuntimeLimitingRole = ({
       recordsPermissions: flagGrantedRecordsPermissions,
       objectPermissions,
     }),
-    permissionFlags: Object.fromEntries(
-      Object.values(PermissionFlagType).map((permissionFlag) => [
-        permissionFlag,
-        isPermissionFlagGranted(permissionFlag),
-      ]),
-    ),
+    permissionFlagGrants,
   };
 };

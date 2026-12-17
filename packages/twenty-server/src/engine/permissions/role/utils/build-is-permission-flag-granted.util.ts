@@ -1,10 +1,8 @@
-import {
-  type PermissionFlagType,
-  SystemPermissionFlag,
-} from 'twenty-shared/constants';
+import { type PermissionFlagType } from 'twenty-shared/constants';
 
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { hasRoleWideAccessToPermissionFlag } from 'src/engine/permissions/role/utils/has-role-wide-access-to-permission-flag.util';
+import { isPermissionFlagGrantedByGrants } from 'src/engine/permissions/role/utils/is-permission-flag-granted-by-grants.util';
+import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 
 export const buildIsPermissionFlagGranted = ({
   role,
@@ -13,13 +11,17 @@ export const buildIsPermissionFlagGranted = ({
   role: Pick<FlatRole, 'canUpdateAllSettings' | 'canAccessAllTools'>;
   permissionFlagUniversalIdentifiers: Iterable<string>;
 }): ((permissionFlag: PermissionFlagType) => boolean) => {
-  const grantedPermissionFlagUniversalIdentifiers = new Set(
-    permissionFlagUniversalIdentifiers,
-  );
+  const permissionFlagGrants = {
+    canUpdateAllSettings: role.canUpdateAllSettings,
+    canAccessAllTools: role.canAccessAllTools,
+    permissionFlagUniversalIdentifiers: [
+      ...new Set(permissionFlagUniversalIdentifiers),
+    ],
+  };
 
   return (permissionFlag) =>
-    hasRoleWideAccessToPermissionFlag({ role, permissionFlag }) ||
-    grantedPermissionFlagUniversalIdentifiers.has(
-      SystemPermissionFlag[permissionFlag],
-    );
+    isPermissionFlagGrantedByGrants({
+      permissionFlagGrants,
+      permissionFlag: toSystemPermissionFlagReference(permissionFlag),
+    });
 };

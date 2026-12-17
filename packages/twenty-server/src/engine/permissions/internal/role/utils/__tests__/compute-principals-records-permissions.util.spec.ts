@@ -944,7 +944,11 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
                   ? { [INVOICE_ID]: scopeObjectPermissions }
                   : {},
               ),
-              permissionFlags: {},
+              permissionFlagGrants: {
+                canUpdateAllSettings: false,
+                canAccessAllTools: false,
+                permissionFlagUniversalIdentifiers: [],
+              },
             }
           : undefined,
       }),

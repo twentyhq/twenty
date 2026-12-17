@@ -45,6 +45,7 @@ import { SettingPermissionsService } from 'src/engine/permissions/setting-permis
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 
 @Injectable()
 export class InboxSharingService {
@@ -816,7 +817,9 @@ export class InboxSharingService {
               isDefined(flatRole) &&
               isPermissionFlagGrantedToFlatRole({
                 flatRole,
-                permissionFlag: PermissionFlagType.AI,
+                permissionFlag: toSystemPermissionFlagReference(
+                  PermissionFlagType.AI,
+                ),
                 flatRolePermissionFlagMaps,
               })
             );
