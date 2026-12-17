@@ -26,7 +26,10 @@ import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions'
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
-import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
+import {
+  APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
+  APPROVAL_CARD_PROP_DESCRIPTIONS,
+} from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
 import { TOAST_PROP_DESCRIPTIONS } from './toastPropDescriptions';
@@ -627,7 +630,10 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/select',
     partPropDescriptions: SELECT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: { Trigger: { size: 'md' } },
+    partPropDefaults: {
+      Trigger: { size: 'md' },
+      Icon: { children: '<IconChevronDown />' },
+    },
   },
   {
     name: 'Slider',
@@ -1049,6 +1055,7 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: COUNT_PAGER_PROP_DESCRIPTIONS,
     propDefaults: {
       disabled: 'false',
+      isCompact: 'false',
       positionPlacement: 'between',
       role: 'group',
     },
@@ -1126,6 +1133,8 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/feedback',
     slug: 'components/feedback/approval-card',
     propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
+    parts: ['HeightLimit'],
+    partPropDescriptions: APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
     propDefaults: {
       contentVariant: 'boxed',
     },
@@ -1146,6 +1155,23 @@ export const DOCUMENTED_COMPONENTS = [
       icon: 'decorative help icon',
       status: 'info',
       variant: 'soft',
+    },
+  },
+  {
+    name: 'ErrorState',
+    source: 'components/feedback/ErrorState/ErrorState.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/error-state',
+    partPropDescriptions: {
+      Root: { children: 'Illustration, message, and recovery actions.' },
+      Content: { children: 'Title and optional description.' },
+      Title: {
+        children: 'Short heading that identifies what failed.',
+        level: HEADING_PROP_DESCRIPTIONS.level,
+      },
+      Description: {
+        children: 'Explanation that wraps to fit the available width.',
+      },
     },
   },
   {

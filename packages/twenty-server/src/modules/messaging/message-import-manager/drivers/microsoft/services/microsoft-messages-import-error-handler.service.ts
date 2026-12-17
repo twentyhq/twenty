@@ -13,8 +13,14 @@ export class MicrosoftMessagesImportErrorHandler {
     private readonly microsoftNetworkErrorHandler: MicrosoftNetworkErrorHandler,
   ) {}
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  public handleError(error: any): void {
+  public handleError(
+    error: Error & {
+      statusCode: number;
+      code?: string;
+      retryAfter?: string;
+      body?: unknown;
+    },
+  ): void {
     this.logger.error(`Error fetching messages: ${JSON.stringify(error)}`);
 
     const networkError = this.microsoftNetworkErrorHandler.handleError(error);

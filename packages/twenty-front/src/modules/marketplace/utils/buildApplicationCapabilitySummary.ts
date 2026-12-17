@@ -6,7 +6,7 @@ import {
 import { assertUnreachable } from 'twenty-shared/utils';
 import { IconMicrophone, IconVideo } from 'twenty-ui/icon';
 
-import { type PermissionSummaryItem } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
+import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 
 const buildApplicationCapabilityItem = (
   capability: ApplicationCapability,

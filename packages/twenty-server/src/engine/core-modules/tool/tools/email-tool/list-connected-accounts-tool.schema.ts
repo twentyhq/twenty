@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ListConnectedAccountsToolInputZodSchema = z.object({
+export const ListConnectedAccountsToolInputZodSchema = z.strictObject({
   handle: z
     .string()
     .describe(

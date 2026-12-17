@@ -19,6 +19,7 @@ export enum AiExceptionCode {
   INVALID_CHAT_THREAD_SNOOZE_TIME = 'INVALID_CHAT_THREAD_SNOOZE_TIME',
   INVALID_CHAT_MESSAGE_REACTION_EMOJI = 'INVALID_CHAT_MESSAGE_REACTION_EMOJI',
   CHAT_THREAD_ASSIGNEE_CANNOT_REPLY = 'CHAT_THREAD_ASSIGNEE_CANNOT_REPLY',
+  INVALID_CHAT_THREAD_ASSIGNEE = 'INVALID_CHAT_THREAD_ASSIGNEE',
   CHAT_THREAD_NOT_IN_CHANNEL = 'CHAT_THREAD_NOT_IN_CHANNEL',
   CHAT_THREAD_CANNOT_LEAVE_CHANNEL = 'CHAT_THREAD_CANNOT_LEAVE_CHANNEL',
   CHAT_CHANNEL_NOT_FOUND = 'CHAT_CHANNEL_NOT_FOUND',
@@ -81,6 +82,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`React with an emoji.`;
     case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_REPLY:
       return msg`This member can't reply in this chat, so it can't be assigned to them.`;
+    case AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE:
+      return msg`Choose who to assign this chat to.`;
     case AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL:
       return msg`This chat is not in a channel.`;
     case AiExceptionCode.CHAT_THREAD_CANNOT_LEAVE_CHANNEL:

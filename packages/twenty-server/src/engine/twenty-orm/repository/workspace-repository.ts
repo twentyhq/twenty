@@ -233,13 +233,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
   // Strip undefined like TypeORM does, so they neither throw as unknown fields nor bind as NULL
   private formatWriteData(
     data: Partial<ObjectRecord>,
+    defaults?: Record<string, unknown>,
   ): Record<string, unknown> {
     const definedData = Object.fromEntries(
       Object.entries(data).filter(([, value]) => value !== undefined),
     );
 
     return formatData(
-      definedData,
+      isDefined(defaults) ? { ...defaults, ...definedData } : definedData,
       this.options.flatObjectMetadata,
       this.options.internalContext.flatFieldMetadataMaps,
     );
@@ -1048,8 +1049,17 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       recordsToInsert = enriched.entities as Partial<ObjectRecord>[];
     }
 
+    const defaults = this.options.shouldBypassPermissionChecks
+      ? undefined
+      : await this.options.internalContext.recordPermissions.findRlsCreateDefaults(
+          {
+            principals: this.resolvePermissionsPrincipalsOrThrow(),
+            objectMetadataId: this.options.flatObjectMetadata.id,
+          },
+        );
+
     const { columnNames, rows, parameters, insertedColumns, formattedRecords } =
-      this.buildInsertRows(recordsToInsert);
+      this.buildInsertRows(recordsToInsert, defaults);
 
     await this.validateWriteIsPermitted({
       operationType: 'create',
@@ -1393,7 +1403,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     };
   }
 
-  private buildInsertRows(records: Partial<ObjectRecord>[]): {
+  private buildInsertRows(
+    records: Partial<ObjectRecord>[],
+    defaults?: Record<string, unknown>,
+  ): {
     columnNames: string[];
     rows: InsertRowValue[][];
     parameters: Record<string, unknown>;
@@ -1401,7 +1414,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     formattedRecords: Record<string, unknown>[];
   } {
     const formattedRecords = records.map((record) =>
-      this.formatWriteData(record),
+      this.formatWriteData(record, defaults),
     );
 
     const columnNameSet = new Set<string>();
@@ -2881,6 +2894,47 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       .getMany<{ id: string }>();
 
     return readableRelationRecords.map(({ id }) => id);
+  }
+
+  async canReadSomeRecords(): Promise<boolean> {
+    if (this.options.shouldBypassPermissionChecks) {
+      return true;
+    }
+
+    return this.options.internalContext.recordPermissions.canAccessSomeRecords({
+      operationType: 'read',
+      principals: this.resolvePermissionsPrincipalsOrThrow(),
+      objectMetadataId: this.options.flatObjectMetadata.id,
+    });
+  }
+
+  // TODO(@charlesBochet): remove once reads redact the columns a role cannot read instead of throwing
+  async findReadableColumnsSelect(): Promise<Record<string, true>> {
+    const unreadableFieldMetadataIds = this.options.shouldBypassPermissionChecks
+      ? new Set<string>()
+      : await this.options.internalContext.recordFieldPermissions.findUnreadableFields(
+          {
+            principals: this.resolvePermissionsPrincipalsOrThrow(),
+            objectMetadataId: this.options.flatObjectMetadata.id,
+          },
+        );
+
+    return Object.fromEntries(
+      Object.entries(
+        getColumnNameToFieldMetadataIdMap(
+          this.options.flatObjectMetadata,
+          this.options.internalContext.flatFieldMetadataMaps,
+        ),
+      )
+        .filter(
+          ([columnName, fieldMetadataId]) =>
+            !unreadableFieldMetadataIds.has(fieldMetadataId) &&
+            !isDefined(
+              this.options.tableShape.relationShapeByFieldName[columnName],
+            ),
+        )
+        .map(([columnName]) => [columnName, true]),
+    );
   }
 
   async isReadDisabled(): Promise<boolean> {

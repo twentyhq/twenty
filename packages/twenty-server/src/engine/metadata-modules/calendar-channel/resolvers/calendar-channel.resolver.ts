@@ -14,6 +14,7 @@ import { CalendarChannelMetadataService } from 'src/engine/metadata-modules/cale
 import { CalendarChannelDTO } from 'src/engine/metadata-modules/calendar-channel/dtos/calendar-channel.dto';
 import { UpdateCalendarChannelInput } from 'src/engine/metadata-modules/calendar-channel/dtos/update-calendar-channel.input';
 import { ConnectedAccountPublicDTO } from 'src/engine/metadata-modules/connected-account/dtos/connected-account-public.dto';
+import { CONNECTED_ACCOUNT_USER_SESSION_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/connected-account-user-session-access-policy.constant';
 import { CalendarChannelGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/calendar-channel/interceptors/calendar-channel-graphql-api-exception.interceptor';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { CalendarChannelSyncStatusService } from 'src/modules/calendar/common/services/calendar-channel-sync-status.service';
@@ -92,7 +93,7 @@ export class CalendarChannelResolver {
   }
 
   @Mutation(() => CalendarChannelDTO)
-  @UseGuards(AccessPolicyGuard(CALENDAR_CHANNEL_ACCESS_POLICY))
+  @UseGuards(AccessPolicyGuard(CONNECTED_ACCOUNT_USER_SESSION_ACCESS_POLICY))
   async updateCalendarChannel(
     @Args('input') input: UpdateCalendarChannelInput,
     @AuthWorkspace() workspace: WorkspaceEntity,

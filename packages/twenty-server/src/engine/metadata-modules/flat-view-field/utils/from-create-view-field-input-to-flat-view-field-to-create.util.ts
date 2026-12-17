@@ -3,7 +3,7 @@ import {
   normalizeViewFieldLabel,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -50,7 +50,7 @@ export const fromCreateViewFieldInputToFlatViewFieldToCreate = ({
   );
 
   const createdAt = new Date().toISOString();
-  const viewFieldId = createViewFieldInput.id ?? v4();
+  const viewFieldId = createViewFieldInput.id ?? v7();
 
   const {
     fieldMetadataUniversalIdentifier,

@@ -6,7 +6,7 @@ import {
   isDefined,
   isFieldMetadataEligibleForFieldsWidget,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -556,7 +556,7 @@ export class FieldsWidgetUpsertService {
         });
 
         viewFieldsToCreate.push({
-          id: v4(),
+          id: v7(),
           workspaceId,
           applicationId,
           universalIdentifier: v4(),
@@ -839,7 +839,7 @@ export class FieldsWidgetUpsertService {
         });
 
       viewFieldsToCreate.push({
-        id: v4(),
+        id: v7(),
         workspaceId,
         applicationId,
         universalIdentifier: v4(),

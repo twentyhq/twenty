@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 export const buildInboxChannelRolesToCreate = ({
   channelUniversalIdentifier,
@@ -12,7 +12,7 @@ export const buildInboxChannelRolesToCreate = ({
   now: string;
 }) =>
   roleUniversalIdentifiers.map((roleUniversalIdentifier) => ({
-    id: v4(),
+    id: v7(),
     universalIdentifier: v4(),
     channelUniversalIdentifier,
     roleUniversalIdentifier,

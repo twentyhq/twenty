@@ -102,7 +102,7 @@ Key points:
 - Until both `serverVariables` are filled in, the app's Overview tab shows a "needs server admin" hint and the "Add connection" button is disabled.
 - `type` is `'oauth'` (with an `oauth` block), `'oauth-discovery'` (with an `oauthDiscovery` block, see below), `'custom'` (with a `custom` block, see "Custom connection flows") or `'api-key'` (no block, see "API key connections"). The discriminator is forward-compatible: future types will add new sub-config blocks alongside these.
 
-For a service that publishes its OAuth settings, such as a remote MCP server, declare `type: 'oauth-discovery'` with `oauthDiscovery: { resourceUrl }`, an HTTP or HTTPS URL. At connect time Twenty discovers the authorization server from the resource (RFC 9728), identifies itself with its client metadata document when the server supports it, otherwise registers a client dynamically, and refreshes tokens like any OAuth connection. No `serverVariables` are needed. Discovery ships with Twenty 2.59.0: if your app declares an `oauth-discovery` provider, declare `"engines": { "twenty": ">=2.59.0" }` in its `package.json`.
+For a service that publishes its OAuth settings, such as a remote MCP server, declare `type: 'oauth-discovery'` with `oauthDiscovery: { resourceUrl }`, an HTTP or HTTPS URL. At connect time Twenty discovers the authorization server from the resource (RFC 9728), identifies itself with its client metadata document when the server supports it, otherwise registers a client dynamically, and refreshes tokens like any OAuth connection. No `serverVariables` are needed. Discovery ships with Twenty 2.59.0: if your app declares an `oauth-discovery` provider, declare `"engines": { "twenty": ">=2.59.0" }` in its `package.json`. The `resourceUrl` cannot change in a later version of your app, because existing connections hold tokens issued for the old resource: to point at another resource, declare a new connection provider with a new `universalIdentifier`.
 
 The OAuth callback URL your provider needs to whitelist is:
 
@@ -166,56 +166,59 @@ References to a logic function or a connection provider are written as `...Unive
 **Add connection** and **Reconnect** work as for OAuth. Twenty checks the member may connect, signs a short-lived state for the attempt, and runs the authorize logic function with a `callbackUrl` that carries it. Return where to send the user:
 
 ```ts src/logic-functions/handlers/linkedin-authorize-handler.ts
+import { isNonEmptyString } from '@sniptt/guards';
 import { type AuthorizeConnectionPayload } from 'twenty-sdk/logic-function';
 
 export const linkedinAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload) => {
-  const response = await fetch(
-    `${process.env.UNIPILE_DSN}/api/v1/hosted/accounts/link`,
-    {
-      method: 'POST',
-      headers: {
-        'X-API-KEY': process.env.UNIPILE_API_KEY ?? '',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        type: 'create',
-        providers: ['LINKEDIN'],
-        api_url: process.env.UNIPILE_DSN,
-        expiresOn: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-        // The browser comes back here, and the account id is posted here.
-        success_redirect_url: callbackUrl,
-        failure_redirect_url: callbackUrl,
-        notify_url: callbackUrl,
-      }),
+  const reconnectingAccountId = reconnectingConnection?.externalAccountId;
+
+  const response = await fetch('https://api.unipile.com/v2/auth/link', {
+    method: 'POST',
+    headers: {
+      'X-API-KEY': process.env.UNIPILE_API_KEY ?? '',
+      'Content-Type': 'application/json',
     },
-  );
+    body: JSON.stringify({
+      ...(isNonEmptyString(reconnectingAccountId)
+        ? { account_id: reconnectingAccountId }
+        : { providers: ['linkedin'] }),
+      redirect_uri: callbackUrl,
+      expires_on: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    }),
+  });
 
-  const { url } = await response.json();
+  const { link } = await response.json();
 
-  return { authorizationUrl: url };
+  return { authorizationUrl: link };
 };
 ```
 
-On **Reconnect**, the payload also carries `reconnectingConnection`: the connection's `id` and the `externalAccountId` stored on it. Services that can re-authenticate an existing account in place, such as Unipile's `type: 'reconnect'` with `reconnect_account`, should do so with it: if they return a new account instead, the reconnect refusal described below rejects it. Twenty servers before 2.73 never send it.
+On **Reconnect**, the payload also carries `reconnectingConnection`: the connection's `id` and the `externalAccountId` stored on it. Services that can re-authenticate an existing account in place, such as Unipile with `account_id` above, should do so with it: if they return a new account instead, the reconnect refusal described below rejects it. Twenty servers before 2.73 never send it.
 
-Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs the callback logic function for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none — typically the browser coming back while the account id travels by notification:
+Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs the callback logic function for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none, such as a browser return from a service that sends the account id by notification. Unipile puts it in the redirect's query:
 
 ```ts src/logic-functions/handlers/linkedin-callback-handler.ts
+import { isNonEmptyString } from '@sniptt/guards';
 import { type ConnectionCallbackPayload } from 'twenty-sdk/logic-function';
 
 export const linkedinCallbackHandler = async ({
-  httpMethod,
-  body,
+  queryStringParameters,
 }: ConnectionCallbackPayload) => {
-  if (httpMethod !== 'POST') {
+  const { account_id: accountId, error_title: errorTitle } =
+    queryStringParameters;
+
+  if (isNonEmptyString(errorTitle)) {
+    throw new Error(errorTitle);
+  }
+
+  if (!isNonEmptyString(accountId)) {
     return null;
   }
 
-  const { account_id: accountId } = body as { account_id: string };
-
-  // Never trust the payload alone: confirm the account with the service.
+  // Anyone can forge the query string: confirm the account with the service.
   const account = await fetchUnipileAccount(accountId);
 
   return { externalAccountId: account.id, handle: account.name };

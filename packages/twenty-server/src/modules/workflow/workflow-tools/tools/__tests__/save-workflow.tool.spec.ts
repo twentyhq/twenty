@@ -30,7 +30,10 @@ const CORE_WORKFLOW_VERSION_ID = 'b3b8a4f0-0000-4000-8000-000000000002';
 const WORKSPACE_WORKFLOW_ID = 'b3b8a4f0-0000-4000-8000-000000000003';
 const AUTH_CONTEXT = {
   type: 'user',
-  workspace: { id: 'workspace-id' },
+  workspace: {
+    id: 'workspace-id',
+    workspaceCustomApplicationId: 'custom-application-id',
+  },
 } as WorkspaceAuthContext;
 const STEP_ID = 'f47ac10b-58cc-4372-a567-0e02b2c3d479';
 const DRAFT_VERSION_ID = 'b3b8a4f0-0000-4000-8000-000000000004';
@@ -179,6 +182,7 @@ const buildTool = () => {
     tool,
     coreWorkflowMutationService,
     coreWorkflowLifecycleService,
+    coreWorkflowListService,
     coreWorkflowVersionListService,
     coreWorkflowVersionMutationService,
     coreWorkflowVersionWriteService,
@@ -457,6 +461,11 @@ describe('SaveWorkflowTool', () => {
       workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
     ).toHaveBeenCalledTimes(1);
     expect(
+      workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({ applicationId: 'custom-application-id' }),
+    );
+    expect(
       coreWorkflowMutationService.createWorkflowWithContent,
     ).not.toHaveBeenCalled();
     expect(result).toEqual(
@@ -464,6 +473,42 @@ describe('SaveWorkflowTool', () => {
         success: true,
         result: expect.objectContaining({ issues: [] }),
       }),
+    );
+  });
+
+  it('checks a dry run of an existing workflow against its own application', async () => {
+    const {
+      tool,
+      coreWorkflowListService,
+      coreWorkflowVersionListService,
+      workflowVersionValidationService,
+    } = buildTool();
+
+    coreWorkflowListService.findOneById.mockResolvedValue({
+      name: 'My workflow',
+      applicationId: 'app-application-id',
+    });
+    coreWorkflowVersionListService.findManyByCoreWorkflowId.mockResolvedValue([
+      {
+        id: CORE_WORKFLOW_VERSION_ID,
+        status: CoreWorkflowVersionStatus.DRAFT,
+        trigger,
+        steps: [sendEmailStep],
+      },
+    ]);
+
+    await tool.execute(
+      buildInput({
+        coreWorkflowId: CORE_WORKFLOW_ID,
+        name: undefined,
+        dryRun: true,
+      }),
+    );
+
+    expect(
+      workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow,
+    ).toHaveBeenCalledWith(
+      expect.objectContaining({ applicationId: 'app-application-id' }),
     );
   });
 

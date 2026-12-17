@@ -74,9 +74,34 @@ Le app sono composte da **entità** — ciascuna definita come un file TypeScrip
 | **Viste e navigazione**  | Viste elenco preconfigurate e voci di menu della barra laterale                                                   |
 | **Layout di pagina**     | Pagine di dettaglio dei record personalizzate con schede e widget                                                 |
 
-Riferimento completo: [Concetti](/it/developers/extend/apps/getting-started/concepts).
+Inizia con [Progettare la tua app](/it/developers/extend/apps/guides/designing-your-app)
+per scegliere quali entità hai bisogno. Vedere [Concepts](/it/developers/extend/apps/getting-started/concepts)
+per l'elenco completo.
+
+## Costruire grandi app {#building-great-apps}
+
+* [Interfaccia utente](/it/developers/extend/apps/guides/user-interface) copre quando usare una vista, un comando o un widget e che Twenty UI controlla si adatta ad ogni interazione.
+* [Logica e performance](/it/developers/extend/apps/guides/logic-and-performance) copre quando eseguire lavori in linea, batch it o enqueue job.
+* Usa la [checklist di qualità dell'app](/it/developers/extend/apps/guides/checklist) per testare la tua app prima di condividerla.
 
 ## Sviluppa con le skill degli agenti IA {#build-with-ai-agent-skills}
+
+L'avviamento predefinito include `AGENTS.md` e `CLAUDE.md`. Puoi dare direttamente a qualsiasi agente di codifica
+la [guida alla progettazione](/it/developers/extend/apps/guides/designing-your-app) e
+[checklist](/it/developers/extend/apps/guides/checklist). Prova questo nel progetto di avviamento
+, sostituendo il primo paragrafo con il tuo compito.
+
+```text
+Let sales reps enrich selected companies and review failed lookups.
+Our provider accepts one domain per call, up to 10 calls per minute per workspace.
+
+Read AGENTS.md and the linked Twenty app guides. Explain which native features
+you can reuse and what needs custom code. Build the smallest working version.
+Use the app quality checklist to review it. Include evidence for each pass
+and flag any checks you could not run.
+```
+
+Le competenze sono facoltative.
 
 Le [Agent Skills](https://skills.sh/) ufficiali di Twenty insegnano agli agenti di coding l'intero flusso di lavoro dell'app: scaffolding, sviluppo delle entità, operazioni di sincronizzazione e distribuzione e pubblicazione sul marketplace. Si installano in Claude Code, Codex, Cursor, Pi e qualsiasi altro harness supportato dalla CLI `skills` e funzionano con qualsiasi istanza di Twenty, inclusi domini personalizzati self-hosted e localhost.
 

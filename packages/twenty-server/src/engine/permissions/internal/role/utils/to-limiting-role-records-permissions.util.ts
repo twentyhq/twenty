@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import {
   type LimitingObjectRecordsPermissions,
   type LimitingRoleRecordsPermissions,
-} from 'src/engine/permissions/types/limiting-role-records-permissions.type';
+} from 'src/engine/permissions/internal/types/limiting-role-records-permissions.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 const toLimitingObjectRecordsPermissions = ({

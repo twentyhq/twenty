@@ -24,7 +24,9 @@ import { isFieldMetadataDateKind } from 'twenty-shared/utils';
 
 import { GraphType } from '@/side-panel/pages/page-layout/types/GraphType';
 import { assertChartWidgetOrThrow } from '@/side-panel/pages/page-layout/utils/assertChartWidgetOrThrow';
-import { getChartDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getChartDashboardFilterRules';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
+import { getDashboardFilterRules } from '@/side-panel/pages/page-layout/utils/getDashboardFilterRules';
 import { getCurrentGraphTypeFromConfig } from '@/side-panel/pages/page-layout/utils/getCurrentGraphTypeFromConfig';
 import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
 import { type PageLayoutWidget } from '@/page-layout/types/PageLayoutWidget';
@@ -44,6 +46,9 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   const { updateCurrentWidgetConfig } =
     useUpdateCurrentWidgetConfig(pageLayoutId);
   const { objectMetadataItems } = useObjectMetadataItems();
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   assertChartWidgetOrThrow(widget);
 
@@ -102,10 +107,11 @@ export const ChartSettings = ({ widget }: { widget: PageLayoutWidget }) => {
   );
 
   const connectedDashboardFilterCount = isDashboardFiltersEnabled
-    ? getChartDashboardFilterRules({
+    ? getDashboardFilterRules({
         filters: draftFilters,
         widgetId: widget.id,
         fieldMetadataItems: objectMetadataItem?.fields ?? [],
+        fieldMetadataItemByIdMap,
       }).length
     : 0;
 

@@ -2,7 +2,7 @@
 
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 
-import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 
 const RECORD_SHARE_ACCESS_LEVELS_BY_PRECEDENCE = [
   RecordShareAccessLevel.FULL,

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { TELEGRAM_PLAIN_MESSAGE_MAX_LENGTH } from 'src/logic-functions/constants/telegram-plain-message-max-length';
-import { TELEGRAM_RICH_MESSAGE_MAX_LENGTH } from 'src/logic-functions/constants/telegram-rich-message-max-length';
+import {
+  TELEGRAM_PLAIN_MESSAGE_MAX_LENGTH,
+  TELEGRAM_RICH_MESSAGE_MAX_LENGTH,
+} from 'src/constants/telegram-bot';
 import { buildTelegramAssistantAnswerText } from 'src/logic-functions/utils/build-telegram-assistant-answer-text';
 
 describe('buildTelegramAssistantAnswerText', () => {

@@ -1,8 +1,7 @@
 import { SidePanelRecordFiltersDeletedFieldsWarning } from '@/side-panel/components/SidePanelRecordFiltersDeletedFieldsWarning';
-import { ChartDashboardRecordFilterColumn } from '@/side-panel/pages/page-layout/components/ChartDashboardRecordFilterColumn';
-import { ChartDashboardFilterRules } from '@/side-panel/pages/page-layout/components/ChartDashboardFilterRules';
 import { ChartFiltersSettingsInitializeStateEffect } from '@/side-panel/pages/page-layout/components/ChartFiltersSettingsInitializeStateEffect';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
+import { useDashboardFilterAdvancedFilterProps } from '@/side-panel/pages/page-layout/hooks/useDashboardFilterAdvancedFilterProps';
 import { useUpdateCurrentWidgetConfig } from '@/side-panel/pages/page-layout/hooks/useUpdateCurrentWidgetConfig';
 import { type ChartWidget } from '@/side-panel/pages/page-layout/types/ChartWidget';
 import { type ChartWidgetConfiguration } from '@/side-panel/pages/page-layout/types/ChartWidgetConfiguration';
@@ -71,6 +70,15 @@ export const ChartFiltersSettings = ({
     FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED,
   );
 
+  const {
+    shouldOfferRecordEntryForEveryRelation,
+    RootRecordFilterColumn,
+    leadingFilterRules,
+  } = useDashboardFilterAdvancedFilterProps({
+    fieldMetadataItems: objectMetadataItem.fields,
+    isEnabled: isDashboardFiltersEnabled,
+  });
+
   const validFieldMetadataIds = useMemo(
     () =>
       new Set(
@@ -126,17 +134,11 @@ export const ChartFiltersSettings = ({
               onUpdate={handleFiltersUpdate}
               objectMetadataItem={objectMetadataItem}
               isWorkflowFindRecords={false}
-              shouldOfferRecordEntryForEveryRelation={isDashboardFiltersEnabled}
-              RootRecordFilterColumn={
-                isDashboardFiltersEnabled
-                  ? ChartDashboardRecordFilterColumn
-                  : undefined
+              shouldOfferRecordEntryForEveryRelation={
+                shouldOfferRecordEntryForEveryRelation
               }
-              AdditionalRootFilters={
-                isDashboardFiltersEnabled
-                  ? ChartDashboardFilterRules
-                  : undefined
-              }
+              RootRecordFilterColumn={RootRecordFilterColumn}
+              leadingFilterRules={leadingFilterRules}
             />
             <ChartFiltersSettingsInitializeStateEffect
               initialChartFilters={chartWidgetConfiguration.filter}

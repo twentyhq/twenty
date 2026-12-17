@@ -151,6 +151,34 @@ describe('buildPageFilterRecordFilters', () => {
     ]);
   });
 
+  it('filters the workspace member of an actor field such as Created by', () => {
+    const value = JSON.stringify({
+      isCurrentWorkspaceMemberSelected: true,
+      selectedRecordIds: [],
+    });
+
+    expect(
+      buildFilters({
+        binding: {
+          pageLayoutFilterId: 'period',
+          fieldMetadataId: 'created-by',
+          subFieldName: 'workspaceMemberId',
+          fieldType: FieldMetadataType.ACTOR,
+          optionValues: null,
+        },
+        operand: ViewFilterOperand.IS,
+        value,
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'created-by',
+        subFieldName: 'workspaceMemberId',
+        operand: ViewFilterOperand.IS,
+        value,
+      },
+    ]);
+  });
+
   it.each([closeDateBinding, createdAtBinding])(
     'applies nothing for a boundary that has no date yet on $fieldMetadataId',
     (binding) => {

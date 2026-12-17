@@ -53,13 +53,13 @@ const derivedNameField = z
   );
 
 const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.TAB),
     scope: navigationMenuItemScopeSchema,
     name: requiredNameField,
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.SECTION),
     scope: navigationMenuItemScopeSchema,
     builtInSectionKey: z
@@ -75,20 +75,20 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
       ),
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.FOLDER),
     scope: navigationMenuItemScopeSchema,
     name: requiredNameField,
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.LINK),
     scope: navigationMenuItemScopeSchema,
     name: requiredNameField,
     link: z.string().url().describe('Target URL'),
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.OBJECT),
     scope: navigationMenuItemScopeSchema,
     ...objectReferenceSchema({
@@ -99,14 +99,14 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     name: derivedNameField,
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.VIEW),
     scope: navigationMenuItemScopeSchema,
     viewId: z.string().uuid().describe('Id of the view to pin'),
     name: derivedNameField,
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.RECORD),
     scope: navigationMenuItemScopeSchema,
     targetRecordId: z.string().uuid().describe('Id of the record to pin'),
@@ -118,14 +118,14 @@ const createNavigationMenuItemInputSchema = z.discriminatedUnion('type', [
     name: derivedNameField,
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.PAGE_LAYOUT),
     scope: navigationMenuItemScopeSchema,
     pageLayoutId: z.string().describe('Id of the page layout to pin'),
     name: requiredNameField,
     ...commonOptionalFields,
   }),
-  z.object({
+  z.strictObject({
     type: z.literal(NavigationMenuItemType.NATIVE_PAGE),
     scope: navigationMenuItemScopeSchema,
     nativePageKey: z

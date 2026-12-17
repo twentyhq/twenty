@@ -1,10 +1,10 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { getStandardObjectMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-object-metadata-related-entity-ids.util';
 
 jest.mock('uuid', () => ({
   ...jest.requireActual('uuid'),
-  v4: jest.fn(),
+  v7: jest.fn(),
 }));
 
 describe('getStandardObjectMetadataRelatedEntityIds', () => {
@@ -12,10 +12,12 @@ describe('getStandardObjectMetadataRelatedEntityIds', () => {
 
   beforeEach(() => {
     uuidCounter = 0;
-    (v4 as jest.Mock).mockImplementation(
-      () =>
-        `00000000-0000-0000-0000-${String(++uuidCounter).padStart(12, '0')}`,
-    );
+    jest
+      .mocked<() => string>(v7)
+      .mockImplementation(
+        () =>
+          `00000000-0000-0000-0000-${String(++uuidCounter).padStart(12, '0')}`,
+      );
   });
 
   afterAll(() => {

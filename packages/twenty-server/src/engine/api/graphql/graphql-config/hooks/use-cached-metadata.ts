@@ -14,7 +14,7 @@ export type CachedOperationConfig = {
 export type CacheMetadataPluginConfig = {
   // oxlint-disable-next-line typescript/no-explicit-any
   cacheGetter: (key: string) => any;
-  cacheSetter: (key: string, value: unknown) => void;
+  cacheSetter: (key: string, value: unknown) => Promise<void>;
   operationsToCache: Record<string, CachedOperationConfig>;
   dependencyHashGetter: (
     workspaceId: string,
@@ -204,7 +204,9 @@ export function useCachedMetadata(
           return;
         }
 
-        config.cacheSetter(cacheKey, responseBody);
+        config
+          .cacheSetter(cacheKey, responseBody)
+          .catch((error) => Sentry.captureException(error));
       }
     },
   };

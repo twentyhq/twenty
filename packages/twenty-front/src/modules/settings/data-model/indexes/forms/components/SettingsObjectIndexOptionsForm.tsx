@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import { Controller, useFormContext } from 'react-hook-form';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { IndexType } from '~/generated-metadata/graphql';
+import { SETTINGS_OBJECT_INDEX_FORM_DEFINITION } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition';
 import { type SettingsObjectNewIndexFormValues } from '@/settings/data-model/indexes/forms/validation-schemas/settingsObjectNewIndexFormSchema';
 
 const StyledContent = styled.div`
@@ -37,7 +38,9 @@ export const SettingsObjectIndexOptionsForm = () => {
   return (
     <StyledContent>
       <div>
-        <StyledFieldLabel>{t`Type`}</StyledFieldLabel>
+        <StyledFieldLabel>
+          {t(SETTINGS_OBJECT_INDEX_FORM_DEFINITION.indexType.label)}
+        </StyledFieldLabel>
         <Controller
           name="indexType"
           control={control}

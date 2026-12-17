@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined, removeUndefinedFields } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { addRoleIdsToFlatInboxChannel } from 'src/engine/metadata-modules/inbox-channel/utils/add-role-ids-to-flat-inbox-channel.util';
@@ -107,7 +107,7 @@ export class InboxChannelMetadataService {
       );
     const channelMaps = await this.getChannelMaps(workspaceId);
     const now = new Date().toISOString();
-    const channelId = v4();
+    const channelId = v7();
     const channelUniversalIdentifier = v4();
 
     const lastPosition = Math.max(

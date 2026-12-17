@@ -5,8 +5,10 @@ import {
   isString,
 } from '@sniptt/guards';
 
-import { isDefined } from '@/utils';
+import { convertViewFilterOperandToCoreOperand, isDefined } from '@/utils';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
+import { stepFilterSchema } from '@/workflow/schemas/step-filter-schema';
+import { getStepFilterOperands } from '@/workflow/utils/getStepFilterOperands';
 import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
 import { parseVariablePath } from '@/workflow/utils/variable-path.util';
 import {
@@ -56,27 +58,65 @@ const getStepsReferencingVariables = (
   ];
 };
 
-// a filter reads stepOutputKey only from a lone {{ }} reference; anything else is compared as that text
-const findLiteralStepOutputKeys = (input: unknown): string[] => {
+const getStepFilters = (input: unknown): unknown[] =>
+  isObject(input) && 'stepFilters' in input && Array.isArray(input.stepFilters)
+    ? input.stepFilters
+    : [];
+
+const getStepFilterOperandIssues = ({
+  step,
+  stepFilter,
+}: {
+  step: Pick<ValidatableWorkflowStep, 'id' | 'name'>;
+  stepFilter: unknown;
+}): WorkflowValidationIssue[] => {
   if (
-    !isObject(input) ||
-    !('stepFilters' in input) ||
-    !Array.isArray(input.stepFilters)
+    !isObject(stepFilter) ||
+    !('type' in stepFilter) ||
+    !('operand' in stepFilter) ||
+    !('stepOutputKey' in stepFilter) ||
+    !isNonEmptyString(stepFilter.type) ||
+    !isNonEmptyString(stepFilter.stepOutputKey)
   ) {
     return [];
   }
 
-  return input.stepFilters
-    .map((stepFilter: unknown) =>
-      isObject(stepFilter) && 'stepOutputKey' in stepFilter
-        ? stepFilter.stepOutputKey
+  // an operand outside the enum is already reported by the step schema
+  const parsedOperand = stepFilterSchema.shape.operand.safeParse(
+    stepFilter.operand,
+  );
+
+  if (!parsedOperand.success) {
+    return [];
+  }
+
+  const operand = convertViewFilterOperandToCoreOperand(parsedOperand.data);
+
+  if (!isDefined(operand)) {
+    return [];
+  }
+
+  const supportedOperands = getStepFilterOperands({
+    filterType: stepFilter.type,
+    subFieldName:
+      'compositeFieldSubFieldName' in stepFilter &&
+      isString(stepFilter.compositeFieldSubFieldName)
+        ? stepFilter.compositeFieldSubFieldName
         : undefined,
-    )
-    .filter(
-      (stepOutputKey): stepOutputKey is string =>
-        isNonEmptyString(stepOutputKey) &&
-        !isStandaloneVariableString(stepOutputKey),
-    );
+  });
+
+  if (supportedOperands.includes(operand)) {
+    return [];
+  }
+
+  return [
+    {
+      severity: 'error',
+      code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+      message: `Step "${step.name ?? step.id}" compares "${stepFilter.stepOutputKey}" with ${operand}, which a ${stepFilter.type} condition does not support: use one of ${supportedOperands.join(', ')}.`,
+      stepId: step.id,
+    },
+  ];
 };
 
 const getTriggerFilterVariablePrefix = (
@@ -97,20 +137,62 @@ const getTriggerFilterVariablePrefix = (
   return `${TRIGGER_STEP_ID}.properties.${isRecordGone ? 'before' : 'after'}`;
 };
 
-const buildLiteralStepOutputKeyIssue = ({
+const getStepFilterIssues = ({
   step,
-  stepOutputKey,
+  stepFilter,
   variablePrefix,
 }: {
   step: Pick<ValidatableWorkflowStep, 'id' | 'name'>;
-  stepOutputKey: string;
+  stepFilter: unknown;
   variablePrefix: string;
-}): WorkflowValidationIssue => ({
-  severity: 'error',
-  code: 'STEP_FILTER_NOT_A_VARIABLE',
-  message: `Step "${step.name ?? step.id}" has a condition on "${stepOutputKey}", which is compared as the literal text "${stepOutputKey}", not read from a variable: set stepOutputKey to a variable such as "{{${variablePrefix}.${stepOutputKey}}}".`,
-  stepId: step.id,
-});
+}): WorkflowValidationIssue[] => {
+  if (!isObject(stepFilter) || !('stepOutputKey' in stepFilter)) {
+    return [];
+  }
+
+  const { stepOutputKey } = stepFilter;
+
+  if (!isNonEmptyString(stepOutputKey)) {
+    return [];
+  }
+
+  if (!isStandaloneVariableString(stepOutputKey)) {
+    return [
+      {
+        severity: 'error',
+        code: 'STEP_FILTER_NOT_A_VARIABLE',
+        message: `Step "${step.name ?? step.id}" has a condition on "${stepOutputKey}", which is compared as the literal text "${stepOutputKey}", not read from a variable: set stepOutputKey to a variable such as "{{${variablePrefix}.${stepOutputKey}}}".`,
+        stepId: step.id,
+      },
+    ];
+  }
+
+  const subFieldName =
+    'compositeFieldSubFieldName' in stepFilter
+      ? stepFilter.compositeFieldSubFieldName
+      : undefined;
+  const [variable] = extractVariablesFromInput(stepOutputKey);
+
+  if (!isNonEmptyString(subFieldName) || !isDefined(variable)) {
+    return [];
+  }
+
+  const pathSegments = parseVariablePath(variable);
+
+  // the sub-field a filter names is the last segment of its variable, as the builder writes it
+  if (pathSegments[pathSegments.length - 1] === subFieldName) {
+    return [];
+  }
+
+  return [
+    {
+      severity: 'error',
+      code: 'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+      message: `Step "${step.name ?? step.id}" has a condition on sub-field "${subFieldName}" that reads "${stepOutputKey}", so it compares the whole value rather than that sub-field: set stepOutputKey to "{{${variable}.${subFieldName}}}".`,
+      stepId: step.id,
+    },
+  ];
+};
 
 export const validateWorkflowVariableReferences = ({
   workflow,
@@ -131,9 +213,10 @@ export const validateWorkflowVariableReferences = ({
         : '<step-id>';
 
     issues.push(
-      ...findLiteralStepOutputKeys(step.settings?.input).map((stepOutputKey) =>
-        buildLiteralStepOutputKeyIssue({ step, stepOutputKey, variablePrefix }),
-      ),
+      ...getStepFilters(step.settings?.input).flatMap((stepFilter) => [
+        ...getStepFilterIssues({ step, stepFilter, variablePrefix }),
+        ...getStepFilterOperandIssues({ step, stepFilter }),
+      ]),
     );
 
     const variables = extractVariablesFromInput(getStepVariableInput(step));

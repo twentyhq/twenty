@@ -15,7 +15,8 @@ import { OrderByArgProcessorService } from 'src/engine/api/common/common-args-pr
 import { OrderByWithGroupByArgProcessorService } from 'src/engine/api/common/common-args-processors/order-by-with-group-by-arg-processor/order-by-with-group-by-arg-processor.service';
 import { QueryRunnerArgsFactory } from 'src/engine/api/common/common-args-processors/query-runner-args.factory';
 import { ProcessNestedRelationsHelper } from 'src/engine/api/common/common-nested-relations-processor/process-nested-relations.helper';
-import { CommonRecordReadCustomPermissionsService } from 'src/engine/api/common/common-record-read-custom-permissions/common-record-read-custom-permissions.service';
+import { collectRecordsOfObject } from 'src/engine/api/common/utils/collect-records-of-object.util';
+import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
@@ -112,7 +113,7 @@ export abstract class CommonBaseQueryRunnerService<
   @Inject()
   protected readonly commonResultGettersService: CommonResultGettersService;
   @Inject()
-  protected readonly commonRecordReadCustomPermissionsService: CommonRecordReadCustomPermissionsService;
+  protected readonly recordValuePermissionsReadService: RecordValuePermissionsReadService;
   @Inject()
   protected readonly usageLimitSpeedService: UsageLimitSpeedService;
   @Inject()
@@ -375,15 +376,23 @@ export abstract class CommonBaseQueryRunnerService<
       selection,
     });
 
-    await this.commonRecordReadCustomPermissionsService.applyToRecords({
-      records: this.getResultRecords(resultWithGetters),
-      flatObjectMetadata,
-      selection,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      authContext,
-      recordReadRestrictions,
-    });
+    await this.recordValuePermissionsReadService.omitUnreadableValuesFromRecords(
+      {
+        findRecordsOfObject: (objectNameSingular) =>
+          collectRecordsOfObject({
+            records: this.getResultRecords(resultWithGetters),
+            flatObjectMetadata,
+            selection,
+            flatObjectMetadataMaps,
+            flatFieldMetadataMaps,
+            objectNameSingular,
+          }),
+        authContext,
+        recordReadRestrictions,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      },
+    );
 
     const executePostQueryHooks = () =>
       this.workspaceQueryHookService.executePostQueryHooks(
@@ -617,6 +626,7 @@ export abstract class CommonBaseQueryRunnerService<
       | 'flatFieldMetadataMaps'
       | 'flatObjectMetadata'
       | 'authContext'
+      | 'measureQueryPhase'
     >;
     limit?: number;
     repository?: WorkspaceRepository;
@@ -626,6 +636,7 @@ export abstract class CommonBaseQueryRunnerService<
       flatFieldMetadataMaps: queryRunnerContext.flatFieldMetadataMaps,
       parentObjectMetadataItem: queryRunnerContext.flatObjectMetadata,
       parentObjectRecords: records,
+      measureQueryPhase: queryRunnerContext.measureQueryPhase,
       selection,
       limit,
       authContext: queryRunnerContext.authContext,

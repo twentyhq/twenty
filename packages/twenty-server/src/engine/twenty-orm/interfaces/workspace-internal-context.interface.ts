@@ -30,15 +30,17 @@ export interface WorkspaceInternalContext {
   recordPermissions: Pick<
     RecordPermissionsReadService,
     | 'isReadDisabled'
+    | 'canAccessSomeRecords'
     | 'assertCanRunOperationOrThrow'
     | 'buildReadRecordsAccessSQLCondition'
     | 'buildWriteRecordsAccessSQLCondition'
+    | 'findRlsCreateDefaults'
     | 'assertCreatedRecordsMatchRowLevelPermissionsOrThrow'
     | 'assertUpdatesKeepRecordAccessOrThrow'
   >;
   recordFieldPermissions: Pick<
     RecordFieldPermissionsReadService,
-    'buildUnreadableFieldsSQLConditions'
+    'buildUnreadableFieldsSQLConditions' | 'findUnreadableFields'
   >;
   recordAccessGroupWrite: Pick<
     RecordAccessGroupWriteService,

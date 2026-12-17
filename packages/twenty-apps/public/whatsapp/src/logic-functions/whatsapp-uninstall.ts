@@ -18,6 +18,7 @@ export const whatsappUninstallHandler = async (): Promise<{
       await removeWhatsappConnectionResources({
         connectedAccountId: connection.id,
         unipileAccountId: connection.externalAccountId,
+        shouldDeleteMessageChannels: true,
       });
     } catch (error) {
       console.error(

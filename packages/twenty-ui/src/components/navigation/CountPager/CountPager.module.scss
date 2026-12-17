@@ -5,6 +5,13 @@
   gap: var(--t-spacing-1);
   min-inline-size: 0;
 
+  &[data-compact] .position {
+    font-variant-numeric: tabular-nums;
+    line-height: var(--t-spacing-3);
+    text-align: center;
+    white-space: nowrap;
+  }
+
   &[data-position-placement='start'] {
     display: flex;
 

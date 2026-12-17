@@ -3,6 +3,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_REMOVE_CONNECTION_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
@@ -12,12 +13,14 @@ import { deleteUnipileRelation } from 'src/unipile/utils/delete-unipile-relation
 
 type LinkedinRemoveConnectionActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientProfileUrl?: unknown;
 };
 
 export const linkedinRemoveConnectionActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipientProfileUrl,
   }: LinkedinRemoveConnectionActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
@@ -26,6 +29,7 @@ export const linkedinRemoveConnectionActionHandler = async (
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -54,6 +58,7 @@ export default defineLogicFunction({
       type: 'object',
       properties: {
         recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipientProfileUrl'],
     },

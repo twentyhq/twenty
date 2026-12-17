@@ -1,0 +1,95 @@
+---
+title: Lista de verificare a calității aplicației
+description: Bifați o douăzeci de aplicații înainte de a le partaja și de a înregistra ceea ce ați verificat, inclusiv eventualele lacune.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Utilizaţi această listă de verificare pentru aplicaţiile private şi ca o auto-revizuire înainte de
+[revizuire bazar](/ro/developers/extend/apps/operations/marketplace-review).
+Piața are criterii suplimentare pentru înscriere pe listă și o revizuire separată a securității.
+
+## Cum să revizuiești {#how-to-review}
+
+Alege o versiune și numește sarcina pe care aplicația promite să o finalizeze. Utilizați un spațiu de lucru test
+cu înregistrări reprezentative și un membru cu acces limitat.
+Începe cu [verificările necesare pentru fiecare aplicație](#every-app). Verificările pentru UI,
+logic, integrări şi upgrade-uri se aplică doar caracteristicilor navei.
+[Verificări recomandate](#recommended-checks) sunt opţionale.
+
+Pentru fiecare verificare, înregistrați **Pass** cu dovezi, **Eșuați** cu problema
+observată, **N/A** cu un motiv sau **Neverificat** cu dovezile lipsă.
+Bifați o căsuță numai pentru o trecere. O compilare poate confirma manifestul, dar nu vă poate
+spune dacă se deschide un selector sau dacă o reîncercare dublează o factură.
+
+Aplicația este gata pentru depunere atunci când se trece orice verificare necesară.
+Repară defecțiunile și verifică controalele restante înainte de a le depune.
+
+## Fiecare aplicație {#every-app}
+
+* [ ] **Setup.** Urmează instrucțiunile publicate de la o instalare curată. Configurarea solicitată este clară și prima sarcină reală reușește fără a edita fișierele sursă.
+* [ ] **Rezultat.** Verificați înregistrările așteptate sau efectele externe înainte și după sarcină. Înregistrările și editarea utilizatorilor fără legătură rămân intacte.
+* [ ] **Experiența nativă.** Aplicația refolosește [obiectele și suprafețele existente](/ro/developers/extend/apps/guides/designing-your-app) acolo unde se potrivesc. Fiecare punct de intrare funcţionează. Elimină paginile de starter nefolosite, datele eșantionului și acțiunile substituente.
+* [ ] **Permisiuni.** Potriviți fiecare [grant de rol](/ro/developers/extend/apps/config/roles) unei funcții. Încearcă un membru restricționat. Aplicația respectă accesul lor pentru acțiunile utilizatorului și se ocupă de negarea refuzului fără a trece la permisiuni mai largi.
+* [ ] **Compatibilitate.** [Construiți aplicația](/ro/developers/extend/apps/operations/cli) și verificați-o pe cea mai veche versiune de douăzeci de ani pe care o susțineți. Documentați versiunea necesară și orice dependențe externe.
+
+## Interfață utilizator {#user-interface}
+
+Aplică aceste verificări la fiecare [interfață personalizată](/ro/developers/extend/apps/guides/user-interface).
+O aplicație doar pentru fundal poate marca această secțiune N/A.
+
+* [ ] **Controls.** Acțiuni standard, intrările și feedback-ul folosesc [Douăzeci de UI și host-uri suportate](/ro/developers/extend/apps/guides/user-interface#choose-a-control). Control personalizat acoperă o nevoie pe care biblioteca nu o poate îndeplini.
+* [ ] **Aspect deschis.** Deschideți componenta în modul 20 în mod deschis și întunecat. Ingusta panoul sau widgetul si incearca valori lungi. Conținutul rămâne lizibil și acțiunile rămân accesibile.
+* [ ] **Tastatură.** Finalizează sarcina fără un mouse. Controalele au nume accesibile, centrul rămâne vizibil și selectorii se redeschid după o selecție.
+* [ ] **Stări.** Încercați un rezultat gol, un răspuns lent și salvarea a eșuat. Utilizatorul poate distinge fiecare stare, poate păstra intrarea și recuperarea. Click-urile repetate în timp ce economisirea cauzează nicio acțiune dublă.
+* [ ] **selecţie în vrac.** Dacă comanda o suportă, testează rânduri individuale şi [selectează toate](/ro/developers/extend/apps/layout/front-components#select-all) cu un filtru şi un rând debifat. Doar potrivire, a verificat modificarea înregistrărilor
+
+## Logică și performanță {#logic-and-performance}
+
+Utilizați [ghidul de execuție](/ro/developers/extend/apps/guides/logic-and-performance)
+pentru a alege cazurile care se aplică la factorii declanșatori și la locurile de muncă.
+
+* [ ] **Munca în vrac.** Rulează mai mult de o pagină de înregistrări. Comparați numărul de cereri cu mărimea seriei. Munca rămâne în perioada de timp a funcției și [limitele partajate](/ro/developers/extend/apps/getting-started/good-practices). Pentru sarcini per-înregistrate, testați 201 elemente împotriva [200 de lucrări per limită apel](/ro/developers/extend/apps/logic/background-jobs#enqueue-runs).
+* [ ] **Declanșatori înregistrați.** Modificați un câmp neasociat, apoi un câmp vizionat. Numai schimbările relevante cauzează muncă. Scrierea rezultatului nu declanșează o buclă.
+* [ ] **Lucru programat.** Pentru acțiuni recurente, verificați cum rulările sunt răspândite în spațiile de lucru. Săriți peste un tick și verificați următoarea captură în derulare.
+* [ ] **Traducere.** Simulează un furnizor care returnează `429`. Restituirile sunt limitate și accelerate. Un eșec persistent se termină cu o eroare acțibilă.
+* [ ] **Recuperare.** Întrerupeți o execuție după prima scriere, apoi reluați-o. Munca rămasă termină fără a repeta efectele de succes sau fără a sări peste înregistrări.
+* [ ] **Finalizare.** Se acceptă rapoarte de acțiune în coadă separat de finalizare. Faceți ca o sarcină să eșueze permanent și verificați dacă utilizatorul sau operatorul pot găsi eșecul și pot identifica înregistrările afectate.
+
+## Integrări și actualizări {#integrations-and-upgrades}
+
+* [ ] **Servicii externe.** Contul pentru ceea ce părăsește spațiul de lucru, destinația și scopul acestuia. Bifați că [credentials](/ro/developers/extend/apps/config/application) nu se află în fața componentelor, răspunsurilor, jurnalelor și stocării obișnuite.
+* [ ] **Cereri de intrare.** Verificați că cererile fără autorizare validă sau verificarea furnizorului nu provoacă modificări. Pentru [rute partajate](/ro/developers/extend/apps/logic/logic-functions#server-route-trigger), testați două spații de lucru și un cont necunoscut. Numai spațiul de lucru prevăzut primește fiecare eveniment.
+* [ ] **Actualizări.** Faceți upgrade de la versiunea anterioară cu date existente. Identificatorii de entitate rămân stabili, înregistrările și setările supraviețuiesc și [noile permisiuni](/ro/developers/extend/apps/config/roles#permission-changes-on-upgrade) produc efecte numai după aprobare, atunci când este necesar.
+* [ ] **Instalați hook-uri.** Repetați configurarea și verificați dacă aceasta nu creează date sau abonamente duplicat. Dacă aplicația creează resurse externe, verifică [curățarea la dezinstalare](/ro/developers/extend/apps/config/install-hooks#uninstall-hook).
+
+## Verificări recomandate {#recommended-checks}
+
+* [ ] Transformați cel mai mare caz de eșec într-un [test de regresiune](/ro/developers/extend/apps/operations/testing).
+* [ ] Verificați [monitoring](/ro/developers/extend/apps/operations/monitoring) după un import reprezentativ pentru joburi sărite, încetinire și costuri neașteptate.
+* [ ] Încercați un al doilea [language](/ro/developers/extend/apps/operations/translations) și verificați dacă etichetele traduse se potrivesc.
+
+## Recenzie cu un agent de codificare {#review-with-a-coding-agent}
+
+Dați agentului sursa aplicației și orice rezultate disponibile ale testelor. Puteți folosi această instrucțiune.
+
+```text
+Review this version against the Twenty app quality checklist at
+https://docs.twenty.com/ro/developers/extend/apps/guides/checklist.md
+Identify the main task, entry points, triggers and external services.
+Return one row per check with the check name, Pass / Fail / N/A / Unverified,
+and evidence or a reason. Cite the relevant code, test result or observation.
+For missing runtime evidence, mark Unverified and describe how to check it.
+Separate recommendations from failures. Do not include secrets or customer data.
+```
+
+De exemplu, o revizuire a unei aplicații de îmbogățire a companiei ar putea include aceste rânduri.
+
+| Verificați       | Rezultat    | Dovada sau motivul                                                                     |
+| ---------------- | ----------- | -------------------------------------------------------------------------------------- |
+| Selecţie în masă | Treceți     | Toate cele 40 de companii filtrate și neverificate. Numai celelalte 39 s-au modificat. |
+| Recuperare       | Eșec        | A rejucat o pagină după o pauză. Prima companie a fost taxată de două ori.             |
+| Lucru programat  | N/A         | Doar o comandă manuală începe să îmbogățească.                                         |
+| Aspect           | Neverificat | Încă trebuie să verificaţi panoul lateral în modul întunecat.                          |
+
+<PageBanner illustration="card-page-testing" />

@@ -9,10 +9,9 @@ import { CardTitle } from "/snippets/card-title.mdx"
 
 ## Prezentare generală {#overview}
 
-În acest moment, obiectele sunt accesibile doar prin Setări. Hai să oferim aplicației o prezență reală
-în UI: vizualizare listă, intrări sidebar, un singur click
-**Generează document** comandă, o filă de înregistrare a componentei frontale la **previzualizarea** un document
-şi o filă nativă bog-text **editor** pentru şabloane.
+Utilizați vizualizări native pentru a parcurge documente și șabloane, și editorul
+bogat text pentru a edita un șablon. Adăugați două componente frontale pentru părțile care au nevoie de comportament
+personalizat, un formular **Generează documentul** și o previzualizare a documentului.
 
 ## Vizualizări și navigare {#views-and-navigation}
 
@@ -65,80 +64,172 @@ Adaugă aceeași pereche pentru șabloane. Ambele sunt prezentate acum pe partea
 
 ## O componentă față {#a-front-component}
 
-O [componentă frontală](/ro/developers/extend/apps/layout/front-components) este o componentă React
-inserată în Twenty. Ours citeşte înregistrarea selectată, încarcă şabloanele pentru persoane
-prin `CoreApiClient`, şi POST-uri pe ruta de la ultimul capitol
+Utilizatorul trebuie să aleagă un șablon în timp ce privește o persoană. Ține-le pe
+**Persoane** și deschide un [panou lateral](/ro/developers/extend/apps/guides/user-interface#choose-a-surface)
+dintr-o comandă. Un dialog de confirmare i-ar permite să spună da sau nu.
+
+Utilizaţi [formularul complet](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/front-components/generate-document-form.front-component.tsx)
+pentru `src/front-components/generate-document-form.front-component.tsx`. Extras de mai jos
+arată deciziile din spatele ei.
+
+### Încarcă alegerile {#load-the-choices}
+
+Ambele componente din față folosesc `isNonEmptyString` din `@sniptt/guards` pentru a verifica ID-urile,
+cursorul și link-urile. Instalați-l ca o dependență de dezvoltare.
+
+```bash filename="Terminal"
+yarn add -D @sniptt/guards
+```
+
+Citiţi selecţia cu `useSelectedRecordIds()` din `douăzeci de elemente-sdk/front-component`.
+[ruta din capitolul anterior](/ro/developers/extend/apps/tutorials/document-generator/http-routes)
+acceptă o singură înregistrare, astfel opriți-vă atunci când selecția este goală sau conține mai mult
+decât o persoană.
+
+```tsx
+const selectedRecordIds = useSelectedRecordIds();
+const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
+```
+
+Cere doar cărţile de identitate şi numele şabloanelor persoanei. Începe cu `after` dezsetat.
+Când `hasNextPage` este adevărat, oferiți **Încărcați mai multe șabloane** și treceți de vechiul
+`endCursor` ca `after`. Adaugă opțiunile astfel încât alegerea curentă să rămână selectată.
+
+```ts
+const isNextPage = isNonEmptyString(after);
+const { documentTemplates } = await new CoreApiClient().query({
+  documentTemplates: {
+    __args: {
+      filter: { target: { eq: TEMPLATE_TARGET_PERSON } },
+      first: 100,
+      ...(isNextPage ? { after } : {}),
+    },
+    edges: { node: { id: true, name: true } },
+    pageInfo: { hasNextPage: true, endCursor: true },
+  },
+});
+```
+
+Arată **Încărcarea șabloanelor** în timp ce cererea rulează. Dacă eșuează, oferta \*\*reîncearcă \*\*
+într-un [Callout](/ro/ui/components/feedback/callout). Doar sugerați crearea unui șablon
+atunci când o interogare reușită nu returnează opțiuni.
+
+### Construiește un selector etichetat {#build-a-labelled-picker}
+
+Importați `Field` și `Select` din `douăzeci și ui/primitives/input`. Fiecare opțiune are
+ID-ul șablonului ca `valoare` și numele șablonului ca `label`.
+`Field.Label` asociază numele cu controlul. Folosiți
+`alignItemWithTrigger={false}` pentru ca selectorul să poată
+[redeschide în cutia de nisip](/ro/developers/extend/apps/layout/front-components#using-twenty-ui-components).
+
+```tsx
+<Field.Root name="template">
+  <Field.Label>{t('Template')}</Field.Label>
+  <Select.Root<string>
+    items={templates}
+    value={templateId}
+    onValueChange={setTemplateId}
+    disabled={isSubmitting}
+  >
+    <Select.Trigger>
+      <Select.Value />
+      <Select.Icon />
+    </Select.Trigger>
+    <Select.Portal>
+      <Select.Positioner alignItemWithTrigger={false}>
+        <Select.Popup>
+          {templates.map(({ value, label }) => (
+            <Select.Item key={value} value={value}>
+              <Select.ItemText>{label}</Select.ItemText>
+              <Select.ItemIndicator />
+            </Select.Item>
+          ))}
+        </Select.Popup>
+      </Select.Positioner>
+    </Select.Portal>
+  </Select.Root>
+  <Field.Description>
+    {t('Twenty fills the template with the selected person’s data.')}
+  </Field.Description>
+</Field.Root>
+```
+
+Citiţi [tokens](/ro/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+cu `useTheme()` în interiorul componentei pentru spaţiere. Douăzeci de persoane aprovizionează tema.
+Folosiți [`useTranslate()`](/ro/developers/extend/apps/operations/translations#marking-front-component-strings)
+pentru etichete.
+
+### Generează documentul {#generate-the-document}
+
+Folosiți `MainButton` din `douăzeci și componente/input` pentru acțiunea principală.
+`încărcare` prop dezactivează butonul în timp ce cererea rulează. Păstraţi selectorul şi
+**Cancel** dezactivate şi în acea perioadă.
+
+```tsx
+<MainButton
+  color="accent"
+  onClick={handleGenerate}
+  disabled={!isNonEmptyString(templateId) || isLoading}
+  loading={isSubmitting}
+>
+  {t('Generate')}
+</MainButton>
+```
+
+Verifică selecția din nou în managerul de clicuri, apoi trimite ambele ID-uri într-o solicitare
 .
 
-```tsx filename="src/front-components/generate-document-form.front-component.tsx"
-import { useEffect, useState } from 'react';
-import { CoreApiClient } from 'twenty-client-sdk/core';
-import { RestApiClient } from 'twenty-client-sdk/rest';
-import { defineFrontComponent } from 'twenty-sdk/define';
-import { enqueueSnackbar, useSelectedRecordIds } from 'twenty-sdk/front-component';
+```ts
+const result = await new RestApiClient().post<GenerateDocumentResult>(
+  '/s/documents/generate',
+  { templateId, recordId },
+);
+```
 
-const GenerateDocumentForm = () => {
-  const selectedRecordIds = useSelectedRecordIds();
-  const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
-  const [templates, setTemplates] = useState<{ id: string; name: string }[]>([]);
-  const [templateId, setTemplateId] = useState('');
+La succes, apelați `enqueueSnackbar` cu rezultatul și închideți panoul. Eșec la
+menține selecția și explică pasul următor. Un răspuns pierdut poate
+însemna că documentul există deja. Cereți utilizatorului să verifice **documentele** înainte de a încerca
+din nou, astfel încât să evite crearea unui duplicat.
 
-  useEffect(() => {
-    new CoreApiClient()
-      .query({ documentTemplates: {
-        __args: { filter: { target: { eq: 'PERSON' } }, first: 100 },
-        edges: { node: { id: true, name: true } } } })
-      .then(({ documentTemplates }) => {
-        const list = documentTemplates?.edges?.map((e) => e.node) ?? [];
-        setTemplates(list);
-        if (list[0]) setTemplateId(list[0].id);
-      });
-  }, []);
+### Înregistrează componenta {#register-the-component}
 
-  const generate = async () => {
-    const res = await new RestApiClient().post<{ success: boolean }>(
-      '/s/documents/generate',
-      { templateId, recordId },
-    );
-    await enqueueSnackbar({
-      message: res.success ? 'Document generated.' : 'Generation failed.',
-      variant: res.success ? 'success' : 'error',
-    });
-  };
-
-  // ...render a <select> of templates and a Generate button
-};
-
+```tsx
 export default defineFrontComponent({
-  universalIdentifier: GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+  universalIdentifier:
+    GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
   name: 'generate-document-form',
+  description: 'Form to generate a document from a template for a person.',
   component: GenerateDocumentForm,
 });
 ```
 
-<Warning>
-  Citiți `useTheme()` sau `themeCssVariables` din `twenty-ui/theme` în corpul
-  componentei atunci când stilizați folosind tokenurile Twenty. CLI-ul simulează `twenty-ui`
-  în timpul extragerii manifestului, astfel încât dereferențierea constantelor de temă importate la
-  nivel de modul poate face ca procesul de compilare să eșueze. Consultați Tematizarea și tokenurile de
-  temă
-  și componenta
-  completă.
-</Warning>
-
 ## O comandă pentru a o deschide {#a-command-to-open-it}
 
-Un [element meniu de comandă](/ro/developers/extend/apps/layout/command-menu-items) cu
-\`availabilityType: 'RECORD_SELECTION'' apare atunci când o Persoană este selectată, și
-deschide componenta în panoul lateral.
+Domeniu de aplicare [command](/ro/developers/extend/apps/layout/command-menu-items#conditional-availability-expressions)
+unei persoane selectate în mod explicit. Exclude **Selectați toate**, care furnizează un filtru
+în loc de ID-uri individuale de înregistrare.
 
 ```ts filename="src/command-menu-items/generate-document.command-menu-item.ts"
-import { defineCommandMenuItem, STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
+import {
+  defineCommandMenuItem,
+  isSelectAll,
+  numberOfSelectedRecords,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+
+import {
+  GENERATE_DOCUMENT_COMMAND_UNIVERSAL_IDENTIFIER,
+  GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 
 export default defineCommandMenuItem({
   universalIdentifier: GENERATE_DOCUMENT_COMMAND_UNIVERSAL_IDENTIFIER,
   label: 'Generate document',
+  shortLabel: 'Generate',
+  isPinned: false,
   availabilityType: 'RECORD_SELECTION',
+  conditionalAvailabilityExpression:
+    !isSelectAll && numberOfSelectedRecords === 1,
   availabilityObjectUniversalIdentifier:
     STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
   frontComponentUniversalIdentifier:
@@ -155,12 +246,10 @@ Deschideți **oameni**, bifați o persoană și apăsați <kbd>£K</kbd> / <kbd>
   <img src="/images/docs/developers/extends/apps/document-generator/06-command-menu.png" alt="Meniul de comenzi cu Generarea documentului" />
 </Frame>
 
-Rulează — componenta ta se deschide în panoul lateral. Alege un șablon, fă clic pe
-**Generează** și pe un nou teren de înregistrări în **documente**.
-
-<Frame caption="Componenta frontală, șabloanele de încărcare și generarea unui clic.">
-  <img src="/images/docs/developers/extends/apps/document-generator/06b-front-component.png" alt="Generare panou de document" />
-</Frame>
+Rulează comanda. În panoul lateral, folosiți tastatura pentru a alege un șablon,
+redeschideți selectorul și schimbați alegerea. Faceți clic pe **Generați** și verificați
+că apare exact o înregistrare în **documente**. Selectează două persoane și
+verifică comanda dispare.
 
 Fiecare document generat înregistrează aplicația dvs. ca autor:
 
@@ -170,99 +259,78 @@ Fiecare document generat înregistrează aplicația dvs. ca autor:
 
 ## Previzualizați un document pe pagina sa de înregistrare {#preview-a-document-on-its-record-page}
 
-O componentă frontală nu este doar pentru meniurile de comenzi — poți canta una ca \*\*tab pe pagina de înregistrare
-\*\*. Hai să adăugăm o filă *Preview* la înregistrarea de document care face corpul
-Markdown ca o pagină șlefuită.
+Tab-ul **Preview** aparține înregistrării de document. Folosește douăzeci de UI pentru bara de instrumente
+de încărcare, stare și erori. Păstrați documentul însuși pe hârtie albă
+în ambele teme, astfel încât utilizatorii să poată vedea cum va afișa.
 
-Componenta citește id-ul de înregistrare curent din contextul de execuție, încarcă documentul
-și îl redă. Componentele frontului rulează într-un **sandbox** care permite doar o albire
-a etichetelor HTML - injectarea brută HTML (`dangerouslySetInnerHTML`) și
-`\<style>` sunt blocate - așa că am redat Markdown ca elemente React cu linia
-stiluri mici [`Markdown`](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/utils/markdown-to-react.tsx)
-hel.
+[viewer](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/front-components/document-viewer.front-component.tsx)
+citește ID-ul de înregistrare din `useSelectedRecordIds()`. Aceasta tastează previzualizarea
+de acel ID astfel încât schimbarea înregistrărilor șterge documentul anterior.
+[Ajutor Markdown](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/utils/markdown-to-react.tsx)
+redă elemente React în [sandbox](/ro/developers/extend/apps/layout/front-components#current-limitations).
 
-```tsx filename="src/front-components/document-viewer.front-component.tsx"
-import { CoreApiClient } from 'twenty-client-sdk/core';
-import { RestApiClient } from 'twenty-client-sdk/rest';
-import { defineFrontComponent } from 'twenty-sdk/define';
-import { useFrontComponentExecutionContext } from 'twenty-sdk/front-component';
-import { Markdown } from 'src/utils/markdown-to-react';
+Folosiți [`Button` cu `href`](/ro/ui/primitives/input/button) pentru link-uri. Arată doar
+acțiunea PDF atunci când fișierul este disponibil. [pagina web](/ro/developers/extend/apps/tutorials/document-generator/http-routes)
+în acest exemplu este public. Oricine are linkul poate citi documentul.
 
-const DocumentViewer = () => {
-  const recordId = useFrontComponentExecutionContext((c) => c.recordId ?? null);
-  // ...load { content, file } for recordId, then derive the links:
-  const pdfUrl = document.file?.[0]?.url;
-  const webUrl = new RestApiClient().resolveUrl('/s/documents/view', {
-    query: { id: recordId },
-  });
-
-  // Render the template body, plus quick links to the web page and the PDF.
-  // Links open in a new tab so they don't navigate the embedded component.
-  return (
-    <div style={styles.scroll}>
-      <div style={styles.actions}>
-        <a style={styles.actionLink} href={webUrl} target="_blank" rel="noopener noreferrer">
-          Open web page
-        </a>
-        {pdfUrl ? (
-          <a style={styles.actionLink} href={pdfUrl} target="_blank" rel="noopener noreferrer">
-            Download PDF
-          </a>
-        ) : null}
-      </div>
-      <div style={styles.paper}>
-        <div style={styles.body}>
-          <Markdown content={document.content} />
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default defineFrontComponent({
-  universalIdentifier: DOCUMENT_VIEWER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
-  name: 'document-viewer',
-  component: DocumentViewer,
-});
+```tsx
+<div
+  style={{
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: theme.spacing[2],
+    justifyContent: 'flex-end',
+    marginBottom: theme.spacing[4],
+  }}
+>
+  <Button href={webUrl} target="_blank" rel="noopener noreferrer">
+    {t('Open web page')}
+  </Button>
+  {isNonEmptyString(preview.pdfUrl) && (
+    <Button
+      href={preview.pdfUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t('Download PDF')}
+    </Button>
+  )}
+</div>
 ```
 
-Montaţi cu un [aspect de pagină](/ro/developers/extend/apps/layout/page-layouts). Un layout
-`RECORD_PAGE` adaugă file în vizualizarea înregistrării unui obiect; o filă cu un singur widget
-`FRONT_COMPONENT` găzduiește componenta pe întreaga lățime:
+[layout-ul înregistrării](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/page-layouts/document-record.page-layout.ts)
+definește atât **Câmpuri** cât și **Previzualizarea**. Un layout de înregistrare completă înlocuiește ecranul implicit,
+așa că țineți un widget `FIELDS` pentru a păstra accesul la câmpurile de document. Pentru a extinde
+un layout existent, [add a tab](/ro/developers/extend/apps/layout/page-layouts#definepagelayouttab).
 
-```ts filename="src/page-layouts/document-record.page-layout.ts"
-import {
-  definePageLayout,
-  PageLayoutTabLayoutMode,
-} from 'twenty-sdk/define';
+Include această intrare de previzualizare în matricea `tabs` a layout-ului. (Automatic Translation)
 
-export default definePageLayout({
-  universalIdentifier: DOCUMENT_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER,
-  name: 'Document record page',
-  type: 'RECORD_PAGE',
-  objectUniversalIdentifier: DOCUMENT_OBJECT_UNIVERSAL_IDENTIFIER,
-  tabs: [{
-    universalIdentifier: DOCUMENT_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
-    title: 'Preview',
-    icon: 'IconEye',
-    position: 50,
-    layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-    widgets: [{
+```ts
+import { PageLayoutTabLayoutMode, type PageLayoutTabManifest } from 'twenty-sdk/define';
+
+const previewTab: PageLayoutTabManifest = {
+  universalIdentifier: DOCUMENT_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
+  title: 'Preview',
+  position: 50,
+  icon: 'IconEye',
+  layoutMode: PageLayoutTabLayoutMode.CANVAS,
+  widgets: [
+    {
       universalIdentifier: DOCUMENT_PAGE_LAYOUT_WIDGET_UNIVERSAL_IDENTIFIER,
       title: 'Document preview',
       type: 'FRONT_COMPONENT',
-      heightBehavior: 'TAB_VIEWPORT',
       configuration: {
         configurationType: 'FRONT_COMPONENT',
-        frontComponentUniversalIdentifier: DOCUMENT_VIEWER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+        frontComponentUniversalIdentifier:
+          DOCUMENT_VIEWER_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
       },
-    }],
-  }],
-});
+    },
+  ],
+};
 ```
 
-Deschide orice document — o filă **Preview** o face frumoasă, cu link-uri către pagina web partajabilă
-și PDF:
+Deschideți un document și verificați ambele file. Treceți la un alt document și confirmați
+că **Preview** afișează noul conținut.
 
 <Frame caption="Tab-ul de Previzualizare face documentul cu stiluri inline, plus link-uri rapide.">
   <img src="/images/docs/developers/extends/apps/document-generator/09-document-viewer.png" alt="Vizualizator document componenta frontală într-o filă de înregistrare pagină" />
@@ -278,7 +346,9 @@ Adăugați o filă cu un widget `FIELD` în modul de afișare `EDITOR`, îndrept
 prin `fieldMetadataId`:
 
 ```ts filename="src/page-layouts/template-record.page-layout.ts"
-{
+import { PageLayoutTabLayoutMode, type PageLayoutTabManifest } from 'twenty-sdk/define';
+
+const templateTab: PageLayoutTabManifest = {
   universalIdentifier: TEMPLATE_PAGE_LAYOUT_TAB_UNIVERSAL_IDENTIFIER,
   title: 'Template',
   position: 1,
@@ -294,7 +364,7 @@ prin `fieldMetadataId`:
       fieldDisplayMode: 'EDITOR',
     },
   }],
-}
+};
 ```
 
 Un câmp `RICH_TEXT` stochează atât blocul editorului JSON cât și un proiecție Markdown
