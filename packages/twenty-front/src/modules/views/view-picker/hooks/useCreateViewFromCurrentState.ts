@@ -80,24 +80,26 @@ export const useCreateViewFromCurrentState = () => {
     store.set(viewPickerIsPersistingCallbackState, true);
     store.set(viewPickerIsDirtyCallbackState, false);
 
-    const createdViewId = await createViewFromCurrentView(
-      {
-        name,
-        icon: iconKey,
-        type,
-        mainGroupByFieldMetadataId:
-          type === ViewType.KANBAN ? mainGroupByFieldMetadataId : null,
-        calendarFieldMetadataId,
-        calendarEndFieldMetadataId: null,
-        isPrivate,
-      },
+    const createdViewId = await createViewFromCurrentView({
+      name,
+      icon: iconKey,
+      type,
+      mainGroupByFieldMetadataId:
+        type === ViewType.KANBAN ? mainGroupByFieldMetadataId : null,
+      calendarFieldMetadataId,
+      calendarEndFieldMetadataId: null,
+      isPrivate,
       shouldCopyFiltersAndSortsAndAggregate,
-    );
+    });
 
-    if (isDefined(createdViewId)) {
-      closeAndResetViewPicker();
-      changeView(createdViewId);
+    if (!isDefined(createdViewId)) {
+      store.set(viewPickerIsPersistingCallbackState, false);
+      store.set(viewPickerIsDirtyCallbackState, true);
+      return;
     }
+
+    closeAndResetViewPicker();
+    changeView(createdViewId);
   }, [
     store,
     closeAndResetViewPicker,

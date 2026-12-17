@@ -1,14 +1,14 @@
-import { useCallback } from 'react';
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
+import { getDefaultInboxView } from '@/inbox/utils/getDefaultInboxView';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { useCallback, useContext } from 'react';
 import { useStore } from 'jotai';
 
-import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { useOptimisticRemoveNavigationMenuItemsByViewId } from '@/navigation-menu-item/edit/hooks/useOptimisticRemoveNavigationMenuItemsByViewId';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewApiPersist';
 import { useChangeView } from '@/views/hooks/useChangeView';
-import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
-import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
 import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
@@ -34,14 +34,8 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       viewBarInstanceId,
     );
 
-  const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
-
-  const viewsOnCurrentObject = useAtomFamilySelectorValue(
-    viewsFromObjectMetadataItemFamilySelector,
-    { objectMetadataItemId: objectMetadataItem.id },
-  );
-
-  const { currentView } = useGetCurrentViewOnly();
+  const { viewsOnCurrentObject, currentView } = useViewPickerViews();
+  const inboxView = useContext(InboxViewContext);
 
   const { changeView } = useChangeView();
 
@@ -66,12 +60,21 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       (view) => view.id !== viewPickerReferenceViewId,
     );
 
-    if (remainingViews.length === 0) {
+    const isViewInScope = remainingViews.length < viewsOnCurrentObject.length;
+
+    if (!isViewInScope || !isNonEmptyArray(remainingViews)) {
       return;
     }
 
     if (shouldChangeView) {
-      changeView(remainingViews[0].id);
+      const nextView = isDefined(inboxView)
+        ? getDefaultInboxView({
+            views: remainingViews,
+            isChannel: isDefined(inboxView.channel),
+          })
+        : remainingViews[0];
+
+      changeView(nextView.id);
     }
 
     await performViewApiDestroy({ id: viewPickerReferenceViewId });
@@ -87,6 +90,7 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
     viewPickerIsPersistingCallbackState,
     viewPickerReferenceViewIdCallbackState,
     viewsOnCurrentObject,
+    inboxView,
   ]);
 
   return {

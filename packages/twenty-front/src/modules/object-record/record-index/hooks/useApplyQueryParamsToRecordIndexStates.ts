@@ -1,7 +1,10 @@
 import { useStore } from 'jotai';
+import { useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { getInboxViewChannelFilter } from '@/inbox/utils/getInboxViewChannelFilter';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { removeRecordIndexQueryParams } from '@/object-record/record-index/utils/removeRecordIndexQueryParams';
@@ -17,6 +20,7 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
   const store = useStore();
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const [searchParams, setSearchParams] = useSearchParams();
+  const channelFilter = useContext(InboxViewContext)?.channelFilter;
 
   const {
     hasSortsQueryParams,
@@ -42,10 +46,19 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
 
     const recordSorts = getSortsFromQueryParams();
     const filterGroupsFromQueryParams = getFilterGroupsFromQueryParams();
+    const viewFilters = getFiltersFromQueryParams();
+    const channelOverride = isDefined(channelFilter)
+      ? getInboxViewChannelFilter({
+          viewFilters,
+          channelFieldMetadataId: channelFilter.fieldMetadataId,
+        })
+      : undefined;
     const recordFilters = [
       ...filterGroupsFromQueryParams.recordFilters,
       ...mapViewFiltersToFilters(
-        getFiltersFromQueryParams(),
+        viewFilters.filter(
+          (filter) => filter.id !== channelOverride?.filter.id,
+        ),
         store.get(flattenedFieldMetadataItemsSelector.atom),
       ),
     ];

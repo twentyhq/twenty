@@ -1,3 +1,4 @@
+import { useViewPickerViews } from '@/views/view-picker/hooks/useViewPickerViews';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { ObjectOptionsDropdownMenuViewName } from '@/object-record/object-options-dropdown/components/ObjectOptionsDropdownMenuViewName';
@@ -15,10 +16,7 @@ import { SelectableListItem } from '@/ui/layout/selectable-list/components/Selec
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
-import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewKey } from '@/views/types/ViewKey';
 import {
   ViewType,
@@ -57,7 +55,7 @@ export const ObjectOptionsDropdownCustomView = ({
     dropdownId,
   } = useObjectOptionsDropdown();
 
-  const { currentView } = useGetCurrentViewOnly();
+  const { currentView, viewsOnCurrentObject } = useViewPickerViews();
 
   const customViewData = currentView
     ? {
@@ -79,11 +77,6 @@ export const ObjectOptionsDropdownCustomView = ({
         (field) => field.id === recordIndexCalendarFieldMetadataId,
       )
     : undefined;
-
-  const viewsOnCurrentObject = useAtomFamilySelectorValue(
-    viewsFromObjectMetadataItemFamilySelector,
-    { objectMetadataItemId: objectMetadataItem.id },
-  );
 
   const isDefaultView = currentView?.key === ViewKey.INDEX;
   const isLastView = viewsOnCurrentObject.length <= 1;

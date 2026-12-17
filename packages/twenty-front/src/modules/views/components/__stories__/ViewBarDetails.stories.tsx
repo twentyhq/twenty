@@ -1,10 +1,12 @@
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { ViewBarDetails } from '@/views/components/ViewBarDetails';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { ViewPresetFilter } from '~/generated-metadata/graphql';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
@@ -60,6 +62,43 @@ export const PresetFilter: Story = {
 
     await expect(await canvas.findByText('Status')).toBeVisible();
     await expect(canvas.getByText(': Open')).toBeVisible();
+    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+  },
+};
+
+export const ChannelMentions: Story = {
+  decorators: [
+    (Story) => (
+      <InboxViewContext.Provider
+        value={{
+          currentView: {
+            ...companyView,
+            presetFilter: ViewPresetFilter.INBOX_MENTIONS,
+          },
+          views: [companyView],
+          channel: { id: 'support', name: 'Support' },
+        }}
+      >
+        <Story />
+      </InboxViewContext.Provider>
+    ),
+  ],
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await expect(await canvas.findByText('Mentions')).toBeVisible();
+    jotaiStore.set(
+      anyFieldFilterValueComponentState.atomFamily({
+        instanceId: args.viewBarId,
+      }),
+      'Acme',
+    );
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
+
+    await expect(canvas.queryByText(': Acme')).not.toBeInTheDocument();
+    await expect(canvas.getByText(': Support')).toBeVisible();
+    await expect(canvas.getByText('Mentions')).toBeVisible();
     await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
   },
 };

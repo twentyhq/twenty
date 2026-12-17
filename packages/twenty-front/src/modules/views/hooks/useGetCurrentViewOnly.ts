@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -12,7 +14,10 @@ export const useGetCurrentViewOnly = () => {
     viewId: contextStoreCurrentViewId ?? '',
   });
 
+  const inboxView = useContext(InboxViewContext)?.currentView;
+
   return {
-    currentView,
+    currentView:
+      inboxView?.id === contextStoreCurrentViewId ? inboxView : currentView,
   };
 };

@@ -1,3 +1,4 @@
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
@@ -22,7 +23,7 @@ import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToView
 import { mapRecordSortToViewSort } from '@/views/utils/mapRecordSortToViewSort';
 import { mapViewSortToCreateViewSortMutationVariables } from '@/views/utils/mapViewSortToCreateViewSortMutationVariables';
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { v7 } from 'uuid';
@@ -30,7 +31,9 @@ import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 import { removeTypenames } from '~/utils/removeTypenames';
 
 export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
-  const { performViewApiCreate } = usePerformViewApiPersist();
+  const { performViewApiCreate, performViewApiDestroy } =
+    usePerformViewApiPersist();
+  const inboxView = useContext(InboxViewContext);
 
   const { objectMetadataItem, recordIndexId } = useRecordIndexContextOrThrow();
 
@@ -71,31 +74,31 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
   );
 
   const createViewFromCurrentView = useCallback(
-    async (
-      {
-        id,
-        name,
-        icon,
-        mainGroupByFieldMetadataId,
-        calendarFieldMetadataId,
-        calendarEndFieldMetadataId,
-        type,
-        isPrivate,
-      }: Partial<
-        Pick<
-          GraphQLView,
-          | 'id'
-          | 'name'
-          | 'icon'
-          | 'mainGroupByFieldMetadataId'
-          | 'calendarFieldMetadataId'
-          | 'calendarEndFieldMetadataId'
-          | 'type'
-          | 'isPrivate'
-        >
-      >,
-      shouldCopyFiltersAndSortsAndAggregate?: boolean,
-    ): Promise<string | undefined> => {
+    async ({
+      id,
+      name,
+      icon,
+      mainGroupByFieldMetadataId,
+      calendarFieldMetadataId,
+      calendarEndFieldMetadataId,
+      type,
+      isPrivate,
+      shouldCopyFiltersAndSortsAndAggregate,
+    }: Partial<
+      Pick<
+        GraphQLView,
+        | 'id'
+        | 'name'
+        | 'icon'
+        | 'mainGroupByFieldMetadataId'
+        | 'calendarFieldMetadataId'
+        | 'calendarEndFieldMetadataId'
+        | 'type'
+        | 'isPrivate'
+      >
+    > & { shouldCopyFiltersAndSortsAndAggregate: boolean }): Promise<
+      string | undefined
+    > => {
       const existingCurrentViewId = store.get(currentViewId);
 
       if (!isDefined(existingCurrentViewId)) {
@@ -113,6 +116,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       }
 
       const viewType = type ?? sourceView.type;
+      const isBlankInboxView =
+        isDefined(inboxView) && !shouldCopyFiltersAndSortsAndAggregate;
 
       const result = await performViewApiCreate(
         {
@@ -143,7 +148,9 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
               : mainGroupByFieldMetadataId,
             type: viewType,
             objectMetadataId: sourceView.objectMetadataId,
-            anyFieldFilterValue: anyFieldFilterValue,
+            anyFieldFilterValue: isBlankInboxView
+              ? undefined
+              : anyFieldFilterValue,
             presetFilter: sourceView.presetFilter,
             calendarLayout:
               viewType === ViewType.CALENDAR
@@ -171,6 +178,30 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
 
       if (!isDefined(newViewId)) {
         throw new Error(doNotTranslate('Failed to create view'));
+      }
+
+      const channelFilter = inboxView?.channelFilter;
+
+      if (isDefined(channelFilter)) {
+        const channelResult = await performViewFilterApiCreate([
+          {
+            input: {
+              id: v7(),
+              viewId: newViewId,
+              fieldMetadataId: channelFilter.fieldMetadataId,
+              operand: channelFilter.operand,
+              value: channelFilter.value,
+            },
+          },
+        ]);
+
+        if (
+          channelResult.status === 'failed' ||
+          !isDefined(channelResult.response[0]?.data?.createViewFilter)
+        ) {
+          await performViewApiDestroy({ id: newViewId });
+          return undefined;
+        }
       }
 
       const fieldResult = await performViewFieldApiCreate({
@@ -213,7 +244,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
         );
       }
 
-      if (shouldCopyFiltersAndSortsAndAggregate === true) {
+      if (shouldCopyFiltersAndSortsAndAggregate) {
         const viewFilterGroupsToCopy = currentRecordFilterGroups.map(
           (recordFilterGroup) =>
             mapRecordFilterGroupToViewFilterGroup({
@@ -296,6 +327,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
     [
       currentViewId,
       performViewApiCreate,
+      performViewApiDestroy,
+      inboxView,
       anyFieldFilterValue,
       objectMetadataItem,
       performViewFieldApiCreate,

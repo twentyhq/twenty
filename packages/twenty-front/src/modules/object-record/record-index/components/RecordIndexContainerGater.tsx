@@ -1,3 +1,4 @@
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
 import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
 
 import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
@@ -23,9 +24,12 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { styled } from '@linaria/react';
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useContext } from 'react';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
+import {
+  canAccessThroughAllRecordsOrRlsPermission,
+  isDefined,
+} from 'twenty-shared/utils';
 
 const StyledIndexContainer = styled.div`
   display: flex;
@@ -72,6 +76,8 @@ export const RecordIndexContainerGater = memo(() => {
     recordIndexId,
   );
 
+  const channel = useContext(InboxViewContext)?.channel;
+
   const indexContent = (
     <StyledIndexContainer className={RECORD_INDEX_DRAG_SELECT_BOUNDARY_CLASS}>
       {hasObjectReadPermissions ? (
@@ -91,6 +97,9 @@ export const RecordIndexContainerGater = memo(() => {
         objectPermissionsByObjectMetadataId,
         recordIndexId,
         viewBarInstanceId: recordIndexId,
+        scopeFilter: isDefined(channel)
+          ? { channelId: { in: [channel.id] } }
+          : undefined,
         objectNamePlural: objectMetadataItem.namePlural,
         objectNameSingular: objectMetadataItem.nameSingular,
         objectMetadataItem,

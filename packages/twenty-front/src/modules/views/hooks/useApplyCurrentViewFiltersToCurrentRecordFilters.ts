@@ -1,17 +1,12 @@
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
-import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useMapViewFiltersToFilters } from './useMapViewFiltersToFilters';
 
 export const useApplyCurrentViewFiltersToCurrentRecordFilters = () => {
-  const contextStoreCurrentViewId = useAtomComponentStateValue(
-    contextStoreCurrentViewIdComponentState,
-  );
+  const { currentView } = useGetCurrentViewOnly();
 
   const setCurrentRecordFilters = useSetAtomComponentState(
     currentRecordFiltersComponentState,
@@ -19,26 +14,13 @@ export const useApplyCurrentViewFiltersToCurrentRecordFilters = () => {
 
   const { mapViewFiltersToRecordFilters } = useMapViewFiltersToFilters();
 
-  const store = useStore();
-
   const applyCurrentViewFiltersToCurrentRecordFilters = useCallback(() => {
-    const currentView = store.get(
-      viewFromViewIdFamilySelector.selectorFamily({
-        viewId: contextStoreCurrentViewId ?? '',
-      }),
-    );
-
     if (isDefined(currentView)) {
       setCurrentRecordFilters(
         mapViewFiltersToRecordFilters(currentView.viewFilters),
       );
     }
-  }, [
-    contextStoreCurrentViewId,
-    mapViewFiltersToRecordFilters,
-    setCurrentRecordFilters,
-    store,
-  ]);
+  }, [currentView, mapViewFiltersToRecordFilters, setCurrentRecordFilters]);
 
   return {
     applyCurrentViewFiltersToCurrentRecordFilters,

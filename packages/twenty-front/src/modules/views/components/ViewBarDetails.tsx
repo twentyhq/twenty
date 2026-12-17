@@ -1,5 +1,8 @@
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
+import { IconHash } from 'twenty-ui/icon';
 import { styled } from '@linaria/react';
-import { type ReactNode, useMemo } from 'react';
+import { type ReactNode, useContext, useMemo } from 'react';
 
 import { useObjectNameSingularFromPlural } from '@/object-metadata/hooks/useObjectNameSingularFromPlural';
 import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/object-filter-dropdown/states/contexts/ObjectFilterDropdownComponentInstanceContext';
@@ -212,9 +215,12 @@ export const ViewBarDetails = ({
   const { currentView } = useGetCurrentViewOnly();
 
   const currentViewPresetFilter = currentView?.presetFilter;
+  const channel = useContext(InboxViewContext)?.channel;
+  const hasLockedFilter =
+    isDefined(channel) || isDefined(currentViewPresetFilter);
 
   const shouldExpandViewBar =
-    isDefined(currentViewPresetFilter) ||
+    hasLockedFilter ||
     shouldShowAnyFieldSearchChip ||
     viewFiltersAreDifferentFromRecordFilters ||
     viewSortsAreDifferentFromRecordSorts ||
@@ -255,13 +261,20 @@ export const ViewBarDetails = ({
                 recordSort={recordSort}
               />
             ))}
-            {(isDefined(currentViewPresetFilter) ||
-              isNonEmptyArray(recordFilters)) &&
+            {(hasLockedFilter || isNonEmptyArray(recordFilters)) &&
               isNonEmptyArray(currentRecordSorts) && (
                 <StyledSeparatorContainer>
                   <StyledSeparator />
                 </StyledSeparatorContainer>
               )}
+            {isDefined(channel) && (
+              <SortOrFilterChip
+                labelKey={t`Channel`}
+                labelValue={`: ${channel.name}`}
+                Icon={IconHash}
+                type="filter"
+              />
+            )}
             {isDefined(currentViewPresetFilter) && (
               <ViewPresetFilterChip presetFilter={currentViewPresetFilter} />
             )}

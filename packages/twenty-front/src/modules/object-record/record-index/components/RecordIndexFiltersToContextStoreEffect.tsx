@@ -1,5 +1,9 @@
+import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { isDefined } from 'twenty-shared/utils';
+import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
+import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
 import { type PrimitiveAtom, useStore } from 'jotai';
-import { useEffect } from 'react';
+import { useContext, useEffect } from 'react';
 
 import { contextStoreAnyFieldFilterValueComponentState } from '@/context-store/states/contextStoreAnyFieldFilterValueComponentState';
 import { contextStoreFilterGroupsComponentState } from '@/context-store/states/contextStoreFilterGroupsComponentState';
@@ -33,6 +37,8 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
     currentRecordFiltersComponentState,
     recordIndexId,
   );
+
+  const channelFilter = useContext(InboxViewContext)?.channelFilter;
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
     currentRecordFilterGroupsComponentState,
@@ -146,7 +152,17 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
       }),
     );
 
-    setIfChanged(contextStoreFiltersAtom, currentRecordFilters);
+    const filters = isDefined(channelFilter)
+      ? [
+          ...mapViewFiltersToFilters(
+            [channelFilter],
+            store.get(flattenedFieldMetadataItemsSelector.atom),
+          ),
+          ...currentRecordFilters,
+        ]
+      : currentRecordFilters;
+
+    setIfChanged(contextStoreFiltersAtom, filters);
     setIfChanged(contextStoreFilterGroupsAtom, currentRecordFilterGroups);
     setIfChanged(contextStoreAnyFieldFilterValueAtom, anyFieldFilterValue);
 
@@ -166,6 +182,7 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
     contextStoreRecordIdsInSelectionOrderAtom,
     contextStoreTargetedRecordsRuleAtom,
     currentRecordFilterGroups,
+    channelFilter,
     currentRecordFilters,
     isWholeViewTargeted,
     recordIndexAllRecordIds,
