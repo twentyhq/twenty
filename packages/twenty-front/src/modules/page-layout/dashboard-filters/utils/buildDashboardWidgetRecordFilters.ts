@@ -1,34 +1,49 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
+import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
 import { buildPageFilterRecordFilters, isDefined } from 'twenty-shared/utils';
 
 export const buildDashboardWidgetRecordFilters = ({
   filterValues,
   fieldMetadataItems,
+  fieldMetadataItemByIdMap,
   timeZone,
 }: {
   filterValues: DashboardWidgetFilterValue[];
-  fieldMetadataItems: Pick<
-    FieldMetadataItem,
-    'id' | 'type' | 'isActive' | 'options'
-  >[];
+  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
+  fieldMetadataItemByIdMap: Map<
+    string,
+    Pick<FieldMetadataItem, 'type' | 'isActive' | 'relation' | 'options'>
+  >;
   timeZone: string;
 }) =>
   buildPageFilterRecordFilters({
     bindings: filterValues.flatMap(
-      ({ pageLayoutFilterId, fieldMetadataId }) => {
-        const field = fieldMetadataItems.find(
-          ({ id }) => id === fieldMetadataId,
-        );
+      ({
+        pageLayoutFilterId,
+        fieldMetadataId,
+        relationTargetFieldMetadataId,
+        subFieldName,
+      }) => {
+        if (!fieldMetadataItems.some(({ id }) => id === fieldMetadataId)) {
+          return [];
+        }
 
-        return isDefined(field) && field.isActive
+        const filteredField = getDashboardFilterBindingFilteredField({
+          bindingField: { fieldMetadataId, relationTargetFieldMetadataId },
+          fieldMetadataItemByIdMap,
+        });
+
+        return isDefined(filteredField)
           ? [
               {
                 pageLayoutFilterId,
                 fieldMetadataId,
-                fieldType: field.type,
-                optionValues: isDefined(field.options)
-                  ? field.options.map((option) => option.value)
+                relationTargetFieldMetadataId,
+                subFieldName,
+                fieldType: filteredField.type,
+                optionValues: isDefined(filteredField.options)
+                  ? filteredField.options.map((option) => option.value)
                   : null,
               },
             ]
@@ -37,8 +52,18 @@ export const buildDashboardWidgetRecordFilters = ({
     ),
     values: filterValues,
     timeZone,
-  }).map(({ fieldMetadataId, operand, value }) => ({
-    fieldMetadataId,
-    operand,
-    value,
-  }));
+  }).map(
+    ({
+      fieldMetadataId,
+      relationTargetFieldMetadataId,
+      subFieldName,
+      operand,
+      value,
+    }) => ({
+      fieldMetadataId,
+      relationTargetFieldMetadataId,
+      subFieldName,
+      operand,
+      value,
+    }),
+  );

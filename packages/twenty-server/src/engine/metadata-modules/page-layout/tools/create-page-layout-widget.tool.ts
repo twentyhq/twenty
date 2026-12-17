@@ -67,9 +67,9 @@ You can reference the object and fields by NAME instead of UUID: pass objectName
 
 Chart widgets (AGGREGATE_CHART, BAR_CHART, LINE_CHART, PIE_CHART) accept configuration.filter to restrict which records feed the chart, e.g. filter: { recordFilters: [{ fieldName: "createdAt", operand: "IS_RELATIVE", value: "PAST_7_DAY" }] }. Filter fields can be referenced by fieldName or fieldMetadataId and must belong to the widget object.
 
-On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field in CARD mode (TABLE for nested relations), then call update_page_layout_widget with id set to the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use create_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
+On a record page, add a FIELD by fieldName or fieldMetadataId. For Related Records, add the relation field in CARD mode (TABLE for nested relations), then call update_page_layout_widget with id set to the returned widgetId and fieldDisplayMode TABLE. The update creates the default columns and current-record filter. For a Fields group, first use save_view with type FIELDS_WIDGET on the record page object, then add a FIELDS widget with its viewId.
 
-For RECORD_TABLE widgets: create a dedicated view first with upsert_complete_view (type TABLE, with its fields/filters/sorts in one call), then pass its viewId in configuration. Never reuse an existing record index view.
+For RECORD_TABLE widgets: create a dedicated view first with save_view (type TABLE_WIDGET, with its fields/filters/sorts in one call), then pass its viewId in configuration. Never reuse an existing record index view.
 
 For FRONT_COMPONENT widgets: pass configuration { configurationType: "FRONT_COMPONENT", frontComponentId } for an existing saved component that is available on the target page layout and object (see list_front_components). This places the component without changing its source or registration. Only place it when the user asks for it on this page layout.
 

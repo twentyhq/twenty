@@ -119,6 +119,11 @@ export const TWENTY_UI_OVERRIDE_EXEMPTIONS = [
   },
   {
     filePath:
+      'packages/twenty-front/src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx',
+    reason: 'Card.Footer laid out around the add option button',
+  },
+  {
+    filePath:
       'packages/twenty-front/src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx',
     reason: 'Card.Footer laid out around the add option button',
   },

@@ -1084,6 +1084,9 @@ export default {
             "folderExternalIds": [
                 4
             ],
+            "isEdited": [
+                1
+            ],
             "participants": [
                 57
             ],
@@ -2815,8 +2818,14 @@ export default {
             "cancelAt": [
                 244
             ],
+            "cancelAtPeriodEnd": [
+                1
+            ],
             "collectionMethod": [
                 146
+            ],
+            "currency": [
+                4
             ],
             "currentPeriodEnd": [
                 244

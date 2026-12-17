@@ -19,7 +19,7 @@ export type IngestMessageAttachment = {
 };
 
 export type IngestMessage = {
-  // Ingesting it twice is a no-op, so redelivered webhooks are safe to replay
+  // Ingesting it twice is a no-op unless `isEdited` is set, which replaces the stored text
   externalId: string;
   // Messages sharing one land in the same Message Thread
   threadExternalId: string;
@@ -27,6 +27,7 @@ export type IngestMessage = {
   subject?: string;
   text: string;
   receivedAt: Date;
+  isEdited?: boolean;
   participants: IngestMessageParticipant[];
   folderExternalIds?: string[];
   attachments?: IngestMessageAttachment[];

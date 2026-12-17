@@ -12,26 +12,22 @@ import { isDefined } from 'twenty-shared/utils';
 import { RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';
 import { type RecordShareCriteria } from 'src/engine/permissions/internal/record-permission-repository/types/record-share-criteria.type';
 import { buildDeleteRecordSharesQueryOrThrow } from 'src/engine/permissions/internal/record-permission-repository/utils/build-delete-record-shares-query-or-throw.util';
+import { buildFindRecordSharesQuery } from 'src/engine/permissions/internal/record-permission-repository/utils/build-find-record-shares-query.util';
+import { buildInsertOwnerRecordSharesOfPrivateRecordsQuery } from 'src/engine/permissions/internal/record-permission-repository/utils/build-insert-owner-record-shares-of-private-records-query.util';
 import { buildInsertRecordSharesQuery } from 'src/engine/permissions/internal/record-permission-repository/utils/build-insert-record-shares-query.util';
 import { buildRecordShareTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-record-share-table-expression.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { buildWorkspaceTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-workspace-table-expression.util';
-import { buildRecordShareLockKey } from 'src/engine/permissions/record-share/utils/build-record-share-lock-key.util';
+import { buildRecordShareLockKey } from 'src/engine/permissions/internal/record-share/utils/build-record-share-lock-key.util';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
-import { toPermissionsException } from 'src/engine/permissions/internal/record-permission-repository/utils/to-permissions-exception.util';
-import { WorkspaceQueryExecutorService } from 'src/engine/workspace-query-executor/services/workspace-query-executor.service';
-import {
-  compileNamedParameters,
-  type NamedParameters,
-} from 'src/engine/workspace-query-executor/utils/compile-named-parameters.util';
 
 @Injectable()
 export class RecordShareRepository {
   constructor(
     private readonly recordPermissionQueryService: RecordPermissionQueryService,
-    private readonly workspaceQueryExecutorService: WorkspaceQueryExecutorService,
   ) {}
 
   async lockRecordForSharingChange({
@@ -72,6 +68,66 @@ export class RecordShareRepository {
     });
   }
 
+  async findRecordShares({
+    workspaceId,
+    objectMetadataId,
+    recordIds,
+    transactionScope,
+  }: {
+    workspaceId: string;
+    objectMetadataId: string;
+    recordIds: string[];
+    transactionScope?: RecordPermissionTransactionScope;
+  }): Promise<RecordShare[]> {
+    if (recordIds.length === 0) {
+      return [];
+    }
+
+    return this.recordPermissionQueryService.execute<RecordShare>({
+      workspaceId,
+      transactionScope,
+      query: buildFindRecordSharesQuery({
+        recordShareTableExpression: buildRecordShareTableExpression({
+          workspaceId,
+        }),
+        objectMetadataId,
+        recordIds,
+      }),
+    });
+  }
+
+  async findRecordShareAccessLevelsByObjectMetadataId({
+    workspaceId,
+    principalIds,
+  }: {
+    workspaceId: string;
+    principalIds: string[];
+  }): Promise<Map<string, RecordShareAccessLevel[]>> {
+    if (principalIds.length === 0) {
+      return new Map();
+    }
+
+    const rows = await this.recordPermissionQueryService.execute<{
+      objectMetadataId: string;
+      accessLevel: RecordShareAccessLevel;
+    }>({
+      workspaceId,
+      query: {
+        sql: `SELECT DISTINCT "objectMetadataId", "accessLevel" FROM ${buildRecordShareTableExpression({ workspaceId })} WHERE "principalId" = ANY(:principalIds) AND "deletedAt" IS NULL`,
+        parameters: { principalIds },
+      },
+    });
+
+    return rows.reduce((accessLevelsByObjectMetadataId, row) => {
+      accessLevelsByObjectMetadataId.set(row.objectMetadataId, [
+        ...(accessLevelsByObjectMetadataId.get(row.objectMetadataId) ?? []),
+        row.accessLevel,
+      ]);
+
+      return accessLevelsByObjectMetadataId;
+    }, new Map<string, RecordShareAccessLevel[]>());
+  }
+
   async insertRecordShares({
     workspaceId,
     recordShares,
@@ -109,6 +165,10 @@ export class RecordShareRepository {
     criteria: RecordShareCriteria;
     transactionScope?: RecordPermissionTransactionScope;
   }): Promise<void> {
+    if (criteria.recordIds?.length === 0) {
+      return;
+    }
+
     await this.recordPermissionQueryService.execute({
       workspaceId,
       transactionScope,
@@ -121,27 +181,29 @@ export class RecordShareRepository {
     });
   }
 
-  async insertOwnerRecordSharesFromSelect({
+  async insertOwnerRecordSharesOfPrivateRecords({
     workspaceId,
-    recordSelect,
-    parameters,
+    flatObjectMetadatas,
+    creatorWorkspaceMemberId,
     granteeWorkspaceMemberId,
   }: {
     workspaceId: string;
-    recordSelect: string;
-    parameters: NamedParameters;
+    flatObjectMetadatas: FlatObjectMetadata[];
+    creatorWorkspaceMemberId: string;
     granteeWorkspaceMemberId: string;
   }): Promise<void> {
+    if (flatObjectMetadatas.length === 0) {
+      return;
+    }
+
     await this.recordPermissionQueryService.execute({
       workspaceId,
-      query: {
-        sql: `INSERT INTO ${buildRecordShareTableExpression({ workspaceId })}
-           ("objectMetadataId", "recordId", "principalId", "principalType", "accessLevel", "rowCause", "sourceId")
-         SELECT granted_record."objectMetadataId", granted_record."recordId", :granteeWorkspaceMemberId, 'WORKSPACE_MEMBER', 'FULL', 'OWNER', granted_record."recordId"
-         FROM (${recordSelect}) AS granted_record
-         ON CONFLICT DO NOTHING`,
-        parameters: { ...parameters, granteeWorkspaceMemberId },
-      },
+      query: buildInsertOwnerRecordSharesOfPrivateRecordsQuery({
+        workspaceId,
+        flatObjectMetadatas,
+        creatorWorkspaceMemberId,
+        granteeWorkspaceMemberId,
+      }),
     });
   }
 
@@ -168,25 +230,29 @@ export class RecordShareRepository {
     const isDepartingMemberShare = (alias: string) =>
       `${alias}."objectMetadataId" = ANY(:objectMetadataIds) AND ${alias}."principalType" = :principalType AND ${alias}."principalId" = :fromWorkspaceMemberId AND ${alias}."rowCause" = ANY(:rowCauses) AND ${alias}."deletedAt" IS NULL`;
 
-    try {
-      await this.workspaceQueryExecutorService.runInTransaction(
-        async (executor) => {
-          if (isDefined(toWorkspaceMemberId)) {
-            await executor.execute(
-              compileNamedParameters(
-                `INSERT INTO ${recordShareTable} ("objectMetadataId", "recordId", "principalType", "principalId", "accessLevel", "rowCause", "sourceId")
+    await this.recordPermissionQueryService.runInTransaction({
+      workspaceId,
+      work: async (transactionScope) => {
+        if (isDefined(toWorkspaceMemberId)) {
+          await this.recordPermissionQueryService.execute({
+            workspaceId,
+            transactionScope,
+            query: {
+              sql: `INSERT INTO ${recordShareTable} ("objectMetadataId", "recordId", "principalType", "principalId", "accessLevel", "rowCause", "sourceId")
                  SELECT departing."objectMetadataId", departing."recordId", departing."principalType", :toWorkspaceMemberId, departing."accessLevel", departing."rowCause", departing."sourceId"
                  FROM ${recordShareTable} AS departing
                  WHERE ${isDepartingMemberShare('departing')} AND departing."accessLevel" = :fullAccessLevel
                  ON CONFLICT DO NOTHING`,
-                parameters,
-              ),
-            );
+              parameters,
+            },
+          });
 
-            // The insert skips rows the successor already holds, so raise those
-            await executor.execute(
-              compileNamedParameters(
-                `UPDATE ${recordShareTable} AS successor
+          // The insert skips rows the successor already holds, so raise those
+          await this.recordPermissionQueryService.execute({
+            workspaceId,
+            transactionScope,
+            query: {
+              sql: `UPDATE ${recordShareTable} AS successor
                  SET "accessLevel" = :fullAccessLevel, "updatedAt" = NOW()
                  FROM ${recordShareTable} AS departing
                  WHERE ${isDepartingMemberShare('departing')} AND departing."accessLevel" = :fullAccessLevel
@@ -197,21 +263,20 @@ export class RecordShareRepository {
                    AND successor."principalId" = :toWorkspaceMemberId
                    AND successor."accessLevel" <> :fullAccessLevel
                    AND successor."deletedAt" IS NULL`,
-                parameters,
-              ),
-            );
-          }
-
-          await executor.execute(
-            compileNamedParameters(
-              `DELETE FROM ${recordShareTable} AS departing WHERE ${isDepartingMemberShare('departing')}`,
               parameters,
-            ),
-          );
-        },
-      );
-    } catch (error) {
-      throw toPermissionsException(error);
-    }
+            },
+          });
+        }
+
+        await this.recordPermissionQueryService.execute({
+          workspaceId,
+          transactionScope,
+          query: {
+            sql: `DELETE FROM ${recordShareTable} AS departing WHERE ${isDepartingMemberShare('departing')}`,
+            parameters,
+          },
+        });
+      },
+    });
   }
 }

@@ -9,6 +9,7 @@ import {
   MESSENGER_ATTACHMENT_MAX_SIZE_BYTES,
   MESSENGER_IMPORTED_ATTACHMENT_TYPES,
 } from 'src/constants/messenger-attachments.constant';
+import { type MessengerAttachmentDownloadBudget } from 'src/logic-functions/types/messenger-attachment-download-budget.type';
 import { type MessengerMessageAttachments } from 'src/logic-functions/types/messenger-message-attachments.type';
 import { buildMessengerAttachmentFilename } from 'src/logic-functions/utils/build-messenger-attachment-filename.util';
 import { isTransientMessengerError } from 'src/logic-functions/utils/is-transient-messenger-error.util';
@@ -30,27 +31,44 @@ type DownloadedAttachment = {
   content: Buffer;
 };
 
-const downloadAttachment = async ({
-  unipileAccountId,
-  message,
-  attachment,
-  deadlineAtMs,
-}: {
+type AttachmentDownloadInput = {
   unipileAccountId: string;
   message: UnipileMessage;
   attachment: UnipileMessageAttachment;
   deadlineAtMs: number;
-}): Promise<Buffer | undefined> => {
+  downloadBudget: MessengerAttachmentDownloadBudget | undefined;
+};
+
+const downloadUnipileAttachmentContent = async ({
+  unipileAccountId,
+  message,
+  attachment,
+  deadlineAtMs,
+  downloadBudget,
+}: AttachmentDownloadInput): Promise<Buffer> => {
+  const { content, rateLimit } = await downloadUnipileMessageAttachment({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    attachmentId: attachment.id,
+    maxSizeBytes: MESSENGER_ATTACHMENT_MAX_SIZE_BYTES,
+    deadlineAtMs,
+  });
+
+  if (isDefined(rateLimit)) {
+    await downloadBudget?.recordRateLimit(rateLimit);
+  }
+
+  return content;
+};
+
+const downloadAttachment = async (
+  input: AttachmentDownloadInput,
+): Promise<Buffer | undefined> => {
+  const { message, attachment } = input;
   const content = isNonEmptyString(attachment.content)
     ? Buffer.from(attachment.content, 'base64')
-    : await downloadUnipileMessageAttachment({
-        accountId: unipileAccountId,
-        chatId: message.chat_id,
-        messageId: message.id,
-        attachmentId: attachment.id,
-        maxSizeBytes: MESSENGER_ATTACHMENT_MAX_SIZE_BYTES,
-        deadlineAtMs,
-      });
+    : await downloadUnipileAttachmentContent(input);
 
   if (content.byteLength > MESSENGER_ATTACHMENT_MAX_SIZE_BYTES) {
     console.warn(
@@ -87,13 +105,13 @@ export const importMessengerMessageAttachments = async ({
   unipileAccountId,
   messages,
   deadlineAtMs,
-  reserveDownload,
+  downloadBudget,
   onMessageAttachments,
 }: {
   unipileAccountId: string;
   messages: UnipileMessage[];
   deadlineAtMs: number;
-  reserveDownload?: () => Promise<boolean>;
+  downloadBudget?: MessengerAttachmentDownloadBudget;
   onMessageAttachments: (
     messageAttachments: MessengerMessageAttachments,
   ) => Promise<void>;
@@ -114,8 +132,8 @@ export const importMessengerMessageAttachments = async ({
 
       if (
         !isNonEmptyString(attachment.content) &&
-        isDefined(reserveDownload) &&
-        !(await reserveDownload())
+        isDefined(downloadBudget) &&
+        (await downloadBudget.isUsedUp())
       ) {
         console.warn(
           `[messenger] chat ${message.chat_id}: attachment download quota used up, files of message ${message.id} and later ones skipped`,
@@ -130,6 +148,7 @@ export const importMessengerMessageAttachments = async ({
           message,
           attachment,
           deadlineAtMs,
+          downloadBudget,
         });
 
         if (isDefined(content)) {

@@ -266,38 +266,6 @@ export class InboxThreadParticipantService {
     );
   }
 
-  // An assignee follows the chat and finds it in their inbox, unread unless
-  // they assigned it to themselves
-  // The assignment is written by writeAssignment in the same transaction, so
-  // it is never saved without the assignee following the chat
-  async markAsAssigned({
-    isSelfAssigned,
-    writeAssignment,
-    threadId,
-    ...args
-  }: InboxThreadAccessArgs & {
-    isSelfAssigned: boolean;
-    writeAssignment: InboxThreadWriteStep;
-  }): Promise<void> {
-    await this.write({
-      ...args,
-      threadIds: [threadId],
-      buildQuery: ({ participantTable, threadTable }) =>
-        `INSERT INTO ${participantTable} AS participant ("threadId", "workspaceMemberId", "lastReadAt")
-         SELECT thread.id, $2, CASE WHEN $3::boolean THEN thread."lastActivityAt" END
-         FROM ${threadTable} thread WHERE thread.id = $1
-         ON CONFLICT ("threadId", "workspaceMemberId") DO UPDATE SET
-           "lastReadAt" = CASE WHEN $3::boolean THEN participant."lastReadAt" END,
-           "archivedAt" = NULL,
-           "snoozedUntil" = NULL,
-           "isSubscribed" = true,
-           "updatedAt" = ${NEXT_PARTICIPANT_UPDATED_AT}
-         RETURNING *`,
-      buildExtraParameters: () => [isSelfAssigned],
-      writeThread: writeAssignment,
-    });
-  }
-
   // A snooze ends by moving the chat back to the inbox. The snooze stays
   // recorded, as what brought it back.
   async endSnooze({

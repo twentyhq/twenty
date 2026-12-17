@@ -20,9 +20,8 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
-import { type RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -48,8 +47,7 @@ const SET_PRIVATE = parse(
 
 describe('Record-level sharing on an object open by default', () => {
   let objectMetadataId: string;
-  let shares: RecordShareStorageService;
-  let recordPermissionReadRepository: RecordPermissionReadRepository;
+  let recordShareRepository: RecordShareRepository;
   const target = () => ({ objectMetadataId, recordId: RECORD_ID });
 
   const setRecordSharingAndPrivateRecordsEnabled = async (value: boolean) => {
@@ -129,13 +127,9 @@ describe('Record-level sharing on an object open by default', () => {
     );
 
   beforeAll(async () => {
-    shares = getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
+    recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
     );
-    recordPermissionReadRepository =
-      getAppProviderByClassName<RecordPermissionReadRepository>(
-        'RecordPermissionReadRepository',
-      );
     const { data } = await createOneObjectMetadata({
       input: {
         nameSingular: OBJECT_NAME,
@@ -172,19 +166,17 @@ describe('Record-level sharing on an object open by default', () => {
 
   beforeEach(async () => {
     await setPrivate({ isPrivate: false });
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds: [RECORD_ID],
+      criteria: { objectMetadataId, recordIds: [RECORD_ID] },
     });
   });
 
   afterAll(async () => {
     await setRecordSharingAndPrivateRecordsEnabled(false);
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds: [RECORD_ID],
+      criteria: { objectMetadataId, recordIds: [RECORD_ID] },
     });
     await makeGraphqlApiRequest(
       destroyManyOperationFactory({
@@ -215,7 +207,7 @@ describe('Record-level sharing on an object open by default', () => {
       shares: [],
     });
     expect(
-      await recordPermissionReadRepository.findRecordShares({
+      await recordShareRepository.findRecordShares({
         workspaceId,
         objectMetadataId,
         recordIds: [RECORD_ID],
@@ -273,7 +265,7 @@ describe('Record-level sharing on an object open by default', () => {
       isPrivate: false,
     });
     expect(
-      await recordPermissionReadRepository.findRecordShares({
+      await recordShareRepository.findRecordShares({
         workspaceId,
         objectMetadataId,
         recordIds: [RECORD_ID],

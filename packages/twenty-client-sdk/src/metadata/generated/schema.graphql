@@ -515,6 +515,7 @@ input AppMessageInput {
   attachments: [AppMessageAttachmentInput!]
   externalId: String!
   folderExternalIds: [String!]
+  isEdited: Boolean
   participants: [AppMessageParticipantInput!]!
   receivedAt: DateTime!
   subject: String
@@ -1307,7 +1308,9 @@ type BillingSession {
 type BillingSubscription {
   billingSubscriptionItems: [BillingSubscriptionItem!]
   cancelAt: DateTime
+  cancelAtPeriodEnd: Boolean
   collectionMethod: BillingSubscriptionCollectionMethod
+  currency: String
   currentPeriodEnd: DateTime
   hasUserCredits: Boolean
   id: UUID!

@@ -2,6 +2,7 @@ import { NavigationButton } from '@/ui/input/components/NavigationButton';
 
 import { type CurrentWorkspace } from '@/auth/states/currentWorkspaceState';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { CreditOneTimeTopUpButton } from '@/settings/billing/components/internal/CreditOneTimeTopUpButton';
 import { ResourceCreditPriceSelector } from '@/settings/billing/components/internal/ResourceCreditPriceSelector';
 import {
   StyledSettingsBillingCard,
@@ -9,6 +10,7 @@ import {
 } from '@/settings/billing/components/internal/SettingsBillingCard';
 import { BILLING_MODAL_IDS } from '@/settings/billing/constants/BillingModalIds';
 import { useBillingWording } from '@/settings/billing/hooks/useBillingWording';
+import { useCanBuyCreditOneTimeTopUp } from '@/settings/billing/hooks/useCanBuyCreditOneTimeTopUp';
 import { useCurrentBillingFlags } from '@/settings/billing/hooks/useCurrentBillingFlags';
 import { useCurrentResourceCredit } from '@/settings/billing/hooks/useCurrentResourceCredit';
 import { useGetResourceCreditUsage } from '@/settings/billing/hooks/useGetResourceCreditUsage';
@@ -172,6 +174,7 @@ export const SettingsBillingCreditsSection = ({
   const hasPermissionToViewUsage = useHasPermissionFlag(
     PermissionFlagType.WORKSPACE,
   );
+  const canBuyCreditOneTimeTopUp = useCanBuyCreditOneTimeTopUp();
 
   const { getResourceCreditUsage } = useGetResourceCreditUsage();
 
@@ -365,6 +368,7 @@ export const SettingsBillingCreditsSection = ({
         </StyledCreditsCardBody>
       </StyledSettingsBillingCard>
       <StyledCreditUsageFooterActions>
+        {canBuyCreditOneTimeTopUp && <CreditOneTimeTopUpButton />}
         {hasPermissionToViewUsage && (
           <NavigationButton
             to={getSettingsPath(SettingsPath.Usage)}
