@@ -1,7 +1,9 @@
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { t } from '@lingui/core/macro';
+import { isDefined } from 'twenty-shared/utils';
+import { useToast } from 'twenty-ui/components/feedback';
 import { useCallback } from 'react';
 import { useStore } from 'jotai';
 
@@ -16,6 +18,7 @@ import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/sta
 
 export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
   const { closeAndResetViewPicker } = useCloseAndResetViewPicker();
+  const { enqueueToast } = useToast();
 
   const viewPickerIsPersistingCallbackState =
     useAtomComponentStateCallbackState(
@@ -51,10 +54,6 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
   const store = useStore();
 
   const destroyViewFromCurrentState = useCallback(async () => {
-    store.set(viewPickerIsPersistingCallbackState, true);
-    closeAndResetViewPicker();
-    store.set(viewPickerIsDirtyCallbackState, false);
-
     const viewPickerReferenceViewId = store.get(
       viewPickerReferenceViewIdCallbackState,
     );
@@ -64,32 +63,46 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       ? store.get(viewScopeAtom)
       : undefined;
 
+    const views = isDefined(viewScopeAtom)
+      ? viewScope?.views
+      : store.get(
+          viewsFromObjectMetadataItemFamilySelector.selectorFamily({
+            objectMetadataItemId,
+          }),
+        );
+    const hasViewChanged =
+      isDefined(viewScope) && viewScope.currentView.id !== currentViewId;
+
     if (
-      isDefined(viewScopeAtom) &&
-      (!isDefined(viewScope) || viewScope.currentView.id !== currentViewId)
+      hasViewChanged ||
+      !isDefined(views) ||
+      !views.some((view) => view.id === viewPickerReferenceViewId)
     ) {
+      enqueueToast({
+        status: 'error',
+        children: t`The view list changed. Reopen it and try again.`,
+      });
       return;
     }
 
-    const views =
-      viewScope?.views ??
-      store.get(
-        viewsFromObjectMetadataItemFamilySelector.selectorFamily({
-          objectMetadataItemId,
-        }),
-      );
-    const remainingViews = views.filter(
+    const remainingView = views.find(
       (view) => view.id !== viewPickerReferenceViewId,
     );
 
-    const isViewInScope = remainingViews.length < views.length;
-
-    if (!isViewInScope || !isNonEmptyArray(remainingViews)) {
+    if (!isDefined(remainingView)) {
+      enqueueToast({
+        status: 'error',
+        children: t`Cannot delete the only view`,
+      });
       return;
     }
 
+    store.set(viewPickerIsPersistingCallbackState, true);
+    closeAndResetViewPicker();
+    store.set(viewPickerIsDirtyCallbackState, false);
+
     if (viewPickerReferenceViewId === currentViewId) {
-      changeView(viewScope?.fallbackViewId ?? remainingViews[0].id);
+      changeView(viewScope?.fallbackViewId ?? remainingView.id);
     }
 
     await performViewApiDestroy({ id: viewPickerReferenceViewId });
@@ -98,6 +111,7 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
     currentViewIdCallbackState,
     closeAndResetViewPicker,
     changeView,
+    enqueueToast,
     performViewApiDestroy,
     removeNavigationMenuItemsByViewIds,
     store,
