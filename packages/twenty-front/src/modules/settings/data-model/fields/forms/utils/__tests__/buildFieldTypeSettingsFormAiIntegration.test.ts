@@ -54,10 +54,12 @@ const getRefusedFieldNames = (
   settings: FieldTypeSettingsFormAiValues['settings'],
   update: SettingsFormAiForm['values'],
 ) => {
-  const integration = buildIntegration(fieldType, { settings });
+  const appliedFieldNames =
+    buildIntegration(fieldType, { settings })?.onUpdate(update)
+      .appliedFieldNames ?? [];
 
   return Object.keys(update).filter(
-    (fieldName) => !integration?.isValueAccepted?.(fieldName, update),
+    (fieldName) => !appliedFieldNames.includes(fieldName),
   );
 };
 
@@ -215,7 +217,7 @@ describe('buildFieldTypeSettingsFormAiIntegration', () => {
         { settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS } },
         { displayFormat: 'CUSTOM', customUnicodeDateFormat: 'DD/MM/YYYY' },
       ),
-    ).toEqual([{}]);
+    ).toEqual([]);
   });
 
   it('should turn a boolean default value into a boolean', () => {

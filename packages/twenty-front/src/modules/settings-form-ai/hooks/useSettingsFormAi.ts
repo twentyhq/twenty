@@ -13,9 +13,9 @@ import { useStopSettingsFormAiRun } from '@/settings-form-ai/hooks/useStopSettin
 import { settingsFormAiActiveRunIdComponentState } from '@/settings-form-ai/states/settingsFormAiActiveRunIdComponentState';
 import { settingsFormAiIntegrationComponentState } from '@/settings-form-ai/states/settingsFormAiIntegrationComponentState';
 import { type SettingsFormAiReply } from '@/settings-form-ai/types/SettingsFormAiReply';
+import { applySettingsFormAiUpdate } from '@/settings-form-ai/utils/applySettingsFormAiUpdate';
 import { describeSettingsFormAiFieldUpdates } from '@/settings-form-ai/utils/describeSettingsFormAiFieldUpdates';
 import { findClosestIconName } from '@/settings-form-ai/utils/findClosestIconName';
-import { resolveSettingsFormAiUpdate } from '@/settings-form-ai/utils/resolveSettingsFormAiUpdate';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import {
@@ -97,26 +97,19 @@ export const useSettingsFormAi = ({
       }
 
       const result = data?.runSettingsFormAi;
-      const currentIntegration = store.get(integrationAtom) ?? integration;
       const iconNames = Object.keys(getIcons());
-      const { appliedValues, outcomes } = resolveSettingsFormAiUpdate({
+      const fieldUpdates = applySettingsFormAiUpdate({
         update: result?.formUpdate ?? {},
-        editableFields: currentIntegration.editableFields,
-        currentValues: currentIntegration.values,
+        integration: store.get(integrationAtom) ?? integration,
         valuesKnownToAssistant: values,
         resolveIconName: (requestedIconName) =>
           findClosestIconName({ requestedIconName, iconNames }),
-        isValueAccepted: currentIntegration.isValueAccepted,
       });
-
-      if (Object.keys(appliedValues).length > 0) {
-        currentIntegration.onUpdate(appliedValues);
-      }
 
       const replyText = result?.text?.trim() ?? '';
       const assistantContent = [
         replyText,
-        describeSettingsFormAiFieldUpdates(outcomes),
+        describeSettingsFormAiFieldUpdates(fieldUpdates),
       ]
         .filter(isNonEmptyString)
         .join('\n\n');
@@ -134,7 +127,7 @@ export const useSettingsFormAi = ({
 
       finishRun({
         text: replyText,
-        fieldUpdates: outcomes,
+        fieldUpdates,
         error: isAnswered
           ? null
           : (result?.error ?? t`The assistant could not answer.`),
