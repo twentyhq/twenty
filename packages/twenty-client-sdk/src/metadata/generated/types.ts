@@ -9318,6 +9318,9 @@ export default {
                     ],
                     "verifyEmailRedirectPath": [
                         4
+                    ],
+                    "workspacePersonalInviteToken": [
+                        4
                     ]
                 }
             ],

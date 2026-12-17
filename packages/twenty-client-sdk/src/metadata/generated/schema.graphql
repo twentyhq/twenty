@@ -3966,7 +3966,7 @@ type Mutation {
   getAuthTokensFromSSOExchangeToken(ssoExchangeToken: String!): AuthTokens!
   getAuthTokensFromTwoFactorAuthenticationRecoveryCode(captchaToken: String, loginToken: String!, origin: String!, recoveryCode: String!): TwoFactorAuthenticationRecoveryCodeRedemption!
   getAuthorizationUrlForSSO(input: GetAuthorizationUrlForSSOInput!): GetAuthorizationUrlForSSO!
-  getLoginTokenFromCredentials(captchaToken: String, email: String!, locale: String, origin: String!, password: String!, verifyEmailRedirectPath: String): LoginToken!
+  getLoginTokenFromCredentials(captchaToken: String, email: String!, locale: String, origin: String!, password: String!, verifyEmailRedirectPath: String, workspacePersonalInviteToken: String): LoginToken!
   goBackToPreviousOnboardingStep: OnboardingStepNavigation!
   grantApplicationCapabilities(input: GrantApplicationCapabilitiesInput!): ApplicationCapabilityGrant!
   impersonate(userId: UUID!, workspaceId: UUID!): Impersonate!
