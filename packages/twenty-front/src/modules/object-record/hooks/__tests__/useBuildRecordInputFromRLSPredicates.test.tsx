@@ -172,21 +172,6 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
     });
   });
 
-  it('skips the member query and prefill for a late junction target', () => {
-    mockCreateRuleWith([ownerPredicate, timeZonePredicate]);
-
-    const { result } = renderHook(() => useBuildRecordInputFromRLSPredicates());
-
-    expect(useFindOneRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ skip: true }),
-    );
-    expect(
-      result.current.buildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    ).toEqual({});
-  });
-
   it('should not default a field compared with a value reached through a member relation', () => {
     mockCreateRuleWith([ownerPredicate, ownedCompaniesPredicate]);
 

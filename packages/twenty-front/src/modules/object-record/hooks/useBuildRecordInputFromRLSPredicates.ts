@@ -39,10 +39,10 @@ const mergeCompositeValues = (
     : incomingValue;
 
 export const useBuildRecordInputFromRLSPredicates = ({
-  objectMetadataItem: defaultObjectMetadataItem,
+  objectMetadataItem,
 }: {
-  objectMetadataItem?: EnrichedObjectMetadataItem;
-} = {}) => {
+  objectMetadataItem: EnrichedObjectMetadataItem;
+}) => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
 
   const { userTimezone } = useUserTimezone();
@@ -64,23 +64,17 @@ export const useBuildRecordInputFromRLSPredicates = ({
         doNotTranslate(`${fieldMetadataItem.name}Id`)
       : fieldMetadataItem.name;
 
-  const objectMetadataId = defaultObjectMetadataItem?.id;
   const { recordGqlFields, rlsPredicates } = useMemo(() => {
     const recordGqlFields: RecordGqlFields = { id: true };
 
-    // Junction creation only supplies the target object when building the draft.
-    if (!isDefined(objectMetadataId)) {
-      return { recordGqlFields, rlsPredicates: [] };
-    }
-
     const permissions = getObjectPermissionsForObject(
       objectPermissionsByObjectMetadataId,
-      objectMetadataId,
+      objectMetadataItem.id,
     );
     const rule = findSingleCreateRowLevelPermissionRule(permissions);
     const rlsPredicates =
       rule?.predicates.filter(
-        (predicate) => predicate.objectMetadataId === objectMetadataId,
+        (predicate) => predicate.objectMetadataId === objectMetadataItem.id,
       ) ?? [];
 
     for (const predicate of rlsPredicates) {
@@ -106,7 +100,7 @@ export const useBuildRecordInputFromRLSPredicates = ({
 
     return { recordGqlFields, rlsPredicates };
   }, [
-    objectMetadataId,
+    objectMetadataItem.id,
     objectPermissionsByObjectMetadataId,
     workspaceMemberObjectMetadataItem,
   ]);
@@ -166,16 +160,8 @@ export const useBuildRecordInputFromRLSPredicates = ({
     return workspaceMemberFieldValue;
   };
 
-  const buildRecordInputFromRLSPredicates = ({
-    objectMetadataItem = defaultObjectMetadataItem,
-  }: {
-    objectMetadataItem?: EnrichedObjectMetadataItem;
-  } = {}): Partial<ObjectRecord> => {
-    if (
-      !isDefined(objectMetadataItem) ||
-      objectMetadataItem.id !== objectMetadataId ||
-      !isNonEmptyArray(rlsPredicates)
-    ) {
+  const buildRecordInputFromRLSPredicates = (): Partial<ObjectRecord> => {
+    if (!isNonEmptyArray(rlsPredicates)) {
       return {};
     }
 
