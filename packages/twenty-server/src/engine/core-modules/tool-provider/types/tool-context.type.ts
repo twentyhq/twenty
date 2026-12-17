@@ -24,6 +24,4 @@ export type ToolContext = {
   excludedToolNames?: ReadonlySet<string>;
   // The host of an external MCP client confirms destructive calls before sending them
   isMcpClientCall?: boolean;
-  // Agents reach only app functions a role can withhold, those requiring a permission flag
-  isLimitedToPermissionGatedLogicFunctions?: boolean;
 };

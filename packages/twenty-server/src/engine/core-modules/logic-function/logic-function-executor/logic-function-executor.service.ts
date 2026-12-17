@@ -111,6 +111,7 @@ export enum LogicFunctionExecutionExceptionCode {
   LOGIC_FUNCTION_NOT_FOUND = 'LOGIC_FUNCTION_NOT_FOUND',
   RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
   PERMISSION_FLAG_NOT_GRANTED = 'PERMISSION_FLAG_NOT_GRANTED',
+  APPLICATION_NOT_AUTHORIZED = 'APPLICATION_NOT_AUTHORIZED',
 }
 
 type ExecutionArgs = {
@@ -207,7 +208,7 @@ export class LogicFunctionExecutorService {
         logicFunctionId,
       });
 
-    await this.assertInvocationHoldsRequiredPermissionFlagsOrThrow({
+    await this.assertInvocationIsAllowedOrThrow({
       invocation,
       flatLogicFunction,
     });
@@ -603,7 +604,7 @@ export class LogicFunctionExecutorService {
     }
   }
 
-  private async assertInvocationHoldsRequiredPermissionFlagsOrThrow({
+  private async assertInvocationIsAllowedOrThrow({
     invocation,
     flatLogicFunction,
   }: {
@@ -614,20 +615,31 @@ export class LogicFunctionExecutorService {
       return;
     }
 
-    const notGrantedPermissionFlagLabels =
-      await this.logicFunctionPermissionService.findRequiredPermissionFlagLabelsNotGranted(
-        {
-          workspaceId: flatLogicFunction.workspaceId,
-          authContext: invocation.authContext,
-          flatLogicFunction,
-        },
-      );
+    const accessDenial =
+      await this.logicFunctionPermissionService.findAccessDenial({
+        workspaceId: flatLogicFunction.workspaceId,
+        authContext: invocation.authContext,
+        flatLogicFunction,
+      });
 
-    if (notGrantedPermissionFlagLabels.length === 0) {
+    if (!isDefined(accessDenial)) {
       return;
     }
 
-    const permissionFlagLabels = notGrantedPermissionFlagLabels.join(', ');
+    if (accessDenial.type === 'applicationNotAuthorized') {
+      const { applicationName } = accessDenial;
+
+      throw new LogicFunctionExecutionException(
+        `Running ${flatLogicFunction.name} requires access to the application ${applicationName}, which the caller's role does not authorize`,
+        LogicFunctionExecutionExceptionCode.APPLICATION_NOT_AUTHORIZED,
+        {
+          userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
+          statusCode: 403,
+        },
+      );
+    }
+
+    const permissionFlagLabels = accessDenial.permissionFlagLabels.join(', ');
 
     throw new LogicFunctionExecutionException(
       `Running ${flatLogicFunction.name} requires the permissions ${permissionFlagLabels}, which the caller's role does not grant`,

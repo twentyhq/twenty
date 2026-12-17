@@ -22,6 +22,7 @@ export const handleWorkflowVersionStepException = (
     case WorkflowVersionStepExceptionCode.NOT_FOUND:
       throw new NotFoundError(exception);
     case WorkflowVersionStepExceptionCode.PERMISSION_FLAG_NOT_GRANTED:
+    case WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED:
       throw new ForbiddenError(exception);
     case WorkflowVersionStepExceptionCode.CODE_STEP_FAILURE:
     case WorkflowVersionStepExceptionCode.AI_AGENT_STEP_FAILURE:

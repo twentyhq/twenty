@@ -567,7 +567,6 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: persona.application,
       actorMetadata,
-      isLimitedToPermissionGatedLogicFunctions: true,
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,
         ...AGENT_RUN_EXCLUDED_TOOL_NAMES,

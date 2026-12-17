@@ -274,9 +274,10 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
     const service = await buildService({
       flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
       logicFunctionPermissionService: {
-        findRequiredPermissionFlagLabelsNotGranted: jest
-          .fn()
-          .mockResolvedValue(['Exa']),
+        findAccessDenial: jest.fn().mockResolvedValue({
+          type: 'permissionFlagsNotGranted',
+          permissionFlagLabels: ['Exa'],
+        }),
       },
     });
 
@@ -296,13 +297,14 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
   });
 
   it('lets an edit keep a logic function step another builder added', async () => {
-    const findRequiredPermissionFlagLabelsNotGranted = jest
-      .fn()
-      .mockResolvedValue(['Exa']);
+    const findAccessDenial = jest.fn().mockResolvedValue({
+      type: 'permissionFlagsNotGranted',
+      permissionFlagLabels: ['Exa'],
+    });
     const service = await buildService({
       flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
       logicFunctionPermissionService: {
-        findRequiredPermissionFlagLabelsNotGranted,
+        findAccessDenial,
       },
     });
     const step = buildLogicFunctionStep({
@@ -317,16 +319,14 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
       existingSteps: [step],
     });
 
-    expect(findRequiredPermissionFlagLabelsNotGranted).not.toHaveBeenCalled();
+    expect(findAccessDenial).not.toHaveBeenCalled();
   });
 
   it('lets a caller holding the flags add the step', async () => {
     const service = await buildService({
       flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
       logicFunctionPermissionService: {
-        findRequiredPermissionFlagLabelsNotGranted: jest
-          .fn()
-          .mockResolvedValue([]),
+        findAccessDenial: jest.fn().mockResolvedValue(undefined),
       },
     });
 

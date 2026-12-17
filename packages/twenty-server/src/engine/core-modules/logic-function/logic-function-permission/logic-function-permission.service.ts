@@ -3,31 +3,73 @@ import { Injectable } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { getAuthContextToCheckRequiredPermissionFlags } from 'src/engine/core-modules/logic-function/logic-function-permission/utils/get-auth-context-to-check-required-permission-flags.util';
+import { getAuthContextToCheckForApplication } from 'src/engine/permissions/application-access/utils/get-auth-context-to-check-for-application.util';
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+export type LogicFunctionAccessDenial =
+  | { type: 'applicationNotAuthorized'; applicationName: string }
+  | { type: 'permissionFlagsNotGranted'; permissionFlagLabels: string[] };
+
+type LogicFunctionAccessArgs = {
+  workspaceId: string;
+  authContext: WorkspaceAuthContext | undefined;
+  flatLogicFunction: Pick<
+    FlatLogicFunction,
+    'applicationId' | 'requiredPermissionFlagUniversalIdentifiers'
+  >;
+};
 
 @Injectable()
 export class LogicFunctionPermissionService {
   constructor(
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly applicationAccessService: ApplicationAccessService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
+  async findAccessDenial(
+    args: LogicFunctionAccessArgs,
+  ): Promise<LogicFunctionAccessDenial | undefined> {
+    const { workspaceId, authContext, flatLogicFunction } = args;
+
+    const isApplicationAuthorized =
+      await this.applicationAccessService.isApplicationAuthorized({
+        workspaceId,
+        authContext,
+        applicationId: flatLogicFunction.applicationId,
+      });
+
+    if (!isApplicationAuthorized) {
+      const { flatApplicationMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatApplicationMaps',
+        ]);
+
+      return {
+        type: 'applicationNotAuthorized',
+        applicationName:
+          flatApplicationMaps.byId[flatLogicFunction.applicationId]?.name ??
+          flatLogicFunction.applicationId,
+      };
+    }
+
+    const permissionFlagLabels =
+      await this.findRequiredPermissionFlagLabelsNotGranted(args);
+
+    return permissionFlagLabels.length > 0
+      ? { type: 'permissionFlagsNotGranted', permissionFlagLabels }
+      : undefined;
+  }
+
   // an undefined auth context holds no flag
-  async findRequiredPermissionFlagLabelsNotGranted({
+  private async findRequiredPermissionFlagLabelsNotGranted({
     workspaceId,
     authContext,
     flatLogicFunction,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
-    flatLogicFunction: Pick<
-      FlatLogicFunction,
-      'applicationId' | 'requiredPermissionFlagUniversalIdentifiers'
-    >;
-  }): Promise<string[]> {
+  }: LogicFunctionAccessArgs): Promise<string[]> {
     const requiredPermissionFlagUniversalIdentifiers =
       flatLogicFunction.requiredPermissionFlagUniversalIdentifiers ?? [];
 
@@ -36,7 +78,7 @@ export class LogicFunctionPermissionService {
     }
 
     const authContextToCheck = isDefined(authContext)
-      ? getAuthContextToCheckRequiredPermissionFlags({
+      ? getAuthContextToCheckForApplication({
           authContext,
           applicationId: flatLogicFunction.applicationId,
         })

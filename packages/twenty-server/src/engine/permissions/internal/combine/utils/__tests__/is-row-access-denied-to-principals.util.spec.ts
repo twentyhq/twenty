@@ -176,6 +176,10 @@ describe('isRowAccessDeniedToPrincipals', () => {
           canAccessAllTools: false,
           permissionFlagUniversalIdentifiers: [],
         },
+        applicationGrants: {
+          canAccessAllApplications: false,
+          applicationUniversalIdentifiers: [],
+        },
       },
     });
 
@@ -209,6 +213,10 @@ describe('isRowAccessDeniedToPrincipals', () => {
             canUpdateAllSettings: false,
             canAccessAllTools: false,
             permissionFlagUniversalIdentifiers: [],
+          },
+          applicationGrants: {
+            canAccessAllApplications: false,
+            applicationUniversalIdentifiers: [],
           },
         },
       };

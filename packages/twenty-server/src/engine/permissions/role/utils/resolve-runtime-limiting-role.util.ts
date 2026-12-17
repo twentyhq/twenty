@@ -211,5 +211,10 @@ export const resolveRuntimeLimitingRole = ({
       objectPermissions,
     }),
     permissionFlagGrants,
+    applicationGrants: {
+      canAccessAllApplications: scope.canAccessAllApplications ?? false,
+      applicationUniversalIdentifiers:
+        scope.applicationUniversalIdentifiers ?? [],
+    },
   };
 };

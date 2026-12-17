@@ -400,16 +400,21 @@ describe('LogicFunctionExecutorService.warmUp', () => {
 
 describe('LogicFunctionExecutorService.execute required permission flags', () => {
   const createServiceRequiringFlags = async (notGrantedLabels: string[]) => {
-    const findRequiredPermissionFlagLabelsNotGranted = jest
-      .fn()
-      .mockResolvedValue(notGrantedLabels);
+    const findAccessDenial = jest.fn().mockResolvedValue(
+      notGrantedLabels.length > 0
+        ? {
+            type: 'permissionFlagsNotGranted',
+            permissionFlagLabels: notGrantedLabels,
+          }
+        : undefined,
+    );
 
     const testingModule = await Test.createTestingModule({
       providers: [
         LogicFunctionExecutorService,
         {
           provide: LogicFunctionPermissionService,
-          useValue: { findRequiredPermissionFlagLabelsNotGranted },
+          useValue: { findAccessDenial },
         },
       ],
     })
@@ -441,7 +446,7 @@ describe('LogicFunctionExecutorService.execute required permission flags', () =>
     return {
       logicFunctionExecutorService,
       executeResolved,
-      findRequiredPermissionFlagLabelsNotGranted,
+      findAccessDenial,
     };
   };
 
@@ -449,6 +454,28 @@ describe('LogicFunctionExecutorService.execute required permission flags', () =>
     type: 'user',
     workspace: { id: 'workspace-id' },
   } as unknown as WorkspaceAuthContext;
+
+  it('refuses a caller whose role does not authorize the application', async () => {
+    const { logicFunctionExecutorService, executeResolved, findAccessDenial } =
+      await createServiceRequiringFlags([]);
+
+    findAccessDenial.mockResolvedValue({
+      type: 'applicationNotAuthorized',
+      applicationName: 'Exa',
+    });
+
+    await expect(
+      logicFunctionExecutorService.execute({
+        logicFunctionId: 'logic-function-id',
+        workspaceId: 'workspace-id',
+        payload: {},
+        invocation: { type: 'caller', authContext },
+      }),
+    ).rejects.toMatchObject({
+      code: LogicFunctionExecutionExceptionCode.APPLICATION_NOT_AUTHORIZED,
+    });
+    expect(executeResolved).not.toHaveBeenCalled();
+  });
 
   it('refuses a caller whose role lacks a required flag, naming it', async () => {
     const { logicFunctionExecutorService, executeResolved } =
@@ -469,11 +496,8 @@ describe('LogicFunctionExecutorService.execute required permission flags', () =>
   });
 
   it('runs a trigger without checking flags', async () => {
-    const {
-      logicFunctionExecutorService,
-      executeResolved,
-      findRequiredPermissionFlagLabelsNotGranted,
-    } = await createServiceRequiringFlags(['Use Exa']);
+    const { logicFunctionExecutorService, executeResolved, findAccessDenial } =
+      await createServiceRequiringFlags(['Use Exa']);
 
     await logicFunctionExecutorService.execute({
       logicFunctionId: 'logic-function-id',
@@ -482,7 +506,7 @@ describe('LogicFunctionExecutorService.execute required permission flags', () =>
       invocation: { type: 'trigger', userId: 'user-id' },
     });
 
-    expect(findRequiredPermissionFlagLabelsNotGranted).not.toHaveBeenCalled();
+    expect(findAccessDenial).not.toHaveBeenCalled();
     expect(executeResolved).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 'user-id' }),
     );

@@ -8,5 +8,7 @@ export const aiRunScopeSchema = z
   .omit({
     canAccessAllInboxChannels: true,
     canAccessAllAgentChatChannels: true,
-    canAccessAllApplications: true,
+  })
+  .extend({
+    applicationUniversalIdentifiers: z.array(z.string()).optional(),
   });

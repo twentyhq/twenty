@@ -779,17 +779,32 @@ export class WorkflowVersionStepOperationsWorkspaceService {
         continue;
       }
 
-      const notGrantedPermissionFlagLabels =
-        await this.logicFunctionPermissionService.findRequiredPermissionFlagLabelsNotGranted(
-          { workspaceId, authContext, flatLogicFunction },
-        );
+      const accessDenial =
+        await this.logicFunctionPermissionService.findAccessDenial({
+          workspaceId,
+          authContext,
+          flatLogicFunction,
+        });
 
-      if (notGrantedPermissionFlagLabels.length === 0) {
+      if (!isDefined(accessDenial)) {
         continue;
       }
 
       const logicFunctionName = flatLogicFunction.name;
-      const permissionFlagLabels = notGrantedPermissionFlagLabels.join(', ');
+
+      if (accessDenial.type === 'applicationNotAuthorized') {
+        const { applicationName } = accessDenial;
+
+        throw new WorkflowVersionStepException(
+          `Adding ${logicFunctionName} to a workflow requires access to the application ${applicationName}, which the caller's role does not authorize`,
+          WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED,
+          {
+            userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
+          },
+        );
+      }
+
+      const permissionFlagLabels = accessDenial.permissionFlagLabels.join(', ');
 
       throw new WorkflowVersionStepException(
         `Adding ${logicFunctionName} to a workflow requires the permissions ${permissionFlagLabels}, which the caller's role does not grant`,

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import {
   buildToolInputJsonSchema,
   DEFAULT_TOOL_INPUT_SCHEMA,
@@ -113,8 +113,6 @@ export class LogicFunctionToolProvider implements ToolProvider {
         isDefined(fn) &&
         isDefined(fn.toolTriggerSettings) &&
         fn.deletedAt === null &&
-        (context.isLimitedToPermissionGatedLogicFunctions !== true ||
-          isNonEmptyArray(fn.requiredPermissionFlagUniversalIdentifiers)) &&
         canCallerReachApplication({
           callingApplication: context.application,
           applicationId: fn.applicationId,
@@ -178,18 +176,14 @@ export class LogicFunctionToolProvider implements ToolProvider {
   }): Promise<FlatLogicFunction[]> {
     const grantedLogicFunctions = await Promise.all(
       logicFunctions.map(async (logicFunction) => {
-        const notGrantedPermissionFlagLabels =
-          await this.logicFunctionPermissionService.findRequiredPermissionFlagLabelsNotGranted(
-            {
-              workspaceId: context.workspaceId,
-              authContext: context.authContext,
-              flatLogicFunction: logicFunction,
-            },
-          );
+        const accessDenial =
+          await this.logicFunctionPermissionService.findAccessDenial({
+            workspaceId: context.workspaceId,
+            authContext: context.authContext,
+            flatLogicFunction: logicFunction,
+          });
 
-        return notGrantedPermissionFlagLabels.length === 0
-          ? logicFunction
-          : undefined;
+        return isDefined(accessDenial) ? undefined : logicFunction;
       }),
     );
 

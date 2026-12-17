@@ -38,7 +38,15 @@ const FLAT_LOGIC_FUNCTIONS = [
   }),
 ];
 
-const buildProvider = async (notGrantedLabels: string[] = []) => {
+type AccessDenial =
+  | { type: 'applicationNotAuthorized'; applicationName: string }
+  | { type: 'permissionFlagsNotGranted'; permissionFlagLabels: string[] };
+
+const buildProvider = async (
+  findAccessDenial: (flatLogicFunction: {
+    name: string;
+  }) => AccessDenial | undefined = () => undefined,
+) => {
   const testingModule = await Test.createTestingModule({
     providers: [
       LogicFunctionToolProvider,
@@ -46,20 +54,12 @@ const buildProvider = async (notGrantedLabels: string[] = []) => {
       {
         provide: LogicFunctionPermissionService,
         useValue: {
-          findRequiredPermissionFlagLabelsNotGranted: jest.fn(
+          findAccessDenial: jest.fn(
             async ({
               flatLogicFunction,
             }: {
-              flatLogicFunction: {
-                requiredPermissionFlagUniversalIdentifiers: string[] | null;
-              };
-            }) =>
-              (
-                flatLogicFunction.requiredPermissionFlagUniversalIdentifiers ??
-                []
-              ).length > 0
-                ? notGrantedLabels
-                : [],
+              flatLogicFunction: { name: string };
+            }) => findAccessDenial(flatLogicFunction),
           ),
         },
       },
@@ -117,21 +117,26 @@ describe('LogicFunctionToolProvider', () => {
   });
 
   it('hides a tool whose required flag the caller lacks', async () => {
-    const provider = await buildProvider(['Exa Web Search']);
+    const provider = await buildProvider(({ name }) =>
+      name === 'exa_web_search'
+        ? {
+            type: 'permissionFlagsNotGranted',
+            permissionFlagLabels: ['Use Exa'],
+          }
+        : undefined,
+    );
 
     await expect(getToolLabels(provider, buildContext())).resolves.toEqual([
       'unflagged_lookup',
     ]);
   });
 
-  it('offers an agent only the app tools a role can withhold', async () => {
-    const provider = await buildProvider();
+  it('hides every tool of an application the caller is not authorized for', async () => {
+    const provider = await buildProvider(() => ({
+      type: 'applicationNotAuthorized',
+      applicationName: 'Exa',
+    }));
 
-    await expect(
-      getToolLabels(
-        provider,
-        buildContext({ isLimitedToPermissionGatedLogicFunctions: true }),
-      ),
-    ).resolves.toEqual(['exa_web_search']);
+    await expect(getToolLabels(provider, buildContext())).resolves.toEqual([]);
   });
 });
