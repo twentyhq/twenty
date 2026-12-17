@@ -71,8 +71,6 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/guides/standalone-pages',
   DEVELOPERS_EXTEND_APPS_GUIDES_USER_INTERFACE:
     '/developers/extend/apps/guides/user-interface',
-  DEVELOPERS_EXTEND_APPS_GUIDES_WORKSHOP_CHECK_IN:
-    '/developers/extend/apps/guides/workshop-check-in',
   DEVELOPERS_EXTEND_APPS_LAYOUT_COMMAND_MENU_ITEMS:
     '/developers/extend/apps/layout/command-menu-items',
   DEVELOPERS_EXTEND_APPS_LAYOUT_FRONT_COMPONENTS:
