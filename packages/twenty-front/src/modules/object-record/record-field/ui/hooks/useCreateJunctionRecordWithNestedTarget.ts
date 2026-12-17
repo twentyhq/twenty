@@ -10,8 +10,8 @@ import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { findTargetFieldInfo } from '@/object-record/record-field/ui/utils/junction/findTargetFieldInfo';
+import { getSearchableObjectMetadataItems } from '@/object-record/record-field/ui/utils/junction/getSearchableObjectMetadataItems';
 import { getSourceJoinColumnName } from '@/object-record/record-field/ui/utils/junction/getSourceJoinColumnName';
-import { getTargetObjectMetadataIdsFromField } from '@/object-record/record-field/ui/utils/junction/getTargetObjectMetadataIdsFromField';
 import { type ValidJunctionConfig } from '@/object-record/record-field/ui/utils/junction/types/ValidJunctionConfig';
 import { upsertJunctionRecordInSourceRecordStore } from '@/object-record/record-field/ui/utils/junction/upsertJunctionRecordInSourceRecordStore';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
@@ -40,12 +40,11 @@ export const useCreateJunctionRecordWithNestedTarget = ({
   const { objectMetadataItems } = useObjectMetadataItems();
   const { enqueueToast } = useToast();
   const { requestRecordCreation } = useRecordCreationForm();
+  const targetObjectMetadataItems = isDefined(junctionConfig)
+    ? getSearchableObjectMetadataItems({ junctionConfig, objectMetadataItems })
+    : [];
   const { buildRecordInputFromRLSPredicates } =
-    useBuildRecordInputFromRLSPredicates({
-      targetObjectMetadataIds: junctionConfig?.targetFields.flatMap(
-        getTargetObjectMetadataIdsFromField,
-      ),
-    });
+    useBuildRecordInputFromRLSPredicates({ targetObjectMetadataItems });
   const { createOneRecord: createJunctionRecord } = useCreateOneRecord({
     objectNameSingular:
       junctionConfig?.junctionObjectMetadata.nameSingular ??
@@ -64,13 +63,13 @@ export const useCreateJunctionRecordWithNestedTarget = ({
         return undefined;
       }
 
-      const targetObjectMetadataItem = objectMetadataItems.find(
+      const targetObjectMetadataItem = targetObjectMetadataItems.find(
         ({ id }) => id === targetObjectMetadataItemId,
       );
       const targetFieldInfo = findTargetFieldInfo(
         junctionConfig.targetFields,
         targetObjectMetadataItemId,
-        objectMetadataItems,
+        targetObjectMetadataItems,
       );
       const sourceJoinColumnName = getSourceJoinColumnName({
         sourceField: junctionConfig.sourceField,
@@ -163,7 +162,7 @@ export const useCreateJunctionRecordWithNestedTarget = ({
       requestRecordCreation,
       enqueueToast,
       junctionConfig,
-      objectMetadataItems,
+      targetObjectMetadataItems,
       sourceObjectMetadataItem,
       sourceFieldName,
       sourceRecordId,

@@ -117,16 +117,20 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
       id: CURRENT_WORKSPACE_MEMBER_ID,
     });
     (useUserTimezone as jest.Mock).mockReturnValue({ userTimezone: 'UTC' });
-    (useFindOneRecord as jest.Mock).mockReturnValue({
-      record: { id: CURRENT_WORKSPACE_MEMBER_ID },
-    });
+    (useFindOneRecord as jest.Mock).mockReturnValue({ record: undefined });
     (useObjectMetadataItem as jest.Mock).mockReturnValue({
       objectMetadataItem: workspaceMemberObjectMetadataItem,
     });
   });
 
-  it('skips the member query when no create predicate needs a member', () => {
-    mockCreateRuleWith([]);
+  it.each([
+    { predicates: [], defaults: {} },
+    {
+      predicates: [ownerPredicate, ownedCompaniesPredicate],
+      defaults: { accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID },
+    },
+  ])('builds $defaults without a query', ({ predicates, defaults }) => {
+    mockCreateRuleWith(predicates);
 
     const { result } = renderHook(() =>
       useBuildRecordInputFromRLSPredicates({
@@ -134,25 +138,9 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
       }),
     );
 
-    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({});
-    expect(useFindOneRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ skip: true }),
+    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual(
+      defaults,
     );
-  });
-
-  it('defaults the owner from the signed-in member without a query', () => {
-    mockCreateRuleWith([ownerPredicate]);
-    (useFindOneRecord as jest.Mock).mockReturnValue({ record: undefined });
-
-    const { result } = renderHook(() =>
-      useBuildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    );
-
-    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
-      accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
-    });
     expect(useFindOneRecord).toHaveBeenCalledWith(
       expect.objectContaining({ skip: true }),
     );
@@ -177,7 +165,7 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
 
     const { result } = renderHook(() =>
       useBuildRecordInputFromRLSPredicates({
-        targetObjectMetadataIds: [companyObjectMetadataItem.id],
+        targetObjectMetadataItems: [companyObjectMetadataItem],
       }),
     );
 
@@ -192,19 +180,5 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
         objectMetadataItem: companyObjectMetadataItem,
       }),
     ).toEqual({ name: 'Alex' });
-  });
-
-  it('should not default a field compared with a value reached through a member relation', () => {
-    mockCreateRuleWith([ownerPredicate, ownedCompaniesPredicate]);
-
-    const { result } = renderHook(() =>
-      useBuildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    );
-
-    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
-      accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
-    });
   });
 });
