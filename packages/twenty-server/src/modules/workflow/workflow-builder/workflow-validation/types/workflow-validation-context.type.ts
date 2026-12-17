@@ -13,5 +13,5 @@ export type WorkflowValidationContext = {
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   objectIdByNameSingular: Record<string, string>;
-  application?: WorkflowValidationApplicationContext;
+  application: WorkflowValidationApplicationContext | null;
 };

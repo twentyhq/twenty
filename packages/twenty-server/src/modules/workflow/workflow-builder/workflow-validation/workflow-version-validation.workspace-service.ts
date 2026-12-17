@@ -66,8 +66,12 @@ export class WorkflowVersionValidationWorkspaceService {
     const issues = await validateWorkflowContent({
       trigger,
       steps: steps ?? [],
-      context:
-        await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
+      context: {
+        ...(await this.workflowMetadataReadService.getFlatEntityMaps(
+          workspaceId,
+        )),
+        application: null,
+      },
     });
 
     const blockingIssues = issues.filter(isWorkflowValidationIssueBlockingSave);

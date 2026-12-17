@@ -43,6 +43,7 @@ const context: WorkflowValidationContext = {
     flatEntityMaps: createEmptyFlatEntityMaps(),
   }),
   objectIdByNameSingular: { note: NOTE_OBJECT_ID },
+  application: null,
 };
 
 const manualTrigger: WorkflowTrigger = {
@@ -68,10 +69,15 @@ const buildStep = (type: WorkflowActionType, input: unknown): WorkflowAction =>
     },
   }) as WorkflowAction;
 
+const createNoteStep = buildStep(WorkflowActionType.CREATE_RECORD, {
+  objectName: 'note',
+  objectRecord: {},
+});
+
 const getCodes = async ({
   trigger = manualTrigger,
   steps,
-  application,
+  application = null,
 }: {
   trigger?: WorkflowTrigger;
   steps: WorkflowAction[];
@@ -154,13 +160,34 @@ describe('validateWorkflowContent', () => {
     expect([...new Set(codes)]).toEqual(['INVALID_STEP_PARAMS']);
   });
 
-  it('does not run the rules of a trigger whose configuration does not parse', async () => {
+  it('runs the rules of the trigger', async () => {
     expect(
       await getCodes({
-        trigger: { type: WorkflowTriggerType.CRON } as WorkflowTrigger,
-        steps: [],
+        trigger: {
+          name: 'On a schedule',
+          type: WorkflowTriggerType.CRON,
+          settings: {
+            type: 'CUSTOM',
+            pattern: 'every monday',
+            outputSchema: {},
+          },
+          nextStepIds: [STEP_ID],
+        },
+        steps: [createNoteStep],
       }),
-    ).toEqual(['NO_STEPS']);
+    ).toEqual(['CRON_INVALID_PATTERN']);
+  });
+
+  it('reports only the schema problem of a trigger whose configuration does not parse', async () => {
+    const codes = await getCodes({
+      trigger: {
+        type: WorkflowTriggerType.CRON,
+        nextStepIds: [STEP_ID],
+      } as WorkflowTrigger,
+      steps: [createNoteStep],
+    });
+
+    expect([...new Set(codes)]).toEqual(['INVALID_TRIGGER_PARAMS']);
   });
 
   it('compiles code steps only when the application is known', async () => {
@@ -200,12 +227,7 @@ describe('validateWorkflowContent', () => {
           settings: { eventUniversalIdentifier: EVENT_ID, outputSchema: {} },
           nextStepIds: [STEP_ID],
         },
-        steps: [
-          buildStep(WorkflowActionType.CREATE_RECORD, {
-            objectName: 'note',
-            objectRecord: {},
-          }),
-        ],
+        steps: [createNoteStep],
         application: {
           applicationId,
           flatEventMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({

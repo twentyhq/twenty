@@ -11,7 +11,7 @@ export const getAppEventTriggerAccountIssues = ({
   application,
 }: {
   trigger: WorkflowAppEventTrigger;
-  application?: WorkflowValidationApplicationContext;
+  application: WorkflowValidationApplicationContext | null;
 }): WorkflowValidationIssue[] => {
   if (!isDefined(application)) {
     return [];

@@ -44,7 +44,7 @@ import {
   WorkflowTriggerType,
   type WorkflowTrigger,
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
-import { assertVersionCanBeActivated } from 'src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util';
+import { assertVersionStatusIsActivable } from 'src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable.util';
 import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-trigger/utils/compute-cron-pattern-from-schedule';
 import { getWorkflowCommandMenuItemLabel } from 'src/modules/workflow/workflow-trigger/utils/get-workflow-command-menu-item-label.util';
 
@@ -143,7 +143,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
       },
     );
 
-    assertVersionCanBeActivated({
+    assertVersionStatusIsActivable({
       status: coreWorkflowVersion.status,
       isLastPublishedVersion:
         coreWorkflow.lastPublishedCoreWorkflowVersionId ===

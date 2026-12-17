@@ -6,7 +6,7 @@ import {
   WorkflowTriggerExceptionCode,
 } from 'src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception';
 
-export function assertVersionCanBeActivated({
+export function assertVersionStatusIsActivable({
   status,
   isLastPublishedVersion,
 }: {

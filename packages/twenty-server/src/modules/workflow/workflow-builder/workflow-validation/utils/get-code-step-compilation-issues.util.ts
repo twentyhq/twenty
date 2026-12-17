@@ -18,7 +18,7 @@ export const getCodeStepCompilationIssues = async ({
   application,
 }: {
   step: Pick<WorkflowCodeAction, 'id' | 'name' | 'settings'>;
-  application?: Pick<WorkflowValidationApplicationContext, 'buildCode'>;
+  application: Pick<WorkflowValidationApplicationContext, 'buildCode'> | null;
 }): Promise<WorkflowValidationIssue[]> => {
   const { code } = step.settings.input;
 

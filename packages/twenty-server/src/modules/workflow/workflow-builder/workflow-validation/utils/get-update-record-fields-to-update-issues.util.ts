@@ -1,3 +1,4 @@
+import { isNonEmptyArray } from '@sniptt/guards';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
 import { type WorkflowUpdateRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
@@ -7,7 +8,7 @@ export const getUpdateRecordFieldsToUpdateIssues = ({
 }: {
   step: WorkflowUpdateRecordAction;
 }): WorkflowValidationIssue[] =>
-  step.settings.input.fieldsToUpdate?.length !== 0
+  isNonEmptyArray(step.settings.input.fieldsToUpdate)
     ? []
     : [
         {
