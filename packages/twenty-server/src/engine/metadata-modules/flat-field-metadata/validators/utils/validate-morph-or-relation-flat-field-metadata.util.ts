@@ -7,6 +7,7 @@ import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules
 import { type FlatFieldMetadataTypeValidationArgs } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-type-validator.type';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { isMorphOrRelationUniversalFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
+import { validateCrossApplicationRelationOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util';
 import { validateJunctionTargetSettings } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-junction-target-settings.util';
 import { validateMorphOrRelationFlatFieldJoinColumName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
 import { validateMorphOrRelationFlatFieldOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util';
@@ -74,6 +75,12 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
   errors.push(
     ...validateMorphOrRelationFlatFieldOnDelete({
       universalFlatFieldMetadata,
+    }),
+    ...validateCrossApplicationRelationOnDelete({
+      universalFlatFieldMetadata,
+      existingUniversalFlatFieldMetadata: fromFlatFieldMetadata,
+      flatObjectMetadataMaps,
+      buildOptions,
     }),
   );
 
@@ -227,6 +234,11 @@ export const validateMorphOrRelationFlatFieldMetadata = ({
       }),
       ...validateMorphOrRelationFlatFieldOnDelete({
         universalFlatFieldMetadata: universalFlatFieldMetadataToValidate,
+      }),
+      ...validateCrossApplicationRelationOnDelete({
+        universalFlatFieldMetadata: universalFlatFieldMetadataToValidate,
+        flatObjectMetadataMaps,
+        buildOptions,
       }),
     );
   }
