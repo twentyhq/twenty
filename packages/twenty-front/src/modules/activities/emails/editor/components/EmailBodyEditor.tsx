@@ -127,6 +127,7 @@ type EmailBodyEditorProps = Pick<
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
   HtmlVariableEffect?: EmailHtmlVariableEffectComponent;
+  getHtmlMarkers?: (html: string) => editor.IMarkerData[];
 };
 
 export const EmailBodyEditor = ({
@@ -145,6 +146,7 @@ export const EmailBodyEditor = ({
   onActiveEditorChange,
   previewDevice,
   HtmlVariableEffect,
+  getHtmlMarkers,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
@@ -459,6 +461,7 @@ export const EmailBodyEditor = ({
               : handleInlineCodeEditorMount
           }
           onChange={updateHtml}
+          setMarkers={getHtmlMarkers}
         />
         {!isInFullScreen &&
           isDefined(HtmlVariableEffect) &&

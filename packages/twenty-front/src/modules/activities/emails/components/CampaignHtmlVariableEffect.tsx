@@ -1,27 +1,20 @@
-import { useLingui } from '@lingui/react/macro';
 import { useEffect } from 'react';
-import {
-  isDefined,
-  TEMPLATE_VARIABLE_SYNTAX_EXAMPLE,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
 import { type EmailHtmlVariableEffectComponent } from '@/activities/emails/types/EmailHtmlVariableEffectComponent';
-import { findCampaignHtmlVariableProblems } from '@/activities/emails/utils/findCampaignHtmlVariableProblems';
 
 const OPEN_TEMPLATE_VARIABLE_BEFORE_CURSOR_REGEX = /\{\{[^{}]*$/;
 const AUTO_CLOSED_BRACES_AFTER_CURSOR_REGEX = /^\}{0,2}/;
-const CAMPAIGN_VARIABLE_MARKER_OWNER = 'campaign-variables';
 
 export const CampaignHtmlVariableEffect: EmailHtmlVariableEffectComponent = ({
   codeEditor,
   monaco,
 }) => {
-  const { t } = useLingui();
-  const { variables, listVariablesWithExistingFallback } =
+  const { listVariablesWithExistingFallback } =
     useCampaignEmailEditorVariables();
 
-  // Re-registers on each render so suggested fallbacks match the HTML typed so far.
+  // listVariablesWithExistingFallback is new each render, so suggested fallbacks follow the HTML typed so far.
   useEffect(() => {
     const completionProvider = monaco.languages.registerCompletionItemProvider(
       'html',
@@ -71,61 +64,6 @@ export const CampaignHtmlVariableEffect: EmailHtmlVariableEffectComponent = ({
 
     return () => completionProvider.dispose();
   }, [codeEditor, monaco, listVariablesWithExistingFallback]);
-
-  // Mirrors the server's send checks, so a typo shows while typing instead of as a failed send.
-  useEffect(() => {
-    const knownVariableNames = new Set(variables.map(({ name }) => name));
-
-    const updateMarkers = () => {
-      const model = codeEditor.getModel();
-
-      if (!isDefined(model)) {
-        return;
-      }
-
-      monaco.editor.setModelMarkers(
-        model,
-        CAMPAIGN_VARIABLE_MARKER_OWNER,
-        findCampaignHtmlVariableProblems({
-          html: model.getValue(),
-          knownVariableNames,
-        }).map((problem) => {
-          const start = model.getPositionAt(problem.startOffset);
-          const end = model.getPositionAt(problem.endOffset);
-
-          return {
-            severity: monaco.MarkerSeverity.Error,
-            message:
-              problem.type === 'unknown'
-                ? t`${problem.name} is not a campaign variable.`
-                : t`Write a variable as ${TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}.`,
-            startLineNumber: start.lineNumber,
-            startColumn: start.column,
-            endLineNumber: end.lineNumber,
-            endColumn: end.column,
-          };
-        }),
-      );
-    };
-
-    updateMarkers();
-
-    const contentListener = codeEditor.onDidChangeModelContent(updateMarkers);
-
-    return () => {
-      contentListener.dispose();
-
-      const model = codeEditor.getModel();
-
-      if (isDefined(model)) {
-        monaco.editor.setModelMarkers(
-          model,
-          CAMPAIGN_VARIABLE_MARKER_OWNER,
-          [],
-        );
-      }
-    };
-  }, [codeEditor, monaco, variables, t]);
 
   return null;
 };

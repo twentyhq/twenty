@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CampaignHtmlVariableEffect } from '@/activities/emails/components/CampaignHtmlVariableEffect';
 import { useCampaignBodyState } from '@/activities/emails/hooks/useCampaignBodyState';
+import { useCampaignHtmlVariableMarkers } from '@/activities/emails/hooks/useCampaignHtmlVariableMarkers';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { EmailEditorCanvas } from '@/activities/emails/editor/components/EmailEditorCanvas';
 import { CAMPAIGN_BODY_EDITOR_PROFILE } from '@/activities/emails/editor/constants/CampaignBodyEditorProfile';
@@ -28,6 +29,7 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
     campaign,
   });
   const setActiveEmailEditor = useSetAtomState(activeEmailEditorState);
+  const getCampaignHtmlVariableMarkers = useCampaignHtmlVariableMarkers();
   const setActiveEmailCampaignId = useSetAtomState(activeEmailCampaignIdState);
   const { uploadEmailImage } = useUploadEmailImage();
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
@@ -61,6 +63,7 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
         onImageUpload={uploadEmailImage}
         previewDevice={previewDevice}
         HtmlVariableEffect={CampaignHtmlVariableEffect}
+        getHtmlMarkers={getCampaignHtmlVariableMarkers}
       />
     </StyledWidgetScrollContainer>
   );

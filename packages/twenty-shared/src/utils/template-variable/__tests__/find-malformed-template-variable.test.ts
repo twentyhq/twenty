@@ -28,4 +28,10 @@ describe('findMalformedTemplateVariable', () => {
       '{{jobTitle there',
     );
   });
+
+  it('should quote stray braces with the valid variable they wrap', () => {
+    expect(findMalformedTemplateVariable('Hi {{ {{jobTitle}} }}')).toBe(
+      '{{ {{jobTitle}} }}',
+    );
+  });
 });
