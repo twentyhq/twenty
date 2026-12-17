@@ -4,20 +4,14 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { findWorkspaceCustomApplicationUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-workspace-custom-application-universal-identifier.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
-import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
-import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const TEST_APP_ID = 'a1b2c3d4-0035-4000-a000-000000000001';
 const TEST_APP_ROLE_ID = 'a1b2c3d4-0035-4000-a000-000000000002';
-const OTHER_APP_ID = 'a1b2c3d4-0035-4000-a000-000000000011';
-const OTHER_APP_ROLE_ID = 'a1b2c3d4-0035-4000-a000-000000000012';
 
 type StoredRole = {
   universalIdentifier: string;
@@ -92,18 +86,12 @@ const setupAndSyncApplication = async ({
 describe('Application base access role', () => {
   let testApplicationBaseAccessRoleUniversalIdentifier: string;
   let workspaceCustomApplicationId: string;
-  let otherApplicationId: string;
 
   beforeAll(async () => {
     await setupAndSyncApplication({
       applicationUniversalIdentifier: TEST_APP_ID,
       roleUniversalIdentifier: TEST_APP_ROLE_ID,
       name: 'Base Access Role Test App',
-    });
-    await setupAndSyncApplication({
-      applicationUniversalIdentifier: OTHER_APP_ID,
-      roleUniversalIdentifier: OTHER_APP_ROLE_ID,
-      name: 'Base Access Role Other App',
     });
 
     testApplicationBaseAccessRoleUniversalIdentifier =
@@ -118,15 +106,11 @@ describe('Application base access role', () => {
         APPLE_JANE_ADMIN_ACCESS_TOKEN,
       ),
     );
-    otherApplicationId = await findApplicationIdOrThrow(OTHER_APP_ID);
   }, 120000);
 
   afterAll(async () => {
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier: TEST_APP_ID,
-    });
-    await cleanupApplicationAndAppRegistration({
-      applicationUniversalIdentifier: OTHER_APP_ID,
     });
   });
 
@@ -149,32 +133,5 @@ describe('Application base access role', () => {
       isSystemSideEffect: true,
     });
     expect(baseAccessRole?.createdAt).toEqual(grantRole?.createdAt);
-  });
-
-  it('should uninstall when another application owns the role at its base access role identifier', async () => {
-    await waitForAllJobsToFinish();
-
-    await globalThis.testDataSource.query(
-      `UPDATE core."role"
-       SET "applicationId" = $1, "isSystemSideEffect" = false
-       WHERE "universalIdentifier" = $2 AND "workspaceId" = $3`,
-      [
-        otherApplicationId,
-        testApplicationBaseAccessRoleUniversalIdentifier,
-        SEED_APPLE_WORKSPACE_ID,
-      ],
-    );
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatRoleMaps']);
-
-    await uninstallApplication({
-      universalIdentifier: TEST_APP_ID,
-      expectToFail: false,
-    });
-
-    expect(
-      await findStoredRole(testApplicationBaseAccessRoleUniversalIdentifier),
-    ).toMatchObject({ applicationId: otherApplicationId });
   });
 });

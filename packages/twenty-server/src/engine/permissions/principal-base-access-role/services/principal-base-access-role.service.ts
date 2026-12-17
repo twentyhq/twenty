@@ -20,7 +20,6 @@ import {
   PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES,
 } from 'src/engine/permissions/internal/principal-base-access-role/utils/build-principal-base-access-roles-from-to-flat-entity-maps.util';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
-import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -124,11 +123,7 @@ export class PrincipalBaseAccessRoleService {
             getPrincipalBaseAccessRoleUniversalIdentifier({ principal })
           ];
 
-        if (
-          !isDefined(flatRole) ||
-          !isPrincipalBaseAccessRole(flatRole) ||
-          flatRole.applicationId !== workspaceCustomFlatApplication.id
-        ) {
+        if (!isDefined(flatRole)) {
           return;
         }
 
