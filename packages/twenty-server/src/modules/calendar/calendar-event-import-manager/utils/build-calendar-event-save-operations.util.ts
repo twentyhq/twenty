@@ -10,7 +10,6 @@ import {
   type ComparableCalendarEvent,
   hasCalendarEventChanged,
 } from 'src/modules/calendar/calendar-event-import-manager/utils/has-calendar-event-changed.util';
-import { isCalendarEventOrganizedByChannel } from 'src/modules/calendar/calendar-event-import-manager/utils/is-calendar-event-organized-by-channel.util';
 import { type CalendarChannelEventAssociationWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-channel-event-association.workspace-entity';
 import { type FetchedCalendarEvent } from 'src/modules/calendar/common/types/fetched-calendar-event.type';
 import { type FetchedParticipantWithCalendarEventId } from 'src/modules/calendar/common/types/fetched-participant-with-calendar-event-id.type';
@@ -110,10 +109,9 @@ export const buildCalendarEventSaveOperations = ({
       existingAssociation?.calendarEventId ??
       calendarEventIdToLinkByEventExternalId.get(eventExternalId);
 
-    const isOrganizedByChannel = isCalendarEventOrganizedByChannel({
-      fetchedCalendarEvent,
-      channelHandles,
-    });
+    const isOrganizedByChannel = channelHandles.includes(
+      fetchedCalendarEvent.organizerHandle,
+    );
 
     if (!isDefined(calendarEventId)) {
       const newCalendarEventId = uuid();
