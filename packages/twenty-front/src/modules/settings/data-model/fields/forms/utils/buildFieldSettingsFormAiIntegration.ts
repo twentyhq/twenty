@@ -219,6 +219,10 @@ export const buildFieldSettingsFormAiIntegration = ({
       ...fieldTypeIntegration.editableFields,
     ],
     values: { ...fieldIntegration.values, ...fieldTypeIntegration.values },
+    isValueAccepted: (fieldName, update) =>
+      [fieldIntegration, fieldTypeIntegration].some((formIntegration) =>
+        formIntegration.isValueAccepted?.(fieldName, update),
+      ),
     onUpdate: (update) => {
       fieldIntegration.onUpdate(update);
       fieldTypeIntegration.onUpdate(update);
