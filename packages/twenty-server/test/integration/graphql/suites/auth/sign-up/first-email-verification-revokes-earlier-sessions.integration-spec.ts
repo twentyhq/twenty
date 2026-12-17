@@ -60,7 +60,9 @@ describe('First email verification of a password account', () => {
 
     expect(sessionsBeforeVerification.length).toBeGreaterThan(0);
     expect(
-      sessionsBeforeVerification.every(({ revokedAt }) => revokedAt === null),
+      sessionsBeforeVerification.every(
+        ({ revokedAt }) => !isDefined(revokedAt),
+      ),
     ).toBe(true);
 
     const verifyResponse = await verifyEmailAndGetWorkspaceAgnosticToken({
@@ -86,7 +88,7 @@ describe('First email verification of a password account', () => {
     expect(
       sessionsAfterVerification
         .slice(sessionsBeforeVerification.length)
-        .some(({ revokedAt }) => revokedAt === null),
+        .some(({ revokedAt }) => !isDefined(revokedAt)),
     ).toBe(true);
   });
 });
