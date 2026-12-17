@@ -1,6 +1,7 @@
-import { type RecordIndexViewScope } from '@/object-record/record-index/types/RecordIndexViewScope';
 import { type View } from '@/views/types/View';
 import { isDefined } from 'twenty-shared/utils';
+
+type ViewReference = Pick<View, 'id'>;
 
 export const getViewDeletionDecision = ({
   viewId,
@@ -10,8 +11,12 @@ export const getViewDeletionDecision = ({
 }: {
   viewId: string;
   currentViewId: string | undefined;
-  viewScope?: RecordIndexViewScope;
-  objectViews?: View[];
+  viewScope?: {
+    views: ViewReference[];
+    currentView: ViewReference;
+    fallbackViewId?: string;
+  };
+  objectViews?: ViewReference[];
 }):
   | { status: 'stale' | 'last-view' }
   | { status: 'allowed'; nextViewId?: string } => {

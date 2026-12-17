@@ -1,12 +1,12 @@
 import { getViewDeletionDecision } from '@/views/view-picker/utils/getViewDeletionDecision';
-import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
 
-const [currentView, otherView, fallbackView] = mockedViews;
+const currentView = { id: 'current' };
+const otherView = { id: 'other' };
+const fallbackView = { id: 'fallback' };
 const viewScope = {
   currentView,
   views: [currentView, otherView, fallbackView],
   fallbackViewId: fallbackView.id,
-  reservedFieldMetadataId: 'channel',
 };
 const selection = { viewId: currentView.id, currentViewId: currentView.id };
 
