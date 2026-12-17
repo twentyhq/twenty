@@ -38,7 +38,7 @@ import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/us
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
-import { type EmailHtmlVariableCompletionComponent } from '@/activities/emails/types/EmailHtmlVariableCompletionComponent';
+import { type EmailHtmlVariableEffectComponent } from '@/activities/emails/types/EmailHtmlVariableEffectComponent';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE } from '@/advanced-text-editor/constants/AdvancedTextEditorExternalDragMimeType';
@@ -126,7 +126,7 @@ type EmailBodyEditorProps = Pick<
   // A host that receives the active editor, like the campaign page, offers view and mode itself.
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
-  HtmlVariableCompletion?: EmailHtmlVariableCompletionComponent;
+  HtmlVariableEffect?: EmailHtmlVariableEffectComponent;
 };
 
 export const EmailBodyEditor = ({
@@ -144,7 +144,7 @@ export const EmailBodyEditor = ({
   EditorComponent,
   onActiveEditorChange,
   previewDevice,
-  HtmlVariableCompletion,
+  HtmlVariableEffect,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
@@ -467,10 +467,10 @@ export const EmailBodyEditor = ({
           onChange={updateHtml}
         />
         {!isInFullScreen &&
-          isDefined(HtmlVariableCompletion) &&
+          isDefined(HtmlVariableEffect) &&
           isDefined(inlineCodeEditor) &&
           isDefined(inlineMonaco) && (
-            <HtmlVariableCompletion
+            <HtmlVariableEffect
               codeEditor={inlineCodeEditor}
               monaco={inlineMonaco}
             />
