@@ -63,12 +63,13 @@ export const useRecordIndexTableQuery = ({
           filter: params.filter,
           objectMetadataItem,
           objectMetadataItemsByIdMap,
-          selectedFields: recordGqlFields,
+          selectedFields: isInboxThreadList
+            ? { ...recordGqlFields, participants: true }
+            : recordGqlFields,
         })
       : undefined;
-  const shouldIncludeFilterFields = isNonEmptyArray(
-    dependencies?.subscriptions,
-  );
+  const shouldIncludeFilterFields =
+    isInboxThreadList || isNonEmptyArray(dependencies?.subscriptions);
 
   const {
     records,

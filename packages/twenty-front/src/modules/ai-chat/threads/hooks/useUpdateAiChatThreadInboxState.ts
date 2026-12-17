@@ -1,9 +1,10 @@
 import { useApolloClient } from '@apollo/client/react';
 import { t } from '@lingui/core/macro';
-import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
+import { isBefore } from 'date-fns';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { applyInboxAction } from 'twenty-shared/ai';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { CustomError, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -13,8 +14,15 @@ import {
   aiChatThreadViewVisitFamilyState,
 } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
-import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { closeAiChatThreadWebPushNotifications } from '@/ai-chat/threads/utils/closeAiChatThreadWebPushNotifications';
+import { getAiChatThreadParticipantFromRecord } from '@/ai-chat/threads/utils/getAiChatThreadParticipantFromRecord';
+import { startAiChatThreadInboxCacheUpdate } from '@/ai-chat/threads/utils/startAiChatThreadInboxCacheUpdate';
+import { updateLoadedAiChatThreadParticipantRows } from '@/ai-chat/threads/utils/updateLoadedAiChatThreadParticipantRows';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import {
   AgentChatInboxAction,
   UpdateAgentChatThreadInboxStateDocument,
@@ -34,6 +42,8 @@ const OPTIMISTIC_VISIT_BY_ACTION: Partial<
 
 export const useUpdateAiChatThreadInboxState = () => {
   const client = useApolloClient();
+  const { cache } = useApolloCoreClient();
+  const { objectMetadataItems } = useObjectMetadataItems();
   const store = useStore();
   const { enqueueToast } = useToast();
 
@@ -69,9 +79,8 @@ export const useUpdateAiChatThreadInboxState = () => {
           optimisticVisitState: store.get(visitAtom),
         };
       });
-      const getThreadLastActivityAt = (threadId: string) =>
-        store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId))
-          ?.lastActivityAt ?? null;
+      const getThread = (threadId: string) =>
+        store.get(aiChatThreadRecordFamilySelector.selectorFamily(threadId));
 
       if (
         action === AgentChatInboxAction.READ ||
@@ -80,31 +89,48 @@ export const useUpdateAiChatThreadInboxState = () => {
         closeAiChatThreadWebPushNotifications(threadIds).catch(logError);
       }
 
+      const workspaceMemberId = store.get(currentWorkspaceMemberState.atom)?.id;
+      const optimisticParticipants: typeof previousParticipants = {};
+
+      for (const threadId of threadIds) {
+        const thread = getThread(threadId);
+        const previousParticipant = previousParticipants[threadId];
+        const listParticipants: ObjectRecord[] | undefined =
+          thread?.participants;
+        const listParticipant =
+          isDefined(workspaceMemberId) && isNonEmptyArray(listParticipants)
+            ? listParticipants.find(
+                (row) => row.workspaceMemberId === workspaceMemberId,
+              )
+            : undefined;
+        const shouldUseListParticipant =
+          isDefined(listParticipant) &&
+          (!isDefined(previousParticipant?.id) ||
+            isBefore(previousParticipant.updatedAt, listParticipant.updatedAt));
+        const participant = shouldUseListParticipant
+          ? getAiChatThreadParticipantFromRecord(listParticipant)
+          : previousParticipant;
+
+        optimisticParticipants[threadId] = {
+          ...participant,
+          ...applyInboxAction({
+            participant,
+            action,
+            now,
+            threadLastActivityAt: thread?.lastActivityAt,
+            snoozedUntil: snoozedUntil?.toISOString(),
+          }),
+          threadId,
+        };
+      }
+
       store.set(
         aiChatThreadParticipantsState.atom,
-        updateLoadedAiChatThreadParticipantRows((participants) => {
-          const updatedParticipants = { ...participants };
-
-          for (const threadId of threadIds) {
-            updatedParticipants[threadId] = {
-              ...participants[threadId],
-              ...applyInboxAction({
-                participant: participants[threadId],
-                action,
-                now,
-                threadLastActivityAt: getThreadLastActivityAt(threadId),
-                snoozedUntil: snoozedUntil?.toISOString(),
-              }),
-              threadId,
-            };
-          }
-
-          return updatedParticipants;
-        }),
+        updateLoadedAiChatThreadParticipantRows((participants) => ({
+          ...participants,
+          ...optimisticParticipants,
+        })),
       );
-      const optimisticParticipants = store.get(
-        aiChatThreadParticipantsState.atom,
-      ).rowsByThreadId;
 
       const restoreParticipants = (threadIdsToRestore: string[]) => {
         if (!isNonEmptyArray(threadIdsToRestore)) {
@@ -135,6 +161,15 @@ export const useUpdateAiChatThreadInboxState = () => {
         );
       };
 
+      const cacheUpdate = startAiChatThreadInboxCacheUpdate({
+        cache,
+        objectMetadataItems,
+        objectNameSingular: StandardObjectNameSingular.InboxThreadParticipant,
+        updates: Object.values(optimisticParticipants).filter(({ id }) =>
+          isDefined(id),
+        ),
+      });
+
       try {
         const { data } = await client.mutate({
           mutation: UpdateAgentChatThreadInboxStateDocument,
@@ -150,6 +185,8 @@ export const useUpdateAiChatThreadInboxState = () => {
           throw new CustomError(t`Could not confirm the inbox update.`);
         }
 
+        cacheUpdate.commit(writtenParticipants);
+
         const writtenThreadIds = new Set(
           writtenParticipants.map(({ threadId }) => threadId),
         );
@@ -158,6 +195,7 @@ export const useUpdateAiChatThreadInboxState = () => {
           threadIds.filter((threadId) => !writtenThreadIds.has(threadId)),
         );
       } catch (error) {
+        cacheUpdate.rollback();
         enqueueToast(getToastOptionsFromError({ error }));
 
         for (const {
@@ -173,7 +211,7 @@ export const useUpdateAiChatThreadInboxState = () => {
         restoreParticipants(threadIds);
       }
     },
-    [client, enqueueToast, store],
+    [cache, client, enqueueToast, objectMetadataItems, store],
   );
 
   return { updateAiChatThreadInboxState };

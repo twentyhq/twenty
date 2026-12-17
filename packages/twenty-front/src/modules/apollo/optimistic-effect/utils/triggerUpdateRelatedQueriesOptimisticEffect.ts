@@ -16,12 +16,14 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
   recordIds,
   objectMetadataItems,
   optimisticId,
+  includeSource = false,
 }: {
   cache: ApolloCache;
   objectNameSingular: string;
   recordIds: string[];
   objectMetadataItems: EnrichedObjectMetadataItem[];
   optimisticId?: string;
+  includeSource?: boolean;
 }) => {
   if (!isNonEmptyArray(recordIds)) {
     return;
@@ -49,8 +51,16 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
         const objectMetadataItem = objectMetadataItems.find(
           (item) => item.namePlural === fieldName,
         );
+        if (!isDefined(objectMetadataItem)) {
+          return connection;
+        }
+
+        const isSource =
+          includeSource &&
+          objectMetadataItem.nameSingular === objectNameSingular;
         if (
-          !objectMetadataItem?.fields.some(
+          !isSource &&
+          !objectMetadataItem.fields.some(
             (field) =>
               field.relation?.targetObjectMetadata.nameSingular ===
               objectNameSingular,
@@ -68,9 +78,10 @@ export const triggerUpdateRelatedQueriesOptimisticEffect = ({
 
         if (
           !isDefined(filterFields) ||
-          !subscriptions.some(
-            (target) => target.objectNameSingular === objectNameSingular,
-          ) ||
+          (!isSource &&
+            !subscriptions.some(
+              (target) => target.objectNameSingular === objectNameSingular,
+            )) ||
           !isObjectRecordConnectionWithRefs(
             objectMetadataItem.nameSingular,
             connection,
