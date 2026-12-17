@@ -101,7 +101,7 @@ export const useSettingsFormAi = ({
       const fieldUpdates = applySettingsFormAiUpdate({
         update: result?.formUpdate ?? {},
         integration: store.get(integrationAtom) ?? integration,
-        valuesKnownToAssistant: values,
+        formKnownToAssistant: { editableFields, values },
         resolveIconName: (requestedIconName) =>
           findClosestIconName({ requestedIconName, iconNames }),
       });
