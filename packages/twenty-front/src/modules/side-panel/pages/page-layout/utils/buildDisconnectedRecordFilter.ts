@@ -12,7 +12,7 @@ const getDisconnectedSubFieldName = ({
 }: {
   bindingField: Pick<
     PageLayoutFilterBinding,
-    'fieldMetadataId' | 'relationTargetFieldMetadataId' | 'subFieldName'
+    'relationTargetFieldMetadataId' | 'subFieldName'
   >;
   type: RecordFilter['type'];
 }) => {
