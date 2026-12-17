@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -7,10 +7,11 @@ import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.s
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { getRecordImageIdentifier } from 'src/engine/core-modules/record-crud/utils/get-record-image-identifier.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { InboxThreadRecordIdentifierService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { RECORD_IDENTIFIER_RESOLVERS } from 'src/engine/metadata-modules/navigation-menu-item/constants/record-identifier-resolvers.token';
 import { RecordIdentifierDTO } from 'src/engine/metadata-modules/navigation-menu-item/dtos/record-identifier.dto';
+import { type RecordIdentifierResolver } from 'src/engine/metadata-modules/navigation-menu-item/types/record-identifier-resolver.type';
 import { getMinimalSelectForRecordIdentifier } from 'src/engine/metadata-modules/navigation-menu-item/utils/get-minimal-select-for-record-identifier.util';
 import {
   PermissionsException,
@@ -24,7 +25,8 @@ import { FileFolder } from 'twenty-shared/types';
 export class NavigationMenuItemRecordIdentifierService {
   constructor(
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
-    private readonly inboxThreadRecordIdentifierService: InboxThreadRecordIdentifierService,
+    @Inject(RECORD_IDENTIFIER_RESOLVERS)
+    private readonly recordIdentifierResolvers: RecordIdentifierResolver[],
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -60,7 +62,7 @@ export class NavigationMenuItemRecordIdentifierService {
       return null;
     }
 
-    const identifierResolver = [this.inboxThreadRecordIdentifierService].find(
+    const identifierResolver = this.recordIdentifierResolvers.find(
       ({ objectNameSingular }) =>
         objectNameSingular === objectMetadata.nameSingular,
     );
