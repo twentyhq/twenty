@@ -1,41 +1,42 @@
 import { isDefined } from 'twenty-shared/utils';
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
-import { findAllOthersMorphRelationFlatFieldMetadatasOrThrow } from 'src/engine/metadata-modules/flat-field-metadata/utils/find-all-others-morph-relation-flat-field-metadatas-or-throw.util';
-import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import {
+  RECORD_FILTER_FIELD_PATH_FAILURE_REASON,
+  type RecordFilterFieldPathFailureReason,
+} from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/constants/record-filter-field-path-failure-reason.constant';
+import { resolveRecordFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-record-filter-field-path.util';
 
-const isNotManyToOneRelation = (flatFieldMetadata: FlatFieldMetadata) =>
-  isMorphOrRelationFlatFieldMetadata(flatFieldMetadata) &&
-  flatFieldMetadata.settings?.relationType !== RelationType.MANY_TO_ONE;
-
-const getRelatedObjectMetadataIds = ({
-  sourceFlatFieldMetadata,
-  flatObjectMetadata,
-  flatFieldMetadataMaps,
+const getFieldPathFailureMessage = ({
+  failureReason,
+  fieldName,
+  relationTargetFieldName,
+  objectNameSingular,
 }: {
-  sourceFlatFieldMetadata: FlatFieldMetadata;
-  flatObjectMetadata: Pick<
-    FlatObjectMetadata,
-    'id' | 'nameSingular' | 'fieldIds'
-  >;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}) =>
-  [
-    sourceFlatFieldMetadata,
-    ...(sourceFlatFieldMetadata.type === FieldMetadataType.MORPH_RELATION
-      ? findAllOthersMorphRelationFlatFieldMetadatasOrThrow({
-          flatFieldMetadataMaps,
-          flatFieldMetadata: sourceFlatFieldMetadata,
-          flatObjectMetadata,
-        })
-      : []),
-  ].map(({ relationTargetObjectMetadataId }) => relationTargetObjectMetadataId);
+  failureReason: RecordFilterFieldPathFailureReason;
+  fieldName: string;
+  relationTargetFieldName: string | undefined;
+  objectNameSingular: string;
+}): string => {
+  switch (failureReason) {
+    case RECORD_FILTER_FIELD_PATH_FAILURE_REASON.NOT_ON_FILTERED_OBJECT:
+      return `field "${fieldName}" is not a field of ${objectNameSingular}.`;
+    case RECORD_FILTER_FIELD_PATH_FAILURE_REASON.NOT_A_TRAVERSABLE_RELATION:
+      return `"${fieldName}" is not a relation a filter can follow to a related field: drop relationTargetFieldMetadataId.`;
+    case RECORD_FILTER_FIELD_PATH_FAILURE_REASON.NOT_ON_RELATION_TARGET_OBJECT:
+      return `relation target "${relationTargetFieldName}" is not a field of the records "${fieldName}" points to.`;
+    case RECORD_FILTER_FIELD_PATH_FAILURE_REASON.INACTIVE:
+      return `"${fieldName}.${relationTargetFieldName}" is a deactivated field, which a filter cannot use.`;
+    case RECORD_FILTER_FIELD_PATH_FAILURE_REASON.ONE_TO_MANY_RELATION_COMPARED:
+      return isDefined(relationTargetFieldName)
+        ? `"${fieldName}.${relationTargetFieldName}" is a one-to-many relation, which a filter cannot compare: filter on a field of those related records instead.`
+        : `"${fieldName}" is a one-to-many relation, which a filter cannot compare: set relationTargetFieldMetadataId to a field of the related records.`;
+  }
+};
 
-// Mirrors the filter builder: a field of the step's object, or of a record it points to many-to-one
 export const getFindRecordsFilterFieldIssue = ({
   fieldMetadataId,
   relationTargetFieldMetadataId,
@@ -46,53 +47,49 @@ export const getFindRecordsFilterFieldIssue = ({
   relationTargetFieldMetadataId?: string | null;
   flatObjectMetadata: Pick<
     FlatObjectMetadata,
-    'id' | 'nameSingular' | 'fieldIds'
+    'universalIdentifier' | 'nameSingular'
   >;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): string | undefined => {
-  const sourceFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
+  const flatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
     flatEntityId: fieldMetadataId,
     flatEntityMaps: flatFieldMetadataMaps,
   });
 
-  if (
-    !isDefined(sourceFlatFieldMetadata) ||
-    sourceFlatFieldMetadata.objectMetadataId !== flatObjectMetadata.id
-  ) {
+  if (!isDefined(flatFieldMetadata)) {
     return `field "${fieldMetadataId}" is not a field of ${flatObjectMetadata.nameSingular}.`;
   }
 
-  if (isNotManyToOneRelation(sourceFlatFieldMetadata)) {
-    return `"${sourceFlatFieldMetadata.name}" is a one-to-many relation, which a filter cannot compare: find the related records instead and filter them on their relation back to ${flatObjectMetadata.nameSingular}.`;
-  }
-
-  if (!isDefined(relationTargetFieldMetadataId)) {
-    return undefined;
-  }
-
-  if (!isMorphOrRelationFlatFieldMetadata(sourceFlatFieldMetadata)) {
-    return `"${sourceFlatFieldMetadata.name}" is not a relation, so it has no related field to filter on: drop relationTargetFieldMetadataId.`;
-  }
-
-  const targetFlatFieldMetadata = findFlatEntityByIdInFlatEntityMaps({
-    flatEntityId: relationTargetFieldMetadataId,
-    flatEntityMaps: flatFieldMetadataMaps,
-  });
+  const relationTargetFlatFieldMetadata = isDefined(
+    relationTargetFieldMetadataId,
+  )
+    ? findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: relationTargetFieldMetadataId,
+        flatEntityMaps: flatFieldMetadataMaps,
+      })
+    : undefined;
 
   if (
-    !isDefined(targetFlatFieldMetadata) ||
-    !getRelatedObjectMetadataIds({
-      sourceFlatFieldMetadata,
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-    }).includes(targetFlatFieldMetadata.objectMetadataId)
+    isDefined(relationTargetFieldMetadataId) &&
+    !isDefined(relationTargetFlatFieldMetadata)
   ) {
-    return `relation target "${relationTargetFieldMetadataId}" is not a field of the record "${sourceFlatFieldMetadata.name}" points to.`;
+    return `relation target "${relationTargetFieldMetadataId}" is not a field of the records "${flatFieldMetadata.name}" points to.`;
   }
 
-  if (isNotManyToOneRelation(targetFlatFieldMetadata)) {
-    return `"${sourceFlatFieldMetadata.name}.${targetFlatFieldMetadata.name}" is a one-to-many relation, which a filter cannot compare: filter on "${sourceFlatFieldMetadata.name}" itself to match the related record.`;
-  }
+  const fieldPath = resolveRecordFilterFieldPath({
+    flatFieldMetadata,
+    objectMetadataUniversalIdentifier: flatObjectMetadata.universalIdentifier,
+    relationTargetFieldMetadataUniversalIdentifier:
+      relationTargetFlatFieldMetadata?.universalIdentifier,
+    flatFieldMetadataMaps,
+  });
 
-  return undefined;
+  return 'failureReason' in fieldPath
+    ? getFieldPathFailureMessage({
+        failureReason: fieldPath.failureReason,
+        fieldName: flatFieldMetadata.name,
+        relationTargetFieldName: relationTargetFlatFieldMetadata?.name,
+        objectNameSingular: flatObjectMetadata.nameSingular,
+      })
+    : undefined;
 };

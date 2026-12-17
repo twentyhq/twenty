@@ -23,6 +23,7 @@ const COMPANY_NAME_FIELD_ID = '88888888-8888-4888-8888-888888888888';
 const COMPANY_PEOPLE_FIELD_ID = '99999999-9999-4999-8999-999999999999';
 const PERSON_CITY_FIELD_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const CONTACT_EMAILS_FIELD_ID = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const PERSON_NICKNAME_FIELD_ID = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 
 const buildRelationField = ({
   id,
@@ -41,10 +42,14 @@ const buildRelationField = ({
     id,
     universalIdentifier: id,
     objectMetadataId,
+    objectMetadataUniversalIdentifier: objectMetadataId,
     name,
     type: FieldMetadataType.RELATION,
     relationTargetObjectMetadataId,
+    relationTargetObjectMetadataUniversalIdentifier:
+      relationTargetObjectMetadataId,
     settings: { relationType },
+    universalSettings: { relationType },
   });
 
 const buildField = ({
@@ -52,18 +57,22 @@ const buildField = ({
   objectMetadataId,
   name,
   type,
+  isActive = true,
 }: {
   id: string;
   objectMetadataId: string;
   name: string;
   type: FieldMetadataType;
+  isActive?: boolean;
 }) =>
   getFlatFieldMetadataMock({
     id,
     universalIdentifier: id,
     objectMetadataId,
+    objectMetadataUniversalIdentifier: objectMetadataId,
     name,
     type,
+    isActive,
   });
 
 const flatFieldMetadataMaps = addAllFlatEntitiesToFlatEntityMaps({
@@ -112,6 +121,13 @@ const flatFieldMetadataMaps = addAllFlatEntitiesToFlatEntityMaps({
       objectMetadataId: PERSON_OBJECT_ID,
       name: 'city',
       type: FieldMetadataType.TEXT,
+    }),
+    buildField({
+      id: PERSON_NICKNAME_FIELD_ID,
+      objectMetadataId: PERSON_OBJECT_ID,
+      name: 'nickname',
+      type: FieldMetadataType.TEXT,
+      isActive: false,
     }),
   ],
   flatEntityMaps: createEmptyFlatEntityMaps(),
@@ -228,6 +244,39 @@ describe('getFindRecordsFilterIssues', () => {
       ).toEqual([]);
     });
 
+    it('accepts a field of the records reached through a one-to-many relation', () => {
+      expect(
+        getIssues(
+          buildFindRecordsStep({
+            fieldMetadataId: OPPORTUNITY_PEOPLE_FIELD_ID,
+            relationTargetFieldMetadataId: PERSON_CITY_FIELD_ID,
+            operand: ViewFilterOperand.CONTAINS,
+            value: 'Paris',
+          }),
+        ),
+      ).toEqual([]);
+    });
+
+    it('flags a deactivated field of the related records', () => {
+      expect(
+        getIssues(
+          buildFindRecordsStep({
+            fieldMetadataId: OPPORTUNITY_PEOPLE_FIELD_ID,
+            relationTargetFieldMetadataId: PERSON_NICKNAME_FIELD_ID,
+            operand: ViewFilterOperand.CONTAINS,
+            value: 'Bob',
+          }),
+        ),
+      ).toEqual([
+        expect.objectContaining({
+          code: 'INVALID_RECORD_FILTER_FIELD',
+          message: expect.stringContaining(
+            '"people.nickname" is a deactivated field',
+          ),
+        }),
+      ]);
+    });
+
     it('flags a field of another object, even when the value is a variable', () => {
       expect(
         getIssues(
@@ -310,7 +359,9 @@ describe('getFindRecordsFilterIssues', () => {
       ).toEqual([
         expect.objectContaining({
           code: 'INVALID_RECORD_FILTER_FIELD',
-          message: expect.stringContaining('"stage" is not a relation'),
+          message: expect.stringContaining(
+            '"stage" is not a relation a filter can follow',
+          ),
         }),
       ]);
     });
