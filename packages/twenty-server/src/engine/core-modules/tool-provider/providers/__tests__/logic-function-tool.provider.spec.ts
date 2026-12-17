@@ -1,0 +1,137 @@
+import { Test } from '@nestjs/testing';
+
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
+import { LogicFunctionToolProvider } from 'src/engine/core-modules/tool-provider/providers/logic-function-tool.provider';
+import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+
+const WORKSPACE_ID = 'workspace-id';
+const WORKSPACE_CUSTOM_APPLICATION_ID = 'workspace-custom-application-id';
+
+const buildFlatLogicFunction = ({
+  name,
+  requiredPermissionFlagUniversalIdentifiers,
+}: {
+  name: string;
+  requiredPermissionFlagUniversalIdentifiers: string[] | null;
+}) => ({
+  id: `${name}-id`,
+  universalIdentifier: `${name}-universal-identifier`,
+  name,
+  description: null,
+  applicationId: 'exa-application-id',
+  deletedAt: null,
+  toolTriggerSettings: {},
+  requiredPermissionFlagUniversalIdentifiers,
+});
+
+const FLAT_LOGIC_FUNCTIONS = [
+  buildFlatLogicFunction({
+    name: 'exa_web_search',
+    requiredPermissionFlagUniversalIdentifiers: ['exa-flag'],
+  }),
+  buildFlatLogicFunction({
+    name: 'unflagged_lookup',
+    requiredPermissionFlagUniversalIdentifiers: null,
+  }),
+];
+
+const buildProvider = async (notGrantedLabels: string[] = []) => {
+  const testingModule = await Test.createTestingModule({
+    providers: [
+      LogicFunctionToolProvider,
+      { provide: LogicFunctionExecutorService, useValue: {} },
+      {
+        provide: LogicFunctionPermissionService,
+        useValue: {
+          findRequiredPermissionFlagLabelsNotGranted: jest.fn(
+            async ({
+              flatLogicFunction,
+            }: {
+              flatLogicFunction: {
+                requiredPermissionFlagUniversalIdentifiers: string[] | null;
+              };
+            }) =>
+              (
+                flatLogicFunction.requiredPermissionFlagUniversalIdentifiers ??
+                []
+              ).length > 0
+                ? notGrantedLabels
+                : [],
+          ),
+        },
+      },
+      {
+        provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
+        useValue: {
+          getOrRecomputeManyOrAllFlatEntityMaps: async () => ({
+            flatLogicFunctionMaps: {
+              byUniversalIdentifier: Object.fromEntries(
+                FLAT_LOGIC_FUNCTIONS.map((flatLogicFunction) => [
+                  flatLogicFunction.universalIdentifier,
+                  flatLogicFunction,
+                ]),
+              ),
+            },
+            flatObjectMetadataMaps: { byUniversalIdentifier: {} },
+            flatFrontComponentMaps: { byUniversalIdentifier: {} },
+          }),
+        },
+      },
+    ],
+  }).compile();
+
+  return testingModule.get(LogicFunctionToolProvider);
+};
+
+const buildContext = (overrides: Partial<ToolContext> = {}): ToolContext => ({
+  workspaceId: WORKSPACE_ID,
+  authContext: {
+    type: 'user',
+    workspace: {
+      id: WORKSPACE_ID,
+      workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
+    },
+  } as unknown as WorkspaceAuthContext,
+  ...overrides,
+});
+
+const getToolLabels = async (
+  provider: LogicFunctionToolProvider,
+  context: ToolContext,
+) =>
+  (await provider.generateDescriptors(context, { includeSchemas: false }))
+    .map(({ label }) => label)
+    .sort();
+
+describe('LogicFunctionToolProvider', () => {
+  it('offers a member every app tool their role allows', async () => {
+    const provider = await buildProvider();
+
+    await expect(getToolLabels(provider, buildContext())).resolves.toEqual([
+      'exa_web_search',
+      'unflagged_lookup',
+    ]);
+  });
+
+  it('hides a tool whose required flag the caller lacks', async () => {
+    const provider = await buildProvider(['Exa Web Search']);
+
+    await expect(getToolLabels(provider, buildContext())).resolves.toEqual([
+      'unflagged_lookup',
+    ]);
+  });
+
+  it('offers an agent only the app tools a role can withhold', async () => {
+    const provider = await buildProvider();
+
+    await expect(
+      getToolLabels(
+        provider,
+        buildContext({ isLimitedToPermissionGatedLogicFunctions: true }),
+      ),
+    ).resolves.toEqual(['exa_web_search']);
+  });
+});

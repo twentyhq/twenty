@@ -15,6 +15,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
 
 import { isNonTextWritingKey } from '@/ui/utilities/hotkey/utils/isNonTextWritingKey';
+import { useWorkflowAiAgentApplicationPermissionFlagConfig } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/hooks/useWorkflowAiAgentApplicationPermissionFlagConfig';
 import { useWorkflowAiAgentScopePermissionActions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/hooks/useWorkflowAiAgentScopePermissionActions';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 import { WorkflowAiAgentPermissionList } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionList';
@@ -87,17 +88,26 @@ export const WorkflowAiAgentPermissionsTab = ({
     alphaSortedActiveNonSystemObjectMetadataItems: objectMetadataItems,
     objectMetadataItems: allObjectMetadataItems,
   } = useFilteredObjectMetadataItems();
+  const applicationPermissionsConfig =
+    useWorkflowAiAgentApplicationPermissionFlagConfig();
+  const applicationPermissionFlagUniversalIdentifiers =
+    applicationPermissionsConfig.map(({ key }) => key);
   const { objectPermissions, permissionFlagKeys, otherPermissionLabels } =
     getWorkflowAiAgentScopePermissions({
       scope,
       objectMetadataItems: allObjectMetadataItems,
+      applicationPermissionFlagUniversalIdentifiers,
     });
   const {
     onAddPermission,
     onDeletePermission,
     onAddPermissionFlag,
     onDeletePermissionFlag,
-  } = useWorkflowAiAgentScopePermissionActions({ scope, onScopeChange });
+  } = useWorkflowAiAgentScopePermissionActions({
+    scope,
+    onScopeChange,
+    applicationPermissionFlagUniversalIdentifiers,
+  });
 
   const systemObjectMetadataItems = allObjectMetadataItems
     .filter((item) => item.isActive && item.isSystem)
@@ -112,10 +122,18 @@ export const WorkflowAiAgentPermissionsTab = ({
     objectPermissions.some((objectPermission) =>
       CRUD_PERMISSIONS.some(({ key }) => objectPermission[key]),
     );
-  const agentActionPermissionsConfig = useActionRolePermissionFlagConfig({
+  const agentSystemActionPermissionsConfig = useActionRolePermissionFlagConfig({
     assignmentCapabilities: { canBeAssignedToAgents: true },
   });
-  const actionPermissionsConfig = useActionRolePermissionFlagConfig();
+  const systemActionPermissionsConfig = useActionRolePermissionFlagConfig();
+  const agentActionPermissionsConfig = [
+    ...agentSystemActionPermissionsConfig,
+    ...applicationPermissionsConfig,
+  ];
+  const actionPermissionsConfig = [
+    ...systemActionPermissionsConfig,
+    ...applicationPermissionsConfig,
+  ];
   const settingsPermissionsConfig = useSettingsRolePermissionFlagConfig();
 
   type ObjectMetadataListItem = (typeof objectMetadataItems)[number];

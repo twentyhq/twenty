@@ -13,11 +13,13 @@ import { isDefined } from 'twenty-shared/utils';
 type UseWorkflowAiAgentScopePermissionActionsParams = {
   scope: AiRunScope | undefined;
   onScopeChange: (scope: AiRunScope) => void;
+  applicationPermissionFlagUniversalIdentifiers: string[];
 };
 
 export const useWorkflowAiAgentScopePermissionActions = ({
   scope,
   onScopeChange,
+  applicationPermissionFlagUniversalIdentifiers,
 }: UseWorkflowAiAgentScopePermissionActionsParams) => {
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
   const setWorkflowAiAgentPermissionsSelectedObjectId = useSetAtomState(
@@ -68,6 +70,7 @@ export const useWorkflowAiAgentScopePermissionActions = ({
         scope,
         permissionFlagKey,
         isGranted,
+        applicationPermissionFlagUniversalIdentifiers,
       }),
     );
 

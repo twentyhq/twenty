@@ -567,6 +567,7 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: persona.application,
       actorMetadata,
+      isLimitedToPermissionGatedLogicFunctions: true,
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,
         ...AGENT_RUN_EXCLUDED_TOOL_NAMES,
@@ -611,6 +612,7 @@ export class AgentRunTurnService {
           isToolOffered: ({ name, category }) =>
             !isScoped ||
             category === ToolCategory.DATABASE_CRUD ||
+            category === ToolCategory.LOGIC_FUNCTION ||
             SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }

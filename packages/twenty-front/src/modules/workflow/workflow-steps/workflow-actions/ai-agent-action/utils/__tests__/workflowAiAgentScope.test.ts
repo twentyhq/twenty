@@ -224,4 +224,37 @@ describe('workflow AI agent scope', () => {
       SystemPermissionFlag.HTTP_REQUEST_TOOL,
     ]);
   });
+
+  it('reads and writes the flags an application declares by universal identifier', () => {
+    const applicationFlagUniversalIdentifier = 'use-exa-flag';
+
+    const scope = applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+      scope: undefined,
+      permissionFlagKey: applicationFlagUniversalIdentifier,
+      isGranted: true,
+      applicationPermissionFlagUniversalIdentifiers: [
+        applicationFlagUniversalIdentifier,
+      ],
+    });
+
+    expect(scope.permissionFlagUniversalIdentifiers).toEqual([
+      applicationFlagUniversalIdentifier,
+    ]);
+    expect(
+      getWorkflowAiAgentScopePermissions({
+        scope,
+        objectMetadataItems,
+        applicationPermissionFlagUniversalIdentifiers: [
+          applicationFlagUniversalIdentifier,
+        ],
+      }).permissionFlagKeys,
+    ).toEqual([applicationFlagUniversalIdentifier]);
+    expect(() =>
+      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+        scope: undefined,
+        permissionFlagKey: applicationFlagUniversalIdentifier,
+        isGranted: true,
+      }),
+    ).toThrow();
+  });
 });

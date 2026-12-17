@@ -6757,6 +6757,7 @@ export type Query = {
   getSSOIdentityProviders: Array<FindAvailableSsoidp>;
   getToolIndex: Array<ToolIndexEntry>;
   getToolInputSchema?: Maybe<Scalars['JSON']['output']>;
+  getToolPermissionFlags: Array<PermissionFlag>;
   getUsageAnalytics: UsageAnalytics;
   getView?: Maybe<View>;
   getViewField?: Maybe<ViewField>;

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
   buildToolInputJsonSchema,
   DEFAULT_TOOL_INPUT_SCHEMA,
@@ -113,6 +113,8 @@ export class LogicFunctionToolProvider implements ToolProvider {
         isDefined(fn) &&
         isDefined(fn.toolTriggerSettings) &&
         fn.deletedAt === null &&
+        (context.isLimitedToPermissionGatedLogicFunctions !== true ||
+          isNonEmptyArray(fn.requiredPermissionFlagUniversalIdentifiers)) &&
         canCallerReachApplication({
           callingApplication: context.application,
           applicationId: fn.applicationId,

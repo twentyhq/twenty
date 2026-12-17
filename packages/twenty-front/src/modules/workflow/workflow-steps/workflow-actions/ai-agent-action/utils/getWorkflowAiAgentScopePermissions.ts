@@ -14,8 +14,10 @@ import { isDefined } from 'twenty-shared/utils';
 export const getWorkflowAiAgentScopePermissions = ({
   scope,
   objectMetadataItems,
+  applicationPermissionFlagUniversalIdentifiers = [],
 }: {
   scope: AiRunScope | undefined;
+  applicationPermissionFlagUniversalIdentifiers?: string[];
   objectMetadataItems: Pick<
     EnrichedObjectMetadataItem,
     'id' | 'universalIdentifier' | 'labelPlural'
@@ -83,8 +85,16 @@ export const getWorkflowAiAgentScopePermissions = ({
       ),
     ],
     permissionFlagKeys: (scope?.permissionFlagUniversalIdentifiers ?? [])
-      .map((universalIdentifier) =>
-        PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER.get(universalIdentifier),
+      .map(
+        (universalIdentifier) =>
+          PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER.get(
+            universalIdentifier,
+          ) ??
+          (applicationPermissionFlagUniversalIdentifiers.includes(
+            universalIdentifier,
+          )
+            ? universalIdentifier
+            : undefined),
       )
       .filter(isDefined),
     otherPermissionLabels: [
