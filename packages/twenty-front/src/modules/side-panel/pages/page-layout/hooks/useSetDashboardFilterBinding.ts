@@ -1,3 +1,4 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { pageLayoutDraftComponentState } from '@/page-layout/states/pageLayoutDraftComponentState';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
@@ -27,11 +28,11 @@ export const useSetDashboardFilterBinding = () => {
 
   const setDashboardFilterBinding = ({
     filterId,
-    fieldMetadataId,
+    bindingField,
     newFilter,
   }: {
     filterId: string;
-    fieldMetadataId: string | null;
+    bindingField: DashboardFilterBindingField | null;
     newFilter?: Pick<
       PageLayoutFilter,
       'label' | 'type' | 'targetObjectMetadataId'
@@ -54,7 +55,7 @@ export const useSetDashboardFilterBinding = () => {
         savedFilterIds,
         filterId,
         widgetId,
-        fieldMetadataId,
+        bindingField,
         newFilter,
       }),
     }));

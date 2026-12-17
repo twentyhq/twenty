@@ -15,8 +15,9 @@ import { findAccessibleRecordIds } from 'src/engine/permissions/internal/combine
 import { resolveEventRecordSnapshots } from 'src/engine/permissions/internal/combine/utils/resolve-event-record-snapshots.util';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
-import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
-import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
+import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
+import { PrivateRecordRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/private-record.repository';
 import { type RecordShareGrant } from 'src/engine/permissions/internal/record-share/types/record-share-grant.type';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { omitUnreadableFieldsFromEvents } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-events.util';
@@ -44,7 +45,8 @@ export class RecordEventPermissionsReadService {
 
   constructor(
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
-    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
+    private readonly recordRuleReadRepository: RecordRuleReadRepository,
+    private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
@@ -97,7 +99,7 @@ export class RecordEventPermissionsReadService {
           flatObjectMetadata: eventBatch.objectMetadata,
           records: resolveEventRecordSnapshots(readableEvents),
           findRelationJoinValues: (args) =>
-            this.recordPermissionReadRepository.findRelationJoinValues({
+            this.recordRuleReadRepository.findRelationJoinValues({
               ...args,
               workspaceId: eventBatch.workspaceId,
             }),
@@ -162,7 +164,7 @@ export class RecordEventPermissionsReadService {
       );
 
       if (missingRecordIds.length > 0) {
-        const groupedRecordShares = this.recordPermissionReadRepository
+        const groupedRecordShares = this.recordShareRepository
           .findRecordShares({
             workspaceId,
             objectMetadataId,
@@ -247,7 +249,7 @@ export class RecordEventPermissionsReadService {
           fetchRecordShares,
           findPrivateRecordStates,
           findRelationJoinValues: (args) =>
-            this.recordPermissionReadRepository.findRelationJoinValues({
+            this.recordRuleReadRepository.findRelationJoinValues({
               ...args,
               workspaceId,
             }),

@@ -1,3 +1,4 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
 import { DashboardFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/DashboardFilterCreateFormFocusEffect';
 import { useConnectDashboardFilter } from '@/side-panel/pages/page-layout/hooks/useConnectDashboardFilter';
@@ -21,7 +22,7 @@ const StyledForm = styled.form`
 
 type DashboardFilterCreateFormProps = {
   dropdownId: string;
-  fieldMetadataId: string;
+  bindingField: DashboardFilterBindingField;
   filterKind: DashboardFilterKind;
   selectedFilterId?: string;
   recordFilterId?: string;
@@ -29,7 +30,7 @@ type DashboardFilterCreateFormProps = {
 
 export const DashboardFilterCreateForm = ({
   dropdownId,
-  fieldMetadataId,
+  bindingField,
   filterKind,
   selectedFilterId,
   recordFilterId,
@@ -59,7 +60,7 @@ export const DashboardFilterCreateForm = ({
       filterId: v7(),
       label,
       filterKind,
-      fieldMetadataId,
+      bindingField,
       selectedFilterId,
       recordFilterId,
     });

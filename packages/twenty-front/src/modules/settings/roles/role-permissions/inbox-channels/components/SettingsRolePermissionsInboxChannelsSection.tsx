@@ -11,6 +11,7 @@ import { SettingsRolePermissionsInboxChannelTableRow } from '@/settings/roles/ro
 import { useRoleInboxChannelIds } from '@/settings/roles/role-permissions/inbox-channels/hooks/useRoleInboxChannelIds';
 import { useSettingsInboxChannels } from '@/settings/roles/role-permissions/inbox-channels/hooks/useSettingsInboxChannels';
 import { useToggleRoleInboxChannelAccess } from '@/settings/roles/role-permissions/inbox-channels/hooks/useToggleRoleInboxChannelAccess';
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { TableHeader } from '@/ui/layout/table/components/TableHeader';
@@ -69,7 +70,9 @@ export const SettingsRolePermissionsInboxChannelsSection = ({
         <Card.Root>
           <SettingsOptionCardContentSwitch
             Icon={IconHash}
-            title={t`All channels`}
+            title={t(
+              SETTINGS_ROLE_FORM_DEFINITION.canAccessAllInboxChannels.label,
+            )}
             description={t`Every channel, including the ones created later`}
             checked={settingsDraftRole.canAccessAllInboxChannels}
             disabled={!isEditable}

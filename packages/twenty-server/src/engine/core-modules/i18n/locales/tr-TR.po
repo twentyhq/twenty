@@ -983,6 +983,11 @@ msgstr "Bir çalışma alanı üyesi ilişkisi, ilişkili kayıtlarında okunaca
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "Çalışma alanı genelindeki bir engelleme listesi kaydı, çalışma alanı üyesini hedefleyemez."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Bu çalışma alanına katılmak için e-postadaki bağlantıdan daveti kabul edin."
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1056,7 +1061,7 @@ msgstr "Yönetici paneline veya başka bir kullanıcıyı taklit etme erişimine
 #. js-lingui-id: B4EqXY
 #: src/engine/core-modules/user-workspace/user-workspace.service.ts
 msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
-msgstr ""
+msgstr "Yönetici paneline veya kimliğe bürünme erişimine sahip hesaplar, bu sunucudaki başka bir çalışma alanına katılamaz."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -2066,7 +2071,7 @@ msgid "Assigned tasks"
 msgstr "Atanan görevler"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Bana Atanan"
@@ -5537,6 +5542,7 @@ msgid "Done"
 msgstr "Tamamlandı"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -6929,6 +6935,21 @@ msgstr "Files alanı benzersiz alanlar için desteklenmiyor"
 msgid "Filter binding not found"
 msgstr "Filtre bağlaması bulunamadı"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "Filtre grubu \"{missingParentFilterGroupId}\" filterGroups içinde değil"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "Filtre grubu \"{reference}\" filterGroups içinde değil"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Filtre grupları birbirini içeremez"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6962,6 +6983,16 @@ msgstr "Filtre, var olmayan bir seçim seçeneği kullanıyor"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Bu işlenen için filtre değeri geçerli değil."
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups, parentFilterGroupId olmadan yalnızca bir gruba sahip olabilir; diğerlerini bunun altına yerleştirin"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups, içerdikleri filtrelerle birlikte gönderilmelidir"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7342,6 +7373,11 @@ msgstr "Gruplama alanı görünüm nesnesine ait olmalıdır"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Grup karması"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups, bir alana göre gruplandırılmış bir görünüm gerektirir (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7866,6 +7902,11 @@ msgstr "Geçersiz Captcha, lütfen başka bir cihaz deneyin"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Geçersiz CAPTCHA. Lütfen tekrar deneyin."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Alan ayarlarındaki kategoriler geçersiz"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8830,6 +8871,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Taslak mı"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Düzenlendi mi"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -9671,6 +9718,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Aynı değerlendirilmiş yetkiyi alan bir rolün üyeleri"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10445,7 +10493,7 @@ msgid "Needs Action"
 msgstr "Eylem Gerekli"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Giriş gerekiyor"
@@ -11306,6 +11354,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Bu iş akışını yalnızca onu oluşturan çalışma alanı üyesi silebilir"
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -14396,6 +14445,7 @@ msgid "Snooze time must be in the future."
 msgstr "Erteleme zamanı gelecekte olmalıdır."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -17899,6 +17949,12 @@ msgstr "Yapay zeka geçmişine erişilemiyor. Lütfen tekrar deneyin."
 msgid "Unable to retrieve the application package."
 msgstr "Uygulama paketi alınamadı."
 
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "Atanmamış"
+
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -18763,6 +18819,11 @@ msgstr "Güncellenecek görünüm filtresi bulunamadı"
 msgid "View filter with this universal identifier already exists"
 msgstr "Bu evrensel tanımlayıcıya sahip görünüm filtresi zaten mevcut"
 
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "Görünüm grubu \"{unknownFieldValue}\" mevcut değil. Kullanılabilir değerler: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -19285,6 +19346,12 @@ msgstr "Aramanın gelen mi yoksa giden mi olduğu"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Tanıtıcının tek bir çalışma alanı üyesi için mi yoksa tüm çalışma alanı için mi engellendiği"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Gönderenin bu mesajı gönderdikten sonra düzenleyip düzenlemediği"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

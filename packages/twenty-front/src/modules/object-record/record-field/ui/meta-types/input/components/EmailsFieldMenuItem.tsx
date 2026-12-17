@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { EmailDisplay } from '@/ui/field/display/components/EmailDisplay';
 import { MultiItemFieldMenuItem } from './MultiItemFieldMenuItem';
 
@@ -11,6 +12,7 @@ type EmailsFieldMenuItemProps = {
   showPrimaryIcon: boolean;
   showSetAsPrimaryButton: boolean;
   showCopyButton: boolean;
+  LeftComponent?: ReactNode;
 };
 
 export const EmailsFieldMenuItem = ({
@@ -23,6 +25,7 @@ export const EmailsFieldMenuItem = ({
   showSetAsPrimaryButton,
   showCopyButton,
   onCopy,
+  LeftComponent,
 }: EmailsFieldMenuItemProps) => {
   return (
     <MultiItemFieldMenuItem
@@ -34,6 +37,7 @@ export const EmailsFieldMenuItem = ({
       DisplayComponent={EmailDisplay}
       showPrimaryIcon={showPrimaryIcon}
       showSetAsPrimaryButton={showSetAsPrimaryButton}
+      LeftComponent={LeftComponent}
       showCopyButton={showCopyButton}
       onCopy={onCopy}
     />

@@ -24,6 +24,12 @@ const makeDateFilter = ({
   })),
 });
 
+const getWholeFieldBinding = (fieldMetadataId: string) => ({
+  fieldMetadataId,
+  relationTargetFieldMetadataId: null,
+  subFieldName: null,
+});
+
 const filters = [
   makeDateFilter({
     id: 'quarter',
@@ -49,7 +55,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       savedFilterIds: ['quarter', 'period'],
       filterId: 'quarter',
       widgetId: 'pipeline-chart',
-      fieldMetadataId: 'created-at',
+      bindingField: getWholeFieldBinding('created-at'),
     });
 
     expect(getBindings(result)).toEqual([
@@ -65,7 +71,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       savedFilterIds: ['quarter', 'period'],
       filterId: 'period',
       widgetId: 'pipeline-chart',
-      fieldMetadataId: 'created-at',
+      bindingField: getWholeFieldBinding('created-at'),
     });
 
     expect(getBindings(result)).toEqual([
@@ -80,7 +86,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       savedFilterIds: ['quarter', 'period'],
       filterId: 'closing-window',
       widgetId: 'pipeline-chart',
-      fieldMetadataId: 'close-date',
+      bindingField: getWholeFieldBinding('close-date'),
       newFilter: { label: 'Closing window', type: PageLayoutFilterType.DATE },
     });
 
@@ -103,7 +109,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       savedFilterIds: ['quarter', 'period'],
       filterId: 'stage',
       widgetId: 'pipeline-chart',
-      fieldMetadataId: 'stage-field',
+      bindingField: getWholeFieldBinding('stage-field'),
       newFilter: { label: 'Stage', type: PageLayoutFilterType.SELECT },
     });
 
@@ -127,7 +133,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       savedFilterIds: ['quarter', 'period'],
       filterId: 'owner',
       widgetId: 'pipeline-chart',
-      fieldMetadataId: 'owner-field',
+      bindingField: getWholeFieldBinding('owner-field'),
       newFilter: {
         label: 'Owner',
         type: PageLayoutFilterType.RELATION,
@@ -149,13 +155,61 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
     });
   });
 
+  it('binds a relation filter through a relation and takes select options from the field it reaches', () => {
+    const bindingField = {
+      fieldMetadataId: 'company-field',
+      relationTargetFieldMetadataId: 'company-stage-field',
+      subFieldName: null,
+    };
+    const result = getPageLayoutFiltersWithWidgetBinding({
+      filters,
+      savedFilterIds: ['quarter', 'period'],
+      filterId: 'company-stage',
+      widgetId: 'pipeline-chart',
+      bindingField,
+      newFilter: { label: 'Company stage', type: PageLayoutFilterType.SELECT },
+    });
+
+    expect(result[2]).toMatchObject({
+      fieldMetadataId: 'company-stage-field',
+      bindings: [{ pageLayoutWidgetId: 'pipeline-chart', ...bindingField }],
+    });
+  });
+
+  it('clears the relation of a binding moved back to a whole field', () => {
+    const [filterThroughRelation] = getPageLayoutFiltersWithWidgetBinding({
+      filters,
+      savedFilterIds: ['quarter', 'period'],
+      filterId: 'quarter',
+      widgetId: 'pipeline-chart',
+      bindingField: {
+        fieldMetadataId: 'company-field',
+        relationTargetFieldMetadataId: 'company-created-at',
+        subFieldName: null,
+      },
+    });
+
+    const [result] = getPageLayoutFiltersWithWidgetBinding({
+      filters: [filterThroughRelation],
+      savedFilterIds: ['quarter'],
+      filterId: 'quarter',
+      widgetId: 'pipeline-chart',
+      bindingField: getWholeFieldBinding('close-date'),
+    });
+
+    expect(result.bindings[0]).toMatchObject({
+      fieldMetadataId: 'close-date',
+      relationTargetFieldMetadataId: null,
+    });
+  });
+
   it('keeps a saved filter after its last chart is disconnected', () => {
     const result = getPageLayoutFiltersWithWidgetBinding({
       filters,
       savedFilterIds: ['quarter', 'period'],
       filterId: 'period',
       widgetId: 'revenue-chart',
-      fieldMetadataId: null,
+      bindingField: null,
     });
 
     expect(getBindings(result)).toEqual([
@@ -170,7 +224,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
       savedFilterIds: ['quarter'],
       filterId: 'period',
       widgetId: 'revenue-chart',
-      fieldMetadataId: null,
+      bindingField: null,
     });
 
     expect(getBindings(result)).toEqual([
@@ -185,7 +239,7 @@ describe('getPageLayoutFiltersWithWidgetBinding', () => {
         savedFilterIds: [],
         filterId: 'unknown',
         widgetId: 'pipeline-chart',
-        fieldMetadataId: 'close-date',
+        bindingField: getWholeFieldBinding('close-date'),
       }),
     ).toBe(filters);
   });
