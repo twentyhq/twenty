@@ -109,6 +109,7 @@ describe('AuthResolver', () => {
             formatUserDataPayload: jest.fn(),
             isInvitedByEmailOnly: jest.fn(),
             joinWorkspaceIfInvited: jest.fn(),
+            revokeSessionsOpenedBeforeFirstEmailVerification: jest.fn(),
             signInUp: jest.fn(),
             signUpWithoutJoiningWorkspace: jest.fn(),
           },

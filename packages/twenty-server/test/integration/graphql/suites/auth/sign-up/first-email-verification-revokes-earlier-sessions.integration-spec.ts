@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import gql from 'graphql-tag';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { seedEmailVerificationToken } from 'test/integration/graphql/utils/seed-email-verification-token.util';
 import { signUp } from 'test/integration/graphql/utils/sign-up.util';
+import { verifyEmailAndGetWorkspaceAgnosticTokenOperationFactory } from 'test/integration/graphql/utils/verify-email-and-get-workspace-agnostic-token-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -23,34 +23,12 @@ const findSessionsByEmail = (
     [email],
   );
 
-const verifyEmailAndGetWorkspaceAgnosticToken = ({
-  email,
-  emailVerificationToken,
-}: {
+const verifyEmailAndGetWorkspaceAgnosticToken = (args: {
   email: string;
   emailVerificationToken: string;
 }) =>
   makeMetadataApiRequest(
-    {
-      query: gql`
-        mutation VerifyEmailAndGetWorkspaceAgnosticToken(
-          $email: String!
-          $emailVerificationToken: String!
-        ) {
-          verifyEmailAndGetWorkspaceAgnosticToken(
-            email: $email
-            emailVerificationToken: $emailVerificationToken
-          ) {
-            tokens {
-              accessOrWorkspaceAgnosticToken {
-                token
-              }
-            }
-          }
-        }
-      `,
-      variables: { email, emailVerificationToken },
-    },
+    verifyEmailAndGetWorkspaceAgnosticTokenOperationFactory(args),
     null,
   );
 
