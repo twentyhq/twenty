@@ -67,6 +67,7 @@ export class CalendarSaveEventsService {
     const {
       savedParticipantIds,
       participantsOfLinkedEvents,
+      calendarEventIdsOrganizedByChannel,
       calendarEventIds,
     } = await this.workspaceOrmManager.executeInWorkspaceContext(
       async () => {
@@ -197,6 +198,7 @@ export class CalendarSaveEventsService {
           saveOperations,
           existingCalendarEventIds,
           channelRoleByCalendarEventId,
+          calendarEventIdsOrganizedByChannel,
           participantsOfNewEvents,
           participantsOfExistingEvents,
           participantsOfLinkedEvents,
@@ -279,6 +281,7 @@ export class CalendarSaveEventsService {
             (participant) => participant.id,
           ),
           participantsOfLinkedEvents,
+          calendarEventIdsOrganizedByChannel,
           calendarEventIds: [
             ...saveOperations.associationsToInsert.map(
               ({ calendarEventId }) => calendarEventId,
@@ -295,6 +298,7 @@ export class CalendarSaveEventsService {
       {
         savedParticipantIds,
         participantsOfLinkedEvents,
+        calendarEventIdsOrganizedByChannel,
         resourceHandles: fetchedCalendarEvents.flatMap(
           (event) => event.resourceHandles,
         ),

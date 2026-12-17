@@ -28,16 +28,15 @@ export const buildSettingsFormAiIntegration = <
     const key = name as keyof TForm['values'];
     const { label, ai } = definition[key];
 
-    return isString(ai)
-      ? []
-      : [
-          {
-            name,
-            label,
-            ai: ai as SettingsFormFieldAi<unknown, TForm>,
-            value: formValues[key],
-          },
-        ];
+    if (isString(ai)) {
+      return [];
+    }
+
+    const fieldAi = ai as SettingsFormFieldAi<unknown, TForm>;
+
+    return (fieldAi.isAvailable?.(form) ?? true)
+      ? [{ name, label, ai: fieldAi, value: formValues[key] }]
+      : [];
   });
 
   return {
@@ -45,10 +44,11 @@ export const buildSettingsFormAiIntegration = <
     editableFields: fields.map(({ name, label, ai }) => ({
       name,
       label: i18n._(label),
-      description: ai.description,
+      description: ai.getDescription?.(form) ?? ai.description,
       type: ai.type,
       isNullable: ai.isNullable,
       options: 'getOptions' in ai ? ai.getOptions(form) : undefined,
+      itemColors: 'itemColors' in ai ? [...ai.itemColors] : undefined,
     })),
     values: Object.fromEntries(
       fields.map(({ name, ai, value }) => [

@@ -21,7 +21,15 @@ export const fromUpdateViewFilterGroupInputToFlatViewFilterGroupToUpdateOrThrow 
     updateViewFilterGroupInput: rawUpdateViewFilterGroupInput,
     flatViewFilterGroupMaps,
   }: {
-    updateViewFilterGroupInput: UpdateViewFilterGroupInput & { id: string };
+    // null moves a group to the top level, which the GraphQL input type omits
+    updateViewFilterGroupInput: Omit<
+      UpdateViewFilterGroupInput,
+      'parentViewFilterGroupId' | 'positionInViewFilterGroup'
+    > & {
+      id: string;
+      parentViewFilterGroupId?: string | null;
+      positionInViewFilterGroup?: number | null;
+    };
     flatViewFilterGroupMaps: FlatViewFilterGroupMaps;
   }): UniversalFlatViewFilterGroup => {
     const { id: viewFilterGroupToUpdateId } =

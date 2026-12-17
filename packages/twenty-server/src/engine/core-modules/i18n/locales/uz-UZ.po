@@ -1056,7 +1056,7 @@ msgstr "Administrator paneliga yoki boshqa foydalanuvchi nomidan kirish huquqiga
 #. js-lingui-id: B4EqXY
 #: src/engine/core-modules/user-workspace/user-workspace.service.ts
 msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
-msgstr ""
+msgstr "Administrator paneli yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar ushbu serverdagi boshqa ish maydoniga qo‘shila olmaydi."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -6929,6 +6929,21 @@ msgstr "\"Files\" maydoni yagona (unique) maydonlar uchun qo‘llab-quvvatlanmay
 msgid "Filter binding not found"
 msgstr "Filtr bog‘lanishi topilmadi"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "\"{missingParentFilterGroupId}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "\"{reference}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Filtr guruhlari bir-birini o‘z ichiga ololmaydi"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6962,6 +6977,16 @@ msgstr "Filtr mavjud bo‘lmagan tanlov parametridan foydalanmoqda"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Ushbu operand uchun filtr qiymati yaroqsiz"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups parentFilterGroupId qiymatisiz faqat bitta guruhga ega bo‘lishi mumkin; qolganlarini uning ostiga joylashtiring"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups o‘z ichidagi filtrlar bilan birga yuborilishi kerak"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7342,6 +7367,11 @@ msgstr "Guruhlash maydoni ko‘rinish obyektiga tegishli bo‘lishi kerak"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Guruh xeshi"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "guruhlar maydon bo‘yicha guruhlangan ko‘rinishni talab qiladi (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7866,6 +7896,11 @@ msgstr "Noto‘g‘ri Captcha, iltimos, boshqa qurilmadan urinib ko‘ring"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Noto‘g‘ri captcha. Iltimos, qayta urinib ko‘ring."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Maydon sozlamalaridagi toifalar noto‘g‘ri"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8829,6 +8864,12 @@ msgstr "Bekor qilingan"
 msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Qoralama"
+
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Tahrirlangan"
 
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -18763,6 +18804,11 @@ msgstr "Yangilash uchun ko‘rinish filtri topilmadi"
 msgid "View filter with this universal identifier already exists"
 msgstr "Ushbu universal identifikatorli ko‘rinish filtri allaqachon mavjud"
 
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "\"{unknownFieldValue}\" ko‘rinish guruhi mavjud emas. Mavjud qiymatlar: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -19285,6 +19331,12 @@ msgstr "Qo‘ng‘iroq qabul qilinganmi yoki amalga oshirilganmi"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Handle bitta ish joyi a’zosi yoki butun ish joyi uchun bloklanganligini bildiradi"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Jo‘natuvchi bu xabarni yuborgandan keyin tahrirlaganmi"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

@@ -36,5 +36,16 @@ export const computeStandardInboxThreadViewFilters = (
         }),
       },
     }),
+    unassignedAssigneeIsEmpty: createStandardViewFilterFlatMetadata({
+      ...args,
+      objectName: 'inboxThread',
+      context: {
+        viewName: 'unassigned',
+        viewFilterName: 'assigneeIsEmpty',
+        fieldName: 'assignee',
+        operand: ViewFilterOperand.IS_EMPTY,
+        value: '',
+      },
+    }),
   };
 };
