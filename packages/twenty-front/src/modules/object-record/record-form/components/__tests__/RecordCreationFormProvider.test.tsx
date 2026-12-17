@@ -189,6 +189,26 @@ it('keeps the open creation form of the same object instead of stacking another'
   await expect(secondCreation).resolves.toBeNull();
 });
 
+it('stacks a creation form of the same object when the request allows it', () => {
+  const { result, store } = setup();
+  act(() => {
+    void result.current.requestRecordCreation({
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
+      createRecord: jest.fn(),
+    });
+  });
+
+  act(() => {
+    void result.current.requestRecordCreation({
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
+      canStackOnSameObjectForm: true,
+      createRecord: jest.fn(),
+    });
+  });
+
+  expect(store.get(sidePanelNavigationStackState.atom)).toHaveLength(2);
+});
+
 it('opens a creation form for another object on top of the open one', () => {
   const { result, store } = setup();
   act(() => {
