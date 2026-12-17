@@ -1,13 +1,13 @@
-import { type EachTestingContext } from 'twenty-shared/testing';
+import { type EachTestingContext } from '@/testing/types/EachTestingContext';
 
-import { isSnakeCaseString } from 'src/utils/is-snake-case-string';
+import { isUpperSnakeCase } from '@/utils/strings/isUpperSnakeCase';
 
-type IsSnakeCaseStringTestCase = EachTestingContext<{
+type IsUpperSnakeCaseTestCase = EachTestingContext<{
   input: string;
   expected: boolean;
 }>;
 
-const testCases: IsSnakeCaseStringTestCase[] = [
+const testCases: IsUpperSnakeCaseTestCase[] = [
   { title: 'single word', context: { input: 'FOO', expected: true } },
   { title: 'two words', context: { input: 'FOO_BAR', expected: true } },
   {
@@ -38,8 +38,8 @@ const testCases: IsSnakeCaseStringTestCase[] = [
   },
 ];
 
-describe('is-snake-case-string', () => {
+describe('isUpperSnakeCase', () => {
   test.each(testCases)('$title', ({ context: { input, expected } }) => {
-    expect(isSnakeCaseString(input)).toBe(expected);
+    expect(isUpperSnakeCase(input)).toBe(expected);
   });
 });
