@@ -420,6 +420,7 @@ const SidePanelRecordCreationForm = ({
           onFieldValueChange={handleFieldValueChange}
           onFieldValueClear={handleFieldValueClear}
           formInstanceId={formInstanceId}
+          canCreateRelationTargetRecords
         />
         {hiddenFieldsCount > 0 && (
           <StyledHiddenFieldsToggle>
@@ -450,6 +451,7 @@ const SidePanelRecordCreationForm = ({
             onFieldValueChange={handleFieldValueChange}
             onFieldValueClear={handleFieldValueClear}
             formInstanceId={formInstanceId}
+            canCreateRelationTargetRecords
           />
         )}
       </StyledContent>
