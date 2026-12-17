@@ -1,26 +1,31 @@
-import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useGetCurrentViewSnapshot } from '@/views/hooks/useGetCurrentViewSnapshot';
+import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
+import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { useMapViewFiltersToFilters } from './useMapViewFiltersToFilters';
 
 export const useApplyCurrentViewFiltersToCurrentRecordFilters = () => {
-  const { currentView } = useGetCurrentViewOnly();
-
+  const store = useStore();
+  const { getCurrentViewSnapshot } = useGetCurrentViewSnapshot();
   const setCurrentRecordFilters = useSetAtomComponentState(
     currentRecordFiltersComponentState,
   );
 
-  const { mapViewFiltersToRecordFilters } = useMapViewFiltersToFilters();
-
   const applyCurrentViewFiltersToCurrentRecordFilters = useCallback(() => {
+    const currentView = getCurrentViewSnapshot()?.currentView;
+
     if (isDefined(currentView)) {
       setCurrentRecordFilters(
-        mapViewFiltersToRecordFilters(currentView.viewFilters),
+        mapViewFiltersToFilters(
+          currentView.viewFilters,
+          store.get(flattenedFieldMetadataItemsSelector.atom),
+        ),
       );
     }
-  }, [currentView, mapViewFiltersToRecordFilters, setCurrentRecordFilters]);
+  }, [getCurrentViewSnapshot, setCurrentRecordFilters, store]);
 
   return {
     applyCurrentViewFiltersToCurrentRecordFilters,

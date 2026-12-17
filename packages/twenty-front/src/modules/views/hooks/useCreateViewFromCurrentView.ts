@@ -1,4 +1,3 @@
-import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
@@ -6,13 +5,12 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewApiPersist';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
 import { usePerformViewSortApiPersist } from '@/views/hooks/internal/usePerformViewSortApiPersist';
-import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
+import { useGetCurrentViewSnapshot } from '@/views/hooks/useGetCurrentViewSnapshot';
 import { type GraphQLView } from '@/views/types/GraphQLView';
 import { ViewType } from '@/views/types/ViewType';
 import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
@@ -33,15 +31,11 @@ import { removeTypenames } from '~/utils/removeTypenames';
 export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
   const { performViewApiCreate, performViewApiDestroy } =
     usePerformViewApiPersist();
-  const { objectMetadataItem, recordIndexId, viewScopeAtom } =
-    useRecordIndexContextOrThrow();
+  const { objectMetadataItem, recordIndexId } = useRecordIndexContextOrThrow();
+  const { getCurrentViewSnapshot } =
+    useGetCurrentViewSnapshot(viewBarComponentId);
 
-  const currentViewId = useAtomComponentStateCallbackState(
-    contextStoreCurrentViewIdComponentState,
-    viewBarComponentId,
-  );
-
-  const anyFieldFilterValue = useAtomComponentStateValue(
+  const anyFieldFilterValueState = useAtomComponentStateCallbackState(
     anyFieldFilterValueComponentState,
     recordIndexId,
   );
@@ -57,17 +51,17 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
 
   const store = useStore();
 
-  const currentRecordFilterGroups = useAtomComponentStateValue(
+  const currentRecordFilterGroupsState = useAtomComponentStateCallbackState(
     currentRecordFilterGroupsComponentState,
     recordIndexId,
   );
 
-  const currentRecordSorts = useAtomComponentStateValue(
+  const currentRecordSortsState = useAtomComponentStateCallbackState(
     currentRecordSortsComponentState,
     recordIndexId,
   );
 
-  const currentRecordFilters = useAtomComponentStateValue(
+  const currentRecordFiltersState = useAtomComponentStateCallbackState(
     currentRecordFiltersComponentState,
     recordIndexId,
   );
@@ -98,33 +92,18 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
     > & { shouldCopyFiltersAndSortsAndAggregate: boolean }): Promise<
       string | undefined
     > => {
-      const existingCurrentViewId = store.get(currentViewId);
+      const snapshot = getCurrentViewSnapshot();
 
-      if (!isDefined(existingCurrentViewId)) {
+      if (!isDefined(snapshot)) {
         return undefined;
       }
 
-      const sourceView = store.get(
-        viewFromViewIdFamilySelector.selectorFamily({
-          viewId: existingCurrentViewId,
-        }),
+      const { currentView: sourceView, viewScope } = snapshot;
+      const currentRecordFilters = store.get(currentRecordFiltersState);
+      const currentRecordFilterGroups = store.get(
+        currentRecordFilterGroupsState,
       );
-
-      if (!isDefined(sourceView)) {
-        return undefined;
-      }
-
-      const viewScope = isDefined(viewScopeAtom)
-        ? store.get(viewScopeAtom)
-        : undefined;
-
-      if (
-        isDefined(viewScopeAtom) &&
-        viewScope?.currentView.id !== existingCurrentViewId
-      ) {
-        return undefined;
-      }
-
+      const currentRecordSorts = store.get(currentRecordSortsState);
       const viewType = type ?? sourceView.type;
       const isBlankScopedView =
         isDefined(viewScope) && !shouldCopyFiltersAndSortsAndAggregate;
@@ -160,7 +139,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
             objectMetadataId: sourceView.objectMetadataId,
             anyFieldFilterValue: isBlankScopedView
               ? undefined
-              : anyFieldFilterValue,
+              : store.get(anyFieldFilterValueState),
             presetFilter: sourceView.presetFilter,
             calendarLayout:
               viewType === ViewType.CALENDAR
@@ -337,17 +316,16 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       return newViewId;
     },
     [
-      currentViewId,
+      getCurrentViewSnapshot,
       performViewApiCreate,
       performViewApiDestroy,
-      viewScopeAtom,
-      anyFieldFilterValue,
+      anyFieldFilterValueState,
       objectMetadataItem,
       performViewFieldApiCreate,
       store,
-      currentRecordFilterGroups,
-      currentRecordFilters,
-      currentRecordSorts,
+      currentRecordFilterGroupsState,
+      currentRecordFiltersState,
+      currentRecordSortsState,
       performViewFilterGroupApiCreate,
       performViewFilterApiCreate,
       performViewSortApiCreate,

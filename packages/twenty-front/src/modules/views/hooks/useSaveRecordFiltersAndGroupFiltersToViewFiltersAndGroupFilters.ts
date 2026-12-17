@@ -1,14 +1,13 @@
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { type FlatViewFilter } from '@/metadata-store/types/FlatViewFilter';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
-import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
-import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { useGetCurrentViewSnapshot } from '@/views/hooks/useGetCurrentViewSnapshot';
 import { getViewFilterGroupsToCreate } from '@/views/utils/getViewFilterGroupsToCreate';
 import { getViewFilterGroupsToDelete } from '@/views/utils/getViewFilterGroupsToDelete';
 import { getViewFilterGroupsToUpdate } from '@/views/utils/getViewFilterGroupsToUpdate';
@@ -24,8 +23,7 @@ import { isDefined } from 'twenty-shared/utils';
 export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
   () => {
     const { canPersistChanges } = useCanPersistViewChanges();
-    const { currentView } = useGetCurrentViewOnly();
-    const viewScopeAtom = useRecordIndexContextOrUndefined()?.viewScopeAtom;
+    const { getCurrentViewSnapshot } = useGetCurrentViewSnapshot();
 
     const store = useStore();
 
@@ -51,21 +49,13 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
 
     const saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
       useCallback(async () => {
-        if (!canPersistChanges || !isDefined(currentView)) {
+        const snapshot = getCurrentViewSnapshot();
+
+        if (!canPersistChanges || !isDefined(snapshot)) {
           return;
         }
 
-        const scope = isDefined(viewScopeAtom)
-          ? store.get(viewScopeAtom)
-          : undefined;
-
-        if (
-          isDefined(viewScopeAtom) &&
-          scope?.currentView.id !== currentView.id
-        ) {
-          return;
-        }
-
+        const { currentView, viewScope } = snapshot;
         const currentViewFilterGroups = currentView.viewFilterGroups ?? [];
         const currentRecordFilterGroups = store.get(
           currentRecordFilterGroupsCallbackState,
@@ -82,7 +72,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         } = getEditableRecordFilters({
           recordFilters: currentRecordFilters,
           recordFilterGroups: currentRecordFilterGroups,
-          reservedFieldMetadataId: scope?.reservedFieldMetadataId,
+          reservedFieldMetadataId: viewScope?.reservedFieldMetadataId,
         });
 
         const newViewFilterGroups = currentRecordFilterGroups.map(
@@ -233,8 +223,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         }
       }, [
         canPersistChanges,
-        currentView,
-        viewScopeAtom,
+        getCurrentViewSnapshot,
         store,
         currentRecordFilterGroupsCallbackState,
         currentRecordFiltersCallbackState,
