@@ -8,6 +8,7 @@ import {
 } from 'src/constants/instagram-unipile.constant';
 import { INSTAGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type InstagramConnectionHookPayload } from 'src/logic-functions/types/instagram-connection-hook-payload.type';
+import { deleteInstagramUnipileAccountLinkedAt } from 'src/logic-functions/utils/instagram-unipile-account-linked-at-kv.util';
 import { scheduleInstagramUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-instagram-unipile-account-removal.util';
 import { removeInstagramConnectionResources } from 'src/logic-functions/utils/remove-instagram-connection-resources.util';
 
@@ -32,6 +33,11 @@ export const instagramOnDisconnectHandler = async ({
   const unipileAccountId = await findUnipileAccountId(connectedAccountId);
 
   try {
+    // onConnect and the removal job read this record as a sign-in since the last disconnect
+    if (isNonEmptyString(unipileAccountId)) {
+      await deleteInstagramUnipileAccountLinkedAt(unipileAccountId);
+    }
+
     // Core deletes the channel and its messages itself when the member also deletes the synced data
     await removeInstagramConnectionResources({
       connectedAccountId,

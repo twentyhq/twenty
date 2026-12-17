@@ -16,18 +16,30 @@ import { getInstagramUnipileAccountLinkedAt } from 'src/logic-functions/utils/in
 import { removeInstagramUnipileAccount } from 'src/logic-functions/utils/remove-instagram-unipile-account.util';
 import { scheduleInstagramUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-instagram-unipile-account-removal.util';
 
-const isLinkedAgainSince = async ({
+const RECONNECT_GRACE_MILLISECONDS = 15 * 60 * 1000;
+
+// Core can still discard a sign-in after its callback recorded the link, so the link
+// only holds the account while the onConnect of a reconnect may not have resumed the sync
+const getReconnectGraceLeftMilliseconds = async ({
   unipileAccountId,
   disconnectedAt,
-}: {
-  unipileAccountId: string;
-  disconnectedAt: string;
-}): Promise<boolean> => {
+}: Pick<
+  InstagramRemoveUnipileAccountJobPayload,
+  'unipileAccountId' | 'disconnectedAt'
+>): Promise<number> => {
   const linkedAt = await getInstagramUnipileAccountLinkedAt(unipileAccountId);
 
-  return (
-    isNonEmptyString(linkedAt) &&
-    Date.parse(linkedAt) > Date.parse(disconnectedAt)
+  if (
+    !isNonEmptyString(disconnectedAt) ||
+    !isNonEmptyString(linkedAt) ||
+    Date.parse(linkedAt) <= Date.parse(disconnectedAt)
+  ) {
+    return 0;
+  }
+
+  return Math.max(
+    Date.parse(linkedAt) + RECONNECT_GRACE_MILLISECONDS - Date.now(),
+    0,
   );
 };
 
@@ -35,19 +47,10 @@ const isLinkedAgainSince = async ({
 const isUnipileAccountInUse = async ({
   unipileAccountId,
   connectedAccountId,
-  disconnectedAt,
 }: Pick<
   InstagramRemoveUnipileAccountJobPayload,
-  'unipileAccountId' | 'connectedAccountId' | 'disconnectedAt'
+  'unipileAccountId' | 'connectedAccountId'
 >): Promise<boolean> => {
-  // A reconnect's onConnect may not have enabled the sync yet
-  if (
-    isNonEmptyString(disconnectedAt) &&
-    (await isLinkedAgainSince({ unipileAccountId, disconnectedAt }))
-  ) {
-    return true;
-  }
-
   const connectionIds = (
     await listConnections({ providerName: INSTAGRAM_PROVIDER_NAME })
   )
@@ -87,14 +90,26 @@ export const instagramRemoveUnipileAccountHandler = async ({
   removed: boolean;
   reason?: string;
 }> => {
-  if (
-    await isUnipileAccountInUse({
+  if (await isUnipileAccountInUse({ unipileAccountId, connectedAccountId })) {
+    return { removed: false, reason: 'Account is in use by a connection' };
+  }
+
+  const reconnectGraceLeftMilliseconds =
+    await getReconnectGraceLeftMilliseconds({
+      unipileAccountId,
+      disconnectedAt,
+    });
+
+  if (reconnectGraceLeftMilliseconds > 0) {
+    await scheduleInstagramUnipileAccountRemoval({
       unipileAccountId,
       connectedAccountId,
       disconnectedAt,
-    })
-  ) {
-    return { removed: false, reason: 'Account is in use by a connection' };
+      attempt: attempt + 1,
+      delayMs: reconnectGraceLeftMilliseconds,
+    });
+
+    return { removed: false, reason: 'Waiting for the reconnect to finish' };
   }
 
   try {

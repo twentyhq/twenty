@@ -1,9 +1,11 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createCoreClientFake } from 'src/__tests__/utils/create-core-client-fake';
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
+import { recordTelegramUnipileAccountLinkedAt } from 'src/logic-functions/utils/telegram-unipile-account-linked-at-kv.util';
 import {
   TELEGRAM_CONNECTED_TEXT,
   TELEGRAM_CONNECTION_FAILED_REASON,
@@ -26,7 +28,8 @@ const { holder } = vi.hoisted(() => ({
   holder: {
     kv: undefined as ReturnType<typeof createKvFake>['kv'] | undefined,
     client: undefined as
-      ReturnType<typeof createCoreClientFake>['client'] | undefined,
+      | ReturnType<typeof createCoreClientFake>['client']
+      | undefined,
     connections: [] as Connection[],
     authFailures: [] as { connectionId: string; reason?: string }[],
     removedResources: [] as {
@@ -117,11 +120,17 @@ describe('linking a Telegram connection to the bot', () => {
   let coreFake: ReturnType<typeof createCoreClientFake>;
   let telegramCalls: ReturnType<typeof stubTelegramApi>;
 
-  const connect = (connection: Connection = JANE_CONNECTION) =>
-    telegramOnConnectHandler(
+  // The callback records the sign-in before core runs onConnect
+  const connect = async (connection: Connection = JANE_CONNECTION) => {
+    if (isNonEmptyString(connection.externalAccountId)) {
+      await recordTelegramUnipileAccountLinkedAt(connection.externalAccountId);
+    }
+
+    return telegramOnConnectHandler(
       { ...HOOK_PAYLOAD, connectedAccountId: connection.id },
       CONTEXT,
     );
+  };
 
   const disconnect = (connection: Connection = JANE_CONNECTION) =>
     telegramOnDisconnectHandler({

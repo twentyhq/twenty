@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
@@ -43,6 +43,10 @@ describe('messengerRemoveUnipileAccountHandler', () => {
     mocks.listMessageChannels.mockResolvedValue([
       { connectedAccountId: 'connection-id', isSyncEnabled: true },
     ]);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('deletes an account no connection uses and its routing claim', async () => {
@@ -97,7 +101,9 @@ describe('messengerRemoveUnipileAccountHandler', () => {
     expect(mocks.deleteUnipileAccountOrThrow).not.toHaveBeenCalled();
   });
 
-  it('keeps an account connected again under the same connection before its onConnect ran', async () => {
+  it('checks again once the onConnect of an account connected again under the same connection had time to run', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime('2026-12-16T10:06:00.000Z');
     mockLinkedAt('2026-12-16T10:05:00.000Z');
     mocks.listMessageChannels.mockResolvedValue([
       { connectedAccountId: 'connection-id', isSyncEnabled: false },
@@ -112,9 +118,40 @@ describe('messengerRemoveUnipileAccountHandler', () => {
       }),
     ).resolves.toEqual({
       removed: false,
-      reason: 'Account is in use by a connection',
+      reason: 'Waiting for the reconnect to finish',
     });
     expect(mocks.deleteUnipileAccountOrThrow).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        jobs: [
+          expect.objectContaining({
+            payload: expect.objectContaining({ attempt: 2 }),
+          }),
+        ],
+        delayMs: 14 * 60 * 1000,
+      }),
+    );
+  });
+
+  it('removes the account when a sign-in recorded after the disconnect never resumed the sync', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime('2026-12-16T10:30:00.000Z');
+    mockLinkedAt('2026-12-16T10:05:00.000Z');
+    mocks.listMessageChannels.mockResolvedValue([
+      { connectedAccountId: 'connection-id', isSyncEnabled: false },
+    ]);
+
+    await expect(
+      messengerRemoveUnipileAccountHandler({
+        unipileAccountId: 'acc_1',
+        connectedAccountId: 'connection-id',
+        disconnectedAt: '2026-12-16T10:00:00.000Z',
+        attempt: 1,
+      }),
+    ).resolves.toEqual({ removed: true });
+    expect(mocks.deleteUnipileAccountOrThrow).toHaveBeenCalledExactlyOnceWith(
+      'acc_1',
+    );
   });
 
   it('removes the account on retry although the disconnected connection is still listed with it', async () => {
@@ -177,7 +214,7 @@ describe('messengerRemoveUnipileAccountHandler', () => {
       expect.objectContaining({
         jobs: [
           {
-            jobId: 'messenger-remove-unipile-account-acc_0-2',
+            jobId: `messenger-remove-unipile-account-acc_0-${Date.parse('2026-12-16T10:00:00.000Z')}-2`,
             payload: {
               unipileAccountId: 'acc_0',
               connectedAccountId: 'connection-id',

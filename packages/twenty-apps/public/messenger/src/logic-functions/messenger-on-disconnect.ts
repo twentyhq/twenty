@@ -8,6 +8,7 @@ import {
 } from 'src/constants/messenger-unipile.constant';
 import { MESSENGER_ON_DISCONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type MessengerConnectionHookPayload } from 'src/logic-functions/types/messenger-connection-hook-payload.type';
+import { deleteMessengerUnipileAccountLinkedAt } from 'src/logic-functions/utils/messenger-unipile-account-linked-at-kv.util';
 import { scheduleMessengerUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-messenger-unipile-account-removal.util';
 import { removeMessengerConnectionResources } from 'src/logic-functions/utils/remove-messenger-connection-resources.util';
 
@@ -32,6 +33,11 @@ export const messengerOnDisconnectHandler = async ({
   const unipileAccountId = await findUnipileAccountId(connectedAccountId);
 
   try {
+    // onConnect and the removal job read this record as a sign-in since the last disconnect
+    if (isNonEmptyString(unipileAccountId)) {
+      await deleteMessengerUnipileAccountLinkedAt(unipileAccountId);
+    }
+
     // Core deletes the channel and its messages itself when the member also deletes the synced data
     await removeMessengerConnectionResources({
       connectedAccountId,

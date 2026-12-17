@@ -45,6 +45,10 @@ vi.mock('src/logic-functions/utils/link-telegram-bot-user.util', () => ({
 const { telegramOnConnectHandler } =
   await import('src/logic-functions/telegram-on-connect');
 
+const LINKED_ACCOUNT_KV: Record<string, string> = {
+  'telegram-unipile-account-linked-at:acc_1': '2026-12-01T09:00:00.000Z',
+};
+
 const PAYLOAD = {
   connectionProviderId: 'provider-id',
   connectionProviderName: 'telegram',
@@ -59,7 +63,7 @@ const setContactsOnlySettings = () =>
   mocks.kvGet.mockImplementation(async (key: string) =>
     key === 'telegram-settings:connected-account-id'
       ? { importPolicy: 'CONTACTS_ONLY' }
-      : null,
+      : (LINKED_ACCOUNT_KV[key] ?? null),
   );
 
 describe('telegramOnConnectHandler', () => {
@@ -88,7 +92,9 @@ describe('telegramOnConnectHandler', () => {
       display_name: 'Ada',
     });
     mocks.createMessageChannel.mockResolvedValue({ id: 'channel-id' });
-    mocks.kvGet.mockResolvedValue(null);
+    mocks.kvGet.mockImplementation(
+      async (key: string) => LINKED_ACCOUNT_KV[key] ?? null,
+    );
   });
 
   it('creates a private channel on the member Telegram username and imports nothing until conversations are selected', async () => {
@@ -230,6 +236,21 @@ describe('telegramOnConnectHandler', () => {
       expect.anything(),
     );
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a connection disconnected since this attempt was queued as it is', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(connect()).resolves.toEqual({
+      messageChannelId: null,
+    });
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
 
   it('turns sync back on for the channel a disconnect kept', async () => {

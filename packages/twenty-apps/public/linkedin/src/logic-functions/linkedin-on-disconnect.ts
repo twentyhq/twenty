@@ -6,6 +6,7 @@ import { LINKEDIN_PROVIDER_NAME } from 'src/constants/linkedin-provider-name.con
 import { LINKEDIN_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS } from 'src/constants/linkedin-unipile-account-removal-retry-delays-milliseconds.constant';
 import { LINKEDIN_ON_DISCONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type LinkedinConnectionHookPayload } from 'src/logic-functions/types/linkedin-connection-hook-payload.type';
+import { deleteLinkedinUnipileAccountLinkedAt } from 'src/logic-functions/utils/linkedin-unipile-account-linked-at-kv.util';
 import { scheduleLinkedinUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-linkedin-unipile-account-removal.util';
 import { removeLinkedinConnectionResources } from 'src/logic-functions/utils/remove-linkedin-connection-resources.util';
 
@@ -30,6 +31,11 @@ export const linkedinOnDisconnectHandler = async ({
   const unipileAccountId = await findUnipileAccountId(connectedAccountId);
 
   try {
+    // onConnect and the removal job read this record as a sign-in since the last disconnect
+    if (isNonEmptyString(unipileAccountId)) {
+      await deleteLinkedinUnipileAccountLinkedAt(unipileAccountId);
+    }
+
     // Core deletes the channel and its messages itself when the member also deletes the synced data
     await removeLinkedinConnectionResources({
       connectedAccountId,

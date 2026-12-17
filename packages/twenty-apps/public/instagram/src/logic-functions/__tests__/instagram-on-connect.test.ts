@@ -37,6 +37,10 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
 const { instagramOnConnectHandler } =
   await import('src/logic-functions/instagram-on-connect');
 
+const LINKED_ACCOUNT_KV: Record<string, string> = {
+  'instagram-unipile-account-linked-at:acc_1': '2026-12-01T09:00:00.000Z',
+};
+
 const PAYLOAD = {
   connectionProviderId: 'provider-id',
   connectionProviderName: 'instagram',
@@ -47,7 +51,7 @@ const setContactsOnlySettings = () =>
   mocks.kvGet.mockImplementation(async (key: string) =>
     key === 'instagram-settings:connected-account-id'
       ? { importPolicy: 'CONTACTS_ONLY' }
-      : null,
+      : (LINKED_ACCOUNT_KV[key] ?? null),
   );
 
 describe('instagramOnConnectHandler', () => {
@@ -66,7 +70,9 @@ describe('instagramOnConnectHandler', () => {
       display_name: 'Ada Lovelace',
     });
     mocks.createMessageChannel.mockResolvedValue({ id: 'channel-id' });
-    mocks.kvGet.mockResolvedValue(null);
+    mocks.kvGet.mockImplementation(
+      async (key: string) => LINKED_ACCOUNT_KV[key] ?? null,
+    );
   });
 
   it('creates a private channel on the member Instagram profile that replies go through, claims the account and imports nothing until conversations are selected', async () => {
@@ -177,6 +183,21 @@ describe('instagramOnConnectHandler', () => {
       expect.anything(),
     );
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a connection disconnected since this attempt was queued as it is', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(instagramOnConnectHandler(PAYLOAD)).resolves.toEqual({
+      messageChannelId: null,
+    });
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
   });
 
   it('turns sync back on for the channel a disconnect kept', async () => {
