@@ -206,6 +206,7 @@ export enum PermissionsExceptionMessage {
   ROLE_NOT_FOUND = 'Role not found',
   CANNOT_UNASSIGN_LAST_ADMIN = 'Cannot unassign admin role from last admin of the workspace',
   CANNOT_DELETE_LAST_ADMIN_USER = 'Cannot delete account: user is the unique admin of a workspace',
+  NO_ADMIN_TO_TAKE_OVER_REMOVED_MEMBER = 'No admin is left to take over the removed member',
   CANNOT_DELETE_LAST_SERVER_ADMIN = 'Cannot remove the last server admin',
   UNKNOWN_OPERATION_NAME = 'Unknown operation name, cannot determine required permission',
   CANNOT_UPDATE_SELF_ROLE = 'Cannot update self role',

@@ -12,6 +12,7 @@ type ApplicationProposalRole = Partial<
     RoleManifest,
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
+    | 'canAccessAllInboxChannels'
     | 'canAccessAllAgentChatChannels'
     | 'permissionFlagUniversalIdentifiers'
   >

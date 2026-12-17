@@ -2,7 +2,7 @@
 
 import { Module } from '@nestjs/common';
 
-import { WorkspaceFlatMetadataShareMapCacheService } from 'src/engine/permissions/metadata-share/services/workspace-flat-metadata-share-map-cache.service';
+import { WorkspaceFlatMetadataShareMapCacheService } from 'src/engine/permissions/internal/metadata-share/services/workspace-flat-metadata-share-map-cache.service';
 
 @Module({
   providers: [WorkspaceFlatMetadataShareMapCacheService],

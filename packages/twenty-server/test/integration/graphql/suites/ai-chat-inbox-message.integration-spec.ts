@@ -1,6 +1,4 @@
 import { formatRecordReference } from 'twenty-shared/ai';
-import { FeatureFlagKey } from 'twenty-shared/types';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { parse } from 'graphql';
 import {
   findMyParticipant,
@@ -72,17 +70,6 @@ const proposeEmail = (subject: string) => ({
 
 // The model is not called here: the resumed stream is only checked for being
 // queued.
-const setRecordSharingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-    value,
-    expectToFail: false,
-  });
-
-beforeAll(() => setRecordSharingEnabled(true));
-
-afterAll(() => setRecordSharingEnabled(false));
-
 describe('Sending an inbox message as an application', () => {
   const input = {
     workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JANE],

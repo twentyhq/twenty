@@ -13,7 +13,7 @@ import { type FlatMetadataShare } from 'src/engine/core-modules/metadata-share/t
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { type ShareableMetadataName } from 'src/engine/permissions/metadata-share/enums/shareable-metadata-name.enum';
-import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
+import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/internal/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()

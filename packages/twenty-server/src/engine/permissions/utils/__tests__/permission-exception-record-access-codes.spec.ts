@@ -4,7 +4,7 @@ import {
   PermissionsExceptionCode,
 } from 'src/engine/permissions/permissions.exception';
 import { permissionGraphqlApiExceptionHandler } from 'src/engine/permissions/utils/permission-graphql-api-exception-handler.util';
-import { permissionRestApiExceptionCodeToHttpStatus } from 'src/engine/permissions/utils/permission-rest-api-exception-code-to-http-status.util';
+import { permissionRestApiExceptionCodeToHttpStatus } from 'src/engine/permissions/internal/utils/permission-rest-api-exception-code-to-http-status.util';
 
 describe('permission exception record access codes', () => {
   it.each([

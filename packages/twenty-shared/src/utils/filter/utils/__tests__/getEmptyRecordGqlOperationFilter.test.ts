@@ -199,6 +199,27 @@ describe('getEmptyRecordGqlOperationFilter', () => {
       expect(result).toHaveProperty('or');
     });
 
+    it('should check workspaceMemberId for the ACTOR workspaceMemberId sub-field', () => {
+      expect(
+        getEmptyRecordGqlOperationFilter(
+          makeParams(
+            FieldMetadataType.ACTOR,
+            ViewFilterOperand.IS_EMPTY,
+            'workspaceMemberId',
+          ),
+        ),
+      ).toEqual({ testField: { workspaceMemberId: { is: 'NULL' } } });
+      expect(
+        getEmptyRecordGqlOperationFilter(
+          makeParams(
+            FieldMetadataType.ACTOR,
+            ViewFilterOperand.IS_NOT_EMPTY,
+            'workspaceMemberId',
+          ),
+        ),
+      ).toEqual({ not: { testField: { workspaceMemberId: { is: 'NULL' } } } });
+    });
+
     it('should handle ARRAY type', () => {
       const result = getEmptyRecordGqlOperationFilter(
         makeParams(FieldMetadataType.ARRAY),

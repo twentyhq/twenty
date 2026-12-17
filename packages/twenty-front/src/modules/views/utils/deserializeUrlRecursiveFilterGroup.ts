@@ -10,11 +10,13 @@ import { v7 } from 'uuid';
 export const deserializeUrlRecursiveFilterGroup = ({
   urlRecursiveFilterGroup,
   objectMetadataItem,
+  objectMetadataItems,
   parentGroupId,
   positionInParent,
 }: {
   urlRecursiveFilterGroup: UrlRecursiveFilterGroup;
   objectMetadataItem: EnrichedObjectMetadataItem;
+  objectMetadataItems: EnrichedObjectMetadataItem[];
   parentGroupId?: string;
   positionInParent: number;
 }): UrlFilterDeserializationResult => {
@@ -30,6 +32,7 @@ export const deserializeUrlRecursiveFilterGroup = ({
       const recordFilter = convertUrlSingleFilterToRecordFilter({
         urlSingleFilter,
         objectMetadataItem,
+        objectMetadataItems,
         recordFilterGroupId: groupId,
         positionInGroup: positionCounter++,
       });
@@ -47,6 +50,7 @@ export const deserializeUrlRecursiveFilterGroup = ({
       const childResult = deserializeUrlRecursiveFilterGroup({
         urlRecursiveFilterGroup: childUrlGroup,
         objectMetadataItem,
+        objectMetadataItems,
         parentGroupId: groupId,
         positionInParent: positionCounter++,
       });

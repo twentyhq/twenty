@@ -44,7 +44,9 @@ export default defineNavigationMenuItem({
 
 * Un element `NATIVE_PAGE` este ascuns membrilor cărora le lipsește permisiunea paginii (Fluxuri de lucru pentru `'workflows'`, IA pentru `'agents'`).
 
-* Enum-ul conține, de asemenea, `NavigationMenuItemType.RECORD`, utilizat intern pentru favoritele de înregistrări create de utilizatori, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, utilizat pentru canalele de chat fixate la favorite, precum și `NavigationMenuItemType.WORKFLOW` și `NavigationMenuItemType.AGENT`, utilizate pentru fluxurile de lucru și agenții fixați în bara laterală. Niciunul dintre acestea nu poate fi utilizat din manifestul unei aplicații (nu există niciun câmp pentru a face referire la o înregistrare, un canal, un flux de lucru sau un agent).
+* Manifestele aplicației nu pot fixa înregistrări, canale de inbox, fluxuri de lucru sau agenți. Twenty utilizează `RECORD`, `AGENT_CHAT_CHANNEL`, `WORKFLOW` și `AGENT` pentru aceste elemente din bara laterală.
+
+* Pentru a fixa un canal de inbox prin API-ul de metadate, utilizați `type: INBOX_CHANNEL` cu `inboxChannelId`. API-ul acceptă și `AGENT_CHAT_CHANNEL` cu `agentChatChannelId`. Pentru compatibilitate cu clienții existenți, ambele intrări returnează `type: AGENT_CHAT_CHANNEL`.
 
 * `icon` și `color` sunt opționale și personalizează aspectul intrării.
 

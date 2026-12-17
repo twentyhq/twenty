@@ -1,0 +1,95 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
+import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
+import { buildAddedToSpaceEvent } from 'src/__tests__/utils/google-chat-event-fixtures';
+import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
+import { GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY } from 'src/logic-functions/constants/google-chat-connected-domains-kv-key';
+import { googleChatEventHandler } from 'src/logic-functions/google-chat-event-handler';
+import { googleChatDeleteMessageHandler } from 'src/logic-functions/google-chat-delete-message';
+import { disconnectGoogleChatDomain } from 'src/logic-functions/utils/disconnect-google-chat-domain';
+
+type KvFake = ReturnType<typeof createKvFake>;
+
+const holder = vi.hoisted((): { kv?: KvFake['kv'] } => ({}));
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  kv: new Proxy(
+    {},
+    {
+      get: (_target, property) => Reflect.get(holder.kv ?? {}, property),
+    },
+  ),
+}));
+
+const SPACE_NAME = 'spaces/AAQA7xHX9I8';
+const DOMAIN_ID = '10bst6t';
+const MESSAGE_NAME = `${SPACE_NAME}/messages/lmOxKRGgo3c.lmOxKRGgo3c`;
+
+describe('deleting a Google Chat message from Twenty', () => {
+  let kvFake: KvFake;
+  let apiCalls: ReturnType<typeof stubGoogleChatApi>;
+  let serviceAccountKeyJson: string;
+
+  beforeAll(async () => {
+    serviceAccountKeyJson = (await createServiceAccountKey()).json;
+  });
+
+  beforeEach(async () => {
+    vi.unstubAllEnvs();
+    vi.stubEnv('GOOGLE_CHAT_PROJECT_NUMBER', '1034227096221');
+    vi.stubEnv('GOOGLE_CHAT_SERVICE_ACCOUNT_KEY', serviceAccountKeyJson);
+
+    kvFake = createKvFake();
+    holder.kv = kvFake.kv;
+    apiCalls = stubGoogleChatApi();
+
+    await kvFake.kv.set(GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY, [
+      {
+        domainId: DOMAIN_ID,
+        connectedByEmail: undefined,
+        connectedAt: '2026-12-15T10:00:00.000Z',
+      },
+    ]);
+    await googleChatEventHandler({ event: buildAddedToSpaceEvent('SPACE') });
+  });
+
+  it('deletes a message in a reachable space', async () => {
+    await expect(
+      googleChatDeleteMessageHandler({ messageName: MESSAGE_NAME }),
+    ).resolves.toEqual({ success: true, messageName: MESSAGE_NAME });
+    expect(apiCalls).toMatchObject([
+      { httpMethod: 'DELETE', path: MESSAGE_NAME },
+    ]);
+  });
+
+  it('refuses a message outside its spaces', async () => {
+    await expect(
+      googleChatDeleteMessageHandler({
+        messageName: 'spaces/AAAAother/messages/abc.abc',
+      }),
+    ).resolves.toMatchObject({
+      success: false,
+      error: expect.stringContaining('No message matches'),
+    });
+    expect(apiCalls).toEqual([]);
+  });
+
+  it('stops reaching a message once its organization is disconnected', async () => {
+    await disconnectGoogleChatDomain(DOMAIN_ID);
+
+    await expect(
+      googleChatDeleteMessageHandler({ messageName: MESSAGE_NAME }),
+    ).resolves.toMatchObject({ success: false });
+    expect(apiCalls).toEqual([]);
+  });
+
+  it('reports the error when Google Chat refuses the deletion', async () => {
+    apiCalls = stubGoogleChatApi({ nextFailureStatuses: [403] });
+
+    await expect(
+      googleChatDeleteMessageHandler({ messageName: MESSAGE_NAME }),
+    ).resolves.toMatchObject({ success: false });
+  });
+});

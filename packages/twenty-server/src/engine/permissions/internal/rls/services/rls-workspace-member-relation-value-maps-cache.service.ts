@@ -14,7 +14,7 @@ import {
   type WorkspaceMemberRelationValueLookup,
   WorkspaceMemberRelationValueRepository,
 } from 'src/engine/permissions/internal/record-permission-repository/repositories/workspace-member-relation-value.repository';
-import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-relation-value-maps.type';
+import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/types/rls-workspace-member-relation-value-maps.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { findRelationJoinColumnsOrThrow } from 'src/engine/permissions/internal/rls/utils/find-relation-join-columns-or-throw.util';
 import { findWorkspaceMemberRelationColumnName } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-relation-column-name.util';

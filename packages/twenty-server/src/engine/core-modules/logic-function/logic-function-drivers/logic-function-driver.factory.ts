@@ -14,7 +14,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { DisabledDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/disabled.driver';
 import { LambdaDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda.driver';
 import { LocalDriver } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local.driver';
-import { LambdaNetworkConfigService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network-config.service';
+import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
 import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
@@ -39,7 +39,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
     @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
     private readonly cacheStorageService: CacheStorageService,
     private readonly secureHttpClientService: SecureHttpClientService,
-    private readonly lambdaNetworkConfigService: LambdaNetworkConfigService,
+    private readonly lambdaNetworkService: LambdaNetworkService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -87,9 +87,7 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           coreEntityCacheService: this.coreEntityCacheService,
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
-          egressProxyConfig:
-            this.lambdaNetworkConfigService.getEgressProxyConfig(),
-          vpcConfig: this.lambdaNetworkConfigService.getVpcConfig(),
+          lambdaNetworkService: this.lambdaNetworkService,
         });
       }
 

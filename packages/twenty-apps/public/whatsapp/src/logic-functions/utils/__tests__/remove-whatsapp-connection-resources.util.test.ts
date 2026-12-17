@@ -42,6 +42,7 @@ describe('removeWhatsappConnectionResources', () => {
     await removeWhatsappConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
 
     expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
@@ -67,6 +68,7 @@ describe('removeWhatsappConnectionResources', () => {
     await removeWhatsappConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
 
     expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
@@ -82,10 +84,30 @@ describe('removeWhatsappConnectionResources', () => {
     );
   });
 
+  it('keeps the channel, its messages and the import settings on a plain disconnect, and deletes the history import state, the Unipile account and the routing claim', async () => {
+    await removeWhatsappConnectionResources({
+      connectedAccountId: 'connection-id',
+      unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
+    });
+
+    expect(mocks.listMessageChannels).not.toHaveBeenCalled();
+    expect(mocks.deleteMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.deleteUnipileAccountOrThrow).toHaveBeenCalledExactlyOnceWith(
+      'acc_1',
+    );
+    expect(mocks.kvDelete.mock.calls).toEqual([
+      ['whatsapp-history-import:connection-id'],
+      ['whatsapp-unipile-account-linked-at:acc_1'],
+      ['unipile-account:acc_1', { scope: 'SERVER' }],
+    ]);
+  });
+
   it('deletes the channel, the sync state, the Unipile account and the routing claim', async () => {
     await removeWhatsappConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
 
     expect(mocks.deleteMessageChannel).toHaveBeenCalledExactlyOnceWith(
@@ -97,6 +119,7 @@ describe('removeWhatsappConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['whatsapp-settings:connection-id'],
       ['whatsapp-history-import:connection-id'],
+      ['whatsapp-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -105,6 +128,7 @@ describe('removeWhatsappConnectionResources', () => {
     await removeWhatsappConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: true,
     });
 
     expect(mocks.deleteMessageChannel).toHaveBeenCalledExactlyOnceWith(

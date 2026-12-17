@@ -48,42 +48,6 @@ export class RecordAccessGroupComputationService {
     private readonly metricsService: MetricsService,
   ) {}
 
-  async recomputeRecordAccessGroupIdsOfAllObjectRecords({
-    workspaceId,
-    objectMetadataId,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-  }): Promise<void> {
-    const recordsToRecompute = await this.findRecordsToRecompute({
-      workspaceId,
-      objectMetadataId,
-    });
-
-    if (!isDefined(recordsToRecompute)) {
-      return;
-    }
-
-    let recordIds = await this.findRecordIdsToRecompute({
-      workspaceId,
-      recordsToRecompute,
-      afterRecordId: null,
-    });
-
-    while (isNonEmptyArray(recordIds)) {
-      await this.recomputeRecordAccessGroupIdsOfRecords({
-        workspaceId,
-        objectMetadataId,
-        recordIds,
-      });
-      recordIds = await this.findRecordIdsToRecompute({
-        workspaceId,
-        recordsToRecompute,
-        afterRecordId: recordIds[recordIds.length - 1],
-      });
-    }
-  }
-
   async findRecordsToRecompute({
     workspaceId,
     objectMetadataId,

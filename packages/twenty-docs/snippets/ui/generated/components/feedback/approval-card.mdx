@@ -50,3 +50,13 @@
 <ParamField body="title" type="ReactNode">
   What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header.
 </ParamField>
+
+### ApprovalCard.HeightLimit
+
+<ParamField body="HeightLimit.children" type="ReactNode" required>
+  The cards to cap. They do not have to be direct children.
+</ParamField>
+
+<ParamField body="HeightLimit.maxHeight" type="string" required>
+  CSS length that caps the height of every card inside. A taller card scrolls its content while its header and footer stay in place.
+</ParamField>

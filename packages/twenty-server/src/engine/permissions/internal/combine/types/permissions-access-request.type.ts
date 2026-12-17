@@ -1,10 +1,9 @@
 import {
   type FeatureFlagKey,
-  type RecordShareAccessLevel,
   type ObjectRecordsOperationType,
 } from 'twenty-shared/types';
 
-import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-relation-value-maps.type';
+import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/types/rls-workspace-member-relation-value-maps.type';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatRelatedRecordPathMaps } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path-maps.type';
@@ -16,7 +15,7 @@ import { type PrivateRecordState } from 'src/engine/permissions/internal/private
 import { type RecordShareGrant } from 'src/engine/permissions/internal/record-share/types/record-share-grant.type';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/channel-visibility/types/temporary-channel-write-access.type';
+import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/types/temporary-channel-write-access.type';
 import { type RlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-predicates.type';
 
 export type PermissionsMetadataMaps = {
@@ -39,7 +38,6 @@ export type PermissionsRowAccessRequest = {
   computedRecordPermissions: RoleRecordsPermissions;
   flatObjectMetadata: FlatObjectMetadata;
   operationType: ObjectRecordsOperationType;
-  hypotheticalRecordShareAccessLevel?: RecordShareAccessLevel;
 };
 
 export type PermissionsObjectAccessRequest = Pick<

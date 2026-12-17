@@ -40,6 +40,7 @@ import {
   HTTP_EGRESS_LAMBDA_RATE_LIMIT_RETRY_DELAY_MS,
   HTTP_EGRESS_LAMBDA_TIMEOUT_SECONDS,
   LAMBDA_EPHEMERAL_STORAGE_MB,
+  PACKAGE_REGISTRY_HOSTS,
   YARN_INSTALL_FUNCTION_NAME_PREFIX,
   YARN_INSTALL_HANDLER_PATH,
   YARN_INSTALL_LAMBDA_MEMORY_MB,
@@ -75,6 +76,7 @@ import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/l
 import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
+import { getBucketSpecificUploadHostOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-bucket-specific-upload-host-or-throw.util';
 import { getLambdaVpcNameContents } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-vpc-name-contents.util';
 import {
   type LogicFunctionTranspileParams,
@@ -132,10 +134,10 @@ export class LambdaToolFunctionsService {
     private readonly options: Pick<
       LambdaDriverOptions,
       | 'lambdaRole'
+      | 'layerBucket'
       | 'resourceNamespace'
       | 'resourceTags'
-      | 'vpcConfig'
-      | 'egressProxyConfig'
+      | 'lambdaNetworkService'
     >,
     private readonly awsClient: LambdaAwsClientService,
     private readonly cacheLockService: CacheLockService,
@@ -143,8 +145,10 @@ export class LambdaToolFunctionsService {
     private readonly httpEgressAwsClient: LambdaAwsClientService,
   ) {
     // Same rule as logic functions: the VPC settings only apply once the egress proxy is configured.
-    this.systemFunctionVpcConfig = isDefined(options.egressProxyConfig)
-      ? options.vpcConfig
+    this.systemFunctionVpcConfig = isDefined(
+      options.lambdaNetworkService.getEgressProxyConfig(),
+    )
+      ? options.lambdaNetworkService.getVpcConfig()
       : undefined;
   }
 
@@ -242,7 +246,23 @@ export class LambdaToolFunctionsService {
     workspaceId,
     ...input
   }: FrontComponentBuilderRequest & { workspaceId: string }): Promise<unknown> {
-    const payload = JSON.stringify(input);
+    const isDependenciesBuild = input.action === 'buildDependencies';
+    const vpcConfig = this.systemFunctionVpcConfig;
+    const payload = JSON.stringify(
+      isDependenciesBuild
+        ? {
+            ...input,
+            egressProxyUrl:
+              await this.options.lambdaNetworkService.getEgressProxyUrl({
+                workspaceId,
+                // The proxy only logs this claim, so a system Lambda puts its name there.
+                logicFunctionId: 'twenty-front-component-dependencies',
+                allowedOutboundHosts: PACKAGE_REGISTRY_HOSTS,
+                timeoutMs: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS * 1_000,
+              }),
+          }
+        : input,
+    );
     if (
       Buffer.byteLength(payload) > FRONT_COMPONENT_BUILDER_MAX_PAYLOAD_BYTES
     ) {
@@ -254,11 +274,6 @@ export class LambdaToolFunctionsService {
         },
       );
     }
-    const isDependenciesBuild = input.action === 'buildDependencies';
-    // Dependency builds install packages from the internet, so they stay outside the VPC.
-    const vpcConfig = isDependenciesBuild
-      ? undefined
-      : this.systemFunctionVpcConfig;
     const functionName = await getFrontComponentBuilderName({
       workspaceId,
       namespace: this.options.resourceNamespace,
@@ -540,9 +555,11 @@ export class LambdaToolFunctionsService {
 
   async runYarnInstallCreateLayer({
     tenantId,
+    workspaceId,
     ...params
-  }: Omit<YarnInstallLambdaPayload, 'action'> & {
+  }: Omit<YarnInstallLambdaPayload, 'action' | 'egressProxyUrl'> & {
     tenantId: string;
+    workspaceId: string;
   }): Promise<YarnInstallLambdaResult> {
     await this.ensureYarnInstallLambdaExists();
 
@@ -553,6 +570,23 @@ export class LambdaToolFunctionsService {
     const payload: YarnInstallLambdaPayload = {
       action: 'createLayer',
       ...params,
+      ...(isDefined(
+        this.options.lambdaNetworkService.getEgressProxyConfig(),
+      ) && {
+        egressProxyUrl:
+          await this.options.lambdaNetworkService.getEgressProxyUrl({
+            workspaceId,
+            logicFunctionId: YARN_INSTALL_FUNCTION_NAME_PREFIX,
+            allowedOutboundHosts: [
+              ...PACKAGE_REGISTRY_HOSTS,
+              getBucketSpecificUploadHostOrThrow({
+                uploadUrl: params.presignedUploadUrl,
+                bucket: this.options.layerBucket,
+              }),
+            ],
+            timeoutMs: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS * 1_000,
+          }),
+      }),
     };
 
     const result = await lambdaClient
@@ -738,6 +772,7 @@ export class LambdaToolFunctionsService {
       timeoutSeconds: YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
       copyFiles: copyYarnInstall,
       isTenantIsolated: true,
+      vpcConfig: this.systemFunctionVpcConfig,
     });
   }
 
@@ -800,6 +835,7 @@ export class LambdaToolFunctionsService {
         String(YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS),
         String(LAMBDA_EPHEMERAL_STORAGE_MB),
         TenantIsolationMode.PER_TENANT,
+        ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
       ],
     });
 

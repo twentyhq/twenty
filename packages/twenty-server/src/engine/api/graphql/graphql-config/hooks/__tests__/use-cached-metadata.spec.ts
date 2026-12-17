@@ -47,7 +47,7 @@ describe('useCachedMetadata', () => {
 
   const createPlugin = ({
     cacheGetter = jest.fn().mockResolvedValue(undefined),
-    cacheSetter = jest.fn(),
+    cacheSetter = jest.fn().mockResolvedValue(undefined),
     dependencyHashGetter = jest.fn().mockResolvedValue('dependency-hash'),
   } = {}) =>
     useCachedMetadata({
@@ -72,7 +72,7 @@ describe('useCachedMetadata', () => {
   it('reads the cache once when returning a cached response', async () => {
     const cachedResponse = { data: { views: [{ id: 'view-id' }] } };
     const cacheGetter = jest.fn().mockResolvedValue(cachedResponse);
-    const cacheSetter = jest.fn();
+    const cacheSetter = jest.fn().mockResolvedValue(undefined);
     const plugin = createPlugin({ cacheGetter, cacheSetter });
     const request = createRequest();
     const serverContext = { req: request };
@@ -108,7 +108,7 @@ describe('useCachedMetadata', () => {
       .fn()
       .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(responseCachedByAnotherRequest);
-    const cacheSetter = jest.fn();
+    const cacheSetter = jest.fn().mockResolvedValue(undefined);
     const plugin = createPlugin({ cacheGetter, cacheSetter });
     const request = createRequest();
     const serverContext = { req: request };
@@ -142,7 +142,7 @@ describe('useCachedMetadata', () => {
 
   it('resolves dependency hashes once per request and caches the response under that key', async () => {
     const cacheGetter = jest.fn().mockResolvedValue(undefined);
-    const cacheSetter = jest.fn();
+    const cacheSetter = jest.fn().mockResolvedValue(undefined);
     const dependencyHashGetter = jest.fn().mockResolvedValue('dependency-hash');
     const plugin = createPlugin({
       cacheGetter,
@@ -192,7 +192,7 @@ describe('useCachedMetadata', () => {
 
   it('serves the request uncached when dependency hashes cannot be resolved', async () => {
     const cacheGetter = jest.fn();
-    const cacheSetter = jest.fn();
+    const cacheSetter = jest.fn().mockResolvedValue(undefined);
     const dependencyHashGetter = jest
       .fn()
       .mockRejectedValue(new Error('cache storage unavailable'));

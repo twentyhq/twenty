@@ -10,13 +10,9 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';
 import { buildFindRecordSharesQuery } from 'src/engine/permissions/internal/record-permission-repository/utils/build-find-record-shares-query.util';
-import {
-  buildFindRuleRecordSharesQuery,
-  type RuleRecordSharesScope,
-} from 'src/engine/permissions/internal/record-permission-repository/utils/build-find-rule-record-shares-query.util';
 import { buildRecordShareTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-record-share-table-expression.util';
 import { buildWorkspaceTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-workspace-table-expression.util';
-import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
@@ -51,30 +47,6 @@ export class RecordPermissionReadRepository {
         }),
         objectMetadataId,
         recordIds,
-      }),
-    });
-  }
-
-  findRuleRecordShares({
-    workspaceId,
-    objectMetadataId,
-    scope,
-    transactionScope,
-  }: {
-    workspaceId: string;
-    objectMetadataId: string;
-    scope: RuleRecordSharesScope;
-    transactionScope: RecordPermissionTransactionScope;
-  }): Promise<RecordShare[]> {
-    return this.recordPermissionQueryService.execute<RecordShare>({
-      workspaceId,
-      transactionScope,
-      query: buildFindRuleRecordSharesQuery({
-        recordShareTableExpression: buildRecordShareTableExpression({
-          workspaceId,
-        }),
-        objectMetadataId,
-        scope,
       }),
     });
   }

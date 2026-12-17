@@ -16,6 +16,8 @@ const DEFAULT_ROLE_GQL_FIELDS = `
   isEditable
   canUpdateAllSettings
   canAccessAllTools
+  canAccessAllInboxChannels
+  canAccessAllAgentChatChannels
   canReadAllObjectRecords
   canUpdateAllObjectRecords
   canSoftDeleteAllObjectRecords
