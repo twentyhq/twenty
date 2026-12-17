@@ -9009,6 +9009,11 @@ msgstr "즐겨찾기를 업데이트하지 못했습니다"
 msgid "Couldn't upload the attachment."
 msgstr "첨부 파일을 업로드할 수 없습니다."
 
+#. js-lingui-id: 020jSh
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't use that value for {label}, kept the current one"
+msgstr ""
+
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterDropdownContent.tsx
