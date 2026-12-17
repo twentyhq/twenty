@@ -73,10 +73,6 @@ import {
   RULE_NAME as noNavigatePreferLinkName,
 } from './rules/no-navigate-prefer-link';
 import {
-  rule as noInternalPermissionsImport,
-  RULE_NAME as noInternalPermissionsImportName,
-} from './rules/no-internal-permissions-import';
-import {
   rule as noRuntimeImportFromUpgradeCommand,
   RULE_NAME as noRuntimeImportFromUpgradeCommandName,
 } from './rules/no-runtime-import-from-upgrade-command';
@@ -152,7 +148,6 @@ export default definePlugin({
     [noMiscasedAcronymInIdentifierName]: noMiscasedAcronymInIdentifier,
     [noMiscasedAcronymInMessageName]: noMiscasedAcronymInMessage,
     [noNavigatePreferLinkName]: noNavigatePreferLink,
-    [noInternalPermissionsImportName]: noInternalPermissionsImport,
     [noRuntimeImportFromUpgradeCommandName]: noRuntimeImportFromUpgradeCommand,
     [noStateUserefName]: noStateUseref,
     [noStorybookA11yDisableName]: noStorybookA11yDisable,
