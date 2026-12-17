@@ -39271,12 +39271,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"readdir-glob@npm:^3.0.0":
-  version: 3.0.0
-  resolution: "readdir-glob@npm:3.0.0"
+"readdir-glob@npm:^4.0.0":
+  version: 4.0.0
+  resolution: "readdir-glob@npm:4.0.0"
   dependencies:
-    minimatch: "npm:^10.2.2"
-  checksum: 10c0/9a358c8347b4db2a1f72168da67f7ef8d9ccd51f7fdaa127eed8170a1025e97942705f827b0b45e6fdc0e40f04d0859ba75c3d471ee1fcc9e2cfb9fc81606989
+    minimatch: "npm:^11.0.1"
+  checksum: 10c0/d370c9c16205b3f9f31a154f1b9f1513779d2f8c61ca8ab323abb2f5c75d30e2bb207129abab27c21d84e204c536f6cc0393a1b3ea309e8e8ec05ea607bfae48
   languageName: node
   linkType: hard
 

@@ -54,5 +54,8 @@
     "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^4.2.1",
     "vitest": "^4.1.12"
+  },
+  "resolutions": {
+    "readdir-glob@npm:^3.0.0": "^4.0.0"
   }
 }

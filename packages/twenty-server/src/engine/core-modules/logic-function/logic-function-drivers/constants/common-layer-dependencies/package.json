@@ -2,5 +2,8 @@
   "dependencies": {
     "archiver": "^8.0.0",
     "esbuild": "^0.28.1"
+  },
+  "resolutions": {
+    "readdir-glob@npm:^3.0.0": "^4.0.0"
   }
 }
