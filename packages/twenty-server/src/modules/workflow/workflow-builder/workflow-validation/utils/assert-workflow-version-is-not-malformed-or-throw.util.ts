@@ -1,5 +1,5 @@
 import {
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES,
+  isWorkflowValidationIssueBlockingSave,
   validateWorkflowStructure,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
@@ -40,9 +40,7 @@ const getMalformedWorkflowVersionIssues = ({
       flatFieldMetadataMaps,
       objectIdByNameSingular,
     }),
-  ].filter((issue) =>
-    MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code),
-  );
+  ].filter(isWorkflowValidationIssueBlockingSave);
 };
 
 export const assertWorkflowVersionIsNotMalformedOrThrow = (
