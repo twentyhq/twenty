@@ -986,7 +986,7 @@ msgstr "רשומה ברשימת החסימה ברמת סביבת העבודה א
 #. js-lingui-id: 6ZrjuE
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Accept the invitation from the email link to join this workspace."
-msgstr ""
+msgstr "קבלו את ההזמנה מקישור הדוא״ל כדי להצטרף לסביבת העבודה הזו."
 
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
@@ -17953,7 +17953,7 @@ msgstr "לא ניתן לאחזר את חבילת היישום."
 #: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Unassigned"
-msgstr ""
+msgstr "לא מוקצה"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts

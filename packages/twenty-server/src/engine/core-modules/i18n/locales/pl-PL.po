@@ -986,7 +986,7 @@ msgstr "Wpis na liście blokad obejmującej całą przestrzeń roboczą nie moż
 #. js-lingui-id: 6ZrjuE
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Accept the invitation from the email link to join this workspace."
-msgstr ""
+msgstr "Zaakceptuj zaproszenie, korzystając z linku w wiadomości e-mail, aby dołączyć do tego obszaru roboczego."
 
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
@@ -17953,7 +17953,7 @@ msgstr "Nie udało się pobrać pakietu aplikacji."
 #: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Unassigned"
-msgstr ""
+msgstr "Nieprzypisane"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts

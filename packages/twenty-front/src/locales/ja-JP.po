@@ -1614,7 +1614,7 @@ msgstr "{unresolvedCount, plural, other {その他のオブジェクト # 件}}"
 #. js-lingui-id: eq7NWs
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "{variableName} is not an available variable."
-msgstr ""
+msgstr "{variableName} は使用可能な変数ではありません。"
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -9012,7 +9012,7 @@ msgstr "添付ファイルをアップロードできませんでした。"
 #. js-lingui-id: 020jSh
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't use that value for {label}, kept the current one"
-msgstr ""
+msgstr "{label} にその値を使用できなかったため、現在の値を保持しました"
 
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
@@ -36867,7 +36867,7 @@ msgstr "メッセージを入力…"
 #. js-lingui-id: lJzKwX
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
-msgstr ""
+msgstr "変数を {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE} として記述します。"
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
