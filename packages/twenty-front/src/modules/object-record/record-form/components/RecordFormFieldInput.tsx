@@ -27,7 +27,6 @@ import { isFieldNumberValue } from '@/object-record/record-field/ui/types/guards
 import { isFieldPhones } from '@/object-record/record-field/ui/types/guards/isFieldPhones';
 import { isFieldPhonesValue } from '@/object-record/record-field/ui/types/guards/isFieldPhonesValue';
 import { isFieldRelationManyToOne } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOne';
-import { isFieldRelationManyToOneValue } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOneValue';
 import { RecordFormAddressFieldInput } from '@/object-record/record-form/components/RecordFormAddressFieldInput';
 import { RecordFormArrayFieldInput } from '@/object-record/record-form/components/RecordFormArrayFieldInput';
 import { RecordFormBooleanFieldInput } from '@/object-record/record-form/components/RecordFormBooleanFieldInput';
@@ -43,7 +42,7 @@ import { RecordFormTextAreaFieldInput } from '@/object-record/record-form/compon
 import { getRecordFormCurrencyFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormCurrencyFieldDefaultValue';
 import { getLinksVariant } from '@/object-record/spreadsheet-import/utils/getLinksVariant';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyString, isNull, isString } from '@sniptt/guards';
 import { isDefined, isValidCountryCode } from 'twenty-shared/utils';
 import { type JsonValue } from 'type-fest';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
@@ -60,7 +59,7 @@ type RecordFormFieldInputProps = {
   readonly?: boolean;
   placeholder?: string;
   subFieldPlaceholders?: FormFieldInputSubFieldPlaceholders;
-  canCreateRelationTargetRecord?: boolean;
+  canCreateRelationTargetRecords?: boolean;
 };
 
 export const RecordFormFieldInput = ({
@@ -71,14 +70,14 @@ export const RecordFormFieldInput = ({
   readonly,
   placeholder,
   subFieldPlaceholders,
-  canCreateRelationTargetRecord = false,
+  canCreateRelationTargetRecords,
 }: RecordFormFieldInputProps) => {
   const setRecordFieldInputIsFieldInError = useSetAtomComponentState(
     recordFieldInputIsFieldInErrorComponentState,
   );
 
   if (
-    canCreateRelationTargetRecord &&
+    canCreateRelationTargetRecords &&
     isFieldRelationManyToOne(field) &&
     !readonly
   ) {
@@ -89,7 +88,7 @@ export const RecordFormFieldInput = ({
           field.metadata.relationObjectMetadataNameSingular
         }
         defaultValue={
-          isString(defaultValue) || isFieldRelationManyToOneValue(defaultValue)
+          isString(defaultValue) || isNull(defaultValue)
             ? defaultValue
             : undefined
         }

@@ -5,14 +5,16 @@ import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSide
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { buildSourceRecordLink } from '@/object-record/record-field/ui/meta-types/input/utils/buildSourceRecordLink';
 import { createRecordWithAttachmentHandler } from '@/object-record/record-field/ui/meta-types/input/utils/createRecordWithAttachmentHandler';
-import { useRequestRelationTargetRecordCreation } from '@/object-record/record-form/hooks/useRequestRelationTargetRecordCreation';
+import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
+import { buildRecordLabelPayload } from '@/object-record/utils/buildRecordLabelPayload';
 import { getOperationName } from '~/utils/getOperationName';
 import {
   computeRelationGqlFieldJoinColumnName,
@@ -43,9 +45,13 @@ export const useAddNewRecordAndOpenSidePanel = ({
 
   const { updateOneRecord } = useUpdateOneRecord();
 
+  const { buildRecordInputFromRLSPredicates } =
+    useBuildRecordInputFromRLSPredicates({
+      objectMetadataItem: relationObjectMetadataItem,
+    });
+
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
-  const { requestRelationTargetRecordCreation } =
-    useRequestRelationTargetRecordCreation({ relationObjectMetadataItem });
+  const { requestRecordCreation } = useRecordCreationForm();
 
   const apolloCoreClient = useApolloCoreClient();
 
@@ -97,13 +103,20 @@ export const useAddNewRecordAndOpenSidePanel = ({
         attachRecord: shouldAttachToSourceRecord ? attachRecord : undefined,
       });
 
-      const createdRecord = await requestRelationTargetRecordCreation({
-        searchInput,
-        additionalDraftRecord: buildSourceRecordLink({
-          relationFieldMetadataItem,
-          sourceObjectMetadataId: objectMetadataItem.id,
-          sourceRecordId: recordId,
-        }),
+      const createdRecord = await requestRecordCreation({
+        objectMetadataItem: relationObjectMetadataItem,
+        initialDraftRecord: {
+          ...buildRecordInputFromRLSPredicates(),
+          ...buildRecordLabelPayload({
+            searchInput,
+            objectMetadataItem: relationObjectMetadataItem,
+          }),
+          ...buildSourceRecordLink({
+            relationFieldMetadataItem,
+            sourceObjectMetadataId: objectMetadataItem.id,
+            sourceRecordId: recordId,
+          }),
+        },
         canCreateAnother: !shouldAttachToSourceRecord,
         createRecord: async (draftRecord) => {
           const createdRecord = await saveRecordWithAttachment(draftRecord);
