@@ -6,7 +6,10 @@ import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linke
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_SEND_INMAIL_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_SEND_INMAIL_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionRecipientOrThrow } from 'src/logic-functions/utils/get-linkedin-action-recipient-or-throw.util';
 import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linkedin-send-deadline-at-ms.util';
@@ -60,6 +63,9 @@ export const linkedinSendInmailActionHandler = async (
 export default defineLogicFunction({
   universalIdentifier: LINKEDIN_SEND_INMAIL_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-send-inmail-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Sends a LinkedIn InMail to a profile outside the network of a connected LinkedIn account, using its InMail credits.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,

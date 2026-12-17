@@ -6,7 +6,10 @@ import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linke
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
 import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
-import { LINKEDIN_ENRICH_PERSON_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  LINKEDIN_ENRICH_PERSON_ACTION_UNIVERSAL_IDENTIFIER,
+  USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
 import { getLinkedinActionProfileOrThrow } from 'src/logic-functions/utils/get-linkedin-action-profile-or-throw.util';
 import { getLinkedinProfileSpecifics } from 'src/logic-functions/utils/get-linkedin-profile-specifics.util';
@@ -75,6 +78,9 @@ export const linkedinEnrichPersonActionHandler = async (
 export default defineLogicFunction({
   universalIdentifier: LINKEDIN_ENRICH_PERSON_ACTION_UNIVERSAL_IDENTIFIER,
   name: 'linkedin-enrich-person-action',
+  requiredPermissionFlagUniversalIdentifiers: [
+    USE_LINKEDIN_PERMISSION_FLAG_UNIVERSAL_IDENTIFIER,
+  ],
   description:
     'Reads a LinkedIn profile from a connected LinkedIn account: name, headline, location, current job and company, and contact details shared with first-degree connections.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
