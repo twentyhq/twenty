@@ -2,6 +2,7 @@ import { isNonEmptyString, isObject } from '@sniptt/guards';
 import qs from 'qs';
 
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useObjectNameSingularFromPlural } from '@/object-metadata/hooks/useObjectNameSingularFromPlural';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
@@ -9,6 +10,7 @@ import { type RecordFilter } from '@/object-record/record-filter/types/RecordFil
 import { filterUrlQueryParamsSchema } from '@/views/schemas/filterUrlQueryParamsSchema';
 import { type ViewFilter } from '@/views/types/ViewFilter';
 import { deserializeUrlRecursiveFilterGroup } from '@/views/utils/deserializeUrlRecursiveFilterGroup';
+import { findUrlFilterRelationTargetFieldMetadataItem } from '@/views/utils/findUrlFilterRelationTargetFieldMetadataItem';
 import { splitFieldNameIntoBaseAndSubField } from '@/views/utils/splitFieldNameIntoBaseAndSubField';
 import { useCallback } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
@@ -24,14 +26,13 @@ export const useFiltersFromQueryParams = () => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
   });
+  const { objectMetadataItems } = useObjectMetadataItems();
 
   const queryParamsValidation = filterUrlQueryParamsSchema.safeParse(
     qs.parse(searchParams.toString()),
   );
 
-  const getFiltersFromQueryParams = useCallback(async (): Promise<
-    ViewFilter[]
-  > => {
+  const getFiltersFromQueryParams = useCallback((): ViewFilter[] => {
     if (!queryParamsValidation.success) {
       return [];
     }
@@ -47,7 +48,7 @@ export const useFiltersFromQueryParams = () => {
       return [];
     }
 
-    const promises: Promise<ViewFilter | null>[] = [];
+    const filters: (ViewFilter | null)[] = [];
 
     for (const [fieldName, filterFromURL] of Object.entries(
       filterQueryParams,
@@ -55,7 +56,7 @@ export const useFiltersFromQueryParams = () => {
       for (const [filterOperandFromURL, filterValueFromURL] of Object.entries(
         filterFromURL,
       )) {
-        const promise = (async (): Promise<ViewFilter | null> => {
+        const filter = ((): ViewFilter | null => {
           const { baseFieldName, subFieldName } =
             splitFieldNameIntoBaseAndSubField(fieldName);
 
@@ -67,7 +68,18 @@ export const useFiltersFromQueryParams = () => {
             return null;
           }
 
-          if (isDefined(subFieldName) && isNonEmptyString(subFieldName)) {
+          const relationTargetFieldMetadataItem = isNonEmptyString(subFieldName)
+            ? findUrlFilterRelationTargetFieldMetadataItem({
+                fieldMetadataItem,
+                relationTargetFieldName: subFieldName,
+                objectMetadataItems,
+              })
+            : undefined;
+
+          if (
+            isNonEmptyString(subFieldName) &&
+            !isDefined(relationTargetFieldMetadataItem)
+          ) {
             if (!isCompositeFieldType(fieldMetadataItem.type)) {
               return null;
             }
@@ -111,27 +123,30 @@ export const useFiltersFromQueryParams = () => {
             operand: filterOperandFromURL as ViewFilterOperand,
             value: filterValueAsString,
             displayValue,
-            subFieldName: subFieldName
-              ? (subFieldName as ViewFilter['subFieldName'])
-              : undefined,
+            subFieldName:
+              isNonEmptyString(subFieldName) &&
+              !isDefined(relationTargetFieldMetadataItem)
+                ? subFieldName
+                : undefined,
+            relationTargetFieldMetadataId: relationTargetFieldMetadataItem?.id,
           };
         })();
 
-        promises.push(promise);
+        filters.push(filter);
       }
     }
 
-    return (await Promise.all(promises)).filter(isDefined);
-  }, [queryParamsValidation, objectMetadataItem.fields]);
+    return filters.filter(isDefined);
+  }, [queryParamsValidation, objectMetadataItem.fields, objectMetadataItems]);
 
   const filterGroupQueryParams = queryParamsValidation.success
     ? queryParamsValidation.data.filterGroup
     : undefined;
 
-  const getFilterGroupsFromQueryParams = useCallback(async (): Promise<{
+  const getFilterGroupsFromQueryParams = useCallback((): {
     recordFilters: RecordFilter[];
     recordFilterGroups: RecordFilterGroup[];
-  }> => {
+  } => {
     if (!isDefined(filterGroupQueryParams)) {
       return { recordFilters: [], recordFilterGroups: [] };
     }
@@ -141,9 +156,10 @@ export const useFiltersFromQueryParams = () => {
         typeof deserializeUrlRecursiveFilterGroup
       >[0]['urlRecursiveFilterGroup'],
       objectMetadataItem,
+      objectMetadataItems,
       positionInParent: 0,
     });
-  }, [filterGroupQueryParams, objectMetadataItem]);
+  }, [filterGroupQueryParams, objectMetadataItem, objectMetadataItems]);
 
   return {
     getFiltersFromQueryParams,

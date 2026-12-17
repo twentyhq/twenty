@@ -101,7 +101,7 @@ msgid "{action} is disabled on object {0}"
 msgstr "{action} {0} obyektida o‘chirib qo‘yilgan"
 
 #. js-lingui-id: RFIIO5
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} sizga biriktirdi"
 
@@ -143,9 +143,14 @@ msgid "{operationLabel} of {aggregateFieldLabel}"
 msgstr "{aggregateFieldLabel} bo‘yicha {operationLabel}"
 
 #. js-lingui-id: nzKj4z
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "{senderName} in {threadLabel}"
 msgstr "{senderName}, {threadLabel} ichida"
+
+#. js-lingui-id: ZSfmYl
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "{toAddress} has unsubscribed."
+msgstr "{toAddress} obunani bekor qildi."
 
 #. js-lingui-id: dmxzg7
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -227,18 +232,18 @@ msgid "A campaign is still sending. Wait for it to finish or cancel it before re
 msgstr "Kampaniya hali ham yuborilmoqda. Bu jo‘natuvchini olib tashlashdan oldin uning tugashini kuting yoki uni bekor qiling."
 
 #. js-lingui-id: kZaUc+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-chat-channel-name-uniqueness.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-inbox-channel-name-uniqueness.util.ts
 msgid "A channel named \"{name}\" already exists"
 msgstr "\"{name}\" nomli kanal allaqachon mavjud"
 
 #. js-lingui-id: y84xpa
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "A channel needs a name."
 msgstr "Kanal uchun nom kerak."
 
 #. js-lingui-id: 3bCT2z
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-chat-channel-name-uniqueness.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-inbox-channel-name-uniqueness.util.ts
 msgid "A channel with this name already exists."
 msgstr "Bu nomdagi kanal allaqachon mavjud."
 
@@ -279,6 +284,11 @@ msgstr "Bu ilova uchun ushbu nomga ega ulanish provayderi allaqachon mavjud"
 msgid "A connection provider with this name already exists for this application."
 msgstr "Bu ilova uchun ushbu nomga ega ulanish provayderi allaqachon mavjud."
 
+#. js-lingui-id: mxoS4O
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "A connection provider without a resource URL can only be linked when the MCP server is created"
+msgstr "Resurs URL manziliga ega bo'lmagan ulanish provayderi faqat MCP serveri yaratilganda bog'lanishi mumkin"
+
 #. js-lingui-id: v8qK2D
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-aggregate.util.ts
 msgid "A count of related records cannot have a related record field"
@@ -301,11 +311,6 @@ msgstr "Boshqaruv paneli (dashboard)"
 msgid "A database event trigger in this application is invalid."
 msgstr "Ushbu ilovadagi ma’lumotlar bazasi hodisasi triggeri yaroqsiz."
 
-#. js-lingui-id: ePuBKW
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "A date filter cannot have a source field"
-msgstr "Sana filtri manba maydoniga ega bo‘la olmaydi"
-
 #. js-lingui-id: RRhkpY
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
 msgid "A deactivated field cannot be shown in a column"
@@ -327,6 +332,11 @@ msgstr "Bitim yutildi"
 msgid "A DNS manager error occurred."
 msgstr "DNS menejeri xatosi yuz berdi."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "Ko‘plab yozuvlarga bog‘langan maydon faqat o‘sha yozuvlarning maydoni bo‘yicha filtrlanishi mumkin"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -337,10 +347,25 @@ msgstr "Bu nomga ega maydon allaqachon mavjud."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "Filtr bog‘lanishini boshqa filtr yoki vidjetga ko‘chirib bo‘lmaydi"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "Filtr faqat ko‘pdan-birga yoki birdan-ko‘pga munosabat maydonidagi bog‘liq yozuv maydonidan foydalanishi mumkin"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Filtrni boshqa sahifa maketiga ko‘chirib bo‘lmaydi"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "Filtr birdan-ko‘pga munosabatni taqqoslay olmaydi: buning o‘rniga bog‘liq yozuvlar maydoni bo‘yicha filtrlang"
+
+#. js-lingui-id: +xlrfF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "A filter's object cannot be changed"
+msgstr "Filtr obyektini o‘zgartirib bo‘lmaydi"
 
 #. js-lingui-id: EEGOlW
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -587,6 +612,11 @@ msgctxt "objectMetadata.description"
 msgid "A person's membership in a list"
 msgstr "Odamning ro‘yxatdagi a’zoligi"
 
+#. js-lingui-id: DnsBgN
+#: src/modules/emailing/services/campaign-inbox-send-allowance.service.ts
+msgid "A personal inbox can send {emailsPerDay} campaign emails a day. {handle} has {remainingEmailCount} left and this campaign has {recipientCount}. Use a shared inbox instead."
+msgstr "Shaxsiy kiruvchi quti kuniga {emailsPerDay} ta kampaniya xatini yubora oladi. {handle} da {remainingEmailCount} ta xat qoldi, bu kampaniyada esa {recipientCount} ta qabul qiluvchi bor. Buning o‘rniga umumiy kiruvchi qutidan foydalaning."
+
 #. js-lingui-id: 0keAOg
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
 msgctxt "objectMetadata.description"
@@ -639,6 +669,11 @@ msgstr "Bog‘liq yozuvning munosabati ustunda ko‘rsatilmaydi"
 msgid "A related record's relation cannot be used to filter or sort"
 msgstr "Bog‘liq yozuvning bog‘lanishidan filtrlash yoki saralash uchun foydalanib bo‘lmaydi"
 
+#. js-lingui-id: w+HOMy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "A relation filter requires an active target object"
+msgstr "Aloqa filtri faol maqsadli obyektni talab qiladi"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -660,7 +695,7 @@ msgid "A required field is missing."
 msgstr "Majburiy maydonlardan biri yetishmaydi."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Majburiy maydon kiritilmagan. Iltimos, barcha majburiy qiymatlarni kiriting va qaytadan urinib ko‘ring."
 
@@ -685,10 +720,11 @@ msgstr "Tanlash filtri faol manba maydonini talab qiladi"
 msgid "A select filter source field must be a select or multi-select field"
 msgstr "Tanlash filtri manba maydoni tanlash yoki ko‘p tanlash maydoni bo‘lishi kerak"
 
-#. js-lingui-id: KQFDmH
+#. js-lingui-id: 0o9ZVT
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "A signed-in chat is required."
-msgstr "Tizimga kirilgan chat talab qilinadi."
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-front-component-draft-origin-or-throw.util.ts
+msgid "A signed-in chat or MCP session is required."
+msgstr "Tizimga kirilgan chat yoki MCP seansi talab qilinadi."
 
 #. js-lingui-id: 0/nqSW
 #: src/engine/metadata-modules/flat-skill/utils/from-update-skill-input-to-flat-skill-to-update-or-throw.util.ts
@@ -752,6 +788,11 @@ msgstr "Bu ilova uchun ushbu nomga ega vaqt jadvali faoliyati turi allaqachon ma
 msgid "A title is required to create a calendar event"
 msgstr "Taqvim hodisasini yaratish uchun sarlavha talab qilinadi"
 
+#. js-lingui-id: pHg7Hm
+#: src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util.ts
+msgid "A tool card of this app cannot answer approvals, so the app cannot be installed."
+msgstr "Ushbu ilovaning vosita kartasi tasdiqlashlarga javob bera olmaydi, shu sababli ilovani o‘rnatib bo‘lmaydi."
+
 #. js-lingui-id: jFM4QN
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-email.service.ts
 msgid "A two-factor authentication recovery code was generated for you"
@@ -761,12 +802,6 @@ msgstr "Siz uchun ikki faktorli autentifikatsiyani tiklash kodi yaratildi"
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "A user with this email already exists."
 msgstr "Bu elektron pochtaga ega foydalanuvchi allaqachon mavjud."
-
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "AGENT_CHAT_CHANNEL turi uchun to‘g‘ri agentChatChannelUniversalIdentifier majburiy"
 
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -779,6 +814,12 @@ msgstr "AGENT turi uchun to‘g‘ri agentUniversalIdentifier talab qilinadi"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "O‘rnatilgan SECTION uchun yaroqli builtInSectionKey talab qilinadi"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr "Kanal navigatsiyasi elementi uchun yaroqli kiruvchi xabarlar kanali talab qilinadi"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1012,6 +1053,11 @@ msgstr "Kompaniyalar uchun hisob egasi"
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Administrator paneliga yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar SSO orqali ish maydoniga qo‘shila olmaydi. Taklifni boshqa kirish usuli orqali qabul qiling."
 
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Administrator paneli yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar ushbu serverdagi boshqa ish maydoniga qo‘shila olmaydi."
+
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
 msgid "Action Needed to Reset Password"
@@ -1035,13 +1081,13 @@ msgid "Activate Workflow"
 msgstr "Ish jarayonini faollashtirish"
 
 #. js-lingui-id: DWczfI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Active Stream ID"
 msgstr "Faol oqim IDsi"
 
 #. js-lingui-id: XY2Wtf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Active Stream ID"
 msgstr "Faol oqim IDsi"
@@ -1082,18 +1128,6 @@ msgstr "Yangilash uchun hech bo‘lmaganda bitta maydon qo‘shing."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "JSON javob formatiga kamida bitta natija maydonini qo‘shing"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "Blok qo‘shish"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "Blok qo‘shish"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -1203,16 +1237,16 @@ msgid "Agent execution failed."
 msgstr "Agent bajarilishi muvaffaqiyatsiz tugadi."
 
 #. js-lingui-id: glf2Mi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent ID"
 msgstr "Agent IDsi"
 
 #. js-lingui-id: s5/Bnr
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Agent ID"
 msgstr "Agent IDsi"
@@ -1272,7 +1306,7 @@ msgid "Agent step execution failed."
 msgstr "Agent bosqichini bajarish muvaffaqiyatsiz tugadi."
 
 #. js-lingui-id: v2qcgN
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Agent that reacted, empty for members and the chat assistant"
 msgstr "Reaksiya bildirgan agent, a’zolar va chat yordamchisi uchun bo‘sh"
@@ -1913,7 +1947,7 @@ msgid "Apply or publish the application again to restore its application sources
 msgstr "Ilova manbalarini tiklash uchun ilovani qayta qo‘llang yoki nashr qiling."
 
 #. js-lingui-id: agujn9
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Approve this draft in its original chat."
 msgstr "Ushbu qoralamani asl chatida tasdiqlang."
 
@@ -1979,19 +2013,19 @@ msgid "Archive"
 msgstr "Arxiv"
 
 #. js-lingui-id: okfXhQ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Archived at"
 msgstr "Arxivlangan vaqt"
 
 #. js-lingui-id: Uj9aPO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Archived At"
 msgstr "Arxivlangan vaqti"
 
 #. js-lingui-id: Lr3M0U
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Archived At"
 msgstr "Arxivlangan vaqti"
@@ -2032,7 +2066,7 @@ msgid "Assigned tasks"
 msgstr "Biriktirilgan vazifalar"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Menga biriktirilgan"
@@ -2044,19 +2078,19 @@ msgid "Assigned to Me"
 msgstr "Menga biriktirilgan"
 
 #. js-lingui-id: 7RNUhk
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Assigned to you"
 msgstr "Sizga biriktirilgan"
 
 #. js-lingui-id: EqqZEp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Assignee"
 msgstr "Mas’ul shaxs"
 
 #. js-lingui-id: VkxEa0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Assistant participant"
 msgstr "Yordamchi ishtirokchisi"
@@ -2160,7 +2194,7 @@ msgid "Attachments"
 msgstr "Ilova qilingan fayllar"
 
 #. js-lingui-id: TgpFGf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Attachments linked to the chat thread"
 msgstr "Suhbat zanjiriga bog‘langan ilova qilingan fayllar"
@@ -3172,11 +3206,6 @@ msgstr "Bekor qilingan"
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Qoralama yoki oxirgi nashr etilgan versiyadan boshqasini faollashtirib bo‘lmaydi"
 
-#. js-lingui-id: QYS2AB
-#: src/engine/permissions/permissions.exception.ts
-msgid "Cannot add field permissions on system objects."
-msgstr "Tizim obyektlarida maydon ruxsatlarini qo‘shish mumkin emas."
-
 #. js-lingui-id: FxFlC4
 #: src/engine/permissions/permissions.exception.ts
 msgid "Cannot add permissions on system objects."
@@ -3374,13 +3403,13 @@ msgid "Changing log retention requires an Organization subscription."
 msgstr "Jurnallarni saqlash muddatini o‘zgartirish uchun Organization obunasi talab qilinadi."
 
 #. js-lingui-id: zBdJe6
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel"
 msgstr "Kanal"
 
 #. js-lingui-id: gPIeS4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel archived at"
 msgstr "Kanal arxivlangan vaqt"
@@ -3398,39 +3427,39 @@ msgid "Channel ID"
 msgstr "Kanal ID"
 
 #. js-lingui-id: G+8qH5
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel name is required"
 msgstr "Kanal nomi majburiy"
 
 #. js-lingui-id: Nd2xnP
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel not found"
 msgstr "Kanal topilmadi"
 
 #. js-lingui-id: ZJRMDQ
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service.ts
 msgid "Channel not found."
 msgstr "Kanal topilmadi."
 
 #. js-lingui-id: /84Bpj
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "Channel role link not found"
 msgstr "Kanal roli havolasi topilmadi"
 
 #. js-lingui-id: 86oa9B
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Channel snoozed until"
 msgstr "Kanalning vaqtincha to‘xtatilish muddati"
 
 #. js-lingui-id: ieLfO5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Channel the thread is triaged in"
 msgstr "Mavzu saralangan kanal"
@@ -3494,7 +3523,7 @@ msgid "Chat message reactions"
 msgstr "Chat xabari reaksiyalari"
 
 #. js-lingui-id: VDu0r3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Chat message this reaction is on"
 msgstr "Ushbu reaksiya tegishli bo‘lgan chat xabari"
@@ -3585,6 +3614,26 @@ msgstr "Diagramma yoki yozuvlar jadvalini tanlang."
 msgid "Choose a date or date-time field."
 msgstr "Sana yoki sana-vaqt maydonini tanlang."
 
+#. js-lingui-id: FK6j7B
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a many-to-one relation field."
+msgstr "Ko‘pdan-birga munosabat maydonini tanlang."
+
+#. js-lingui-id: iRjTN5
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a number, currency or rating field."
+msgstr "Raqam, valyuta yoki reyting maydonini tanlang."
+
+#. js-lingui-id: ZcvUBO
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a relation field pointing to the filter's object."
+msgstr "Filtr obyektiga ishora qiluvchi munosabat maydonini tanlang."
+
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Tegishli yozuv bo‘yicha filtrlash uchun aloqa maydonini tanlang."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3602,10 +3651,15 @@ msgstr "Tanlash yoki ko‘p tanlash maydonini tanlang."
 msgid "Choose a shared Fields widget view on the record page object."
 msgstr "Yozuv sahifasi obyektida umumiy Fields vidjeti ko‘rinishini tanlang."
 
-#. js-lingui-id: lCaBzt
+#. js-lingui-id: 1/CtSc
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
-msgid "Choose a valid part of the field."
-msgstr "Maydonning yaroqli qismini tanlang."
+msgid "Choose a text, emails, phones, links or full name field."
+msgstr "Matn, elektron pochta, telefon, havolalar yoki to‘liq ism maydonini tanlang."
+
+#. js-lingui-id: k5OdFo
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose a true/false field."
+msgstr "Mantiqiy maydonni tanlang."
 
 #. js-lingui-id: LSi09r
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
@@ -3614,7 +3668,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Vidjet obyektidan faol maydonni tanlang."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Tegishli yozuvdan faol maydonni tanlang."
 
@@ -3642,27 +3696,38 @@ msgstr "Qayta belgilash uchun mavjud vaqt jadvali faoliyati turini tanlang"
 #. js-lingui-id: vgHdih
 #: src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service.ts
 msgid "Choose between {minimum} and {maximum} credits."
-msgstr ""
+msgstr "{minimum} va {maximum} kredit orasidan tanlang."
 
 #. js-lingui-id: +eCqA7
 #: src/engine/permissions/internal/record-share/utils/resolve-record-share-principal-or-throw.util.ts
 msgid "Choose one person or one role to share with."
 msgstr "Ulashish uchun bitta shaxs yoki bitta rolni tanlang."
 
+#. js-lingui-id: ChvOxq
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Choose records or Me"
+msgstr "Yozuvlar yoki Men-ni tanlang"
+
+#. js-lingui-id: 5S0frv
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Voqealari ish jarayonini boshlaydigan hisobni tanlang"
+
 #. js-lingui-id: Jofmpw
 #: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
 msgid "Choose the app event that starts the workflow"
 msgstr "Ish jarayonini boshlaydigan ilova hodisasini tanlang"
 
-#. js-lingui-id: 3amuX+
-#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
-msgid "Choose the date field on each widget binding"
-msgstr "Har bir vidjet bog‘lanishida sana maydonini tanlang"
-
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
 msgstr "Bog'liq yozuvlarda saqlab qolinadigan maydon va qiymatlarni tanlang"
+
+#. js-lingui-id: IQRP/K
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Choose the field on each widget binding"
+msgstr "Har bir vidjet bog‘lanishidagi maydonni tanlang"
 
 #. js-lingui-id: IkeRn2
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3673,6 +3738,11 @@ msgstr "Bog'liq yozuvlarda o'qish uchun maydonni tanlang"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "Choose the object that emits this timeline activity type"
 msgstr "Ushbu vaqt jadvali faoliyati turini chiqaradigan obyektni tanlang"
+
+#. js-lingui-id: iuSwdc
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Choose the object the filter's records come from"
+msgstr "Filtr yozuvlari olinadigan obyektni tanlang"
 
 #. js-lingui-id: fr9dvq
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3688,6 +3758,21 @@ msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan bog‘lanishni tanlang"
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose the select field the filter's options come from"
 msgstr "Filtr parametrlari olinadigan tanlash maydonini tanlang"
+
+#. js-lingui-id: XXRLNP
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
+msgid "Choose the whole field, not one of its parts."
+msgstr "Uning qismlaridan birini emas, butun maydonni tanlang."
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr "Bu chatni kimga biriktirishni tanlang."
+
+#. js-lingui-id: SSZBFZ
+#: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
+msgid "Choosing the role of an invitation needs the Roles permission."
+msgstr "Taklif uchun rolni tanlash Rollar ruxsatini talab qiladi."
 
 #. js-lingui-id: NGL+Sl
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-navigation-menu-item-validator.service.ts
@@ -3848,7 +3933,7 @@ msgstr "Kompaniyalar va odamlar elektron pochta xabarlaringiz hamda uchrashuvlar
 
 #. js-lingui-id: aNUhqB
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-opportunity-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -3915,7 +4000,7 @@ msgid "Component build exceeds the {maximumOutputMegabytes} MB output limit."
 msgstr "Komponentni yaratish {maximumOutputMegabytes} MB chiqish cheklovidan oshib ketdi."
 
 #. js-lingui-id: C1+ewF
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "Component draft not found or expired."
 msgstr "Komponent qoralamasi topilmadi yoki muddati tugagan."
 
@@ -4140,6 +4225,16 @@ msgstr "Ulanish provayderi topilmadi."
 msgid "Connection provider oauthConfig.{label} is required"
 msgstr "Ulanish provayderining oauthConfig.{label} qiymati majburiy"
 
+#. js-lingui-id: H1FT5k
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider oauthDiscoveryConfig.resourceUrl cannot be changed after creation: declare a new connection provider with a new universalIdentifier"
+msgstr "Ulanish provayderining oauthDiscoveryConfig.resourceUrl qiymatini yaratilgandan keyin o'zgartirib bo'lmaydi: yangi universalIdentifier bilan yangi ulanish provayderini e'lon qiling"
+
+#. js-lingui-id: gjRoKq
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util.ts
+msgid "Connection provider resource URL cannot be changed"
+msgstr "Ulanish provayderining resurs URL manzilini o'zgartirib bo'lmaydi"
+
 #. js-lingui-id: zPRwem
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
 msgid "Connection provider scope \"{scope}\" is invalid"
@@ -4257,13 +4352,13 @@ msgid "Content contains a URL with a dangerous protocol."
 msgstr "Kontent xavfli protokolli URL manzilini o‘z ichiga oladi."
 
 #. js-lingui-id: dFtfEl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Context Window Tokens"
 msgstr "Kontekst oynasi tokenlari"
 
 #. js-lingui-id: PN+oDC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Context Window Tokens"
 msgstr "Kontekst oynasi tokenlari"
@@ -4274,19 +4369,19 @@ msgid "Contradicting field permissions have been detected on a relation field."
 msgstr "Bog‘lanish maydonida ziddiyatli maydon ruxsatlari aniqlandi."
 
 #. js-lingui-id: RW9MzK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Conversation Size"
 msgstr "Suhbat hajmi"
 
 #. js-lingui-id: Gi4NBy
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Conversation Size"
 msgstr "Suhbat hajmi"
 
 #. js-lingui-id: mjQZyl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Conversation type"
 msgstr "Suhbat turi"
@@ -4338,7 +4433,6 @@ msgid "Could not find {targetMetadataName} for given {universalForeignKey}"
 msgstr "Berilgan {universalForeignKey} uchun {targetMetadataName} topilmadi"
 
 #. js-lingui-id: LZf/L8
-#: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 #: src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util.ts
 msgid "Could not find flat entity in maps"
 msgstr "Xaritalarda tekis obyekt topilmadi"
@@ -4490,28 +4584,28 @@ msgid "Create Workflow"
 msgstr "Ish jarayonini yaratish"
 
 #. js-lingui-id: 4lG6GV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Created At"
 msgstr "Yaratilgan vaqti"
 
 #. js-lingui-id: ZA1xqP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Created At"
@@ -4679,7 +4773,7 @@ msgstr "Kredit granti topilmadi."
 #. js-lingui-id: HU4iSw
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Credits can only be bought on an active USD subscription charged to a saved payment method."
-msgstr ""
+msgstr "Kreditlarni faqat saqlangan to‘lov usulidan yechib olinadigan faol USD obunasida sotib olish mumkin."
 
 #. js-lingui-id: kl0oJu
 #: src/engine/core-modules/application/application-registration/application-registration.service.ts
@@ -5027,7 +5121,7 @@ msgid "Default Campaign Layout"
 msgstr "Standart kampaniya maketi"
 
 #. js-lingui-id: fJiMYI
-#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-agent-chat-thread-page-layout.config.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-inbox-thread-page-layout.config.ts
 msgctxt "pageLayout.name"
 msgid "Default Chat Layout"
 msgstr "Birlamchi chat joylashuvi"
@@ -5238,28 +5332,28 @@ msgid "Deleted at"
 msgstr "O‘chirilgan vaqti"
 
 #. js-lingui-id: l+MMBR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Deleted At"
 msgstr "O‘chirilgan vaqti"
 
 #. js-lingui-id: Lu8j/6
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Deleted At"
@@ -5321,7 +5415,7 @@ msgid "Developers"
 msgstr "Dasturchilar"
 
 #. js-lingui-id: Kggq11
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Direct message"
 msgstr "To‘g‘ridan-to‘g‘ri xabar"
@@ -5371,8 +5465,8 @@ msgid "Discard Draft"
 msgstr "Qoralamani bekor qilish"
 
 #. js-lingui-id: OaH7rc
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-mcp-server-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
 msgid "Disconnect the MCP server before changing its URL"
 msgstr "URL'ni o‘zgartirishdan oldin MCP serverini uzing"
 
@@ -5443,7 +5537,7 @@ msgid "Done"
 msgstr "Bajarildi"
 
 #. js-lingui-id: yXCB4Q
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
 msgstr "Bajarildi"
@@ -5708,12 +5802,6 @@ msgctxt "commandMenuItem.label"
 msgid "Email Style"
 msgstr "Elektron pochta uslubi"
 
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Email Style"
-msgstr "Elektron pochta uslubi"
-
 #. js-lingui-id: su92Mw
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -5762,7 +5850,7 @@ msgid "Emails"
 msgstr "Email xabarlari"
 
 #. js-lingui-id: 8sCn8T
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Emoji"
 msgstr "Emodzi"
@@ -5780,13 +5868,13 @@ msgid "Emoji reactions of the workspace member to AI chat messages"
 msgstr "Ish maydoni a’zosining AI chat xabarlariga emoji reaksiyalari"
 
 #. js-lingui-id: dk1Rh0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Emoji reactions of workspace members to this message"
 msgstr "Ish maydoni a’zolarining ushbu xabarga emoji reaksiyalari"
 
 #. js-lingui-id: 8/PZWu
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Emoji the member reacted with"
 msgstr "A’zo reaksiya bildirgan emoji"
@@ -5879,6 +5967,11 @@ msgstr "API kalitini kiriting."
 msgid "Enter an HTTPS origin without a path or wildcard"
 msgstr "Yo‘l yoki wildcard belgisisiz HTTPS origin kiriting"
 
+#. js-lingui-id: XUmz86
+#: src/engine/core-modules/user/user.resolver.ts
+msgid "Enter your two-factor authentication code to change your email."
+msgstr "Elektron pochtangizni o'zgartirish uchun ikki faktorli autentifikatsiya kodingizni kiriting."
+
 #. js-lingui-id: q1jHuq
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Enter your two-factor authentication code to continue."
@@ -5939,25 +6032,25 @@ msgid "Error"
 msgstr "Xato"
 
 #. js-lingui-id: rG9Fzz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Error Details"
 msgstr "Xato tafsilotlari"
 
 #. js-lingui-id: vDV0oc
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Error Details"
 msgstr "Xato tafsilotlari"
 
 #. js-lingui-id: MO6hxC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Error Message"
 msgstr "Xatolik xabari"
 
 #. js-lingui-id: z/ADSK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Error Message"
 msgstr "Xatolik xabari"
@@ -6740,28 +6833,33 @@ msgid "File category"
 msgstr "Fayl toifasi"
 
 #. js-lingui-id: iE7BL4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "File Filename"
 msgstr "Fayl nomi"
 
 #. js-lingui-id: K7OlYw
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File Filename"
 msgstr "Fayl nomi"
 
 #. js-lingui-id: vgJ2Zz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "File ID"
 msgstr "Fayl IDsi"
 
 #. js-lingui-id: 84M/VT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "File ID"
 msgstr "Fayl IDsi"
+
+#. js-lingui-id: VgkaSW
+#: src/engine/core-modules/file/file.exception.ts
+msgid "File is too large."
+msgstr "Fayl juda katta."
 
 #. js-lingui-id: OR7oBd
 #: src/engine/core-modules/sdk-client/exceptions/sdk-client.exception.ts
@@ -6831,6 +6929,21 @@ msgstr "\"Files\" maydoni yagona (unique) maydonlar uchun qo‘llab-quvvatlanmay
 msgid "Filter binding not found"
 msgstr "Filtr bog‘lanishi topilmadi"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "\"{missingParentFilterGroupId}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "\"{reference}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Filtr guruhlari bir-birini o‘z ichiga ololmaydi"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6860,12 +6973,23 @@ msgid "Filter uses a select option that does not exist"
 msgstr "Filtr mavjud bo‘lmagan tanlov parametridan foydalanmoqda"
 
 #. js-lingui-id: NCkLG1
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Ushbu operand uchun filtr qiymati yaroqsiz"
 
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups parentFilterGroupId qiymatisiz faqat bitta guruhga ega bo‘lishi mumkin; qolganlarini uning ostiga joylashtiring"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups o‘z ichidagi filtrlar bilan birga yuborilishi kerak"
+
 #. js-lingui-id: 8oFGnQ
-#: src/engine/api/common/common-query-runners/common-find-many-query-runner.service.ts
+#: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
 msgid "Filtering or ordering through this relation is not supported."
 msgstr "Ushbu bogʻlanish orqali filtrlash yoki saralash qoʻllab-quvvatlanmaydi."
 
@@ -6879,13 +7003,8 @@ msgstr "Filtrlarni faqat boshqaruv panellari va mustaqil sahifalarga qo‘shish 
 msgid "Find"
 msgstr "Topish"
 
-#. js-lingui-id: klz9oi
-#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
-msgid "Find Connected Accounts"
-msgstr "Ulangan akkauntlarni topish"
-
 #. js-lingui-id: HEpRJM
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "First direct message member ID"
 msgstr "Birinchi to‘g‘ridan-to‘g‘ri xabar a’zosi IDsi"
@@ -6951,7 +7070,7 @@ msgid "Form action must have at least one field"
 msgstr "Forma amali kamida bitta maydonga ega bo‘lishi kerak"
 
 #. js-lingui-id: CjVkbV
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Former member"
 msgstr "Sobiq a’zo"
 
@@ -7249,6 +7368,11 @@ msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Guruh xeshi"
 
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "guruhlar maydon bo‘yicha guruhlangan ko‘rinishni talab qiladi (mainGroupByFieldName)"
+
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Hand over won deals"
@@ -7370,12 +7494,6 @@ msgstr "iCal UID"
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7388,6 +7506,12 @@ msgstr "iCal UID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-message-folder-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7415,12 +7539,6 @@ msgstr "ID"
 #. js-lingui-id: dB826o
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-attachment-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-blocklist-standard-flat-field-metadata.util.ts
@@ -7433,6 +7551,12 @@ msgstr "ID"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-company-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-message-folder-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7524,6 +7648,11 @@ msgstr "Kiruvchi"
 #: src/engine/core-modules/workspace/services/workspace.service.ts
 msgid "Inbox is not enabled for this workspace."
 msgstr "Ushbu ish maydoni uchun Inbox yoqilmagan."
+
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr "inboxChannelId va agentChatChannelId mos kelishi kerak."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -7618,6 +7747,18 @@ msgstr "Kirish tokenlari"
 msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "Kirish tokenlari"
+
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr "Kiritish"
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr "Kiritish"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7755,6 +7896,11 @@ msgstr "Noto‘g‘ri Captcha, iltimos, boshqa qurilmadan urinib ko‘ring"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Noto‘g‘ri captcha. Iltimos, qayta urinib ko‘ring."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Maydon sozlamalaridagi toifalar noto‘g‘ri"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8097,7 +8243,7 @@ msgstr "Ilovani ro‘yxatga olish uchun kiritilgan ma’lumotlar yaroqsiz."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Noto‘g‘ri kiritma berilgan."
 
@@ -8681,6 +8827,11 @@ msgstr "Noto‘g‘ri ish jarayoni versiyasi."
 msgid "Invitation not found"
 msgstr "Taklifnoma topilmadi"
 
+#. js-lingui-id: H5qKDL
+#: src/modules/workspace-member/tools/invite-workspace-members.tool.ts
+msgid "Invitations can only be sent by a workspace member."
+msgstr "Taklifnomalarni faqat ish maydoni a'zosi yuborishi mumkin."
+
 #. js-lingui-id: ZMCmkn
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Invitations sent"
@@ -8714,6 +8865,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Qoralama"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Tahrirlangan"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8744,7 +8901,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "Serveringizda IS_CONFIG_VARIABLES_IN_DB_ENABLED qiymati false. Iltimos, ENTERPRISE_KEY ni .env faylingizga qo‘lda qo‘shing."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Uni faqat boshqa a’zo yoki ushbu ish maydonining roli bilan ulashish mumkin."
 
@@ -8952,25 +9109,25 @@ msgid "Language"
 msgstr "Til"
 
 #. js-lingui-id: pPtB+n
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last activity"
 msgstr "So‘nggi faollik"
 
 #. js-lingui-id: 6BLB1j
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last mentioned at"
 msgstr "Oxirgi eslatilgan vaqt"
 
 #. js-lingui-id: 98c5Xs
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last message"
 msgstr "Oxirgi xabar"
 
 #. js-lingui-id: XIwvdi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last message sender"
 msgstr "Oxirgi xabar yuboruvchisi"
@@ -8981,7 +9138,7 @@ msgid "Last name must be at most {WORKSPACE_MEMBER_NAME_MAX_LENGTH} characters."
 msgstr "Familiya ko‘pi bilan {WORKSPACE_MEMBER_NAME_MAX_LENGTH} ta belgidan iborat bo‘lishi kerak."
 
 #. js-lingui-id: R2LOsP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Last read at"
 msgstr "Oxirgi o‘qilgan vaqt"
@@ -9064,7 +9221,7 @@ msgid "Last update"
 msgstr "Oxirgi yangilanish"
 
 #. js-lingui-id: 4DNDAY
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Latest activity the member has read up to"
 msgstr "A’zo o‘qigan eng so‘nggi faoliyat"
@@ -9180,6 +9337,11 @@ msgstr "Ro‘yxat"
 msgctxt "objectMetadata.labelSingular"
 msgid "List"
 msgstr "Ro‘yxat"
+
+#. js-lingui-id: JM1h6+
+#: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
+msgid "List Connected Accounts"
+msgstr "Ulangan akkauntlarni roʻyxatlash"
 
 #. js-lingui-id: i/ifeM
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -9460,6 +9622,16 @@ msgstr "MCP server topilmadi"
 msgid "MCP server not found."
 msgstr "MCP server topilmadi."
 
+#. js-lingui-id: cI28Ms
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me can only be selected on relation filters targeting workspace members."
+msgstr "Men faqat ish maydoni a’zolariga qaratilgan munosabat filtrlarida tanlanishi mumkin."
+
+#. js-lingui-id: NScu6+
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Me is only available for workspace members"
+msgstr "Men faqat ish maydoni a’zolari uchun mavjud"
+
 #. js-lingui-id: DICk6O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -9540,19 +9712,19 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Bir xil baholangan ruxsatni oladigan rol a’zolari"
 
 #. js-lingui-id: 3dY3eR
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
 msgstr "Eslatmalar"
 
 #. js-lingui-id: fqpInK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Mentions resolved at"
 msgstr "Eslatib o‘tishlar hal qilindi"
 
 #. js-lingui-id: gzZpjR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Mentions up to this time are resolved for the member"
 msgstr "Bu vaqtgacha bo‘lgan eslatib o‘tishlar a’zo uchun hal qilindi"
@@ -9592,15 +9764,15 @@ msgid "Merging dashboards is not allowed."
 msgstr "Boshqaruv panellarini birlashtirishga ruxsat berilmaydi."
 
 #. js-lingui-id: T+v4U0
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Message"
 msgstr "Xabar"
 
 #. js-lingui-id: 7B5mQ7
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Message"
@@ -9935,15 +10107,15 @@ msgid "MessageList"
 msgstr "MessageList"
 
 #. js-lingui-id: bDTY0A
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages"
 msgstr "Xabarlar"
 
 #. js-lingui-id: KocG+N
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -9971,7 +10143,7 @@ msgid "Messages"
 msgstr "Xabarlar"
 
 #. js-lingui-id: iGCOy/
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Messages delivered to the member since they last read the thread"
 msgstr "A'zo oxirgi marta mavzuni o'qiganidan beri unga yetkazilgan xabarlar"
@@ -10314,13 +10486,13 @@ msgid "Needs Action"
 msgstr "Harakat talab qilinadi"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Kiritish talab qilinadi"
 
 #. js-lingui-id: 1OU+O9
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "Needs your input"
 msgstr "Sizning fikringiz kerak"
 
@@ -10336,7 +10508,7 @@ msgid "New backup codes were generated for your account"
 msgstr "Hisobingiz uchun yangi zaxira kodlari yaratildi"
 
 #. js-lingui-id: hIQkLb
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "New chat"
 msgstr "Yangi chat"
 
@@ -10358,7 +10530,7 @@ msgid "New email must be different from current email"
 msgstr "Yangi elektron pochta joriy elektron pochtadan farq qilishi kerak"
 
 #. js-lingui-id: mTBAsF
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "New message"
 msgstr "Yangi xabar"
 
@@ -10521,10 +10693,10 @@ msgstr "Hech qanday tasdiqlangan yuboruvchi domeni ushbu \"from\" manzili bilan 
 msgid "Non-canonical view fields are not supported in widget views"
 msgstr "Vidjet ko‘rinishlarida kanonik bo‘lmagan ko‘rinish maydonlari qo‘llab-quvvatlanmaydi"
 
-#. js-lingui-id: l+hUq9
+#. js-lingui-id: /KdbPi
 #: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "None of the people you picked can reply in this chat. Add {AGENT_CHAT_ASSISTANT_NAME} or someone who can reply."
-msgstr "Siz tanlagan hech kim bu chatda javob bera olmaydi. {AGENT_CHAT_ASSISTANT_NAME} yoki javob bera oladigan biror kishini qo‘shing."
+msgid "None of the people you picked can reply in this chat. Add {INBOX_ASSISTANT_NAME} or someone who can reply."
+msgstr "Siz tanlagan odamlarning hech biri bu chatda javob bera olmaydi. {INBOX_ASSISTANT_NAME} ni yoki javob bera oladigan biror kishini qo‘shing."
 
 #. js-lingui-id: a78k8n
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -10544,7 +10716,7 @@ msgid "Not found"
 msgstr "Topilmadi"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Topilmadi."
 
@@ -10952,11 +11124,6 @@ msgstr "Xuddi shu universal identifikatorli obyekt allaqachon mavjud"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "Ko‘rinish yaratish uchun ObjectMetadataId talab qilinadi."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "Ko‘rinish yaratishda ObjectMetadataId talab qilinadi"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -10979,7 +11146,7 @@ msgstr "Tanlangan maydonlardan biri ushbu obyektga tegishli emas."
 
 #. js-lingui-id: mhOSep
 #: src/engine/metadata-modules/ai/ai.exception.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "One of these roles no longer exists."
 msgstr "Ushbu rollardan biri endi mavjud emas."
 
@@ -11023,6 +11190,21 @@ msgstr "Faqat bitta yozuvga bog‘langan maydonni o‘sha yozuv maydoni bo‘yic
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Faqat bitta yozuvga bog‘langan maydon o‘sha yozuv maydonidan foydalanishi mumkin"
 
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "Faqat bog‘lanish maydoni bog‘langan yozuvlar maydoni bo‘yicha filtrlanishi mumkin"
+
+#. js-lingui-id: vyABRy
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter can have a target object"
+msgstr "Faqat munosabat filtri maqsad obyektiga ega bo‘lishi mumkin"
+
+#. js-lingui-id: ZiKEf4
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
+msgid "Only a relation filter picks records from an object"
+msgstr "Faqat munosabat filtri obyektdan yozuvlarni tanlaydi"
+
 #. js-lingui-id: v581MX
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-nested-predicate-group-operation-errors.util.ts
 msgid "Only a root row level permission predicate group can grant operations"
@@ -11032,6 +11214,11 @@ msgstr "Faqat ildiz qator darajasidagi ruxsat predikatlari guruhi amallarni beri
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Only a scheduled or sending campaign can be canceled."
 msgstr "Faqat rejalashtirilgan yoki yuborilayotgan kampaniyani bekor qilish mumkin."
+
+#. js-lingui-id: keshiB
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
+msgid "Only a select filter can have a source field"
+msgstr "Faqat tanlash filtri manba maydoniga ega bo‘lishi mumkin"
 
 #. js-lingui-id: 8Hy+aw
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -11078,6 +11265,11 @@ msgstr "Faqat mahalliy manbadan sinxronlangan ilovalarni eksport qilish mumkin."
 msgid "Only count, sum, average, min and max can aggregate related records"
 msgstr "Faqat count, sum, average, min va max bog‘liq yozuvlarni jamlashi mumkin"
 
+#. js-lingui-id: zs/Ozz
+#: src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service.ts
+msgid "Only Done, Move to inbox and Snooze with a time apply to a channel."
+msgstr "Faqat Bajarildi, Kiruvchi xabarlarga ko‘chirish va vaqt bilan Keyinga qoldirish kanalga qo‘llanadi."
+
 #. js-lingui-id: XLn1DI
 #: src/engine/workspace-manager/workspace-migration/interceptors/utils/__tests__/build-metadata-validation-error-payload.util.spec.ts
 msgid "Only error"
@@ -11087,6 +11279,11 @@ msgstr "Yagona xato"
 #: src/engine/permissions/permissions.exception.ts
 msgid "Only field restrictions are allowed."
 msgstr "Faqat maydon cheklovlariga ruxsat beriladi."
+
+#. js-lingui-id: vsJS8K
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Only its owner can send from the personal inbox {fromAddress}. Pick another sender."
+msgstr "Shaxsiy kiruvchi quti {fromAddress} orqali faqat uning egasi xat yubora oladi. Boshqa jo‘natuvchini tanlang."
 
 #. js-lingui-id: KmZMUH
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -11104,7 +11301,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Har bir varaq uchun faqat bitta to‘liq balandlikdagi vidjetga ruxsat beriladi"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Faqat shaxsiy elementlarni ulashish mumkin."
 
@@ -11150,7 +11347,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Bu ish jarayonini faqat uni yaratgan ish maydoni a'zosi o‘chirishi mumkin"
 
 #. js-lingui-id: /Ybnwz
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
 msgstr "Ochish"
@@ -11182,7 +11379,7 @@ msgstr "Yozuvlarni quyidagida ochish"
 #. js-lingui-id: GYSKkw
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Operand \"{operand}\" is not supported on {type} page layout filters. Supported operands: {supportedOperandList}."
-msgstr ""
+msgstr "\"{operand}\" operandi {type} sahifa joylashuvi filtrlari uchun qo‘llab-quvvatlanmaydi. Qo‘llab-quvvatlanadigan operandlar: {supportedOperandList}."
 
 #. js-lingui-id: j1We5+
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -11249,7 +11446,7 @@ msgstr "Ish maydoni aʼzosiga tegishli imkoniyatlar"
 
 #. js-lingui-id: JpA/cO
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Opportunity"
@@ -11410,13 +11607,13 @@ msgid "Options can only belong to select, multi-select or rating fields"
 msgstr "Parametrlar faqat tanlash, ko‘p tanlash yoki baholash maydonlariga tegishli bo‘lishi mumkin"
 
 #. js-lingui-id: piAYqn
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Order Index"
 msgstr "Tartib indeksi"
 
 #. js-lingui-id: /dzBSj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Order Index"
 msgstr "Tartib indeksi"
@@ -11544,6 +11741,11 @@ msgstr "Sahifa maketi filtri topilmadi."
 msgid "Page layout filter page layout cannot be changed after creation"
 msgstr "Sahifa maketi filtrining sahifa maketini yaratilgandan keyin o‘zgartirib bo‘lmaydi"
 
+#. js-lingui-id: FK8ivJ
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
+msgid "Page layout filter target object cannot be changed after creation"
+msgstr "Sahifa maketi filtri maqsad obyektini yaratilgandan keyin o‘zgartirib bo‘lmaydi"
+
 #. js-lingui-id: /fVFyn
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Page layout filter type cannot be changed after creation"
@@ -11577,6 +11779,16 @@ msgstr "Sahifa tartibi topilmadi"
 #: src/modules/dashboard/exceptions/dashboard.exception.ts
 msgid "Page layout not found."
 msgstr "Sahifa maketi (page layout) topilmadi."
+
+#. js-lingui-id: dMAgsM
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters checking emptiness take no value."
+msgstr "Bo‘shligini tekshiradigan sahifa maketi munosabat filtrlari qiymat qabul qilmaydi."
+
+#. js-lingui-id: NedkxI
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "Page layout relation filters only accept record ids."
+msgstr "Sahifa maketi munosabat filtrlari faqat yozuv identifikatorlarini qabul qiladi."
 
 #. js-lingui-id: qJ9V6q
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-tab-validator.service.ts
@@ -11695,8 +11907,8 @@ msgid "Participants"
 msgstr "Ishtirokchilar"
 
 #. js-lingui-id: vTA2Ms
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Participants"
 msgstr "Ishtirokchilar"
@@ -11714,13 +11926,13 @@ msgid "Partner codes only apply to new Twenty customers."
 msgstr "Hamkor kodlari faqat yangi Twenty mijozlariga tatbiq etiladi."
 
 #. js-lingui-id: mZg7qC
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Parts"
 msgstr "Qismlar"
 
 #. js-lingui-id: eDJpwf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Parts"
 msgstr "Qismlar"
@@ -11762,13 +11974,13 @@ msgid "PDF Processing"
 msgstr "PDF bilan ishlash"
 
 #. js-lingui-id: +1y7ep
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Pending Question Message ID"
 msgstr "Kutilayotgan savol xabari IDsi"
 
 #. js-lingui-id: 9j/qct
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Pending Question Message ID"
 msgstr "Kutilayotgan savol xabari IDsi"
@@ -11956,9 +12168,9 @@ msgstr "Shaxs"
 
 #. js-lingui-id: F8wyAu
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-list-member-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -12253,13 +12465,13 @@ msgid "Privacy settings are not enabled for this workspace."
 msgstr "Ushbu ish maydoni uchun maxfiylik sozlamalari yoqilmagan."
 
 #. js-lingui-id: 5BFz2t
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Processed At"
 msgstr "Qayta ishlangan vaqti"
 
 #. js-lingui-id: 8fgev4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Processed At"
 msgstr "Qayta ishlangan vaqti"
@@ -12325,13 +12537,13 @@ msgid "Provider Event ID"
 msgstr "Provayder hodisasi IDsi"
 
 #. js-lingui-id: XRbtVv
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Provider Executed"
 msgstr "Provayder tomonidan bajarilgan"
 
 #. js-lingui-id: +Y6AEU
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Provider Executed"
 msgstr "Provayder tomonidan bajarilgan"
@@ -12349,13 +12561,13 @@ msgid "Provider Message ID"
 msgstr "Provayder xabari IDsi"
 
 #. js-lingui-id: ApKRV5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Provider Metadata"
 msgstr "Provayder metama’lumotlari"
 
 #. js-lingui-id: 3/Bns9
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Provider Metadata"
 msgstr "Provayder metama’lumotlari"
@@ -12424,7 +12636,7 @@ msgid "React with an emoji."
 msgstr "Emoji bilan reaksiya bildiring."
 
 #. js-lingui-id: YJLbvW
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Reactions"
 msgstr "Reaksiyalar"
@@ -12442,7 +12654,7 @@ msgid "Read and inbox state of a member in a chat thread"
 msgstr "Chat mavzusidagi a’zoning o‘qilgan va kiruvchi quti holati"
 
 #. js-lingui-id: XReG0G
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Read and inbox state of each member in this thread"
 msgstr "Ushbu mavzudagi har bir a’zoning o‘qilgan va kiruvchi quti holati"
@@ -12477,13 +12689,13 @@ msgid "Reason"
 msgstr "Sabab"
 
 #. js-lingui-id: UkccBI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Reasoning Content"
 msgstr "Mulohaza mazmuni"
 
 #. js-lingui-id: wmpjJK
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Reasoning Content"
 msgstr "Mulohaza mazmuni"
@@ -12517,6 +12729,11 @@ msgstr "Qabul qiluvchilar"
 msgctxt "pageLayoutWidget.title"
 msgid "Recipients"
 msgstr "Qabul qiluvchilar"
+
+#. js-lingui-id: 4HLkJQ
+#: src/modules/emailing/services/campaign-sender-validation.service.ts
+msgid "Reconnect {handle} in Settings to send from it."
+msgstr "Undan xat yuborish uchun Sozlamalarda {handle} ni qayta ulang."
 
 #. js-lingui-id: Ba9XCy
 #: src/engine/workspace-manager/twenty-standard-application/utils/object-metadata/create-standard-flat-object-metadata.util.ts
@@ -12576,15 +12793,15 @@ msgid "Record table widget not found"
 msgstr "Yozuvlar jadvali vidjeti topilmadi"
 
 #. js-lingui-id: IJawMp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Record Targets"
 msgstr "Yozuv maqsadlari"
 
 #. js-lingui-id: BwOej2
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Record the chat is attached to"
 msgstr "Suhbat biriktirilgan yozuv"
@@ -12592,6 +12809,12 @@ msgstr "Suhbat biriktirilgan yozuv"
 #. js-lingui-id: tsYhp1
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
+msgid "Recording"
+msgstr "Yozib olinmoqda"
+
+#. js-lingui-id: 0xTXZK
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
+msgctxt "pageLayoutTab.title"
 msgid "Recording"
 msgstr "Yozib olinmoqda"
 
@@ -12613,6 +12836,11 @@ msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "Yozuvning qisqacha mazmuni"
 
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "Yozuvlarni faolsizlantirilgan maydon bo‘yicha filtrlab bo‘lmaydi"
+
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "Records cannot be sorted by a deactivated field"
@@ -12624,7 +12852,7 @@ msgid "Records cannot be sorted by a relation of the related record"
 msgstr "Yozuvlarni bog‘liq yozuvning bog‘lanishi bo‘yicha saralab bo‘lmaydi"
 
 #. js-lingui-id: BlbWk5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Records this thread is attached to"
 msgstr "Ushbu zanjir biriktirilgan yozuvlar"
@@ -12675,7 +12903,7 @@ msgid "Registered by another workspace."
 msgstr "Boshqa ish maydoni tomonidan ro‘yxatdan o‘tkazilgan."
 
 #. js-lingui-id: jLE5Bj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Regular chat"
 msgstr "Oddiy chat"
@@ -13174,16 +13402,16 @@ msgid "Ringing"
 msgstr "Jiringlamoqda"
 
 #. js-lingui-id: DBEHo4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Role"
 msgstr "Rol"
 
 #. js-lingui-id: YHMiZJ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-record-share-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -13273,11 +13501,11 @@ msgid "Role name is invalid"
 msgstr "Rol nomi yaroqsiz"
 
 #. js-lingui-id: MvTCyk
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
@@ -13578,10 +13806,10 @@ msgctxt "commandMenuItem.label"
 msgid "Save Dashboard"
 msgstr "Boshqaruv panelini saqlash"
 
-#. js-lingui-id: YlXHmh
+#. js-lingui-id: 8DgU+R
 #: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
-msgid "Saving a component requires human approval."
-msgstr "Komponentni saqlash inson tasdig‘ini talab qiladi."
+msgid "Saving a component requires a workspace member."
+msgstr "Komponentni saqlash uchun ish maydoni a'zosi bo'lish kerak."
 
 #. js-lingui-id: gqz/Jf
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -13722,7 +13950,7 @@ msgid "Search vector field not found"
 msgstr "Qidiruv vektori maydoni topilmadi"
 
 #. js-lingui-id: pMB33L
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Second direct message member ID"
 msgstr "Ikkinchi to‘g‘ridan-to‘g‘ri xabar a’zosi IDsi"
@@ -13836,7 +14064,7 @@ msgid "Send Test Email"
 msgstr "Sinov elektron xatini yuborish"
 
 #. js-lingui-id: fZP2UR
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Sender"
 msgstr "Joʻnatuvchi"
@@ -13848,13 +14076,13 @@ msgid "Sender address for the campaign"
 msgstr "Kampaniya uchun yuboruvchi manzili"
 
 #. js-lingui-id: I09mUl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Sender application ID"
 msgstr "Jo‘natuvchi ilova IDsi"
 
 #. js-lingui-id: QiMOFe
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Sender application ID"
 msgstr "Jo‘natuvchi ilova IDsi"
@@ -14209,13 +14437,13 @@ msgid "Snooze time must be in the future."
 msgstr "Keyinga qoldirish vaqti kelajakda bo‘lishi kerak."
 
 #. js-lingui-id: dVYfIF
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-agent-chat-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
 msgstr "Keyinga qoldirilgan"
 
 #. js-lingui-id: Q/HVbF
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Snoozed until"
 msgstr "Keyinga qoldirilgan vaqt"
@@ -14303,49 +14531,49 @@ msgid "Source component path is invalid"
 msgstr "Manba komponent yo‘li yaroqsiz"
 
 #. js-lingui-id: J//Oe5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Filename"
 msgstr "Manba hujjat fayl nomi"
 
 #. js-lingui-id: N0mz5F
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Filename"
 msgstr "Manba hujjat fayl nomi"
 
 #. js-lingui-id: K5eDSi
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Media Type"
 msgstr "Manba hujjat media turi"
 
 #. js-lingui-id: t0U3qf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Media Type"
 msgstr "Manba hujjat media turi"
 
 #. js-lingui-id: d6uYtO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Source ID"
 msgstr "Manba hujjat manbasi IDsi"
 
 #. js-lingui-id: ZxgXEV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Source ID"
 msgstr "Manba hujjat manbasi IDsi"
 
 #. js-lingui-id: 5cu4d7
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source Document Title"
 msgstr "Manba hujjat sarlavhasi"
 
 #. js-lingui-id: cVO6/z
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source Document Title"
 msgstr "Manba hujjat sarlavhasi"
@@ -14378,37 +14606,37 @@ msgid "Source object cannot be the target object"
 msgstr "Manba obyekti maqsad obyekt bo‘la olmaydi"
 
 #. js-lingui-id: pdLYF5
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL Source ID"
 msgstr "Manba URL manbasi IDsi"
 
 #. js-lingui-id: j9l+zA
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL Source ID"
 msgstr "Manba URL manbasi IDsi"
 
 #. js-lingui-id: XqRRm3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL Title"
 msgstr "Manba URL sarlavhasi"
 
 #. js-lingui-id: AlMHVf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL Title"
 msgstr "Manba URL sarlavhasi"
 
 #. js-lingui-id: k0DblP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Source URL URL"
 msgstr "Manba URL URLsi"
 
 #. js-lingui-id: eS+U4K
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Source URL URL"
 msgstr "Manba URL URLsi"
@@ -14525,15 +14753,15 @@ msgid "startsAt and endsAt must be valid ISO 8601 dates"
 msgstr "startsAt va endsAt yaroqli ISO 8601 sanalari bo‘lishi kerak"
 
 #. js-lingui-id: j0P/LV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "State"
 msgstr "Holat"
 
 #. js-lingui-id: WlLRwh
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "State"
@@ -14552,17 +14780,17 @@ msgid "Stats"
 msgstr "Statistika"
 
 #. js-lingui-id: 45wQns
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Status"
 msgstr "Holat"
 
 #. js-lingui-id: a1tUtz
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -14605,6 +14833,12 @@ msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "Toʻxtatilmoqda"
 
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr "Uslub"
+
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
 msgid "Subdomain not found."
@@ -14638,7 +14872,7 @@ msgid "Subscribe"
 msgstr "Obuna boʻlish"
 
 #. js-lingui-id: lnqIRm
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Subscribed"
 msgstr "Obuna bo‘lgan"
@@ -14676,12 +14910,14 @@ msgstr "Xulosa"
 
 #. js-lingui-id: 2n/OzT
 #: src/engine/metadata-modules/page-layout-tab/constants/standard-page-layout-tab-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutTab.title"
 msgid "Summary"
 msgstr "Xulosa"
 
 #. js-lingui-id: f6BBGv
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Summary"
 msgstr "Xulosa"
@@ -15067,13 +15303,13 @@ msgid "Text"
 msgstr "Matn"
 
 #. js-lingui-id: WFWRnl
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Text Content"
 msgstr "Matn mazmuni"
 
 #. js-lingui-id: yv2Pj4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Text Content"
 msgstr "Matn mazmuni"
@@ -15300,6 +15536,11 @@ msgctxt "fieldMetadata.description"
 msgid "The creator of the record"
 msgstr "Yozuv yaratuvchisi"
 
+#. js-lingui-id: KDOcJK
+#: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
+msgid "The current record cannot be selected on page layout filters."
+msgstr "Joriy yozuvni sahifa maketi filtrlarida tanlab bo‘lmaydi."
+
 #. js-lingui-id: Jx3FUl
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -15421,9 +15662,15 @@ msgstr "\"{field}\" maydonini yangilab bo‘lmaydi. Iltimos, ish maydoni adminis
 msgid "The field configured for this widget could not be found."
 msgstr "Ushbu vidjet uchun sozlangan maydon topilmadi."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "Maydon ko‘rinish obyektiga tegishli bo‘lishi kerak"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "Maydon bog‘liq obyektga tegishli bo‘lishi kerak"
@@ -15464,8 +15711,13 @@ msgstr "Fayl bo‘sh yoki ruxsat etilgan maksimal hajmdan oshib ketgan."
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "Faylni yuklash yakunlanmadi. Iltimos, qayta yuklab ko‘ring."
 
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "Filtrlanadigan maydon ko‘rinish obyektiga tegishli bo‘lishi kerak"
+
 #. js-lingui-id: 2T6q1O
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The first member in the fixed direct message pair"
 msgstr "Belgilangan to‘g‘ridan-to‘g‘ri xabar juftligidagi birinchi a’zo"
@@ -15576,6 +15828,21 @@ msgstr "MCP so‘rov parametrlari noto‘g‘ri."
 msgid "The MCP server exposes too many tools to be synced."
 msgstr "MCP serveri sinxronlash uchun juda ko‘p vositalarni taqdim etadi."
 
+#. js-lingui-id: efDL8h
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL is not served by the connection provider resource URL"
+msgstr "MCP server URL’i ulanish provayderi resurs URL’i tomonidan taqdim etilmayapti"
+
+#. js-lingui-id: VcIRTY
+#: src/engine/metadata-modules/mcp-server/mcp-server.exception.ts
+msgid "The MCP server URL must match its connection provider."
+msgstr "MCP server URL’i uning ulanish provayderiga mos kelishi kerak."
+
+#. js-lingui-id: ms0huf
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-errors.util.ts
+msgid "The MCP server URL must match the connection provider resource URL"
+msgstr "MCP server URL’i ulanish provayderi resurs URL’iga mos kelishi kerak"
+
 #. js-lingui-id: 9b5Rap
 #: src/engine/permissions/permissions.exception.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-validator.service.ts
@@ -15583,13 +15850,13 @@ msgid "The Member role cannot be deleted."
 msgstr "A’zo rolini o‘chirib bo‘lmaydi."
 
 #. js-lingui-id: gefH0a
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The member who wrote the last message, empty when the agent or an application did"
 msgstr "Oxirgi xabarni yozgan a’zo; agar uni agent yoki ilova yozgan bo‘lsa, bo‘sh qoladi"
 
 #. js-lingui-id: IK/8im
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The members who wrote in the thread"
 msgstr "Mavzuda yozgan a’zolar"
@@ -15736,12 +16003,14 @@ msgstr "Bog‘liq yozuv maydoni ushbu jamlash amalini qo‘llab-quvvatlamaydi"
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "Bog‘liq yozuv maydoni faol bo‘lishi kerak"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "Bog‘liq yozuv maydoni munosabat maqsad obyektiga tegishli bo‘lishi kerak"
@@ -15814,7 +16083,7 @@ msgid "The saved component differs from this draft."
 msgstr "Saqlangan komponent ushbu qoralamadan farq qiladi."
 
 #. js-lingui-id: i+FcdU
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The second member in the fixed direct message pair"
 msgstr "Belgilangan to‘g‘ridan-to‘g‘ri xabar juftligidagi ikkinchi a’zo"
@@ -15862,7 +16131,7 @@ msgid "The standard application cannot be exported."
 msgstr "Standart ilovani eksport qilish mumkin emas."
 
 #. js-lingui-id: D1ScNL
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "The start of the last message in the thread"
 msgstr "Mavzudagi oxirgi xabarning boshlanishi"
@@ -15877,6 +16146,12 @@ msgstr "Obuna endi provayderda mavjud emas."
 msgid "The target relation used by this timeline activity type is not available"
 msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan maqsadli bog‘lanish mavjud emas"
 
+#. js-lingui-id: p+sdIP
+#. placeholder {0}: connectedAccount.handle
+#: src/modules/emailing/services/campaign-sender.service.ts
+msgid "The test email could not be sent from {0}."
+msgstr "Sinov xatini {0} orqali yuborib bo‘lmadi."
+
 #. js-lingui-id: PLlXuR
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The timeline activity type override is not compatible with this event"
@@ -15886,6 +16161,11 @@ msgstr "Vaqt jadvali faoliyati turini qayta belgilash ushbu hodisaga mos kelmayd
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan trigger maydonlari mavjud emas"
+
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "Barcha kiruvchi qutilar kanallariga kirish uchun ikkita sozlama bir-biriga mos bo‘lishi kerak."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -15998,12 +16278,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Yozuvni oxirgi bo‘lib yangilagan ish maydoni aʼzosi"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Ularning roli ushbu yozuvlarga kira olmaydi va bu obyekt faqat kira oladigan rollar bilan ulashiladi."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Ularning roli ushbu yozuvni ko‘ra olmaydi va bu obyekt faqat ko‘ra oladigan odamlar bilan ulashiladi."
 
@@ -16046,6 +16326,11 @@ msgstr "Bu yozuvlarda rolingiz ko‘ra olmaydigan maydonlardagi ma’lumotlar ma
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "These two relation fields do not point to the same object"
 msgstr "Bu ikki munosabat maydoni bir xil ob’ektga ishora qilmaydi"
+
+#. js-lingui-id: OZ1rCS
+#: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
+msgid "This account is already connected by another member of this workspace."
+msgstr "Bu hisob allaqachon ushbu ish maydonining boshqa a’zosi tomonidan ulangan."
 
 #. js-lingui-id: bypqPt
 #: src/engine/core-modules/server-route-trigger/exceptions/server-route-trigger.exception.ts
@@ -16169,6 +16454,11 @@ msgstr "Ushbu ilova yangilanmoqda. Uni o‘rnatishdan oldin jarayon tugashini ku
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Ushbu ilova yangilanmoqda. Uni o‘chirib tashlashdan oldin jarayon tugashini kuting."
 
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Bu ilova ushbu ish maydonida o‘rnatilmagan. Avval uni o‘rnatishini administratordan so‘rang."
+
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
@@ -16246,8 +16536,8 @@ msgid "This change would corrupt the workflow, it was not saved"
 msgstr "Bu o‘zgarish ish jarayonini buzadi, shu sababli u saqlanmadi"
 
 #. js-lingui-id: ThXjDv
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This channel access no longer exists."
 msgstr "Bu kanalga kirish huquqi endi mavjud emas."
 
@@ -16305,6 +16595,11 @@ msgstr "Bu ulangan hisobdan ushbu amal uchun foydalanib bo‘lmaydi."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "This connection is not allowed."
 msgstr "Ushbu ulanishga ruxsat berilmaydi."
+
+#. js-lingui-id: TB5RU2
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-mcp-server-connection-provider-binding-update-errors.util.ts
+msgid "This connection provider can only be linked when the MCP server is created"
+msgstr "Bu ulanish provayderini faqat MCP server yaratilganda bog‘lash mumkin"
 
 #. js-lingui-id: DtHdRF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util.ts
@@ -16367,9 +16662,14 @@ msgid "This draft is being updated. Try again."
 msgstr "Ushbu qoralama yangilanmoqda. Qayta urinib ko‘ring."
 
 #. js-lingui-id: EM4fuz
-#: src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service.ts
+#: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Bu qoralama almashtirildi, saqlandi yoki boshqa chatga tegishli. Yangi qoralama boshlang."
+
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr "Bu e-pochtani oldindan ko‘rib bo‘lmaydi."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
@@ -16583,6 +16883,11 @@ msgstr "Bu MCP serveri ushbu ish jarayoni uchun mavjud emas."
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Bu a’zo ushbu chatda javob bera olmaydi, shuning uchun uni unga biriktirib bo‘lmaydi."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Bu a’zoni o‘chirib bo‘lmaydi: uning ulangan hisoblari, shaxsiy ko‘rinishlari va ish jarayonlarini qabul qilib oladigan administrator qolmagan."
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
@@ -16684,7 +16989,7 @@ msgid "This operation is not supported."
 msgstr "Ushbu operatsiya qo‘llab-quvvatlanmaydi."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Ushbu amal mavjud bo‘lmagan yoki mavjud munosabatlar tufayli o‘zgartirib bo‘lmaydigan yozuvga murojaat qiladi."
 
@@ -16740,12 +17045,12 @@ msgid "This public domain is already registered."
 msgstr "Ushbu ommaviy domen allaqachon ro‘yxatdan o‘tgan."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Bu yozuv allaqachon mavjud. Iltimos, ma’lumotlaringizni tekshiring va qayta urinib ko‘ring."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Ushbu yozuvni o‘chirib bo‘lmaydi, chunki u hanuz boshqa yozuvlar tomonidan ishlatilmoqda."
 
@@ -16789,12 +17094,12 @@ msgid "This request is still getting ready. Try again in a moment."
 msgstr "Bu so‘rov hali tayyorlanmoqda. Birozdan keyin qayta urinib ko‘ring."
 
 #. js-lingui-id: T6c4z3
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel"
 msgstr "Bu rol kanalga allaqachon kirish huquqiga ega"
 
 #. js-lingui-id: ce6Oq+
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 msgid "This role already has access to the channel."
 msgstr "Bu rol kanalga allaqachon kirish huquqiga ega."
 
@@ -16822,6 +17127,17 @@ msgstr "Ushbu rolni tahrirlab bo‘lmaydi."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-role-not-editable-errors.util.ts
 msgid "This role cannot be modified because it is a system role. Only custom roles can be edited."
 msgstr "Bu rolni o‘zgartirib bo‘lmaydi, chunki u tizim roli hisoblanadi. Faqat maxsus rollarni tahrirlash mumkin."
+
+#. js-lingui-id: FdQKsX
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace"
+msgstr "Ushbu rol identifikatori ish maydoni uchun band qilingan"
+
+#. js-lingui-id: muNXSW
+#: src/engine/permissions/permissions.exception.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-universal-identifier-is-not-reserved.util.ts
+msgid "This role identifier is reserved for the workspace."
+msgstr "Ushbu rol identifikatori ish maydoni uchun band qilingan."
 
 #. js-lingui-id: ujHiJC
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -17051,18 +17367,18 @@ msgid "This workspace's upgrade state could not be determined. Please try again 
 msgstr "Ushbu ish maydonining yangilanish holatini aniqlab bo‘lmadi. Ish maydoni yangilanishi tugagach, qaytadan urinib ko‘ring."
 
 #. js-lingui-id: P3L/tZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread"
 msgstr "Mavzu"
 
 #. js-lingui-id: KJ4+gp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Thread"
 msgstr "Mavzu"
@@ -17093,7 +17409,7 @@ msgid "Thread id from the messaging provider"
 msgstr "Xabar almashish provayderidan olingan mavzu IDsi"
 
 #. js-lingui-id: rwVcrd
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Thread this state belongs to"
 msgstr "Ushbu holat tegishli bo‘lgan mavzu"
@@ -17280,18 +17596,18 @@ msgid "timeZone \"{timeZone}\" is not a valid IANA time zone"
 msgstr "timeZone \"{timeZone}\" yaroqli IANA vaqt mintaqasi emas"
 
 #. js-lingui-id: o3xAcd
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Title"
 msgstr "Sarlavha"
 
 #. js-lingui-id: rB+mLn
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-dashboard-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-note-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-task-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -17373,121 +17689,121 @@ msgid "Too many workspace invitations sent. Please try again later."
 msgstr "Juda ko‘p ish maydoni takliflari yuborilgan. Iltimos, birozdan keyin qayta urinib ko‘ring."
 
 #. js-lingui-id: GT/+KO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Call ID"
 msgstr "Asbob chaqiruvi IDsi"
 
 #. js-lingui-id: cZVMnI
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Call ID"
 msgstr "Asbob chaqiruvi IDsi"
 
 #. js-lingui-id: pns0OM
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Input"
 msgstr "Asbob kiritmasi"
 
 #. js-lingui-id: Ko+3AZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Input"
 msgstr "Asbob kiritmasi"
 
 #. js-lingui-id: LdSoAE
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Name"
 msgstr "Asbob nomi"
 
 #. js-lingui-id: 9SWflq
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Name"
 msgstr "Asbob nomi"
 
 #. js-lingui-id: K02ZIV
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Tool Output"
 msgstr "Asbob natijasi"
 
 #. js-lingui-id: tTJAE4
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Tool Output"
 msgstr "Asbob natijasi"
 
 #. js-lingui-id: on9AUZ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Cache Creation Tokens"
 msgstr "Jami kesh yaratish tokenlari"
 
 #. js-lingui-id: iMvfZu
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Cache Creation Tokens"
 msgstr "Jami kesh yaratish tokenlari"
 
 #. js-lingui-id: wnDiV2
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Cache Read Tokens"
 msgstr "Jami keshni o‘qish tokenlari"
 
 #. js-lingui-id: Z+48gD
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Cache Read Tokens"
 msgstr "Jami keshni o‘qish tokenlari"
 
 #. js-lingui-id: oSHmRh
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Input Credits"
 msgstr "Jami kirish kreditlari"
 
 #. js-lingui-id: 0WCK4i
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Input Credits"
 msgstr "Jami kirish kreditlari"
 
 #. js-lingui-id: j6jCen
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Input Tokens"
 msgstr "Jami kirish tokenlari"
 
 #. js-lingui-id: vcK9+n
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Input Tokens"
 msgstr "Jami kirish tokenlari"
 
 #. js-lingui-id: Z3IqtP
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Output Credits"
 msgstr "Jami chiqish kreditlari"
 
 #. js-lingui-id: jjlMIT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Output Credits"
 msgstr "Jami chiqish kreditlari"
 
 #. js-lingui-id: qc0WyQ
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Total Output Tokens"
 msgstr "Jami chiqish tokenlari"
 
 #. js-lingui-id: ej4Lb8
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Total Output Tokens"
 msgstr "Jami chiqish tokenlari"
@@ -17507,6 +17823,7 @@ msgstr "Stenogramma"
 
 #. js-lingui-id: TX9XHL
 #: src/engine/metadata-modules/page-layout-widget/constants/standard-page-layout-widget-titles.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/page-layout-config/standard-call-page-layout.config.ts
 msgctxt "pageLayoutWidget.title"
 msgid "Transcript"
 msgstr "Stenogramma"
@@ -17542,13 +17859,13 @@ msgid "Tuesday"
 msgstr "Seshanba"
 
 #. js-lingui-id: Ucgl3N
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Turn"
 msgstr "Navbat"
 
 #. js-lingui-id: VM2Yjp
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Turn"
 msgstr "Navbat"
@@ -17559,13 +17876,13 @@ msgid "Turn it on and won deals move to delivery on their own."
 msgstr "Uni yoqing va yutilgan bitimlar avtomatik ravishda yetkazib berishga o'tadi."
 
 #. js-lingui-id: gpsyQ3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Turns"
 msgstr "Navbatlar"
 
 #. js-lingui-id: HOvM2t
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr "Navbatlar"
@@ -17596,13 +17913,13 @@ msgid "Two-factor authentication was removed from your account"
 msgstr "Hisobingizdan ikki faktorli autentifikatsiya olib tashlandi"
 
 #. js-lingui-id: /OnFql
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Type"
 msgstr "Turi"
 
 #. js-lingui-id: qGjy2F
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Turi"
@@ -17622,11 +17939,6 @@ msgstr "AI tarixiga kirib bo‘lmadi. Iltimos, qayta urinib ko‘ring."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "Ilova paketini olib bo‘lmadi."
-
-#. js-lingui-id: p/CSwP
-#: src/engine/metadata-modules/ai/ai.exception.ts
-msgid "Unassign yourself before unsubscribing from this chat."
-msgstr "Ushbu chat obunasini bekor qilishdan oldin o‘zingizdan biriktirishni olib tashlang."
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17722,7 +18034,7 @@ msgid "unlinked a related task"
 msgstr "tegishli vazifaning bog‘lanishini olib tashladi"
 
 #. js-lingui-id: YZC5ED
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Unread message count"
 msgstr "O'qilmagan xabarlar soni"
@@ -17865,28 +18177,28 @@ msgid "updated a related task"
 msgstr "tegishli vazifani yangiladi"
 
 #. js-lingui-id: zYS9b3
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Updated At"
 msgstr "Yangilangan vaqt"
 
 #. js-lingui-id: LuWQ3A
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-target-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-part-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-campaign-delivery-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-part-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-target-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Updated At"
@@ -18237,13 +18549,13 @@ msgstr "Tekshirish qoidalari Organization rejasini talab qiladi."
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "\"{stringifiedValue}\" qiymati \"{filterType}\" turidagi maydonda \"{operand}\" operand uchun yaroqsiz."
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "\"{stringifiedValue}\" qiymati \"{filterType}\" turidagi maydonda \"{operand}\" operand uchun yaroqsiz. {hint}"
 
@@ -18491,6 +18803,11 @@ msgstr "Yangilash uchun ko‘rinish filtri topilmadi"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 msgid "View filter with this universal identifier already exists"
 msgstr "Ushbu universal identifikatorli ko‘rinish filtri allaqachon mavjud"
+
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "\"{unknownFieldValue}\" ko‘rinish guruhi mavjud emas. Mavjud qiymatlar: {availableFieldValueList}"
 
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
@@ -18755,8 +19072,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Kuzatiladigan maydonlar faqat \"updated\" va \"upserted\" ma’lumotlar bazasi hodisasi triggerlariga tegishli"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Ma’lumotlar bazamizda vaqtinchalik muammo yuz bermoqda. Iltimos, birozdan so‘ng yana urinib ko‘ring."
 
@@ -18908,13 +19225,13 @@ msgid "What this list is for"
 msgstr "Bu ro‘yxat nima uchun"
 
 #. js-lingui-id: bA46C1
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When a snoozed thread comes back to the inbox"
 msgstr "Keyinga qoldirilgan mavzu kiruvchi xatlarga qaytganda"
 
 #. js-lingui-id: zdfiR1
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When a thread snoozed in its channel comes back to it"
 msgstr "Kanalida vaqtincha to‘xtatilgan mavzu unga qaytganda"
@@ -18950,25 +19267,25 @@ msgid "When the campaign is due to start sending"
 msgstr "Kampaniya yuborishni boshlashi kerak bo‘lgan vaqt"
 
 #. js-lingui-id: xTbDMO
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the member archived or snoozed the thread"
 msgstr "A’zo mavzuni arxivlagan yoki keyinga qoldirgan vaqt"
 
 #. js-lingui-id: LOsHJT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the member was last mentioned in the thread"
 msgstr "A’zo mavzuda oxirgi marta tilga olingan vaqt"
 
 #. js-lingui-id: 6KK+Lq
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the thread was created or last received a message"
 msgstr "Mavzu yaratilgan yoki oxirgi marta xabar qabul qilingan vaqt"
 
 #. js-lingui-id: 5JPMXf
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "When the thread was marked as done or snoozed in its channel"
 msgstr "Mavzu bajarildi deb belgilanganida yoki kanalida vaqtincha to‘xtatilganida"
@@ -18992,13 +19309,13 @@ msgid "Whether current participant rules justify this target"
 msgstr "Joriy ishtirokchi qoidalari ushbu maqsadni oqlaydimi"
 
 #. js-lingui-id: rJ6Dbr
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether new activity brings the thread back to the inbox"
 msgstr "Yangi faoliyat mavzuni kiruvchi xatlarga qaytaradimi"
 
 #. js-lingui-id: DYv22m
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the assistant participates in this conversation"
 msgstr "Yordamchi ushbu suhbatda ishtirok etadimi"
@@ -19015,8 +19332,14 @@ msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Handle bitta ish joyi a’zosi yoki butun ish joyi uchun bloklanganligini bildiradi"
 
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Jo‘natuvchi bu xabarni yuborgandan keyin tahrirlaganmi"
+
 #. js-lingui-id: zsdmbN
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether this is a regular chat or a canonical direct message"
 msgstr "Bu oddiy chat yoki kanonik to‘g‘ridan-to‘g‘ri xabar ekanligi"
@@ -19116,6 +19439,11 @@ msgstr "VIEW turidagi vidjet hali qo‘llab-quvvatlanmaydi."
 #: src/engine/metadata-modules/view/services/view-widget-upsert.service.ts
 msgid "Widget views must use a widget view type"
 msgstr "Vidjet ko‘rinishlari vidjet ko‘rinishi turidan foydalanishi shart"
+
+#. js-lingui-id: TWXyY2
+#: src/engine/metadata-modules/page-layout/tools/update-page-layout-widget.tool.ts
+msgid "Widgets can only move to a tab of the same page layout."
+msgstr "Vidjetlar faqat bir xil sahifa maketidagi ichki oynaga ko‘chirilishi mumkin."
 
 #. js-lingui-id: UmaYI1
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -19312,6 +19640,7 @@ msgstr "Ish jarayoni versiyasi o‘z ish jarayoniga to‘g‘ri bog‘lanmagan"
 
 #. js-lingui-id: S+fmLx
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "Ish jarayoni versiyasi to‘g‘ri bog‘lanmagan, keyinroq qayta urinib ko‘ring"
 
@@ -19478,11 +19807,11 @@ msgid "Workspace Member"
 msgstr "Ish maydoni a’zosi"
 
 #. js-lingui-id: tz4ASG
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-participant-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -19560,31 +19889,31 @@ msgid "Workspace member relation filter field metadata not found"
 msgstr "Ish maydoni a'zosi bog'lanishini filtrlash maydoni metama'lumotlari topilmadi"
 
 #. js-lingui-id: 62xYnj
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member responsible for the thread"
 msgstr "Mavzu uchun mas’ul ish maydoni a’zosi"
 
 #. js-lingui-id: JZ3O3J
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-participant-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member this state belongs to"
 msgstr "Ushbu holat tegishli bo‘lgan ish maydoni a’zosi"
 
 #. js-lingui-id: 8GSlT/
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who owns the thread"
 msgstr "Mavzuga egalik qiluvchi ish maydoni a’zosi"
 
 #. js-lingui-id: yS8gnT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-reaction-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-reaction-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who reacted, empty when an agent or the assistant did"
 msgstr "Reaksiya bildirgan ish maydoni a’zosi, agent yoki yordamchi bildirganida bo‘sh"
 
 #. js-lingui-id: Ws6spT
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-message-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Workspace member who sent this message"
 msgstr "Ushbu xabarni yuborgan ish maydoni aʼzosi"
@@ -19714,7 +20043,7 @@ msgid "Write the email content first."
 msgstr "Avval elektron pochta mazmunini yozing."
 
 #. js-lingui-id: yxN9Xx
-#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-chat-thread-standard-flat-field-metadata.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Writers"
 msgstr "Yozuvchilar"
@@ -19780,6 +20109,11 @@ msgstr "{MAX_ALLOWED_IFRAME_ORIGINS} tagacha manbaga ruxsat berishingiz mumkin."
 #: src/engine/metadata-modules/index-metadata/services/index-metadata.service.ts
 msgid "You can have at most {MAX_CUSTOM_INDEXES_PER_OBJECT} custom indexes per object. Delete one before creating a new one."
 msgstr "Har bir obyekt uchun maksimal {MAX_CUSTOM_INDEXES_PER_OBJECT} ta maxsus indeksga ega bo‘lishingiz mumkin. Yangi yaratishdan oldin bittasini o‘chirib tashlang."
+
+#. js-lingui-id: EG8FCk
+#: src/modules/workspace-member/tools/remove-workspace-member.tool.ts
+msgid "You can leave a workspace from your own settings, not through a tool."
+msgstr "Siz ish maydonini vosita orqali emas, o'z sozlamalaringiz orqali tark etishingiz mumkin."
 
 #. js-lingui-id: 84/Dko
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
@@ -19848,11 +20182,6 @@ msgstr "Ushbu shaklda bu yozuvni tanlay olmaysiz."
 msgid "You cannot send from this address."
 msgstr "Bu manzildan jo‘nata olmaysiz."
 
-#. js-lingui-id: WUcQVb
-#: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
-msgid "You cannot set field permissions on system objects as they are managed by the platform."
-msgstr "Tizim obyektlari bo‘yicha maydon ruxsatlarini o‘rnatolmaysiz, chunki ular platforma tomonidan boshqariladi."
-
 #. js-lingui-id: bAPURS
 #: src/engine/permissions/permissions.exception.ts
 msgid "You cannot update your own role."
@@ -19879,7 +20208,6 @@ msgid "You do not have access to this message folder."
 msgstr "Sizda ushbu xabar jildiga kirish huquqi yo‘q."
 
 #. js-lingui-id: EFQeXU
-#: src/engine/core-modules/workspace-invitation/workspace-invitation.resolver.ts
 #: src/engine/guards/utils/build-permission-flag-denied-exception.util.ts
 msgid "You do not have permission to access this feature. Please contact your workspace administrator for access."
 msgstr "Sizda ushbu funksiyaga kirish ruxsati yo‘q. Iltimos, ish maydoni administratoriga murojaat qiling."
@@ -19905,7 +20233,7 @@ msgid "You do not have permission to create workspace-level navigation menu item
 msgstr "Ish maydoni darajasidagi navigatsiya menyusi elementlarini yaratish uchun sizda ruxsat yo‘q. Iltimos, ish maydoni administratoriga murojaat qiling."
 
 #. js-lingui-id: P69VwK
-#: src/engine/core-modules/user/user.resolver.ts
+#: src/engine/core-modules/user/services/user.service.ts
 msgid "You do not have permission to delete this user from the workspace. Please contact your workspace administrator for access."
 msgstr "Sizda bu foydalanuvchini ish maydonidan o‘chirish uchun ruxsat yo‘q. Iltimos, kirish uchun ish maydoni administratoringiz bilan bog‘laning."
 
@@ -19997,7 +20325,7 @@ msgid "You don't have permission to modify this view."
 msgstr "Sizda ushbu ko‘rinishni o‘zgartirish uchun ruxsat yo‘q."
 
 #. js-lingui-id: 8xBNwo
-#: src/engine/metadata-modules/ai/ai-chat/utils/build-agent-chat-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 msgid "You have been mentioned"
 msgstr "Siz tilga olindingiz"
 
@@ -20023,6 +20351,11 @@ msgstr "Blok ro‘yxatini boshqarish uchun siz autentifikatsiyadan o‘tgan bo�
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Bu amalni bajarish uchun siz autentifikatsiyadan o‘tgan bo‘lishingiz kerak."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr "Hisobingiz boshqa ish joylariga tegishli. Buning o‘rniga bu ish joyini tark eting yoki hisobingizni o‘chirish uchun boshqa usul bilan kiring."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

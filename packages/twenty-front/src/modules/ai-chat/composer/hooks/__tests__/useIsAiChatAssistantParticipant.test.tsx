@@ -40,7 +40,7 @@ describe('useIsAiChatAssistantParticipant', () => {
 
   it('follows the thread once the chat exists', () => {
     jotaiStore.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: THREAD_ID,
       isAssistantParticipant: false,
     });

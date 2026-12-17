@@ -1,3 +1,4 @@
+export type { CoreClientContent } from './core-client-content.type';
 export {
   GENERATED_CORE_DIR,
   generateCoreClientFromSchema,

@@ -13,6 +13,7 @@ import { DATA_MODEL_ICONS } from './components/DataModelIcons';
 import { DrawEdge } from './components/DrawEdge';
 import { DATA_MODEL_GRAPH } from './data/data-model-data';
 import { type EntityConnection } from './types/entity-connection';
+import { EASING, DURATION } from '@/tokens';
 
 const shell = PRODUCT_STEPPER_SCENE.shell;
 const entityTones = PRODUCT_STEPPER_SCENE.entityTones;
@@ -32,7 +33,7 @@ const EntityCard = styled.div`
   padding: 6px;
   position: absolute;
   touch-action: none;
-  transition: border-color 0.15s ease;
+  transition: border-color ${DURATION.xxs} ${EASING.gentle};
   width: 180px;
   z-index: 2;
 

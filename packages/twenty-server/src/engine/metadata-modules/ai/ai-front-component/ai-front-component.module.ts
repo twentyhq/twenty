@@ -6,6 +6,7 @@ import { Module } from '@nestjs/common';
 import { FrontComponentModule } from 'src/engine/metadata-modules/front-component/front-component.module';
 import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 
+import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -16,7 +17,7 @@ import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-cru
 import { AiFrontComponentController } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.controller';
 import { AiFrontComponentService } from 'src/engine/metadata-modules/ai/ai-front-component/ai-front-component.service';
 import { GetFrontComponentUiDocsTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-ui-docs.tool';
-import { InspectFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/inspect-front-component.tool';
+import { GetFrontComponentDraftTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/get-front-component-draft.tool';
 import { PreviewFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/preview-front-component.tool';
 import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-front-component/tools/publish-front-component.tool';
 
@@ -26,6 +27,7 @@ import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-fro
     TypeOrmModule.forFeature([FrontComponentEntity]),
     FrontComponentModule,
     ApplicationModule,
+    WorkspaceDomainsModule,
     ApplicationPackageModule,
     SdkClientModule,
     CacheLockModule,
@@ -37,7 +39,7 @@ import { PublishFrontComponentTool } from 'src/engine/metadata-modules/ai/ai-fro
     provideWorkspaceScopedRepository(FrontComponentEntity),
     AiFrontComponentService,
     GetFrontComponentUiDocsTool,
-    InspectFrontComponentTool,
+    GetFrontComponentDraftTool,
     PreviewFrontComponentTool,
     PublishFrontComponentTool,
     FrontComponentCompilerService,

@@ -51,6 +51,7 @@ Le proprietà sono piatte: gli oggetti e gli array annidati vengono rifiutati.
 | `{ type: 'string' }`                            | string                                                                          |
 | `{ type: 'string', format: 'date-time' }`       | stringa ISO 8601                                                                |
 | `{ type: 'string', format: 'uuid' }`            | Stringa UUID                                                                    |
+| `{ type: 'string', format: 'connection' }`      | id di una delle connessioni della tua app                                       |
 | `{ type: 'number' }`                            | numero finito                                                                   |
 | `{ type: 'integer' }`                           | intero                                                                          |
 | `{ type: 'boolean' }`                           | booleano                                                                        |
@@ -58,6 +59,8 @@ Le proprietà sono piatte: gli oggetti e gli array annidati vengono rifiutati.
 | `{}` (nessun `type`)                            | qualsiasi valore JSON                                                           |
 
 Vengono controllati anche `enum`, `minimum` e `maximum`. `label` e `description` documentano una proprietà.
+
+Un evento relativo a una connessione, ad esempio un messaggio ricevuto da un account, dichiara una proprietà `connection` obbligatoria. Il formato `connection` richiede twenty-sdk 2.72.0 o versione successiva, applicato a un server con versione 2.72.0 o successiva (`"engines": { "twenty": ">=2.72.0" }`): i server meno recenti lo rifiutano durante la sincronizzazione dell'app. Un workflow dell'area di lavoro deve quindi selezionare una connessione e viene eseguito solo per quella. I workflow, le funzioni logiche e gli agenti della tua app ricevono comunque ogni occorrenza.
 
 ## Emissione {#emitting}
 

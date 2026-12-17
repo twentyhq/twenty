@@ -15,6 +15,7 @@ export const FileExceptionCode = appendCommonExceptionCode({
   TEMPORARY_FILE_NOT_ALLOWED: 'TEMPORARY_FILE_NOT_ALLOWED',
   RANGE_NOT_SATISFIABLE: 'RANGE_NOT_SATISFIABLE',
   TOO_MANY_REQUESTS: 'TOO_MANY_REQUESTS',
+  FILE_TOO_LARGE: 'FILE_TOO_LARGE',
 } as const);
 
 const getFileExceptionUserFriendlyMessage = (
@@ -33,6 +34,8 @@ const getFileExceptionUserFriendlyMessage = (
       return msg`Requested file range cannot be served.`;
     case FileExceptionCode.TOO_MANY_REQUESTS:
       return msg`Too many files are being opened. Please try again in a minute.`;
+    case FileExceptionCode.FILE_TOO_LARGE:
+      return msg`File is too large.`;
     case FileExceptionCode.INTERNAL_SERVER_ERROR:
       return STANDARD_ERROR_MESSAGE;
     default:

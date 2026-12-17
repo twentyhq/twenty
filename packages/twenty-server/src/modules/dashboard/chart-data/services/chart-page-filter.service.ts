@@ -153,6 +153,14 @@ export class ChartPageFilterService {
           validatePageLayoutFilterValue({
             type: filter.type,
             filterValue: valueByFilterId.get(pageLayoutFilterId),
+            targetFlatObjectMetadata: isDefined(
+              filter.targetObjectMetadataUniversalIdentifier,
+            )
+              ? {
+                  universalIdentifier:
+                    filter.targetObjectMetadataUniversalIdentifier,
+                }
+              : undefined,
           }),
         )
       );
@@ -171,6 +179,7 @@ export class ChartPageFilterService {
           pageLayoutFilterId,
           fieldMetadataId,
           relationTargetFieldMetadataId,
+          subFieldName,
         }) => {
           const filteredField = findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: relationTargetFieldMetadataId ?? fieldMetadataId,
@@ -186,6 +195,7 @@ export class ChartPageFilterService {
               pageLayoutFilterId,
               fieldMetadataId,
               relationTargetFieldMetadataId,
+              subFieldName,
               fieldType: filteredField.type,
               optionValues: getPageFilterBindingOptionValues({
                 filteredFlatFieldMetadata: filteredField,

@@ -69,16 +69,15 @@ describe('guideUncallableToolCallsToMetaTool', () => {
     const [part] = guideUncallableToolCallsToMetaTool({
       parts: [
         buildToolPart({
-          type: 'tool-create_many_object_metadata',
-          errorText:
-            "Model tried to call unavailable tool 'create_many_object_metadata'.",
+          type: 'tool-create_objects',
+          errorText: "Model tried to call unavailable tool 'create_objects'.",
         }),
       ],
       ...WITH_GENERIC_TOOLS,
     });
 
     expect(errorTextOf(part)).toContain(
-      'learn_tools({ toolNames: ["create_many_object_metadata"] })',
+      'learn_tools({ toolNames: ["create_objects"] })',
     );
   });
 

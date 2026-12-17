@@ -24,6 +24,7 @@ import {
   SHADOW,
   spacing,
   Z_INDEX,
+  FOCUS_RING_INSET,
 } from '@/tokens';
 
 export type SelectOption<TValue extends string> = {
@@ -165,8 +166,7 @@ const Option = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${color('blue')};
-    outline-offset: -2px;
+    ${FOCUS_RING_INSET}
   }
 `;
 

@@ -1,8 +1,14 @@
-import { type ChartFilter } from 'twenty-shared/types';
+import {
+  type ChartFilter,
+  type RecordGqlOperationFilter,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
 import {
   type buildPageFilterRecordFilters,
   combineFilters,
+  isDefined,
   isEmptyObject,
+  jsonRelationFilterValueSchema,
 } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -14,6 +20,8 @@ import {
   ChartDataExceptionCode,
 } from 'src/modules/dashboard/chart-data/exceptions/chart-data.exception';
 import { convertChartFilterToGqlOperationFilter } from 'src/modules/dashboard/chart-data/utils/convert-chart-filter-to-gql-operation-filter.util';
+
+const MATCHES_NO_RECORD: RecordGqlOperationFilter = { id: { is: 'NULL' } };
 
 export const buildChartGqlOperationFilterOrThrow = ({
   chartFilter,
@@ -50,9 +58,21 @@ export const buildChartGqlOperationFilterOrThrow = ({
         },
       });
 
+      // "Me" compiles to nothing for an API key or app caller, which has no member: nobody is "Me".
+      const isMeWithoutViewerMember =
+        !isDefined(currentWorkspaceMemberId) &&
+        jsonRelationFilterValueSchema.safeParse(recordFilter.value).data
+          ?.isCurrentWorkspaceMemberSelected;
+
+      if (isEmptyObject(operationFilter) && isMeWithoutViewerMember) {
+        return recordFilter.operand === ViewFilterOperand.IS_NOT
+          ? {}
+          : MATCHES_NO_RECORD;
+      }
+
       if (isEmptyObject(operationFilter)) {
         throw new ChartDataException(
-          'Dashboard date filter could not be applied',
+          'Dashboard filter could not be applied',
           ChartDataExceptionCode.INVALID_WIDGET_CONFIGURATION,
         );
       }

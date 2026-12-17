@@ -6,20 +6,20 @@ const { attachment, company, opportunity, person, workspaceMember } =
 export const INBOX_RELATION_FIELD_NAME_BY_UNIVERSAL_IDENTIFIER: Partial<
   Record<string, string>
 > = {
-  [attachment.fields.targetAgentChatThread.universalIdentifier]:
+  [attachment.fields.targetInboxThread.universalIdentifier]:
     'targetInboxThread',
-  [person.fields.agentChatThreadTargets.universalIdentifier]:
+  [person.fields.inboxThreadTargets.universalIdentifier]:
     'inboxThreadTargets',
-  [company.fields.agentChatThreadTargets.universalIdentifier]:
+  [company.fields.inboxThreadTargets.universalIdentifier]:
     'inboxThreadTargets',
-  [opportunity.fields.agentChatThreadTargets.universalIdentifier]:
+  [opportunity.fields.inboxThreadTargets.universalIdentifier]:
     'inboxThreadTargets',
-  [workspaceMember.fields.agentChatThreads.universalIdentifier]: 'inboxThreads',
-  [workspaceMember.fields.agentChatThreadParticipants.universalIdentifier]:
+  [workspaceMember.fields.inboxThreads.universalIdentifier]: 'inboxThreads',
+  [workspaceMember.fields.inboxThreadParticipants.universalIdentifier]:
     'inboxThreadParticipants',
-  [workspaceMember.fields.assignedAgentChatThreads.universalIdentifier]:
+  [workspaceMember.fields.assignedInboxThreads.universalIdentifier]:
     'assignedInboxThreads',
-  [workspaceMember.fields.agentMessages.universalIdentifier]: 'inboxMessages',
-  [workspaceMember.fields.agentMessageReactions.universalIdentifier]:
+  [workspaceMember.fields.inboxMessages.universalIdentifier]: 'inboxMessages',
+  [workspaceMember.fields.inboxMessageReactions.universalIdentifier]:
     'inboxMessageReactions',
 };

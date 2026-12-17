@@ -316,6 +316,33 @@ export const handler = () => {
     await expect(access(workingDirectory)).rejects.toThrow();
   });
 
+  it('gives the builder the environment of a Yarn install', async () => {
+    const assets = join(directory, 'environment');
+
+    jest.replaceProperty(process, 'env', {
+      APP_SECRET: 'app-secret',
+      YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
+    });
+    await mkdir(assets);
+    await writeFile(
+      join(assets, 'index.mjs'),
+      `export const handler = () => ({ success: true, builtCode: JSON.stringify(process.env), checksum: 'a'.repeat(64), exports: {}, typeReferences: '' });`,
+    );
+    const result = await invokeFrontComponentBuilderLocally({
+      input: { action: 'buildDependencies', packageJson: '', yarnLock: '' },
+      buildAssetsDirectory: assets,
+      yarnEngineDirectory,
+      timeoutMs: 5000,
+    });
+
+    expect(result).toMatchObject({
+      builtCode: expect.stringContaining('YARN_HTTPS_PROXY'),
+    });
+    expect(result).toMatchObject({
+      builtCode: expect.not.stringContaining('APP_SECRET'),
+    });
+  });
+
   it.each([
     {
       description: 'an invalid failure code',
@@ -572,6 +599,69 @@ describe('LocalDriver.execute', () => {
     });
 
     expect(result.data).toEqual({ outcome: 'ERR_OUTBOUND_HOST_NOT_ALLOWED' });
+  });
+
+  it('reports the refused host when the outbound host guard fails a fetch', async () => {
+    jest
+      .spyOn(LocalLayerManagerService.prototype, 'ensureDepsLayer')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(LocalLayerManagerService.prototype, 'ensureSdkLayer')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(LocalChildProcessRunnerService.prototype, 'assembleNodeModules')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(
+        driverOptions.logicFunctionResourceService,
+        'copyBuiltCodeInMemory',
+      )
+      .mockImplementation(async ({ inMemoryDestinationPath }) => {
+        const builtHandlerPath = join(inMemoryDestinationPath, 'handler.mjs');
+
+        await writeFile(
+          builtHandlerPath,
+          `export const handler = async () => {
+            await fetch('https://undeclared.example.com/');
+          };`,
+        );
+
+        return builtHandlerPath;
+      });
+
+    const driver = new LocalDriver(driverOptions);
+
+    const result = await driver.execute({
+      flatLogicFunction: {
+        id: 'logic-function-id',
+        workspaceId: 'workspace-id',
+        executionMode: LogicFunctionExecutionMode.LIVE,
+        handlerName: 'handler',
+        builtHandlerPath: 'handler.mjs',
+      } as never,
+      flatApplication: {
+        universalIdentifier: 'application-universal-identifier',
+        workspaceId: 'workspace-id',
+      } as never,
+      payload: {},
+      context: {
+        retryCount: 0,
+        maxRetries: 0,
+        workspaceId: 'workspace-id',
+        userWorkspaceId: null,
+        workspaceMemberId: null,
+      },
+      env: {
+        TWENTY_ALLOWED_OUTBOUND_HOSTS: JSON.stringify(['api.twenty.com']),
+      },
+      timeoutMs: 10_000,
+    });
+
+    expect(result.error).toMatchObject({
+      errorType: 'TypeError',
+      errorMessage:
+        'fetch failed; caused by Error [ERR_OUTBOUND_HOST_NOT_ALLOWED]: Outbound connection to undeclared.example.com is not allowed',
+    });
   });
 
   it('waits for a free slot before starting another child process', async () => {

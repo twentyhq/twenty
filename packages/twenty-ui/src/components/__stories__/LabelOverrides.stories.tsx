@@ -262,7 +262,9 @@ export const DropdownLabels: Story = {
     await userEvent.click(
       await body.findByRole('menuitem', { name: 'Details' }),
     );
-    expect(await body.findByRole('button', { name: 'Back' })).toBeVisible();
+    await waitFor(() =>
+      expect(body.getByRole('button', { name: 'Back' })).toBeVisible(),
+    );
     expect(
       body.getByRole('button', { name: 'Return to choices' }),
     ).toBeVisible();

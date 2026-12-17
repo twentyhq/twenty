@@ -1,0 +1,1 @@
+export const GOOGLE_CHAT_HUMAN_USER_TYPE = 'HUMAN';

@@ -7,7 +7,7 @@ export const INBOX_LIST_VIEW_PROPERTIES = {
   type: ViewType.LIST,
   isCompact: false,
   listPinnedFieldMetadataUniversalIdentifier:
-    STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt.universalIdentifier,
+    STANDARD_OBJECTS.inboxThread.fields.lastActivityAt.universalIdentifier,
 } as const satisfies Pick<
   UniversalFlatView,
   'type' | 'isCompact' | 'listPinnedFieldMetadataUniversalIdentifier'

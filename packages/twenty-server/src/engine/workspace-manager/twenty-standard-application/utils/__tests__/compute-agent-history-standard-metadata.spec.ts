@@ -2,19 +2,18 @@ import { validateAndReturnIndexWhereClause } from 'src/engine/workspace-manager/
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { isDefined } from 'twenty-shared/utils';
 import { validateMorphOrRelationFlatFieldOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util';
-import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'twenty-shared/ai';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
 const OBJECT_NAMES = [
-  'agentChatThread',
-  'agentChatThreadTarget',
-  'agentChatThreadParticipant',
-  'agentMessage',
-  'agentMessagePart',
-  'agentMessageReaction',
+  'inboxThread',
+  'inboxThreadTarget',
+  'inboxThreadParticipant',
+  'inboxMessage',
+  'inboxMessagePart',
+  'inboxMessageReaction',
   'agentTurn',
 ] as const;
 
@@ -78,7 +77,7 @@ describe('agent history workspace metadata', () => {
     }
   });
 
-  it.each(['agentMessage', 'agentTurn'] as const)(
+  it.each(['inboxMessage', 'agentTurn'] as const)(
     'indexes %s by agent',
     (name) => {
       expect(
@@ -94,31 +93,31 @@ describe('agent history workspace metadata', () => {
         STANDARD_OBJECTS[name].universalIdentifier
       ],
     ).toMatchObject({
-      nameSingular: INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name],
+      nameSingular: name,
       isSystem: true,
       isSearchable: false,
       isAuditLogged: false,
       isUICreatable: false,
       // Chats can be renamed from their record page
-      isUIEditable: name === 'agentChatThread',
+      isUIEditable: name === 'inboxThread',
     });
   });
 
   it('presents conversations as chats identified by an editable title', () => {
     const chatObject =
       allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const titleField =
       allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.fields.title.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.fields.title.universalIdentifier
       ];
 
     expect(chatObject).toMatchObject({
       labelSingular: 'Chat',
       labelPlural: 'Chats',
       labelIdentifierFieldMetadataUniversalIdentifier:
-        STANDARD_OBJECTS.agentChatThread.fields.title.universalIdentifier,
+        STANDARD_OBJECTS.inboxThread.fields.title.universalIdentifier,
     });
     expect(titleField).toMatchObject({ isUIEditable: true });
   });
@@ -126,8 +125,7 @@ describe('agent history workspace metadata', () => {
   it('keeps conversation identity system-managed and existing chats regular', () => {
     expect(
       allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.fields.conversationType
-          .universalIdentifier
+        STANDARD_OBJECTS.inboxThread.fields.conversationType.universalIdentifier
       ],
     ).toMatchObject({
       type: FieldMetadataType.SELECT,
@@ -146,7 +144,7 @@ describe('agent history workspace metadata', () => {
   ] as const)('keeps the fixed DM member field %s system managed', (name) => {
     expect(
       allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.fields[name].universalIdentifier
+        STANDARD_OBJECTS.inboxThread.fields[name].universalIdentifier
       ],
     ).toMatchObject({
       name,
@@ -159,7 +157,7 @@ describe('agent history workspace metadata', () => {
   });
 
   it('reserves one DM identity per pair including soft-deleted threads', () => {
-    const { fields, indexes } = STANDARD_OBJECTS.agentChatThread;
+    const { fields, indexes } = STANDARD_OBJECTS.inboxThread;
 
     expect(
       allFlatEntityMaps.flatIndexMaps.byUniversalIdentifier[
@@ -184,7 +182,7 @@ describe('agent history workspace metadata', () => {
   it('retains messages when a sender member is deleted', () => {
     expect(
       allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentMessage.fields.senderWorkspaceMember
+        STANDARD_OBJECTS.inboxMessage.fields.senderWorkspaceMember
           .universalIdentifier
       ],
     ).toMatchObject({
@@ -197,7 +195,7 @@ describe('agent history workspace metadata', () => {
   });
 
   it('removes reactions with their message or their member, one per member and emoji', () => {
-    const { fields, indexes } = STANDARD_OBJECTS.agentMessageReaction;
+    const { fields, indexes } = STANDARD_OBJECTS.inboxMessageReaction;
 
     for (const [field, joinColumnName, isNullable] of [
       [fields.message, 'messageId', false],
@@ -235,7 +233,7 @@ describe('agent history workspace metadata', () => {
   it('lets an agent react without a workspace member', () => {
     expect(
       allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentMessageReaction.fields.agentId.universalIdentifier
+        STANDARD_OBJECTS.inboxMessageReaction.fields.agentId.universalIdentifier
       ],
     ).toMatchObject({
       name: 'agentId',
@@ -254,7 +252,7 @@ describe('agent history workspace metadata', () => {
     ] as const) {
       expect(
         allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.fields[name].universalIdentifier
+          STANDARD_OBJECTS.inboxThread.fields[name].universalIdentifier
         ],
       ).toMatchObject({ type: FieldMetadataType.NUMERIC, defaultValue: "'0'" });
     }

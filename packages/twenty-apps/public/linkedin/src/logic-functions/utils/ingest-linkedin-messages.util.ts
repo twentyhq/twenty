@@ -20,6 +20,7 @@ import { mapUnipileMessageToIngestMessage } from 'src/logic-functions/utils/map-
 import { matchLinkedinParticipantPersonId } from 'src/logic-functions/utils/match-linkedin-participant-person-id.util';
 import { setMissingLinkedinPersonAvatars } from 'src/logic-functions/utils/set-missing-linkedin-person-avatars.util';
 import { splitLinkedinUserName } from 'src/logic-functions/utils/split-linkedin-user-name.util';
+import { type LinkedinAttachmentDownloadBudget } from 'src/logic-functions/types/linkedin-attachment-download-budget.type';
 import { type LinkedinCounterpartResolver } from 'src/logic-functions/types/linkedin-counterpart-resolver.type';
 import { type LinkedinIngestResult } from 'src/logic-functions/types/linkedin-ingest-result.type';
 import { type LinkedinSettings } from 'src/types/linkedin-settings.type';
@@ -183,19 +184,23 @@ export const isIngestableLinkedinMessage = (message: UnipileMessage): boolean =>
 export const ingestLinkedinChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  attachmentDownloadBudget,
   channel,
   chat,
   counterparts,
   personIdByHandle,
   messages,
+  shouldEmitMessageReceivedEvents,
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  attachmentDownloadBudget?: LinkedinAttachmentDownloadBudget;
   channel: Pick<AppMessageChannel, 'id' | 'handle' | 'connectedAccountId'>;
   chat: UnipileChat;
   counterparts: UnipileUser[];
   personIdByHandle: Map<string, string>;
   messages: UnipileMessage[];
+  shouldEmitMessageReceivedEvents: boolean;
 }): Promise<
   Pick<LinkedinIngestResult, 'ingestedMessageCount' | 'importedAttachmentCount'>
 > => {
@@ -257,6 +262,7 @@ export const ingestLinkedinChatMessages = async ({
       messageExternalIdsToAttach.has(message.id),
     ),
     deadlineAtMs: attachmentDeadlineAtMs,
+    downloadBudget: attachmentDownloadBudget,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,
@@ -273,20 +279,22 @@ export const ingestLinkedinChatMessages = async ({
     },
   });
 
-  const sentMessageExternalIds = new Set(
-    ingestableMessages
-      .filter((message) => message.is_sender)
-      .map((message) => message.id),
-  );
+  if (shouldEmitMessageReceivedEvents) {
+    const sentMessageExternalIds = new Set(
+      ingestableMessages
+        .filter((message) => message.is_sender)
+        .map((message) => message.id),
+    );
 
-  await emitLinkedinMessageReceivedEvents({
-    connectedAccountId: channel.connectedAccountId,
-    accountProfileUrl: channel.handle,
-    receivedMessages: ingestMessagesInput.filter(
-      (message) => !sentMessageExternalIds.has(message.externalId),
-    ),
-    ingestedMessages,
-  });
+    await emitLinkedinMessageReceivedEvents({
+      connectedAccountId: channel.connectedAccountId,
+      accountProfileUrl: channel.handle,
+      receivedMessages: ingestMessagesInput.filter(
+        (message) => !sentMessageExternalIds.has(message.externalId),
+      ),
+      ingestedMessages,
+    });
+  }
 
   return {
     ingestedMessageCount: ingestMessagesInput.length,
@@ -351,6 +359,7 @@ export const ingestLinkedinMessages = async ({
     counterparts: chatPersons.counterparts,
     personIdByHandle: chatPersons.personIdByHandle,
     messages: ingestableMessages,
+    shouldEmitMessageReceivedEvents: true,
   });
 
   await setLinkedinChatPersonAvatars({

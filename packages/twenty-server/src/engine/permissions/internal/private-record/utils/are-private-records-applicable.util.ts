@@ -16,4 +16,4 @@ export const arePrivateRecordsApplicable = ({
 }): boolean =>
   operationType !== 'create' &&
   !temporaryExcludePermissionStorageObject(flatObjectMetadata) &&
-  isPrivateRecordsEnabled({ flatObjectMetadata, featureFlagsMap });
+  isPrivateRecordsEnabled({ featureFlagsMap });

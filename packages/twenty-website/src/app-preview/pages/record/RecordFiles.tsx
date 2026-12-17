@@ -7,7 +7,7 @@ import {
   IconFileText,
   IconPlus,
   IconTable,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';
 

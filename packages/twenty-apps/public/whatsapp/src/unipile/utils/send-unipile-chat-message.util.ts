@@ -2,30 +2,9 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { UnipileMessaging } from '@unipile/sdk';
 
 import { type UnipileOutgoingAttachment } from 'src/unipile/types/unipile-outgoing-attachment.type';
+import { buildUnipileMultipartBody } from 'src/unipile/utils/build-unipile-multipart-body.util';
 import { getUnipileRequestOptions } from 'src/unipile/utils/get-unipile-request-options.util';
 import { requestUnipile } from 'src/unipile/utils/request-unipile.util';
-
-const buildMultipartBody = ({
-  text,
-  attachments,
-}: {
-  text: string;
-  attachments: UnipileOutgoingAttachment[];
-}): FormData => {
-  const formData = new FormData();
-
-  formData.append('text', text);
-
-  attachments.forEach(({ content, contentType, filename }, index) => {
-    formData.append(
-      `attachments[${index}]`,
-      new Blob([new Uint8Array(content)], { type: contentType }),
-      filename,
-    );
-  });
-
-  return formData;
-};
 
 export const sendUnipileChatMessage = async ({
   accountId,
@@ -49,7 +28,11 @@ export const sendUnipileChatMessage = async ({
         // and the SDK only types that form. Dropping Content-Type lets fetch
         // set the multipart boundary.
         ...(isNonEmptyArray(attachments) && {
-          bodySerializer: () => buildMultipartBody({ text, attachments }),
+          bodySerializer: () =>
+            buildUnipileMultipartBody({
+              fields: [['text', text]],
+              attachments,
+            }),
           headers: { 'Content-Type': null },
         }),
       }),

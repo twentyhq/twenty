@@ -35,7 +35,7 @@ import {
   IconUsers,
   IconVersions,
   IconWeight,
-} from '@tabler/icons-react';
+} from '@/icons';
 import { type ReactNode } from 'react';
 
 import { THEME_LIGHT } from 'twenty-ui/theme';

@@ -3,8 +3,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
   type ExtendedUIMessagePart,
-  getAgentChatPreviewPlainText,
-  getAgentChatReferencePreviewText,
+  getInboxPreviewPlainText,
+  getInboxReferencePreviewText,
 } from 'twenty-shared/ai';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
@@ -37,7 +37,7 @@ export class InboxThreadLastMessageTextService {
       await this.getAssistantDisplayNameOrThrow(workspaceId);
 
     try {
-      return getAgentChatPreviewPlainText({ markdown, assistantDisplayName });
+      return getInboxPreviewPlainText({ markdown, assistantDisplayName });
     } catch (error) {
       this.logger.warn(
         `Could not build an inbox thread preview in workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
@@ -77,7 +77,7 @@ export class InboxThreadLastMessageTextService {
     workspaceId: string;
     text: string;
   }): Promise<string> {
-    return getAgentChatReferencePreviewText({
+    return getInboxReferencePreviewText({
       text,
       assistantDisplayName:
         await this.getAssistantDisplayNameOrThrow(workspaceId),

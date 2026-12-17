@@ -132,4 +132,33 @@ describe('getEventDefinitionErrors', () => {
       getEventDefinitionErrors({ name: 'messageAdded', schema: legacySchema }),
     ).not.toEqual([]);
   });
+  it('should require a single, required connection property', () => {
+    expect(
+      getEventDefinitionErrors({
+        name: 'messageReceived',
+        schema: {
+          ...schemaWith({
+            connectedAccountId: { type: 'string', format: 'connection' },
+          }),
+          required: ['connectedAccountId'],
+        },
+      }),
+    ).toEqual([]);
+
+    expect(
+      getEventDefinitionErrors({
+        name: 'messageReceived',
+        schema: {
+          ...schemaWith({
+            connectedAccountId: { type: 'string', format: 'connection' },
+            otherAccountId: { type: 'string', format: 'connection' },
+          }),
+          required: ['connectedAccountId'],
+        },
+      }),
+    ).toEqual([
+      'Event "messageReceived" can have only one connection property',
+      'Event "messageReceived" property "otherAccountId" must be required: it identifies the connection the event belongs to',
+    ]);
+  });
 });

@@ -5,14 +5,14 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
 import { TableRow } from '@/ui/layout/table/components/TableRow';
-import { type AgentChatChannel } from '~/generated-metadata/graphql';
+import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 
 const StyledName = styled.span`
   color: ${themeCssVariables.font.color.primary};
 `;
 
 type SettingsRolePermissionsInboxChannelTableRowProps = {
-  channel: Pick<AgentChatChannel, 'id' | 'name' | 'icon' | 'color'>;
+  channel: Pick<AiChatChannel, 'id' | 'name' | 'icon' | 'color'>;
   isChecked: boolean;
   isEditable: boolean;
   onToggle: () => void;

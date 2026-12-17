@@ -1,4 +1,4 @@
-import { type AgentChatThreadInboxStatus } from 'twenty-shared/ai';
+import { type InboxThreadStatus } from 'twenty-shared/ai';
 
 const TRIAGE_STATUS_BY_SCOPE = {
   INBOX: 'open',
@@ -15,7 +15,7 @@ export const getInboxThreadTriageStatus = ({
   hasAiPermission: boolean;
   isInboxEnabled: boolean;
   areParticipantsLoaded: boolean;
-  scope: AgentChatThreadInboxStatus['scope'];
+  scope: InboxThreadStatus['scope'];
 }) => {
   if (
     !hasAiPermission ||

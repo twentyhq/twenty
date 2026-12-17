@@ -1,6 +1,6 @@
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 import { PAGE_LAYOUT_SEEDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/page-layout-seeds.constant';
 import { generateSeedId } from 'src/engine/workspace-manager/dev-seeder/core/utils/generate-seed-id.util';
 
@@ -25,7 +25,7 @@ export const getPageLayoutFlatEntitySeeds = ({
       workspaceId,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       name: 'Sales Dashboard Layout',
       type: PageLayoutType.DASHBOARD,
       objectMetadataId: null,
@@ -53,7 +53,7 @@ export const getPageLayoutFlatEntitySeeds = ({
       workspaceId,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       name: 'Customer Dashboard Layout',
       type: PageLayoutType.DASHBOARD,
       objectMetadataId: null,
@@ -81,7 +81,7 @@ export const getPageLayoutFlatEntitySeeds = ({
       workspaceId,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       name: 'Team Dashboard Layout',
       type: PageLayoutType.DASHBOARD,
       objectMetadataId: null,
@@ -112,7 +112,7 @@ export const getPageLayoutFlatEntitySeeds = ({
       workspaceId,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       name: 'Documentation',
       type: PageLayoutType.STANDALONE_PAGE,
       objectMetadataId: null,

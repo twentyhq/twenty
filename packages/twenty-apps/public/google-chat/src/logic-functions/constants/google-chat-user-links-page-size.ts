@@ -1,0 +1,1 @@
+export const GOOGLE_CHAT_USER_LINKS_PAGE_SIZE = 100;

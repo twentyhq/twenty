@@ -3,6 +3,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   createUIMessageStream,
   type FinishReason,
+  getToolName,
+  isToolUIPart,
   readUIMessageStream,
   type TextStreamPart,
   type ToolSet,
@@ -10,11 +12,11 @@ import {
   type UIMessageStreamWriter,
 } from 'ai';
 import {
-  type AgentChatSubscriptionEvent,
+  type AgentStreamEvent,
   type ExtendedUIMessage,
   type ExtendedUIMessagePart,
-  isSilentAgentChatMessageParts,
-  isToolsOnlyAgentChatMessageParts,
+  isSilentInboxMessageParts,
+  isToolsOnlyInboxMessageParts,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 as uuidv5 } from 'uuid';
@@ -28,21 +30,21 @@ import {
   addStepToAgentTurnUsage,
   type AgentTurnUsageStep,
 } from 'src/engine/metadata-modules/ai/ai-billing/utils/add-step-to-agent-turn-usage.util';
-import { AGENT_CHAT_CHECKPOINT_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-checkpoint-interval-ms.constant';
-import { AgentChatCancelSubscriberService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-cancel-subscriber.service';
-import { AgentChatEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-event-publisher.service';
-import { AgentChatStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-heartbeat.service';
+import { INBOX_CHECKPOINT_INTERVAL_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-checkpoint-interval-ms.constant';
+import { InboxCancelSubscriberService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-cancel-subscriber.service';
+import { InboxEventPublisherService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-event-publisher.service';
+import { InboxStreamHeartbeatService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-heartbeat.service';
 import {
-  type AgentChatStreamClaim,
-  AgentChatStreamRecoveryService,
-} from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
-import { AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+  type InboxStreamClaim,
+  InboxStreamRecoveryService,
+} from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
+import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { InboxThreadLastMessageTextService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-last-message-text.service';
-import { type AgentChatTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/agent-chat-turn-outcome.type';
+import { type InboxTurnOutcome } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-turn-outcome.type';
 import {
-  classifyAgentChatTurnOutcome,
+  classifyInboxTurnOutcome,
   resolveSupersededTurnOutcome,
-} from 'src/engine/metadata-modules/ai/ai-chat/utils/classify-agent-chat-turn-outcome.util';
+} from 'src/engine/metadata-modules/ai/ai-chat/utils/classify-inbox-turn-outcome.util';
 import { hasReplyText } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-reply-text.util';
 import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 import {
@@ -50,15 +52,15 @@ import {
   type StreamErrorPayload,
 } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { getCancelChannel } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-cancel-channel.util';
-import { mapAgentChatTurnOutcomeToTurnStatus } from 'src/engine/metadata-modules/ai/ai-chat/utils/map-agent-chat-turn-outcome-to-turn-status.util';
-import { updateAgentChatThreadUsage } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-agent-chat-thread-usage.util';
+import { mapInboxTurnOutcomeToTurnStatus } from 'src/engine/metadata-modules/ai/ai-chat/utils/map-inbox-turn-outcome-to-turn-status.util';
+import { updateInboxThreadUsage } from 'src/engine/metadata-modules/ai/ai-chat/utils/update-inbox-thread-usage.util';
 import { AGENT_TURN_INTERRUPTED_ERROR } from 'src/engine/metadata-modules/ai/ai-history/constants/agent-turn-interrupted-error.constant';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { AgentTurnRecorderService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-turn-recorder.service';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { type AiModelConfig } from 'src/engine/metadata-modules/ai/ai-models/types/ai-model-config.type';
 import {
   AiException,
@@ -103,7 +105,7 @@ export type AgentTurnStreamInput<
   TCompletion extends AgentTurnCompletion,
 > = {
   workspaceId: string;
-  claim: AgentChatStreamClaim | null;
+  claim: InboxStreamClaim | null;
   // where a turn without a claim streams, when its caller follows it; a claimed turn streams to its thread
   streamChannelId?: string;
   turnId: string;
@@ -130,10 +132,10 @@ export type AgentTurnStreamOutput<
 };
 
 export type AgentTurnFinish = {
-  outcome: AgentChatTurnOutcome;
+  outcome: InboxTurnOutcome;
   isAwaitingAnswer: boolean;
   // the thread as it was before this turn, absent when no reply was saved to it
-  threadBefore: AgentChatThreadWorkspaceEntity | null;
+  threadBefore: InboxThreadWorkspaceEntity | null;
   isSuperseded: boolean;
 };
 
@@ -148,8 +150,8 @@ const getTurnEndEvent = ({
   threadId: string | null;
   assistantMessageId: string;
   stopReason: StepDebitResult['stopReason'];
-  outcome: AgentChatTurnOutcome | undefined;
-}): AgentChatSubscriptionEvent => {
+  outcome: InboxTurnOutcome | undefined;
+}): AgentStreamEvent => {
   if (stopReason === 'workspaceAllowance') {
     return { type: 'credits-exhausted', turnId };
   }
@@ -204,15 +206,15 @@ export class AgentTurnStreamService {
   private readonly logger = new Logger(AgentTurnStreamService.name);
 
   constructor(
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly threadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
-    private readonly eventPublisherService: AgentChatEventPublisherService,
-    private readonly cancelSubscriberService: AgentChatCancelSubscriberService,
-    private readonly streamHeartbeatService: AgentChatStreamHeartbeatService,
-    private readonly streamRecoveryService: AgentChatStreamRecoveryService,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
+    private readonly eventPublisherService: InboxEventPublisherService,
+    private readonly cancelSubscriberService: InboxCancelSubscriberService,
+    private readonly streamHeartbeatService: InboxStreamHeartbeatService,
+    private readonly streamRecoveryService: InboxStreamRecoveryService,
     private readonly conversationWriterService: AgentConversationWriterService,
     private readonly turnRecorderService: AgentTurnRecorderService,
-    private readonly threadService: AgentChatThreadService,
+    private readonly threadService: InboxThreadService,
     private readonly inboxThreadLastMessageTextService: InboxThreadLastMessageTextService,
   ) {}
 
@@ -222,7 +224,7 @@ export class AgentTurnStreamService {
     jobAbortSignal,
     work,
   }: {
-    claim: AgentChatStreamClaim;
+    claim: InboxStreamClaim;
     jobAbortSignal?: AbortSignal;
     work: (abortSignal: AbortSignal) => Promise<TResult>;
   }): Promise<TResult> {
@@ -538,7 +540,7 @@ export class AgentTurnStreamService {
             if (
               isFinalizing ||
               message.parts.length === 0 ||
-              now - lastCheckpointAt < AGENT_CHAT_CHECKPOINT_INTERVAL_MS
+              now - lastCheckpointAt < INBOX_CHECKPOINT_INTERVAL_MS
             ) {
               continue;
             }
@@ -636,16 +638,16 @@ export class AgentTurnStreamService {
     const isAwaitingAnswer =
       awaitingParts.length > 0 &&
       awaitingParts.every(({ isAnswerable }) => isAnswerable);
-    const outcome = classifyAgentChatTurnOutcome({
+    const outcome = classifyInboxTurnOutcome({
       hasText,
       isAborted: result.isAborted,
       isInterrupted: result.finishReason === 'interrupted',
       isAwaitingUserAnswer: awaitingParts.length > 0 || isWaiting,
-      isSilent: isSilentAgentChatMessageParts(replyParts),
+      isSilent: isSilentInboxMessageParts(replyParts),
       isToolsOnly:
         canEndWithToolsOnly &&
         result.finishReason === 'stop' &&
-        isToolsOnlyAgentChatMessageParts(replyParts),
+        isToolsOnlyInboxMessageParts(replyParts),
       isContentFiltered: result.finishReason === 'content-filter',
       stopReason,
       isTextReplyRequired: !isBackgroundRun,
@@ -666,7 +668,7 @@ export class AgentTurnStreamService {
       });
     }
 
-    const turnStatus = mapAgentChatTurnOutcomeToTurnStatus(outcome);
+    const turnStatus = mapInboxTurnOutcomeToTurnStatus(outcome);
     const finishTurn = () =>
       this.turnRecorderService.finish({
         workspaceId,
@@ -729,7 +731,7 @@ export class AgentTurnStreamService {
       parts: replyParts,
     });
 
-    const totalsUpdate = await updateAgentChatThreadUsage({
+    const totalsUpdate = await updateInboxThreadUsage({
       repository: this.threadRepository,
       workspaceId,
       threadId: claim.threadId,
@@ -789,7 +791,7 @@ export class AgentTurnStreamService {
     isQuiet,
     hasAwaitingCall,
   }: {
-    claim: Pick<AgentChatStreamClaim, 'threadId' | 'workspaceId'>;
+    claim: Pick<InboxStreamClaim, 'threadId' | 'workspaceId'>;
     result: Pick<
       AgentTurnStreamResult,
       'replyParts' | 'isAborted' | 'streamError' | 'finishReason' | 'usage'
@@ -815,6 +817,10 @@ export class AgentTurnStreamService {
       ? formatErrorWithCause(streamError)
       : 'none';
 
+    const partLabels = replyParts.map((part) =>
+      isToolUIPart(part) ? `tool:${getToolName(part)}` : part.type,
+    );
+
     this.logger.warn(
       `[AI_CHAT_NO_TEXT] Assistant turn ended without a text reply — ` +
         `reason=${reason}, model=${modelId}, ` +
@@ -822,7 +828,7 @@ export class AgentTurnStreamService {
         `isAborted=${isAborted}, stopReason=${stopReason}, hasText=${hasText}, ` +
         `streamError=${errorDetail}, ` +
         `inputTokens=${usage.inputTokens},` +
-        `responseMessage.parts=${JSON.stringify(replyParts)}`,
+        `responseMessage.parts=${partLabels.length} [${partLabels.join(', ')}]`,
     );
 
     if (streamError instanceof Error && isDefined(streamError.stack)) {

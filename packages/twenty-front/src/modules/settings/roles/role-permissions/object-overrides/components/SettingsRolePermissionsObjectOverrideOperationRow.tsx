@@ -1,4 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type SettingsRoleFieldsSelectMode } from '@/settings/roles/role-permissions/field-permissions/types/SettingsRoleFieldsSelectMode';
+import { getObjectFieldsSelectState } from '@/settings/roles/role-permissions/field-permissions/utils/getObjectFieldsSelectState';
 import { SettingsRoleObjectFieldsSelect } from '@/settings/roles/role-permissions/field-permissions/components/SettingsRoleObjectFieldsSelect';
 import { SettingsRolePermissionsObjectOverrideActionContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideActionContainer';
 import { SettingsRolePermissionsObjectOverrideSelectContainer } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideSelectContainer';
@@ -18,6 +20,7 @@ import { TableRow } from '@/ui/layout/table/components/TableRow';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
@@ -78,10 +81,21 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
   const { Icon, label } =
     SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG[operation];
 
-  const hasFieldsSelect =
-    !objectMetadataItem.isSystem &&
-    (operation === 'canReadObjectRecords' ||
-      operation === 'canUpdateObjectRecords');
+  const isReadOrUpdateOperation =
+    operation === 'canReadObjectRecords' ||
+    operation === 'canUpdateObjectRecords';
+  const fieldsSelectMode: SettingsRoleFieldsSelectMode =
+    operation === 'canReadObjectRecords' ? 'read' : 'update';
+  const { fieldMetadataItems, lockedReasonByFieldId } =
+    getObjectFieldsSelectState({
+      objectMetadataItem,
+      fieldPermissions: [],
+      mode: fieldsSelectMode,
+    });
+  const hasUnlockedField = fieldMetadataItems.some(
+    ({ id }) => !isDefined(lockedReasonByFieldId[id]),
+  );
+  const hasFieldsSelect = isReadOrUpdateOperation && hasUnlockedField;
 
   return (
     <TableRow gridTemplateColumns={OBJECT_OVERRIDE_PANEL_GRID_TEMPLATE_COLUMNS}>
@@ -98,7 +112,7 @@ export const SettingsRolePermissionsObjectOverrideOperationRow = ({
             <SettingsRoleObjectFieldsSelect
               roleId={roleId}
               objectMetadataItem={objectMetadataItem}
-              mode={operation === 'canReadObjectRecords' ? 'read' : 'update'}
+              mode={fieldsSelectMode}
               disabled={!isEditable || !isChecked}
             />
           </SettingsRolePermissionsObjectOverrideSelectContainer>

@@ -73,6 +73,18 @@ describe('alloIdentifyAccountHandler', () => {
     );
   });
 
+  it('should refuse a key that cannot read conversations', async () => {
+    allo.fake.addApiKey({
+      apiKey: API_KEY,
+      scopes: ['WEBHOOKS_READ_WRITE'],
+      team: { id: TEAM_ID, name: TEAM_NAME },
+    });
+
+    await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
+      'lacks the CONVERSATIONS_READ scope',
+    );
+  });
+
   it('should refuse a key that cannot manage webhooks', async () => {
     allo.fake.addApiKey({
       apiKey: API_KEY,

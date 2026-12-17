@@ -18,6 +18,7 @@ import {
   spacing,
   typeRampDeclarations,
   REDUCED_MOTION,
+  FOCUS_RING,
 } from '@/tokens';
 import { Body } from '@/ui';
 import { ButtonShape } from '@/ui/ButtonShape';
@@ -125,8 +126,7 @@ const ActionLink = styled(LocalizedLink)`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   [data-slot='action-hover'] {

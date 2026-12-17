@@ -30,6 +30,7 @@ const StyledButton = styled.button<{ isNavigationDrawerExpanded: boolean }>`
     isNavigationDrawerExpanded
       ? `calc(${themeCssVariables.spacing[1]} - 1px)`
       : `calc(${themeCssVariables.spacing[2]} - 1px)`};
+  padding-right: calc(${themeCssVariables.spacing[2]} - 1px);
   width: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
       ? 'fit-content'

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
@@ -34,7 +34,7 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
       flatEntities: this.transpileUniversalFlatEntitiesOrThrow({
         universalFlatEntities: action.flatEntities,
         transpileUniversalFlatEntity: (universalFlatEntity) => {
-          const { pageLayoutId, fieldMetadataId } =
+          const { pageLayoutId, fieldMetadataId, targetObjectMetadataId } =
             resolveUniversalRelationIdentifiersToIds({
               flatEntityMaps: allFlatEntityMaps,
               metadataName: action.metadataName,
@@ -45,11 +45,12 @@ export class CreatePageLayoutFilterActionHandlerService extends WorkspaceMigrati
             ...universalFlatEntity,
             pageLayoutId,
             fieldMetadataId,
+            targetObjectMetadataId,
             applicationId: flatApplication.id,
             id:
               action.createdEntityIdByUniversalIdentifier?.[
                 universalFlatEntity.universalIdentifier
-              ] ?? v4(),
+              ] ?? v7(),
             workspaceId,
           };
         },

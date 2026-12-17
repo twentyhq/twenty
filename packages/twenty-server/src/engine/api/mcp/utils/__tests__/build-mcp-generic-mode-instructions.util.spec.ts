@@ -18,4 +18,11 @@ describe('buildMcpGenericModeInstructions', () => {
       instructions.indexOf('find_records'),
     );
   });
+
+  it('should attach notes through the junction object the record tools can write', () => {
+    const instructions = buildMcpGenericModeInstructions();
+
+    expect(instructions).toContain('noteTarget');
+    expect(instructions).not.toContain('targetRecordId');
+  });
 });

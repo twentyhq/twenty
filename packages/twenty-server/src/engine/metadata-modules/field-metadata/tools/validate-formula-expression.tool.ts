@@ -43,7 +43,7 @@ const FORMULA_EVALUATION_MESSAGES: Record<
     'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.',
 };
 
-const validateFormulaExpressionInputSchema = z.object({
+const validateFormulaExpressionInputSchema = z.strictObject({
   objectName: z
     .string()
     .describe(
@@ -76,7 +76,7 @@ const validateFormulaExpressionInputSchema = z.object({
   accessPolicy: FIELD_METADATA_WRITE_ACCESS_POLICY,
   icon: 'IconSettings',
   description:
-    'Check a formula field expression against an object without saving anything, with the same checks as create_field_metadata. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.',
+    'Check a formula field expression against an object without saving anything, with the same checks as create_fields. An invalid expression is rejected with the reason. A valid one returns its evaluation: QUERY_TIME is computed on every read, WRITE_TIME by the write of its record, STORED (any formula that aggregates related records) in the background; the last two read null until their backfill reaches each record.',
 })
 export class ValidateFormulaExpressionTool extends BaseTool<
   typeof validateFormulaExpressionInputSchema
@@ -170,8 +170,8 @@ export class ValidateFormulaExpressionTool extends BaseTool<
     const validationErrors = validateFlatFieldMetadataFormula({
       flatFieldMetadataToValidate: {
         ...formulaTranspilationResult.result,
-        isUnique: false,
-        isSearchable: false,
+        isUnique: existingFlatFieldMetadata?.isUnique ?? false,
+        isSearchable: existingFlatFieldMetadata?.isSearchable ?? false,
       },
       existingFormula: existingFlatFieldMetadata?.formula,
       universalFlatObjectMetadataMaps: flatObjectMetadataMaps,

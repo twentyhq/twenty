@@ -13,7 +13,7 @@ import { type ValidationRuleDTO } from 'src/engine/metadata-modules/validation-r
 import { VALIDATION_RULE_OBJECT_NAME_DESCRIPTION } from 'src/engine/metadata-modules/validation-rule/tools/constants/validation-rule-object-name-description.constant';
 import { ValidationRuleService } from 'src/engine/metadata-modules/validation-rule/validation-rule.service';
 
-const listValidationRulesInputSchema = z.object({
+const listValidationRulesInputSchema = z.strictObject({
   objectName: z.string().describe(VALIDATION_RULE_OBJECT_NAME_DESCRIPTION),
 });
 

@@ -4,7 +4,6 @@ import { styled } from '@linaria/react';
 
 import { PeopleGroupMark } from '@/icons';
 import NextImage from 'next/image';
-import { type CSSProperties } from 'react';
 
 import {
   FONT_WEIGHT,
@@ -17,7 +16,7 @@ import {
   spacing,
 } from '@/tokens';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
-import { CornerMarkers, SectionShell } from '@/ui';
+import { CornerMarkers, SectionShell, cssVariableStyle } from '@/ui';
 
 import { TRUSTED_BY_LOGOS, type TrustedByLogo } from './trusted-by.data';
 
@@ -131,12 +130,10 @@ function Logo({
 }: TrustedByLogo) {
   return (
     <LogoFrame
-      style={
-        {
-          aspectRatio: String(aspectRatio),
-          '--logo-h': heightPx,
-        } as CSSProperties
-      }
+      style={cssVariableStyle({
+        aspectRatio: String(aspectRatio),
+        '--logo-h': heightPx,
+      })}
       title={name}
     >
       <NextImage

@@ -18,7 +18,7 @@ export const useApplyAiChatThreadUpdate = () => {
         partialRecords: [
           {
             __typename: getObjectTypename(
-              StandardObjectNameSingular.AgentChatThread,
+              StandardObjectNameSingular.InboxThread,
             ),
             ...update,
           },

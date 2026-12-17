@@ -13,7 +13,7 @@ import {
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
-import { isAgentChatTurnEndEvent } from 'twenty-shared/ai';
+import { isAgentTurnEndEvent } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -112,9 +112,7 @@ describe('ai.generate runs followed by their caller (integration)', () => {
         runId,
       });
 
-      await waitForOrThrow(() =>
-        ownStream.events.some(isAgentChatTurnEndEvent),
-      );
+      await waitForOrThrow(() => ownStream.events.some(isAgentTurnEndEvent));
 
       const chunks = ownStream.events.flatMap((event) =>
         event.type === 'stream-chunk' ? [event.chunk] : [],
@@ -127,7 +125,7 @@ describe('ai.generate runs followed by their caller (integration)', () => {
           .map(({ delta }) => delta)
           .join(''),
       ).toBe('Acme looks like a fit');
-      expect(ownStream.events.find(isAgentChatTurnEndEvent)).toMatchObject({
+      expect(ownStream.events.find(isAgentTurnEndEvent)).toMatchObject({
         type: 'run-finished',
       });
 
@@ -180,7 +178,7 @@ describe('ai.generate runs followed by their caller (integration)', () => {
         runId,
       });
 
-      await waitForOrThrow(() => stream.events.some(isAgentChatTurnEndEvent));
+      await waitForOrThrow(() => stream.events.some(isAgentTurnEndEvent));
     } finally {
       await stream.close();
     }
@@ -277,9 +275,7 @@ describe('ai.generate runs followed by their caller (integration)', () => {
         runId,
       });
 
-      await waitForOrThrow(() =>
-        ownStream.events.some(isAgentChatTurnEndEvent),
-      );
+      await waitForOrThrow(() => ownStream.events.some(isAgentTurnEndEvent));
 
       // as above, a keepalive after the run ended comes after anything the run published
       const otherEventCountAtRunEnd = otherMemberStream.events.length;
@@ -303,7 +299,7 @@ describe('ai.generate runs followed by their caller (integration)', () => {
         )
         .join(''),
     ).toBe('Acme looks like a fit');
-    expect(ownStream.events.find(isAgentChatTurnEndEvent)).toMatchObject({
+    expect(ownStream.events.find(isAgentTurnEndEvent)).toMatchObject({
       type: 'run-finished',
     });
     expect(otherMemberStream.errors).toEqual([]);

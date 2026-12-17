@@ -21,7 +21,7 @@ export default defineRole({
   label: 'My new role',
   description: 'A role that can be used in your workspace',
   canUpdateAllSettings: false,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canBeAssignedToAgents: false,
   canBeAssignedToUsers: false,
   canBeAssignedToApiKeys: false,
@@ -44,6 +44,14 @@ export default defineRole({
   permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKSPACE_APPS],
 });
 ```
+
+Imposta `canAccessAllInboxChannels` su `true` per richiedere l'accesso a ogni canale della posta in arrivo.
+Con `false` o senza alcun valore, il ruolo ha accesso solo ai canali che lo elencano.
+Anche ogni ruolo limitante deve consentire il canale.
+
+`canAccessAllAgentChatChannels` è deprecato. Usa `canAccessAllInboxChannels` nei nuovi
+ruoli. I manifest esistenti continuano a funzionare. Se sono presenti entrambi i nomi, i relativi valori devono
+coincidere. L'SDK scrive la chiave precedente affinché i server precedenti possano leggere la concessione.
 
 `recordsPermissions` contiene tutto ciò che un ruolo può fare sui record:
 
@@ -361,7 +369,7 @@ Quando uno spazio di lavoro aggiorna un'app installata dal marketplace, la nuova
 * Le autorizzazioni più ristrette e l'accesso agli oggetti definiti dall'app stessa vengono applicati immediatamente.
 * Tutto ciò che è più ampio attende finché un membro dello spazio di lavoro con le autorizzazioni **App dello spazio di lavoro** e **Ruoli** non lo approva: accesso ad altri oggetti, una concessione "tutti i record", un'impostazione come `canAccessAllTools` o un nuovo flag di autorizzazione.
 
-L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automatici, e non viene approvato nulla automaticamente. Finché nessuno approva, l'app continua a funzionare con l'accesso che aveva già. Una prima installazione e un'app sincronizzata con `twenty app dev` ottengono ciò che richiede il loro ruolo.
+L'aggiornamento stesso non viene mai bloccato, inclusi gli aggiornamenti automatici, e non viene approvato nulla automaticamente. Finché nessuno approva, l'app continua a funzionare con l'accesso che aveva già. Una prima installazione, e un'app installata da `twenty app dev`, ottengono ciò che il loro ruolo richiede. Quando l'app è stata installata dal marketplace o da un tarball, `twenty app dev` si sincronizza su tale installazione, e qualsiasi cosa più ampia attende comunque l'approvazione.
 
 ### Verificare prima di usare il nuovo accesso {#checking-before-you-use-new-access}
 
@@ -369,7 +377,8 @@ Un'app legge ciò che è ancora in attesa con il proprio token, tramite `findOne
 
 * `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: autorizzazioni su ogni oggetto.
 * `recordsPermissions.objects`: autorizzazioni su un oggetto, indicizzato da `objectUniversalIdentifier`, con gli stessi campi `can…AllRecords`.
-* `canUpdateAllSettings`, `canAccessAllTools` e `canAccessAllAgentChatChannels`.
+* `canUpdateAllSettings`, `canAccessAllTools` e `canAccessAllInboxChannels`. Per gli eventi di approvazione
+  accodati dai server precedenti, leggere `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` da `approvedPermissions`.
 * `permissionFlagUniversalIdentifiers`: flag di autorizzazione.
 
 Verificalo prima che una funzionalità utilizzi ciò che richiede una nuova versione e mantieni disattivata la funzionalità finché non viene approvata:

@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
+  enqueueJobs: vi.fn(),
+  kvDelete: vi.fn(),
   removeLinkedinConnectionResources: vi.fn(),
 }));
 
@@ -11,6 +13,8 @@ vi.mock('twenty-sdk/define', () => ({
 
 vi.mock('twenty-sdk/logic-function', () => ({
   listConnections: mocks.listConnections,
+  enqueueJobs: mocks.enqueueJobs,
+  kv: { delete: mocks.kvDelete },
 }));
 
 vi.mock(
@@ -50,6 +54,7 @@ describe('linkedinOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -69,10 +74,11 @@ describe('linkedinOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
-  it('still removes the channel once the connection is gone', async () => {
+  it('still clears the sync state once the connection is gone', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
     await linkedinOnDisconnectHandler(PAYLOAD);
@@ -82,6 +88,7 @@ describe('linkedinOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -92,5 +99,52 @@ describe('linkedinOnDisconnectHandler', () => {
       'Network error',
     );
     expect(mocks.removeLinkedinConnectionResources).not.toHaveBeenCalled();
+  });
+
+  it('forgets when the Unipile account was linked, so only a later sign-in counts as a reconnect', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'connection-id', externalAccountId: 'acc_1' },
+    ]);
+    mocks.removeLinkedinConnectionResources.mockRejectedValue(
+      new Error('Unipile account acc_1 removal failed with 429'),
+    );
+
+    await expect(linkedinOnDisconnectHandler(PAYLOAD)).rejects.toThrow(
+      'removal failed with 429',
+    );
+    expect(mocks.kvDelete).toHaveBeenCalledExactlyOnceWith(
+      'linkedin-unipile-account-linked-at:acc_1',
+    );
+  });
+
+  it('retries removing the Unipile account later when the removal fails', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'connection-id', externalAccountId: 'acc_1' },
+    ]);
+    mocks.removeLinkedinConnectionResources.mockRejectedValue(
+      new Error('Unipile account acc_1 removal failed with 429'),
+    );
+
+    await expect(linkedinOnDisconnectHandler(PAYLOAD)).rejects.toThrow(
+      'removal failed with 429',
+    );
+    expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        jobs: [
+          {
+            jobId: expect.stringMatching(
+              /^linkedin-remove-unipile-account-acc_1-\d+-0$/,
+            ),
+            payload: {
+              unipileAccountId: 'acc_1',
+              connectedAccountId: 'connection-id',
+              disconnectedAt: expect.any(String),
+              attempt: 0,
+            },
+          },
+        ],
+        delayMs: 60 * 1000,
+      }),
+    );
   });
 });

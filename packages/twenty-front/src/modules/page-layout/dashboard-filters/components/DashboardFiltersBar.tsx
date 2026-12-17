@@ -1,7 +1,10 @@
+import { DashboardFilterOverridesInitializeStateEffect } from '@/page-layout/dashboard-filters/components/DashboardFilterOverridesInitializeStateEffect';
 import { DashboardFilterChip } from '@/page-layout/dashboard-filters/components/DashboardFilterChip';
 import { DashboardFiltersResetButton } from '@/page-layout/dashboard-filters/components/DashboardFiltersResetButton';
 import { useDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardFilters';
 import { getDashboardFiltersBoundToWidgets } from '@/page-layout/dashboard-filters/utils/getDashboardFiltersBoundToWidgets';
+import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
+import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
@@ -33,6 +36,8 @@ export const DashboardFiltersBar = ({
   activeTabId,
 }: DashboardFiltersBarProps) => {
   const { t } = useLingui();
+  const { currentPageLayout } = useCurrentPageLayoutOrThrow();
+  const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const filters = useDashboardFilters();
   const activeTab = usePageLayoutTabWithVisibleWidgetsOrThrow(activeTabId);
 
@@ -41,20 +46,25 @@ export const DashboardFiltersBar = ({
     widgets: activeTab.widgets,
   });
 
-  if (!isNonEmptyArray(boundFilters)) {
-    return null;
-  }
-
   return (
-    <StyledBar aria-label={t`Dashboard filters`} role="group">
-      <StyledChips>
-        {boundFilters.map((filter) => (
-          <DashboardFilterChip key={filter.id} filter={filter} />
-        ))}
-      </StyledChips>
-      <DashboardFiltersResetButton
-        filterIds={boundFilters.map(({ id }) => id)}
-      />
-    </StyledBar>
+    <>
+      {!isPageLayoutInEditMode && (
+        <DashboardFilterOverridesInitializeStateEffect
+          key={currentPageLayout.id}
+        />
+      )}
+      {isNonEmptyArray(boundFilters) && (
+        <StyledBar aria-label={t`Dashboard filters`} role="group">
+          <StyledChips>
+            {boundFilters.map((filter) => (
+              <DashboardFilterChip key={filter.id} filter={filter} />
+            ))}
+          </StyledChips>
+          <DashboardFiltersResetButton
+            filterIds={boundFilters.map(({ id }) => id)}
+          />
+        </StyledBar>
+      )}
+    </>
   );
 };

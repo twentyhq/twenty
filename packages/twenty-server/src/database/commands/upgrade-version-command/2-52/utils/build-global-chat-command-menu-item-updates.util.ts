@@ -13,7 +13,7 @@ const NEW_AI_CHAT_UNIVERSAL_IDENTIFIER =
 const OPEN_AI_CHAT_UNIVERSAL_IDENTIFIER =
   STANDARD_COMMAND_MENU_ITEMS.viewPreviousAiChats.universalIdentifier;
 const AGENT_CHAT_THREAD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.universalIdentifier;
 const PREVIOUS_NEW_CHAT_AVAILABILITY_EXPRESSION =
   'numberOfSelectedRecords == 1 and pageType == "RECORD_PAGE" and not isInSidePanel and permissionFlags.AI';
 const NEW_CHAT_PINNED_EXPRESSION =

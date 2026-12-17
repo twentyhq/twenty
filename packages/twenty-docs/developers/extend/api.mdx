@@ -152,6 +152,25 @@ Open the **Metadata** schema in the playground to see every available field type
 
 Batch create and upsert accept up to **200 records per request**. Update and delete many apply to all records matching the filter.
 
+## Link related records when you write
+
+On create, upsert and update, a many-to-one relation (a person's `company`, a task target's `task`) takes one of these values:
+
+| Value | Effect |
+|---|---|
+| `"companyId": "<id>"` | Links an existing record by its id. |
+| `"company": { "connect": { "where": { "domainName": { "primaryLinkUrl": "acme.com" } } } }` | Links the existing record matching one of its unique fields. The write fails if none matches. |
+| `"company": { "create": { "name": "Acme" } }` | Creates the related record and links it. Create and upsert only. |
+| `"company": { "disconnect": true }` | Removes the link. |
+
+Pass one of them per relation. A nested `create` can itself contain relations, up to 5 levels deep, and runs in the same transaction as the parent: if any part fails, nothing is written. The same shapes work in REST bodies and in GraphQL `data`.
+
+One-to-many relations (a company's `people`, a task's `taskTargets`) can't be written from the parent. Write the child record and point it at the parent instead. For example, to create a task already linked to a person in one call, create a `taskTarget`:
+
+```json
+{ "targetPersonId": "<person id>", "task": { "create": { "title": "Send the proposal" } } }
+```
+
 ## Selecting fields (REST)
 
 REST record endpoints accept a `fields` query parameter to return only the fields you need:

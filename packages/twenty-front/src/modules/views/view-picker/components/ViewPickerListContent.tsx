@@ -10,6 +10,7 @@ import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/Drop
 import { DropdownMenuSectionLabel } from '@/ui/layout/dropdown/components/DropdownMenuSectionLabel';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
+import { DragDropItemSortableHandle } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableHandle';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
@@ -152,14 +153,19 @@ export const ViewPickerListContent = () => {
                     index={index}
                     isDragDisabled={workspaceViews.length === 1}
                     itemComponent={
-                      <ViewPickerOptionDropdown
-                        view={view}
-                        handleViewSelect={handleViewSelect}
-                        isIndexView={isIndexView}
-                        isLastView={isLastView}
-                        onEdit={handleEditViewButtonClick}
-                        isCurrentView={isCurrentView}
-                      />
+                      <DragDropItemSortableHandle
+                        fill
+                        disabled={workspaceViews.length === 1}
+                      >
+                        <ViewPickerOptionDropdown
+                          view={view}
+                          handleViewSelect={handleViewSelect}
+                          isIndexView={isIndexView}
+                          isLastView={isLastView}
+                          onEdit={handleEditViewButtonClick}
+                          isCurrentView={isCurrentView}
+                        />
+                      </DragDropItemSortableHandle>
                     }
                   />
                 );
@@ -187,14 +193,19 @@ export const ViewPickerListContent = () => {
                     index={index}
                     isDragDisabled={unlistedViews.length === 1}
                     itemComponent={
-                      <ViewPickerOptionDropdown
-                        view={view}
-                        handleViewSelect={handleViewSelect}
-                        isIndexView={isIndexView}
-                        isLastView={isLastView}
-                        onEdit={handleEditViewButtonClick}
-                        isCurrentView={isCurrentView}
-                      />
+                      <DragDropItemSortableHandle
+                        fill
+                        disabled={unlistedViews.length === 1}
+                      >
+                        <ViewPickerOptionDropdown
+                          view={view}
+                          handleViewSelect={handleViewSelect}
+                          isIndexView={isIndexView}
+                          isLastView={isLastView}
+                          onEdit={handleEditViewButtonClick}
+                          isCurrentView={isCurrentView}
+                        />
+                      </DragDropItemSortableHandle>
                     }
                   />
                 );

@@ -1,3 +1,4 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { styled } from '@linaria/react';
 import { useMemo } from 'react';
 
@@ -69,8 +70,13 @@ const EventRelationFieldDiffValuesWithFetch = ({
       objectNameSingular: relationTargetObjectMetadataNameSingular,
     });
 
+  const relationIdentifierGqlFields = useIdentifierGqlFields({
+    objectNameSingular: relationTargetObjectMetadataNameSingular,
+  });
+
   const { records, loading } = useFindManyRecords({
     objectNameSingular: relationTargetObjectMetadataNameSingular,
+    recordGqlFields: relationIdentifierGqlFields,
     filter: {
       id: {
         in: relationRecordIds,

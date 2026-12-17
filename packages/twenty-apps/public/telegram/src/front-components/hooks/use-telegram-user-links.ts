@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { type TelegramUserLinkRecord } from 'src/front-components/types/telegram-user-link-record.type';
 import { fetchCurrentWorkspaceMemberId } from 'src/front-components/utils/fetch-current-workspace-member-id';
-import { TELEGRAM_USER_LINKS_PAGE_SIZE } from 'src/logic-functions/constants/telegram-user-links-page-size';
+import { TELEGRAM_USER_LINKS_PAGE_SIZE } from 'src/constants/telegram-bot';
 import { currentUserHasRolesPermission } from 'src/logic-functions/utils/current-user-has-roles-permission';
 
 type TelegramUserLinksResponse = {

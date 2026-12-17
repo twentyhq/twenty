@@ -19,13 +19,13 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const DIRECT_MESSAGE_PAIR_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.directMessageFirstWorkspaceMemberId
+  STANDARD_OBJECTS.inboxThread.fields.directMessageFirstWorkspaceMemberId
     .universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.directMessageSecondWorkspaceMemberId
+  STANDARD_OBJECTS.inboxThread.fields.directMessageSecondWorkspaceMemberId
     .universalIdentifier,
 ];
 const DIRECT_MESSAGE_PAIR_INDEX_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.indexes.directMessagePairUniqueIndex
+  STANDARD_OBJECTS.inboxThread.indexes.directMessagePairUniqueIndex
     .universalIdentifier;
 
 @RegisteredWorkspaceCommand('2.56.0', 1793639083811)
@@ -65,7 +65,7 @@ export class AddDirectMessagePairIdentityCommand extends ProvisionedWorkspaceCom
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       ) ||
       isDefined(

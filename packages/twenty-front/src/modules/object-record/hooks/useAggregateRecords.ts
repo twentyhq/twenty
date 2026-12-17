@@ -24,11 +24,13 @@ export const useAggregateRecords = <T extends AggregateRecordsData>({
   objectNameSingular,
   filter,
   recordGqlFieldsAggregate,
+  shouldReturnPartialData = false,
   skip,
 }: {
   objectNameSingular: string;
   recordGqlFieldsAggregate: RecordGqlFieldsAggregate;
   filter?: RecordGqlOperationFilter;
+  shouldReturnPartialData?: boolean;
   skip?: boolean;
 }) => {
   const { objectMetadataItem } = useObjectMetadataItem({
@@ -51,9 +53,13 @@ export const useAggregateRecords = <T extends AggregateRecordsData>({
     operationType: 'read',
   });
 
+  const shouldSkip =
+    skip || !isDefined(objectMetadataItem) || !hasReadPermission;
+
   const { data, loading, error, refetch } =
     useQuery<RecordGqlOperationFindManyResult>(aggregateQuery, {
-      skip: skip || !isDefined(objectMetadataItem) || !hasReadPermission,
+      skip: shouldSkip,
+      returnPartialData: shouldReturnPartialData,
       variables: {
         filter,
       },
@@ -62,7 +68,7 @@ export const useAggregateRecords = <T extends AggregateRecordsData>({
 
   const formattedData: AggregateRecordsData = {};
 
-  if (!isEmpty(data)) {
+  if (!shouldSkip && !isEmpty(data)) {
     Object.entries(data?.[objectMetadataItem.namePlural] ?? {})?.forEach(
       ([gqlField, result]) => {
         if (isDefined(gqlFieldToFieldMap[gqlField])) {

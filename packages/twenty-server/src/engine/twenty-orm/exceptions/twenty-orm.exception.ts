@@ -8,7 +8,7 @@ import {
   INVALID_INPUT_USER_FRIENDLY_MESSAGE,
   QUERY_READ_TIMEOUT_USER_FRIENDLY_MESSAGE,
   TRANSIENT_DATABASE_ERROR_USER_FRIENDLY_MESSAGE,
-} from 'src/engine/workspace-query-executor/constants/postgres-error-messages.constants';
+} from 'src/engine/workspace-query-executor/constants/postgres-error-messages.constant';
 import { CustomException } from 'src/utils/custom-exception';
 
 export enum TwentyOrmExceptionCode {

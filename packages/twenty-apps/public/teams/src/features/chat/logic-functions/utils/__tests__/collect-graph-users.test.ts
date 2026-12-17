@@ -43,6 +43,46 @@ describe('collectGraphUsers', () => {
     );
   });
 
+  it('uses the prefetched first page instead of fetching the url again', async () => {
+    fetchGraphJsonMock.mockResolvedValueOnce({ value: [buildUser(2)] });
+
+    const result = await collectGraphUsers({
+      accessToken: 'token',
+      url: 'users?$select=id',
+      prefetchedFirstPage: {
+        value: [buildUser(1)],
+        '@odata.nextLink':
+          'https://graph.microsoft.com/v1.0/users?$skiptoken=1',
+      },
+    });
+
+    expect(result.isTruncated).toBe(false);
+    expect(result.users.map((user) => user.id)).toEqual(['aad-1', 'aad-2']);
+    expect(fetchGraphJsonMock).toHaveBeenCalledTimes(1);
+    expect(fetchGraphJsonMock).toHaveBeenCalledWith({
+      accessToken: 'token',
+      url: 'https://graph.microsoft.com/v1.0/users?$skiptoken=1',
+    });
+  });
+
+  it('counts the prefetched first page against the page budget and the cap', async () => {
+    const result = await collectGraphUsers({
+      accessToken: 'token',
+      url: 'users',
+      prefetchedFirstPage: {
+        value: [buildUser(1), buildUser(2), buildUser(3)],
+        '@odata.nextLink':
+          'https://graph.microsoft.com/v1.0/users?$skiptoken=1',
+      },
+      maxUsers: 2,
+      maxPages: 1,
+    });
+
+    expect(result.users.map((user) => user.id)).toEqual(['aad-1', 'aad-2']);
+    expect(result.isTruncated).toBe(true);
+    expect(fetchGraphJsonMock).not.toHaveBeenCalled();
+  });
+
   it('drops users that are not linkable and de-duplicates by Entra id', async () => {
     fetchGraphJsonMock.mockResolvedValueOnce({
       value: [

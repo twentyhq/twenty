@@ -1,4 +1,7 @@
-import { ConnectedAccountProvider } from 'twenty-shared/types';
+import {
+  ConnectedAccountProvider,
+  WebhookSubscriptionStatus,
+} from 'twenty-shared/types';
 
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -8,7 +11,10 @@ import { getGmailMessageSubject } from 'test/integration/google/mocks/gmail-mess
 import { gmailMessage } from 'test/integration/google/mocks/gmail-message.util';
 import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock.util';
 import { connectMessagingAccount } from 'test/integration/utils/connect-messaging-account.util';
-import { disconnectConnectedAccount } from 'test/integration/utils/query-messaging.util';
+import {
+  deleteConnectedAccount,
+  disconnectConnectedAccount,
+} from 'test/integration/utils/query-messaging.util';
 import { findImportedMessageSubjects } from 'test/integration/utils/find-imported-records.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { runMessageChannelSync } from 'test/integration/utils/run-message-channel-sync.util';
@@ -99,5 +105,22 @@ describe('Messaging connected account disconnection (integration)', () => {
     expect(await findImportedMessageSubjects([expectedSubject])).toEqual([
       expectedSubject,
     ]);
+  }, 60000);
+
+  it('deletes a disconnected account whose webhook subscription is still active', async () => {
+    await disconnectConnectedAccount(channel.connectedAccountId);
+
+    await getCoreRepository<MessageChannelEntity>(MessageChannelEntity).update(
+      { id: channel.channelId },
+      { webhookSubscriptionStatus: WebhookSubscriptionStatus.ACTIVE },
+    );
+
+    await deleteConnectedAccount(channel.connectedAccountId);
+
+    expect(
+      await getCoreRepository<ConnectedAccountEntity>(
+        ConnectedAccountEntity,
+      ).findOneBy({ id: channel.connectedAccountId }),
+    ).toBeNull();
   }, 60000);
 });

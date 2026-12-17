@@ -13,7 +13,7 @@ import { RevokeRoleWideAccessToChannelObjectsUpgradeCommand } from 'src/database
 import { BackfillListViewIsCompactCommand } from 'src/database/commands/upgrade-version-command/2-64/2-64-workspace-command-1795688864238-backfill-list-view-is-compact.command';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { StripeModule } from 'src/engine/core-modules/billing/stripe/stripe.module';
-import { AgentChatChannelModule } from 'src/engine/metadata-modules/agent-chat-channel/agent-chat-channel.module';
+import { InboxChannelModule } from 'src/engine/metadata-modules/inbox-channel/inbox-channel.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
@@ -21,7 +21,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
 
 @Module({
   imports: [
-    AgentChatChannelModule,
+    InboxChannelModule,
     ApplicationModule,
     ChannelVisibilityModule,
     StripeModule,

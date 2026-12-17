@@ -61,7 +61,7 @@ Prefer the matching public subpath for focused imports. The root entry point als
 | `twenty-ui/assets`                      | Logos and static assets                                             |
 | `twenty-ui/components`                  | All shared component families except the optional editor            |
 | `twenty-ui/components/data-display`     | Avatars, command blocks, JSON trees, links, metrics, and values     |
-| `twenty-ui/components/feedback`         | Callouts, inline banners, and notifications                         |
+| `twenty-ui/components/feedback`         | Callouts, error states, inline banners, and notifications           |
 | `twenty-ui/components/input`            | Button presets, specialized inputs, pickers, and segmented controls |
 | `twenty-ui/components/layout`           | Sections, overflowing lists, and icon transitions                   |
 | `twenty-ui/components/navigation`       | Dropdowns, menu compositions, and tab actions                       |

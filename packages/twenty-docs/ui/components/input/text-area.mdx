@@ -1,0 +1,76 @@
+---
+title: TextArea
+description: A multiline field with a label, help text and an error message.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextAreaReference from '/snippets/ui/generated/components/input/text-area.mdx';
+
+## Overview
+
+Use `TextArea` for a description, a note or a message in a form. It combines [Field](/ui/primitives/input/field) and [Textarea](/ui/primitives/input/textarea). Use the `Textarea` primitive directly for a borderless editor.
+
+<StoryEmbed
+  storyId="ui-input-text-area--display"
+  title="Service description"
+  height={220}
+/>
+
+## Usage
+
+Set `rows` to the initial number of lines. With `autoResize`, the field grows as you type and shrinks back to its initial height when you clear it. Add `maxRows` to stop the growth at that number of lines; longer text then scrolls. Without `autoResize`, longer text scrolls inside the field.
+
+```tsx
+import { useState } from 'react';
+import { TextArea } from 'twenty-ui/components/input';
+
+export const ServiceDescription = () => {
+  const [description, setDescription] = useState('');
+
+  return (
+    <TextArea
+      label="Description"
+      description="Include the scope and duration of the service."
+      placeholder="What will the client receive?"
+      rows={6}
+      autoResize
+      value={description}
+      onValueChange={setDescription}
+    />
+  );
+};
+```
+
+For a longer message, start with more rows. Use `defaultValue` when the form owns the text.
+
+```tsx
+import { TextArea } from 'twenty-ui/components/input';
+
+export const WelcomeMessage = () => (
+  <TextArea
+    name="message"
+    label="Message"
+    rows={14}
+    autoResize
+    defaultValue="Welcome to the partner program!"
+  />
+);
+```
+
+## Errors
+
+Pass `error` to mark the field invalid. The error replaces the help text until you clear it.
+
+<StoryEmbed
+  storyId="ui-input-text-area--with-error"
+  title="Missing description"
+  height={170}
+/>
+
+## Props
+
+<TextAreaReference />
+
+<PageBanner illustration="page-cover-input" />

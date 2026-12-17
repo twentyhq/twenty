@@ -17,13 +17,12 @@ import {
   IconTargetArrow,
   IconUser,
   IconVersions,
-} from '@tabler/icons-react';
+  TwentyLogo,
+} from '@/icons';
 import { type ReactNode } from 'react';
 
 import { APP_PREVIEW_MOTION } from '@/tokens/app-preview/app-preview-motion';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-
-import { TwentyLogo } from '@/icons';
 
 import { FaviconLogo } from './FaviconLogo';
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';

@@ -1,7 +1,9 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { styled } from '@linaria/react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAsyncResource } from '../engine/use-async-resource';
 import { useVisualRuntime } from '../engine/use-visual-runtime';
@@ -9,6 +11,10 @@ import {
   loadGlbGeometry,
   type LoadGlbGeometryOptions,
 } from '../three-runtime/load-glb-geometry';
+import {
+  type HalftoneModelStack,
+  stackGeometry,
+} from '../three-runtime/stack-geometry';
 import { createBandSession } from './create-band-session';
 import { createHalftoneSession } from './create-halftone-session';
 import { type HalftoneInitialPose } from './halftone-interaction-state';
@@ -22,11 +28,14 @@ const SceneContainer = styled.div`
   width: 100%;
 `;
 
+type HalftoneSceneSession = { dispose: () => void; render?: () => void };
+
 export type HalftoneModelSceneProps = {
   modelUrl: string;
   settings: HalftoneSceneSettingsOverrides;
   initialPose?: HalftoneInitialPose & { timeElapsed?: number };
   geometryOptions?: LoadGlbGeometryOptions;
+  stack?: HalftoneModelStack;
   onFirstFrame?: () => void;
 };
 
@@ -35,6 +44,7 @@ export function HalftoneModelScene({
   settings,
   initialPose,
   geometryOptions,
+  stack,
   onFirstFrame,
 }: HalftoneModelSceneProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -46,7 +56,41 @@ export function HalftoneModelScene({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [modelUrl],
   );
-  const geometry = useAsyncResource(loader);
+  const loadedGeometry = useAsyncResource(loader);
+  const stacked = useMemo(
+    () =>
+      isDefined(loadedGeometry) && isDefined(stack)
+        ? stackGeometry(loadedGeometry, stack)
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loadedGeometry],
+  );
+  const geometry = stacked?.geometry ?? loadedGeometry;
+  const visibleCopies = stack?.visible;
+
+  const [hasFrame, setHasFrame] = useState(false);
+  const handleFirstFrame = useCallback(() => {
+    setHasFrame(true);
+    onFirstFrame?.();
+  }, [onFirstFrame]);
+
+  const sessionRef = useRef<HalftoneSceneSession | null>(null);
+
+  useEffect(() => {
+    if (!isDefined(stacked) || !isDefined(visibleCopies)) {
+      return;
+    }
+    if (reducedMotion) {
+      stacked.setVisible(visibleCopies, false);
+      sessionRef.current?.render?.();
+      return;
+    }
+    if (hasFrame) {
+      stacked.setVisible(visibleCopies, true);
+    }
+  }, [stacked, visibleCopies, hasFrame, reducedMotion]);
+
+  useEffect(() => () => stacked?.dispose(), [stacked]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -56,7 +100,7 @@ export function HalftoneModelScene({
 
     const resolved = resolveHalftoneSettings(settings);
     let cancelled = false;
-    let session: { dispose: () => void } | null = null;
+    let session: HalftoneSceneSession | null = null;
 
     void Promise.resolve(
       resolved.halftone.variant === 'rows'
@@ -65,7 +109,7 @@ export function HalftoneModelScene({
             geometry,
             settings: resolved,
             initialPose,
-            onFirstFrame,
+            onFirstFrame: handleFirstFrame,
             reducedMotion,
           })
         : createBandSession({
@@ -73,7 +117,7 @@ export function HalftoneModelScene({
             geometry,
             settings: resolved,
             initialPose,
-            onFirstFrame,
+            onFirstFrame: handleFirstFrame,
             reducedMotion,
           }),
     ).then((createdSession) => {
@@ -82,16 +126,18 @@ export function HalftoneModelScene({
         return;
       }
       session = createdSession;
+      sessionRef.current = createdSession;
     });
 
     return () => {
       cancelled = true;
+      sessionRef.current = null;
       session?.dispose();
     };
     // settings/initialPose are config records owned by the section; their
     // identity is stable for the life of the mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geometry, onFirstFrame, reducedMotion]);
+  }, [geometry, handleFirstFrame, reducedMotion]);
 
   return <SceneContainer ref={containerRef} />;
 }

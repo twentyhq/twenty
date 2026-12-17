@@ -44,7 +44,9 @@ export default defineNavigationMenuItem({
 
 * Un elemento `NATIVE_PAGE` è nascosto ai membri che non dispongono dell'autorizzazione della pagina (Workflows per `'workflows'`, IA per `'agents'`).
 
-* L'enum contiene anche `NavigationMenuItemType.RECORD`, utilizzato internamente per i record preferiti creati dagli utenti, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, utilizzato per i canali di chat fissati ai preferiti, e `NavigationMenuItemType.WORKFLOW` e `NavigationMenuItemType.AGENT`, utilizzati per i workflow e gli agenti fissati alla barra laterale. Nessuno di essi è utilizzabile da un manifest dell'app (non esiste alcun campo per fare riferimento a un record, un canale, un workflow o un agente).
+* I manifest dell'app non possono fissare record, canali della posta in arrivo, flussi di lavoro o agenti. Twenty utilizza `RECORD`, `AGENT_CHAT_CHANNEL`, `WORKFLOW` e `AGENT` per questi elementi della barra laterale.
+
+* Per fissare un canale della posta in arrivo tramite l'API dei metadati, utilizza `type: INBOX_CHANNEL` con `inboxChannelId`. L'API accetta anche `AGENT_CHAT_CHANNEL` con `agentChatChannelId`. Per la compatibilità con i client esistenti, entrambi gli input restituiscono `type: AGENT_CHAT_CHANNEL`.
 
 * `icon` e `color` sono opzionali e personalizzano l’aspetto della voce.
 
@@ -85,7 +87,7 @@ export default defineNavigationMenuItem({
 
 Le regole usano la stessa sintassi della [visibilità di schede e widget](/it/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). Possono leggere `device`, `currentRole` (ad esempio `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` e `permissionFlags`. Una regola che legge `currentRecord` viene rifiutata, poiché la barra laterale non ha un record corrente.
 
-Le regole di visibilità nascondono solo le voci della barra laterale. I membri possono comunque aprire la pagina tramite URL; usa i [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso. Le regole richiedono il feature flag dell'area di lavoro `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
+Le regole di visibilità nascondono solo le voci della barra laterale. I membri possono comunque aprire la pagina tramite URL; usa i [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso.
 
 <Note>
   **Problema comune:** creare un oggetto senza una voce del menu di navigazione associata rende quell'oggetto irraggiungibile dalla barra laterale. A meno che non si tratti di un oggetto tecnico/interno, ogni oggetto personalizzato dovrebbe avere una voce nella barra laterale che punti a esso.

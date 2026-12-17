@@ -1,5 +1,4 @@
 import { Module } from '@nestjs/common';
-import { DiscoveryModule } from '@nestjs/core';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
@@ -12,9 +11,7 @@ import { RecordEventPermissionsReadService } from 'src/engine/permissions/record
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
-import { RecordReadCustomPermissionsService } from 'src/engine/permissions/record-read-custom-permissions/record-read-custom-permissions.service';
-import { RecordSharingReadService } from 'src/engine/permissions/record-share/services/record-sharing-read.service';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
+import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
@@ -28,7 +25,6 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
 
 @Module({
   imports: [
-    DiscoveryModule,
     AccessGroupComputationModule,
     AccessGroupReadModule,
     ApplicationGrantRoleLookupModule,
@@ -42,15 +38,13 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
   providers: [
     AccessGroupPropagationProgressReadService,
     SettingPermissionsService,
+    RecordValuePermissionsReadService,
     PermissionsMetadataMapsService,
     PrincipalPermissionsReadService,
     RecordAccessGroupWriteService,
     RecordEventPermissionsReadService,
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
-    RecordReadCustomPermissionsService,
-    RecordSharingPermissionsService,
-    RecordSharingReadService,
     RolePermissionsService,
     UserWorkspacePermissionsReadService,
     provideWorkspaceScopedRepository(RoleTargetEntity),
@@ -62,11 +56,9 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
     RecordEventPermissionsReadService,
     RecordFieldPermissionsReadService,
     RecordPermissionsReadService,
-    RecordReadCustomPermissionsService,
-    RecordSharingPermissionsService,
-    RecordSharingReadService,
     RolePermissionsService,
     SettingPermissionsService,
+    RecordValuePermissionsReadService,
     UserWorkspacePermissionsReadService,
   ],
 })

@@ -105,10 +105,10 @@ describe('Call standard metadata build', () => {
       }),
     ).toEqual([
       'title',
+      'startedAt',
       'direction',
       'status',
       'outcome',
-      'startedAt',
       'endedAt',
       'callParticipants',
       'callTargets',

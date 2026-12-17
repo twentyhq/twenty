@@ -18,6 +18,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ContextStoreDecorator } from '~/testing/decorators/ContextStoreDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
@@ -89,6 +90,7 @@ const threadMessage = {
   text: 'Here is the report you asked for.',
   receivedAt: '2026-08-01T10:00:00.000Z',
   isDraft: false,
+  isEdited: false,
   messageThreadId: THREAD_ID,
   messageThread: { __typename: 'MessageThread', id: THREAD_ID },
   messageParticipants: buildConnection('MessageParticipant', [
@@ -113,7 +115,7 @@ const emailThreadPageLayout = {
   name: 'Message Thread',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   objectMetadataId: messageThreadObjectMetadataItem.id,
   isSystemSideEffect: false,
   applicationId: '',

@@ -116,6 +116,7 @@ describe('linkedinImportChatMessagesHandler', () => {
         counterparts: [ADA],
         personIdByHandle: new Map([['linkedin.com/in/ada', 'person-ada']]),
         messages: [{ id: 'message-1' }, { id: 'message-2' }],
+        shouldEmitMessageReceivedEvents: false,
       }),
     );
 

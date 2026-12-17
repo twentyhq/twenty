@@ -3,7 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
-import { IconArrowBackUp, IconArrowUp } from '@tabler/icons-react';
+import { IconArrowBackUp, IconArrowUp } from '@/icons';
 
 import { APP_PREVIEW_TONES } from '@/tokens/app-preview/app-preview-tones';
 

@@ -102,6 +102,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
   const position = useRecordPositionInView({
     objectNameSingular,
     objectRecordId,
+    shouldSkip: isMobile,
   });
   const navigateToIndexView = useNavigateToParentRecordIndex({
     objectNamePlural: objectMetadataItem.namePlural,
@@ -112,6 +113,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
     useRecordShowPageGroupByBreadcrumbInfo({
       objectNameSingular,
       objectRecordId,
+      shouldSkip: isMobile,
     });
 
   const { formatNumber } = useNumberFormat();

@@ -9,8 +9,9 @@ import {
   IconBrandGithub,
   IconBrandLinkedin,
   IconBrandX,
-} from '@tabler/icons-react';
-import { type MouseEvent, useCallback, useRef, useState } from 'react';
+  type IconComponent,
+} from '@/icons';
+import { useCallback, useRef, useState } from 'react';
 
 import { getMessageDescriptorSource } from '@/platform/i18n/get-message-descriptor-source';
 import { clampProgress, useScheduledOnScroll } from '@/platform/motion';
@@ -25,9 +26,11 @@ import {
   semanticColor,
   spacing,
   Z_INDEX,
+  FOCUS_RING,
+  EASING,
+  DURATION,
 } from '@/tokens';
 
-import { type IconComponent } from '@/icons';
 import { SITE_URLS } from '@/platform/site-urls';
 import { ExternalLink } from '@/ui';
 
@@ -133,7 +136,7 @@ const RailFill = styled.div`
   left: 0;
   position: absolute;
   top: 0;
-  transition: height 0.25s ease;
+  transition: height ${DURATION.sm} ${EASING.smooth};
   width: 100%;
 `;
 
@@ -157,8 +160,8 @@ const NavLink = styled.a`
   overflow-wrap: anywhere;
   text-decoration: none;
   transition:
-    color 0.15s ease,
-    font-weight 0.15s ease;
+    color ${DURATION.xxs} ${EASING.gentle},
+    font-weight ${DURATION.xxs} ${EASING.standard};
 
   &:hover {
     color: ${semanticColor.ink};
@@ -190,28 +193,16 @@ const SocialItem = styled(ExternalLink)`
   color: ${color('black')};
   display: flex;
   flex-shrink: 0;
-  transition: color 0.15s ease;
+  transition: color ${DURATION.xxs} ${EASING.gentle};
 
   &:hover {
     color: ${color('blue')};
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
-
-const handleNavClick = (
-  event: MouseEvent<HTMLAnchorElement>,
-  targetId: string,
-) => {
-  event.preventDefault();
-  document.getElementById(targetId)?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'start',
-  });
-};
 
 export type CaseStudyArticleNavProps = {
   items: readonly MessageDescriptor[];
@@ -292,7 +283,6 @@ export function CaseStudyArticleNav({ items }: CaseStudyArticleNavProps) {
                   key={getMessageDescriptorSource(item)}
                   data-active={index === activeIndex}
                   href={`#${targetId}`}
-                  onClick={(event) => handleNavClick(event, targetId)}
                 >
                   <NavIndex>{String(index + 1).padStart(2, '0')}</NavIndex>
                   {i18n._(item)}

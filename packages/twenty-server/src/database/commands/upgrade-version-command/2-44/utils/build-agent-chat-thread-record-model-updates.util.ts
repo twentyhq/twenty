@@ -6,9 +6,9 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
 const TITLE_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.fields.title.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.fields.title.universalIdentifier;
 const ID_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.fields.id.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.fields.id.universalIdentifier;
 
 const TARGET_BY_DIRECTION = {
   up: {
@@ -48,7 +48,7 @@ export const buildAgentChatThreadRecordModelUpdates = ({
   const target = TARGET_BY_DIRECTION[direction];
   const chatObject =
     flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier
+      STANDARD_OBJECTS.inboxThread.universalIdentifier
     ];
   const titleField =
     flatFieldMetadataMaps.byUniversalIdentifier[

@@ -12,6 +12,7 @@ import {
   semanticColor,
   spacing,
   typeRampDeclarations,
+  FOCUS_RING,
 } from '@/tokens';
 
 export type CategoryOption<TValue extends string> = {
@@ -52,8 +53,7 @@ const Card = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
 `;
 

@@ -9,15 +9,15 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
 const TARGET_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThreadTarget.universalIdentifier;
+  STANDARD_OBJECTS.inboxThreadTarget.universalIdentifier;
 const RECORD_TARGETS_IDENTIFIER =
-  STANDARD_OBJECT_FIELDS.agentChatThread.recordTargets.universalIdentifier;
+  STANDARD_OBJECT_FIELDS.inboxThread.recordTargets.universalIdentifier;
 
 // The reverse side of each standard leg, owned by the object the leg points at.
 const STANDARD_REVERSE_FIELD_IDENTIFIERS = [
-  STANDARD_OBJECT_FIELDS.person.agentChatThreadTargets.universalIdentifier,
-  STANDARD_OBJECT_FIELDS.company.agentChatThreadTargets.universalIdentifier,
-  STANDARD_OBJECT_FIELDS.opportunity.agentChatThreadTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.person.inboxThreadTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.company.inboxThreadTargets.universalIdentifier,
+  STANDARD_OBJECT_FIELDS.opportunity.inboxThreadTargets.universalIdentifier,
 ];
 
 const createStandardMetadata = () =>
@@ -94,12 +94,12 @@ describe('getAgentChatThreadTargetSchemaAdditions', () => {
       expect.arrayContaining([
         RECORD_TARGETS_IDENTIFIER,
         ...STANDARD_REVERSE_FIELD_IDENTIFIERS,
-        STANDARD_OBJECT_FIELDS.agentChatThreadTarget.thread.universalIdentifier,
-        STANDARD_OBJECT_FIELDS.agentChatThreadTarget.targetPerson
+        STANDARD_OBJECT_FIELDS.inboxThreadTarget.thread.universalIdentifier,
+        STANDARD_OBJECT_FIELDS.inboxThreadTarget.targetPerson
           .universalIdentifier,
-        STANDARD_OBJECT_FIELDS.agentChatThreadTarget.targetCompany
+        STANDARD_OBJECT_FIELDS.inboxThreadTarget.targetCompany
           .universalIdentifier,
-        STANDARD_OBJECT_FIELDS.agentChatThreadTarget.targetOpportunity
+        STANDARD_OBJECT_FIELDS.inboxThreadTarget.targetOpportunity
           .universalIdentifier,
       ]),
     );

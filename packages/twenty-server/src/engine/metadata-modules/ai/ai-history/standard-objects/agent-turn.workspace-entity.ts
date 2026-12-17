@@ -1,15 +1,15 @@
 import { type ActorMetadata } from 'twenty-shared/types';
 
 import { type EntityRelation } from 'src/engine/workspace-manager/workspace-migration/types/entity-relation.interface';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type StreamErrorPayload } from 'src/engine/metadata-modules/ai/ai-history/utils/map-error-to-stream-error.util';
 import { BaseWorkspaceEntity } from 'src/engine/twenty-orm/base.workspace-entity';
 
 export class AgentTurnWorkspaceEntity extends BaseWorkspaceEntity {
-  thread: EntityRelation<AgentChatThreadWorkspaceEntity> | null;
-  messages: EntityRelation<AgentMessageWorkspaceEntity[]>;
+  thread: EntityRelation<InboxThreadWorkspaceEntity> | null;
+  messages: EntityRelation<InboxMessageWorkspaceEntity[]>;
 
   threadId: string | null;
   agentId: string | null;

@@ -1,0 +1,1 @@
+export const EXTRACT_JSON_PATHS_MAX_PATH_LENGTH = 500;

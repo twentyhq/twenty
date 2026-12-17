@@ -55,7 +55,7 @@ export class RestoreManyRecordsService {
       const { results: restoredRecords } =
         await this.commonRestoreManyRunner.execute(
           {
-            filter: { and: [filter, { deletedAt: { is: 'NOT_NULL' } }] },
+            filter,
             selectedFields,
           },
           queryRunnerContext,

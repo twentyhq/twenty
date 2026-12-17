@@ -1,3 +1,5 @@
+import { SettingsFormCard } from '@/settings/components/SettingsFormCard';
+import { SettingsPreviewBanner } from '@/settings/components/SettingsPreviewBanner';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
@@ -7,12 +9,12 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SettingsPreviewCard } from '@/settings/components/SettingsPreviewCard';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
 import { SettingsValidationRuleNameForm } from '@/validation-rules/components/SettingsValidationRuleNameForm';
 import { SettingsValidationRulePreview } from '@/validation-rules/components/SettingsValidationRulePreview';
+import { VALIDATION_RULE_FORM_DEFINITION } from '@/validation-rules/constants/ValidationRuleFormDefinition';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { type ValidationRuleFormValues } from '@/validation-rules/types/ValidationRuleFormValues';
 import { getValidationRuleErrorFields } from '@/validation-rules/utils/getValidationRuleErrorFields';
@@ -65,6 +67,14 @@ export const SettingsValidationRuleForm = ({
 
   return (
     <>
+      <SettingsPreviewBanner isHeightFixed={false}>
+        <SettingsValidationRulePreview
+          objectMetadataItem={objectMetadataItem}
+          fields={fields}
+          editorFields={editorFields}
+          expression={values.expression}
+        />
+      </SettingsPreviewBanner>
       <Section.Root>
         <Section.Header
           title={t`Name and description`}
@@ -74,30 +84,19 @@ export const SettingsValidationRuleForm = ({
       </Section.Root>
       <Section.Root>
         <Section.Header
-          title={t`Condition`}
+          title={t(VALIDATION_RULE_FORM_DEFINITION.expression.label)}
           description={t`Must be true to save. A write that makes it false is rejected.`}
         />
-        <SettingsPreviewCard
-          isPreviewTitleVisible={false}
-          preview={
-            <SettingsValidationRulePreview
-              objectMetadataItem={objectMetadataItem}
-              fields={fields}
-              editorFields={editorFields}
-              expression={values.expression}
-              message={values.message}
-            />
-          }
-          content={
-            <ValidationRuleExpressionEditor
-              key={expressionEditorKey}
-              value={values.expression}
-              fields={fields}
-              editorFields={editorFields}
-              onChange={(expression) => onChange({ ...values, expression })}
-            />
-          }
-        />
+        <SettingsFormCard>
+          <ValidationRuleExpressionEditor
+            key={expressionEditorKey}
+            ariaLabel={t(VALIDATION_RULE_FORM_DEFINITION.expression.label)}
+            value={values.expression}
+            fields={fields}
+            editorFields={editorFields}
+            onChange={(expression) => onChange({ ...values, expression })}
+          />
+        </SettingsFormCard>
       </Section.Root>
       <Section.Root>
         <Section.Header
@@ -107,7 +106,7 @@ export const SettingsValidationRuleForm = ({
         <StyledRow>
           <SettingsTextInput
             instanceId="validation-rule-message"
-            label={t`Message`}
+            label={t(VALIDATION_RULE_FORM_DEFINITION.message.label)}
             placeholder={t`A won opportunity needs an amount`}
             value={values.message}
             onChange={(message) => onChange({ ...values, message })}
@@ -115,7 +114,9 @@ export const SettingsValidationRuleForm = ({
           />
           <Select
             dropdownId="validation-rule-error-field"
-            label={t`Show on`}
+            label={t(
+              VALIDATION_RULE_FORM_DEFINITION.errorFieldMetadataId.label,
+            )}
             fullWidth
             value={values.errorFieldMetadataId ?? RECORD_LEVEL_OPTION_VALUE}
             options={errorFieldOptions}

@@ -13,6 +13,8 @@ import { WorkflowTriggerDispatchWorkspaceService } from 'src/modules/workflow/wo
 const WORKSPACE_ID = 'workspace-id';
 const APPLICATION_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const EVENT_UNIVERSAL_IDENTIFIER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+const WORKSPACE_CUSTOM_APPLICATION_ID = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+const CONNECTED_ACCOUNT_ID = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 
 const OCCURRENCE: EventOccurrence = {
   id: 'occurrence-id',
@@ -47,19 +49,23 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     eventUniversalIdentifier = EVENT_UNIVERSAL_IDENTIFIER,
     isInstallPending = false,
     filter,
+    triggerApplicationId = APPLICATION_ID,
+    connectedAccountId,
   }: {
     eventUniversalIdentifier?: string;
     isInstallPending?: boolean;
     filter?: TriggerFilterSettings;
+    triggerApplicationId?: string;
+    connectedAccountId?: string;
   } = {}) => ({
     workflowAutomatedTriggerMaps: {
       byWorkflowId: {
         'workflow-id': {
           workflowId: 'workflow-id',
           coreWorkflowVersionId: 'workflow-version-id',
-          applicationId: APPLICATION_ID,
+          applicationId: triggerApplicationId,
           type: AutomatedTriggerType.APP_EVENT,
-          settings: { eventUniversalIdentifier, filter },
+          settings: { eventUniversalIdentifier, filter, connectedAccountId },
         },
       },
     },
@@ -70,11 +76,13 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     },
   });
 
-  const triggerWorkflows = () =>
+  const triggerWorkflows = (connectedAccountId?: string) =>
     service.triggerWorkflows({
       workspaceId: WORKSPACE_ID,
+      applicationId: APPLICATION_ID,
       eventUniversalIdentifier: EVENT_UNIVERSAL_IDENTIFIER,
       occurrence: OCCURRENCE,
+      connectedAccountId,
     });
 
   beforeEach(async () => {
@@ -162,6 +170,33 @@ describe('WorkflowAppEventTriggerWorkspaceService', () => {
     await triggerWorkflows();
 
     expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
+  });
+
+  it('should only start a workspace workflow bound to the connection of the occurrence', async () => {
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({ triggerApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID }),
+    );
+
+    await triggerWorkflows(CONNECTED_ACCOUNT_ID);
+
+    expect(enqueueTriggerOrFailRun).not.toHaveBeenCalled();
+
+    getOrRecompute.mockResolvedValue(
+      buildCacheMaps({
+        triggerApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
+        connectedAccountId: CONNECTED_ACCOUNT_ID,
+      }),
+    );
+
+    await triggerWorkflows(CONNECTED_ACCOUNT_ID);
+
+    expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
+  });
+
+  it('should start a workflow of the emitting application for any of its connections', async () => {
+    await triggerWorkflows(CONNECTED_ACCOUNT_ID);
+
+    expect(enqueueTriggerOrFailRun).toHaveBeenCalledTimes(1);
   });
 
   it('should not start a workflow whose application is still installing', async () => {

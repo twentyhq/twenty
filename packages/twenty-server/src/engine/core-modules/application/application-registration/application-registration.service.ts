@@ -1404,6 +1404,30 @@ export class ApplicationRegistrationService {
     return row?.billing ?? null;
   }
 
+  async findUniversalIdentifierAndBilling(
+    applicationRegistrationId: string,
+  ): Promise<{
+    universalIdentifier: string;
+    billing: ApplicationBilling | null;
+  } | null> {
+    const row = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.universalIdentifier', 'universalIdentifier')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id = :applicationRegistrationId', {
+        applicationRegistrationId,
+      })
+      .getRawOne<{
+        universalIdentifier: string;
+        billing: ApplicationBilling | null;
+      }>();
+
+    return row ?? null;
+  }
+
   // Admin panel only, which views apps across all workspaces, so ownership is not enforced
   async getInstalledWorkspacesGlobal(
     applicationRegistrationId: string,
@@ -1567,6 +1591,13 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId: params.currentOwnerWorkspaceId,
       });
 
+    if (await this.isWorkspaceCustomApplicationRegistration(registration.id)) {
+      throw new ApplicationRegistrationException(
+        'Cannot transfer the registration of a workspace custom application',
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const targetWorkspace = await this.workspaceRepository.findOne({
       where: { subdomain: params.targetWorkspaceSubdomain },
     });
@@ -1607,6 +1638,15 @@ export class ApplicationRegistrationService {
     });
 
     return transferredRegistration;
+  }
+
+  async isWorkspaceCustomApplicationRegistration(
+    applicationRegistrationId: string,
+  ): Promise<boolean> {
+    return this.workspaceRepository.exists({
+      where: { workspaceCustomApplication: { applicationRegistrationId } },
+      withDeleted: true,
+    });
   }
 
   private async generateClientSecret(): Promise<{

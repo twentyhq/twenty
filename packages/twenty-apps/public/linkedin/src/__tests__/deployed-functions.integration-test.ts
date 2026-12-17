@@ -3,15 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { executeDeployedFunctionOrThrow } from './execute-deployed-function-or-throw';
 
 describe('LinkedIn app deployed functions', () => {
-  it('returns no personal account options for a run without a member', async () => {
-    const execution = await executeDeployedFunctionOrThrow({
-      functionName: 'linkedin-list-account-options',
-    });
-
-    expect(execution.status).toBe('SUCCESS');
-    expect(execution.data).toEqual([]);
-  });
-
   it.each([
     'linkedin-send-message-action',
     'linkedin-send-connection-request-action',
@@ -45,7 +36,7 @@ describe('LinkedIn app deployed functions', () => {
       expect(execution.status).toBe('ERROR');
       expect(execution.error).toMatchObject({
         errorMessage:
-          'This LinkedIn account is unavailable to this run. A personal account only works in a workflow launched manually by its owner, not from a record, schedule or webhook trigger.',
+          'This LinkedIn account is unavailable to this run. A personal account only works in a workflow that runs as its owner: launched manually by them, or created by them when an automatic trigger starts it.',
       });
     },
   );

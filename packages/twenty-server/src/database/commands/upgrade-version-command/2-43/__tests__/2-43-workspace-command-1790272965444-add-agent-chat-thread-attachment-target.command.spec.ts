@@ -12,11 +12,11 @@ const WORKSPACE_ID = '20202020-1111-4111-8111-111111111111';
 const APPLICATION_ID = '20202020-2222-4222-8222-222222222222';
 
 const TARGET_FIELD_IDENTIFIER =
-  STANDARD_OBJECTS.attachment.fields.targetAgentChatThread.universalIdentifier;
+  STANDARD_OBJECTS.attachment.fields.targetInboxThread.universalIdentifier;
 const INVERSE_FIELD_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.fields.attachments.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.fields.attachments.universalIdentifier;
 const INDEX_IDENTIFIER =
-  STANDARD_OBJECTS.attachment.indexes.agentChatThreadIdIndex
+  STANDARD_OBJECTS.attachment.indexes.inboxThreadIdIndex
     .universalIdentifier;
 
 const buildExistingMetadata = ({
@@ -46,7 +46,7 @@ const buildExistingMetadata = ({
 
   if (!hasAgentChatThread) {
     delete existing.flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier
+      STANDARD_OBJECTS.inboxThread.universalIdentifier
     ];
   }
 

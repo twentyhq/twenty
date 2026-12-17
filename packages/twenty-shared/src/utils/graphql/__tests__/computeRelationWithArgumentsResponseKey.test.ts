@@ -1,18 +1,23 @@
 import { type RecordGqlFields } from '../../../types/RecordGqlFields';
-import { computeRelationWithArgumentsResponseKey } from '../computeRelationWithArgumentsResponseKey';
+import {
+  computeRelationWithArgumentsResponseKey,
+  isRelationWithArgumentsResponseKey,
+} from '../computeRelationWithArgumentsResponseKey';
 
 const ID_SELECTION: RecordGqlFields = { id: true };
 const JOB_TITLE_SELECTION: RecordGqlFields = { id: true, jobTitle: true };
 
 describe('computeRelationWithArgumentsResponseKey', () => {
   it('builds a valid GraphQL name prefixed by the relation field', () => {
-    expect(
-      computeRelationWithArgumentsResponseKey({
-        relationFieldName: 'people',
-        filter: { city: { eq: 'Paris' } },
-        recordGqlFields: ID_SELECTION,
-      }),
-    ).toMatch(/^people_[0-9a-f]{16}$/);
+    const key = computeRelationWithArgumentsResponseKey({
+      relationFieldName: 'people',
+      filter: { city: { eq: 'Paris' } },
+      recordGqlFields: ID_SELECTION,
+    });
+
+    expect(key).toMatch(/^people_[0-9a-f]{16}$/);
+    expect(isRelationWithArgumentsResponseKey(key)).toBe(true);
+    expect(isRelationWithArgumentsResponseKey('people')).toBe(false);
   });
 
   it('ignores key order and undefined arguments', () => {

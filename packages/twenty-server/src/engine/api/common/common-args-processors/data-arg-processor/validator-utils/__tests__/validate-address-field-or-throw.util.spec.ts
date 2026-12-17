@@ -59,6 +59,14 @@ describe('validateAddressFieldOrThrow', () => {
       );
     });
 
+    it('should name the accepted sub-fields for an unknown sub-field', () => {
+      expect(() =>
+        validateAddressFieldOrThrow({ city: 'Lyon' }, 'testField'),
+      ).toThrow(
+        'Invalid subfield city for address field "testField". Expected an object with sub-fields: addressStreet1, addressStreet2, addressCity, addressPostcode, addressState, addressCountry, addressLat, addressLng.',
+      );
+    });
+
     it('should throw when value is an array', () => {
       expect(() =>
         validateAddressFieldOrThrow(['123 Main St'], 'testField'),

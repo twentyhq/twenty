@@ -26,7 +26,7 @@ describe('groupInboxThreadsByDate', () => {
     id: string;
     updatedAt: Date;
   }): AiChatThreadRecord => ({
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id,
     title: 'Test Thread',
     createdAt: twoDaysAgo.toISOString(),

@@ -1,12 +1,12 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
 import { type CreatePageLayoutInput } from 'src/engine/metadata-modules/page-layout/dtos/inputs/create-page-layout.input';
-import { PageLayoutType } from 'twenty-shared/types';
+import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 
 export type FromCreatePageLayoutInputToFlatPageLayoutToCreateArgs = {
   createPageLayoutInput: CreatePageLayoutInput;
@@ -27,7 +27,7 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     );
 
   const createdAt = new Date().toISOString();
-  const pageLayoutId = v4();
+  const pageLayoutId = v7();
 
   const { objectMetadataUniversalIdentifier } =
     resolveEntityRelationUniversalIdentifiers({
@@ -46,7 +46,7 @@ export const fromCreatePageLayoutInputToFlatPageLayoutToCreate = ({
     objectMetadataUniversalIdentifier,
     isSystemSideEffect: false,
     isFirstTabPinned: true,
-    isFullWidth: true,
+    width: PageLayoutWidth.WIDE,
     workspaceId,
     createdAt,
     updatedAt: createdAt,

@@ -35,18 +35,31 @@ export const matchTeamsCalendarEventIds = ({
   );
 
   return new Map(
-    references.flatMap(({ eventExternalId, iCalUId }): [string, string][] => {
-      const calendarEventId =
-        findUniqueCalendarEventId(
-          calendarEventIdsByEventExternalId.get(eventExternalId),
-        ) ??
-        (isDefined(iCalUId)
-          ? findUniqueCalendarEventId(calendarEventIdsByICalUid.get(iCalUId))
-          : undefined);
+    references.flatMap(
+      ({
+        eventExternalId,
+        iCalUId,
+        seriesMasterEventExternalId,
+      }): [string, string][] => {
+        const calendarEventId =
+          findUniqueCalendarEventId(
+            calendarEventIdsByEventExternalId.get(eventExternalId),
+          ) ??
+          (isDefined(seriesMasterEventExternalId)
+            ? findUniqueCalendarEventId(
+                calendarEventIdsByEventExternalId.get(
+                  seriesMasterEventExternalId,
+                ),
+              )
+            : undefined) ??
+          (isDefined(iCalUId)
+            ? findUniqueCalendarEventId(calendarEventIdsByICalUid.get(iCalUId))
+            : undefined);
 
-      return isDefined(calendarEventId)
-        ? [[eventExternalId, calendarEventId]]
-        : [];
-    }),
+        return isDefined(calendarEventId)
+          ? [[eventExternalId, calendarEventId]]
+          : [];
+      },
+    ),
   );
 };

@@ -85,7 +85,7 @@ export const DropdownMenuItemsContainer = ({
   isMultiSelect?: boolean;
   className?: string;
 }) => {
-  return scrollable === true ? (
+  return scrollable ? (
     <StyledScrollableContainer
       className={className}
       maxHeight={

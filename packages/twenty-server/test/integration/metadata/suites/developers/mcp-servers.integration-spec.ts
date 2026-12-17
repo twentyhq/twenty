@@ -8,6 +8,7 @@ import {
   createMcpServer,
   deleteMcpServer,
   getMcpServer,
+  getMcpServerValidationErrorCodes,
   updateMcpServer,
 } from 'test/integration/metadata/suites/utils/mcp-server-test.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
@@ -19,19 +20,6 @@ const VALID_INPUT = {
   label: 'Docs',
   url: 'https://docs.example.com/mcp',
 };
-
-const getMcpServerValidationErrorCodes = (responseBody: {
-  errors?: {
-    extensions?: {
-      errors?: { mcpServer?: { errors: { code: string }[] }[] };
-    };
-  }[];
-}): string[] =>
-  (responseBody.errors ?? []).flatMap((error) =>
-    (error.extensions?.errors?.mcpServer ?? []).flatMap((failedValidation) =>
-      failedValidation.errors.map(({ code }) => code),
-    ),
-  );
 
 const OTHER_APPLICATION_IDENTIFIER = uuidv4();
 const OTHER_APPLICATION_ROLE_IDENTIFIER = uuidv4();

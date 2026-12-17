@@ -1,6 +1,8 @@
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
+import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one-operation-factory.util';
+import { groupByOperationFactory } from 'test/integration/graphql/utils/group-by-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
 import { findCurrentUserObjectRecordsPermissions } from 'test/integration/permissions/channel-visibility/utils/find-current-user-object-records-permissions.util';
@@ -20,6 +22,8 @@ import { capitalize, isDefined } from 'twenty-shared/utils';
 
 import { CALENDAR_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/calendar-channel-seed-ids.constant';
 import { MESSAGE_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/message-channel-seed-ids.constant';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 
 const createRecord = async ({
   objectMetadataSingularName,
@@ -119,8 +123,37 @@ const findMessagesOfChannel = async ({
   );
 };
 
+const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
+
+const findTimCalendarEventIds = async (): Promise<Set<string>> => {
+  const associations: { calendarEventId: string }[] =
+    await globalThis.testDataSource.query(
+      `SELECT "calendarEventId" FROM "${WORKSPACE_SCHEMA}"."calendarChannelEventAssociation" WHERE "calendarChannelId" = $1 AND "deletedAt" IS NULL`,
+      [CALENDAR_CHANNEL_DATA_SEED_IDS.TIM],
+    );
+
+  return new Set(associations.map(({ calendarEventId }) => calendarEventId));
+};
+
+const expectEveryTimEventTitleRestricted = async (
+  calendarEvents: { id: string; title: string }[],
+) => {
+  const timCalendarEventIds = await findTimCalendarEventIds();
+  const timCalendarEvents = calendarEvents.filter(({ id }) =>
+    timCalendarEventIds.has(id),
+  );
+
+  expect(timCalendarEvents.length).toBeGreaterThan(0);
+  expect(
+    timCalendarEvents.every(
+      ({ title }) => title === FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+    ),
+  ).toBe(true);
+};
+
 describe('channel visibility through row level rules (integration)', () => {
   let companyId: string;
+  let channelLessMessageId: string;
   let companyAttachmentId: string;
   let messageAttachmentId: string;
   let callRecordingWithoutEventId: string;
@@ -143,6 +176,14 @@ describe('channel visibility through row level rules (integration)', () => {
     companyAttachmentId = await createRecord({
       objectMetadataSingularName: 'attachment',
       data: { name: 'Company attachment', targetCompanyId: companyId },
+    });
+    channelLessMessageId = await createRecord({
+      objectMetadataSingularName: 'message',
+      data: {
+        subject: 'Channel-less message',
+        text: 'Channel-less body',
+        receivedAt: new Date().toISOString(),
+      },
     });
     messageAttachmentId = await createRecord({
       objectMetadataSingularName: 'attachment',
@@ -187,6 +228,10 @@ describe('channel visibility through row level rules (integration)', () => {
 
   afterAll(async () => {
     await grantRoleWideAccessToChannelObjects();
+    await destroyRecord({
+      objectMetadataSingularName: 'message',
+      recordId: channelLessMessageId,
+    });
     for (const attachmentId of [companyAttachmentId, messageAttachmentId]) {
       await destroyRecord({
         objectMetadataSingularName: 'attachment',
@@ -627,6 +672,93 @@ describe('channel visibility through row level rules (integration)', () => {
     expect(titles.length).toBeGreaterThan(0);
     expect(new Set(titles)).toEqual(
       new Set([FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED]),
+    );
+  });
+
+  it('hides a message with no channel from a member', async () => {
+    const response = await makeGraphqlApiRequest(
+      findManyOperationFactory({
+        objectMetadataSingularName: 'message',
+        objectMetadataPluralName: 'messages',
+        gqlFields: 'id subject text',
+        filter: { id: { eq: channelLessMessageId } },
+      }),
+      APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.messages.edges).toEqual([]);
+  });
+
+  it('masks the events of a metadata calendar of another member returned by groupBy', async () => {
+    const response = await makeGraphqlApiRequest(
+      groupByOperationFactory({
+        objectMetadataSingularName: 'calendarEvent',
+        objectMetadataPluralName: 'calendarEvents',
+        groupBy: [{ isFullDay: true }],
+        filter: {
+          calendarChannelEventAssociations: {
+            calendarChannelId: { eq: CALENDAR_CHANNEL_DATA_SEED_IDS.TIM },
+          },
+        },
+        gqlFields: 'edges { node { id title } }',
+      }),
+      APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    await expectEveryTimEventTitleRestricted(
+      response.body.data.calendarEventsGroupBy.flatMap(
+        (group: { edges: { node: { id: string; title: string } }[] }) =>
+          group.edges.map(({ node }) => node),
+      ),
+    );
+  });
+
+  it('masks the events of a metadata calendar of another member nested under a one-to-many relation', async () => {
+    const [participant] = await globalThis.testDataSource.query(
+      `SELECT participant."personId" FROM "${WORKSPACE_SCHEMA}"."calendarEventParticipant" participant
+         JOIN "${WORKSPACE_SCHEMA}"."calendarChannelEventAssociation" association
+           ON association."calendarEventId" = participant."calendarEventId"
+         JOIN "${WORKSPACE_SCHEMA}"."person" person ON person.id = participant."personId"
+       WHERE association."calendarChannelId" = $1
+         AND participant."deletedAt" IS NULL
+         AND person."deletedAt" IS NULL
+       LIMIT 1`,
+      [CALENDAR_CHANNEL_DATA_SEED_IDS.TIM],
+    );
+
+    const response = await makeGraphqlApiRequest(
+      findOneOperationFactory({
+        objectMetadataSingularName: 'person',
+        filter: { id: { eq: participant.personId } },
+        gqlFields: `
+          id
+          calendarEventParticipants {
+            edges {
+              node {
+                calendarEvent { id title }
+              }
+            }
+          }
+        `,
+      }),
+      APPLE_PHIL_GUEST_ACCESS_TOKEN,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    await expectEveryTimEventTitleRestricted(
+      response.body.data.person.calendarEventParticipants.edges
+        .map(
+          ({
+            node,
+          }: {
+            node: { calendarEvent: { id: string; title: string } | null };
+          }) => node.calendarEvent,
+        )
+        .filter(isDefined),
     );
   });
 });

@@ -1,13 +1,20 @@
 import { z } from 'zod';
 
-export const ExtractJsonPathsInputZodSchema = z.object({
+import { EXTRACT_JSON_PATHS_MAX_PATH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-path-length.constant';
+
+export const ExtractJsonPathsInputZodSchema = z.strictObject({
   fileId: z
     .string()
     .describe(
       'ID of the spilled output file to read (the outputRef.fileId returned when a tool result was too large to inline).',
     ),
   paths: z
-    .array(z.string().regex(/^\$/, 'Each path must start with "$"'))
+    .array(
+      z
+        .string()
+        .max(EXTRACT_JSON_PATHS_MAX_PATH_LENGTH)
+        .regex(/^\$/, 'Each path must start with "$"'),
+    )
     .min(1)
     .max(20)
     .describe(

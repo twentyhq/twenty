@@ -49,7 +49,7 @@ const formatMicrosoftCalendarEvent = (event: Event): FetchedCalendarEvent => {
     conferenceSolution: event.onlineMeetingProvider ?? '',
     conferenceLinkLabel: event.onlineMeeting?.joinUrl ?? '',
     conferenceLinkUrl: event.onlineMeeting?.joinUrl ?? '',
-    recurringEventExternalId: event.id ?? '',
+    recurringEventExternalId: event.seriesMasterId ?? '',
     organizerHandle:
       event.organizer?.emailAddress?.address?.toLowerCase() ?? '',
     resourceHandles:

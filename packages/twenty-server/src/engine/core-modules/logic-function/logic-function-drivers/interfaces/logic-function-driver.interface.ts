@@ -46,10 +46,11 @@ export type LogicFunctionEnsureExecutorUpToDateParams = {
 export type LogicFunctionWarmUpParams = {
   flatLogicFunction: Pick<
     ExecutableFlatLogicFunction,
-    'id' | 'executorNamePrefix'
+    'id' | 'workspaceId' | 'executorNamePrefix'
   >;
   env?: Record<string, string>;
   secretValues: string[];
+  proxiedOutboundHosts?: string[];
 };
 
 export type LogicFunctionTranspileParams = {
@@ -84,7 +85,9 @@ export interface LogicFunctionDriver {
     params: BrowserDependenciesBuildParams,
   ): Promise<BrowserDependenciesBuildResult>;
   ensureExecutorUpToDate(
-    params: LogicFunctionEnsureExecutorUpToDateParams,
+    params: LogicFunctionEnsureExecutorUpToDateParams & {
+      isEgressProxyEnabled: boolean;
+    },
   ): Promise<void>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;

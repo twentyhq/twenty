@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 
-import { CURSOR_GLYPH_SHADOW } from '@/tokens';
+import { CURSOR_GLYPH_SHADOW, EASING, DURATION } from '@/tokens';
 
 const CursorGlyph = styled.svg<{
   $height: number;
@@ -12,7 +12,7 @@ const CursorGlyph = styled.svg<{
   height: ${({ $height }) => `${$height}px`};
   transform: ${({ $rotation }) => `rotate(${$rotation}deg)`};
   transform-origin: center;
-  transition: transform 140ms ease;
+  transition: transform ${DURATION.xxs} ${EASING.standard};
   width: ${({ $width }) => `${$width}px`};
 `;
 

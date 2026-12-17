@@ -6,7 +6,7 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { createManualCoreWorkflowDraft } from 'test/integration/graphql/suites/workflow/utils/create-manual-core-workflow-draft.util';
 import { runCoreWorkflowVersion } from 'test/integration/graphql/suites/workflow/utils/run-core-workflow-version.util';
-import { runWorkflowVersionThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-version-through-mcp.util';
+import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-through-mcp.util';
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
@@ -204,8 +204,8 @@ describe('Core workflow version runs should fail', () => {
       expectOneNotInternalServerErrorSnapshot({ errors });
     });
 
-    it('should not offer the MCP run_workflow_version tool', async () => {
-      const output = await runWorkflowVersionThroughMcp({
+    it('should not offer the MCP run_workflow tool', async () => {
+      const output = await runWorkflowThroughMcp({
         coreWorkflowVersionId:
           globalTestContext.workspaceWorkflow.coreWorkflowVersionId,
         token: callerContext.token(globalTestContext),
@@ -214,7 +214,7 @@ describe('Core workflow version runs should fail', () => {
       expect(output).toMatchObject({
         success: false,
         message: expect.stringMatching(
-          /^Tool "run_workflow_version" (not found|needs the "Workflows" permission)$/,
+          /^Tool "run_workflow" (not found|needs the "Workflows" permission)$/,
         ),
       });
     });
@@ -242,13 +242,12 @@ describe('Core workflow version runs should fail', () => {
             });
           });
 
-          it('should refuse through the MCP run_workflow_version tool', async () => {
-            const { success, error, message } =
-              await runWorkflowVersionThroughMcp({
-                coreWorkflowVersionId:
-                  targetContext.coreWorkflowVersionId(globalTestContext),
-                token: callerContext.token(globalTestContext),
-              });
+          it('should refuse through the MCP run_workflow tool', async () => {
+            const { success, error, message } = await runWorkflowThroughMcp({
+              coreWorkflowVersionId:
+                targetContext.coreWorkflowVersionId(globalTestContext),
+              token: callerContext.token(globalTestContext),
+            });
 
             expect({
               success,

@@ -1,6 +1,6 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { type AgentChatThreadPresetFilter } from 'twenty-shared/ai';
+import { type InboxThreadPresetFilter } from 'twenty-shared/ai';
 import { AppPath } from 'twenty-shared/types';
 
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
@@ -19,7 +19,7 @@ export const useOpenInboxPresetFilter = (
   const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
 
   const openInboxPresetFilter = useCallback(
-    (presetFilter: AgentChatThreadPresetFilter) => {
+    (presetFilter: InboxThreadPresetFilter) => {
       resetRecordSelection();
       store.set(inboxSelectedThreadListSourceState.atom, {
         type: 'presetFilter',

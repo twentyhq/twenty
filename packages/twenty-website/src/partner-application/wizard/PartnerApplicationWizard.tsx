@@ -12,7 +12,7 @@ import {
   semanticColor,
   spacing,
 } from '@/tokens';
-import { Body, Button, Heading, StepIndicator } from '@/ui';
+import { Body, Button, Heading, StepIndicator, MonoLabel } from '@/ui';
 
 import { buildPartnerApplicationRequestBody } from '../build-partner-application-request-body';
 import { PARTNER_APPLICATION_STEP_IDS } from '../data/partner-application-step-ids';
@@ -65,13 +65,6 @@ const HeaderStrip = styled.div`
   display: flex;
   gap: ${spacing(3)};
   justify-content: space-between;
-`;
-
-const HeaderLabel = styled.span`
-  color: ${semanticColor.inkMuted};
-  font-family: ${fontFamily('mono')};
-  font-size: ${fontSize(3)};
-  text-transform: uppercase;
 `;
 
 const FieldsStack = styled.div`
@@ -263,7 +256,7 @@ export function PartnerApplicationWizard({
           </IntroGroup>
         ) : null}
         <HeaderStrip>
-          <HeaderLabel>{stepLabel}</HeaderLabel>
+          <MonoLabel>{stepLabel}</MonoLabel>
           <StepIndicator activeStepIndex={stepIndex} stepCount={STEPS.length} />
         </HeaderStrip>
       </TitleBlock>

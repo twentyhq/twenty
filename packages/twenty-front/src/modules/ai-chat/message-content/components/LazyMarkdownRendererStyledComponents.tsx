@@ -154,11 +154,6 @@ export const StyledMarkdownContainer = styled.div<{
     border-radius: ${themeCssVariables.border.radius.md};
     overflow-x: auto;
   }
-
-  .markdown-image {
-    height: auto;
-    max-width: 100%;
-  }
 `;
 
 export const StyledParagraph = styled.div`

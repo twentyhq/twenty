@@ -1,7 +1,7 @@
 import { VIEW_GROUP_VISIBLE_OPTIONS_MAX } from 'twenty-shared/constants';
 import { type EnumFieldMetadataType, type FromTo } from 'twenty-shared/types';
 import { isFieldMetadataOptionActive } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
@@ -152,7 +152,7 @@ export const recomputeViewGroupsOnFlatFieldMetadataOptionsUpdate = ({
             ] = currentVisibleCount + 1;
           }
 
-          const viewGroupId = v4();
+          const viewGroupId = v7();
 
           const flatView = findFlatEntityByUniversalIdentifierOrThrow({
             flatEntityMaps: flatViewMaps,

@@ -6,19 +6,19 @@ import { createOneOperationFactory } from 'test/integration/graphql/utils/create
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/services/tool-registry.service';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { type AgentChatActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-actor.service';
-import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
+import { type InboxActorService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-actor.service';
+import { type InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-const getAgentChatThreadService = () =>
-  getAppProviderByClassName<AgentChatThreadService>('AgentChatThreadService');
+const getInboxThreadService = () =>
+  getAppProviderByClassName<InboxThreadService>('InboxThreadService');
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const workspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JANE;
@@ -26,17 +26,15 @@ const userWorkspaceId = USER_WORKSPACE_DATA_SEED_IDS.JANE;
 const companyId = randomUUID();
 
 describe('Attaching a conversation to a record from a chat turn', () => {
-  let chat: AgentChatService;
-  let actors: AgentChatActorService;
+  let chat: InboxService;
+  let actors: InboxActorService;
   let toolRegistry: ToolRegistryService;
-  let message: Awaited<ReturnType<AgentChatService['addMessage']>>;
+  let message: Awaited<ReturnType<InboxService['addMessage']>>;
   const threadId = randomUUID();
 
   beforeAll(async () => {
-    chat = getAppProviderByClassName<AgentChatService>('AgentChatService');
-    actors = getAppProviderByClassName<AgentChatActorService>(
-      'AgentChatActorService',
-    );
+    chat = getAppProviderByClassName<InboxService>('InboxService');
+    actors = getAppProviderByClassName<InboxActorService>('InboxActorService');
     toolRegistry = getAppProviderByClassName<ToolRegistryService>(
       'ToolRegistryService',
     );
@@ -47,7 +45,7 @@ describe('Attaching a conversation to a record from a chat turn', () => {
         data: { id: companyId, name: 'Renewal account' },
       }),
     );
-    await getAgentChatThreadService().createThread({
+    await getInboxThreadService().createThread({
       workspaceId,
       workspaceMemberId,
       id: threadId,
@@ -58,14 +56,14 @@ describe('Attaching a conversation to a record from a chat turn', () => {
       threadId,
       workspaceMemberId,
       uiMessage: {
-        role: AgentMessageRole.USER,
+        role: InboxMessageRole.USER,
         parts: [{ type: 'text', text: 'Prepare the renewal call' }],
       },
     });
   });
 
   afterAll(async () => {
-    await destroyAgentChatThread({ threadId });
+    await destroyInboxThread({ threadId });
     await makeGraphqlApiRequest(
       destroyOneOperationFactory({
         objectMetadataSingularName: 'company',

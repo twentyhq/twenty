@@ -30,7 +30,7 @@ const OBJECT_METADATA_ITEM: Pick<
   fields: [
     buildField({ id: 'name' }),
     buildField({ id: 'city' }),
-    buildField({ id: 'createdBy', isUIEditable: false }),
+    buildField({ id: 'createdBy', isUIEditable: false, isSystem: true }),
   ],
 };
 

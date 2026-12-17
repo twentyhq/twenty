@@ -50,12 +50,12 @@ const buildCreateRecordStep = (objectRecord: Record<string, unknown>) => ({
   },
 });
 
-const createCompleteWorkflow = (
+const saveWorkflow = (
   step: ReturnType<typeof buildCreateRecordStep>,
   name = `AI malformed test ${randomUUID().slice(0, 8)}`,
 ) =>
   callMcpTool('execute_tool', {
-    toolName: 'create_complete_workflow',
+    toolName: 'save_workflow',
     arguments: {
       name,
       trigger: {
@@ -91,10 +91,10 @@ describe('Workflow AI tool validation (e2e)', () => {
     }
   });
 
-  it('reports a failure (does not crash) when create_complete_workflow carries a bare-string rich text', async () => {
+  it('reports a failure (does not crash) when save_workflow carries a bare-string rich text', async () => {
     const name = `AI malformed test ${randomUUID().slice(0, 8)}`;
 
-    const result = await createCompleteWorkflow(
+    const result = await saveWorkflow(
       buildCreateRecordStep({ bodyV2: 'a plain string' }),
       name,
     );
@@ -119,7 +119,7 @@ describe('Workflow AI tool validation (e2e)', () => {
     const step = buildCreateRecordStep({});
 
     const result = await callMcpTool('execute_tool', {
-      toolName: 'create_complete_workflow',
+      toolName: 'save_workflow',
       arguments: {
         name,
         trigger: {
@@ -150,7 +150,7 @@ describe('Workflow AI tool validation (e2e)', () => {
   });
 
   it('creates the workflow when the rich text is a valid object', async () => {
-    const result = await createCompleteWorkflow(
+    const result = await saveWorkflow(
       buildCreateRecordStep({ bodyV2: { markdown: 'hello', blocknote: null } }),
     );
 
@@ -165,7 +165,7 @@ describe('Workflow AI tool validation (e2e)', () => {
   });
 
   it('creates the workflow when a record step is incomplete (fields not filled in)', async () => {
-    const result = await createCompleteWorkflow(buildCreateRecordStep({}));
+    const result = await saveWorkflow(buildCreateRecordStep({}));
 
     const payload = parsePayload(result);
 

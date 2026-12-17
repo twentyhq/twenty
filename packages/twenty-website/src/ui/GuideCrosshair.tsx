@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
-import { type CSSProperties } from 'react';
 
 import { color, MAX_CONTENT_WIDTH_PX, mediaUp, semanticColor } from '@/tokens';
+import { cssVariableStyle } from './css-variable-style';
 
 // Decorative guide lines crossing at a point, with a gap and a blue plus at
 // the intersection — desktop only. Position arrives via CSS variables.
@@ -122,13 +122,11 @@ export function GuideCrosshair({
   const crosshair = (
     <CrosshairRoot
       aria-hidden
-      style={
-        {
-          '--cross-x': crossX,
-          '--cross-y': crossY,
-          '--cross-gap': '18px',
-        } as CSSProperties
-      }
+      style={cssVariableStyle({
+        '--cross-x': crossX,
+        '--cross-y': crossY,
+        '--cross-gap': '18px',
+      })}
     >
       <span data-line data-slot="h-left" />
       <span data-line data-slot="h-right" />

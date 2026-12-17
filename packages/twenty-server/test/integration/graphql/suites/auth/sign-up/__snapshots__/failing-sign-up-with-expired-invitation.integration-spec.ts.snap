@@ -11,3 +11,15 @@ exports[`signUpInWorkspace with an expired personal invitation (integration) den
   "name": "ForbiddenError",
 }
 `;
+
+exports[`signUpInWorkspace with an expired personal invitation (integration) denies access without the invitation token when email verification is required 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN_EXCEPTION",
+    "userFriendlyMessage": "User does not have access to this workspace",
+  },
+  "message": "User does not have access to this workspace",
+  "name": "ForbiddenError",
+}
+`;

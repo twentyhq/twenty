@@ -10,11 +10,9 @@ import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDi
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useLingui } from '@lingui/react/macro';
 import { IconCopyPlus, IconRefreshDot, IconTrash } from 'twenty-ui/icon';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 const RESET_TAB_TO_DEFAULT_MODAL_ID = 'reset-regular-tab-to-default-modal';
 const RESET_TAB_TO_DEFAULT_MENU_ITEM_ID =
@@ -56,10 +54,6 @@ export const RegularTabSettingsContent = ({
   const { t } = useLingui();
   const { openDialog } = useDialog();
 
-  const isWidgetConditionalAvailabilityEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
-  );
-
   const handleResetToDefault = () => {
     if (isResetToDefaultDisabled) {
       return;
@@ -80,9 +74,7 @@ export const RegularTabSettingsContent = ({
 
   const selectableItemIds = [
     ...placementItems.map((item) => item.id),
-    ...(isWidgetConditionalAvailabilityEnabled
-      ? [TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION]
-      : []),
+    TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION,
     TAB_SETTINGS_SELECTABLE_ITEM_IDS.DUPLICATE,
     TAB_SETTINGS_SELECTABLE_ITEM_IDS.RESET_TO_DEFAULT,
     ...(canDelete ? [TAB_SETTINGS_SELECTABLE_ITEM_IDS.DELETE] : []),
@@ -93,12 +85,10 @@ export const RegularTabSettingsContent = ({
       <SidePanelList selectableItemIds={selectableItemIds}>
         <TabSettingsPlacementSection items={placementItems} />
         <SidePanelGroup heading={t`Manage`}>
-          {isWidgetConditionalAvailabilityEnabled && (
-            <WidgetVisibilitySettingItem
-              itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
-              conditionalAvailability={tabConditionalAvailability}
-            />
-          )}
+          <WidgetVisibilitySettingItem
+            itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.VISIBILITY_RESTRICTION}
+            conditionalAvailability={tabConditionalAvailability}
+          />
           <SelectableListItem
             itemId={TAB_SETTINGS_SELECTABLE_ITEM_IDS.DUPLICATE}
             onEnter={onDuplicate}

@@ -116,11 +116,13 @@ const buildRecordVariableResult = (
   stepNameLabel?: string,
 ): VariableSearchResult => {
   const targetField = getFieldFromSchema(targetFieldName, targetSchema);
+  const targetRecordObject =
+    isRecordOutputSchemaV2(targetSchema) && isIdFieldName(targetFieldName)
+      ? targetSchema.object
+      : undefined;
   const variableLabel =
-    isFullRecord &&
-    isRecordOutputSchemaV2(targetSchema) &&
-    isIdFieldName(targetFieldName)
-      ? targetSchema.object.label
+    isFullRecord && isDefined(targetRecordObject)
+      ? targetRecordObject.label
       : targetField?.label;
 
   if (!variableLabel) {
@@ -142,6 +144,7 @@ const buildRecordVariableResult = (
       targetSchema,
       targetFieldName,
     ),
+    objectMetadataId: targetRecordObject?.objectMetadataId,
   };
 };
 
@@ -235,6 +238,9 @@ const searchBaseOutputSchema = ({
     variableLabel: targetField.label,
     variablePathLabel,
     variableType: targetField.type,
+    objectMetadataId: targetField.isLeaf
+      ? targetField.objectMetadataId
+      : undefined,
   };
 };
 
@@ -406,6 +412,7 @@ const searchThroughFindRecordsOutputSchema = ({
         ? `${basePath} (${stepNameLabel})`
         : basePath,
       variableType: FieldMetadataType.ARRAY,
+      objectMetadataId: allField?.objectMetadataId,
     };
   }
 

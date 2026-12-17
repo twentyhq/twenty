@@ -1,7 +1,8 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { getDashboardFilterTypeForFieldType } from '@/page-layout/dashboard-filters/utils/getDashboardFilterTypeForFieldType';
-import { isDefined } from 'twenty-shared/utils';
+import { getDashboardFilterKindForField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterKindForField';
+import { FieldMetadataType } from 'twenty-shared/types';
+import { isDefined, isExpectedSubFieldName } from 'twenty-shared/utils';
 
 export const isRecordFilterConnectableToDashboardFilter = ({
   recordFilter,
@@ -11,7 +12,10 @@ export const isRecordFilterConnectableToDashboardFilter = ({
     RecordFilter,
     'fieldMetadataId' | 'relationTargetFieldMetadataId' | 'subFieldName'
   >;
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'type' | 'isActive'>[];
+  fieldMetadataItems: Pick<
+    FieldMetadataItem,
+    'id' | 'type' | 'relation' | 'isActive'
+  >[];
 }) => {
   const fieldMetadataItem = fieldMetadataItems.find(
     ({ id }) => id === recordFilter.fieldMetadataId,
@@ -21,9 +25,17 @@ export const isRecordFilterConnectableToDashboardFilter = ({
     return false;
   }
 
+  const isCurrencyAmountRule =
+    fieldMetadataItem.type === FieldMetadataType.CURRENCY &&
+    isExpectedSubFieldName(
+      FieldMetadataType.CURRENCY,
+      'amountMicros',
+      recordFilter.subFieldName,
+    );
+
   return (
-    isDefined(getDashboardFilterTypeForFieldType(fieldMetadataItem.type)) &&
+    isDefined(getDashboardFilterKindForField(fieldMetadataItem)) &&
     !isDefined(recordFilter.relationTargetFieldMetadataId) &&
-    !isDefined(recordFilter.subFieldName)
+    (!isDefined(recordFilter.subFieldName) || isCurrencyAmountRule)
   );
 };

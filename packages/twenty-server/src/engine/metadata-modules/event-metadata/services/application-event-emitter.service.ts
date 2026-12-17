@@ -1,12 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
 
 import {
   EVENT_LIMITS,
   type EmitEventResult,
   type EventOccurrence,
   getEventPropertyValuesErrors,
+  getEventSchemaConnectionPropertyName,
 } from 'twenty-shared/application';
+import { type InputJsonSchema } from 'twenty-shared/logic-function';
+import { isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
 
 import {
@@ -18,6 +23,7 @@ import { AgentAppEventTriggerService } from 'src/engine/metadata-modules/ai/ai-a
 import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
 import { WorkflowAppEventTriggerWorkspaceService } from 'src/modules/workflow/workflow-trigger/automated-trigger/workspace-services/workflow-app-event-trigger.workspace-service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 @Injectable()
 export class ApplicationEventEmitterService {
@@ -28,6 +34,8 @@ export class ApplicationEventEmitterService {
     private readonly appEventTriggerService: AppEventTriggerService,
     private readonly agentAppEventTriggerService: AgentAppEventTriggerService,
     private readonly workflowAppEventTriggerWorkspaceService: WorkflowAppEventTriggerWorkspaceService,
+    @InjectRepository(ConnectedAccountEntity)
+    private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
   ) {}
 
   async emit({
@@ -70,6 +78,15 @@ export class ApplicationEventEmitterService {
       );
     }
 
+    const connectedAccountId =
+      await this.findOccurrenceConnectedAccountIdOrThrow({
+        workspaceId,
+        applicationId,
+        eventName: flatEventMetadata.name,
+        schema: flatEventMetadata.schema,
+        properties,
+      });
+
     const occurrence: EventOccurrence = {
       id: id ?? v4(),
       type: flatEventMetadata.name,
@@ -99,9 +116,10 @@ export class ApplicationEventEmitterService {
       await Promise.allSettled([
         this.appEventTriggerService.triggerLogicFunctions(listenerTarget),
         this.agentAppEventTriggerService.triggerAgents(listenerTarget),
-        this.workflowAppEventTriggerWorkspaceService.triggerWorkflows(
-          listenerTarget,
-        ),
+        this.workflowAppEventTriggerWorkspaceService.triggerWorkflows({
+          ...listenerTarget,
+          connectedAccountId,
+        }),
       ])
     ).filter((result) => result.status === 'rejected');
 
@@ -116,5 +134,42 @@ export class ApplicationEventEmitterService {
     }
 
     return { id: occurrence.id, occurredAt: occurrence.occurredAt };
+  }
+
+  private async findOccurrenceConnectedAccountIdOrThrow({
+    workspaceId,
+    applicationId,
+    eventName,
+    schema,
+    properties,
+  }: {
+    workspaceId: string;
+    applicationId: string;
+    eventName: string;
+    schema: Pick<InputJsonSchema, 'properties'>;
+    properties: Record<string, unknown>;
+  }): Promise<string | undefined> {
+    const connectionPropertyName = getEventSchemaConnectionPropertyName(schema);
+
+    if (!isDefined(connectionPropertyName)) {
+      return undefined;
+    }
+
+    const connectedAccountId = properties[connectionPropertyName];
+
+    const isConnectionOfApplication =
+      isString(connectedAccountId) &&
+      (await this.connectedAccountRepository.exists({
+        where: { id: connectedAccountId, workspaceId, applicationId },
+      }));
+
+    if (!isConnectionOfApplication) {
+      throw new EventMetadataException(
+        `Event "${eventName}" property "${connectionPropertyName}" must be a connection of this application`,
+        EventMetadataExceptionCode.INVALID_EVENT_PROPERTIES,
+      );
+    }
+
+    return connectedAccountId;
   }
 }

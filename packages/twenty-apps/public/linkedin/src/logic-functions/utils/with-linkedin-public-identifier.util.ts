@@ -2,10 +2,9 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { consumeLinkedinProfileLookupOrThrow } from 'src/logic-functions/utils/consume-linkedin-profile-lookup-or-throw.util';
 import { getLinkedinPublicIdentifierKey } from 'src/logic-functions/utils/get-linkedin-public-identifier-key.util';
+import { lookUpLinkedinProfile } from 'src/logic-functions/utils/look-up-linkedin-profile.util';
 import { type UnipileUser } from 'src/unipile/types/unipile-user.type';
-import { getUnipileUser } from 'src/unipile/utils/get-unipile-user.util';
 import { UnipileRequestError } from 'src/unipile/utils/request-unipile.util';
 
 const isPermanentUnipileError = (error: unknown): boolean =>
@@ -43,25 +42,19 @@ export const withLinkedinPublicIdentifier = async ({
     return user;
   }
 
-  await consumeLinkedinProfileLookupOrThrow({
-    unipileAccountId,
-    dailyLimit: dailyLookupLimit,
-  });
-
   try {
-    const { public_identifier: publicIdentifier } = await getUnipileUser({
-      accountId: unipileAccountId,
-      userId: user.id,
-      deadlineAtMs,
-    });
+    const { public_identifier: publicIdentifier } = await lookUpLinkedinProfile(
+      {
+        unipileAccountId,
+        userId: user.id,
+        dailyLookupLimit,
+        deadlineAtMs,
+      },
+    );
 
-    if (!isNonEmptyString(publicIdentifier)) {
-      return user;
-    }
-
-    await kv.set(cacheKey, publicIdentifier);
-
-    return { ...user, public_identifier: publicIdentifier };
+    return isNonEmptyString(publicIdentifier)
+      ? { ...user, public_identifier: publicIdentifier }
+      : user;
   } catch (error) {
     if (!isPermanentUnipileError(error)) {
       throw error;

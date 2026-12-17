@@ -9,6 +9,7 @@ import { draggedRecordIdsComponentState } from '@/object-record/record-drag/stat
 import { type RecordDragDropResult } from '@/object-record/record-drag/types/RecordDragDropResult';
 import { computeDroppedRecordPositions } from '@/object-record/record-drag/utils/computeDroppedRecordPositions';
 import { recordGroupDefinitionFamilyState } from '@/object-record/record-group/states/recordGroupDefinitionFamilyState';
+import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordIndexGroupFieldMetadataItemComponentState } from '@/object-record/record-index/states/recordIndexGroupFieldMetadataComponentState';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
@@ -16,6 +17,7 @@ import { getRecordIndexRemoveSortingModalId } from '@/object-record/record-index
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
+import { useAtomComponentSelectorCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorCallbackState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
@@ -38,10 +40,14 @@ export const useProcessRecordGroupDrop = () => {
   const recordIndexGroupFieldMetadataItem = useAtomComponentStateValue(
     recordIndexGroupFieldMetadataItemComponentState,
   );
+  const isRecordGroupTabsDisplayed = useAtomComponentSelectorCallbackState(
+    isRecordGroupTabsDisplayedComponentSelector,
+  );
 
   const processRecordGroupDrop = useCallback(
-    ({
+    async ({
       draggedRecordId,
+      sourceDroppableId,
       destinationDroppableId,
       destinationIndex,
     }: RecordDragDropResult) => {
@@ -61,21 +67,17 @@ export const useProcessRecordGroupDrop = () => {
         throw new Error(doNotTranslate('Record group is not defined'));
       }
 
-      const updatedRecords = computeDroppedRecordPositions({
-        destinationRecordIds: store.get(
-          recordIdsByGroupCallbackState(destinationDroppableId),
-        ),
-        destinationIndex,
-        draggedRecordId,
-        draggedRecordIds: store.get(draggedRecordIdsCallbackState),
-        store,
-      });
-
       const recordGroupFieldName = getFieldMetadataItemGqlFieldName(
         recordIndexGroupFieldMetadataItem,
       );
-
-      for (const { id, position } of updatedRecords) {
+      const draggedRecordIds = store.get(draggedRecordIdsCallbackState);
+      const moveRecord = ({
+        id,
+        position,
+      }: {
+        id: string;
+        position: number | 'last';
+      }) =>
         updateOneRecord({
           objectNameSingular,
           idToUpdate: id,
@@ -84,6 +86,30 @@ export const useProcessRecordGroupDrop = () => {
             [recordGroupFieldName]: destinationRecordGroup.value,
           },
         });
+
+      if (
+        store.get(isRecordGroupTabsDisplayed) &&
+        sourceDroppableId !== destinationDroppableId
+      ) {
+        // Inactive tabs have no loaded positions. Append in order so each move sees the previous one.
+        for (const id of draggedRecordIds) {
+          await moveRecord({ id, position: 'last' });
+        }
+        return;
+      }
+
+      const updatedRecords = computeDroppedRecordPositions({
+        destinationRecordIds: store.get(
+          recordIdsByGroupCallbackState(destinationDroppableId),
+        ),
+        destinationIndex,
+        draggedRecordId,
+        draggedRecordIds,
+        store,
+      });
+
+      for (const updatedRecord of updatedRecords) {
+        moveRecord(updatedRecord);
       }
     },
     [
@@ -96,6 +122,7 @@ export const useProcessRecordGroupDrop = () => {
       recordIdsByGroupCallbackState,
       draggedRecordIdsCallbackState,
       currentRecordSortsCallbackState,
+      isRecordGroupTabsDisplayed,
     ],
   );
 

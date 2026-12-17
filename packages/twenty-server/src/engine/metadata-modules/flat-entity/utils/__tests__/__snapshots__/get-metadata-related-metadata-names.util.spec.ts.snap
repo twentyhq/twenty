@@ -130,6 +130,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
 [
   "pageLayout",
   "fieldMetadata",
+  "objectMetadata",
 ]
 `;
 

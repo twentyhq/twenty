@@ -1,8 +1,8 @@
 import { type InboxThreadFacts } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type AgentChatThreadParticipantWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread-participant.workspace-entity';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { type InboxThreadParticipantWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread-participant.workspace-entity';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { toIsoStringOrNull } from 'src/utils/date/toIsoStringOrNull';
 
 export const buildInboxThreadFacts = ({
@@ -12,7 +12,7 @@ export const buildInboxThreadFacts = ({
 }: {
   workspaceMemberId: string;
   thread: Pick<
-    AgentChatThreadWorkspaceEntity,
+    InboxThreadWorkspaceEntity,
     | 'lastActivityAt'
     | 'pendingQuestionMessageId'
     | 'assigneeId'
@@ -22,12 +22,12 @@ export const buildInboxThreadFacts = ({
   > &
     Partial<
       Pick<
-        AgentChatThreadWorkspaceEntity,
+        InboxThreadWorkspaceEntity,
         'channelId' | 'channelArchivedAt' | 'channelSnoozedUntil'
       >
     >;
   participant: Pick<
-    AgentChatThreadParticipantWorkspaceEntity,
+    InboxThreadParticipantWorkspaceEntity,
     | 'lastReadAt'
     | 'archivedAt'
     | 'snoozedUntil'

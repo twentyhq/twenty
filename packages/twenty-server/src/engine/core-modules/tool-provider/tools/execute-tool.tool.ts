@@ -107,9 +107,14 @@ export const createExecuteToolTool = (
       return buildToolNotCallableOutput(toolName);
     }
 
-    return toolRegistry.resolveAndExecute(toolName, toolArguments, context, {
-      compactOutput: options?.compactOutput,
-      spillLargeOutput: options?.spillLargeOutput,
-    });
+    return toolRegistry.resolveAndExecute(
+      requestedToolName,
+      toolArguments,
+      context,
+      {
+        compactOutput: options?.compactOutput,
+        spillLargeOutput: options?.spillLargeOutput,
+      },
+    );
   },
 });

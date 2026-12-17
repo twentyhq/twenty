@@ -346,6 +346,13 @@ export const getEmptyRecordGqlOperationFilter = ({
             };
       break;
     case 'ACTOR':
+      if (compositeFieldName === 'workspaceMemberId') {
+        emptyRecordFilter = {
+          [correspondingField.name]: { workspaceMemberId: { is: 'NULL' } },
+        };
+        break;
+      }
+
       emptyRecordFilter = {
         or: [
           {

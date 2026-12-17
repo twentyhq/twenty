@@ -720,7 +720,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     }
   }
 
-  private async assertActionTypeEnabled({
+  async assertActionTypeEnabled({
     type,
     workspaceId,
   }: {

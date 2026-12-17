@@ -36,8 +36,8 @@ const CHAT_CONTEXT_API: CommandMenuContextApi = {
   numberOfSelectedRecords: 1,
   selectedRecords: [{ id: 'chat' }],
   objectMetadataItem: {
-    id: 'agent-chat-thread-object',
-    nameSingular: StandardObjectNameSingular.AgentChatThread,
+    id: 'inbox-thread-object',
+    nameSingular: StandardObjectNameSingular.InboxThread,
   },
   featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
 };

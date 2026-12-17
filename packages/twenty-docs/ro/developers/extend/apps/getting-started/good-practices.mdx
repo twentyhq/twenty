@@ -1,11 +1,13 @@
 ---
-title: Bune practici
-description: Cum să dezvolți o aplicație care funcționează și se extinde eficient în multe spații de lucru.
+title: Scalare peste spaţiile de lucru
+description: Răspândiți lucrările recurente și cererile de lot pentru a rămâne în limitele partajate de toate instalarea aplicației dvs.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Prezentare generală {#overview}
+
+Folosește [Logică și performanță](/ro/developers/extend/apps/guides/logic-and-performance) pentru a decide când să ruleze lucrarea în linie, să îl logheze sau să îl copieze. Apoi estimați câte cereri și joburi vor genera toate instalările în cel mai aglomerat minut.
 
 API-ul Twenty acceptă **500 de solicitări pe minut per înregistrare a aplicației** pentru solicitările pe care le efectuează o aplicație în nume propriu: execuții fără o persoană în spatele lor (cron, webhooks, hook-uri de instalare) și clienți creați cu `runAs: 'application'`. Bugetul este partajat de fiecare spațiu de lucru care a instalat aplicația, iar solicitările care îl depășesc sunt respinse cu un `429`. Solicitările efectuate ca persoana care a declanșat o execuție sunt contorizate în schimb pentru limitele acelei persoane. Practicile de mai jos mențin o aplicație în cadrul acelui buget pe măsură ce numărul instalărilor sale crește și în limitele serviciilor pe care le apelează.
 

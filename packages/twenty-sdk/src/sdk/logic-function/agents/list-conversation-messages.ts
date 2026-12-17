@@ -1,6 +1,6 @@
 import {
-  type AgentMessageRow,
-  mapAgentMessagesToUIMessages,
+  type InboxMessageRow,
+  mapInboxMessagesToUIMessages,
 } from 'twenty-shared/ai';
 
 import {
@@ -63,7 +63,7 @@ export const listConversationMessages = async (
   const { messages, streamCatchup } = await postGraphqlRequest<
     AgentConversationInput,
     Pick<AgentConversationHistory, 'streamCatchup'> & {
-      messages: AgentMessageRow[];
+      messages: InboxMessageRow[];
     }
   >({
     query: CONVERSATION_MESSAGES_QUERY,
@@ -72,7 +72,7 @@ export const listConversationMessages = async (
   });
 
   return {
-    messages: mapAgentMessagesToUIMessages(messages),
+    messages: mapInboxMessagesToUIMessages(messages),
     streamCatchup,
   };
 };

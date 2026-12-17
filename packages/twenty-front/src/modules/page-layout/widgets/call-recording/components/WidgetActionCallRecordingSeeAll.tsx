@@ -1,3 +1,4 @@
+import { useCallRecordingWidgetTarget } from '@/page-layout/widgets/call-recording/hooks/useCallRecordingWidgetTarget';
 import { useCallRecordingsSeeAllHref } from '@/page-layout/widgets/call-recording/hooks/useCallRecordingsSeeAllHref';
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
 import { widgetHeaderCountComponentFamilyState } from '@/page-layout/widgets/states/widgetHeaderCountComponentFamilyState';
@@ -15,6 +16,7 @@ export const WidgetActionCallRecordingSeeAll = () => {
     widget.id,
   );
   const callRecordingsSeeAllHref = useCallRecordingsSeeAllHref();
+  const callRecordingWidgetTarget = useCallRecordingWidgetTarget();
 
   if (
     !isDefined(callRecordingsSeeAllHref) ||
@@ -27,7 +29,11 @@ export const WidgetActionCallRecordingSeeAll = () => {
   return (
     <WidgetCardHeaderActionLink
       Icon={IconArrowUpRight}
-      label={t`See all call recordings linked to this calendar event`}
+      label={
+        callRecordingWidgetTarget?.targetKind === 'call'
+          ? t`See all call recordings linked to this call`
+          : t`See all call recordings linked to this calendar event`
+      }
       to={callRecordingsSeeAllHref}
     />
   );

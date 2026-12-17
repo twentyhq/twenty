@@ -14,11 +14,7 @@ import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { IconEyeX } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
-import {
-  FeatureFlagKey,
-  type NavigationMenuItem,
-} from '~/generated-metadata/graphql';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { NavigationMenuItemMenu } from '@/navigation-menu-item/edit/components/NavigationMenuItemMenu';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -82,9 +78,6 @@ export const NavigationMenuItemEditable = ({
   );
 
   const theme = useTheme();
-  const isVisibilityRuleEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
-  );
   const isExpanded = useIsNavigationDrawerContentExpanded();
   const [
     selectedNavigationMenuItemIdInEditMode,
@@ -225,7 +218,6 @@ export const NavigationMenuItemEditable = ({
         {content}
         {canOrganize &&
           isExpanded &&
-          isVisibilityRuleEnabled &&
           isDefined(item.conditionalAvailability) && (
             <StyledVisibilityRuleIndicator data-visibility-rule-indicator>
               <IconEyeX

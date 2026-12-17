@@ -261,7 +261,7 @@ export const computeRoleRecordsPermissions = ({
     });
     const hasAiAccess =
       universalIdentifier !==
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier ||
+        STANDARD_OBJECTS.inboxThread.universalIdentifier ||
       roleDefinition.isPrincipalBaseAccessRole ||
       isPermissionFlagGranted(PermissionFlagType.AI);
 

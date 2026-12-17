@@ -1,12 +1,12 @@
 'use client';
 
 import { styled } from '@linaria/react';
-import { IconChevronDown, IconList, IconPlus } from '@tabler/icons-react';
+import { IconChevronDown, IconList, IconPlus } from '@/icons';
 import { useRef, type RefObject } from 'react';
 
 import { useScaleToFit } from '@/platform/motion';
 import { HalftoneCardBackdrop } from '@/platform/visuals/rigs/HalftoneCardBackdrop';
-import { EASING, FONT_WEIGHT } from '@/tokens';
+import { EASING, FONT_WEIGHT, DURATION } from '@/tokens';
 import { FAMILIAR_INTERFACE_SCENE } from '@/tokens/feature-scenes/familiar-interface-scene';
 
 import {
@@ -112,7 +112,7 @@ const ViewSwitcher = styled.div`
   min-width: 0;
   padding: 0 4px;
   border-radius: 4px;
-  transition: background-color 120ms ease;
+  transition: background-color ${DURATION.xxs} ${EASING.gentle};
 
   &:hover {
     background: ${SCENE.colors.softWash};

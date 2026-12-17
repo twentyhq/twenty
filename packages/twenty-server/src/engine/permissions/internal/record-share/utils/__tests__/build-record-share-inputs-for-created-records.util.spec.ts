@@ -47,38 +47,6 @@ const apiKeyRoleMap = { [API_KEY_ID]: API_KEY_ROLE_ID };
 
 describe('buildRecordShareInputsForCreatedRecords', () => {
   describe('with record sharing enabled', () => {
-    it('should give a user a FULL owner row per record', () => {
-      expect(
-        buildRecordShareInputsForCreatedRecords({
-          recordIds: ['record-1', 'record-2'],
-          objectMetadataId: OBJECT_METADATA_ID,
-          authContext: userAuthContext,
-          apiKeyRoleMap,
-          isPrivateByDefault: true,
-          isPrivate: false,
-        }),
-      ).toEqual([
-        {
-          recordId: 'record-1',
-          objectMetadataId: OBJECT_METADATA_ID,
-          principalId: WORKSPACE_MEMBER_ID,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-          accessLevel: RecordShareAccessLevel.FULL,
-          rowCause: RecordShareRowCause.OWNER,
-          sourceId: 'record-1',
-        },
-        {
-          recordId: 'record-2',
-          objectMetadataId: OBJECT_METADATA_ID,
-          principalId: WORKSPACE_MEMBER_ID,
-          principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-          accessLevel: RecordShareAccessLevel.FULL,
-          rowCause: RecordShareRowCause.OWNER,
-          sourceId: 'record-2',
-        },
-      ]);
-    });
-
     it('should add a MANUAL row sourced from the creating member for each shareWith entry', () => {
       expect(
         buildRecordShareInputsForCreatedRecords({
@@ -93,11 +61,9 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
               accessLevel: RecordShareAccessLevel.READ_WRITE,
             },
           ],
-          isPrivateByDefault: true,
           isPrivate: false,
         }),
       ).toEqual([
-        expect.objectContaining({ rowCause: RecordShareRowCause.OWNER }),
         {
           recordId: 'record-1',
           objectMetadataId: OBJECT_METADATA_ID,
@@ -129,7 +95,6 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.READ },
           ],
-          isPrivateByDefault: false,
           isPrivate: false,
         }),
       ).toEqual([
@@ -153,7 +118,6 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           authContext: userAuthContext,
           apiKeyRoleMap,
           shareWith: [],
-          isPrivateByDefault: false,
           isPrivate: true,
         }),
       ).toEqual([]);
@@ -167,7 +131,6 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           authContext: apiKeyAuthContext,
           apiKeyRoleMap,
           shareWith: [],
-          isPrivateByDefault: false,
           isPrivate: true,
         }),
       ).toEqual([
@@ -193,8 +156,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           shareWith: [
             { everyone: true, accessLevel: RecordShareAccessLevel.READ },
           ],
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([
         {
@@ -228,8 +190,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           shareWith: [
             { everyone: true, accessLevel: RecordShareAccessLevel.READ },
           ],
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([
         expect.objectContaining({
@@ -250,8 +211,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.FULL },
           ],
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([
         {
@@ -289,8 +249,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
               accessLevel: RecordShareAccessLevel.READ,
             },
           ],
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([
         {
@@ -315,8 +274,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.FULL },
           ],
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([expect.objectContaining({ principalId: ROLE_ID })]);
     });
@@ -331,7 +289,6 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           shareWith: [
             { everyone: true, accessLevel: RecordShareAccessLevel.READ },
           ],
-          isPrivateByDefault: true,
           isPrivate: false,
         }),
       ).toEqual([
@@ -349,25 +306,6 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
   });
 
   describe('with record sharing disabled', () => {
-    it('keeps a new private record restricted to its creator when sharing is disabled', () => {
-      expect(
-        buildRecordShareInputsForCreatedRecords({
-          recordIds: ['record-1'],
-          objectMetadataId: OBJECT_METADATA_ID,
-          authContext: userAuthContext,
-          apiKeyRoleMap,
-          shareWith: null,
-          isPrivateByDefault: true,
-          isPrivate: false,
-        }),
-      ).toEqual([
-        expect.objectContaining({
-          principalId: WORKSPACE_MEMBER_ID,
-          rowCause: RecordShareRowCause.OWNER,
-        }),
-      ]);
-    });
-
     it('retains the creating API key role without granting everyone access', () => {
       expect(
         buildRecordShareInputsForCreatedRecords({
@@ -375,8 +313,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: apiKeyAuthContext,
           apiKeyRoleMap,
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([
         expect.objectContaining({
@@ -400,7 +337,6 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           authContext: systemAuthContext,
           apiKeyRoleMap,
           shareWith: [],
-          isPrivateByDefault: true,
           isPrivate: false,
         }),
       ).toEqual([]);
@@ -419,8 +355,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
               accessLevel: RecordShareAccessLevel.READ,
             },
           ],
-          isPrivateByDefault: true,
-          isPrivate: false,
+          isPrivate: true,
         }),
       ).toEqual([
         expect.objectContaining({

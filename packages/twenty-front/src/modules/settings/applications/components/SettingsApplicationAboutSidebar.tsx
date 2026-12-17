@@ -127,6 +127,7 @@ const StyledSectionLabel = styled.div`
 const StyledRow = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.secondary};
+  cursor: default;
   display: flex;
   font-size: ${themeCssVariables.font.size.sm};
   font-weight: ${themeCssVariables.font.weight.medium};

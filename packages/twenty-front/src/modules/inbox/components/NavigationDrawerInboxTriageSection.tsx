@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
@@ -13,9 +13,9 @@ import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
 
 const INBOX_TRIAGE_PRESET_FILTERS = [
-  AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
-  AGENT_CHAT_THREAD_PRESET_FILTER.SNOOZED,
-  AGENT_CHAT_THREAD_PRESET_FILTER.DONE,
+  INBOX_THREAD_PRESET_FILTER.OPEN,
+  INBOX_THREAD_PRESET_FILTER.SNOOZED,
+  INBOX_THREAD_PRESET_FILTER.DONE,
 ];
 
 type NavigationDrawerInboxTriageSectionProps = {
@@ -43,8 +43,7 @@ export const NavigationDrawerInboxTriageSection = ({
   const renderPresetFilter = (
     presetFilter: (typeof INBOX_TRIAGE_PRESET_FILTERS)[number],
   ) => {
-    const isOpenPresetFilter =
-      presetFilter === AGENT_CHAT_THREAD_PRESET_FILTER.OPEN;
+    const isOpenPresetFilter = presetFilter === INBOX_THREAD_PRESET_FILTER.OPEN;
 
     return (
       <NavigationDrawerInboxTriageItem

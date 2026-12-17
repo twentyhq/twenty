@@ -8,7 +8,7 @@ const buildThread = ({
   id: string;
   lastActivityAt: string | null;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
   deletedAt: null,

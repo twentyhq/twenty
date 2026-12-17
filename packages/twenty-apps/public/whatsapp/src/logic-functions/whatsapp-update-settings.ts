@@ -11,7 +11,7 @@ import { WHATSAPP_HISTORY_IMPORT_DEBOUNCE_MILLISECONDS } from 'src/constants/wha
 import { WHATSAPP_SETTINGS_ROUTE_PATHS } from 'src/constants/whatsapp-settings-route-paths.constant';
 import { WHATSAPP_UPDATE_SETTINGS_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { buildWhatsappSettingsView } from 'src/logic-functions/utils/build-whatsapp-settings-view.util';
-import { findOwnWhatsappConnection } from 'src/logic-functions/utils/find-own-whatsapp-connection.util';
+import { findOwnWhatsappConnections } from 'src/logic-functions/utils/find-own-whatsapp-connections.util';
 import { getWhatsappConnectionKvKey } from 'src/logic-functions/utils/get-whatsapp-connection-kv-key.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
 import { hasWhatsappImportSettingChanged } from 'src/logic-functions/utils/has-whatsapp-import-setting-changed.util';
@@ -23,7 +23,11 @@ export const whatsappUpdateSettingsHandler = async (
   routePayload: Pick<RoutePayload<Record<string, unknown>>, 'body'>,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ): Promise<WhatsappSettingsView> => {
-  const connection = await findOwnWhatsappConnection(context);
+  const { connections, requestedConnection: connection } =
+    await findOwnWhatsappConnections({
+      context,
+      requestBody: routePayload.body,
+    });
 
   if (!isDefined(connection)) {
     throw new Error('Connect your WhatsApp account first.');
@@ -66,14 +70,14 @@ export const whatsappUpdateSettingsHandler = async (
     });
   }
 
-  return buildWhatsappSettingsView(connection);
+  return buildWhatsappSettingsView({ connection, connections });
 };
 
 export default defineLogicFunction({
   universalIdentifier: WHATSAPP_UPDATE_SETTINGS_UNIVERSAL_IDENTIFIER,
   name: 'whatsapp-update-settings',
   description:
-    'Saves the WhatsApp sync settings of the requesting member connection.',
+    'Saves the WhatsApp sync settings of one of the requesting member connections.',
   timeoutSeconds: 15,
   handler: whatsappUpdateSettingsHandler,
   httpRouteTriggerSettings: {

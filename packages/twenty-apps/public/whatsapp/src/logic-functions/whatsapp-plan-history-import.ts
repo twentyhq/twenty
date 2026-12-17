@@ -14,6 +14,8 @@ import { WHATSAPP_INITIAL_SYNC_POLL_DELAY_MILLISECONDS } from 'src/constants/wha
 import { WHATSAPP_PLAN_HISTORY_IMPORT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type WhatsappPlanHistoryImportJobPayload } from 'src/logic-functions/types/whatsapp-plan-history-import-job-payload.type';
 import { failWhatsappHistoryImportJob } from 'src/logic-functions/utils/fail-whatsapp-history-import-job.util';
+import { scheduleWhatsappHistoryImportRefresh } from 'src/logic-functions/utils/schedule-whatsapp-history-import-refresh.util';
+import { restoreOverwrittenWhatsappHistoryImportRun } from 'src/logic-functions/utils/restore-overwritten-whatsapp-history-import-run.util';
 import { getActiveWhatsappHistoryImportState } from 'src/logic-functions/utils/get-active-whatsapp-history-import-state.util';
 import { getWhatsappPlanHistoryImportJobId } from 'src/logic-functions/utils/get-whatsapp-history-import-job-id.util';
 import { getWhatsappSettings } from 'src/logic-functions/utils/get-whatsapp-settings.util';
@@ -223,7 +225,9 @@ export const whatsappPlanHistoryImportHandler = async (
   context?: Pick<LogicFunctionExecutionContext, 'retryCount' | 'maxRetries'>,
 ): Promise<WhatsappPlanHistoryImportResult> => {
   const invokedAt = Date.now();
-  const state = await getActiveWhatsappHistoryImportState(payload);
+  const state =
+    (await getActiveWhatsappHistoryImportState(payload)) ??
+    (await restoreOverwrittenWhatsappHistoryImportRun(payload));
 
   if (!isDefined(state)) {
     console.log(
@@ -231,6 +235,11 @@ export const whatsappPlanHistoryImportHandler = async (
     );
 
     return { status: 'CANCELLED' };
+  }
+
+  // Only reading the import moves it on, so this reads it while nobody has the settings open
+  if (!isDefined(payload.continuationIndex)) {
+    await scheduleWhatsappHistoryImportRefresh(payload);
   }
 
   try {

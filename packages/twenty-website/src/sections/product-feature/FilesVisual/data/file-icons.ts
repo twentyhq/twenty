@@ -1,9 +1,4 @@
-import {
-  IconFileText,
-  IconPhoto,
-  IconPresentation,
-  IconTable,
-} from '@tabler/icons-react';
+import { IconFileText, IconPhoto, IconPresentation, IconTable } from '@/icons';
 import { type ComponentType } from 'react';
 
 import { type FileCategory } from '../types/file-category';

@@ -33,7 +33,7 @@ export class VerifyCommonRecordSharingCommand extends ProvisionedWorkspaceComman
       await this.coreDataSource.query(
         `SELECT readability FROM core."objectMetadata"
           WHERE "workspaceId" = $1 AND "universalIdentifier" = $2`,
-        [workspaceId, STANDARD_OBJECTS.agentChatThread.universalIdentifier],
+        [workspaceId, STANDARD_OBJECTS.inboxThread.universalIdentifier],
       );
 
     if (thread?.readability === 'SYSTEM') {

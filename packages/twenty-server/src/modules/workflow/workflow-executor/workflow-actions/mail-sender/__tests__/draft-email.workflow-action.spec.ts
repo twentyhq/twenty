@@ -74,6 +74,7 @@ describe('DraftEmailWorkflowAction', () => {
           useValue: {
             getExecutionContext: jest.fn().mockResolvedValue({
               authContext: { type: 'application' },
+              initiator: { workspaceMemberId: null },
               application: { id: 'application-id' },
             }),
           },

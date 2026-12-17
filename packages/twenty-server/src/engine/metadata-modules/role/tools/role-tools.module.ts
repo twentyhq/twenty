@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-provider/services/metadata-reference-resolver.service';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { DataloaderModule } from 'src/engine/dataloaders/dataloader.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
@@ -13,9 +14,9 @@ import { DeleteRoleTool } from 'src/engine/metadata-modules/role/tools/delete-ro
 import { ListRolesTool } from 'src/engine/metadata-modules/role/tools/list-roles.tool';
 import { UpdateRoleTool } from 'src/engine/metadata-modules/role/tools/update-role.tool';
 import { UpsertFieldPermissionsTool } from 'src/engine/metadata-modules/role/tools/upsert-field-permissions.tool';
-import { UpsertObjectPermissionsTool } from 'src/engine/metadata-modules/role/tools/upsert-object-permissions.tool';
-import { UpsertPermissionFlagsTool } from 'src/engine/metadata-modules/role/tools/upsert-permission-flags.tool';
-import { UpsertRowLevelPermissionRulesTool } from 'src/engine/metadata-modules/role/tools/upsert-row-level-permission-rules.tool';
+import { SetObjectPermissionsTool } from 'src/engine/metadata-modules/role/tools/set-object-permissions.tool';
+import { SetPermissionFlagsTool } from 'src/engine/metadata-modules/role/tools/set-permission-flags.tool';
+import { SetRowLevelPermissionRulesTool } from 'src/engine/metadata-modules/role/tools/set-row-level-permission-rules.tool';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleAssignmentModule } from 'src/engine/permissions/role-assignment/role-assignment.module';
@@ -35,15 +36,16 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     WorkspaceCacheModule,
   ],
   providers: [
+    MetadataReferenceResolverService,
     ListRolesTool,
     CreateRoleTool,
     UpdateRoleTool,
     DeleteRoleTool,
     AssignRoleToWorkspaceMemberTool,
-    UpsertObjectPermissionsTool,
+    SetObjectPermissionsTool,
     UpsertFieldPermissionsTool,
-    UpsertPermissionFlagsTool,
-    UpsertRowLevelPermissionRulesTool,
+    SetPermissionFlagsTool,
+    SetRowLevelPermissionRulesTool,
     CheckRecordAccessTool,
   ],
 })

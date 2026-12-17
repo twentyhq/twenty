@@ -67,7 +67,8 @@ enum AgentChatChannelAssignmentFilter {
 }
 
 type AgentChatChannelRole {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   icon: String
   id: UUID!
   label: String!
@@ -514,6 +515,7 @@ input AppMessageInput {
   attachments: [AppMessageAttachmentInput!]
   externalId: String!
   folderExternalIds: [String!]
+  isEdited: Boolean
   participants: [AppMessageParticipantInput!]!
   receivedAt: DateTime!
   subject: String
@@ -809,6 +811,7 @@ type ApplicationMonitoring {
   periodStart: DateTime!
   rateLimitEventCount: Int!
   runCount: Int!
+  subscriptions: ApplicationMonitoringSubscriptions
   versions: [ApplicationMonitoringVersion!]!
 }
 
@@ -852,6 +855,24 @@ type ApplicationMonitoringLifecycleBucket {
   upgradeCount: Int!
 }
 
+type ApplicationMonitoringSubscriptionPrice {
+  activeSubscriptionCount: Int!
+  amountCents: Int!
+  billedQuantity: Int!
+  label: String!
+  monthlyRecurringRevenueCents: Int!
+  per: ApplicationBillingPriceUnit
+  priceUniversalIdentifier: String!
+  trialingSubscriptionCount: Int!
+}
+
+type ApplicationMonitoringSubscriptions {
+  activeSubscriptionCount: Int!
+  monthlyRecurringRevenueCents: Int!
+  prices: [ApplicationMonitoringSubscriptionPrice!]!
+  trialingSubscriptionCount: Int!
+}
+
 type ApplicationMonitoringVersion {
   activeInstallCount: Int!
   failedRunCount: Int!
@@ -870,7 +891,8 @@ type ApplicationPendingObjectRecordsPermissions {
 }
 
 type ApplicationPendingPermissions {
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canUpdateAllSettings: Boolean!
   permissionFlagUniversalIdentifiers: [String!]!
@@ -1391,6 +1413,7 @@ enum CalendarChannelSyncStatus {
 
 enum CalendarChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
 }
 
@@ -1652,6 +1675,10 @@ enum CommandMenuItemAvailabilityType {
 }
 
 union CommandMenuItemPayload = ObjectMetadataCommandMenuItemPayload | PathCommandMenuItemPayload
+
+type CompiledEmailDocumentHtml {
+  html: String!
+}
 
 type CompleteApplicationFileUploadsResult {
   errors: [ApplicationFileCompletionError!]!
@@ -1927,6 +1954,7 @@ input CreateNavigationMenuItemInput {
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   id: UUID
+  inboxChannelId: UUID
   link: String
   name: String
   nativePageKey: String
@@ -2013,7 +2041,8 @@ input CreateRelatedRecordPathInput {
 }
 
 input CreateRoleInput {
-  canAccessAllAgentChatChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean
@@ -2664,18 +2693,14 @@ type FeatureFlag {
 
 enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
-  IS_AGENT_CHAT_DIRECT_MESSAGE_IDENTITY_ENABLED
-  IS_AGENT_CHAT_RULE_ACCESS_ENABLED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
-  IS_APPLICATION_GRANT_APPROVAL_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
   IS_DASHBOARD_FILTERS_ENABLED
   IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED
   IS_INTERNAL_IMPORT_COLUMN_ENABLED
-  IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
   IS_MCP_APPS_ENABLED
   IS_MCP_SERVERS_ENABLED
   IS_METADATA_SHARING_ENABLED
@@ -2684,7 +2709,6 @@ enum FeatureFlagKey {
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
   IS_SETTINGS_FORM_AI_ENABLED
-  IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
 }
 
 type Field {
@@ -3368,6 +3392,7 @@ type LogicFunction {
   id: UUID!
   name: String!
   runtime: String!
+  serverRouteTriggerSettings: JSON
   sourceHandlerPath: String!
   timeoutSeconds: Float!
   toolTriggerSettings: JSON
@@ -3487,6 +3512,7 @@ type MarketplaceAppObject {
 }
 
 type MarketplaceAppRole {
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canDestroyAllObjectRecords: Boolean
   canReadAllObjectRecords: Boolean
@@ -3624,6 +3650,7 @@ enum MessageChannelType {
 
 enum MessageChannelVisibility {
   METADATA
+  NONE
   SHARE_EVERYTHING
   SUBJECT
 }
@@ -3949,7 +3976,7 @@ type Mutation {
   initiateOTPProvisioningForAuthenticatedUser: InitiateTwoFactorAuthenticationProvisioning!
   installApplication(universalIdentifier: String!, version: String): Application!
   installMarketplaceApp(universalIdentifier: String!, version: String): Boolean! @deprecated(reason: "Use installApplication instead")
-  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean!
+  markAgentChatThreadAsDoneInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   markAppChannelThreadAsRead(input: MarkAppChannelThreadAsReadInput!): Boolean!
   moveAgentChatThreadToChannel(channelId: UUID, threadId: UUID!): Boolean!
   openDirectMessage(workspaceMemberId: UUID!): UUID!
@@ -3964,7 +3991,7 @@ type Mutation {
   removeRoleFromAgent(agentId: UUID!): Boolean!
   renewApplicationToken(applicationRefreshToken: String!): ApplicationTokenPair!
   renewToken(appToken: String!): AuthTokens! @deprecated(reason: "Refresh tokens are no longer issued; this is removed once the last one expires.")
-  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean!
+  reopenAgentChatThreadInChannel(threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   reportAppConnectionAuthFailure(input: ReportAppConnectionAuthFailureInput!): Boolean!
   resendEmailVerificationToken(affiliatePartnerName: String, email: String!, origin: String!): ResendEmailVerificationToken!
   resendWorkspaceInvitation(appTokenId: String!): SendInvitations!
@@ -4010,7 +4037,7 @@ type Mutation {
   signUpInNewWorkspace(input: SignUpInNewWorkspaceInput): SignUp!
   signUpInWorkspace(captchaToken: String, email: String!, locale: String, password: String!, verifyEmailRedirectPath: String, workspaceId: UUID, workspaceInviteHash: String, workspacePersonalInviteToken: String): SignUp!
   skipSyncEmailOnboardingStep(isAutoSkipped: Boolean! = false): OnboardingStepSuccess!
-  snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean!
+  snoozeAgentChatThreadInChannel(snoozedUntil: DateTime!, threadId: UUID!): Boolean! @deprecated(reason: "Use updateAgentChatThreadChannelInboxState instead")
   startAppChannelConversation(input: StartAppChannelConversationInput!): SendAppChannelMessageOutput!
   startChannelSync(connectedAccountId: UUID!): ChannelSyncSuccess!
   startWorkspaceSetupChat(companyContext: JSON, personContext: JSON): StartWorkspaceSetupChatResult!
@@ -4033,6 +4060,7 @@ type Mutation {
   triggerUpgradeApplication(input: TriggerUpgradeApplicationInput!): TriggerUpgradeApplicationResult!
   uninstallApplication(universalIdentifier: String!): Boolean!
   updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!): AgentChatChannel!
+  updateAgentChatThreadChannelInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean!
   updateAgentChatThreadInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [AgentChatThreadParticipant!]!
   updateApiKey(input: UpdateApiKeyInput!): ApiKey
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
@@ -4073,7 +4101,7 @@ type Mutation {
   updateUnsubscribeTopic(input: UpdateUnsubscribeTopicInput!): UnsubscribeTopic!
   updateUsageLimit(input: UpdateUsageLimitInput!): UsageLimit!
   updateUserCreditsFallback(userCreditsFallback: UserCreditsFallback!): BillingCustomer!
-  updateUserEmail(newEmail: String!, verifyEmailRedirectPath: String): Boolean!
+  updateUserEmail(newEmail: String!, otp: String, verifyEmailRedirectPath: String): Boolean!
   updateValidationRule(input: UpdateValidationRuleInput!): ValidationRule!
   updateView(id: String!, input: UpdateViewInput!): View!
   updateViewField(input: UpdateViewFieldInput!): ViewField!
@@ -4114,7 +4142,7 @@ type NativeModelCapabilities {
 }
 
 type NavigationMenuItem {
-  agentChatChannelId: UUID
+  agentChatChannelId: UUID @deprecated(reason: "Use inboxChannelId instead.")
   agentId: UUID
   applicationId: UUID
   builtInSectionKey: String
@@ -4124,6 +4152,7 @@ type NavigationMenuItem {
   folderId: UUID @deprecated(reason: "Use parentId instead.")
   icon: String
   id: UUID!
+  inboxChannelId: UUID
   isActive: Boolean!
   link: String
   name: String
@@ -4147,6 +4176,7 @@ enum NavigationMenuItemType {
   AGENT
   AGENT_CHAT_CHANNEL
   FOLDER
+  INBOX_CHANNEL
   LINK
   NATIVE_PAGE
   OBJECT
@@ -4399,7 +4429,6 @@ type PageLayout {
   filters: [PageLayoutFilter!]!
   id: UUID!
   isFirstTabPinned: Boolean!
-  isFullWidth: Boolean!
   isSystemSideEffect: Boolean!
   name: String!
   objectMetadataId: UUID
@@ -4407,6 +4436,7 @@ type PageLayout {
   type: PageLayoutType!
   universalIdentifier: UUID!
   updatedAt: DateTime!
+  width: PageLayoutWidth!
 }
 
 type PageLayoutFilter {
@@ -4417,6 +4447,7 @@ type PageLayoutFilter {
   id: UUID!
   label: String!
   position: Float!
+  targetObjectMetadataId: UUID
   type: PageLayoutFilterType!
 }
 
@@ -4424,6 +4455,8 @@ type PageLayoutFilterBinding {
   fieldMetadataId: UUID!
   id: UUID!
   pageLayoutWidgetId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 type PageLayoutFilterDefaultValue {
@@ -4437,8 +4470,12 @@ input PageLayoutFilterDefaultValueInput {
 }
 
 enum PageLayoutFilterType {
+  BOOLEAN
   DATE
+  NUMBER
+  RELATION
   SELECT
+  TEXT
 }
 
 type PageLayoutTab {
@@ -4521,6 +4558,12 @@ type PageLayoutWidgetVerticalListPosition {
   heightBehavior: PageLayoutWidgetVerticalListHeightBehavior
   index: Int!
   layoutMode: PageLayoutTabLayoutMode!
+}
+
+enum PageLayoutWidth {
+  FULL
+  NARROW
+  WIDE
 }
 
 type PathCommandMenuItemPayload {
@@ -4742,6 +4785,7 @@ type Query {
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
   calendarChannels: [PublicCalendarChannel!]!
   callRecordingIdForCalendarEvent(calendarEventId: UUID!): UUID
+  callRecordingIdForCall(callId: UUID!): UUID
   chatMessages(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): [AgentMessage!]!
   chatStreamCatchupChunks(agentUniversalIdentifier: UUID, threadId: UUID, threadKey: String): ChatStreamCatchupChunks!
   chatThread(id: UUID!): AgentChatThread!
@@ -4750,6 +4794,7 @@ type Query {
   checkWorkspaceSubdomainAvailability(subdomain: String!): SubdomainAvailabilityDTO!
   commandMenuItem(id: UUID!): CommandMenuItem
   commandMenuItems: [CommandMenuItem!]!
+  compileEmailDocumentHtml(body: String!, shouldPrettify: Boolean = false): CompiledEmailDocumentHtml!
   connectionChecks(connectionProviderId: UUID!): [ConnectionCheckResult!]!
   currentUser: User!
   currentUserApplicationAuthorizations: [ApplicationAuthorization!]!
@@ -5052,7 +5097,8 @@ type Role {
   apiKeys: [ApiKeyForRole!]!
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
-  canAccessAllAgentChatChannels: Boolean!
+  canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canBeAssignedToAgents: Boolean!
   canBeAssignedToApiKeys: Boolean!
@@ -5365,6 +5411,7 @@ type SendEmailViaDomainOutput {
 }
 
 input SendInboxMessageInput {
+  assigneeWorkspaceMemberId: UUID
   idempotencyKey: String!
   inboxChannelUniversalIdentifier: UUID
   text: String!
@@ -5424,7 +5471,13 @@ input SetInboxAttentionPreferencesInput {
 }
 
 enum SettingsFormAiFormType {
+  FIELD
+  INDEX
+  OBJECT
+  ROLE
+  SKILL
   VALIDATION_RULE
+  WEBHOOK
 }
 
 type SettingsFormAiResult {
@@ -5490,6 +5543,7 @@ enum ShareableMetadataName {
 }
 
 type SignUp {
+  isEmailVerified: Boolean!
   loginToken: AuthToken!
   workspace: WorkspaceUrlsAndId!
 }
@@ -6046,6 +6100,8 @@ input UpdateOneObjectInput {
 input UpdatePageLayoutFilterBindingInput {
   fieldMetadataId: UUID!
   pageLayoutWidgetId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 input UpdatePageLayoutFilterInput {
@@ -6056,6 +6112,7 @@ input UpdatePageLayoutFilterInput {
   id: UUID!
   label: String!
   position: Float!
+  targetObjectMetadataId: UUID
   type: PageLayoutFilterType!
 }
 
@@ -6085,8 +6142,6 @@ input UpdatePageLayoutTabWithWidgetsInput {
 
 input UpdatePageLayoutWidgetInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   isActive: Boolean
   objectMetadataId: UUID
@@ -6098,8 +6153,6 @@ input UpdatePageLayoutWidgetInput {
 
 input UpdatePageLayoutWidgetWithIdInput {
   conditionalAvailability: JSON
-  conditionalAvailabilityExpression: String
-  conditionalDisplay: JSON
   configuration: JSON
   id: UUID!
   objectMetadataId: UUID
@@ -6131,7 +6184,8 @@ input UpdateRoleInput {
 }
 
 input UpdateRolePayload {
-  canAccessAllAgentChatChannels: Boolean
+  canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
   canBeAssignedToApiKeys: Boolean
@@ -6599,6 +6653,7 @@ enum UsageOperationType {
   CODE_EXECUTION
   EMAIL_SEND
   MESSAGE_CAMPAIGN_SEND
+  MESSAGE_CAMPAIGN_TEST_SEND
   RECORD_WRITE
   STORAGE_FILE
   SUBSCRIPTION
@@ -6702,6 +6757,7 @@ type UsageUserDaily {
 type User {
   availableWorkspaces: AvailableWorkspaces!
   canAccessFullAdminPanel: Boolean!
+  canDeleteUser: Boolean!
   canImpersonate: Boolean!
   createdAt: DateTime!
   currentUserWorkspace: UserWorkspace

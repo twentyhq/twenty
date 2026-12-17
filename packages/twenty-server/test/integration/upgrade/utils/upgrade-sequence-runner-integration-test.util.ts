@@ -15,6 +15,7 @@ import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/co
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { InstanceCommandRunnerService } from 'src/engine/core-modules/upgrade/services/instance-command-runner.service';
+import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 import { UpgradeMigrationService } from 'src/engine/core-modules/upgrade/services/upgrade-migration.service';
 import {
   UpgradeSequenceReaderService,
@@ -300,6 +301,7 @@ export const createUpgradeSequenceRunnerIntegrationTestModule = async ({
                         index,
                         total: ids.length,
                         dataSource,
+                        workerId: 1,
                       });
                       report.success.push({ workspaceId });
                     } catch (error) {
@@ -331,6 +333,7 @@ export const createUpgradeSequenceRunnerIntegrationTestModule = async ({
         useValue: { evictWorkspaceFromLocalCache: async () => undefined },
       },
       CommandShutdownService,
+      UpgradeDatabaseMonitorService,
       UpgradeSequenceRunnerService,
     ],
   }).compile();

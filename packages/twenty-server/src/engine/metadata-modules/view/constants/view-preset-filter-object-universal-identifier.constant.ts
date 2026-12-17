@@ -2,7 +2,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { ViewPresetFilter } from 'twenty-shared/types';
 
 const CHAT_OBJECT_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.universalIdentifier;
 
 export const VIEW_PRESET_FILTER_OBJECT_UNIVERSAL_IDENTIFIER = {
   [ViewPresetFilter.INBOX_OPEN]: CHAT_OBJECT_UNIVERSAL_IDENTIFIER,

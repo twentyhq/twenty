@@ -1,15 +1,18 @@
 import { useMergedRefs } from '@base-ui/utils/useMergedRefs';
 
+import { mergeClassNames } from '@ui/utilities/internal/mergeClassNames';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import { Popover } from '@ui/primitives/surfaces/Popover/Popover';
 
+import styles from '../Dropdown.module.scss';
 import { type DropdownTriggerProps } from '../types/DropdownTriggerProps';
 import { useDropdownContext } from './useDropdownContext';
 import { getDropdownTriggerTabTarget } from './getDropdownTriggerTabTarget';
 import { useRegisterDropdownLabelElement } from './useRegisterDropdownLabelElement';
 
 export const DropdownTrigger = ({
+  className,
   onKeyDown,
   onClick,
   ref,
@@ -33,6 +36,7 @@ export const DropdownTrigger = ({
     <Popover.Trigger
       {...props}
       ref={mergedRef}
+      className={mergeClassNames(styles.trigger, className)}
       aria-haspopup={triggerType === 'menu' ? 'menu' : 'dialog'}
       onClick={(event) => {
         event.stopPropagation();

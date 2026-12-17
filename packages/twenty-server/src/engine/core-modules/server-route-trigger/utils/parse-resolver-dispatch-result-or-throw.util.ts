@@ -1,5 +1,9 @@
 import { isObject } from '@sniptt/guards';
 import { type ServerRouteDispatchResult } from 'twenty-shared/application';
+import {
+  isLogicFunctionHttpResponse,
+  type LogicFunctionHttpResponse,
+} from 'twenty-shared/types';
 import { z } from 'zod';
 
 import {
@@ -11,6 +15,9 @@ const resolverDispatchResultSchema = z.object({
   workspaceId: z.uuid(),
   targetLogicFunctionUniversalIdentifier: z.uuid(),
   payload: z.custom<object>((value) => isObject(value)).optional(),
+  response: z
+    .custom<LogicFunctionHttpResponse>(isLogicFunctionHttpResponse)
+    .optional(),
 });
 
 export const parseResolverDispatchResultOrThrow = (
@@ -20,7 +27,7 @@ export const parseResolverDispatchResultOrThrow = (
 
   if (!parsedDispatchResult.success) {
     throw new ServerRouteTriggerException(
-      'Resolver logic function must return either a Response, or { workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }',
+      'Resolver logic function must return either a Response, or { workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object; response?: Response }',
       ServerRouteTriggerExceptionCode.RESOLVER_INVALID_RESULT,
     );
   }

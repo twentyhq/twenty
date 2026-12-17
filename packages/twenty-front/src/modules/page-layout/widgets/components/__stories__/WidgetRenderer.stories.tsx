@@ -59,6 +59,7 @@ import {
   PageLayoutWidgetVerticalListHeightBehavior,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -157,7 +158,7 @@ const createPageLayoutWithWidget = (
   type: pageLayoutType,
   isSystemSideEffect: false,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   objectMetadataId: companyObjectMetadataItem.id,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',
   tabs: [
@@ -2184,7 +2185,7 @@ export const Catalog: CatalogStory<Story, typeof WidgetRenderer> = {
       type: pageLayoutType,
       isSystemSideEffect: false,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       objectMetadataId: companyObjectMetadataItem.id,
       universalIdentifier: '20202020-0000-0000-0000-000000000001',
       tabs:

@@ -1,3 +1,4 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useState } from 'react';
@@ -70,9 +71,14 @@ export const SendCampaignForm = ({ campaign }: SendCampaignFormProps) => {
     campaign.scheduledAt,
   );
 
+  const listIdentifierGqlFields = useIdentifierGqlFields({
+    objectNameSingular: StandardObjectNameSingular.MessageList,
+  });
+
   const { record: list } = useFindOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
     objectRecordId: campaign.listId ?? '',
+    recordGqlFields: listIdentifierGqlFields,
     skip: !hasList,
   });
 

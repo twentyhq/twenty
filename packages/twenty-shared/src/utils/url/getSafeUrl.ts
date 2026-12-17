@@ -11,7 +11,8 @@ export const getSafeUrl = (
     return url;
   }
 
-  if (url.startsWith('/')) {
+  // A relative path like './SETUP.md' would become 'https://./SETUP.md', which crashes Chrome
+  if (url.startsWith('/') || url.startsWith('.')) {
     return undefined;
   }
 

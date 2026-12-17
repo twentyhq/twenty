@@ -95,7 +95,7 @@ describe('assertWorkspaceMemberRecordUpdateUsesEditableFieldsOnlyOrThrow', () =>
     ).not.toThrow();
   });
 
-  it('should not throw for a custom field sharing a standard field internal key', () => {
+  it('should not throw for a custom field with a former standard field name', () => {
     expect(() => assertUpdate({ agentMessages: 'value' })).not.toThrow();
   });
 });

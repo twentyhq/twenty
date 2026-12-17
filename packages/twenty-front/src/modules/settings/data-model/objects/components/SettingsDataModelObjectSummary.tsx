@@ -3,6 +3,7 @@ import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataI
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsItemTypeTag } from '@/settings/components/SettingsItemTypeTag';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
+import { type ReactNode } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
@@ -27,6 +28,7 @@ export type SettingsDataModelObjectPreviewProps = {
     | 'isSystem'
   >[];
   pluralizeLabel?: boolean;
+  typeTag?: ReactNode;
 };
 
 const StyledObjectPreview = styled.div`
@@ -76,12 +78,14 @@ type SettingsDataModelObjectPreviewItemProps = {
   >;
   pluralizeLabel: boolean;
   index: number;
+  typeTag?: ReactNode;
 };
 
 const SettingsDataModelObjectPreviewItem = ({
   objectMetadataItem,
   pluralizeLabel = true,
   index,
+  typeTag,
 }: SettingsDataModelObjectPreviewItemProps) => {
   const theme = useTheme();
 
@@ -105,7 +109,7 @@ const SettingsDataModelObjectPreviewItem = ({
             }
           />
         </StyledObjectName>
-        <SettingsItemTypeTag item={objectMetadataItem} />
+        {typeTag ?? <SettingsItemTypeTag item={objectMetadataItem} />}
       </StyledObjectPreview>
     </>
   );
@@ -152,6 +156,7 @@ const SettingsDataModelObjectPreviewOtherObjects = ({
 export const SettingsDataModelObjectPreview = ({
   objectMetadataItems,
   pluralizeLabel = true,
+  typeTag,
 }: SettingsDataModelObjectPreviewProps) => {
   const otherObjectLabels = objectMetadataItems
     .slice(MAX_VISIBLE_OBJECTS)
@@ -169,6 +174,7 @@ export const SettingsDataModelObjectPreview = ({
             objectMetadataItem={objectMetadataItem}
             pluralizeLabel={pluralizeLabel}
             index={index}
+            typeTag={typeTag}
           />
         ))}
       {isNonEmptyArray(otherObjectLabels) && (

@@ -1,11 +1,11 @@
+import { FieldFocusStaticFocusedProvider } from '@/object-record/record-field/ui/contexts/FieldFocusContextProvider';
+import { SettingsDataModelFieldPreviewLabel } from '@/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel';
 import { styled } from '@linaria/react';
 
 import { useLabelIdentifierFieldMetadataItem } from '@/object-metadata/hooks/useLabelIdentifierFieldMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
-import { BooleanFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/BooleanFieldInput';
-import { RatingFieldInput } from '@/object-record/record-field/ui/meta-types/input/components/RatingFieldInput';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { SettingsDataModelLabelIdentifierPreviewContextWrapper } from '@/settings/data-model/fields/preview/components/SettingsDataModelLabelIdentifierPreviewContextWrapper';
 import { SettingsDataModelSetFieldValueEffect } from '@/settings/data-model/fields/preview/components/SettingsDataModelSetFieldValueEffect';
@@ -21,26 +21,15 @@ type SettingsDataModelFieldPreviewProps = {
     'name' | 'icon' | 'label' | 'type' | 'defaultValue' | 'options' | 'settings'
   >;
   objectNameSingular: string;
-  shrink?: boolean;
   withFieldLabel?: boolean;
 };
 
-const StyledFieldPreview = styled.div<{ shrink?: boolean }>`
-  align-items: center;
-  background-color: ${themeCssVariables.background.primary};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.sm};
+const StyledFieldPreview = styled.div`
+  align-items: flex-start;
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
-  height: fit-content;
   line-height: 24px;
-  margin-top: ${themeCssVariables.spacing[2]};
   overflow: hidden;
-  padding: 0
-    ${({ shrink }) =>
-      shrink ? themeCssVariables.spacing[1] : themeCssVariables.spacing[2]};
-  padding-bottom: ${themeCssVariables.spacing[2]};
-  padding-top: ${themeCssVariables.spacing[2]};
   white-space: nowrap;
 `;
 
@@ -48,13 +37,21 @@ const StyledFieldLabel = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
+  flex-shrink: 0;
   gap: ${themeCssVariables.spacing[1]};
+  height: ${themeCssVariables.spacing[6]};
+`;
+
+const StyledFieldValue = styled.div`
+  align-items: center;
+  display: flex;
+  min-height: ${themeCssVariables.spacing[6]};
+  min-width: 0;
 `;
 
 export const SettingsDataModelFieldPreview = ({
   fieldMetadataItem,
   objectNameSingular,
-  shrink,
   withFieldLabel = true,
 }: SettingsDataModelFieldPreviewProps) => {
   const { labelIdentifierFieldMetadataItem } =
@@ -109,14 +106,16 @@ export const SettingsDataModelFieldPreview = ({
               value={fieldPreviewValue}
             />
           )}
-          <StyledFieldPreview shrink={shrink}>
+          <StyledFieldPreview>
             {!!withFieldLabel && (
               <StyledFieldLabel>
                 <FieldIcon
                   size={theme.icon.size.md}
                   stroke={theme.icon.stroke.sm}
                 />
-                {fieldMetadataItem.label}:
+                <SettingsDataModelFieldPreviewLabel
+                  label={fieldMetadataItem.label}
+                />
               </StyledFieldLabel>
             )}
             <FieldContext.Provider
@@ -132,20 +131,15 @@ export const SettingsDataModelFieldPreview = ({
                   defaultValue: fieldMetadataItem.defaultValue,
                 },
                 isRecordFieldReadOnly:
-                  fieldMetadataItem.type === FieldMetadataType.BOOLEAN ||
-                  fieldMetadataItem.type === FieldMetadataType.RATING
-                    ? true
-                    : false,
+                  fieldMetadataItem.type === FieldMetadataType.RATING,
                 disableChipClick: true,
               }}
             >
-              {fieldMetadataItem.type === FieldMetadataType.BOOLEAN ? (
-                <BooleanFieldInput />
-              ) : fieldMetadataItem.type === FieldMetadataType.RATING ? (
-                <RatingFieldInput />
-              ) : (
-                <FieldDisplay />
-              )}
+              <StyledFieldValue>
+                <FieldFocusStaticFocusedProvider>
+                  <FieldDisplay />
+                </FieldFocusStaticFocusedProvider>
+              </StyledFieldValue>
             </FieldContext.Provider>
           </StyledFieldPreview>
         </RecordFieldComponentInstanceContext.Provider>

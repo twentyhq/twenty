@@ -10,10 +10,10 @@ import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { type AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
+import { type InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -99,13 +99,13 @@ export class RecordPendingFormConversationsCommand extends ProvisionedWorkspaceC
     const workflowRunRepository =
       getRepository<WorkflowRunWorkspaceEntity>('workflowRun');
     const threadRepository = getRepository<
-      AgentChatThreadWorkspaceEntity & { workflowRunId: string | null }
+      InboxThreadWorkspaceEntity & { workflowRunId: string | null }
     >('agentChatThread');
     const turnRepository = getRepository<AgentTurnWorkspaceEntity>('agentTurn');
     const messageRepository =
-      getRepository<AgentMessageWorkspaceEntity>('agentMessage');
+      getRepository<InboxMessageWorkspaceEntity>('agentMessage');
     const messagePartRepository =
-      getRepository<AgentMessagePartWorkspaceEntity>('agentMessagePart');
+      getRepository<InboxMessagePartWorkspaceEntity>('agentMessagePart');
 
     // Only a running run accepts a submission.
     const workflowRuns = await workflowRunRepository.find({
@@ -151,7 +151,7 @@ export class RecordPendingFormConversationsCommand extends ProvisionedWorkspaceC
           id: messageId,
           threadId,
           turnId,
-          role: AgentMessageRole.ASSISTANT,
+          role: InboxMessageRole.ASSISTANT,
           processedAt: new Date().toISOString(),
         });
         await messagePartRepository.insert({

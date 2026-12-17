@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import {
   type IdentifyAccountPayload,
   type IdentifyAccountResult,
@@ -11,7 +11,7 @@ import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-all
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-const ALLO_WEBHOOK_SCOPE = 'WEBHOOKS_READ_WRITE';
+const ALLO_REQUIRED_SCOPES = ['WEBHOOKS_READ_WRITE', 'CONVERSATIONS_READ'];
 
 const getWebhookRouteUrlOrThrow = (): URL => {
   try {
@@ -60,9 +60,13 @@ export const alloIdentifyAccountHandler = async ({
       });
     });
 
-  if (!apiKeyInfo.scopes.includes(ALLO_WEBHOOK_SCOPE)) {
+  const missingScopes = ALLO_REQUIRED_SCOPES.filter(
+    (scope) => !apiKeyInfo.scopes.includes(scope),
+  );
+
+  if (isNonEmptyArray(missingScopes)) {
     throw new AlloConnectionRefusedError({
-      message: `This Allo API key lacks the ${ALLO_WEBHOOK_SCOPE} scope. Create a key with it in Allo under Settings, API, then paste the new key.`,
+      message: `This Allo API key lacks the ${missingScopes.join(' and ')} scope. Create a key with ${ALLO_REQUIRED_SCOPES.join(' and ')} in Allo under Settings, API, then paste the new key.`,
     });
   }
 

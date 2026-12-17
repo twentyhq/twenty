@@ -16,6 +16,27 @@ const EDITABLE_FIELDS: SettingsFormAiEditableField[] = [
 const VALUES = { expression: 'true', errorFieldMetadataId: null };
 
 describe('resolveSettingsFormAiUpdate', () => {
+  it('should compare list values by content', () => {
+    const editableFields: SettingsFormAiEditableField[] = [
+      { name: 'options', label: 'Options', type: 'LIST', isNullable: false },
+    ];
+    const knownOptions = [{ label: 'Won', color: 'green' }];
+
+    const resolveOptions = (currentOptions: typeof knownOptions) =>
+      resolveSettingsFormAiUpdate({
+        update: { options: [{ label: 'Lost', color: 'red' }] },
+        editableFields,
+        currentValues: { options: currentOptions },
+        valuesKnownToAssistant: { options: knownOptions },
+        resolveIconName: (iconName) => iconName,
+      }).outcomes[0].status;
+
+    expect(resolveOptions([{ label: 'Won', color: 'green' }])).toBe('APPLIED');
+    expect(resolveOptions([{ label: 'Won', color: 'red' }])).toBe(
+      'REJECTED_EDITED_BY_USER',
+    );
+  });
+
   it('should apply values to fields the person did not change', () => {
     expect(
       resolveSettingsFormAiUpdate({

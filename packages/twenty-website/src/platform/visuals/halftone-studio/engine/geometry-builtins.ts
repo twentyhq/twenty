@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from './merge-geometries';
+import { mergeGeometries } from '../../three-runtime/merge-geometries';
 
 function makePolarShape(
   radiusFunction: (angle: number) => number,

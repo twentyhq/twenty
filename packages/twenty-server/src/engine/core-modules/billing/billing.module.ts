@@ -29,6 +29,7 @@ import { BillingApplicationSyncService } from 'src/engine/core-modules/billing/s
 import { BillingApplicationListener } from 'src/engine/core-modules/billing/listeners/billing-application.listener';
 import { BillingWorkspaceMemberListener } from 'src/engine/core-modules/billing/listeners/billing-workspace-member.listener';
 import { BillingApplicationProductService } from 'src/engine/core-modules/billing/services/billing-application-product.service';
+import { BillingApplicationSubscriptionService } from 'src/engine/core-modules/billing/services/billing-application-subscription.service';
 import { BillingCreditAllowanceService } from 'src/engine/core-modules/billing/services/billing-credit-allowance.service';
 import { BillingCreditGrantService } from 'src/engine/core-modules/billing/services/billing-credit-grant.service';
 import { BillingCreditRolloverService } from 'src/engine/core-modules/billing/services/billing-credit-rollover.service';
@@ -123,6 +124,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingWorkspaceCreditAllowanceService,
     BillingTrialExtensionService,
     BillingApplicationProductService,
+    BillingApplicationSubscriptionService,
     BillingApplicationSyncService,
     BillingApplicationListener,
     provideWorkspaceScopedRepository(ApplicationEntity),
@@ -147,6 +149,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingWorkspaceCreditAllowanceService,
     BillingTrialExtensionService,
     BillingApplicationProductService,
+    BillingApplicationSubscriptionService,
     BillingApplicationSyncService,
   ],
 })

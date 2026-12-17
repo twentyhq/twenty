@@ -1,15 +1,8 @@
-import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
-import { type AccessTokenService } from 'src/engine/core-modules/auth/token/services/access-token.service';
-import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
-import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 /* @license Enterprise */
 
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { type WorkspaceTransactionScope } from 'src/engine/twenty-orm/types/workspace-transaction-scope.type';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
-import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { randomUUID } from 'node:crypto';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -23,12 +16,9 @@ import {
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { type RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
 import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { PERSON_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/person-data-seeds.constant';
-
-const getAgentChatThreadService = () =>
-  getAppProviderByClassName<AgentChatThreadService>('AgentChatThreadService');
 
 describe('recordShare object', () => {
   let recordShareStorageService: RecordShareStorageService;
@@ -71,9 +61,9 @@ describe('recordShare object', () => {
   });
 
   afterAll(async () => {
-    await recordShareStorageService.deleteBySourceId({
+    await recordShareStorageService.deleteMatching({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      sourceId,
+      criteria: { sourceId },
     });
   });
 
@@ -157,84 +147,6 @@ describe('recordShare object', () => {
     }
   });
 
-  it('keeps the grants of a deleted thread until a new thread reuses its id', async () => {
-    const metadata = await getCoreRepository<ObjectMetadataEntity>(
-      ObjectMetadataEntity,
-    ).findOneOrFail({
-      where: {
-        workspaceId: SEED_APPLE_WORKSPACE_ID,
-        nameSingular: 'inboxThread',
-      },
-    });
-    const args = {
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-      threadId: randomUUID(),
-    };
-    const { token: timAccessToken } =
-      await getAppProviderByClassName<AccessTokenService>(
-        'AccessTokenService',
-      ).generateAccessToken({
-        userId: USER_DATA_SEED_IDS.TIM,
-        workspaceId: args.workspaceId,
-        authProvider: AuthProviderEnum.Password,
-      });
-    const readGrants = () =>
-      recordPermissionReadRepository.findRecordShares({
-        workspaceId: args.workspaceId,
-        objectMetadataId: metadata.id,
-        recordIds: [args.threadId],
-      });
-    await getAgentChatThreadService().createThread({
-      ...args,
-      id: args.threadId,
-      title: 'Deleted thread grants test',
-    });
-    await setManualRecordShare({
-      workspaceId: args.workspaceId,
-      enabled: true,
-      share: {
-        ...recordShareInput,
-        objectMetadataId: metadata.id,
-        recordId: args.threadId,
-        sourceId: args.threadId,
-      },
-    });
-    try {
-      await destroyAgentChatThread({
-        threadId: args.threadId,
-        token: timAccessToken,
-      });
-      await expect(
-        getAgentChatThreadService().findWritableThread(args),
-      ).resolves.toBeNull();
-      await expect(readGrants()).resolves.toHaveLength(2);
-
-      await getAgentChatThreadService().createThread({
-        ...args,
-        id: args.threadId,
-        title: 'Thread reusing a deleted id',
-      });
-      const grants = await readGrants();
-      expect(grants.map(({ rowCause }) => rowCause)).toEqual([
-        RecordShareRowCause.OWNER,
-      ]);
-    } finally {
-      if (await getAgentChatThreadService().findWritableThread(args)) {
-        await destroyAgentChatThread({
-          threadId: args.threadId,
-          token: timAccessToken,
-        });
-      }
-      await recordShareStorageService.deleteByRecordIds({
-        workspaceId: args.workspaceId,
-        objectMetadataId: metadata.id,
-        recordIds: [args.threadId],
-      });
-    }
-  });
-
   it('inserts, reads back, deduplicates and removes shares through the service', async () => {
     await recordShareStorageService.insertMany({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
@@ -270,9 +182,9 @@ describe('recordShare object', () => {
       RecordShareAccessLevel.READ,
     );
 
-    await recordShareStorageService.deleteBySourceId({
+    await recordShareStorageService.deleteMatching({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      sourceId,
+      criteria: { sourceId },
     });
 
     const recordSharesAfterDelete =

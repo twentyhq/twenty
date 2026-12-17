@@ -12,10 +12,11 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Section } from 'twenty-ui/components/layout';
 import { ThemeProvider, themeCssVariables } from 'twenty-ui/theme';
 
+import { SlackSettingsCenteredState } from 'src/front-components/components/SlackSettingsCenteredState';
 import { SlackUserLinkForm } from 'src/front-components/components/SlackUserLinkForm';
 import { SlackUserLinksList } from 'src/front-components/components/SlackUserLinksList';
 import { SlackUserLinksSettingsSkeleton } from 'src/front-components/components/SlackUserLinksSettingsSkeleton';
-import { UnlinkedSlackUsersList } from 'src/front-components/components/UnlinkedSlackUsersList';
+import { UnlinkedSlackUsersSectionContent } from 'src/front-components/components/UnlinkedSlackUsersSectionContent';
 import { useCanManageSlackUserLinks } from 'src/front-components/hooks/use-can-manage-slack-user-links';
 import { useMatchSlackUserLinks } from 'src/front-components/hooks/use-match-slack-user-links';
 import { useSlackConnectionStatus } from 'src/front-components/hooks/use-slack-connection-status';
@@ -24,7 +25,6 @@ import { useResendSlackUserLinkConsent } from 'src/front-components/hooks/use-re
 import { useSlackUserLinks } from 'src/front-components/hooks/use-slack-user-links';
 import { useUnlinkedSlackUsers } from 'src/front-components/hooks/use-unlinked-slack-users';
 import { type SlackUserLinkRecord } from 'src/front-components/types/slack-user-link-record.type';
-import { SLACK_CONNECTION_HEALTH } from 'src/logic-functions/constants/slack-connection-health';
 
 const StyledContainer = styled.div`
   box-sizing: border-box;
@@ -52,25 +52,12 @@ const StyledDisclosure = styled.div`
   align-self: flex-start;
 `;
 
-const StyledCenteredState = styled.div`
-  align-items: center;
-  box-sizing: border-box;
-  color: ${() => themeCssVariables.font.color.tertiary};
-  display: flex;
-  font-family: ${() => themeCssVariables.font.family};
-  font-size: ${() => themeCssVariables.font.size.sm};
-  height: 100%;
-  justify-content: center;
-  padding: ${() => themeCssVariables.spacing[4]};
-  width: 100%;
-`;
-
 const SlackUserLinksSettingsContent = () => {
   const { canManage, isPermissionLoading } = useCanManageSlackUserLinks();
   const {
     isSlackConnected,
     installedSlackTeamId,
-    connectionHealth,
+    isConnectionBroken,
     hasRosterMatchFailed,
     isConnectionStatusLoading,
     hasConnectionStatusFailed,
@@ -89,7 +76,6 @@ const SlackUserLinksSettingsContent = () => {
     unlinkedSlackUsers,
     hasMoreUnlinkedSlackUsers,
     isUnlinkedSlackUsersLoading,
-    hasLoadedUnlinkedSlackUsers,
     unlinkedErrorMessage,
     refetchUnlinkedSlackUsers,
   } = useUnlinkedSlackUsers({ isEnabled: canManage });
@@ -173,28 +159,24 @@ const SlackUserLinksSettingsContent = () => {
     }
   };
 
-  const isConnectionBroken =
-    isDefined(connectionHealth) &&
-    connectionHealth !== SLACK_CONNECTION_HEALTH.OK;
-
   if (isConnectionStatusLoading || isPermissionLoading) {
     return <SlackUserLinksSettingsSkeleton />;
   }
 
   if (hasConnectionStatusFailed) {
     return (
-      <StyledCenteredState>
+      <SlackSettingsCenteredState>
         Could not check the Slack connection. Reload the page to try again.
-      </StyledCenteredState>
+      </SlackSettingsCenteredState>
     );
   }
 
   if (!isSlackConnected) {
     return (
-      <StyledCenteredState>
+      <SlackSettingsCenteredState>
         Slack is not connected yet. Add a connection from the General tab to
         manage Slack user links.
-      </StyledCenteredState>
+      </SlackSettingsCenteredState>
     );
   }
 
@@ -202,7 +184,7 @@ const SlackUserLinksSettingsContent = () => {
     return null;
   }
 
-  if (!hasLoadedSlackUserLinks || (canManage && !hasLoadedUnlinkedSlackUsers)) {
+  if (!hasLoadedSlackUserLinks) {
     return <SlackUserLinksSettingsSkeleton />;
   }
 
@@ -231,19 +213,13 @@ const SlackUserLinksSettingsContent = () => {
             title="Unlinked Slack users"
             description="Only Slack users linked to a workspace member can use the assistant. Pick a workspace member on a row to link them in place, or auto-link everyone whose Slack email matches a workspace member."
           />
-          {isUnlinkedSlackUsersLoading && unlinkedSlackUsers.length === 0 ? (
-            <StyledCenteredState>
-              Loading unlinked Slack users…
-            </StyledCenteredState>
-          ) : isDefined(unlinkedErrorMessage) ? (
-            <StyledCenteredState>{unlinkedErrorMessage}</StyledCenteredState>
-          ) : (
-            <UnlinkedSlackUsersList
-              unlinkedSlackUsers={unlinkedSlackUsers}
-              hasMore={hasMoreUnlinkedSlackUsers}
-              onLinkSaved={handleLinkSaved}
-            />
-          )}
+          <UnlinkedSlackUsersSectionContent
+            unlinkedSlackUsers={unlinkedSlackUsers}
+            hasMore={hasMoreUnlinkedSlackUsers}
+            isLoading={isUnlinkedSlackUsersLoading}
+            errorMessage={unlinkedErrorMessage}
+            onLinkSaved={handleLinkSaved}
+          />
           <StyledMatchAction>
             {isDefined(matchSummary) && (
               <StyledMatchSummary>{matchSummary}</StyledMatchSummary>
@@ -266,9 +242,13 @@ const SlackUserLinksSettingsContent = () => {
           description="Each link maps a Slack account to the workspace member whose permissions the assistant borrows."
         />
         {isSlackUserLinksLoading && slackUserLinks.length === 0 ? (
-          <StyledCenteredState>Loading links…</StyledCenteredState>
+          <SlackSettingsCenteredState>
+            Loading links…
+          </SlackSettingsCenteredState>
         ) : isDefined(errorMessage) ? (
-          <StyledCenteredState>{errorMessage}</StyledCenteredState>
+          <SlackSettingsCenteredState>
+            {errorMessage}
+          </SlackSettingsCenteredState>
         ) : (
           <SlackUserLinksList
             slackUserLinks={slackUserLinks}

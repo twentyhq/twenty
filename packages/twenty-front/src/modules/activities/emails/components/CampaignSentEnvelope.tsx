@@ -1,3 +1,4 @@
+import { useIdentifierGqlFields } from '@/object-record/graphql/record-gql-fields/hooks/useIdentifierGqlFields';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
@@ -48,9 +49,14 @@ export const CampaignSentEnvelope = ({
 
   const hasList = isDefined(campaign.listId) && isValidUuid(campaign.listId);
 
+  const listChipGqlFields = useIdentifierGqlFields({
+    objectNameSingular: StandardObjectNameSingular.MessageList,
+  });
+
   const { record: list, loading: isListLoading } = useFindOneRecord({
     objectNameSingular: StandardObjectNameSingular.MessageList,
     objectRecordId: campaign.listId ?? '',
+    recordGqlFields: listChipGqlFields,
     // A list deleted after the send must still name what the campaign went to.
     withSoftDeleted: true,
     skip: !hasList,

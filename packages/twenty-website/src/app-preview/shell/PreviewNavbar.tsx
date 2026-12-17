@@ -13,7 +13,7 @@ import {
   IconPlus,
   IconRepeat,
   IconRocket,
-} from '@tabler/icons-react';
+} from '@/icons';
 
 import { EASING, mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';

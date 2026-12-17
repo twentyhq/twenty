@@ -12,6 +12,7 @@ import {
   spacing,
   DURATION,
   REDUCED_MOTION,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { ButtonShape } from './ButtonShape';
@@ -107,8 +108,7 @@ const buttonClassName = css`
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 
   &:disabled {

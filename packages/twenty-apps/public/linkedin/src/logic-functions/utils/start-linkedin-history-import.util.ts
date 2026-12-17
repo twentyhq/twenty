@@ -33,7 +33,11 @@ export const startLinkedinHistoryImport = async ({
     jobs: [
       {
         jobId: getLinkedinPlanHistoryImportJobId({ runId: state.runId }),
-        payload: { connectedAccountId, runId: state.runId },
+        payload: {
+          connectedAccountId,
+          runId: state.runId,
+          initialState: state,
+        },
       },
     ],
     delayMs,

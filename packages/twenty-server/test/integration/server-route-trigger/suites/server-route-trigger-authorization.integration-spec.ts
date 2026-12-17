@@ -53,6 +53,11 @@ const UNKNOWN_TARGET_RESOLVER_UNIVERSAL_IDENTIFIER =
 const UNKNOWN_TARGET_FUNCTION_UNIVERSAL_IDENTIFIER =
   'c3cf983f-5c1a-4c60-a3c8-7d0e2a4ac3c3';
 
+const CUSTOM_RESPONSE_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER =
+  'd4df983f-5c1a-4c60-a3c8-7d0e2a4ad4d4';
+const CUSTOM_RESPONSE_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER =
+  'e5ef983f-5c1a-4c60-a3c8-7d0e2a4ae5e5';
+
 const findApplicationRegistrationId = async (): Promise<string> => {
   const [{ id }]: { id: string }[] = await globalThis.testDataSource.query(
     `SELECT id FROM core."applicationRegistration" WHERE "universalIdentifier" = $1`,
@@ -81,6 +86,22 @@ const NOT_INSTALLED_WORKSPACE_RESOLVER_BUILT_HANDLER_CODE = `export const main =
 const UNKNOWN_TARGET_RESOLVER_BUILT_HANDLER_CODE = `export const main = async () => ({
   workspaceId: '${OWNER_WORKSPACE_ID}',
   targetLogicFunctionUniversalIdentifier: '${UNKNOWN_TARGET_FUNCTION_UNIVERSAL_IDENTIFIER}',
+});
+`;
+
+const CUSTOM_RESPONSE_STATUS = 202;
+const CUSTOM_RESPONSE_BODY = { text: 'received' };
+
+const buildCustomResponseResolverBuiltHandlerCode = (
+  workspaceId: string,
+) => `export const main = async () => ({
+  workspaceId: '${workspaceId}',
+  targetLogicFunctionUniversalIdentifier: '${TARGET_FUNCTION_UNIVERSAL_IDENTIFIER}',
+  response: {
+    ${LOGIC_FUNCTION_HTTP_RESPONSE_MARKER}: true,
+    status: ${CUSTOM_RESPONSE_STATUS},
+    body: ${JSON.stringify(CUSTOM_RESPONSE_BODY)},
+  },
 });
 `;
 
@@ -233,6 +254,20 @@ describe('ServerRouteTrigger authorization (integration)', () => {
       builtHandlerCode: UNKNOWN_TARGET_RESOLVER_BUILT_HANDLER_CODE,
     });
 
+    await uploadBuiltHandlerFile({
+      builtHandlerPath: 'dist/custom-response-dispatch-resolver.mjs',
+      builtHandlerCode:
+        buildCustomResponseResolverBuiltHandlerCode(OWNER_WORKSPACE_ID),
+    });
+
+    await uploadBuiltHandlerFile({
+      builtHandlerPath:
+        'dist/custom-response-not-installed-workspace-resolver.mjs',
+      builtHandlerCode: buildCustomResponseResolverBuiltHandlerCode(
+        SEED_YCOMBINATOR_WORKSPACE_ID,
+      ),
+    });
+
     await syncApplication({
       manifest: buildBaseManifest({
         appId: APP_UNIVERSAL_IDENTIFIER,
@@ -304,6 +339,20 @@ describe('ServerRouteTrigger authorization (integration)', () => {
               serverRouteExposed: true,
               authRequired: false,
             }),
+            buildLogicFunctionManifest({
+              universalIdentifier:
+                CUSTOM_RESPONSE_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER,
+              name: 'custom-response-dispatch-resolver',
+              serverRouteExposed: true,
+              authRequired: false,
+            }),
+            buildLogicFunctionManifest({
+              universalIdentifier:
+                CUSTOM_RESPONSE_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER,
+              name: 'custom-response-not-installed-workspace-resolver',
+              serverRouteExposed: true,
+              authRequired: false,
+            }),
           ],
         },
       }),
@@ -351,6 +400,28 @@ describe('ServerRouteTrigger authorization (integration)', () => {
         queued: false,
         reason: SERVER_ROUTE_APPLICATION_NOT_INSTALLED_REASON,
       });
+    }, 60000);
+
+    it('acks a queued dispatch with the response the resolver chose', async () => {
+      const response = await request(baseUrl)
+        .post(
+          `/webhooks/server/${CUSTOM_RESPONSE_DISPATCH_RESOLVER_UNIVERSAL_IDENTIFIER}`,
+        )
+        .send({ any: 'payload' });
+
+      expect(response.status).toBe(CUSTOM_RESPONSE_STATUS);
+      expect(response.body).toEqual(CUSTOM_RESPONSE_BODY);
+    }, 60000);
+
+    it('acks a dispatch to a workspace that does not have the app with the response the resolver chose', async () => {
+      const response = await request(baseUrl)
+        .post(
+          `/webhooks/server/${CUSTOM_RESPONSE_NOT_INSTALLED_WORKSPACE_RESOLVER_UNIVERSAL_IDENTIFIER}`,
+        )
+        .send({ any: 'payload' });
+
+      expect(response.status).toBe(CUSTOM_RESPONSE_STATUS);
+      expect(response.body).toEqual(CUSTOM_RESPONSE_BODY);
     }, 60000);
 
     it('still answers 404 when the resolver routes to a function its installed app does not have', async () => {

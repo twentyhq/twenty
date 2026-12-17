@@ -5,7 +5,7 @@ import { Editor } from '@tiptap/core';
 import Document from '@tiptap/extension-document';
 import Paragraph from '@tiptap/extension-paragraph';
 import Text from '@tiptap/extension-text';
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { MentionSuggestionMenu } from '@/mention/components/MentionSuggestionMenu';
@@ -127,7 +127,7 @@ describe('MentionSuggestionMenu', () => {
               ),
               buildResult(
                 'Ada',
-                AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+                INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
                 'Teammates',
               ),
             ]}

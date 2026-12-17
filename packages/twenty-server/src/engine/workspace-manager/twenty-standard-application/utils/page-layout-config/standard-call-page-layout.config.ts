@@ -4,7 +4,11 @@ import {
   STANDARD_OBJECTS,
   STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-shared/metadata';
-import { PageLayoutType, WidgetType } from 'twenty-shared/types';
+import {
+  PageLayoutTabLayoutMode,
+  PageLayoutType,
+  WidgetType,
+} from 'twenty-shared/types';
 
 import {
   TAB_PROPS,
@@ -70,6 +74,52 @@ const CALL_PAGE_TABS = {
           STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs
             .timeline.widgets.timeline.universalIdentifier,
         ...WIDGET_PROPS.timeline,
+      },
+    },
+  },
+  summary: {
+    universalIdentifier:
+      STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs.summary
+        .universalIdentifier,
+    title: i18nLabel(
+      msg({ message: 'Summary', context: 'pageLayoutTab.title' }),
+    ),
+    position: 30,
+    icon: 'IconFileText',
+    layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+    widgets: {
+      summary: {
+        universalIdentifier:
+          STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs.summary
+            .widgets.summary.universalIdentifier,
+        title: i18nLabel(
+          msg({ message: 'Summary', context: 'pageLayoutWidget.title' }),
+        ),
+        type: WidgetType.CALL_RECORDING_SUMMARY,
+        position: VERTICAL_LIST_LAYOUT_POSITIONS.FIRST,
+      },
+    },
+  },
+  recording: {
+    universalIdentifier:
+      STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs.recording
+        .universalIdentifier,
+    title: i18nLabel(
+      msg({ message: 'Recording', context: 'pageLayoutTab.title' }),
+    ),
+    position: 40,
+    icon: 'IconBlockquote',
+    layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+    widgets: {
+      transcript: {
+        universalIdentifier:
+          STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.callRecordPage.tabs
+            .recording.widgets.transcript.universalIdentifier,
+        title: i18nLabel(
+          msg({ message: 'Transcript', context: 'pageLayoutWidget.title' }),
+        ),
+        type: WidgetType.CALL_RECORDING_TRANSCRIPT,
+        position: VERTICAL_LIST_LAYOUT_POSITIONS.FIRST,
       },
     },
   },

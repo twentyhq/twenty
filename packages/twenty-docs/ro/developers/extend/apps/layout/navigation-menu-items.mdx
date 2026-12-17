@@ -44,7 +44,9 @@ export default defineNavigationMenuItem({
 
 * Un element `NATIVE_PAGE` este ascuns membrilor cărora le lipsește permisiunea paginii (Fluxuri de lucru pentru `'workflows'`, IA pentru `'agents'`).
 
-* Enum-ul conține, de asemenea, `NavigationMenuItemType.RECORD`, utilizat intern pentru favoritele de înregistrări create de utilizatori, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, utilizat pentru canalele de chat fixate la favorite, precum și `NavigationMenuItemType.WORKFLOW` și `NavigationMenuItemType.AGENT`, utilizate pentru fluxurile de lucru și agenții fixați în bara laterală. Niciunul dintre acestea nu poate fi utilizat din manifestul unei aplicații (nu există niciun câmp pentru a face referire la o înregistrare, un canal, un flux de lucru sau un agent).
+* Manifestele aplicației nu pot fixa înregistrări, canale de inbox, fluxuri de lucru sau agenți. Twenty utilizează `RECORD`, `AGENT_CHAT_CHANNEL`, `WORKFLOW` și `AGENT` pentru aceste elemente din bara laterală.
+
+* Pentru a fixa un canal de inbox prin API-ul de metadate, utilizați `type: INBOX_CHANNEL` cu `inboxChannelId`. API-ul acceptă și `AGENT_CHAT_CHANNEL` cu `agentChatChannelId`. Pentru compatibilitate cu clienții existenți, ambele intrări returnează `type: AGENT_CHAT_CHANNEL`.
 
 * `icon` și `color` sunt opționale și personalizează aspectul intrării.
 
@@ -85,7 +87,7 @@ export default defineNavigationMenuItem({
 
 Regulile folosesc aceeași sintaxă ca [vizibilitatea filelor și widgeturilor](/ro/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility). Acestea pot citi `device`, `currentRole` (de exemplu, `currentRole.universalIdentifier`), `currentWorkspaceMember`, `featureFlags` și `permissionFlags`. O regulă care citește `currentRecord` este respinsă, deoarece bara laterală nu are nicio înregistrare curentă.
 
-Regulile de vizibilitate ascund doar intrările din bara laterală. Membrii pot deschide în continuare pagina prin URL; utilizați [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul. Regulile necesită indicatorul de funcționalitate al spațiului de lucru `IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED`.
+Regulile de vizibilitate ascund doar intrările din bara laterală. Membrii pot deschide în continuare pagina prin URL; utilizați [roluri](/ro/developers/extend/apps/config/roles) pentru a controla accesul.
 
 <Note>
   **Capcană frecventă:** crearea unui obiect fără un element de meniu de navigare asociat face ca acel obiect să fie inaccesibil din bara laterală. Dacă nu este un obiect tehnic/intern, fiecare obiect personalizat ar trebui să aibă o intrare în bara laterală care să indice către acesta.

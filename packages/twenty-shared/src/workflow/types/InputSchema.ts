@@ -18,6 +18,7 @@ export type InputSchemaProperty = {
   items?: InputSchemaProperty;
   properties?: Properties;
   multiline?: boolean;
+  format?: string;
   label?: string;
   position?: number;
   objectUniversalIdentifier?: string;

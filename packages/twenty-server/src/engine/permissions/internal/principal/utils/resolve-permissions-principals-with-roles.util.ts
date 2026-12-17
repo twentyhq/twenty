@@ -44,6 +44,7 @@ export type PermissionsPrincipalsRoleMaps = {
   apiKeyRoleMap: Record<string, string>;
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   apiKeysBaseAccessRoleId?: string;
+  applicationBaseAccessRoleId?: string;
   flatRoleTargetByAgentIdMaps: Partial<
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
   >;
@@ -147,11 +148,15 @@ const findMainPrincipalRoleIds = ({
         roleMaps,
       });
 
-      return [
-        isDefined(flatApplication)
-          ? findApplicationRoleId({ flatApplication, roleMaps })
-          : undefined,
-      ].filter(isDefined);
+      const applicationRoleId = isDefined(flatApplication)
+        ? findApplicationRoleId({ flatApplication, roleMaps })
+        : undefined;
+
+      return isDefined(applicationRoleId)
+        ? [applicationRoleId, roleMaps.applicationBaseAccessRoleId].filter(
+            isDefined,
+          )
+        : [];
     }
     case 'webhook':
       return [
@@ -339,7 +344,12 @@ export const resolvePermissionsPrincipalsWithRoles = ({
   // one of the main roles narrows them to that role rather than limiting them
   const actingMainPrincipal: PermissionsMainPrincipalWithRole =
     isDefined(applicationRoleId) && roleIds.includes(applicationRoleId)
-      ? { ...mainPrincipal, roleIds: [applicationRoleId] }
+      ? {
+          ...mainPrincipal,
+          roleIds: [applicationRoleId, roleMaps.applicationBaseAccessRoleId]
+            .filter(isDefined)
+            .filter((roleId) => roleIds.includes(roleId)),
+        }
       : mainPrincipal;
 
   const { limitingPrincipal } = identities;

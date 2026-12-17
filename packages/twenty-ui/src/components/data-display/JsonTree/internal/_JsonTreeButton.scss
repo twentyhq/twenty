@@ -1,0 +1,17 @@
+@use '../../../../styles/abstracts/mixins' as *;
+
+@mixin json-tree-button {
+  @include focus-ring;
+
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
+
+  &:disabled {
+    cursor: inherit;
+  }
+}

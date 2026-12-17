@@ -1,6 +1,8 @@
 import { isNull, isObject, isString } from '@sniptt/guards';
 import { EXTRACT_JSON_PATHS_MAX_LEAF_STRING_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-leaf-string-length.constant';
 import { EXTRACT_JSON_PATHS_MAX_LISTED_KEYS_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-listed-keys-length.constant';
+import { EXTRACT_JSON_PATHS_MAX_PATH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-path-length.constant';
+import { EXTRACT_JSON_PATHS_MAX_PATH_SEGMENTS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-path-segments.constant';
 import { listItemsWithinLength } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/list-items-within-length.util';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -64,6 +66,12 @@ export const parseJsonPath = (path: string): Accessor[] => {
     throw new JsonPathError('Path must start with "$"');
   }
 
+  if (rest.length > EXTRACT_JSON_PATHS_MAX_PATH_LENGTH) {
+    throw new JsonPathError(
+      `Path is longer than ${EXTRACT_JSON_PATHS_MAX_PATH_LENGTH} characters`,
+    );
+  }
+
   rest = rest.slice(1);
 
   const accessors: Accessor[] = [];
@@ -90,6 +98,12 @@ export const parseJsonPath = (path: string): Accessor[] => {
       accessors.push({ type: 'index', index: Number(match[1]) });
     } else {
       throw new JsonPathError(`Unexpected token in path near "${rest}"`);
+    }
+
+    if (accessors.length > EXTRACT_JSON_PATHS_MAX_PATH_SEGMENTS) {
+      throw new JsonPathError(
+        `Path has more than ${EXTRACT_JSON_PATHS_MAX_PATH_SEGMENTS} segments`,
+      );
     }
 
     rest = rest.slice(match[0].length);

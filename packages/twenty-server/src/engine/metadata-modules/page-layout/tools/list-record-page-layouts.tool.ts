@@ -63,7 +63,7 @@ const getWidgetFieldName = ({
   );
 };
 
-const listRecordPageLayoutsSchema = z.object({
+const listRecordPageLayoutsSchema = z.strictObject({
   objectName: z.string().trim().min(1),
 });
 
@@ -137,10 +137,12 @@ export class ListRecordPageLayoutsTool extends BaseTool<
             tabs:
               tabs
                 ?.filter((tab) => tab.isActive)
-                .map(({ id, title, icon, layoutMode, widgets }) => ({
+                .sort((a, b) => a.position - b.position)
+                .map(({ id, title, icon, position, layoutMode, widgets }) => ({
                   id,
                   title,
                   icon,
+                  position,
                   layoutMode,
                   widgets:
                     widgets

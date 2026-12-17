@@ -47,9 +47,6 @@ export const updateOnePageLayoutWidgetQueryFactory = ({
       objectMetadataId: input.objectMetadataId,
       position: input.position,
       configuration: input.configuration,
-      conditionalDisplay: input.conditionalDisplay,
-      conditionalAvailabilityExpression:
-        input.conditionalAvailabilityExpression,
       conditionalAvailability: input.conditionalAvailability,
       isActive: input.isActive,
     },

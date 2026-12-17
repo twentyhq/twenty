@@ -17,7 +17,7 @@ const StyledTableRow = styled.div<{
   background-color: ${({ isSelected, isExpanded }) =>
     isSelected
       ? themeCssVariables.accent.quaternary
-      : isExpanded === true
+      : isExpanded
         ? themeCssVariables.background.transparent.light
         : 'transparent'};
   border-radius: ${themeCssVariables.border.radius.md};

@@ -3,7 +3,6 @@ import { type WidgetVisibilityContext } from '@/page-layout/types/WidgetVisibili
 import { filterVisibleWidgets } from '@/page-layout/utils/filterVisibleWidgets';
 import { evaluateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type GetTabsWithVisibleWidgetsParams = {
   tabs: PageLayoutTab[];
@@ -24,22 +23,13 @@ export const getTabsWithVisibleWidgets = ({
     return activeTabs;
   }
 
-  const isWidgetConditionalAvailabilityEnabled =
-    context.featureFlags[
-      FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED
-    ] ?? false;
-
-  const tabsAllowedByTheirRule = activeTabs.filter((tab) => {
-    if (!isWidgetConditionalAvailabilityEnabled) {
-      return true;
-    }
-
-    return evaluateConditionalEvaluationNode({
+  const tabsAllowedByTheirRule = activeTabs.filter((tab) =>
+    evaluateConditionalEvaluationNode({
       node: tab.conditionalAvailability,
       context,
       fields,
-    });
-  });
+    }),
+  );
 
   const tabsWithFilteredWidgets = tabsAllowedByTheirRule.map((tab) => ({
     ...tab,

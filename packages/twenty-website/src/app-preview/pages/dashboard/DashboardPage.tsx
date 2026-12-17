@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconTrendingDown, IconTrendingUp } from '@tabler/icons-react';
+import { IconTrendingDown, IconTrendingUp } from '@/icons';
 
 import { EASING, mediaUp, REDUCED_MOTION } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';

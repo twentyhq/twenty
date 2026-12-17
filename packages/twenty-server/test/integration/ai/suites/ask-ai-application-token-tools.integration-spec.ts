@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import gql from 'graphql-tag';
-import { AGENT_CHAT_OBJECT_PERMISSIONS } from 'test/integration/constants/agent-chat-object-permissions.constant';
+import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.constants';
 import { findWorkspaceCustomApplicationId } from 'test/integration/metadata/suites/application-default-role/utils/find-application-default-role.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -10,7 +10,7 @@ import {
   setupApplicationWithVariable,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -133,7 +133,7 @@ describe('Ask AI tools for an installed application acting for a user', () => {
         SystemPermissionFlag.AI,
         SystemPermissionFlag.WORKFLOWS,
       ],
-      objectPermissions: AGENT_CHAT_OBJECT_PERMISSIONS,
+      objectPermissions: INBOX_OBJECT_PERMISSIONS,
     });
 
     const { applicationAccessToken } =
@@ -158,7 +158,7 @@ describe('Ask AI tools for an installed application acting for a user', () => {
 
   afterAll(async () => {
     for (const threadId of threadIds) {
-      await destroyAgentChatThread({ threadId });
+      await destroyInboxThread({ threadId });
     }
 
     await cleanupApplicationAndAppRegistration({

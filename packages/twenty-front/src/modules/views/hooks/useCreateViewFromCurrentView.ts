@@ -16,6 +16,7 @@ import { type GraphQLView } from '@/views/types/GraphQLView';
 import { ViewType } from '@/views/types/ViewType';
 import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
 import { duplicateViewFiltersAndViewFilterGroups } from '@/views/utils/duplicateViewFiltersAndViewFilterGroups';
+import { getNewViewDefaultViewSorts } from '@/views/utils/getNewViewDefaultViewSorts';
 import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
 import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
 import { mapRecordSortToViewSort } from '@/views/utils/mapRecordSortToViewSort';
@@ -24,7 +25,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 import { removeTypenames } from '~/utils/removeTypenames';
 
@@ -116,7 +117,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       const result = await performViewApiCreate(
         {
           input: {
-            id: id ?? v4(),
+            id: id ?? v7(),
             name: name ?? sourceView.name,
             icon: icon ?? sourceView.icon,
             key: null,
@@ -181,7 +182,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
             }),
           )
           .map((viewField) => ({
-            id: v4(),
+            id: v7(),
             fieldMetadataId: viewField.fieldMetadataId,
             position: viewField.position,
             isVisible: viewField.isVisible,
@@ -199,6 +200,17 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
 
       if (fieldResult.status === 'failed') {
         return undefined;
+      }
+
+      if (!shouldCopyFiltersAndSortsAndAggregate) {
+        await performViewSortApiCreate(
+          getNewViewDefaultViewSorts(objectMetadataItem).map((viewSort) =>
+            mapViewSortToCreateViewSortMutationVariables({
+              viewSort,
+              viewId: newViewId,
+            }),
+          ),
+        );
       }
 
       if (shouldCopyFiltersAndSortsAndAggregate === true) {
@@ -226,7 +238,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           .map((recordSort) => mapRecordSortToViewSort(recordSort))
           .map((viewSort) => ({
             ...viewSort,
-            id: v4(),
+            id: v7(),
           }));
 
         const filterGroupResult = await performViewFilterGroupApiCreate(

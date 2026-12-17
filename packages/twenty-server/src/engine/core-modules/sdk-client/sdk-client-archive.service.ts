@@ -19,6 +19,7 @@ import {
 import { type SdkModuleName } from 'src/engine/core-modules/sdk-client/constants/allowed-sdk-modules';
 import { SDK_CLIENT_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-archive-name';
 import { SDK_CLIENT_GENERATION_LOCK_OPTIONS } from 'src/engine/core-modules/sdk-client/constants/sdk-client-generation-lock-options';
+import { SDK_CLIENT_TYPES_ARCHIVE_NAME } from 'src/engine/core-modules/sdk-client/constants/sdk-client-types-archive-name';
 import {
   SdkClientException,
   SdkClientExceptionCode,
@@ -137,7 +138,7 @@ export class SdkClientArchiveService {
       workspaceId: params.workspaceId,
       applicationUniversalIdentifier: params.applicationUniversalIdentifier,
       fileFolder: FileFolder.GeneratedSdkClient,
-      resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+      resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
     };
     const metadata =
       await this.fileStorageService.getFileMetadata(archiveIdentifier);
@@ -154,7 +155,7 @@ export class SdkClientArchiveService {
 
     this.typeReferencesCache.delete(cacheKey);
 
-    const archiveBuffer = await this.downloadArchiveBufferOrGenerate(params);
+    const archiveBuffer = await this.downloadTypesArchiveBufferOrThrow(params);
     const { default: unzipper } = await import('unzipper');
     const directory = await unzipper.Open.buffer(archiveBuffer);
     const archiveFiles = directory.files.map((file) => ({
@@ -163,10 +164,7 @@ export class SdkClientArchiveService {
     }));
     const files = await Promise.all(
       archiveFiles
-        .filter(
-          ({ path }) =>
-            /\.[cm]?ts$/.test(path) || path.endsWith('package.json'),
-        )
+        .filter(({ file }) => file.type === 'File')
         .map(
           async ({ file, path }) =>
             [
@@ -232,6 +230,7 @@ export class SdkClientArchiveService {
     const storedArchiveBuffer = await this.readStoredArchiveBuffer({
       workspaceId,
       applicationUniversalIdentifier,
+      resourcePath: SDK_CLIENT_ARCHIVE_NAME,
     });
 
     if (isDefined(storedArchiveBuffer)) {
@@ -249,6 +248,7 @@ export class SdkClientArchiveService {
         (await this.readStoredArchiveBuffer({
           workspaceId,
           applicationUniversalIdentifier,
+          resourcePath: SDK_CLIENT_ARCHIVE_NAME,
         })) ??
         this.sdkClientGenerationService.generateSdkClientForApplication({
           workspaceId,
@@ -261,19 +261,53 @@ export class SdkClientArchiveService {
     );
   }
 
+  private async downloadTypesArchiveBufferOrThrow(params: {
+    workspaceId: string;
+    applicationId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<Buffer> {
+    const readStoredTypesArchiveBuffer = () =>
+      this.readStoredArchiveBuffer({
+        workspaceId: params.workspaceId,
+        applicationUniversalIdentifier: params.applicationUniversalIdentifier,
+        resourcePath: SDK_CLIENT_TYPES_ARCHIVE_NAME,
+      });
+
+    const storedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();
+
+    if (isDefined(storedTypesArchiveBuffer)) {
+      return storedTypesArchiveBuffer;
+    }
+
+    await this.downloadArchiveBufferOrGenerate(params);
+
+    const generatedTypesArchiveBuffer = await readStoredTypesArchiveBuffer();
+
+    if (!isDefined(generatedTypesArchiveBuffer)) {
+      throw new SdkClientException(
+        `SDK client types not found for application "${params.applicationUniversalIdentifier}" in workspace "${params.workspaceId}"`,
+        SdkClientExceptionCode.ARCHIVE_NOT_FOUND,
+      );
+    }
+
+    return generatedTypesArchiveBuffer;
+  }
+
   private async readStoredArchiveBuffer({
     workspaceId,
     applicationUniversalIdentifier,
+    resourcePath,
   }: {
     workspaceId: string;
     applicationUniversalIdentifier: string;
+    resourcePath: string;
   }): Promise<Buffer | null> {
     try {
       const stream = await this.fileStorageService.readFile({
         workspaceId,
         applicationUniversalIdentifier,
         fileFolder: FileFolder.GeneratedSdkClient,
-        resourcePath: SDK_CLIENT_ARCHIVE_NAME,
+        resourcePath,
       });
 
       return await streamToBuffer(stream);

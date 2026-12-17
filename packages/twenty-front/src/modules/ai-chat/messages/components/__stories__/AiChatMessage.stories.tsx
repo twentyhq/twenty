@@ -1233,7 +1233,7 @@ export const GroupedMessages: Story = {
     const getMessageRow = (text: string) => {
       const messageRow = canvas
         .getByText(text)
-        .closest<HTMLElement>('[data-agent-chat-message-id]');
+        .closest<HTMLElement>('[data-inbox-message-id]');
 
       if (!isDefined(messageRow)) {
         throw new Error(`No message row for "${text}"`);
@@ -1725,7 +1725,7 @@ export const MessagesWithImages: Story = {
 
       const textElement = canvas.getByText(text);
       const messageRow = textElement.closest<HTMLElement>(
-        '[data-agent-chat-message-id]',
+        '[data-inbox-message-id]',
       );
       const times = isDefined(messageRow)
         ? within(messageRow).queryAllByRole('time')

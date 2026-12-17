@@ -53,6 +53,7 @@ export interface FindManyQueryArgs {
   after?: string;
   offset?: number;
   viewId?: string;
+  shouldIncludePage?: boolean;
   shouldBypassQueryMaxRecords?: boolean;
 }
 

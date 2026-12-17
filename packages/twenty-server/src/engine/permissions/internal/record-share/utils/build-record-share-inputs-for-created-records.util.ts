@@ -11,7 +11,7 @@ import { isApiKeyAuthContext } from 'src/engine/core-modules/auth/guards/is-api-
 import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is-application-auth-context.guard';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { buildApplicationCreatorRecordShare } from 'src/engine/permissions/internal/record-share/utils/build-application-creator-record-share.util';
 import { resolveShareWithPrincipalOrThrow } from 'src/engine/permissions/internal/record-share/utils/resolve-share-with-principal-or-throw.util';
@@ -131,7 +131,6 @@ export const buildRecordShareInputsForCreatedRecords = ({
   apiKeyRoleMap,
   applicationRoleId,
   shareWith,
-  isPrivateByDefault,
   isPrivate,
 }: {
   recordIds: string[];
@@ -140,7 +139,6 @@ export const buildRecordShareInputsForCreatedRecords = ({
   apiKeyRoleMap: Record<string, string>;
   applicationRoleId?: string;
   shareWith?: ShareWithInput[] | null;
-  isPrivateByDefault: boolean;
   isPrivate: boolean;
 }): RecordShareInput[] => {
   const shareWithEntries = shareWith ?? [];
@@ -158,8 +156,7 @@ export const buildRecordShareInputsForCreatedRecords = ({
     );
 
   // An application or API key has no createdBy member to keep its private records through
-  const shouldWriteCreatorRows =
-    isPrivateByDefault || (isPrivate && !isUserAuthContext(authContext));
+  const shouldWriteCreatorRows = isPrivate && !isUserAuthContext(authContext);
 
   return [
     ...recordIds.flatMap((recordId) => [

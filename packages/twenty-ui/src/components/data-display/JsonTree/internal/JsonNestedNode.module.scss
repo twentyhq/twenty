@@ -1,3 +1,5 @@
+@use './JsonTreeButton';
+
 .container {
   display: grid;
   list-style-type: none;
@@ -15,6 +17,10 @@
 
 .elementsCountRed {
   color: var(--t-font-color-danger);
+}
+
+.elementsCountButton {
+  @include JsonTreeButton.json-tree-button;
 }
 
 // Base UI sets --collapsible-panel-height to a pixel value during

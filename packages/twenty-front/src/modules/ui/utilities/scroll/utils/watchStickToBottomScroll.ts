@@ -80,7 +80,7 @@ export const watchStickToBottomScroll = ({
 
   // Media loads after its message renders, so heights change without a new message
   const resizeObserver = new ResizeObserver(() => {
-    if (manualResizeElement?.isConnected === true) {
+    if (manualResizeElement?.isConnected) {
       if (isHeightTransitionRunning(manualResizeElement)) {
         hasManualResizeTransitionRun = true;
         return;

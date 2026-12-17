@@ -1,6 +1,6 @@
 import { type NodeViewProps } from '@tiptap/core';
 import { NodeViewWrapper } from '@tiptap/react';
-import { isAgentChatAssistantReference } from 'twenty-shared/ai';
+import { isInboxAssistantReference } from 'twenty-shared/ai';
 
 import { AiChatAssistantMentionChip } from '@/ai-chat/components/AiChatAssistantMentionChip';
 import { MentionRecordChip } from '@/mention/components/MentionRecordChip';
@@ -14,7 +14,7 @@ export const MentionChip = ({ node }: MentionChipProps) => {
   const imageUrl = (node.attrs.imageUrl as string) ?? '';
 
   if (
-    isAgentChatAssistantReference({
+    isInboxAssistantReference({
       kind: 'record',
       objectNameSingular,
       recordId,

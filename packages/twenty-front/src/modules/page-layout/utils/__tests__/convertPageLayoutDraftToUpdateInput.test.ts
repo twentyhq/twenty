@@ -151,6 +151,7 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
         label: 'Reporting period',
         icon: null,
         fieldMetadataId: null,
+        targetObjectMetadataId: null,
         position: 4,
         defaultValue: { operand: ViewFilterOperand.IS, value: '2026-12-04' },
         bindings: [
@@ -189,6 +190,30 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     });
   });
 
+  it('should send the target object of a relation filter', () => {
+    const draft = {
+      ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
+      filters: [
+        {
+          ...savedDateFilter,
+          type: PageLayoutFilterType.RELATION,
+          targetObjectMetadataId: 'workspace-member-object-id',
+        },
+      ],
+    };
+
+    expect(
+      convertPageLayoutDraftToUpdateInput({
+        pageLayoutDraft: draft,
+        isDashboardFiltersEnabled: true,
+      }).filters?.[0],
+    ).toMatchObject({
+      type: PageLayoutFilterType.RELATION,
+      fieldMetadataId: null,
+      targetObjectMetadataId: 'workspace-member-object-id',
+    });
+  });
+
   it('should send a null default when the filter has none', () => {
     const draft = {
       ...makeDraft([makeTab('tab-1', [makeDashboardChart('bar-chart')])]),
@@ -218,15 +243,17 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
     ).toEqual([]);
   });
 
-  it('should send the visibility rules the draft holds', () => {
-    const conditionalDisplay = { '===': [{ var: 'device' }, 'MOBILE'] };
+  it('should send only the visibility tree the draft holds', () => {
     const conditionalAvailability: ConditionalEvaluationNode = {
       type: 'VARIABLE',
       path: 'featureFlags.A',
     };
     const draft = makeDraft([
       makeTab('tab-1', [
-        makeWidget({ id: 'w1', conditionalDisplay }),
+        makeWidget({
+          id: 'w1',
+          conditionalDisplay: { '===': [{ var: 'device' }, 'MOBILE'] },
+        }),
         makeWidget({ id: 'w2', conditionalAvailability }),
       ]),
     ]);
@@ -235,14 +262,9 @@ describe('convertPageLayoutDraftToUpdateInput', () => {
       pageLayoutDraft: draft,
     }).tabs[0].widgets;
 
-    expect(firstWidget).toMatchObject({
-      conditionalDisplay,
-      conditionalAvailability: null,
-    });
-    expect(secondWidget).toMatchObject({
-      conditionalDisplay: null,
-      conditionalAvailability,
-    });
+    expect(firstWidget).not.toHaveProperty('conditionalDisplay');
+    expect(firstWidget).toMatchObject({ conditionalAvailability: null });
+    expect(secondWidget).toMatchObject({ conditionalAvailability });
   });
 
   it('should send the tab visibility rule, and null for a tab without one', () => {

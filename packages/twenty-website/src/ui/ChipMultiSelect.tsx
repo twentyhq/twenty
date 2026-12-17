@@ -10,6 +10,7 @@ import {
   radius,
   semanticColor,
   spacing,
+  FOCUS_RING,
 } from '@/tokens';
 
 export type ChipOption<TValue extends string> = {
@@ -48,8 +49,7 @@ const Pill = styled.button`
   }
 
   &:focus-visible {
-    outline: 2px solid ${color('blue')};
-    outline-offset: 2px;
+    ${FOCUS_RING}
   }
 `;
 

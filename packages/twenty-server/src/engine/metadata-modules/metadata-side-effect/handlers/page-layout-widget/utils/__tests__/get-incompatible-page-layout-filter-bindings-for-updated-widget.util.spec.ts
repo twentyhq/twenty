@@ -57,6 +57,7 @@ const FILTER: UniversalFlatPageLayoutFilter = {
   universalIdentifier: FILTER_ID,
   pageLayoutUniversalIdentifier: LAYOUT_ID,
   fieldMetadataUniversalIdentifier: null,
+  targetObjectMetadataUniversalIdentifier: null,
   type: 'DATE',
   label: 'Period',
   position: 0,

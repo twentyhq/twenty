@@ -1,0 +1,77 @@
+---
+title: SelectInput
+description: Un selettore con relativa etichetta, testo di aiuto e messaggio di errore.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SelectInputReference from '/snippets/ui/generated/components/input/select-input.mdx';
+
+## Panoramica {#overview}
+
+`SelectInput` è un campo select completo: un'etichetta, il select e una riga di testo di aiuto o un errore sotto di esso. È composto da [Field](/it/ui/primitives/input/field) e [Select](/it/ui/primitives/input/select). Importalo da `twenty-ui/components/input`. Usa `Select` da solo quando hai bisogno di gruppi, separatori, più valori o di un layout personalizzato all'interno del popup.
+
+<StoryEmbed storyId="ui-input-selectinput--display" title="Esempio di SelectInput" height={110} />
+
+## Utilizzo {#usage}
+
+```tsx
+import { useState } from 'react';
+import { SelectInput } from 'twenty-ui/components/input';
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+];
+
+export const PriorityField = () => {
+  const [priority, setPriority] = useState<string | null>(null);
+
+  return (
+    <SelectInput
+      label="Priority"
+      description="Urgent requests are handled first."
+      placeholder="Choose a priority"
+      options={PRIORITIES}
+      value={priority}
+      onValueChange={setPriority}
+    />
+  );
+};
+```
+
+## Errori {#errors}
+
+Passa `error` per contrassegnare il campo come non valido. Il messaggio sostituisce `description` finché `error` non è nuovamente vuoto.
+
+<StoryEmbed storyId="ui-input-selectinput--with-error" title="SelectInput con un errore" height={110} />
+
+## Senza un'etichetta visibile {#without-a-visible-label}
+
+Quando il contesto nomina già il campo, ometti `label` e assegna al select un `aria-label`.
+
+```tsx
+import { SelectInput } from 'twenty-ui/components/input';
+
+const PRIORITIES = [
+  { value: 'low', label: 'Low' },
+  { value: 'normal', label: 'Normal' },
+  { value: 'high', label: 'High' },
+];
+
+export const PriorityFilter = () => (
+  <SelectInput
+    placeholder="Choose a priority"
+    aria-label="Priority"
+    options={PRIORITIES}
+  />
+);
+```
+
+## Props
+
+<SelectInputReference />
+
+<PageBanner illustration="page-cover-input" />

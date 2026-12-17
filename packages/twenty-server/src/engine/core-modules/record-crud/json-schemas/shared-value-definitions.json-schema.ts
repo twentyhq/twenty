@@ -59,6 +59,10 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
         type: 'array',
         items: { type: 'string', format: 'email' },
       },
+      categories: {
+        type: 'object',
+        additionalProperties: STRING,
+      },
     },
   },
   PhonesValue: {
@@ -67,6 +71,7 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
       primaryPhoneNumber: STRING,
       primaryPhoneCountryCode: STRING,
       primaryPhoneCallingCode: STRING,
+      primaryPhoneCategory: STRING,
       additionalPhones: {
         type: 'array',
         items: {
@@ -75,6 +80,7 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
             number: STRING,
             countryCode: STRING,
             callingCode: STRING,
+            category: STRING,
           },
           required: ['number'],
         },

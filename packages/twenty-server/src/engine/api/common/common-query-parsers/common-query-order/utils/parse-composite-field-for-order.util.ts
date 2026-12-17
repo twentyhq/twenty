@@ -4,7 +4,6 @@ import { capitalize } from 'twenty-shared/utils';
 import { type OrderByClause } from 'src/engine/api/common/common-query-parsers/common-query-order/common-query-order.parser';
 import {
   buildOrderByColumnExpression,
-  shouldCastToText,
   shouldUseCaseInsensitiveOrder,
 } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/build-order-by-column-expression.util';
 import { convertOrderByToFindOptionsOrder } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/convert-order-by-to-find-options-order';
@@ -54,7 +53,6 @@ export const parseCompositeFieldForOrder = (
       acc[orderByKey] = {
         ...convertOrderByToFindOptionsOrder(subFieldValue, isForwardPagination),
         useLower: shouldUseCaseInsensitiveOrder(subFieldMetadata.type),
-        castToText: shouldCastToText(subFieldMetadata.type),
       };
 
       return acc;

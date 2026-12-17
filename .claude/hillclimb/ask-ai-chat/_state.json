@@ -1,0 +1,49 @@
+{
+  "flow": "ask-ai-chat",
+  "description": "Ask AI chat (twenty-server) on the seeded Apple workspace, local dev server",
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Pass",
+      "kind": "binary"
+    },
+    {
+      "id": "checks",
+      "label": "Checks",
+      "kind": "binary"
+    },
+    {
+      "id": "behavior",
+      "label": "Behaviour",
+      "kind": "binary"
+    },
+    {
+      "id": "rubric",
+      "label": "Rubric",
+      "kind": "binary"
+    }
+  ],
+  "perf_fields": [
+    "latency_s",
+    "tool_calls",
+    "tool_errors",
+    "credits",
+    "turns",
+    "approvals"
+  ],
+  "prices": {
+    "openai/gpt-6-luna": {
+      "in": 0.1,
+      "out": 0.5,
+      "cache_read": 0.01
+    }
+  },
+  "harness_paths": [
+    ".claude/hillclimb/ask-ai-chat/cases.json",
+    ".claude/hillclimb/_shared/merge-rubric-grades.mjs",
+    ".claude/hillclimb/ask-ai-chat/judge/JUDGE.md",
+    ".claude/hillclimb/_shared/twenty.mjs",
+    ".claude/hillclimb/_shared/app.sh",
+    ".claude/hillclimb/_shared/reset-workspace.sh"
+  ]
+}

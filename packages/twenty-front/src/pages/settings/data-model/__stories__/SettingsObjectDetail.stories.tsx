@@ -52,11 +52,14 @@ export const ObjectTabs: Story = {
   },
 };
 
-export const SettingsTabLinks: Story = {
+export const SettingsTabAdvancedSections: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
     await userEvent.click(await canvas.findByTestId('tab-settings'));
+    await userEvent.click(
+      await canvas.findByRole('button', { name: /Show advanced settings/ }),
+    );
 
     expect(
       await canvas.findByRole('link', { name: 'Configure search' }),

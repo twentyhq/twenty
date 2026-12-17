@@ -15,7 +15,7 @@ export const useInboxThreadSyncStatus = () => {
   const chatObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: StandardObjectNameSingular.AgentChatThread,
+      objectName: StandardObjectNameSingular.InboxThread,
       objectNameType: 'singular',
     },
   );

@@ -1,6 +1,5 @@
 import { Command } from 'nest-commander';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
@@ -8,7 +7,6 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { computePageLayoutWidgetWithCopiedConditionalAvailability } from 'src/database/commands/upgrade-version-command/2-63/utils/compute-page-layout-widget-with-copied-conditional-availability.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -28,7 +26,6 @@ export class CopyPageLayoutWidgetRulesToConditionalAvailabilityCommand extends P
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
-    private readonly featureFlagService: FeatureFlagService,
   ) {
     super(workspaceIteratorService);
   }
@@ -98,24 +95,6 @@ export class CopyPageLayoutWidgetRulesToConditionalAvailabilityCommand extends P
         pageLayoutWidgetsToUpdate,
       });
     }
-
-    const hasUnreadableRule = computedPageLayoutWidgets.some(
-      ({ unreadableRuleMessages }) => isNonEmptyArray(unreadableRuleMessages),
-    );
-
-    if (hasUnreadableRule) {
-      this.logger.warn(
-        `Workspace ${workspaceId}: ${FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED} stays off because a rule could not be read`,
-      );
-
-      return;
-    }
-
-    await this.featureFlagService.upsertWorkspaceFeatureFlag({
-      workspaceId,
-      featureFlag: FeatureFlagKey.IS_WIDGET_CONDITIONAL_AVAILABILITY_ENABLED,
-      value: true,
-    });
   }
 
   private async updatePageLayoutWidgetsOrThrow({

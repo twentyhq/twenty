@@ -247,6 +247,7 @@ export {
   IconDecimal,
   IconDeviceDesktop,
   IconDeviceFloppy,
+  IconDeviceMobile,
   IconDoorEnter,
   IconDotsVertical,
   IconDownload,

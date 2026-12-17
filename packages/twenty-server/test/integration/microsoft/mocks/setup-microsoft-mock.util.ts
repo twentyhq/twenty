@@ -9,6 +9,7 @@ import {
   microsoftAuthHandlers,
 } from 'test/integration/microsoft/mocks/microsoft-auth-handlers.util';
 import { microsoftCalendarEventsHandlers } from 'test/integration/microsoft/mocks/microsoft-calendar-events-handlers.util';
+import { microsoftCalendarRecurringEventInstancesHandlers } from 'test/integration/microsoft/mocks/microsoft-calendar-recurring-event-instances-handlers.util';
 import { microsoftMailboxHandlers } from 'test/integration/microsoft/mocks/microsoft-mailbox-handlers.util';
 import {
   createMicrosoftSubscriptionStore,
@@ -37,6 +38,10 @@ export type MicrosoftMock = {
     events: Event[],
     options?: { deltaToken?: string; removedEventIds?: string[] },
   ) => void;
+  serveRecurringEventInstances: (recurringEventInstances: {
+    seriesMasterId: string;
+    instances: Event[];
+  }) => void;
   moveMessageToFolder: (messageId: string, targetFolderId: string) => void;
   deleteMessage: (messageId: string) => void;
   failMessageFetch: (messageId: string) => void;
@@ -44,6 +49,10 @@ export type MicrosoftMock = {
   failMessageDelta: (failure: MicrosoftGraphFailure) => void;
   failMailFolderNextPages: (failure: MicrosoftGraphFailure) => void;
   failCalendarDelta: (failure: MicrosoftGraphFailure) => void;
+  failRecurringEventInstances: (recurringEventInstancesFailure: {
+    seriesMasterId: string;
+    failure: MicrosoftGraphFailure;
+  }) => void;
   declineTokenRefresh: () => void;
 };
 
@@ -215,6 +224,12 @@ export const setupMicrosoftMock = ({
       httpMock.use(
         ...microsoftCalendarEventsHandlers(events, deltaToken, removedEventIds),
       ),
+    serveRecurringEventInstances: (recurringEventInstances) =>
+      httpMock.use(
+        ...microsoftCalendarRecurringEventInstancesHandlers(
+          recurringEventInstances,
+        ),
+      ),
     moveMessageToFolder: (messageId, targetFolderId) => {
       const message = recordFolderRemoval(messageId);
 
@@ -275,6 +290,12 @@ export const setupMicrosoftMock = ({
     failCalendarDelta: (failure) =>
       httpMock.use(
         http.get('*/me/calendar/events/delta', () =>
+          microsoftGraphErrorResponse(failure),
+        ),
+      ),
+    failRecurringEventInstances: ({ seriesMasterId, failure }) =>
+      httpMock.use(
+        http.get(`*/me/events/${seriesMasterId}/instances`, () =>
           microsoftGraphErrorResponse(failure),
         ),
       ),

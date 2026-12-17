@@ -10,6 +10,7 @@ import { type InputSchemaProperty } from 'twenty-shared/workflow';
 type WorkflowCodeFieldsLeafKind =
   | 'array'
   | 'boolean'
+  | 'connection'
   | 'enum'
   | 'enum-array'
   | 'files'
@@ -35,6 +36,10 @@ export const getWorkflowCodeFieldsLeafKind = (
 
   if (isRecordArraySchema(property)) {
     return 'record-array';
+  }
+
+  if (property.type === 'string' && property.format === 'connection') {
+    return 'connection';
   }
 
   if (

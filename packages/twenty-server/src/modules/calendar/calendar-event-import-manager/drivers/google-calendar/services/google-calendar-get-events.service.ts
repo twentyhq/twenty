@@ -5,11 +5,11 @@ import { type GaxiosError } from 'gaxios';
 import { type calendar_v3 as calendarV3, google } from 'googleapis';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type GoogleCalendarRecurringEventInstances } from 'src/modules/calendar/calendar-event-import-manager/drivers/google-calendar/types/google-calendar-recurring-event-instances.type';
 import { getGoogleCalendarEventStartTime } from 'src/modules/calendar/calendar-event-import-manager/drivers/google-calendar/utils/get-google-calendar-event-start-time.util';
 import { parseGaxiosError } from 'src/modules/calendar/calendar-event-import-manager/drivers/google-calendar/utils/parse-gaxios-error.util';
 import { parseGoogleCalendarError } from 'src/modules/calendar/calendar-event-import-manager/drivers/google-calendar/utils/parse-google-calendar-error.util';
 import { type GetCalendarEventsResponse } from 'src/modules/calendar/calendar-event-import-manager/services/calendar-get-events.service';
+import { type CalendarRecurringEventInstances } from 'src/modules/calendar/calendar-event-import-manager/types/calendar-recurring-event-instances.type';
 import { GoogleOAuth2ClientProvider } from 'src/modules/connected-account/oauth2-client-manager/drivers/google/google-oauth2-client.provider';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
@@ -116,7 +116,7 @@ export class GoogleCalendarGetEventsService {
     connectedAccount: Pick<ConnectedAccountEntity, 'provider' | 'id'>;
     recurringEventExternalId: string;
     recurringEventHorizon: Date;
-  }): Promise<GoogleCalendarRecurringEventInstances> {
+  }): Promise<CalendarRecurringEventInstances> {
     const googleCalendarClient =
       await this.getGoogleCalendarClient(connectedAccount);
 

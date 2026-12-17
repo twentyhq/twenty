@@ -10,12 +10,14 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { getInvalidViewFilterValueAndSelectOptionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-and-select-option-errors.util';
 import { getIncompatibleViewFilterOperandError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util';
+import { validateFlatViewFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util';
 
 export const validateFlatViewFilterUpdate = ({
   universalIdentifier,
   flatEntityUpdate,
   optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
     flatViewFilterMaps: optimisticFlatViewFilterMaps,
+    flatViewMaps,
     flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,
     flatViewFilterGroupMaps,
@@ -63,6 +65,28 @@ export const validateFlatViewFilterUpdate = ({
       userFriendlyMessage: msg`Field metadata not found`,
     });
   } else {
+    const referencedView = findFlatEntityByUniversalIdentifier({
+      universalIdentifier: updatedFlatViewFilter.viewUniversalIdentifier,
+      flatEntityMaps: flatViewMaps,
+    });
+
+    if (
+      isDefined(referencedView) &&
+      ('fieldMetadataUniversalIdentifier' in flatEntityUpdate ||
+        'relationTargetFieldMetadataUniversalIdentifier' in flatEntityUpdate ||
+        'viewUniversalIdentifier' in flatEntityUpdate)
+    ) {
+      validationResult.errors.push(
+        ...validateFlatViewFilterFieldPath({
+          flatViewFilter: updatedFlatViewFilter,
+          flatFieldMetadata: referencedFieldMetadata,
+          objectMetadataUniversalIdentifier:
+            referencedView.objectMetadataUniversalIdentifier,
+          flatFieldMetadataMaps,
+        }),
+      );
+    }
+
     let relationTargetFieldType: FieldMetadataType | undefined;
 
     if (

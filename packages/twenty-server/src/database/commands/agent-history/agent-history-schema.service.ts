@@ -5,6 +5,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { DataSource } from 'typeorm';
 
 import { ACTIVE_AGENT_HISTORY_TABLES } from 'src/database/commands/agent-history/agent-history-tables.constant';
+import { INBOX_OBJECT_NAMES_BY_LEGACY_NAME } from 'src/database/commands/agent-history/inbox-object-names-by-legacy-name.constant';
 import {
   getAgentHistorySchemaAdditions,
   type LegacyObjectAccess,
@@ -53,7 +54,9 @@ export class AgentHistorySchemaService {
         },
       );
     const historyObjectUniversalIdentifiers = ACTIVE_AGENT_HISTORY_TABLES.map(
-      ({ name }) => STANDARD_OBJECTS[name].universalIdentifier,
+      ({ name }) =>
+        STANDARD_OBJECTS[INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name]]
+          .universalIdentifier,
     );
     if (!dryRun) {
       await this.protectUnprotectedHistoryObjects({

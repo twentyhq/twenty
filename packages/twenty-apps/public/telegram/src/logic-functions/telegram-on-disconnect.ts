@@ -1,57 +1,63 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { listConnections } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_USER_CONNECTION_PROVIDER_NAME } from 'src/constants/telegram-user-connection-provider-name';
+import { TELEGRAM_PROVIDER_NAME } from 'src/constants/telegram-sync';
+import { TELEGRAM_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS } from 'src/constants/unipile';
 import { TELEGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { destroyTelegramUserLink } from 'src/logic-functions/data/destroy-telegram-user-link';
-import { findTelegramUserLinks } from 'src/logic-functions/data/find-telegram-user-links';
 import { type TelegramConnectionHookPayload } from 'src/logic-functions/types/telegram-connection-hook-payload.type';
-import { releaseTelegramUserClaim } from 'src/logic-functions/utils/release-telegram-user-claim';
+import { deleteTelegramUnipileAccountLinkedAt } from 'src/logic-functions/utils/telegram-unipile-account-linked-at-kv.util';
+import { isLegacyTelegramLoginConnection } from 'src/logic-functions/utils/is-legacy-telegram-login-connection.util';
+import { removeTelegramConnectionResources } from 'src/logic-functions/utils/remove-telegram-connection-resources.util';
+import { scheduleTelegramUnipileAccountRemoval } from 'src/logic-functions/utils/schedule-telegram-unipile-account-removal.util';
+import { unlinkTelegramBotUser } from 'src/logic-functions/utils/unlink-telegram-bot-user.util';
 
 export const telegramOnDisconnectHandler = async ({
   connectedAccountId,
 }: TelegramConnectionHookPayload): Promise<{ success: true }> => {
-  // getConnection throws for a connection flagged as failed, and those get removed too.
+  // getConnection throws for auth-failed connections, which are the ones members most often remove
   const connections = await listConnections({
-    providerName: TELEGRAM_USER_CONNECTION_PROVIDER_NAME,
+    providerName: TELEGRAM_PROVIDER_NAME,
   });
   const connection = connections.find(({ id }) => id === connectedAccountId);
-  const telegramUserId = connection?.externalAccountId;
 
-  if (!isDefined(connection) || !isNonEmptyString(telegramUserId)) {
-    return { success: true };
+  if (isDefined(connection)) {
+    await unlinkTelegramBotUser({
+      connection,
+      otherConnections: connections.filter(({ id }) => id !== connection.id),
+    });
   }
 
-  const isAccountStillConnectedByMember = connections.some(
-    (otherConnection) =>
-      otherConnection.id !== connection.id &&
-      otherConnection.externalAccountId === telegramUserId &&
-      otherConnection.workspaceMemberId === connection.workspaceMemberId,
-  );
+  const externalAccountId = connection?.externalAccountId ?? null;
+  const unipileAccountId = isLegacyTelegramLoginConnection(externalAccountId)
+    ? null
+    : externalAccountId;
 
-  if (isAccountStillConnectedByMember) {
-    return { success: true };
-  }
+  try {
+    // onConnect and the removal job read this record as a sign-in since the last disconnect
+    if (isNonEmptyString(unipileAccountId)) {
+      await deleteTelegramUnipileAccountLinkedAt(unipileAccountId);
+    }
 
-  const client = new CoreApiClient({ runAs: 'application' });
-  const links = await findTelegramUserLinks({
-    client,
-    filter: { telegramUserId },
-  });
-  // A connection refused because another member holds the account must not remove that member's link.
-  const ownLinks = links.filter(
-    (link) => link.workspaceMemberId === connection.workspaceMemberId,
-  );
+    // Core deletes the channel and its messages itself when the member also deletes the synced data
+    await removeTelegramConnectionResources({
+      connectedAccountId,
+      unipileAccountId,
+      shouldDeleteMessageChannels: false,
+    });
+  } catch (error) {
+    // Core deletes the connection even when this hook fails; the delay lets it go first
+    if (isNonEmptyString(unipileAccountId)) {
+      await scheduleTelegramUnipileAccountRemoval({
+        unipileAccountId,
+        connectedAccountId,
+        disconnectedAt: new Date().toISOString(),
+        delayMs: TELEGRAM_UNIPILE_ACCOUNT_REMOVAL_RETRY_DELAYS_MILLISECONDS[0],
+      });
+    }
 
-  for (const link of ownLinks) {
-    await destroyTelegramUserLink({ client, id: link.id });
-  }
-
-  if (ownLinks.length === links.length) {
-    await releaseTelegramUserClaim(telegramUserId);
+    throw error;
   }
 
   return { success: true };
@@ -61,7 +67,7 @@ export default defineLogicFunction({
   universalIdentifier: TELEGRAM_ON_DISCONNECT_UNIVERSAL_IDENTIFIER,
   name: 'telegram-on-disconnect',
   description:
-    'Removes the link between a Telegram account and its workspace member when the connection is removed.',
+    'Removes the link between a Telegram account and its workspace member, and deletes the Unipile account and the sync state of a removed Telegram connection. Keeps its message channel and messages unless the member deletes the synced data.',
   timeoutSeconds: 30,
   handler: telegramOnDisconnectHandler,
 });

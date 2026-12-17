@@ -15,7 +15,7 @@ class TwentyMCP:
     Two categories of tools exist behind /mcp:
 
      - MCP-native: execute_tool, learn_tools, load_skills,
-       search_help_center, get_tool_catalog, list_object_metadata_names,
+       search_help_center, get_tool_catalog, get_workspace_schema,
        list_skills. These are the 7 surfaces exposed directly.
 
      - Workspace catalog: 250+ CRUD / view / workflow / dashboard tools

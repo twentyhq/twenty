@@ -1,0 +1,61 @@
+import { styled } from '@linaria/react';
+import { type ReactNode } from 'react';
+import { themeCssVariables } from 'twenty-ui/theme';
+
+import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
+
+const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
+const STACK_EDGE_VISIBLE_HEIGHT_PX = 4;
+const STACK_BACK_EDGE_INSET_PX = 16;
+const STACK_MIDDLE_EDGE_INSET_PX = 8;
+
+const StyledStackEdge = styled.div<{ inset: number }>`
+  background: ${themeCssVariables.background.secondary};
+  border: 1px solid ${themeCssVariables.border.color.medium};
+  border-bottom: 0;
+  border-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS} 0 0;
+  box-sizing: border-box;
+  height: calc(${STACK_CARD_RADIUS} + ${STACK_EDGE_VISIBLE_HEIGHT_PX}px);
+  margin: 0 ${({ inset }) => inset}px calc(-1 * ${STACK_CARD_RADIUS});
+`;
+
+const StyledStack = styled.div`
+  isolation: isolate;
+`;
+
+const StyledCardSurface = styled.div`
+  background: ${themeCssVariables.background.primary};
+  border-radius: ${STACK_CARD_RADIUS};
+  box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
+    ${themeCssVariables.boxShadow.color};
+  position: relative;
+`;
+
+const StyledCardScroller = styled.div`
+  &[data-height-limited] {
+    max-height: ${APPROVAL_STACK_HEIGHT_LIMIT};
+    overflow-y: auto;
+  }
+`;
+
+type AiChatApprovalStackProps = {
+  cardCount: number;
+  isHeightLimited?: boolean;
+  children: ReactNode;
+};
+
+export const AiChatApprovalStack = ({
+  cardCount,
+  isHeightLimited = false,
+  children,
+}: AiChatApprovalStackProps) => (
+  <StyledStack>
+    {cardCount > 2 && <StyledStackEdge inset={STACK_BACK_EDGE_INSET_PX} />}
+    {cardCount > 1 && <StyledStackEdge inset={STACK_MIDDLE_EDGE_INSET_PX} />}
+    <StyledCardSurface>
+      <StyledCardScroller data-height-limited={isHeightLimited || undefined}>
+        {children}
+      </StyledCardScroller>
+    </StyledCardSurface>
+  </StyledStack>
+);

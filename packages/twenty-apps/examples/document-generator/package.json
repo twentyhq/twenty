@@ -6,12 +6,17 @@
   "engines": {
     "node": "^26.5.1",
     "npm": "please-use-yarn",
-    "yarn": ">=4.0.2"
+    "yarn": ">=4.0.2",
+    "twenty": ">=2.59.0"
   },
   "keywords": [
     "twenty-app"
   ],
   "packageManager": "yarn@4.18.1",
+  "frontComponentSharedDependencies": [
+    "react",
+    "react-dom/client"
+  ],
   "scripts": {
     "twenty": "twenty",
     "lint": "oxlint -c .oxlintrc.json .",
@@ -22,14 +27,16 @@
     "test:unit": "vitest run --config vitest.unit.config.ts"
   },
   "devDependencies": {
+    "@sniptt/guards": "^0.2.0",
     "@types/node": "^24.7.2",
-    "@types/react": "^18.2.0",
+    "@types/react": "^19.0.0",
     "@typescript/native-preview": "^7.0.0-dev.20260116.1",
     "oxlint": "^0.16.0",
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "twenty-client-sdk": "2.31.0",
-    "twenty-sdk": "2.31.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "twenty-client-sdk": "2.59.0",
+    "twenty-sdk": "2.59.0",
+    "twenty-ui": "2.59.0",
     "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^4.2.1",
     "vitest": "^4.1.12"

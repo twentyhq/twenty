@@ -134,13 +134,19 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
 describe('LogicFunctionExecutorService.warmUp', () => {
   const createWarmUpExecutorService = async ({
     isApplicationStopped = false,
+    allowedOutboundHosts = null,
     driverEnsureExecutorUpToDate = jest.fn().mockResolvedValue(undefined),
     driverWarmUp = jest.fn().mockResolvedValue(undefined),
   }: {
     isApplicationStopped?: boolean;
+    allowedOutboundHosts?: string[] | null;
     driverEnsureExecutorUpToDate?: jest.Mock;
     driverWarmUp?: jest.Mock;
   } = {}) => {
+    const flatApplication = {
+      ...FLAT_APPLICATION,
+      allowedOutboundHosts,
+    } as FlatApplication;
     const flatLogicFunction = {
       id: 'logic-function-id',
       applicationId: FLAT_APPLICATION.id,
@@ -180,7 +186,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
                 },
               },
               flatApplicationMaps: {
-                byId: { [FLAT_APPLICATION.id]: FLAT_APPLICATION },
+                byId: { [FLAT_APPLICATION.id]: flatApplication },
               },
               flatApplicationVariableMaps: {},
               flatConnectionProviderMaps: {
@@ -265,6 +271,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       logicFunctionExecutorService: testingModule.get(
         LogicFunctionExecutorService,
       ),
+      flatApplication,
       flatLogicFunction,
       driverEnsureExecutorUpToDate,
       driverWarmUp,
@@ -274,6 +281,7 @@ describe('LogicFunctionExecutorService.warmUp', () => {
   it('brings the executor up to date, then warms it up with the variables a real execution would get', async () => {
     const {
       logicFunctionExecutorService,
+      flatApplication,
       flatLogicFunction,
       driverEnsureExecutorUpToDate,
       driverWarmUp,
@@ -286,7 +294,8 @@ describe('LogicFunctionExecutorService.warmUp', () => {
 
     expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith({
       flatLogicFunction,
-      flatApplication: FLAT_APPLICATION,
+      flatApplication,
+      isEgressProxyEnabled: false,
     });
     expect(driverWarmUp).toHaveBeenCalledWith({
       flatLogicFunction,
@@ -297,6 +306,43 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       secretValues: expect.arrayContaining(['application-access-token']),
     });
   });
+
+  it('warms up without the egress proxy when the app declares no outbound hosts', async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService();
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    expect(driverWarmUp.mock.calls[0][0].proxiedOutboundHosts).toBeUndefined();
+  });
+
+  it.each([[['api.example.com']], [[]]])(
+    'warms up a function whose app declares %j through the egress proxy with the hosts its runs get',
+    async (allowedOutboundHosts) => {
+      const {
+        logicFunctionExecutorService,
+        driverEnsureExecutorUpToDate,
+        driverWarmUp,
+      } = await createWarmUpExecutorService({ allowedOutboundHosts });
+
+      await logicFunctionExecutorService.warmUp({
+        workspaceId: 'workspace-id',
+        logicFunctionId: 'logic-function-id',
+      });
+
+      expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith(
+        expect.objectContaining({ isEgressProxyEnabled: true }),
+      );
+      expect(driverWarmUp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          proxiedOutboundHosts: expect.arrayContaining(allowedOutboundHosts),
+        }),
+      );
+    },
+  );
 
   it("keeps the application's OAuth client secrets out of its environment", async () => {
     const { logicFunctionExecutorService, driverWarmUp } =

@@ -1,5 +1,5 @@
 import { createStore } from 'jotai';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -24,10 +24,10 @@ const buildDirectMessageThread = ({
   peerWorkspaceMemberId: string;
   isCurrentMemberFirst?: boolean;
 }): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title: id,
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
   directMessageFirstWorkspaceMemberId: isCurrentMemberFirst
     ? mockedWorkspaceMemberData.id
     : peerWorkspaceMemberId,

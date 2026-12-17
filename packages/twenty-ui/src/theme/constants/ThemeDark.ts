@@ -101,7 +101,6 @@ export const THEME_DARK: typeof THEME_LIGHT = {
     transparent: '#3566ff57',
   },
   background: {
-    noisy: 'var(--t-background-noisy)',
     primary: 'color(display-p3 0.09 0.09 0.09)',
     secondary: 'color(display-p3 0.106 0.106 0.106)',
     tertiary: 'color(display-p3 0.114 0.114 0.114)',

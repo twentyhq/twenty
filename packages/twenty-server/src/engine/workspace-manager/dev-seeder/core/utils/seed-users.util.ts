@@ -19,9 +19,14 @@ export const RANDOM_USER_IDS = randomUserIds;
 type SeedUsersArgs = {
   queryRunner: QueryRunner;
   schemaName: string;
+  light?: boolean;
 };
 
-export const seedUsers = async ({ queryRunner, schemaName }: SeedUsersArgs) => {
+export const seedUsers = async ({
+  queryRunner,
+  schemaName,
+  light = false,
+}: SeedUsersArgs) => {
   const originalUsers = [
     {
       id: USER_DATA_SEED_IDS.TIM,
@@ -80,7 +85,7 @@ export const seedUsers = async ({ queryRunner, schemaName }: SeedUsersArgs) => {
     },
   ];
 
-  const allUsers = [...originalUsers, ...randomUsers];
+  const allUsers = light ? originalUsers : [...originalUsers, ...randomUsers];
 
   await queryRunner.manager
     .createQueryBuilder()

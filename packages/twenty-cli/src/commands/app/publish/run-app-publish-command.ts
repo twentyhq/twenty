@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { assertMarketplaceAppRolesOrThrow } from '@/app/deployment/assert-app-roles-allowed';
+import { assertToolFrontComponentsUseApprovalCardOrThrow } from '@/app/deployment/assert-tool-front-components-use-approval-card';
 import { publishAppToServer } from '@/app/publish/publish-app-to-server';
 import { resolveCommandTarget } from '@/program/resolve-command-target';
 import { publishAppToNpm } from '@/app/publish/publish-app-to-npm';
@@ -51,6 +52,7 @@ export const runAppPublishCommand: CommandRun = async (context) => {
     context,
     useHeldBuild: async ({ project, data: build }) => {
       assertMarketplaceAppRolesOrThrow({ build });
+      assertToolFrontComponentsUseApprovalCardOrThrow({ build });
 
       published = await withPackedApp({
         appPath: project.path,

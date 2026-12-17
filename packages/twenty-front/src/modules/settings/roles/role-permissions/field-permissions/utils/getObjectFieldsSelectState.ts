@@ -17,15 +17,24 @@ const getLockedReason = ({
   mode,
   isAlwaysVisibleLabelIdentifier,
 }: {
-  field: Pick<FieldMetadataItem, 'id' | 'isUIEditable'>;
+  field: Pick<
+    FieldMetadataItem,
+    'id' | 'isUIEditable' | 'name' | 'isSystem' | 'universalIdentifier'
+  >;
   fieldPermission: FieldPermission | undefined;
   mode: SettingsRoleFieldsSelectMode;
   isAlwaysVisibleLabelIdentifier: boolean;
 }): MessageDescriptor | undefined => {
   const hasReadRestriction = fieldPermission?.canReadFieldValue === false;
 
-  if (!(field.isUIEditable ?? true)) {
-    return getReadOnlyFieldLockedReason({ field, fieldPermission, mode });
+  const readOnlyFieldLockedReason = getReadOnlyFieldLockedReason({
+    field,
+    fieldPermission,
+    mode,
+  });
+
+  if (isDefined(readOnlyFieldLockedReason)) {
+    return readOnlyFieldLockedReason;
   }
 
   if (isAlwaysVisibleLabelIdentifier) {

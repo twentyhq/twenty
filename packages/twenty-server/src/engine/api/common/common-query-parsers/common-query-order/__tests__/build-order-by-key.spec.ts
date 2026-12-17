@@ -2,7 +2,6 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import {
   buildOrderByColumnExpression,
-  shouldCastToText,
   shouldUseCaseInsensitiveOrder,
 } from 'src/engine/api/common/common-query-parsers/common-query-order/utils/build-order-by-column-expression.util';
 
@@ -33,13 +32,13 @@ describe('shouldUseCaseInsensitiveOrder', () => {
     expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.TEXT)).toBe(true);
   });
 
-  it('should return true for SELECT fields', () => {
-    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.SELECT)).toBe(true);
+  it('should return false for SELECT fields', () => {
+    expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.SELECT)).toBe(false);
   });
 
-  it('should return true for MULTI_SELECT fields', () => {
+  it('should return false for MULTI_SELECT fields', () => {
     expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.MULTI_SELECT)).toBe(
-      true,
+      false,
     );
   });
 
@@ -61,27 +60,5 @@ describe('shouldUseCaseInsensitiveOrder', () => {
     expect(shouldUseCaseInsensitiveOrder(FieldMetadataType.BOOLEAN)).toBe(
       false,
     );
-  });
-});
-
-describe('shouldCastToText', () => {
-  it('should return true for SELECT fields', () => {
-    expect(shouldCastToText(FieldMetadataType.SELECT)).toBe(true);
-  });
-
-  it('should return true for MULTI_SELECT fields', () => {
-    expect(shouldCastToText(FieldMetadataType.MULTI_SELECT)).toBe(true);
-  });
-
-  it('should return false for TEXT fields', () => {
-    expect(shouldCastToText(FieldMetadataType.TEXT)).toBe(false);
-  });
-
-  it('should return false for NUMBER fields', () => {
-    expect(shouldCastToText(FieldMetadataType.NUMBER)).toBe(false);
-  });
-
-  it('should return false for DATE_TIME fields', () => {
-    expect(shouldCastToText(FieldMetadataType.DATE_TIME)).toBe(false);
   });
 });

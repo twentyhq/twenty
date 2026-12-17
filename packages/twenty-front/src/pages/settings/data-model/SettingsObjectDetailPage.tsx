@@ -154,7 +154,9 @@ export const SettingsObjectDetailPage = () => {
           {!readonly &&
             activeTabId === SETTINGS_OBJECT_DETAIL_TABS.TABS_IDS.FIELDS && (
               <NavigationButton
-                to="./new-field/select"
+                to={getSettingsPath(SettingsPath.ObjectNewFieldConfigure, {
+                  objectNamePlural: objectMetadataItem.namePlural,
+                })}
                 size="sm"
                 startIcon={<IconPlus />}
                 variant="solid"

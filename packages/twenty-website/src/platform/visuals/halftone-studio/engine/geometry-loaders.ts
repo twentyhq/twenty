@@ -5,7 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isDefined } from 'twenty-shared/utils';
 
 import { DRACO_DECODER_PATH } from './draco-decoder-path';
-import { mergeGeometries } from './merge-geometries';
+import { mergeGeometries } from '../../three-runtime/merge-geometries';
 import { type HalftoneModelLoader } from './studio-settings-types';
 
 export type ImportedGeometryNormalizationOptions = {

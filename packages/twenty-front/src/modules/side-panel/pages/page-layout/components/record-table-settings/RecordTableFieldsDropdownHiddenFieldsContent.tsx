@@ -14,7 +14,7 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { IconEye } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { sortByProperty } from '~/utils/array/sortByProperty';
 import { useLingui } from '@lingui/react/macro';
 
@@ -57,15 +57,17 @@ export const RecordTableFieldsDropdownHiddenFieldsContent = ({
     (recordField) => recordField.isVisible,
   );
 
-  const hiddenFieldMetadataItems = activeFieldMetadataItems.filter(
-    (fieldMetadataItem) =>
-      !isDefined(
-        findCanonicalRecordField({
-          recordFields: visibleRecordFields,
-          fieldMetadataItemId: fieldMetadataItem.id,
-        }),
-      ),
-  );
+  const hiddenFieldMetadataItems = activeFieldMetadataItems
+    .filter(
+      (fieldMetadataItem) =>
+        !isDefined(
+          findCanonicalRecordField({
+            recordFields: visibleRecordFields,
+            fieldMetadataItemId: fieldMetadataItem.id,
+          }),
+        ),
+    )
+    .toSorted(sortByProperty('label'));
 
   const handleShowField = (fieldMetadataId: string) => {
     const existingRecordField = findCanonicalRecordField({
@@ -84,7 +86,7 @@ export const RecordTableFieldsDropdownHiddenFieldsContent = ({
         ?.position ?? 0;
 
     const newRecordField: RecordField = {
-      id: v4(),
+      id: v7(),
       fieldMetadataItemId: fieldMetadataId,
       size: 100,
       isVisible: true,

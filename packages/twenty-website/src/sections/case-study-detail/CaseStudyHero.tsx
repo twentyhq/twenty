@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { styled } from '@linaria/react';
-import { IconArrowLeft, IconClock } from '@tabler/icons-react';
+import { IconClock } from '@/icons';
 import NextImage from 'next/image';
 
 import {
@@ -11,7 +11,6 @@ import {
   CustomerCasesCover,
 } from '@/case-studies';
 import { getServerI18n } from '@/platform/i18n/get-server-i18n';
-import { LocalizedLink } from '@/platform/i18n/LocalizedLink';
 import {
   color,
   FONT_WEIGHT,
@@ -22,7 +21,7 @@ import {
   semanticColor,
   spacing,
 } from '@/tokens';
-import { Heading, SectionShell } from '@/ui';
+import { BackLink, Heading, SectionShell } from '@/ui';
 
 const HERO_LOGO_SCALE = 1.6;
 
@@ -98,18 +97,10 @@ const AuthorRow = styled.div`
   row-gap: ${spacing(2)};
 `;
 
-const BackLink = styled(LocalizedLink)`
-  align-items: center;
-  color: ${semanticColor.inkMuted};
-  display: inline-flex;
-  font-family: ${fontFamily('sans')};
-  font-size: ${fontSize(4)};
-  gap: ${spacing(1)};
-  text-decoration: none;
-  transition: color 0.2s ease;
-
-  &:hover {
-    color: ${semanticColor.ink};
+const AuthorBackLink = styled(BackLink)`
+  && {
+    align-self: auto;
+    margin-bottom: 0;
   }
 
   ${mediaUp('md')} {
@@ -229,10 +220,7 @@ export function CaseStudyHero({ accent, entry, story }: CaseStudyHeroProps) {
         </AuthorAvatar>
 
         <AuthorRow>
-          <BackLink href="/customers">
-            <IconArrowLeft size={16} stroke={1.5} />
-            {i18n._(msg`Back`)}
-          </BackLink>
+          <AuthorBackLink href="/customers">{i18n._(msg`Back`)}</AuthorBackLink>
           <AuthorDivider aria-hidden />
           <AuthorInfo>
             <AuthorName>{entry.author}</AuthorName>

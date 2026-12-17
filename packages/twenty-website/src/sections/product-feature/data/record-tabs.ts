@@ -5,7 +5,7 @@ import {
   IconNotes,
   IconPaperclip,
   IconTimelineEvent,
-} from '@tabler/icons-react';
+} from '@/icons';
 import { type ComponentType } from 'react';
 
 import { type RecordTabLabel } from '../types/record-tab-label';

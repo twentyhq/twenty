@@ -135,7 +135,6 @@ export const themeCssVariables = {
     transparent: 'var(--t-accent-transparent)',
   },
   background: {
-    noisy: 'var(--t-background-noisy)',
     primary: 'var(--t-background-primary)',
     secondary: 'var(--t-background-secondary)',
     tertiary: 'var(--t-background-tertiary)',

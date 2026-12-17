@@ -7,7 +7,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Panoramica {#overview}
 
-I componenti front-end sono componenti React che vengono renderizzati direttamente all'interno della UI di Twenty. Vengono eseguiti in un **Web Worker isolato** utilizzando Remote DOM — il tuo codice viene eseguito all'interno di un iframe con origine opaca e in sandbox, ma la sua interfaccia utente continua a essere renderizzata in modo nativo nella pagina invece di essere confinata in quell'iframe.
+Usa un componente frontale quando un [view](/it/developers/extend/apps/layout/views) o un [widget]integrato (/developers/extend/apps/layout/page-layouts) non possono fornire l'interazione di cui hai bisogno. Inizia con [Twenty UI components](#using-twenty-ui-components) e il tema dello spazio di lavoro. Vedere la [guida dell'interfaccia utente dell'app](/it/developers/extend/apps/guides/user-interface) per aiutare a scegliere una superficie e i controlli.
+
+Componenti anteriori eseguire React in un Web Worker isolato all'interno di un iframe, sabbioso e opaco. DOM remota rende la propria interfaccia utente direttamente in Venti.
 
 <Warning>
   I componenti Front sono ancora in fase di sviluppo attivo. Il tuo codice viene eseguito su un DOM parziale, non su una vera pagina del browser, quindi gli utilizzi avanzati possono fallire, spesso in modo silenzioso. Vedi [Limitazioni attuali](#current-limitations).
@@ -15,32 +17,38 @@ I componenti front-end sono componenti React che vengono renderizzati direttamen
 
 ## Dove possono essere utilizzati i componenti front-end {#where-front-components-can-be-used}
 
-I componenti front-end possono essere renderizzati in quattro posizioni all'interno di Twenty:
+Scegli come le persone raggiungeranno il tuo componente. Dichiararlo da solo non lo rende visibile.
 
-* **Pannello laterale** — I componenti front-end non headless si aprono nel pannello laterale destro. Questo è il comportamento predefinito quando un componente front-end viene avviato dal menu comandi.
-* **Widget (dashboard e pagine dei record)** — I componenti front possono essere incorporati come widget all'interno dei [layout di pagina](/it/developers/extend/apps/layout/page-layouts). Quando si configura una dashboard o il layout di una pagina record, gli utenti possono aggiungere un widget del componente front-end.
-* **Impostazioni dell'app** — Indicate da una dichiarazione [`defineSettingsMenuItem()`](#settings-menu-items), il componente front-end visualizza la pagina associata a una delle voci del menu delle impostazioni dell'app. Un'app può dichiararne diverse.
-* **Chat IA** — Una [funzione logica esposta come strumento IA](/it/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action) può assegnare un nome a un componente front-end, che quindi renderizza le chiamate di quello strumento in linea nella chat al posto della riga dei passaggi predefinita.
-
-Un componente front da solo non è raggiungibile dall'interfaccia utente — devi *renderlo visibile*. I quattro modi per farlo sono:
-
-* **Associarlo a un [elemento di menu dei comandi](/it/developers/extend/apps/layout/command-menu-items)** — lo registra nel menu dei comandi (Cmd+K) e, facoltativamente, come azione rapida fissata.
-* **Incorporarlo come widget in un [layout di pagina](/it/developers/extend/apps/layout/page-layouts)** — lo posiziona nella pagina dei dettagli di un record o in una dashboard.
-* **Indica con [`defineSettingsMenuItem()`](#settings-menu-items)** — la visualizza dietro una delle voci del menu delle impostazioni dell'app.
-* **Assegnagli un nome dalle [`toolTriggerSettings` di una funzione logica](/it/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action)** — renderizza le chiamate dello strumento nella chat IA.
+| Dove                                           | Come collegare il componente                                                                                                                                                                                          |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pannello laterale                              | Registra una [voce del menu di comando](/it/developers/extend/apps/layout/command-menu-items). Un comando visibile apre il pannello laterale di default.                                                                 |
+| Registra pagina, dashboard o pagina standalone | Aggiungi un widget componente frontale a un [layout pagina](/it/developers/extend/apps/layout/page-layouts). Usa [`widgetAvailability`](#placing-a-front-component-on-a-page) per offrirlo in un selettore di widget.    |
+| Impostazioni o preferenze dell'app             | Segna una [voce di menu impostazioni](#settings-menu-items) al componente.                                                                                                                                            |
+| Sequenza temporale                             | Riferiscilo da un [tipo di attività timeline](/it/developers/extend/apps/data/timeline-activity-types#custom-rendering) per visualizzare i dettagli quando una riga si espande .                                         |
+| Chat AI                                        | Riferiscilo da una [funzione logica `toolTriggerSettings`](/it/developers/extend/apps/logic/logic-functions#exposing-a-function-as-an-ai-tool-or-workflow-action) per visualizzare le chiamate in linea degli strumenti. |
 
 ## Esempio di base {#basic-example}
 
-Il modo più rapido per vedere un componente front in azione è associarlo a [`defineCommandMenuItem`](/it/developers/extend/apps/layout/command-menu-items), così appare come pulsante di azione rapida nell’angolo in alto a destra della pagina:
+Questo esempio abbina un pannello laterale con un [command]fissato (/developers/extend/apps/layout/command-menu-items). Le nuove app includono `twenty-ui`. Venti rifornisce il tema e i fogli di stile, in modo da poter utilizzare [`Section.Header`](/it/ui/components/layout/section) direttamente. Il [hook](/it/developers/extend/apps/operations/translations) segna il testo per il catalogo della tua app.
+
+Genera un UUID v4 per ogni nuova entità nella tua app. Usa l'ID del componente come `frontComponentUniversalIdentifier` del comando e mantieni entrambi gli ID stabili tra le versioni.
 
 ```tsx src/front-components/hello-world.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Section } from 'twenty-ui/components/layout';
+import { useTheme } from 'twenty-ui/theme';
 
 const HelloWorld = () => {
+  const { t } = useTranslate();
+  const theme = useTheme();
+
   return (
-    <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-      <h1>Hello from my app!</h1>
-      <p>This component renders inside Twenty.</p>
+    <div style={{ padding: theme.spacing[4] }}>
+      <Section.Header
+        title={t('Hello from my app!')}
+        description={t('This component renders inside Twenty.')}
+      />
     </div>
   );
 };
@@ -57,7 +65,7 @@ export default defineFrontComponent({
 import { defineCommandMenuItem } from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'd4e5f6a7-b8c9-0123-defa-456789012345',
+  universalIdentifier: 'd4e5f6a7-b8c9-4123-9efa-456789012345',
   shortLabel: 'Hello',
   label: 'Hello World',
   isPinned: true,
@@ -72,7 +80,7 @@ Dopo la sincronizzazione con `twenty app dev` (o eseguendo una sola volta `twent
   <img src="/images/docs/developers/extends/apps/quick-action.png" alt="Pulsante di azione rapida nell'angolo in alto a destra" />
 </div>
 
-Fai clic per renderizzare il componente in linea.
+Clicca su **Ciao** per aprire il pannello laterale. Riserva azioni bloccate per attività frequenti. Se un comando opera su record specifici, [limita la sua disponibilità](#working-with-multiple-records) a quelle selezioni.
 
 ## Campi di configurazione {#configuration-fields}
 
@@ -128,7 +136,7 @@ Un'app può aggiungere le proprie voci al menu delle impostazioni, ciascuna dell
 import { defineSettingsMenuItem } from 'twenty-sdk/define';
 
 export default defineSettingsMenuItem({
-  universalIdentifier: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+  universalIdentifier: 'a1b2c3d4-e5f6-4890-abcd-ef1234567890',
   frontComponentUniversalIdentifier: '88c15ae2-5f87-4a6b-b48f-1974bbe62eb7',
   title: 'Sync',
   icon: 'IconRefresh',
@@ -191,47 +199,13 @@ Una voce `USER` viene eseguita come il membro che la visualizza. Per archiviare 
 
 ## Headless vs non headless
 
-I componenti front-end prevedono due modalità di rendering controllate dall'opzione `isHeadless`:
+Lascia il file `isHeadless` non impostato per un modulo, un widget o un'altra interfaccia utente visibile. Un componente visibile lanciato da un comando si apre nel pannello laterale.
 
-**Non headless (predefinito)** — Il componente renderizza un'interfaccia utente visibile. Quando viene avviato dal menu comandi, si apre nel pannello laterale. Questo è il comportamento predefinito quando `isHeadless` è `false` o omesso.
-
-**Headless (`isHeadless: true`)** — Il componente viene montato in modo invisibile in background. Non apre il pannello laterale. I componenti headless sono pensati per azioni che eseguono una logica e poi si smontano — ad esempio, eseguire un'attività asincrona, navigare a una pagina o mostrare una finestra modale di conferma. Si abbinano naturalmente ai componenti Command dell'SDK descritti di seguito.
-
-```tsx src/front-components/sync-tracker.tsx
-import { defineFrontComponent } from 'twenty-sdk/define';
-import {
-  useSelectedRecordIds,
-  enqueueSnackbar,
-} from 'twenty-sdk/front-component';
-import { useEffect } from 'react';
-
-const SyncTracker = () => {
-  const [recordId] = useSelectedRecordIds();
-
-  useEffect(() => {
-    enqueueSnackbar({
-      message: `Tracking record ${recordId}`,
-      variant: 'info',
-    });
-  }, [recordId]);
-
-  return null;
-};
-
-export default defineFrontComponent({
-  universalIdentifier: '...',
-  name: 'sync-tracker',
-  description: 'Tracks record views silently',
-  isHeadless: true,
-  component: SyncTracker,
-});
-```
-
-Poiché il componente restituisce `null`, Twenty evita di renderizzare un contenitore per esso — non appare alcuno spazio vuoto nel layout. Il componente ha comunque accesso a tutti gli hook e all'API di comunicazione con l'host.
+Imposta `isHeadless: true` per un'azione one-click, navigazione o conferma. Il componente ha ancora accesso ai ganci e all'API host. Usa un [componente Command](#sdk-command-components) per smontarlo quando l'azione finisce. Per un lavoro più lungo, [chiama una funzione logica](#calling-a-logic-function) per mettere in coda il lavoro prima di smontare.
 
 ## Componenti Command dell'SDK {#sdk-command-components}
 
-Il pacchetto `twenty-sdk` fornisce quattro componenti di supporto Command progettati per i componenti front-end headless. Ogni componente esegue un'azione al montaggio, gestisce gli errori mostrando una notifica snackbar e smonta automaticamente il componente front-end al termine.
+I quattro componenti di comando dell'SDK vengono eseguiti sul montaggio. `Command` e `CommandModal` aspettano che `execute` risolva prima di smontare. Gestire i fallimenti attesi in quel callback in modo da poter spiegare cosa è successo.
 
 Importali da `twenty-sdk/front-component`:
 
@@ -240,30 +214,38 @@ Importali da `twenty-sdk/front-component`:
 * **`CommandModal`** — Apre una finestra modale di conferma. Se l'utente conferma, esegue la callback `execute`. Props: `title`, `subtitle`, `execute`, `confirmButtonText`, `confirmButtonAccent`.
 * **`CommandOpenSidePanelPage`** — Apre il contenuto nel pannello laterale. Le pagine instradate utilizzano le stesse props tipizzate `to`, `params` e `queryParams` di `CommandLink`, oltre alle props facoltative `hash`, `pageTitle` e `resetNavigationStack`. Il registro delle route dell'area di lavoro decide se l'`AppPath` richiesto supporta il pannello laterale. `pageTitle` sovrascrive il titolo dell'intestazione del pannello, mentre `resetNavigationStack` cancella le pagine precedenti del pannello prima di aprire la route. Gli strumenti del pannello progettati appositamente utilizzano le proprie prop specifiche della pagina.
 
-Ecco un esempio completo di componente front-end headless che usa `Command` per eseguire un'azione dal menu comandi:
+Questo comando senza intestazione crea un'attività e segnala il risultato senza aprire un pannello.
 
 ```tsx src/front-components/run-action.tsx
-import { defineFrontComponent } from 'twenty-sdk/define';
-import { Command } from 'twenty-sdk/front-component';
 import { CoreApiClient } from 'twenty-client-sdk/core';
+import { defineFrontComponent } from 'twenty-sdk/define';
+import { Command, enqueueSnackbar, t } from 'twenty-sdk/front-component';
 
 const RunAction = () => {
   const execute = async () => {
-    const client = new CoreApiClient();
+    try {
+      await new CoreApiClient().mutation({
+        createTask: {
+          __args: { data: { title: t('Review new leads') } },
+          id: true,
+        },
+      });
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not confirm task creation. Check Tasks before retrying.'),
+        variant: 'error',
+      });
+      return;
+    }
 
-    await client.mutation({
-      createTask: {
-        __args: { data: { title: 'Created by my app' } },
-        id: true,
-      },
-    });
+    await enqueueSnackbar({ message: t('Task created'), variant: 'success' });
   };
 
   return <Command execute={execute} />;
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'e5f6a7b8-c9d0-1234-efab-345678901234',
+  universalIdentifier: 'e5f6a7b8-c9d0-4234-afab-345678901234',
   name: 'run-action',
   description: 'Creates a task from the command menu',
   component: RunAction,
@@ -275,36 +257,34 @@ export default defineFrontComponent({
 import { defineCommandMenuItem } from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'f6a7b8c9-d0e1-2345-fabc-456789012345',
-  label: 'Run my action',
-  frontComponentUniversalIdentifier: 'e5f6a7b8-c9d0-1234-efab-345678901234',
+  universalIdentifier: 'f6a7b8c9-d0e1-4345-babc-456789012345',
+  label: 'Create lead review task',
+  frontComponentUniversalIdentifier: 'e5f6a7b8-c9d0-4234-afab-345678901234',
 });
 ```
 
-E un esempio che usa `CommandModal` per chiedere conferma prima di eseguire:
+Usa `CommandModal` per confermare un'azione distruttiva. Ad esempio, questo comando scarta la [bozza salvata localmente](#storage) solo dopo la conferma.
 
 ```tsx src/front-components/delete-draft.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { CommandModal } from 'twenty-sdk/front-component';
+import { CommandModal, useTranslate } from 'twenty-sdk/front-component';
 
 const DeleteDraft = () => {
-  const execute = async () => {
-    // perform the deletion
-  };
+  const { t } = useTranslate();
 
   return (
     <CommandModal
-      title="Delete draft?"
-      subtitle="This action cannot be undone."
-      execute={execute}
-      confirmButtonText="Delete"
+      title={t('Delete draft?')}
+      subtitle={t('This removes the draft saved on this device.')}
+      execute={() => localStorage.removeItem('draft')}
+      confirmButtonText={t('Delete')}
       confirmButtonAccent="danger"
     />
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'a7b8c9d0-e1f2-3456-abcd-567890123456',
+  universalIdentifier: 'a7b8c9d0-e1f2-4456-abcd-567890123456',
   name: 'delete-draft',
   description: 'Deletes a draft with confirmation',
   component: DeleteDraft,
@@ -318,7 +298,10 @@ Ed ecco un esempio che usa `CommandOpenSidePanelPage` per aprire il record corre
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
   AppPath,
+  Command,
   CommandOpenSidePanelPage,
+  enqueueSnackbar,
+  t,
   useSelectedRecordIds,
 } from 'twenty-sdk/front-component';
 
@@ -327,7 +310,13 @@ const OpenCompanyEmails = () => {
   const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
 
   if (!recordId) {
-    return null;
+    return (
+      <Command
+        execute={() =>
+          enqueueSnackbar({ message: t('Select one company.'), variant: 'info' })
+        }
+      />
+    );
   }
 
   return (
@@ -365,14 +354,21 @@ Un front component headless può eseguire la chiamata al mount tramite il compon
 ```tsx src/front-components/sync-prs.tsx
 import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { Command } from 'twenty-sdk/front-component';
+import { Command, enqueueSnackbar, t } from 'twenty-sdk/front-component';
 
 const SyncPrs = () => {
   const execute = async () => {
-    await new RestApiClient().post('/s/github/fetch-prs', {
-      owner: 'twentyhq',
-      repo: 'twenty',
-    });
+    try {
+      await new RestApiClient().post('/s/github/fetch-prs', {
+        owner: 'twentyhq',
+        repo: 'twenty',
+      });
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not sync pull requests.'),
+        variant: 'error',
+      });
+    }
   };
 
   return <Command execute={execute} />;
@@ -498,27 +494,32 @@ All'interno del tuo componente, usa gli hook dell'SDK per accedere all'utente co
 ```tsx src/front-components/record-info.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
-  useUserId,
-  useSelectedRecordIds,
   useFrontComponentId,
+  useSelectedRecordIds,
+  useTranslate,
+  useUserId,
 } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const RecordInfo = () => {
+  const { t } = useTranslate();
   const userId = useUserId();
-  const [recordId] = useSelectedRecordIds();
+  const recordIds = useSelectedRecordIds();
   const componentId = useFrontComponentId();
 
   return (
-    <div>
-      <p>User: {userId}</p>
-      <p>Record: {recordId ?? 'No record context'}</p>
-      <p>Component: {componentId}</p>
-    </div>
+    <>
+      {userId && <Text>{t('User: {userId}', { userId })}</Text>}
+      {recordIds.length === 1 && (
+        <Text>{t('Record: {id}', { id: recordIds[0] })}</Text>
+      )}
+      <Text>{t('Component: {componentId}', { componentId })}</Text>
+    </>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'b2c3d4e5-f6a7-8901-bcde-f23456789012',
+  universalIdentifier: 'b2c3d4e5-f6a7-4901-bcde-f23456789012',
   name: 'record-info',
   component: RecordInfo,
 });
@@ -529,7 +530,7 @@ Hook disponibili:
 | Hook                                          | Restituisce                                       | Descrizione                                                                                                                                          |
 | --------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `useUserId()`                                 | `string` o `null`                                 | L'ID dell'utente corrente                                                                                                                            |
-| `useSelectedRecordIds()`                      | `string[]`                                        | Tutti gli ID dei record selezionati (array vuoto se nessuno è selezionato)                                                                           |
+| `useSelectedRecordIds()`                      | `string[]`                                        | ID record espliciti. Vuota senza selezione o sotto [Seleziona tutto](#select-all).                                                                   |
 | `useSelectedRecordsFilter()`                  | `RecordGqlOperationFilter` o `null`               | Filtro corrispondente esattamente ai record selezionati, incluso in Seleziona tutto                                                                  |
 | `useSelectedObjectMetadata()`                 | `FrontComponentSelectedObjectMetadata` o `null`   | I metadati dell'oggetto associati al contesto del record di questo componente front                                                                  |
 | `useRecordId()`                               | `string` o `null`                                 | **Deprecato.** Usa `useSelectedRecordIds()` al suo posto                                                                                             |
@@ -546,24 +547,21 @@ Hook disponibili:
 Usa `useSelectedObjectMetadata()` per identificare l'oggetto associato a un widget della pagina del record, a una riga della timeline personalizzata, a un comando con ambito oggetto o a un componente front-end aperto nel pannello laterale con un oggetto (da un comando o tramite `openSidePanelPage` con un `objectNameSingular`). Ciò consente a un'integrazione di selezionare modelli o altre configurazioni per l'oggetto corrente senza cercare tra gli oggetti un ID record.
 
 ```tsx
-import {
-  useSelectedObjectMetadata,
-  useSelectedRecordIds,
-} from 'twenty-sdk/front-component';
+import { useSelectedObjectMetadata, useTranslate } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const TemplatePicker = () => {
   const objectMetadata = useSelectedObjectMetadata();
-  const selectedRecordIds = useSelectedRecordIds();
+  const { t } = useTranslate();
 
   if (!objectMetadata) {
-    return <p>Open a record to select a template.</p>;
+    return <Text>{t('Open a record to select a template.')}</Text>;
   }
 
   return (
-    <p>
-      Select a template for {objectMetadata.nameSingular}. Selected records:{' '}
-      {selectedRecordIds.length}
-    </p>
+    <Text>
+      {t('Select a template for {object}.', { object: objectMetadata.nameSingular })}
+    </Text>
   );
 };
 ```
@@ -581,13 +579,15 @@ Usa `useLocation()` per leggere la route che ospita il tuo componente front. Res
 Per i parametri di query, leggi `useLocation()?.search ?? ''` e analizza il risultato con `URLSearchParams`. `search` include il suo `?` iniziale ed è `''` quando la route non ha una stringa di query. Il fallback fornisce anche `''` quando l'host non fornisce la posizione.
 
 ```tsx
-import { useLocation } from 'twenty-sdk/front-component';
+import { useLocation, useTranslate } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const ProjectDetails = () => {
+  const { t } = useTranslate();
   const search = useLocation()?.search ?? '';
   const projectId = new URLSearchParams(search).get('project');
 
-  return <p>Project: {projectId ?? 'No project selected'}</p>;
+  return <Text>{projectId ?? t('No project selected')}</Text>;
 };
 ```
 
@@ -597,13 +597,15 @@ Le variabili dell'applicazione definite in [`defineApplication()`](/it/developer
 
 ```tsx src/front-components/greeting.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { getApplicationVariable } from 'twenty-sdk/front-component';
+import { getApplicationVariable, useTranslate } from 'twenty-sdk/front-component';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const Greeting = () => {
+  const { t } = useTranslate();
   const recipientName =
-    getApplicationVariable('DEFAULT_RECIPIENT_NAME') ?? 'World';
+    getApplicationVariable('DEFAULT_RECIPIENT_NAME') ?? t('World');
 
-  return <p>Hello, {recipientName}!</p>;
+  return <Text>{t('Hello, {recipientName}!', { recipientName })}</Text>;
 };
 
 export default defineFrontComponent({
@@ -710,82 +712,70 @@ I componenti front-end possono attivare navigazione, modali e notifiche utilizza
 
 Utilizza `openCommandConfirmationModal` da `twenty-sdk/front-component` per le finestre di dialogo. Accetta opzioni strutturate per titolo, sottotitolo e pulsanti e restituisce `'confirm'` o `'cancel'`. Twenty gestisce la modale, la gestione del focus, la chiusura e lo scorrimento della pagina. I componenti front-end non devono eseguire direttamente il rendering di `Dialog`, `AlertDialog`, elementi `dialog` nativi o popover nativi del browser. Fornire un contenitore portal locale non rende supportata la modalità gestita direttamente dall'app.
 
-Ecco un esempio che usa l'API host per mostrare una snackbar e chiudere il pannello laterale dopo il completamento di un'azione:
+### Archiviazione {#storage}
 
-```tsx src/front-components/archive-record.tsx
+`localStorage` e `sessionStorage` usano l'API del browser sincrono standard. Ogni installazione di app e utente firmato ha una memoria separata. `localStorage` sopravvive a ricariche sullo stesso dispositivo. `sessionStorage` dura per la sessione del browser.
+
+Questo pannello laterale salva una bozza localmente, notifica l'utente e la chiusura. Se la scrittura fallisce, il pannello rimane aperto in modo che l'utente possa copiare o abbreviare la bozza.
+
+```tsx src/front-components/note-draft.tsx
+import { useState } from 'react';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
-  enqueueSnackbar,
   closeSidePanel,
-  useSelectedRecordIds,
+  enqueueSnackbar,
+  useTranslate,
 } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-client-sdk/core';
+import { MainButton } from 'twenty-ui/components/input';
+import { Field, Textarea } from 'twenty-ui/primitives/input';
+import { useTheme } from 'twenty-ui/theme';
 
-const ArchiveRecord = () => {
-  const [recordId] = useSelectedRecordIds();
+const NoteDraft = () => {
+  const { t } = useTranslate();
+  const theme = useTheme();
+  const [draft, setDraft] = useState(() => localStorage.getItem('draft') ?? '');
 
-  const handleArchive = async () => {
-    const client = new CoreApiClient();
-
-    await client.mutation({
-      updateTask: {
-        __args: { id: recordId, data: { status: 'ARCHIVED' } },
-        id: true,
-      },
-    });
+  const handleSave = async () => {
+    try {
+      localStorage.setItem('draft', draft);
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not save this draft. Copy it before closing.'),
+        variant: 'error',
+      });
+      return;
+    }
 
     await enqueueSnackbar({
-      message: 'Record archived',
+      message: t('Draft saved on this device'),
       variant: 'success',
     });
-
     await closeSidePanel();
   };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <p>Archive this record?</p>
-      <button onClick={handleArchive}>Archive</button>
+    <div
+      style={{
+        display: 'grid',
+        gap: theme.spacing[3],
+        padding: theme.spacing[4],
+      }}
+    >
+      <Field.Root>
+        <Field.Label>{t('Note')}</Field.Label>
+        <Textarea rows={4} value={draft} onValueChange={setDraft} />
+      </Field.Root>
+      <MainButton onClick={handleSave} disabled={!draft.trim()}>
+        {t('Save draft')}
+      </MainButton>
     </div>
   );
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'c9d0e1f2-a3b4-5678-cdef-789012345678',
-  name: 'archive-record',
-  description: 'Archives the current record',
-  component: ArchiveRecord,
-});
-```
-
-### Archiviazione {#storage}
-
-`localStorage` e `sessionStorage` funzionano come in una pagina normale, con l’API sincrona standard. Le tue chiavi sono limitate all’installazione della tua app e all’utente connesso: nessun’altra app può leggerle e un altro utente che effettua l’accesso dallo stesso browser parte da un archivio vuoto. I valori scritti in `localStorage` rimangono sul dispositivo tra un ricaricamento e l’altro; `sessionStorage` dura per l’intera sessione del browser.
-
-```tsx src/front-components/note-draft.tsx
-import { useState } from 'react';
-import { defineFrontComponent } from 'twenty-sdk/define';
-
-const NoteDraft = () => {
-  const [draft, setDraft] = useState(() => localStorage.getItem('draft') ?? '');
-
-  const handleChange = (nextDraft: string) => {
-    setDraft(nextDraft);
-    localStorage.setItem('draft', nextDraft);
-  };
-
-  return (
-    <textarea
-      value={draft}
-      onChange={(event) => handleChange(event.target.value)}
-    />
-  );
-};
-
-export default defineFrontComponent({
-  universalIdentifier: 'd0e1f2a3-b4c5-6789-def0-890123456789',
+  universalIdentifier: 'd0e1f2a3-b4c5-4789-9ef0-890123456789',
   name: 'note-draft',
-  description: 'Keeps an unsaved note on this device',
+  description: 'Saves a draft on this device',
   component: NoteDraft,
 });
 ```
@@ -796,95 +786,82 @@ Le scritture sono limitate e ogni limite conta i caratteri anziché i byte: le c
 
 ### Lavorare con più record {#working-with-multiple-records}
 
-Usa `useSelectedRecordIds()` per gestire più record selezionati. Questo è utile per operazioni in blocco:
+Per un'azione di massa, passa `useSelectedRecordsFilter()` a una singola [funzione logica](#calling-a-logic-function). Un ciclo che invia una richiesta per ID spende il budget della richiesta dell'utente e manca [Seleziona tutto](#select-all).
+
+Questo esempio presuppone che la tua app definisca un percorso `POST /export-tasks` autenticato che convalida il filtro, accoda l'esportazione sotto i permessi del chiamante e restituisce `{ queued: true }` una volta accettato. Elaborare le attività corrispondenti in [pagine delimitate](/it/developers/extend/apps/guides/logic-and-performance) e far sapere all'utente quando l'esportazione finisce o fallisce.
 
 ```tsx src/front-components/bulk-export.tsx
+import { RestApiClient } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useSelectedRecordIds } from 'twenty-sdk/front-component';
-import { enqueueSnackbar, closeSidePanel } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-client-sdk/core';
+import {
+  Command,
+  enqueueSnackbar,
+  useSelectedRecordsFilter,
+  useTranslate,
+} from 'twenty-sdk/front-component';
 
 const BulkExport = () => {
-  const selectedRecordIds = useSelectedRecordIds();
+  const filter = useSelectedRecordsFilter();
+  const { t } = useTranslate();
 
-  const handleExport = async () => {
-    const client = new CoreApiClient();
-
-    for (const recordId of selectedRecordIds) {
-      await client.mutation({
-        updateTask: {
-          __args: { id: recordId, data: { exported: true } },
-          id: true,
-        },
-      });
+  const execute = async () => {
+    if (filter === null) {
+      await enqueueSnackbar({ message: t('Select tasks first.'), variant: 'info' });
+      return;
     }
 
-    await enqueueSnackbar({
-      message: `Exported ${selectedRecordIds.length} records`,
-      variant: 'success',
-    });
-
-    await closeSidePanel();
+    try {
+      const result = await new RestApiClient().post<{ queued: boolean }>(
+        '/s/export-tasks',
+        { filter },
+      );
+      await enqueueSnackbar({
+        message: result.queued ? t('Export queued') : t('Export was not queued'),
+        variant: result.queued ? 'info' : 'error',
+      });
+    } catch {
+      await enqueueSnackbar({
+        message: t('Could not confirm the export. Check its status before retrying.'),
+        variant: 'error',
+      });
+    }
   };
 
-  return (
-    <div style={{ padding: '20px' }}>
-      <p>Export {selectedRecordIds.length} selected record(s)?</p>
-      <button onClick={handleExport}>Export</button>
-    </div>
-  );
+  return <Command execute={execute} />;
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'd0e1f2a3-b4c5-6789-defa-012345678901',
+  universalIdentifier: 'd0e1f2a3-b4c5-4789-9efa-012345678901',
   name: 'bulk-export',
-  description: 'Export selected records',
+  description: 'Queues an export of the selected tasks',
   component: BulkExport,
+  isHeadless: true,
 });
 ```
 
-Mostralo con una [voce del menu dei comandi](/it/developers/extend/apps/layout/command-menu-items) limitata alle selezioni di record:
+Limita la [voce del menu di comando](/it/developers/extend/apps/layout/command-menu-items) alle selezioni delle attività, in modo che gli utenti non possano aprirla da un altro oggetto.
 
 ```ts src/command-menu-items/bulk-export.command-menu-item.ts
-import { defineCommandMenuItem } from 'twenty-sdk/define';
+import {
+  defineCommandMenuItem,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
 
 export default defineCommandMenuItem({
-  universalIdentifier: 'd0e1f2a3-b4c5-6789-defa-012345678902',
-  label: 'Bulk Export',
+  universalIdentifier: 'd0e1f2a3-b4c5-4789-9efa-012345678902',
+  label: 'Export selected tasks',
   availabilityType: 'RECORD_SELECTION',
-  frontComponentUniversalIdentifier: 'd0e1f2a3-b4c5-6789-defa-012345678901',
+  availabilityObjectUniversalIdentifier:
+    STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.task.universalIdentifier,
+  frontComponentUniversalIdentifier: 'd0e1f2a3-b4c5-4789-9efa-012345678901',
 });
 ```
 
 #### Seleziona tutti {#select-all}
 
-Quando l'utente seleziona tutti i record di una vista, `useSelectedRecordIds()` restituisce un array vuoto: la selezione è definita dai filtri, dalla ricerca e dalle righe non selezionate della vista e può contenere molti più record di quanti ne possano stare in memoria. `useSelectedRecordsFilter()` restituisce un filtro che corrisponde esattamente ai record selezionati in ogni caso, quindi esegui la query con esso invece di elencare gli ID:
+Sotto **Seleziona tutto**, `useSelectedRecordIds()` restituisce un array vuoto anche quando migliaia di record corrispondono. `useSelectedRecordsFilter()` copre sia le selezioni esplicite che i filtri della vista, la ricerca e le righe non controllate. Ferma se il filtro è `null`. Tornare a una query non filtrata potrebbe esportare le attività dell'intero workspace.
 
-```tsx
-import { Command, useSelectedRecordsFilter } from 'twenty-sdk/front-component';
-import { CoreApiClient } from 'twenty-client-sdk/core';
-
-const MarkExported = () => {
-  const selectedRecordsFilter = useSelectedRecordsFilter();
-
-  const execute = async () => {
-    if (selectedRecordsFilter === null) {
-      return;
-    }
-
-    await new CoreApiClient().mutation({
-      updateTasks: {
-        __args: { filter: selectedRecordsFilter, data: { exported: true } },
-        id: true,
-      },
-    });
-  };
-
-  return <Command execute={execute} />;
-};
-```
-
-Per selezioni di grandi dimensioni, passa il filtro a una [funzione logica](/it/developers/extend/apps/logic/logic-functions) ed elabora i record lì, pagina per pagina.
+Provare l'azione con alcune righe controllate, quindi selezionare tutti i record corrispondenti in una vista filtrata e deselezionare uno. Verificare che in ogni esportazione siano visualizzate solo le registrazioni verificate.
 
 ## Asset pubblici {#public-assets}
 
@@ -919,16 +896,23 @@ Senza dipendenze condivise, ogni componente front-end raggruppa la propria copia
 }
 ```
 
-Ogni componente importa quindi le sue dipendenze esattamente come prima — non cambia nulla nel codice del tuo componente:
+Utilizzare lo stesso percorso di importazione in ogni componente che condivide la dipendenza.
 
 ```tsx src/front-components/counter.tsx
 import { useState } from 'react';
 import { defineFrontComponent } from 'twenty-sdk/define';
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Button } from 'twenty-ui/primitives/input';
 
 const Counter = () => {
+  const { t } = useTranslate();
   const [count, setCount] = useState(0);
 
-  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+  return (
+    <Button onClick={() => setCount((previous) => previous + 1)}>
+      {t('Increment count ({count})', { count })}
+    </Button>
+  );
 };
 
 export default defineFrontComponent({
@@ -948,14 +932,9 @@ Alcune cose da sapere:
 
 ## Stile {#styling}
 
-I componenti front-end supportano diversi approcci di styling. Puoi usare:
+Inizia con [Twenty UI components](#using-twenty-ui-components) e i loro props. Per il layout specifico per le app, usa [token del tema](#theming-and-theme-tokens) negli stili in linea. L'host applica già la tavolozza spazio di lavoro.
 
-* **Stili inline** — `style={{ color: 'red' }}`
-* **Componenti di Twenty UI** — la libreria di componenti di Twenty; vedi [Uso dei componenti di Twenty UI](#using-twenty-ui-components) di seguito
-* **Emotion** — CSS-in-JS con `@emotion/react`
-* **Styled-components** — pattern `styled.div`
-* **Tailwind CSS** — classi di utilità
-* **Qualsiasi libreria CSS-in-JS** compatibile con React
+Se utilizzi fogli di stile o CSS-in-JS, i selettori di ambito per il tuo componente. CSS si incrocia nella [pagina host](#attributes-and-styling), quindi un selettore nudo come `button` può cambiare altre parti di Venti.
 
 ## Uso dei componenti di Twenty UI {#using-twenty-ui-components}
 
@@ -1038,7 +1017,7 @@ const StyledWidget = () => {
 };
 
 export default defineFrontComponent({
-  universalIdentifier: 'e5f6a7b8-c9d0-1234-efab-567890123456',
+  universalIdentifier: 'e5f6a7b8-c9d0-4234-afab-567890123456',
   name: 'styled-widget',
   component: StyledWidget,
 });

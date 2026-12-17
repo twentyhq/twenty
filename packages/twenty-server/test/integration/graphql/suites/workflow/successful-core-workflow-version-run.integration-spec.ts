@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { deleteCoreWorkflows } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { createManualCoreWorkflowDraft } from 'test/integration/graphql/suites/workflow/utils/create-manual-core-workflow-draft.util';
 import { runCoreWorkflowVersion } from 'test/integration/graphql/suites/workflow/utils/run-core-workflow-version.util';
-import { runWorkflowVersionThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-version-through-mcp.util';
+import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-through-mcp.util';
 import { updateCoreWorkflowIsPrivate } from 'test/integration/graphql/suites/workflow/utils/update-core-workflow-is-private.util';
 import { destroyWorkflowRun } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
@@ -80,10 +80,10 @@ const channelTestCases: EachTestingContext<ChannelTestContext>[] = [
     },
   },
   {
-    title: 'through the MCP run_workflow_version tool',
+    title: 'through the MCP run_workflow tool',
     context: {
       run: async ({ coreWorkflowVersionId, token }) => {
-        const output = await runWorkflowVersionThroughMcp({
+        const output = await runWorkflowThroughMcp({
           coreWorkflowVersionId,
           token,
         });

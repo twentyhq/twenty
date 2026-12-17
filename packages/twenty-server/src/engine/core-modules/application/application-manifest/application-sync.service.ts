@@ -14,6 +14,7 @@ import {
 import { type ApplicationLifecycleProgressReporter } from 'src/engine/core-modules/application/application-install/types/application-lifecycle-progress-reporter.type';
 import { createApplicationLifecycleProgressReporter } from 'src/engine/core-modules/application/application-install/utils/create-application-lifecycle-progress-reporter.util';
 import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
+import { PrincipalBaseAccessRoleService } from 'src/engine/permissions/principal-base-access-role/services/principal-base-access-role.service';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { resolveSyncedApplicationCapabilities } from 'src/engine/core-modules/application/utils/resolve-synced-application-capabilities.util';
 import { resolveSyncedApplicationIframeMediaPermissions } from 'src/engine/core-modules/application/utils/resolve-synced-application-iframe-media-permissions.util';
@@ -65,6 +66,7 @@ export class ApplicationSyncService {
     private readonly logicFunctionDriverFactory: LogicFunctionDriverFactory,
     private readonly applicationUninstallService: ApplicationUninstallService,
     private readonly applicationGrantRoleService: ApplicationGrantRoleService,
+    private readonly principalBaseAccessRoleService: PrincipalBaseAccessRoleService,
     private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
   ) {}
 
@@ -425,10 +427,14 @@ export class ApplicationSyncService {
 
     await progressReporter.reportStepCompleted('UNINSTALL_HOOK');
 
-    // The grant is owned by the workspace custom application, so the deletions below miss it
+    // The grant and base access roles are owned by the workspace custom application, so the deletions below miss them
     await this.applicationGrantRoleService.deleteGrantRole({
       workspaceId,
       applicationId: application.id,
+    });
+    await this.principalBaseAccessRoleService.deletePrincipalBaseAccessRole({
+      workspaceId,
+      principal: { type: 'application', applicationId: application.id },
     });
 
     const flatEntityMapsCacheKeys = Object.values(ALL_METADATA_NAME).map(

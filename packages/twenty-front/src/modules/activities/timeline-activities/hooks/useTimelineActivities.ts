@@ -65,6 +65,7 @@ export const useTimelineActivities = (
     refetch,
   } = useFindManyRecords<TimelineActivity>({
     skip: !hasTimelineActivityField,
+    shouldIncludeTotalCount: false,
     objectNameSingular: StandardObjectNameSingular.TimelineActivity,
     filter,
     orderBy: [

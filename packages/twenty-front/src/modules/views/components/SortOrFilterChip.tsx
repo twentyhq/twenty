@@ -4,7 +4,10 @@ import { type IconComponent, IconX } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
 
-const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
+const StyledChip = styled.div<{
+  variant: SortOrFilterChipVariant;
+  hasRemoveButton: boolean;
+}>`
   align-items: center;
   background-color: ${({ variant }) => {
     switch (variant) {
@@ -38,7 +41,7 @@ const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   }};
   column-gap: ${themeCssVariables.spacing[1]};
   corner-shape: round;
-  cursor: pointer;
+  cursor: ${({ onClick }) => (isDefined(onClick) ? 'pointer' : 'inherit')};
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
@@ -47,6 +50,10 @@ const StyledChip = styled.div<{ variant: SortOrFilterChipVariant }>`
   height: 24px;
   padding: ${themeCssVariables.spacing[0.5]};
   padding-left: ${themeCssVariables.spacing[1]};
+  padding-right: ${({ hasRemoveButton }) =>
+    hasRemoveButton
+      ? themeCssVariables.spacing[0.5]
+      : themeCssVariables.spacing[1]};
   user-select: none;
   white-space: nowrap;
 `;
@@ -135,7 +142,11 @@ export const SortOrFilterChip = ({
   };
 
   return (
-    <StyledChip onClick={onClick} variant={variant}>
+    <StyledChip
+      onClick={onClick}
+      variant={variant}
+      hasRemoveButton={isDefined(onRemove)}
+    >
       {Icon && (
         <StyledIcon>
           <Icon size={theme.icon.size.sm} />

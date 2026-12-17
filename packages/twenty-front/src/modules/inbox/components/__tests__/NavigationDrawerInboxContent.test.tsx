@@ -3,7 +3,7 @@ import { I18nProvider } from '@lingui/react';
 import { render, within } from '@testing-library/react';
 import { atom, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { AgentChatThreadConversationType } from 'twenty-shared/ai';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { NavigationDrawerInboxContent } from '@/inbox/components/NavigationDrawerInboxContent';
@@ -25,7 +25,7 @@ i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
 const buildThread = (id: string, title: string): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id,
   title,
   deletedAt: null,
@@ -37,7 +37,7 @@ const DIRECT_MESSAGE_PEER_ID = 'peer-member';
 
 const buildDirectMessageThread = (id: string): AiChatThreadRecord => ({
   ...buildThread(id, 'Direct message'),
-  conversationType: AgentChatThreadConversationType.DIRECT_MESSAGE,
+  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
   directMessageFirstWorkspaceMemberId: mockedWorkspaceMemberData.id,
   directMessageSecondWorkspaceMemberId: DIRECT_MESSAGE_PEER_ID,
 });
@@ -134,12 +134,6 @@ jest.mock('@/inbox/components/NavigationDrawerInboxTriageSection', () => ({
   NavigationDrawerInboxTriageSection: () => <nav aria-label="Triage" />,
 }));
 
-let mockIsDirectMessageEnabled = true;
-
-jest.mock('@/workspace/hooks/useIsFeatureEnabled', () => ({
-  useIsFeatureEnabled: () => mockIsDirectMessageEnabled,
-}));
-
 jest.mock('@/inbox/components/NavigationDrawerInboxChannelsSection', () => ({
   NavigationDrawerInboxChannelsSection: () => null,
 }));
@@ -172,7 +166,6 @@ const renderContent = () =>
 describe('NavigationDrawerInboxContent', () => {
   beforeEach(() => {
     resetJotaiStore();
-    mockIsDirectMessageEnabled = true;
     mockThreads = [
       buildThread('chat-1', 'Pipeline review'),
       buildThread('chat-2', 'Quarterly plan'),
@@ -242,20 +235,6 @@ describe('NavigationDrawerInboxContent', () => {
     expect(within(directMessages).getByText('Alice Example')).toBeVisible();
     expect(within(recents).getByText('Pipeline review')).toBeVisible();
     expect(within(recents).queryByText('Direct message')).toBeNull();
-  });
-
-  it('keeps direct messages in Recent while direct messages are off', () => {
-    mockIsDirectMessageEnabled = false;
-    mockThreads = [buildDirectMessageThread('direct-message')];
-
-    const { getByRole, queryByRole } = renderContent();
-
-    expect(queryByRole('region', { name: 'Direct messages' })).toBeNull();
-    expect(
-      within(getByRole('region', { name: 'Recent' })).getByText(
-        'Direct message',
-      ),
-    ).toBeVisible();
   });
 
   it('shows no Favorites section without favorite chats', () => {

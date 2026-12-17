@@ -3,26 +3,20 @@ import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { type IconComponent } from 'twenty-ui/icon';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatToolCallApprovalRecord } from '@/ai-chat/tool-calls/components/AiChatToolCallApprovalRecord';
 import { useAiChatAskCardFieldFocus } from '@/ai-chat/tool-calls/hooks/useAiChatAskCardFieldFocus';
 import { type AiChatToolCallApprovalCardRecord } from '@/ai-chat/tool-calls/types/AiChatToolCallApprovalCardRecord';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 const StyledTitleContent = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
   min-width: 0;
-`;
-
-const StyledTitle = styled.div`
-  flex-shrink: 0;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 type AiChatToolCallApprovalCardLayoutProps = {
@@ -51,7 +45,11 @@ export const AiChatToolCallApprovalCardLayout = ({
     <ApprovalCard
       title={
         <StyledTitleContent>
-          <StyledTitle>{title}</StyledTitle>
+          <OverflowingTextWithTooltip
+            text={title}
+            tooltipDelay={TooltipDelay.shortDelay}
+            isTooltipMultiline
+          />
           {isDefined(record) && (
             <AiChatToolCallApprovalRecord
               objectNameSingular={record.objectNameSingular}

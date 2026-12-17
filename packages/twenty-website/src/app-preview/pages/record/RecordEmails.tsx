@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { IconPlus } from '@tabler/icons-react';
+import { IconPlus } from '@/icons';
 
 import { type RecordEmail } from '../../types';
 import { AvatarGroup } from './AvatarGroup';

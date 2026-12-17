@@ -1,0 +1,118 @@
+---
+title: Logic and performance
+description: Decide what can finish inline, what to batch, and when to queue work that can resume after a failure.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+## Choose how to run the work
+
+Start with what the caller needs to do next. A form that previews a price needs
+the result before the user can continue. A command that imports a mailbox can
+return as soon as the first page is queued.
+
+Batch work before splitting it into jobs. If one bulk mutation can update 100
+records, queuing 100 separate writes adds 100 function runs and still costs
+100 API requests.
+
+| What the app needs | Recommended approach |
+| --- | --- |
+| An automation users can inspect | Ship a [workflow](/developers/extend/apps/logic/workflows#after-install) when its built-in steps cover the task. Users can duplicate it to customize the steps. |
+| A result the caller needs now | Keep a bounded operation inline in a [logic function](/developers/extend/apps/logic/logic-functions). Set timeouts on external calls so the handler can report a failure. |
+| A response to many record changes | Watch only the fields that matter, enable [batch mode](/developers/extend/apps/logic/logic-functions#batching-database-events) and make one bulk request per batch where possible. |
+| Many changes that require the same recalculation | [Queue a delayed job](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) with one ID per affected record and time window. Recompute from current data after the window closes. |
+| A long import or backfill | Process [one page per job](/developers/extend/apps/logic/background-jobs#use-it-page-through-a-long-sync). Save the next cursor after the writes succeed and enqueue the next page. |
+| Independent calls to a rate-limited provider | Prefer its batch endpoint. If it only takes one record at a time, pace jobs with a [limiter](/developers/extend/apps/logic/background-jobs#pace-runs-with-a-limiter). |
+| A recurring sync across many installs | Set `spreadMs` and let the next run pick up missed work. Check [Scaling across workspaces](/developers/extend/apps/getting-started/good-practices) for shared limits. |
+
+## Track a bulk action
+
+When a user [selects companies to enrich](/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+send the selection to one authenticated route. Validate it and
+[page through the matching companies](/developers/extend/apps/logic/background-jobs#fan-out-per-record)
+under the caller's permissions. Return a run ID once the queue accepts the work.
+
+For a single job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs).
+For a run with many jobs, keep an outcome per `(runId, companyId)` so a retry
+updates the same entry. If users need to review failures later, store these
+as [related records](/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives)
+and offer a view filtered to failed entries.
+
+Show completion only when pagination has finished and every item has a known
+outcome. Use [`onJobFailure`](/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
+to record terminal failures. Delivery is best effort, so reconcile stuck items
+with job statuses and saved results. A missing job can have expired. Keep its
+outcome unknown until you can verify it.
+
+## Queue enrichment after a bulk edit
+
+Suppose your app looks up company details when a domain changes. The provider
+accepts one domain per call and allows ten calls per minute per workspace.
+Use the universal identifier of your app's enrichment function for
+`ENRICH_COMPANY`. It receives `{ companyId }` and reads the current domain.
+
+```ts src/logic-functions/queue-company-enrichment.ts
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import {
+  type DatabaseEventBatchPayload,
+  enqueueJobs,
+} from 'twenty-sdk/logic-function';
+
+const ENRICH_COMPANY = '21fa87fe-0688-4547-bf49-fab30be9d374';
+const COMPANY = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company;
+
+const handler = async ({ events }: DatabaseEventBatchPayload) => {
+  const eventIdByCompanyId = new Map(
+    events.map(({ recordId, eventId }) => [recordId, eventId]),
+  );
+
+  await enqueueJobs({
+    logicFunctionUniversalIdentifier: ENRICH_COMPANY,
+    jobs: Array.from(eventIdByCompanyId, ([companyId, eventId]) => ({
+      jobId: `company-enrichment-${eventId}`,
+      payload: { companyId },
+    })),
+    limiter: { max: 10, durationMs: 60_000 },
+    retryLimit: 2,
+  });
+};
+
+export default defineLogicFunction({
+  universalIdentifier: '0e8a797d-200d-453d-9a9a-067e6aaec5db',
+  name: 'queue-company-enrichment',
+  timeoutSeconds: 10,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: COMPANY.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [
+      COMPANY.fields.domainName.universalIdentifier,
+    ],
+    batchMode: true,
+  },
+  handler,
+});
+```
+
+Each trigger batch holds 1–200 events. One job per distinct company fits in a
+single `enqueueJobs` call. Writing the enrichment fields leaves the watched
+domain untouched, so the app avoids triggering itself. A later domain change
+gets a new event ID and can schedule a fresh lookup.
+
+## Make retries safe
+
+- **Handle a throttled provider.** A limiter spaces the initial runs within a workspace. Retries can still hit a `429`. Throw [`RetryableLogicFunctionError`](/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) for transient failures and set a finite `retryLimit`. Ordinary errors end the run.
+- **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing company, skip a stale result if the domain changed during the lookup, and use an idempotency key for external writes.
+
+## Verify the result
+
+In a test workspace, change 201 company domains and compare the affected IDs
+with the completed updates. Change an unrelated field and check that no
+lookup runs. Simulate a `429` and a failure after a write. Verify that retries
+stop at the configured limit and replaying the work leaves one result per
+company. Record the evidence in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
+
+<PageBanner illustration="card-page-logic-functions" />

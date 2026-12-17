@@ -115,7 +115,7 @@ const SuggestionMenuInner = <TItem,>(
   useImperativeHandle(parentRef, () => ({
     onKeyDown: ({ event }: { event: KeyboardEvent }) => {
       const customResult = onKeyDown?.(event, clampedSelectedIndex);
-      if (customResult === true) {
+      if (customResult) {
         return true;
       }
 

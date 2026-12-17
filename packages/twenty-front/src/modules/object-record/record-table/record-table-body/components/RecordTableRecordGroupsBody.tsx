@@ -1,6 +1,5 @@
 import { RecordGroupTabs } from '@/object-record/record-group/components/RecordGroupTabs';
-import { activeRecordGroupTabIdComponentSelector } from '@/object-record/record-group/states/selectors/activeRecordGroupTabIdComponentSelector';
-import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
+import { useDisplayedRecordGroupIds } from '@/object-record/record-group/hooks/useDisplayedRecordGroupIds';
 import { RecordGroupContext } from '@/object-record/record-group/states/context/RecordGroupContext';
 import { visibleRecordGroupIdsComponentFamilySelector } from '@/object-record/record-group/states/selectors/visibleRecordGroupIdsComponentFamilySelector';
 import { RecordIndexGroupAggregatesDataLoader } from '@/object-record/record-index/components/RecordIndexGroupAggregatesDataLoader';
@@ -34,19 +33,8 @@ export const RecordTableRecordGroupsBody = () => {
     ViewType.TABLE,
   );
 
-  const isRecordGroupTabsDisplayed = useAtomComponentSelectorValue(
-    isRecordGroupTabsDisplayedComponentSelector,
-  );
-
-  const activeRecordGroupTabId = useAtomComponentSelectorValue(
-    activeRecordGroupTabIdComponentSelector,
-  );
-
-  const displayedRecordGroupIds = isRecordGroupTabsDisplayed
-    ? visibleRecordGroupIds.filter(
-        (recordGroupId) => recordGroupId === activeRecordGroupTabId,
-      )
-    : visibleRecordGroupIds;
+  const { displayedRecordGroupIds, isRecordGroupTabsDisplayed } =
+    useDisplayedRecordGroupIds(visibleRecordGroupIds);
 
   const isInitialLoadingDisplayed =
     isRecordTableInitialLoading && !recordTableHasRecords;

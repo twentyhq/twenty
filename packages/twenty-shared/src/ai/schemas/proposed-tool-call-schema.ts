@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { applicationProposalSchema } from '@/ai/schemas/application-proposal-schema';
+
 const proposedToolCallBaseSchema = z.object({
   toolName: z.string(),
   toolLabel: z.string(),
@@ -22,6 +24,10 @@ export const proposedToolCallSchema = z.discriminatedUnion('template', [
   }),
   proposedToolCallBaseSchema.extend({
     template: z.enum(['email', 'frontComponent']),
+  }),
+  proposedToolCallBaseSchema.extend({
+    template: z.literal('application'),
+    application: applicationProposalSchema,
   }),
   proposedToolCallBaseSchema.extend({
     template: z.literal('generic'),

@@ -201,8 +201,8 @@ export const validateNavigationMenuItemTypeRequiredProperties = ({
     case NavigationMenuItemType.AGENT_CHAT_CHANNEL: {
       return validateUuidProperty({
         value: agentChatChannelUniversalIdentifier,
-        message: t`A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type`,
-        userFriendlyMessage: msg`A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type`,
+        message: t`A valid inbox channel is required for a channel navigation item`,
+        userFriendlyMessage: msg`A valid inbox channel is required for a channel navigation item`,
       });
     }
     case NavigationMenuItemType.NATIVE_PAGE: {

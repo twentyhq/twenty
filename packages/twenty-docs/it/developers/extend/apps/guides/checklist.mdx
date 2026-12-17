@@ -1,0 +1,95 @@
+---
+title: Checklist qualità app
+description: Controlla un'app Twenty prima di condividerla e registra ciò che hai verificato, inclusi eventuali lacune.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Usa questa lista di controllo per le app private e come auto-recensione prima di
+[revisione marketplac](/it/developers/extend/apps/operations/marketplace-review).
+Il mercato ha criteri aggiuntivi per la quotazione e una revisione separata della sicurezza.
+
+## Come rivedere {#how-to-review}
+
+Scegli una versione e chiama l'attività che l'applicazione promette di completare. Utilizzare uno spazio di lavoro di test
+con record rappresentativi e un membro con accesso limitato.
+Inizia con i [controlli richiesti per ogni app](#every-app). I controlli per UI,
+logica, integrazioni e aggiornamenti si applicano solo alle funzioni che navi.
+[Controlli consigliati](#recommended-checks) sono opzionali.
+
+Per ogni controllo, registra **Pass** con prove, **Fallimento** con il problema
+osservato, **N/A** con una ragione, o **Non verificato** con la prova mancante.
+Spunta una casella solo per un passaggio. Una build può confermare il manifesto, ma non può
+dirti se un selettore si apre o se un riprova duplica una fattura.
+
+L'applicazione è pronta per l'invio quando ogni controllo richiesto applicabile passa.
+Correggere i guasti e verificare i controlli in sospeso prima della presentazione.
+
+## Ogni app {#every-app}
+
+* [ ] **Setup.** Segui le istruzioni pubblicate da un'installazione pulita. La configurazione richiesta è chiara e la prima attività reale ha successo senza modificare i file sorgente.
+* [ ] **Risultato.** Verificare i record attesi o gli effetti esterni prima e dopo l'attività. I record non correlati e le modifiche degli utenti rimangono intatti.
+* [ ] **Esperienza nativa.** L'applicazione riutilizza [oggetti e superfici esistenti](/it/developers/extend/apps/guides/designing-your-app) dove si adattano. Ogni punto di entrata funziona. Rimuovere le pagine di avviamento inutilizzate, i dati di esempio e le azioni segnaposto .
+* [ ] **Permessi.** Abbina ogni [sovvenzione ruolo](/it/developers/extend/apps/config/roles) a una funzione. Prova un membro ristretto. L'app rispetta il loro accesso per le azioni degli utenti e gestisce il rifiuto senza passare a più ampi permessi.
+* [ ] **Compatibilità.** [Costruisci l'app](/it/developers/extend/apps/operations/cli) e controlla la versione più vecchia che supporti. Documento la versione richiesta e le eventuali dipendenze esterne.
+
+## Interfaccia utente {#user-interface}
+
+Applica questi controlli a ogni [interfaccia personalizzata](/it/developers/extend/apps/guides/user-interface).
+Un'app sfondo-only può contrassegnare questa sezione N/A.
+
+* [ ] **Controlli.** Azioni standard, input e feedback utilizzano [Twenty UI e API host supportati](/it/developers/extend/apps/guides/user-interface#choose-a-control). I controlli personalizzati coprono una necessità che la libreria non può soddisfare.
+* [ ] **Layout.** Apri il componente all'interno di Venti in modalità chiara e scura. Riduci il pannello o il widget e prova valori lunghi. Il contenuto rimane leggibile e le azioni rimangono raggiungibili.
+* [ ] **Tastiera.** Completa l'attività senza un mouse. I controlli hanno nomi accessibili, il focus rimane visibile e i selettore riaprono dopo una selezione.
+* [ ] **Stati.** Prova un risultato vuoto, una risposta lenta e un salvataggio fallito. L'utente può distinguere ogni stato, mantenere il proprio input e recuperare. I clic ripetuti durante il salvataggio non causano azioni duplicate.
+* [ ] **Selezione massa.** Se il comando lo supporta, prova le singole righe e [Seleziona tutto](/it/developers/extend/apps/layout/front-components#select-all) con un filtro e una riga non selezionata. Solo l'abbinamento, i record controllati cambiano.
+
+## Logica e prestazioni {#logic-and-performance}
+
+Usa la [guida all'esecuzione](/it/developers/extend/apps/guides/logic-and-performance)
+per scegliere i casi che si applicano ai tuoi trigger e lavori.
+
+* [ ] **Lavoro in massa.** Esegui più di una pagina di record. Confronta la richiesta conta con le dimensioni del lotto. Il lavoro rimane entro il timeout della funzione e [limiti condivisi](/it/developers/extend/apps/getting-started/good-practices). Per i lavori per record, prova 201 elementi contro [200 job per limite di chiamata](/it/developers/extend/apps/logic/background-jobs#enqueue-runs).
+* [ ] **Record triggers.** Cambia un campo non correlato, quindi un campo osservato. Solo cambiamenti rilevanti causano lavoro. La scrittura del risultato non attiva un ciclo.
+* [ ] **Lavoro pianificato.** Per le spazzature ricorrenti, controlla come le corse si diffondono tra gli spazi di lavoro. Salta un segno di spunta e verifica che la prossima esecuzione raggiunga.
+* [ ] **Throttling.** Simula un provider che restituisce `429`. Le riprese sono delimitate e ritagliate. Un guasto persistente termina con un errore azionabile.
+* [ ] **Recupero.** Interrompere una corsa dopo la prima scrittura, quindi riprodurla. Il lavoro rimanente termina senza ripetere gli effetti di successo o saltare i record.
+* [ ] **Completamento.** Un report di azione in coda accetta separatamente dal completamento. Far fallire un lavoro in modo permanente e controllare che l'utente o l'operatore possa trovare il guasto e identificare i record interessati.
+
+## Integrazioni e aggiornamenti {#integrations-and-upgrades}
+
+* [ ] **Servizi esterni.** Account per ciò che lascia lo spazio di lavoro, la sua destinazione e lo scopo. Controlla che [credentials](/it/developers/extend/apps/config/application) rimanga fuori dai componenti anteriori, dalle risposte, dai registri e dalla memoria ordinaria.
+* [ ] **Richieste in entrata.** Verificare che le richieste senza autorizzazione valida o verifica del provider non causino modifiche. Per [percorsi condivisi](/it/developers/extend/apps/logic/logic-functions#server-route-trigger), testare due workspace e un account sconosciuto. Solo lo spazio di lavoro previsto riceve ogni evento.
+* [ ] **Aggiornamenti.** Aggiorna dalla versione precedente con i dati esistenti. Gli identificatori delle entità rimangono stabili, i record e le impostazioni sopravvivono, e [nuovi permessi](/it/developers/extend/apps/config/roles#permission-changes-on-upgrade) hanno effetto solo dopo l'approvazione se necessario.
+* [ ] **Installa hooks.** Ripeti la configurazione e verifica che non crei dati duplicati o sottoscrizioni. Se l'app crea risorse esterne, verifica [cleanup on uninstall](/it/developers/extend/apps/config/install-hooks#uninstall-hook).
+
+## Controlli raccomandati {#recommended-checks}
+
+* [ ] Trasforma il caso di fallimento più alto rischio in un [test di regressione](/it/developers/extend/apps/operations/testing).
+* [ ] Controlla [monitoring](/it/developers/extend/apps/operations/monitoring) dopo un'importazione rappresentativa per i lavori saltati, strozzatura e costi imprevisti.
+* [ ] Prova una seconda [language](/it/developers/extend/apps/operations/translations) e verifica che le etichette tradotte si adattino.
+
+## Revisione con un agente di codifica {#review-with-a-coding-agent}
+
+Dai all'agente l'origine dell'app e tutti i risultati di test disponibili. È possibile utilizzare questo prompt.
+
+```text
+Review this version against the Twenty app quality checklist at
+https://docs.twenty.com/it/developers/extend/apps/guides/checklist.md
+Identify the main task, entry points, triggers and external services.
+Return one row per check with the check name, Pass / Fail / N/A / Unverified,
+and evidence or a reason. Cite the relevant code, test result or observation.
+For missing runtime evidence, mark Unverified and describe how to check it.
+Separate recommendations from failures. Do not include secrets or customer data.
+```
+
+Ad esempio, una revisione di un'app di arricchimento aziendale potrebbe includere queste righe.
+
+| Controlla          | Risultato      | Prova o ragione                                                                       |
+| ------------------ | -------------- | ------------------------------------------------------------------------------------- |
+| Selezione di massa | Passa          | Ha selezionato tutte le 40 aziende filtrate e una. Solo gli altri 39 sono cambiati.   |
+| Recupero           | Fallito        | Riprodotto una pagina dopo un timeout. La prima società è stata addebitata due volte. |
+| Lavoro programmato | N/A            | Solo un comando manuale inizia l'arricchimento.                                       |
+| Layout             | Non Verificato | Ancora bisogno di controllare il pannello laterale in modalità scuro.                 |
+
+<PageBanner illustration="card-page-testing" />

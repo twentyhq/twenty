@@ -27,8 +27,9 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
 
   const workspaceMembersMap = workspaceMembers.reduce(
     (map, workspaceMember) => {
-      // @ts-expect-error legacy noImplicitAny
-      map[workspaceMember.userEmail.toLowerCase()] = true;
+      if (isDefined(workspaceMember.userEmail)) {
+        map.set(workspaceMember.userEmail.toLowerCase(), true);
+      }
 
       return map;
     },
@@ -43,8 +44,7 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
       (isDifferentDomain(contact, selfDomainName) ||
         !isWorkDomain(selfDomainName) ||
         isInternalMessagesImportEnabled) &&
-      // @ts-expect-error legacy noImplicitAny
-      !workspaceMembersMap[contact.handle.toLowerCase()] &&
+      !workspaceMembersMap.get(contact.handle.toLowerCase()) &&
       !allHandles.includes(contact.handle.toLowerCase()),
   );
 }

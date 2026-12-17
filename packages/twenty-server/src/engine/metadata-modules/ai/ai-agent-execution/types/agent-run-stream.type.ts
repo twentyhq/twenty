@@ -1,6 +1,6 @@
-import { type AgentChatStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-stream-recovery.service';
+import { type InboxStreamClaim } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-stream-recovery.service';
 
 export type AgentRunStream = {
-  claim: AgentChatStreamClaim;
+  claim: InboxStreamClaim;
   abortSignal: AbortSignal;
 };

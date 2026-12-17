@@ -138,7 +138,7 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'pageLayoutUniversalIdentifier',
     },
-    agentChatChannel: {
+    inboxChannel: {
       metadataName: 'agentChatChannel',
       foreignKey: 'agentChatChannelId',
       inverseOneToManyProperty: 'navigationMenuItems',
@@ -501,6 +501,13 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       inverseOneToManyProperty: null,
       isNullable: true,
       universalForeignKey: 'fieldMetadataUniversalIdentifier',
+    },
+    targetObjectMetadata: {
+      metadataName: 'objectMetadata',
+      foreignKey: 'targetObjectMetadataId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'targetObjectMetadataUniversalIdentifier',
     },
     application: null,
   },

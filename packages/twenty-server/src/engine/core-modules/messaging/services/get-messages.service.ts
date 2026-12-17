@@ -24,7 +24,6 @@ export class GetMessagesService {
   ) {}
 
   async getMessagesFromPersonIds({
-    userWorkspaceId,
     personIds,
     workspaceId,
     page = 1,
@@ -32,7 +31,6 @@ export class GetMessagesService {
     targetFilter,
     channel,
   }: {
-    userWorkspaceId: string;
     personIds: string[];
     workspaceId: string;
     page?: number;
@@ -51,7 +49,6 @@ export class GetMessagesService {
     const { messageThreads, totalNumberOfThreads } =
       await this.timelineMessagingService.getAndCountMessageThreads({
         personIds,
-        workspaceId,
         offset,
         pageSize,
         targetFilter,
@@ -70,7 +67,6 @@ export class GetMessagesService {
       totalNumberOfThreads,
       timelineThreads: await this.formatTimelineThreads({
         messageThreads,
-        userWorkspaceId,
         workspaceId,
       }),
       relatedPersonIds: personIds,
@@ -92,7 +88,6 @@ export class GetMessagesService {
   }): Promise<TimelineThreadSearchResultDTO> {
     if (!isNonEmptyString(searchInput?.trim())) {
       const { timelineThreads } = await this.getMessagesFromObjectRecord({
-        userWorkspaceId,
         objectNameSingular,
         recordId,
         workspaceId,
@@ -104,40 +99,34 @@ export class GetMessagesService {
       };
     }
 
-    const [
-      personIds,
-      targetFilter,
-      { ownedMessageChannelIds, subjectVisibleMessageChannelIds },
-    ] = await Promise.all([
-      this.relatedPersonIdsService.getRelatedPersonIds({
-        workspaceId,
-        objectNameSingular,
-        recordId,
-      }),
-      this.messageCalendarTargetReadinessService.resolveTargetFilter({
-        objectNameSingular,
-        recordId,
-        workspaceId,
-      }),
-      this.timelineMessagingService.getSearchableMessageChannelIds({
-        userWorkspaceId,
-        workspaceId,
-      }),
-    ]);
+    const [personIds, targetFilter, ownedMessageChannelIds] = await Promise.all(
+      [
+        this.relatedPersonIdsService.getRelatedPersonIds({
+          workspaceId,
+          objectNameSingular,
+          recordId,
+        }),
+        this.messageCalendarTargetReadinessService.resolveTargetFilter({
+          objectNameSingular,
+          recordId,
+          workspaceId,
+        }),
+        this.timelineMessagingService.findOwnedMessageChannelIds({
+          userWorkspaceId,
+          workspaceId,
+        }),
+      ],
+    );
 
-    // Only channels sharing at least the subject are searched, so a match never reveals a hidden subject
     const recordMessageThreads =
       await this.timelineMessagingService.searchMessageThreads({
-        workspaceId,
         searchInput,
-        messageChannelIds: subjectVisibleMessageChannelIds,
         recordFilter: { targetFilter, personIds },
       });
 
     // The fallback searches only the viewer's own mailboxes, as nothing else narrows it down
     const otherMessageThreads =
       await this.timelineMessagingService.searchMessageThreads({
-        workspaceId,
         searchInput,
         messageChannelIds: ownedMessageChannelIds,
         excludedMessageThreadIds: recordMessageThreads.map(({ id }) => id),
@@ -149,7 +138,6 @@ export class GetMessagesService {
 
     const timelineThreads = await this.formatTimelineThreads({
       messageThreads: [...recordMessageThreads, ...otherMessageThreads],
-      userWorkspaceId,
       workspaceId,
     });
 
@@ -165,11 +153,9 @@ export class GetMessagesService {
 
   private async formatTimelineThreads({
     messageThreads,
-    userWorkspaceId,
     workspaceId,
   }: {
     messageThreads: Parameters<typeof formatThreads>[0];
-    userWorkspaceId: string;
     workspaceId: string;
   }): Promise<TimelineThreadDTO[]> {
     if (messageThreads.length === 0) {
@@ -180,31 +166,26 @@ export class GetMessagesService {
       (messageThread) => messageThread.id,
     );
 
-    const threadParticipantsByThreadId =
-      await this.timelineMessagingService.getThreadParticipantsByThreadId(
-        messageThreadIds,
-        workspaceId,
-      );
-
-    const { threadVisibilityByThreadId, threadChannelByThreadId } =
-      await this.timelineMessagingService.getThreadVisibilityAndChannelByThreadId(
-        {
+    const [threadParticipantsByThreadId, threadChannelByThreadId] =
+      await Promise.all([
+        this.timelineMessagingService.getThreadParticipantsByThreadId({
           messageThreadIds,
-          userWorkspaceId,
           workspaceId,
-        },
-      );
+        }),
+        this.timelineMessagingService.getThreadChannelByThreadId({
+          messageThreadIds,
+          workspaceId,
+        }),
+      ]);
 
     return formatThreads(
       messageThreads,
       threadParticipantsByThreadId,
-      threadVisibilityByThreadId,
       threadChannelByThreadId,
     );
   }
 
   async getMessagesFromObjectRecord({
-    userWorkspaceId,
     objectNameSingular,
     recordId,
     workspaceId,
@@ -212,7 +193,6 @@ export class GetMessagesService {
     pageSize = TIMELINE_THREADS_DEFAULT_PAGE_SIZE,
     channel,
   }: {
-    userWorkspaceId: string;
     objectNameSingular: string;
     recordId: string;
     workspaceId: string;
@@ -241,7 +221,6 @@ export class GetMessagesService {
     }
 
     return this.getMessagesFromPersonIds({
-      userWorkspaceId,
       personIds,
       workspaceId,
       page,

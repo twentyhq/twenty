@@ -105,7 +105,7 @@ const renderThread = async ({
   onDetach?: () => void;
 } = {}) => {
   const thread: AiChatThreadRecord = {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: THREAD_ID,
     title: THREAD_TITLE,
     createdAt: THREAD_ACTIVITY_AT,

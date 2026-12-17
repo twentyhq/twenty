@@ -22,4 +22,6 @@ export type ToolContext = {
   explicitObjectGrants?: ExplicitObjectGrants;
   // Tools this surface never offers or runs, whatever the role allows
   excludedToolNames?: ReadonlySet<string>;
+  // The host of an external MCP client confirms destructive calls before sending them
+  isMcpClientCall?: boolean;
 };

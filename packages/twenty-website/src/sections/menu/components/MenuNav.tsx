@@ -1,7 +1,7 @@
 'use client';
 
 import { NavigationMenu } from '@base-ui/react/navigation-menu';
-import { IconChevronDown } from '@tabler/icons-react';
+import { IconChevronDown } from '@/icons';
 import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
@@ -22,6 +22,7 @@ import {
   semanticColor,
   spacing,
   Z_INDEX,
+  FOCUS_RING,
 } from '@/tokens';
 
 import { type MenuNavItem } from '../types/menu-nav-item';
@@ -83,8 +84,7 @@ const navItemStyles = `
   }
 
   &:focus-visible {
-    outline: 1px solid ${color('blue')};
-    outline-offset: 1px;
+    ${FOCUS_RING}
   }
 `;
 

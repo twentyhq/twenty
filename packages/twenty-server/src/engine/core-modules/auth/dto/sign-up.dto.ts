@@ -9,6 +9,9 @@ export class SignUpDTO {
   @Field(() => AuthToken)
   loginToken: AuthToken;
 
+  @Field(() => Boolean)
+  isEmailVerified: boolean;
+
   @Field(() => WorkspaceUrlsAndIdDTO)
   workspace: WorkspaceUrlsAndIdDTO;
 }

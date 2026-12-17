@@ -104,6 +104,64 @@ describe('createUpdateFormFieldsTool', () => {
     );
   });
 
+  it('should accept a list of labels with one of the listed colors', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        {
+          name: 'options',
+          label: 'Options',
+          type: 'LIST',
+          isNullable: false,
+          itemColors: ['green', 'red'],
+        },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(
+      tool.inputSchema.safeParse({
+        options: [{ label: 'Won', color: 'green' }, { label: 'Lost' }],
+      }).success,
+    ).toBe(true);
+    expect(
+      tool.inputSchema.safeParse({
+        options: [{ label: 'Won', color: 'gold' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      tool.inputSchema.safeParse({ options: [{ label: ' ' }] }).success,
+    ).toBe(false);
+    expect(tool.inputSchema.shape.options.description).toContain(
+      'Item colors: green, red.',
+    );
+  });
+
+  it('should accept a selection of the listed options', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        {
+          name: 'fields',
+          label: 'Fields',
+          type: 'MULTI_SELECT',
+          isNullable: false,
+          options: [
+            { value: 'name', label: 'Name' },
+            { value: 'city', label: 'City' },
+          ],
+        },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(
+      tool.inputSchema.safeParse({ fields: ['city', 'name'] }).success,
+    ).toBe(true);
+    expect(tool.inputSchema.safeParse({ fields: [] }).success).toBe(true);
+    expect(tool.inputSchema.safeParse({ fields: ['country'] }).success).toBe(
+      false,
+    );
+  });
+
   it('should fail when no field is passed', async () => {
     const { tool, onUpdate } = buildTool();
 

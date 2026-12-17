@@ -1,12 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type KeyboardEvent, useState } from 'react';
+import { type KeyboardEvent, type ReactElement, useState } from 'react';
 import { type AskQuestionToolResult } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconHelpCircle } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { useTheme } from 'twenty-ui/theme';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
@@ -17,17 +17,20 @@ import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPen
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 
-const StyledQuestionText = styled.div`
-  line-height: ${themeCssVariables.spacing[6]};
+const StyledQuestionTitle = styled.span`
+  overflow-wrap: anywhere;
+  white-space: normal;
 `;
 
 type AiChatQuestionCardProps = {
   pendingQuestion: AiChatPendingQuestion;
   onSkip?: () => void;
+  pager?: ReactElement;
 };
 
 export const AiChatQuestionCard = ({
   pendingQuestion,
+  pager,
   onSkip,
 }: AiChatQuestionCardProps) => {
   const { t } = useLingui();
@@ -133,14 +136,15 @@ export const AiChatQuestionCard = ({
   return (
     <ApprovalCard
       title={
-        <StyledQuestionText>
+        <StyledQuestionTitle>
           <TextWithChatReferences text={question.question} />
-        </StyledQuestionText>
+        </StyledQuestionTitle>
       }
       icon={<IconHelpCircle size={theme.icon.size.md} />}
       contentVariant="list"
       actions={
         <>
+          {pager}
           {isDefined(onSkip) && (
             <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
               {t`Skip`}
@@ -175,7 +179,6 @@ export const AiChatQuestionCard = ({
         ))}
       </DropdownMenuItemsContainer>
       <AiChatQuestionOtherOption
-        isMultiSelect={isMultiSelect}
         isSelected={isOtherSelected}
         value={freeText}
         onChange={handleOtherTextChange}

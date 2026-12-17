@@ -12,13 +12,14 @@ export const CallRecordingSummaryWidgetContent = () => {
   const canExposeCallRecordingCount =
     !loading && !isDefined(error) && !isDefined(restriction);
 
-  const calendarEventHeaderCount = canExposeCallRecordingCount
+  const linkedCallRecordingsHeaderCount = canExposeCallRecordingCount
     ? callRecordingsCount
     : 0;
 
   const headerCount =
-    callRecordingWidgetTarget?.targetKind === 'calendarEvent'
-      ? calendarEventHeaderCount
+    isDefined(callRecordingWidgetTarget) &&
+    callRecordingWidgetTarget.targetKind !== 'callRecording'
+      ? linkedCallRecordingsHeaderCount
       : undefined;
 
   return (

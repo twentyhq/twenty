@@ -54,7 +54,7 @@ export const useHotkeysOnFocusedElementCallback = (
         );
       }
 
-      if (preventDefault === true) {
+      if (preventDefault) {
         if (DEBUG_FOCUS_STACK) {
           logDebug(
             `DEBUG: %cI prevent default for hotkey (${hotkeysEvent.keys})`,

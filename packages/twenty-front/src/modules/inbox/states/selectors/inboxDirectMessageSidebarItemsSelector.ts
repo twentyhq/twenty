@@ -1,6 +1,6 @@
 import {
-  AgentChatThreadConversationType,
-  getAgentChatDirectMessagePeerWorkspaceMemberIds,
+  InboxThreadConversationType,
+  getInboxDirectMessagePeerWorkspaceMemberIds,
 } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -24,14 +24,13 @@ export const inboxDirectMessageSidebarItemsSelector = createAtomSelector<
     const directMessageThreads = get(inboxRecentThreadsSelector).filter(
       (thread) =>
         !isDefined(thread.deletedAt) &&
-        thread.conversationType ===
-          AgentChatThreadConversationType.DIRECT_MESSAGE,
+        thread.conversationType === InboxThreadConversationType.DIRECT_MESSAGE,
     );
 
     return sortAiChatThreadsByLastActivityDesc(directMessageThreads).map(
       (thread) => {
         const [peerWorkspaceMemberId] =
-          getAgentChatDirectMessagePeerWorkspaceMemberIds({
+          getInboxDirectMessagePeerWorkspaceMemberIds({
             thread,
             currentWorkspaceMemberId,
           });

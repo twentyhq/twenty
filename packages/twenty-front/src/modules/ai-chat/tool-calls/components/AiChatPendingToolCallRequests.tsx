@@ -1,146 +1,47 @@
-import { useAiChatInstanceOrThrow } from '@/ai-chat/hooks/useAiChatInstanceOrThrow';
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
-import { ApprovalCard } from 'twenty-ui/components/feedback';
-import { CountPager } from 'twenty-ui/components/navigation';
-import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatAskCard } from '@/ai-chat/tool-calls/components/AiChatAskCard';
-import { AiChatPausingToolStatusRenderer } from '@/ai-chat/tool-calls/components/AiChatPausingToolStatusRenderer';
+import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
+import { AiChatQuestionGroup } from '@/ai-chat/tool-calls/components/AiChatQuestionGroup';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
-import { useAiChatPendingToolCalls } from '@/ai-chat/tool-calls/hooks/useAiChatPendingToolCalls';
-import { useAiChatToolCallRequests } from '@/ai-chat/tool-calls/hooks/useAiChatToolCallRequests';
-import { aiChatRecordApprovalAnsweringToolCallIdsFamilyState } from '@/ai-chat/tool-calls/states/aiChatRecordApprovalAnsweringToolCallIdsFamilyState';
-import { aiChatThreadHasQueuedToolCallFamilySelector } from '@/ai-chat/tool-calls/states/selectors/aiChatThreadHasQueuedToolCallFamilySelector';
-import { getCurrentAiChatToolCallRequestIndex } from '@/ai-chat/tool-calls/utils/getCurrentAiChatToolCallRequestIndex';
-import { isAiChatPendingRecordApproval } from '@/ai-chat/tool-calls/utils/isAiChatPendingRecordApproval';
-import { isReviewingAiChatRecordApprovals } from '@/ai-chat/tool-calls/utils/isReviewingAiChatRecordApprovals';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { AiChatToolCallRequestCard } from '@/ai-chat/tool-calls/components/AiChatToolCallRequestCard';
+import { useAiChatRecordApprovalNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRecordApprovalNavigation';
+import { useAiChatRequestCardNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRequestCardNavigation';
 
 const StyledRequests = styled.div`
-  --requests-radius: calc(
-    ${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]}
-  );
-  background: ${themeCssVariables.background.primary};
-  border-radius: var(--requests-radius) var(--requests-radius)
-    var(--dock-bottom-radius, var(--requests-radius))
-    var(--dock-bottom-radius, var(--requests-radius));
   display: flex;
   flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
   width: 100%;
 `;
 
-const StyledStepper = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[1]};
-  padding: 0 ${themeCssVariables.spacing[1]};
-`;
-
-const StyledBatchHint = styled.div`
-  color: ${themeCssVariables.font.color.tertiary};
-  font-size: ${themeCssVariables.font.size.sm};
-`;
-
-type RequestSelection = {
-  toolCallId: string | null;
-  isAnsweredWhenPicked: boolean;
-};
-
 export const AiChatPendingToolCallRequests = () => {
-  const { t } = useLingui();
-  const { threadId } = useAiChatInstanceOrThrow();
-  const toolCallRequests = useAiChatToolCallRequests();
-  const pendingToolCalls = useAiChatPendingToolCalls();
-  const [selection, setSelection] = useState<RequestSelection>({
-    toolCallId: null,
-    isAnsweredWhenPicked: false,
-  });
+  const recordApprovalNavigation = useAiChatRecordApprovalNavigation();
+  const { requestCards, currentIndex } = useAiChatRequestCardNavigation();
 
-  const aiChatRecordApprovalAnsweringToolCallIds = useAtomFamilyStateValue(
-    aiChatRecordApprovalAnsweringToolCallIdsFamilyState,
-    { threadId },
-  );
-  const hasQueuedToolCall = useAtomFamilySelectorValue(
-    aiChatThreadHasQueuedToolCallFamilySelector,
-    { threadId },
-  );
-
-  if (
-    isReviewingAiChatRecordApprovals({
-      pendingToolCalls,
-      recordApprovalAnsweringToolCallIds:
-        aiChatRecordApprovalAnsweringToolCallIds,
-    })
-  ) {
+  if (recordApprovalNavigation.isReviewingRecordApprovals) {
     return (
       <AiChatRecordApprovalDeck
-        recordApprovals={pendingToolCalls.filter(isAiChatPendingRecordApproval)}
+        recordApprovals={recordApprovalNavigation.recordApprovals}
+        activeIndex={recordApprovalNavigation.currentIndex}
       />
     );
   }
 
-  const currentIndex = getCurrentAiChatToolCallRequestIndex({
-    toolCallRequests,
-    selectedToolCallId: selection.toolCallId,
-    isSelectedRequestAnsweredWhenPicked: selection.isAnsweredWhenPicked,
-  });
-  const requestCount = toolCallRequests.length;
-  const requestNumber = currentIndex + 1;
-
-  const selectRequest = (index: number) =>
-    setSelection({
-      toolCallId: toolCallRequests[index].toolCallId,
-      isAnsweredWhenPicked: toolCallRequests[index].status === 'answered',
-    });
-
-  const hasSeveralRequests = requestCount > 1;
-  const isLastRequestOfQueuedBatch =
-    hasQueuedToolCall &&
-    pendingToolCalls.length === 1 &&
-    toolCallRequests[currentIndex].status === 'pending';
-
   return (
     <StyledRequests>
-      {hasSeveralRequests && (
-        <StyledStepper>
-          <CountPager
-            aria-label={t`Requests`}
-            index={currentIndex}
-            count={requestCount}
-            onIndexChange={selectRequest}
-            positionText={t`Request ${requestNumber} of ${requestCount}`}
-            positionPlacement="start"
-            previousLabel={t`Previous request`}
-            nextLabel={t`Next request`}
-          />
-          <StyledBatchHint>
-            {isLastRequestOfQueuedBatch
-              ? t`Approved requests run once this one is answered`
-              : t`Nothing runs until every request is answered`}
-          </StyledBatchHint>
-        </StyledStepper>
-      )}
-      {toolCallRequests.map((toolCallRequest, index) => (
-        <div key={toolCallRequest.toolCallId} hidden={index !== currentIndex}>
-          {toolCallRequest.status === 'pending' ? (
-            <AiChatAskCard
-              pendingToolCall={toolCallRequest.pendingToolCall}
-              isActive={index === currentIndex}
-            />
-          ) : (
-            <ApprovalCard contentVariant="plain">
-              <AiChatPausingToolStatusRenderer
-                toolPart={toolCallRequest.toolPart}
-                isStreaming={false}
+      <AiChatApprovalStack cardCount={requestCards.length} isHeightLimited>
+        {requestCards.map((card, index) => (
+          <div key={card.toolCallId} hidden={index !== currentIndex}>
+            {card.requests.length > 1 ? (
+              <AiChatQuestionGroup questions={card.requests} />
+            ) : (
+              <AiChatToolCallRequestCard
+                request={card.requests[0]}
+                isFrontComponentActive={index === currentIndex}
               />
-            </ApprovalCard>
-          )}
-        </div>
-      ))}
+            )}
+          </div>
+        ))}
+      </AiChatApprovalStack>
     </StyledRequests>
   );
 };

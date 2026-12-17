@@ -54,7 +54,7 @@ describe('SaveCampaignTool', () => {
 
   it('should edit a campaign', async () => {
     const output = await tool.execute(
-      { campaignId, body: { type: 'doc', content: [] } },
+      { id: campaignId, body: { type: 'doc', content: [] } },
       memberContext,
     );
 
@@ -88,7 +88,7 @@ describe('SaveCampaignTool', () => {
     expect(output.message).toContain('created');
   });
 
-  it('should refuse to run without a workspace member context', async () => {
+  it('should refuse to run without an authenticated caller', async () => {
     const output = await tool.execute(
       { name: 'Launch announcement' },
       { workspaceId: 'workspace-1' },
@@ -114,7 +114,7 @@ describe('SaveCampaignTool', () => {
       required?: string[];
     };
 
-    expect(jsonSchema.properties?.campaignId).toBeDefined();
+    expect(jsonSchema.properties?.id).toBeDefined();
     expect(jsonSchema.properties?.name).toBeDefined();
     expect(jsonSchema.properties?.subject).toBeDefined();
     expect(jsonSchema.properties?.body).toBeDefined();
@@ -131,7 +131,7 @@ describe('SaveCampaignTool', () => {
     );
 
     const output = await tool.execute(
-      { campaignId, subject: 'New subject' },
+      { id: campaignId, subject: 'New subject' },
       memberContext,
     );
 

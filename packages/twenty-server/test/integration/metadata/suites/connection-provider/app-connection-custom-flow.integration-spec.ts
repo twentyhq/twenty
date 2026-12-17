@@ -30,8 +30,9 @@ const ON_CONNECT_IDENTIFIER = v4();
 const HOSTED_AUTH_ORIGIN = 'https://hosted-auth.example.com';
 const WEBHOOK_SECRET = 'webhook-secret';
 
-const AUTHORIZE_SOURCE = `export const handler = ({ callbackUrl }) => ({
-  authorizationUrl: ${JSON.stringify(HOSTED_AUTH_ORIGIN)} + '/connect?notify=' + encodeURIComponent(callbackUrl),
+const AUTHORIZE_SOURCE = `export const handler = ({ callbackUrl, reconnectingConnection }) => ({
+  authorizationUrl: ${JSON.stringify(HOSTED_AUTH_ORIGIN)} + '/connect?notify=' + encodeURIComponent(callbackUrl)
+    + (reconnectingConnection ? '&reconnecting=' + encodeURIComponent(JSON.stringify(reconnectingConnection)) : ''),
 });`;
 
 const CALLBACK_SOURCE = `import { createHmac } from 'node:crypto';
@@ -66,7 +67,7 @@ describe('app connection custom flow', () => {
       [provider.id],
     );
 
-  const authorize = async ({
+  const requestAuthorizationUrl = async ({
     reconnectingConnectedAccountId,
   }: { reconnectingConnectedAccountId?: string } = {}): Promise<URL> => {
     const transient = await generateTransientTokenResponse({
@@ -93,6 +94,13 @@ describe('app connection custom flow', () => {
 
     expect(authorizationUrl.origin).toBe(HOSTED_AUTH_ORIGIN);
 
+    return authorizationUrl;
+  };
+
+  const authorize = async (
+    authorizeArgs: { reconnectingConnectedAccountId?: string } = {},
+  ): Promise<URL> => {
+    const authorizationUrl = await requestAuthorizationUrl(authorizeArgs);
     const callbackUrl = authorizationUrl.searchParams.get('notify');
 
     assertIsDefinedOrThrow(callbackUrl);
@@ -446,6 +454,28 @@ describe('app connection custom flow', () => {
     });
 
     expect(readOnConnectExecutions()).toEqual([original.id, original.id]);
+  });
+
+  it('tells the authorize function which connection a reconnect targets', async () => {
+    const addAuthorizationUrl = await requestAuthorizationUrl();
+
+    expect(addAuthorizationUrl.searchParams.has('reconnecting')).toBe(false);
+
+    await notify({
+      callbackUrl: await authorize(),
+      body: { account_id: 'account-a' },
+    });
+    const [original] = await readAccounts();
+
+    const reconnectAuthorizationUrl = await requestAuthorizationUrl({
+      reconnectingConnectedAccountId: original.id,
+    });
+
+    expect(
+      JSON.parse(
+        reconnectAuthorizationUrl.searchParams.get('reconnecting') ?? '',
+      ),
+    ).toEqual({ id: original.id, externalAccountId: 'account-a' });
   });
 
   it('keeps the stored token when a later report of the account omits it', async () => {

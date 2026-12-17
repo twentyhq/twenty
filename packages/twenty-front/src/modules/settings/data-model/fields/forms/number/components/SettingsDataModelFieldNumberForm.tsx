@@ -7,11 +7,13 @@ import { SettingsCardSeparator } from '@/settings/components/SettingsCardSeparat
 import { SettingsOptionCardContentCounter } from '@/settings/components/SettingsOptions/SettingsOptionCardContentCounter';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { NUMBER_DATA_MODEL_SELECT_OPTIONS } from '@/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions';
+import { NUMBER_MAXIMUM_DECIMALS } from '@/settings/data-model/fields/forms/number/constants/NumberMaximumDecimals';
 import { Select } from '@/ui/input/components/Select';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { IconDecimal, IconEye } from 'twenty-ui/icon';
 import { DEFAULT_DECIMAL_VALUE } from '@/localization/utils/formatNumber';
+import { SETTINGS_NUMBER_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/number/constants/SettingsNumberFieldFormDefinition';
 
 export const settingsDataModelFieldNumberFormSchema = z.object({
   settings: numberFieldDefaultValueSchema,
@@ -55,7 +57,7 @@ export const SettingsDataModelFieldNumberForm = ({
           <>
             <SettingsOptionCardContentSelect
               Icon={IconEye}
-              title={t`Number type`}
+              title={t(SETTINGS_NUMBER_FIELD_FORM_DEFINITION.type.label)}
               description={t`Display as a plain number or a percentage`}
             >
               <Select<string>
@@ -82,7 +84,7 @@ export const SettingsDataModelFieldNumberForm = ({
             {type !== 'shortNumber' && (
               <SettingsOptionCardContentCounter
                 Icon={IconDecimal}
-                title={t`Number of decimals`}
+                title={t(SETTINGS_NUMBER_FIELD_FORM_DEFINITION.decimals.label)}
                 description={plural(count, {
                   one: `E.g. ${example} for # decimal`,
                   other: `E.g. ${example} for # decimals`,
@@ -91,7 +93,7 @@ export const SettingsDataModelFieldNumberForm = ({
                 onChange={(value) => onChange({ type: type, decimals: value })}
                 disabled={disabled}
                 minValue={0}
-                maxValue={100} // needs to be changed
+                maxValue={NUMBER_MAXIMUM_DECIMALS}
               />
             )}
           </>

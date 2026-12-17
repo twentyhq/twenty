@@ -4,4 +4,5 @@ import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-
 export type LambdaExecutorContext = {
   flatLogicFunction: ExecutableFlatLogicFunction;
   flatApplication: FlatApplication;
+  isEgressProxied: boolean;
 };

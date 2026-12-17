@@ -15,6 +15,7 @@ import {
   type NavigationMenuItem,
   NavigationMenuItemType,
   PageLayoutType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 
 const PAGE_LAYOUT_ID_1 = 'page-layout-1';
@@ -27,7 +28,7 @@ const MOCK_PAGE_LAYOUT: PageLayout = {
   name: 'Test Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   isSystemSideEffect: true,
   objectMetadataId: 'obj-1',
   universalIdentifier: '20202020-0000-0000-0000-000000000001',

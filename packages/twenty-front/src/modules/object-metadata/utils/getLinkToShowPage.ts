@@ -24,7 +24,7 @@ export const getLinkToShowPage = (
   }
 
   if (
-    objectNameSingular === StandardObjectNameSingular.AgentChatThread &&
+    objectNameSingular === StandardObjectNameSingular.InboxThread &&
     isNonEmptyString(record.id)
   ) {
     return getAppPath(AppPath.AiChatInbox, { threadId: record.id });

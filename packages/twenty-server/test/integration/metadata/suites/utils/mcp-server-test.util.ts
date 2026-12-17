@@ -165,3 +165,16 @@ export const deleteConnectedAccount = ({
     { query: DELETE_CONNECTED_ACCOUNT_MUTATION, variables: { id } },
     token,
   );
+
+export const getMcpServerValidationErrorCodes = (responseBody: {
+  errors?: {
+    extensions?: {
+      errors?: { mcpServer?: { errors: { code: string }[] }[] };
+    };
+  }[];
+}): string[] =>
+  (responseBody.errors ?? []).flatMap((error) =>
+    (error.extensions?.errors?.mcpServer ?? []).flatMap((failedValidation) =>
+      failedValidation.errors.map(({ code }) => code),
+    ),
+  );

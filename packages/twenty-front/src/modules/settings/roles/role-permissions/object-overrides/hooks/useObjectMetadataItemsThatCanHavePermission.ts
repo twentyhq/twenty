@@ -8,7 +8,19 @@ export const useObjectMetadataItemsThatCanHavePermission = () => {
     (objectMetadataItem) => objectMetadataItem.isUIEditable,
   );
 
+  const regularObjectMetadataItems =
+    objectMetadataItemsThatCanHavePermission.filter(
+      (objectMetadataItem) => !objectMetadataItem.isSystem,
+    );
+
+  const advancedObjectMetadataItems =
+    objectMetadataItemsThatCanHavePermission.filter(
+      (objectMetadataItem) => objectMetadataItem.isSystem,
+    );
+
   return {
     objectMetadataItemsThatCanHavePermission,
+    regularObjectMetadataItems,
+    advancedObjectMetadataItems,
   };
 };

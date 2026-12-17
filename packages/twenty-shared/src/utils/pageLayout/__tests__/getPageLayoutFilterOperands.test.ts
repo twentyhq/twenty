@@ -16,4 +16,33 @@ describe('getPageLayoutFilterOperands', () => {
       ViewFilterOperand.IS_NOT,
     ]);
   });
+
+  it('should offer is, is not and the empty checks on relation filters', () => {
+    expect(getPageLayoutFilterOperands('RELATION')).toEqual([
+      ViewFilterOperand.IS,
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_EMPTY,
+      ViewFilterOperand.IS_NOT_EMPTY,
+    ]);
+  });
+
+  it('should offer is, at least and at most on number filters', () => {
+    expect(getPageLayoutFilterOperands('NUMBER')).toEqual([
+      ViewFilterOperand.IS,
+      ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+      ViewFilterOperand.LESS_THAN_OR_EQUAL,
+    ]);
+  });
+
+  it('should offer only contains on text filters', () => {
+    expect(getPageLayoutFilterOperands('TEXT')).toEqual([
+      ViewFilterOperand.CONTAINS,
+    ]);
+  });
+
+  it('should offer only is on boolean filters', () => {
+    expect(getPageLayoutFilterOperands('BOOLEAN')).toEqual([
+      ViewFilterOperand.IS,
+    ]);
+  });
 });

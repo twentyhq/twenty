@@ -2,14 +2,16 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { type AddAgentChatChannelsCommand } from 'src/database/commands/upgrade-version-command/2-51/2-51-workspace-command-1792686629823-add-agent-chat-channels.command';
-import { type AgentChatChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-channel.service';
+import { type InboxChannelService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-channel.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
+import { type InboxThreadRuleSyncService } from 'src/engine/permissions/inbox-thread-access/services/inbox-thread-rule-sync.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-import { STANDARD_AGENT_CHAT_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-agent-chat-channel.constant';
+import { STANDARD_INBOX_CHANNEL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-inbox-channel.constant';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 
 const RUN_ON_WORKSPACE_ARGS = {
@@ -20,10 +22,9 @@ const RUN_ON_WORKSPACE_ARGS = {
 };
 
 const THREAD_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.channelId.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.channelArchivedAt.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.channelSnoozedUntil
-    .universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.channelArchivedAt.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.channelSnoozedUntil.universalIdentifier,
 ];
 
 const ADDED_STATE = {
@@ -39,7 +40,7 @@ const ADDED_STATE = {
 describe('2-51 workspace command - add agent chat channels (integration)', () => {
   let command: AddAgentChatChannelsCommand;
   let workspaceCacheService: WorkspaceCacheService;
-  let channelService: AgentChatChannelService;
+  let channelService: InboxChannelService;
 
   const findChannelMetadata = async () => {
     const { flatFieldMetadataMaps, flatIndexMaps, flatAgentChatChannelMaps } =
@@ -50,8 +51,7 @@ describe('2-51 workspace command - add agent chat channels (integration)', () =>
       ]);
     const generalChannel = findFlatEntityByUniversalIdentifier({
       flatEntityMaps: flatAgentChatChannelMaps,
-      universalIdentifier:
-        STANDARD_AGENT_CHAT_CHANNEL.general.universalIdentifier,
+      universalIdentifier: STANDARD_INBOX_CHANNEL.general.universalIdentifier,
     });
 
     return {
@@ -68,7 +68,7 @@ describe('2-51 workspace command - add agent chat channels (integration)', () =>
         findFlatEntityByUniversalIdentifier({
           flatEntityMaps: flatIndexMaps,
           universalIdentifier:
-            STANDARD_OBJECTS.agentChatThread.indexes.channelLastActivityIndex
+            STANDARD_OBJECTS.inboxThread.indexes.channelLastActivityIndex
               .universalIdentifier,
         }),
       ),
@@ -82,20 +82,41 @@ describe('2-51 workspace command - add agent chat channels (integration)', () =>
     };
   };
 
-  beforeAll(() => {
+  beforeAll(async () => {
     command = getAppProviderByClassName<AddAgentChatChannelsCommand>(
       'AddAgentChatChannelsCommand',
     );
     workspaceCacheService = getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
     );
-    channelService = getAppProviderByClassName<AgentChatChannelService>(
-      'AgentChatChannelService',
+    channelService = getAppProviderByClassName<InboxChannelService>(
+      'InboxChannelService',
+    );
+
+    await global.testDataSource.query(
+      `DELETE FROM core."rowLevelPermissionPredicate" "predicate"
+        USING core."fieldMetadata" "field"
+        WHERE "field".id IN ("predicate"."fieldMetadataId", "predicate"."relationFieldMetadataId")
+          AND "field"."workspaceId" = $1
+          AND "field"."universalIdentifier" = ANY($2)`,
+      [SEED_APPLE_WORKSPACE_ID, THREAD_FIELD_UNIVERSAL_IDENTIFIERS],
+    );
+    await workspaceCacheService.invalidateAndRecompute(
+      SEED_APPLE_WORKSPACE_ID,
+      [
+        'flatRowLevelPermissionPredicateMaps',
+        'flatFieldMetadataMaps',
+        'rolesPermissions',
+      ],
     );
   });
 
   afterAll(async () => {
     await command.up(RUN_ON_WORKSPACE_ARGS);
+    await getAppProviderByClassName<InboxThreadRuleSyncService>(
+      'InboxThreadRuleSyncService',
+    ).syncWorkspace(SEED_APPLE_WORKSPACE_ID);
+    await waitForAllJobsToFinish();
   });
 
   it('removes the thread channel fields and General on down', async () => {

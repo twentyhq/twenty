@@ -11,7 +11,7 @@ import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout
 import { CreatePageLayoutWidgetTool } from 'src/engine/metadata-modules/page-layout/tools/create-page-layout-widget.tool';
 import { widgetPositionSchema } from 'src/engine/metadata-modules/page-layout/tools/schemas/widget.schema';
 
-const placeFrontComponentSchema = z.object({
+const placeFrontComponentSchema = z.strictObject({
   frontComponentId: z.uuid(),
   pageLayoutTabId: z.uuid(),
   title: z.string().trim().min(1),

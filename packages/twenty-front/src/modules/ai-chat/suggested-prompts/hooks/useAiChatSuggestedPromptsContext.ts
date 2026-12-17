@@ -70,8 +70,7 @@ export const useAiChatSuggestedPromptsContext =
     if (
       !isDefined(objectMetadataItem) ||
       !isDefined(browsingContextType) ||
-      objectMetadataItem.nameSingular ===
-        StandardObjectNameSingular.AgentChatThread
+      objectMetadataItem.nameSingular === StandardObjectNameSingular.InboxThread
     ) {
       return null;
     }

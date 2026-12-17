@@ -1,4 +1,4 @@
-import { type AgentMessageReactionSummary } from 'twenty-shared/ai';
+import { type InboxMessageReactionSummary } from 'twenty-shared/ai';
 import { z } from 'zod';
 
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -14,7 +14,7 @@ export const createReactToMessageTool = ({
 }: {
   reactToLatestMemberMessage: (
     emoji: string,
-  ) => Promise<AgentMessageReactionSummary[]>;
+  ) => Promise<InboxMessageReactionSummary[]>;
 }) => ({
   description:
     "React with one emoji to the member's latest message, as a teammate would in chat. " +

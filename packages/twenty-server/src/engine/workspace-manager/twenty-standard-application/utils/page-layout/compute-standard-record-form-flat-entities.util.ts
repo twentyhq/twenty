@@ -7,10 +7,11 @@ import {
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
+  PageLayoutWidth,
   WidgetType,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -95,8 +96,8 @@ export const computeStandardRecordFormFlatEntities = ({
       continue;
     }
 
-    const pageLayoutId = v4();
-    const pageLayoutTabId = v4();
+    const pageLayoutId = v7();
+    const pageLayoutTabId = v7();
 
     const pageLayoutUniversalIdentifier =
       getSystemRecordFormPageLayoutUniversalIdentifier({
@@ -124,7 +125,7 @@ export const computeStandardRecordFormFlatEntities = ({
 
     const objectFlatPageLayoutWidgets: FlatPageLayoutWidget[] =
       orderedFormFlatFieldMetadatas.map((flatFieldMetadata, index) => ({
-        id: v4(),
+        id: v7(),
         universalIdentifier:
           getSystemFormFieldPageLayoutWidgetUniversalIdentifier({
             fieldMetadataApplicationUniversalIdentifier:
@@ -205,7 +206,7 @@ export const computeStandardRecordFormFlatEntities = ({
       name: STANDARD_RECORD_FORM_NAME,
       type: PageLayoutType.RECORD_FORM,
       isFirstTabPinned: true,
-      isFullWidth: true,
+      width: PageLayoutWidth.WIDE,
       objectMetadataId: flatObjectMetadata.id,
       objectMetadataUniversalIdentifier: flatObjectMetadata.universalIdentifier,
       isSystemSideEffect: true,

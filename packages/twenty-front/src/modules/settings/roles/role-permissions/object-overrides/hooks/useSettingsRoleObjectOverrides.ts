@@ -36,17 +36,14 @@ export const useSettingsRoleObjectOverrides = (roleId: string) => {
         }),
       }),
     );
-    setSettingsRoleExpandedObjectOverrideIds((currentIds) => [
-      ...currentIds.filter((id) => id !== objectMetadataId),
-      objectMetadataId,
-    ]);
+    setSettingsRoleExpandedObjectOverrideIds([objectMetadataId]);
   };
 
   const toggleObjectOverrideExpanded = (objectMetadataId: string) => {
     setSettingsRoleExpandedObjectOverrideIds((currentIds) =>
       currentIds.includes(objectMetadataId)
         ? currentIds.filter((id) => id !== objectMetadataId)
-        : [...currentIds, objectMetadataId],
+        : [objectMetadataId],
     );
   };
 

@@ -66,6 +66,8 @@ const buildFilter = (defaultValue: string[] | null): FlatPageLayoutFilter => ({
   type: 'SELECT',
   fieldMetadataId: FIELD_ID,
   fieldMetadataUniversalIdentifier: FIELD_ID,
+  targetObjectMetadataId: null,
+  targetObjectMetadataUniversalIdentifier: null,
   defaultValue: isDefined(defaultValue)
     ? { operand: ViewFilterOperand.IS, value: JSON.stringify(defaultValue) }
     : null,

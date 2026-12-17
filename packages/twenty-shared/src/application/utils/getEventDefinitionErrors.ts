@@ -157,5 +157,24 @@ export const getEventDefinitionErrors = ({
     }
   }
 
+  const connectionPropertyNames = propertyEntries
+    .filter(
+      ([, propertySchema]) =>
+        isObject(propertySchema) && propertySchema.format === 'connection',
+    )
+    .map(([propertyName]) => propertyName);
+
+  if (connectionPropertyNames.length > 1) {
+    errors.push(`Event "${name}" can have only one connection property`);
+  }
+
+  for (const propertyName of connectionPropertyNames) {
+    if (!required.includes(propertyName)) {
+      errors.push(
+        `Event "${name}" property "${propertyName}" must be required: it identifies the connection the event belongs to`,
+      );
+    }
+  }
+
   return errors;
 };

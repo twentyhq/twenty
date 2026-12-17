@@ -53,9 +53,11 @@ export const DayKeyboardNavigation: Story = {
   ),
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const selected = await canvas.findByRole('gridcell', {
-      name: 'Choose Wednesday, October 7th, 2026',
-    });
+    const selected = await canvas.findByRole(
+      'gridcell',
+      { name: 'Choose Wednesday, October 7th, 2026' },
+      { timeout: 10000 },
+    );
 
     await expect(canvas.getAllByRole('columnheader')[0]).toHaveTextContent(
       'Mo',

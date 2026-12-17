@@ -10,21 +10,24 @@ import { isDefined } from 'twenty-sdk/utils';
 import { getWhatsappHistoryImportState } from 'src/logic-functions/utils/get-whatsapp-history-import-state.util';
 import { deleteWhatsappHistoryImportData } from 'src/logic-functions/utils/whatsapp-history-import-kv.util';
 import { getWhatsappConnectionKvKey } from 'src/logic-functions/utils/get-whatsapp-connection-kv-key.util';
-import { deleteUnipileAccountOrThrow } from 'src/unipile/utils/delete-unipile-account-or-throw.util';
-import { getUnipileAccountClaimKey } from 'src/unipile/utils/get-unipile-account-claim-key.util';
+import { removeWhatsappUnipileAccount } from 'src/logic-functions/utils/remove-whatsapp-unipile-account.util';
 
 export const removeWhatsappConnectionResources = async ({
   connectedAccountId,
   unipileAccountId,
+  shouldDeleteMessageChannels,
 }: {
   connectedAccountId: string;
   unipileAccountId: string | null;
+  shouldDeleteMessageChannels: boolean;
 }): Promise<void> => {
-  const channels = await listMessageChannels({ connectedAccountId });
+  if (shouldDeleteMessageChannels) {
+    const channels = await listMessageChannels({ connectedAccountId });
 
-  await Promise.all(
-    channels.map((channel) => deleteMessageChannel(channel.id)),
-  );
+    await Promise.all(
+      channels.map((channel) => deleteMessageChannel(channel.id)),
+    );
+  }
 
   const historyImport = await getWhatsappHistoryImportState(connectedAccountId);
 
@@ -35,16 +38,16 @@ export const removeWhatsappConnectionResources = async ({
     });
   }
 
+  // Settings stay with a kept channel, so a reconnect imports the same chats
   await Promise.all(
-    (['settings', 'history-import'] as const).map((kind) =>
-      kv.delete(getWhatsappConnectionKvKey({ kind, connectedAccountId })),
-    ),
+    (['settings', 'history-import'] as const)
+      .filter((kind) => shouldDeleteMessageChannels || kind !== 'settings')
+      .map((kind) =>
+        kv.delete(getWhatsappConnectionKvKey({ kind, connectedAccountId })),
+      ),
   );
 
   if (isNonEmptyString(unipileAccountId)) {
-    await deleteUnipileAccountOrThrow(unipileAccountId);
-    await kv.delete(getUnipileAccountClaimKey(unipileAccountId), {
-      scope: 'SERVER',
-    });
+    await removeWhatsappUnipileAccount(unipileAccountId);
   }
 };

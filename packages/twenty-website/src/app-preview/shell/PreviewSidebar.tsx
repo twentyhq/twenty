@@ -5,9 +5,9 @@ import {
   IconChevronDown,
   IconLayoutSidebarLeftCollapse,
   IconSearch,
-} from '@tabler/icons-react';
+  AppleWorkspaceMark,
+} from '@/icons';
 
-import { AppleWorkspaceMark } from '@/icons';
 import { mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 import { previewFontSize } from '@/app-preview/preview-font-size';

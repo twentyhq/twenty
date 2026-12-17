@@ -118,6 +118,58 @@ describe('whatsappUpdateSettingsHandler', () => {
     ).not.toHaveProperty('visibility');
   });
 
+  it('saves the settings of the requested connection when the member has several', async () => {
+    mocks.listConnections.mockResolvedValue([
+      {
+        id: 'connection-id',
+        name: 'Ada Lovelace',
+        handle: '+33611111111',
+        userWorkspaceId: 'member-user-workspace-id',
+        authFailedAt: null,
+      },
+      {
+        id: 'work-connection-id',
+        name: 'Ada at Analytical Engines',
+        handle: '+33622222222',
+        userWorkspaceId: 'member-user-workspace-id',
+        authFailedAt: null,
+      },
+    ]);
+
+    const view = await updateSettings({
+      connectedAccountId: 'connection-id',
+      contactAutoCreationPolicy: 'NONE',
+    });
+
+    expect(mocks.kvStore.get('whatsapp-settings:connection-id')).toEqual(
+      expect.objectContaining({ contactAutoCreationPolicy: 'NONE' }),
+    );
+    expect(mocks.kvStore.has('whatsapp-settings:work-connection-id')).toBe(
+      false,
+    );
+    expect(view).toEqual(
+      expect.objectContaining({
+        connection: expect.objectContaining({ id: 'connection-id' }),
+        connections: [
+          expect.objectContaining({ id: 'work-connection-id' }),
+          expect.objectContaining({ id: 'connection-id' }),
+        ],
+      }),
+    );
+  });
+
+  it('refuses a connection of another member', async () => {
+    await expect(
+      updateSettings({
+        connectedAccountId: 'other-connection-id',
+        contactAutoCreationPolicy: 'NONE',
+      }),
+    ).rejects.toThrow('Connect your WhatsApp account first.');
+    expect(mocks.kvStore.has('whatsapp-settings:other-connection-id')).toBe(
+      false,
+    );
+  });
+
   it.each([[{ importPolicy: 'ALL' }], [{ contactAutoCreationPolicy: 'NONE' }]])(
     'imports the past conversations again when saving %o',
     async (update) => {

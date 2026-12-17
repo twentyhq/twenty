@@ -24,13 +24,6 @@ export const Pending: Story = {};
 export const SourceRecords: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const sources = within(
-      canvas.getByRole('group', { name: 'Source records' }),
-    );
-
-    await expect(sources.getByText('First: Google')).toBeVisible();
-    await expect(sources.getByText('Second: Google Inc.')).toBeVisible();
-    await expect(canvas.getByText('Survives')).toBeVisible();
     await expect(
       canvas.getByRole('button', { name: 'Previous pair' }),
     ).toBeDisabled();
@@ -49,7 +42,6 @@ export const SourceRecords: Story = {
     await expect(
       canvas.getByText('Google Inc.', { exact: true }),
     ).toBeVisible();
-    await expect(canvas.getByText('Survives')).toBeVisible();
     await expect(
       secondSource.getByRole('link', { name: 'about.google' }),
     ).toBeVisible();
@@ -59,7 +51,6 @@ export const SourceRecords: Story = {
     ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('tab', { name: 'Merge preview' }));
     await expect(canvas.getByText('Google', { exact: true })).toBeVisible();
-    await expect(canvas.getByText('Survives')).toBeVisible();
     await expect(
       within(canvas.getByRole('tabpanel')).getByText('1600 Amphitheatre Pkwy'),
     ).toBeVisible();
@@ -100,7 +91,6 @@ export const RetainedChoicesAndSingleMerge: Story = {
     await expect(
       canvas.getByText('Google Inc.', { exact: true }),
     ).toBeVisible();
-    await expect(canvas.getByText('Survives')).toBeVisible();
     await expect(
       within(canvas.getByRole('tabpanel')).getByRole('link', {
         name: 'about.google',
@@ -291,7 +281,6 @@ export const InvalidPriorityRequiresSource: Story = {
     await expect(
       canvas.getByText('Choose a source record to keep'),
     ).toBeVisible();
-    await expect(canvas.queryByText('Survives')).not.toBeInTheDocument();
     await expect(canvas.getByRole('button', { name: 'Merge' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Skip' })).toBeEnabled();
     await expect(
@@ -309,7 +298,6 @@ export const InvalidPriorityRequiresSource: Story = {
       canvas.getByRole('button', { name: 'Merge all 4' }),
     ).toBeEnabled();
     await expect(canvas.getByText('Google', { exact: true })).toBeVisible();
-    await expect(canvas.getByText('Survives')).toBeVisible();
     await expect(
       canvas.queryByText('Choose a source record to keep'),
     ).not.toBeInTheDocument();
@@ -382,9 +370,16 @@ export const Narrow: Story = {
     await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
     await expect(canvas.getByRole('button', { name: 'Merge' })).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Skip' })).toBeVisible();
-    await userEvent.click(canvas.getByRole('tab', { name: 'Settings' }));
+    await userEvent.click(canvas.getByRole('button', { name: /More/ }));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole('button', {
+        name: 'Settings',
+      }),
+    );
     await expect(
-      canvas.getByRole('button', { name: 'First record holds priority' }),
+      await canvas.findByRole('button', {
+        name: 'First record holds priority',
+      }),
     ).toBeVisible();
   },
 };

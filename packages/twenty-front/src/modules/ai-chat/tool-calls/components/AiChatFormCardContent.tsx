@@ -5,10 +5,12 @@ import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { IconForms } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
 import { AiChatFormFields } from '@/ai-chat/tool-calls/components/AiChatFormFields';
 import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 type AiChatFormCardContentProps = {
   fields: RequestFormField[];
@@ -51,7 +53,13 @@ export const AiChatFormCardContent = ({
 
   return (
     <ApprovalCard
-      title={title ?? t`Form`}
+      title={
+        <OverflowingTextWithTooltip
+          text={title ?? t`Form`}
+          tooltipDelay={TooltipDelay.shortDelay}
+          isTooltipMultiline
+        />
+      }
       icon={<IconForms size={theme.icon.size.md} />}
       hint={
         prefilledCount > 0

@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'src/engine/metadata-modules/ai/ai-chat/constants/agent-chat-thread-participants-add-max-count.constant';
+import { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from 'twenty-shared/ai';
+
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
   setUpChatThreadParticipantTests,
   addParticipantsThroughApi,
   findMyParticipant,
   readThreadActivity,
-  setShareWithJony,
+  runWithJonyReadingEveryChat,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 
 describe('Adding chat thread participants through the authenticated API', () => {
@@ -35,18 +36,18 @@ describe('Adding chat thread participants through the authenticated API', () => 
   it('refuses a caller who can only read the chat', async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
+    await runWithJonyReadingEveryChat(async () => {
+      const response = await addParticipantsThroughApi({
+        threadId,
+        workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
 
-    const response = await addParticipantsThroughApi({
-      threadId,
-      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.TIM],
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
+      expect(
+        (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
+      ).toEqual([]);
     });
-
-    expect(response.body.errors[0].extensions.code).toBe('NOT_FOUND');
-    expect(
-      (await readThreadActivity(threadId)).writerWorkspaceMemberIds ?? [],
-    ).toEqual([]);
   });
 
   it('refuses more members than one add allows', async () => {
@@ -56,9 +57,8 @@ describe('Adding chat thread participants through the authenticated API', () => 
       threadId,
       workspaceMemberIds: [
         WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-        ...Array.from(
-          { length: AGENT_CHAT_THREAD_PARTICIPANTS_ADD_MAX_COUNT },
-          () => randomUUID(),
+        ...Array.from({ length: INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT }, () =>
+          randomUUID(),
         ),
       ],
     });

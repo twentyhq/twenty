@@ -12,7 +12,7 @@ const objects = [
   {
     ...COMPANY_FLAT_OBJECT_MOCK,
     id: 'thread',
-    universalIdentifier: STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+    universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
   },
   {
     ...COMPANY_FLAT_OBJECT_MOCK,
@@ -31,7 +31,7 @@ const buildLegacyObjectAccess = ({
 } = {}) => [
   {
     id: 'thread',
-    universalIdentifier: STANDARD_OBJECTS.agentChatThread.universalIdentifier,
+    universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
     readability: threadReadability,
     writability: MetadataWritability.SYSTEM,
     readabilityParentFieldUniversalIdentifiers: null,

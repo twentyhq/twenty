@@ -1,5 +1,7 @@
+import { isString } from '@sniptt/guards';
+
 export const isMicrosoftOAuthTransientError = (error: unknown): boolean => {
-  if (!(error instanceof Error)) {
+  if (!(error instanceof Error) || !isString(error.message)) {
     return false;
   }
 

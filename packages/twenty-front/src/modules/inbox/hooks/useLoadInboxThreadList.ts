@@ -1,7 +1,7 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { computeAgentChatThreadPresetFilterGqlFilter } from 'twenty-shared/ai';
+import { computeInboxThreadPresetFilterGqlFilter } from 'twenty-shared/ai';
 import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
 
 import { INBOX_CHANNEL_THREAD_LIST_PAGE_SIZE } from '@/inbox/constants/InboxChannelThreadListPageSize';
@@ -151,7 +151,7 @@ export const useLoadInboxThreadList = () => {
             ? {
                 and: [
                   { deletedAt: { is: 'NULL' } },
-                  computeAgentChatThreadPresetFilterGqlFilter({
+                  computeInboxThreadPresetFilterGqlFilter({
                     presetFilter: source.presetFilter,
                     workspaceMemberId,
                   }),

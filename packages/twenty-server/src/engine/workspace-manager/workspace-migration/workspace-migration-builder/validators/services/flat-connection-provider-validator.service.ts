@@ -11,6 +11,7 @@ import { type FailedFlatEntityValidation } from 'src/engine/workspace-manager/wo
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
+import { getConnectionProviderResourceUrlChangeErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-connection-provider-resource-url-change-errors.util';
 import { validateConnectionProviderScope } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-connection-provider-scope.util';
 
 @Injectable()
@@ -224,6 +225,14 @@ export class FlatConnectionProviderValidatorService {
         userFriendlyMessage: msg`Connection provider type cannot be changed`,
       });
     }
+
+    validationResult.errors.push(
+      ...getConnectionProviderResourceUrlChangeErrors({
+        existingOAuthDiscoveryConfig:
+          fromFlatConnectionProvider.oauthDiscoveryConfig,
+        nextOAuthDiscoveryConfig: flatEntityUpdate.oauthDiscoveryConfig,
+      }),
+    );
 
     return validationResult;
   }

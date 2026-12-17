@@ -2,7 +2,7 @@ import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-bu
 
 // Aliases whose join can duplicate root rows: to-many joins break row-level LIMIT
 export const getNonToOneJoinAliases = (
-  queryBuilder: WorkspaceSelectQueryBuilder,
+  queryBuilder: Pick<WorkspaceSelectQueryBuilder, 'getJoinAliases'>,
 ): string[] =>
   queryBuilder
     .getJoinAliases()

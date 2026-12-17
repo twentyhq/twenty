@@ -17,9 +17,10 @@ import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/servi
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
+import { ApplicationToolsModule } from 'src/engine/core-modules/application/application-tools/application-tools.module';
 import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
-import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
+import { InboxToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/inbox-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { McpServerClientModule } from 'src/engine/metadata-modules/mcp-server/mcp-server-client.module';
@@ -31,6 +32,7 @@ import { RecordSharingToolsModule } from 'src/engine/permissions/record-share/to
 import { SearchToolsModule } from 'src/engine/core-modules/search/tools/search-tools.module';
 import { RelatedRecordPathToolsModule } from 'src/engine/metadata-modules/related-record-path/tools/related-record-path-tools.module';
 import { RoleToolsModule } from 'src/engine/metadata-modules/role/tools/role-tools.module';
+import { WorkspaceMemberToolsModule } from 'src/modules/workspace-member/tools/workspace-member-tools.module';
 import { FrontComponentToolsModule } from 'src/engine/metadata-modules/front-component/tools/front-component-tools.module';
 import { ViewToolsModule } from 'src/engine/metadata-modules/view/tools/view-tools.module';
 import { WebhookToolsModule } from 'src/engine/metadata-modules/webhook/tools/webhook-tools.module';
@@ -62,11 +64,13 @@ import { ToolRegistryService } from './services/tool-registry.service';
     NavigationMenuItemToolsModule,
     WebhookToolsModule,
     RoleToolsModule,
+    WorkspaceMemberToolsModule,
     RelatedRecordPathToolsModule,
     AgentToolsModule,
     McpServerToolsModule,
+    ApplicationToolsModule,
     SkillToolsModule,
-    AgentChatToolsModule,
+    InboxToolsModule,
     MetadataToolsModule,
     SearchToolsModule,
     DashboardToolsModule,

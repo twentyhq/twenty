@@ -37,7 +37,21 @@ export const workflowManifestSchema = z
     }
 
     const validatableWorkflow = {
-      trigger: { type: trigger.type, nextStepIds: trigger.nextStepIds },
+      trigger: {
+        type: trigger.type,
+        nextStepIds: trigger.nextStepIds,
+        settings: {
+          // the validator reads only the action suffix, so the object part need not be its name
+          eventName:
+            trigger.type === 'DATABASE_EVENT'
+              ? `${trigger.settings.objectUniversalIdentifier}.${trigger.settings.action}`
+              : undefined,
+          filter:
+            trigger.type === 'DATABASE_EVENT' || trigger.type === 'APP_EVENT'
+              ? trigger.settings.filter
+              : undefined,
+        },
+      },
       steps: steps.map((step) => ({
         ...step,
         id: step.universalIdentifier,

@@ -348,7 +348,9 @@ export const ProgrammaticNavigation: Story = {
     expect(body.getByRole('paragraph')).toHaveTextContent(
       'details page with history',
     );
-    expect(body.getByRole('menu', { name: 'Record actions' })).toBeVisible();
+    await waitFor(() =>
+      expect(body.getByRole('menu', { name: 'Record actions' })).toBeVisible(),
+    );
     await userEvent.click(
       body.getByRole('menuitem', { name: 'Back to actions' }),
     );
@@ -598,6 +600,7 @@ export const KeepsPageWhileClosing: Story = {
     const popup = await body.findByRole('dialog', { name: 'Filters' });
 
     await within(popup).findByRole('searchbox', { name: 'Search people' });
+    await waitFor(() => expect(popup).toBeVisible());
     await userEvent.keyboard('{Escape}');
     expect(
       within(popup).getByRole('searchbox', {

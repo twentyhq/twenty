@@ -1,0 +1,95 @@
+---
+title: App quality checklist
+description: Check a Twenty app before sharing it and record what you verified, including any gaps.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Use this checklist for private apps and as a self-review before
+[marketplace review](/developers/extend/apps/operations/marketplace-review).
+The marketplace has additional criteria for listing and a separate security review.
+
+## How to review
+
+Pick a version and name the task the app promises to complete. Use a test
+workspace with representative records and a member with limited access.
+Start with the [required checks for every app](#every-app). The checks for UI,
+logic, integrations and upgrades apply only to features you ship.
+[Recommended checks](#recommended-checks) are optional.
+
+For each check, record **Pass** with evidence, **Fail** with the observed
+problem, **N/A** with a reason, or **Unverified** with the missing evidence.
+Check a box only for a pass. A build can confirm the manifest, but it cannot
+tell you whether a picker opens or a retry duplicates an invoice.
+
+The app is ready for submission when every applicable required check passes.
+Fix failures and verify outstanding checks before submitting.
+
+## Every app
+
+- [ ] **Setup.** Follow the published instructions from a clean install. Required configuration is clear and the first real task succeeds without editing source files.
+- [ ] **Result.** Verify the expected records or external effects before and after the task. Unrelated records and user edits remain intact.
+- [ ] **Native experience.** The app reuses [existing objects and surfaces](/developers/extend/apps/guides/designing-your-app) where they fit. Every entry point works. Remove unused starter pages, sample data and placeholder actions.
+- [ ] **Permissions.** Match each [role grant](/developers/extend/apps/config/roles) to a feature. Try a restricted member. The app respects their access for user actions and handles denial without switching to broader permissions.
+- [ ] **Compatibility.** [Build the app](/developers/extend/apps/operations/cli) and check it on the oldest Twenty version you support. Document the required version and any external dependencies.
+
+## User interface
+
+Apply these checks to each [custom interface](/developers/extend/apps/guides/user-interface).
+A background-only app can mark this section N/A.
+
+- [ ] **Controls.** Standard actions, inputs and feedback use [Twenty UI and supported host APIs](/developers/extend/apps/guides/user-interface#choose-a-control). Custom controls cover a need the library cannot meet.
+- [ ] **Layout.** Open the component inside Twenty in light and dark mode. Narrow the panel or widget and try long values. Content stays readable and actions remain reachable.
+- [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
+- [ ] **States.** Try an empty result, slow response and failed save. The user can distinguish each state, keep their input and recover. Repeated clicks while saving cause no duplicate action.
+- [ ] **Bulk selection.** If the command supports it, test individual rows and [Select all](/developers/extend/apps/layout/front-components#select-all) with a filter and an unchecked row. Only matching, checked records change.
+
+## Logic and performance
+
+Use the [execution guide](/developers/extend/apps/guides/logic-and-performance)
+to choose the cases that apply to your triggers and jobs.
+
+- [ ] **Bulk work.** Run more than one page of records. Compare request counts with batch sizes. Work stays within the function timeout and [shared limits](/developers/extend/apps/getting-started/good-practices). For per-record jobs, test 201 items against the [200 jobs per call limit](/developers/extend/apps/logic/background-jobs#enqueue-runs).
+- [ ] **Record triggers.** Change an unrelated field, then a watched field. Only relevant changes cause work. Writing the result does not trigger a loop.
+- [ ] **Scheduled work.** For recurring sweeps, check how runs are spread across workspaces. Skip a tick and verify the next run catches up.
+- [ ] **Throttling.** Simulate a provider returning `429`. Retries are bounded and paced. A persistent failure ends with an actionable error.
+- [ ] **Recovery.** Interrupt a run after the first write, then replay it. Remaining work finishes without repeating successful effects or skipping records.
+- [ ] **Completion.** A queued action reports acceptance separately from completion. Make one job fail permanently and check that the user or operator can find the failure and identify affected records.
+
+## Integrations and upgrades
+
+- [ ] **External services.** Account for what leaves the workspace, its destination and purpose. Check that [credentials](/developers/extend/apps/config/application) stay out of front components, responses, logs and ordinary storage.
+- [ ] **Inbound requests.** Verify that requests without valid authorization or provider verification cause no changes. For [shared routes](/developers/extend/apps/logic/logic-functions#server-route-trigger), test two workspaces and an unknown account. Only the intended workspace receives each event.
+- [ ] **Upgrades.** Upgrade from the previous release with existing data. Entity identifiers stay stable, records and settings survive, and [new permissions](/developers/extend/apps/config/roles#permission-changes-on-upgrade) take effect only after approval where required.
+- [ ] **Install hooks.** Repeat setup and verify that it creates no duplicate data or subscriptions. If the app creates external resources, verify [cleanup on uninstall](/developers/extend/apps/config/install-hooks#uninstall-hook).
+
+## Recommended checks
+
+- [ ] Turn the highest-risk failure case into a [regression test](/developers/extend/apps/operations/testing).
+- [ ] Check [monitoring](/developers/extend/apps/operations/monitoring) after a representative import for skipped jobs, throttling and unexpected costs.
+- [ ] Try a second [language](/developers/extend/apps/operations/translations) and verify that translated labels fit.
+
+## Review with a coding agent
+
+Give the agent the app source and any available test results. You can use this prompt.
+
+```text
+Review this version against the Twenty app quality checklist at
+https://docs.twenty.com/developers/extend/apps/guides/checklist.md
+Identify the main task, entry points, triggers and external services.
+Return one row per check with the check name, Pass / Fail / N/A / Unverified,
+and evidence or a reason. Cite the relevant code, test result or observation.
+For missing runtime evidence, mark Unverified and describe how to check it.
+Separate recommendations from failures. Do not include secrets or customer data.
+```
+
+For example, a review of a company enrichment app might include these rows.
+
+| Check | Result | Evidence or reason |
+| --- | --- | --- |
+| Bulk selection | Pass | Selected all 40 filtered companies and unchecked one. Only the other 39 changed. |
+| Recovery | Fail | Replayed a page after a timeout. The first company was charged twice. |
+| Scheduled work | N/A | Only a manual command starts enrichment. |
+| Layout | Unverified | Still need to check the side panel in dark mode. |
+
+<PageBanner illustration="card-page-testing" />

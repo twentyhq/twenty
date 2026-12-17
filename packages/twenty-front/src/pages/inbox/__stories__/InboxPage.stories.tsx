@@ -23,7 +23,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v4 as uuidv4 } from 'uuid';
-import { AGENT_CHAT_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
 
 import { INBOX_LAYOUT } from '@/inbox/constants/InboxLayout';
 import { INBOX_LIST_PANE_WIDTH } from '@/inbox/constants/InboxListPaneWidth';
@@ -209,7 +209,7 @@ const meta = {
     jotaiStore.set(inboxLayoutState.atom, INBOX_LAYOUT.RECORD_PAGE);
     jotaiStore.set(inboxSelectedThreadListSourceState.atom, {
       type: 'presetFilter',
-      presetFilter: AGENT_CHAT_THREAD_PRESET_FILTER.OPEN,
+      presetFilter: INBOX_THREAD_PRESET_FILTER.OPEN,
     });
     jotaiStore.set(
       inboxThreadListFamilyState.atomFamily(

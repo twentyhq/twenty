@@ -124,11 +124,11 @@ const workspaceMember: FlatWorkspaceMember = {
   accountOwnerForCalendarChannelEventAssociations: [],
   accountOwnerForMessageChannelMessageAssociations: [],
   timelineActivities: [],
-  agentMessages: [],
-  agentChatThreads: [],
-  agentChatThreadParticipants: [],
-  agentMessageReactions: [],
-  assignedAgentChatThreads: [],
+  inboxMessages: [],
+  inboxThreads: [],
+  inboxThreadParticipants: [],
+  inboxMessageReactions: [],
+  assignedInboxThreads: [],
   ownedOpportunities: [],
 };
 

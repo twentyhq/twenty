@@ -16,7 +16,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   PageLayoutTabLayoutMode,
   type WidgetType,
@@ -93,7 +93,7 @@ export const useCreatePageLayoutWidget = ({
         minimumSize,
       );
 
-      const widgetId = uuidv4();
+      const widgetId = v7();
 
       const newWidget = buildDraftPageLayoutWidget({
         id: widgetId,

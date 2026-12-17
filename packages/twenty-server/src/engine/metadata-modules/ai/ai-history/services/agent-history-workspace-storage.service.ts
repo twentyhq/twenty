@@ -3,17 +3,20 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  INBOX_OBJECT_NAMES_BY_LEGACY_NAME,
-  type LegacyInboxObjectName,
-} from 'twenty-shared/ai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
+import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 import { getWorkspaceAgentHistoryTable } from 'src/engine/metadata-modules/ai/ai-history/utils/get-workspace-agent-history-table.util';
 
 export type AgentHistoryStorageContext = {
   manager: EntityManager;
-  table: (name: LegacyInboxObjectName) => string;
+  table: (
+    name:
+      | AgentHistoryObjectName
+      | 'inboxThreadTarget'
+      | 'inboxThreadParticipant'
+      | 'inboxMessageReaction',
+  ) => string;
 };
 
 @Injectable()
@@ -28,11 +31,9 @@ export class AgentHistoryWorkspaceStorageService {
       });
     }
 
-    const getTable = getWorkspaceAgentHistoryTable(workspaceId);
-
     return {
       manager: this.dataSource.manager,
-      table: (name) => getTable(INBOX_OBJECT_NAMES_BY_LEGACY_NAME[name]),
+      table: getWorkspaceAgentHistoryTable(workspaceId),
     };
   }
 

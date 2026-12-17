@@ -1,10 +1,14 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
-import { DiscordMark, GitHubMark, type IconComponent } from '@/icons';
+import {
+  DiscordMark,
+  GitHubMark,
+  type IconComponent,
+  IconBrandLinkedin,
+  IconBrandX,
+} from '@/icons';
 import { SITE_URLS } from '@/platform/site-urls';
-
-import { IconBrandLinkedin, IconBrandX } from '@tabler/icons-react';
 
 export type FooterNavLink = {
   label: MessageDescriptor;

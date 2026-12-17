@@ -85,9 +85,11 @@ export const LeftToRight: Story = {
       args.direction === 'rtl' ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none',
     );
     await userEvent.click(back);
-    expect(
-      await body.findByRole('menuitem', { name: 'Details page' }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(
+        body.getByRole('menuitem', { name: 'Details page' }),
+      ).toBeVisible(),
+    );
     await userEvent.keyboard('{Escape}');
     const tooltipTrigger = canvas.getByRole('button', {
       name: 'Tooltip target',

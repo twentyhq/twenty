@@ -7,6 +7,7 @@ import { hasObjectMetadataItemPositionField } from '@/object-metadata/utils/hasO
 import { useGetRecordFieldLookupTarget } from '@/object-record/record-column-lookup/hooks/useGetRecordFieldLookupTarget';
 import { addLookupTargetsToRecordGqlFields } from '@/object-record/record-column-lookup/utils/addLookupTargetsToRecordGqlFields';
 import { ScopedRelationAliasesContext } from '@/object-record/record-column-scope/contexts/ScopedRelationAliasesContext';
+import { useGetRecordFieldColumnKind } from '@/object-record/record-column-scope/hooks/useGetRecordFieldColumnKind';
 import { generateDepthRecordGqlFieldsFromFields } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromFields';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
@@ -47,8 +48,10 @@ export const useRelevantRecordsGqlFields = ({
   );
 
   const scopedRelationAliases = useContext(ScopedRelationAliasesContext);
+  const getRecordFieldColumnKind = useGetRecordFieldColumnKind();
 
   const visibleRecordFieldMetadataItems = visibleRecordFields
+    .filter((field) => getRecordFieldColumnKind(field.id).kind !== 'summary')
     .map(
       (field) =>
         fieldMetadataItemByFieldMetadataItemId[field.fieldMetadataItemId],

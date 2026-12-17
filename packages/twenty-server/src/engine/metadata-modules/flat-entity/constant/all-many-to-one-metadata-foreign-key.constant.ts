@@ -76,7 +76,7 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     pageLayout: {
       foreignKey: 'pageLayoutId',
     },
-    agentChatChannel: {
+    inboxChannel: {
       foreignKey: 'agentChatChannelId',
     },
     workflow: {
@@ -272,6 +272,9 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
     },
     fieldMetadata: {
       foreignKey: 'fieldMetadataId',
+    },
+    targetObjectMetadata: {
+      foreignKey: 'targetObjectMetadataId',
     },
     application: null,
   },

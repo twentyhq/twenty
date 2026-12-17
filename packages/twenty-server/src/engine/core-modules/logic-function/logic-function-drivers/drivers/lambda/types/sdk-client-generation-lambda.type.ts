@@ -1,5 +1,8 @@
+import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-content.type';
+
 export type SdkClientGenerationLambdaPayload = {
   gzippedSchema: string;
+  content: SdkClientArchiveContent;
 };
 
 export type SdkClientGenerationLambdaErrorCode =

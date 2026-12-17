@@ -6,6 +6,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
 import { ApolloCoreClientContext } from '@/object-metadata/contexts/ApolloCoreClientContext';
+import { RICH_TEXT_FIELD_EDITOR_PROFILE } from '@/object-record/record-field/ui/meta-types/input/constants/RichTextFieldEditorProfile';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { PageLayoutContentProvider } from '@/page-layout/contexts/PageLayoutContentContext';
@@ -31,6 +32,7 @@ import {
   PageLayoutType,
   WidgetConfigurationType,
   WidgetType,
+  PageLayoutWidth,
 } from '~/generated-metadata/graphql';
 import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
@@ -56,9 +58,18 @@ const timelineActivityObjectMetadataItem = getMockObjectMetadataItemOrThrow(
   StandardObjectNameSingular.TimelineActivity,
 );
 
+const noteObjectMetadataItem = getMockObjectMetadataItemOrThrow(
+  StandardObjectNameSingular.Note,
+);
+
 const nameField = getMockFieldMetadataItemOrThrow({
   objectMetadataItem: companyObjectMetadataItem,
   fieldName: 'name',
+});
+
+const noteBodyField = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: noteObjectMetadataItem,
+  fieldName: 'bodyV2',
 });
 
 const addressField = getMockFieldMetadataItemOrThrow({
@@ -125,6 +136,7 @@ const TEST_RECORD_ID = 'test-record-123';
 const TEST_PERSON_RECORD_ID = 'test-person-456';
 const TEST_OPPORTUNITY_RECORD_ID = 'test-opportunity-789';
 const TEST_TIMELINE_ACTIVITY_RECORD_ID = 'test-timeline-def';
+const TEST_NOTE_RECORD_ID = 'test-note-ghi';
 
 const mockPersonRecord: ObjectRecord = {
   __typename: 'Person',
@@ -199,6 +211,18 @@ const mockTimelineActivityRecord: ObjectRecord = {
     userId: 'test-user-xyz',
   },
   happenedAt: '2025-01-15T10:30:00Z',
+};
+
+const mockNoteRecord: ObjectRecord = {
+  __typename: 'Note',
+  id: TEST_NOTE_RECORD_ID,
+  title: 'Account summary',
+  bodyV2: {
+    __typename: 'RichTextV2',
+    markdown:
+      'Acme is evaluating the enterprise plan for 250 seats.\n\nNext step: security review with their IT team.',
+    blocknote: null,
+  },
 };
 
 const mockCompanyRecord: ObjectRecord = {
@@ -324,7 +348,7 @@ const createPageLayoutWithWidget = (
   name: 'Mock Page Layout',
   type: PageLayoutType.RECORD_PAGE,
   isFirstTabPinned: true,
-  isFullWidth: true,
+  width: PageLayoutWidth.WIDE,
   isSystemSideEffect: true,
   objectMetadataId,
   universalIdentifier: '20202020-0000-0000-0000-000000000001',
@@ -484,6 +508,13 @@ const timelineActivityTargetRecord = {
   nameSingular: timelineActivityObjectMetadataItem.nameSingular,
 };
 
+const noteTargetRecord = {
+  id: TEST_NOTE_RECORD_ID,
+  nameSingular: noteObjectMetadataItem.nameSingular,
+};
+
+const noteRecords = [{ id: TEST_NOTE_RECORD_ID, record: mockNoteRecord }];
+
 const companyRecords = [{ id: TEST_RECORD_ID, record: mockCompanyRecord }];
 
 const companyRecordsWithAccountOwner: FieldWidgetStorySetup['records'] = [
@@ -581,6 +612,37 @@ export const TextFieldEditorWidget: Story = {
     const companyNameEditor =
       await canvas.findByDisplayValue('Acme Corporation');
     expect(companyNameEditor).toBeVisible();
+  },
+};
+
+export const RichTextFieldEditorWidget: Story = {
+  render: () =>
+    renderFieldWidgetStory({
+      widget: buildFieldWidget({
+        id: 'widget-rich-text-editor-field',
+        title: 'Body',
+        objectMetadataId: noteObjectMetadataItem.id,
+        fieldMetadataId: noteBodyField.id,
+        fieldDisplayMode: FieldDisplayMode.EDITOR,
+      }),
+      objectMetadataId: noteObjectMetadataItem.id,
+      targetRecord: noteTargetRecord,
+      records: noteRecords,
+    }),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const body = await canvas.findByText(
+      'Next step: security review with their IT team.',
+      undefined,
+      { timeout: 5000 },
+    );
+    expect(body).toBeVisible();
+
+    const editorContent = canvasElement.querySelector('.editor-content');
+    expect(editorContent?.getBoundingClientRect().height).toBeLessThan(
+      RICH_TEXT_FIELD_EDITOR_PROFILE.minHeight,
+    );
   },
 };
 

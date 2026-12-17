@@ -123,15 +123,11 @@ export const SidePanelPageLayoutTabSettingsContent = ({
     navigate(`#${tab.id}`);
   };
 
-  const activeWidgets = tab.widgets.filter((widget) => widget.isActive);
-
   const isSingleWidgetTab = getIsSingleWidgetTab({ tab });
 
   if (isSingleWidgetTab) {
     return (
       <SingleWidgetTabSettingsContent
-        pageLayoutId={pageLayoutId}
-        singleWidget={activeWidgets.at(0)!}
         tabConditionalAvailability={tab.conditionalAvailability}
         canSetAsPinned={canSetAsPinned}
         canUnpin={canUnpin}

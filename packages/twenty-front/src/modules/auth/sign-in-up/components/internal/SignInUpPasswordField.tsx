@@ -48,7 +48,11 @@ export const SignInUpPasswordField = ({
               autoFocus
               value={value}
               type="password"
-              placeholder={t`Password`}
+              placeholder={
+                signInUpMode === SignInUpMode.SignUp
+                  ? t`Create a password`
+                  : t`Password`
+              }
               onBlur={onBlur}
               onChange={onChange}
               error={showErrors ? error?.message : undefined}

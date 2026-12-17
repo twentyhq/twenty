@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
-import { Trans, useLingui } from '@lingui/react/macro';
-import { isNonEmptyString } from '@sniptt/guards';
+import { useLingui } from '@lingui/react/macro';
 import { Fragment, useState } from 'react';
 import { EXPRESSION_NOW_VARIABLE_NAME } from 'twenty-shared/constants';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
@@ -11,12 +10,11 @@ import {
   isDefined,
   parseExpression,
 } from 'twenty-shared/utils';
-import { InlineBanner } from 'twenty-ui/components/feedback';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { Status } from 'twenty-ui/primitives/data-display';
-import { Card, Tooltip } from 'twenty-ui/primitives/surfaces';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -24,7 +22,8 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
-import { StyledFormCardTitle } from '@/settings/components/StyledFormCardTitle';
+import { SettingsValidationRulePreviewPlaceholderBars } from '@/validation-rules/components/SettingsValidationRulePreviewPlaceholderBars';
+import { SettingsDataModelPreviewMiniCard } from '@/settings/data-model/components/SettingsDataModelPreviewMiniCard';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { buildValidationRulePreviewRelationGqlFields } from '@/validation-rules/utils/buildValidationRulePreviewRelationGqlFields';
@@ -34,19 +33,6 @@ import { getValidationRuleErrorMessage } from '@/validation-rules/utils/getValid
 import { getValidationRulePreviewValue } from '@/validation-rules/utils/getValidationRulePreviewValue';
 
 const PREVIEW_RECORD_COUNT = 3;
-
-const StyledPreviewHeader = styled.div`
-  align-items: center;
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
-  margin-bottom: ${themeCssVariables.spacing[4]};
-  min-height: 24px;
-`;
-
-const StyledPreviewTitle = styled(StyledFormCardTitle)`
-  margin-bottom: 0;
-`;
 
 const StyledRecordHeader = styled.div`
   align-items: center;
@@ -66,6 +52,13 @@ const StyledStatus = styled.span`
   flex-shrink: 0;
 `;
 
+const StyledHeaderEnd = styled.div`
+  align-items: center;
+  display: flex;
+  flex-shrink: 0;
+  gap: ${themeCssVariables.spacing[3]};
+`;
+
 const StyledNavigation = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.tertiary};
@@ -73,6 +66,12 @@ const StyledNavigation = styled.div`
   flex-shrink: 0;
   font-size: ${themeCssVariables.font.size.sm};
   gap: ${themeCssVariables.spacing[1]};
+  margin-right: calc(-1 * ${themeCssVariables.spacing[1]});
+`;
+
+const StyledNavigationButtons = styled.div`
+  display: flex;
+  gap: ${themeCssVariables.spacing['0.5']};
 `;
 
 const StyledFieldValues = styled.div`
@@ -81,7 +80,6 @@ const StyledFieldValues = styled.div`
   font-size: ${themeCssVariables.font.size.md};
   grid-template-columns: fit-content(50%) minmax(0, 1fr);
   line-height: 24px;
-  margin-top: ${themeCssVariables.spacing[2]};
   row-gap: ${themeCssVariables.spacing[1]};
 `;
 
@@ -103,18 +101,13 @@ const StyledValue = styled.span<{ isEmpty: boolean }>`
   overflow-wrap: anywhere;
 `;
 
+const PLACEHOLDER_ROW_WIDTHS = [
+  [72, 120],
+  [56, 160],
+] as const;
+
 const StyledMuted = styled.div`
   color: ${themeCssVariables.font.color.light};
-`;
-
-const StyledFieldValuesPlaceholder = styled(StyledMuted)`
-  font-size: ${themeCssVariables.font.size.md};
-  line-height: 24px;
-  margin-top: ${themeCssVariables.spacing[2]};
-`;
-
-const StyledErrorMessage = styled.div`
-  margin-top: ${themeCssVariables.spacing[3]};
 `;
 
 type SettingsValidationRulePreviewProps = {
@@ -122,7 +115,6 @@ type SettingsValidationRulePreviewProps = {
   fields: ExpressionFieldDescriptor[];
   editorFields: ValidationRuleEditorField[];
   expression: string;
-  message: string;
 };
 
 export const SettingsValidationRulePreview = ({
@@ -130,7 +122,6 @@ export const SettingsValidationRulePreview = ({
   fields,
   editorFields,
   expression,
-  message,
 }: SettingsValidationRulePreviewProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -162,30 +153,42 @@ export const SettingsValidationRulePreview = ({
     },
   });
 
-  const previewTitle = (
-    <StyledPreviewTitle>
-      <Trans>Preview</Trans>
-    </StyledPreviewTitle>
+  const placeholderFieldValues = (
+    <StyledFieldValues>
+      {PLACEHOLDER_ROW_WIDTHS.map(([labelWidth, valueWidth]) => (
+        <Fragment key={labelWidth}>
+          <SettingsValidationRulePreviewPlaceholderBars
+            widths={[16, labelWidth]}
+          />
+          <SettingsValidationRulePreviewPlaceholderBars widths={[valueWidth]} />
+        </Fragment>
+      ))}
+    </StyledFieldValues>
   );
 
   if (loading) {
-    return <StyledPreviewHeader>{previewTitle}</StyledPreviewHeader>;
+    return (
+      <SettingsDataModelPreviewMiniCard
+        header={
+          <SettingsValidationRulePreviewPlaceholderBars widths={[16, 120]} />
+        }
+      >
+        {placeholderFieldValues}
+      </SettingsDataModelPreviewMiniCard>
+    );
   }
 
   const record = records[Math.min(recordIndex, records.length - 1)];
 
   if (!isDefined(record)) {
     return (
-      <>
-        <StyledPreviewHeader>{previewTitle}</StyledPreviewHeader>
-        <Card.Root fullWidth>
-          <Card.Content>
-            <StyledMuted>
-              {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
-            </StyledMuted>
-          </Card.Content>
-        </Card.Root>
-      </>
+      <SettingsDataModelPreviewMiniCard
+        header={
+          <StyledMuted>
+            {t`Create a few ${objectMetadataItem.labelPlural} to preview this rule on real records.`}
+          </StyledMuted>
+        }
+      />
     );
   }
 
@@ -208,10 +211,6 @@ export const SettingsValidationRulePreview = ({
         now: new Date().toISOString(),
       })
     : undefined;
-
-  const trimmedMessage = message.trim();
-  const isErrorMessageVisible =
-    evaluationResult?.status === 'failed' && isNonEmptyString(trimmedMessage);
 
   const renderStatus = () => {
     if (!isDefined(evaluationResult)) {
@@ -246,96 +245,85 @@ export const SettingsValidationRulePreview = ({
     }
   };
 
+  const referencedFieldValueRows = referencedPaths.map((path) => {
+    const editorField = editorFields.find(
+      (candidate) => candidate.path === path,
+    );
+    const fieldLabel = isDefined(editorField)
+      ? getValidationRuleEditorFieldChipLabel(editorField)
+      : path;
+    const FieldIcon = isDefined(editorField)
+      ? getIcon(editorField.iconName)
+      : undefined;
+    const formattedValue = formatValidationRulePreviewValue(
+      getValidationRulePreviewValue(
+        record,
+        getExpressionPreviousValueFieldPath(path) ?? path,
+      ),
+    );
+
+    return (
+      <Fragment key={path}>
+        <StyledFieldLabel>
+          {isDefined(FieldIcon) && (
+            <FieldIcon
+              size={theme.icon.size.md}
+              stroke={theme.icon.stroke.sm}
+            />
+          )}
+          {fieldLabel}
+        </StyledFieldLabel>
+        <StyledValue isEmpty={formattedValue.length === 0}>
+          {formattedValue.length > 0 ? formattedValue : t`Empty`}
+        </StyledValue>
+      </Fragment>
+    );
+  });
+
   const displayedRecordNumber = records.indexOf(record) + 1;
   const recordCount = records.length;
 
   return (
-    <>
-      <StyledPreviewHeader>
-        {previewTitle}
-        <StyledNavigation>
-          {t`Record ${displayedRecordNumber} of ${recordCount}`}
-          <LightIconButton
-            aria-label={t`Previous record`}
-            disabled={displayedRecordNumber === 1}
-            onClick={() => setRecordIndex(displayedRecordNumber - 2)}
-          >
-            <IconChevronUp />
-          </LightIconButton>
-          <LightIconButton
-            aria-label={t`Next record`}
-            disabled={displayedRecordNumber === recordCount}
-            onClick={() => setRecordIndex(displayedRecordNumber)}
-          >
-            <IconChevronDown />
-          </LightIconButton>
-        </StyledNavigation>
-      </StyledPreviewHeader>
-      <Card.Root fullWidth>
-        <Card.Content>
-          <StyledRecordHeader>
-            <StyledRecord>
-              <RecordChip
-                objectNameSingular={objectMetadataItem.nameSingular}
-                record={record}
-                forceDisableClick
-              />
-            </StyledRecord>
+    <SettingsDataModelPreviewMiniCard
+      header={
+        <StyledRecordHeader>
+          <StyledRecord>
+            <RecordChip
+              objectNameSingular={objectMetadataItem.nameSingular}
+              record={record}
+              forceDisableClick
+            />
+          </StyledRecord>
+          <StyledHeaderEnd>
             {renderStatus()}
-          </StyledRecordHeader>
-          {referencedPaths.length === 0 ? (
-            <StyledFieldValuesPlaceholder>
-              {compilationResult.isValid
-                ? t`This condition doesn't read any field.`
-                : t`Fields used in the condition show their values here.`}
-            </StyledFieldValuesPlaceholder>
-          ) : (
-            <StyledFieldValues>
-              {referencedPaths.map((path) => {
-                const editorField = editorFields.find(
-                  (candidate) => candidate.path === path,
-                );
-                const fieldLabel = isDefined(editorField)
-                  ? getValidationRuleEditorFieldChipLabel(editorField)
-                  : path;
-                const FieldIcon = isDefined(editorField)
-                  ? getIcon(editorField.iconName)
-                  : undefined;
-                const formattedValue = formatValidationRulePreviewValue(
-                  getValidationRulePreviewValue(
-                    record,
-                    getExpressionPreviousValueFieldPath(path) ?? path,
-                  ),
-                );
-
-                return (
-                  <Fragment key={path}>
-                    <StyledFieldLabel>
-                      {isDefined(FieldIcon) && (
-                        <FieldIcon
-                          size={theme.icon.size.md}
-                          stroke={theme.icon.stroke.sm}
-                        />
-                      )}
-                      {fieldLabel}
-                    </StyledFieldLabel>
-                    <StyledValue isEmpty={formattedValue.length === 0}>
-                      {formattedValue.length > 0 ? formattedValue : t`Empty`}
-                    </StyledValue>
-                  </Fragment>
-                );
-              })}
-            </StyledFieldValues>
-          )}
-          {isErrorMessageVisible && (
-            <StyledErrorMessage>
-              <InlineBanner status="error" embedded>
-                {trimmedMessage}
-              </InlineBanner>
-            </StyledErrorMessage>
-          )}
-        </Card.Content>
-      </Card.Root>
-    </>
+            <StyledNavigation>
+              {t`Record ${displayedRecordNumber} of ${recordCount}`}
+              <StyledNavigationButtons>
+                <LightIconButton
+                  aria-label={t`Previous record`}
+                  disabled={displayedRecordNumber === 1}
+                  onClick={() => setRecordIndex(displayedRecordNumber - 2)}
+                >
+                  <IconChevronUp />
+                </LightIconButton>
+                <LightIconButton
+                  aria-label={t`Next record`}
+                  disabled={displayedRecordNumber === recordCount}
+                  onClick={() => setRecordIndex(displayedRecordNumber)}
+                >
+                  <IconChevronDown />
+                </LightIconButton>
+              </StyledNavigationButtons>
+            </StyledNavigation>
+          </StyledHeaderEnd>
+        </StyledRecordHeader>
+      }
+    >
+      {referencedPaths.length > 0 ? (
+        <StyledFieldValues>{referencedFieldValueRows}</StyledFieldValues>
+      ) : (
+        placeholderFieldValues
+      )}
+    </SettingsDataModelPreviewMiniCard>
   );
 };

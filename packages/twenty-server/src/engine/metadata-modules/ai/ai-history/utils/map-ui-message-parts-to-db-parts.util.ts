@@ -4,17 +4,17 @@ import {
   type ExtendedUIMessagePart,
 } from 'twenty-shared/ai';
 
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 import { finalizeDanglingToolParts } from 'src/engine/metadata-modules/ai/ai-history/utils/finalize-dangling-tool-parts.util';
 
 // stored messages are replayed to a model, so dangling tool parts are finalized first
 export const mapUIMessagePartsToDBParts = (
   uiMessageParts: ExtendedUIMessagePart[],
   messageId: string,
-): Partial<AgentMessagePartWorkspaceEntity>[] => {
+): Partial<InboxMessagePartWorkspaceEntity>[] => {
   return finalizeDanglingToolParts(uiMessageParts)
     .map((part, index) => {
-      const basePart: Partial<AgentMessagePartWorkspaceEntity> = {
+      const basePart: Partial<InboxMessagePartWorkspaceEntity> = {
         messageId,
         orderIndex: index,
         type: part.type,
@@ -71,6 +71,8 @@ export const mapUIMessagePartsToDBParts = (
         case 'data-thread-title':
           // Thread title is a transient notification for the client
           return null;
+        case 'custom':
+          return null;
         default: {
           if (isToolUIPart(part)) {
             return {
@@ -94,6 +96,6 @@ export const mapUIMessagePartsToDBParts = (
       }
     })
     .filter(
-      (part): part is Partial<AgentMessagePartWorkspaceEntity> => part !== null,
+      (part): part is Partial<InboxMessagePartWorkspaceEntity> => part !== null,
     );
 };

@@ -45,8 +45,8 @@ export const useRecordBoardCardNavigation = (recordBoardId?: string) => {
 
     if (firstColumnWithRecords !== -1) {
       focusBoardCard({
-        columnIndex: firstColumnWithRecords,
         rowIndex: 0,
+        columnIndex: firstColumnWithRecords,
       });
     }
   }, [store, visibleRecordGroupIds, recordIdsByGroupState, focusBoardCard]);
@@ -120,8 +120,8 @@ export const useRecordBoardCardNavigation = (recordBoardId?: string) => {
       }
 
       focusBoardCard({
-        columnIndex: newColumnIndex,
         rowIndex: newRowIndex,
+        columnIndex: newColumnIndex,
       });
     },
     [
@@ -172,8 +172,8 @@ export const useRecordBoardCardNavigation = (recordBoardId?: string) => {
       }
 
       focusBoardCard({
-        columnIndex: currentFocusedBoardCardIndexes.columnIndex,
         rowIndex: newRowIndex,
+        columnIndex: currentFocusedBoardCardIndexes.columnIndex,
       });
     },
     [

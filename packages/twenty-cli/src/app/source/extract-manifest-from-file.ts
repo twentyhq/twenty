@@ -96,11 +96,13 @@ export const extractManifestFromFile = async <
 >({
   filePath,
   appPath,
+  bundledDefinitions,
 }: {
   filePath: string;
   appPath: string;
+  bundledDefinitions?: Map<string, string>;
 }): Promise<SourceValidationResult<TConfig>> => {
-  const module = await loadModule({ filePath, appPath });
+  const module = await loadModule({ filePath, appPath, bundledDefinitions });
 
   return extractDefaultConfigFromModuleOrThrow(
     module,
@@ -108,13 +110,14 @@ export const extractManifestFromFile = async <
   ) as SourceValidationResult<TConfig>;
 };
 
-const loadModule = async ({
-  filePath,
+// One esbuild call for any number of definitions, each with its own bundle
+export const bundleDefinitions = async ({
   appPath,
+  filePaths,
 }: {
-  filePath: string;
   appPath: string;
-}): Promise<Record<string, unknown>> => {
+  filePaths: string[];
+}): Promise<Map<string, string>> => {
   const tsconfigPath = path.join(appPath, 'tsconfig.json');
   const hasTsconfig = await pathExists(tsconfigPath);
 
@@ -127,8 +130,14 @@ const loadModule = async ({
     reactDomPath = path.dirname(appRequire.resolve('react-dom/package.json'));
   } catch {}
 
+  const outdir = path.join(appPath, '.twenty', 'definitions');
+
   const result = await esbuild.build({
-    entryPoints: [filePath],
+    entryPoints: filePaths.map((filePath, index) => ({
+      in: filePath,
+      out: String(index),
+    })),
+    outdir,
     bundle: true,
     write: false,
     format: 'cjs',
@@ -137,6 +146,8 @@ const loadModule = async ({
     jsx: 'automatic',
     tsconfig: hasTsconfig ? tsconfigPath : undefined,
     loader: { '.css': 'empty' },
+    // Required once from the app instead of copied into every definition bundle
+    external: ['twenty-sdk', 'twenty-sdk/*'],
     alias: {
       ...(reactPath && { react: reactPath }),
       ...(reactDomPath && { 'react-dom': reactDomPath }),
@@ -149,7 +160,35 @@ const loadModule = async ({
     logLevel: 'silent',
   });
 
-  const code = result.outputFiles[0].text;
+  return new Map(
+    result.outputFiles.map((outputFile) => [
+      filePaths[Number(path.basename(outputFile.path, '.js'))],
+      outputFile.text,
+    ]),
+  );
+};
+
+const loadModule = async ({
+  filePath,
+  appPath,
+  bundledDefinitions,
+}: {
+  filePath: string;
+  appPath: string;
+  bundledDefinitions?: Map<string, string>;
+}): Promise<Record<string, unknown>> => {
+  const appRequire = createRequire(path.join(appPath, 'package.json'));
+  const code = (
+    bundledDefinitions ??
+    (await bundleDefinitions({ appPath, filePaths: [filePath] }))
+  ).get(filePath);
+
+  if (!isDefined(code)) {
+    throw new CliError({
+      code: 'INTERNAL_ERROR',
+      message: `esbuild returned no bundle for ${filePath}.`,
+    });
+  }
 
   const compiledWrapper = getCompiledWrapper(code, filePath);
 

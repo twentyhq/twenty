@@ -18,7 +18,6 @@ import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-mo
 import { type FormulaExpressionCompiler } from '@/settings/data-model/fields/forms/formula/types/FormulaExpressionCompiler';
 import { analyzeFormulaExpressions } from '@/settings/data-model/fields/forms/formula/utils/analyzeFormulaExpressions';
 import { buildFormulaFieldEditorInputs } from '@/settings/data-model/fields/forms/formula/utils/buildFormulaFieldEditorInputs';
-import { isAggregatingFormulaExpression } from '@/settings/data-model/fields/forms/formula/utils/isAggregatingFormulaExpression';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 
 const COMPILATION_CACHE_SIZE = 16;
@@ -31,7 +30,6 @@ export type FormulaExpressionAnalysis = {
   isComputableOnSave: boolean;
   evaluation: FieldMetadataFormulaEvaluation;
   compileExpression: (expression: string) => ExpressionCompilationResult;
-  isAggregatingExpression: (expression: string) => boolean;
 };
 
 export const useFormulaExpressionAnalysis = ({
@@ -101,7 +99,5 @@ export const useFormulaExpressionAnalysis = ({
     ...analysis,
     compileExpression: (expression) =>
       compile({ expression, evaluation: formulaEvaluation }),
-    isAggregatingExpression: (expression) =>
-      isAggregatingFormulaExpression({ expression, fields, compile }),
   };
 };

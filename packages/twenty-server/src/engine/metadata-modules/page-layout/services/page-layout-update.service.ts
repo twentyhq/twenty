@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 import { computeDiffBetweenObjects, isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -349,7 +349,7 @@ export class PageLayoutUpdateService {
 
     const tabsToCreate: FlatPageLayoutTab[] = entitiesToCreate.map(
       (tabInput) => {
-        const tabId = tabInput.id ?? v4();
+        const tabId = tabInput.id ?? v7();
 
         return {
           id: tabId,
@@ -659,7 +659,7 @@ export class PageLayoutUpdateService {
 
     const widgetsToCreate: FlatPageLayoutWidget[] = entitiesToCreate.map(
       (widgetInput) => {
-        const widgetId = widgetInput.id ?? v4();
+        const widgetId = widgetInput.id ?? v7();
 
         return {
           id: widgetId,
@@ -677,9 +677,8 @@ export class PageLayoutUpdateService {
           applicationId: workspaceCustomApplicationId,
           applicationUniversalIdentifier:
             workspaceCustomApplicationUniversalIdentifier,
-          conditionalDisplay: widgetInput.conditionalDisplay ?? null,
-          conditionalAvailabilityExpression:
-            widgetInput.conditionalAvailabilityExpression ?? null,
+          conditionalDisplay: null,
+          conditionalAvailabilityExpression: null,
           conditionalAvailability: widgetInput.conditionalAvailability ?? null,
           overrides: null,
           universalOverrides: null,
@@ -821,16 +820,6 @@ export class PageLayoutUpdateService {
       configuration,
       pageLayoutTabId: widgetInput.pageLayoutTabId,
     };
-
-    if (widgetInput.conditionalDisplay !== undefined) {
-      editableProperties.conditionalDisplay =
-        widgetInput.conditionalDisplay ?? null;
-    }
-
-    if (widgetInput.conditionalAvailabilityExpression !== undefined) {
-      editableProperties.conditionalAvailabilityExpression =
-        widgetInput.conditionalAvailabilityExpression ?? null;
-    }
 
     if (widgetInput.conditionalAvailability !== undefined) {
       editableProperties.conditionalAvailability =
