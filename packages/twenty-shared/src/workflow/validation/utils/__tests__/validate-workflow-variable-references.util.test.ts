@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -428,6 +429,93 @@ describe('validateWorkflowVariableReferences', () => {
           }),
         ).toEqual(['STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE']);
       });
+    });
+  });
+
+  describe('filter operands', () => {
+    const triggerConditionWorkflow = (stepFilter: {
+      type: string;
+      operand: string;
+      compositeFieldSubFieldName?: string;
+    }): ValidatableWorkflow => ({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        nextStepIds: [],
+        settings: {
+          eventName: 'opportunity.created',
+          outputSchema: {},
+          filter: {
+            stepFilterGroups: [{ id: 'group-1', logicalOperator: 'AND' }],
+            stepFilters: [
+              {
+                id: 'filter-1',
+                stepOutputKey: isDefined(stepFilter.compositeFieldSubFieldName)
+                  ? `{{trigger.properties.after.field.${stepFilter.compositeFieldSubFieldName}}}`
+                  : '{{trigger.properties.after.field}}',
+                value: '',
+                stepFilterGroupId: 'group-1',
+                ...stepFilter,
+              },
+            ],
+          },
+        },
+      },
+      steps: [],
+    });
+
+    it.each([
+      ['RELATION', 'IS_NOT_NULL'],
+      ['UUID', 'isNotNull'],
+      ['SELECT', 'CONTAINS'],
+      ['TEXT', 'IS_AFTER'],
+      ['EMAILS', 'IS'],
+    ])(
+      'should flag a %s condition compared with %s, which it does not support',
+      (type, operand) => {
+        expect(getIssues(triggerConditionWorkflow({ type, operand }))).toEqual([
+          expect.objectContaining({
+            code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+            stepId: 'trigger',
+            message: expect.stringContaining(
+              `which a ${type} condition does not support: use one of`,
+            ),
+          }),
+        ]);
+      },
+    );
+
+    it.each([
+      ['RELATION', 'IS_NOT_EMPTY', undefined],
+      ['UUID', 'isNotEmpty', undefined],
+      ['EMAILS', 'CONTAINS', undefined],
+      ['CURRENCY', 'GREATER_THAN_OR_EQUAL', 'amountMicros'],
+      ['ACTOR', 'IS', 'source'],
+      ['unknown', 'CONTAINS', undefined],
+    ])(
+      'should accept a %s condition compared with %s',
+      (type, operand, compositeFieldSubFieldName) => {
+        expect(
+          getIssues(
+            triggerConditionWorkflow({
+              type,
+              operand,
+              compositeFieldSubFieldName,
+            }),
+          ),
+        ).toEqual([]);
+      },
+    );
+
+    it('should judge a composite sub-field by its own operands', () => {
+      expect(
+        getCodes(
+          triggerConditionWorkflow({
+            type: 'CURRENCY',
+            operand: 'GREATER_THAN_OR_EQUAL',
+            compositeFieldSubFieldName: 'currencyCode',
+          }),
+        ),
+      ).toEqual(['STEP_FILTER_OPERAND_NOT_SUPPORTED']);
     });
   });
 

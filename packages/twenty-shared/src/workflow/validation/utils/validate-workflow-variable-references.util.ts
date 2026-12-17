@@ -5,8 +5,10 @@ import {
   isString,
 } from '@sniptt/guards';
 
-import { isDefined } from '@/utils';
+import { convertViewFilterOperandToCoreOperand, isDefined } from '@/utils';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
+import { stepFilterSchema } from '@/workflow/schemas/step-filter-schema';
+import { getStepFilterOperands } from '@/workflow/utils/getStepFilterOperands';
 import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
 import { parseVariablePath } from '@/workflow/utils/variable-path.util';
 import {
@@ -60,6 +62,62 @@ const getStepFilters = (input: unknown): unknown[] =>
   isObject(input) && 'stepFilters' in input && Array.isArray(input.stepFilters)
     ? input.stepFilters
     : [];
+
+const getStepFilterOperandIssues = ({
+  step,
+  stepFilter,
+}: {
+  step: Pick<ValidatableWorkflowStep, 'id' | 'name'>;
+  stepFilter: unknown;
+}): WorkflowValidationIssue[] => {
+  if (
+    !isObject(stepFilter) ||
+    !('type' in stepFilter) ||
+    !('operand' in stepFilter) ||
+    !('stepOutputKey' in stepFilter) ||
+    !isNonEmptyString(stepFilter.type) ||
+    !isNonEmptyString(stepFilter.stepOutputKey)
+  ) {
+    return [];
+  }
+
+  // an operand outside the enum is already reported by the step schema
+  const parsedOperand = stepFilterSchema.shape.operand.safeParse(
+    stepFilter.operand,
+  );
+
+  if (!parsedOperand.success) {
+    return [];
+  }
+
+  const operand = convertViewFilterOperandToCoreOperand(parsedOperand.data);
+
+  if (!isDefined(operand)) {
+    return [];
+  }
+
+  const supportedOperands = getStepFilterOperands({
+    filterType: stepFilter.type,
+    subFieldName:
+      'compositeFieldSubFieldName' in stepFilter &&
+      isString(stepFilter.compositeFieldSubFieldName)
+        ? stepFilter.compositeFieldSubFieldName
+        : undefined,
+  });
+
+  if (supportedOperands.includes(operand)) {
+    return [];
+  }
+
+  return [
+    {
+      severity: 'error',
+      code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+      message: `Step "${step.name ?? step.id}" compares "${stepFilter.stepOutputKey}" with ${operand}, which a ${stepFilter.type} condition does not support: use one of ${supportedOperands.join(', ')}.`,
+      stepId: step.id,
+    },
+  ];
+};
 
 const getTriggerFilterVariablePrefix = (
   trigger: ValidatableWorkflowTrigger | null | undefined,
@@ -155,9 +213,10 @@ export const validateWorkflowVariableReferences = ({
         : '<step-id>';
 
     issues.push(
-      ...getStepFilters(step.settings?.input).flatMap((stepFilter) =>
-        getStepFilterIssues({ step, stepFilter, variablePrefix }),
-      ),
+      ...getStepFilters(step.settings?.input).flatMap((stepFilter) => [
+        ...getStepFilterIssues({ step, stepFilter, variablePrefix }),
+        ...getStepFilterOperandIssues({ step, stepFilter }),
+      ]),
     );
 
     const variables = extractVariablesFromInput(getStepVariableInput(step));

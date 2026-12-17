@@ -5,6 +5,12 @@ import { findManyOperationFactory } from 'test/integration/graphql/utils/find-ma
 import { updateOneOperation } from 'test/integration/graphql/utils/update-one-operation.util';
 import { groupByOperationFactory } from 'test/integration/graphql/utils/group-by-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import {
+  type AccountOwnerRlsRoleSetup,
+  cleanupAccountOwnerRlsRole,
+  setupAccountOwnerRlsRole,
+  upsertAccountOwnerRlsPredicate,
+} from 'test/integration/graphql/utils/setup-account-owner-rls-role.util';
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { upsertFieldPermissions } from 'test/integration/metadata/suites/field-permission/utils/upsert-field-permissions.util';
 import { revokeObjectRecordsPermissions } from 'test/integration/metadata/suites/object-permission/utils/revoke-object-records-permissions.util';
@@ -903,4 +909,67 @@ describe('field permissions on an RLS rule (integration)', () => {
 
     expect(errors).toBeDefined();
   });
+});
+
+describe('creating a company with an uneditable account owner', () => {
+  let setup: AccountOwnerRlsRoleSetup;
+
+  beforeAll(async () => {
+    setup = await setupAccountOwnerRlsRole({
+      label: 'Create owned companies',
+      description: 'Only create companies owned by the current member',
+    });
+    await upsertAccountOwnerRlsPredicate({
+      setup,
+      predicateId: v4(),
+      value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
+    });
+    await upsertFieldPermissions({
+      input: {
+        roleId: setup.customRoleId,
+        fieldPermissions: [
+          {
+            objectMetadataId: setup.companyObjectMetadataId,
+            fieldMetadataId: setup.accountOwnerFieldMetadataId,
+            canUpdateFieldValue: false,
+          },
+        ],
+      },
+    });
+    await waitForAllJobsToFinish();
+  });
+
+  afterAll(() => cleanupAccountOwnerRlsRole(setup));
+
+  it('should default an omitted owner to the current member', async () => {
+    const { data, errors } = await createOneOperation({
+      objectMetadataSingularName: 'company',
+      input: { name: 'Owned company' },
+      gqlFields: 'id accountOwnerId',
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+
+    expect(errors).toBeUndefined();
+    await destroyOneOperation({
+      objectMetadataSingularName: 'company',
+      recordId: data.createOneResponse.id,
+    });
+    expect(data.createOneResponse.accountOwnerId).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    );
+  });
+
+  it.each([null, WORKSPACE_MEMBER_DATA_SEED_IDS.TIM])(
+    'should reject an explicit owner of %s outside the rule',
+    async (accountOwnerId) => {
+      const { errors } = await createOneOperation({
+        objectMetadataSingularName: 'company',
+        input: { name: 'Other company', accountOwnerId },
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        expectToFail: true,
+      });
+
+      expect(errors[0].message).toContain('row-level security constraints');
+    },
+  );
 });

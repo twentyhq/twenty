@@ -126,7 +126,7 @@ const keepTargetFieldOptions = ({
   return isNonEmptyArray(keptValues) ? keptValues : null;
 };
 
-const buildPredicateRecordFilter = ({
+export const buildPredicateRecordFilter = ({
   predicate,
   memberFieldValues,
   currentWorkspaceMemberId,

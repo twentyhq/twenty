@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { FormProviderDecorator } from '~/testing/decorators/FormProviderDecorator';
@@ -9,6 +9,7 @@ import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 
 import { SettingsDataModelFieldSettingsFormCard } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldSettingsFormCard';
+import { Toaster } from 'twenty-ui/components/feedback';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
@@ -77,42 +78,25 @@ export const WithSelectForm: Story = {
     );
     await waitFor(() => expect(optionActions).not.toBeInTheDocument());
 
-    await userEvent.click(optionActionsTrigger);
-    const defaultOptionActions = await body.findByRole('menu', {
-      name: 'More options',
-    });
+    expect(optionActionsTrigger).toBeDisabled();
 
-    expect(
-      within(defaultOptionActions).queryByRole('menuitem', {
-        name: 'Remove as default',
-      }),
-    ).not.toBeInTheDocument();
-    expect(
-      within(defaultOptionActions).queryByRole('menuitem', {
-        name: 'Remove option',
-      }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(
-      within(defaultOptionActions).getByRole('menuitem', {
-        name: 'Add description',
-      }),
-    );
-    const descriptionInput =
-      await body.findByPlaceholderText('Add a description');
+    const descriptionInput = canvas.getByPlaceholderText('Add a description');
 
     await userEvent.type(descriptionInput, 'Shown in pickers');
     expect(descriptionInput).toHaveValue('Shown in pickers');
+
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
-      expect(body.queryByRole('menu')).not.toBeInTheDocument(),
+      expect(canvas.getAllByPlaceholderText('Add a description')).toHaveLength(
+        2,
+      ),
     );
-    expect(canvas.getByLabelText('Description')).toBeVisible();
-
-    await userEvent.click(optionActionsTrigger);
-    expect(
-      await body.findByRole('menuitem', { name: 'Edit description' }),
-    ).toBeVisible();
-    await userEvent.keyboard('{Escape}');
+    await userEvent.keyboard('{Backspace}{Backspace}');
+    await waitFor(() =>
+      expect(canvas.getAllByPlaceholderText('Add a description')).toHaveLength(
+        1,
+      ),
+    );
 
     const colorTrigger = canvas.getByRole('button', { name: 'Color' });
 
@@ -163,5 +147,69 @@ export const WithSelectForm: Story = {
         canvas.queryByRole('button', { name: 'Color' }),
       ).not.toBeInTheDocument(),
     );
+  },
+};
+
+export const SelectOptionKeyboardEditing: Story = {
+  args: WithSelectForm.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const firstOption = await canvas.findByDisplayValue('Option 1');
+
+    await userEvent.clear(firstOption);
+    await userEvent.type(firstOption, 'Qualified');
+    await userEvent.keyboard('{Enter}');
+    const secondOption = await canvas.findByDisplayValue('Option 2');
+
+    await waitFor(() => expect(secondOption).toHaveFocus());
+    await userEvent.keyboard('{Backspace}');
+    expect(secondOption).toHaveValue('');
+
+    await userEvent.keyboard('{Backspace>}');
+    await waitFor(() => expect(firstOption).toHaveFocus());
+    expect(
+      fireEvent.keyDown(firstOption, { key: 'Backspace', repeat: true }),
+    ).toBe(false);
+    await userEvent.keyboard('{/Backspace}');
+    expect(firstOption).toHaveValue('Qualified');
+
+    await userEvent.keyboard('{Backspace>}');
+    expect(
+      fireEvent.keyDown(firstOption, { key: 'Backspace', repeat: true }),
+    ).toBe(true);
+    await userEvent.keyboard('{/Backspace}');
+
+    await userEvent.clear(firstOption);
+    await userEvent.keyboard('{Backspace}');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Add option' })).toHaveFocus(),
+    );
+  },
+};
+
+export const PasteSelectOptions: Story = {
+  args: WithSelectForm.args,
+  decorators: [
+    (Story) => (
+      <>
+        <Story />
+        <Toaster getToastProps={() => ({ progress: 100 })} />
+      </>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const firstOption = await canvas.findByDisplayValue('Option 1');
+
+    await userEvent.clear(firstOption);
+    await userEvent.paste('Open\n✅\nClosed');
+
+    expect(firstOption).toHaveValue('Open');
+    expect(await canvas.findByDisplayValue('Closed')).toHaveFocus();
+    expect(canvas.getAllByPlaceholderText('Add a description')).toHaveLength(2);
+    expect(
+      await body.findByText('Skipped one option with an invalid API value'),
+    ).toBeVisible();
   },
 };

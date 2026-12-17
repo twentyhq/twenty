@@ -1,5 +1,5 @@
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
-import React, { useState } from 'react';
+import React, { type ReactNode, useState } from 'react';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
   IconBookmark,
@@ -22,6 +22,7 @@ type MultiItemFieldMenuItemProps<TValue> = {
   showPrimaryIcon: boolean;
   showSetAsPrimaryButton: boolean;
   showCopyButton?: boolean;
+  LeftComponent?: ReactNode;
 };
 
 export const MultiItemFieldMenuItem = <TValue,>({
@@ -36,6 +37,7 @@ export const MultiItemFieldMenuItem = <TValue,>({
   showSetAsPrimaryButton,
   showCopyButton,
   onCopy,
+  LeftComponent,
 }: MultiItemFieldMenuItemProps<TValue>) => {
   const { t } = useLingui();
   const [isHovered, setIsHovered] = useState(false);
@@ -59,6 +61,7 @@ export const MultiItemFieldMenuItem = <TValue,>({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={onClick}
+      LeftComponent={LeftComponent}
       text={<DisplayComponent value={value} />}
       isIconDisplayedOnHoverOnly={!showPrimaryIcon}
       RightIcon={!isHovered && showPrimaryIcon ? IconBookmark : null}
