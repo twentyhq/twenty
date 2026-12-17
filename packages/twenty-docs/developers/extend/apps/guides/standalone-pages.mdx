@@ -13,7 +13,7 @@ Twenty provides the page title, navigation and tabs.
 **Start without an outer card.** For a continuous task, use a vertical list
 (`VERTICAL_LIST`) with one visible widget per tab. Group sections with
 headings and space. Inside the widget, a single card can help users
-recognize a set of navigation links.
+recognize a set of [quick links](/patterns/composition/quick-links).
 
 <Frame caption="Headings and spacing separate the summary from the details within one widget.">
   <img
@@ -26,13 +26,13 @@ recognize a set of navigation links.
 
 | Layout | When to use it | How to arrange it |
 | --- | --- | --- |
-| Home page | Users choose where to go next. | Group navigation links on a page without a visible tab bar. To monitor activity, consider a native dashboard. |
-| [Form with sections](/developers/extend/apps/guides/composition-patterns#forms) | Several groups of fields contribute to one task. | Keep one reading column. Group related fields in one widget. |
+| [Home page](/patterns/overview#pages) | Users return to work, check activity or choose where to go. | Start with [recent work](/patterns/pages/recent-work), an [activity overview](/patterns/pages/activity-overview) or a [navigation hub](/patterns/pages/navigation-hub). |
+| [Form with sections](/patterns/pages/forms) | Several groups of fields contribute to one task. | Keep one reading column. Group related fields in one widget. |
 | Guide or resources | Users look for an answer or a specific resource. | Group by goal and let users expand secondary details in place. |
-| [Summary and details](/developers/extend/apps/guides/composition-patterns#summary-and-details) | Users need to understand a result. | Keep related data visible together. Give independent searches a separate tab. |
+| [Summary and details](/patterns/pages/summary-and-details) | Users need to understand a result. | Keep related data visible together. Give independent searches a separate tab. |
 | Editor with a preview | Users check each change as they make it. | Keep controls close to the result. Preserve input when switching to the preview on small screens. |
 | Interactive canvas | Users manipulate content across the whole surface. | Extend the canvas to the edges and keep controls within reach. |
-| Dashboard | Users compare several metrics at once. | Use native charts in a grid. For work on individual rows, check whether a [view](/developers/extend/apps/layout/views) covers the task. |
+| [Widget grid](/patterns/pages/widget-grid) | Users compare several metrics at once. | Use native charts in a grid. For work on individual rows, check whether a [view](/developers/extend/apps/layout/views) covers the task. |
 
 If two sections show the same data, check whether they can share filters.
 Change a filter and verify both results, including an empty result.
@@ -45,7 +45,7 @@ share one width. Open the page on a large screen. Can you follow each
 label to its value without losing your place?
 
 - **`NARROW`** centers a column up to 760 px wide. Start here for a summary, a short list or a form.
-- **`WIDE`** is the default. It keeps the side margins. Use it when users need to see two sets of data side by side or edit while previewing changes. If values drift away from their labels, narrow the group or return to one column.
+- **`WIDE`** is the default. It keeps the side margins. Use it when users need to see [two columns](/patterns/composition/two-columns) side by side or edit while previewing changes. If values drift away from their labels, narrow the group or return to one column.
 - **`FULL`** removes the margins. Reserve it for a map or canvas users manipulate all the way to the edges. Keep controls accessible.
 
 **Avoid `FULL` for forms, summaries, lists of values and home pages.**
@@ -130,7 +130,7 @@ Keep separate widgets when users must compare both at once.
 - For a saved list, use a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). Give it a separate view if its filters must differ from the sidebar list.
 - For an interaction built-in widgets cannot provide, embed a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page).
 
-See [Summary and details](/developers/extend/apps/guides/composition-patterns#summary-and-details)
+See [Summary and details](/patterns/pages/summary-and-details)
 to decide between a short list and an embedded table.
 
 ## Check scrolling and visibility

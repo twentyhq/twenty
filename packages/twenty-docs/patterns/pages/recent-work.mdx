@@ -1,0 +1,75 @@
+---
+title: Recent work
+description: Reopen a record or pick up a task.
+---
+
+Use this home page when people return to unfinished work. If everyone starts in the same saved view, link directly to that view.
+
+<Tabs>
+  <Tab title="With cover">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-cover.png"
+        alt="A blue illustration and an avatar sit above search and three recent records. Dated and undated tasks follow."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Without cover">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-recent.png"
+        alt="Search comes first, followed by three recently viewed records and two groups of tasks."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="First visit">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-default.png"
+        alt="Before anyone opens a record, the heading identifies the three latest payouts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-mobile.png"
+        alt="Only the row of recent cards scrolls sideways. Both task groups fit the narrow screen."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Start with search and a short row of recently opened records. Put upcoming deadlines below the row, followed by tasks without a due date. A cover is optional. Leave it out if it pushes the next task out of sight.
+
+Use a [narrow standalone page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page).
+
+[SearchInput](/ui/components/input/search-input) · [Card.Action](/ui/primitives/surfaces/card) · [Avatar](/ui/primitives/data-display/avatar) · [Section](/ui/components/layout/section) · [ListItemButton](/ui/components/navigation/list-item-button)
+
+<Accordion title="Code to adapt">
+Choose the heading based on whether the user has opened any records.
+
+```tsx
+<>
+  <Section.Root fullWidth>
+    <Section.Header title={hasHistory ? recentLabel : latestLabel} />
+    {recordCards}
+  </Section.Root>
+  {upcomingTasks}
+  {unscheduledTasks}
+</>
+```
+</Accordion>
+
+## Try it
+
+On a first visit, show the latest records or a starting action. Only label records as recently viewed after the user has opened them. Check that switching users clears the history.
+
+## Related patterns
+
+[Illustrated header](/patterns/composition/illustrated-header) · [Recent records](/patterns/composition/recent-records) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

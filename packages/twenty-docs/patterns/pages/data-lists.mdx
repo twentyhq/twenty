@@ -1,0 +1,54 @@
+---
+title: Data lists
+description: Find, sort or select records.
+---
+
+Start with an [object view](/developers/extend/apps/guides/design-patterns#record-index-and-views)
+when users need to find, sort or update multiple records. If a few rows
+explain a number, use a [summary with details](/patterns/pages/summary-and-details).
+
+- **Make rows easy to compare.** Put the record name first, followed by the fields that help users choose a row. Keep the remaining details on the record. Use Twenty’s filters, sorting and selection.
+- **Show which records will change.** Keep active filters above the rows. Show the [command](/developers/extend/apps/guides/design-patterns#commands) and selection count together. Restore search and filters when users return. If a record leaves the view, explain where to find it.
+- **Explain an empty list.** Let users adjust filters that exclude every row. If no records exist, offer the first action their role allows. If loading fails, offer a retry.
+
+<Tabs>
+  <Tab title="View">
+    <Frame caption="The first field identifies each record. The other columns help users compare rows.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/record-index.png"
+        alt="A filtered list shows names, dates, statuses and amounts for three payouts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Selection">
+    <Frame caption="The header shows the selection count and command. Filters stay visible.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/selection.png"
+        alt="Two of three payouts are selected. Update is available in the header."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Small screen">
+    <Frame caption="Check which columns remain visible and how to reach the rest.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/list-small.png"
+        alt="The first columns of the same filtered list on a phone."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+Use [saved views](/developers/extend/apps/layout/views) to define the list and [commands](/developers/extend/apps/layout/command-menu-items) for actions on a selection.
+
+## Try it
+
+Switch from a filtered view to an empty view and back. On a small
+screen, scroll through the columns. Only the table should scroll horizontally.
+Check that the selection still matches the intended rows.
+
+## Related patterns
+
+[List and side panel](/patterns/pages/list-and-side-panel) · [Status changes](/patterns/interactions/status-changes) · [List search](/patterns/interactions/list-search)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

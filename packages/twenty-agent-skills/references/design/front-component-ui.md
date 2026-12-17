@@ -14,7 +14,7 @@ Follow [Screens and actions](https://docs.twenty.com/developers/extend/apps/guid
 
 ## Twenty UI Defaults
 
-Use [Composition patterns](https://docs.twenty.com/developers/extend/apps/guides/composition-patterns) for forms, data lists and summaries with details. Check the UI Library for each control’s usage and behavior.
+Apply the [composition principles](https://docs.twenty.com/developers/extend/apps/guides/composition-patterns). Use the [Pattern Library](https://docs.twenty.com/patterns/overview) to choose a page, arrange its content and check the relevant interactions. Check the UI Library for each control’s usage and behavior.
 
 - Check the [public exports](https://docs.twenty.com/ui/getting-started) in the app's installed version. Look for a complete [component](https://docs.twenty.com/ui/components/overview) first. If you need to compose a control, [check the primitives](https://docs.twenty.com/ui/primitives/overview). Prefer Twenty UI primitives over custom equivalents. Reuse the same control for the same behavior.
 - Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.
@@ -40,7 +40,7 @@ Before handoff, follow [Front components](../develop-app/front-components.md) fo
 - **Controls.** Inspect the source of every control. Report its file and whether it uses a Twenty UI component, combines primitives or implements a custom control. Explain why each composition or custom control is needed.
 - **Overrides.** Check every control and its wrappers for changes to styles, structure or behavior. Prefer supported props and variants. Remove unnecessary overrides and explain each remaining one. Group identical cases and list the affected files.
 - **Visual review.** Open the result in Twenty. Compare related screens in light and dark themes at narrow and wide widths. Try long and missing values, optional images, keyboard navigation and [visible focus](https://docs.twenty.com/ui/accessibility).
-- **Interactions.** Exercise relevant loading, empty, disabled and error states. For [autosave](https://docs.twenty.com/developers/extend/apps/guides/composition-patterns#forms), test overlapping edits, confirmation, retry and reload.
+- **Interactions.** Exercise relevant loading, empty, disabled and error states. For [autosave](https://docs.twenty.com/patterns/pages/forms), test overlapping edits, confirmation, retry and reload.
 - Report evidence for each check you ran. Mark missing checks as unverified and explain how to run them.
 
 ## Record gaps

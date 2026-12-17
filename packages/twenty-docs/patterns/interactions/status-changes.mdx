@@ -1,0 +1,70 @@
+---
+title: Status changes
+description: Continue when a record leaves a view.
+---
+
+Use the native status field when a record needs to move to the next stage. In a filtered queue, updating the status can remove the current record from the list.
+
+<Tabs>
+  <Tab title="Edit">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-edit.png"
+        alt="The status menu on the Azur record offers a change from pending to paid."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="After update">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-updated.png"
+        alt="Three rows remain. Plume is highlighted while the panel still shows Azur with its updated status."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Close panel">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-after.png"
+        alt="After the panel closes, the status filter and date sort remain above the three remaining records."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Next record">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-next.png"
+        alt="The selected row and the open panel now both show Plume and €310."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How it works
+
+Keep the record name and status visible together in the panel. Leave the filter and sort visible in the list. If you offer a next action, make it clear which record it affects.
+
+[defineView](/developers/extend/apps/layout/views) · [ViewFilterOperand](/developers/extend/apps/layout/views#filters)
+
+<Accordion title="Code to adapt">
+Apply this filter to a saved view. Twenty handles the edit in the record panel.
+
+```ts
+const statusFilter = {
+  universalIdentifier: filterId,
+  fieldMetadataUniversalIdentifier: statusFieldId,
+  operand: ViewFilterOperand.IS,
+  value: [pendingStatus],
+};
+```
+</Accordion>
+
+## Try it
+
+After the edit, compare the panel title with the highlighted row. They can refer to different records. Select the next record and verify the title before continuing.
+
+## Related patterns
+
+[List and side panel](/patterns/pages/list-and-side-panel) · [Actionable alert](/patterns/interactions/actionable-alert) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Interactions](/patterns/overview#interactions) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

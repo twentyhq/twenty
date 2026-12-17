@@ -1,0 +1,78 @@
+---
+title: Comparison form
+description: Check a value against existing records.
+---
+
+Use a comparison form when someone needs a result before deciding what to do. Keep it separate from any action that changes records.
+
+<Tabs>
+  <Tab title="Difference">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-gap.png"
+        alt="The heading reports an €80 difference between an entered €510 and €430 in confirmed payouts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Before comparison">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-start.png"
+        alt="A period and an amount share one row, with a comparison button underneath."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Match">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-match.png"
+        alt="The comparison confirms that both amounts match at €430."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-mobile.png"
+        alt="The fields stack on mobile. The result compares €210.50 with €260 for October."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Put the scope first, then the value to compare. Keep the action below both fields. Show the conclusion underneath and let users inspect the records behind it.
+
+For a task that starts on a record, keep the [side panel](/developers/extend/apps/guides/design-patterns#side-panels) open. For a separate destination, start with a narrow page.
+
+[Field.Root](/ui/primitives/input/field) · [Input](/ui/primitives/input/input) · [Select](/ui/primitives/input/select) · [MainButton](/ui/components/input/main-button) · [MetricRow](/ui/components/data-display/metric-row)
+
+<Accordion title="Code to adapt">
+Keep the result region mounted so assistive technology can announce a change.
+
+```tsx
+<>
+  <MainButton
+    size="md"
+    color="accent"
+    loading={state.mode === 'loading'}
+    onClick={() => void run()}
+  >
+    {compareLabel}
+  </MainButton>
+  <div aria-live="polite">{result}</div>
+</>
+```
+</Accordion>
+
+## Try it
+
+Change either field after a comparison. Clear the previous result immediately and ignore a late response for the old inputs. Try a match, a difference and a period with no records.
+
+## Related patterns
+
+[Forms](/patterns/pages/forms) · [Field errors](/patterns/interactions/field-errors) · [Comparison result](/patterns/composition/comparison-result)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

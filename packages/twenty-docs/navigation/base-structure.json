@@ -546,6 +546,52 @@
           ]
         },
         {
+          "key": "patternLibrary",
+          "label": "Pattern Library",
+          "pages": [
+            "patterns/overview",
+            {
+              "key": "patternsPages",
+              "label": "Pages",
+              "pages": [
+                "patterns/pages/recent-work",
+                "patterns/pages/activity-overview",
+                "patterns/pages/navigation-hub",
+                "patterns/pages/forms",
+                "patterns/pages/data-lists",
+                "patterns/pages/summary-and-details",
+                "patterns/pages/comparison-form",
+                "patterns/pages/list-and-side-panel",
+                "patterns/pages/widget-grid"
+              ]
+            },
+            {
+              "key": "patternsComposition",
+              "label": "Composition",
+              "pages": [
+                "patterns/composition/illustrated-header",
+                "patterns/composition/two-columns",
+                "patterns/composition/recent-records",
+                "patterns/composition/grouped-list",
+                "patterns/composition/quick-links",
+                "patterns/composition/comparison-result"
+              ]
+            },
+            {
+              "key": "patternsInteractions",
+              "label": "Interactions",
+              "pages": [
+                "patterns/interactions/actionable-alert",
+                "patterns/interactions/list-search",
+                "patterns/interactions/field-errors",
+                "patterns/interactions/empty-results",
+                "patterns/interactions/period-filter",
+                "patterns/interactions/status-changes"
+              ]
+            }
+          ]
+        },
+        {
           "key": "uiLibrary",
           "label": "UI Library",
           "pages": [

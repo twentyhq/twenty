@@ -1,0 +1,68 @@
+---
+title: Comparison result
+description: Explain a difference and show its sources.
+---
+
+Use a short conclusion when the user has just compared two values and needs to know whether they match.
+
+<Tabs>
+  <Tab title="Difference">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-gap.png"
+        alt="The heading reports an €80 difference between an entered €510 and €430 in confirmed payouts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Match">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-match.png"
+        alt="The comparison confirms that both amounts match at €430."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Source records">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-source.png"
+        alt="The November table distinguishes two paid records from one pending record."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+State the direction and size of the difference in the heading. Align the two source values below it. Keep the link to the underlying records next to the conclusion.
+
+[Section.Header](/ui/components/layout/section) · [MetricRow](/ui/components/data-display/metric-row) · [LightButton](/ui/components/input/light-button)
+
+<Accordion title="Code to adapt">
+Format both values in the same unit and use a heading that states the outcome.
+
+```tsx
+<Section.Root fullWidth>
+  <Section.Header
+    title={conclusion}
+    actions={
+      <LightButton size="sm" onClick={() => void openView(period)}>
+        {viewRecordsLabel}
+      </LightButton>
+    }
+  />
+  <MetricRow value={enteredValue}>{enteredLabel}</MetricRow>
+  <MetricRow value={recordedValue}>{recordedLabel}</MetricRow>
+</Section.Root>
+```
+</Accordion>
+
+## Try it
+
+Try a match and a difference in both directions. Open the source view and verify it uses the selected period. If the view includes excluded statuses, label which ones contributed to the result.
+
+## Related patterns
+
+[Summary and details](/patterns/pages/summary-and-details) · [Comparison form](/patterns/pages/comparison-form) · [Period filter](/patterns/interactions/period-filter)
+
+[Pattern Library · Composition](/patterns/overview#composition) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

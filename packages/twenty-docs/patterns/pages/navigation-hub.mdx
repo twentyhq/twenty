@@ -1,0 +1,67 @@
+---
+title: Navigation hub
+description: Choose a destination in one step.
+---
+
+Use this home page when people have several frequent destinations. If the sidebar already gives them the same choices, skip the extra page.
+
+<Tabs>
+  <Tab title="With alert">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-narrow.png"
+        alt="One centered column contains an alert with a review action and three links under a shared heading."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Shortcuts only">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/home-clear.png"
+        alt="With the alert gone, all three destinations remain in the same order."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/home-mobile.png"
+        alt="The amount and review action share a line on mobile. The three links sit below them."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Use a single visible tab and a narrow column. Group related links under a short heading. Make the whole row clickable and use the same name as the destination. Reserve the space above the group for urgent work.
+
+Use [one visible widget](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) for the whole group.
+
+[Section](/ui/components/layout/section) · [InlineBanner](/ui/components/feedback/inline-banner) · [ListItemButton](/ui/components/navigation/list-item-button) · [Card.Root](/ui/primitives/surfaces/card)
+
+<Accordion title="Code to adapt">
+Place the heading above the group and keep the frame optional.
+
+```tsx
+<Section.Root fullWidth>
+  <Section.Header title={quickLinksLabel} />
+  <Card.Root fullWidth variant="compact">
+    <Card.Content style={{ padding: spacing[2] }}>
+      {links}
+    </Card.Content>
+  </Card.Root>
+</Section.Root>
+```
+</Accordion>
+
+## Try it
+
+Follow each link using the keyboard. Return after resolving the alert and check that the shortcuts keep their order. Hide any destination the current user cannot access.
+
+## Related patterns
+
+[Quick links](/patterns/composition/quick-links) · [Actionable alert](/patterns/interactions/actionable-alert) · [Activity overview](/patterns/pages/activity-overview)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

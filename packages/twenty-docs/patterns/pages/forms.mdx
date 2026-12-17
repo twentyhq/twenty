@@ -1,0 +1,55 @@
+---
+title: Forms
+description: Enter and save related values.
+---
+
+For a single field, start with inline editing on the record. When an action
+needs several answers, keep the record or selection visible while the user
+fills in a [side panel](/developers/extend/apps/guides/design-patterns#side-panels). Put lasting
+preferences in [Settings](/developers/extend/apps/guides/design-patterns#settings).
+
+- **Order the fields.** Start with the choice that determines what comes next. Group related fields under one heading. Keep the title Twenty provides and explain which records the changes affect if the scope is unclear.
+- **Guide input.** Give every field a label and each group an accessible name. Use [Twenty UI controls](/ui/components/overview). Put two short choices side by side only when they belong together. Give long values a full row.
+- **Show the save state.** If users save explicitly, put the action at the end. For autosave, show progress near the fields. If another edit arrives during a save, finish the current write, then save the latest version. Only confirm once that version succeeds. On error, preserve the other answers and explain [how to fix the value](/ui/components/input/text-input#errors) beside the field.
+
+<Tabs>
+  <Tab title="Form">
+    <Frame caption="Related fields share a row. Extra space separates the two sections.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/form.png"
+        alt="The destination and shipping method share a row. Each URL takes a full row."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Error">
+    <Frame caption="The message below the field explains how to correct the value.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/form-error.png"
+        alt="The tracking URL has an inline error. The returns URL is unchanged."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Small screen">
+    <Frame caption="The controls stack in the same reading order.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/form-small.png"
+        alt="The destination appears above the shipping method, followed by both links."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+For a standard text field, start with [TextInput](/ui/components/input/text-input). Use [Field](/ui/primitives/input/field) when you need to compose the label, control and error yourself.
+
+## Try it
+
+Narrow the window until the fields stack. Move through them by
+keyboard. Edit the same value twice during a slow save, then reload after
+confirmation. The latest change should still be there.
+
+## Related patterns
+
+[Comparison form](/patterns/pages/comparison-form) · [Field errors](/patterns/interactions/field-errors) · [Empty results](/patterns/interactions/empty-results)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

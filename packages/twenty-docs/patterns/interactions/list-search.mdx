@@ -1,0 +1,66 @@
+---
+title: List search
+description: Find a record outside the recent items.
+---
+
+Use a scoped search when users know part of a name and want to stay on the current page. For a full collection, start with the native object view.
+
+<Tabs>
+  <Tab title="Results">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-search.png"
+        alt="Searching for Azur returns one row with a date and an amount. Both task groups remain below it."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="No match">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-zero.png"
+        alt="The search field keeps the query while a message below it explains that no payouts match."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Cleared">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-recent.png"
+        alt="Search comes first, followed by three recently viewed records and two groups of tasks."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How it works
+
+Name the collection in the field. Show results directly below it, with enough context to distinguish duplicate names. Preserve unrelated groups while the user types.
+
+[SearchInput](/ui/components/input/search-input) · [ListItemButton](/ui/components/navigation/list-item-button) · [Avatar](/ui/primitives/data-display/avatar)
+
+<Accordion title="Code to adapt">
+Keep the search value when there are no matches. Show recent records when the field is cleared.
+
+```tsx
+<>
+  <SearchInput
+    size="md"
+    aria-label={searchLabel}
+    placeholder={searchLabel}
+    value={query}
+    onValueChange={setQuery}
+  />
+  {query.trim() ? results : recentRecords}
+</>
+```
+</Accordion>
+
+## Try it
+
+Search for a missing record, then clear the query. The previous list should return. If only a subset of records is available locally, state the scope or search the full collection on the server.
+
+## Related patterns
+
+[Recent records](/patterns/composition/recent-records) · [Recent work](/patterns/pages/recent-work) · [Empty results](/patterns/interactions/empty-results)
+
+[Pattern Library · Interactions](/patterns/overview#interactions) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

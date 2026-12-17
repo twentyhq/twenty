@@ -234,6 +234,68 @@ kbd {
   border-radius: 0;
 }
 
+.pattern-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr));
+  gap: 24px 16px;
+  margin-block: 20px;
+}
+
+#content .pattern-gallery a {
+  display: block;
+  border: 0;
+  text-decoration: none;
+  color: var(--twenty-ink-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#content .pattern-gallery strong {
+  display: block;
+  margin: 10px 0 2px;
+  color: var(--twenty-ink);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+#content .pattern-gallery a:is(:hover, :focus-visible) strong {
+  color: var(--twenty-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#content .pattern-gallery a:focus-visible {
+  outline: 2px solid var(--twenty-blue);
+  outline-offset: 4px;
+}
+
+.pattern-gallery .pattern-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1.73;
+  background: var(--twenty-panel);
+  border: 1px solid var(--twenty-line);
+  border-radius: var(--twenty-radius-2);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Keep the original screenshot for the detail page and show the relevant area here. */
+.pattern-preview > span {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--twenty-line), 0 2px 6px var(--twenty-wash);
+}
+
+.pattern-gallery .pattern-preview img {
+  position: absolute;
+  max-width: none;
+  height: auto;
+  border-radius: 0;
+  margin: 0;
+}
+
 .app-guide-flow {
   container-type: inline-size;
 }

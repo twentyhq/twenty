@@ -1,0 +1,63 @@
+---
+title: Quick links
+description: Put frequent destinations within reach.
+---
+
+Use a short list of links when people already know where they want to go. Keep actions that change data next to the affected item.
+
+<Tabs>
+  <Tab title="Side column">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-1260.png"
+        alt="An alert spans a November chart on the left and quick links, search and recent records on the right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Single group">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-narrow.png"
+        alt="One centered column contains an alert with a review action and three links under a shared heading."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Widget grid">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-grid.png"
+        alt="A framed widget with three links and an alert sits beside a native chart grouped by month and status."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Use a full row for each destination. A heading and spacing are enough in a secondary column. A single frame can group links on a narrow page. In a widget grid, Twenty already provides that frame.
+
+[ListItemButton](/ui/components/navigation/list-item-button) · [Section](/ui/components/layout/section) · [IconChevronRight](/ui/icons)
+
+<Accordion title="Code to adapt">
+Use the same handler for the entire row. The chevron indicates navigation.
+
+```tsx
+<ListItemButton
+  startIcon={<Icon size={16} />}
+  endIcon={<IconChevronRight size={14} />}
+  onClick={() => void openDestination()}
+>
+  {destinationLabel}
+</ListItemButton>
+```
+</Accordion>
+
+## Try it
+
+Compare the three layouts. Check for a second border around the same links. Follow each destination and confirm the label matches the page or view that opens.
+
+## Related patterns
+
+[Navigation hub](/patterns/pages/navigation-hub) · [Two columns](/patterns/composition/two-columns) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Composition](/patterns/overview#composition) · [Back to 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)
