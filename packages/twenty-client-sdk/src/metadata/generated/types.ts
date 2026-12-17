@@ -18818,9 +18818,6 @@ export default {
             "openRecordIn": [
                 459
             ],
-            "recordFields": [
-                376
-            ],
             "roles": [
                 521
             ],

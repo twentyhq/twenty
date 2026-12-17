@@ -1,5 +1,4 @@
 import { useImpersonationSession } from '@/auth/hooks/useImpersonationSession';
-import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { isImpersonatingState } from '@/auth/states/isImpersonatingState';
 import { InformationBanner } from '@/information-banner/components/InformationBanner';
@@ -10,21 +9,16 @@ import { useLingui } from '@lingui/react/macro';
 
 export const InformationBannerIsImpersonating = () => {
   const { t } = useLingui();
-  const currentUser = useAtomStateValue(currentUserState);
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const isImpersonating = useAtomStateValue(isImpersonatingState);
 
   const { stopImpersonating } = useImpersonationSession();
 
-  if (
-    !isDefined(currentUser) ||
-    !isDefined(currentWorkspaceMember) ||
-    !isImpersonating
-  ) {
+  if (!isDefined(currentWorkspaceMember) || !isImpersonating) {
     return null;
   }
 
-  const impersonatedUser = `${currentWorkspaceMember.name.firstName} ${currentWorkspaceMember.name.lastName} (${currentUser.email})`;
+  const impersonatedUser = `${currentWorkspaceMember.name.firstName} ${currentWorkspaceMember.name.lastName} (${currentWorkspaceMember.userEmail})`;
 
   return (
     <InformationBanner

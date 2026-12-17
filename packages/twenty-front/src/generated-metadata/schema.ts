@@ -9970,7 +9970,6 @@ export type WorkspaceMember = {
   name: FullName;
   numberFormat?: Maybe<WorkspaceMemberNumberFormatEnum>;
   openRecordIn: OpenRecordIn;
-  recordFields?: Maybe<Scalars['JSONObject']['output']>;
   roles?: Maybe<Array<Role>>;
   timeFormat?: Maybe<WorkspaceMemberTimeFormatEnum>;
   timeZone?: Maybe<Scalars['String']['output']>;

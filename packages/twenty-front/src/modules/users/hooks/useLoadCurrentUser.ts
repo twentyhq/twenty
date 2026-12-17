@@ -18,12 +18,15 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { workspaceAuthBypassProvidersState } from '@/workspace/states/workspaceAuthBypassProvidersState';
 import { useCallback } from 'react';
 import { t } from '@lingui/core/macro';
+import { SOURCE_LOCALE, type APP_LOCALES } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
-import { buildCurrentWorkspaceMember } from '@/workspace-member/utils/buildCurrentWorkspaceMember';
+import { toOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
 import { useApolloClient } from '@apollo/client/react';
 import { GetCurrentUserDocument } from '~/generated-metadata/graphql';
 import { getWorkspaceUrl } from '~/utils/getWorkspaceUrl';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
+import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
+import { type UiScale } from '@/ui/theme/types/UiScale';
 
 export const useLoadCurrentUser = () => {
   const setCurrentUser = useSetAtomState(currentUserState);
@@ -58,13 +61,13 @@ export const useLoadCurrentUser = () => {
       throw new Error(currentUserResult.error.message);
     }
 
-    if (!isDefined(currentUserResult.data?.currentUser)) {
+    const user = currentUserResult.data?.currentUser;
+
+    if (!isDefined(user)) {
       throw new Error(t`No current user result`);
     }
 
-    const { workspaceMember: member, ...user } =
-      currentUserResult.data.currentUser;
-    const workspaceMember = buildCurrentWorkspaceMember(member);
+    let workspaceMember = null;
 
     setCurrentUser(user);
 
@@ -98,11 +101,23 @@ export const useLoadCurrentUser = () => {
       });
     }
 
-    setCurrentWorkspaceMember(workspaceMember);
+    if (isDefined(user.workspaceMember)) {
+      workspaceMember = {
+        ...user.workspaceMember,
+        colorScheme: user.workspaceMember?.colorScheme as ColorScheme,
+        uiScale: user.workspaceMember?.uiScale as UiScale,
+        openRecordIn: toOpenRecordInPreference(
+          user.workspaceMember?.openRecordIn,
+        ),
+        locale: user.workspaceMember?.locale ?? SOURCE_LOCALE,
+      };
 
-    if (isDefined(workspaceMember)) {
+      setCurrentWorkspaceMember(workspaceMember);
+
       initializeFormatPreferences(workspaceMember);
-      dynamicActivate(workspaceMember.locale);
+      dynamicActivate(
+        (workspaceMember.locale as keyof typeof APP_LOCALES) ?? SOURCE_LOCALE,
+      );
     }
 
     const workspace = isDefined(user.currentWorkspace)

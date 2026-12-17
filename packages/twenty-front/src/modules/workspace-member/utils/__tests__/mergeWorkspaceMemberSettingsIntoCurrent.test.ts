@@ -19,42 +19,6 @@ const createBaseWorkspaceMember = (): CurrentWorkspaceMember => ({
 });
 
 describe('mergeWorkspaceMemberSettingsIntoCurrent', () => {
-  it('updates profile preferences while keeping hidden and masked record fields private', () => {
-    const member = createBaseWorkspaceMember();
-    const recordFields = {
-      id: member.id,
-      name: { firstName: 'Jane' },
-      locale: 'en',
-      timeZone: null,
-      region: 'west',
-      uiScale: 'Default',
-    };
-    const result = mergeWorkspaceMemberSettingsIntoCurrent(
-      { ...member, recordFields },
-      {
-        name: { firstName: 'A', lastName: 'B' },
-        locale: 'fr',
-        timeZone: 'Europe/Paris',
-        colorScheme: 'Dark',
-        region: 'east',
-        uiScale: 'Large',
-      },
-    );
-
-    expect(result).toMatchObject({
-      locale: 'fr',
-      timeZone: 'Europe/Paris',
-      colorScheme: 'Dark',
-    });
-    expect(result.recordFields).toEqual({
-      ...recordFields,
-      name: { firstName: 'A' },
-      locale: 'fr',
-      uiScale: 'Large',
-    });
-    expect(recordFields.locale).toBe('en');
-  });
-
   it('should not mutate the previous object', () => {
     const previous = createBaseWorkspaceMember();
     const update = { locale: 'fr-FR' };

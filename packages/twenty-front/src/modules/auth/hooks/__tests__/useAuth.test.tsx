@@ -22,7 +22,6 @@ import {
   type CurrentWorkspace,
   currentWorkspaceState,
 } from '@/auth/states/currentWorkspaceState';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
 import {
   SignInUpStep,
@@ -149,18 +148,6 @@ describe('useAuth', () => {
 
     expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
     expect(mocks.getCurrentUser.result).toHaveBeenCalled();
-    expect(
-      getDefaultStore().get(currentWorkspaceMemberState.atom),
-    ).toMatchObject({
-      timeZone: 'Europe/Paris',
-      avatarUrl: 'signed-url',
-      recordFields:
-        results.getCurrentUser.currentUser.workspaceMember.recordFields,
-    });
-    expect(
-      JSON.parse(localStorage.getItem('currentWorkspaceMemberState') ?? 'null'),
-    ).toMatchObject({ timeZone: 'Europe/Paris' });
-    expect(JSON.stringify(localStorage)).not.toContain('private-region');
   });
 
   it('should handle credential sign-in', async () => {
@@ -234,10 +221,6 @@ describe('useAuth', () => {
 
   it('should handle sign-out', async () => {
     sessionStorage.setItem('lingering-key', 'should-be-cleared');
-    getDefaultStore().set(currentWorkspaceMemberState.atom, {
-      ...results.getCurrentUser.currentUser.workspaceMember,
-      colorScheme: 'System',
-    });
     localStorage.setItem('metadataStoreState__views', 'should-be-cleared');
     getDefaultStore().set(currentWorkspaceState.atom, {
       id: 'workspace-id',
@@ -257,7 +240,6 @@ describe('useAuth', () => {
     expect(localStorage.getItem('metadataStoreState__views')).toBeNull();
     expect(getDefaultStore().get(currentWorkspaceState.atom)).toBeNull();
     expect(getDefaultStore().get(currentUserState.atom)).toBeNull();
-    expect(getDefaultStore().get(currentWorkspaceMemberState.atom)).toBeNull();
   });
 
   it('should leave the page on sign-out only once the cached metadata is cleared', async () => {

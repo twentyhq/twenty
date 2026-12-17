@@ -1,6 +1,6 @@
 import { useIsLogged } from '@/auth/hooks/useIsLogged';
 import { buildInboxAttentionPreferences } from '@/settings/experience/utils/buildInboxAttentionPreferences';
-import { buildCurrentWorkspaceMember } from '@/workspace-member/utils/buildCurrentWorkspaceMember';
+import { toOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
 import { availableWorkspacesState } from '@/auth/states/availableWorkspacesState';
 import { currentUserState } from '@/auth/states/currentUserState';
 import {
@@ -18,12 +18,15 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { enUS } from 'date-fns/locale';
 import { useStore } from 'jotai';
 import { useCallback, useEffect, useState } from 'react';
-import { type APP_LOCALES } from 'twenty-shared/translations';
+import { type APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { useQuery } from '@apollo/client/react';
 import { GetCurrentUserDocument } from '~/generated-metadata/graphql';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
+import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
+import { type UiScale } from '@/ui/theme/types/UiScale';
 
 export const UserMetadataProviderInitialEffect = () => {
   const isLogged = useIsLogged();
@@ -88,51 +91,85 @@ export const UserMetadataProviderInitialEffect = () => {
       return;
     }
 
-    const { workspaceMember: member, ...user } = userQueryData.currentUser;
-    const workspaceMember = buildCurrentWorkspaceMember(member);
+    setCurrentUser(userQueryData.currentUser);
 
-    setCurrentUser(user);
-
-    if (isDefined(user.currentWorkspace)) {
+    if (isDefined(userQueryData.currentUser.currentWorkspace)) {
       setCurrentWorkspace({
-        ...user.currentWorkspace,
-        defaultRole: user.currentWorkspace.defaultRole ?? null,
+        ...userQueryData.currentUser.currentWorkspace,
+        defaultRole:
+          userQueryData.currentUser.currentWorkspace.defaultRole ?? null,
         workspaceCustomApplication:
-          user.currentWorkspace.workspaceCustomApplication ?? null,
+          userQueryData.currentUser.currentWorkspace
+            .workspaceCustomApplication ?? null,
       });
     }
 
-    if (isDefined(user.currentUserWorkspace)) {
+    if (isDefined(userQueryData.currentUser.currentUserWorkspace)) {
       setCurrentUserWorkspace({
-        permissionFlags: user.currentUserWorkspace.permissionFlags ?? [],
+        permissionFlags:
+          userQueryData.currentUser.currentUserWorkspace.permissionFlags ?? [],
         twoFactorAuthenticationMethodSummary:
-          user.currentUserWorkspace.twoFactorAuthenticationMethodSummary ?? [],
+          userQueryData.currentUser.currentUserWorkspace
+            .twoFactorAuthenticationMethodSummary ?? [],
         objectRecordsPermissions:
-          (user.currentUserWorkspace
+          (userQueryData.currentUser.currentUserWorkspace
             .objectRecordsPermissions as CurrentUserWorkspace['objectRecordsPermissions']) ??
           [],
-        isImpersonating: user.currentUserWorkspace.isImpersonating ?? false,
+        isImpersonating:
+          userQueryData.currentUser.currentUserWorkspace.isImpersonating ??
+          false,
         isInboxNotificationPreviewEnabled:
-          user.currentUserWorkspace.isInboxNotificationPreviewEnabled,
+          userQueryData.currentUser.currentUserWorkspace
+            .isInboxNotificationPreviewEnabled,
         inboxAttentionPreferences: isDefined(
-          user.currentUserWorkspace.inboxAttentionPreferences,
+          userQueryData.currentUser.currentUserWorkspace
+            .inboxAttentionPreferences,
         )
           ? buildInboxAttentionPreferences(
-              user.currentUserWorkspace.inboxAttentionPreferences,
+              userQueryData.currentUser.currentUserWorkspace
+                .inboxAttentionPreferences,
             )
           : undefined,
       });
     }
 
-    const { workspaceMembers, deletedWorkspaceMembers, availableWorkspaces } =
-      user;
+    const {
+      workspaceMember,
+      workspaceMembers,
+      deletedWorkspaceMembers,
+      availableWorkspaces,
+    } = userQueryData.currentUser;
 
-    setCurrentWorkspaceMember(workspaceMember);
+    const affectDefaultValuesOnEmptyWorkspaceMemberFields = (
+      workspaceMember: NonNullable<
+        typeof userQueryData.currentUser.workspaceMember
+      >,
+    ) => {
+      return {
+        ...workspaceMember,
+        colorScheme:
+          (workspaceMember.colorScheme as ColorScheme) ??
+          doNotTranslate('System'),
+        uiScale:
+          (workspaceMember.uiScale as UiScale) ?? doNotTranslate('Default'),
+        openRecordIn: toOpenRecordInPreference(workspaceMember.openRecordIn),
+        locale:
+          (workspaceMember.locale as keyof typeof APP_LOCALES) ?? SOURCE_LOCALE,
+      };
+    };
 
     if (isDefined(workspaceMember)) {
-      updateLocaleCatalog(workspaceMember.locale);
-      initializeFormatPreferences(workspaceMember);
-      dynamicActivate(workspaceMember.locale);
+      const updatedWorkspaceMember =
+        affectDefaultValuesOnEmptyWorkspaceMemberFields(workspaceMember);
+      setCurrentWorkspaceMember(updatedWorkspaceMember);
+
+      updateLocaleCatalog(updatedWorkspaceMember.locale);
+
+      initializeFormatPreferences(updatedWorkspaceMember);
+
+      dynamicActivate(
+        (workspaceMember.locale as keyof typeof APP_LOCALES) ?? SOURCE_LOCALE,
+      );
     }
 
     if (isDefined(workspaceMembers)) {

@@ -1,39 +1,25 @@
 /* @license Enterprise */
 
-import { useStore } from 'jotai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
-  type RowLevelPermissionPredicate,
+  RowLevelPermissionPredicateOperand,
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { findSingleCreateRowLevelPermissionRule } from '@/object-metadata/utils/findSingleCreateRowLevelPermissionRule';
-import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
-import { isOneToManyRelationField } from '@/object-metadata/utils/isOneToManyRelationField';
-import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { buildRelationFilterJsonValue } from '@/object-record/record-filter/utils/buildRelationFilterJsonValue';
 import { buildRecordInputFromFilter } from '@/object-record/record-table/utils/buildRecordInputFromFilter';
-import { buildCompositeValueFromSubField } from '@/object-record/record-table/utils/buildValueFromFilter';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { convertPredicateToRecordFilter } from '@/settings/roles/role-permissions/rule-conditions/utils/rowLevelPermissionPredicateConversion';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-
-const mergeCompositeValues = (
-  existingValue: unknown,
-  incomingValue: unknown,
-) =>
-  isPlainObject(existingValue) && isPlainObject(incomingValue)
-    ? { ...existingValue, ...incomingValue }
-    : incomingValue;
 
 export const useBuildRecordInputFromRLSPredicates = ({
   objectMetadataItem: defaultObjectMetadataItem,
@@ -41,69 +27,13 @@ export const useBuildRecordInputFromRLSPredicates = ({
   objectMetadataItem?: EnrichedObjectMetadataItem;
 } = {}) => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
-  const store = useStore();
   const { userTimezone } = useUserTimezone();
-  const { objectMetadataItem: memberMetadata } = useObjectMetadataItem({
-    objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
-  });
+  const { objectMetadataItem: workspaceMemberMetadata } = useObjectMetadataItem(
+    {
+      objectNameSingular: StandardObjectNameSingular.WorkspaceMember,
+    },
+  );
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
-
-  const getWorkspaceMemberFieldValue = ({
-    workspaceMemberFieldMetadataId,
-    workspaceMemberSubFieldName,
-  }: RowLevelPermissionPredicate): unknown => {
-    const field = memberMetadata.fields.find(
-      ({ id }) => id === workspaceMemberFieldMetadataId,
-    );
-
-    if (!isDefined(field) || isOneToManyRelationField(field)) {
-      return;
-    }
-
-    if (field.name === 'id') {
-      return currentWorkspaceMember?.id;
-    }
-
-    const recordFields = currentWorkspaceMember?.recordFields;
-    const fieldName = getFieldMetadataItemGqlFieldName(field);
-
-    if (
-      !isDefined(recordFields) ||
-      recordFields.id !== currentWorkspaceMember?.id ||
-      !Object.hasOwn(recordFields, fieldName)
-    ) {
-      return;
-    }
-
-    const readValue = (value: unknown) => {
-      if (!isCompositeFieldType(field.type)) {
-        return value;
-      }
-
-      return isDefined(workspaceMemberSubFieldName) &&
-        isPlainObject(value) &&
-        Object.hasOwn(value, workspaceMemberSubFieldName)
-        ? value[workspaceMemberSubFieldName]
-        : undefined;
-    };
-
-    const value = readValue(recordFields[fieldName]);
-
-    if (!isDefined(value)) {
-      return;
-    }
-
-    const cachedMember = store.get(
-      recordStoreFamilyState.atomFamily(recordFields.id),
-    );
-    return cachedMember?.__typename ===
-      getObjectTypename(memberMetadata.nameSingular) &&
-      cachedMember.id === recordFields.id &&
-      Date.parse(cachedMember.updatedAt) > Date.parse(recordFields.updatedAt) &&
-      Object.hasOwn(cachedMember, fieldName)
-      ? readValue(cachedMember[fieldName])
-      : value;
-  };
 
   const buildRecordInputFromRLSPredicates = ({
     objectMetadataItem = defaultObjectMetadataItem,
@@ -129,75 +59,56 @@ export const useBuildRecordInputFromRLSPredicates = ({
       return {};
     }
 
-    const recordInput: Partial<ObjectRecord> = {};
-    const staticFilters: RecordFilter[] = [];
-    const fields = new Map(
-      objectMetadataItem.fields.map((field) => [field.id, field]),
+    const memberIdField = workspaceMemberMetadata.fields.find(
+      (field) => field.name === 'id',
     );
+    const filters: RecordFilter[] = [];
 
     for (const predicate of predicates) {
-      const field = fields.get(predicate.fieldMetadataId);
-
       if (
         predicate.objectMetadataId !== objectMetadataItem.id ||
         isDefined(predicate.relationFieldMetadataId) ||
-        isDefined(predicate.workspaceMemberRelationFieldMetadataId) ||
-        !isDefined(field) ||
-        isOneToManyRelationField(field)
+        isDefined(predicate.workspaceMemberRelationFieldMetadataId)
       ) {
         continue;
       }
 
-      if (!isDefined(predicate.workspaceMemberFieldMetadataId)) {
-        const filter = convertPredicateToRecordFilter(predicate, field);
+      const field = objectMetadataItem.fields.find(
+        (field) => field.id === predicate.fieldMetadataId,
+      );
+      const filter = convertPredicateToRecordFilter(predicate, field);
 
-        if (isDefined(filter)) {
-          staticFilters.push(filter);
+      if (!isDefined(filter)) {
+        continue;
+      }
+
+      if (isDefined(predicate.workspaceMemberFieldMetadataId)) {
+        if (
+          predicate.workspaceMemberFieldMetadataId !== memberIdField?.id ||
+          predicate.operand !== RowLevelPermissionPredicateOperand.IS ||
+          !isDefined(currentWorkspaceMember)
+        ) {
+          continue;
         }
-        continue;
+
+        filter.value =
+          filter.type === 'RELATION'
+            ? buildRelationFilterJsonValue({
+                isCurrentWorkspaceMemberSelected: true,
+                selectedRecordIds: [currentWorkspaceMember.id],
+              })
+            : currentWorkspaceMember.id;
       }
 
-      const value = getWorkspaceMemberFieldValue(predicate);
-
-      if (!isDefined(value)) {
-        continue;
-      }
-
-      const fieldName = getFieldMetadataItemGqlFieldName(field);
-
-      if (!isCompositeFieldType(field.type)) {
-        recordInput[fieldName] = value;
-        continue;
-      }
-
-      const compositeValue =
-        predicate.subFieldName &&
-        buildCompositeValueFromSubField({
-          compositeFieldType: field.type,
-          subFieldName: predicate.subFieldName,
-          value,
-        });
-
-      if (compositeValue) {
-        recordInput[fieldName] = mergeCompositeValues(
-          recordInput[fieldName],
-          compositeValue,
-        );
-      }
+      filters.push(filter);
     }
 
-    const staticDefaults = buildRecordInputFromFilter({
-      currentRecordFilters: staticFilters,
+    return buildRecordInputFromFilter({
+      currentRecordFilters: filters,
       objectMetadataItem,
       currentWorkspaceMember: currentWorkspaceMember ?? undefined,
       timeZone: userTimezone,
     });
-
-    for (const [key, value] of Object.entries(staticDefaults)) {
-      recordInput[key] = mergeCompositeValues(recordInput[key], value);
-    }
-
-    return recordInput;
   };
 
   return { buildRecordInputFromRLSPredicates };

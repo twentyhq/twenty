@@ -4893,7 +4893,6 @@ export interface WorkspaceMember {
     name: FullName
     numberFormat?: WorkspaceMemberNumberFormatEnum
     openRecordIn: OpenRecordIn
-    recordFields?: Scalars['JSONObject']
     roles?: Role[]
     timeFormat?: WorkspaceMemberTimeFormatEnum
     timeZone?: Scalars['String']
@@ -10627,7 +10626,6 @@ export interface WorkspaceMemberGenqlSelection{
     name?: FullNameGenqlSelection
     numberFormat?: boolean | number
     openRecordIn?: boolean | number
-    recordFields?: boolean | number
     roles?: RoleGenqlSelection
     timeFormat?: boolean | number
     timeZone?: boolean | number
