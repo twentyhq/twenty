@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { PageLayoutTabModule } from 'src/engine/metadata-modules/page-layout-tab/page-layout-tab.module';
 import { PageLayoutModule } from 'src/engine/metadata-modules/page-layout/page-layout.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -11,7 +12,12 @@ import { DashboardMergeManyPreQueryHook } from 'src/modules/dashboard/query-hook
 import { DashboardToPageLayoutSyncService } from 'src/modules/dashboard/services/dashboard-to-page-layout-sync.service';
 
 @Module({
-  imports: [PageLayoutModule, PageLayoutTabModule, WorkspaceCacheModule],
+  imports: [
+    ApplicationModule,
+    PageLayoutModule,
+    PageLayoutTabModule,
+    WorkspaceCacheModule,
+  ],
   providers: [
     DashboardToPageLayoutSyncService,
     DashboardCreateOnePreQueryHook,

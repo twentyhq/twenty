@@ -15,8 +15,12 @@ const STANDALONE_PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000005';
 const MISSING_PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000006';
 const STANDARD_DASHBOARD_PAGE_LAYOUT_ID =
   '20202020-0000-4000-8000-000000000007';
-const CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER =
+const INSTALLED_APP_DASHBOARD_PAGE_LAYOUT_ID =
   '20202020-0000-4000-8000-000000000008';
+const CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER =
+  '20202020-0000-4000-8000-000000000009';
+const INSTALLED_APPLICATION_UNIVERSAL_IDENTIFIER =
+  '20202020-0000-4000-8000-000000000010';
 
 const buildFlatPageLayout = ({
   id,
@@ -61,6 +65,11 @@ const flatPageLayoutMaps: FlatPageLayoutMaps = [
     applicationUniversalIdentifier:
       TWENTY_STANDARD_APPLICATION.universalIdentifier,
   }),
+  buildFlatPageLayout({
+    id: INSTALLED_APP_DASHBOARD_PAGE_LAYOUT_ID,
+    type: PageLayoutType.DASHBOARD,
+    applicationUniversalIdentifier: INSTALLED_APPLICATION_UNIVERSAL_IDENTIFIER,
+  }),
 ].reduce<FlatPageLayoutMaps>(
   (flatEntityMaps, flatEntity) =>
     addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
@@ -77,6 +86,8 @@ describe('findDashboardPageLayoutIdsToDestroy', () => {
         ],
         flatPageLayoutMaps,
         remainingDashboards: [{ pageLayoutId: null }],
+        workspaceCustomApplicationUniversalIdentifier:
+          CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       }),
     ).toEqual([DASHBOARD_PAGE_LAYOUT_ID, OTHER_DASHBOARD_PAGE_LAYOUT_ID]);
   });
@@ -90,6 +101,8 @@ describe('findDashboardPageLayoutIdsToDestroy', () => {
         ],
         flatPageLayoutMaps,
         remainingDashboards: [{ pageLayoutId: DASHBOARD_PAGE_LAYOUT_ID }],
+        workspaceCustomApplicationUniversalIdentifier:
+          CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       }),
     ).toEqual([OTHER_DASHBOARD_PAGE_LAYOUT_ID]);
   });
@@ -104,16 +117,23 @@ describe('findDashboardPageLayoutIdsToDestroy', () => {
         ],
         flatPageLayoutMaps,
         remainingDashboards: [],
+        workspaceCustomApplicationUniversalIdentifier:
+          CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       }),
     ).toEqual([]);
   });
 
-  it('should keep a dashboard layout of the standard application', () => {
+  it('should keep a dashboard layout the workspace does not own', () => {
     expect(
       findDashboardPageLayoutIdsToDestroy({
-        pageLayoutIds: [STANDARD_DASHBOARD_PAGE_LAYOUT_ID],
+        pageLayoutIds: [
+          STANDARD_DASHBOARD_PAGE_LAYOUT_ID,
+          INSTALLED_APP_DASHBOARD_PAGE_LAYOUT_ID,
+        ],
         flatPageLayoutMaps,
         remainingDashboards: [],
+        workspaceCustomApplicationUniversalIdentifier:
+          CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       }),
     ).toEqual([]);
   });
@@ -124,6 +144,8 @@ describe('findDashboardPageLayoutIdsToDestroy', () => {
         pageLayoutIds: [DASHBOARD_PAGE_LAYOUT_ID, DASHBOARD_PAGE_LAYOUT_ID],
         flatPageLayoutMaps,
         remainingDashboards: [],
+        workspaceCustomApplicationUniversalIdentifier:
+          CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       }),
     ).toEqual([DASHBOARD_PAGE_LAYOUT_ID]);
   });
@@ -134,6 +156,8 @@ describe('findDashboardPageLayoutIdsToDestroy', () => {
         pageLayoutIds: [MISSING_PAGE_LAYOUT_ID],
         flatPageLayoutMaps,
         remainingDashboards: [],
+        workspaceCustomApplicationUniversalIdentifier:
+          CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
       }),
     ).toEqual([]);
   });

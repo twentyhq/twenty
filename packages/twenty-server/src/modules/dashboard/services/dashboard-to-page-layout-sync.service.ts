@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { In } from 'typeorm';
 
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { PageLayoutTabService } from 'src/engine/metadata-modules/page-layout-tab/services/page-layout-tab.service';
 import { PageLayoutType } from 'twenty-shared/types';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
@@ -20,6 +21,7 @@ export class DashboardToPageLayoutSyncService {
     private readonly pageLayoutService: PageLayoutService,
     private readonly pageLayoutTabService: PageLayoutTabService,
     private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly applicationService: ApplicationService,
   ) {}
 
   public async createPageLayoutForDashboard({
@@ -63,6 +65,11 @@ export class DashboardToPageLayoutSyncService {
         { checkFreshness: true },
       );
 
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
     const remainingDashboards =
       await this.workspaceOrmManager.executeInWorkspaceContext(
         () =>
@@ -83,6 +90,8 @@ export class DashboardToPageLayoutSyncService {
         pageLayoutIds,
         flatPageLayoutMaps,
         remainingDashboards,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
       }),
       workspaceId,
     });
