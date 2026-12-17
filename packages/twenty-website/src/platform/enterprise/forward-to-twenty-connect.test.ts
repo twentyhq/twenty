@@ -27,7 +27,7 @@ describe('forwardToTwentyConnect', () => {
     connectFetch.mockReset();
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = 'true';
     process.env.TWENTY_CONNECT_URL = 'https://connect.twenty.com';
-    delete process.env.TWENTY_CONNECT_ORIGIN_SECRET;
+    process.env.TWENTY_CONNECT_ORIGIN_SECRET = 'origin-secret';
   });
 
   afterAll(() => {
@@ -60,7 +60,6 @@ describe('forwardToTwentyConnect', () => {
   });
 
   it('should send the origin secret in place of one supplied by the caller', async () => {
-    process.env.TWENTY_CONNECT_ORIGIN_SECRET = 'origin-secret';
     connectFetch.mockResolvedValue(new Response('ok'));
 
     await forwardToTwentyConnect(
@@ -74,7 +73,12 @@ describe('forwardToTwentyConnect', () => {
     ).toBe('origin-secret');
   });
 
-  it('should not add the origin secret header when none is configured', async () => {
+  it('should forward without the origin secret header, and log it, when none is configured', async () => {
+    const consoleError = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    process.env.TWENTY_CONNECT_ORIGIN_SECRET = '';
     connectFetch.mockResolvedValue(new Response('ok'));
 
     await forwardToTwentyConnect(buildRequest());
@@ -82,6 +86,9 @@ describe('forwardToTwentyConnect', () => {
     expect(
       getForwardedRequest().headers.has('x-twenty-connect-origin-secret'),
     ).toBe(false);
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('TWENTY_CONNECT_ORIGIN_SECRET is missing'),
+    );
   });
 
   it('should answer locally when forwarding is disabled', async () => {
