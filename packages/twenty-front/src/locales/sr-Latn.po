@@ -23888,15 +23888,15 @@ msgstr "Opcioni kod za izračunavanje HMAC potpisa za Webhook teret"
 msgid "Options"
 msgstr "Opcije"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr ""
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "Opcije moraju imati jedinstvene ID oznake"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "Opcije moraju imati jedinstvene vrednosti"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts

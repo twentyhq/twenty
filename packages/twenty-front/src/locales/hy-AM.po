@@ -23888,15 +23888,15 @@ msgstr "Ոչ պարտադիր գաղտնի բանալի, որը օգտագործ
 msgid "Options"
 msgstr "Ընտրանքներ"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr ""
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "Ընտրանքները պետք է ունենան եզակի id-ներ"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "Ընտրանքները պետք է ունենան եզակի արժեքներ"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts

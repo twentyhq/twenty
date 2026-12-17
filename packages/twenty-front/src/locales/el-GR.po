@@ -23888,15 +23888,15 @@ msgstr "Προαιρετικό μυστικό που χρησιμοποιείτ�
 msgid "Options"
 msgstr "Επιλογές"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr ""
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "Οι επιλογές πρέπει να έχουν μοναδικά αναγνωριστικά"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "Οι επιλογές πρέπει να έχουν μοναδικές τιμές"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
