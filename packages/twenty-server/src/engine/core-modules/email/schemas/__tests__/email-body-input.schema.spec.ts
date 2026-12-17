@@ -66,34 +66,6 @@ describe('emailBodyInputSchema', () => {
     ]);
   });
 
-  it('turns Markdown tables and checklists into email tables and checklists', () => {
-    const [table, taskList] =
-      parseMarkdown(
-        '| Plan | Seats |\n| --- | --- |\n| Pro | 12 |\n\n- [x] Kickoff\n- [ ] Import',
-      ).content ?? [];
-
-    expect(table).toMatchObject({
-      type: 'table',
-      content: [
-        {
-          type: 'tableRow',
-          content: [{ type: 'tableHeader' }, { type: 'tableHeader' }],
-        },
-        {
-          type: 'tableRow',
-          content: [{ type: 'tableCell' }, { type: 'tableCell' }],
-        },
-      ],
-    });
-    expect(taskList).toMatchObject({
-      type: 'taskList',
-      content: [
-        { type: 'taskItem', attrs: { checked: true } },
-        { type: 'taskItem', attrs: { checked: false } },
-      ],
-    });
-  });
-
   it('places image blocks between text blocks', () => {
     const { content } = emailBodyInputSchema.parse({
       blocks: [

@@ -27,7 +27,7 @@ export const EmailToolInputZodSchema = z.strictObject({
   ),
   subject: z.string().describe('The email subject line'),
   body: emailBodyInputSchema.describe(
-    'The email body, as a list of blocks. A text block holds Markdown: paragraphs, # to ### headings, bullet, numbered and "- [ ]" checklists, > quotes, tables, **bold**, *italic*, ~~strike~~ and [links](https://example.com). A single line break stays a line break. An image block shows a picture from its public https URL. Write real values: {{...}} placeholders are sent literally. Example: {"blocks":[{"type":"text","markdown":"Hi Alice,\\n\\nThanks for the call."}]}',
+    'The email body, as a list of blocks. A text block holds Markdown: paragraphs, # to ### headings, bullet and numbered lists, > quotes, **bold**, *italic*, ~~strike~~ and [links](https://example.com). A single line break stays a line break. An image block shows a picture from its public https URL. Write real values: {{...}} placeholders are sent literally. Example: {"blocks":[{"type":"text","markdown":"Hi Alice,\\n\\nThanks for the call."}]}',
   ),
   connectedAccountId: z
     .string()
