@@ -8,7 +8,6 @@ import {
 import { useRequestRelationTargetRecordCreation } from '@/object-record/record-form/hooks/useRequestRelationTargetRecordCreation';
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
 
 type RecordFormRelationToOneFieldInputProps = Pick<
   FormRelationToOneFieldInputProps,
@@ -50,8 +49,7 @@ export const RecordFormRelationToOneFieldInput = ({
       searchInput,
       canCreateAnother: false,
       canStackOnSameObjectForm: true,
-      createRecord: (draftRecord) =>
-        createOneRecord({ ...draftRecord, id: v4() }),
+      createRecord: createOneRecord,
     });
 
     if (isDefined(createdRecord)) {
