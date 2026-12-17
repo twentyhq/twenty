@@ -10,11 +10,11 @@ Start with [Define the user journey](https://docs.twenty.com/developers/extend/a
 
 For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For [standalone pages](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages), check [widget frames](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode and measure the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#layout-and-spacing) separately from the side padding.
 
-Follow [Screens and actions](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions) for composition, feedback and consistency across tabs. Preserve the existing navigation unless a specific task calls for a change.
+Follow [Compose a screen](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#compose-a-screen) for layout and consistency across tabs. [Show what an action does](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#show-what-an-action-does) before, during and after it runs. Preserve the existing navigation unless a specific task calls for a change.
 
 ## Twenty UI Defaults
 
-Apply the [composition principles](https://docs.twenty.com/developers/extend/apps/guides/composition-patterns). Use the [Pattern Library](https://docs.twenty.com/patterns/overview) to choose a page, arrange its content and check the relevant interactions. Check the UI Library for each control’s usage and behavior.
+Use the [Pattern Library](https://docs.twenty.com/patterns/overview) to choose a page, arrange its content and check the relevant interactions. Check the UI Library for each control’s usage and behavior.
 
 - Check the [public exports](https://docs.twenty.com/ui/getting-started) in the app's installed version. Look for a complete [component](https://docs.twenty.com/ui/components/overview) first. If you need to compose a control, [check the primitives](https://docs.twenty.com/ui/primitives/overview). Prefer Twenty UI primitives over custom equivalents. Reuse the same control for the same behavior.
 - Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.

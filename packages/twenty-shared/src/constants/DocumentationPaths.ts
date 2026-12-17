@@ -54,8 +54,6 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/getting-started/troubleshooting',
   DEVELOPERS_EXTEND_APPS_GUIDES_CHECKLIST:
     '/developers/extend/apps/guides/checklist',
-  DEVELOPERS_EXTEND_APPS_GUIDES_COMPOSITION_PATTERNS:
-    '/developers/extend/apps/guides/composition-patterns',
   DEVELOPERS_EXTEND_APPS_GUIDES_DESIGNING_YOUR_APP:
     '/developers/extend/apps/guides/designing-your-app',
   DEVELOPERS_EXTEND_APPS_GUIDES_LOGIC_AND_PERFORMANCE:

@@ -432,7 +432,6 @@
                       "developers/extend/apps/guides/designing-your-app",
                       "developers/extend/apps/guides/user-interface",
                       "developers/extend/apps/guides/screens-and-actions",
-                      "developers/extend/apps/guides/composition-patterns",
                       "developers/extend/apps/guides/standalone-pages",
                       "developers/extend/apps/guides/logic-and-performance",
                       "developers/extend/apps/guides/review",
@@ -7858,6 +7857,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/developers/extend/apps/guides/composition-patterns",
+      "destination": "/developers/extend/apps/guides/screens-and-actions#compose-a-screen"
+    },
     {
       "source": "/developers/extend/apps/operations/marketplace-vetting",
       "destination": "/developers/extend/apps/operations/marketplace-review"
