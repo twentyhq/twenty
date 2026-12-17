@@ -3,9 +3,11 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { type Editor } from '@tiptap/core';
+import { type Monaco } from '@monaco-editor/react';
 import { type editor } from 'monaco-editor';
 import {
   type ComponentProps,
+  type DragEvent,
   type ReactNode,
   useCallback,
   useId,
@@ -34,10 +36,13 @@ import { EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH } from '@/activities/emails/editor/con
 import { EMPTY_EMAIL_BODY } from '@/activities/emails/editor/constants/EmptyEmailBody';
 import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/useCompileEmailDocumentHtml';
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
+import { registerTemplateVariableCompletion } from '@/activities/emails/editor/utils/registerTemplateVariableCompletion';
+import { registerTemplateVariableMarkers } from '@/activities/emails/editor/utils/registerTemplateVariableMarkers';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
+import { EMAIL_HTML_INSERT_DRAG_MIME_TYPE } from '@/activities/emails/editor/constants/EmailHtmlInsertDragMimeType';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -122,6 +127,7 @@ type EmailBodyEditorProps = Pick<
   // A host that receives the active editor, like the campaign page, offers view and mode itself.
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
+  templateVariables?: { label: string; name: string }[];
 };
 
 export const EmailBodyEditor = ({
@@ -139,6 +145,7 @@ export const EmailBodyEditor = ({
   EditorComponent,
   onActiveEditorChange,
   previewDevice,
+  templateVariables,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
   const instanceId = useId();
@@ -201,8 +208,11 @@ export const EmailBodyEditor = ({
     updateBody(EMPTY_EMAIL_BODY);
   };
 
+  const getActiveCodeEditor = () =>
+    isFullScreen ? fullScreenCodeEditor : inlineCodeEditor;
+
   const insertHtmlAtCursor = (text: string) => {
-    const codeEditor = isFullScreen ? fullScreenCodeEditor : inlineCodeEditor;
+    const codeEditor = getActiveCodeEditor();
     const selection = codeEditor?.getSelection();
 
     if (!isDefined(codeEditor) || !isDefined(selection)) {
@@ -220,9 +230,50 @@ export const EmailBodyEditor = ({
     codeEditor.focus();
   };
 
+  const isHtmlInsertDrag = (event: DragEvent<HTMLDivElement>) =>
+    event.dataTransfer.types.includes(EMAIL_HTML_INSERT_DRAG_MIME_TYPE);
+
+  const moveCodeCursorToDragPoint = (event: DragEvent<HTMLDivElement>) => {
+    const codeEditor = getActiveCodeEditor();
+    const position = codeEditor?.getTargetAtClientPoint(
+      event.clientX,
+      event.clientY,
+    )?.position;
+
+    if (isDefined(codeEditor) && isDefined(position)) {
+      codeEditor.setPosition(position);
+      codeEditor.focus();
+    }
+  };
+
+  const handleCodePaneDragOver = (event: DragEvent<HTMLDivElement>) => {
+    if (!isHtmlInsertDrag(event)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.dataTransfer.dropEffect = 'copy';
+    moveCodeCursorToDragPoint(event);
+  };
+
+  const handleCodePaneDrop = (event: DragEvent<HTMLDivElement>) => {
+    if (!isHtmlInsertDrag(event)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    moveCodeCursorToDragPoint(event);
+    insertHtmlAtCursor(
+      event.dataTransfer.getData(EMAIL_HTML_INSERT_DRAG_MIME_TYPE),
+    );
+  };
+
   // Starts the cursor at the end of the body, so an insert before any click lands in the email.
   const handleInlineCodeEditorMount = (
     codeEditor: editor.IStandaloneCodeEditor,
+    monaco: Monaco,
   ) => {
     const model = codeEditor.getModel();
     const bodyEndOffset = model
@@ -232,6 +283,19 @@ export const EmailBodyEditor = ({
 
     if (isDefined(model) && isDefined(bodyEndOffset) && bodyEndOffset !== -1) {
       codeEditor.setPosition(model.getPositionAt(bodyEndOffset));
+    }
+
+    if (isDefined(templateVariables)) {
+      registerTemplateVariableCompletion({
+        monaco,
+        codeEditor,
+        templateVariables,
+      });
+      registerTemplateVariableMarkers({
+        monaco,
+        codeEditor,
+        templateVariables,
+      });
     }
 
     setInlineCodeEditor(codeEditor);
@@ -376,10 +440,14 @@ export const EmailBodyEditor = ({
       return null;
     }
 
+    const isFillingCodePane = isInFullScreen || !hasFieldChrome;
+
     return (
       <StyledCodePane
         ref={isInFullScreen ? undefined : handleCodePaneRef}
         hasBorder={hasFieldChrome || isInFullScreen}
+        onDragOverCapture={handleCodePaneDragOver}
+        onDropCapture={handleCodePaneDrop}
       >
         <CodeEditor
           variant="borderless"
@@ -389,13 +457,17 @@ export const EmailBodyEditor = ({
           keepCurrentModel={isInFullScreen}
           value={mode.html}
           height={
-            isInFullScreen
+            isFillingCodePane
               ? '100%'
               : Math.max(editorMinHeight, CODE_EDITOR_MIN_HEIGHT)
           }
-          resizable={hasFieldChrome && !isInFullScreen}
-          autoHeight={!hasFieldChrome && !isInFullScreen}
-          options={{ wordWrap: 'on', minimap: { enabled: false }, tabSize: 2 }}
+          resizable={!isFillingCodePane}
+          options={{
+            wordWrap: 'on',
+            minimap: { enabled: false },
+            stickyScroll: { enabled: false },
+            tabSize: 2,
+          }}
           onMount={
             isInFullScreen
               ? setFullScreenCodeEditor

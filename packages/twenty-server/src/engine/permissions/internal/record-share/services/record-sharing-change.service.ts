@@ -13,16 +13,14 @@ import { RecordShareRepository } from 'src/engine/permissions/internal/record-pe
 import { type RecordSharingDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 import { type RecordSharingArgs } from 'src/engine/permissions/internal/record-share/types/record-sharing-args.type';
 import { findRecordSharingFlatObjectMetadataOrThrow } from 'src/engine/permissions/internal/record-share/utils/find-record-sharing-flat-object-metadata-or-throw.util';
-import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
-import { toPermissionsException } from 'src/engine/permissions/internal/record-permission-repository/utils/to-permissions-exception.util';
-import { WorkspaceQueryExecutorService } from 'src/engine/workspace-query-executor/services/workspace-query-executor.service';
+import { RecordPermissionQueryService } from 'src/engine/permissions/internal/record-permission-repository/services/record-permission-query.service';
 import { type RecordSharingChange } from 'src/engine/permissions/internal/record-share/types/record-sharing-change.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
 export class RecordSharingChangeService {
   constructor(
-    private readonly workspaceQueryExecutorService: WorkspaceQueryExecutorService,
+    private readonly recordPermissionQueryService: RecordPermissionQueryService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareRepository: RecordShareRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
@@ -56,79 +54,63 @@ export class RecordSharingChangeService {
       throw new NotFoundError('Record not found');
     }
 
-    const afterCommitCallbacks: (() => void | Promise<void>)[] = [];
+    await this.recordPermissionQueryService.runInTransaction({
+      workspaceId,
+      work: async (transactionScope) => {
+        await this.recordShareRepository.lockRecordForSharingChange({
+          workspaceId,
+          flatObjectMetadata,
+          recordId: args.recordId,
+          transactionScope,
+        });
 
-    try {
-      await this.workspaceQueryExecutorService.runInTransaction(
-        async (executor) => {
-          const transactionScope: RecordPermissionTransactionScope = {
-            workspaceId,
-            executeRawQuery: (sql, parameters = []) =>
-              executor.execute({ text: sql, values: parameters }),
-            afterCommit: (callback) => afterCommitCallbacks.push(callback),
-          };
-
-          await this.recordShareRepository.lockRecordForSharingChange({
-            workspaceId,
-            flatObjectMetadata,
-            recordId: args.recordId,
+        const principals =
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            {
+              authContext: args.authContext,
+            },
+          );
+        const isWritable =
+          await this.recordPermissionsReadService.canAccessRecords({
+            operationType: 'update',
+            principals,
+            objectMetadataId: args.objectMetadataId,
+            recordIds: [args.recordId],
             transactionScope,
           });
 
-          const principals =
-            await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-              {
-                authContext: args.authContext,
-              },
-            );
-          const isWritable =
-            await this.recordPermissionsReadService.canAccessRecords({
+        if (
+          !isWritable ||
+          !(await this.recordPermissionsReadService.canAllRecordsOrRlsAccessOperation(
+            {
               operationType: 'update',
               principals,
               objectMetadataId: args.objectMetadataId,
-              recordIds: [args.recordId],
-              transactionScope,
-            });
+            },
+          ))
+        ) {
+          throw new NotFoundError('Record not found');
+        }
 
-          if (
-            !isWritable ||
-            !(await this.recordPermissionsReadService.canAllRecordsOrRlsAccessOperation(
-              {
-                operationType: 'update',
-                principals,
-                objectMetadataId: args.objectMetadataId,
-              },
-            ))
-          ) {
-            throw new NotFoundError('Record not found');
-          }
-
-          const { viewerAccessLevel, creatorWorkspaceMemberId } =
-            await this.recordSharingReadService.findViewerRecordAccess({
-              ...args,
-              transactionScope,
-            });
-
-          if (viewerAccessLevel !== RecordShareAccessLevel.FULL) {
-            throw new NotFoundError('Record not found');
-          }
-
-          await write({
-            workspaceId,
+        const { viewerAccessLevel, creatorWorkspaceMemberId } =
+          await this.recordSharingReadService.findViewerRecordAccess({
+            ...args,
             transactionScope,
-            flatObjectMetadata,
-            featureFlagsMap,
-            creatorWorkspaceMemberId,
           });
-        },
-      );
-    } catch (error) {
-      throw toPermissionsException(error);
-    }
 
-    for (const afterCommitCallback of afterCommitCallbacks) {
-      await afterCommitCallback();
-    }
+        if (viewerAccessLevel !== RecordShareAccessLevel.FULL) {
+          throw new NotFoundError('Record not found');
+        }
+
+        await write({
+          workspaceId,
+          transactionScope,
+          flatObjectMetadata,
+          featureFlagsMap,
+          creatorWorkspaceMemberId,
+        });
+      },
+    });
 
     return this.recordSharingReadService.findRecordSharingAfterChange(args);
   }

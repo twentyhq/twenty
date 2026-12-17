@@ -46,6 +46,15 @@ export const handleFlatViewUpdateSideEffect = ({
     };
   }
 
+  const newFlatViewGroups = isDefined(newMainGroupByFieldMetadataId)
+    ? computeFlatViewGroupsOnViewCreate({
+        flatViewToCreateUniversalIdentifier: toFlatView.universalIdentifier,
+        mainGroupByFieldMetadataId: newMainGroupByFieldMetadataId,
+        flatFieldMetadataMaps,
+        flatFieldMetadataOptionMaps,
+      })
+    : [];
+
   const { flatEntityToCreate, flatEntityToDelete, flatEntityToUpdate } =
     replaceFlatEntities({
       metadataName: 'viewGroup',
@@ -58,14 +67,7 @@ export const handleFlatViewUpdateSideEffect = ({
           flatEntity: flatViewGroup,
         }),
       ),
-      flatEntitiesToCreate: isDefined(newMainGroupByFieldMetadataId)
-        ? computeFlatViewGroupsOnViewCreate({
-            flatViewToCreateUniversalIdentifier: toFlatView.universalIdentifier,
-            mainGroupByFieldMetadataId: newMainGroupByFieldMetadataId,
-            flatFieldMetadataMaps,
-            flatFieldMetadataOptionMaps,
-          })
-        : [],
+      flatEntitiesToCreate: newFlatViewGroups,
       flatEntityMaps: flatViewGroupMaps,
       isSameElement: isSameViewGroup,
       workspaceCustomApplicationUniversalIdentifier,

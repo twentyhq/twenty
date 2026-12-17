@@ -7,8 +7,7 @@ import { type OverrideRelationIdentifierResolver } from 'src/engine/metadata-mod
 import { getManyToOneRelations } from 'src/engine/metadata-modules/overrides/utils/get-many-to-one-relations.util';
 import { mapAuthoredOverrideEntries } from 'src/engine/metadata-modules/overrides/utils/map-authored-override-entries.util';
 
-// No foreign key protects overrides: one referencing something that is gone
-// stops applying, which brings the owner's value back
+// No foreign key protects overrides, so one referencing a deleted row must stop applying
 export const omitOverridesWithMissingRelations = <TEntry extends object>({
   metadataName,
   overrides,

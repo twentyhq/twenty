@@ -14,8 +14,6 @@ type OverridableFlatEntity = SyncableFlatEntity & {
   universalOverrides: AuthoredOverrides<object> | null;
 };
 
-// An override on the field goes away and the owner's value applies again. Once
-// that is done, an element still using the field has to go
 export const splitFlatEntitiesReferencingField = <
   TFlatEntity extends OverridableFlatEntity,
   TProperty extends keyof TFlatEntity,

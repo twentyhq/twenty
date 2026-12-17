@@ -1,3 +1,4 @@
+import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { buildDefaultObjectManifest } from 'test/integration/metadata/suites/application/utils/build-default-object-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -207,7 +208,13 @@ const findFilterGroups = async (viewId: string) => {
   return data.getViewFilterGroups;
 };
 
-const groupViewBy = async (viewId: string, fieldName: string) => {
+const groupViewBy = async ({
+  viewId,
+  fieldName,
+}: {
+  viewId: string;
+  fieldName: string;
+}) => {
   const { errors } = await updateOneView({
     viewId,
     input: {
@@ -219,6 +226,23 @@ const groupViewBy = async (viewId: string, fieldName: string) => {
 
   expect(errors).toBeUndefined();
 };
+
+const saveView = async (toolArguments: Record<string, unknown>) => {
+  const result = await callMcpTool({
+    toolName: 'execute_tool',
+    toolArguments: { toolName: 'save_view', arguments: toolArguments },
+    token: API_KEY_ACCESS_TOKEN,
+  });
+
+  expect(result).toMatchObject({ isError: false });
+};
+
+const getGroupStates = (
+  groups: { fieldValue: string; position: number; isVisible: boolean }[],
+) =>
+  [...groups]
+    .sort((first, second) => first.position - second.position)
+    .map(({ fieldValue, isVisible }) => ({ fieldValue, isVisible }));
 
 const getSortedValues = (groups: { fieldValue: string }[]) =>
   groups.map(({ fieldValue }) => fieldValue).sort();
@@ -359,7 +383,7 @@ describe('Workspace customizations of the view of an application', () => {
   }, 60000);
 
   it('syncs after the workspace grouped the view by another field', async () => {
-    await groupViewBy(viewId, 'priority');
+    await groupViewBy({ viewId, fieldName: 'priority' });
 
     expect(getSortedValues(await findGroups(viewId))).toEqual(
       ['', ...PRIORITY_VALUES].sort(),
@@ -376,8 +400,8 @@ describe('Workspace customizations of the view of an application', () => {
   it('reuses the groups of the application when the workspace groups by its field again', async () => {
     const initialGroups = await findGroups(viewId);
 
-    await groupViewBy(viewId, 'priority');
-    await groupViewBy(viewId, 'stage');
+    await groupViewBy({ viewId, fieldName: 'priority' });
+    await groupViewBy({ viewId, fieldName: 'stage' });
 
     const { errors } = await syncView();
 
@@ -386,6 +410,89 @@ describe('Workspace customizations of the view of an application', () => {
     const groups = await findGroups(viewId);
 
     expect(getSortedValues(groups)).toEqual(['', ...STAGE_VALUES].sort());
+    expect(groups.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(initialGroups.map(({ id }) => id)),
+    );
+  }, 60000);
+
+  it('keeps what save_view changed and removed when the application syncs again', async () => {
+    const initialSorts = await findSorts(viewId);
+    const [initialFilter] = await findFilters(viewId);
+
+    await saveView({
+      id: viewId,
+      filters: [
+        {
+          fieldName: 'stage',
+          operand: ViewFilterOperand.IS,
+          value: ['TO_CONTACT'],
+        },
+      ],
+      filterGroups: [],
+      sorts: [],
+    });
+
+    const expectSavedView = async () => {
+      expect(await findFilters(viewId)).toEqual([
+        {
+          ...initialFilter,
+          value: ['TO_CONTACT'],
+          viewFilterGroupId: null,
+        },
+      ]);
+      expect(await findFilterGroups(viewId)).toEqual([]);
+      expect(await findSorts(viewId)).toEqual([]);
+    };
+
+    await expectSavedView();
+
+    const { errors } = await syncView();
+
+    expect(errors).toBeUndefined();
+    await expectSavedView();
+
+    await saveView({
+      id: viewId,
+      sorts: [{ fieldName: 'priority', direction: ViewSortDirection.DESC }],
+    });
+
+    expect(await findSorts(viewId)).toEqual([
+      { ...initialSorts[0], direction: ViewSortDirection.DESC },
+    ]);
+  }, 60000);
+
+  it('arranges the groups save_view lists while it changes the grouping field', async () => {
+    const initialGroups = await findGroups(viewId);
+
+    await saveView({
+      id: viewId,
+      mainGroupByFieldName: 'priority',
+      groups: [{ fieldValue: 'HIGH' }, { fieldValue: 'LOW' }],
+    });
+
+    expect(getGroupStates(await findGroups(viewId))).toEqual([
+      { fieldValue: 'HIGH', isVisible: true },
+      { fieldValue: 'LOW', isVisible: true },
+      { fieldValue: '', isVisible: false },
+    ]);
+
+    await saveView({
+      id: viewId,
+      mainGroupByFieldName: 'stage',
+      groups: [{ fieldValue: 'TO_CONTACT' }],
+    });
+
+    const { errors } = await syncView();
+
+    expect(errors).toBeUndefined();
+
+    const groups = await findGroups(viewId);
+
+    expect(getGroupStates(groups)).toEqual([
+      { fieldValue: 'TO_CONTACT', isVisible: true },
+      { fieldValue: 'TO_RESEARCH', isVisible: false },
+      { fieldValue: '', isVisible: false },
+    ]);
     expect(groups.map(({ id }) => id)).toEqual(
       expect.arrayContaining(initialGroups.map(({ id }) => id)),
     );

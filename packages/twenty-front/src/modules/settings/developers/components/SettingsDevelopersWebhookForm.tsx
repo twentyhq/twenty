@@ -143,8 +143,8 @@ export const SettingsDevelopersWebhookForm = ({
               name="targetUrl"
               control={formConfig.control}
               render={({
-                field: { onChange, value },
-                fieldState: { error },
+                field: { onBlur, onChange, value },
+                fieldState: { error, isDirty },
               }) => {
                 return (
                   <SettingsTextInput
@@ -152,6 +152,11 @@ export const SettingsDevelopersWebhookForm = ({
                     placeholder={t`https://example.com/webhook`}
                     value={value}
                     onChange={onChange}
+                    onBlur={() => {
+                      if (isDirty || isDefined(error)) {
+                        onBlur();
+                      }
+                    }}
                     error={error?.message}
                     fullWidth
                     autoFocus={isCreationMode}

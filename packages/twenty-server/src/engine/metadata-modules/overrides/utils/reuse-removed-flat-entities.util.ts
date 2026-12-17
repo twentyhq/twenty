@@ -5,13 +5,14 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { ALL_OVERRIDABLE_UNIVERSAL_PROPERTIES_BY_METADATA_NAME } from 'src/engine/metadata-modules/overrides/constants/all-overridable-universal-properties-by-metadata-name.constant';
+import { type AuthoredOverrides } from 'src/engine/metadata-modules/overrides/types/authored-overrides.type';
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
 import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
 
 export type ReusableFlatEntity = SyncableFlatEntity & {
   applicationUniversalIdentifier: string;
   isActive: boolean;
-  overrides: unknown;
+  overrides: AuthoredOverrides<object> | null;
   isSystemSideEffect?: boolean;
 };
 
@@ -79,8 +80,7 @@ const buildReactivatedFlatEntity = <TFlatEntity extends ReusableFlatEntity>({
   };
 };
 
-// Elements owned by another application are only deactivated when removed, so
-// recreating one has to bring it back: a second one would break uniqueness
+// A removed application element still holds its unique key, so recreating it must reuse it
 export const reuseRemovedFlatEntities = <
   TFlatEntity extends ReusableFlatEntity,
   TFlatEntityToCreate extends { universalIdentifier: string },

@@ -11,8 +11,7 @@ type OverridableViewChildMetadataName =
   | 'viewFilterGroup'
   | 'viewSort';
 
-// Returns nothing when overrides are untouched, as in an application sync:
-// existing overrides may reference entities the syncing application cannot see
+// Untouched overrides are skipped: they may reference entities a syncing application cannot see
 export const getEffectiveUniversalFlatEntityUpdate = <
   TMetadataName extends OverridableViewChildMetadataName,
 >({

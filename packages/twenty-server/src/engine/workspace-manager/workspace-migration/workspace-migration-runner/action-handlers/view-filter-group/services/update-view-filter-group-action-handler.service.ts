@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { isUndefined } from '@sniptt/guards';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
@@ -48,7 +49,7 @@ export class UpdateViewFilterGroupActionHandlerService extends WorkspaceMigratio
 
     const update = {
       ...updateWithResolvedForeignKeys,
-      ...(universalOverrides === undefined
+      ...(isUndefined(universalOverrides)
         ? {}
         : {
             overrides:

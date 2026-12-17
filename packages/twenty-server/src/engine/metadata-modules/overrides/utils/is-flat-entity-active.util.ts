@@ -1,3 +1,4 @@
+import { isBoolean } from '@sniptt/guards';
 import { type AllMetadataName } from 'twenty-shared/metadata';
 
 import { readAuthoredOverrideProperty } from 'src/engine/metadata-modules/overrides/utils/read-authored-override-property.util';
@@ -24,7 +25,7 @@ export const isFlatEntityActive = ({
     },
   });
 
-  return overriddenIsActive === undefined
-    ? flatEntity.isActive
-    : overriddenIsActive === true;
+  return isBoolean(overriddenIsActive)
+    ? overriddenIsActive
+    : flatEntity.isActive;
 };

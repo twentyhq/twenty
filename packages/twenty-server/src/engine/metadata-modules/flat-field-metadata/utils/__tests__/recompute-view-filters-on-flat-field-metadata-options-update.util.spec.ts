@@ -68,10 +68,13 @@ const buildViewFilter = ({
   ...viewFilter,
 });
 
-const recomputeForViewFilter = (
-  viewFilter: FlatViewFilter,
+const recomputeForViewFilter = ({
+  viewFilter,
   options = toOptions,
-) =>
+}: {
+  viewFilter: FlatViewFilter;
+  options?: typeof toOptions;
+}) =>
   recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate({
     fromFlatFieldMetadata,
     fromOptions: fromFlatFieldMetadata.options,
@@ -91,7 +94,7 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
       value: '["SHORTLISTED"]',
     });
 
-    expect(recomputeForViewFilter(viewFilter)).toEqual({
+    expect(recomputeForViewFilter({ viewFilter })).toEqual({
       flatViewFiltersToDelete: [],
       flatViewFiltersToUpdate: [{ ...viewFilter, value: ['SELECTED'] }],
     });
@@ -103,7 +106,7 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
       value: 'SHORTLISTED',
     });
 
-    expect(recomputeForViewFilter(viewFilter)).toEqual({
+    expect(recomputeForViewFilter({ viewFilter })).toEqual({
       flatViewFiltersToDelete: [],
       flatViewFiltersToUpdate: [],
     });
@@ -115,7 +118,7 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
       value: '',
     });
 
-    expect(recomputeForViewFilter(viewFilter)).toEqual({
+    expect(recomputeForViewFilter({ viewFilter })).toEqual({
       flatViewFiltersToDelete: [],
       flatViewFiltersToUpdate: [],
     });
@@ -137,7 +140,7 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
       },
     });
 
-    expect(recomputeForViewFilter(viewFilter)).toEqual({
+    expect(recomputeForViewFilter({ viewFilter })).toEqual({
       flatViewFiltersToDelete: [],
       flatViewFiltersToUpdate: [
         {
@@ -164,7 +167,7 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
     });
 
     const { flatViewFiltersToDelete, flatViewFiltersToUpdate } =
-      recomputeForViewFilter(viewFilter, []);
+      recomputeForViewFilter({ viewFilter, options: [] });
 
     expect(flatViewFiltersToDelete).toEqual([]);
     expect(flatViewFiltersToUpdate).toEqual([
@@ -181,13 +184,13 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
 
   it('ignores a filter that was removed', () => {
     expect(
-      recomputeForViewFilter(
-        buildViewFilter({
+      recomputeForViewFilter({
+        viewFilter: buildViewFilter({
           operand: ViewFilterOperand.IS,
           value: ['SHORTLISTED'],
           isActive: false,
         }),
-      ),
+      }),
     ).toEqual({ flatViewFiltersToDelete: [], flatViewFiltersToUpdate: [] });
   });
 });

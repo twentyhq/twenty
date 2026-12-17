@@ -23,7 +23,6 @@ export type FlatViewFiltersToDeleteAndUpdate = {
   flatViewFiltersToUpdate: FlatViewFilter[];
 };
 
-// The value changes where it is stored: in the overrides when one sets it
 const replaceViewFilterValue = ({
   viewFilter,
   value,

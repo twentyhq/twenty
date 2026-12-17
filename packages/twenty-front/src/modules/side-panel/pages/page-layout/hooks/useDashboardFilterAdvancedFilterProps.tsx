@@ -8,7 +8,7 @@ export const useDashboardFilterAdvancedFilterProps = ({
   fieldMetadataItems,
   isEnabled,
 }: {
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'isActive'>[];
+  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
   isEnabled: boolean;
 }) => {
   const { widgetId, rules } = useDashboardFilterRules({

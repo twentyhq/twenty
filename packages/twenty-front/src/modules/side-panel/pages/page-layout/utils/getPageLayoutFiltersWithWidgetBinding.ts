@@ -1,3 +1,4 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import {
@@ -8,13 +9,13 @@ import {
 const getBindingsWithWidgetBinding = ({
   bindings,
   widgetId,
-  fieldMetadataId,
+  bindingField,
 }: {
   bindings: PageLayoutFilter['bindings'];
   widgetId: string;
-  fieldMetadataId: string | null;
+  bindingField: DashboardFilterBindingField | null;
 }): PageLayoutFilter['bindings'] => {
-  if (!isDefined(fieldMetadataId)) {
+  if (!isDefined(bindingField)) {
     return bindings.filter(
       ({ pageLayoutWidgetId }) => pageLayoutWidgetId !== widgetId,
     );
@@ -27,13 +28,13 @@ const getBindingsWithWidgetBinding = ({
   if (!hasWidgetBinding) {
     return [
       ...bindings,
-      { id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId },
+      { id: v4(), pageLayoutWidgetId: widgetId, ...bindingField },
     ];
   }
 
   return bindings.map((binding) =>
     binding.pageLayoutWidgetId === widgetId
-      ? { ...binding, fieldMetadataId }
+      ? { ...binding, ...bindingField }
       : binding,
   );
 };
@@ -43,14 +44,14 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
   savedFilterIds,
   filterId,
   widgetId,
-  fieldMetadataId,
+  bindingField,
   newFilter,
 }: {
   filters: PageLayoutFilter[];
   savedFilterIds: string[];
   filterId: string;
   widgetId: string;
-  fieldMetadataId: string | null;
+  bindingField: DashboardFilterBindingField | null;
   newFilter?: Pick<
     PageLayoutFilter,
     'label' | 'type' | 'targetObjectMetadataId'
@@ -59,7 +60,7 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
   const filter = filters.find(({ id }) => id === filterId);
 
   if (!isDefined(filter)) {
-    if (!isDefined(newFilter) || !isDefined(fieldMetadataId)) {
+    if (!isDefined(newFilter) || !isDefined(bindingField)) {
       return filters;
     }
 
@@ -71,11 +72,12 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
         label: newFilter.label,
         fieldMetadataId:
           newFilter.type === PageLayoutFilterType.SELECT
-            ? fieldMetadataId
+            ? (bindingField.relationTargetFieldMetadataId ??
+              bindingField.fieldMetadataId)
             : null,
         targetObjectMetadataId: newFilter.targetObjectMetadataId ?? null,
         position: Math.max(-1, ...filters.map(({ position }) => position)) + 1,
-        bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, fieldMetadataId }],
+        bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, ...bindingField }],
       },
     ];
   }
@@ -83,7 +85,7 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
   const bindings = getBindingsWithWidgetBinding({
     bindings: filter.bindings,
     widgetId,
-    fieldMetadataId,
+    bindingField,
   });
 
   if (!isNonEmptyArray(bindings) && !savedFilterIds.includes(filterId)) {

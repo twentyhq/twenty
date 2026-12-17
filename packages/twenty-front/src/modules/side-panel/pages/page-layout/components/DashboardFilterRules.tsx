@@ -10,12 +10,12 @@ export const DashboardFilterRules = ({
   widgetId,
   rules,
 }: DashboardFilterRulesProps) =>
-  rules.map(({ filterId, fieldMetadataId }, index) => (
+  rules.map(({ filterId, bindingField }, index) => (
     <DashboardFilterRule
       key={filterId}
       widgetId={widgetId}
       filterId={filterId}
-      fieldMetadataId={fieldMetadataId}
+      bindingField={bindingField}
       isFirstCondition={index === 0}
     />
   ));

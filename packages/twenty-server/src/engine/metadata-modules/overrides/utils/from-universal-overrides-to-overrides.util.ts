@@ -20,25 +20,26 @@ export const fromUniversalOverridesToOverrides = <TOverrides extends object>({
     | null
     | undefined;
   allFlatEntityMaps: AllFlatEntityMaps;
-}): AuthoredOverrides<TOverrides> | null =>
-  isDefined(universalOverrides)
-    ? mapOverridesRelationIdentifiers<
-        FormatRecordSerializedRelationProperties<TOverrides>,
-        TOverrides
+}): AuthoredOverrides<TOverrides> | null => {
+  if (!isDefined(universalOverrides)) {
+    return null;
+  }
+
+  return mapOverridesRelationIdentifiers<
+    FormatRecordSerializedRelationProperties<TOverrides>,
+    TOverrides
+  >({
+    metadataName,
+    overrides: universalOverrides,
+    sourceKey: 'universalForeignKey',
+    targetKey: 'foreignKey',
+    resolveIdentifier: ({ relatedMetadataName, identifier }) =>
+      findFlatEntityByUniversalIdentifier<
+        MetadataFlatEntity<typeof relatedMetadataName>
       >({
-        metadataName,
-        overrides: universalOverrides,
-        sourceKey: 'universalForeignKey',
-        targetKey: 'foreignKey',
-        resolveIdentifier: ({ relatedMetadataName, identifier }) =>
-          findFlatEntityByUniversalIdentifier<
-            MetadataFlatEntity<typeof relatedMetadataName>
-          >({
-            flatEntityMaps:
-              allFlatEntityMaps[
-                getMetadataFlatEntityMapsKey(relatedMetadataName)
-              ],
-            universalIdentifier: identifier,
-          })?.id,
-      })
-    : null;
+        flatEntityMaps:
+          allFlatEntityMaps[getMetadataFlatEntityMapsKey(relatedMetadataName)],
+        universalIdentifier: identifier,
+      })?.id,
+  });
+};
