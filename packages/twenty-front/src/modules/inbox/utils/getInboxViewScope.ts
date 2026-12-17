@@ -110,10 +110,12 @@ export const getInboxViewScope = <
     return;
   }
 
-  let lockedFilter: RecordFilter | undefined;
+  const getLockedFilter = (): RecordFilter | undefined => {
+    if (!isDefined(selected)) {
+      return;
+    }
 
-  if (isDefined(selected)) {
-    lockedFilter = {
+    return {
       id: selected.filter.id,
       fieldMetadataId: channelField.id,
       operand: selected.filter.operand,
@@ -122,7 +124,7 @@ export const getInboxViewScope = <
       label: channelField.label,
       displayValue: channel?.name ?? '',
     };
-  }
+  };
 
   return {
     views: visibleViews,
@@ -132,6 +134,6 @@ export const getInboxViewScope = <
     )?.id,
     channel,
     reservedFieldMetadataId: channelField.id,
-    lockedFilter,
+    lockedFilter: getLockedFilter(),
   };
 };
