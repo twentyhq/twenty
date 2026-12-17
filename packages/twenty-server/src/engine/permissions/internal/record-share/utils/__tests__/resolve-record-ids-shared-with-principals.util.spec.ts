@@ -6,7 +6,7 @@ import {
   RecordShareRowCause,
 } from 'twenty-shared/types';
 
-import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 import { resolveRecordIdsSharedWithPrincipals } from 'src/engine/permissions/internal/record-share/utils/resolve-record-ids-shared-with-principals.util';
 
 const buildRecordShare = (

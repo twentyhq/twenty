@@ -4577,10 +4577,10 @@ msgstr "Áp dụng cho tất cả đối tượng trước các ghi đè"
 msgid "Apply"
 msgstr "Áp dụng"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "Áp dụng bản ghi riêng tư cho các đối tượng không ở chế độ riêng tư theo mặc định. Luôn bật cho các không gian làm việc đã thiết lập chia sẻ bản ghi. Việc tắt tùy chọn này sẽ khiến các bản ghi được đặt là riêng tư trên những đối tượng đó hiển thị trở lại."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr "Áp dụng các bản ghi riêng tư. Việc tắt tùy chọn này sẽ làm cho các bản ghi được đặt là riêng tư hiển thị trở lại."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx
@@ -4936,7 +4936,7 @@ msgstr "Yêu cầu quản trị viên có quyền truy cập bảo mật thay đ
 #. js-lingui-id: v5scV8
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Ask for changes..."
-msgstr ""
+msgstr "Yêu cầu thay đổi..."
 
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
@@ -5026,6 +5026,7 @@ msgstr "Được gán cho bạn"
 #. js-lingui-id: ojKCLU
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Assignee"
 msgstr "Người được giao"
 
@@ -21448,7 +21449,7 @@ msgstr "Chu kỳ tiếp theo"
 #. js-lingui-id: jdU2p1
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Next question"
-msgstr ""
+msgstr "Câu hỏi tiếp theo"
 
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25120,7 +25121,7 @@ msgstr "Chu kỳ trước"
 #. js-lingui-id: iyJQ/j
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Previous question"
-msgstr ""
+msgstr "Câu hỏi trước"
 
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
@@ -25519,7 +25520,7 @@ msgstr "Câu hỏi đã được trả lời:"
 #. js-lingui-id: VAp2U8
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
 msgid "Question navigation"
-msgstr ""
+msgstr "Điều hướng câu hỏi"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -33514,7 +33515,7 @@ msgstr "Kích hoạt hàm bằng yêu cầu HTTP"
 #. js-lingui-id: jejLb4
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Triggers the function with an HTTP request on the server"
-msgstr ""
+msgstr "Kích hoạt hàm bằng yêu cầu HTTP trên máy chủ"
 
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
@@ -36112,12 +36113,12 @@ msgstr "Trường này cần thay đổi gì?"
 #. js-lingui-id: SJ5I01
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should change on this role?"
-msgstr ""
+msgstr "Vai trò này cần thay đổi gì?"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should change on this webhook?"
-msgstr ""
+msgstr "Webhook này nên thay đổi như thế nào?"
 
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
@@ -36142,17 +36143,17 @@ msgstr "Đối tượng này nên theo dõi gì?"
 #. js-lingui-id: r6dEtT
 #: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "What should this role be able to do?"
-msgstr ""
+msgstr "Vai trò này nên có thể làm gì?"
 
 #. js-lingui-id: 1C70Ft
 #: src/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration.ts
 msgid "What should this skill teach agents?"
-msgstr ""
+msgstr "Kỹ năng này nên dạy các tác nhân điều gì?"
 
 #. js-lingui-id: EvWXkF
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
 msgid "What should this webhook send, and where?"
-msgstr ""
+msgstr "Webhook này nên gửi gì và gửi đến đâu?"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -37124,7 +37125,7 @@ msgstr "Bạn đã đạt đến giới hạn sử dụng AI."
 #. js-lingui-id: tJWnYF
 #: src/modules/settings/profile/components/DeleteAccount.tsx
 msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Tài khoản của bạn thuộc các không gian làm việc khác. Hãy rời khỏi không gian làm việc này hoặc đăng nhập bằng phương thức khác để xóa tài khoản của bạn."
 
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts

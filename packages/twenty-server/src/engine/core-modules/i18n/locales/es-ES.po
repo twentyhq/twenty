@@ -819,7 +819,7 @@ msgstr "Se requiere un builtInSectionKey válido para una SECTION integrada"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "Se requiere un canal de bandeja de entrada válido para un elemento de navegación de canal"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1052,6 +1052,11 @@ msgstr "Propietario de cuenta para empresas"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Las cuentas con acceso al panel de administración o de suplantación no pueden unirse a un espacio de trabajo mediante SSO. Acepte la invitación con otro método de inicio de sesión."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -3627,7 +3632,7 @@ msgstr "Elige un campo de relación que apunte al objeto del filtro."
 #. js-lingui-id: Mr+OAA
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose a relation field to filter on a related record."
-msgstr ""
+msgstr "Elija un campo de relación para filtrar por un registro relacionado."
 
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
@@ -3762,7 +3767,7 @@ msgstr "Elija el campo completo, no una de sus partes."
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "Elige a quién asignar este chat."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7617,7 +7622,7 @@ msgstr "La bandeja de entrada no está habilitada para este espacio de trabajo."
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId y agentChatChannelId deben coincidir."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -8855,7 +8860,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED está establecido en false en su servidor. Agregue ENTERPRISE_KEY a su archivo .env manualmente."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Solo se puede compartir con otro miembro o un rol de este espacio de trabajo."
 
@@ -10670,7 +10675,7 @@ msgid "Not found"
 msgstr "No encontrado"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "No encontrado."
 
@@ -11255,7 +11260,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Solo se permite un widget de altura completa por pestaña"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Solo se pueden compartir elementos privados."
 
@@ -16119,7 +16124,7 @@ msgstr "Los campos desencadenantes utilizados por este tipo de actividad de cron
 #. js-lingui-id: kgwfBL
 #: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
 msgid "The two settings for access to all inbox channels must agree."
-msgstr ""
+msgstr "Las dos configuraciones de acceso a todos los canales de la bandeja de entrada deben coincidir."
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16232,12 +16237,12 @@ msgid "The workspace member who last updated the record"
 msgstr "El miembro del espacio de trabajo que actualizó el registro por última vez"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Su rol no puede acceder a estos registros y este objeto solo se comparte con roles que sí pueden."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Su rol no puede ver este registro y este objeto solo se comparte con personas que sí pueden."
 
@@ -16407,6 +16412,11 @@ msgstr "Esta aplicación se está actualizando. Espere a que finalice antes de i
 #: src/engine/core-modules/application/application-install/services/application-lifecycle-job.service.ts
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Esta aplicación se está actualizando. Espere a que finalice antes de desinstalarla."
+
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Esta aplicación no está instalada en este espacio de trabajo. Pide a un administrador que la instale primero."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16831,6 +16841,11 @@ msgstr "Este servidor MCP no está disponible para este flujo de trabajo."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Este miembro no puede responder en este chat, por lo que no se le puede asignar."
+
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "No se puede eliminar a este miembro: no queda ningún administrador que se haga cargo de sus cuentas conectadas, vistas privadas y flujos de trabajo."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -20288,7 +20303,7 @@ msgstr "Debe estar autenticado para realizar esta acción."
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Tu cuenta pertenece a otros espacios de trabajo. En su lugar, abandona este espacio de trabajo o inicia sesión con otro método para eliminar tu cuenta."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

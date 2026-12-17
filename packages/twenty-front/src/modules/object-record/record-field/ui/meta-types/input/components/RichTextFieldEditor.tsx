@@ -54,6 +54,7 @@ type RichTextFieldEditorProps = {
   onFocus?: () => void;
   onBlur?: () => void;
   editorRef?: React.MutableRefObject<Editor | null>;
+  minHeight?: number;
 };
 
 export const RichTextFieldEditor = ({
@@ -64,6 +65,7 @@ export const RichTextFieldEditor = ({
   onFocus: onFocusOverride,
   onBlur: onBlurOverride,
   editorRef,
+  minHeight = RICH_TEXT_FIELD_EDITOR_PROFILE.minHeight,
 }: RichTextFieldEditorProps) => {
   const { t } = useLingui();
   const store = useStore();
@@ -293,7 +295,7 @@ export const RichTextFieldEditor = ({
       <AdvancedTextEditor
         editor={editor}
         readonly={isRecordFieldReadOnly}
-        minHeight={RICH_TEXT_FIELD_EDITOR_PROFILE.minHeight}
+        minHeight={minHeight}
         variant={RICH_TEXT_FIELD_EDITOR_PROFILE.variant}
       />
       {!isRecordFieldReadOnly && (

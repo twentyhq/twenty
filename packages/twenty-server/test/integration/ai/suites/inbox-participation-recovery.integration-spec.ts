@@ -2,22 +2,25 @@ import { randomUUID } from 'node:crypto';
 
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
+import { runWithReadOnlyChatPermission } from 'test/integration/ai/utils/run-with-read-only-chat-permission.util';
 import { runWithRejectedChatWrite } from 'test/integration/ai/utils/run-with-rejected-chat-write.util';
 import { sendChatParticipationMessage } from 'test/integration/graphql/utils/send-chat-participation-message.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
+import { type InboxParticipantWriterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-participant-writer.service';
 import { type InboxStreamingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-streaming.service';
 import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { type InboxThreadParticipantRow } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-thread-participant-row.type';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 describe('Chat message participation with real storage', () => {
@@ -120,7 +123,12 @@ describe('Chat message participation with real storage', () => {
     const messageId = randomUUID();
 
     jest
-      .spyOn(context.sharingService, 'shareThreadWithMembers')
+      .spyOn(
+        getAppProviderByClassName<InboxParticipantWriterService>(
+          'InboxParticipantWriterService',
+        ),
+        'writeParticipantInboxState',
+      )
       .mockRejectedValueOnce(new Error('Delivery failed'));
 
     const response = await sendChatParticipationMessage({
@@ -286,7 +294,12 @@ describe('Chat message participation with real storage', () => {
     const messageId = randomUUID();
 
     jest
-      .spyOn(context.sharingService, 'shareThreadWithMembers')
+      .spyOn(
+        getAppProviderByClassName<InboxParticipantWriterService>(
+          'InboxParticipantWriterService',
+        ),
+        'writeParticipantInboxState',
+      )
       .mockRejectedValueOnce(new Error('Mention delivery failed'));
 
     const response = await sendChatParticipationMessage({
@@ -342,24 +355,19 @@ describe('Chat message participation with real storage', () => {
     );
     const recipientWorkspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
 
-    for (const workspaceMemberId of [
-      recipientWorkspaceMemberId,
-      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
-    ]) {
-      await context.share({
-        threadId,
-        recipientWorkspaceMemberId: workspaceMemberId,
-        accessLevel: RecordShareAccessLevel.READ_WRITE,
-      });
-    }
-
     const emit = jest.spyOn(emitter, 'emitDatabaseBatchEvent');
-    const [archivedParticipant] = await participantService.updateInboxState({
+    const [archivedParticipant] = await runWithReadOnlyChatPermission({
       workspaceId: context.workspaceId,
-      workspaceMemberId: recipientWorkspaceMemberId,
-      threadIds: [threadId],
-      action: InboxAction.ARCHIVE,
-      snoozedUntil: null,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      work: async () => {
+        return participantService.updateInboxState({
+          workspaceId: context.workspaceId,
+          workspaceMemberId: recipientWorkspaceMemberId,
+          threadIds: [threadId],
+          action: InboxAction.ARCHIVE,
+          snoozedUntil: null,
+        });
+      },
     });
 
     assertIsDefinedOrThrow(archivedParticipant);

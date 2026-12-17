@@ -7,9 +7,14 @@ import { isFieldRelation } from '@/object-record/record-field/ui/types/guards/is
 import { type UpdateMultipleRecordsState } from '@/object-record/record-update-multiple/components/UpdateMultipleRecordsContainer';
 import { getFieldsEditableInMultiEditForm } from '@/object-record/record-update-multiple/utils/getFieldsEditableInMultiEditForm';
 import { isUpdateRecordValueEmpty } from '@/object-record/record-update-multiple/utils/isUpdateRecordValueEmpty';
+import { pickEditedCompositeSubFields } from '@/object-record/record-update-multiple/utils/pickEditedCompositeSubFields';
+import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { css } from '@linaria/core';
 import { FieldMetadataType } from 'twenty-shared/types';
-import { computeRelationGqlFieldJoinColumnName } from 'twenty-shared/utils';
+import {
+  computeRelationGqlFieldJoinColumnName,
+  isPlainObject,
+} from 'twenty-shared/utils';
 import { Section } from 'twenty-ui/components/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { type JsonValue } from 'type-fest';
@@ -72,6 +77,18 @@ export const UpdateMultipleRecordsForm = ({
         const handleValueChange = (newValue: JsonValue) => {
           if (newValue === null) {
             onChange(fieldNameOrRelationIdName, null);
+          } else if (
+            isCompositeFieldType(fieldMetadataItem.type) &&
+            isPlainObject(newValue)
+          ) {
+            onChange(
+              fieldNameOrRelationIdName,
+              pickEditedCompositeSubFields({
+                fieldType: fieldMetadataItem.type,
+                previousValue: value,
+                value: newValue,
+              }),
+            );
           } else if (isUpdateRecordValueEmpty(newValue)) {
             onChange(fieldNameOrRelationIdName, undefined);
           } else {

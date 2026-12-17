@@ -18,10 +18,10 @@ export const callGoogleChatApiOrThrow = async <TResult>({
   timeoutMs = GOOGLE_CHAT_API_REQUEST_TIMEOUT_MS,
 }: {
   accessToken: string;
-  httpMethod: 'POST' | 'PATCH';
+  httpMethod: 'POST' | 'PATCH' | 'DELETE';
   path: string;
   query?: Record<string, string>;
-  body: Record<string, unknown>;
+  body?: Record<string, unknown>;
   timeoutMs?: number;
 }): Promise<TResult> => {
   const operation = `${httpMethod} ${path}`;
@@ -35,7 +35,7 @@ export const callGoogleChatApiOrThrow = async <TResult>({
       authorization: `Bearer ${accessToken}`,
       'content-type': 'application/json',
     },
-    body: JSON.stringify(body),
+    body: isDefined(body) ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(timeoutMs),
   }).catch(() => {
     throw new GoogleChatApiError({
