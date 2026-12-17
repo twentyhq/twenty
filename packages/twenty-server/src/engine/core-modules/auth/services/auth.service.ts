@@ -940,6 +940,36 @@ export class AuthService {
     return url.toString();
   }
 
+  async findPersonalInvitationForSignInUp({
+    currentWorkspace,
+    email,
+    workspacePersonalInviteToken,
+    isEmailVerified,
+  }: {
+    currentWorkspace: WorkspaceEntity;
+    email: string;
+    workspacePersonalInviteToken?: string;
+    isEmailVerified: boolean;
+  }) {
+    if (isNonEmptyString(workspacePersonalInviteToken)) {
+      const invitation = await this.findInvitationForSignInUp({
+        currentWorkspace,
+        workspacePersonalInviteToken,
+        email,
+      });
+
+      if (isDefined(invitation)) {
+        return invitation;
+      }
+    }
+
+    if (!isEmailVerified) {
+      return undefined;
+    }
+
+    return await this.findInvitationForSignInUp({ currentWorkspace, email });
+  }
+
   async findInvitationForSignInUp(
     params: {
       currentWorkspace: WorkspaceEntity;
