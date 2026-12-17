@@ -50,10 +50,10 @@ type RichTextFieldEditorProps = {
   recordId: string;
   objectNameSingular: string;
   fieldName: string;
-  onPersistBody?: (
-    richTextValue: FieldRichTextValue,
-    optimisticRichTextValue: FieldRichTextValue,
-  ) => void;
+  onPersistBody?: (args: {
+    richTextValue: FieldRichTextValue;
+    optimisticRichTextValue: FieldRichTextValue;
+  }) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   editorRef?: React.MutableRefObject<Editor | null>;
@@ -174,7 +174,7 @@ export const RichTextFieldEditor = ({
         };
 
         if (onPersistBody) {
-          onPersistBody(richTextValue, optimisticRichTextValue);
+          onPersistBody({ richTextValue, optimisticRichTextValue });
           return;
         }
 

@@ -61,10 +61,13 @@ export const ActivityRichTextEditor = ({
   });
 
   const handlePersistBody = useCallback(
-    (
-      richTextValue: FieldRichTextValue,
-      optimisticRichTextValue: FieldRichTextValue,
-    ) => {
+    ({
+      richTextValue,
+      optimisticRichTextValue,
+    }: {
+      richTextValue: FieldRichTextValue;
+      optimisticRichTextValue: FieldRichTextValue;
+    }) => {
       if (!canCreateActivity) {
         setCanCreateActivity(true);
       }
