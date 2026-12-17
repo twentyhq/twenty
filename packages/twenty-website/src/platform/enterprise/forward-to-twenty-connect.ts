@@ -1,5 +1,7 @@
 import { isNonEmptyString } from 'twenty-shared/utils';
 
+const ORIGIN_SECRET_HEADER = 'x-twenty-connect-origin-secret';
+
 export const forwardToTwentyConnect = async (
   request: Request,
 ): Promise<Response | null> => {
@@ -24,6 +26,14 @@ export const forwardToTwentyConnect = async (
     twentyConnectUrl,
   );
 
+  const connectRequest = new Request(connectUrl, request);
+  const originSecret = process.env.TWENTY_CONNECT_ORIGIN_SECRET;
+
+  // Twenty Connect's load balancer only answers requests carrying this secret.
+  if (isNonEmptyString(originSecret)) {
+    connectRequest.headers.set(ORIGIN_SECRET_HEADER, originSecret);
+  }
+
   // Twenty Connect's redirects are for the caller to follow, as when it answered through a service binding.
-  return fetch(new Request(connectUrl, request), { redirect: 'manual' });
+  return fetch(connectRequest, { redirect: 'manual' });
 };

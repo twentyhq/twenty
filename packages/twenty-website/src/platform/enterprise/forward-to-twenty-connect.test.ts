@@ -10,6 +10,7 @@ const buildRequest = () =>
 describe('forwardToTwentyConnect', () => {
   const originalForwardingFlag = process.env.TWENTY_CONNECT_FORWARDING_ENABLED;
   const originalTwentyConnectUrl = process.env.TWENTY_CONNECT_URL;
+  const originalOriginSecret = process.env.TWENTY_CONNECT_ORIGIN_SECRET;
   const connectFetch = jest.spyOn(globalThis, 'fetch');
 
   const getForwardedRequest = (): Request => {
@@ -26,12 +27,14 @@ describe('forwardToTwentyConnect', () => {
     connectFetch.mockReset();
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = 'true';
     process.env.TWENTY_CONNECT_URL = 'https://connect.twenty.com';
+    delete process.env.TWENTY_CONNECT_ORIGIN_SECRET;
   });
 
   afterAll(() => {
     jest.restoreAllMocks();
     process.env.TWENTY_CONNECT_FORWARDING_ENABLED = originalForwardingFlag;
     process.env.TWENTY_CONNECT_URL = originalTwentyConnectUrl;
+    process.env.TWENTY_CONNECT_ORIGIN_SECRET = originalOriginSecret;
   });
 
   it('should forward to the twenty-connect enterprise path with method, headers, query and body', async () => {
@@ -54,6 +57,31 @@ describe('forwardToTwentyConnect', () => {
     );
     expect(await forwardedRequest.json()).toEqual({ enterpriseKey: 'key' });
     expect(init?.redirect).toBe('manual');
+  });
+
+  it('should send the origin secret in place of one supplied by the caller', async () => {
+    process.env.TWENTY_CONNECT_ORIGIN_SECRET = 'origin-secret';
+    connectFetch.mockResolvedValue(new Response('ok'));
+
+    await forwardToTwentyConnect(
+      new Request('https://twenty.com/api/enterprise/status', {
+        headers: { 'x-twenty-connect-origin-secret': 'forged' },
+      }),
+    );
+
+    expect(
+      getForwardedRequest().headers.get('x-twenty-connect-origin-secret'),
+    ).toBe('origin-secret');
+  });
+
+  it('should not add the origin secret header when none is configured', async () => {
+    connectFetch.mockResolvedValue(new Response('ok'));
+
+    await forwardToTwentyConnect(buildRequest());
+
+    expect(
+      getForwardedRequest().headers.has('x-twenty-connect-origin-secret'),
+    ).toBe(false);
   });
 
   it('should answer locally when forwarding is disabled', async () => {
