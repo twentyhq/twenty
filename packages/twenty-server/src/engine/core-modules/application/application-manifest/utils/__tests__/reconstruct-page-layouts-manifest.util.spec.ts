@@ -4,7 +4,10 @@ import {
   type PageLayoutWidgetManifest,
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/application';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import {
+  buildDeviceConditionalEvaluationNode,
+  type ConditionalEvaluationNode,
+} from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -766,14 +769,14 @@ describe('reconstructPageLayoutsManifest', () => {
         title: 'Tagline',
         position: 60,
         layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
-        conditionalAvailability,
+        conditionalAvailability: 'device == "MOBILE"',
       },
     ]);
     expect(pageLayoutWidgets).toEqual([
       {
         ...widgetManifest,
         pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
-        conditionalAvailability,
+        conditionalAvailability: 'device == "MOBILE"',
       },
     ]);
     expect(statusOf(coverage, COMPANY_TAB_UID)?.status).toBe(
@@ -781,6 +784,48 @@ describe('reconstructPageLayoutsManifest', () => {
     );
     expect(statusOf(coverage, widgetManifest.universalIdentifier)?.status).toBe(
       ApplicationExportCoverageStatus.EXPORTED,
+    );
+  });
+
+  it('should refuse a tab and a widget whose visibility rule reads a deleted field', () => {
+    const conditionalAvailability: ConditionalEvaluationNode = {
+      type: 'FIELD',
+      record: 'currentRecord',
+      fieldUniversalIdentifier: MISSING_UID,
+    };
+    const widgetManifest = buildNotesWidgetManifest('deleted-field-widget');
+    const { pageLayoutTabs, pageLayoutWidgets, coverage } = reconstruct({
+      applicationAllFlatEntityMaps: buildMaps({
+        objects: [petObject],
+        pageLayoutTabs: [
+          buildFlatPageLayoutTab({
+            pageLayoutTabManifest: {
+              universalIdentifier: COMPANY_TAB_UID,
+              title: 'Tagline',
+              position: 60,
+              layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+            },
+            pageLayoutUniversalIdentifier: COMPANY_PAGE_UID,
+            conditionalAvailability,
+          }),
+        ],
+        pageLayoutWidgets: [
+          buildFlatPageLayoutWidget({
+            pageLayoutWidgetManifest: widgetManifest,
+            pageLayoutTabUniversalIdentifier: COMPANY_HOME_TAB_UID,
+            conditionalAvailability,
+          }),
+        ],
+      }),
+    });
+
+    expect(pageLayoutTabs).toEqual([]);
+    expect(pageLayoutWidgets).toEqual([]);
+    expect(reasonOf(coverage, COMPANY_TAB_UID)).toBe(
+      'The visibility rule reads a field that no longer exists in this workspace.',
+    );
+    expect(reasonOf(coverage, widgetManifest.universalIdentifier)).toBe(
+      'The visibility rule reads a field that no longer exists in this workspace.',
     );
   });
 

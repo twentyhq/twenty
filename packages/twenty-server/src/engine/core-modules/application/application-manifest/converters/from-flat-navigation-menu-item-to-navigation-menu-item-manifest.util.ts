@@ -5,8 +5,10 @@ import { type UniversalFlatNavigationMenuItem } from 'src/engine/workspace-manag
 
 export const fromFlatNavigationMenuItemToNavigationMenuItemManifest = ({
   flatNavigationMenuItem,
+  conditionalAvailability,
 }: {
   flatNavigationMenuItem: UniversalFlatNavigationMenuItem;
+  conditionalAvailability?: string;
 }): NavigationMenuItemManifest => ({
   universalIdentifier: flatNavigationMenuItem.universalIdentifier,
   type: flatNavigationMenuItem.type,
@@ -32,11 +34,7 @@ export const fromFlatNavigationMenuItemToNavigationMenuItemManifest = ({
   ...(isDefined(flatNavigationMenuItem.visibleItemLimit)
     ? { visibleItemLimit: flatNavigationMenuItem.visibleItemLimit }
     : {}),
-  ...(isDefined(flatNavigationMenuItem.conditionalAvailability)
-    ? {
-        conditionalAvailability: flatNavigationMenuItem.conditionalAvailability,
-      }
-    : {}),
+  ...(isDefined(conditionalAvailability) ? { conditionalAvailability } : {}),
   ...(isDefined(flatNavigationMenuItem.parentUniversalIdentifier)
     ? {
         parentUniversalIdentifier:

@@ -26,16 +26,7 @@ const WIDGET_MANIFEST: Required<
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { '===': [{ var: 'device' }, 'DESKTOP'] },
-  conditionalAvailability: {
-    type: 'COMPARISON',
-    operator: 'EQUAL',
-    left: {
-      type: 'FIELD',
-      record: 'currentRecord',
-      fieldUniversalIdentifier: '66666666-6666-4666-8666-666666666666',
-    },
-    right: { type: 'LITERAL', value: 'WON' },
-  },
+  conditionalAvailability: 'device == "MOBILE"',
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 2 },
   configuration: {
     configurationType: 'FIELDS',
@@ -80,6 +71,7 @@ describe('fromFlatPageLayoutWidgetToPageLayoutWidgetManifest', () => {
     });
     const pulled = fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
       flatPageLayoutWidget,
+      conditionalAvailability: 'device == "DESKTOP"',
     });
 
     expect(pulled.conditionalDisplay).toEqual(conditionalDisplay);
@@ -95,7 +87,12 @@ describe('fromFlatPageLayoutWidgetToPageLayoutWidgetManifest', () => {
   it('should reproduce the manifest after a forward then an inverse conversion', () => {
     expect(
       fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
-        flatPageLayoutWidget: forward(WIDGET_MANIFEST),
+        flatPageLayoutWidget: {
+          ...forward(WIDGET_MANIFEST),
+          conditionalAvailability:
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+        },
+        conditionalAvailability: WIDGET_MANIFEST.conditionalAvailability,
       }),
     ).toEqual(WIDGET_MANIFEST);
   });

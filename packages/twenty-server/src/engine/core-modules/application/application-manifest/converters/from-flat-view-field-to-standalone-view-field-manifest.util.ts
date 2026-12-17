@@ -5,11 +5,16 @@ import { type UniversalFlatViewField } from 'src/engine/workspace-manager/worksp
 
 export const fromFlatViewFieldToStandaloneViewFieldManifest = ({
   flatViewField,
+  conditionalAvailability,
 }: {
   flatViewField: UniversalFlatViewField;
+  conditionalAvailability?: string;
 }): StandaloneViewFieldManifest => {
   const { universalIdentifier, ...viewFieldManifest } =
-    fromFlatViewFieldToViewFieldManifest({ flatViewField });
+    fromFlatViewFieldToViewFieldManifest({
+      flatViewField,
+      conditionalAvailability,
+    });
 
   return {
     universalIdentifier,

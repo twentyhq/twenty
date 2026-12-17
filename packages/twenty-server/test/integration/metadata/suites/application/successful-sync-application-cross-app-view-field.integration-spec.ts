@@ -14,16 +14,19 @@ import { v4 as uuidv4 } from 'uuid';
 const APP_A_ID = uuidv4();
 const APP_A_ROLE_ID = uuidv4();
 const APP_A_VIEW_ID = uuidv4();
+const APP_A_FIELDS_VIEW_ID = uuidv4();
 
 const APP_B_ID = uuidv4();
 const APP_B_ROLE_ID = uuidv4();
 const APP_B_FIELD_ID = uuidv4();
 const APP_B_VIEW_FIELD_ID = uuidv4();
+const APP_B_FIELDS_VIEW_FIELD_ID = uuidv4();
 
 const PERSON_OBJECT_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.person.universalIdentifier;
 
 const APP_A_VIEW_NAME = 'App A View';
+const APP_A_FIELDS_VIEW_NAME = 'App A Fields View';
 
 const appBPersonField: FieldManifest = {
   universalIdentifier: APP_B_FIELD_ID,
@@ -73,6 +76,13 @@ describe('Sync application should succeed when extending another app view with a
               type: ViewType.TABLE,
               icon: 'IconTable',
             },
+            {
+              universalIdentifier: APP_A_FIELDS_VIEW_ID,
+              name: APP_A_FIELDS_VIEW_NAME,
+              objectUniversalIdentifier: PERSON_OBJECT_UNIVERSAL_IDENTIFIER,
+              type: ViewType.FIELDS_WIDGET,
+              icon: 'IconList',
+            },
           ],
         },
       }),
@@ -111,6 +121,15 @@ describe('Sync application should succeed when extending another app view with a
               position: 0,
               isVisible: true,
               size: 150,
+            },
+            {
+              universalIdentifier: APP_B_FIELDS_VIEW_FIELD_ID,
+              viewUniversalIdentifier: APP_A_FIELDS_VIEW_ID,
+              fieldMetadataUniversalIdentifier: APP_B_FIELD_ID,
+              position: 0,
+              isVisible: true,
+              conditionalAvailability:
+                'isNonEmptyString(currentRecord.appBContributedColumn)',
             },
           ],
         },
@@ -159,5 +178,29 @@ describe('Sync application should succeed when extending another app view with a
     );
 
     expect(appBViewField).toBeDefined();
+
+    const { data: fieldsViewFieldsData } = await findViewFields({
+      viewId:
+        viewsData?.getViews.find((view) => view.name === APP_A_FIELDS_VIEW_NAME)
+          ?.id ?? '',
+      gqlFields: 'id fieldMetadataId conditionalAvailability',
+      expectToFail: false,
+    });
+
+    expect(
+      fieldsViewFieldsData?.getViewFields.find(
+        (viewField) => viewField.fieldMetadataId === appBField?.id,
+      )?.conditionalAvailability,
+    ).toEqual({
+      type: 'FUNCTION_CALL',
+      functionName: 'isNonEmptyString',
+      arguments: [
+        {
+          type: 'FIELD',
+          record: 'currentRecord',
+          fieldUniversalIdentifier: APP_B_FIELD_ID,
+        },
+      ],
+    });
   }, 60000);
 });

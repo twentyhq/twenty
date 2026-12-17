@@ -29,8 +29,7 @@ export const fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem =
       nativePageKey: navigationMenuItemManifest.nativePageKey ?? null,
       builtInSectionKey: navigationMenuItemManifest.builtInSectionKey ?? null,
       visibleItemLimit: navigationMenuItemManifest.visibleItemLimit ?? null,
-      conditionalAvailability:
-        navigationMenuItemManifest.conditionalAvailability ?? null,
+      conditionalAvailability: null,
       parentUniversalIdentifier:
         normalizeNavigationMenuItemManifest(navigationMenuItemManifest)
           .parentUniversalIdentifier ?? null,

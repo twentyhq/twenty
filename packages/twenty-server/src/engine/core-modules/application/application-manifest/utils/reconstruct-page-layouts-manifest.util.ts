@@ -19,9 +19,11 @@ import {
   createChildDecider,
   type FlatChild,
 } from 'src/engine/core-modules/application/application-manifest/utils/create-child-decider.util';
+import { getConditionalAvailabilityDeletedFieldReason } from 'src/engine/core-modules/application/application-manifest/utils/get-conditional-availability-deleted-field-reason.util';
 import { getVerticalListFlatPageLayoutWidgetsInOrder } from 'src/engine/core-modules/application/application-manifest/utils/get-vertical-list-flat-page-layout-widgets-in-order.util';
 import { getUnsupportedPageLayoutReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-reason.util';
 import { getUnsupportedPageLayoutWidgetReason } from 'src/engine/core-modules/application/application-manifest/utils/get-unsupported-page-layout-widget-reason.util';
+import { printFlatConditionalAvailability } from 'src/engine/core-modules/application/application-manifest/utils/print-flat-conditional-availability.util';
 import { ApplicationExportCoverageStatus } from 'src/engine/core-modules/application/enums/application-export-coverage-status.enum';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
@@ -51,6 +53,36 @@ export const reconstructPageLayoutsManifest = ({
   pageLayoutWidgets: StandalonePageLayoutWidgetManifest[];
   coverage: ApplicationExportCoverageEntry[];
 } => {
+  const findPageLayoutObjectUniversalIdentifier = (
+    pageLayoutUniversalIdentifier: string | undefined,
+  ) =>
+    isDefined(pageLayoutUniversalIdentifier)
+      ? allFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier[
+          pageLayoutUniversalIdentifier
+        ]?.objectMetadataUniversalIdentifier
+      : undefined;
+  const printTabConditionalAvailability = (
+    flatPageLayoutTab: FlatPageLayoutTab,
+  ) =>
+    printFlatConditionalAvailability({
+      conditionalAvailability: flatPageLayoutTab.conditionalAvailability,
+      objectUniversalIdentifier: findPageLayoutObjectUniversalIdentifier(
+        flatPageLayoutTab.pageLayoutUniversalIdentifier,
+      ),
+      allFlatEntityMaps,
+    });
+  const printWidgetConditionalAvailability = (
+    flatPageLayoutWidget: FlatPageLayoutWidget,
+  ) =>
+    printFlatConditionalAvailability({
+      conditionalAvailability: flatPageLayoutWidget.conditionalAvailability,
+      objectUniversalIdentifier: findPageLayoutObjectUniversalIdentifier(
+        allFlatEntityMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
+          flatPageLayoutWidget.pageLayoutTabUniversalIdentifier
+        ]?.pageLayoutUniversalIdentifier,
+      ),
+      allFlatEntityMaps,
+    });
   const coverage: ApplicationExportCoverageEntry[] = [];
   const pageLayoutStatusByUniversalIdentifier = new Map<string, ParentStatus>();
   const exportedFlatPageLayouts: FlatPageLayout[] = [];
@@ -125,7 +157,10 @@ export const reconstructPageLayoutsManifest = ({
           flatPageLayoutTab.pageLayoutUniversalIdentifier
         ],
       )
-        ? undefined
+        ? getConditionalAvailabilityDeletedFieldReason({
+            conditionalAvailability: flatPageLayoutTab.conditionalAvailability,
+            allFlatEntityMaps,
+          })
         : 'page layout tab on a page layout that does not exist',
       canStandAlone: true,
     });
@@ -171,14 +206,19 @@ export const reconstructPageLayoutsManifest = ({
       flatEntity: flatPageLayoutWidget,
       isEngineDerived: flatPageLayoutWidget.isSystemSideEffect,
       unsupportedReason: isDefined(flatPageLayoutTab)
-        ? getUnsupportedPageLayoutWidgetReason({
+        ? (getUnsupportedPageLayoutWidgetReason({
             flatPageLayoutWidget,
             flatPageLayoutTab,
             applicationAllFlatEntityMaps,
             allFlatEntityMaps,
             exportedObjectUniversalIdentifiers,
             exportedFrontComponentUniversalIdentifiers,
-          })
+          }) ??
+          getConditionalAvailabilityDeletedFieldReason({
+            conditionalAvailability:
+              flatPageLayoutWidget.conditionalAvailability,
+            allFlatEntityMaps,
+          }))
         : 'page layout widget on a page layout tab that does not exist',
       canStandAlone: true,
     });
@@ -201,6 +241,8 @@ export const reconstructPageLayoutsManifest = ({
       pageLayoutWidgets.push(
         fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest({
           flatPageLayoutWidget,
+          conditionalAvailability:
+            printWidgetConditionalAvailability(flatPageLayoutWidget),
           position: flatPageLayoutWidget.position,
         }),
       );
@@ -225,6 +267,8 @@ export const reconstructPageLayoutsManifest = ({
         (flatPageLayoutWidget) =>
           fromFlatPageLayoutWidgetToPageLayoutWidgetManifest({
             flatPageLayoutWidget,
+            conditionalAvailability:
+              printWidgetConditionalAvailability(flatPageLayoutWidget),
             isPositionImpliedByOrder: isDefined(orderedFlatPageLayoutWidgets),
           }),
       ),
@@ -245,6 +289,8 @@ export const reconstructPageLayoutsManifest = ({
     tabs.push(
       fromFlatPageLayoutTabToPageLayoutTabManifest({
         flatPageLayoutTab,
+        conditionalAvailability:
+          printTabConditionalAvailability(flatPageLayoutTab),
         widgets: widgetsByPageLayoutTabUniversalIdentifier.get(
           flatPageLayoutTab.universalIdentifier,
         ),
@@ -274,6 +320,8 @@ export const reconstructPageLayoutsManifest = ({
   const pageLayoutTabs = standaloneFlatPageLayoutTabs.map((flatPageLayoutTab) =>
     fromFlatPageLayoutTabToStandalonePageLayoutTabManifest({
       flatPageLayoutTab,
+      conditionalAvailability:
+        printTabConditionalAvailability(flatPageLayoutTab),
       widgets: widgetsByPageLayoutTabUniversalIdentifier.get(
         flatPageLayoutTab.universalIdentifier,
       ),

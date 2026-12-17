@@ -61,6 +61,7 @@ const VIEW_FIELD_MANIFEST: Required<ViewFieldManifest> = {
     limit: 1,
   },
   label: 'Open tasks',
+  conditionalAvailability: 'device == "DESKTOP"',
 };
 
 const MINIMAL_VIEW_FIELD_MANIFEST: ViewFieldManifest = {
@@ -91,6 +92,7 @@ describe('fromFlatViewFieldToViewFieldManifest', () => {
     expect(
       fromFlatViewFieldToViewFieldManifest({
         flatViewField: forward(VIEW_FIELD_MANIFEST),
+        conditionalAvailability: VIEW_FIELD_MANIFEST.conditionalAvailability,
       }),
     ).toEqual(VIEW_FIELD_MANIFEST);
   });
@@ -146,6 +148,7 @@ describe('fromFlatViewFieldToStandaloneViewFieldManifest', () => {
     expect(
       fromFlatViewFieldToStandaloneViewFieldManifest({
         flatViewField: forward(VIEW_FIELD_MANIFEST),
+        conditionalAvailability: VIEW_FIELD_MANIFEST.conditionalAvailability,
       }),
     ).toEqual({
       ...VIEW_FIELD_MANIFEST,

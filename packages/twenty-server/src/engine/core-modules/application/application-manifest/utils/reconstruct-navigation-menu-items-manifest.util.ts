@@ -1,5 +1,5 @@
 import { type NavigationMenuItemManifest } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, printStoredExpressionTree } from 'twenty-shared/utils';
 
 import { fromFlatNavigationMenuItemToNavigationMenuItemManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-navigation-menu-item-to-navigation-menu-item-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
@@ -162,6 +162,10 @@ export const reconstructNavigationMenuItemsManifest = ({
 
       return fromFlatNavigationMenuItemToNavigationMenuItemManifest({
         flatNavigationMenuItem,
+        conditionalAvailability: printStoredExpressionTree({
+          tree: flatNavigationMenuItem.conditionalAvailability,
+          fields: [],
+        }),
       });
     });
 

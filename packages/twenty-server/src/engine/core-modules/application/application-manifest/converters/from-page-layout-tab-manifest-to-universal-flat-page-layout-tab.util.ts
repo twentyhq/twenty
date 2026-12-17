@@ -21,8 +21,7 @@ export const fromPageLayoutTabManifestToUniversalFlatPageLayoutTab = ({
     pageLayoutUniversalIdentifier,
     icon: pageLayoutTabManifest.icon ?? null,
     layoutMode: pageLayoutTabManifest.layoutMode,
-    conditionalAvailability:
-      pageLayoutTabManifest.conditionalAvailability ?? null,
+    conditionalAvailability: null,
     isActive: true,
     isSystemSideEffect: false,
     widgetUniversalIdentifiers: [],

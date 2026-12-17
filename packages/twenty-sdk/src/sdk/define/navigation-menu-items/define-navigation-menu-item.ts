@@ -4,7 +4,7 @@ import {
   type NavigationMenuItemManifest,
   normalizeNavigationMenuItemManifest,
 } from 'twenty-shared/application';
-import { validateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
+import { parseConditionalEvaluationExpression } from 'twenty-shared/conditional-evaluation';
 
 export const defineNavigationMenuItem: DefineEntity<
   NavigationMenuItemManifest
@@ -19,10 +19,11 @@ export const defineNavigationMenuItem: DefineEntity<
     errors.push('NavigationMenuItem must have a position');
   }
 
-  const conditionalAvailabilityValidation = validateConditionalEvaluationNode({
-    metadataName: 'navigationMenuItem',
-    node: config.conditionalAvailability,
-  });
+  const conditionalAvailabilityValidation =
+    parseConditionalEvaluationExpression({
+      expression: config.conditionalAvailability,
+      metadataName: 'navigationMenuItem',
+    });
 
   if (!conditionalAvailabilityValidation.isValid) {
     errors.push(

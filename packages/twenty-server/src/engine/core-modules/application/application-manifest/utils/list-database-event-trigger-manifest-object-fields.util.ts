@@ -8,9 +8,11 @@ import { toDatabaseEventTriggerManifestField } from 'src/engine/core-modules/app
 export const listDatabaseEventTriggerManifestObjectFields = ({
   lookup,
   objectUniversalIdentifier,
+  shouldIncludeInactiveFields = false,
 }: {
   lookup: Pick<DatabaseEventTriggerManifestLookup, 'fieldMaps'>;
   objectUniversalIdentifier: string;
+  shouldIncludeInactiveFields?: boolean;
 }): DatabaseEventTriggerManifestField[] => {
   const fieldsByUniversalIdentifier = new Map<
     string,
@@ -21,7 +23,7 @@ export const listDatabaseEventTriggerManifestObjectFields = ({
     for (const field of Object.values(maps.byUniversalIdentifier)) {
       if (
         isDefined(field) &&
-        field.isActive !== false &&
+        (shouldIncludeInactiveFields || field.isActive !== false) &&
         field.objectMetadataUniversalIdentifier === objectUniversalIdentifier &&
         !fieldsByUniversalIdentifier.has(field.universalIdentifier)
       ) {

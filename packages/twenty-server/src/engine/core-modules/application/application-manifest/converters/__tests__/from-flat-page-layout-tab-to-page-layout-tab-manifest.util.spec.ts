@@ -2,7 +2,6 @@ import {
   type PageLayoutTabManifest,
   type PageLayoutWidgetManifest,
 } from 'twenty-shared/application';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
@@ -34,7 +33,7 @@ const TAB_MANIFEST: Required<
 > = {
   universalIdentifier: TAB_UID,
   title: 'Overview',
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
+  conditionalAvailability: 'device == "MOBILE"',
   position: 10,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -65,6 +64,7 @@ describe('fromFlatPageLayoutTabToPageLayoutTabManifest', () => {
     expect(
       fromFlatPageLayoutTabToPageLayoutTabManifest({
         flatPageLayoutTab: forward(TAB_MANIFEST),
+        conditionalAvailability: TAB_MANIFEST.conditionalAvailability,
         widgets: [WIDGET_MANIFEST],
       }),
     ).toEqual({ ...TAB_MANIFEST, widgets: [WIDGET_MANIFEST] });

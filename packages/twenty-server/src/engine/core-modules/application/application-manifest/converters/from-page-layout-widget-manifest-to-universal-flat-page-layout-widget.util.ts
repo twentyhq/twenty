@@ -32,11 +32,9 @@ export const fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget = ({
     updatedAt: now,
     deletedAt: null,
     conditionalAvailabilityExpression: null,
-    conditionalAvailability:
-      pageLayoutWidgetManifest.conditionalAvailability ??
-      getLegacyWidgetConditionalAvailability(
-        pageLayoutWidgetManifest.conditionalDisplay,
-      ),
+    conditionalAvailability: getLegacyWidgetConditionalAvailability(
+      pageLayoutWidgetManifest.conditionalDisplay,
+    ),
     universalOverrides: null,
   };
 };

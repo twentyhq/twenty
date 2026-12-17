@@ -34,10 +34,7 @@ describe('definePageLayout', () => {
   it('reports an invalid visibility rule on both a tab and its widget', () => {
     const config = makePageLayoutConfig();
     const [tab] = config.tabs;
-    const conditionalAvailability = {
-      type: 'VARIABLE' as const,
-      path: 'unknownVariable',
-    };
+    const conditionalAvailability = 'unknownVariable == "value"';
 
     const result = definePageLayout({
       ...config,

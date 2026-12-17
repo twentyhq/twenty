@@ -132,6 +132,7 @@ const VIEW_FIELD_MANIFEST: ViewFieldManifest = {
     limit: 1,
   },
   label: 'Open opportunities',
+  conditionalAvailability: 'device == "DESKTOP"',
 };
 
 const STANDALONE_VIEW_FIELD_MANIFEST: StandaloneViewFieldManifest = {
@@ -218,7 +219,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { device: 'DESKTOP' },
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
+  conditionalAvailability: 'device == "MOBILE"',
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 0 },
   configuration: {
     configurationType: 'FIELDS',
@@ -230,7 +231,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
 const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
   universalIdentifier: PAGE_LAYOUT_TAB_UID,
   title: 'Overview',
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
+  conditionalAvailability: 'device == "DESKTOP"',
   position: 0,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -261,7 +262,7 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
   visibleItemLimit: 10,
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
+  conditionalAvailability: 'device == "DESKTOP"',
   parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
@@ -599,14 +600,13 @@ const EXPORTED_KINDS: ExportedKind[] = [
           viewFieldManifest: STANDALONE_VIEW_FIELD_MANIFEST,
           ...VIEW_CHILD_CONVERSION_CONTEXT,
         }),
+        conditionalAvailability:
+          STANDALONE_VIEW_FIELD_MANIFEST.conditionalAvailability,
       }),
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {
-      conditionalAvailability:
-        'no manifest slot; a view field carrying one is written without it',
-    },
+    knownGaps: {},
   },
   {
     metadataName: 'viewFilter',
@@ -690,6 +690,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
           }),
+        conditionalAvailability:
+          NAVIGATION_MENU_ITEM_MANIFEST.conditionalAvailability,
       }),
     ),
     renamedProperties: {},
@@ -725,6 +727,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
           }),
+        conditionalAvailability:
+          PAGE_LAYOUT_TAB_MANIFEST.conditionalAvailability,
         widgets: [PAGE_LAYOUT_WIDGET_MANIFEST],
       }),
     ),
@@ -736,13 +740,18 @@ const EXPORTED_KINDS: ExportedKind[] = [
     metadataName: 'pageLayoutWidget',
     emittedProperties: Object.keys(
       fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest({
-        flatPageLayoutWidget:
-          fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+        flatPageLayoutWidget: {
+          ...fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
             pageLayoutWidgetManifest: PAGE_LAYOUT_WIDGET_MANIFEST,
             pageLayoutTabUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
           }),
+          conditionalAvailability:
+            buildDeviceConditionalEvaluationNode('MOBILE'),
+        },
+        conditionalAvailability:
+          PAGE_LAYOUT_WIDGET_MANIFEST.conditionalAvailability,
         position: {
           layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
           index: 0,
