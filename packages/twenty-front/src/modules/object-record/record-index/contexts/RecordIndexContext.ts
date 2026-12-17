@@ -27,6 +27,7 @@ export type RecordIndexContextValue = {
   >;
   recordLimit?: number;
   scopeFilter?: RecordGqlOperationFilter;
+  shouldShowViewPickerCounts?: boolean;
 };
 
 export const [

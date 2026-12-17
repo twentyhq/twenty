@@ -39,7 +39,7 @@ const StyledIndexContainer = styled.div`
 
 type RecordIndexContainerGaterComponentProps = Pick<
   RecordIndexContextValue,
-  'scopeFilter'
+  'scopeFilter' | 'shouldShowViewPickerCounts'
 > & {
   header?: ReactNode;
 };
@@ -47,6 +47,7 @@ type RecordIndexContainerGaterComponentProps = Pick<
 const RecordIndexContainerGaterComponent = ({
   header,
   scopeFilter,
+  shouldShowViewPickerCounts,
 }: RecordIndexContainerGaterComponentProps) => {
   const setLastShowPageRecordId = useSetAtomComponentState(
     lastShowPageRecordIdState,
@@ -105,6 +106,7 @@ const RecordIndexContainerGaterComponent = ({
         recordIndexId,
         viewBarInstanceId: recordIndexId,
         scopeFilter,
+        shouldShowViewPickerCounts,
         objectNamePlural: objectMetadataItem.namePlural,
         objectNameSingular: objectMetadataItem.nameSingular,
         objectMetadataItem,

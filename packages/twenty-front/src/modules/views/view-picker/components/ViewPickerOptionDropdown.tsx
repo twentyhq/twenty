@@ -4,7 +4,7 @@ import { useCreateManyNavigationMenuItems } from '@/navigation-menu-item/common/
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
 import { getNextUserFavoritePosition } from '@/navigation-menu-item/common/utils/getNextUserFavoritePosition';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
-import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
@@ -14,10 +14,7 @@ import { ViewPickerOptionLabelWithCount } from '@/views/view-picker/components/V
 import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
-import {
-  NavigationMenuItemType,
-  StandardObjectNameSingular,
-} from 'twenty-shared/types';
+import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v7 } from 'uuid';
 import {
@@ -58,9 +55,7 @@ export const ViewPickerOptionDropdown = ({
 }: ViewPickerOptionDropdownProps) => {
   const dropdownId = `view-picker-options-${view.id}`;
 
-  const isInboxThread =
-    useRecordIndexContextOrUndefined()?.objectNameSingular ===
-    StandardObjectNameSingular.InboxThread;
+  const { shouldShowViewPickerCounts } = useRecordIndexContextOrThrow();
   const { t } = useLingui();
   const { getIcon } = useIcons();
   const { destroyViewFromCurrentState } = useDestroyViewFromCurrentState();
@@ -121,7 +116,7 @@ export const ViewPickerOptionDropdown = ({
     <>
       <MenuItemWithOptionDropdown
         text={
-          isInboxThread ? (
+          shouldShowViewPickerCounts ? (
             <ViewPickerOptionLabelWithCount view={view} />
           ) : (
             view.name

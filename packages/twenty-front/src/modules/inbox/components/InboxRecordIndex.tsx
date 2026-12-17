@@ -62,6 +62,7 @@ export const InboxRecordIndex = () => {
   return (
     <RecordIndexContainerGater
       key={viewId}
+      shouldShowViewPickerCounts
       header={
         <RecordIndexPageHeader
           title={channel?.name ?? t`Inbox`}
