@@ -51,16 +51,18 @@ describe('getFieldTypeSettingsFormAi', () => {
     {
       fieldType: FieldMetadataType.NUMBER,
       settings: { type: 'shortNumber' as const },
-      updateWithDecimals: { numberType: 'number' },
+      formatField: 'numberType',
+      formatWithDecimals: 'number',
     },
     {
       fieldType: FieldMetadataType.CURRENCY,
       settings: { format: 'short' as const },
-      updateWithDecimals: { currencyFormat: 'full' },
+      formatField: 'currencyFormat',
+      formatWithDecimals: 'full',
     },
   ])(
     'should refuse decimals while a short $fieldType has none',
-    ({ fieldType, settings, updateWithDecimals }) => {
+    ({ fieldType, settings, formatField, formatWithDecimals }) => {
       const typeSettingsFormAi = getFieldTypeSettingsFormAi({
         fieldType,
         values: { settings },
@@ -70,9 +72,12 @@ describe('getFieldTypeSettingsFormAi', () => {
 
       expect(isDecimalsAccepted({ decimals: '2' })).toBe(false);
       expect(isDecimalsAccepted({ decimals: '0' })).toBe(true);
-      expect(isDecimalsAccepted({ ...updateWithDecimals, decimals: '2' })).toBe(
-        true,
-      );
+      expect(
+        isDecimalsAccepted({
+          [formatField]: formatWithDecimals,
+          decimals: '2',
+        }),
+      ).toBe(true);
     },
   );
 
