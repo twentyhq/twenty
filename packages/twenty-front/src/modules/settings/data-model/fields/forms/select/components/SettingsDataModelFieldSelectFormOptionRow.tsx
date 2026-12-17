@@ -1,19 +1,16 @@
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { OPTION_VALUE_MAXIMUM_LENGTH } from '@/settings/data-model/constants/OptionValueMaximumLength';
 import { SettingsDataModelFieldSelectFormOptionColumns } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionColumns';
+import { useSelectOptionRowInputHandlers } from '@/settings/data-model/fields/forms/select/hooks/useSelectOptionRowInputHandlers';
 import { type SelectOptionInputColumn } from '@/settings/data-model/fields/forms/select/types/SelectOptionInputColumn';
-import { getSelectOptionInputId } from '@/settings/data-model/fields/forms/select/utils/getSelectOptionInputId';
-import { parseSelectOptionLabelsFromText } from '@/settings/data-model/fields/forms/select/utils/parseSelectOptionLabelsFromText';
+import { getSelectOptionInputId } from '@/settings/data-model/fields/forms/select/utils/inline-editing/getSelectOptionInputId';
 import { renameSelectOption } from '@/settings/data-model/fields/forms/select/utils/renameSelectOption';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type ClipboardEvent, type KeyboardEvent, useState } from 'react';
-import { Key } from 'ts-key-enum';
 import { OPTION_DESCRIPTION_MAX_CHAR_LENGTH } from 'twenty-shared/metadata';
 import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -90,7 +87,6 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
 }: SettingsDataModelFieldSelectFormOptionRowProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const [backspaceStartedHere, setBackspaceStartedHere] = useState(false);
   const SELECT_COLOR_DROPDOWN_ID = `select-color-dropdown-${option.id}`;
   const SELECT_ACTIONS_DROPDOWN_ID = `select-actions-dropdown-${option.id}`;
   const labelInputId = getSelectOptionInputId({
@@ -116,75 +112,18 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
     canDeactivate ||
     canRemove;
 
-  const handleMoveFocusKeyDown = ({
-    event,
-    column,
-  }: {
-    event: KeyboardEvent<HTMLInputElement>;
-    column: SelectOptionInputColumn;
-  }) => {
-    if (event.key !== Key.ArrowUp && event.key !== Key.ArrowDown) {
-      return;
-    }
-
-    event.preventDefault();
-    onMoveFocus?.({
-      direction: event.key === Key.ArrowUp ? 'previous' : 'next',
-      column,
-    });
-  };
-
-  const handleLabelKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isKeyboardEventComposing(event.nativeEvent)) {
-      return;
-    }
-
-    if (event.key !== Key.Backspace) {
-      handleMoveFocusKeyDown({ event, column: 'label' });
-      return;
-    }
-
-    if (event.repeat) {
-      if (!backspaceStartedHere) {
-        event.preventDefault();
-      }
-      return;
-    }
-
-    setBackspaceStartedHere(true);
-
-    if (option.label === '' && !isDefault && isDefined(onEmptyLabelBackspace)) {
-      event.preventDefault();
-      onEmptyLabelBackspace();
-    }
-  };
-
-  const handleDescriptionKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (isKeyboardEventComposing(event.nativeEvent)) {
-      return;
-    }
-
-    handleMoveFocusKeyDown({ event, column: 'description' });
-  };
-
-  const handleLabelPaste = (event: ClipboardEvent<HTMLInputElement>) => {
-    const pastedLabels = parseSelectOptionLabelsFromText(
-      event.clipboardData.getData('text'),
-    );
-
-    if (pastedLabels.length < 2 || !isDefined(onLabelsPaste)) {
-      return;
-    }
-
-    event.preventDefault();
-
-    const { selectionStart, selectionEnd, value } = event.currentTarget;
-
-    onLabelsPaste({
-      labels: pastedLabels,
-      shouldReplaceLabel: selectionStart === 0 && selectionEnd === value.length,
-    });
-  };
+  const {
+    handleLabelKeyDown,
+    handleLabelBlur,
+    handleLabelPaste,
+    handleDescriptionKeyDown,
+  } = useSelectOptionRowInputHandlers({
+    optionLabel: option.label,
+    canRemove,
+    onEmptyLabelBackspace,
+    onLabelsPaste,
+    onMoveFocus,
+  });
 
   return (
     <StyledRow className={className}>
@@ -243,7 +182,7 @@ export const SettingsDataModelFieldSelectFormOptionRow = ({
               )
             }
             onKeyDown={handleLabelKeyDown}
-            onBlur={() => setBackspaceStartedHere(false)}
+            onBlur={handleLabelBlur}
             RightIcon={isDefault ? IconCheck : undefined}
             maxLength={OPTION_VALUE_MAXIMUM_LENGTH}
             disabled={isInactive}

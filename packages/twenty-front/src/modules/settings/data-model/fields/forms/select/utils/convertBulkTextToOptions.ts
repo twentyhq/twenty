@@ -2,7 +2,7 @@ import { isDefined, isFieldMetadataOptionActive } from 'twenty-shared/utils';
 
 import { computeOptionValueFromLabel } from '@/object-metadata/utils/computeOptionValueFromLabel';
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
-import { createSelectOptionLookup } from '@/settings/data-model/fields/forms/select/utils/createSelectOptionLookup';
+import { findMatchingSelectOption } from '@/settings/data-model/fields/forms/select/utils/findMatchingSelectOption';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
 import { parseSelectOptionLabelsFromText } from '@/settings/data-model/fields/forms/select/utils/parseSelectOptionLabelsFromText';
 
@@ -23,10 +23,13 @@ export const convertBulkTextToOptions = ({
   );
 
   const listedOptions: FieldMetadataItemOption[] = [];
-  const unlistedOptions = createSelectOptionLookup(currentOptions);
 
   for (const label of parsedBulkTextOptions) {
-    const matchingOption = unlistedOptions.find({
+    const unlistedOptions = currentOptions.filter(
+      (option) => !listedOptions.some(({ id }) => id === option.id),
+    );
+    const matchingOption = findMatchingSelectOption({
+      options: unlistedOptions,
       label,
       value: computeOptionValueFromLabel(label),
     });
@@ -36,7 +39,6 @@ export const convertBulkTextToOptions = ({
       continue;
     }
 
-    unlistedOptions.remove(matchingOption);
     const { isActive: _isActive, ...activeOption } = matchingOption;
 
     listedOptions.push(

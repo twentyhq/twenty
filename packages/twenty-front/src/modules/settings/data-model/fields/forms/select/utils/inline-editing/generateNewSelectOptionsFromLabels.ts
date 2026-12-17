@@ -1,9 +1,8 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined, isUpperSnakeCase } from 'twenty-shared/utils';
 
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { OPTION_VALUE_MAXIMUM_LENGTH } from '@/settings/data-model/constants/OptionValueMaximumLength';
-import { createSelectOptionLookup } from '@/settings/data-model/fields/forms/select/utils/createSelectOptionLookup';
+import { findMatchingSelectOption } from '@/settings/data-model/fields/forms/select/utils/findMatchingSelectOption';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
 import { renameSelectOption } from '@/settings/data-model/fields/forms/select/utils/renameSelectOption';
 
@@ -18,21 +17,13 @@ export const generateNewSelectOptionsFromLabels = ({
   optionToRename?: FieldMetadataItemOption;
   isApiValueReadOnly?: boolean;
 }) => {
-  const lookup = createSelectOptionLookup(options);
+  const takenOptions = options.filter((option) => option !== optionToRename);
   const existingOptions = [...options];
   const invalidLabels: string[] = [];
   let renamedOption: FieldMetadataItemOption | undefined;
 
-  if (isDefined(optionToRename)) {
-    lookup.remove(optionToRename);
-  }
-
   for (const rawLabel of labels) {
-    const label = rawLabel.trim().slice(0, OPTION_VALUE_MAXIMUM_LENGTH).trim();
-
-    if (!isNonEmptyString(label)) {
-      continue;
-    }
+    const label = rawLabel.slice(0, OPTION_VALUE_MAXIMUM_LENGTH).trim();
 
     const shouldRename = isDefined(optionToRename) && !isDefined(renamedOption);
     const candidate = shouldRename
@@ -43,7 +34,15 @@ export const generateNewSelectOptionsFromLabels = ({
         })
       : generateNewSelectOption(existingOptions, label);
 
-    if (isDefined(lookup.find(candidate))) {
+    if (
+      isDefined(
+        findMatchingSelectOption({
+          options: takenOptions,
+          label: candidate.label,
+          value: candidate.value,
+        }),
+      )
+    ) {
       continue;
     }
 
@@ -55,7 +54,7 @@ export const generateNewSelectOptionsFromLabels = ({
       continue;
     }
 
-    lookup.add(candidate);
+    takenOptions.push(candidate);
 
     if (shouldRename) {
       renamedOption = candidate;

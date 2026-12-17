@@ -1,6 +1,6 @@
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
 import { OPTION_VALUE_MAXIMUM_LENGTH } from '@/settings/data-model/constants/OptionValueMaximumLength';
-import { generateNewSelectOptionsFromLabels } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOptionsFromLabels';
+import { generateNewSelectOptionsFromLabels } from '@/settings/data-model/fields/forms/select/utils/inline-editing/generateNewSelectOptionsFromLabels';
 
 const existingOptions: FieldMetadataItemOption[] = [
   { id: '1', label: 'New', value: 'NEW', color: 'green', position: 0 },
@@ -32,10 +32,10 @@ describe('generateNewSelectOptionsFromLabels', () => {
     ]);
   });
 
-  it('skips blank labels and labels repeated in the list', () => {
+  it('skips labels repeated in the list', () => {
     const { newOptions } = generateNewSelectOptionsFromLabels({
       options: existingOptions,
-      labels: ['  Qualified ', '', 'qualified', '   '],
+      labels: ['Qualified', 'qualified'],
     });
 
     expect(newOptions.map(({ label }) => label)).toEqual(['Qualified']);

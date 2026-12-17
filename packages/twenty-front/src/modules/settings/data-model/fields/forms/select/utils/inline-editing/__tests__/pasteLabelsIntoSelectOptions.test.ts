@@ -1,5 +1,5 @@
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
-import { pasteLabelsIntoSelectOptions } from '@/settings/data-model/fields/forms/select/utils/pasteLabelsIntoSelectOptions';
+import { pasteLabelsIntoSelectOptions } from '@/settings/data-model/fields/forms/select/utils/inline-editing/pasteLabelsIntoSelectOptions';
 
 const options: FieldMetadataItemOption[] = [
   { id: 'new', label: 'New', value: 'NEW', color: 'green', position: 0 },

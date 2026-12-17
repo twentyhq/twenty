@@ -11,12 +11,11 @@ import { useSelectSettingsFormInitialValues } from '@/settings/data-model/fields
 import { convertBulkTextToOptions } from '@/settings/data-model/fields/forms/select/utils/convertBulkTextToOptions';
 import { convertOptionsToBulkText } from '@/settings/data-model/fields/forms/select/utils/convertOptionsToBulkText';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
-import { getSelectOptionInputId } from '@/settings/data-model/fields/forms/select/utils/getSelectOptionInputId';
+import { useSelectOptionInputNavigation } from '@/settings/data-model/fields/forms/select/hooks/useSelectOptionInputNavigation';
 import { insertSelectOptions } from '@/settings/data-model/fields/forms/select/utils/insertSelectOptions';
-import { pasteLabelsIntoSelectOptions } from '@/settings/data-model/fields/forms/select/utils/pasteLabelsIntoSelectOptions';
+import { useSelectOptionLabelsPaste } from '@/settings/data-model/fields/forms/select/hooks/useSelectOptionLabelsPaste';
 import { SettingsDataModelFieldSelectFormOptionColumns } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionColumns';
 import { SettingsDataModelFieldSelectFormOptionTrailingColumn } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionTrailingColumn';
-import { type SelectOptionInputColumn } from '@/settings/data-model/fields/forms/select/types/SelectOptionInputColumn';
 import { clearSelectOptionsKeepingApplicationOnes } from '@/settings/data-model/fields/forms/select/utils/clearSelectOptionsKeepingApplicationOnes';
 import { getApplicationSelectOptionIds } from '@/settings/data-model/fields/forms/select/utils/getApplicationSelectOptionIds';
 import { keepDefaultSelectOptionsActive } from '@/settings/data-model/fields/forms/select/utils/keepDefaultSelectOptionsActive';
@@ -37,11 +36,9 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { plural } from '@lingui/core/macro';
-import { useToast } from 'twenty-ui/components/feedback';
+import { isDefined } from 'twenty-shared/utils';
 import { LightButton, LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
@@ -125,8 +122,6 @@ export const SettingsDataModelFieldSelectForm = ({
   disabled = false,
 }: SettingsDataModelFieldSelectFormProps) => {
   const { t } = useLingui();
-  const { enqueueToast } = useToast();
-  const addOptionButtonRef = useRef<HTMLButtonElement>(null);
   const { initialDefaultValue, initialOptions } =
     useSelectSettingsFormInitialValues({
       fieldMetadataId: existingFieldMetadataId,
@@ -314,131 +309,18 @@ export const SettingsDataModelFieldSelectForm = ({
     );
   };
 
-  const focusOptionInput = ({
-    optionId,
-    column,
-  }: {
-    optionId: string;
-    column: SelectOptionInputColumn;
-  }) => {
-    document
-      .getElementById(getSelectOptionInputId({ optionId, column }))
-      ?.focus();
-  };
-
-  const getAdjacentOptions = (optionId: string) => {
-    const { activeOptions } = splitSelectOptionsByIsActive(
-      getValues('options'),
-    );
-    const optionIndex = activeOptions.findIndex(({ id }) => id === optionId);
-
-    if (optionIndex === -1) {
-      return;
-    }
-
-    return {
-      previous: activeOptions[optionIndex - 1],
-      next: activeOptions[optionIndex + 1],
-    };
-  };
-
-  const handleMoveFocus = ({
-    optionId,
-    direction,
-    column,
-  }: {
-    optionId: string;
-    direction: 'previous' | 'next';
-    column: SelectOptionInputColumn;
-  }) => {
-    const optionToFocus = getAdjacentOptions(optionId)?.[direction];
-
-    if (isDefined(optionToFocus)) {
-      focusOptionInput({ optionId: optionToFocus.id, column });
-    }
-  };
-
-  const handleEmptyLabelBackspace = (optionId: string) => {
-    if (disabled) {
-      return;
-    }
-
-    const adjacentOptions = getAdjacentOptions(optionId);
-
-    if (!isDefined(adjacentOptions)) {
-      return;
-    }
-
-    const optionToFocus = adjacentOptions.previous ?? adjacentOptions.next;
-
-    if (isDefined(optionToFocus)) {
-      focusOptionInput({ optionId: optionToFocus.id, column: 'label' });
-    } else {
-      addOptionButtonRef.current?.focus();
-    }
-
-    handleRemoveOption(optionId);
-  };
-
-  const handleLabelsPaste = ({
-    optionId,
-    labels,
-    shouldReplaceLabel,
-  }: {
-    optionId: string;
-    labels: string[];
-    shouldReplaceLabel: boolean;
-  }) => {
-    if (disabled) {
-      return;
-    }
-
-    const currentOptions = getValues('options');
-    const {
-      options: nextOptions,
-      lastNewOptionId,
-      invalidLabels,
-    } = pasteLabelsIntoSelectOptions({
-      options: currentOptions,
-      optionId,
-      labels,
-      shouldReplaceLabel,
-      isApiValueReadOnly: applicationOptionIds.has(optionId),
+  const { addOptionButtonRef, handleMoveFocus, handleEmptyLabelBackspace } =
+    useSelectOptionInputNavigation({
+      disabled,
+      onRemoveOption: handleRemoveOption,
     });
 
-    if (isNonEmptyArray(invalidLabels)) {
-      enqueueToast({
-        status: 'warning',
-        children: plural(invalidLabels.length, {
-          one: 'Skipped one option with an invalid API value',
-          other: 'Skipped # options with invalid API values',
-        }),
-        description: invalidLabels.slice(0, 3).join(', '),
-      });
-    }
-
-    if (nextOptions === currentOptions) {
-      return;
-    }
-
-    const previousValue = currentOptions.find(
-      ({ id }) => id === optionId,
-    )?.value;
-    const nextValue = nextOptions.find(({ id }) => id === optionId)?.value;
-
-    if (isDefined(lastNewOptionId)) {
-      setOptionIdToFocus(lastNewOptionId);
-    }
-
-    setFormValue('options', nextOptions, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
-
-    if (isDefined(previousValue) && isDefined(nextValue)) {
-      moveDefaultToOptionValue({ previousValue, nextValue });
-    }
-  };
+  const { handleLabelsPaste } = useSelectOptionLabelsPaste({
+    disabled,
+    applicationOptionIds,
+    onOptionsAdded: setOptionIdToFocus,
+    onOptionValueChange: moveDefaultToOptionValue,
+  });
 
   const handleSetOptionIsActive = ({
     optionId,
@@ -677,11 +559,8 @@ export const SettingsDataModelFieldSelectForm = ({
                                     }
                                     addNewOption();
                                   }}
-                                  onEmptyLabelBackspace={
-                                    applicationOptionIds.has(option.id)
-                                      ? undefined
-                                      : () =>
-                                          handleEmptyLabelBackspace(option.id)
+                                  onEmptyLabelBackspace={() =>
+                                    handleEmptyLabelBackspace(option.id)
                                   }
                                   onLabelsPaste={({
                                     labels,

@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FieldMetadataItemOption } from '@/object-metadata/types/FieldMetadataItem';
-import { generateNewSelectOptionsFromLabels } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOptionsFromLabels';
+import { generateNewSelectOptionsFromLabels } from '@/settings/data-model/fields/forms/select/utils/inline-editing/generateNewSelectOptionsFromLabels';
 import { insertSelectOptions } from '@/settings/data-model/fields/forms/select/utils/insertSelectOptions';
 
 export const pasteLabelsIntoSelectOptions = ({
