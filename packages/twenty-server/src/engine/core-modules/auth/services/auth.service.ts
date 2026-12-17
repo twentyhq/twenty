@@ -798,31 +798,10 @@ export class AuthService {
       return;
     }
 
-    await this.revokeRefreshTokensAndSessions({
+    await this.userSessionService.revokeAllSessionsForUser({
       userId: user.id,
       reason: UserSessionRevokedReason.EmailVerified,
     });
-  }
-
-  private async revokeRefreshTokensAndSessions({
-    userId,
-    reason,
-  }: {
-    userId: string;
-    reason: UserSessionRevokedReason;
-  }): Promise<void> {
-    await this.appTokenRepository.update(
-      {
-        userId,
-        type: AppTokenType.RefreshToken,
-        revokedAt: IsNull(),
-      },
-      {
-        revokedAt: new Date(),
-      },
-    );
-
-    await this.userSessionService.revokeAllSessionsForUser({ userId, reason });
   }
 
   async updatePassword(
@@ -875,7 +854,18 @@ export class AuthService {
       passwordHash: newPasswordHash,
     });
 
-    await this.revokeRefreshTokensAndSessions({
+    await this.appTokenRepository.update(
+      {
+        userId,
+        type: AppTokenType.RefreshToken,
+        revokedAt: IsNull(),
+      },
+      {
+        revokedAt: new Date(),
+      },
+    );
+
+    await this.userSessionService.revokeAllSessionsForUser({
       userId,
       reason: UserSessionRevokedReason.PasswordChanged,
     });
