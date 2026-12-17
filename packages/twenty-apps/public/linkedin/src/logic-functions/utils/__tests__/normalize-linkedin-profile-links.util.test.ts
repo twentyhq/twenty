@@ -29,12 +29,30 @@ describe('normalizeLinkedinProfileLinks', () => {
     });
   });
 
-  it('keeps the identifier as typed', () => {
+  it('decodes the identifier, as Unipile returns it', () => {
     expect(
       normalizeLinkedinProfileLinks({
         primaryLinkUrl: 'https://de.linkedin.com/in/j%C3%BCrgen',
+        secondaryLinks: [
+          { url: 'linkedin.com/in/j%C3%BCrgen-m%C3%BCller/' },
+          { url: 'https://www.linkedin.com/in/ju\u0308rgen' },
+        ],
       }),
-    ).toEqual({ primaryLinkUrl: 'https://www.linkedin.com/in/j%C3%BCrgen' });
+    ).toEqual({
+      primaryLinkUrl: 'https://www.linkedin.com/in/j\u00fcrgen',
+      secondaryLinks: [
+        { url: 'https://www.linkedin.com/in/j\u00fcrgen-m\u00fcller' },
+        { url: 'https://www.linkedin.com/in/j\u00fcrgen' },
+      ],
+    });
+  });
+
+  it('keeps an identifier whose decoded form would change where the link points', () => {
+    expect(
+      normalizeLinkedinProfileLinks({
+        primaryLinkUrl: 'https://www.linkedin.com/in/ada%3Flovelace',
+      }),
+    ).toBeUndefined();
   });
 
   it('returns nothing for links Twenty already matches as they are, and unrelated ones', () => {
@@ -42,6 +60,7 @@ describe('normalizeLinkedinProfileLinks', () => {
       normalizeLinkedinProfileLinks({
         primaryLinkUrl: 'linkedin.com/in/ada-lovelace/',
         secondaryLinks: [
+          { url: 'https://www.linkedin.com/in/j\u00fcrgen' },
           { url: 'HTTP://WWW.LINKEDIN.COM/in/grace-hopper#about' },
           { url: 'https://www.linkedin.com/company/twenty' },
           { url: 'https://example.com/some/page' },

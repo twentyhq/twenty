@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_PROFILE_BASE_URL } from 'src/constants/linkedin-profile-base-url.constant';
 import { type LinkedinProfileLinks } from 'src/logic-functions/types/linkedin-profile-links.type';
+import { getLinkedinProfileIdentifier } from 'src/logic-functions/utils/get-linkedin-profile-identifier.util';
 
 const LINKEDIN_PROFILE_IDENTIFIER_PATTERN = /linkedin\.com\/in\/([^/?#]+)/i;
 
@@ -10,22 +11,29 @@ const LINKEDIN_PROFILE_IDENTIFIER_PATTERN = /linkedin\.com\/in\/([^/?#]+)/i;
 const MATCHABLE_LINKEDIN_PROFILE_URL_PATTERN =
   /^(?:[a-z][a-z0-9+.-]*:\/\/)?(?:www\.)?linkedin\.com\/in\/[^/?#]+\/*(?:#.*)?$/i;
 
+const RESERVED_URL_CHARACTER_PATTERN = /[/?#]/;
+
 const normalizeUrl = <TUrl extends string | null | undefined>(
   url: TUrl,
 ): TUrl | string => {
+  if (!isNonEmptyString(url)) {
+    return url;
+  }
+
+  const identifier = getLinkedinProfileIdentifier(url);
+
   if (
-    !isNonEmptyString(url) ||
-    MATCHABLE_LINKEDIN_PROFILE_URL_PATTERN.test(url.trim())
+    !isNonEmptyString(identifier) ||
+    RESERVED_URL_CHARACTER_PATTERN.test(identifier)
   ) {
     return url;
   }
 
-  // Kept as typed: Unipile and members may write the same identifier percent-encoded or not
-  const identifier = LINKEDIN_PROFILE_IDENTIFIER_PATTERN.exec(url)?.[1];
+  const isMatchableAsTyped =
+    MATCHABLE_LINKEDIN_PROFILE_URL_PATTERN.test(url.trim()) &&
+    LINKEDIN_PROFILE_IDENTIFIER_PATTERN.exec(url)?.[1] === identifier;
 
-  return isNonEmptyString(identifier)
-    ? `${LINKEDIN_PROFILE_BASE_URL}${identifier}`
-    : url;
+  return isMatchableAsTyped ? url : `${LINKEDIN_PROFILE_BASE_URL}${identifier}`;
 };
 
 export const normalizeLinkedinProfileLinks = (
