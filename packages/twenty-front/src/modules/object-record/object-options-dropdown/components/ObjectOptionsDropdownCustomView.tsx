@@ -14,9 +14,11 @@ import { SelectableList } from '@/ui/layout/selectable-list/components/Selectabl
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { selectedItemIdComponentState } from '@/ui/layout/selectable-list/states/selectedItemIdComponentState';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewKey } from '@/views/types/ViewKey';
 import {
   ViewType,
@@ -24,7 +26,6 @@ import {
   viewTypeIconMapping,
 } from '@/views/types/ViewType';
 import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
-import { viewPickerViewsComponentSelector } from '@/views/view-picker/states/viewPickerViewsComponentSelector';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
@@ -56,9 +57,7 @@ export const ObjectOptionsDropdownCustomView = ({
     dropdownId,
   } = useObjectOptionsDropdown();
 
-  const { currentView, views } = useAtomComponentSelectorValue(
-    viewPickerViewsComponentSelector,
-  );
+  const { currentView } = useGetCurrentViewOnly();
 
   const customViewData = currentView
     ? {
@@ -81,8 +80,13 @@ export const ObjectOptionsDropdownCustomView = ({
       )
     : undefined;
 
+  const viewsOnCurrentObject = useAtomFamilySelectorValue(
+    viewsFromObjectMetadataItemFamilySelector,
+    { objectMetadataItemId: objectMetadataItem.id },
+  );
+
   const isDefaultView = currentView?.key === ViewKey.INDEX;
-  const isLastView = views.length <= 1;
+  const isLastView = viewsOnCurrentObject.length <= 1;
 
   const recordIndexCalendarLayout = useAtomComponentStateValue(
     recordIndexCalendarLayoutComponentState,

@@ -1,13 +1,15 @@
 import { useCallback } from 'react';
 import { useStore } from 'jotai';
 
+import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { useOptimisticRemoveNavigationMenuItemsByViewId } from '@/navigation-menu-item/edit/hooks/useOptimisticRemoveNavigationMenuItemsByViewId';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewApiPersist';
 import { useChangeView } from '@/views/hooks/useChangeView';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
-import { viewPickerViewsComponentSelector } from '@/views/view-picker/states/viewPickerViewsComponentSelector';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
 import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
@@ -32,9 +34,14 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       viewBarInstanceId,
     );
 
-  const { currentView, views } = useAtomComponentSelectorValue(
-    viewPickerViewsComponentSelector,
+  const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
+
+  const viewsOnCurrentObject = useAtomFamilySelectorValue(
+    viewsFromObjectMetadataItemFamilySelector,
+    { objectMetadataItemId: objectMetadataItem.id },
   );
+
+  const { currentView } = useGetCurrentViewOnly();
 
   const { changeView } = useChangeView();
 
@@ -55,11 +62,11 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
 
     const shouldChangeView = viewPickerReferenceViewId === currentView?.id;
 
-    const remainingViews = views.filter(
+    const remainingViews = viewsOnCurrentObject.filter(
       (view) => view.id !== viewPickerReferenceViewId,
     );
 
-    if (remainingViews.length === 0 || remainingViews.length === views.length) {
+    if (remainingViews.length === 0) {
       return;
     }
 
@@ -79,7 +86,7 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
     viewPickerIsDirtyCallbackState,
     viewPickerIsPersistingCallbackState,
     viewPickerReferenceViewIdCallbackState,
-    views,
+    viewsOnCurrentObject,
   ]);
 
   return {
