@@ -36,21 +36,30 @@ export class DeleteLogicFunctionResourcesDeferredOperationHandlerService impleme
   }: DeferredWorkspaceOperationExecutionArgs<
     DeferredWorkspaceOperationPayload<'delete_logicFunctionResources'>
   >): Promise<DeferredWorkspaceOperationOutcome> {
+    const logicFunctionSubfolder = getLogicFunctionSubfolderForFromSource(
+      flatLogicFunction.id,
+    );
+
+    // App manifest built paths can be shared between functions; uninstall removes them.
+    const ownsBuiltFile = flatLogicFunction.builtHandlerPath.startsWith(
+      `${logicFunctionSubfolder}/`,
+    );
+
     const results = await Promise.allSettled([
       this.fileStorageService.deleteFolder({
         workspaceId,
         applicationUniversalIdentifier,
         fileFolder: FileFolder.Source,
-        folderPath: getLogicFunctionSubfolderForFromSource(
-          flatLogicFunction.id,
-        ),
+        folderPath: logicFunctionSubfolder,
       }),
-      this.fileStorageService.deleteFile({
-        workspaceId,
-        applicationUniversalIdentifier,
-        fileFolder: FileFolder.BuiltLogicFunction,
-        resourcePath: flatLogicFunction.builtHandlerPath,
-      }),
+      ownsBuiltFile
+        ? this.fileStorageService.deleteFile({
+            workspaceId,
+            applicationUniversalIdentifier,
+            fileFolder: FileFolder.BuiltLogicFunction,
+            resourcePath: flatLogicFunction.builtHandlerPath,
+          })
+        : Promise.resolve(),
       this.logicFunctionDriverFactory
         .getCurrentDriver()
         .delete(flatLogicFunction),
