@@ -1053,6 +1053,11 @@ msgstr "Proprietario dell'account per le aziende"
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Gli account con accesso al pannello di amministrazione o con possibilità di impersonare altri utenti non possono unirsi a uno spazio di lavoro tramite SSO. Accetta l'invito con un altro metodo di accesso."
 
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
+
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
 msgid "Action Needed to Reset Password"

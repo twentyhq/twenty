@@ -1053,6 +1053,11 @@ msgstr "Власник налога за компаније"
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Налози са приступом администраторској табли или могућношћу представљања другог корисника не могу да се придруже радном простору путем SSO-а. Прихватите позив помоћу другог начина пријављивања."
 
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
+
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
 msgid "Action Needed to Reset Password"
