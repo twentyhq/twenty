@@ -1,4 +1,7 @@
-import { buildSkillSettingsFormAiIntegration } from '~/pages/settings/ai/utils/buildSkillSettingsFormAiIntegration';
+import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
+import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
+import { SETTINGS_SKILL_FORM_DEFINITION } from '~/pages/settings/ai/constants/SettingsSkillFormDefinition';
+import { type SettingsSkillFormValues } from '~/pages/settings/ai/types/SettingsSkillFormValues';
 
 const CONTENT_DOCUMENT = JSON.stringify({
   type: 'doc',
@@ -19,17 +22,26 @@ const buildIntegration = ({
   content?: string;
   onUpdate?: jest.Mock;
 } = {}) =>
-  buildSkillSettingsFormAiIntegration({
-    values: {
-      label: 'Renewals',
-      icon: 'IconBook',
-      description: '',
-      content,
+  buildSettingsFormAiIntegration<{ values: SettingsSkillFormValues }>({
+    definition: SETTINGS_SKILL_FORM_DEFINITION,
+    form: {
+      values: {
+        label: 'Renewals',
+        name: 'renewals',
+        icon: 'IconBook',
+        description: '',
+        content,
+        isLabelSyncedWithName: true,
+      },
     },
+    formType: SettingsFormAiFormType.SKILL,
+    examplePrompt: '',
+    validationErrors: [],
+    context: {},
     onUpdate,
   });
 
-describe('buildSkillSettingsFormAiIntegration', () => {
+describe('SETTINGS_SKILL_FORM_DEFINITION', () => {
   it('should give the instructions in Markdown', () => {
     expect(buildIntegration().values).toEqual({
       label: 'Renewals',
