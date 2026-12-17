@@ -68,7 +68,9 @@ describe('buildInboxMessageToolCallPart', () => {
       arguments: {
         recipients: { to: 'team@acme.com', cc: '', bcc: '' },
         subject: 'Recap',
-        body: { type: 'text', text: 'Here is the recap.\n\nJane' },
+        body: {
+          blocks: [{ type: 'text', markdown: 'Here is the recap.\n\nJane' }],
+        },
       },
       summary: 'Send the call recap to the team',
     };
@@ -93,12 +95,11 @@ describe('buildInboxMessageToolCallPart', () => {
                   content: [
                     {
                       type: 'paragraph',
-                      content: [
-                        { type: 'text', text: 'Here is the recap.' },
-                        { type: 'hardBreak' },
-                        { type: 'hardBreak' },
-                        { type: 'text', text: 'Jane' },
-                      ],
+                      content: [{ type: 'text', text: 'Here is the recap.' }],
+                    },
+                    {
+                      type: 'paragraph',
+                      content: [{ type: 'text', text: 'Jane' }],
                     },
                   ],
                 },
