@@ -26,18 +26,18 @@ jest.mock('@/object-record/hooks/useFindOneRecord', () => ({
 const company = getMockObjectMetadataItemOrThrow('company');
 const workspaceMember = getMockObjectMetadataItemOrThrow('workspaceMember');
 
-const getFieldId = (objectMetadataItem: typeof company, fieldName: string) =>
-  getMockFieldMetadataItemOrThrow({ objectMetadataItem, fieldName }).id;
+const getField = (objectMetadataItem: typeof company, fieldName: string) =>
+  getMockFieldMetadataItemOrThrow({ objectMetadataItem, fieldName });
 
 const ownerPredicate: RowLevelPermissionPredicate = {
   id: 'owner',
   objectMetadataId: company.id,
-  fieldMetadataId: getFieldId(company, 'accountOwner'),
+  fieldMetadataId: getField(company, 'accountOwner').id,
   operand: RowLevelPermissionPredicateOperand.IS,
   value: null,
   subFieldName: null,
   rowLevelPermissionPredicateGroupId: null,
-  workspaceMemberFieldMetadataId: getFieldId(workspaceMember, 'id'),
+  workspaceMemberFieldMetadataId: getField(workspaceMember, 'id').id,
   workspaceMemberSubFieldName: null,
   roleId: 'role-id',
 };
@@ -45,15 +45,22 @@ const ownerPredicate: RowLevelPermissionPredicate = {
 const namePredicate = {
   ...ownerPredicate,
   id: 'name',
-  fieldMetadataId: getFieldId(company, 'name'),
+  fieldMetadataId: getField(company, 'name').id,
   workspaceMemberFieldMetadataId: null,
   value: 'Acme',
 };
 
-const timeZonePredicate = {
+const regions = {
+  ...getField(workspaceMember, 'timeZone'),
+  id: 'regions-field',
+  name: 'regions',
+  type: FieldMetadataType.ARRAY,
+};
+
+const memberPredicate = {
   ...namePredicate,
   value: null,
-  workspaceMemberFieldMetadataId: getFieldId(workspaceMember, 'timeZone'),
+  workspaceMemberFieldMetadataId: getField(workspaceMember, 'timeZone').id,
 };
 
 const buildDefaults = ({
@@ -118,187 +125,117 @@ const buildDefaults = ({
 };
 
 describe('useBuildRecordInputFromRLSPredicates', () => {
-  it('skips the member query without a create restriction', () => {
-    expect(buildDefaults({ predicates: [] })).toEqual({});
+  const accountOwnerId = mockedWorkspaceMemberData.id;
+  const collectionId = getField(workspaceMember, 'accountOwnerForCompanies').id;
+  const me = {
+    ...ownerPredicate,
+    workspaceMemberFieldMetadataId: null,
+    value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
+  };
+
+  it.each([
+    { reason: 'unrestricted', predicates: [], expected: {} },
+    {
+      reason: 'current member and static value',
+      predicates: [ownerPredicate, namePredicate],
+      expected: { accountOwnerId, name: 'Acme' },
+    },
+    {
+      reason: 'Me relation filter',
+      predicates: [me],
+      expected: { accountOwnerId },
+    },
+    {
+      reason: 'unreadable member field',
+      predicates: [memberPredicate],
+      readableFields: [],
+      expected: {},
+    },
+    {
+      reason: 'traversals, collections and exclusions',
+      predicates: [
+        {
+          ...memberPredicate,
+          workspaceMemberRelationFieldMetadataId: collectionId,
+        },
+        {
+          ...memberPredicate,
+          relationFieldMetadataId: getField(company, 'people').id,
+        },
+        { ...memberPredicate, workspaceMemberFieldMetadataId: collectionId },
+        {
+          ...memberPredicate,
+          operand: RowLevelPermissionPredicateOperand.IS_NOT,
+        },
+      ],
+      expected: {},
+    },
+  ])('skips the member query for $reason', ({ expected, ...input }) => {
+    expect(buildDefaults(input)).toEqual(expected);
     expect(useFindOneRecord).toHaveBeenLastCalledWith(
       expect.objectContaining({ skip: true }),
     );
   });
 
-  it('prefills the current owner and static values without a query', () => {
-    expect(
-      buildDefaults({ predicates: [ownerPredicate, namePredicate] }),
-    ).toEqual({
-      accountOwnerId: mockedWorkspaceMemberData.id,
-      name: 'Acme',
-    });
-    expect(useFindOneRecord).toHaveBeenLastCalledWith(
-      expect.objectContaining({ skip: true }),
-    );
-  });
-
-  it('resolves the current member selected in a relation filter', () => {
-    const predicate = {
-      ...ownerPredicate,
-      workspaceMemberFieldMetadataId: null,
-      value: { selectedRecordIds: [], isCurrentWorkspaceMemberSelected: true },
+  it('queries only the referenced fields, using the foreign key for a relation', () => {
+    const name = getField(workspaceMember, 'name');
+    const manager = {
+      ...getField(company, 'accountOwner'),
+      id: 'manager-field',
+      name: 'manager',
     };
-    expect(buildDefaults({ predicates: [predicate] })).toEqual({
-      accountOwnerId: mockedWorkspaceMemberData.id,
+    const defaults = buildDefaults({
+      predicates: [
+        { ...ownerPredicate, workspaceMemberFieldMetadataId: manager.id },
+        {
+          ...memberPredicate,
+          workspaceMemberFieldMetadataId: name.id,
+          workspaceMemberSubFieldName: 'firstName',
+        },
+      ],
+      readableFields: [...workspaceMember.readableFields, manager],
+      record: { name: { firstName: 'Alex' }, managerId: 'manager-id' },
     });
-    expect(useFindOneRecord).toHaveBeenLastCalledWith(
-      expect.objectContaining({ skip: true }),
-    );
+
+    expect(useFindOneRecord).toHaveBeenLastCalledWith({
+      objectNameSingular: 'workspaceMember',
+      objectRecordId: accountOwnerId,
+      recordGqlFields: { id: true, name: true, managerId: true },
+      skip: false,
+    });
+    expect(defaults).toEqual({ name: 'Alex', accountOwnerId: 'manager-id' });
   });
 
-  it('keeps static defaults when no member is available', () => {
+  it('keeps static defaults without a current member', () => {
     expect(
       buildDefaults({
         predicates: [ownerPredicate, namePredicate],
         member: null,
       }),
-    ).toEqual({
-      name: 'Acme',
-    });
-  });
-
-  it('selects only the referenced member field and reads its subfield', () => {
-    const firstName = {
-      ...namePredicate,
-      value: null,
-      workspaceMemberFieldMetadataId: getFieldId(workspaceMember, 'name'),
-      workspaceMemberSubFieldName: 'firstName',
-    };
-
-    expect(
-      buildDefaults({
-        predicates: [ownerPredicate, firstName],
-        record: { name: { firstName: 'Alex' } },
-      }),
-    ).toEqual({
-      accountOwnerId: mockedWorkspaceMemberData.id,
-      name: 'Alex',
-    });
-    expect(useFindOneRecord).toHaveBeenLastCalledWith({
-      objectNameSingular: 'workspaceMember',
-      objectRecordId: mockedWorkspaceMemberData.id,
-      recordGqlFields: { id: true, name: true },
-      skip: false,
-    });
-  });
-
-  it('selects only the foreign key for a member relation', () => {
-    const manager = {
-      ...getMockFieldMetadataItemOrThrow({
-        objectMetadataItem: company,
-        fieldName: 'accountOwner',
-      }),
-      id: 'manager-field',
-      name: 'manager',
-    };
-
-    expect(
-      buildDefaults({
-        predicates: [
-          { ...ownerPredicate, workspaceMemberFieldMetadataId: manager.id },
-        ],
-        readableFields: [manager],
-        record: { managerId: 'manager-id' },
-      }),
-    ).toEqual({ accountOwnerId: 'manager-id' });
-    expect(useFindOneRecord).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        recordGqlFields: { id: true, managerId: true },
-        skip: false,
-      }),
-    );
+    ).toEqual({ name: 'Acme' });
   });
 
   it.each([
-    { value: ['Paris'], expected: { name: 'Paris' } },
-    { value: ['Paris', 'Berlin'], expected: {} },
-    { value: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED, expected: {} },
+    { value: ['Paris'], expected: { accountOwnerId, name: 'Paris' } },
+    { value: ['Paris', 'Berlin'], expected: { accountOwnerId } },
+    {
+      value: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+      expected: { accountOwnerId },
+    },
+    { value: undefined, expected: { accountOwnerId } },
   ])(
-    'prefills only a single readable value from $value',
+    'uses only a single readable member value from $value',
     ({ value, expected }) => {
-      const regions = {
-        ...getMockFieldMetadataItemOrThrow({
-          objectMetadataItem: workspaceMember,
-          fieldName: 'timeZone',
-        }),
-        id: 'regions-field',
-        name: 'regions',
-        type: FieldMetadataType.ARRAY,
-      };
       expect(
         buildDefaults({
           predicates: [
-            {
-              ...timeZonePredicate,
-              workspaceMemberFieldMetadataId: regions.id,
-            },
+            ownerPredicate,
+            { ...memberPredicate, workspaceMemberFieldMetadataId: regions.id },
           ],
-          readableFields: [regions],
+          readableFields: [getField(workspaceMember, 'id'), regions],
           record: { regions: value },
         }),
       ).toEqual(expected);
     },
   );
-
-  it('does not request unreadable member fields or use profile values as a fallback', () => {
-    expect(
-      buildDefaults({ predicates: [timeZonePredicate], readableFields: [] }),
-    ).toEqual({});
-    expect(useFindOneRecord).toHaveBeenLastCalledWith(
-      expect.objectContaining({ skip: true }),
-    );
-  });
-
-  it('keeps other defaults when a member field is missing from the response', () => {
-    expect(
-      buildDefaults({
-        predicates: [timeZonePredicate, ownerPredicate],
-        record: {},
-      }),
-    ).toEqual({
-      accountOwnerId: mockedWorkspaceMemberData.id,
-    });
-  });
-
-  it('skips traversals, collections and excluded values without a query', () => {
-    const collectionId = getFieldId(
-      workspaceMember,
-      'accountOwnerForCompanies',
-    );
-
-    expect(
-      buildDefaults({
-        predicates: [
-          {
-            ...timeZonePredicate,
-            workspaceMemberRelationFieldMetadataId: collectionId,
-          },
-          {
-            ...timeZonePredicate,
-            relationFieldMetadataId: getFieldId(company, 'people'),
-          },
-          {
-            ...timeZonePredicate,
-            workspaceMemberFieldMetadataId: collectionId,
-          },
-          {
-            ...timeZonePredicate,
-            operand: RowLevelPermissionPredicateOperand.IS_NOT,
-          },
-          {
-            ...ownerPredicate,
-            operand: RowLevelPermissionPredicateOperand.IS_NOT,
-          },
-        ],
-      }),
-    ).toEqual({});
-    expect(useFindOneRecord).toHaveBeenLastCalledWith(
-      expect.objectContaining({ skip: true }),
-    );
-  });
 });

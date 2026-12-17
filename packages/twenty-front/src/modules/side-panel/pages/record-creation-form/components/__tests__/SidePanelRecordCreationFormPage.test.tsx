@@ -10,7 +10,10 @@ import { MemoryRouter } from 'react-router-dom';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { SidePanelRecordCreationFormPage } from '@/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage';
-import { recordCreationFormRequestComponentState } from '@/side-panel/pages/record-creation-form/states/recordCreationFormRequestComponentState';
+import {
+  type RecordCreationFormRequest,
+  recordCreationFormRequestComponentState,
+} from '@/side-panel/pages/record-creation-form/states/recordCreationFormRequestComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import {
   jotaiStore,
@@ -308,6 +311,20 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
   </JotaiProvider>
 );
 
+const setRequest = (overrides?: Partial<RecordCreationFormRequest>) =>
+  jotaiStore.set(
+    recordCreationFormRequestComponentState.atomFamily({
+      instanceId: REQUEST_ID,
+    }),
+    {
+      requestId: REQUEST_ID,
+      objectMetadataId: OBJECT_METADATA_ID,
+      initialDraftRecord: {},
+      canCreateAnother: true,
+      ...overrides,
+    },
+  );
+
 const renderPage = () =>
   render(<SidePanelRecordCreationFormPage />, { wrapper: Wrapper });
 
@@ -323,34 +340,14 @@ describe('SidePanelRecordCreationFormPage', () => {
     settleRecordCreationDraft.mockResolvedValue({});
     mockHasPermissionFlag.mockReturnValue(true);
     seedRecordFormPageLayout();
-    jotaiStore.set(
-      recordCreationFormRequestComponentState.atomFamily({
-        instanceId: REQUEST_ID,
-      }),
-      {
-        requestId: REQUEST_ID,
-        objectMetadataId: OBJECT_METADATA_ID,
-        initialDraftRecord: {},
-        canCreateAnother: true,
-      },
-    );
+    setRequest();
   });
 
   it('waits for member defaults and keeps explicit draft values when submitting', async () => {
     const user = userEvent.setup();
     const defaults = jest.mocked(useBuildRecordInputFromRLSPredicates);
     defaults.mockReturnValue({ recordInput: {}, loading: true });
-    jotaiStore.set(
-      recordCreationFormRequestComponentState.atomFamily({
-        instanceId: REQUEST_ID,
-      }),
-      {
-        requestId: REQUEST_ID,
-        objectMetadataId: OBJECT_METADATA_ID,
-        initialDraftRecord: { name: 'Explicit' },
-        canCreateAnother: true,
-      },
-    );
+    setRequest({ initialDraftRecord: { name: 'Explicit' } });
 
     const { rerender } = renderPage();
     expect(
@@ -592,17 +589,7 @@ describe('SidePanelRecordCreationFormPage', () => {
   it('leaves Create another out of the options menu when the request allows a single record', async () => {
     const user = userEvent.setup();
 
-    jotaiStore.set(
-      recordCreationFormRequestComponentState.atomFamily({
-        instanceId: REQUEST_ID,
-      }),
-      {
-        requestId: REQUEST_ID,
-        objectMetadataId: OBJECT_METADATA_ID,
-        initialDraftRecord: {},
-        canCreateAnother: false,
-      },
-    );
+    setRequest({ canCreateAnother: false });
 
     renderPage();
 
@@ -618,17 +605,7 @@ describe('SidePanelRecordCreationFormPage', () => {
 
   it('hides the options menu when the request allows a single record and the member cannot edit layouts', () => {
     mockHasPermissionFlag.mockReturnValue(false);
-    jotaiStore.set(
-      recordCreationFormRequestComponentState.atomFamily({
-        instanceId: REQUEST_ID,
-      }),
-      {
-        requestId: REQUEST_ID,
-        objectMetadataId: OBJECT_METADATA_ID,
-        initialDraftRecord: {},
-        canCreateAnother: false,
-      },
-    );
+    setRequest({ canCreateAnother: false });
 
     renderPage();
 

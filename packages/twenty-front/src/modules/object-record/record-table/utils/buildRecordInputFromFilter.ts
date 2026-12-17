@@ -46,40 +46,26 @@ export const buildRecordInputFromFilter = ({
       return;
     }
 
-    if (fieldMetadataItem.type === 'RELATION') {
-      const value = buildValueFromFilter({
-        filter,
-        options: fieldMetadataItem.options ?? undefined,
-        relationType: fieldMetadataItem.relation?.type,
-        currentWorkspaceMember: currentWorkspaceMember ?? undefined,
-        currentRecordId,
-        timeZone,
-      });
+    const value = buildValueFromFilter({
+      filter,
+      options: fieldMetadataItem.options ?? undefined,
+      relationType: fieldMetadataItem.relation?.type,
+      currentWorkspaceMember,
+      currentRecordId,
+      timeZone,
+    });
 
-      if (!isDefined(value)) {
-        return;
-      }
+    if (!isDefined(value)) {
+      return;
+    }
 
-      recordInput[`${fieldMetadataItem.name}Id`] = value;
+    const { name, type } = fieldMetadataItem;
+    if (type === 'RELATION') {
+      recordInput[`${name}Id`] = value;
+    } else if (isCompositeFieldType(type)) {
+      recordInput[name] = deepMerge(recordInput[name] ?? {}, value);
     } else {
-      const value = buildValueFromFilter({
-        filter,
-        options: fieldMetadataItem.options ?? undefined,
-        timeZone,
-      });
-
-      if (!isDefined(value)) {
-        return;
-      }
-
-      if (isCompositeFieldType(fieldMetadataItem.type)) {
-        recordInput[fieldMetadataItem.name] = deepMerge(
-          recordInput[fieldMetadataItem.name] ?? {},
-          value,
-        );
-      } else {
-        recordInput[fieldMetadataItem.name] = value;
-      }
+      recordInput[name] = value;
     }
   });
 
