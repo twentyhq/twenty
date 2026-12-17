@@ -2,7 +2,10 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 
-import { type ApprovedPermissions } from 'twenty-shared/application';
+import {
+  type ApprovedPermissions,
+  getApplicationGrantRoleUniversalIdentifier,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/core-modules/application/application-grant-role/constants/application-grant-role-dependency-flat-entity-maps-keys.constant';
@@ -25,7 +28,9 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/application/application-install/constants/application-lifecycle-lock-options.constant';
 import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -333,14 +338,25 @@ export class ApplicationGrantRoleService {
     const {
       featureFlagsMap,
       billingEntitlements,
+      flatApplicationMaps,
       ...dependencyFlatEntityMaps
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       ...APPLICATION_GRANT_ROLE_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
       'flatAgentChatChannelMaps',
       'flatAgentChatChannelRoleMaps',
+      'flatApplicationMaps',
       'featureFlagsMap',
       'billingEntitlements',
     ]);
+
+    if (!isDefined(grantFlatRole)) {
+      this.throwIfGrantRoleUniversalIdentifierIsTaken({
+        flatApplication,
+        workspaceCustomFlatApplication,
+        flatRoleMaps: dependencyFlatEntityMaps.flatRoleMaps,
+        flatApplicationMaps,
+      });
+    }
 
     const result =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromTo(
@@ -386,6 +402,47 @@ export class ApplicationGrantRoleService {
         'Validation errors occurred while writing an application grant role',
       );
     }
+  }
+
+  private throwIfGrantRoleUniversalIdentifierIsTaken({
+    flatApplication,
+    workspaceCustomFlatApplication,
+    flatRoleMaps,
+    flatApplicationMaps,
+  }: {
+    flatApplication: FlatApplication;
+    workspaceCustomFlatApplication: Pick<
+      FlatApplication,
+      'universalIdentifier'
+    >;
+    flatRoleMaps: FlatEntityMaps<FlatRole>;
+    flatApplicationMaps: FlatApplicationCacheMaps;
+  }): void {
+    const takenFlatRole = findFlatEntityByUniversalIdentifier({
+      universalIdentifier: getApplicationGrantRoleUniversalIdentifier({
+        grantedApplicationUniversalIdentifier:
+          flatApplication.universalIdentifier,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+      }),
+      flatEntityMaps: flatRoleMaps,
+    });
+
+    if (!isDefined(takenFlatRole)) {
+      return;
+    }
+
+    const ownerApplicationName =
+      flatApplicationMaps.byId[takenFlatRole.applicationId]?.name ??
+      takenFlatRole.applicationUniversalIdentifier;
+
+    throw new ApplicationException(
+      `The grant role of application ${flatApplication.universalIdentifier} cannot be created: its identifier is used by a role of application ${ownerApplicationName} (${takenFlatRole.applicationUniversalIdentifier})`,
+      ApplicationExceptionCode.INVALID_INPUT,
+      {
+        userFriendlyMessage: msg`This app cannot be granted its permissions: the app ${ownerApplicationName} already uses its role identifier.`,
+      },
+    );
   }
 
   private async deleteFlatGrantRole({

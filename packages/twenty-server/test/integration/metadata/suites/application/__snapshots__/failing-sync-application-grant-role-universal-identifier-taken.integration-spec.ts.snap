@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Sync application should fail when another application owns its grant role identifier should fail and name the application owning the role 1`] = `
+{
+  "extensions": {
+    "code": "BAD_USER_INPUT",
+    "subCode": "INVALID_INPUT",
+    "userFriendlyMessage": "This app cannot be granted its permissions: the app Test Application already uses its role identifier.",
+  },
+  "message": "The grant role of application a1b2c3d4-0034-4000-a000-000000000011 cannot be created: its identifier is used by a role of application Test Application (a1b2c3d4-0034-4000-a000-000000000001)",
+  "name": "UserInputError",
+}
+`;
