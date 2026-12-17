@@ -986,7 +986,7 @@ msgstr "Una entrada de la llista de bloqueig per a tot l'espai de treball no pot
 #. js-lingui-id: 6ZrjuE
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "Accept the invitation from the email link to join this workspace."
-msgstr ""
+msgstr "Accepta la invitació des de l'enllaç del correu electrònic per unir-te a aquest espai de treball."
 
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
@@ -17953,7 +17953,7 @@ msgstr "No s'ha pogut recuperar el paquet de l'aplicació."
 #: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Unassigned"
-msgstr ""
+msgstr "Sense assignar"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts

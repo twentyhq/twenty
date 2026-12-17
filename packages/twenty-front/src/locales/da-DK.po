@@ -1614,7 +1614,7 @@ msgstr "{unresolvedCount, plural, one {# andet objekt} other {# andre objekter}}
 #. js-lingui-id: eq7NWs
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "{variableName} is not an available variable."
-msgstr ""
+msgstr "{variableName} er ikke en tilgængelig variabel."
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -9012,7 +9012,7 @@ msgstr "Kunne ikke uploade vedhæftningen."
 #. js-lingui-id: 020jSh
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't use that value for {label}, kept the current one"
-msgstr ""
+msgstr "Kunne ikke bruge den værdi til {label}, beholdt den nuværende"
 
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
@@ -36869,7 +36869,7 @@ msgstr "Skriv en besked..."
 #. js-lingui-id: lJzKwX
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
-msgstr ""
+msgstr "Skriv en variabel som {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts

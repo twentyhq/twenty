@@ -1614,7 +1614,7 @@ msgstr "{unresolvedCount, plural, one {# інший об'єкт} few {# інші
 #. js-lingui-id: eq7NWs
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "{variableName} is not an available variable."
-msgstr ""
+msgstr "{variableName} не є доступною змінною."
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -9012,7 +9012,7 @@ msgstr "Не вдалося завантажити вкладення."
 #. js-lingui-id: 020jSh
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't use that value for {label}, kept the current one"
-msgstr ""
+msgstr "Не вдалося використати це значення для {label}, збережено поточне"
 
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
@@ -36869,7 +36869,7 @@ msgstr "Напишіть повідомлення..."
 #. js-lingui-id: lJzKwX
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
-msgstr ""
+msgstr "Запишіть змінну як {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts

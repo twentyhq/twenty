@@ -1614,7 +1614,7 @@ msgstr "{unresolvedCount, plural, other {# 个其他对象}}"
 #. js-lingui-id: eq7NWs
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "{variableName} is not an available variable."
-msgstr ""
+msgstr "{variableName} 不是可用变量。"
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -9012,7 +9012,7 @@ msgstr "无法上传附件。"
 #. js-lingui-id: 020jSh
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't use that value for {label}, kept the current one"
-msgstr ""
+msgstr "无法将该值用于 {label}，已保留当前值"
 
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
@@ -36867,7 +36867,7 @@ msgstr "输入消息……"
 #. js-lingui-id: lJzKwX
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
-msgstr ""
+msgstr "将变量写为 {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}。"
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts

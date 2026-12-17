@@ -1614,7 +1614,7 @@ msgstr "{unresolvedCount, plural, other {기타 객체 #개}}"
 #. js-lingui-id: eq7NWs
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "{variableName} is not an available variable."
-msgstr ""
+msgstr "{variableName}은 사용 가능한 변수가 아닙니다."
 
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
@@ -9012,7 +9012,7 @@ msgstr "첨부 파일을 업로드할 수 없습니다."
 #. js-lingui-id: 020jSh
 #: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
 msgid "Couldn't use that value for {label}, kept the current one"
-msgstr ""
+msgstr "{label}에 해당 값을 사용할 수 없어 현재 값을 유지했습니다"
 
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
@@ -36867,7 +36867,7 @@ msgstr "메시지 작성..."
 #. js-lingui-id: lJzKwX
 #: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
 msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
-msgstr ""
+msgstr "변수를 {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}로 작성하세요."
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
