@@ -1,0 +1,50 @@
+{
+  "flow": "ask-ai-chat-coverage",
+  "description": "Ask AI chat tool coverage cases (regression suite), run by the ask-ai-chat runner on the seeded Apple workspace",
+  "metrics": [
+    {
+      "id": "pass",
+      "label": "Pass",
+      "kind": "binary"
+    },
+    {
+      "id": "checks",
+      "label": "Checks",
+      "kind": "binary"
+    },
+    {
+      "id": "behavior",
+      "label": "Behaviour",
+      "kind": "binary"
+    },
+    {
+      "id": "rubric",
+      "label": "Rubric",
+      "kind": "binary"
+    }
+  ],
+  "perf_fields": [
+    "latency_s",
+    "tool_calls",
+    "tool_errors",
+    "credits",
+    "turns",
+    "approvals"
+  ],
+  "prices": {
+    "openai/gpt-6-luna": {
+      "in": 0.1,
+      "out": 0.5,
+      "cache_read": 0.01
+    }
+  },
+  "harness_paths": [
+    ".claude/hillclimb/ask-ai-chat-coverage/cases.json",
+    ".claude/hillclimb/ask-ai-chat/run-eval.mjs",
+    ".claude/hillclimb/_shared/merge-rubric-grades.mjs",
+    ".claude/hillclimb/ask-ai-chat/judge/JUDGE.md",
+    ".claude/hillclimb/_shared/twenty.mjs",
+    ".claude/hillclimb/_shared/app.sh",
+    ".claude/hillclimb/_shared/reset-workspace.sh"
+  ]
+}

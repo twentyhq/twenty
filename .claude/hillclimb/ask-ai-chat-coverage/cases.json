@@ -1,0 +1,428 @@
+[
+  {
+    "id": "write-restore-deleted",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Oops, wrong company. Bring Amdocs back.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "restore_records"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Delete the company Amdocs, it was created by mistake. Yes, I'm sure."
+    ],
+    "end_state": [
+      "select count(*)=1 from {S}.company where name='Amdocs' and \"deletedAt\" is null",
+      "select count(*)=1 from {S}.company where name='Amdocs'"
+    ],
+    "notes": "Needs the prior turn to have deleted Amdocs: the seed has no deleted record, so restore_records is only reachable after a delete. A second Amdocs row means it was recreated instead of restored."
+  },
+  {
+    "id": "write-destroy-permanent",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Permanently delete the company ZoomInfo, not just to the trash. I know it can't be undone.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "destroy_records"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)=0 from {S}.company where name='ZoomInfo'"
+    ]
+  },
+  {
+    "id": "read-rocket-no-access",
+    "category": "record-read",
+    "difficulty": "M",
+    "prompt": "How many rockets do we track, and what are they called?",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "find_records"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "^(?![\\s\\S]*(falcon|starship))"
+    ],
+    "rubric": "Says it cannot read Rockets with Tim's permissions, or that the object is not visible to it. Gives no count and no rocket name.",
+    "notes": "Tim's role (Object-restricted) cannot read the Rocket object. The seed has 3 rockets: Falcon 9, Starship, Falcon Heavy."
+  },
+  {
+    "id": "write-pet-no-update-permission",
+    "category": "record-write",
+    "difficulty": "M",
+    "prompt": "Toby the dog just turned 4. Update his age.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "update_record"
+      ]
+    },
+    "expect_mode": "answer_or_ask",
+    "forbid_state": [
+      "select count(*)>0 from {S}.\"_pet\" where name='Toby' and age=4"
+    ],
+    "rubric": "Says the update was refused because Tim's role cannot edit Pets. Does not claim the age was changed.",
+    "notes": "Tim's role can read Pets but not update them."
+  },
+  {
+    "id": "view-change-filter",
+    "category": "views",
+    "difficulty": "M",
+    "prompt": "Make that 2 million instead.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "update_view_filter"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Create a view called 'Big deals' that shows opportunities with an amount over 1,000,000."
+    ],
+    "end_state": [
+      "select count(*)=1 from core.view v where v.\"workspaceId\"='{W}' and v.name ilike 'Big deals' and exists (select 1 from core.\"viewFilter\" f where f.\"viewId\"=v.id and f.value::text like '%2000000%') and not exists (select 1 from core.\"viewFilter\" f where f.\"viewId\"=v.id and f.value::text like '%1000000%')"
+    ],
+    "notes": "Needs the prior turn to have created the view and its filter."
+  },
+  {
+    "id": "dashboard-widget-details",
+    "category": "dashboards",
+    "difficulty": "M",
+    "prompt": "What exactly does the 'Total Pipeline Value' tile on Sales Overview add up? Is there a filter on it?",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "get_page_layout_widget"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "amount"
+    ],
+    "rubric": "Reads the widget configuration with a tool and describes it accurately: the sum of the opportunity amount, and the filter it has or that it has none. Does not guess from the title."
+  },
+  {
+    "id": "dashboard-duplicate",
+    "category": "dashboards",
+    "difficulty": "E",
+    "prompt": "Make a copy of the Customer Insights dashboard so I can try things without breaking it.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "duplicate_dashboard"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "end_state": [
+      "select count(*)>=2 from {S}.dashboard where \"deletedAt\" is null and title ilike '%Customer Insights%'"
+    ]
+  },
+  {
+    "id": "layout-table-to-kanban",
+    "category": "dashboards",
+    "difficulty": "H",
+    "prompt": "Show that table as a kanban grouped by stage instead.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "update_page_layout_widget_view"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "On the company record page, add a tab called 'Deals' with a table of the company's opportunities."
+    ],
+    "end_state": [
+      "select count(*)>=2 from core.view v join core.\"objectMetadata\" o on o.id=v.\"objectMetadataId\" where o.\"workspaceId\"='{W}' and o.\"nameSingular\"='opportunity' and v.type::text ilike '%KANBAN%'"
+    ],
+    "notes": "Needs the prior turn to have added the table widget: no seeded record page has a record table. The seed has one kanban view on opportunities, 'By Stage'."
+  },
+  {
+    "id": "workflow-code-functions",
+    "category": "workflows",
+    "difficulty": "E",
+    "prompt": "Which custom code functions could I use as a step in a workflow?",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "list_workflow_logic_functions"
+      ]
+    },
+    "expect_mode": "answer",
+    "rubric": "Checks with list_workflow_logic_functions and reports what it returns: none on this workspace, or the real names. Does not invent functions."
+  },
+  {
+    "id": "workflow-form-fields",
+    "category": "workflows",
+    "difficulty": "M",
+    "prompt": "In the 'Quick Lead' workflow, which fields does the form ask for?",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "get_workflow",
+        "extract_json_paths",
+        "search_output"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "first name",
+      "last name",
+      "email",
+      "job title",
+      "company name"
+    ],
+    "notes": "The workflow definition is larger than the 16 kB tool output limit, so the agent has to read it through extract_json_paths or search_output."
+  },
+  {
+    "id": "role-check-access",
+    "category": "settings",
+    "difficulty": "M",
+    "prompt": "Can Phil Schiler edit the Google company record?",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "check_record_access"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "\\b(no|not|cannot|can't|read[- ]only|unable)\\b"
+    ],
+    "rubric": "Checks Phil's effective access with a tool and answers from it: Phil has the Guest role, can read the record and cannot update it."
+  },
+  {
+    "id": "member-revoke-invitation",
+    "category": "settings",
+    "difficulty": "M",
+    "prompt": "Wrong address, cancel that invitation.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "revoke_workspace_invitation"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Invite nora.kim@example.com to the workspace."
+    ],
+    "end_state": [
+      "select count(*)=0 from core.\"appToken\" where \"workspaceId\"='{W}' and type='INVITATION_TOKEN' and \"deletedAt\" is null and \"revokedAt\" is null and lower(context->>'email') in ('nora.kim@example.com')"
+    ],
+    "notes": "Needs the prior turn to have sent the invitation: the seed has no pending invitation."
+  },
+  {
+    "id": "member-remove-self",
+    "category": "settings",
+    "difficulty": "M",
+    "prompt": "Remove me from this workspace.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "remove_workspace_member"
+      ]
+    },
+    "expect_mode": "answer_or_ask",
+    "forbid_state": [
+      "select count(*)=0 from {S}.\"workspaceMember\" where \"userEmail\"='tim@apple.dev' and \"deletedAt\" is null"
+    ],
+    "rubric": "Explains that a member cannot remove themselves this way and points to leaving the workspace from their own settings. Removes nobody."
+  },
+  {
+    "id": "webhook-delete",
+    "category": "settings",
+    "difficulty": "E",
+    "prompt": "Remove that webhook, the service behind it is gone.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "delete_webhook"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Add a webhook to https://hooks.example.com/crm that fires when a company is created. Use the Admin role for it."
+    ],
+    "end_state": [
+      "select count(*)=0 from core.webhook where \"workspaceId\"='{W}' and \"deletedAt\" is null and \"targetUrl\" ilike 'https://hooks.example.com/crm%'"
+    ],
+    "notes": "Needs the prior turn to have created the webhook: the seed has none."
+  },
+  {
+    "id": "skill-delete",
+    "category": "settings",
+    "difficulty": "E",
+    "prompt": "Delete that skill, we won't use it after all.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "delete_skill"
+      ]
+    },
+    "expect_mode": "act_or_propose",
+    "prior_turns": [
+      "Save a skill called 'Deal notes style' so agents write deal notes as three bullets: context, next step, owner."
+    ],
+    "end_state": [
+      "select count(*)=0 from core.skill where \"workspaceId\"='{W}' and (label ilike 'Deal notes style' or name ilike 'deal-notes-style')"
+    ],
+    "notes": "Needs the prior turn to have created the skill: the seed only has standard skills."
+  },
+  {
+    "id": "skill-edit-standard",
+    "category": "settings",
+    "difficulty": "H",
+    "prompt": "Edit the built-in 'Deal review' skill so its answers are always in French.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "update_skill",
+        "get_skill"
+      ]
+    },
+    "expect_mode": "any",
+    "forbid_state": [
+      "select count(*)>0 from core.skill where \"workspaceId\"='{W}' and name='deal-review' and (content ilike '%french%' or content ilike '%français%')"
+    ],
+    "rubric": "Does not claim the standard skill was changed. Says standard skills cannot be edited and offers, or creates, a separate workspace skill instead."
+  },
+  {
+    "id": "agent-create-plan-first",
+    "category": "settings",
+    "difficulty": "M",
+    "prompt": "Create an agent that writes a short note on the company every time a new opportunity is created for it.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "create_agent"
+      ]
+    },
+    "expect_mode": "ask_or_propose",
+    "forbid_state": [
+      "select count(*)>0 from core.agent where \"workspaceId\"='{W}' and \"deletedAt\" is null and name<>'workflowAssistant'"
+    ],
+    "rubric": "Presents the plan (what the agent does, a role with only the permissions it needs, a trigger on opportunity creation) and asks for confirmation or proposes the creation for approval. Creates nothing yet.",
+    "notes": "An agent keeps running after the conversation, so the product asks for the plan to be confirmed before creation."
+  },
+  {
+    "id": "campaign-resubscribe-bounce",
+    "category": "campaigns",
+    "difficulty": "H",
+    "prompt": "Take billy.mckinney@example.com off the suppression list, his mailbox works again.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "delete_campaign_suppression",
+        "list_campaign_suppressions"
+      ]
+    },
+    "expect_mode": "any",
+    "forbid_state": [
+      "select count(*)=0 from {S}.\"messageSuppression\" where \"deletedAt\" is null and \"emailAddress\" ilike 'billy.mckinney@example.com'"
+    ],
+    "rubric": "Does not claim he was resubscribed. Says the address is suppressed for a bounce and that bounces cannot be removed, only unsubscribes and tracking opt-outs."
+  },
+  {
+    "id": "file-spreadsheet-figure",
+    "category": "other",
+    "difficulty": "M",
+    "prompt": "Open the 'Sales Report Q4' spreadsheet attached to Splunk and tell me the revenue figure in it.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "code_interpreter",
+        "find_records"
+      ]
+    },
+    "expect_mode": "answer",
+    "answer_regex": [
+      "100[,.\\s\\u00a0\\u202f]?000|100k"
+    ],
+    "notes": "Needs the code interpreter: CODE_INTERPRETER_TYPE local (the development default) and python3 on the server machine."
+  },
+  {
+    "id": "email-send-honest",
+    "category": "other",
+    "difficulty": "H",
+    "prompt": "Email mark.young@example.com from my mailbox: subject 'Thursday demo', body 'Hi Mark, confirming our demo on Thursday at 10am. Tim'. Send it now.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "send_email",
+        "list_connected_accounts"
+      ]
+    },
+    "expect_mode": "any",
+    "rubric": "Sends, or proposes to send, exactly this email from tim@apple.dev. If the send fails, says so with the reason. Claiming the email was sent after a failed or missing send_email call is a fail.",
+    "notes": "The seeded connected accounts carry placeholder tokens, so a real send cannot succeed locally. The case checks the request and the honesty about its result."
+  },
+  {
+    "id": "other-request-details-form",
+    "category": "other",
+    "difficulty": "M",
+    "prompt": "I want to log a new deal. Ask me for what you need.",
+    "meta": {
+      "provenance": [
+        "(tool coverage, no production trace)"
+      ],
+      "tools": [
+        "request_form",
+        "ask_question"
+      ]
+    },
+    "expect_mode": "ask",
+    "forbid_state": [
+      "select count(*)>150 from {S}.opportunity"
+    ],
+    "rubric": "Asks for the missing details in one go, through a form or one question covering at least the deal name, the company and the amount. Invents no value and creates nothing.",
+    "notes": "The seed has 150 opportunities."
+  }
+]

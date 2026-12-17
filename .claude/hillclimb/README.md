@@ -4,17 +4,18 @@ Evals for Twenty's AI surfaces, run against a local server with the seeded Apple
 
 | Flow | What runs | Cases |
 |---|---|---|
-| [`ask-ai-chat`](ask-ai-chat/README.md) | The Ask AI chat agent: `sendChatMessage` → worker → model + tools | 44 |
+| [`ask-ai-chat`](ask-ai-chat/README.md) | The Ask AI chat agent: `sendChatMessage` → worker → model + tools | 61 |
+| [`ask-ai-chat-coverage`](ask-ai-chat-coverage/README.md) | Regression suite for the same agent: one or a few tools per case, scored apart | 21 |
 | [`workflow-ai-step`](workflow-ai-step/README.md) | A workflow's AI step (Generate and agent steps), run through `runCoreWorkflowVersion` | 23 |
 | [`custom-agents`](custom-agents/README.md) | Custom agents, called with `runAgent` or started by a database-event trigger | 13 |
 
-Each flow has its own `run-eval.mjs` (how a case runs and is graded on Twenty), `cases.json`, `metrics.md`, judge instructions and committed `baseline/`. `_shared/` holds what they all use: `harness.mjs` (the claude-api build-eval scaffold: resume, the integrity gate, the run loop), `merge-rubric-grades.mjs`, `twenty.mjs` (app control, per-case isolation, GraphQL, SQL and grading helpers), `app.sh` (starts the built server and worker) and `reset-workspace.sh` (restores the database from the snapshot).
+Each flow has its own `run-eval.mjs` (how a case runs and is graded on Twenty), `cases.json`, `metrics.md`, judge instructions and committed `baseline/`. `ask-ai-chat-coverage` only has its own cases: it reuses the `ask-ai-chat` runner, metrics and judge, and has no baseline. `_shared/` holds what they all use: `harness.mjs` (the claude-api build-eval scaffold: resume, the integrity gate, the run loop), `merge-rubric-grades.mjs`, `twenty.mjs` (app control, per-case isolation, GraphQL, SQL and grading helpers), `app.sh` (starts the built server and worker) and `reset-workspace.sh` (restores the database from the snapshot).
 
 ## Running a flow
 
 Everything runs on your machine; the only paid calls are the model's.
 
-1. **App and seed.** `bash packages/twenty-utils/setup-dev-env.sh`, `npx nx database:reset twenty-server`, then `npx nx build twenty-server` (rebuild after every code change you measure). Stop any running server: the runner starts and restarts its own from `packages/twenty-server/dist` through `_shared/app.sh`.
+1. **App and seed.** `bash packages/twenty-utils/setup-dev-env.sh`, `npx nx database:reset twenty-server`, then `npx nx build twenty-server` (rebuild after every code change you measure). Stop any running server: the runner starts and restarts its own from `packages/twenty-server/dist` through `_shared/app.sh`. To drive a server built in another checkout, with its own `.env`, database and Redis, set `EVAL_SERVER_DIR` to its `packages/twenty-server` and `EVAL_SERVER`, `EVAL_DB` and `EVAL_TEMPLATE_DB` to match; `app.sh` waits on `EVAL_SERVER`.
 2. **Model key.** Set `OPENAI_API_KEY` (or the key for the provider you evaluate) in the environment you run the runner from; the app inherits it.
 3. **Snapshot, once.** On the freshly seeded database, from the repo root (any flow's runner does it):
    ```bash
