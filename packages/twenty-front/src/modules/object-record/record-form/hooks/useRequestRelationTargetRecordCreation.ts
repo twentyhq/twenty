@@ -1,11 +1,8 @@
-import { SEARCH_QUERY } from '@/command-menu/graphql/queries/search';
-import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { buildRecordLabelPayload } from '@/object-record/utils/buildRecordLabelPayload';
-import { getOperationName } from '~/utils/getOperationName';
 
 type UseRequestRelationTargetRecordCreationProps = {
   relationObjectMetadataItem: EnrichedObjectMetadataItem;
@@ -15,7 +12,7 @@ type RelationTargetRecordCreationRequest = {
   searchInput?: string;
   additionalDraftRecord?: Partial<ObjectRecord>;
   canCreateAnother: boolean;
-  canStackOnSameObjectForm?: boolean;
+  isRequestedFromCreationForm?: boolean;
   createRecord: (draftRecord: Partial<ObjectRecord>) => Promise<ObjectRecord>;
 };
 
@@ -29,13 +26,11 @@ export const useRequestRelationTargetRecordCreation = ({
 
   const { requestRecordCreation } = useRecordCreationForm();
 
-  const apolloCoreClient = useApolloCoreClient();
-
   const requestRelationTargetRecordCreation = ({
     searchInput,
     additionalDraftRecord,
     canCreateAnother,
-    canStackOnSameObjectForm,
+    isRequestedFromCreationForm,
     createRecord,
   }: RelationTargetRecordCreationRequest) =>
     requestRecordCreation({
@@ -49,16 +44,8 @@ export const useRequestRelationTargetRecordCreation = ({
         ...additionalDraftRecord,
       },
       canCreateAnother,
-      canStackOnSameObjectForm,
-      createRecord: async (draftRecord) => {
-        const createdRecord = await createRecord(draftRecord);
-
-        apolloCoreClient.refetchQueries({
-          include: [getOperationName(SEARCH_QUERY) ?? ''],
-        });
-
-        return createdRecord;
-      },
+      isRequestedFromCreationForm,
+      createRecord,
     });
 
   return { requestRelationTargetRecordCreation };

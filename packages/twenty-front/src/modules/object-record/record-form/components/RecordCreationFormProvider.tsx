@@ -120,7 +120,7 @@ export const RecordCreationFormProvider = ({
       objectMetadataItem,
       initialDraftRecord,
       canCreateAnother = true,
-      canStackOnSameObjectForm = false,
+      isRequestedFromCreationForm = false,
       createRecord,
     }: RecordCreationRequest) => {
       const topSidePanelPage = store.get(isSidePanelOpenedState.atom)
@@ -128,7 +128,7 @@ export const RecordCreationFormProvider = ({
         : undefined;
 
       if (
-        !canStackOnSameObjectForm &&
+        !isRequestedFromCreationForm &&
         topSidePanelPage?.page === SidePanelPages.RecordCreationForm &&
         store.get(
           recordCreationFormRequestComponentState.atomFamily({

@@ -48,7 +48,7 @@ export const RecordFormRelationToOneFieldInput = ({
     const createdRecord = await requestRelationTargetRecordCreation({
       searchInput,
       canCreateAnother: false,
-      canStackOnSameObjectForm: true,
+      isRequestedFromCreationForm: true,
       createRecord: createOneRecord,
     });
 

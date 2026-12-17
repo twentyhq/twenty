@@ -1,6 +1,8 @@
 import { v4 } from 'uuid';
 
+import { SEARCH_QUERY } from '@/command-menu/graphql/queries/search';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
+import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
@@ -11,6 +13,7 @@ import { useRequestRelationTargetRecordCreation } from '@/object-record/record-f
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 
 import { useUpdateOneRecord } from '@/object-record/hooks/useUpdateOneRecord';
+import { getOperationName } from '~/utils/getOperationName';
 import {
   computeRelationGqlFieldJoinColumnName,
   isDefined,
@@ -43,6 +46,8 @@ export const useAddNewRecordAndOpenSidePanel = ({
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { requestRelationTargetRecordCreation } =
     useRequestRelationTargetRecordCreation({ relationObjectMetadataItem });
+
+  const apolloCoreClient = useApolloCoreClient();
 
   const relationObjectPermissions = useObjectPermissionsForObject(
     relationObjectMetadataItem.id,
@@ -100,7 +105,15 @@ export const useAddNewRecordAndOpenSidePanel = ({
           sourceRecordId: recordId,
         }),
         canCreateAnother: !shouldAttachToSourceRecord,
-        createRecord: saveRecordWithAttachment,
+        createRecord: async (draftRecord) => {
+          const createdRecord = await saveRecordWithAttachment(draftRecord);
+
+          apolloCoreClient.refetchQueries({
+            include: [getOperationName(SEARCH_QUERY) ?? ''],
+          });
+
+          return createdRecord;
+        },
       });
 
       if (!isDefined(createdRecord)) {

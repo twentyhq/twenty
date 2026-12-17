@@ -189,7 +189,7 @@ it('keeps the open creation form of the same object instead of stacking another'
   await expect(secondCreation).resolves.toBeNull();
 });
 
-it('stacks a creation form of the same object when the request allows it', () => {
+it('stacks a creation form of the same object when the request comes from a creation form', () => {
   const { result, store } = setup();
   act(() => {
     void result.current.requestRecordCreation({
@@ -201,7 +201,7 @@ it('stacks a creation form of the same object when the request allows it', () =>
   act(() => {
     void result.current.requestRecordCreation({
       objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
-      canStackOnSameObjectForm: true,
+      isRequestedFromCreationForm: true,
       createRecord: jest.fn(),
     });
   });
