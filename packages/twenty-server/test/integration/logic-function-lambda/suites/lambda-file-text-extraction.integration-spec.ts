@@ -96,7 +96,7 @@ describe('File text extraction on the Lambda driver', () => {
 
       expect(result.content).toContainEqual({
         type: 'text',
-        text: 'The text of contract.pdf could not be read: The text of the file could not be read',
+        text: 'The text of contract.pdf could not be read: Files cannot be read as text on this server, use code_interpreter instead',
       });
       expect(await getSubnetIdsOfExtractorFunctions()).toEqual([]);
     },

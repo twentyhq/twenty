@@ -9,7 +9,7 @@ import {
 import { IsolatedFunctionDriverFactory } from 'src/engine/core-modules/isolated-function/isolated-function-driver.factory';
 import { type IsolatedFunctionIsolation } from 'src/engine/core-modules/isolated-function/types/isolated-function-isolation.type';
 import { type IsolatedFunction } from 'src/engine/core-modules/isolated-function/types/isolated-function.type';
-import { buildFrameworkFreeHandlerBundleOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-framework-free-handler-bundle-or-throw.util';
+import { buildFrameworkFreeHandlerBundleOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/build-framework-free-handler-bundle-or-throw.util';
 
 @Injectable()
 export class IsolatedFunctionService {

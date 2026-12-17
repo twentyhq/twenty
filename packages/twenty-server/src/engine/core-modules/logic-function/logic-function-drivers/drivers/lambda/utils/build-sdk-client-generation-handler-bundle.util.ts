@@ -1,6 +1,6 @@
 import { join } from 'path';
 
-import { buildFrameworkFreeHandlerBundleOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-framework-free-handler-bundle-or-throw.util';
+import { buildFrameworkFreeHandlerBundleOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/build-framework-free-handler-bundle-or-throw.util';
 import {
   SdkClientException,
   SdkClientExceptionCode,

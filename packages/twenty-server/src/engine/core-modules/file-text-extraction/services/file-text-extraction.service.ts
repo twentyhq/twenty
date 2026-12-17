@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { type FileFolder } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
 import { FILE_TEXT_EXTRACTION_ISOLATED_FUNCTION } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-isolated-function.constant';
 import { FILE_TEXT_EXTRACTION_MAX_FILE_SIZE_BYTES } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-max-file-size-bytes.constant';
@@ -98,7 +98,6 @@ export class FileTextExtractionService {
     }
   }
 
-  // A presigned link lets the function download the file itself, allowed to reach only that link's host
   private async getSourceAndIsolation({
     file,
     workspaceId,
@@ -174,24 +173,29 @@ export class FileTextExtractionService {
       return error;
     }
 
-    if (
-      error instanceof IsolatedFunctionException &&
-      error.code === IsolatedFunctionExceptionCode.TIMED_OUT
-    ) {
-      return new FileTextExtractionException(
-        'Reading the file took too long',
-        FileTextExtractionExceptionCode.TIMED_OUT,
-      );
-    }
-
-    if (
-      error instanceof IsolatedFunctionException &&
-      error.code === IsolatedFunctionExceptionCode.PAYLOAD_TOO_LARGE
-    ) {
-      return new FileTextExtractionException(
-        'The file is too large to be read from this storage',
-        FileTextExtractionExceptionCode.FILE_TOO_LARGE,
-      );
+    if (error instanceof IsolatedFunctionException) {
+      switch (error.code) {
+        case IsolatedFunctionExceptionCode.ISOLATION_NOT_ENFORCEABLE:
+          return new FileTextExtractionException(
+            'Files cannot be read as text on this server, use code_interpreter instead',
+            FileTextExtractionExceptionCode.EXTRACTION_UNAVAILABLE,
+          );
+        case IsolatedFunctionExceptionCode.TIMED_OUT:
+          return new FileTextExtractionException(
+            'Reading the file took too long',
+            FileTextExtractionExceptionCode.TIMED_OUT,
+          );
+        case IsolatedFunctionExceptionCode.PAYLOAD_TOO_LARGE:
+          return new FileTextExtractionException(
+            'The file is too large to be read from this storage',
+            FileTextExtractionExceptionCode.FILE_TOO_LARGE,
+          );
+        case IsolatedFunctionExceptionCode.HANDLER_BUILD_FAILED:
+        case IsolatedFunctionExceptionCode.INVOKE_FAILED:
+          break;
+        default:
+          assertUnreachable(error.code);
+      }
     }
 
     // Callers show the message to the model, and AWS and storage errors carry internals

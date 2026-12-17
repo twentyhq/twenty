@@ -15,6 +15,7 @@ export enum FileTextExtractionExceptionCode {
   SHEET_NOT_FOUND = 'SHEET_NOT_FOUND',
   RATE_LIMITED = 'RATE_LIMITED',
   TIMED_OUT = 'TIMED_OUT',
+  EXTRACTION_UNAVAILABLE = 'EXTRACTION_UNAVAILABLE',
   EXTRACTION_FAILED = 'EXTRACTION_FAILED',
 }
 
@@ -36,6 +37,8 @@ const getFileTextExtractionExceptionUserFriendlyMessage = (
       return msg`The requested sheet does not exist in this workbook.`;
     case FileTextExtractionExceptionCode.RATE_LIMITED:
       return msg`Too many files are being read. Please try again later.`;
+    case FileTextExtractionExceptionCode.EXTRACTION_UNAVAILABLE:
+      return msg`Files cannot be read as text on this server.`;
     case FileTextExtractionExceptionCode.FILE_DOWNLOAD_FAILED:
     case FileTextExtractionExceptionCode.FILE_CONTENT_UNREADABLE:
     case FileTextExtractionExceptionCode.TIMED_OUT:
