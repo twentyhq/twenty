@@ -8825,6 +8825,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Is draft"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Is edited"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -19280,6 +19286,12 @@ msgstr "Whether the call was received or placed"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Whether the handle is blocked for a single workspace member or for the whole workspace"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Whether the sender edited this message after sending it"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

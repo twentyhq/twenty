@@ -12239,6 +12239,11 @@ msgstr "Edite o nome do seu subdomínio ou defina um domínio personalizado."
 msgid "Editable Profile Fields"
 msgstr "Campos de Perfil Editáveis"
 
+#. js-lingui-id: MRZxAn
+#: src/modules/activities/emails/components/ChatThreadMessage.tsx
+msgid "Edited"
+msgstr ""
+
 #. js-lingui-id: uBAxNB
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
