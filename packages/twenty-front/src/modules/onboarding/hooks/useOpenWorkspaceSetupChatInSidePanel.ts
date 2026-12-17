@@ -1,7 +1,7 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { type Location, useNavigate } from 'react-router-dom';
-import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
@@ -40,9 +40,7 @@ export const useOpenWorkspaceSetupChatInSidePanel = () => {
 
         navigate(
           isSettingsPath(defaultHomePagePath)
-            ? getAppPath(newAiChatPageRoute.appPath, {
-                threadId: newAiChatPageRoute.threadId,
-              })
+            ? newAiChatPageRoute
             : defaultHomePagePath,
           { replace: true },
         );

@@ -87,7 +87,23 @@ describe('resolvePaneRoutes', () => {
     });
   });
 
+  it('keeps new chat composition beside the selected Inbox list', () => {
+    expect(
+      resolvePath({
+        path: '/objects/inboxThreads/split/inbox/new?viewId=assigned',
+      }),
+    ).toMatchObject({
+      type: 'split',
+      first: { location: { search: '?viewId=assigned' } },
+      second: { routePath: AppPath.AiChatInbox, params: { threadId: 'new' } },
+    });
+  });
+
   it.each([
+    {
+      name: 'an inbox composer beside an unrelated list',
+      path: '/objects/people/split/inbox/new',
+    },
     {
       name: 'a second page that is not a list or a record',
       path: '/objects/companies/split/settings/profile',
@@ -118,6 +134,18 @@ describe('resolvePaneRoutes', () => {
       });
     },
   );
+
+  it('carries the inbox view to the thread when the list pane no longer fits', () => {
+    expect(
+      resolvePath({
+        path: '/objects/inboxThreads/split/object/inboxThread/thread-id?viewId=assigned&split.query.tab=details',
+        canDisplaySplitView: false,
+      }),
+    ).toEqual({
+      type: 'redirect',
+      to: '/object/inboxThread/thread-id?tab=details&viewId=assigned',
+    });
+  });
 
   it.each([
     {

@@ -1,82 +1,55 @@
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { INBOX_THREAD_PRESET_FILTER } from 'twenty-shared/ai';
+import { IconInbox } from 'twenty-ui/icon';
 
-import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
-import { NavigationDrawerInboxTriageItem } from '@/inbox/components/NavigationDrawerInboxTriageItem';
-import { INBOX_TRIAGE_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxTriageNavigationSectionId';
+import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
-import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
-import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
-import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
-import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
-
-const INBOX_TRIAGE_PRESET_FILTERS = [
-  INBOX_THREAD_PRESET_FILTER.OPEN,
-  INBOX_THREAD_PRESET_FILTER.SNOOZED,
-  INBOX_THREAD_PRESET_FILTER.DONE,
-];
+import { useOpenInboxView } from '@/inbox/hooks/useOpenInboxView';
+import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
+import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type NavigationDrawerInboxTriageSectionProps = {
   label?: string;
-  visibleItemLimit?: number | null;
   headerAction?: ReactNode;
 };
 
 export const NavigationDrawerInboxTriageSection = ({
   label,
-  visibleItemLimit,
   headerAction,
 }: NavigationDrawerInboxTriageSectionProps) => {
   const { t } = useLingui();
   const { triage } = useInboxAttention();
-  const {
-    visibleItems: visiblePresetFilters,
-    hiddenItems: hiddenPresetFilters,
-    hasHiddenItems,
-  } = getNavigationSectionVisibleItems({
-    items: INBOX_TRIAGE_PRESET_FILTERS,
-    visibleItemLimit,
-  });
-
-  const renderPresetFilter = (
-    presetFilter: (typeof INBOX_TRIAGE_PRESET_FILTERS)[number],
-  ) => {
-    const isOpenPresetFilter = presetFilter === INBOX_THREAD_PRESET_FILTER.OPEN;
-
-    return (
-      <NavigationDrawerInboxTriageItem
-        key={presetFilter}
-        presetFilter={presetFilter}
-        attention={isOpenPresetFilter ? triage : undefined}
-      />
-    );
-  };
+  const activeInboxView = useAtomStateValue(activeInboxViewSelector);
+  const { openInboxView } = useOpenInboxView();
+  const openInbox = () => void openInboxView();
+  const hasAttention = triage.count > 0;
 
   return (
-    <CollapsibleNavigationDrawerSection
-      sectionId={INBOX_TRIAGE_NAVIGATION_SECTION_ID}
-      label={label ?? t`Triage`}
-      collapsedLabelAccessory={
-        <NavigationDrawerInboxSectionAttentionDot
-          attentionLevel={triage.level}
-        />
-      }
-      rightIcon={headerAction}
-      alwaysShowRightIcon={isDefined(headerAction)}
-    >
-      {visiblePresetFilters.map(renderPresetFilter)}
-      {hasHiddenItems && (
-        <NavigationMenuSectionSeeMore
-          sectionId={INBOX_TRIAGE_NAVIGATION_SECTION_ID}
-          hiddenItems={
-            <StyledNavigationMenuSectionHiddenItems>
-              {hiddenPresetFilters.map(renderPresetFilter)}
-            </StyledNavigationMenuSectionHiddenItems>
-          }
-        />
-      )}
-    </CollapsibleNavigationDrawerSection>
+    <>
+      <NavigationMenuTabFirstItemOpenEffect onOpen={openInbox} />
+      <NavigationDrawerItem
+        label={label ?? t`Inbox`}
+        Icon={IconInbox}
+        isUnread={hasAttention}
+        active={
+          isDefined(activeInboxView) && !isDefined(activeInboxView.channelId)
+        }
+        onClick={openInbox}
+        triggerEvent="CLICK"
+        rightOptions={
+          headerAction ??
+          (hasAttention ? (
+            <NavigationDrawerInboxCountBadge
+              count={triage.count}
+              attentionLevel={triage.level}
+            />
+          ) : undefined)
+        }
+        alwaysShowRightOptions={isDefined(headerAction) || hasAttention}
+      />
+    </>
   );
 };

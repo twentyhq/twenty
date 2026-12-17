@@ -16,15 +16,6 @@ const EMPTY_INBOX_ATTENTION_COUNT: InboxAttentionCount = {
   level: InboxAttentionLevel.NONE,
 };
 
-const EMPTY_INBOX_TRIAGE_COUNTS = {
-  openCount: 0,
-  needsInputCount: 0,
-  mentionedCount: 0,
-  assignedToMeCount: 0,
-  assignedCount: 0,
-  unassignedCount: 0,
-};
-
 export const useInboxAttention = () => {
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
   const isAiChatInboxEnabled = useIsFeatureEnabled(
@@ -42,7 +33,6 @@ export const useInboxAttention = () => {
   return {
     total: inboxAttention?.total ?? EMPTY_INBOX_ATTENTION_COUNT,
     triage: inboxAttention?.triage ?? EMPTY_INBOX_ATTENTION_COUNT,
-    triageCounts: inboxAttention?.triageCounts ?? EMPTY_INBOX_TRIAGE_COUNTS,
     channels,
     directMessages,
     getChannelAttention: (channelId: string): InboxAttentionCount =>

@@ -1,6 +1,9 @@
-import { AppPath } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
-import { isMatchingPathname } from '~/utils/isMatchingPathname';
+import { getInboxRoute } from '@/app/routing/utils/getInboxRoute';
+import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
 
 export const isInboxPath = (pathname: string) =>
-  isMatchingPathname(pathname, AppPath.AiChatInbox);
+  Object.values(getPanePathnames(pathname)).some(
+    (path) => isDefined(path) && isDefined(getInboxRoute(path)),
+  );

@@ -26,12 +26,13 @@ export const buildSplitViewPathFromPaneLocations = ({
 
   const arePaneRoutesSplittable = [firstPanePathname, secondPanePathname].every(
     (pathname) =>
-      isSplitViewPaneRoute(
-        getPaneRoute({
+      isSplitViewPaneRoute({
+        firstPanePathname,
+        ...getPaneRoute({
           routeObjects,
           location: { pathname, search: '', hash: '' },
         }),
-      ),
+      }),
   );
 
   if (!arePaneRoutesSplittable) {

@@ -36,14 +36,6 @@ const mockInboxAttention = (total: InboxAttentionCount) =>
   jest.mocked(useInboxAttention).mockReturnValue({
     total,
     triage: total,
-    triageCounts: {
-      openCount: 0,
-      needsInputCount: 0,
-      mentionedCount: 0,
-      assignedToMeCount: 0,
-      assignedCount: 0,
-      unassignedCount: 0,
-    },
     channels: [],
     directMessages: [],
     getChannelAttention: () => ({ count: 0, level: InboxAttentionLevel.NONE }),

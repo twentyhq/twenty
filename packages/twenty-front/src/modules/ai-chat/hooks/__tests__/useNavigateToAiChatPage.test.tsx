@@ -56,11 +56,9 @@ describe('useNavigateToAiChatPage', () => {
     });
 
     expect(closeSidePanelMenuMock).toHaveBeenCalled();
-    expect(navigateMock).toHaveBeenCalledWith(
-      '/chat',
-      { returnLocation: '/objects/people' },
-      { state: { returnLocation: '/objects/people' } },
-    );
+    expect(navigateMock).toHaveBeenCalledWith('/chat', {
+      returnLocation: '/objects/people',
+    });
   });
 
   it('should keep the current view and query in the return location', () => {
@@ -74,11 +72,9 @@ describe('useNavigateToAiChatPage', () => {
       result.current.navigateToAiChatPage();
     });
 
-    expect(navigateMock).toHaveBeenCalledWith(
-      '/chat',
-      { returnLocation: '/objects/people?viewId=42' },
-      { state: { returnLocation: '/objects/people?viewId=42' } },
-    );
+    expect(navigateMock).toHaveBeenCalledWith('/chat', {
+      returnLocation: '/objects/people?viewId=42',
+    });
   });
 
   it('should open an existing thread', () => {
@@ -95,7 +91,6 @@ describe('useNavigateToAiChatPage', () => {
     expect(navigateMock).toHaveBeenCalledWith(
       '/chat/20202020-0000-4000-8000-000000000001',
       expect.anything(),
-      expect.anything(),
     );
   });
 
@@ -108,11 +103,7 @@ describe('useNavigateToAiChatPage', () => {
       result.current.navigateToAiChatPage({ threadId: 'new-thread-draft' });
     });
 
-    expect(navigateMock).toHaveBeenCalledWith(
-      '/chat',
-      expect.anything(),
-      expect.anything(),
-    );
+    expect(navigateMock).toHaveBeenCalledWith('/chat', expect.anything());
   });
 
   it('should not navigate while already on the AI chat page', () => {

@@ -1,4 +1,4 @@
-import { getAppPath, isDefined, isValidUuid } from 'twenty-shared/utils';
+import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -15,11 +15,9 @@ export const useLegacyAiChatInboxRedirectPath = (
     return null;
   }
 
-  const inboxRoute = getAiChatPageRoute({
+  return getAiChatPageRoute({
     isInbox: true,
     threadId:
       isDefined(urlThreadId) && isValidUuid(urlThreadId) ? urlThreadId : null,
   });
-
-  return getAppPath(inboxRoute.appPath, { threadId: inboxRoute.threadId });
 };

@@ -1,4 +1,7 @@
-import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
+import {
+  RecordIndexContextProvider,
+  type RecordIndexContextValue,
+} from '@/object-record/record-index/contexts/RecordIndexContext';
 
 import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -23,7 +26,7 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { styled } from '@linaria/react';
-import { memo, useCallback } from 'react';
+import { memo, type ReactNode, useCallback } from 'react';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
 
@@ -34,7 +37,17 @@ const StyledIndexContainer = styled.div`
   width: 100%;
 `;
 
-export const RecordIndexContainerGater = memo(() => {
+type RecordIndexContainerGaterComponentProps = Pick<
+  RecordIndexContextValue,
+  'scopeFilter'
+> & {
+  header?: ReactNode;
+};
+
+const RecordIndexContainerGaterComponent = ({
+  header,
+  scopeFilter,
+}: RecordIndexContainerGaterComponentProps) => {
   const setLastShowPageRecordId = useSetAtomComponentState(
     lastShowPageRecordIdState,
   );
@@ -91,6 +104,7 @@ export const RecordIndexContainerGater = memo(() => {
         objectPermissionsByObjectMetadataId,
         recordIndexId,
         viewBarInstanceId: recordIndexId,
+        scopeFilter,
         objectNamePlural: objectMetadataItem.namePlural,
         objectNameSingular: objectMetadataItem.nameSingular,
         objectMetadataItem,
@@ -116,7 +130,7 @@ export const RecordIndexContainerGater = memo(() => {
             >
               <PageTitle title={objectMetadataItem.labelPlural} />
               <PageCardLayout
-                header={<RecordIndexPageHeader />}
+                header={header ?? <RecordIndexPageHeader />}
                 secondaryBar={
                   hasObjectReadPermissions && <RecordIndexViewBar />
                 }
@@ -132,4 +146,8 @@ export const RecordIndexContainerGater = memo(() => {
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>
   );
-});
+};
+
+export const RecordIndexContainerGater = memo(
+  RecordIndexContainerGaterComponent,
+);

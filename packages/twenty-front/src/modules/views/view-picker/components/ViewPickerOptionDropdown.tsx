@@ -4,14 +4,20 @@ import { useCreateManyNavigationMenuItems } from '@/navigation-menu-item/common/
 import { useDeleteManyNavigationMenuItems } from '@/navigation-menu-item/common/hooks/useDeleteManyNavigationMenuItems';
 import { getNextUserFavoritePosition } from '@/navigation-menu-item/common/utils/getNextUserFavoritePosition';
 import { useNavigationMenuItemsData } from '@/navigation-menu-item/display/hooks/useNavigationMenuItemsData';
+import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { MenuItemWithOptionDropdown } from '@/ui/navigation/menu-item/components/MenuItemWithOptionDropdown';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { type View } from '@/views/types/View';
+import { type ViewCountFilters } from '@/views/types/ViewCountFilters';
+import { ViewPickerOptionLabelWithCount } from '@/views/view-picker/components/ViewPickerOptionLabelWithCount';
 import { useDestroyViewFromCurrentState } from '@/views/view-picker/hooks/useDestroyViewFromCurrentState';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { useLingui } from '@lingui/react/macro';
-import { NavigationMenuItemType } from 'twenty-shared/types';
+import {
+  NavigationMenuItemType,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v7 } from 'uuid';
 import {
@@ -27,15 +33,16 @@ import { PermissionFlagType } from '~/generated-metadata/graphql';
 type ViewPickerOptionDropdownProps = {
   isIndexView: boolean;
   isLastView: boolean;
-  view: Pick<
-    View,
-    | 'id'
-    | 'name'
-    | 'icon'
-    | 'isPrivate'
-    | 'createdByUserWorkspaceId'
-    | 'applicationId'
-  >;
+  view: ViewCountFilters &
+    Pick<
+      View,
+      | 'id'
+      | 'name'
+      | 'icon'
+      | 'isPrivate'
+      | 'createdByUserWorkspaceId'
+      | 'applicationId'
+    >;
   onEdit: (event: React.MouseEvent<HTMLElement>, viewId: string) => void;
   handleViewSelect: (viewId: string) => void;
   isCurrentView: boolean;
@@ -51,6 +58,9 @@ export const ViewPickerOptionDropdown = ({
 }: ViewPickerOptionDropdownProps) => {
   const dropdownId = `view-picker-options-${view.id}`;
 
+  const isInboxThread =
+    useRecordIndexContextOrUndefined()?.objectNameSingular ===
+    StandardObjectNameSingular.InboxThread;
   const { t } = useLingui();
   const { getIcon } = useIcons();
   const { destroyViewFromCurrentState } = useDestroyViewFromCurrentState();
@@ -110,7 +120,13 @@ export const ViewPickerOptionDropdown = ({
   return (
     <>
       <MenuItemWithOptionDropdown
-        text={view.name}
+        text={
+          isInboxThread ? (
+            <ViewPickerOptionLabelWithCount view={view} />
+          ) : (
+            view.name
+          )
+        }
         LeftComponent={
           <ApplicationStackIcon
             Icon={getIcon(view.icon)}

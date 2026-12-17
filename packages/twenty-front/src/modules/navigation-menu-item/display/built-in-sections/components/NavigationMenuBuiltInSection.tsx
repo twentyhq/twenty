@@ -57,7 +57,6 @@ export const NavigationMenuBuiltInSection = ({
               ? t(inboxBuiltInSection.label)
               : undefined
           }
-          visibleItemLimit={section.visibleItemLimit}
           headerAction={headerAction}
         />
       );

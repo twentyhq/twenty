@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { RecordIndexCommandMenu } from '@/command-menu-item/components/RecordIndexCommandMenu';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreNumberOfSelectedRecordsComponentState } from '@/context-store/states/contextStoreNumberOfSelectedRecordsComponentState';
@@ -15,7 +16,17 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isDefined } from 'twenty-shared/utils';
 
-export const RecordIndexPageHeader = () => {
+type RecordIndexPageHeaderProps = {
+  title?: string;
+  icon?: ReactNode;
+  primaryAction?: ReactNode;
+};
+
+export const RecordIndexPageHeader = ({
+  title,
+  icon,
+  primaryAction,
+}: RecordIndexPageHeaderProps) => {
   const workspaceSurface = useWorkspaceSurface();
 
   const { findObjectMetadataItemByNamePlural } =
@@ -30,7 +41,7 @@ export const RecordIndexPageHeader = () => {
   const objectMetadataItem =
     findObjectMetadataItemByNamePlural(objectNamePlural);
 
-  const label = objectMetadataItem?.labelPlural ?? objectNamePlural;
+  const label = title ?? objectMetadataItem?.labelPlural ?? objectNamePlural;
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
@@ -44,7 +55,11 @@ export const RecordIndexPageHeader = () => {
       <SidePanelPageTitleSyncEffect pageTitle={label} />
       <PageCardHeader
         icon={
-          <RecordIndexPageHeaderIcon objectMetadataItem={objectMetadataItem} />
+          icon ?? (
+            <RecordIndexPageHeaderIcon
+              objectMetadataItem={objectMetadataItem}
+            />
+          )
         }
         title={
           <RecordIndexPageHeaderTitle
@@ -55,6 +70,7 @@ export const RecordIndexPageHeader = () => {
         actionButton={
           isDefined(contextStoreCurrentViewId) ? (
             <>
+              {contextStoreNumberOfSelectedRecords === 0 && primaryAction}
               <RecordIndexCommandMenu />
               <SecondPaneCloseButton />
               {!isLayoutCustomizationModeEnabled &&

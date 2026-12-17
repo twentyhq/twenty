@@ -5,12 +5,16 @@ import { currentRecordFilterGroupsComponentState } from '@/object-record/record-
 import { useFilterValueDependencies } from '@/object-record/record-filter/hooks/useFilterValueDependencies';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
+import { useRecordIndexScopeFilter } from '@/object-record/record-index/hooks/useRecordIndexScopeFilter';
 import { AggregateOperations } from '@/object-record/record-table/constants/AggregateOperations';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useGetRecordGroupVisibilityFilters } from '@/views/hooks/useGetRecordGroupVisibilityFilters';
-import { useRecordIndexScopeFilter } from '@/object-record/record-index/hooks/useRecordIndexScopeFilter';
-import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
+import { type ViewCountFilters } from '@/views/types/ViewCountFilters';
+import { mapViewFilterGroupsToRecordFilterGroups } from '@/views/utils/mapViewFilterGroupsToRecordFilterGroups';
+import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
+import { turnViewPresetFilterIntoRecordGqlOperationFilter } from 'twenty-shared/ai';
 import {
   combineFilters,
   computeRecordGqlOperationFilter,
@@ -18,7 +22,9 @@ import {
   turnAnyFieldFilterIntoRecordGqlFilter,
 } from 'twenty-shared/utils';
 
-export const useGetRecordIndexTotalCount = () => {
+export const useGetRecordIndexTotalCount = (savedView?: ViewCountFilters) => {
+  const { currentView } = useGetCurrentViewOnly();
+  const view = savedView ?? currentView;
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
@@ -36,18 +42,25 @@ export const useGetRecordIndexTotalCount = () => {
   );
 
   const { recordFilters: recordGroupsVisibilityFilter, recordGroupGqlFilter } =
-    useGetRecordGroupVisibilityFilters();
+    useGetRecordGroupVisibilityFilters(view);
+
+  const recordFilters = isDefined(savedView)
+    ? mapViewFiltersToFilters(
+        savedView.viewFilters,
+        flattenedFieldMetadataItems,
+      )
+    : currentRecordFilters;
 
   const computedFilter = computeRecordGqlOperationFilter({
     filterValueDependencies,
-    recordFilters: [...currentRecordFilters, ...recordGroupsVisibilityFilter],
-    recordFilterGroups: currentRecordFilterGroups,
+    recordFilters: [...recordFilters, ...recordGroupsVisibilityFilter],
+    recordFilterGroups: isDefined(savedView)
+      ? mapViewFilterGroupsToRecordFilterGroups(
+          savedView.viewFilterGroups ?? [],
+        )
+      : currentRecordFilterGroups,
     fieldMetadataItems: flattenedFieldMetadataItems,
   });
-
-  const filter = isDefined(recordGroupGqlFilter)
-    ? { and: [computedFilter, recordGroupGqlFilter] }
-    : computedFilter;
 
   const anyFieldFilterValue = useAtomComponentStateValue(
     anyFieldFilterValueComponentState,
@@ -56,11 +69,15 @@ export const useGetRecordIndexTotalCount = () => {
   const { recordGqlOperationFilter: anyFieldFilter } =
     turnAnyFieldFilterIntoRecordGqlFilter({
       fields: objectMetadataItem.readableFields,
-      filterValue: anyFieldFilterValue,
+      filterValue: isDefined(savedView)
+        ? (savedView.anyFieldFilterValue ?? '')
+        : anyFieldFilterValue,
     });
 
-  const currentViewPresetFilterAsRecordGqlOperationFilter =
-    useCurrentViewPresetFilterAsRecordGqlOperationFilter();
+  const presetFilter = turnViewPresetFilterIntoRecordGqlOperationFilter({
+    presetFilter: view?.presetFilter,
+    currentWorkspaceMemberId: filterValueDependencies.currentWorkspaceMemberId,
+  });
 
   const scopeFilter = useRecordIndexScopeFilter();
 
@@ -69,8 +86,10 @@ export const useGetRecordIndexTotalCount = () => {
   }>({
     objectNameSingular: objectMetadataItem.nameSingular,
     filter: combineFilters([
-      { ...filter, ...anyFieldFilter },
-      currentViewPresetFilterAsRecordGqlOperationFilter,
+      computedFilter,
+      recordGroupGqlFilter ?? {},
+      anyFieldFilter,
+      presetFilter,
       scopeFilter,
     ]),
     recordGqlFieldsAggregate: {

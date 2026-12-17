@@ -6,7 +6,6 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
 
 import { InboxThreadListItem } from '@/inbox/components/InboxThreadListItem';
-import { setInboxSelectedChannelView } from '@/inbox/testing/setInboxSelectedChannelView';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { setAiChatThreadPermissions } from '@/ai-chat/threads/testing/setAiChatThreadPermissions';
@@ -17,8 +16,6 @@ import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMemb
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
   AgentChatChannelThreadStatus,
   FeatureFlagKey,
   PermissionFlagType,
@@ -150,17 +147,6 @@ const renderThread = async ({
       store.set(
         aiChatChannelsState.atom,
         isDefined(channelStatus) ? [SALES_CHANNEL] : [],
-      );
-      setInboxSelectedChannelView(
-        store,
-        isDefined(channelStatus)
-          ? {
-              channelId: SALES_CHANNEL.id,
-              channelStatus,
-              assignment: AgentChatChannelAssignmentFilter.ANY,
-              filter: AgentChatChannelThreadFilter.ANY,
-            }
-          : null,
       );
       setAiChatThreadPermissions({
         store,
@@ -298,38 +284,7 @@ describe('InboxThreadListItem action availability', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('shows open channel actions when the personal copy is snoozed', async () => {
-    await renderThread({
-      scope: 'SNOOZED',
-      channelStatus: AgentChatChannelThreadStatus.OPEN,
-    });
-
-    expect(screen.getByRole('button', { name: 'Snooze' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Chat actions' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Wake now' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('shows done channel actions when the personal copy is open', async () => {
-    await renderThread({
-      scope: 'INBOX',
-      channelStatus: AgentChatChannelThreadStatus.DONE,
-    });
-
-    expect(screen.getByRole('button', { name: 'Reopen' })).toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Chat actions' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Snooze' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('uses the personal copy outside the inbox despite a selected done channel', async () => {
+  it('uses the personal copy for a widget chat marked done in the channel', async () => {
     await renderThread({
       scope: 'SNOOZED',
       channelStatus: AgentChatChannelThreadStatus.DONE,

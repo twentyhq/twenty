@@ -1,18 +1,28 @@
 import { act, renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
+import { type ReactNode } from 'react';
 import { AppPath } from 'twenty-shared/types';
 
-import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { useProjectAiChatThreadToUrl } from '@/ai-chat/hooks/useProjectAiChatThreadToUrl';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 
-const navigateAppMock = jest.fn();
+const appNavigator = { push: jest.fn(), replace: jest.fn() };
+const routeObjects = [
+  { path: AppPath.RecordIndexPage },
+  { path: AppPath.RecordShowPage },
+  { path: AppPath.AiChatInbox },
+];
+const THREAD_ID = '11111111-1111-4111-8111-111111111111';
 
-jest.mock('~/hooks/useNavigateApp', () => ({
-  useNavigateApp: () => navigateAppMock,
-}));
-
-const THREAD_A = '11111111-1111-4111-8111-111111111111';
+const wrapper = ({ children }: { children: ReactNode }) => (
+  <AppNavigatorContext.Provider value={appNavigator}>
+    <WorkspaceRouteObjectsContext.Provider value={routeObjects}>
+      {children}
+    </WorkspaceRouteObjectsContext.Provider>
+  </AppNavigatorContext.Provider>
+);
 
 describe('useProjectAiChatThreadToUrl', () => {
   beforeEach(() => {
@@ -20,10 +30,12 @@ describe('useProjectAiChatThreadToUrl', () => {
     window.history.pushState(null, '', '/');
   });
 
-  it('keeps the inbox route when selecting a draft', () => {
-    window.history.pushState(null, '', `/inbox/${THREAD_A}`);
+  it('opens a draft beside the saved view, then replaces it after the first message', () => {
+    window.history.pushState(null, '', '/objects/inboxThreads?viewId=assigned');
 
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
+    const { result } = renderHook(() => useProjectAiChatThreadToUrl(), {
+      wrapper,
+    });
 
     act(() => {
       result.current.projectAiChatThreadToUrl(
@@ -31,39 +43,45 @@ describe('useProjectAiChatThreadToUrl', () => {
       );
     });
 
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT },
-      undefined,
-      { replace: true, state: null },
+    const draftPath = '/objects/inboxThreads/split/inbox/new?viewId=assigned';
+    expect(appNavigator.push).toHaveBeenCalledWith(draftPath, null);
+    window.history.pushState(null, '', draftPath);
+
+    act(() => {
+      result.current.projectAiChatThreadToUrl(THREAD_ID);
+    });
+
+    expect(appNavigator.replace).toHaveBeenCalledWith(
+      `/objects/inboxThreads/split/object/inboxThread/${THREAD_ID}?viewId=assigned`,
+      null,
     );
   });
 
-  it('keeps the inbox route after the first message creates a thread', () => {
+  it('preserves the return location when leaving standalone composition', () => {
     window.history.pushState(
       { usr: { returnLocation: '/objects/people' } },
       '',
-      `/inbox/${AI_CHAT_NEW_THREAD_PATH_SEGMENT}`,
+      '/inbox/new',
     );
 
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
-
-    act(() => {
-      result.current.projectAiChatThreadToUrl(THREAD_A);
+    const { result } = renderHook(() => useProjectAiChatThreadToUrl(), {
+      wrapper,
     });
 
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: THREAD_A },
-      undefined,
-      { replace: true, state: { returnLocation: '/objects/people' } },
+    act(() => {
+      result.current.projectAiChatThreadToUrl(THREAD_ID);
+    });
+
+    expect(appNavigator.replace).toHaveBeenCalledWith(
+      `/object/inboxThread/${THREAD_ID}`,
+      { returnLocation: '/objects/people' },
     );
   });
 
-  it('should read the entry state as it is when called, not when rendered', () => {
-    window.history.pushState(null, '', '/chat');
-
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
+  it('reads the current history entry when called from a legacy chat', () => {
+    const { result } = renderHook(() => useProjectAiChatThreadToUrl(), {
+      wrapper,
+    });
 
     window.history.pushState(
       { usr: { returnLocation: '/objects/companies' } },
@@ -72,62 +90,26 @@ describe('useProjectAiChatThreadToUrl', () => {
     );
 
     act(() => {
-      result.current.projectAiChatThreadToUrl(THREAD_A);
+      result.current.projectAiChatThreadToUrl(THREAD_ID);
     });
 
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChat,
-      { threadId: THREAD_A },
-      undefined,
-      { replace: true, state: { returnLocation: '/objects/companies' } },
-    );
+    expect(appNavigator.replace).toHaveBeenCalledWith(`/chat/${THREAD_ID}`, {
+      returnLocation: '/objects/companies',
+    });
   });
 
-  it('should leave the url alone outside the chat page', () => {
+  it('leaves the URL alone outside the chat page', () => {
     window.history.pushState(null, '', '/objects/companies');
 
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
-
-    act(() => {
-      result.current.projectAiChatThreadToUrl(THREAD_A);
+    const { result } = renderHook(() => useProjectAiChatThreadToUrl(), {
+      wrapper,
     });
 
-    expect(navigateAppMock).not.toHaveBeenCalled();
-  });
-
-  it('opens an explicitly selected chat from the closed inbox in a new history entry', () => {
-    window.history.pushState(null, '', '/inbox');
-
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
-
     act(() => {
-      result.current.projectAiChatThreadToUrl(THREAD_A);
+      result.current.projectAiChatThreadToUrl(THREAD_ID);
     });
 
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: THREAD_A },
-      undefined,
-      { replace: false, state: null },
-    );
-  });
-
-  it('opens a new chat from the closed inbox in a new history entry', () => {
-    window.history.pushState(null, '', '/inbox');
-
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
-
-    act(() => {
-      result.current.projectAiChatThreadToUrl(
-        getDefaultStore().get(newAiChatThreadIdState.atom),
-      );
-    });
-
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT },
-      undefined,
-      { replace: false, state: null },
-    );
+    expect(appNavigator.push).not.toHaveBeenCalled();
+    expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 });
