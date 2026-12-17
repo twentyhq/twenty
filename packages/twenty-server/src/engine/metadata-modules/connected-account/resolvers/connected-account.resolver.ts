@@ -13,6 +13,7 @@ import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorat
 import { AllowSuspendedWorkspace } from 'src/engine/decorators/auth/allow-suspended-workspace.decorator';
 import { CustomPermissionGuard } from 'src/engine/guards/custom-permission.guard';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { CONNECTED_ACCOUNT_USER_SESSION_ACCESS_POLICY } from 'src/engine/metadata-modules/connected-account/constants/connected-account-user-session-access-policy.constant';
 import { ApplicationConnectedAccountDTO } from 'src/engine/metadata-modules/connected-account/dtos/application-connected-account.dto';
 import { ConnectedAccountPublicDTO } from 'src/engine/metadata-modules/connected-account/dtos/connected-account-public.dto';
 import { ConnectedAccountDTO } from 'src/engine/metadata-modules/connected-account/dtos/connected-account.dto';
@@ -107,7 +108,7 @@ export class ConnectedAccountResolver {
 
   @Mutation(() => ConnectedAccountPublicDTO)
   @UseGuards(
-    AccessPolicyGuard(CONNECTED_ACCOUNT_ACCESS_POLICY),
+    AccessPolicyGuard(CONNECTED_ACCOUNT_USER_SESSION_ACCESS_POLICY),
     CustomPermissionGuard,
   )
   async deleteConnectedAccount(
@@ -131,7 +132,7 @@ export class ConnectedAccountResolver {
 
   @Mutation(() => ConnectedAccountPublicDTO)
   @UseGuards(
-    AccessPolicyGuard(CONNECTED_ACCOUNT_ACCESS_POLICY),
+    AccessPolicyGuard(CONNECTED_ACCOUNT_USER_SESSION_ACCESS_POLICY),
     CustomPermissionGuard,
   )
   async disconnectConnectedAccount(
