@@ -1,8 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { type MessengerAttachmentDownloadBudget } from 'src/logic-functions/types/messenger-attachment-download-budget.type';
 import { type MessengerMessageAttachments } from 'src/logic-functions/types/messenger-message-attachments.type';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { type UnipileMessageAttachment } from 'src/unipile/types/unipile-message-attachment.type';
+import { type UnipileRateLimit } from 'src/unipile/types/unipile-rate-limit.type';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 const mocks = vi.hoisted(() => ({
@@ -23,6 +25,20 @@ const { importMessengerMessageAttachments } =
 
 const MAX_SIZE_BYTES = 25 * 1024 * 1024;
 
+const downloaded = (content: string, rateLimit?: UnipileRateLimit) => ({
+  content: Buffer.from(content),
+  rateLimit,
+});
+
+const buildDownloadBudget = () => ({
+  isUsedUp: vi
+    .fn<MessengerAttachmentDownloadBudget['isUsedUp']>()
+    .mockResolvedValue(false),
+  recordRateLimit: vi
+    .fn<MessengerAttachmentDownloadBudget['recordRateLimit']>()
+    .mockResolvedValue(undefined),
+});
+
 const buildMessage = (
   attachments: UnipileMessageAttachment[],
 ): UnipileMessage => ({
@@ -40,18 +56,18 @@ const buildMessage = (
 const importAttachments = async ({
   attachments,
   deadlineAtMs = Date.now() + 60_000,
-  reserveDownload,
+  downloadBudget,
 }: {
   attachments: UnipileMessageAttachment[];
   deadlineAtMs?: number;
-  reserveDownload?: () => Promise<boolean>;
+  downloadBudget?: MessengerAttachmentDownloadBudget;
 }) => {
   const importedMessages: MessengerMessageAttachments[] = [];
   const importedCount = await importMessengerMessageAttachments({
     unipileAccountId: 'acc_1',
     messages: [buildMessage(attachments)],
     deadlineAtMs,
-    reserveDownload,
+    downloadBudget,
     onMessageAttachments: async (messageAttachments) => {
       importedMessages.push(messageAttachments);
     },
@@ -69,7 +85,7 @@ describe('importMessengerMessageAttachments', () => {
     vi.clearAllMocks();
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     mocks.downloadUnipileMessageAttachment.mockResolvedValue(
-      Buffer.from('downloaded'),
+      downloaded('downloaded'),
     );
     mocks.uploadMessageAttachment.mockImplementation(
       async ({ filename }: { filename: string }) => ({
@@ -140,18 +156,19 @@ describe('importMessengerMessageAttachments', () => {
     expect(mocks.downloadUnipileMessageAttachment).not.toHaveBeenCalled();
   });
 
-  it('stops downloading once the download quota is used up', async () => {
-    const reserveDownload = vi
-      .fn()
-      .mockResolvedValueOnce(true)
-      .mockResolvedValue(false);
+  it('stops downloading once the download budget is used up', async () => {
+    const downloadBudget = buildDownloadBudget();
+
+    downloadBudget.isUsedUp
+      .mockResolvedValueOnce(false)
+      .mockResolvedValue(true);
 
     const { importedMessages, importedCount } = await importAttachments({
       attachments: [
         { id: 'img-1', type: 'img', mimetype: 'image/jpeg' },
         { id: 'img-2', type: 'img', mimetype: 'image/jpeg' },
       ],
-      reserveDownload,
+      downloadBudget,
     });
 
     expect(importedCount).toBe(0);
@@ -160,8 +177,10 @@ describe('importMessengerMessageAttachments', () => {
     expect(mocks.uploadMessageAttachment).not.toHaveBeenCalled();
   });
 
-  it('does not use the download quota for inline content', async () => {
-    const reserveDownload = vi.fn().mockResolvedValue(false);
+  it('does not check the download budget for inline content', async () => {
+    const downloadBudget = buildDownloadBudget();
+
+    downloadBudget.isUsedUp.mockResolvedValue(true);
 
     const { importedCount } = await importAttachments({
       attachments: [
@@ -172,11 +191,28 @@ describe('importMessengerMessageAttachments', () => {
           content: Buffer.from('inline').toString('base64'),
         },
       ],
-      reserveDownload,
+      downloadBudget,
     });
 
     expect(importedCount).toBe(1);
-    expect(reserveDownload).not.toHaveBeenCalled();
+    expect(downloadBudget.isUsedUp).not.toHaveBeenCalled();
+    expect(downloadBudget.recordRateLimit).not.toHaveBeenCalled();
+  });
+
+  it('gives the download budget the Unipile rate limit of each download', async () => {
+    const downloadBudget = buildDownloadBudget();
+    const rateLimit = { limit: 100, remaining: 42, resetAtMs: 1_000 };
+
+    mocks.downloadUnipileMessageAttachment.mockResolvedValue(
+      downloaded('downloaded', rateLimit),
+    );
+
+    await importAttachments({
+      attachments: [{ id: 'img-1', type: 'img', mimetype: 'image/png' }],
+      downloadBudget,
+    });
+
+    expect(downloadBudget.recordRateLimit).toHaveBeenCalledWith(rateLimit);
   });
 
   it('skips other, unavailable and oversized attachments', async () => {
@@ -243,7 +279,7 @@ describe('importMessengerMessageAttachments', () => {
     );
 
     mocks.downloadUnipileMessageAttachment
-      .mockResolvedValueOnce(Buffer.from('image'))
+      .mockResolvedValueOnce(downloaded('image'))
       .mockRejectedValueOnce(unavailableError);
 
     await expect(
@@ -293,7 +329,7 @@ describe('importMessengerMessageAttachments', () => {
     mocks.downloadUnipileMessageAttachment.mockImplementation(async () => {
       vi.advanceTimersByTime(2_000);
 
-      return Buffer.from('downloaded');
+      return downloaded('downloaded');
     });
 
     try {
@@ -317,7 +353,7 @@ describe('importMessengerMessageAttachments', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.parse('2026-10-29T08:00:00.000Z'));
     mocks.downloadUnipileMessageAttachment
-      .mockResolvedValueOnce(Buffer.from('downloaded'))
+      .mockResolvedValueOnce(downloaded('downloaded'))
       .mockImplementationOnce(async () => {
         vi.advanceTimersByTime(2_000);
 
