@@ -1,4 +1,6 @@
+import { useInvalidateMetadataStore } from '@/metadata-store/hooks/useInvalidateMetadataStore';
 import { isMinimalMetadataReadyState } from '@/metadata-store/states/isMinimalMetadataReadyState';
+import { metadataStoreOptimisticUpdatesFamilyState } from '@/metadata-store/states/metadataStoreOptimisticUpdatesFamilyState';
 import {
   ALL_METADATA_ENTITY_KEYS,
   metadataStoreState,
@@ -52,6 +54,24 @@ const changeMetadataEntityAsUpToDate = (
 
 export const useUpdateMetadataStoreDraft = () => {
   const store = useStore();
+  const { invalidateMetadataStore } = useInvalidateMetadataStore();
+
+  const applyOptimisticUpdates = useCallback(
+    <K extends MetadataEntityKey>({
+      key,
+      items,
+    }: {
+      key: K;
+      items: MetadataEntityTypeMap[K][];
+    }) => {
+      const optimisticUpdates = store.get(
+        metadataStoreOptimisticUpdatesFamilyState.atomFamily(key),
+      );
+
+      return items.map((item) => ({ ...item, ...optimisticUpdates[item.id] }));
+    },
+    [store],
+  );
 
   const replaceDraft = useCallback(
     <K extends MetadataEntityKey>(
@@ -137,7 +157,7 @@ export const useUpdateMetadataStoreDraft = () => {
 
       let newItems = [...baseItems];
 
-      for (const item of items) {
+      for (const item of applyOptimisticUpdates({ key, items })) {
         const existingIndex = newItems.findIndex(
           (existing) => existing.id === item.id,
         );
@@ -162,15 +182,19 @@ export const useUpdateMetadataStoreDraft = () => {
           : {}),
       });
     },
-    [store],
+    [store, applyOptimisticUpdates],
   );
 
-  const updateInDraft = useCallback(
-    <K extends MetadataEntityKey>(
-      key: K,
-      items: MetadataEntityTypeMap[K][],
-      collectionHash?: string,
-    ) => {
+  const mergeIntoDraft = useCallback(
+    <K extends MetadataEntityKey>({
+      key,
+      items,
+      collectionHash,
+    }: {
+      key: K;
+      items: { id: string }[];
+      collectionHash?: string;
+    }) => {
       if (items.length === 0) {
         return;
       }
@@ -214,6 +238,60 @@ export const useUpdateMetadataStoreDraft = () => {
       });
     },
     [store],
+  );
+
+  const updateInDraft = useCallback(
+    <K extends MetadataEntityKey>(
+      key: K,
+      items: MetadataEntityTypeMap[K][],
+      collectionHash?: string,
+    ) =>
+      mergeIntoDraft({
+        key,
+        items: applyOptimisticUpdates({ key, items }),
+        collectionHash,
+      }),
+    [mergeIntoDraft, applyOptimisticUpdates],
+  );
+
+  const optimisticUpdateInDraft = useCallback(
+    <K extends MetadataEntityKey>({
+      key,
+      items,
+    }: {
+      key: K;
+      items: ({ id: string } & Record<string, unknown>)[];
+    }) => {
+      const optimisticUpdatesAtom =
+        metadataStoreOptimisticUpdatesFamilyState.atomFamily(key);
+      const optimisticUpdatesById: Record<
+        string,
+        Record<string, unknown>
+      > = Object.fromEntries(items.map(({ id, ...values }) => [id, values]));
+
+      store.set(optimisticUpdatesAtom, (optimisticUpdates) => ({
+        ...optimisticUpdates,
+        ...optimisticUpdatesById,
+      }));
+      mergeIntoDraft({ key, items });
+
+      const commit = () =>
+        store.set(optimisticUpdatesAtom, (optimisticUpdates) =>
+          Object.fromEntries(
+            Object.entries(optimisticUpdates).filter(
+              ([id, values]) => optimisticUpdatesById[id] !== values,
+            ),
+          ),
+        );
+
+      const rollback = () => {
+        commit();
+        invalidateMetadataStore([key]);
+      };
+
+      return { commit, rollback };
+    },
+    [store, mergeIntoDraft, invalidateMetadataStore],
   );
 
   const removeFromDraft = useCallback(
@@ -349,6 +427,7 @@ export const useUpdateMetadataStoreDraft = () => {
     applyChanges,
     addToDraft,
     updateInDraft,
+    optimisticUpdateInDraft,
     removeFromDraft,
     replaceInDraft,
     removeOrphansFromDraft,

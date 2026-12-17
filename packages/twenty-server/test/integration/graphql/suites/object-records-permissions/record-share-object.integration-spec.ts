@@ -16,7 +16,7 @@ import {
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { type RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
 import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { PERSON_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/person-data-seeds.constant';
 
@@ -61,9 +61,9 @@ describe('recordShare object', () => {
   });
 
   afterAll(async () => {
-    await recordShareStorageService.deleteBySourceId({
+    await recordShareStorageService.deleteMatching({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      sourceId,
+      criteria: { sourceId },
     });
   });
 
@@ -182,9 +182,9 @@ describe('recordShare object', () => {
       RecordShareAccessLevel.READ,
     );
 
-    await recordShareStorageService.deleteBySourceId({
+    await recordShareStorageService.deleteMatching({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
-      sourceId,
+      criteria: { sourceId },
     });
 
     const recordSharesAfterDelete =

@@ -107,10 +107,18 @@ export class PageLayoutFilterService {
         targetObjectMetadataId,
         defaultValue,
         bindings: (bindingsByFilterId[id] ?? []).map(
-          ({ id, pageLayoutWidgetId, fieldMetadataId }) => ({
+          ({
             id,
             pageLayoutWidgetId,
             fieldMetadataId,
+            relationTargetFieldMetadataId,
+            subFieldName,
+          }) => ({
+            id,
+            pageLayoutWidgetId,
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            subFieldName,
           }),
         ),
       }),

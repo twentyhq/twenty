@@ -3,6 +3,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
 import { LINKEDIN_COMPANY_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-company-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_ENRICH_COMPANY_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
@@ -11,17 +12,23 @@ import { getLinkedinSendDeadlineAtMs } from 'src/logic-functions/utils/get-linke
 
 type LinkedinEnrichCompanyActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   companyProfileUrl?: unknown;
 };
 
 export const linkedinEnrichCompanyActionHandler = async (
-  { connectedAccountId, companyProfileUrl }: LinkedinEnrichCompanyActionInput,
+  {
+    connectedAccountId,
+    senderAccount,
+    companyProfileUrl,
+  }: LinkedinEnrichCompanyActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
 ) => {
   const deadlineAtMs = getLinkedinSendDeadlineAtMs();
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -67,6 +74,7 @@ export default defineLogicFunction({
       type: 'object',
       properties: {
         companyProfileUrl: LINKEDIN_COMPANY_TOOL_INPUT_SCHEMA_PROPERTY,
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['companyProfileUrl'],
     },

@@ -1,8 +1,12 @@
+import { ModuleRef } from '@nestjs/core';
+
 import { Command, CommandRunner, Option } from 'nest-commander';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { colorUpgradeLogs } from 'src/database/commands/command-runners/utils/color-upgrade-logs.util';
 import { CommandLogger } from 'src/database/commands/logger';
+import { LOGGER_DRIVER } from 'src/engine/core-modules/logger/logger.constants';
 import { UPGRADE_MAX_WORKERS } from 'src/engine/core-modules/upgrade/constants/upgrade-max-workers.constant';
 import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
@@ -42,6 +46,7 @@ export class UpgradeCommand extends CommandRunner {
     protected readonly upgradeStatusService: UpgradeStatusService,
     protected readonly commandShutdownService: CommandShutdownService,
     protected readonly upgradeDatabaseMonitorService: UpgradeDatabaseMonitorService,
+    private readonly moduleRef: ModuleRef,
   ) {
     super();
     this.logger = new CommandLogger({
@@ -166,6 +171,10 @@ export class UpgradeCommand extends CommandRunner {
     this.commandShutdownService.listenToShutdownSignals();
 
     const maxWorkers = options.maxWorkers ?? 1;
+    const restoreLogColors =
+      maxWorkers > 1 && process.stdout.isTTY
+        ? colorUpgradeLogs(this.moduleRef.get(LOGGER_DRIVER, { strict: false }))
+        : undefined;
 
     try {
       const sequence = this.upgradeSequenceReaderService.getUpgradeSequence();
@@ -244,6 +253,7 @@ export class UpgradeCommand extends CommandRunner {
     } finally {
       await this.upgradeDatabaseMonitorService.stop();
       await this.safeInvalidateUpgradeStatusCache();
+      restoreLogColors?.();
     }
   }
 

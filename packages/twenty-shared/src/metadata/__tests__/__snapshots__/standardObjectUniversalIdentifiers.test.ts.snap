@@ -2278,6 +2278,9 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "isDraft": {
         "universalIdentifier": "20202020-4d3a-4b6e-9c1f-2a5e7b9d0c34",
       },
+      "isEdited": {
+        "universalIdentifier": "5d7b8309-e564-4c83-89b9-54063921612d",
+      },
       "messageCampaign": {
         "universalIdentifier": "77cff00b-a0ba-48d6-80de-0d5ccf14e45b",
       },

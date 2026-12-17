@@ -5,6 +5,7 @@ import { DataSource } from 'typeorm';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { type WorkspaceIteratorContext } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import {
   type DatabaseSample,
@@ -26,8 +27,7 @@ const DATABASE_SAMPLE_QUERY = `
     count(*) AS "connections",
     current_setting('max_connections')::int AS "maxConnections",
     coalesce(max(extract(epoch FROM now() - xact_start)), 0) AS "oldestTransactionSeconds",
-    pg_current_wal_lsn() - '0/0'::pg_lsn AS "walBytes",
-    (SELECT max(extract(epoch FROM replay_lag)) FROM pg_stat_replication) AS "maxReplicaLagSeconds"
+    pg_current_wal_lsn() - '0/0'::pg_lsn AS "walBytes"
   FROM pg_stat_activity
   WHERE backend_type = 'client backend' AND pid <> pg_backend_pid()
 `;
@@ -39,12 +39,12 @@ type DatabaseSampleRow = {
   maxConnections: number;
   oldestTransactionSeconds: string;
   walBytes: string;
-  maxReplicaLagSeconds: string | null;
 };
 
 type Pause = {
   startedAtMs: number;
   waitingSinceMs: number | undefined;
+  waitingWorkspaces: number;
   gate: Promise<void>;
   release: () => void;
   abort: (error: Error) => void;
@@ -103,7 +103,14 @@ export class UpgradeDatabaseMonitorService {
     this.resume('monitor-stopped');
   }
 
-  async waitUntilWorkspaceCanStart(): Promise<void> {
+  async waitUntilWorkspaceCanStart({
+    workspaceId,
+    index,
+    total,
+  }: Pick<
+    WorkspaceIteratorContext,
+    'workspaceId' | 'index' | 'total'
+  >): Promise<void> {
     const pause = this.pause;
 
     if (!isDefined(pause)) {
@@ -111,6 +118,15 @@ export class UpgradeDatabaseMonitorService {
     }
 
     pause.waitingSinceMs ??= Date.now();
+    pause.waitingWorkspaces += 1;
+
+    this.logger.log(
+      formatUpgradeLog({
+        humanMessage: `Workspace ${workspaceId} ${index + 1}/${total} waiting: database paused`,
+        event: 'workspace.waiting',
+        logFields: { workspaceId, index: index + 1, total },
+      }),
+    );
 
     await pause.gate;
   }
@@ -143,15 +159,17 @@ export class UpgradeDatabaseMonitorService {
 
       this.logger.log(
         formatUpgradeLog({
-          humanMessage:
+          humanMessage: this.withPauseDescription(
             `Database: ${sample.activeSessions} active session(s), ${sample.lockWaiters} waiting on a lock, ` +
-            `${sample.connections}/${sample.maxConnections} connections`,
+              `${sample.connections}/${sample.maxConnections} connections`,
+            pressureSignals,
+          ),
           event: 'database.sample',
           logFields: {
             ...sample,
             pressure:
               pressureSignals.length > 0 ? pressureSignals.join(',') : 'none',
-            paused: isDefined(this.pause),
+            ...this.getPauseLogFields(),
           },
         }),
       );
@@ -164,15 +182,24 @@ export class UpgradeDatabaseMonitorService {
         isQueryCanceledError(error) ||
         errorMessage.includes(QUERY_READ_TIMEOUT_MESSAGE);
 
+      const pressureSignals = hasTimedOut ? ['sampleTimedOut'] : undefined;
+
       this.logger.warn(
         formatUpgradeLog({
-          humanMessage: `Database sample failed: ${errorMessage}`,
+          humanMessage: this.withPauseDescription(
+            `Database sample failed: ${errorMessage}`,
+            pressureSignals,
+          ),
           event: 'database.sample.failed',
-          logFields: { error: errorMessage, hasTimedOut },
+          logFields: {
+            error: errorMessage,
+            hasTimedOut,
+            ...this.getPauseLogFields(),
+          },
         }),
       );
 
-      return hasTimedOut ? ['sampleTimedOut'] : undefined;
+      return pressureSignals;
     }
   }
 
@@ -232,6 +259,7 @@ export class UpgradeDatabaseMonitorService {
     this.pause = {
       startedAtMs: Date.now(),
       waitingSinceMs: undefined,
+      waitingWorkspaces: 0,
       gate,
       release,
       abort,
@@ -253,9 +281,7 @@ export class UpgradeDatabaseMonitorService {
       return;
     }
 
-    const pausedSeconds = Math.round(
-      (Date.now() - this.pause.startedAtMs) / 1000,
-    );
+    const pausedSeconds = this.getPausedSeconds(this.pause);
 
     this.pause.release();
     this.pause = undefined;
@@ -290,6 +316,51 @@ export class UpgradeDatabaseMonitorService {
         logFields: { maxWaitMinutes: MAX_WAIT_MS / 60_000 },
       }),
     );
+  }
+
+  private getPausedSeconds(pause: Pause): number {
+    return Math.round((Date.now() - pause.startedAtMs) / 1000);
+  }
+
+  private getPauseLogFields() {
+    return {
+      paused: isDefined(this.pause),
+      pausedSeconds: isDefined(this.pause)
+        ? this.getPausedSeconds(this.pause)
+        : null,
+      waitingWorkspaces: this.pause?.waitingWorkspaces ?? 0,
+    };
+  }
+
+  private withPauseDescription(
+    message: string,
+    pressureSignals: string[] | undefined,
+  ): string {
+    if (!isDefined(this.pause)) {
+      return message;
+    }
+
+    const pressure = !isDefined(pressureSignals)
+      ? 'pressure unknown'
+      : pressureSignals.length > 0
+        ? `under pressure (${pressureSignals.join(', ')})`
+        : 'recovering';
+    const description =
+      `${message}. Paused for ${this.getPausedSeconds(this.pause)}s, ${pressure}, ` +
+      `${this.pause.waitingWorkspaces} workspace(s) waiting`;
+
+    if (!isDefined(this.pause.waitingSinceMs)) {
+      return description;
+    }
+
+    const minutesBeforeAbort = Math.max(
+      0,
+      Math.ceil(
+        (MAX_WAIT_MS - (Date.now() - this.pause.waitingSinceMs)) / 60_000,
+      ),
+    );
+
+    return `${description}, the run fails in ${minutesBeforeAbort}m if it lasts`;
   }
 
   private async querySample(): Promise<DatabaseSample> {
@@ -328,9 +399,6 @@ export class UpgradeDatabaseMonitorService {
         Number(row.oldestTransactionSeconds),
       ),
       walBytesPerSecond,
-      maxReplicaLagSeconds: isDefined(row.maxReplicaLagSeconds)
-        ? Number(Number(row.maxReplicaLagSeconds).toFixed(1))
-        : null,
       sampleDurationMs,
     };
   }

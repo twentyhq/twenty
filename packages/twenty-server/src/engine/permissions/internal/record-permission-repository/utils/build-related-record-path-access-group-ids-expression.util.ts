@@ -64,7 +64,6 @@ export const buildRelatedRecordPathAccessGroupIdsExpression = ({
       `${escapeIdentifier(hopTableAlias)}."deletedAt" IS NULL`,
     ]),
     ...(isPrivateRecordsEnabled({
-      flatObjectMetadata: sourceFlatObjectMetadata,
       featureFlagsMap: metadataMaps.featureFlagsMap,
     })
       ? [

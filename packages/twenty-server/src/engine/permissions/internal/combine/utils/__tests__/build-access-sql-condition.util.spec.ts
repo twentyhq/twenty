@@ -1,4 +1,3 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { EVERYONE_PRINCIPAL_ID } from 'twenty-shared/constants';
 import {
   FeatureFlagKey,
@@ -20,8 +19,8 @@ import { buildAccessSQLCondition } from 'src/engine/permissions/internal/combine
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { renderRlsRecordFilterToSql } from 'src/engine/permissions/internal/rls/utils/render-rls-record-filter-to-sql.util';
 import { resolveRlsRuleRecordFilter } from 'src/engine/permissions/internal/rls/utils/resolve-rls-rule-record-filter.util';
-import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
-import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/with-computed-record-permissions.util';
+import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
+import { withComputedRecordPermissions } from 'src/engine/permissions/internal/combine/utils/__tests__/utils/with-computed-record-permissions.util';
 import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 
 jest.mock(
@@ -49,10 +48,7 @@ const buildObject = ({ id }: { id: string }): FlatObjectMetadata =>
   } as Parameters<typeof getFlatObjectMetadataMock>[0]);
 
 const note = buildObject({ id: 'note' });
-const person: FlatObjectMetadata = {
-  ...buildObject({ id: 'person' }),
-  universalIdentifier: STANDARD_OBJECTS.inboxThread.universalIdentifier,
-};
+const person = buildObject({ id: 'person' });
 
 const fullAccess: ObjectRecordsPermissions = {
   canCreateAllRecords: true,
@@ -301,15 +297,6 @@ describe('buildAccessSQLCondition', () => {
     expect(policy.sqlCondition.sql).toContain('"workspace"."recordShare"');
   });
 
-  it('gates every object on private records once they are enabled, without record sharing', () => {
-    expect(
-      gatedSql({
-        principals: readEverything,
-        flatObjectMetadata: person,
-      }),
-    ).toContain('recordShare');
-  });
-
   it('gates a system object on private records too', () => {
     expect(
       buildSQLConditionOutcome({
@@ -469,6 +456,7 @@ describe('buildAccessSQLCondition', () => {
       gatedSql({
         principals: readEverything,
         flatObjectMetadata: person,
+        policyMetadataMaps: sharingMetadataMaps,
       }),
     ).toContain(
       '"person"."id" = ANY(ARRAY(SELECT "person_recordShare"."recordId"',
@@ -478,7 +466,7 @@ describe('buildAccessSQLCondition', () => {
   it('opens records to shares naming the member or their roles', () => {
     const sqlCondition = buildSQLCondition({
       principals: readEverything,
-      metadataMaps,
+      metadataMaps: sharingMetadataMaps,
       flatObjectMetadata: person,
       operationType: 'read',
     });
@@ -494,18 +482,6 @@ describe('buildAccessSQLCondition', () => {
       'member-1',
       'role-1',
     ]);
-  });
-
-  it('lets a share on a private by default object bypass the row filter of the role with record sharing off', () => {
-    (resolveRlsRuleRecordFilter as jest.Mock).mockReturnValue(NOTE_FILTER);
-    const sql = gatedSql({
-      principals: readThroughRlsRule,
-      flatObjectMetadata: person,
-    });
-
-    expect(sql).toMatch(
-      /^\(\(\("person"."title" = :restricted\) AND \("person"."_isPrivate" = FALSE\)\) OR \("person"."id" = ANY\(ARRAY\(SELECT "person_recordShare"."recordId"/,
-    );
   });
 
   it('checks the role rule through the caller access groups when given', () => {
@@ -560,113 +536,6 @@ describe('buildAccessSQLCondition', () => {
     expect(
       gatedSql({ principals: readThroughRlsRule, flatObjectMetadata: person }),
     ).not.toContain('_accessGroupIds');
-  });
-
-  it('keeps private records gated regardless of the sharing UI flag', () => {
-    const policy = buildSQLConditionOutcome({
-      principals: readEverything,
-      metadataMaps,
-      tableAlias: 'person',
-      flatObjectMetadata: person,
-      operationType: 'read',
-    });
-    expect(policy.kind).toBe('gated');
-    if (policy.kind !== 'gated') {
-      throw new Error('Expected a grant gate');
-    }
-    expect(policy.sqlCondition.sql).toContain('recordShare');
-    expect(policy.sqlCondition.sql).not.toContain('rowCause');
-  });
-  describe('with a prospective named share', () => {
-    const prospectiveShareArguments = {
-      principals: readEverything,
-      metadataMaps: sharingMetadataMaps,
-      tableAlias: person.nameSingular,
-      flatObjectMetadata: person,
-      operationType: 'update',
-      hypotheticalRecordShareAccessLevel: RecordShareAccessLevel.READ_WRITE,
-    } satisfies Parameters<typeof buildSQLConditionOutcome>[0];
-
-    it('requires an edit-level share to preview update access', () => {
-      expect(buildSQLConditionOutcome(prospectiveShareArguments)).toEqual({
-        kind: 'open',
-      });
-      const readOnly = buildSQLConditionOutcome({
-        ...prospectiveShareArguments,
-        hypotheticalRecordShareAccessLevel: RecordShareAccessLevel.READ,
-      });
-
-      expect(readOnly.kind).toBe('gated');
-    });
-
-    it('opens the operation for a prospective share on a private by default object with record sharing off', () => {
-      expect(
-        buildSQLConditionOutcome({
-          ...prospectiveShareArguments,
-          metadataMaps,
-          operationType: 'softDelete',
-          hypotheticalRecordShareAccessLevel: RecordShareAccessLevel.FULL,
-        }),
-      ).toEqual({ kind: 'open' });
-    });
-
-    it('preserves a disabled edit action', () => {
-      expect(
-        buildSQLConditionOutcome({
-          ...prospectiveShareArguments,
-          flatObjectMetadata: {
-            ...person,
-            disabledObjectPermissionActions: [
-              'canUpdateObjectRecords' as const,
-            ],
-          },
-        }),
-      ).toEqual({ kind: 'denied' });
-    });
-
-    it('honors ownership for an object that disables editing', () => {
-      expect(
-        buildSQLConditionOutcome({
-          ...prospectiveShareArguments,
-          principals: owningApplication,
-          flatObjectMetadata: {
-            ...person,
-            disabledObjectPermissionActions: [
-              'canUpdateObjectRecords' as const,
-            ],
-          },
-        }),
-      ).toEqual({ kind: 'open' });
-    });
-
-    it('does not use a prospective share to bypass a disabled read action', () => {
-      expect(
-        buildSQLConditionOutcome({
-          ...prospectiveShareArguments,
-          operationType: 'read',
-          flatObjectMetadata: {
-            ...person,
-            disabledObjectPermissionActions: ['canReadObjectRecords' as const],
-          },
-        }),
-      ).toEqual({ kind: 'denied' });
-    });
-
-    it('reaches beyond missing role access only when record sharing is enabled', () => {
-      const noteShareArguments = {
-        ...prospectiveShareArguments,
-        tableAlias: note.nameSingular,
-        flatObjectMetadata: note,
-        principals: withoutObjectPermission,
-      };
-
-      expect(
-        buildSQLConditionOutcome({ ...noteShareArguments, metadataMaps }),
-      ).toEqual({ kind: 'denied' });
-      expect(buildSQLConditionOutcome(noteShareArguments)).toEqual({
-        kind: 'open',
-      });
-    });
   });
 
   describe('with private records created by members', () => {
