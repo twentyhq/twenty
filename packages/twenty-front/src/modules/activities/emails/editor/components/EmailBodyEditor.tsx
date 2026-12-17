@@ -41,7 +41,7 @@ import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 import { type EmailHtmlVariableEffectComponent } from '@/activities/emails/types/EmailHtmlVariableEffectComponent';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
-import { ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE } from '@/advanced-text-editor/constants/AdvancedTextEditorExternalDragMimeType';
+import { EMAIL_HTML_INSERT_DRAG_MIME_TYPE } from '@/activities/emails/editor/constants/EmailHtmlInsertDragMimeType';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
@@ -232,11 +232,7 @@ export const EmailBodyEditor = ({
 
   // Handled before Monaco sees the drop: its own drop inserts text as a snippet, mangling {{variables}}.
   const moveCodeCursorToDragPoint = (event: DragEvent<HTMLDivElement>) => {
-    if (
-      !event.dataTransfer.types.includes(
-        ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE,
-      )
-    ) {
+    if (!event.dataTransfer.types.includes(EMAIL_HTML_INSERT_DRAG_MIME_TYPE)) {
       return false;
     }
 
@@ -266,9 +262,7 @@ export const EmailBodyEditor = ({
   const handleCodePaneDrop = (event: DragEvent<HTMLDivElement>) => {
     if (moveCodeCursorToDragPoint(event)) {
       insertHtmlAtCursor(
-        event.dataTransfer.getData(
-          ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE,
-        ),
+        event.dataTransfer.getData(EMAIL_HTML_INSERT_DRAG_MIME_TYPE),
       );
     }
   };

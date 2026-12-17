@@ -38,4 +38,20 @@ describe('findCampaignHtmlVariableProblems', () => {
       { type: 'malformed', startOffset: 28, endOffset: 35 },
     ]);
   });
+
+  it('marks braces that never close into a variable', () => {
+    expect(
+      findCampaignHtmlVariableProblems(
+        '<p>{{fullName there</p>',
+        KNOWN_VARIABLE_NAMES,
+      ),
+    ).toEqual([{ type: 'malformed', startOffset: 3, endOffset: 5 }]);
+
+    expect(
+      findCampaignHtmlVariableProblems(
+        '<p>{{ {{fullName}} }}</p>',
+        KNOWN_VARIABLE_NAMES,
+      ),
+    ).toEqual([{ type: 'malformed', startOffset: 3, endOffset: 21 }]);
+  });
 });

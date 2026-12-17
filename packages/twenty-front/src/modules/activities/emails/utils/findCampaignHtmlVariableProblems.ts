@@ -38,5 +38,21 @@ export const findCampaignHtmlVariableProblems = (
     }
   }
 
+  // Same rule as findMalformedTemplateVariable: any "{{" outside a variable fails the send.
+  const htmlWithoutVariables = html.replace(
+    TEMPLATE_VARIABLE_PATTERN,
+    (rawTemplateVariable) => ' '.repeat(rawTemplateVariable.length),
+  );
+
+  for (const { index: startOffset } of htmlWithoutVariables.matchAll(/{{/g)) {
+    const closingOffset = htmlWithoutVariables.indexOf('}}', startOffset);
+
+    problems.push({
+      type: 'malformed',
+      startOffset,
+      endOffset: closingOffset === -1 ? startOffset + 2 : closingOffset + 2,
+    });
+  }
+
   return problems;
 };

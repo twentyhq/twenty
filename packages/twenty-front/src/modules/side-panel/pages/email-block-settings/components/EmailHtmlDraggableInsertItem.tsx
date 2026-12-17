@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type IconComponent } from 'twenty-ui/icon';
 
 import { AdvancedTextEditorDragPreview } from '@/advanced-text-editor/components/AdvancedTextEditorDragPreview';
-import { ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE } from '@/advanced-text-editor/constants/AdvancedTextEditorExternalDragMimeType';
+import { EMAIL_HTML_INSERT_DRAG_MIME_TYPE } from '@/activities/emails/editor/constants/EmailHtmlInsertDragMimeType';
 
 type EmailHtmlDraggableInsertItemProps = {
   text: string;
@@ -21,10 +21,7 @@ export const EmailHtmlDraggableInsertItem = ({
   const dragPreviewRef = useRef<HTMLDivElement>(null);
 
   const handleDragStart = (event: DragEvent<HTMLDivElement>) => {
-    event.dataTransfer.setData(
-      ADVANCED_TEXT_EDITOR_EXTERNAL_DRAG_MIME_TYPE,
-      text,
-    );
+    event.dataTransfer.setData(EMAIL_HTML_INSERT_DRAG_MIME_TYPE, text);
     event.dataTransfer.effectAllowed = 'copy';
 
     if (isDefined(dragPreviewRef.current)) {
