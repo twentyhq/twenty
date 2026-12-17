@@ -50,7 +50,10 @@ type RichTextFieldEditorProps = {
   recordId: string;
   objectNameSingular: string;
   fieldName: string;
-  onPersistBody?: (richTextValue: FieldRichTextValue) => void;
+  onPersistBody?: (
+    richTextValue: FieldRichTextValue,
+    optimisticRichTextValue: FieldRichTextValue,
+  ) => void;
   onFocus?: () => void;
   onBlur?: () => void;
   editorRef?: React.MutableRefObject<Editor | null>;
@@ -165,8 +168,13 @@ export const RichTextFieldEditor = ({
           ...(isDefined(files) && { files }),
         };
 
+        const optimisticRichTextValue: FieldRichTextValue = {
+          ...richTextValue,
+          files: fieldValue?.files ?? null,
+        };
+
         if (onPersistBody) {
-          onPersistBody(richTextValue);
+          onPersistBody(richTextValue, optimisticRichTextValue);
           return;
         }
 
@@ -174,6 +182,7 @@ export const RichTextFieldEditor = ({
           idToUpdate: recordId,
           objectNameSingular,
           updateOneRecordInput: { [fieldName]: richTextValue },
+          optimisticRecord: { [fieldName]: optimisticRichTextValue },
         });
       },
     });
