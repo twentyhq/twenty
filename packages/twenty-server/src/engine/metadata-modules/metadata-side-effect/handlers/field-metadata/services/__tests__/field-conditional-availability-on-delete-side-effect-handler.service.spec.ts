@@ -278,6 +278,39 @@ describe('FieldConditionalAvailabilityOnDeleteSideEffectHandlerService', () => {
     });
   });
 
+  it('leaves a view field displaying a field deleted in the same migration alone', () => {
+    const viewFieldDisplayingDeletedField = {
+      ...buildFlatViewField({
+        universalIdentifier: 'view-field-displaying-name',
+        conditionalAvailability: buildRuleReadingField({
+          fieldUniversalIdentifier: EMPLOYEES_FIELD_UNIVERSAL_IDENTIFIER,
+        }),
+      }),
+      fieldMetadataUniversalIdentifier: NAME_FIELD_UNIVERSAL_IDENTIFIER,
+    };
+
+    expect(
+      buildSideEffects({
+        flatViewFields: [viewFieldDisplayingDeletedField],
+        allFlatEntityOperationRecordByMetadataName: {
+          fieldMetadata: {
+            flatEntityToCreate: {},
+            flatEntityToUpdate: {},
+            flatEntityToDelete: {
+              [NAME_FIELD_UNIVERSAL_IDENTIFIER]: getFlatFieldMetadataMock({
+                objectMetadataId: 'company-object-id',
+                objectMetadataUniversalIdentifier:
+                  COMPANY_FLAT_OBJECT_MOCK.universalIdentifier,
+                universalIdentifier: NAME_FIELD_UNIVERSAL_IDENTIFIER,
+                type: FieldMetadataType.TEXT,
+              }),
+            },
+          },
+        },
+      }),
+    ).toEqual({ status: 'noop' });
+  });
+
   it('leaves entities deleted in the same migration alone', () => {
     const tabBeingDeleted = buildFlatPageLayoutTab({
       universalIdentifier: 'tab-being-deleted',
