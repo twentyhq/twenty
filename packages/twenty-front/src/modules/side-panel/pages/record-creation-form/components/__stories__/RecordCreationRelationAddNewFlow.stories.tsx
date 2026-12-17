@@ -6,6 +6,7 @@ import { ContextStoreComponentInstanceContext } from '@/context-store/states/con
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useCreateNewRecord } from '@/object-record/hooks/useCreateNewRecord';
 import { RecordCreationFormProvider } from '@/object-record/record-form/components/RecordCreationFormProvider';
 import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
@@ -44,6 +45,7 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { mockedPersonRecords } from '~/testing/mock-data/generated/data/people/mock-people-data';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 
 const createCompanyRequest = fn();
 const createPersonRequest = fn();
@@ -59,38 +61,15 @@ const LAYOUT_METADATA = {
   deletedAt: null,
 };
 
-const findFieldIdOrThrow = ({
-  objectMetadataItem,
-  fieldName,
-}: {
-  objectMetadataItem: Pick<
-    EnrichedObjectMetadataItem,
-    'nameSingular' | 'fields'
-  >;
-  fieldName: string;
-}) => {
-  const field = objectMetadataItem.fields.find(
-    ({ name }) => name === fieldName,
-  );
-
-  if (!isDefined(field)) {
-    throw new Error(
-      `${objectMetadataItem.nameSingular}.${fieldName} is required for the story`,
-    );
-  }
-
-  return field.id;
-};
-
 const buildRecordFormLayout = ({
   objectMetadataItem,
-  fieldNames,
+  fieldMetadataItems,
 }: {
   objectMetadataItem: Pick<
     EnrichedObjectMetadataItem,
-    'id' | 'nameSingular' | 'labelSingular' | 'fields'
+    'id' | 'nameSingular' | 'labelSingular'
   >;
-  fieldNames: string[];
+  fieldMetadataItems: Pick<FieldMetadataItem, 'id' | 'name'>[];
 }) => {
   const layoutId = `${objectMetadataItem.nameSingular}-creation-story-layout`;
   const tabId = `${objectMetadataItem.nameSingular}-creation-story-tab`;
@@ -116,18 +95,18 @@ const buildRecordFormLayout = ({
       position: 0,
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
     },
-    pageLayoutWidgets: fieldNames.map((fieldName) => ({
+    pageLayoutWidgets: fieldMetadataItems.map((fieldMetadataItem) => ({
       ...LAYOUT_METADATA,
-      id: `${objectMetadataItem.nameSingular}-${fieldName}-widget`,
-      universalIdentifier: `${objectMetadataItem.nameSingular}-${fieldName}-widget`,
+      id: `${objectMetadataItem.nameSingular}-${fieldMetadataItem.name}-widget`,
+      universalIdentifier: `${objectMetadataItem.nameSingular}-${fieldMetadataItem.name}-widget`,
       pageLayoutTabId: tabId,
-      title: fieldName,
+      title: fieldMetadataItem.name,
       isActive: true,
       type: WidgetType.FORM_FIELD,
       objectMetadataId: objectMetadataItem.id,
       configuration: {
         configurationType: WidgetConfigurationType.FORM_FIELD,
-        fieldMetadataId: findFieldIdOrThrow({ objectMetadataItem, fieldName }),
+        fieldMetadataId: fieldMetadataItem.id,
       },
     })),
   };
@@ -145,11 +124,21 @@ const RecordCreationRelationAddNewFlowSetupEffect = () => {
     const layouts = [
       buildRecordFormLayout({
         objectMetadataItem: personObjectMetadataItem,
-        fieldNames: ['jobTitle', 'company'],
+        fieldMetadataItems: ['jobTitle', 'company'].map((fieldName) =>
+          getMockFieldMetadataItemOrThrow({
+            objectMetadataItem: personObjectMetadataItem,
+            fieldName,
+          }),
+        ),
       }),
       buildRecordFormLayout({
         objectMetadataItem: companyObjectMetadataItem,
-        fieldNames: ['name'],
+        fieldMetadataItems: [
+          getMockFieldMetadataItemOrThrow({
+            objectMetadataItem: companyObjectMetadataItem,
+            fieldName: 'name',
+          }),
+        ],
       }),
     ];
 
