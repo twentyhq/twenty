@@ -96,9 +96,11 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
+  readRecordsAccessSQLCondition = true,
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
+  readRecordsAccessSQLCondition?: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
 }) => {
@@ -120,7 +122,9 @@ const buildRepository = ({
         isReadDisabled: jest.fn().mockResolvedValue(false),
         canAccessSomeRecords: jest.fn().mockResolvedValue(true),
         assertCanRunOperationOrThrow: jest.fn(),
-        buildReadRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
+        buildReadRecordsAccessSQLCondition: jest
+          .fn()
+          .mockResolvedValue(readRecordsAccessSQLCondition),
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
         assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
@@ -547,5 +551,18 @@ describe('WorkspaceRepository mutations', () => {
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT', 'DELETE']);
     });
+  });
+});
+
+describe('WorkspaceRepository reads', () => {
+  it('should read no record instead of failing when the principals can access no row', async () => {
+    const { repository, executedStatements } = buildRepository({
+      shouldBypassPermissionChecks: false,
+      shouldSkipEventEmission: true,
+      readRecordsAccessSQLCondition: false,
+    });
+
+    await expect(repository.find()).resolves.toEqual([]);
+    expect(executedStatements[0].text).toContain('1=0');
   });
 });
