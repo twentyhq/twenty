@@ -23,6 +23,10 @@ export const getRoleDirtyFields = (
       draftRole.permissionFlags?.map(({ flag }) => flag).sort() ?? [],
       persistedRole.permissionFlags?.map(({ flag }) => flag).sort() ?? [],
     ),
+    authorizedApplicationIds: isDeeplyEqual(
+      draftRole.authorizedApplicationIds.toSorted(),
+      persistedRole.authorizedApplicationIds.toSorted(),
+    ),
     rowLevelPermissionPredicates: isDeeplyEqual(
       sortById(draftRole.rowLevelPermissionPredicates),
       sortById(persistedRole.rowLevelPermissionPredicates),

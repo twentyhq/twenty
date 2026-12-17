@@ -5,7 +5,11 @@ import {
 } from '~/generated-metadata/graphql';
 import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-roles-data';
 
-const role = { ...mockedRoles[1], permissionFlags: [] };
+const role = {
+  ...mockedRoles[1],
+  permissionFlags: [],
+  authorizedApplicationIds: ['exa-id', 'linkedin-id'],
+};
 const draftFlag = {
   id: 'temporary-id',
   roleId: role.id,
@@ -121,5 +125,18 @@ describe('getRoleDirtyFields', () => {
         persisted,
       ),
     ).toEqual({ rowLevelPermissionPredicates: [predicate] });
+  });
+
+  it('ignores authorized application ordering but detects changes', () => {
+    const reordered = {
+      ...role,
+      authorizedApplicationIds: ['linkedin-id', 'exa-id'],
+    };
+    const reduced = { ...role, authorizedApplicationIds: ['exa-id'] };
+
+    expect(getRoleDirtyFields(reordered, role)).toEqual({});
+    expect(getRoleDirtyFields(reduced, role)).toEqual({
+      authorizedApplicationIds: ['exa-id'],
+    });
   });
 });

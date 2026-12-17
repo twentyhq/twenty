@@ -23,6 +23,7 @@ import {
   UpsertFieldPermissionsDocument,
   UpsertObjectPermissionsDocument,
   UpsertPermissionFlagsDocument,
+  UpsertRoleApplicationsDocument,
 } from '~/generated-metadata/graphql';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
@@ -33,6 +34,7 @@ const ROLE_BASIC_KEYS: Array<keyof RoleWithPartialMembers> = [
   'icon',
   'canUpdateAllSettings',
   'canAccessAllTools',
+  'canAccessAllApplications',
   'canAccessAllInboxChannels',
   'canReadAllObjectRecords',
   'canUpdateAllObjectRecords',
@@ -57,6 +59,7 @@ export const useSaveDraftRoleToDB = ({
   const [createRole] = useMutation(CreateOneRoleDocument);
   const [updateRole] = useMutation(UpdateOneRoleDocument);
   const [upsertPermissionFlags] = useMutation(UpsertPermissionFlagsDocument);
+  const [upsertRoleApplications] = useMutation(UpsertRoleApplicationsDocument);
   const [upsertObjectPermissions] = useMutation(
     UpsertObjectPermissionsDocument,
   );
@@ -140,6 +143,22 @@ export const useSaveDraftRoleToDB = ({
     });
   };
 
+  const upsertRoleApplicationsForRole = async (targetRoleId: string) => {
+    if (!isDefined(dirtyFields.authorizedApplicationIds)) {
+      return;
+    }
+
+    await upsertRoleApplications({
+      variables: {
+        upsertRoleApplicationsInput: {
+          roleId: targetRoleId,
+          authorizedApplicationIds: draftRole.authorizedApplicationIds,
+        },
+      },
+      refetchQueries: [getOperationName(GET_ROLES) ?? ''],
+    });
+  };
+
   const inboxChannelPermission = toLegacyInboxChannelPermission({
     canAccessAllInboxChannels: draftRole.canAccessAllInboxChannels,
   });
@@ -154,6 +173,7 @@ export const useSaveDraftRoleToDB = ({
           icon: draftRole.icon,
           canUpdateAllSettings: draftRole.canUpdateAllSettings,
           canAccessAllTools: draftRole.canAccessAllTools,
+          canAccessAllApplications: draftRole.canAccessAllApplications,
           ...inboxChannelPermission,
           canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
           canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
@@ -226,6 +246,8 @@ export const useSaveDraftRoleToDB = ({
       });
     }
 
+    await upsertRoleApplicationsForRole(roleId);
+
     if (ROLE_BASIC_KEYS.some((key) => key in dirtyFields)) {
       await updateRole({
         variables: {
@@ -237,6 +259,7 @@ export const useSaveDraftRoleToDB = ({
               icon: draftRole.icon,
               canUpdateAllSettings: draftRole.canUpdateAllSettings,
               canAccessAllTools: draftRole.canAccessAllTools,
+              canAccessAllApplications: draftRole.canAccessAllApplications,
               ...inboxChannelPermission,
               canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
               canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
@@ -323,6 +346,8 @@ export const useSaveDraftRoleToDB = ({
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],
       });
     }
+
+    await upsertRoleApplicationsForRole(targetRoleId);
 
     if (shouldUpsertObjectPermissions) {
       await upsertObjectPermissionsForRole(targetRoleId);

@@ -34,6 +34,7 @@ const buildIntegration = ({
     logicPermissionFlags: [
       { key: 'IMPORT_CSV', name: 'Import CSV', description: '' },
     ],
+    applications: [{ id: 'exa-id', name: 'Exa' }],
     objectMetadataItems: [
       { id: 'company-id', labelPlural: 'Companies' },
       { id: 'attachment-id', labelPlural: 'Attachments' },
@@ -54,6 +55,22 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       layoutPermissions: ['ROLES'],
       hasAllLogicPermissions: 'true',
       logicPermissions: [],
+      canAccessAllApplications: 'false',
+      authorizedApplicationIds: [],
+    });
+  });
+
+  it('should choose the apps the role can use', () => {
+    const onUpdate = jest.fn();
+
+    buildIntegration({ onUpdate }).onUpdate({
+      canAccessAllApplications: 'false',
+      authorizedApplicationIds: ['exa-id'],
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({
+      canAccessAllApplications: false,
+      authorizedApplicationIds: ['exa-id'],
     });
   });
 

@@ -16,6 +16,7 @@ import { SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-setti
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import {
   type SettingsRoleForm,
+  type SettingsRoleFormApplication,
   type SettingsRoleFormPermissionFlag,
 } from '@/settings/roles/role/types/SettingsRoleForm';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
@@ -26,6 +27,7 @@ export const buildRoleSettingsFormAiIntegration = ({
   isNewRole,
   layoutPermissionFlags,
   logicPermissionFlags,
+  applications,
   objectMetadataItems,
   isAiChatInboxEnabled,
   onUpdate,
@@ -34,6 +36,7 @@ export const buildRoleSettingsFormAiIntegration = ({
   isNewRole: boolean;
   layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
   logicPermissionFlags: SettingsRoleFormPermissionFlag[];
+  applications: SettingsRoleFormApplication[];
   objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>[];
   isAiChatInboxEnabled: boolean;
   onUpdate: (update: Partial<RoleWithPartialMembers>) => void;
@@ -115,6 +118,7 @@ export const buildRoleSettingsFormAiIntegration = ({
       },
       layoutPermissionFlags,
       logicPermissionFlags,
+      applications,
       canSwitchAllAccess,
     },
     formType: SettingsFormAiFormType.ROLE,

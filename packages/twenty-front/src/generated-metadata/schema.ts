@@ -443,6 +443,7 @@ export enum AllMetadataName {
   permissionFlag = 'permissionFlag',
   relatedRecordPath = 'relatedRecordPath',
   role = 'role',
+  roleApplication = 'roleApplication',
   rolePermissionFlag = 'rolePermissionFlag',
   roleTarget = 'roleTarget',
   rowLevelPermissionPredicate = 'rowLevelPermissionPredicate',
@@ -963,6 +964,7 @@ export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
   /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllApplications: Scalars['Boolean']['output'];
   canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
   canUpdateAllSettings: Scalars['Boolean']['output'];
@@ -2172,6 +2174,7 @@ export type CreateRelatedRecordPathInput = {
 };
 
 export type CreateRoleInput = {
+  canAccessAllApplications?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
@@ -4347,6 +4350,7 @@ export type Mutation = {
   upsertFieldsWidget: View;
   upsertObjectPermissions: Array<ObjectPermission>;
   upsertPermissionFlags: Array<RolePermissionFlag>;
+  upsertRoleApplications: Array<Scalars['UUID']['output']>;
   upsertRowLevelPermissionRules: UpsertRowLevelPermissionRulesResult;
   upsertViewWidget: View;
   upsertWebPushSubscription: Scalars['Boolean']['output'];
@@ -5944,6 +5948,11 @@ export type MutationUpsertObjectPermissionsArgs = {
 
 export type MutationUpsertPermissionFlagsArgs = {
   upsertPermissionFlagsInput: UpsertPermissionFlagsInput;
+};
+
+
+export type MutationUpsertRoleApplicationsArgs = {
+  upsertRoleApplicationsInput: UpsertRoleApplicationsInput;
 };
 
 
@@ -7584,8 +7593,10 @@ export type Role = {
   apiKeys: Array<ApiKeyForRole>;
   applicationId: Scalars['UUID']['output'];
   areRecordPermissionsEditable: Scalars['Boolean']['output'];
+  authorizedApplicationIds: Array<Scalars['UUID']['output']>;
   /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  canAccessAllApplications: Scalars['Boolean']['output'];
   canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
   canBeAssignedToAgents: Scalars['Boolean']['output'];
@@ -8750,6 +8761,7 @@ export type UpdateRoleInput = {
 };
 
 export type UpdateRolePayload = {
+  canAccessAllApplications?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
   canBeAssignedToAgents?: InputMaybe<Scalars['Boolean']['input']>;
@@ -9034,6 +9046,11 @@ export type UpsertObjectPermissionsInput = {
 
 export type UpsertPermissionFlagsInput = {
   permissionFlagKeys: Array<Scalars['String']['input']>;
+  roleId: Scalars['UUID']['input'];
+};
+
+export type UpsertRoleApplicationsInput = {
+  authorizedApplicationIds: Array<Scalars['UUID']['input']>;
   roleId: Scalars['UUID']['input'];
 };
 

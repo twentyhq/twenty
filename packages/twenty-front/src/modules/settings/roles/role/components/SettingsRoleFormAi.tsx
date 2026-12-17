@@ -4,6 +4,7 @@ import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/ro
 import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
 import { useRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useRolePermissionFlagConfig';
 import { useSettingsRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig';
+import { getRoleAuthorizableApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleAuthorizableApplications';
 import { buildRoleSettingsFormAiIntegration } from '@/settings/roles/role/utils/buildRoleSettingsFormAiIntegration';
 import { getNewRoleWithUpdate } from '@/settings/roles/role/utils/getNewRoleWithUpdate';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
@@ -74,6 +75,7 @@ export const SettingsRoleFormAi = ({
         isNewRole: isCreateMode,
         layoutPermissionFlags,
         logicPermissionFlags,
+        applications: getRoleAuthorizableApplications(currentWorkspace),
         objectMetadataItems: objectMetadataItemsThatCanHavePermission,
         isAiChatInboxEnabled,
         onUpdate: (update) =>

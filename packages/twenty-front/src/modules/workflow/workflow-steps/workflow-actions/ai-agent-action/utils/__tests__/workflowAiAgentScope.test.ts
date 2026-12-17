@@ -2,9 +2,12 @@ import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
+import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
 import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
+import { getWorkflowAiAgentScopeApplications } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopeApplications';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 
 const objectMetadataItems = [
@@ -58,6 +61,7 @@ describe('workflow AI agent scope', () => {
         PermissionFlagType.SEND_EMAIL_TOOL,
         PermissionFlagType.WORKSPACE,
       ],
+      applicationUniversalIdentifiers: [],
       otherPermissionLabels: [],
     });
   });
@@ -68,6 +72,7 @@ describe('workflow AI agent scope', () => {
         scope: {
           canUpdateAllSettings: true,
           canAccessAllTools: true,
+          canAccessAllApplications: true,
           canReadAllObjectRecords: true,
           objectPermissions: [
             {
@@ -93,6 +98,7 @@ describe('workflow AI agent scope', () => {
     ).toEqual([
       'All settings',
       'All tools',
+      'All apps',
       'See Companies (denied)',
       'Field permissions on People',
     ]);
@@ -256,5 +262,78 @@ describe('workflow AI agent scope', () => {
         isGranted: true,
       }),
     ).toThrow();
+  });
+
+  it('grants and removes an application, keeping the others', () => {
+    const scope = applyWorkflowAiAgentScopeApplicationChange({
+      scope: {
+        canReadAllObjectRecords: true,
+        applicationUniversalIdentifiers: ['exa'],
+      },
+      applicationUniversalIdentifier: 'workspace-custom',
+      isGranted: true,
+    });
+
+    expect(scope).toEqual({
+      canReadAllObjectRecords: true,
+      applicationUniversalIdentifiers: ['exa', 'workspace-custom'],
+    });
+    expect(
+      getWorkflowAiAgentScopePermissions({ scope, objectMetadataItems })
+        .applicationUniversalIdentifiers,
+    ).toEqual(['exa', 'workspace-custom']);
+    expect(
+      applyWorkflowAiAgentScopeApplicationChange({
+        scope,
+        applicationUniversalIdentifier: 'exa',
+        isGranted: false,
+      }),
+    ).toEqual({
+      canReadAllObjectRecords: true,
+      applicationUniversalIdentifiers: ['workspace-custom'],
+    });
+  });
+
+  it("lists the workspace's own application but not the standard one", () => {
+    const installedApplication = {
+      description: null,
+      logoUrl: null,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      runHealthCheckOnUserPreferences: false,
+    };
+
+    expect(
+      getWorkflowAiAgentScopeApplications({
+        workspaceCustomApplication: { id: 'custom-id' },
+        installedApplications: [
+          {
+            ...installedApplication,
+            id: 'standard-id',
+            name: 'Standard',
+            universalIdentifier:
+              TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+          },
+          {
+            ...installedApplication,
+            id: 'exa-id',
+            name: 'Exa',
+            universalIdentifier: 'exa',
+          },
+          {
+            ...installedApplication,
+            id: 'custom-id',
+            name: 'Custom',
+            universalIdentifier: 'workspace-custom',
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        id: 'custom-id',
+        universalIdentifier: 'workspace-custom',
+        name: 'Custom',
+      },
+      { id: 'exa-id', universalIdentifier: 'exa', name: 'Exa' },
+    ]);
   });
 });

@@ -32,6 +32,7 @@ export const useMetadataErrorHandler = () => {
     index: t`index`,
     logicFunction: t`logic function`,
     rolePermissionFlag: t`role permission flag`,
+    roleApplication: t`role app`,
     permissionFlag: t`permission flag`,
     objectPermission: t`object permission`,
     fieldPermission: t`field permission`,

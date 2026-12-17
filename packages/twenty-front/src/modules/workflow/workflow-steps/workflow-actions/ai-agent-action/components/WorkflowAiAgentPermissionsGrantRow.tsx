@@ -1,15 +1,14 @@
-import { ListItemIconContainer } from '@/ui/navigation/list-item/components/ListItemIconContainer';
-import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { isDefined } from 'twenty-shared/utils';
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { ListItem } from 'twenty-ui/primitives/navigation';
-import { useTheme } from 'twenty-ui/theme';
 import { IconTrash } from 'twenty-ui/icon';
 import { useLingui } from '@lingui/react/macro';
+import { type ReactNode } from 'react';
 
-type WorkflowAiAgentPermissionsFlagRowProps = {
-  permission: SettingsRolePermissionsSettingPermission;
+type WorkflowAiAgentPermissionsGrantRowProps = {
+  label: string;
+  startIcon: ReactNode;
   isEnabled: boolean;
   readonly: boolean;
   shouldShowDeleteButton?: boolean;
@@ -17,31 +16,24 @@ type WorkflowAiAgentPermissionsFlagRowProps = {
   onDelete?: () => void;
 };
 
-export const WorkflowAiAgentPermissionsFlagRow = ({
-  permission,
+export const WorkflowAiAgentPermissionsGrantRow = ({
+  label,
+  startIcon,
   isEnabled,
   readonly,
   shouldShowDeleteButton = false,
   onAdd,
   onDelete,
-}: WorkflowAiAgentPermissionsFlagRowProps) => {
+}: WorkflowAiAgentPermissionsGrantRowProps) => {
   const { t } = useLingui();
-  const theme = useTheme();
   const isClickable = !readonly && !isEnabled && isDefined(onAdd);
   const isDisabled = isEnabled && !shouldShowDeleteButton;
   const shouldShowTrashButton = isEnabled && shouldShowDeleteButton;
 
-  const Icon = permission.Icon;
-  const startIcon = (
-    <ListItemIconContainer>
-      <Icon size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />
-    </ListItemIconContainer>
-  );
-
   if (isClickable) {
     return (
       <ListItemButton startIcon={startIcon} onClick={onAdd}>
-        {permission.name}
+        {label}
       </ListItemButton>
     );
   }
@@ -58,7 +50,7 @@ export const WorkflowAiAgentPermissionsFlagRow = ({
         )
       }
     >
-      {permission.name}
+      {label}
     </ListItem>
   );
 };

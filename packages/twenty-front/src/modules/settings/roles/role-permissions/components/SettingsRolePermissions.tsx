@@ -1,3 +1,4 @@
+import { SettingsRolePermissionsApplicationsSection } from '@/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection';
 import { SettingsRolePermissionsObjectsSection } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection';
 import { SettingsRolePermissionsSettingsSection } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection';
 import { SettingsRolePermissionsToolSection } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection';
@@ -57,6 +58,10 @@ export const SettingsRolePermissions = ({
         isEditable={arePermissionFlagsEditable}
       />
       <SettingsRolePermissionsToolSection
+        roleId={roleId}
+        isEditable={arePermissionFlagsEditable}
+      />
+      <SettingsRolePermissionsApplicationsSection
         roleId={roleId}
         isEditable={arePermissionFlagsEditable}
       />

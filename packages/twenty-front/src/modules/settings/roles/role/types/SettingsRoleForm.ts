@@ -37,6 +37,8 @@ export type SettingsRoleFormPermissionFlag = Pick<
   'key' | 'name' | 'description'
 >;
 
+export type SettingsRoleFormApplication = { id: string; name: string };
+
 export type SettingsRoleForm = {
   values: Omit<
     RoleWithPartialMembers,
@@ -51,5 +53,6 @@ export type SettingsRoleForm = {
   };
   layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
   logicPermissionFlags: SettingsRoleFormPermissionFlag[];
+  applications: SettingsRoleFormApplication[];
   canSwitchAllAccess: boolean;
 };

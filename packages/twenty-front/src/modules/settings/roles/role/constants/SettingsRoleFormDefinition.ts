@@ -1,5 +1,6 @@
 import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
+import { isString } from '@sniptt/guards';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { SETTINGS_FORM_AI_BOOLEAN_FIELD } from '@/settings-form-ai/constants/SettingsFormAiBooleanField';
@@ -108,6 +109,26 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     ai: getPermissionFlagsFieldAi(
       ({ logicPermissionFlags }) => logicPermissionFlags,
     ),
+  },
+  canAccessAllApplications: {
+    label: msg`All apps`,
+    ai: SETTINGS_FORM_AI_BOOLEAN_FIELD,
+  },
+  authorizedApplicationIds: {
+    label: msg`Apps`,
+    ai: {
+      type: 'MULTI_SELECT',
+      isNullable: false,
+      description: doNotTranslate('Has no effect while all apps is on.'),
+      isAvailable: ({ applications }) => applications.length > 0,
+      getOptions: ({ applications }) =>
+        applications.map(({ id, name }) => ({ value: id, label: name })),
+      toAiValue: (applicationIds) => applicationIds,
+      fromAiValue: (applicationIds) =>
+        Array.isArray(applicationIds)
+          ? applicationIds.filter(isString)
+          : undefined,
+    },
   },
   canAccessAllInboxChannels: {
     label: msg`All channels`,

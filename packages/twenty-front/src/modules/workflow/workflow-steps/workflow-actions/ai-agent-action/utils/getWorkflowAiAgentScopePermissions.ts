@@ -25,6 +25,7 @@ export const getWorkflowAiAgentScopePermissions = ({
 }): {
   objectPermissions: WorkflowAiAgentObjectPermission[];
   permissionFlagKeys: string[];
+  applicationUniversalIdentifiers: string[];
   otherPermissionLabels: string[];
 } => {
   const findObjectMetadataItem = (objectUniversalIdentifier: string) =>
@@ -97,9 +98,12 @@ export const getWorkflowAiAgentScopePermissions = ({
             : undefined),
       )
       .filter(isDefined),
+    applicationUniversalIdentifiers:
+      scope?.applicationUniversalIdentifiers ?? [],
     otherPermissionLabels: [
       ...(scope?.canUpdateAllSettings ? [t`All settings`] : []),
       ...(scope?.canAccessAllTools ? [t`All tools`] : []),
+      ...(scope?.canAccessAllApplications ? [t`All apps`] : []),
       ...deniedPermissionLabels,
       ...fieldPermissionLabels,
     ],
