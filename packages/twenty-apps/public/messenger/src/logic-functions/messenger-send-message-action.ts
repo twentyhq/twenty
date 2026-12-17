@@ -6,6 +6,7 @@ import { MESSENGER_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants
 import {
   MESSENGER_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
   MESSENGER_SEND_MESSAGE_TIMEOUT_SECONDS,
+  MESSENGER_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
 } from 'src/constants/messenger-messaging.constant';
 import { MESSENGER_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { downloadMessengerSendAttachmentsOrThrow } from 'src/logic-functions/utils/download-messenger-send-attachments-or-throw.util';
@@ -16,6 +17,7 @@ import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
 
 type MessengerSendMessageActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientUsername?: unknown;
   messageText?: unknown;
   attachments?: unknown;
@@ -24,6 +26,7 @@ type MessengerSendMessageActionInput = {
 export const messengerSendMessageActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipientUsername,
     messageText,
     attachments,
@@ -44,6 +47,7 @@ export const messengerSendMessageActionHandler = async (
 
   const { unipileAccountId } = await findMessengerActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -84,6 +88,7 @@ export default defineLogicFunction({
             'Facebook username or profile link of the recipient, e.g. @twentycrm or facebook.com/twentycrm.',
         },
         messageText: { type: 'string', description: 'Message text.' },
+        senderAccount: MESSENGER_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipientUsername', 'messageText'],
     },
