@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -25,6 +25,18 @@ import {
   mockCurrentWorkspace,
   mockedWorkspaceMemberData,
 } from '~/testing/mock-data/users';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
+
+const opportunityObjectMetadataItem =
+  getMockObjectMetadataItemOrThrow('opportunity');
+
+const closeDateField = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: opportunityObjectMetadataItem,
+  fieldName: 'closeDate',
+});
 
 const PAGE_LAYOUT_ID = 'dashboard';
 const WIDGET_ID = 'pipeline-chart';
@@ -51,7 +63,7 @@ const pageLayout: PageLayout = {
         {
           id: 'binding',
           pageLayoutWidgetId: WIDGET_ID,
-          fieldMetadataId: 'close-date',
+          fieldMetadataId: closeDateField.id,
         },
       ],
     },
@@ -80,6 +92,10 @@ const renderWidgetRecordFilters = ({
     ],
   });
   store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
+  setTestObjectMetadataItemsInMetadataStore(
+    store,
+    getTestEnrichedObjectMetadataItemsMock(),
+  );
   store.set(
     pageLayoutPersistedComponentState.atomFamily({
       instanceId: PAGE_LAYOUT_ID,
@@ -119,9 +135,7 @@ const renderWidgetRecordFilters = ({
     () =>
       useDashboardWidgetRecordFilters({
         widgetId: WIDGET_ID,
-        fieldMetadataItems: [
-          { id: 'close-date', type: FieldMetadataType.DATE, isActive: true },
-        ],
+        fieldMetadataItems: opportunityObjectMetadataItem.fields,
       }),
     { wrapper },
   ).result.current;
@@ -131,7 +145,7 @@ describe('useDashboardWidgetRecordFilters', () => {
   it('should filter on the saved value', () => {
     expect(renderWidgetRecordFilters({ isInEditMode: false })).toEqual([
       {
-        fieldMetadataId: 'close-date',
+        fieldMetadataId: closeDateField.id,
         operand: ViewFilterOperand.IS_IN_PAST,
         value: '',
       },
@@ -146,7 +160,7 @@ describe('useDashboardWidgetRecordFilters', () => {
       }),
     ).toEqual([
       {
-        fieldMetadataId: 'close-date',
+        fieldMetadataId: closeDateField.id,
         operand: ViewFilterOperand.IS_TODAY,
         value: '',
       },
@@ -156,7 +170,7 @@ describe('useDashboardWidgetRecordFilters', () => {
   it('should filter on the draft value in edit mode', () => {
     expect(renderWidgetRecordFilters({ isInEditMode: true })).toEqual([
       {
-        fieldMetadataId: 'close-date',
+        fieldMetadataId: closeDateField.id,
         operand: ViewFilterOperand.IS_TODAY,
         value: '',
       },
