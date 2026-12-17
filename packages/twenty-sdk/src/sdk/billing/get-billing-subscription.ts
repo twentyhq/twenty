@@ -1,41 +1,18 @@
-import {
-  isBoolean,
-  isNull,
-  isNumber,
-  isObject,
-  isString,
-} from '@sniptt/guards';
+import { isBoolean, isNull, isNumber, isString } from '@sniptt/guards';
+import { type BillingSubscription } from 'twenty-shared/application-runtime';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { getApplicationApiConfigOrThrow } from '@/sdk/logic-function/utils/get-application-api-config-or-throw.util';
 
 const BILLING_SUBSCRIPTION_TIMEOUT_MS = 5_000;
 
-export type BillingSubscription = {
-  planKey: string | null;
-  isTrialing: boolean;
-  seats: number;
-  currentPeriodStart: string;
-  currentPeriodEnd: string;
-};
-
-const isBillingSubscription = (
-  value: unknown,
-): value is BillingSubscription => {
-  if (!isObject(value)) {
-    return false;
-  }
-
-  const { planKey, isTrialing, seats, currentPeriodStart, currentPeriodEnd } =
-    value as Record<string, unknown>;
-
-  return (
-    (isNull(planKey) || isString(planKey)) &&
-    isBoolean(isTrialing) &&
-    isNumber(seats) &&
-    isString(currentPeriodStart) &&
-    isString(currentPeriodEnd)
-  );
-};
+const isBillingSubscription = (value: unknown): value is BillingSubscription =>
+  isPlainObject(value) &&
+  (isNull(value.planKey) || isString(value.planKey)) &&
+  isBoolean(value.isTrialing) &&
+  isNumber(value.seats) &&
+  isString(value.currentPeriodStart) &&
+  isString(value.currentPeriodEnd);
 
 // Null when billing is off or the workspace has no subscription. Throws on failure, so an outage never reads as "no subscription"
 export const getBillingSubscription =
@@ -62,17 +39,18 @@ export const getBillingSubscription =
       );
     }
 
-    const body = (await response.json()) as { subscription?: unknown };
+    const body: unknown = await response.json();
+    const subscription = isPlainObject(body) ? body.subscription : undefined;
 
-    if (isNull(body?.subscription)) {
+    if (isNull(subscription)) {
       return null;
     }
 
-    if (!isBillingSubscription(body?.subscription)) {
+    if (!isBillingSubscription(subscription)) {
       throw new Error(
         'getBillingSubscription() failed: unexpected response shape',
       );
     }
 
-    return body.subscription;
+    return subscription;
   };

@@ -2,13 +2,13 @@
 
 import { Injectable } from '@nestjs/common';
 
+import { type BillingSubscription } from 'twenty-shared/application-runtime';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NO_BILLING_SUBSCRIPTION } from 'src/engine/core-modules/billing/constants/no-billing-subscription.constant';
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
 import { type FlatBillingSubscription } from 'src/engine/core-modules/billing/types/flat-billing-subscription.type';
-import { type SubscriptionPlan } from 'src/engine/core-modules/billing/types/subscription-plan.type';
 import { computePlanAllowanceMicro } from 'src/engine/core-modules/billing/utils/compute-plan-allowance-micro.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type CreditAllowance } from 'src/engine/core-modules/usage-limit/types/credit-allowance.type';
@@ -69,7 +69,7 @@ export class BillingCreditAllowanceService {
 
   async getSubscriptionPlan(
     workspaceId: string,
-  ): Promise<SubscriptionPlan | null> {
+  ): Promise<BillingSubscription | null> {
     const subscription = await this.findCurrentBillingSubscription(workspaceId);
 
     if (!isDefined(subscription)) {
@@ -80,8 +80,10 @@ export class BillingCreditAllowanceService {
       planKey: subscription.planKey,
       isTrialing: subscription.status === SubscriptionStatus.Trialing,
       seats: subscription.seats,
-      currentPeriodStart: new Date(subscription.currentPeriodStart),
-      currentPeriodEnd: new Date(subscription.currentPeriodEnd),
+      currentPeriodStart: new Date(
+        subscription.currentPeriodStart,
+      ).toISOString(),
+      currentPeriodEnd: new Date(subscription.currentPeriodEnd).toISOString(),
     };
   }
 

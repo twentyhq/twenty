@@ -17,6 +17,7 @@ import {
 
 import { Request } from 'express';
 import {
+  type BillingSubscription,
   type CreditAvailability,
   type CreditUnavailableReason,
 } from 'twenty-shared/application-runtime';
@@ -28,13 +29,14 @@ import { APP_BILLING_CHARGE_ACCESS_POLICY } from 'src/engine/core-modules/billin
 import { APP_BILLING_SUBSCRIPTION_ACCESS_POLICY } from 'src/engine/core-modules/billing/app-billing/constants/app-billing-subscription-access-policy.constant';
 import { ChargeDto } from 'src/engine/core-modules/billing/app-billing/dtos/charge.dto';
 import { BillingCreditAllowanceService } from 'src/engine/core-modules/billing/services/billing-credit-allowance.service';
-import { type SubscriptionPlan } from 'src/engine/core-modules/billing/types/subscription-plan.type';
 import { type SubscriptionInactiveReason } from 'src/engine/core-modules/billing/types/subscription-inactive-reason.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UsageQuotaAdmissionService } from 'src/engine/core-modules/usage-limit/services/usage-quota-admission.service';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { JwtAuthGuard } from 'src/engine/guards/jwt-auth.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -107,18 +109,12 @@ export class AppBillingController {
   @Get('subscription')
   @UseGuards(AccessPolicyGuard(APP_BILLING_SUBSCRIPTION_ACCESS_POLICY))
   async subscription(
-    @Req() request: Request,
-  ): Promise<{ subscription: SubscriptionPlan | null }> {
-    if (!isDefined(request.application) || !isDefined(request.workspace)) {
-      throw new ForbiddenException(
-        'App billing endpoint requires an APPLICATION_ACCESS token.',
-      );
-    }
-
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<{ subscription: BillingSubscription | null }> {
     return {
       subscription:
         await this.billingCreditAllowanceService.getSubscriptionPlan(
-          request.workspace.id,
+          workspace.id,
         ),
     };
   }
