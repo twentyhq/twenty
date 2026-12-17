@@ -14,7 +14,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.74.0', 1797500379561)
+@RegisteredWorkspaceCommand('2.74.0', 1797525462798)
 @Command({
   name: 'upgrade:2-74:require-call-direction-and-participant-role',
   description: 'Remove the defaults for call direction and participant role',
