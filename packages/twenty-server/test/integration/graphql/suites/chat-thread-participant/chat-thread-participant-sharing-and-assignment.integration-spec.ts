@@ -6,6 +6,8 @@ import {
   deleteThreadsJaneCannotDestroy,
   openDirectMessageWithJony,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
+import { ASSIGN_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/assign-inbox-threads-by-filter-mutation.constant';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
@@ -628,6 +630,73 @@ describe('Chat thread participant sharing, subscription and assignment through t
     ]);
     expect(await findMyParticipant(assignedThreadId)).toMatchObject({
       isSubscribed: true,
+    });
+  });
+
+  it('assigns the full batch and subscribes both existing and new participants', async () => {
+    const sharedId = await createTestThread();
+    const privateId = await createTestThread();
+    const assigneeWorkspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
+
+    await addParticipants({
+      threadId: sharedId,
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    });
+    await runInboxAction('ARCHIVE', sharedId, {
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+
+    const response = await makeMetadataApiRequest({
+      query: ASSIGN_INBOX_THREADS_BY_FILTER,
+      variables: {
+        filter: { id: { in: [sharedId, privateId] } },
+        assigneeWorkspaceMemberId,
+      },
+    });
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.skippedCount).toBe(0);
+    for (const threadId of [sharedId, privateId]) {
+      expect(await readAssigneeId(threadId)).toBe(assigneeWorkspaceMemberId);
+      expect(
+        await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      ).toMatchObject({
+        isSubscribed: true,
+        archivedAt: null,
+        lastReadAt: null,
+      });
+    }
+  });
+
+  it('reports a read-only thread and continues assigning writable matches', async () => {
+    const [readOnlyId, writableId] = [
+      await createTestThread(),
+      await createTestThread(),
+    ].sort();
+
+    await addParticipants({
+      threadId: writableId,
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    });
+
+    await runWithJonyReadingEveryChat(async () => {
+      const response = await makeMetadataApiRequest(
+        {
+          query: ASSIGN_INBOX_THREADS_BY_FILTER,
+          variables: {
+            assigneeWorkspaceMemberId: null,
+            filter: { id: { in: [readOnlyId, writableId] } },
+          },
+        },
+        APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      );
+
+      expect(response.body.errors).toBeUndefined();
+      expect(response.body.data.skippedCount).toBe(1);
+      expect(await readAssigneeId(readOnlyId)).toBe(
+        WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      );
+      expect(await readAssigneeId(writableId)).toBeNull();
     });
   });
 

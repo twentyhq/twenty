@@ -14,6 +14,8 @@ import {
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { ARCHIVE_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/archive-inbox-threads-by-filter-mutation.constant';
+import { ASSIGN_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/assign-inbox-threads-by-filter-mutation.constant';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
@@ -30,6 +32,7 @@ import {
 import {
   addParticipants,
   assign,
+  readAssigneeId,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
@@ -153,6 +156,69 @@ describe('Chat view preset filters through the record API', () => {
 
     return { channelId, threadIds };
   };
+
+  it('archives all selected open channel copies across batches in one request', async () => {
+    const batchSize = 30;
+    const { channelId, threadIds } = await createThreadsInStates([
+      ...Array.from({ length: batchSize }, () => []),
+      [],
+      [],
+      [snoozeInChannel],
+    ]);
+    const [excludedId, ...selectedIds] = threadIds.slice(0, -1);
+    const viewFilter = {
+      and: [
+        {},
+        { channelId: { eq: channelId } },
+        turnViewPresetFilterIntoRecordGqlOperationFilter({
+          presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
+          currentWorkspaceMemberId: JANE,
+        }),
+        { not: { id: { in: [excludedId] } } },
+      ],
+    };
+
+    const response = await makeMetadataApiRequest({
+      query: ARCHIVE_INBOX_THREADS_BY_FILTER,
+      variables: {
+        target: 'CHANNEL',
+        filter: { and: [{ deletedAt: { is: 'NULL' } }, viewFilter] },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(response.body.data.skippedCount).toBe(0);
+    expect(
+      (
+        await findChannelThreadIds(channelId, { status: 'DONE' })
+      ).threadIds.sort(),
+    ).toEqual(selectedIds.sort());
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'OPEN' })).threadIds,
+    ).toEqual([excludedId]);
+  });
+
+  it('clears assignments only on threads matching the filter', async () => {
+    const { channelId, threadIds } = await createThreadsInStates([[], []]);
+    const [selectedId, excludedId] = threadIds;
+
+    const response = await makeMetadataApiRequest({
+      query: ASSIGN_INBOX_THREADS_BY_FILTER,
+      variables: {
+        assigneeWorkspaceMemberId: null,
+        filter: {
+          and: [
+            { channelId: { eq: channelId } },
+            { not: { id: { in: [excludedId] } } },
+          ],
+        },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(await readAssigneeId(selectedId)).toBeNull();
+    expect(await readAssigneeId(excludedId)).toBe(JANE);
+  });
 
   it('lists the same chats as the inbox tabs for each personal preset', async () => {
     const { threadIds } = await createThreadsInStates(PERSONAL_THREAD_STATES);
