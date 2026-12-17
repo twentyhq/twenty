@@ -15,7 +15,7 @@ import { type WorkspaceMemberRelationValueLookup } from 'src/engine/permissions/
 import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/types/rls-workspace-member-relation-value-maps.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { findRelationJoinColumnsOrThrow } from 'src/engine/permissions/internal/rls/utils/find-relation-join-columns-or-throw.util';
-import { findWorkspaceMemberRelationColumnName } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-relation-column-name.util';
+import { findRlsFieldColumnName } from 'src/engine/permissions/internal/rls/utils/find-rls-field-column-name.util';
 import { WorkspaceCacheProvider } from 'src/engine/workspace-cache/interfaces/workspace-cache-provider.service';
 import { WorkspaceCache } from 'src/engine/workspace-cache/decorators/workspace-cache.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -118,7 +118,7 @@ export class RlsWorkspaceMemberRelationValueMapsCacheService extends WorkspaceCa
       flatEntityId: relationFieldMetadata?.relationTargetObjectMetadataId ?? '',
       flatEntityMaps: flatObjectMetadataMaps,
     });
-    const valueColumnName = findWorkspaceMemberRelationColumnName(
+    const valueColumnName = findRlsFieldColumnName(
       findField(predicate.workspaceMemberFieldMetadataId),
     );
     const filterField = findField(
