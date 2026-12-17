@@ -27,40 +27,42 @@ export const useAssignAiChatThreads = () => {
     }: InboxThreadActionInput & {
       assigneeWorkspaceMemberId: string | null;
     }) => {
-      if (isDefined(filter)) {
-        try {
-          const { data } = await apolloClient.mutate({
-            mutation: AssignInboxThreadsByFilterDocument,
-            variables: { filter, assigneeWorkspaceMemberId },
-          });
-          const skippedCount = getInboxThreadActionResultOrThrow(data);
+      if (!isDefined(filter)) {
+        const [threadId] = threadIds;
+        const { rollback } = applyOptimisticAiChatThreadUpdate({
+          id: threadId,
+          assigneeId: assigneeWorkspaceMemberId,
+        });
 
-          if (skippedCount > 0) {
-            enqueueToast({
-              status: 'error',
-              children: t`Some threads could not be reassigned because of their permissions.`,
-            });
-          }
+        try {
+          await apolloClient.mutate({
+            mutation: AssignAgentChatThreadDocument,
+            variables: { threadId, assigneeWorkspaceMemberId },
+          });
         } catch (error) {
+          rollback();
           enqueueToast(getToastOptionsFromError({ error }));
         }
 
         return;
       }
 
-      const [threadId] = threadIds;
-      const { rollback } = applyOptimisticAiChatThreadUpdate({
-        id: threadId,
-        assigneeId: assigneeWorkspaceMemberId,
-      });
-
       try {
-        await apolloClient.mutate({
-          mutation: AssignAgentChatThreadDocument,
-          variables: { threadId, assigneeWorkspaceMemberId },
+        const { data } = await apolloClient.mutate({
+          mutation: AssignInboxThreadsByFilterDocument,
+          variables: { filter, assigneeWorkspaceMemberId },
+        });
+        const skippedCount = getInboxThreadActionResultOrThrow(data);
+
+        if (skippedCount === 0) {
+          return;
+        }
+
+        enqueueToast({
+          status: 'error',
+          children: t`Some threads could not be reassigned because of their permissions.`,
         });
       } catch (error) {
-        rollback();
         enqueueToast(getToastOptionsFromError({ error }));
       }
     },
