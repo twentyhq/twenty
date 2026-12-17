@@ -65,12 +65,6 @@ export class RecordShareSystemWriteService {
     }
   }
 
-  insertRecordShares(
-    args: Parameters<RecordShareStorageService['insertMany']>[0],
-  ): Promise<void> {
-    return this.recordShareStorageService.insertMany(args);
-  }
-
   deleteRecordSharesByRecordIds(
     args: Parameters<RecordShareStorageService['deleteByRecordIds']>[0],
   ): Promise<void> {
