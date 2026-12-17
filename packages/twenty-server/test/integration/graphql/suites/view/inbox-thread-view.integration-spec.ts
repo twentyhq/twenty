@@ -10,12 +10,16 @@ import { destroyOneView } from 'test/integration/metadata/suites/view/utils/dest
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
 import { findFieldMetadataIdByName } from 'test/integration/utils/find-field-metadata-id-by-name.util';
 import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-metadata-id-by-name.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import {
   ViewFilterOperand,
   ViewPresetFilter,
   ViewSortDirection,
   ViewType,
 } from 'twenty-shared/types';
+
+import { type ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 type InboxThreadView = {
   id: string;
@@ -118,6 +122,7 @@ const findInboxChannelViews = async ({
     )
     .sort((viewA, viewB) => viewA.position - viewB.position)
     .map((view) => ({
+      id: view.id,
       name: view.name,
       presetFilter: view.presetFilter,
       ...toInboxThreadViewListSettings(view),
@@ -125,7 +130,11 @@ const findInboxChannelViews = async ({
 
 const INBOX_CHANNEL_VIEWS = [
   { name: 'Open', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+  { name: 'Needs input', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
   { name: 'Mentions', presetFilter: ViewPresetFilter.INBOX_MENTIONS },
+  { name: 'Assigned to me', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+  { name: 'Assigned', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+  { name: 'Unassigned', presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
   { name: 'Snoozed', presetFilter: ViewPresetFilter.INBOX_CHANNEL_SNOOZED },
   { name: 'Done', presetFilter: ViewPresetFilter.INBOX_CHANNEL_DONE },
 ];
@@ -163,6 +172,7 @@ describe('Inbox thread views', () => {
     };
 
     expectedInboxChannelViews = INBOX_CHANNEL_VIEWS.map((channelView) => ({
+      id: expect.any(String),
       ...channelView,
       ...expectedInboxThreadViewListSettings,
     }));
@@ -310,7 +320,7 @@ describe('Inbox thread views', () => {
     ).toBe(false);
   });
 
-  it('should give an inbox channel its views and remove them with the channel', async () => {
+  it('should create channel defaults, restore only missing views and remove them with the channel', async () => {
     const generalChannel = (await listChannels()).find(
       ({ isCustom }) => !isCustom,
     );
@@ -332,12 +342,44 @@ describe('Inbox thread views', () => {
     const channelId: string =
       createChannelResponse.body.data.createAgentChatChannel.id;
 
-    expect(
-      await findInboxChannelViews({
+    const getChannelViews = () =>
+      findInboxChannelViews({
         objectMetadataId: inboxThreadObjectMetadataId,
         channelId,
-      }),
-    ).toEqual(expectedInboxChannelViews);
+      });
+    const createdViews = await getChannelViews();
+
+    expect(createdViews).toEqual(expectedInboxChannelViews);
+
+    const [openView, ...remainingViews] = createdViews;
+
+    await destroyOneView({ viewId: openView.id, expectToFail: false });
+
+    const command =
+      getAppProviderByClassName<ProvisionedWorkspaceCommandRunner>(
+        'CompleteInboxChannelViewsCommand',
+      );
+    const runUpgrade = () =>
+      command.runOnWorkspace({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        options: {},
+        index: 0,
+        total: 1,
+      });
+
+    await runUpgrade();
+
+    const upgradedViews = await getChannelViews();
+
+    expect(upgradedViews).toEqual([
+      expectedInboxChannelViews[0],
+      ...remainingViews,
+    ]);
+    expect(upgradedViews[0].id).not.toBe(openView.id);
+
+    await runUpgrade();
+
+    expect(await getChannelViews()).toEqual(upgradedViews);
 
     assertGraphQLSuccessfulResponse(
       await makeMetadataApiRequest({
@@ -346,11 +388,6 @@ describe('Inbox thread views', () => {
       }),
     );
 
-    expect(
-      await findInboxChannelViews({
-        objectMetadataId: inboxThreadObjectMetadataId,
-        channelId,
-      }),
-    ).toEqual([]);
+    expect(await getChannelViews()).toEqual([]);
   });
 });
