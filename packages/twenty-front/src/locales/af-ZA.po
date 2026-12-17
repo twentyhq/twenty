@@ -31778,7 +31778,6 @@ msgstr "Die program bly loop met sy huidige toegang totdat 'n admin dit goedkeur
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Die assistent kon nie antwoord nie."
 

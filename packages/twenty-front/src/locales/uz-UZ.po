@@ -31778,7 +31778,6 @@ msgstr "Administrator tasdiqlamaguncha, ilova joriy ruxsatlari bilan ishlashda d
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Yordamchi javob bera olmadi."
 

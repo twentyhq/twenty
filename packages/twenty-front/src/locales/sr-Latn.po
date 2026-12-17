@@ -31778,7 +31778,6 @@ msgstr "Aplikacija nastavlja da radi sa trenutnim pristupom dok administrator ne
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Pomoćnik nije mogao da odgovori."
 

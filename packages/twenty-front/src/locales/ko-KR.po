@@ -31778,7 +31778,6 @@ msgstr "관리자가 승인할 때까지 앱은 현재 액세스 권한으로 �
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "어시스턴트가 답변하지 못했습니다."
 

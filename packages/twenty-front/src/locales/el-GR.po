@@ -31778,7 +31778,6 @@ msgstr "Η εφαρμογή συνεχίζει να εκτελείται με τ
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Ο βοηθός δεν μπόρεσε να απαντήσει."
 

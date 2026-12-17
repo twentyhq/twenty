@@ -31778,7 +31778,6 @@ msgstr "Appen fortsætter med at køre med sin nuværende adgang, indtil en admi
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Assistenten kunne ikke svare."
 

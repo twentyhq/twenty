@@ -31778,7 +31778,6 @@ msgstr "Aplikace bude nadále fungovat se svým aktuálním přístupem, dokud j
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Asistent nemohl odpovědět."
 

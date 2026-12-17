@@ -31778,7 +31778,6 @@ msgstr "L’application continue de fonctionner avec ses accès actuels jusqu’
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "L’assistant n’a pas pu répondre."
 

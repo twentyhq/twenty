@@ -31778,7 +31778,6 @@ msgstr "Հավելվածը շարունակում է գործել իր ընթա�
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Օգնականը չկարողացավ պատասխանել։"
 

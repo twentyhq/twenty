@@ -31778,7 +31778,6 @@ msgstr "在管理員核准前，應用程式會繼續以目前的存取權限執
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "助理無法回答。"
 

@@ -31778,7 +31778,6 @@ msgstr "Ứng dụng tiếp tục chạy với quyền truy cập hiện tại c
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Trợ lý không thể trả lời."
 
