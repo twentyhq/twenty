@@ -7,7 +7,7 @@ const PERSIST_DEBOUNCE_MS = 500;
 
 type UseRecordSeededDraftArgs<TDraft extends object> = {
   upstreamDraft: TDraft;
-  onPersist: (draft: TDraft) => void;
+  onPersist: (draft: TDraft) => void | Promise<void>;
   persistDebounceMs?: number;
   // Changing it reseeds the draft and drops any pending persist of the previous record.
   resetKey?: string;
@@ -34,6 +34,28 @@ export const useRecordSeededDraft = <TDraft extends object>({
   const [resyncCount, setResyncCount] = useState(0);
   const [resetGeneration, setResetGeneration] = useState(0);
   const [hasUncommittedEdit, setHasUncommittedEdit] = useState(false);
+  const [inFlightPersistResetGenerations, setInFlightPersistResetGenerations] =
+    useState<number[]>([]);
+
+  const trackPersistUntilSettled = async (
+    persistPromise: Promise<void>,
+    persistResetGeneration: number,
+  ) => {
+    setInFlightPersistResetGenerations((generations) => [
+      ...generations,
+      persistResetGeneration,
+    ]);
+
+    try {
+      await persistPromise;
+    } finally {
+      setInFlightPersistResetGenerations((generations) => {
+        const settledIndex = generations.indexOf(persistResetGeneration);
+
+        return generations.filter((_, index) => index !== settledIndex);
+      });
+    }
+  };
 
   // Cancelling the timer during render is unsafe, so each persist carries its reset generation and is dropped once stale.
   // A counter rather than the key, so going A to B back to A still drops A's first pending persist.
@@ -46,7 +68,11 @@ export const useRecordSeededDraft = <TDraft extends object>({
         return;
       }
 
-      onPersist(draftToPersist);
+      const persistResult = onPersist(draftToPersist);
+
+      if (persistResult instanceof Promise) {
+        trackPersistUntilSettled(persistResult, scheduledResetGeneration);
+      }
     },
     persistDebounceMs,
   );
@@ -59,9 +85,14 @@ export const useRecordSeededDraft = <TDraft extends object>({
     setResetGeneration((generation) => generation + 1);
     setHasUncommittedEdit(false);
   } else if (!isDeeplyEqual(upstreamDraft, lastUpstreamDraft)) {
+    // The answer to an earlier persist can land after a newer one left: adopting it would roll the editor back.
+    const hasInFlightPersist =
+      inFlightPersistResetGenerations.includes(resetGeneration);
+
     const isDraftPristine =
       !hasUncommittedEdit &&
       !persistDebounced.isPending() &&
+      !hasInFlightPersist &&
       isDeeplyEqual(draft, lastUpstreamDraft);
 
     setLastUpstreamDraft(upstreamDraft);

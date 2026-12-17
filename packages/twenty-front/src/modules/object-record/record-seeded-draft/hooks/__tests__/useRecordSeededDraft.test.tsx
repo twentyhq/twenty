@@ -103,6 +103,55 @@ describe('useRecordSeededDraft', () => {
     expect(result.current.draftResyncKey).not.toBe(resyncKeyAfterEcho);
   });
 
+  it('should keep newer local text when the answer to an earlier persist arrives late', async () => {
+    const settlePersistByCallIndex: (() => void)[] = [];
+
+    mockPersist.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          settlePersistByCallIndex.push(resolve);
+        }),
+    );
+
+    const { result, rerender } = renderDraftHook({ subject: '' });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'First' });
+    });
+    rerender({ subject: 'First' });
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+
+    act(() => {
+      result.current.updateDraft({ subject: 'First and second' });
+    });
+    rerender({ subject: 'First and second' });
+    act(() => {
+      jest.runOnlyPendingTimers();
+    });
+
+    const resyncKeyBeforeLateAnswer = result.current.draftResyncKey;
+
+    rerender({ subject: 'First' });
+
+    expect(result.current.draft.subject).toBe('First and second');
+    expect(result.current.draftResyncKey).toBe(resyncKeyBeforeLateAnswer);
+
+    rerender({ subject: 'First and second' });
+
+    await act(async () => {
+      settlePersistByCallIndex.forEach((settlePersist) => settlePersist());
+    });
+
+    expect(result.current.draftResyncKey).toBe(resyncKeyBeforeLateAnswer);
+    expect(result.current.isDirty).toBe(false);
+
+    rerender({ subject: 'Updated remotely afterwards' });
+
+    expect(result.current.draft.subject).toBe('Updated remotely afterwards');
+  });
+
   it('should flush the pending persist on unmount', () => {
     const { result, unmount } = renderDraftHook({ subject: '' });
 
