@@ -173,10 +173,13 @@ of completed and failed items so users can review them after leaving the screen.
 
 ## Checklist {#verify-the-result}
 
-- [ ] Run the action with limited permissions. Check that it skips unchecked records and respects access restrictions.
-- [ ] Leave the screen during a long operation. Return and find its progress and final result.
-- [ ] Interrupt the operation and resume it. Verify that only unfinished work runs.
-- [ ] Compare execution time, volume and request rates with the limits of the installed Twenty version and each external service.
+Run the checks that apply to your action.
+
+- [ ] Run the action with limited permissions. Verify that restricted records and any unchecked rows stay unchanged.
+- [ ] Leave the screen while work is queued. Return and check that users can distinguish queued work from a completed run.
+- [ ] Make one item fail. Verify that users can find the affected record and the outcome of the other items.
+- [ ] Interrupt the run and resume it. Check for missing results and duplicate writes.
+- [ ] Compare run time, batch size and request rate with the limits of the installed Twenty version and each external service.
 
 If your app has screens, [choose a home page](/developers/extend/apps/guides/screens-and-actions#choose-a-home-page).
 

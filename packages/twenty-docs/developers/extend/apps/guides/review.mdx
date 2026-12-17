@@ -39,10 +39,11 @@ Reuse what works and make sure earlier tasks still succeed.
 
 ## Checklist
 
-- [ ] Compare the result in Twenty with the outcome in the brief.
-- [ ] Let the user finish the task without hints.
-- [ ] Repeat each failed test with the same data and permissions after the fix.
-- [ ] Rerun earlier tasks to catch regressions.
+- [ ] Watch the user attempt the task without hints. Note the first point where they hesitate or need help.
+- [ ] Compare the result in Twenty with the brief. For an automation, check which records changed after the trigger.
+- [ ] Record the role, starting data, steps and observed result so someone else can repeat the test.
+- [ ] Repeat each failed test after the fix with the same starting data and permissions.
+- [ ] Rerun earlier tasks that use the same records or actions. Check that their results still match the brief.
 
 Once every planned task passes, run the [final checklist](/developers/extend/apps/guides/checklist).
 

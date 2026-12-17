@@ -103,11 +103,11 @@ remain after Twenty applies permissions and [visibility conditions](/developers/
 
 ## Checklist
 
-- [ ] Test with a role that can see only one tab. Check that the tab bar stays hidden.
+- [ ] Open every tab at the chosen width. Check that labels stay close to values on a large screen.
+- [ ] Inspect the page in view mode. On `NARROW` and `WIDE`, aim for 24 px above the first section. Check for touching cards or duplicate borders.
+- [ ] Switch roles and verify which tabs and widgets remain visible. With one visible tab, check that the tab bar disappears.
 - [ ] Change a filter that controls several sections. Check that they update together and other users keep their own filters.
-- [ ] Check every tab at the chosen width. On a large screen, keep labels close to values. Use `FULL` only for edge-to-edge interaction.
-- [ ] Inspect the space above the first section in view mode. Look for touching cards and duplicate borders.
-- [ ] Scroll over the content and then over the margins. Reach the last action both ways.
+- [ ] Scroll to the last action. With `FIT_CONTENT`, check that the page scrolls even over the margins. With `TAB_VIEWPORT`, check that the widget scrolls independently.
 
 Next, [plan how to run actions](/developers/extend/apps/guides/logic-and-performance).
 
