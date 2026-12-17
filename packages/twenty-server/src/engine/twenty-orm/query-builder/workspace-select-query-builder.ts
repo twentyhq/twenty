@@ -632,7 +632,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     return this;
   }
 
-  readsNoRecordOnDeniedRowAccess(): boolean {
+  isReadingNoRecordOnDeniedRowAccess(): boolean {
     return this.shouldReadNoRecordOnDeniedRowAccess;
   }
 

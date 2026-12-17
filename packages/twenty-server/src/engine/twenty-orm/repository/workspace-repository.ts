@@ -2976,7 +2976,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
 
     if (
       operationType === 'read' &&
-      queryBuilder.readsNoRecordOnDeniedRowAccess()
+      queryBuilder.isReadingNoRecordOnDeniedRowAccess()
     ) {
       queryBuilder.addRowAccessCondition(ALWAYS_FALSE_CONDITION);
 
