@@ -58,6 +58,7 @@ type ValidateBuildAndRunWorkspaceMigrationFromRecordArgs = {
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
+  registeredApplicationGrantRoleUniversalIdentifiers?: ReadonlySet<string>;
   prepareExpandedOperations?: (
     expandedOperationsToMutate: AllFlatEntityOperationRecordByMetadataName,
   ) => void;
@@ -82,6 +83,7 @@ type ComputeAndRunWorkspaceMigrationFromResolvedOperationsArgs = {
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
+  registeredApplicationGrantRoleUniversalIdentifiers?: ReadonlySet<string>;
   providedIdByUniversalIdentifierByMetadataName?: IdByUniversalIdentifierByMetadataName;
   authContext?: WorkspaceAuthContext;
   cascadeDeletionParentByUniversalIdentifier: Record<string, string>;
@@ -367,6 +369,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
     excludedViewReferenceUniversalIdentifiers,
+    registeredApplicationGrantRoleUniversalIdentifiers,
     prepareExpandedOperations,
     idByUniversalIdentifierByMetadataName,
     authContext,
@@ -444,6 +447,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers,
+        registeredApplicationGrantRoleUniversalIdentifiers,
         providedIdByUniversalIdentifierByMetadataName:
           idByUniversalIdentifierByMetadataName,
         authContext,
@@ -471,6 +475,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
     applicationDefaultRoleUniversalIdentifier,
     isMarketplaceApplication,
     excludedViewReferenceUniversalIdentifiers,
+    registeredApplicationGrantRoleUniversalIdentifiers,
     providedIdByUniversalIdentifierByMetadataName,
     authContext,
     cascadeDeletionParentByUniversalIdentifier,
@@ -527,6 +532,7 @@ export class WorkspaceMigrationValidateBuildAndRunService {
         applicationDefaultRoleUniversalIdentifier,
         isMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers,
+        registeredApplicationGrantRoleUniversalIdentifiers,
         authContext,
         cascadeDeletionParentByUniversalIdentifier,
       },

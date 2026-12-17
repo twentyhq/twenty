@@ -19,9 +19,26 @@ const otherApplication = {
   universalIdentifier: '8d0f3b25-4c6e-4a7b-9c8d-0e1f2a3b4c5d',
 } as FlatApplication;
 
+const REGISTERED_APPLICATION_UNIVERSAL_IDENTIFIER =
+  'a4b8e3f6-3c4d-4e5f-8a6b-7c8d9e0f1a2b';
+
+const UNREGISTERED_APPLICATION_UNIVERSAL_IDENTIFIER =
+  'b5c9f4a7-4d5e-4f6a-9b7c-8d9e0f1a2b3c';
+
+const getGrantRoleUniversalIdentifierOf = (
+  grantedApplicationUniversalIdentifier: string,
+) =>
+  getApplicationGrantRoleUniversalIdentifier({
+    grantedApplicationUniversalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier:
+      WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+  });
+
 const buildOptions: Pick<
   WorkspaceMigrationValidationBuildOptions,
-  'workspaceCustomApplicationUniversalIdentifier' | 'flatApplicationMaps'
+  | 'workspaceCustomApplicationUniversalIdentifier'
+  | 'flatApplicationMaps'
+  | 'registeredApplicationGrantRoleUniversalIdentifiers'
 > = {
   workspaceCustomApplicationUniversalIdentifier:
     WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -35,6 +52,13 @@ const buildOptions: Pick<
       [otherApplication.universalIdentifier]: otherApplication.id,
     },
   },
+  registeredApplicationGrantRoleUniversalIdentifiers: new Set(
+    [
+      callerApplication.universalIdentifier,
+      otherApplication.universalIdentifier,
+      REGISTERED_APPLICATION_UNIVERSAL_IDENTIFIER,
+    ].map(getGrantRoleUniversalIdentifierOf),
+  ),
 };
 
 const getBaseAccessRoleUniversalIdentifierOf = (
@@ -42,13 +66,6 @@ const getBaseAccessRoleUniversalIdentifierOf = (
 ) =>
   getPrincipalBaseAccessRoleUniversalIdentifier({
     principal: { type: 'application', applicationId: flatApplication.id },
-  });
-
-const getGrantRoleUniversalIdentifierOf = (flatApplication: FlatApplication) =>
-  getApplicationGrantRoleUniversalIdentifier({
-    grantedApplicationUniversalIdentifier: flatApplication.universalIdentifier,
-    workspaceCustomApplicationUniversalIdentifier:
-      WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
   });
 
 const RESERVED_UNIVERSAL_IDENTIFIERS = [
@@ -59,7 +76,9 @@ const RESERVED_UNIVERSAL_IDENTIFIERS = [
   },
   {
     title: 'its own grant role',
-    universalIdentifier: getGrantRoleUniversalIdentifierOf(callerApplication),
+    universalIdentifier: getGrantRoleUniversalIdentifierOf(
+      callerApplication.universalIdentifier,
+    ),
   },
   {
     title: 'the API keys base access role',
@@ -67,9 +86,6 @@ const RESERVED_UNIVERSAL_IDENTIFIERS = [
       principal: { type: 'apiKeys' },
     }),
   },
-];
-
-const UNRESERVED_UNIVERSAL_IDENTIFIERS = [
   {
     title: 'another application base access role',
     universalIdentifier:
@@ -77,7 +93,24 @@ const UNRESERVED_UNIVERSAL_IDENTIFIERS = [
   },
   {
     title: 'another application grant role',
-    universalIdentifier: getGrantRoleUniversalIdentifierOf(otherApplication),
+    universalIdentifier: getGrantRoleUniversalIdentifierOf(
+      otherApplication.universalIdentifier,
+    ),
+  },
+  {
+    title: 'a registered but not installed application grant role',
+    universalIdentifier: getGrantRoleUniversalIdentifierOf(
+      REGISTERED_APPLICATION_UNIVERSAL_IDENTIFIER,
+    ),
+  },
+];
+
+const UNRESERVED_UNIVERSAL_IDENTIFIERS = [
+  {
+    title: 'an unregistered application grant role',
+    universalIdentifier: getGrantRoleUniversalIdentifierOf(
+      UNREGISTERED_APPLICATION_UNIVERSAL_IDENTIFIER,
+    ),
   },
   {
     title: 'an unrelated',

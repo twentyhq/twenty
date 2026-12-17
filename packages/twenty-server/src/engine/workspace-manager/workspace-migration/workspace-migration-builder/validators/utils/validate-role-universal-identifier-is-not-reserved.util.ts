@@ -1,6 +1,5 @@
 import { msg, t } from '@lingui/core/macro';
 import { getApplicationGrantRoleUniversalIdentifier } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
 
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
@@ -13,6 +12,7 @@ export const validateRoleUniversalIdentifierIsNotReserved = ({
   buildOptions: {
     workspaceCustomApplicationUniversalIdentifier,
     flatApplicationMaps,
+    registeredApplicationGrantRoleUniversalIdentifiers,
   },
 }: {
   flatRole: Pick<
@@ -21,7 +21,9 @@ export const validateRoleUniversalIdentifierIsNotReserved = ({
   >;
   buildOptions: Pick<
     WorkspaceMigrationValidationBuildOptions,
-    'workspaceCustomApplicationUniversalIdentifier' | 'flatApplicationMaps'
+    | 'workspaceCustomApplicationUniversalIdentifier'
+    | 'flatApplicationMaps'
+    | 'registeredApplicationGrantRoleUniversalIdentifiers'
   >;
 }): FlatEntityValidationError[] => {
   if (
@@ -30,11 +32,6 @@ export const validateRoleUniversalIdentifierIsNotReserved = ({
   ) {
     return [];
   }
-
-  const applicationId =
-    flatApplicationMaps.idByUniversalIdentifier[
-      flatRole.applicationUniversalIdentifier
-    ];
 
   const reservedUniversalIdentifiers = [
     getPrincipalBaseAccessRoleUniversalIdentifier({
@@ -45,16 +42,21 @@ export const validateRoleUniversalIdentifierIsNotReserved = ({
         flatRole.applicationUniversalIdentifier,
       workspaceCustomApplicationUniversalIdentifier,
     }),
-    ...(isDefined(applicationId)
-      ? [
-          getPrincipalBaseAccessRoleUniversalIdentifier({
-            principal: { type: 'application', applicationId },
-          }),
-        ]
-      : []),
+    ...Object.keys(flatApplicationMaps.byId).map((applicationId) =>
+      getPrincipalBaseAccessRoleUniversalIdentifier({
+        principal: { type: 'application', applicationId },
+      }),
+    ),
   ];
 
-  if (!reservedUniversalIdentifiers.includes(flatRole.universalIdentifier)) {
+  const isReserved =
+    reservedUniversalIdentifiers.includes(flatRole.universalIdentifier) ||
+    (registeredApplicationGrantRoleUniversalIdentifiers?.has(
+      flatRole.universalIdentifier,
+    ) ??
+      false);
+
+  if (!isReserved) {
     return [];
   }
 

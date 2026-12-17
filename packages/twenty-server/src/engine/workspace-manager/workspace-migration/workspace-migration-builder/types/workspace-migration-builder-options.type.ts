@@ -9,6 +9,7 @@ export type WorkspaceMigrationBuilderOptions = {
   applicationDefaultRoleUniversalIdentifier?: string;
   isMarketplaceApplication?: boolean;
   excludedViewReferenceUniversalIdentifiers?: ReadonlySet<string>;
+  registeredApplicationGrantRoleUniversalIdentifiers?: ReadonlySet<string>;
   authContext?: WorkspaceAuthContext;
   cascadeDeletionParentByUniversalIdentifier?: Record<string, string>;
 };

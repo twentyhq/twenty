@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 
-import { type Manifest } from 'twenty-shared/application';
+import {
+  getApplicationGrantRoleUniversalIdentifier,
+  type Manifest,
+} from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -22,6 +25,7 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
+import { ApplicationRegistrationLookupService } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LoggerService } from 'src/engine/core-modules/logger/logger.service';
@@ -47,6 +51,7 @@ export class ApplicationManifestMigrationService {
     private readonly logger: LoggerService,
     private readonly coreWorkflowTriggerService: CoreWorkflowTriggerService,
     private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
+    private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
   ) {}
 
   async syncPreInstallLogicFunctionFromManifest({
@@ -347,6 +352,13 @@ export class ApplicationManifestMigrationService {
     const shouldDeleteConnectedAccounts =
       !dryRun && connectionProviderIdsToDelete.length > 0;
 
+    const registeredApplicationGrantRoleUniversalIdentifiers =
+      ownerFlatApplication.id === workspaceCustomFlatApplication.id
+        ? undefined
+        : await this.findRegisteredApplicationGrantRoleUniversalIdentifiers(
+            workspaceCustomFlatApplication.universalIdentifier,
+          );
+
     const validateBuildAndRunMigration = (isDryRun: boolean) =>
       this.validateBuildAndRunOrThrow({
         allFlatEntityOperationRecordByMetadataName,
@@ -359,6 +371,7 @@ export class ApplicationManifestMigrationService {
         isMarketplaceApplication: isOwnerMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers:
           privateUniversalIdentifiersByMetadataName.view,
+        registeredApplicationGrantRoleUniversalIdentifiers,
         prepareExpandedOperations: (expandedOperationsToMutate) =>
           resolveManifestWidgetViewReferencesOrThrow({
             submittedWidgetOperations:
@@ -420,6 +433,23 @@ export class ApplicationManifestMigrationService {
       cascadeDeletionParentByUniversalIdentifier:
         validateAndBuildResult.cascadeDeletionParentByUniversalIdentifier,
     };
+  }
+
+  private async findRegisteredApplicationGrantRoleUniversalIdentifiers(
+    workspaceCustomApplicationUniversalIdentifier: string,
+  ): Promise<Set<string>> {
+    const registeredApplicationUniversalIdentifiers =
+      await this.applicationRegistrationLookupService.findAllUniversalIdentifiersGlobal();
+
+    return new Set(
+      registeredApplicationUniversalIdentifiers.map(
+        (grantedApplicationUniversalIdentifier) =>
+          getApplicationGrantRoleUniversalIdentifier({
+            grantedApplicationUniversalIdentifier,
+            workspaceCustomApplicationUniversalIdentifier,
+          }),
+      ),
+    );
   }
 
   private async validateBuildAndRunOrThrow(

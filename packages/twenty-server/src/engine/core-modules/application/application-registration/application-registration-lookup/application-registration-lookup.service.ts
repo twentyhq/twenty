@@ -52,6 +52,17 @@ export class ApplicationRegistrationLookupService {
     });
   }
 
+  async findAllUniversalIdentifiersGlobal(): Promise<string[]> {
+    const applicationRegistrations =
+      await this.applicationRegistrationRepository.find({
+        select: { universalIdentifier: true },
+      });
+
+    return applicationRegistrations.map(
+      ({ universalIdentifier }) => universalIdentifier,
+    );
+  }
+
   async findOneOwnedByWorkspaceOrThrow({
     universalIdentifier,
     workspaceId,
