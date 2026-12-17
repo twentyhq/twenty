@@ -179,11 +179,10 @@ export const buildFieldSettingsFormAiIntegration = ({
       hasRelation,
       isTargetObjectEditable,
     },
-    onUpdate: ({ options, targetObject, ...fieldUpdate }) => {
-      const targetObjectMetadataItem = relationTargetObjectMetadataItems.find(
-        ({ id }) => id === targetObject,
-      );
-
+    isValueAccepted: (key, { targetObject }) =>
+      key !== 'targetObject' ||
+      relationTargetObjectMetadataItems.some(({ id }) => id === targetObject),
+    onUpdate: ({ options, targetObject, ...fieldUpdate }) =>
       onUpdate({
         ...fieldUpdate,
         ...(isDefined(options) &&
@@ -195,11 +194,10 @@ export const buildFieldSettingsFormAiIntegration = ({
               isDefaultOptionValue,
             }),
           }),
-        ...(isDefined(targetObjectMetadataItem) && {
-          morphRelationObjectMetadataIds: [targetObjectMetadataItem.id],
+        ...(isDefined(targetObject) && {
+          morphRelationObjectMetadataIds: [targetObject],
         }),
-      });
-    },
+      }),
   });
   const fieldTypeIntegration = buildFieldTypeSettingsFormAiIntegration({
     ...integration,
@@ -219,13 +217,10 @@ export const buildFieldSettingsFormAiIntegration = ({
       ...fieldTypeIntegration.editableFields,
     ],
     values: { ...fieldIntegration.values, ...fieldTypeIntegration.values },
-    isValueAccepted: (fieldName, update) =>
-      [fieldIntegration, fieldTypeIntegration].some((formIntegration) =>
-        formIntegration.isValueAccepted?.(fieldName, update),
+    onUpdate: (update) => ({
+      appliedFieldNames: [fieldIntegration, fieldTypeIntegration].flatMap(
+        (formIntegration) => formIntegration.onUpdate(update).appliedFieldNames,
       ),
-    onUpdate: (update) => {
-      fieldIntegration.onUpdate(update);
-      fieldTypeIntegration.onUpdate(update);
-    },
+    }),
   };
 };
