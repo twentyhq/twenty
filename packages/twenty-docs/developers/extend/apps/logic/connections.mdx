@@ -166,6 +166,7 @@ References to a logic function or a connection provider are written as `...Unive
 **Add connection** and **Reconnect** work as for OAuth. Twenty checks the member may connect, signs a short-lived state for the attempt, and runs the authorize logic function with a `callbackUrl` that carries it. Return where to send the user:
 
 ```ts src/logic-functions/handlers/linkedin-authorize-handler.ts
+import { isNonEmptyString } from '@sniptt/guards';
 import { type AuthorizeConnectionPayload } from 'twenty-sdk/logic-function';
 
 export const linkedinAuthorizeHandler = async ({
@@ -181,11 +182,9 @@ export const linkedinAuthorizeHandler = async ({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      // A reconnect re-authenticates the stored account instead of linking a new one.
-      ...(reconnectingAccountId
+      ...(isNonEmptyString(reconnectingAccountId)
         ? { account_id: reconnectingAccountId }
         : { providers: ['linkedin'] }),
-      // The browser comes back here, with the account id or the error in the query.
       redirect_uri: callbackUrl,
       expires_on: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     }),
@@ -202,6 +201,7 @@ On **Reconnect**, the payload also carries `reconnectingConnection`: the connect
 Hand `callbackUrl` to the service unchanged. Twenty accepts it as a browser redirect (`GET`) and as a server notification (`POST`), and runs the callback logic function for each request with its method, query parameters (without `state`), headers, parsed body and `rawBody` (the exact request bytes, `null` on `GET`). Return the account the request proves, or `null` when it carries none, such as a browser return from a service that sends the account id by notification. Unipile puts it in the redirect's query:
 
 ```ts src/logic-functions/handlers/linkedin-callback-handler.ts
+import { isNonEmptyString } from '@sniptt/guards';
 import { type ConnectionCallbackPayload } from 'twenty-sdk/logic-function';
 
 export const linkedinCallbackHandler = async ({
@@ -210,11 +210,11 @@ export const linkedinCallbackHandler = async ({
   const { account_id: accountId, error_title: errorTitle } =
     queryStringParameters;
 
-  if (errorTitle) {
+  if (isNonEmptyString(errorTitle)) {
     throw new Error(errorTitle);
   }
 
-  if (!accountId) {
+  if (!isNonEmptyString(accountId)) {
     return null;
   }
 
