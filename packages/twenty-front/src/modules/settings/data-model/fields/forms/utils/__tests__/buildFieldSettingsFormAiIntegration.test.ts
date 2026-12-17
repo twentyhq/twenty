@@ -55,14 +55,14 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       'icon',
       'formula',
       'displayFormat',
-      'customDateFormat',
+      'customUnicodeDateFormat',
     ]);
     expect(values).toEqual({
       label: 'Renewal',
       icon: 'IconCalendarEvent',
       formula: null,
       displayFormat: 'USER_SETTINGS',
-      customDateFormat: null,
+      customUnicodeDateFormat: null,
     });
   });
 
@@ -215,8 +215,8 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       'icon',
       'formula',
       'formulaCurrencyCode',
-      'defaultCurrency',
-      'currencyFormat',
+      'currencyCode',
+      'format',
       'decimals',
     ]);
     expect(values).toMatchObject({

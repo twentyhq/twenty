@@ -30,9 +30,9 @@ import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-mo
 import { type SettingsDataModelFieldMorphRelationFormValues } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import {
-  getFieldTypeSettingsFormAi,
+  buildFieldTypeSettingsFormAiIntegration,
   type FieldTypeSettingsFormAiValues,
-} from '@/settings/data-model/fields/forms/utils/getFieldTypeSettingsFormAi';
+} from '@/settings/data-model/fields/forms/utils/buildFieldTypeSettingsFormAiIntegration';
 import { isFieldLabelEditable } from '@/settings/data-model/fields/forms/utils/isFieldLabelEditable';
 import { isSelectOptionDefaultValue } from '@/settings/data-model/utils/isSelectOptionDefaultValue';
 import {
@@ -306,16 +306,33 @@ export const buildFieldSettingsFormAiIntegration = ({
   const targetObjectMetadataIds = values.morphRelationObjectMetadataIds ?? [];
   const isTargetObjectEditable =
     hasRelation && targetObjectMetadataIds.length <= 1;
-  const typeSettingsFormAi = getFieldTypeSettingsFormAi({
-    fieldType,
-    values,
-  });
-
-  return {
+  const integration = {
     formType: SettingsFormAiFormType.FIELD,
     examplePrompt: isNewField
       ? t`What should this field hold?`
       : t`What should change on this field?`,
+    validationErrors,
+    context: {
+      object: {
+        nameSingular: objectMetadataItem.nameSingular,
+        label: objectMetadataItem.labelSingular,
+      },
+      fieldType,
+      existingFieldName: existingFieldMetadataItem?.name,
+      otherFields: objectMetadataItem.fields
+        .filter(({ id }) => id !== existingFieldMetadataItem?.id)
+        .map(({ name, label, type }) => ({ name, label, type })),
+    },
+  };
+  const fieldTypeIntegration = buildFieldTypeSettingsFormAiIntegration({
+    ...integration,
+    fieldType,
+    values,
+    onUpdate,
+  });
+
+  return {
+    ...integration,
     editableFields: [
       ...(isLabelEditable
         ? [
@@ -364,7 +381,7 @@ export const buildFieldSettingsFormAiIntegration = ({
             isTargetObjectEditable,
           })
         : []),
-      ...(typeSettingsFormAi?.editableFields ?? []),
+      ...(fieldTypeIntegration?.editableFields ?? []),
     ],
     values: {
       ...(isLabelEditable && { label: values.label }),
@@ -393,19 +410,7 @@ export const buildFieldSettingsFormAiIntegration = ({
       ...(isTargetObjectEditable && {
         targetObject: targetObjectMetadataIds[0] ?? null,
       }),
-      ...typeSettingsFormAi?.values,
-    },
-    validationErrors,
-    context: {
-      object: {
-        nameSingular: objectMetadataItem.nameSingular,
-        label: objectMetadataItem.labelSingular,
-      },
-      fieldType,
-      existingFieldName: existingFieldMetadataItem?.name,
-      otherFields: objectMetadataItem.fields
-        .filter(({ id }) => id !== existingFieldMetadataItem?.id)
-        .map(({ name, label, type }) => ({ name, label, type })),
+      ...fieldTypeIntegration?.values,
     },
     onUpdate: (update) => {
       const description = toTextValue(update.description);
@@ -453,8 +458,8 @@ export const buildFieldSettingsFormAiIntegration = ({
           isString(update.iconOnDestination) && {
             iconOnDestination: update.iconOnDestination,
           }),
-        ...typeSettingsFormAi?.toFormValues(update),
       });
+      fieldTypeIntegration?.onUpdate(update);
     },
   };
 };

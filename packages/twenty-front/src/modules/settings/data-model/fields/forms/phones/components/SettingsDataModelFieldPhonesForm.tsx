@@ -9,6 +9,7 @@ import { settingsDataModelFieldOnClickActionSchema } from '@/settings/data-model
 import { countryCodeToCallingCode } from '@/settings/data-model/fields/preview/utils/getPhonesFieldPreviewValue';
 import { Select } from '@/ui/input/components/Select';
 import { useCountries } from '@/ui/input/components/internal/hooks/useCountries';
+import { SETTINGS_PHONES_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/phones/constants/SettingsPhonesFieldFormDefinition';
 import { useLingui } from '@lingui/react/macro';
 import type { CountryCode } from 'libphonenumber-js';
 import {
@@ -85,7 +86,10 @@ export const SettingsDataModelFieldPhonesForm = ({
         return (
           <SettingsOptionCardContentSelect
             Icon={IconMap}
-            title={t`Default Country Code`}
+            title={t(
+              SETTINGS_PHONES_FIELD_FORM_DEFINITION.primaryPhoneCountryCode
+                .label,
+            )}
             description={t`The default country code for new phone numbers.`}
           >
             <Select<string>
