@@ -1,8 +1,8 @@
-import { ViewFilterOperand } from 'twenty-shared/types';
+import { ViewFilterOperand } from '@/types';
 import {
   COMPOSITE_FIELD_FILTER_OPERANDS_MAP,
   FILTER_OPERANDS_MAP,
-} from 'twenty-shared/utils';
+} from '@/utils';
 
 const defaultOperands = [
   ViewFilterOperand.IS,
