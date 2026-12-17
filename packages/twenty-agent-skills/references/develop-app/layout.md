@@ -6,7 +6,7 @@ Use this reference for Twenty app views, navigation, page layouts, page layout t
 
 ## Views And Navigation
 
-Views and navigation define the first-run experience. Add only the surfaces users need to understand and operate the app.
+After planning the screens and actions, [choose where users start](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#choose-a-home-page) based on their first task. Reuse an existing view when it covers that task.
 
 When changing views:
 
