@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type CreateAuthLinkData, UnipileHostedAuth } from '@unipile/sdk';
 
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
@@ -13,6 +14,8 @@ export const createUnipileHostedAuthLink = async ({
   callbackUrl: string;
   config?: NonNullable<CreateAuthLinkData['body']>['config'];
 }): Promise<string> => {
+  const domain = process.env.UNIPILE_HOSTED_AUTH_DOMAIN;
+
   const { data } = await new UnipileHostedAuth().createAuthLink({
     ...getUnipileRequestOptions(),
     body: {
@@ -23,6 +26,7 @@ export const createUnipileHostedAuthLink = async ({
       expires_on: new Date(
         Date.now() + UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS,
       ).toISOString(),
+      ...(isNonEmptyString(domain) && { domain }),
     },
   });
 

@@ -17,6 +17,7 @@ describe('instagramAuthorizeHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
+    vi.stubEnv('UNIPILE_HOSTED_AUTH_DOMAIN', '');
     mocks.createAuthLink.mockResolvedValue({
       data: { link: 'https://account.unipile.com/sign-in-page' },
     });
@@ -40,5 +41,20 @@ describe('instagramAuthorizeHandler', () => {
       redirect_uri: 'https://twenty.example/apps/callback?state=signed-state',
     });
     expect(body).not.toHaveProperty('state');
+    expect(body).not.toHaveProperty('domain');
+  });
+
+  it('serves the Unipile page on the configured custom domain', async () => {
+    vi.stubEnv('UNIPILE_HOSTED_AUTH_DOMAIN', 'auth.example.com');
+
+    await instagramAuthorizeHandler({
+      connectionProviderId: 'provider-id',
+      connectionProviderName: 'instagram',
+      callbackUrl: 'https://twenty.example/apps/callback?state=signed-state',
+    });
+
+    expect(mocks.createAuthLink.mock.calls[0][0].body).toMatchObject({
+      domain: 'auth.example.com',
+    });
   });
 });
