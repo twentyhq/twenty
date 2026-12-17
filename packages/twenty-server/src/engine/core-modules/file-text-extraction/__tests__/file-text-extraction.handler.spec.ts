@@ -14,7 +14,7 @@ const runHandler = async (payload: FileTextExtractionHandlerPayload) => {
   const { handler } =
     await import('src/engine/core-modules/file-text-extraction/file-text-extraction.handler');
 
-  return handler(payload);
+  return handler({ payload });
 };
 
 const FILE_BODY_BY_PATH: Record<string, Buffer> = {

@@ -4,10 +4,9 @@ import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
-import { LambdaFileTextExtractionDriver } from 'src/engine/core-modules/file-text-extraction/drivers/lambda-file-text-extraction.driver';
-import { LocalFileTextExtractionDriver } from 'src/engine/core-modules/file-text-extraction/drivers/local-file-text-extraction.driver';
-import { type FileTextExtractionDriver } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-driver.type';
-import { FileService } from 'src/engine/core-modules/file/services/file.service';
+import { LambdaIsolatedFunctionDriver } from 'src/engine/core-modules/isolated-function/drivers/lambda-isolated-function.driver';
+import { LocalIsolatedFunctionDriver } from 'src/engine/core-modules/isolated-function/drivers/local-isolated-function.driver';
+import { type IsolatedFunctionDriver } from 'src/engine/core-modules/isolated-function/types/isolated-function-driver.type';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
@@ -18,13 +17,12 @@ import { ConfigVariablesGroup } from 'src/engine/core-modules/twenty-config/enum
 import { ConfigGroupHashService } from 'src/engine/core-modules/twenty-config/services/config-group-hash.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
-// Where logic functions run in Lambda, files are parsed there too, away from the server's environment and network
+// Isolated functions run wherever logic functions run, so they share its config group
 @Injectable()
-export class FileTextExtractionDriverFactory extends DriverFactoryBase<FileTextExtractionDriver> {
+export class IsolatedFunctionDriverFactory extends DriverFactoryBase<IsolatedFunctionDriver> {
   constructor(
     twentyConfigService: TwentyConfigService,
     configGroupHashService: ConfigGroupHashService,
-    private readonly fileService: FileService,
     private readonly cacheLockService: CacheLockService,
     @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
     private readonly cacheStorageService: CacheStorageService,
@@ -37,9 +35,9 @@ export class FileTextExtractionDriverFactory extends DriverFactoryBase<FileTextE
     return `${this.isLambdaDriver() ? 'lambda' : 'local'}|${this.configGroupHashService.computeHash(ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG)}`;
   }
 
-  protected createDriver(): FileTextExtractionDriver {
+  protected createDriver(): IsolatedFunctionDriver {
     if (!this.isLambdaDriver()) {
-      return new LocalFileTextExtractionDriver(this.fileService, {
+      return new LocalIsolatedFunctionDriver({
         maxConcurrentExecutions: this.twentyConfigService.get(
           'LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS',
         ),
@@ -55,7 +53,7 @@ export class FileTextExtractionDriverFactory extends DriverFactoryBase<FileTextE
       lambdaNetworkService: this.lambdaNetworkService,
     };
 
-    return new LambdaFileTextExtractionDriver(
+    return new LambdaIsolatedFunctionDriver(
       new LambdaToolFunctionsService(
         lambdaOptions,
         new LambdaAwsClientService(lambdaOptions),
@@ -63,7 +61,6 @@ export class FileTextExtractionDriverFactory extends DriverFactoryBase<FileTextE
         new LambdaAwsClientService(lambdaOptions, 1),
       ),
       this.lambdaNetworkService,
-      this.fileService,
     );
   }
 

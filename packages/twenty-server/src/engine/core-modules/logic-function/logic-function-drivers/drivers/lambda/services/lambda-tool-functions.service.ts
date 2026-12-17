@@ -129,10 +129,6 @@ export class LambdaToolFunctionsService {
   private sdkClientGeneratorFunctionPromise:
     | Promise<{ functionName: string; handlerCode: string }>
     | undefined;
-  private readonly tenantIsolatedToolFunctionPromisesByPrefix = new Map<
-    string,
-    Promise<{ functionName: string; handlerCode: string }>
-  >();
   private readonly systemFunctionVpcConfig: LambdaVpcConfig | undefined;
 
   constructor(
@@ -155,6 +151,10 @@ export class LambdaToolFunctionsService {
     )
       ? options.lambdaNetworkService.getVpcConfig()
       : undefined;
+  }
+
+  isSystemFunctionVpcConfigured(): boolean {
+    return isDefined(this.systemFunctionVpcConfig);
   }
 
   async transpile(
@@ -616,15 +616,29 @@ export class LambdaToolFunctionsService {
   private async ensureTenantIsolatedToolLambdaIsActive(
     toolFunction: TenantIsolatedToolFunction,
   ): Promise<string> {
-    const { functionName, handlerCode } =
-      await this.getTenantIsolatedToolFunction(toolFunction);
+    const functionName = computeHashedLambdaResourceName({
+      resourceNamePrefix: toolFunction.functionNamePrefix,
+      namespace: this.options.resourceNamespace,
+      contents: [
+        toolFunction.handlerCode,
+        LOGIC_FUNCTION_RUNTIME,
+        String(toolFunction.memoryMb),
+        String(toolFunction.timeoutSeconds),
+        String(LAMBDA_EPHEMERAL_STORAGE_MB),
+        TenantIsolationMode.PER_TENANT,
+        ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
+      ],
+    });
 
     await this.ensureBuildToolLambdaIsActive({
       functionName,
       memoryMb: toolFunction.memoryMb,
       timeoutSeconds: toolFunction.timeoutSeconds,
       copyFiles: async (directory) => {
-        await fs.writeFile(join(directory, 'index.js'), handlerCode);
+        await fs.writeFile(
+          join(directory, 'index.js'),
+          toolFunction.handlerCode,
+        );
       },
       withCommonLayer: false,
       isTenantIsolated: true,
@@ -992,59 +1006,6 @@ export class LambdaToolFunctionsService {
           String(SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB),
           String(SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS),
           String(LAMBDA_EPHEMERAL_STORAGE_MB),
-          ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
-        ],
-      }),
-    };
-  }
-
-  private getTenantIsolatedToolFunction(
-    toolFunction: TenantIsolatedToolFunction,
-  ): Promise<{ functionName: string; handlerCode: string }> {
-    const cachedFunctionPromise =
-      this.tenantIsolatedToolFunctionPromisesByPrefix.get(
-        toolFunction.functionNamePrefix,
-      );
-
-    if (isDefined(cachedFunctionPromise)) {
-      return cachedFunctionPromise;
-    }
-
-    const functionPromise = this.computeTenantIsolatedToolFunction(
-      toolFunction,
-    ).catch((error) => {
-      this.tenantIsolatedToolFunctionPromisesByPrefix.delete(
-        toolFunction.functionNamePrefix,
-      );
-
-      throw error;
-    });
-
-    this.tenantIsolatedToolFunctionPromisesByPrefix.set(
-      toolFunction.functionNamePrefix,
-      functionPromise,
-    );
-
-    return functionPromise;
-  }
-
-  private async computeTenantIsolatedToolFunction(
-    toolFunction: TenantIsolatedToolFunction,
-  ): Promise<{ functionName: string; handlerCode: string }> {
-    const handlerCode = await toolFunction.buildHandlerCode();
-
-    return {
-      handlerCode,
-      functionName: computeHashedLambdaResourceName({
-        resourceNamePrefix: toolFunction.functionNamePrefix,
-        namespace: this.options.resourceNamespace,
-        contents: [
-          handlerCode,
-          LOGIC_FUNCTION_RUNTIME,
-          String(toolFunction.memoryMb),
-          String(toolFunction.timeoutSeconds),
-          String(LAMBDA_EPHEMERAL_STORAGE_MB),
-          TenantIsolationMode.PER_TENANT,
           ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
         ],
       }),

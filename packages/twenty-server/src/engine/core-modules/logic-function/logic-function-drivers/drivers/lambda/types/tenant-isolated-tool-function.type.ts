@@ -1,6 +1,6 @@
 export type TenantIsolatedToolFunction = {
   functionNamePrefix: string;
-  buildHandlerCode: () => Promise<string>;
+  handlerCode: string;
   memoryMb: number;
   timeoutSeconds: number;
   invokeTimeoutMs: number;

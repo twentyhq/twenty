@@ -1,23 +1,39 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { type FileFolder } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+
+import { FILE_TEXT_EXTRACTION_ISOLATED_FUNCTION } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-isolated-function.constant';
 import { FILE_TEXT_EXTRACTION_MAX_FILE_SIZE_BYTES } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-max-file-size-bytes.constant';
 import {
   FileTextExtractionException,
   FileTextExtractionExceptionCode,
 } from 'src/engine/core-modules/file-text-extraction/exceptions/file-text-extraction.exception';
-import { FileTextExtractionDriverFactory } from 'src/engine/core-modules/file-text-extraction/file-text-extraction-driver.factory';
+import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
+import { type FileTextExtractionSource } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-source.type';
 import { type FileTextPart } from 'src/engine/core-modules/file-text-extraction/types/file-text-part.type';
+import { getFileTextPartOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/get-file-text-part-or-throw.util';
 import { isFileTextExtractable } from 'src/engine/core-modules/file-text-extraction/utils/is-file-text-extractable.util';
+import { fileTextExtractionHandlerResultSchema } from 'src/engine/core-modules/file-text-extraction/zod-schemas/file-text-extraction-handler-result.zod-schema';
 import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
+import { FileService } from 'src/engine/core-modules/file/services/file.service';
+import {
+  IsolatedFunctionException,
+  IsolatedFunctionExceptionCode,
+} from 'src/engine/core-modules/isolated-function/exceptions/isolated-function.exception';
+import { IsolatedFunctionService } from 'src/engine/core-modules/isolated-function/services/isolated-function.service';
+import { type IsolatedFunctionIsolation } from 'src/engine/core-modules/isolated-function/types/isolated-function-isolation.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
 @Injectable()
 export class FileTextExtractionService {
   private readonly logger = new Logger(FileTextExtractionService.name);
 
   constructor(
-    private readonly fileTextExtractionDriverFactory: FileTextExtractionDriverFactory,
+    private readonly isolatedFunctionService: IsolatedFunctionService,
+    private readonly fileService: FileService,
     private readonly throttlerService: ThrottlerService,
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
@@ -54,25 +70,140 @@ export class FileTextExtractionService {
       );
     }
 
-    return this.fileTextExtractionDriverFactory
-      .getCurrentDriver()
-      .extractFileTextPart({ file, workspaceId, offset, sheetName })
-      .catch((error: unknown) => {
-        if (error instanceof FileTextExtractionException) {
-          throw error;
-        }
-
-        // Callers show the message to the model, and AWS and storage errors carry internals
-        this.logger.error(
-          `Could not extract the text of file ${file.id} in workspace ${workspaceId}`,
-          error instanceof Error ? error.stack : String(error),
-        );
-
-        throw new FileTextExtractionException(
-          'The text of the file could not be read',
-          FileTextExtractionExceptionCode.EXTRACTION_FAILED,
-        );
+    try {
+      const { source, isolation } = await this.getSourceAndIsolation({
+        file,
+        workspaceId,
       });
+
+      const payload: FileTextExtractionHandlerPayload = {
+        source,
+        mimeType: file.mimeType,
+        offset,
+        sheetName,
+      };
+
+      const handlerResult = await this.isolatedFunctionService.invoke({
+        isolatedFunction: FILE_TEXT_EXTRACTION_ISOLATED_FUNCTION,
+        workspaceId,
+        payload,
+        isolation,
+      });
+
+      return getFileTextPartOrThrow(
+        fileTextExtractionHandlerResultSchema.parse(handlerResult),
+      );
+    } catch (error) {
+      throw this.toFileTextExtractionException({ error, file, workspaceId });
+    }
+  }
+
+  // A presigned link lets the function download the file itself, allowed to reach only that link's host
+  private async getSourceAndIsolation({
+    file,
+    workspaceId,
+  }: {
+    file: FileEntity;
+    workspaceId: string;
+  }): Promise<{
+    source: FileTextExtractionSource;
+    isolation: IsolatedFunctionIsolation;
+  }> {
+    const [fileFolder] = file.path.split('/');
+
+    const fileResponse = await this.fileService.getFilePresignedUrlOrStreamById(
+      {
+        fileId: file.id,
+        workspaceId,
+        fileFolder: fileFolder as FileFolder,
+      },
+    );
+
+    if (fileResponse?.type === 'redirect') {
+      const isolation: IsolatedFunctionIsolation = {
+        egress: {
+          type: 'allowlist',
+          allowedOutboundHosts: [new URL(fileResponse.presignedUrl).hostname],
+        },
+      };
+
+      if (this.isolatedFunctionService.canEnforce(isolation)) {
+        return {
+          source: {
+            type: 'presignedUrl',
+            presignedUrl: fileResponse.presignedUrl,
+          },
+          isolation,
+        };
+      }
+    }
+
+    const fileStream =
+      fileResponse?.type === 'stream'
+        ? fileResponse
+        : await this.fileService.getFileStream({ file, workspaceId });
+
+    if (!isDefined(fileStream)) {
+      throw new FileTextExtractionException(
+        `File ${file.id} has no content in storage`,
+        FileTextExtractionExceptionCode.FILE_NOT_FOUND,
+      );
+    }
+
+    const content = await streamToBuffer(
+      fileStream.stream,
+      FILE_TEXT_EXTRACTION_MAX_FILE_SIZE_BYTES,
+    );
+
+    return {
+      source: { type: 'inline', base64Content: content.toString('base64') },
+      isolation: { egress: { type: 'denyAll' } },
+    };
+  }
+
+  private toFileTextExtractionException({
+    error,
+    file,
+    workspaceId,
+  }: {
+    error: unknown;
+    file: FileEntity;
+    workspaceId: string;
+  }): FileTextExtractionException {
+    if (error instanceof FileTextExtractionException) {
+      return error;
+    }
+
+    if (
+      error instanceof IsolatedFunctionException &&
+      error.code === IsolatedFunctionExceptionCode.TIMED_OUT
+    ) {
+      return new FileTextExtractionException(
+        'Reading the file took too long',
+        FileTextExtractionExceptionCode.TIMED_OUT,
+      );
+    }
+
+    if (
+      error instanceof IsolatedFunctionException &&
+      error.code === IsolatedFunctionExceptionCode.PAYLOAD_TOO_LARGE
+    ) {
+      return new FileTextExtractionException(
+        'The file is too large to be read from this storage',
+        FileTextExtractionExceptionCode.FILE_TOO_LARGE,
+      );
+    }
+
+    // Callers show the message to the model, and AWS and storage errors carry internals
+    this.logger.error(
+      `Could not extract the text of file ${file.id} in workspace ${workspaceId}`,
+      error instanceof Error ? error.stack : String(error),
+    );
+
+    return new FileTextExtractionException(
+      'The text of the file could not be read',
+      FileTextExtractionExceptionCode.EXTRACTION_FAILED,
+    );
   }
 
   private async consumeThrottleToken(workspaceId: string): Promise<boolean> {

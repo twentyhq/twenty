@@ -5,5 +5,4 @@ export type FileTextExtractionHandlerPayload = {
   mimeType: string;
   offset: number;
   sheetName?: string;
-  egressProxyUrl?: string;
 };
