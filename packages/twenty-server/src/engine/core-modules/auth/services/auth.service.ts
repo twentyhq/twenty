@@ -278,7 +278,7 @@ export class AuthService {
         user.email,
       );
 
-    if (!isDefined(invitation) || !user.isEmailVerified) {
+    if (!isDefined(invitation)) {
       return;
     }
 
