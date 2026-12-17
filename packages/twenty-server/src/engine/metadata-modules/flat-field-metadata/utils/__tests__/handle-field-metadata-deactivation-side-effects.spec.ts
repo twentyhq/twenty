@@ -8,6 +8,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatViewField } from 'src/engine/metadata-modules/flat-view-field/types/flat-view-field.type';
+import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { handleFieldMetadataDeactivationSideEffects } from 'src/engine/metadata-modules/flat-field-metadata/utils/handle-field-metadata-deactivation-side-effects.util';
@@ -24,6 +25,7 @@ const getFlatView = (id: string): FlatView =>
 
 describe('handleFieldMetadataDeactivationSideEffects', () => {
   const getEmptyRelatedMaps = () => ({
+    flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
     flatViewFieldMaps: createEmptyFlatEntityMaps(),
     flatViewFilterMaps: createEmptyFlatEntityMaps(),
     flatViewGroupMaps: createEmptyFlatEntityMaps(),
@@ -342,9 +344,11 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
     const deactivate = ({
       viewSort,
       fieldMetadataId,
+      isTargetFieldActive = true,
     }: {
       viewSort: FlatViewSort;
       fieldMetadataId: string;
+      isTargetFieldActive?: boolean;
     }) => {
       const fromFlatFieldMetadata = getFlatFieldMetadataMock({
         id: fieldMetadataId,
@@ -357,6 +361,16 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
         fromFlatFieldMetadata,
         toFlatFieldMetadata: { ...fromFlatFieldMetadata, isActive: false },
         ...getEmptyRelatedMaps(),
+        flatFieldMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+          flatEntity: getFlatFieldMetadataMock({
+            id: 'target-field-id',
+            objectMetadataId: 'object-id',
+            universalIdentifier: 'target-field-universal-identifier',
+            type: FieldMetadataType.NUMBER,
+            isActive: isTargetFieldActive,
+          }),
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
         flatViewMaps: createEmptyFlatEntityMaps(),
         flatViewSortMaps: addFlatEntityToFlatEntityMapsOrThrow({
           flatEntity: viewSort,
@@ -414,6 +428,19 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
       ]);
     });
 
+    it('deletes the sort when the field the application orders by is already inactive', () => {
+      const result = deactivate({
+        viewSort: viewSortRepointedByTheWorkspace,
+        fieldMetadataId: 'workspace-field-id',
+        isTargetFieldActive: false,
+      });
+
+      expect(result.flatViewSortsToDelete).toEqual([
+        viewSortRepointedByTheWorkspace,
+      ]);
+      expect(result.flatViewSortsToUpdate).toEqual([]);
+    });
+
     it('keeps the sort when the workspace no longer orders by the deactivated field', () => {
       const result = deactivate({
         viewSort: viewSortRepointedByTheWorkspace,
@@ -423,5 +450,53 @@ describe('handleFieldMetadataDeactivationSideEffects', () => {
       expect(result.flatViewSortsToDelete).toEqual([]);
       expect(result.flatViewSortsToUpdate).toEqual([]);
     });
+  });
+
+  it('deletes a view filter on the deactivated field of a related record', () => {
+    const fromFlatFieldMetadata = getFlatFieldMetadataMock({
+      id: 'tier-field-id',
+      objectMetadataId: 'company-object-id',
+      universalIdentifier: 'tier-field-universal-identifier',
+      type: FieldMetadataType.SELECT,
+    });
+    const viewFilter: FlatViewFilter = {
+      id: 'view-filter-id',
+      universalIdentifier: 'view-filter-universal-identifier',
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+      applicationUniversalIdentifier: 'application-universal-identifier',
+      fieldMetadataId: 'company-field-id',
+      fieldMetadataUniversalIdentifier: 'company-field-universal-identifier',
+      viewId: 'view-id',
+      viewUniversalIdentifier: 'view-universal-identifier',
+      operand: ViewFilterOperand.IS,
+      value: ['GOLD'],
+      subFieldName: null,
+      viewFilterGroupId: null,
+      viewFilterGroupUniversalIdentifier: null,
+      positionInViewFilterGroup: null,
+      relationTargetFieldMetadataId: 'tier-field-id',
+      relationTargetFieldMetadataUniversalIdentifier:
+        'tier-field-universal-identifier',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      deletedAt: null,
+      isActive: true,
+      overrides: null,
+      universalOverrides: null,
+    };
+
+    const result = handleFieldMetadataDeactivationSideEffects({
+      fromFlatFieldMetadata,
+      toFlatFieldMetadata: { ...fromFlatFieldMetadata, isActive: false },
+      ...getEmptyRelatedMaps(),
+      flatViewMaps: createEmptyFlatEntityMaps(),
+      flatViewFilterMaps: addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: viewFilter,
+        flatEntityMaps: createEmptyFlatEntityMaps(),
+      }),
+    });
+
+    expect(result.flatViewFiltersToDelete).toEqual([viewFilter]);
   });
 });

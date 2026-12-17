@@ -15,6 +15,7 @@ import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manage
 import { getEffectiveUniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-effective-universal-flat-entity-update.util';
 import { getInvalidViewFilterValueAndSelectOptionErrors } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-and-select-option-errors.util';
 import { getIncompatibleViewFilterOperandError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-incompatible-view-filter-operand-error.util';
+import { getViewFilterGroupMapsToValidateAgainst } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-view-filter-group-maps-to-validate-against.util';
 import { validateFlatViewFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util';
 
 const getUpdatedFlatViewFilterErrors = ({
@@ -26,6 +27,7 @@ const getUpdatedFlatViewFilterErrors = ({
     flatFieldMetadataOptionMaps,
     flatViewFilterGroupMaps,
   },
+  buildOptions,
 }: {
   flatViewFilter: MetadataUniversalFlatEntity<'viewFilter'>;
   updatedProperties: string[];
@@ -38,6 +40,9 @@ const getUpdatedFlatViewFilterErrors = ({
     | 'flatFieldMetadataOptionMaps'
     | 'flatViewFilterGroupMaps'
   >;
+  buildOptions: FlatEntityUpdateValidationArgs<
+    typeof ALL_METADATA_NAME.viewFilter
+  >['buildOptions'];
 }): FlatEntityValidationError[] => {
   const errors: FlatEntityValidationError[] = [];
 
@@ -132,10 +137,26 @@ const getUpdatedFlatViewFilterErrors = ({
     }
   }
 
+  if (updatedProperties.includes('value') && !isDefined(flatViewFilter.value)) {
+    errors.push({
+      code: ViewFilterExceptionCode.INVALID_VIEW_FILTER_DATA,
+      message: t`View filter value is required`,
+      userFriendlyMessage: msg`View filter value is required`,
+    });
+  }
+
   if (isDefined(flatViewFilter.viewFilterGroupUniversalIdentifier)) {
+    const isJoiningViewFilterGroup =
+      updatedProperties.includes('viewFilterGroupUniversalIdentifier') ||
+      updatedProperties.includes('isActive');
     const referencedViewFilterGroup = findFlatEntityByUniversalIdentifier({
       universalIdentifier: flatViewFilter.viewFilterGroupUniversalIdentifier,
-      flatEntityMaps: flatViewFilterGroupMaps,
+      flatEntityMaps: isJoiningViewFilterGroup
+        ? getViewFilterGroupMapsToValidateAgainst({
+            flatEntityMaps: flatViewFilterGroupMaps,
+            buildOptions,
+          })
+        : flatViewFilterGroupMaps,
     });
 
     if (!isDefined(referencedViewFilterGroup)) {
@@ -165,6 +186,7 @@ export const validateFlatViewFilterUpdate = ({
   universalIdentifier,
   flatEntityUpdate,
   optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+  buildOptions,
 }: FlatEntityUpdateValidationArgs<
   typeof ALL_METADATA_NAME.viewFilter
 >): FailedFlatEntityValidation<'viewFilter', 'update'> => {
@@ -202,6 +224,7 @@ export const validateFlatViewFilterUpdate = ({
         flatViewFilter: { ...existingViewFilter, ...flatEntityUpdate },
         updatedProperties: updatedColumns,
         relatedFlatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+        buildOptions,
       }),
     );
   }
@@ -218,6 +241,7 @@ export const validateFlatViewFilterUpdate = ({
         flatViewFilter: effectiveUpdate.effectiveUniversalFlatEntity,
         updatedProperties: effectiveUpdate.changedProperties,
         relatedFlatEntityMaps: optimisticFlatEntityMapsAndRelatedFlatEntityMaps,
+        buildOptions,
       }),
     );
   }

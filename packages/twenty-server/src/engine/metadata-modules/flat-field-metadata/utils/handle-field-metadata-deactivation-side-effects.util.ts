@@ -18,6 +18,7 @@ type HandleFlatFieldMetadataDeactivationSideEffectsArgs = FromTo<
 > &
   Pick<
     AllFlatEntityMaps,
+    | 'flatFieldMetadataMaps'
     | 'flatViewMaps'
     | 'flatViewFilterMaps'
     | 'flatViewFieldMaps'
@@ -36,6 +37,7 @@ export type FieldMetadataDeactivationSideEffect = {
 };
 
 export const handleFieldMetadataDeactivationSideEffects = ({
+  flatFieldMetadataMaps,
   flatViewMaps,
   fromFlatFieldMetadata,
   flatViewFieldMaps,
@@ -46,7 +48,8 @@ export const handleFieldMetadataDeactivationSideEffects = ({
   const viewFilterSideEffects = splitFlatEntitiesReferencingField({
     metadataName: 'viewFilter',
     flatEntityMaps: flatViewFilterMaps,
-    property: 'fieldMetadataId',
+    flatFieldMetadataMaps,
+    properties: ['fieldMetadataId', 'relationTargetFieldMetadataId'],
     flatFieldMetadata: fromFlatFieldMetadata,
   });
 
@@ -78,7 +81,8 @@ export const handleFieldMetadataDeactivationSideEffects = ({
   const viewSortSideEffects = splitFlatEntitiesReferencingField({
     metadataName: 'viewSort',
     flatEntityMaps: flatViewSortMaps,
-    property: 'relationTargetFieldMetadataId',
+    flatFieldMetadataMaps,
+    properties: ['relationTargetFieldMetadataId'],
     flatFieldMetadata: fromFlatFieldMetadata,
   });
 

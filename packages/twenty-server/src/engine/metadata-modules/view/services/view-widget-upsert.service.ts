@@ -34,6 +34,7 @@ import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filte
 import { getDefaultViewFilterOperand } from 'src/engine/metadata-modules/flat-view-filter/utils/get-default-view-filter-operand.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { type FlatViewMaps } from 'src/engine/metadata-modules/flat-view/types/flat-view-maps.type';
+import { isSameViewChild } from 'src/engine/metadata-modules/flat-view/utils/is-same-view-child.util';
 import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -302,15 +303,15 @@ export class ViewWidgetUpsertService {
           }),
       );
 
-    const existingViewSorts = Object.values(
-      flatViewSortMaps.byUniversalIdentifier,
-    )
+    const viewSorts = Object.values(flatViewSortMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter(
-        (sort) =>
-          sort.viewId === viewId &&
-          isFlatEntityActive({ metadataName: 'viewSort', flatEntity: sort }),
-      );
+      .filter((sort) => sort.viewId === viewId);
+    const existingViewSorts = viewSorts.filter((sort) =>
+      isFlatEntityActive({ metadataName: 'viewSort', flatEntity: sort }),
+    );
+    const removedViewSorts = viewSorts.filter(
+      (sort) => !existingViewSorts.includes(sort),
+    );
 
     const viewFieldOperations = isDefined(input.viewFields)
       ? this.computeViewFieldOperations({
@@ -356,6 +357,7 @@ export class ViewWidgetUpsertService {
       ? this.computeViewSortOperations({
           inputSorts: input.viewSorts,
           existingViewSorts,
+          removedViewSorts,
           ...upsertContext,
           flatFieldMetadataMaps,
           flatViewMaps,
@@ -424,6 +426,22 @@ export class ViewWidgetUpsertService {
       workspaceCustomApplicationUniversalIdentifier:
         upsertContext.applicationUniversalIdentifier,
     });
+    const reusedViewFilterGroups = reuseRemovedFlatEntities({
+      metadataName: 'viewFilterGroup',
+      flatEntitiesToCreate: viewFilterGroupOperations.filterGroupsToCreate,
+      flatEntityMaps: flatViewFilterGroupMaps,
+      isSameElement: isSameViewChild,
+      workspaceCustomApplicationUniversalIdentifier:
+        upsertContext.applicationUniversalIdentifier,
+    });
+    const reusedViewFilters = reuseRemovedFlatEntities({
+      metadataName: 'viewFilter',
+      flatEntitiesToCreate: viewFilterOperations.filtersToCreate,
+      flatEntityMaps: flatViewFilterMaps,
+      isSameElement: isSameViewChild,
+      workspaceCustomApplicationUniversalIdentifier:
+        upsertContext.applicationUniversalIdentifier,
+    });
     const viewSortReplacement = replaceFlatEntities({
       metadataName: 'viewSort',
       flatEntitiesToRemove: viewSortOperations.sortsToRemove,
@@ -464,19 +482,20 @@ export class ViewWidgetUpsertService {
               ],
             },
             viewFilterGroup: {
-              flatEntityToCreate:
-                viewFilterGroupOperations.filterGroupsToCreate,
+              flatEntityToCreate: reusedViewFilterGroups.flatEntitiesToCreate,
               flatEntityToDelete: viewFilterGroupRemoval.toHardDelete,
               flatEntityToUpdate: [
                 ...viewFilterGroupOperations.filterGroupsToUpdate,
+                ...reusedViewFilterGroups.flatEntitiesToReactivate,
                 ...viewFilterGroupRemoval.toDeactivate,
               ],
             },
             viewFilter: {
-              flatEntityToCreate: viewFilterOperations.filtersToCreate,
+              flatEntityToCreate: reusedViewFilters.flatEntitiesToCreate,
               flatEntityToDelete: viewFilterRemoval.toHardDelete,
               flatEntityToUpdate: [
                 ...viewFilterOperations.filtersToUpdate,
+                ...reusedViewFilters.flatEntitiesToReactivate,
                 ...viewFilterRemoval.toDeactivate,
               ],
             },
@@ -785,11 +804,17 @@ export class ViewWidgetUpsertService {
 
         filterGroupsToCreate.push(filterGroupToCreate);
 
-        optimisticFlatViewFilterGroupMaps =
-          addFlatEntityToFlatEntityMapsOrThrow({
-            flatEntity: filterGroupToCreate,
-            flatEntityMaps: optimisticFlatViewFilterGroupMaps,
-          });
+        const isRemovedFilterGroup = isDefined(
+          flatViewFilterGroupMaps.universalIdentifierById[filterGroupId],
+        );
+
+        if (!isRemovedFilterGroup) {
+          optimisticFlatViewFilterGroupMaps =
+            addFlatEntityToFlatEntityMapsOrThrow({
+              flatEntity: filterGroupToCreate,
+              flatEntityMaps: optimisticFlatViewFilterGroupMaps,
+            });
+        }
       } else {
         const effectiveGroup = resolveEffectiveFlatEntity({
           metadataName: 'viewFilterGroup',
@@ -1025,6 +1050,7 @@ export class ViewWidgetUpsertService {
   private computeViewSortOperations({
     inputSorts,
     existingViewSorts,
+    removedViewSorts,
     viewId,
     workspaceId,
     applicationId,
@@ -1035,6 +1061,7 @@ export class ViewWidgetUpsertService {
   }: {
     inputSorts: UpsertViewWidgetViewSortInput[];
     existingViewSorts: FlatViewSort[];
+    removedViewSorts: FlatViewSort[];
     viewId: string;
     workspaceId: string;
     applicationId: string;
@@ -1061,20 +1088,25 @@ export class ViewWidgetUpsertService {
         isDefined(existingSort) &&
         existingSort.fieldMetadataId !== inputSort.fieldMetadataId;
 
-      // An application's sort keeps its field, so sorting on another one replaces it
-      const isReplacingApplicationSort =
+      // An application's sort keeps its field, even once removed, so changing to or from it is a replacement
+      const isReplacingSort =
         isFieldChanged &&
-        existingSort.applicationUniversalIdentifier !==
-          applicationUniversalIdentifier;
+        (existingSort.applicationUniversalIdentifier !==
+          applicationUniversalIdentifier ||
+          removedViewSorts.some(
+            ({ fieldMetadataId }) =>
+              fieldMetadataId === inputSort.fieldMetadataId,
+          ));
 
-      if (isReplacingApplicationSort) {
+      if (isReplacingSort) {
         replacedSortIds.add(existingSort.id);
       }
 
-      if (!isDefined(existingSort) || isReplacingApplicationSort) {
-        const sortId = isReplacingApplicationSort
-          ? v7()
-          : (inputSort.id ?? v7());
+      if (!isDefined(existingSort) || isReplacingSort) {
+        const isInputIdTaken =
+          isReplacingSort ||
+          removedViewSorts.some(({ id }) => id === inputSort.id);
+        const sortId = isInputIdTaken ? v7() : (inputSort.id ?? v7());
 
         const { fieldMetadataUniversalIdentifier, viewUniversalIdentifier } =
           resolveEntityRelationUniversalIdentifiers({

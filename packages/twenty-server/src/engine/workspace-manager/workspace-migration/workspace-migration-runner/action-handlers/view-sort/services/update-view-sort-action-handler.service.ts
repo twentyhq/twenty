@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import { isUndefined } from '@sniptt/guards';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
-import { fromUniversalOverridesToOverrides } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-to-overrides.util';
+import { fromUniversalOverridesUpdateToOverridesUpdate } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-update-to-overrides-update.util';
 import {
   ViewSortEntity,
   type ViewSortOverrides,
@@ -49,15 +48,11 @@ export class UpdateViewSortActionHandlerService extends WorkspaceMigrationRunner
 
     const update = {
       ...updateWithResolvedForeignKeys,
-      ...(isUndefined(universalOverrides)
-        ? {}
-        : {
-            overrides: fromUniversalOverridesToOverrides<ViewSortOverrides>({
-              metadataName: 'viewSort',
-              universalOverrides,
-              allFlatEntityMaps,
-            }),
-          }),
+      ...fromUniversalOverridesUpdateToOverridesUpdate<ViewSortOverrides>({
+        metadataName: 'viewSort',
+        universalOverrides,
+        allFlatEntityMaps,
+      }),
     };
 
     return {

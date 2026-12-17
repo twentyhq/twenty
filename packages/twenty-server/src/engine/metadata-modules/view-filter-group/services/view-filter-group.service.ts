@@ -7,6 +7,8 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { collectViewFilterGroupDescendants } from 'src/engine/metadata-modules/flat-view-filter-group/utils/collect-view-filter-group-descendants.util';
+import { isSameViewChild } from 'src/engine/metadata-modules/flat-view/utils/is-same-view-child.util';
+import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
@@ -76,14 +78,24 @@ export class ViewFilterGroupService {
         flatViewFilterGroupMaps: existingFlatViewFilterGroupMaps,
       });
 
+    const { flatEntitiesToCreate, flatEntitiesToReactivate } =
+      reuseRemovedFlatEntities({
+        metadataName: 'viewFilterGroup',
+        flatEntitiesToCreate: [flatViewFilterGroupToCreate],
+        flatEntityMaps: existingFlatViewFilterGroupMaps,
+        isSameElement: isSameViewChild,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+      });
+
     const buildAndRunResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
             viewFilterGroup: {
-              flatEntityToCreate: [flatViewFilterGroupToCreate],
+              flatEntityToCreate: flatEntitiesToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatEntitiesToReactivate,
             },
           },
           workspaceId,

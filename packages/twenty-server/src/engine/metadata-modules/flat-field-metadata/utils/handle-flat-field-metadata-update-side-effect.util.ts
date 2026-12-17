@@ -100,6 +100,7 @@ export const handleFlatFieldMetadataUpdateSideEffect = ({
       flatViewSortsToUpdate,
       flatViewsToUpdate,
     } = handleFieldMetadataDeactivationSideEffects({
+      flatFieldMetadataMaps,
       flatViewMaps,
       fromFlatFieldMetadata,
       toFlatFieldMetadata,

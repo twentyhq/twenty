@@ -8,7 +8,7 @@ import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metada
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { type FlatViewGroupsToDeleteUpdateAndCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/recompute-view-groups-on-flat-field-metadata-options-update.util';
-import { isSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/is-same-view-group.util';
+import { buildIsSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/build-is-same-view-group.util';
 import { findFlatViewsByMainGroupByFieldMetadataId } from 'src/engine/metadata-modules/flat-view/utils/find-flat-views-by-main-group-by-field-metadata-id.util';
 import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
 import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
@@ -116,7 +116,7 @@ export const recomputeViewGroupsOnEnumFlatFieldMetadataIsNullableUpdate = ({
       flatEntitiesToRemove: flatViewGroupsToDelete,
       flatEntitiesToCreate: flatViewGroupsToCreate,
       flatEntityMaps: allFlatViewGroups,
-      isSameElement: isSameViewGroup,
+      isSameElement: buildIsSameViewGroup({ flatViews: flatViewsAffected }),
       workspaceCustomApplicationUniversalIdentifier,
     });
 

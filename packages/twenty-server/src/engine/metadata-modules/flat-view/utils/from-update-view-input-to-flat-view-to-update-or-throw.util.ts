@@ -254,14 +254,9 @@ export const fromUpdateViewInputToFlatViewToUpdateOrThrow = ({
     flatViewToUpdate.universalOverrides = null;
   }
 
-  const effectiveFlatViewToUpdate = resolveEffectiveFlatEntity({
-    metadataName: 'view',
-    flatEntity: { ...mergedRecord, overrides },
-  });
-
   const sideEffects = handleFlatViewUpdateSideEffect({
-    fromFlatView: effectiveExistingFlatView,
-    toFlatView: effectiveFlatViewToUpdate,
+    fromFlatView: existingFlatViewToUpdate,
+    toFlatView: { ...mergedRecord, overrides },
     flatViewGroupMaps: flatViewGroupMaps,
     flatFieldMetadataMaps: flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,

@@ -355,6 +355,14 @@ export class FlatViewFilterGroupValidatorService {
       effectiveUpdate?.changedProperties ?? Object.keys(flatEntityUpdate)
     ).includes('parentViewFilterGroupUniversalIdentifier');
 
+    if (!isDefined(updatedViewFilterGroup.logicalOperator)) {
+      validationResult.errors.push({
+        code: ViewFilterGroupExceptionCode.INVALID_VIEW_FILTER_GROUP_DATA,
+        message: t`View filter group logical operator is required`,
+        userFriendlyMessage: msg`View filter group logical operator is required`,
+      });
+    }
+
     if (
       isDefined(
         updatedViewFilterGroup.parentViewFilterGroupUniversalIdentifier,

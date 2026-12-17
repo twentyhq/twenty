@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
-import { isUndefined } from '@sniptt/guards';
 import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { fromUniversalOverridesToOverrides } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-to-overrides.util';
+import { fromUniversalOverridesUpdateToOverridesUpdate } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-update-to-overrides-update.util';
 import {
   ViewFilterEntity,
   type ViewFilterOverrides,
@@ -49,15 +48,11 @@ export class UpdateViewFilterActionHandlerService extends WorkspaceMigrationRunn
 
     const update = {
       ...updateWithResolvedForeignKeys,
-      ...(isUndefined(universalOverrides)
-        ? {}
-        : {
-            overrides: fromUniversalOverridesToOverrides<ViewFilterOverrides>({
-              metadataName: 'viewFilter',
-              universalOverrides,
-              allFlatEntityMaps,
-            }),
-          }),
+      ...fromUniversalOverridesUpdateToOverridesUpdate<ViewFilterOverrides>({
+        metadataName: 'viewFilter',
+        universalOverrides,
+        allFlatEntityMaps,
+      }),
     };
 
     return {

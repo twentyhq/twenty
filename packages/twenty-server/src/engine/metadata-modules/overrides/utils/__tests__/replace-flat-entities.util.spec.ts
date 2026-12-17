@@ -4,7 +4,8 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
-import { isSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/is-same-view-group.util';
+import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
+import { buildIsSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/build-is-same-view-group.util';
 import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 import { isSameViewSort } from 'src/engine/metadata-modules/flat-view-sort/utils/is-same-view-sort.util';
 import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
@@ -39,10 +40,12 @@ const replaceViewGroups = ({
   existing,
   toRemove = [],
   toCreate = [],
+  viewOverrides = null,
 }: {
   existing: FlatViewGroup[];
   toRemove?: FlatViewGroup[];
   toCreate?: FlatViewGroup[];
+  viewOverrides?: FlatView['overrides'];
 }) =>
   replaceFlatEntities({
     metadataName: 'viewGroup',
@@ -53,11 +56,50 @@ const replaceViewGroups = ({
         addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
       createEmptyFlatEntityMaps(),
     ),
-    isSameElement: isSameViewGroup,
+    isSameElement: buildIsSameViewGroup({
+      flatViews: [
+        {
+          universalIdentifier: 'view',
+          applicationUniversalIdentifier: 'application',
+          mainGroupByFieldMetadataId: 'stage-field-id',
+          overrides: viewOverrides,
+        },
+      ],
+    }),
     workspaceCustomApplicationUniversalIdentifier: WORKSPACE,
   });
 
 describe('replaceFlatEntities', () => {
+  it('does not reuse the group of an application for another field', () => {
+    const applicationGroup = buildViewGroup({ fieldValue: '' });
+    const groupOfAnotherField = buildViewGroup({
+      fieldValue: '',
+      universalIdentifier: 'no-priority',
+      applicationUniversalIdentifier: WORKSPACE,
+    });
+
+    expect(
+      replaceViewGroups({
+        existing: [applicationGroup],
+        toRemove: [applicationGroup],
+        toCreate: [groupOfAnotherField],
+        viewOverrides: {
+          [WORKSPACE]: { mainGroupByFieldMetadataId: 'priority-field-id' },
+        },
+      }),
+    ).toEqual({
+      flatEntityToCreate: [groupOfAnotherField],
+      flatEntityToDelete: [],
+      flatEntityToUpdate: [
+        {
+          ...applicationGroup,
+          overrides: REMOVED,
+          updatedAt: expect.any(String),
+        },
+      ],
+    });
+  });
+
   it('deletes what the workspace owns and deactivates what an application owns', () => {
     const applicationGroup = buildViewGroup({ fieldValue: 'TODO' });
     const workspaceGroup = buildViewGroup({

@@ -42,7 +42,14 @@ const buildViewFilter = ({
   ...viewFilter
 }: Pick<FlatViewFilter, 'operand' | 'value'> &
   Partial<
-    Pick<FlatViewFilter, 'isActive' | 'overrides' | 'universalOverrides'>
+    Pick<
+      FlatViewFilter,
+      | 'fieldMetadataId'
+      | 'isActive'
+      | 'overrides'
+      | 'relationTargetFieldMetadataId'
+      | 'universalOverrides'
+    >
   >): FlatViewFilter => ({
   id: FILTER_ID,
   universalIdentifier: FILTER_ID,
@@ -94,6 +101,20 @@ describe('recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate', () => {
     const viewFilter = buildViewFilter({
       operand: ViewFilterOperand.IS,
       value: '["SHORTLISTED"]',
+    });
+
+    expect(recomputeForViewFilter({ viewFilter })).toEqual({
+      flatViewFiltersToDelete: [],
+      flatViewFiltersToUpdate: [{ ...viewFilter, value: ['SELECTED'] }],
+    });
+  });
+
+  it('updates a filter on the field of a related record', () => {
+    const viewFilter = buildViewFilter({
+      fieldMetadataId: 'relation-field-id',
+      relationTargetFieldMetadataId: fromFlatFieldMetadata.id,
+      operand: ViewFilterOperand.IS,
+      value: ['SHORTLISTED'],
     });
 
     expect(recomputeForViewFilter({ viewFilter })).toEqual({

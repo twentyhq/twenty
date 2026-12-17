@@ -36,6 +36,7 @@ const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
 const STAGE_FIELD_ID = uuidv4();
 const PRIORITY_FIELD_ID = uuidv4();
+const CONTACT_NAME_FIELD_ID = uuidv4();
 const VIEW_ID = uuidv4();
 const VIEW_NAME = 'Customized prospects';
 const STAGE_VALUES = ['TO_RESEARCH', 'TO_CONTACT'];
@@ -71,6 +72,12 @@ const prospectObject = buildDefaultObjectManifest({
       name: 'priority',
       label: 'Priority',
       options: buildOptions(PRIORITY_VALUES),
+    },
+    {
+      universalIdentifier: CONTACT_NAME_FIELD_ID,
+      type: FieldMetadataType.FULL_NAME,
+      name: 'contactName',
+      label: 'Contact name',
     },
   ],
 });
@@ -181,7 +188,7 @@ const findGroups = async (viewId: string) => {
 const findSorts = async (viewId: string) => {
   const { data } = await findViewSorts({
     viewId,
-    gqlFields: 'id fieldMetadataId direction',
+    gqlFields: 'id fieldMetadataId direction subFieldName',
     expectToFail: false,
   });
 
@@ -415,6 +422,186 @@ describe('Workspace customizations of the view of an application', () => {
     );
   }, 60000);
 
+  it('keeps the groups of another field apart from the ones of the application', async () => {
+    const emptyGroupId = uuidv4();
+    const buildGroups = (isEmptyGroupVisible: boolean) => [
+      ...(viewManifest.groups ?? []),
+      {
+        universalIdentifier: emptyGroupId,
+        fieldValue: '',
+        position: 2,
+        isVisible: isEmptyGroupVisible,
+      },
+    ];
+
+    await syncView({ groups: buildGroups(true) });
+
+    const initialGroups = await findGroups(viewId);
+
+    await groupViewBy({ viewId, fieldName: 'priority' });
+
+    const priorityGroups = await findGroups(viewId);
+    const initialGroupIds = initialGroups.map(({ id }) => id);
+
+    expect(getSortedValues(priorityGroups)).toEqual(
+      ['', ...PRIORITY_VALUES].sort(),
+    );
+    expect(
+      priorityGroups.filter(({ id }) => initialGroupIds.includes(id)),
+    ).toEqual([]);
+
+    const { errors } = await syncView({ groups: buildGroups(false) });
+
+    expect(errors).toBeUndefined();
+    expect(getGroupStates(await findGroups(viewId))).toEqual(
+      getGroupStates(priorityGroups),
+    );
+  }, 60000);
+
+  it('refuses edits that the elements of the application cannot take', async () => {
+    const groups = await findGroups(viewId);
+    const [group] = groups.filter(
+      ({ fieldValue }) => fieldValue === 'TO_RESEARCH',
+    );
+
+    const refusedUpdates = [
+      { isVisible: null as never },
+      { position: null as never },
+      { fieldValue: 'RENAMED' },
+    ];
+
+    for (const update of refusedUpdates) {
+      const { errors } = await updateOneViewGroup({
+        input: { id: group.id, update },
+        gqlFields: 'id',
+        expectToFail: true,
+      });
+
+      expect(errors).toBeDefined();
+    }
+
+    const [filterGroup] = await findFilterGroups(viewId);
+    const { errors } = await updateOneViewFilterGroup({
+      id: filterGroup.id,
+      input: { id: filterGroup.id, logicalOperator: null as never },
+      gqlFields: 'id',
+      expectToFail: true,
+    });
+
+    expect(errors).toBeDefined();
+
+    const [filter] = await findFilters(viewId);
+    const { errors: filterErrors } = await updateOneViewFilter({
+      input: {
+        id: filter.id,
+        update: {
+          operand: ViewFilterOperand.IS_EMPTY,
+          value: null as never,
+        },
+      },
+      gqlFields: 'id',
+      expectToFail: true,
+    });
+
+    expect(JSON.stringify(filterErrors)).toContain(
+      'View filter value is required',
+    );
+    expect(await findGroups(viewId)).toEqual(groups);
+    expect(await findViewId()).toBe(viewId);
+  }, 60000);
+
+  it('drops the sub field chosen by the workspace once the application sorts by another field', async () => {
+    const sortId = uuidv4();
+
+    await syncView({
+      sorts: [
+        {
+          universalIdentifier: sortId,
+          fieldMetadataUniversalIdentifier: CONTACT_NAME_FIELD_ID,
+          direction: ViewSortDirection.ASC,
+        },
+      ],
+    });
+
+    const [sort] = await findSorts(viewId);
+
+    await updateOneViewSort({
+      input: {
+        id: sort.id,
+        update: {
+          direction: ViewSortDirection.DESC,
+          subFieldName: 'lastName',
+        },
+      },
+      gqlFields: 'id',
+      expectToFail: false,
+    });
+
+    expect(await findSorts(viewId)).toEqual([
+      { ...sort, direction: ViewSortDirection.DESC, subFieldName: 'lastName' },
+    ]);
+
+    const { errors } = await syncView({
+      sorts: [
+        {
+          universalIdentifier: sortId,
+          fieldMetadataUniversalIdentifier: STAGE_FIELD_ID,
+          direction: ViewSortDirection.ASC,
+        },
+      ],
+    });
+
+    expect(errors).toBeUndefined();
+    expect(await findSorts(viewId)).toEqual([
+      {
+        id: sort.id,
+        fieldMetadataId: await findFieldId('stage'),
+        direction: ViewSortDirection.DESC,
+        subFieldName: null,
+      },
+    ]);
+  }, 60000);
+
+  it('refuses to move a filter into a removed filter group', async () => {
+    const removedGroupId = uuidv4();
+
+    await syncView({
+      filterGroups: [
+        ...(viewManifest.filterGroups ?? []),
+        {
+          universalIdentifier: removedGroupId,
+          logicalOperator: ViewFilterGroupLogicalOperator.OR,
+        },
+      ],
+    });
+
+    const [filter] = await findFilters(viewId);
+    const removedGroup = (await findFilterGroups(viewId)).find(
+      ({ id }) => id !== filter.viewFilterGroupId,
+    );
+
+    if (!isDefined(removedGroup)) {
+      throw new Error('The second filter group was not synced');
+    }
+
+    await destroyOneViewFilterGroup({
+      id: removedGroup.id,
+      expectToFail: false,
+    });
+
+    const { errors } = await updateOneViewFilter({
+      input: {
+        id: filter.id,
+        update: { viewFilterGroupId: removedGroup.id },
+      },
+      gqlFields: 'id',
+      expectToFail: true,
+    });
+
+    expect(JSON.stringify(errors)).toContain('View filter group not found');
+    expect(await findFilters(viewId)).toEqual([filter]);
+  }, 60000);
+
   it('keeps what save_view changed and removed when the application syncs again', async () => {
     const initialSorts = await findSorts(viewId);
     const [initialFilter] = await findFilters(viewId);
@@ -552,5 +739,62 @@ describe('Workspace customizations of the view of an application', () => {
     });
 
     expect(await findFilters(viewId)).toEqual([filter]);
+  }, 60000);
+
+  it('removes the filter when neither the field of the workspace nor the one of the application is active', async () => {
+    await syncView({
+      sorts: [],
+      filters: [
+        {
+          universalIdentifier: uuidv4(),
+          fieldMetadataUniversalIdentifier: PRIORITY_FIELD_ID,
+          operand: ViewFilterOperand.IS,
+          value: ['LOW'],
+        },
+      ],
+    });
+
+    const [filter] = await findFilters(viewId);
+
+    const { data } = await createOneFieldMetadata({
+      input: {
+        objectMetadataId: (await findObject()).id,
+        type: FieldMetadataType.TEXT,
+        name: 'workspaceNote',
+        label: 'Workspace note',
+        isLabelSyncedWithName: false,
+      },
+      gqlFields: 'id',
+      expectToFail: false,
+    });
+    const workspaceFieldId = data.createOneField.id;
+
+    await updateOneViewFilter({
+      input: {
+        id: filter.id,
+        update: {
+          fieldMetadataId: workspaceFieldId,
+          operand: ViewFilterOperand.CONTAINS,
+          value: 'hot',
+        },
+      },
+      gqlFields: 'id',
+      expectToFail: false,
+    });
+
+    for (const idToUpdate of [
+      await findFieldId('priority'),
+      workspaceFieldId,
+    ]) {
+      const { errors } = await updateOneFieldMetadata({
+        input: { idToUpdate, updatePayload: { isActive: false } },
+        gqlFields: 'id',
+        expectToFail: false,
+      });
+
+      expect(errors).toBeUndefined();
+    }
+
+    expect(await findFilters(viewId)).toEqual([]);
   }, 60000);
 });

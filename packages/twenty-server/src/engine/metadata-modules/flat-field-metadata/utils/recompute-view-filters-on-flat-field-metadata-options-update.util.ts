@@ -117,7 +117,11 @@ export const recomputeViewFiltersOnFlatFieldMetadataOptionsUpdate = ({
       flatEntity: viewFilter,
     });
 
-    if (effectiveViewFilter.fieldMetadataId !== fromFlatFieldMetadata.id) {
+    const filteredFieldMetadataId =
+      effectiveViewFilter.relationTargetFieldMetadataId ??
+      effectiveViewFilter.fieldMetadataId;
+
+    if (filteredFieldMetadataId !== fromFlatFieldMetadata.id) {
       continue;
     }
 

@@ -5,6 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { isSameViewChild } from 'src/engine/metadata-modules/flat-view/utils/is-same-view-child.util';
+import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -59,13 +61,19 @@ export class ViewFilterService {
         },
       );
 
-    const { flatFieldMetadataMaps, flatViewMaps, flatViewFilterGroupMaps } =
+    const {
+      flatFieldMetadataMaps,
+      flatViewMaps,
+      flatViewFilterMaps,
+      flatViewFilterGroupMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
           flatMapsKeys: [
             'flatFieldMetadataMaps',
             'flatViewMaps',
+            'flatViewFilterMaps',
             'flatViewFilterGroupMaps',
           ],
         },
@@ -80,14 +88,24 @@ export class ViewFilterService {
         flatViewFilterGroupMaps,
       });
 
+    const { flatEntitiesToCreate, flatEntitiesToReactivate } =
+      reuseRemovedFlatEntities({
+        metadataName: 'viewFilter',
+        flatEntitiesToCreate: [flatViewFilterToCreate],
+        flatEntityMaps: flatViewFilterMaps,
+        isSameElement: isSameViewChild,
+        workspaceCustomApplicationUniversalIdentifier:
+          workspaceCustomFlatApplication.universalIdentifier,
+      });
+
     const buildAndRunResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
             viewFilter: {
-              flatEntityToCreate: [flatViewFilterToCreate],
+              flatEntityToCreate: flatEntitiesToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: [],
+              flatEntityToUpdate: flatEntitiesToReactivate,
             },
           },
           workspaceId,
