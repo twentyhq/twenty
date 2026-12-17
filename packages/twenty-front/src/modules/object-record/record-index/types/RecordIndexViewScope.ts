@@ -6,5 +6,5 @@ export type RecordIndexViewScope = {
   currentView: View;
   fallbackViewId?: string;
   lockedFilter?: ViewFilter;
-  getLockedFilter?: (filters: ViewFilter[]) => ViewFilter | undefined;
+  reservedFieldMetadataId: string;
 };

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
+import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { removeRecordIndexQueryParams } from '@/object-record/record-index/utils/removeRecordIndexQueryParams';
@@ -44,15 +45,17 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
 
     const recordSorts = getSortsFromQueryParams();
     const filterGroupsFromQueryParams = getFilterGroupsFromQueryParams();
-    const viewFilters = getFiltersFromQueryParams();
-    const lockedFilter = viewScope?.getLockedFilter?.(viewFilters);
-    const recordFilters = [
-      ...filterGroupsFromQueryParams.recordFilters,
-      ...mapViewFiltersToFilters(
-        viewFilters.filter((filter) => filter.id !== lockedFilter?.id),
-        store.get(flattenedFieldMetadataItemsSelector.atom),
-      ),
-    ];
+    const { recordFilters, recordFilterGroups } = getEditableRecordFilters({
+      recordFilters: [
+        ...filterGroupsFromQueryParams.recordFilters,
+        ...mapViewFiltersToFilters(
+          getFiltersFromQueryParams(),
+          store.get(flattenedFieldMetadataItemsSelector.atom),
+        ),
+      ],
+      recordFilterGroups: filterGroupsFromQueryParams.recordFilterGroups,
+      reservedFieldMetadataId: viewScope?.reservedFieldMetadataId,
+    });
 
     if (isNonEmptyArray(recordSorts)) {
       store.set(
@@ -63,12 +66,12 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
       );
     }
 
-    if (isNonEmptyArray(filterGroupsFromQueryParams.recordFilterGroups)) {
+    if (isNonEmptyArray(recordFilterGroups)) {
       store.set(
         currentRecordFilterGroupsComponentState.atomFamily({
           instanceId: recordIndexId,
         }),
-        filterGroupsFromQueryParams.recordFilterGroups,
+        recordFilterGroups,
       );
     }
 

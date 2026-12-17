@@ -1,6 +1,8 @@
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { type FlatViewFilter } from '@/metadata-store/types/FlatViewFilter';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
+import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
@@ -23,6 +25,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
   () => {
     const { canPersistChanges } = useCanPersistViewChanges();
     const { currentView } = useGetCurrentViewOnly();
+    const viewScopeAtom = useRecordIndexContextOrUndefined()?.viewScopeAtom;
 
     const store = useStore();
 
@@ -52,10 +55,35 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           return;
         }
 
+        const scope = isDefined(viewScopeAtom)
+          ? store.get(viewScopeAtom)
+          : undefined;
+
+        if (
+          isDefined(viewScopeAtom) &&
+          scope?.currentView.id !== currentView.id
+        ) {
+          return;
+        }
+
         const currentViewFilterGroups = currentView.viewFilterGroups ?? [];
         const currentRecordFilterGroups = store.get(
           currentRecordFilterGroupsCallbackState,
         );
+
+        const currentViewFilters = currentView.viewFilters ?? [];
+        const currentRecordFilters = store.get(
+          currentRecordFiltersCallbackState,
+        );
+
+        const {
+          recordFilters: editableFilters,
+          recordFilterGroups: editableGroups,
+        } = getEditableRecordFilters({
+          recordFilters: currentRecordFilters,
+          recordFilterGroups: currentRecordFilterGroups,
+          reservedFieldMetadataId: scope?.reservedFieldMetadataId,
+        });
 
         const newViewFilterGroups = currentRecordFilterGroups.map(
           (recordFilterGroup) =>
@@ -68,7 +96,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         const viewFilterGroupsToCreate = getViewFilterGroupsToCreate(
           currentViewFilterGroups,
           newViewFilterGroups,
-        );
+        ).filter((group) => editableGroups.some(({ id }) => id === group.id));
 
         const viewFilterGroupsToDelete = getViewFilterGroupsToDelete(
           currentViewFilterGroups,
@@ -99,14 +127,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           return;
         }
 
-        const currentViewFilters = currentView.viewFilters ?? [];
-        const currentRecordFilters = store.get(
-          currentRecordFiltersCallbackState,
-        );
-
-        const newViewFilters = currentRecordFilters.map(
-          mapRecordFilterToViewFilter,
-        );
+        const newViewFilters = editableFilters.map(mapRecordFilterToViewFilter);
 
         const viewFiltersToCreate = getViewFiltersToCreate(
           currentViewFilters,
@@ -115,7 +136,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
 
         const viewFiltersToDelete = getViewFiltersToDelete(
           currentViewFilters,
-          newViewFilters,
+          currentRecordFilters,
         ).filter(
           (viewFilter) =>
             !isDefined(viewFilter.viewFilterGroupId) ||
@@ -213,6 +234,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
       }, [
         canPersistChanges,
         currentView,
+        viewScopeAtom,
         store,
         currentRecordFilterGroupsCallbackState,
         currentRecordFiltersCallbackState,

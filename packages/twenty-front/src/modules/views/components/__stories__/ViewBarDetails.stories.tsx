@@ -80,6 +80,7 @@ const mentionsView = {
 const viewScopeAtom = atom<RecordIndexViewScope>({
   currentView: mentionsView,
   views: [mentionsView],
+  reservedFieldMetadataId: companyView.viewFields[0].fieldMetadataId,
   lockedFilter: {
     id: 'channel',
     fieldMetadataId: companyView.viewFields[0].fieldMetadataId,

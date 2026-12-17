@@ -118,21 +118,20 @@ export const RecordTableColumnHeadDropdownMenu = ({
 
   const isSummaryColumn = columnKind.kind === 'summary';
 
+  const fieldMetadataItemId =
+    lookupTargetFieldMetadataItem?.id ?? recordField.fieldMetadataItemId;
   const { isFilterable: isFieldFilterable, isSortable: isFieldSortable } =
     useAtomFamilySelectorValue(
       isFieldMetadataItemFilterableAndSortableSelector,
-      {
-        fieldMetadataItemId:
-          lookupTargetFieldMetadataItem?.id ?? recordField.fieldMetadataItemId,
-      },
+      { fieldMetadataItemId },
     );
 
-  const lockedFieldId =
-    useRecordIndexViewScope()?.lockedFilter?.fieldMetadataId;
+  const reservedFieldMetadataId =
+    useRecordIndexViewScope()?.reservedFieldMetadataId;
   const isFilterable =
     isFieldFilterable &&
     !isSummaryColumn &&
-    recordField.fieldMetadataItemId !== lockedFieldId;
+    fieldMetadataItemId !== reservedFieldMetadataId;
   const isSortable = isFieldSortable && !isSummaryColumn;
 
   const { canPersistChanges } = useCanPersistViewChanges();

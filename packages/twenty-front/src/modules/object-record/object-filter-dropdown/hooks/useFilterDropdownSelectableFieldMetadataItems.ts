@@ -1,4 +1,3 @@
-import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { useFilterableFieldMetadataItemsInRecordIndexContext } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItemsInRecordIndexContext';
@@ -7,8 +6,6 @@ import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 
 export const useFilterDropdownSelectableFieldMetadataItems = () => {
-  const lockedFieldId =
-    useRecordIndexViewScope()?.lockedFilter?.fieldMetadataId;
   const { recordIndexId } = useRecordIndexContextOrThrow();
 
   const objectFilterDropdownSearchInput = useAtomComponentStateValue(
@@ -28,12 +25,10 @@ export const useFilterDropdownSelectableFieldMetadataItems = () => {
   );
 
   const filteredSearchInputFieldMetadataItems =
-    filterableFieldMetadataItems.filter(
-      (fieldMetadataItem) =>
-        fieldMetadataItem.id !== lockedFieldId &&
-        fieldMetadataItem.label
-          .toLocaleLowerCase()
-          .includes(objectFilterDropdownSearchInput.toLocaleLowerCase()),
+    filterableFieldMetadataItems.filter((fieldMetadataItem) =>
+      fieldMetadataItem.label
+        .toLocaleLowerCase()
+        .includes(objectFilterDropdownSearchInput.toLocaleLowerCase()),
     );
 
   const selectableVisibleFieldMetadataItems =

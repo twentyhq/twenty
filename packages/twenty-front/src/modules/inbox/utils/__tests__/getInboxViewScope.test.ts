@@ -1,4 +1,8 @@
-import { ViewFilterOperand } from 'twenty-shared/types';
+import {
+  RecordFilterGroupLogicalOperator,
+  ViewFilterOperand,
+} from 'twenty-shared/types';
+import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 
 import { getInboxViewScope } from '@/inbox/utils/getInboxViewScope';
 import { ViewPresetFilter } from '~/generated-metadata/graphql';
@@ -67,6 +71,51 @@ describe('getInboxViewScope', () => {
       { ...mentions, viewFilters: [] },
     ]);
   });
+
+  it.each(['open', mentions.id])(
+    'excludes manual channel rules from %s even inside groups',
+    (viewId) => {
+      const scope = getInboxViewScope({ ...options, viewId });
+      const manualChannel = {
+        ...channelFilter,
+        label: 'Channel',
+        type: 'UUID' as const,
+        displayValue: support.name,
+      };
+      const assignee = {
+        ...manualChannel,
+        ...assignment,
+        label: 'Assignee',
+        recordFilterGroupId: 'root',
+      };
+      const root = {
+        id: 'root',
+        logicalOperator: RecordFilterGroupLogicalOperator.OR,
+      };
+      const nested = {
+        ...root,
+        id: 'nested',
+        parentRecordFilterGroupId: root.id,
+      };
+
+      expect(
+        getEditableRecordFilters({
+          reservedFieldMetadataId: scope?.reservedFieldMetadataId,
+          recordFilterGroups: [root, nested],
+          recordFilters: [
+            manualChannel,
+            {
+              ...manualChannel,
+              id: 'excluded',
+              operand: ViewFilterOperand.IS_NOT,
+              recordFilterGroupId: nested.id,
+            },
+            assignee,
+          ],
+        }),
+      ).toEqual({ recordFilters: [assignee], recordFilterGroups: [root] });
+    },
+  );
 
   it('prefers the channel Open view for deletion while it remains available', () => {
     const open = {

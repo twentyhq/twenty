@@ -1,6 +1,7 @@
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { useObjectMetadataItemById } from '@/object-metadata/hooks/useObjectMetadataItemById';
-import { availableFieldMetadataItemsForFilterFamilySelector } from '@/object-metadata/states/availableFieldMetadataItemsForFilterFamilySelector';
+import { getDefaultFieldMetadataItemForFilter } from '@/object-record/advanced-filter/utils/getDefaultFieldMetadataItemForFilter';
+import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { useUpsertRecordFilterGroup } from '@/object-record/record-filter-group/hooks/useUpsertRecordFilterGroup';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
@@ -8,7 +9,6 @@ import { SelectableListItem } from '@/ui/layout/selectable-list/components/Selec
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { VIEW_BAR_FILTER_BOTTOM_MENU_ITEM_IDS } from '@/views/constants/ViewBarFilterBottomMenuItemIds';
 
 import { useChildRecordFiltersAndRecordFilterGroups } from '@/object-record/advanced-filter/hooks/useChildRecordFiltersAndRecordFilterGroups';
@@ -73,11 +73,8 @@ export const ViewBarFilterDropdownAdvancedFilterButton = () => {
     objectId: objectMetadataId ?? null,
   });
 
-  const availableFieldMetadataItemsForFilter = useAtomFamilySelectorValue(
-    availableFieldMetadataItemsForFilterFamilySelector,
-    {
-      objectMetadataItemId: objectMetadataItem.id,
-    },
+  const { filterableFieldMetadataItems } = useFilterableFieldMetadataItems(
+    objectMetadataItem.id,
   );
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
@@ -98,12 +95,10 @@ export const ViewBarFilterDropdownAdvancedFilterButton = () => {
     const alreadyHasAdvancedFilterGroup = currentRecordFilterGroups.length > 0;
 
     if (!alreadyHasAdvancedFilterGroup) {
-      const defaultFieldMetadataItem =
-        availableFieldMetadataItemsForFilter.find(
-          (fieldMetadataItem) =>
-            fieldMetadataItem.id ===
-            objectMetadataItem?.labelIdentifierFieldMetadataId,
-        ) ?? availableFieldMetadataItemsForFilter[0];
+      const defaultFieldMetadataItem = getDefaultFieldMetadataItemForFilter({
+        objectMetadataItem,
+        filterableFieldMetadataItems,
+      });
 
       if (!isDefined(defaultFieldMetadataItem)) {
         throw new Error(doNotTranslate('Missing default filter definition'));

@@ -1,6 +1,7 @@
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
+import { getEditableRecordFilters } from '@/object-record/record-filter/utils/getEditableRecordFilters';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
@@ -251,7 +252,12 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       }
 
       if (shouldCopyFiltersAndSortsAndAggregate) {
-        const viewFilterGroupsToCopy = currentRecordFilterGroups.map(
+        const { recordFilters, recordFilterGroups } = getEditableRecordFilters({
+          recordFilters: currentRecordFilters,
+          recordFilterGroups: currentRecordFilterGroups,
+          reservedFieldMetadataId: viewScope?.reservedFieldMetadataId,
+        });
+        const viewFilterGroupsToCopy = recordFilterGroups.map(
           (recordFilterGroup) =>
             mapRecordFilterGroupToViewFilterGroup({
               recordFilterGroup,
@@ -259,7 +265,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
             }),
         );
 
-        const viewFiltersToCopy = currentRecordFilters.map(
+        const viewFiltersToCopy = recordFilters.map(
           mapRecordFilterToViewFilter,
         );
 
