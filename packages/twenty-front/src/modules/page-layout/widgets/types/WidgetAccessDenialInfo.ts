@@ -1,5 +1,6 @@
 export type WidgetAccessDenialInfo = {
-  type: 'object' | 'field' | 'view' | null;
+  type: 'object' | 'field' | 'view' | 'application' | null;
   objectName?: string;
   fieldNames?: string[];
+  applicationName?: string;
 };

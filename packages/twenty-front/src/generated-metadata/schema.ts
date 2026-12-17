@@ -9389,6 +9389,7 @@ export type UserWorkspace = {
   objectRecordsPermissions?: Maybe<Array<ObjectRecordsPermissions>>;
   permissionFlags?: Maybe<Array<PermissionFlagType>>;
   twoFactorAuthenticationMethodSummary?: Maybe<Array<TwoFactorAuthenticationMethodSummary>>;
+  unauthorizedApplicationIds?: Maybe<Array<Scalars['UUID']['output']>>;
   updatedAt: Scalars['DateTime']['output'];
   user: User;
   userId: Scalars['UUID']['output'];

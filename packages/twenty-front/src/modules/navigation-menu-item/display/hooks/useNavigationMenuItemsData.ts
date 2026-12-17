@@ -1,7 +1,9 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedApplicationIdsSelector';
 import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
+import { doesNavigationMenuItemBelongToAuthorizedApplication } from '@/navigation-menu-item/common/utils/doesNavigationMenuItemBelongToAuthorizedApplication';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -21,7 +23,16 @@ type NavigationMenuItemsData = {
 export const useNavigationMenuItemsData = (): NavigationMenuItemsData => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
   const currentWorkspaceMemberId = currentWorkspaceMember?.id;
-  const navigationMenuItems = useAtomStateValue(navigationMenuItemsSelector);
+  const unauthorizedApplicationIds = useAtomStateValue(
+    unauthorizedApplicationIdsSelector,
+  );
+  const navigationMenuItems = useAtomStateValue(
+    navigationMenuItemsSelector,
+  ).filter(
+    doesNavigationMenuItemBelongToAuthorizedApplication(
+      unauthorizedApplicationIds,
+    ),
+  );
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
