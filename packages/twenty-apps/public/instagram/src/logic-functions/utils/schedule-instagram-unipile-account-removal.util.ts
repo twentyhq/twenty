@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
 import { INSTAGRAM_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -5,6 +6,8 @@ import { type InstagramRemoveUnipileAccountJobPayload } from 'src/logic-function
 
 export const scheduleInstagramUnipileAccountRemoval = async ({
   unipileAccountId,
+  connectedAccountId,
+  disconnectedAt,
   attempt = 0,
   delayMs,
 }: InstagramRemoveUnipileAccountJobPayload & {
@@ -15,8 +18,21 @@ export const scheduleInstagramUnipileAccountRemoval = async ({
       INSTAGRAM_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER,
     jobs: [
       {
-        jobId: `instagram-remove-unipile-account-${unipileAccountId}-${attempt}`,
-        payload: { unipileAccountId, attempt },
+        // Finished jobs keep their id for a while, so each disconnect gets its own
+        jobId: [
+          'instagram-remove-unipile-account',
+          unipileAccountId,
+          ...(isNonEmptyString(disconnectedAt)
+            ? [Date.parse(disconnectedAt)]
+            : []),
+          attempt,
+        ].join('-'),
+        payload: {
+          unipileAccountId,
+          connectedAccountId,
+          disconnectedAt,
+          attempt,
+        },
       },
     ],
     delayMs,

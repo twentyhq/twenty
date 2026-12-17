@@ -136,6 +136,13 @@ const importChatContacts = async ({
     `${logPrefix}: ${chatPersons.matchedPersonCount} people matched, ${chatPersons.createdPersonCount} people created`,
   );
 
+  // Deselecting the conversation while its avatars download cancels the run
+  if (!isDefined(await getActiveMessengerHistoryImportState(payload))) {
+    console.log(`${logPrefix}: messages skipped, the run is no longer active`);
+
+    return { status: 'CANCELLED' };
+  }
+
   // The first page lands with its people, older pages follow through the messages queue
   const firstPageResult = await importMessengerChatMessagesPage({
     payload: {

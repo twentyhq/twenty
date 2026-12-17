@@ -42,6 +42,7 @@ describe('removeInstagramConnectionResources', () => {
     await removeInstagramConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
 
     expect(mocks.kvDelete.mock.calls.map(([key]) => key)).toEqual(
@@ -53,10 +54,30 @@ describe('removeInstagramConnectionResources', () => {
     );
   });
 
+  it('keeps the channel, its messages and the import settings on a plain disconnect, and deletes the history import state, the Unipile account and the routing claim', async () => {
+    await removeInstagramConnectionResources({
+      connectedAccountId: 'connection-id',
+      unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
+    });
+
+    expect(mocks.listMessageChannels).not.toHaveBeenCalled();
+    expect(mocks.deleteMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.deleteUnipileAccountOrThrow).toHaveBeenCalledExactlyOnceWith(
+      'acc_1',
+    );
+    expect(mocks.kvDelete.mock.calls).toEqual([
+      ['instagram-history-import:connection-id'],
+      ['instagram-unipile-account-linked-at:acc_1'],
+      ['unipile-account:acc_1', { scope: 'SERVER' }],
+    ]);
+  });
+
   it('deletes the channel, the sync state, the Unipile account and the routing claim', async () => {
     await removeInstagramConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: true,
     });
 
     expect(mocks.deleteMessageChannel).toHaveBeenCalledExactlyOnceWith(
@@ -68,6 +89,7 @@ describe('removeInstagramConnectionResources', () => {
     expect(mocks.kvDelete.mock.calls).toEqual([
       ['instagram-settings:connection-id'],
       ['instagram-history-import:connection-id'],
+      ['instagram-unipile-account-linked-at:acc_1'],
       ['unipile-account:acc_1', { scope: 'SERVER' }],
     ]);
   });
@@ -76,6 +98,7 @@ describe('removeInstagramConnectionResources', () => {
     await removeInstagramConnectionResources({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: true,
     });
 
     expect(mocks.deleteMessageChannel).toHaveBeenCalledExactlyOnceWith(

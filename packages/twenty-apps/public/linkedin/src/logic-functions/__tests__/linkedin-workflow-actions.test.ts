@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   kvGet: vi.fn(),
   kvSet: vi.fn(),
   listConnections: vi.fn(),
+  listMessageChannels: vi.fn(),
   consumeLinkedinProfileLookupOrThrow: vi.fn(),
   getUnipileUser: vi.fn(),
   getUserChat: vi.fn(),
@@ -19,6 +20,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<typeof LogicFunctionRuntime>()),
   kv: { get: mocks.kvGet, set: mocks.kvSet },
   listConnections: mocks.listConnections,
+  listMessageChannels: mocks.listMessageChannels,
 }));
 
 vi.mock('@unipile/sdk', () => ({
@@ -92,6 +94,12 @@ const ATTACHMENT = {
 beforeEach(() => {
   vi.resetAllMocks();
   mocks.listConnections.mockResolvedValue([OTHER_CONNECTION, CONNECTION]);
+  mocks.listMessageChannels.mockResolvedValue(
+    [CONNECTION, OTHER_CONNECTION].map(({ id }) => ({
+      connectedAccountId: id,
+      isSyncEnabled: true,
+    })),
+  );
   mocks.getUnipileUser.mockResolvedValue({ id: 'ACoGRACE' });
   mocks.getUserChat.mockResolvedValue({
     data: { data: [{ chat_id: 'chat-1' }] },

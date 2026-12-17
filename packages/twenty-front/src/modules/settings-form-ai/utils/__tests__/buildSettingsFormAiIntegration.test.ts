@@ -10,11 +10,13 @@ type TestForm = {
     color: string | null;
     count: number;
     secret?: string;
+    total?: string;
   };
   colors: string[];
+  hasTotal?: boolean;
 };
 
-const buildIntegration = (onUpdate = jest.fn()) =>
+const buildIntegration = (onUpdate = jest.fn(), hasTotal = false) =>
   buildSettingsFormAiIntegration<TestForm>({
     definition: {
       name: {
@@ -50,10 +52,19 @@ const buildIntegration = (onUpdate = jest.fn()) =>
         label: { id: 'secret', message: 'Secret' },
         ai: 'NOT_FILLED',
       },
+      total: {
+        label: { id: 'total', message: 'Total' },
+        ai: {
+          type: 'TEXT',
+          isNullable: false,
+          isAvailable: ({ hasTotal }) => hasTotal === true,
+        },
+      },
     },
     form: {
       values: { name: 'Deals', color: null, count: 2, secret: 'hidden' },
       colors: ['red', 'blue'],
+      hasTotal,
     },
     formType: SettingsFormAiFormType.OBJECT,
     examplePrompt: '',
@@ -122,6 +133,21 @@ describe('buildSettingsFormAiIntegration', () => {
     expect(isValueAccepted?.('color', { color: null })).toBe(true);
     expect(isValueAccepted?.('count', { count: 'many' })).toBe(false);
     expect(isValueAccepted?.('secret', { secret: 'other' })).toBe(false);
+  });
+
+  it('should leave out a field the form does not show', () => {
+    const onUpdate = jest.fn();
+    const hidden = buildIntegration(onUpdate);
+
+    expect(hidden.values).not.toHaveProperty('total');
+    hidden.onUpdate({ total: '12' });
+    expect(onUpdate).toHaveBeenLastCalledWith({});
+
+    const shown = buildIntegration(onUpdate, true);
+
+    expect(shown.values).toHaveProperty('total');
+    shown.onUpdate({ total: '12' });
+    expect(onUpdate).toHaveBeenLastCalledWith({ total: '12' });
   });
 
   it('should ignore a field the AI does not fill', () => {
