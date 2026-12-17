@@ -60,7 +60,9 @@ const syncingChannelsOf = (...connectedAccountIds: string[]) =>
 describe('findInstagramActionSenderOrThrow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.listMessageChannels.mockResolvedValue([]);
+    mocks.listMessageChannels.mockResolvedValue(
+      syncingChannelsOf('connection-ada', 'connection-support'),
+    );
   });
 
   it('sends from the only account available to the run', async () => {
@@ -151,6 +153,38 @@ describe('findInstagramActionSenderOrThrow', () => {
         isSyncEnabled: false,
       },
       ...syncingChannelsOf('connection-ada'),
+    ]);
+
+    await expect(
+      findInstagramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        context: CONTEXT,
+      }),
+    ).resolves.toMatchObject({ connectedAccountId: 'connection-ada' });
+  });
+
+  it('refuses the only account when it was disconnected in Twenty', async () => {
+    mocks.listConnections.mockResolvedValue([ADA]);
+    mocks.listMessageChannels.mockResolvedValue([
+      {
+        id: 'channel-ada',
+        connectedAccountId: 'connection-ada',
+        isSyncEnabled: false,
+      },
+    ]);
+
+    await expect(
+      findInstagramActionSenderOrThrow({
+        connectedAccountId: undefined,
+        context: CONTEXT,
+      }),
+    ).rejects.toThrow('No Instagram account is available to this run.');
+  });
+
+  it('leaves out the accounts whose session ended', async () => {
+    mocks.listConnections.mockResolvedValue([
+      ADA,
+      { ...SUPPORT, authFailedAt: '2026-12-01T00:00:00.000Z' },
     ]);
 
     await expect(

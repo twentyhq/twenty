@@ -1,4 +1,4 @@
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
 import {
   type AppConnection,
   findConnectionForRequest,
@@ -38,10 +38,14 @@ const listSenderConnections = async (
 ): Promise<AppConnection[]> => {
   const connections = (
     await listConnections({ providerName: MESSENGER_PROVIDER_NAME })
-  ).filter((connection) => isConnectionAvailableToRun({ connection, context }));
+  ).filter(
+    (connection) =>
+      !isDefined(connection.authFailedAt) &&
+      isConnectionAvailableToRun({ connection, context }),
+  );
 
-  if (connections.length < 2) {
-    return connections;
+  if (!isNonEmptyArray(connections)) {
+    return [];
   }
 
   const syncingConnectionIds = new Set(
