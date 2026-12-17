@@ -20,184 +20,59 @@ to find views, record pages and the side panel.
 ### Compare records in a view {#record-index-and-views}
 
 Use a [saved view](/developers/extend/apps/layout/views) when people return to
-the same list. Filter out records that need no action. Put the fields
-people compare side by side and sort the list so the next record is
-easy to find. Create a separate view if others need to keep their filters.
-
-<Accordion title="Review records for one month">
-
-<Frame caption="Keep the active filter visible so users can check which records the list includes.">
-  <div>
-    <div className="page-layout-labels">
-      <span>Sidebar</span>
-      <span>Record index</span>
-    </div>
-    <img
-      src="/images/docs/developers/extends/apps/guides/record-index.png"
-      alt="The Payouts view shows three records with a date, status and amount."
-    />
-  </div>
-</Frame>
-
-</Accordion>
+the same list. Keep [active filters](/patterns/pages/data-lists) visible above the rows.
+Put the fields people compare side by side and sort the list so the next
+record is easy to find. Create a separate view if others need to keep their filters.
 
 ### Work on one record {#record-pages}
 
-Use the existing record page to review activity or edit a field. If people
-keep switching tabs to check the same detail, put it on the first tab and
-pin that tab in the [page layout](/developers/extend/apps/layout/page-layouts) on desktop.
-
-<Accordion title="Check a timeline against the record’s fields">
-
-<Frame caption="Keep the identifying fields visible while reviewing Orion’s activity.">
-  <div>
-    <div className="page-layout-labels">
-      <span>Sidebar</span>
-      <span>Record page</span>
-    </div>
-    <img
-      src="/images/docs/developers/extends/apps/guides/record-page.png"
-      alt="The Orion record shows its fields on the left and a timeline on the right."
-    />
-  </div>
-</Frame>
-
-</Accordion>
+Use the existing [record page](/getting-started/core-concepts/layout#record-pages)
+to review activity or edit a field. If people keep switching tabs to check
+the same detail, put it on the first tab and pin that tab in the [page layout](/developers/extend/apps/layout/page-layouts) on desktop.
 
 ### Give related work a tab {#record-tabs}
 
-Add a tab when people need room to work with notes or a
+Add a [tab](/user-guide/layout/capabilities/record-pages#tabs) when people
+need to work with notes or a
 [table of related records](/developers/extend/apps/layout/page-layouts#field-widgets).
 [Filter the table by the current record](/developers/extend/apps/layout/views#filter-by-the-current-record).
 Open two different records and check that each shows only its own rows.
-
-<Accordion title="Read notes without leaving the record">
-
-<Frame caption="Use the Notes tab to keep the conversation beside the details it refers to.">
-  <div>
-    <div className="page-layout-labels">
-      <span>Sidebar</span>
-      <span>Record page</span>
-    </div>
-    <div className="guide-focus" data-target="tab">
-      <img
-        src="/images/docs/developers/extends/apps/guides/notes.png"
-        alt="The Notes tab is active above the right column. The fields on the left remain visible."
-      />
-    </div>
-  </div>
-</Frame>
-
-</Accordion>
 
 ### Act on a selection {#commands}
 
 Check the actions available on one record and on several selected rows.
 If the action is missing, add a [command](/developers/extend/apps/layout/command-menu-items).
 Start its label with a verb, show it only for valid selections and pin it
-only if people use it often.
+only if people use it often. For bulk actions, [show the selection count](/patterns/pages/data-lists)
+beside the command so users can check how many records will change.
 
 Use a [headless command](/developers/extend/apps/layout/command-menu-items#headless-commands)
 when the selection supplies all the input. Ask for
 [confirmation](/developers/extend/apps/layout/front-components#host-communication-api)
 before a destructive change.
 
-<Accordion title="Update several records at once">
-
-<Frame caption="Show the selection count so users can check how many records they’re about to update.">
-  <div>
-    <div className="page-layout-labels">
-      <span>Sidebar</span>
-      <span>Record selection</span>
-    </div>
-    <div className="guide-focus" data-target="command">
-      <img
-        src="/images/docs/developers/extends/apps/guides/selection.png"
-        alt="Two rows are checked. The header shows 2 selected and the Update command."
-      />
-    </div>
-  </div>
-</Frame>
-
-</Accordion>
-
 ### Ask for input in context {#side-panels}
 
 Open a [side panel](/developers/extend/apps/layout/front-components#basic-example)
-when someone needs to enter a value or review a record without
-losing their place in the list. Keep the selection visible and show the
-result on the original screen.
-
-<Accordion title="Inspect a company from a list">
-
-<Frame caption="Keep the selected row highlighted so the reviewer knows where to resume.">
-  <div>
-    <div className="page-layout-labels" data-layout="panel">
-      <span>Sidebar</span>
-      <span>Record index</span>
-      <span>Side panel</span>
-    </div>
-    <img
-      src="/images/docs/developers/extends/apps/guides/side-panel.png"
-      alt="The selected company opens on the right. The list stays visible with the selected row highlighted."
-    />
-  </div>
-</Frame>
-
-</Accordion>
+when people need to enter a value or [review a record](/patterns/pages/list-and-side-panel)
+without leaving the list.
+Keep the selection visible and show the result on the original screen.
 
 ### Start an independent task {#standalone-pages}
 
 Use a [standalone page](/developers/extend/apps/guides/standalone-pages)
-when people start a task independently of a record or selection. Use it to
-combine a summary with the records behind it. If users only need the list,
+when people start a task independently of a record or selection.
+Keep a [summary and its supporting records](/patterns/pages/summary-and-details)
+together when users need to verify a total. If they only need the list,
 link to the [filtered view](#record-index-and-views).
-
-<Accordion title="Check a total against individual records">
-
-<Frame caption="Show the total and the rows that explain it together so users can reconcile them.">
-  <div>
-    <div className="page-layout-labels">
-      <span>Sidebar</span>
-      <span>Standalone page</span>
-    </div>
-    <div className="guide-focus" data-target="standalone">
-      <img
-        src="/images/docs/developers/extends/apps/guides/summary.png"
-        alt="My payouts is selected in the sidebar. The page has its own title and three tabs."
-      />
-    </div>
-  </div>
-</Frame>
-
-</Accordion>
 
 ### Compare metrics {#dashboards}
 
-Use a [dashboard grid](/developers/extend/apps/layout/page-layouts#key-points) when people need to compare metrics at a glance.
-Label the periods and units. Link to the underlying records when users
-need to investigate a change.
-
-<Accordion title="Compare pipeline value with a forecast">
-
-<Frame caption="Place the forecast beside the pipeline figures so the team can compare them in one glance.">
-  <div>
-    <div className="page-layout-labels">
-      <span>Sidebar</span>
-      <span>Dashboard</span>
-    </div>
-    <img
-      src="/images/docs/developers/extends/apps/guides/dashboard.png"
-      alt="The Sales Overview dashboard has three widgets. Total Pipeline Value sits above a bar chart on the left. A line chart fills the right column."
-    />
-    <div className="page-layout-labels" data-position="bottom" data-layout="dashboard">
-      <span>Two widgets</span>
-      <span>One widget</span>
-    </div>
-  </div>
-</Frame>
-
-</Accordion>
+Use a [dashboard](/user-guide/dashboards/overview) when people need to
+compare metrics at a glance. Place related charts side by side in the
+[grid](/developers/extend/apps/layout/page-layouts#key-points) and label
+the periods and units. Link to the underlying records so users can
+investigate a change.
 
 ### Save a preference {#settings}
 
@@ -224,11 +99,8 @@ while reading a record, put it on that record.
 ## Compose a screen
 
 Group related fields in one section of a [form](/patterns/pages/forms).
-Align values people compare in a [data list](/patterns/pages/data-lists).
-Keep a [summary beside its details](/patterns/pages/summary-and-details)
-when users need both to make one decision. If they keep switching tabs
-to compare two values, bring those values together. Reserve separate tabs
-for tasks people can complete independently.
+If people keep switching tabs to compare two values, bring those values
+together. Reserve separate tabs for tasks people can complete independently.
 
 ### Choose a home page
 

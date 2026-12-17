@@ -680,52 +680,6 @@ kbd {
   }
 }
 
-.guide-focus {
-  position: relative;
-}
-
-/* Underline the relevant controls at their position in the desktop capture. */
-.guide-focus::after,
-.guide-focus:not([data-target='tab'])::before {
-  position: absolute;
-  z-index: 1;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--twenty-blue);
-  content: '';
-  pointer-events: none;
-}
-
-.guide-focus[data-target='tab']::after {
-  top: 15%;
-  left: 59.2%;
-  width: 5.8%;
-}
-
-.guide-focus[data-target='command']::before {
-  top: 6.1%;
-  left: 26%;
-  width: 5.5%;
-}
-
-.guide-focus[data-target='command']::after {
-  top: 6.1%;
-  left: 85%;
-  width: 6.4%;
-}
-
-.guide-focus[data-target='standalone']::before {
-  top: 26.3%;
-  left: 1.1%;
-  width: 7.7%;
-}
-
-.guide-focus[data-target='standalone']::after {
-  top: 6.1%;
-  left: 18.5%;
-  width: 7.5%;
-}
-
 .page-layout-labels {
   display: grid;
   /* Column ratios follow the boundaries in the desktop screenshots. */
@@ -742,32 +696,9 @@ kbd {
   border-bottom: 2px solid var(--twenty-ink-subtle);
 }
 
-.page-layout-labels:not([data-position]) > span:last-child {
+.page-layout-labels > span:last-child {
   color: var(--twenty-blue);
   border-color: currentColor;
-}
-
-.page-layout-labels[data-layout='panel'] {
-  grid-template-columns: 220fr 920fr 400fr;
-}
-
-.page-layout-labels[data-position='bottom'] {
-  grid-template-columns: 220fr 348fr 692fr;
-}
-
-.page-layout-labels[data-layout='dashboard'] {
-  grid-template-columns: 220fr 520fr 520fr;
-}
-
-.page-layout-labels[data-position='bottom'] > span {
-  margin: 6px 2px 0;
-  padding: 4px 0 0;
-  border-top: 2px solid var(--twenty-ink-subtle);
-  border-bottom: 0;
-}
-
-.page-layout-labels[data-position='bottom'] > span:first-child {
-  grid-column: 2;
 }
 
 .callout[data-callout-type] {
