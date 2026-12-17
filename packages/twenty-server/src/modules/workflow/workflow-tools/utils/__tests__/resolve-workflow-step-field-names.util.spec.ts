@@ -143,7 +143,7 @@ describe('resolveWorkflowStepFieldNames', () => {
     });
   });
 
-  it('should keep a field id that is given and not look up the object', () => {
+  it('should keep a field id sent alone and not look up the object', () => {
     const metadata = buildMetadata();
 
     const [step] = resolveWorkflowStepFieldNames({
@@ -153,7 +153,6 @@ describe('resolveWorkflowStepFieldNames', () => {
             recordFilters: [
               {
                 fieldMetadataId: 'given-id',
-                fieldName: 'employees',
                 operand: ViewFilterOperand.IS,
                 value: '1',
               },
@@ -170,6 +169,82 @@ describe('resolveWorkflowStepFieldNames', () => {
       },
     });
     expect(metadata.objectIdOrThrow).not.toHaveBeenCalled();
+  });
+
+  it('should accept a field id sent beside the name of the same field', () => {
+    const [step] = resolveWorkflowStepFieldNames({
+      steps: [
+        buildFindRecordsStep({
+          filter: {
+            recordFilters: [
+              {
+                fieldMetadataId: 'employees-id',
+                fieldName: 'employees',
+                operand: ViewFilterOperand.IS,
+                value: '1',
+              },
+            ],
+          },
+        }),
+      ],
+      metadata: buildMetadata(),
+    });
+
+    expect(step).toMatchObject({
+      settings: {
+        input: {
+          filter: { recordFilters: [{ fieldMetadataId: 'employees-id' }] },
+        },
+      },
+    });
+  });
+
+  it('should refuse a field id sent beside the name of another field', () => {
+    expect(() =>
+      resolveWorkflowStepFieldNames({
+        steps: [
+          buildFindRecordsStep({
+            orderBy: {
+              recordSorts: [
+                {
+                  fieldMetadataId: 'stale-id',
+                  fieldName: 'employees',
+                  direction: ViewSortDirection.ASC,
+                },
+              ],
+            },
+          }),
+        ],
+        metadata: buildMetadata(),
+      }),
+    ).toThrow(
+      'fieldName "employees" and the id sent beside it name different fields',
+    );
+  });
+
+  it('should refuse a relation target id sent beside the name of another field', () => {
+    expect(() =>
+      resolveWorkflowStepFieldNames({
+        steps: [
+          buildFindRecordsStep({
+            filter: {
+              recordFilters: [
+                {
+                  fieldName: 'accountOwner',
+                  relationTargetFieldMetadataId: 'stale-id',
+                  relationTargetFieldName: 'name',
+                  operand: ViewFilterOperand.IS,
+                  value: '1',
+                },
+              ],
+            },
+          }),
+        ],
+        metadata: buildMetadata(),
+      }),
+    ).toThrow(
+      'relationTargetFieldName "name" and the id sent beside it name different fields',
+    );
   });
 
   it('should refuse an unknown field name', () => {

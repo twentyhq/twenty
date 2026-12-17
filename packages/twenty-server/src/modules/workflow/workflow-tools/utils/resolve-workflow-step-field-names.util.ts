@@ -31,6 +31,39 @@ type RecordSortToolInput = NonNullable<
 // Called only when a name has to be looked up, so a step written with ids alone needs no valid objectName here
 type ObjectMetadataIdGetter = () => string;
 
+// get_workflow returns ids, so an edit may add a name beside a stale id: refuse rather than keep either silently
+const resolveFieldIdOrThrow = ({
+  fieldMetadataId,
+  fieldName,
+  resolveName,
+  argumentName,
+}: {
+  fieldMetadataId: string | undefined;
+  fieldName: string | undefined;
+  resolveName: (name: string | undefined) => string;
+  argumentName: string;
+}) => {
+  if (!isNonEmptyString(fieldName)) {
+    return isDefined(fieldMetadataId)
+      ? fieldMetadataId
+      : resolveName(fieldName);
+  }
+
+  const resolvedFieldMetadataId = resolveName(fieldName);
+
+  if (
+    isDefined(fieldMetadataId) &&
+    fieldMetadataId !== resolvedFieldMetadataId
+  ) {
+    throw new FieldMetadataException(
+      `${argumentName} "${fieldName}" and the id sent beside it name different fields. Send only ${argumentName}.`,
+      FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+    );
+  }
+
+  return resolvedFieldMetadataId;
+};
+
 const resolveFieldId = ({
   fieldMetadataId,
   fieldName,
@@ -42,12 +75,16 @@ const resolveFieldId = ({
   getObjectMetadataId: ObjectMetadataIdGetter;
   metadata: MetadataReferences;
 }) =>
-  isDefined(fieldMetadataId)
-    ? fieldMetadataId
-    : metadata.fieldIdOrThrow({
-        name: fieldName,
+  resolveFieldIdOrThrow({
+    fieldMetadataId,
+    fieldName,
+    argumentName: 'fieldName',
+    resolveName: (name) =>
+      metadata.fieldIdOrThrow({
+        name,
         objectMetadataId: getObjectMetadataId(),
-      });
+      }),
+  });
 
 const resolveRecordFilter = ({
   recordFilter,
@@ -67,10 +104,7 @@ const resolveRecordFilter = ({
     metadata,
   });
 
-  if (
-    isDefined(rest.relationTargetFieldMetadataId) ||
-    !isNonEmptyString(relationTargetFieldName)
-  ) {
+  if (!isNonEmptyString(relationTargetFieldName)) {
     return { ...rest, fieldMetadataId };
   }
 
@@ -87,10 +121,16 @@ const resolveRecordFilter = ({
   return {
     ...rest,
     fieldMetadataId,
-    relationTargetFieldMetadataId: metadata.fieldIdOrThrow({
-      name: relationTargetFieldName,
-      objectMetadataId: relationTargetObjectMetadataId,
+    relationTargetFieldMetadataId: resolveFieldIdOrThrow({
+      fieldMetadataId: rest.relationTargetFieldMetadataId ?? undefined,
+      fieldName: relationTargetFieldName,
       argumentName: 'relationTargetFieldName',
+      resolveName: (name) =>
+        metadata.fieldIdOrThrow({
+          name,
+          objectMetadataId: relationTargetObjectMetadataId,
+          argumentName: 'relationTargetFieldName',
+        }),
     }),
   };
 };

@@ -44,16 +44,15 @@ const workflowFindRecordsActionToolInputSchema =
   workflowFindRecordsActionSchema.extend({
     settings: workflowFindRecordsActionSettingsSchema.extend({
       input: findRecordsInputSchema.extend({
-        filter: z
-          .object({
-            recordFilterGroups:
-              findRecordsInputSchema.shape.filter.unwrap().shape
-                .recordFilterGroups,
+        filter: findRecordsInputSchema.shape.filter
+          .unwrap()
+          .extend({
             recordFilters: z.array(recordFilterToolInputSchema).optional(),
           })
           .optional(),
-        orderBy: z
-          .strictObject({
+        orderBy: findRecordsInputSchema.shape.orderBy
+          .unwrap()
+          .extend({
             recordSorts: z.array(recordSortToolInputSchema).optional(),
           })
           .optional(),
