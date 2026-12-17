@@ -17576,9 +17576,6 @@ export default {
             "workspaceMember": [
                 775
             ],
-            "workspaceMemberRecord": [
-                376
-            ],
             "workspaceMembers": [
                 775
             ],
@@ -18820,6 +18817,9 @@ export default {
             ],
             "openRecordIn": [
                 459
+            ],
+            "recordFields": [
+                376
             ],
             "roles": [
                 521

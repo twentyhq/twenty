@@ -1,4 +1,5 @@
 import { getMockedDateWithOffset } from '~/testing/utils/getMockedDateWithOffset';
+import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMemberState';
 import { type CurrentUserWorkspace } from '@/auth/states/currentUserWorkspaceState';
 import { CUSTOM_WORKSPACE_APPLICATION_MOCK } from '@/object-metadata/hooks/__tests__/constants/CustomWorkspaceApplicationMock.test.constant';
 import { type WorkspaceMember } from '@/workspace-member/types/WorkspaceMember';
@@ -36,11 +37,12 @@ type MockedUser = Pick<
   | 'supportUserHash'
   | 'onboardingStatus'
   | 'userVars'
-  | 'workspaceMemberRecord'
   | 'availableWorkspaces'
   | 'hasPassword'
 > & {
-  workspaceMember: WorkspaceMember | null;
+  workspaceMember:
+    | (WorkspaceMember & Pick<CurrentWorkspaceMember, 'recordFields'>)
+    | null;
   locale: string;
   currentWorkspace: Workspace;
   workspaces: Array<{ workspace: Workspace }>;
@@ -230,8 +232,13 @@ export const mockedUserData: MockedUser = {
   hasPassword: true,
   supportUserHash:
     'a95afad9ff6f0b364e2a3fd3e246a1a852c22b6e55a3ca33745a86c201f9c10d',
-  workspaceMember: mockedWorkspaceMemberData,
-  workspaceMemberRecord: null,
+  workspaceMember: {
+    ...mockedWorkspaceMemberData,
+    recordFields: {
+      id: mockedWorkspaceMemberData.id,
+      avatarUrl: mockedWorkspaceMemberData.avatarUrl,
+    },
+  },
   currentWorkspace: mockCurrentWorkspace,
   currentUserWorkspace: {
     permissionFlags: [
@@ -305,7 +312,6 @@ export const mockedOnboardingUserData = (
     supportUserHash:
       '4fb61d34ed3a4aeda2476d4b308b5162db9e1809b2b8277e6fdc6efc4a609254',
     workspaceMember: null,
-    workspaceMemberRecord: null,
     workspaceMembers: [],
     currentWorkspace: mockCurrentWorkspace,
     currentUserWorkspace: {

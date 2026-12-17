@@ -23,7 +23,38 @@ type StateAtom<ValueType> = WritableAtom<
   void
 >;
 
-type LocalStorageOptions = { getOnInit?: boolean };
+type LocalStorageOptions<ValueType> = {
+  getOnInit?: boolean;
+  project?: (value: ValueType, current?: ValueType) => ValueType;
+};
+
+const createProjectedStorageAtom = <ValueType>(
+  key: string,
+  initial: ValueType,
+  project: NonNullable<LocalStorageOptions<ValueType>['project']>,
+  getOnInit = false,
+  storage = createJSONStorage<ValueType>(),
+): StateAtom<ValueType> => {
+  const valueAtom = atom(
+    getOnInit ? project(storage.getItem(key, initial)) : initial,
+  );
+
+  valueAtom.onMount = (set) => {
+    const restore = (value: ValueType) =>
+      set((current) => project(value, current));
+
+    restore(storage.getItem(key, initial));
+    return storage.subscribe?.(key, restore, initial);
+  };
+
+  return atom(
+    (get) => get(valueAtom),
+    (get, set, update: ValueType | ((current: ValueType) => ValueType)) => {
+      set(valueAtom, update);
+      storage.setItem(key, project(get(valueAtom)));
+    },
+  );
+};
 
 const createValidatedLocalStorage = <ValueType>(
   validateInitFn: (payload: NonNullable<ValueType>) => boolean,
@@ -61,7 +92,7 @@ export const createAtomState = <ValueType>({
   defaultValue: ValueType;
   useLocalStorage?: boolean;
   useSessionStorage?: boolean;
-  localStorageOptions?: LocalStorageOptions;
+  localStorageOptions?: LocalStorageOptions<ValueType>;
   validateInitFn?: (payload: NonNullable<ValueType>) => boolean;
   useCookieStorage?: CookieStorageConfig<ValueType>;
   scope?: 'routed-flow';
@@ -88,12 +119,22 @@ export const createAtomState = <ValueType>({
       const storage = isDefined(validateInitFn)
         ? createValidatedLocalStorage<ValueType>(validateInitFn)
         : undefined;
-      baseAtom = atomWithStorage<ValueType>(
-        atomKey,
-        defaultValue,
-        storage,
-        localStorageOptions ?? undefined,
-      ) as StateAtom<ValueType>;
+      const project = localStorageOptions?.project;
+
+      baseAtom = isDefined(project)
+        ? createProjectedStorageAtom(
+            atomKey,
+            defaultValue,
+            project,
+            localStorageOptions?.getOnInit,
+            storage,
+          )
+        : atomWithStorage<ValueType>(
+            atomKey,
+            defaultValue,
+            storage,
+            localStorageOptions,
+          );
     } else {
       baseAtom = atom(defaultValue);
     }

@@ -1,5 +1,6 @@
 import { Field, Int, ObjectType, registerEnumType } from '@nestjs/graphql';
 
+import { GraphQLJSONObject } from 'graphql-type-json';
 import { OpenRecordIn } from 'twenty-shared/types';
 import { Max, Min } from 'class-validator';
 
@@ -24,6 +25,9 @@ export class FullNameDTO {
 
 @ObjectType('WorkspaceMember')
 export class WorkspaceMemberDTO {
+  @Field(() => GraphQLJSONObject, { name: 'recordFields', nullable: true })
+  _recordFields?: Record<string, unknown> | null;
+
   @Field(() => UUIDScalarType)
   id: string;
 

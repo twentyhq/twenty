@@ -2,6 +2,7 @@ import { isNull, isNumber, isString } from '@sniptt/guards';
 
 import { type CurrentWorkspaceMember } from '@/auth/states/currentWorkspaceMemberState';
 import { isOpenRecordIn } from '@/workspace-member/utils/toOpenRecordInPreference';
+import { UI_SCALE_VALUES } from 'twenty-shared/constants';
 import { type OpenRecordIn } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import {
@@ -20,6 +21,7 @@ export type WorkspaceMemberSettingsUpdateInput = {
   name?: WorkspaceMemberNameUpdate;
   jobTitle?: string | null;
   colorScheme?: string;
+  uiScale?: string;
   openRecordIn?: OpenRecordIn;
   avatarUrl?: string | null;
   locale?: string;
@@ -61,6 +63,18 @@ const isWorkspaceMemberNumberFormat = (
 ): value is NonNullable<CurrentWorkspaceMember['numberFormat']> =>
   isString(value) && WORKSPACE_MEMBER_NUMBER_FORMAT_VALUES.has(value);
 
+const mergeReadableFields = <TRecord extends Record<string, unknown>>(
+  fields: TRecord,
+  changes: Record<string, unknown>,
+) => ({
+  ...fields,
+  ...Object.fromEntries(
+    Object.entries(changes).filter(
+      ([key]) => Object.hasOwn(fields, key) && isDefined(fields[key]),
+    ),
+  ),
+});
+
 export const mergeWorkspaceMemberSettingsIntoCurrent = (
   previous: CurrentWorkspaceMember,
   update: WorkspaceMemberSettingsUpdateInput | Record<string, unknown>,
@@ -69,118 +83,87 @@ export const mergeWorkspaceMemberSettingsIntoCurrent = (
     return { ...previous };
   }
 
-  const payload = update;
-  let next: CurrentWorkspaceMember = { ...previous };
+  const changes: Partial<CurrentWorkspaceMember> = {};
+  const nameChanges: Partial<WorkspaceMemberNameUpdate> = {};
 
-  if ('name' in payload && isPlainObject(payload.name)) {
-    const namePayload = payload.name;
-    const firstName = isString(namePayload.firstName)
-      ? namePayload.firstName
-      : undefined;
-    const lastName = isString(namePayload.lastName)
-      ? namePayload.lastName
-      : undefined;
-    next = {
-      ...next,
-      name: {
-        ...previous.name,
-        ...(isDefined(firstName) ? { firstName } : {}),
-        ...(isDefined(lastName) ? { lastName } : {}),
-      },
-    };
+  if (isPlainObject(update.name)) {
+    if (isString(update.name.firstName)) {
+      nameChanges.firstName = update.name.firstName;
+    }
+    if (isString(update.name.lastName)) {
+      nameChanges.lastName = update.name.lastName;
+    }
   }
 
-  if ('jobTitle' in payload) {
-    const value = payload.jobTitle;
-    if (isNull(value)) {
-      next = { ...next, jobTitle: null };
-    } else if (isString(value)) {
-      next = { ...next, jobTitle: value };
-    }
+  if (isString(update.jobTitle) || isNull(update.jobTitle)) {
+    changes.jobTitle = update.jobTitle;
+  }
+
+  if (isString(update.locale) || isNull(update.locale)) {
+    changes.locale = update.locale;
+  }
+
+  if (isColorScheme(update.colorScheme)) {
+    changes.colorScheme = update.colorScheme;
+  }
+
+  const uiScale = UI_SCALE_VALUES.find((scale) => scale === update.uiScale);
+  if (isDefined(uiScale)) {
+    changes.uiScale = uiScale;
+  }
+
+  if (isOpenRecordIn(update.openRecordIn)) {
+    changes.openRecordIn = update.openRecordIn;
+  }
+
+  if (isString(update.avatarUrl) || isNull(update.avatarUrl)) {
+    changes.avatarUrl = update.avatarUrl || null;
+  }
+
+  if (isString(update.timeZone) || isNull(update.timeZone)) {
+    changes.timeZone = update.timeZone;
   }
 
   if (
-    'locale' in payload &&
-    (payload.locale === null || isDefined(payload.locale))
+    isNull(update.dateFormat) ||
+    isWorkspaceMemberDateFormat(update.dateFormat)
   ) {
-    if (isString(payload.locale) || isNull(payload.locale)) {
-      next = { ...next, locale: payload.locale };
-    }
-  }
-
-  if ('colorScheme' in payload && isDefined(payload.colorScheme)) {
-    if (isColorScheme(payload.colorScheme)) {
-      next = { ...next, colorScheme: payload.colorScheme };
-    }
-  }
-
-  if ('openRecordIn' in payload && isOpenRecordIn(payload.openRecordIn)) {
-    next = { ...next, openRecordIn: payload.openRecordIn };
-  }
-
-  if ('avatarUrl' in payload) {
-    const value = payload.avatarUrl;
-    if (value === '' || isNull(value)) {
-      next = { ...next, avatarUrl: null };
-    } else if (isString(value)) {
-      next = { ...next, avatarUrl: value };
-    }
+    changes.dateFormat = update.dateFormat;
   }
 
   if (
-    'timeZone' in payload &&
-    (isNull(payload.timeZone) || isDefined(payload.timeZone))
+    isNull(update.timeFormat) ||
+    isWorkspaceMemberTimeFormat(update.timeFormat)
   ) {
-    if (isString(payload.timeZone) || isNull(payload.timeZone)) {
-      next = { ...next, timeZone: payload.timeZone };
-    }
+    changes.timeFormat = update.timeFormat;
   }
 
   if (
-    'dateFormat' in payload &&
-    (payload.dateFormat === null || isDefined(payload.dateFormat))
+    isNull(update.numberFormat) ||
+    isWorkspaceMemberNumberFormat(update.numberFormat)
   ) {
-    const value = payload.dateFormat;
-    if (isNull(value)) {
-      next = { ...next, dateFormat: null };
-    } else if (isWorkspaceMemberDateFormat(value)) {
-      next = { ...next, dateFormat: value };
-    }
+    changes.numberFormat = update.numberFormat;
   }
 
   if (
-    'timeFormat' in payload &&
-    (payload.timeFormat === null || isDefined(payload.timeFormat))
+    isNull(update.calendarStartDay) ||
+    (isNumber(update.calendarStartDay) &&
+      Number.isFinite(update.calendarStartDay))
   ) {
-    const value = payload.timeFormat;
-    if (isNull(value)) {
-      next = { ...next, timeFormat: null };
-    } else if (isWorkspaceMemberTimeFormat(value)) {
-      next = { ...next, timeFormat: value };
-    }
+    changes.calendarStartDay = update.calendarStartDay;
   }
 
-  if (
-    'numberFormat' in payload &&
-    (payload.numberFormat === null || isDefined(payload.numberFormat))
-  ) {
-    const value = payload.numberFormat;
-    if (isNull(value)) {
-      next = { ...next, numberFormat: null };
-    } else if (isWorkspaceMemberNumberFormat(value)) {
-      next = { ...next, numberFormat: value };
-    }
-  }
+  const next = {
+    ...previous,
+    ...changes,
+    name: { ...previous.name, ...nameChanges },
+  };
+  const fields = previous.recordFields;
 
-  if (
-    'calendarStartDay' in payload &&
-    (isNull(payload.calendarStartDay) || isDefined(payload.calendarStartDay))
-  ) {
-    const value = payload.calendarStartDay;
-    if (isNull(value)) {
-      next = { ...next, calendarStartDay: null };
-    } else if (isNumber(value) && Number.isFinite(value)) {
-      next = { ...next, calendarStartDay: value };
+  if (isDefined(fields) && fields.id === previous.id) {
+    next.recordFields = mergeReadableFields(fields, changes);
+    if (isPlainObject(fields.name)) {
+      next.recordFields.name = mergeReadableFields(fields.name, nameChanges);
     }
   }
 

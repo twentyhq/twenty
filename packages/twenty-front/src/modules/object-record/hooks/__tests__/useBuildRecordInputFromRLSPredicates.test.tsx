@@ -7,7 +7,6 @@ import {
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 
-import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
@@ -64,15 +63,18 @@ const namePredicate = buildPredicate({
 });
 
 const buildDefaults = (
-  memberRecord: ObjectRecord | null,
+  recordFields: ObjectRecord | null,
   predicates: RowLevelPermissionPredicate[],
-  readableFields = memberMetadata.readableFields,
+  fields = memberMetadata.fields,
   store = createStore(),
 ) => {
-  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
-  store.set(currentWorkspaceMemberRecordState.atom, memberRecord);
+  store.set(currentWorkspaceMemberState.atom, {
+    ...mockedWorkspaceMemberData,
+    timeZone: 'Europe/Paris',
+    recordFields,
+  });
   jest.mocked(useObjectMetadataItem).mockReturnValue({
-    objectMetadataItem: { ...memberMetadata, readableFields },
+    objectMetadataItem: { ...memberMetadata, fields },
   });
   const companyPermissions: ObjectRecordsPermissions = {
     ...getDefaultObjectPermissions(),
@@ -121,10 +123,19 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
     },
   );
 
-  it('ignores a cached value after the field becomes unreadable', () => {
-    const record = { id: memberId, name: { firstName: 'Alex' } };
+  it('only uses the server-provided time zone, never the profile preference', () => {
+    const predicate = buildPredicate({
+      id: 'time-zone',
+      fieldMetadataId: getFieldId(company, 'name'),
+      workspaceMemberFieldMetadataId: getFieldId(memberMetadata, 'timeZone'),
+    });
 
-    expect(buildDefaults(record, [namePredicate], [])).toEqual({});
+    expect(buildDefaults({ id: memberId }, [predicate])).toEqual({});
+    expect(
+      buildDefaults({ id: memberId, timeZone: 'UTC' }, [predicate]),
+    ).toEqual({
+      name: 'UTC',
+    });
   });
 
   it.each([
@@ -137,6 +148,11 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
       expected: { name: 'Alex' },
     },
     { member: { updatedAt: '2026-03-01' }, expected: {} },
+    { member: { updatedAt: '2026-03-01', name: null }, expected: {} },
+    {
+      member: { updatedAt: '2026-03-01', name: { firstName: null } },
+      expected: {},
+    },
   ])(
     'only uses newer store values for fields the session received ($member)',
     ({ member, expected }) => {
@@ -152,7 +168,7 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
         buildDefaults(
           { id: memberId, ...member },
           [namePredicate],
-          memberMetadata.readableFields,
+          memberMetadata.fields,
           store,
         ),
       ).toEqual(expected);

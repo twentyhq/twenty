@@ -66,6 +66,7 @@ export const results = {
   },
   getCurrentUser: {
     currentUser: {
+      __typename: 'User',
       id: 'id',
       firstName: 'firstName',
       lastName: 'lastName',
@@ -74,18 +75,27 @@ export const results = {
       canImpersonate: 'canImpersonate',
       canDeleteUser: true,
       supportUserHash: 'supportUserHash',
-      workspaceMemberRecord: { id: 'id', region: 'private-region' },
       workspaceMember: {
+        __typename: 'WorkspaceMember',
         id: 'id',
+        recordFields: {
+          id: 'id',
+          region: 'private-region',
+          avatarUrl: 'signed-url',
+        },
+        timeZone: 'Europe/Paris',
         name: {
           firstName: 'firstName',
           lastName: 'lastName',
         },
-        colorScheme: 'colorScheme',
-        avatarUrl: 'avatarUrl',
-        locale: 'locale',
+        colorScheme: 'Dark',
+        locale: 'en',
       },
-      availableWorkspaces: [],
+      availableWorkspaces: {
+        __typename: 'AvailableWorkspaces',
+        availableWorkspacesForSignIn: [],
+        availableWorkspacesForSignUp: [],
+      },
       currentWorkspace: {
         id: 'id',
         displayName: 'displayName',

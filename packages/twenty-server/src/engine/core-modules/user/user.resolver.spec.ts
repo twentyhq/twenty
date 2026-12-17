@@ -1,10 +1,12 @@
 import { Test } from '@nestjs/testing';
 
+import { getOperationAST, parse, type GraphQLResolveInfo } from 'graphql';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { withWorkspaceAuthContext } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
+import { UserService } from 'src/engine/core-modules/user/services/user.service';
 import { WorkspaceMemberTranspiler } from 'src/engine/core-modules/user/services/workspace-member-transpiler.service';
 import { type UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserResolver } from 'src/engine/core-modules/user/user.resolver';
@@ -36,7 +38,15 @@ describe('Current user workspace member', () => {
     },
     userWorkspaceId: 'membership',
     workspaceMemberId: 'member',
-    workspaceMember: { id: 'member', userId: user.id, jobTitle: 'restricted' },
+    workspaceMember: {
+      id: 'member',
+      userId: user.id,
+      userEmail: 'me@example.com',
+      jobTitle: 'restricted',
+      timeZone: 'Europe/Paris',
+      colorScheme: 'Dark',
+      avatarUrl: 'private-path',
+    },
   } as UserWorkspaceAuthContext;
 
   let resolver: UserResolver;
@@ -53,12 +63,15 @@ describe('Current user workspace member', () => {
     const repository = {
       findReadableColumnsSelect: async () => ({
         id: true,
+        avatarUrl: true,
         region: true,
         teamId: true,
       }),
       findOne,
     };
-    const module = await Test.createTestingModule({ providers: [UserResolver] })
+    const module = await Test.createTestingModule({
+      providers: [UserResolver, WorkspaceMemberTranspiler],
+    })
       .useMocker((token) => {
         if (token === WorkspaceOrmManager) {
           return {
@@ -82,66 +95,91 @@ describe('Current user workspace member', () => {
               new Map([['membership', []]]),
           };
         }
-        if (token === WorkspaceMemberTranspiler) {
-          return { toWorkspaceMemberDto: () => ({ id: 'member' }) };
+        if (token === UserService) {
+          return { loadWorkspaceMember: async () => null };
         }
         return {};
       })
       .compile();
 
     resolver = module.get(UserResolver);
+    jest
+      .spyOn(module.get(WorkspaceMemberTranspiler), 'generateSignedAvatarUrl')
+      .mockResolvedValue('signed-url');
   });
 
-  it('resolves the profile and readable fields with one member lookup', async () => {
-    const record = { id: 'member', region: 'west', teamId: 'team' };
-    findOne.mockResolvedValue(record);
+  const resolveMember = ({
+    target = user,
+    context = authContext,
+    isSession = true,
+    fields = 'id timeZone colorScheme recordFields',
+  } = {}) => {
+    const operation = getOperationAST(parse(`{workspaceMember { ${fields} }}`));
+    const info = {
+      fieldNodes: operation?.selectionSet.selections,
+      fragments: {},
+      variableValues: {},
+    } as GraphQLResolveInfo;
 
-    const result = await withWorkspaceAuthContext(authContext, () =>
-      Promise.all([
-        resolver.workspaceMember(user, workspace),
-        resolver.workspaceMemberRecord(user, true),
-      ]),
+    return withWorkspaceAuthContext(context, () =>
+      resolver.workspaceMember(target, workspace, isSession, info),
     );
+  };
 
-    expect(result).toEqual([{ id: 'member' }, record]);
+  it('loads readable columns once and preserves personal preferences outside the record', async () => {
+    findOne.mockResolvedValue({
+      id: 'member',
+      region: 'west',
+      teamId: 'team',
+      avatarUrl: 'private-path',
+    });
+
+    const member = await resolveMember();
+
+    expect(member).toMatchObject({
+      timeZone: 'Europe/Paris',
+      colorScheme: 'Dark',
+    });
+    expect(member?._recordFields).toEqual({
+      id: 'member',
+      region: 'west',
+      teamId: 'team',
+      avatarUrl: 'signed-url',
+    });
     expect(findOne).toHaveBeenCalledTimes(1);
     expect(findOne).toHaveBeenCalledWith({
       where: { id: 'member' },
-      select: { id: true, region: true, teamId: true },
+      select: { id: true, region: true, teamId: true, avatarUrl: true },
     });
   });
 
-  it('never falls back to the session record when row access is denied', async () => {
+  it('keeps preferences when record access is denied', async () => {
     findOne.mockResolvedValue(null);
-    await expect(
-      withWorkspaceAuthContext(authContext, () =>
-        resolver.workspaceMemberRecord(user, true),
-      ),
-    ).resolves.toBeNull();
-  });
-
-  it('keeps member fields out of suspended workspace sessions', async () => {
-    const workspace = {
-      ...authContext.workspace,
-      activationStatus: WorkspaceActivationStatus.SUSPENDED,
-    };
-    await expect(
-      withWorkspaceAuthContext({ ...authContext, workspace }, () =>
-        resolver.workspaceMemberRecord(user, true),
-      ),
-    ).resolves.toBeNull();
-    expect(findOne).not.toHaveBeenCalled();
+    await expect(resolveMember()).resolves.toMatchObject({
+      timeZone: 'Europe/Paris',
+      colorScheme: 'Dark',
+      _recordFields: null,
+    });
   });
 
   it.each([
-    { target: { ...user, id: 'other' }, isSession: true },
-    { target: user, isSession: false },
+    { target: { ...user, id: 'other' } },
+    { isSession: false },
+    { fields: 'id locale' },
+    {
+      context: {
+        ...authContext,
+        workspace: {
+          ...authContext.workspace,
+          activationStatus: WorkspaceActivationStatus.SUSPENDED,
+        },
+      },
+    },
     {
       target: {
         ...user,
         currentUserWorkspace: { ...currentUserWorkspace, workspaceId: 'other' },
       },
-      isSession: true,
     },
     {
       target: {
@@ -151,16 +189,12 @@ describe('Current user workspace member', () => {
           objectRecordsPermissions: [],
         },
       },
-      isSession: true,
     },
   ])(
-    'skips the lookup for an inaccessible membership or delegated access (%#)',
-    async ({ target, isSession }) => {
-      await expect(
-        withWorkspaceAuthContext(authContext, () =>
-          resolver.workspaceMemberRecord(target, isSession),
-        ),
-      ).resolves.toBeNull();
+    'skips the record read when unavailable or unrequested (%#)',
+    async (options) => {
+      const member = await resolveMember(options);
+      expect(member?._recordFields ?? null).toBeNull();
       expect(findOne).not.toHaveBeenCalled();
     },
   );

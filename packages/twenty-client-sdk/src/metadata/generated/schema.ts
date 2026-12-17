@@ -4428,7 +4428,6 @@ export interface User {
     userVars?: Scalars['JSONObject']
     userWorkspaces: UserWorkspace[]
     workspaceMember?: WorkspaceMember
-    workspaceMemberRecord?: Scalars['JSONObject']
     workspaceMembers?: WorkspaceMember[]
     workspaces: UserWorkspace[]
     __typename: 'User'
@@ -4894,6 +4893,7 @@ export interface WorkspaceMember {
     name: FullName
     numberFormat?: WorkspaceMemberNumberFormatEnum
     openRecordIn: OpenRecordIn
+    recordFields?: Scalars['JSONObject']
     roles?: Role[]
     timeFormat?: WorkspaceMemberTimeFormatEnum
     timeZone?: Scalars['String']
@@ -10118,7 +10118,6 @@ export interface UserGenqlSelection{
     userVars?: boolean | number
     userWorkspaces?: UserWorkspaceGenqlSelection
     workspaceMember?: WorkspaceMemberGenqlSelection
-    workspaceMemberRecord?: boolean | number
     workspaceMembers?: WorkspaceMemberGenqlSelection
     workspaces?: UserWorkspaceGenqlSelection
     __typename?: boolean | number
@@ -10628,6 +10627,7 @@ export interface WorkspaceMemberGenqlSelection{
     name?: FullNameGenqlSelection
     numberFormat?: boolean | number
     openRecordIn?: boolean | number
+    recordFields?: boolean | number
     roles?: RoleGenqlSelection
     timeFormat?: boolean | number
     timeZone?: boolean | number

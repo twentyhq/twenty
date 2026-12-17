@@ -6,7 +6,6 @@ import {
   type CurrentUserWorkspace,
   currentUserWorkspaceState,
 } from '@/auth/states/currentUserWorkspaceState';
-import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -19,21 +18,15 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { workspaceAuthBypassProvidersState } from '@/workspace/states/workspaceAuthBypassProvidersState';
 import { useCallback } from 'react';
 import { t } from '@lingui/core/macro';
-import { SOURCE_LOCALE, type APP_LOCALES } from 'twenty-shared/translations';
 import { isDefined } from 'twenty-shared/utils';
-import { toOpenRecordInPreference } from '@/workspace-member/utils/toOpenRecordInPreference';
+import { buildCurrentWorkspaceMember } from '@/workspace-member/utils/buildCurrentWorkspaceMember';
 import { useApolloClient } from '@apollo/client/react';
 import { GetCurrentUserDocument } from '~/generated-metadata/graphql';
 import { getWorkspaceUrl } from '~/utils/getWorkspaceUrl';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
-import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
-import { type UiScale } from '@/ui/theme/types/UiScale';
 
 export const useLoadCurrentUser = () => {
   const setCurrentUser = useSetAtomState(currentUserState);
-  const setCurrentWorkspaceMemberRecord = useSetAtomState(
-    currentWorkspaceMemberRecordState,
-  );
   const setAvailableWorkspaces = useSetAtomState(availableWorkspacesState);
   const setCurrentWorkspaceMember = useSetAtomState(
     currentWorkspaceMemberState,
@@ -69,11 +62,10 @@ export const useLoadCurrentUser = () => {
       throw new Error(t`No current user result`);
     }
 
-    let workspaceMember = null;
-    const { workspaceMemberRecord, ...user } =
+    const { workspaceMember: member, ...user } =
       currentUserResult.data.currentUser;
+    const workspaceMember = buildCurrentWorkspaceMember(member);
 
-    setCurrentWorkspaceMemberRecord(workspaceMemberRecord ?? null);
     setCurrentUser(user);
 
     if (isDefined(user.workspaceMembers)) {
@@ -106,23 +98,11 @@ export const useLoadCurrentUser = () => {
       });
     }
 
-    if (isDefined(user.workspaceMember)) {
-      workspaceMember = {
-        ...user.workspaceMember,
-        colorScheme: user.workspaceMember?.colorScheme as ColorScheme,
-        uiScale: user.workspaceMember?.uiScale as UiScale,
-        openRecordIn: toOpenRecordInPreference(
-          user.workspaceMember?.openRecordIn,
-        ),
-        locale: user.workspaceMember?.locale ?? SOURCE_LOCALE,
-      };
+    setCurrentWorkspaceMember(workspaceMember);
 
-      setCurrentWorkspaceMember(workspaceMember);
-
+    if (isDefined(workspaceMember)) {
       initializeFormatPreferences(workspaceMember);
-      dynamicActivate(
-        (workspaceMember.locale as keyof typeof APP_LOCALES) ?? SOURCE_LOCALE,
-      );
+      dynamicActivate(workspaceMember.locale);
     }
 
     const workspace = isDefined(user.currentWorkspace)
@@ -163,7 +143,6 @@ export const useLoadCurrentUser = () => {
   }, [
     client,
     setCurrentUser,
-    setCurrentWorkspaceMemberRecord,
     setCurrentWorkspace,
     isOnAWorkspace,
     setCurrentWorkspaceMembers,

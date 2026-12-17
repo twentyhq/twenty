@@ -11,7 +11,6 @@ import { CURRENT_BILLING_SUBSCRIPTION_FRAGMENT } from '@/users/graphql/fragments
 import { WORKSPACE_URLS_FRAGMENT } from '@/users/graphql/fragments/workspaceUrlsFragment';
 import { DELETED_WORKSPACE_MEMBER_QUERY_FRAGMENT } from '@/workspace-member/graphql/fragments/deletedWorkspaceMemberQueryFragment';
 import { PARTIAL_WORKSPACE_MEMBER_QUERY_FRAGMENT } from '@/workspace-member/graphql/fragments/partialWorkspaceMemberQueryFragment';
-import { WORKSPACE_MEMBER_QUERY_FRAGMENT } from '@/workspace-member/graphql/fragments/workspaceMemberQueryFragment';
 import { gql } from '@apollo/client';
 
 export const USER_QUERY_FRAGMENT = gql`
@@ -29,7 +28,22 @@ export const USER_QUERY_FRAGMENT = gql`
     previousOnboardingStatus
     isWorkspaceCreator
     workspaceMember {
-      ...WorkspaceMemberQueryFragment
+      id
+      name {
+        firstName
+        lastName
+      }
+      userWorkspaceId
+      colorScheme
+      uiScale
+      openRecordIn
+      locale
+      timeZone
+      dateFormat
+      timeFormat
+      calendarStartDay
+      numberFormat
+      recordFields
       roles {
         id
         universalIdentifier
@@ -182,7 +196,6 @@ export const USER_QUERY_FRAGMENT = gql`
     userVars
   }
 
-  ${WORKSPACE_MEMBER_QUERY_FRAGMENT}
   ${DELETED_WORKSPACE_MEMBER_QUERY_FRAGMENT}
   ${PARTIAL_WORKSPACE_MEMBER_QUERY_FRAGMENT}
   ${ROW_LEVEL_PERMISSION_PREDICATE_FRAGMENT}

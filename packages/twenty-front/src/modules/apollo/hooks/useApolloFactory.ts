@@ -6,7 +6,6 @@ import { ApolloFactory, type Options } from '@/apollo/services/ApolloFactory';
 import { ONGOING_USER_CREATION_PATHS } from '@/auth/constants/OngoingUserCreationPaths';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
-import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
@@ -38,9 +37,6 @@ export const useApolloFactory = (options: Partial<Options> = {}) => {
     currentWorkspaceMemberState,
   );
   const setCurrentUser = useSetAtomState(currentUserState);
-  const setCurrentWorkspaceMemberRecord = useSetAtomState(
-    currentWorkspaceMemberRecordState,
-  );
   const setCurrentUserWorkspace = useSetAtomState(currentUserWorkspaceState);
 
   const setReturnToPath = useSetAtomState(returnToPathState);
@@ -75,7 +71,6 @@ export const useApolloFactory = (options: Partial<Options> = {}) => {
         clearSessionGeneration();
         setIsCookieAuthActive(false);
         setCurrentUser(null);
-        setCurrentWorkspaceMemberRecord(null);
         setCurrentWorkspaceMember(null);
         setCurrentWorkspace(null);
         setCurrentUserWorkspace(null);
@@ -115,7 +110,6 @@ export const useApolloFactory = (options: Partial<Options> = {}) => {
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [
     setCurrentUser,
-    setCurrentWorkspaceMemberRecord,
     setCurrentWorkspaceMember,
     setCurrentWorkspace,
     setReturnToPath,

@@ -1,6 +1,5 @@
 /* @license Enterprise */
 
-import { isUndefined } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
@@ -9,7 +8,6 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 
-import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -54,7 +52,7 @@ export const useBuildRecordInputFromRLSPredicates = ({
     workspaceMemberFieldMetadataId,
     workspaceMemberSubFieldName,
   }: RowLevelPermissionPredicate): unknown => {
-    const field = memberMetadata.readableFields.find(
+    const field = memberMetadata.fields.find(
       ({ id }) => id === workspaceMemberFieldMetadataId,
     );
 
@@ -66,38 +64,45 @@ export const useBuildRecordInputFromRLSPredicates = ({
       return currentWorkspaceMember?.id;
     }
 
-    const member = store.get(currentWorkspaceMemberRecordState.atom);
+    const recordFields = currentWorkspaceMember?.recordFields;
     const fieldName = getFieldMetadataItemGqlFieldName(field);
 
     if (
-      !isDefined(member) ||
-      member.id !== currentWorkspaceMember?.id ||
-      !Object.hasOwn(member, fieldName)
+      !isDefined(recordFields) ||
+      recordFields.id !== currentWorkspaceMember?.id ||
+      !Object.hasOwn(recordFields, fieldName)
     ) {
       return;
     }
 
-    const cachedMember = store.get(
-      recordStoreFamilyState.atomFamily(member.id),
-    );
-    const value: unknown =
-      cachedMember?.__typename ===
-        getObjectTypename(memberMetadata.nameSingular) &&
-      cachedMember.id === member.id &&
-      Date.parse(cachedMember.updatedAt) > Date.parse(member.updatedAt) &&
-      Object.hasOwn(cachedMember, fieldName)
-        ? cachedMember[fieldName]
-        : member[fieldName];
+    const readValue = (value: unknown) => {
+      if (!isCompositeFieldType(field.type)) {
+        return value;
+      }
 
-    if (!isCompositeFieldType(field.type)) {
-      return value;
+      return isDefined(workspaceMemberSubFieldName) &&
+        isPlainObject(value) &&
+        Object.hasOwn(value, workspaceMemberSubFieldName)
+        ? value[workspaceMemberSubFieldName]
+        : undefined;
+    };
+
+    const value = readValue(recordFields[fieldName]);
+
+    if (!isDefined(value)) {
+      return;
     }
 
-    return isDefined(workspaceMemberSubFieldName) &&
-      isPlainObject(value) &&
-      Object.hasOwn(value, workspaceMemberSubFieldName)
-      ? value[workspaceMemberSubFieldName]
-      : undefined;
+    const cachedMember = store.get(
+      recordStoreFamilyState.atomFamily(recordFields.id),
+    );
+    return cachedMember?.__typename ===
+      getObjectTypename(memberMetadata.nameSingular) &&
+      cachedMember.id === recordFields.id &&
+      Date.parse(cachedMember.updatedAt) > Date.parse(recordFields.updatedAt) &&
+      Object.hasOwn(cachedMember, fieldName)
+      ? readValue(cachedMember[fieldName])
+      : value;
   };
 
   const buildRecordInputFromRLSPredicates = ({
@@ -154,7 +159,7 @@ export const useBuildRecordInputFromRLSPredicates = ({
 
       const value = getWorkspaceMemberFieldValue(predicate);
 
-      if (isUndefined(value)) {
+      if (!isDefined(value)) {
         continue;
       }
 

@@ -6778,7 +6778,6 @@ type User {
   userVars: JSONObject
   userWorkspaces: [UserWorkspace!]!
   workspaceMember: WorkspaceMember
-  workspaceMemberRecord: JSONObject
   workspaceMembers: [WorkspaceMember!]
   workspaces: [UserWorkspace!]!
 }
@@ -7392,6 +7391,7 @@ type WorkspaceMember {
   name: FullName!
   numberFormat: WorkspaceMemberNumberFormatEnum
   openRecordIn: OpenRecordIn!
+  recordFields: JSONObject
   roles: [Role!]
   timeFormat: WorkspaceMemberTimeFormatEnum
   timeZone: String
