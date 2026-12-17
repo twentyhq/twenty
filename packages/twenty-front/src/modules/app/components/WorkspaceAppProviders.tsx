@@ -4,6 +4,7 @@ import { Outlet } from 'react-router-dom';
 import { AiChatProvider } from '@/ai-chat/instance/components/AiChatProvider';
 import { TrackPageViewEffect } from '@/analytics/components/TrackPageViewEffect';
 import { SharedAppProviders } from '@/app/components/SharedAppProviders';
+import { getRecordListInboxThreadFieldMetadataIds } from '@/inbox/utils/getRecordListInboxThreadFieldMetadataIds';
 import { InboxEffects } from '@/inbox/components/InboxEffects';
 import { WorkspaceAppPageTitle } from '@/app/components/WorkspaceAppPageTitle';
 import { CORE_RECORD_REFERENCE_FIELDS } from '@/app/constants/CoreRecordReferenceFields';
@@ -29,6 +30,7 @@ import { UserMetadataProviderInitialEffect } from '@/metadata-store/effect-compo
 import { ApolloCoreProvider } from '@/object-metadata/components/ApolloCoreProvider';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
 import { RecordCreationFormProvider } from '@/object-record/record-form/components/RecordCreationFormProvider';
+import { RecordListAdditionalFieldsContext } from '@/object-record/record-list/contexts/RecordListAdditionalFieldsContext';
 import { RecordUpdateFormProvider } from '@/object-record/record-form/components/RecordUpdateFormProvider';
 import { CompanyEnrichmentOnboardingEffect } from '@/onboarding/effect-components/CompanyEnrichmentOnboardingEffect';
 import { ApolloAdminProvider } from '@/settings/admin-panel/apollo/components/ApolloAdminProvider';
@@ -83,14 +85,18 @@ export const WorkspaceAppProviders = () => {
                             <CoreRecordReferenceFieldsContext.Provider
                               value={CORE_RECORD_REFERENCE_FIELDS}
                             >
-                              <RecordCreationFormProvider>
-                                <RecordUpdateFormProvider>
-                                  <Outlet />
-                                  <GlobalFilePreviewModal />
-                                  <CommandMenuConfirmationModalManager />
-                                  <CommandRunner />
-                                </RecordUpdateFormProvider>
-                              </RecordCreationFormProvider>
+                              <RecordListAdditionalFieldsContext.Provider
+                                value={getRecordListInboxThreadFieldMetadataIds}
+                              >
+                                <RecordCreationFormProvider>
+                                  <RecordUpdateFormProvider>
+                                    <Outlet />
+                                    <GlobalFilePreviewModal />
+                                    <CommandMenuConfirmationModalManager />
+                                    <CommandRunner />
+                                  </RecordUpdateFormProvider>
+                                </RecordCreationFormProvider>
+                              </RecordListAdditionalFieldsContext.Provider>
                             </CoreRecordReferenceFieldsContext.Provider>
                           </StrictMode>
                         </DialogManager>

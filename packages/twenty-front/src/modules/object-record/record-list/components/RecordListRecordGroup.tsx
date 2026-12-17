@@ -1,12 +1,10 @@
 import { useCurrentRecordGroupId } from '@/object-record/record-group/hooks/useCurrentRecordGroupId';
 import { isRecordGroupTabsDisplayedComponentSelector } from '@/object-record/record-group/states/selectors/isRecordGroupTabsDisplayedComponentSelector';
 import { useShouldHideRecordGroup } from '@/object-record/record-group/hooks/useShouldHideRecordGroup';
-import { useRecordIndexTableQuery } from '@/object-record/record-index/hooks/useRecordIndexTableQuery';
+import { useRecordListQuery } from '@/object-record/record-list/hooks/useRecordListQuery';
 import { RecordListRecordGroupSection } from '@/object-record/record-list/components/RecordListRecordGroupSection';
 import { RecordListRecords } from '@/object-record/record-list/components/RecordListRecords';
 import { RecordListRecordsEffect } from '@/object-record/record-list/components/RecordListRecordsEffect';
-import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { getRecordListInboxThreadFieldMetadataIds } from '@/object-record/record-list/utils/getRecordListInboxThreadFieldMetadataIds';
 import { isRecordListGroupSectionToggledComponentState } from '@/object-record/record-list/states/isRecordListGroupSectionToggledComponentState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
@@ -20,19 +18,12 @@ const StyledSection = styled.div`
 `;
 
 export const RecordListRecordGroup = () => {
-  const { objectNameSingular, objectMetadataItem } =
-    useRecordIndexContextOrThrow();
-
   const currentRecordGroupId = useCurrentRecordGroupId();
 
   const shouldHideRecordGroup = useShouldHideRecordGroup(currentRecordGroupId);
 
   const { records, loading, error, hasNextPage, fetchMoreRecords } =
-    useRecordIndexTableQuery({
-      objectNameSingular,
-      additionalFieldMetadataIds:
-        getRecordListInboxThreadFieldMetadataIds(objectMetadataItem),
-    });
+    useRecordListQuery();
 
   const isRecordListGroupSectionToggled = useAtomComponentFamilyStateValue(
     isRecordListGroupSectionToggledComponentState,

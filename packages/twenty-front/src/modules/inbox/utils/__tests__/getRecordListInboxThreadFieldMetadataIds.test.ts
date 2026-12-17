@@ -1,4 +1,4 @@
-import { getRecordListInboxThreadFieldMetadataIds } from '@/object-record/record-list/utils/getRecordListInboxThreadFieldMetadataIds';
+import { getRecordListInboxThreadFieldMetadataIds } from '@/inbox/utils/getRecordListInboxThreadFieldMetadataIds';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 const fields = [
