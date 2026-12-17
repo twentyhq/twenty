@@ -64,6 +64,7 @@ export const useGraphBarChartWidgetData = ({
 
   const dashboardChartConfiguration = useDashboardChartConfiguration({
     widgetId,
+    fieldMetadataItems: objectMetadataItem.fields,
     configuration,
   });
 

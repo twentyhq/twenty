@@ -5,10 +5,12 @@ import { buildPageFilterRecordFilters, isDefined } from 'twenty-shared/utils';
 
 export const buildDashboardWidgetRecordFilters = ({
   filterValues,
+  fieldMetadataItems,
   fieldMetadataItemByIdMap,
   timeZone,
 }: {
   filterValues: DashboardWidgetFilterValue[];
+  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
   fieldMetadataItemByIdMap: Map<
     string,
     Pick<FieldMetadataItem, 'type' | 'isActive' | 'relation' | 'options'>
@@ -23,6 +25,10 @@ export const buildDashboardWidgetRecordFilters = ({
         relationTargetFieldMetadataId,
         subFieldName,
       }) => {
+        if (!fieldMetadataItems.some(({ id }) => id === fieldMetadataId)) {
+          return [];
+        }
+
         const filteredField = getDashboardFilterBindingFilteredField({
           bindingField: { fieldMetadataId, relationTargetFieldMetadataId },
           fieldMetadataItemByIdMap,

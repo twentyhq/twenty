@@ -53,7 +53,10 @@ export const RecordTableWidgetRendererContent = ({
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
 
   const dashboardWidgetRecordGqlOperationFilter =
-    useDashboardWidgetRecordGqlOperationFilter(widgetId);
+    useDashboardWidgetRecordGqlOperationFilter({
+      widgetId,
+      fieldMetadataItems: objectMetadataItem.fields,
+    });
 
   const draftSnapshot = useAtomComponentFamilySelectorValue(
     recordTableWidgetViewDraftByWidgetIdComponentFamilySelector,

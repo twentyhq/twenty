@@ -56,7 +56,10 @@ export const GraphWidgetPieChartRenderer = () => {
     configuration: widget.configuration,
   });
 
-  const dashboardRecordFilters = useDashboardWidgetRecordFilters(widget.id);
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
+    widgetId: widget.id,
+    fieldMetadataItems: objectMetadataItem.fields,
+  });
 
   const navigate = useNavigate();
 

@@ -30,9 +30,12 @@ import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestE
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
-const closeDateField = getMockObjectMetadataItemOrThrow(
-  'opportunity',
-).fields.find(({ name }) => name === 'closeDate');
+const opportunityFields =
+  getMockObjectMetadataItemOrThrow('opportunity').fields;
+
+const closeDateField = opportunityFields.find(
+  ({ name }) => name === 'closeDate',
+);
 
 if (!isDefined(closeDateField)) {
   throw new Error('Missing opportunity close date mock field');
@@ -131,9 +134,14 @@ const renderWidgetRecordFilters = ({
     </MemoryRouter>
   );
 
-  return renderHook(() => useDashboardWidgetRecordFilters(WIDGET_ID), {
-    wrapper,
-  }).result.current;
+  return renderHook(
+    () =>
+      useDashboardWidgetRecordFilters({
+        widgetId: WIDGET_ID,
+        fieldMetadataItems: opportunityFields,
+      }),
+    { wrapper },
+  ).result.current;
 };
 
 describe('useDashboardWidgetRecordFilters', () => {
