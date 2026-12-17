@@ -819,7 +819,7 @@ msgstr "Une builtInSectionKey valide est requise pour une SECTION intégrée"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "Un canal de boîte de réception valide est requis pour un élément de navigation de canal"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1052,6 +1052,11 @@ msgstr "Propriétaire du compte pour les entreprises"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Les comptes ayant accès au panneau d’administration ou à l’usurpation d’identité ne peuvent pas rejoindre un espace de travail via SSO. Acceptez l’invitation avec une autre méthode de connexion."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -3624,6 +3629,11 @@ msgstr "Choisissez un champ numérique, monétaire ou d'évaluation."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Choisissez un champ de relation pointant vers l'objet du filtre."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Choisissez un champ de relation sur lequel filtrer un enregistrement associé."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3658,7 +3668,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Choisissez un champ actif de l'objet du widget."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Choisissez un champ actif sur l'enregistrement associé."
 
@@ -3757,7 +3767,7 @@ msgstr "Choisissez le champ entier, et non l'une de ses parties."
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "Choisissez à qui attribuer cette discussion."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7612,7 +7622,7 @@ msgstr "La boîte de réception n'est pas activée pour cet espace de travail."
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId et agentChatChannelId doivent correspondre."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -8850,7 +8860,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED est défini sur false sur votre serveur. Veuillez ajouter ENTERPRISE_KEY à votre fichier .env manuellement."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Il ne peut être partagé qu’avec un autre membre ou un rôle de cet espace de travail."
 
@@ -10665,7 +10675,7 @@ msgid "Not found"
 msgstr "Introuvable"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Introuvable."
 
@@ -11250,7 +11260,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Un seul widget à hauteur totale est autorisé par onglet"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Seuls les éléments privés peuvent être partagés."
 
@@ -16111,6 +16121,11 @@ msgstr "Le remplacement du type d'activité de chronologie n'est pas compatible 
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Les champs déclencheurs utilisés par ce type d'activité de chronologie ne sont pas disponibles."
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "Les deux paramètres d'accès à tous les canaux de boîte de réception doivent correspondre."
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16222,12 +16237,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Le membre de l’espace de travail qui a effectué la dernière mise à jour de l’enregistrement"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Son rôle ne peut pas accéder à ces enregistrements, et cet objet n'est partagé qu'avec des rôles qui le peuvent."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Son rôle ne peut pas voir cet enregistrement, et cet objet n'est partagé qu'avec des personnes qui le peuvent."
 
@@ -16397,6 +16412,11 @@ msgstr "Cette application est en cours de mise à niveau. Veuillez attendre la f
 #: src/engine/core-modules/application/application-install/services/application-lifecycle-job.service.ts
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Cette application est en cours de mise à niveau. Veuillez attendre la fin de la mise à niveau avant de la désinstaller."
+
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Cette application n'est pas installée dans cet espace de travail. Demandez à un administrateur de l'installer d'abord."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16821,6 +16841,11 @@ msgstr "Ce serveur MCP n'est pas disponible pour ce workflow."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Ce membre ne peut pas répondre dans cette discussion, elle ne peut donc pas lui être attribuée."
+
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Ce membre ne peut pas être supprimé : aucun administrateur ne reste pour reprendre ses comptes connectés, ses vues privées et ses workflows."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -20278,7 +20303,7 @@ msgstr "Vous devez être authentifié pour effectuer cette action."
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Votre compte appartient à d'autres espaces de travail. Quittez plutôt cet espace de travail, ou connectez-vous avec une autre méthode pour supprimer votre compte."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

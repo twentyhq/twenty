@@ -819,7 +819,7 @@ msgstr "'n Geldige builtInSectionKey word vir 'n ingeboude SECTION vereis"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid inbox channel is required for a channel navigation item"
-msgstr ""
+msgstr "’n Geldige inkassiekanaal word vir ’n kanaalnavigasie-item vereis"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -1052,6 +1052,11 @@ msgstr "Rekening Eienaar vir Maatskappye"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Rekeninge met toegang tot die administrasiepaneel of nabootsing kan nie deur SSO by 'n werkruimte aansluit nie. Aanvaar die uitnodiging met 'n ander aanmeldmetode."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -3624,6 +3629,11 @@ msgstr "Kies ’n getal-, geldeenheid- of graderingsveld."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Kies ’n verhoudingsveld wat na die filter se objek wys."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Kies 'n verwantskapveld om op 'n verwante rekord te filtreer."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3658,7 +3668,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Kies ’n aktiewe veld uit die legstuk se objek."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Kies ’n aktiewe veld op die verwante rekord."
 
@@ -3757,7 +3767,7 @@ msgstr "Kies die hele veld, nie een van sy dele nie."
 #. js-lingui-id: OA93vc
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Choose who to assign this chat to."
-msgstr ""
+msgstr "Kies aan wie om hierdie klets toe te wys."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -7612,7 +7622,7 @@ msgstr "Inbox is nie vir hierdie werksruimte geaktiveer nie."
 #. js-lingui-id: WBGrrQ
 #: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
 msgid "inboxChannelId and agentChatChannelId must match."
-msgstr ""
+msgstr "inboxChannelId en agentChatChannelId moet ooreenstem."
 
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
@@ -8850,7 +8860,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false op jou bediener. Voeg ENTERPRISE_KEY asseblief handmatig by jou .env-lêer."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Dit kan slegs met ’n ander lid of ’n rol van hierdie werkruimte gedeel word."
 
@@ -10665,7 +10675,7 @@ msgid "Not found"
 msgstr "Nie gevind nie"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Nie gevind nie."
 
@@ -11250,7 +11260,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Slegs een legstuk met volle hoogte word per oortjie toegelaat"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Slegs private items kan gedeel word."
 
@@ -16111,6 +16121,11 @@ msgstr "Die oorskrywing van die tydlynaktiwiteitstipe is nie versoenbaar met hie
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Die snellervelde wat deur hierdie tydlynaktiwiteitstipe gebruik word, is nie beskikbaar nie"
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "Die twee instellings vir toegang tot alle inboks-kanale moet ooreenstem."
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16222,12 +16237,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Die werksruimtelid wat die rekord laas opgedateer het"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Hul rol het nie toegang tot hierdie rekords nie, en hierdie objek word slegs gedeel met rolle wat wel toegang het."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Hul rol kan nie hierdie rekord sien nie, en hierdie objek word slegs gedeel met mense wat dit wel kan sien."
 
@@ -16397,6 +16412,11 @@ msgstr "Hierdie toepassing word opgegradeer. Wag asseblief totdat dit voltooi is
 #: src/engine/core-modules/application/application-install/services/application-lifecycle-job.service.ts
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Hierdie toepassing word opgegradeer. Wag asseblief totdat dit voltooi is voordat jy dit deïnstalleer."
+
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Hierdie toepassing is nie in hierdie werkruimte geïnstalleer nie. Vra ’n admin om dit eers te installeer."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16821,6 +16841,11 @@ msgstr "Hierdie MCP-bediener is nie vir hierdie werkvloei beskikbaar nie."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Hierdie lid kan nie in hierdie klets antwoord nie, dus kan dit nie aan hulle toegewys word nie."
+
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Hierdie lid kan nie verwyder word nie: geen administrateur bly oor om hul gekoppelde rekeninge, private aansigte en workflows oor te neem nie."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
@@ -20278,7 +20303,7 @@ msgstr "U moet geoutentiseer wees om hierdie aksie uit te voer."
 #. js-lingui-id: LhO0Lj
 #: src/engine/core-modules/user/services/user.service.ts
 msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
-msgstr ""
+msgstr "Jou rekening behoort aan ander werkruimtes. Verlaat eerder hierdie werkruimte, of meld met 'n ander metode aan om jou rekening te skrap."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

@@ -425,8 +425,10 @@ export class UpgradeSequenceRunnerService {
       workspaceIds,
       dryRun: options.dryRun,
       maxWorkers: options.maxWorkers,
-      waitUntilWorkspaceCanStart: () =>
-        this.upgradeDatabaseMonitorService.waitUntilWorkspaceCanStart(),
+      waitUntilWorkspaceCanStart: (workspace) =>
+        this.upgradeDatabaseMonitorService.waitUntilWorkspaceCanStart(
+          workspace,
+        ),
       callback: async (context) => {
         const workspaceCursor = workspaceCursors.get(context.workspaceId);
 

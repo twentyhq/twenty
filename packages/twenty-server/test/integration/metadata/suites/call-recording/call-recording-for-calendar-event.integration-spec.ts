@@ -23,7 +23,7 @@ import {
   revokeRoleWideAccessToChannelObjects,
 } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 
-import { type RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
+import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { CallRecordingStatus } from 'src/modules/call-recording/common/enums/call-recording-status.enum';
 
@@ -308,7 +308,7 @@ describe('callRecordingIdForCalendarEvent (integration)', () => {
   });
 
   describe('with a share on one recording', () => {
-    let recordShares: RecordShareSystemWriteService;
+    let recordShares: RecordShareStorageService;
 
     const setRecordSharingEnabled = (value: boolean) =>
       updateFeatureFlag({
@@ -321,11 +321,11 @@ describe('callRecordingIdForCalendarEvent (integration)', () => {
       jestExpectToBeDefined(callRecordingObjectMetadataId);
       jestExpectToBeDefined(restrictedRoleId);
 
-      recordShares = getAppProviderByClassName<RecordShareSystemWriteService>(
-        'RecordShareSystemWriteService',
+      recordShares = getAppProviderByClassName<RecordShareStorageService>(
+        'RecordShareStorageService',
       );
       await setRecordSharingEnabled(true);
-      await recordShares.insertRecordShares({
+      await recordShares.insertMany({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         recordShares: [
           {
@@ -344,7 +344,7 @@ describe('callRecordingIdForCalendarEvent (integration)', () => {
     afterAll(async () => {
       jestExpectToBeDefined(callRecordingObjectMetadataId);
 
-      await recordShares.deleteRecordSharesByRecordIds({
+      await recordShares.deleteByRecordIds({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         objectMetadataId: callRecordingObjectMetadataId,
         recordIds: [processingCallRecordingId],

@@ -515,6 +515,7 @@ input AppMessageInput {
   attachments: [AppMessageAttachmentInput!]
   externalId: String!
   folderExternalIds: [String!]
+  isEdited: Boolean
   participants: [AppMessageParticipantInput!]!
   receivedAt: DateTime!
   subject: String
@@ -4453,6 +4454,8 @@ type PageLayoutFilterBinding {
   fieldMetadataId: UUID!
   id: UUID!
   pageLayoutWidgetId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 type PageLayoutFilterDefaultValue {
@@ -6096,6 +6099,8 @@ input UpdateOneObjectInput {
 input UpdatePageLayoutFilterBindingInput {
   fieldMetadataId: UUID!
   pageLayoutWidgetId: UUID!
+  relationTargetFieldMetadataId: UUID
+  subFieldName: String
 }
 
 input UpdatePageLayoutFilterInput {

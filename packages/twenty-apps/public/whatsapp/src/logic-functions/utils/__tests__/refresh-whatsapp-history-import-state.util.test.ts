@@ -40,6 +40,9 @@ const RUNNING_STATE: WhatsappHistoryImportState = {
   startedAt: '2026-10-30T00:00:00.000Z',
 };
 
+const FINISHED_CHATS_KEY =
+  'whatsapp-history-import-finished-chats:connection-id:run-1';
+
 const getChatKey = (chatId: string) =>
   `whatsapp-history-import-chat:connection-id:run-1:${chatId}`;
 
@@ -265,10 +268,7 @@ describe('refreshWhatsappHistoryImportState', () => {
   it('completes the run once every conversation is done and clears its data', async () => {
     setChats({
       'chat-1': { status: 'IMPORTED' },
-      'chat-2': {
-        status: 'FAILED',
-        error: { code: 'UNKNOWN', message: 'x' },
-      },
+      'chat-2': { status: 'SKIPPED' },
     });
 
     await expect(
@@ -285,6 +285,107 @@ describe('refreshWhatsappHistoryImportState', () => {
     );
     expect(mocks.kvStore.has(PLANNING_KEY)).toBe(false);
     expect(mocks.kvStore.has(getChatKey('chat-1'))).toBe(false);
+    expect(mocks.kvStore.has(FINISHED_CHATS_KEY)).toBe(false);
+  });
+
+  it('reports the run partially failed when some conversations could not be imported', async () => {
+    setChats({
+      'chat-1': { status: 'IMPORTED' },
+      'chat-2': {
+        status: 'FAILED',
+        error: { code: 'UNKNOWN', message: 'x' },
+      },
+      'chat-3': { status: 'SKIPPED' },
+    });
+
+    await expect(
+      refreshWhatsappHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        status: 'PARTIALLY_FAILED',
+        importedConversationCount: 1,
+        failedConversationCount: 1,
+        processedConversationCount: 3,
+        totalConversationCount: 3,
+        error: { code: 'UNKNOWN', message: 'x' },
+      }),
+    );
+    expect(mocks.kvStore.get(STATE_KEY)).toEqual(
+      expect.objectContaining({ status: 'PARTIALLY_FAILED' }),
+    );
+  });
+
+  it('does not read again the conversations a previous refresh saw finished', async () => {
+    setChats({
+      'chat-1': { status: 'IMPORTED' },
+      'chat-2': { status: 'SKIPPED' },
+      'chat-3': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-3' }),
+      },
+    });
+
+    const firstState = await refreshWhatsappHistoryImportState('connection-id');
+
+    mocks.kvStore.delete(getChatKey('chat-1'));
+    mocks.kvStore.delete(getChatKey('chat-2'));
+
+    await expect(
+      refreshWhatsappHistoryImportState('connection-id'),
+    ).resolves.toEqual(firstState);
+    expect(firstState).toEqual(
+      expect.objectContaining({
+        importedConversationCount: 1,
+        processedConversationCount: 2,
+        totalConversationCount: 3,
+      }),
+    );
+  });
+
+  it('leaves no finished conversations behind for a run replaced during the refresh', async () => {
+    setChats({
+      'chat-1': { status: 'IMPORTED' },
+      'chat-2': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-2' }),
+      },
+    });
+    mocks.getJobs.mockImplementationOnce(async () => {
+      mocks.kvStore.set(STATE_KEY, { ...RUNNING_STATE, runId: 'run-2' });
+
+      return [];
+    });
+
+    await refreshWhatsappHistoryImportState('connection-id');
+
+    expect(mocks.kvStore.has(FINISHED_CHATS_KEY)).toBe(false);
+  });
+
+  it('still reads a conversation until it is finished', async () => {
+    setChats({
+      'chat-1': { status: 'PENDING', chat: buildChat('chat-1') },
+      'chat-2': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-2' }),
+      },
+    });
+    mockJobStates({
+      [`whatsapp-history-contacts-run-1-${getWhatsappChatJobIdSegment('chat-2')}-0`]:
+        'ACTIVE',
+    });
+
+    await refreshWhatsappHistoryImportState('connection-id');
+
+    mocks.kvStore.set(getChatKey('chat-2'), { status: 'IMPORTED' });
+
+    await expect(
+      refreshWhatsappHistoryImportState('connection-id'),
+    ).resolves.toEqual(
+      expect.objectContaining({
+        importedConversationCount: 1,
+        processedConversationCount: 1,
+      }),
+    );
   });
 
   it('keeps when the conversations were listed once the run is over', async () => {

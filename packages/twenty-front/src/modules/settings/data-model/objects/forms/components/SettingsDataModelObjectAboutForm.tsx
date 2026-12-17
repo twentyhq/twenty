@@ -2,6 +2,7 @@ import { useGetIsMetadataItemCustom } from '@/object-metadata/hooks/useGetIsMeta
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { SETTINGS_OBJECT_FORM_DEFINITION } from '@/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition';
 import { useFillObjectNamesFromLabels } from '@/settings/data-model/objects/forms/hooks/useFillObjectNamesFromLabels';
 import { OBJECT_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/ObjectNameMaximumLength';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
@@ -114,7 +115,9 @@ export const SettingsDataModelObjectAboutForm = ({
     <>
       <StyledInputsContainer>
         <StyledInputContainer>
-          <StyledLabel>{t`Icon`}</StyledLabel>
+          <StyledLabel>
+            {t(SETTINGS_OBJECT_FORM_DEFINITION.icon.label)}
+          </StyledLabel>
           <Controller
             name="icon"
             control={control}
@@ -165,7 +168,7 @@ export const SettingsDataModelObjectAboutForm = ({
               // TODO we should discuss on how to notify user about form validation schema issue, from now just displaying red borders
               noErrorHelper={true}
               error={errors.labelSingular?.message}
-              label={t`Singular`}
+              label={t(SETTINGS_OBJECT_FORM_DEFINITION.labelSingular.label)}
               placeholder={t`Listing`}
               value={value}
               onChange={(value) => {
@@ -190,7 +193,7 @@ export const SettingsDataModelObjectAboutForm = ({
               // TODO we should discuss on how to notify user about form validation schema issue, from now just displaying red borders
               noErrorHelper={true}
               error={errors.labelPlural?.message}
-              label={t`Plural`}
+              label={t(SETTINGS_OBJECT_FORM_DEFINITION.labelPlural.label)}
               placeholder={t`Listings`}
               value={value}
               onChange={(value) => {
@@ -252,7 +255,9 @@ export const SettingsDataModelObjectAboutForm = ({
                 <Card.Root>
                   <SettingsOptionCardContentSwitch
                     Icon={IconLink}
-                    title={t`Skip creating a Name field `}
+                    title={t(
+                      SETTINGS_OBJECT_FORM_DEFINITION.skipNameField.label,
+                    )}
                     description={t`Useful for pivot/junction tables`}
                     checked={value ?? false}
                     disabled={disableEdition}

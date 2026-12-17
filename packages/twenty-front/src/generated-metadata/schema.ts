@@ -553,6 +553,7 @@ export type AppMessageInput = {
   attachments?: InputMaybe<Array<AppMessageAttachmentInput>>;
   externalId: Scalars['String']['input'];
   folderExternalIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  isEdited?: InputMaybe<Scalars['Boolean']['input']>;
   participants: Array<AppMessageParticipantInput>;
   receivedAt: Scalars['DateTime']['input'];
   subject?: InputMaybe<Scalars['String']['input']>;
@@ -6326,6 +6327,8 @@ export type PageLayoutFilterBinding = {
   fieldMetadataId: Scalars['UUID']['output'];
   id: Scalars['UUID']['output'];
   pageLayoutWidgetId: Scalars['UUID']['output'];
+  relationTargetFieldMetadataId?: Maybe<Scalars['UUID']['output']>;
+  subFieldName?: Maybe<Scalars['String']['output']>;
 };
 
 export type PageLayoutFilterDefaultValue = {
@@ -8662,6 +8665,8 @@ export type UpdateOneObjectInput = {
 export type UpdatePageLayoutFilterBindingInput = {
   fieldMetadataId: Scalars['UUID']['input'];
   pageLayoutWidgetId: Scalars['UUID']['input'];
+  relationTargetFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
+  subFieldName?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type UpdatePageLayoutFilterInput = {

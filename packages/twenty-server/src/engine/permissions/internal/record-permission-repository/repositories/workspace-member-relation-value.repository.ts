@@ -19,7 +19,7 @@ export type WorkspaceMemberRelationValueLookup = {
   filter: { columnName: string; values: string[] } | null;
 };
 
-export type WorkspaceMemberRelationValueRow = {
+type WorkspaceMemberRelationValueRow = {
   lookupIndex: number;
   workspaceMemberId: string;
   values: string[];

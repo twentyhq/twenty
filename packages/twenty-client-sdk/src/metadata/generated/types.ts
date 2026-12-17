@@ -1084,6 +1084,9 @@ export default {
             "folderExternalIds": [
                 4
             ],
+            "isEdited": [
+                1
+            ],
             "participants": [
                 57
             ],
@@ -11684,6 +11687,12 @@ export default {
             "pageLayoutWidgetId": [
                 615
             ],
+            "relationTargetFieldMetadataId": [
+                615
+            ],
+            "subFieldName": [
+                4
+            ],
             "__typename": [
                 4
             ]
@@ -16129,6 +16138,12 @@ export default {
             ],
             "pageLayoutWidgetId": [
                 615
+            ],
+            "relationTargetFieldMetadataId": [
+                615
+            ],
+            "subFieldName": [
+                4
             ],
             "__typename": [
                 4

@@ -303,20 +303,6 @@ export class InboxSharingService {
     );
   }
 
-  async shareThreadWithMembers({
-    memberIds,
-    applicationId,
-    ...args
-  }: InboxThreadAccessArgs & {
-    memberIds: string[];
-  }): Promise<string[]> {
-    return this.findEligibleParticipantWorkspaceMemberIds({
-      ...args,
-      applicationId,
-      memberIds,
-    });
-  }
-
   async findEligibleParticipantWorkspaceMemberIds({
     memberIds,
     workspaceId,
@@ -862,18 +848,6 @@ export class InboxSharingService {
           ? [userId]
           : [],
       ),
-    );
-  }
-
-  private async getThreadObjectMetadata(workspaceId: string) {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-
-    return (
-      findInboxFlatObjectMetadata(flatObjectMetadataMaps, 'inboxThread') ??
-      throwInboxThreadNotFound()
     );
   }
 }

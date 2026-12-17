@@ -7,6 +7,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_ATTACHMENT_MAX_SIZE_BYTES } from 'src/constants/linkedin-attachment-max-size-bytes.constant';
 import { LINKEDIN_IMPORTED_ATTACHMENT_TYPES } from 'src/constants/linkedin-imported-attachment-types.constant';
+import { type LinkedinAttachmentDownloadBudget } from 'src/logic-functions/types/linkedin-attachment-download-budget.type';
 import { type LinkedinMessageAttachments } from 'src/logic-functions/types/linkedin-message-attachments.type';
 import { buildLinkedinAttachmentFilename } from 'src/logic-functions/utils/build-linkedin-attachment-filename.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -27,27 +28,44 @@ type DownloadedAttachment = {
   content: Buffer;
 };
 
-const downloadAttachment = async ({
-  unipileAccountId,
-  message,
-  attachment,
-  deadlineAtMs,
-}: {
+type AttachmentDownloadInput = {
   unipileAccountId: string;
   message: UnipileMessage;
   attachment: UnipileMessageAttachment;
   deadlineAtMs: number;
-}): Promise<Buffer | undefined> => {
+  downloadBudget: LinkedinAttachmentDownloadBudget | undefined;
+};
+
+const downloadUnipileAttachmentContent = async ({
+  unipileAccountId,
+  message,
+  attachment,
+  deadlineAtMs,
+  downloadBudget,
+}: AttachmentDownloadInput): Promise<Buffer> => {
+  const { content, rateLimit } = await downloadUnipileMessageAttachment({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    attachmentId: attachment.id,
+    maxSizeBytes: LINKEDIN_ATTACHMENT_MAX_SIZE_BYTES,
+    deadlineAtMs,
+  });
+
+  if (isDefined(rateLimit)) {
+    await downloadBudget?.recordRateLimit(rateLimit);
+  }
+
+  return content;
+};
+
+const downloadAttachment = async (
+  input: AttachmentDownloadInput,
+): Promise<Buffer | undefined> => {
+  const { message, attachment } = input;
   const content = isNonEmptyString(attachment.content)
     ? Buffer.from(attachment.content, 'base64')
-    : await downloadUnipileMessageAttachment({
-        accountId: unipileAccountId,
-        chatId: message.chat_id,
-        messageId: message.id,
-        attachmentId: attachment.id,
-        maxSizeBytes: LINKEDIN_ATTACHMENT_MAX_SIZE_BYTES,
-        deadlineAtMs,
-      });
+    : await downloadUnipileAttachmentContent(input);
 
   if (content.byteLength > LINKEDIN_ATTACHMENT_MAX_SIZE_BYTES) {
     console.warn(
@@ -84,11 +102,13 @@ export const importLinkedinMessageAttachments = async ({
   unipileAccountId,
   messages,
   deadlineAtMs,
+  downloadBudget,
   onMessageAttachments,
 }: {
   unipileAccountId: string;
   messages: UnipileMessage[];
   deadlineAtMs: number;
+  downloadBudget?: LinkedinAttachmentDownloadBudget;
   onMessageAttachments: (
     messageAttachments: LinkedinMessageAttachments,
   ) => Promise<void>;
@@ -107,12 +127,25 @@ export const importLinkedinMessageAttachments = async ({
         return importedCount;
       }
 
+      if (
+        !isNonEmptyString(attachment.content) &&
+        isDefined(downloadBudget) &&
+        (await downloadBudget.isUsedUp())
+      ) {
+        console.warn(
+          `[linkedin] chat ${message.chat_id}: attachment download quota used up, files of message ${message.id} and later ones skipped`,
+        );
+
+        return importedCount;
+      }
+
       try {
         const content = await downloadAttachment({
           unipileAccountId,
           message,
           attachment,
           deadlineAtMs,
+          downloadBudget,
         });
 
         if (isDefined(content)) {
