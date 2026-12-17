@@ -103,6 +103,18 @@ describe('computeViewPickerVisibleViews', () => {
       ).toEqual([INITIAL_VIEW, ...inboxViews]);
     });
 
+    it('hides views until the current view and channel field are available', () => {
+      expect(
+        computeViewPickerVisibleViews({ ...options, currentViewId: undefined }),
+      ).toEqual([]);
+      expect(
+        computeViewPickerVisibleViews({
+          ...options,
+          objectMetadataItem: { ...options.objectMetadataItem, fields: [] },
+        }),
+      ).toEqual([]);
+    });
+
     it('hides the list while channel access is unknown or has been lost', () => {
       expect(
         computeViewPickerVisibleViews({ ...options, accessibleChannels: [] }),
