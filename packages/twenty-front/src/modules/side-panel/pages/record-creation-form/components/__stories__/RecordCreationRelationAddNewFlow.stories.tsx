@@ -63,7 +63,10 @@ const findFieldIdOrThrow = ({
   objectMetadataItem,
   fieldName,
 }: {
-  objectMetadataItem: EnrichedObjectMetadataItem;
+  objectMetadataItem: Pick<
+    EnrichedObjectMetadataItem,
+    'nameSingular' | 'fields'
+  >;
   fieldName: string;
 }) => {
   const field = objectMetadataItem.fields.find(
@@ -83,7 +86,10 @@ const buildRecordFormLayout = ({
   objectMetadataItem,
   fieldNames,
 }: {
-  objectMetadataItem: EnrichedObjectMetadataItem;
+  objectMetadataItem: Pick<
+    EnrichedObjectMetadataItem,
+    'id' | 'nameSingular' | 'labelSingular' | 'fields'
+  >;
   fieldNames: string[];
 }) => {
   const layoutId = `${objectMetadataItem.nameSingular}-creation-story-layout`;
