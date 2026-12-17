@@ -11,14 +11,14 @@ import {
 import {
   type BaseAccessRolePrincipal,
   type PrincipalBaseAccessRole,
-} from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+} from 'src/engine/permissions/internal/principal-base-access-role/types/principal-base-access-role.type';
 import { copyAllFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/copy-all-flat-entity-maps-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names-for-validation.util';
 import {
   buildPrincipalBaseAccessRolesFromToFlatEntityMaps,
   PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES,
-} from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-roles-from-to-flat-entity-maps.util';
+} from 'src/engine/permissions/internal/principal-base-access-role/utils/build-principal-base-access-roles-from-to-flat-entity-maps.util';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';

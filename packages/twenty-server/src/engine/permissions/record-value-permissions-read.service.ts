@@ -18,13 +18,13 @@ import { RecordPermissionsReadService } from 'src/engine/permissions/record-perm
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { buildIsTimelineActivitySourceRecordReadable } from 'src/engine/permissions/timeline-activity/utils/build-is-timeline-activity-source-record-readable.util';
-import { findTimelineActivitySourceColumnNames } from 'src/engine/permissions/timeline-activity/utils/find-timeline-activity-source-column-names.util';
-import { omitUnreadableFieldsFromTimelineActivityEvent } from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-event.util';
+import { buildIsTimelineActivitySourceRecordReadable } from 'src/engine/permissions/internal/timeline-activity/utils/build-is-timeline-activity-source-record-readable.util';
+import { findTimelineActivitySourceColumnNames } from 'src/engine/permissions/internal/timeline-activity/utils/find-timeline-activity-source-column-names.util';
+import { omitUnreadableFieldsFromTimelineActivityEvent } from 'src/engine/permissions/internal/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-event.util';
 import {
   type IsTimelineActivitySourceRecordReadable,
   omitUnreadableFieldsFromTimelineActivityProperties,
-} from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
+} from 'src/engine/permissions/internal/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
 
 @Injectable()
 export class RecordValuePermissionsReadService {

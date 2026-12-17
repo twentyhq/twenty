@@ -6,7 +6,7 @@ import {
   RecordShareRowCause,
 } from 'twenty-shared/types';
 
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 
 export const buildApplicationCreatorRecordShare = ({
   applicationRoleId,
