@@ -609,7 +609,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.SERVER_CONFIG,
     description:
-      'When enabled, a server admin can only belong to one workspace: creating or joining another one is refused. Workspaces a server admin already belongs to are kept. If IS_WORKSPACE_CREATION_LIMITED_TO_SERVER_ADMINS is also enabled, only a server admin without a workspace can create one.',
+      'When enabled, a server admin who already belongs to a workspace cannot join another one, for example through an invitation. Creating a workspace is not affected, and workspaces a server admin already belongs to are kept.',
     type: ConfigVariableType.BOOLEAN,
     isEnvOnly: true,
   })

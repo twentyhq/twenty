@@ -20,15 +20,15 @@ import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user
 const PASSWORD = 'Test123!@#';
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
-const expectSecondWorkspaceRefused = (errors: BaseGraphQLError[]) => {
+const expectJoinRefused = (errors: BaseGraphQLError[]) => {
   expect(errors).toHaveLength(1);
   expect(errors[0].extensions.code).toBe(ErrorCode.FORBIDDEN);
   expect(errors[0].message).toBe(
-    'Accounts with admin panel or impersonation access can only belong to one workspace on this server',
+    'Accounts with admin panel or impersonation access cannot join another workspace on this server',
   );
 };
 
-describe('Second workspace for a server admin limited to one workspace (integration)', () => {
+describe('Joining another workspace as a server admin limited to one workspace (integration)', () => {
   const email = `limited-server-admin-${randomUUID()}@example.com`;
   let accessToken: string;
   let firstWorkspaceId: string;
@@ -73,16 +73,6 @@ describe('Second workspace for a server admin limited to one workspace (integrat
     ]);
   });
 
-  it('should refuse to create another workspace', async () => {
-    const { errors } = await signUpInNewWorkspace({
-      accessToken,
-      expectToFail: true,
-    });
-
-    expectSecondWorkspaceRefused(errors);
-    expect(await countUserWorkspaces()).toBe(1);
-  });
-
   it('should refuse to join another workspace through an invitation', async () => {
     await seedWorkspaceInvitation({
       email,
@@ -95,7 +85,7 @@ describe('Second workspace for a server admin limited to one workspace (integrat
       expectToFail: true,
     });
 
-    expectSecondWorkspaceRefused(errors);
+    expectJoinRefused(errors);
     expect(await countUserWorkspaces()).toBe(1);
   });
 });

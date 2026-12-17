@@ -347,10 +347,10 @@ export class UserWorkspaceService {
     }
 
     throw new AuthException(
-      'Accounts with admin panel or impersonation access can only belong to one workspace on this server',
+      'Accounts with admin panel or impersonation access cannot join another workspace on this server',
       AuthExceptionCode.FORBIDDEN_EXCEPTION,
       {
-        userFriendlyMessage: msg`Accounts with admin panel or impersonation access can only belong to one workspace on this server.`,
+        userFriendlyMessage: msg`Accounts with admin panel or impersonation access cannot join another workspace on this server.`,
       },
     );
   }
