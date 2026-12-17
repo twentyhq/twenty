@@ -1,37 +1,22 @@
-import {
-  getFieldPermissionUniversalIdentifier,
-  type RoleManifest,
-} from 'twenty-shared/application';
+import { getFieldPermissionUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v5 } from 'uuid';
 
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
-import { fromRoleManifestToUniversalFlatRole } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-role.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
-import {
-  PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX,
-  PRINCIPAL_BASE_ACCESS_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE,
-} from 'src/engine/permissions/internal/principal-base-access-role/constants/principal-base-access-role.constant';
+import { PRINCIPAL_BASE_ACCESS_ROLE_UNIVERSAL_IDENTIFIER_NAMESPACE } from 'src/engine/permissions/internal/principal-base-access-role/constants/principal-base-access-role.constant';
 import {
   type UnreadableNestedFieldDeclaration,
   type PrincipalBaseAccessRole,
 } from 'src/engine/permissions/internal/principal-base-access-role/types/principal-base-access-role.type';
-import { getBaseAccessRolePrincipalName } from 'src/engine/permissions/internal/principal-base-access-role/utils/get-base-access-role-principal-name.util';
+import { buildPrincipalBaseAccessRoleManifest } from 'src/engine/permissions/internal/principal-base-access-role/utils/build-principal-base-access-role-manifest.util';
+import { buildPrincipalBaseAccessUniversalFlatRole } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-universal-flat-role.util';
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
 import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
 import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
-
-const BASE_ACCESS_ROLE_DESCRIPTIONS: Record<
-  PrincipalBaseAccessRole['principal']['type'],
-  string
-> = {
-  userWorkspace: 'Permissions of one workspace member',
-  application: 'Permissions of one application',
-  apiKeys: 'Permissions of API keys',
-};
 
 export const PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES = [
   'role',
@@ -238,18 +223,11 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
     ({ principal, recordsPermissions, unreadableNestedFields }) => {
       const roleUniversalIdentifier =
         getPrincipalBaseAccessRoleUniversalIdentifier({ principal });
-      const roleManifest: RoleManifest = {
-        universalIdentifier: roleUniversalIdentifier,
-        label: `${PRINCIPAL_BASE_ACCESS_ROLE_LABEL_PREFIX}${getBaseAccessRolePrincipalName(principal)}`,
-        description: BASE_ACCESS_ROLE_DESCRIPTIONS[principal.type],
-        icon: 'IconLock',
-        canBeAssignedToUsers: false,
-        canBeAssignedToAgents: false,
-        canBeAssignedToApiKeys: false,
-        recordsPermissions,
-      };
       const converterArgs = {
-        roleManifest,
+        roleManifest: buildPrincipalBaseAccessRoleManifest({
+          principal,
+          recordsPermissions,
+        }),
         applicationUniversalIdentifier:
           workspaceCustomApplicationUniversalIdentifier,
         now,
@@ -290,16 +268,17 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
       };
 
       return {
-        role: {
-          ...fromRoleManifestToUniversalFlatRole(converterArgs),
-          isEditable: false,
-          isSystemSideEffect: true,
+        role: buildPrincipalBaseAccessUniversalFlatRole({
+          principal,
+          recordsPermissions,
+          workspaceCustomApplicationUniversalIdentifier,
           createdAt: findCreatedAt({
             existingUniversalFlatEntities: existingFlatRoles,
             universalIdentifier: roleUniversalIdentifier,
             now,
           }),
-        },
+          now,
+        }),
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         roleTarget:
           principal.type === 'userWorkspace'

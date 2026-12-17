@@ -15,6 +15,9 @@ import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { buildPrincipalBaseAccessUniversalFlatRole } from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-universal-flat-role.util';
+import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
+import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
 import { type AllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/all-universal-flat-entity-maps.type';
 import { type FromToAllUniversalFlatEntityMaps } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 
@@ -35,6 +38,8 @@ type RolePermissionUniversalFlatEntityMaps = Omit<
 
 type BuildApplicationGrantRoleFromToFlatEntityMapsArgs = {
   targetFlatApplication: Pick<FlatApplication, 'name' | 'universalIdentifier'>;
+  // Left out by the 2.57 backfill command, which ran before the grant came with the base access role
+  targetApplicationId?: string;
   requestedFlatRole: FlatRole;
   existingGrantRole:
     | { flatRole: FlatRole; flatRoleTarget: FlatRoleTarget }
@@ -310,8 +315,54 @@ const findInboxChannelRoleUniversalFlatEntityMaps = ({
       })
     : toUniversalFlatEntityMaps([]);
 
+const buildMissingBaseAccessUniversalFlatRoles = ({
+  targetApplicationId,
+  workspaceCustomApplicationUniversalIdentifier,
+  flatRoleMaps,
+  now,
+}: Pick<
+  BuildApplicationGrantRoleFromToFlatEntityMapsArgs,
+  | 'targetApplicationId'
+  | 'workspaceCustomApplicationUniversalIdentifier'
+  | 'now'
+> &
+  Pick<
+    ApplicationGrantRoleFlatEntityMaps,
+    'flatRoleMaps'
+  >): UniversalFlatRole[] => {
+  if (!isDefined(targetApplicationId)) {
+    return [];
+  }
+
+  const principal = {
+    type: 'application' as const,
+    applicationId: targetApplicationId,
+  };
+
+  if (
+    isDefined(
+      flatRoleMaps.byUniversalIdentifier[
+        getPrincipalBaseAccessRoleUniversalIdentifier({ principal })
+      ],
+    )
+  ) {
+    return [];
+  }
+
+  return [
+    buildPrincipalBaseAccessUniversalFlatRole({
+      principal,
+      recordsPermissions: { objects: [] },
+      workspaceCustomApplicationUniversalIdentifier,
+      createdAt: now,
+      now,
+    }),
+  ];
+};
+
 const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
   targetFlatApplication,
+  targetApplicationId,
   requestedFlatRole,
   existingGrantRole,
   workspaceCustomApplicationUniversalIdentifier,
@@ -387,6 +438,12 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
         agentChatChannelRoleUniversalIdentifiers: [],
         updatedAt: now,
       },
+      ...buildMissingBaseAccessUniversalFlatRoles({
+        targetApplicationId,
+        workspaceCustomApplicationUniversalIdentifier,
+        flatRoleMaps: flatEntityMaps.flatRoleMaps,
+        now,
+      }),
     ]),
     flatRoleTargetMaps: toUniversalFlatEntityMaps([
       {

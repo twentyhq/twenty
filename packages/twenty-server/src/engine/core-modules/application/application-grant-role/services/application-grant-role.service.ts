@@ -355,6 +355,7 @@ export class ApplicationGrantRoleService {
           fromToAllFlatEntityMaps:
             buildApplicationGrantRoleFromToFlatEntityMaps({
               targetFlatApplication: flatApplication,
+              targetApplicationId: flatApplication.id,
               requestedFlatRole,
               existingGrantRole:
                 isDefined(grantFlatRole) && isDefined(grantFlatRoleTarget)
