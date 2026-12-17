@@ -17,6 +17,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { type CalendarEventSharingChannel } from 'src/modules/calendar/calendar-event-import-manager/types/calendar-event-sharing-channel.type';
 import { buildCalendarEventSaveOperations } from 'src/modules/calendar/calendar-event-import-manager/utils/build-calendar-event-save-operations.util';
 import { getCalendarChannelHandles } from 'src/modules/calendar/calendar-event-import-manager/utils/get-calendar-channel-handles.util';
+import { getCalendarEventIdsOrganizedByChannel } from 'src/modules/calendar/calendar-event-import-manager/utils/get-calendar-event-ids-organized-by-channel.util';
 import { resolveCalendarEventSharing } from 'src/modules/calendar/calendar-event-import-manager/utils/resolve-calendar-event-sharing.util';
 import { CalendarEventParticipantService } from 'src/modules/calendar/calendar-event-participant-manager/services/calendar-event-participant.service';
 import { buildCalendarEventParticipantSaveOperations } from 'src/modules/calendar/calendar-event-participant-manager/utils/build-calendar-event-participant-save-operations.util';
@@ -67,6 +68,7 @@ export class CalendarSaveEventsService {
     const {
       savedParticipantIds,
       participantsOfLinkedEvents,
+      calendarEventIdsOrganizedByChannel,
       calendarEventIds,
     } = await this.workspaceOrmManager.executeInWorkspaceContext(
       async () => {
@@ -217,13 +219,15 @@ export class CalendarSaveEventsService {
             { calendarEventIds: storedCalendarEventIds },
           );
 
+        const fetchedParticipants = [
+          ...participantsOfNewEvents,
+          ...participantsOfExistingEvents,
+          ...participantsOfLinkedEvents,
+        ];
+
         const participantOperations =
           buildCalendarEventParticipantSaveOperations({
-            fetchedParticipants: [
-              ...participantsOfNewEvents,
-              ...participantsOfExistingEvents,
-              ...participantsOfLinkedEvents,
-            ],
+            fetchedParticipants,
             existingParticipants,
             channelRoleByCalendarEventId,
             channelHandles,
@@ -279,6 +283,11 @@ export class CalendarSaveEventsService {
             (participant) => participant.id,
           ),
           participantsOfLinkedEvents,
+          calendarEventIdsOrganizedByChannel:
+            getCalendarEventIdsOrganizedByChannel({
+              participants: fetchedParticipants,
+              channelHandles,
+            }),
           calendarEventIds: [
             ...saveOperations.associationsToInsert.map(
               ({ calendarEventId }) => calendarEventId,
@@ -295,6 +304,7 @@ export class CalendarSaveEventsService {
       {
         savedParticipantIds,
         participantsOfLinkedEvents,
+        calendarEventIdsOrganizedByChannel,
         resourceHandles: fetchedCalendarEvents.flatMap(
           (event) => event.resourceHandles,
         ),
