@@ -9,7 +9,7 @@ import {
   getStripeClient,
   signEnterpriseKey,
 } from '@/platform/enterprise';
-import { forwardToTwentyConnect } from '@/platform/enterprise/forward-to-twenty-connect';
+import { redirectToTwentyConnect } from '@/platform/enterprise/redirect-to-twenty-connect';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,10 +32,10 @@ function isSecretValid(providedSecret: string): boolean {
 }
 
 export async function POST(request: Request) {
-  const forwardedResponse = await forwardToTwentyConnect(request);
+  const connectRedirect = redirectToTwentyConnect(request);
 
-  if (isDefined(forwardedResponse)) {
-    return forwardedResponse;
+  if (isDefined(connectRedirect)) {
+    return connectRedirect;
   }
 
   const configError = getEnterpriseConfigError({
