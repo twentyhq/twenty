@@ -6,6 +6,7 @@ export type GoogleChatInboundEvent =
       kind: 'MESSAGE';
       sender: GoogleChatSender;
       replyTarget: GoogleChatReplyTarget;
+      spaceDisplayName: string | undefined;
       messageName: string;
       text: string;
       isDirectMessage: boolean;
@@ -15,5 +16,6 @@ export type GoogleChatInboundEvent =
       kind: 'ADDED_TO_SPACE';
       sender: GoogleChatSender;
       replyTarget: GoogleChatReplyTarget;
+      spaceDisplayName: string | undefined;
       isDirectMessage: boolean;
     };

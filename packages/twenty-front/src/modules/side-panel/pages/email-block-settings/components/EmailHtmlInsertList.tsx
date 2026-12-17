@@ -4,6 +4,7 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { IconVariable } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { EMAIL_HTML_INSERT_DRAG_MIME_TYPE } from '@/activities/emails/editor/constants/EmailHtmlInsertDragMimeType';
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
 import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
@@ -71,6 +72,13 @@ export const EmailHtmlInsertList = ({
                     size={16}
                   />
                 </ListItemIconContainer>
+              }
+              draggable
+              onDragStart={(event) =>
+                event.dataTransfer.setData(
+                  EMAIL_HTML_INSERT_DRAG_MIME_TYPE,
+                  rawTemplateVariable,
+                )
               }
               onClick={() => insert(rawTemplateVariable)}
             >

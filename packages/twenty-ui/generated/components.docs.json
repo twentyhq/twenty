@@ -1166,6 +1166,13 @@
         "description": "Replaces the link root element, for example with a router link."
       },
       {
+        "name": "startElement",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Content before the label, such as an icon."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,

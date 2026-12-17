@@ -1,5 +1,6 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { SETTINGS_OBJECT_FORM_DEFINITION } from '@/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition';
 import { useFillObjectNamesFromLabels } from '@/settings/data-model/objects/forms/hooks/useFillObjectNamesFromLabels';
 import { OBJECT_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/ObjectNameMaximumLength';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
@@ -54,7 +55,9 @@ export const SettingsDataModelObjectApiNamesForm = ({
             <Card.Root>
               <SettingsOptionCardContentSwitch
                 Icon={IconRefresh}
-                title={t`Synchronize Objects Labels and API Names`}
+                title={t(
+                  SETTINGS_OBJECT_FORM_DEFINITION.isLabelSyncedWithName.label,
+                )}
                 description={t`Should changing an object's label also change the API?`}
                 checked={value ?? true}
                 disabled={disableEdition}
@@ -78,14 +81,14 @@ export const SettingsDataModelObjectApiNamesForm = ({
           <StyledApiNameInputsContainer hasSyncSwitch={isSyncSwitchShown}>
             {[
               {
-                label: t`API Name (Singular)`,
+                label: t(SETTINGS_OBJECT_FORM_DEFINITION.nameSingular.label),
                 fieldName:
                   'nameSingular' as const satisfies StringKeyOf<EnrichedObjectMetadataItem>,
                 placeholder: `listing`,
                 defaultValue: objectMetadataItem?.nameSingular ?? '',
               },
               {
-                label: t`API Name (Plural)`,
+                label: t(SETTINGS_OBJECT_FORM_DEFINITION.namePlural.label),
                 fieldName:
                   'namePlural' as const satisfies StringKeyOf<EnrichedObjectMetadataItem>,
                 placeholder: `listings`,

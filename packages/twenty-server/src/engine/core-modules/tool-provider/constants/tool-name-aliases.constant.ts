@@ -1,9 +1,15 @@
 import { type ToolNameAlias } from 'src/engine/core-modules/tool-provider/types/tool-name-alias.type';
+import { createViewToSaveViewArguments } from 'src/engine/core-modules/tool-provider/utils/create-view-to-save-view-arguments.util';
 import { addToolArguments } from 'src/engine/core-modules/tool-provider/utils/add-tool-arguments.util';
 import { omitToolArguments } from 'src/engine/core-modules/tool-provider/utils/omit-tool-arguments.util';
 import { renameToolArgument } from 'src/engine/core-modules/tool-provider/utils/rename-tool-argument.util';
 import { relationFieldsToCreateFieldsArguments } from 'src/engine/core-modules/tool-provider/utils/relation-fields-to-create-fields-arguments.util';
 import { wrapToolArgumentsInArray } from 'src/engine/core-modules/tool-provider/utils/wrap-tool-arguments-in-array.util';
+
+const VIEW_CHILDREN_LIST_ALIAS: ToolNameAlias = {
+  toolName: 'get_view',
+  toToolArguments: renameToolArgument({ fromKey: 'viewId', toKey: 'id' }),
+};
 
 const renameCampaignIdToId = renameToolArgument({
   fromKey: 'campaignId',
@@ -13,9 +19,18 @@ const renameCampaignIdToId = renameToolArgument({
 // Old names of renamed tools; drop each entry one release after its rename
 export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   get_views: 'list_views',
-  get_view_fields: 'list_view_fields',
-  get_view_filters: 'list_view_filters',
-  get_view_sorts: 'list_view_sorts',
+  get_view_fields: VIEW_CHILDREN_LIST_ALIAS,
+  get_view_filters: VIEW_CHILDREN_LIST_ALIAS,
+  get_view_sorts: VIEW_CHILDREN_LIST_ALIAS,
+  list_view_fields: VIEW_CHILDREN_LIST_ALIAS,
+  list_view_filters: VIEW_CHILDREN_LIST_ALIAS,
+  list_view_sorts: VIEW_CHILDREN_LIST_ALIAS,
+  upsert_complete_view: 'save_view',
+  update_view: 'save_view',
+  create_view: {
+    toolName: 'save_view',
+    toToolArguments: createViewToSaveViewArguments,
+  },
   get_validation_rules: 'list_validation_rules',
   add_page_layout_tab: 'create_page_layout_tab',
   add_page_layout_widget: 'create_page_layout_widget',
@@ -59,38 +74,6 @@ export const TOOL_NAME_ALIASES: Readonly<Record<string, ToolNameAlias>> = {
   },
   update_many_field_metadata: 'update_fields',
   delete_field_metadata: 'delete_field',
-  create_view_field: {
-    toolName: 'create_view_fields',
-    toToolArguments: wrapToolArgumentsInArray('viewFields'),
-  },
-  create_many_view_fields: 'create_view_fields',
-  update_view_field: {
-    toolName: 'update_view_fields',
-    toToolArguments: wrapToolArgumentsInArray('viewFields'),
-  },
-  update_many_view_fields: 'update_view_fields',
-  create_view_filter: {
-    toolName: 'create_view_filters',
-    toToolArguments: wrapToolArgumentsInArray('viewFilters'),
-  },
-  create_many_view_filters: {
-    toolName: 'create_view_filters',
-    toToolArguments: renameToolArgument({
-      fromKey: 'filters',
-      toKey: 'viewFilters',
-    }),
-  },
-  create_view_sort: {
-    toolName: 'create_view_sorts',
-    toToolArguments: wrapToolArgumentsInArray('viewSorts'),
-  },
-  create_many_view_sorts: {
-    toolName: 'create_view_sorts',
-    toToolArguments: renameToolArgument({
-      fromKey: 'sorts',
-      toKey: 'viewSorts',
-    }),
-  },
   list_logic_function_tools: 'list_workflow_logic_functions',
   inspect_front_component: 'get_front_component_draft',
   find_connected_accounts: 'list_connected_accounts',

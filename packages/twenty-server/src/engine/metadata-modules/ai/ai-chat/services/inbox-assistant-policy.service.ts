@@ -6,7 +6,6 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
-import { RecordSharingPermissionsService } from 'src/engine/permissions/record-sharing-permissions.service';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { WorkspaceNotFoundDefaultError } from 'src/engine/core-modules/workspace/workspace.exception';
 import { InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
@@ -14,7 +13,6 @@ import { type InboxAssistantDecision } from 'src/engine/metadata-modules/ai/ai-c
 import { type InboxAssistantReplyContext } from 'src/engine/metadata-modules/ai/ai-chat/types/inbox-assistant-reply-context.type';
 import { type InboxReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-reply-execution-decision.enum';
 import { InboxAudience } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-audience.enum';
-import { findInboxFlatObjectMetadata } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-inbox-flat-object-metadata.util';
 import { resolveInboxAssistantParticipation } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-assistant-participation.util';
 import { resolveInboxReplyDecision } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-reply-decision.util';
 import { resolveInboxReplyExecutionDecision } from 'src/engine/metadata-modules/ai/ai-chat/utils/resolve-inbox-reply-execution-decision.util';
@@ -43,7 +41,6 @@ export class InboxAssistantPolicyService {
     private readonly participantService: InboxThreadParticipantService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordSharingPermissionsService: RecordSharingPermissionsService,
   ) {}
 
   async resolveAssistantMessageDecisionOrThrow({
@@ -252,34 +249,13 @@ export class InboxAssistantPolicyService {
         : InboxAudience.CONVERSATION;
     }
 
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-    const threadObjectMetadata = findInboxFlatObjectMetadata(
-      flatObjectMetadataMaps,
-      'inboxThread',
-    );
+    const audienceMemberCount = await this.countChatMembers({
+      workspaceId,
+      thread,
+      candidateWorkspaceMemberIds,
+    });
 
-    if (!isDefined(threadObjectMetadata)) {
-      return InboxAudience.CONVERSATION;
-    }
-
-    const [hasSharedAudience, audienceMemberCount] = await Promise.all([
-      this.recordSharingPermissionsService.isRecordSharedBeyondMember({
-        workspaceId,
-        objectMetadataId: threadObjectMetadata.id,
-        recordId: thread.id,
-        workspaceMemberId: thread.workspaceMemberId,
-      }),
-      this.countChatMembers({
-        workspaceId,
-        thread,
-        candidateWorkspaceMemberIds,
-      }),
-    ]);
-
-    return !hasSharedAudience && audienceMemberCount <= 1
+    return audienceMemberCount <= 1
       ? InboxAudience.ASSISTANT_CHAT
       : InboxAudience.CONVERSATION;
   }

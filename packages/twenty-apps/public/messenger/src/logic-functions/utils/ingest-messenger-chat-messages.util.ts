@@ -6,6 +6,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/messenger-messaging.constant';
+import { type MessengerAttachmentDownloadBudget } from 'src/logic-functions/types/messenger-attachment-download-budget.type';
 import { type MessengerCounterpart } from 'src/logic-functions/types/messenger-counterpart.type';
 import { type MessengerIngestResult } from 'src/logic-functions/types/messenger-ingest-result.type';
 import { type MessengerIngestedMessage } from 'src/logic-functions/types/messenger-ingested-message.type';
@@ -19,7 +20,7 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 export const ingestMessengerChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
-  reserveAttachmentDownload,
+  attachmentDownloadBudget,
   channel,
   chat,
   counterparts,
@@ -28,7 +29,7 @@ export const ingestMessengerChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
-  reserveAttachmentDownload?: () => Promise<boolean>;
+  attachmentDownloadBudget?: MessengerAttachmentDownloadBudget;
   channel: Pick<AppMessageChannel, 'id' | 'handle'>;
   chat: UnipileChat;
   counterparts: MessengerCounterpart[];
@@ -89,7 +90,7 @@ export const ingestMessengerChatMessages = async ({
       .map(({ message }) => message)
       .filter((message) => messageExternalIdsToAttach.has(message.id)),
     deadlineAtMs: attachmentDeadlineAtMs,
-    reserveDownload: reserveAttachmentDownload,
+    downloadBudget: attachmentDownloadBudget,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,

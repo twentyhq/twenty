@@ -37,8 +37,8 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 | New message, read receipt | `messenger-handle-webhook-event` | Ingests the message into the member's channel and emits the **On message received** and **On message read** triggers; flags the connection when Messenger signs it out (a transient Unipile error only shows the interrupted banner); imports the history again once Messenger has handed it over |
 | Connection check | `messenger-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `messenger-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
-| Disconnect, uninstall | `messenger-on-disconnect`, `messenger-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
-| Failed removal | `messenger-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| Disconnect, uninstall | `messenger-on-disconnect`, `messenger-uninstall` | Deletes the Unipile account, which Unipile bills per connected account. A disconnect keeps the channel and its messages; deleting the synced data or uninstalling deletes them |
+| Failed removal | `messenger-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day unless the account is connected again |
 | Person Messenger link | `messenger-normalize-profile-on-person-created`, `messenger-normalize-profile-on-person-updated` | Rewrites an `m.me`, `messenger.com/t` or `profile.php` link as `https://www.facebook.com/<username>`, the form participants are stored under, so the person is matched to their messages |
 | History import | `messenger-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
@@ -49,7 +49,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 ## Import rules and limits
 
 - **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
-- **Unipile allows 100 attachment downloads a day per account.** The history import uses at most 90 of them, so files sent live still come through; older files past that are imported without their attachment.
+- **Unipile limits attachment downloads per account (100 a day so far).** The history import stops at 90% of the limit Unipile reports until its window resets, so files sent live still come through; older files past that are imported without their attachment.
 - **People are matched on their Messenger profile.** The app adds a **Messenger** field to People. A message links to the Person whose **Messenger** field holds the sender's profile, as its main or one of its other links, typed as a link (`facebook.com/twentycrm`, `facebook.com/profile.php?id=<id>`, `messenger.com/t/twentycrm` or `m.me/twentycrm`) in any case. Add the profile to a Person and their messages link to it. Otherwise the app looks for the only Person with the same first and last name (case and accents ignored) and no Messenger profile yet, and saves the profile on them; homonyms are left unmatched.
 - **Hidden usernames are left out.** When Unipile does not share a participant's username, that participant is skipped, and a chat where nobody's username is known is not imported.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. A workflow can start a new conversation with **Send Message**.
@@ -113,6 +113,7 @@ As with **On message received**, a workflow cannot be activated without an accou
 **Send Message** sends a direct message, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to a Facebook username (`@twentycrm`, `twentycrm` or the profile link), in the existing conversation with it or in a new one. It has a **Send from** account picker listing the Messenger accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and returns `chatId` and `messageId`.
 
 - **It only runs as the account's owner.** A workflow launched manually runs as the member who launched it; one started by a record, schedule, webhook or app trigger runs as the member who created it. The action fails in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app.
+- **Several accounts need a choice.** When **Send from** is empty and several Messenger accounts are available to the run, the action fails and lists them instead of picking one. As an AI tool, it takes the handle of the account to use in `senderAccount`.
 - **Messenger watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Messages to people who are not Facebook friends with the account land in their message requests. Space out sends and favour people who already talk with the account.
 
 ## Development

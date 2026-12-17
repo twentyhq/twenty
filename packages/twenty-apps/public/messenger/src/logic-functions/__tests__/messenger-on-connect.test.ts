@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getConnection: vi.fn(),
   listMessageChannels: vi.fn(),
   createMessageChannel: vi.fn(),
+  updateMessageChannel: vi.fn(),
   kvSet: vi.fn(),
   kvGet: vi.fn(),
   enqueueJobs: vi.fn(),
@@ -20,6 +21,7 @@ vi.mock('twenty-sdk/logic-function', () => ({
   getConnection: mocks.getConnection,
   listMessageChannels: mocks.listMessageChannels,
   createMessageChannel: mocks.createMessageChannel,
+  updateMessageChannel: mocks.updateMessageChannel,
   enqueueJobs: mocks.enqueueJobs,
   kv: { get: mocks.kvGet, set: mocks.kvSet },
 }));
@@ -35,6 +37,10 @@ vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
 const { messengerOnConnectHandler } =
   await import('src/logic-functions/messenger-on-connect');
 
+const LINKED_ACCOUNT_KV: Record<string, string> = {
+  'messenger-unipile-account-linked-at:acc_1': '2026-12-01T09:00:00.000Z',
+};
+
 const PAYLOAD = {
   connectionProviderId: 'provider-id',
   connectionProviderName: 'messenger',
@@ -45,7 +51,7 @@ const setContactsOnlySettings = () =>
   mocks.kvGet.mockImplementation(async (key: string) =>
     key === 'messenger-settings:connected-account-id'
       ? { importPolicy: 'CONTACTS_ONLY' }
-      : null,
+      : (LINKED_ACCOUNT_KV[key] ?? null),
   );
 
 describe('messengerOnConnectHandler', () => {
@@ -64,7 +70,9 @@ describe('messengerOnConnectHandler', () => {
       display_name: 'Ada Lovelace',
     });
     mocks.createMessageChannel.mockResolvedValue({ id: 'channel-id' });
-    mocks.kvGet.mockResolvedValue(null);
+    mocks.kvGet.mockImplementation(
+      async (key: string) => LINKED_ACCOUNT_KV[key] ?? null,
+    );
   });
 
   it('creates a private channel on the member Messenger profile that replies go through, claims the account and imports nothing until conversations are selected', async () => {
@@ -162,18 +170,49 @@ describe('messengerOnConnectHandler', () => {
   it('reuses the channel of a reconnected account and imports its conversations again', async () => {
     setContactsOnlySettings();
     mocks.listMessageChannels.mockResolvedValue([
-      { id: 'existing-channel-id' },
+      { id: 'existing-channel-id', isSyncEnabled: true },
     ]);
 
     await expect(messengerOnConnectHandler(PAYLOAD)).resolves.toEqual({
       messageChannelId: 'existing-channel-id',
     });
     expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
     expect(mocks.getUnipileAccount).not.toHaveBeenCalled();
     expect(mocks.kvSet).not.toHaveBeenCalledWith(
       'messenger-settings:connected-account-id',
       expect.anything(),
     );
     expect(mocks.enqueueJobs).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a connection disconnected since this attempt was queued as it is', async () => {
+    mocks.kvGet.mockResolvedValue(null);
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(messengerOnConnectHandler(PAYLOAD)).resolves.toEqual({
+      messageChannelId: null,
+    });
+    expect(mocks.updateMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
+    expect(mocks.kvSet).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
+  it('turns sync back on for the channel a disconnect kept', async () => {
+    mocks.listMessageChannels.mockResolvedValue([
+      { id: 'existing-channel-id', isSyncEnabled: false },
+    ]);
+
+    await expect(messengerOnConnectHandler(PAYLOAD)).resolves.toEqual({
+      messageChannelId: 'existing-channel-id',
+    });
+    expect(mocks.updateMessageChannel).toHaveBeenCalledExactlyOnceWith({
+      id: 'existing-channel-id',
+      isSyncEnabled: true,
+    });
+    expect(mocks.createMessageChannel).not.toHaveBeenCalled();
   });
 });

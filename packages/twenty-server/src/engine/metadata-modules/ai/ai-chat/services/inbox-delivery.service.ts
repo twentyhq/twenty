@@ -123,7 +123,7 @@ export class InboxDeliveryService {
     }
 
     const deliveredWorkspaceMemberIds =
-      await this.sharingService.shareThreadWithMembers({
+      await this.sharingService.findEligibleParticipantWorkspaceMemberIds({
         ...access,
         memberIds: candidateWorkspaceMemberIds,
       });

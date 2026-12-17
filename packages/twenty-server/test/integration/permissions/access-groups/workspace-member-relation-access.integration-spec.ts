@@ -15,6 +15,7 @@ import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role
 import { upsertRowLevelPermissionRules } from 'test/integration/metadata/suites/row-level-permission-predicate/utils/upsert-row-level-permission-rules.util';
 import { describePermissionTestWorkspace } from 'test/integration/permissions/utils/describe-permission-test-workspace.util';
 import { type PermissionTestRecordName } from 'test/integration/permissions/utils/permission-test-workspace.type';
+import { recomputeRecordAccessGroupIdsOfAllObjectRecords } from 'test/integration/permissions/utils/recompute-record-access-group-ids-of-all-object-records.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -31,7 +32,6 @@ import { type RowLevelPermissionRuleInput } from 'src/engine/metadata-modules/ro
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
-import { type RecordAccessGroupComputationService } from 'src/engine/permissions/internal/access-group/services/record-access-group-computation.service';
 import { type RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -433,9 +433,7 @@ describePermissionTestWorkspace({
 
       await syncAccessGroups();
       await runPendingComputes();
-      await getAppProviderByClassName<RecordAccessGroupComputationService>(
-        'RecordAccessGroupComputationService',
-      ).recomputeRecordAccessGroupIdsOfAllObjectRecords({
+      await recomputeRecordAccessGroupIdsOfAllObjectRecords({
         workspaceId: workspace.workspaceId,
         objectMetadataId: workspace.objectMetadataId,
       });

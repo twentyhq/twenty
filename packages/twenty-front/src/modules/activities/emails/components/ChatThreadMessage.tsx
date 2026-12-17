@@ -1,4 +1,5 @@
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import Linkify from 'linkify-react';
 
@@ -24,6 +25,7 @@ import {
   isFieldValueRestricted,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
+import { Text } from 'twenty-ui/primitives/typography';
 import { useIsTouchDevice } from 'twenty-ui/utilities';
 import { MessageChannelVisibility } from '~/generated/graphql';
 
@@ -70,14 +72,21 @@ export const ChatThreadMessage = ({
     <ChatThreadMessageSenderHeader sender={message.sender} />
   );
   const isTouchDevice = useIsTouchDevice();
-  const hasMeta =
+  const { t } = useLingui();
+  const hasTime =
     !isTimeSharedWithNext && (isOutgoing || isDefined(message.receivedAt));
+  const hasMeta = hasTime || message.isEdited;
   const meta = hasMeta ? (
     <>
-      {isDefined(message.receivedAt) && (
+      {message.isEdited && (
+        <Text render={<span />} size="sm" color="tertiary">
+          {t`Edited`}
+        </Text>
+      )}
+      {hasTime && isDefined(message.receivedAt) && (
         <ChatMessageTime date={message.receivedAt} />
       )}
-      {isOutgoing && <ChatMessageReceipt status="sent" />}
+      {hasTime && isOutgoing && <ChatMessageReceipt status="sent" />}
     </>
   ) : undefined;
 

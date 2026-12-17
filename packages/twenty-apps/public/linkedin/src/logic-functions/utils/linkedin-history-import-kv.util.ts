@@ -14,6 +14,12 @@ const getPlanningKey = ({
 }: LinkedinHistoryImportRun): string =>
   `linkedin-history-import-planning:${connectedAccountId}:${runId}`;
 
+const getFinishedChatProgressesKey = ({
+  connectedAccountId,
+  runId,
+}: LinkedinHistoryImportRun): string =>
+  `linkedin-history-import-finished-chats:${connectedAccountId}:${runId}`;
+
 const getChatProgressKey = ({
   connectedAccountId,
   runId,
@@ -61,6 +67,27 @@ const getLegacyKeys = ({
   ),
 ];
 
+export const getLinkedinHistoryImportFinishedChatProgresses = async (
+  run: LinkedinHistoryImportRun,
+): Promise<Record<string, LinkedinHistoryImportChatProgress>> =>
+  (await kv.get<Record<string, LinkedinHistoryImportChatProgress>>(
+    getFinishedChatProgressesKey(run),
+  )) ?? {};
+
+export const saveLinkedinHistoryImportFinishedChatProgresses = ({
+  finishedChatProgresses,
+  ...run
+}: LinkedinHistoryImportRun & {
+  finishedChatProgresses: Record<string, LinkedinHistoryImportChatProgress>;
+}): Promise<void> =>
+  kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
+
+export const deleteLinkedinHistoryImportFinishedChatProgresses = async (
+  run: LinkedinHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteLinkedinHistoryImportData = async (
   run: LinkedinHistoryImportRun,
 ): Promise<void> => {
@@ -76,5 +103,6 @@ export const deleteLinkedinHistoryImportData = async (
     ),
     ...getLegacyKeys({ run, planning }).map((key) => kv.delete(key)),
   ]);
+  await kv.delete(getFinishedChatProgressesKey(run));
   await kv.delete(getPlanningKey(run));
 };

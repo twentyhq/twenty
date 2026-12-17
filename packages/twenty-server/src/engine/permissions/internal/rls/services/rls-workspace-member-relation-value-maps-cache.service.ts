@@ -10,11 +10,9 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import {
-  type WorkspaceMemberRelationValueLookup,
-  WorkspaceMemberRelationValueRepository,
-} from 'src/engine/permissions/internal/record-permission-repository/repositories/workspace-member-relation-value.repository';
-import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/internal/rls/types/rls-workspace-member-relation-value-maps.type';
+import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
+import { type WorkspaceMemberRelationValueLookup } from 'src/engine/permissions/internal/record-permission-repository/types/workspace-member-relation-value-lookup.type';
+import { type RlsWorkspaceMemberRelationValueMaps } from 'src/engine/permissions/types/rls-workspace-member-relation-value-maps.type';
 import { buildMemberFieldKey } from 'src/engine/permissions/internal/rls/utils/build-member-field-key.util';
 import { findRelationJoinColumnsOrThrow } from 'src/engine/permissions/internal/rls/utils/find-relation-join-columns-or-throw.util';
 import { findWorkspaceMemberRelationColumnName } from 'src/engine/permissions/internal/rls/utils/find-workspace-member-relation-column-name.util';
@@ -32,7 +30,7 @@ import { buildRlsWorkspaceMemberPredicates } from 'src/engine/permissions/intern
 export class RlsWorkspaceMemberRelationValueMapsCacheService extends WorkspaceCacheProvider<RlsWorkspaceMemberRelationValueMaps> {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly workspaceMemberRelationValueRepository: WorkspaceMemberRelationValueRepository,
+    private readonly recordRuleReadRepository: RecordRuleReadRepository,
   ) {
     super();
   }
@@ -73,7 +71,7 @@ export class RlsWorkspaceMemberRelationValueMapsCacheService extends WorkspaceCa
       lookupIndex,
       workspaceMemberId,
       values,
-    } of await this.workspaceMemberRelationValueRepository.findValuesByWorkspaceMemberId(
+    } of await this.recordRuleReadRepository.findRelationValuesByWorkspaceMemberId(
       { workspaceId, lookups: lookups.map(({ lookup }) => lookup) },
     )) {
       byWorkspaceMemberId[workspaceMemberId] = {
