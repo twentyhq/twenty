@@ -1,8 +1,10 @@
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { useObjectPermissionsForObject } from '@/object-record/hooks/useObjectPermissionsForObject';
 import { FormSingleRecordPicker } from '@/object-record/record-field/ui/form-types/components/FormSingleRecordPicker';
 import { type FieldRelationToOneValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldRelationManyToOneValue } from '@/object-record/record-field/ui/types/guards/isFieldRelationManyToOneValue';
 import { useCreateRelationTargetRecordWithForm } from '@/object-record/record-form/hooks/useCreateRelationTargetRecordWithForm';
+import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 import { isDefined } from 'twenty-shared/utils';
 
 type RecordFormRelationToOneFieldInputProps = {
@@ -28,6 +30,15 @@ export const RecordFormRelationToOneFieldInput = ({
   const { createRelationTargetRecordWithForm } =
     useCreateRelationTargetRecordWithForm({ relationObjectMetadataItem });
 
+  const relationObjectPermissions = useObjectPermissionsForObject(
+    relationObjectMetadataItem.id,
+  );
+
+  const canCreateRelationTargetRecord = canCreateRecordsForObjectMetadataItem({
+    objectPermissions: relationObjectPermissions,
+    objectMetadataItem: relationObjectMetadataItem,
+  });
+
   const handleCreate = async (searchInput?: string) => {
     const createdRecord = await createRelationTargetRecordWithForm(searchInput);
 
@@ -46,7 +57,7 @@ export const RecordFormRelationToOneFieldInput = ({
       }
       onChange={onChange}
       onClear={onClear}
-      onCreate={handleCreate}
+      onCreate={canCreateRelationTargetRecord ? handleCreate : undefined}
       objectNameSingulars={[relationObjectMetadataNameSingular]}
     />
   );
