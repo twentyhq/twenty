@@ -52,7 +52,7 @@ import { buildRecordReadRestrictions } from 'src/engine/permissions/internal/rol
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
 import { RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
-import { type RecordOperationQuestion } from 'src/engine/permissions/internal/types/record-permissions-question.type';
+import { type PrincipalsObjectOperationQuestion } from 'src/engine/permissions/internal/types/record-permissions-question.type';
 
 @Injectable()
 export class RecordQueryPermissionsReadService {
@@ -81,7 +81,10 @@ export class RecordQueryPermissionsReadService {
   async isReadDisabled({
     principals,
     objectMetadataId,
-  }: Omit<RecordOperationQuestion, 'operationType'>): Promise<boolean> {
+  }: Omit<
+    PrincipalsObjectOperationQuestion,
+    'operationType'
+  >): Promise<boolean> {
     return isObjectOperationDisabledToPrincipals(
       await this.recordAccessService.findObjectAccessRequestOrThrow({
         principals,
@@ -97,7 +100,7 @@ export class RecordQueryPermissionsReadService {
     operationType,
     selectedColumns,
     updatedColumns = [],
-  }: RecordOperationQuestion & {
+  }: PrincipalsObjectOperationQuestion & {
     selectedColumns: string[];
     updatedColumns?: string[];
   }): Promise<void> {
@@ -141,7 +144,7 @@ export class RecordQueryPermissionsReadService {
   async buildReadRecordsAccessSQLCondition({
     tableAlias,
     ...question
-  }: Omit<RecordOperationQuestion, 'operationType'> & {
+  }: Omit<PrincipalsObjectOperationQuestion, 'operationType'> & {
     tableAlias: string;
   }): Promise<SQLCondition | boolean> {
     const objectAccessRequest =
@@ -261,7 +264,7 @@ export class RecordQueryPermissionsReadService {
   async buildWriteRecordsAccessSQLCondition({
     tableAlias,
     ...question
-  }: RecordOperationQuestion & {
+  }: PrincipalsObjectOperationQuestion & {
     operationType: Exclude<ObjectRecordsOperationType, 'read'>;
     tableAlias: string;
   }): Promise<SQLCondition | boolean> {

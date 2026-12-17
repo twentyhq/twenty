@@ -12,10 +12,8 @@ export type ObjectOperationQuestion = ObjectQuestion & {
   operationType: ObjectRecordsOperationType;
 };
 
-export type RecordOperationQuestion = {
+export type PrincipalsObjectOperationQuestion = ObjectOperationQuestion & {
   principals: PermissionsPrincipalsWithRolesContext;
-  objectMetadataId: string;
-  operationType: ObjectRecordsOperationType;
 };
 
 export type RecordsOperationQuestion = ObjectOperationQuestion & {

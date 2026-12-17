@@ -20,7 +20,7 @@ import {
 } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import {
   type ObjectOperationQuestion,
-  type RecordOperationQuestion,
+  type PrincipalsObjectOperationQuestion,
   type RecordsOperationQuestion,
 } from 'src/engine/permissions/internal/types/record-permissions-question.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -269,7 +269,7 @@ export class RecordAccessService {
   }
 
   async findObjectAccessRequestOrThrow(
-    question: RecordOperationQuestion,
+    question: PrincipalsObjectOperationQuestion,
   ): Promise<PermissionsObjectAccessRequest> {
     const request = await this.findObjectAccessRequest(question);
 

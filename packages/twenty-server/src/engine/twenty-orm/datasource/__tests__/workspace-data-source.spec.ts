@@ -1,5 +1,4 @@
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
-import { type WorkspaceInternalContext } from 'src/engine/twenty-orm/interfaces/workspace-internal-context.interface';
 import { FeatureFlagKey, FieldMetadataType } from 'twenty-shared/types';
 import { DataSource } from 'typeorm';
 
@@ -90,9 +89,15 @@ const sumPetColumn = ({
       eventEmitterService: { emitDatabaseBatchEvent: jest.fn() },
       permissionsPrincipals: undefined,
       recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
-      recordPermissions: {} as WorkspaceInternalContext['recordPermissions'],
-      recordQueryPermissions:
-        {} as WorkspaceInternalContext['recordQueryPermissions'],
+      recordPermissions: { canAccessSomeRecords: jest.fn() },
+      recordQueryPermissions: {
+        isReadDisabled: jest.fn(),
+        assertCanRunOperationOrThrow: jest.fn(),
+        buildReadRecordsAccessSQLCondition: jest.fn(),
+        buildWriteRecordsAccessSQLCondition: jest.fn(),
+        assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
+        assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
+      },
       recordFieldPermissions: {
         buildUnreadableFieldsSQLConditions: jest.fn(),
         findUnreadableFields: jest.fn(),
