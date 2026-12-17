@@ -403,13 +403,13 @@ kbd {
   transform: rotate(45deg);
 }
 
-.guide-journey li:nth-child(5) small::before {
-  top: calc(-250% + 12px);
+.guide-journey li:nth-child(4) small::before {
+  top: calc(-150% + 12px);
   bottom: 50%;
 }
 
-.guide-journey li:nth-child(5) small::after {
-  top: calc(-250% + 9px);
+.guide-journey li:nth-child(4) small::after {
+  top: calc(-150% + 9px);
 }
 
 .guide-journey small > span {
@@ -421,7 +421,7 @@ kbd {
   text-wrap: balance;
 }
 
-.guide-journey li:nth-child(5) small > span {
+.guide-journey li:nth-child(4) small > span {
   top: 50%;
   transform: translateY(-50%);
 }
@@ -432,11 +432,12 @@ kbd {
 }
 
 /* Each issue selects a step and its matching explanation. The rows are equal
-   in height, so the return path spans the distance from that step to 05. */
+   in height, so the return path spans the distance from that step to 04. */
 .guide-journey:has([value='need']:checked) :is(ol, .guide-fix) > :nth-child(1),
 .guide-journey:has([value='journey']:checked) :is(ol, .guide-fix) > :nth-child(2),
-.guide-journey:has([value='location']:checked) :is(ol, .guide-fix) > :nth-child(3),
-.guide-journey:has([value='action']:checked) :is(ol, .guide-fix) > :nth-child(4) {
+.guide-journey:has(:is([value='location'], [value='action']):checked) ol > :nth-child(3),
+.guide-journey:has([value='location']:checked) .guide-fix > :nth-child(3),
+.guide-journey:has([value='action']:checked) .guide-fix > :nth-child(4) {
   --show: block;
   --visibility: visible;
   --highlight: var(--twenty-blue);
@@ -454,14 +455,10 @@ kbd {
 }
 
 .guide-journey li:first-child {
-  --distance: 400%;
-}
-
-.guide-journey li:nth-child(2) {
   --distance: 300%;
 }
 
-.guide-journey li:nth-child(3) {
+.guide-journey li:nth-child(2) {
   --distance: 200%;
 }
 
@@ -490,7 +487,7 @@ kbd {
   transform: rotate(45deg);
 }
 
-.guide-journey li:nth-child(5) a::after {
+.guide-journey li:nth-child(4) a::after {
   display: block;
   left: 100%;
   top: calc(50% - 3px);
@@ -505,7 +502,7 @@ kbd {
     animation: guide-return 300ms cubic-bezier(0.32, 0, 0.25, 1);
   }
 
-  .guide-journey li:nth-child(-n+4) a::after {
+  .guide-journey li:nth-child(-n+3) a::after {
     animation: guide-arrowhead 70ms 230ms backwards;
   }
 
@@ -632,13 +629,13 @@ kbd {
     --gap: 30px;
   }
 
-  .guide-journey li:is(:nth-child(2), :nth-child(5))::before {
+  .guide-journey li:is(:nth-child(2), :nth-child(4))::before {
     left: auto;
     right: 0;
   }
 
   .guide-journey li small > span,
-  .guide-journey li:nth-child(5) small > span {
+  .guide-journey li:nth-child(4) small > span {
     top: 0;
     left: 100%;
     right: auto;

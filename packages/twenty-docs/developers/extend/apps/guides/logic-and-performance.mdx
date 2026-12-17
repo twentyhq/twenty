@@ -1,6 +1,6 @@
 ---
 title: Run actions
-sidebarTitle: 04.3 · Run actions
+sidebarTitle: 03.3 · Run actions
 description: Choose when to run work, how to track it and how to recover after an interruption.
 ---
 
@@ -8,7 +8,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 When does the user need the result? What starts the work, and how many
 records can it affect? For a fully automated task, start here after
-[organizing the app](/developers/extend/apps/guides/design-patterns).
+[mapping the task](/developers/extend/apps/guides/user-interface#map-the-task).
 
 ## Choose how to run the work
 
@@ -36,9 +36,9 @@ keep that decision in place. Check the selection again on the server.
 
 If an update removes records from the active view, [check what stays selected](/patterns/interactions/status-changes) before offering the next action.
 
-1. **Check the selection.** Limit the [command](/developers/extend/apps/guides/design-patterns#commands) to supported record types. Use [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all) to respect **Select all** and unchecked rows. Stop if the filter is `null`. An empty filter could match every record.
+1. **Check the selection.** Limit the [command](/developers/extend/apps/guides/screens-and-actions#commands) to supported record types. Use [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all) to respect **Select all** and unchecked rows. Stop if the filter is `null`. An empty filter could match every record.
 2. **Start the run.** Send the selection to one authenticated route. Validate it and [page through matching records](/developers/extend/apps/logic/background-jobs#fan-out-per-record) with the caller's permissions. Return a run ID once the queue accepts the work.
-3. **Track each result.** For one job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs). For multiple jobs, store one outcome per `(runId, recordId)` so retries update the same entry. If users need to revisit failures, store the results as [related records](/developers/extend/apps/guides/design-patterns#define-the-data-model) and add a filtered view.
+3. **Track each result.** For one job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs). For multiple jobs, store one outcome per `(runId, recordId)` so retries update the same entry. If users need to revisit failures, store the results as [related records](/developers/extend/apps/guides/user-interface#define-the-data-model) and add a filtered view.
 
 Show completion only when pagination has finished and every item has a known
 outcome. Use [`onJobFailure`](/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
