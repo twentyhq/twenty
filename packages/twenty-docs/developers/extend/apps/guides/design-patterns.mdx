@@ -1,29 +1,24 @@
 ---
-title: Build with Twenty
-sidebarTitle: 03 · Build with Twenty
-description: Choose the data, permissions and interface elements users need to complete the task.
+title: Organize the app
+sidebarTitle: 03 · Organize the app
+description: Decide which information and actions belong together and where users should find them.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Try each step of the [flow you defined](/developers/extend/apps/guides/user-interface#map-the-task)
-in your workspace. Note what's missing and check how each proposed change
-affects permissions, existing data and plan requirements.
+For each step in the [user journey](/developers/extend/apps/guides/user-interface#map-the-task),
+list what the user needs to know, what they can do and what should change
+on screen. Try the task in the workspace first. If the app already exists,
+check its behavior and configuration too.
 
-## Reuse what exists
+## Identify what you need {#reuse-what-exists}
 
-Suppose you want to find the contacts due for a follow-up today and
-create a task for each one. Where would you look in Twenty?
+- An **[object](/user-guide/data-model/overview#objects)** defines a type of record. Its fields describe the data you can use. Relations connect records to one another.
+- A **[view](#record-index-and-views)** determines which records appear and how they’re displayed. Check the filters, columns, grouping and sort order.
+- A **[command](#commands)** is an action users can run where they work. Open a record, then try selecting several rows in a view. Compare the available actions and check who can use them.
 
-1. **An [object](/user-guide/data-model/overview#objects) defines a type of record.** Open **People**. Each contact has a record. Their name and phone number are fields. Check whether the object already has a field for the follow-up date.
-2. **A [view](#record-index-and-views) determines which records and columns appear.** If you track follow-up dates, a **Due today** view could show just the names and phone numbers of contacts due for a follow-up today, without copying their records.
-3. **A [command](#commands) is an action a user can run.** Select a contact and open the command menu. Look for an action that creates a task linked to that contact.
-
-For an existing app, also check the source code. Then decide what to reuse.
-
-- **The feature already exists.** Reuse it and check that the people who need it have access.
-- **A filter or column is missing.** Check who uses the view before editing it. Create a separate view if others need to keep the original.
-- **Data is missing.** Decide which record should hold it and how many values you need to keep.
+Before changing a shared view, check who uses it. Create a separate view if
+others need to keep their filters.
 
 ### Define the data model
 
@@ -56,44 +51,94 @@ access. Reserve `runAs: 'application'` for a specific app-owned operation,
 such as reading private configuration. Switching identity after a permission
 error can expose records a member cannot access.
 
-## Choose the right surface
+Hiding a control on screen doesn’t restrict access to the underlying data.
 
-Start where users already work.
+## Decide what belongs together
 
-- **One record.** Show related information on the [record page](#record-pages). Give a table its own tab if users need to see several columns at once.
-- **Multiple records.** Use a [saved view](#record-index-and-views) to filter or compare rows. Add a [command](#commands) to act on the selection.
-- **A persistent preference.** Put it in [Settings](#settings).
-- **An automated task.** Check the data and permissions, then [choose how to run the work](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work) if the task needs no interface.
-
-If two layouts could work, compare them with the same records. Which
-keeps the information users need to make a decision in view?
-
-### Parts of a Twenty screen
-
-| Element | When to use it |
+| When users need to… | Keep the content… |
 | --- | --- |
-| [Sidebar](#sidebar) | Give users a direct route to a page or list they open regularly. |
-| [View](#record-index-and-views) | Choose which records, filters, columns and sort order users see. |
-| [Record page](#record-pages) | Show the details and related records for one item. |
-| [Page layout](#page-layouts) | Arrange the tabs and widgets on a record page, dashboard or standalone page. |
-| [Tab](#tabs) | Separate sections that users can work with independently. |
-| [Widget](#widgets) | Display a field, table, chart or custom interaction within a tab. |
-| [Side panel](#side-panels) | Inspect a record or enter a value while keeping the current screen visible. |
+| Read or edit related values | In one **section** under a shared heading. |
+| Compare information or see the effect of an action | On one **screen** with both parts visible. |
+| Switch between independent tasks in the same place | In separate **tabs**. |
+| Start a task directly | On a **page** they can reach from their starting point. |
 
-Use a [dashboard](#dashboards) to compare metrics. Use a
-[standalone page](#standalone-pages) for a task that needs its own destination.
+If users keep switching tabs to make one decision, bring the information
+together. A single widget can contain several sections.
 
-## Navigation
+## Choose a screen or action {#choose-the-right-surface}
 
-### Sidebar
+Where does the task start? If the user has already opened the right record
+or selected the right rows, look for a way to finish the task there.
 
-Give a recurring destination a [sidebar item](/developers/extend/apps/layout/navigation-menu-items#key-points).
-Name it after the work people recognize. If the destination is only useful
-while reading a record, put it on that record.
+| What the user needs to do | Start with |
+| --- | --- |
+| Browse, filter or compare records | A [view](#record-index-and-views) of the object. |
+| Read or edit the main fields of one record | Its [record page](#record-pages). |
+| See related information that needs its own space | A [tab](#record-tabs) on the open record. |
+| Change the open record or a selection of rows | A [command](#commands). If it needs input, open a [side panel](#side-panels). |
+| Compare several metrics | A [dashboard](#dashboards) with built-in charts. |
+| Start a task from the sidebar independently of a record | A [standalone page](#standalone-pages). |
+| Save a choice for future use | [Settings](#settings). Keep one-time options next to the action. |
+| Run a task automatically | A [workflow or logic function](/developers/extend/apps/guides/logic-and-performance). Decide where to show the result before adding a screen. |
 
-- Use `VIEW` to open a specific saved view every time.
-- Use `OBJECT` to return to the last view of that object.
-- Use `PAGE_LAYOUT` for a standalone page. Remove the starter's Welcome entry, page and component if they serve no task.
+### Record index and views
+
+The record index lists records of one object. Choose a [saved view](/developers/extend/apps/layout/views)
+when users need the same filters, sort order or grouping each time.
+
+<Frame caption="The view controls which rows and columns appear. Active filters sit above the list.">
+  <div>
+    <div className="page-layout-labels">
+      <span>Sidebar</span>
+      <span>Record index</span>
+    </div>
+    <img
+      src="/images/docs/developers/extends/apps/guides/record-index.png"
+      alt="The Payouts view shows three records with a date, status and amount."
+    />
+  </div>
+</Frame>
+
+### Record pages
+
+A [page layout](/developers/extend/apps/layout/page-layouts) arranges the tabs and widgets on
+a page. A record page shows one record. On desktop, you can pin the first
+tab to keep key fields visible on the left.
+
+<Frame caption="The record page fills the area to the right of the sidebar.">
+  <div>
+    <div className="page-layout-labels">
+      <span>Sidebar</span>
+      <span>Record page</span>
+    </div>
+    <img
+      src="/images/docs/developers/extends/apps/guides/record-page.png"
+      alt="The Orion record shows its fields on the left and a timeline on the right."
+    />
+  </div>
+</Frame>
+
+### Record tabs
+
+Give a [table of related records](/developers/extend/apps/layout/page-layouts#field-widgets)
+its own tab when several columns need to stay visible.
+[Filter by the current record](/developers/extend/apps/layout/views#filter-by-the-current-record)
+and switch between two records to check that the rows change.
+
+<Frame caption="The blue line marks the active tab. Its contents appear directly below it.">
+  <div>
+    <div className="page-layout-labels">
+      <span>Sidebar</span>
+      <span>Record page</span>
+    </div>
+    <div className="guide-focus" data-target="tab">
+      <img
+        src="/images/docs/developers/extends/apps/guides/notes.png"
+        alt="The Notes tab is active above the right column. The fields on the left remain visible."
+      />
+    </div>
+  </div>
+</Frame>
 
 ### Commands
 
@@ -106,60 +151,60 @@ when the selection supplies all the input. For a destructive action, ask
 for [confirmation](/developers/extend/apps/layout/front-components#host-communication-api)
 before changing records. For options, open a [side panel](#side-panels).
 
-## Page layouts
-
-A [page layout](/developers/extend/apps/layout/page-layouts) defines how
-Twenty arranges tabs and widgets. On desktop, the page fills the space
-to the right of the workspace sidebar.
-
-### Record index and views
-
-The record index lists records of one object. A view controls which
-records appear and how they are displayed.
-
-Choose the columns people compare before opening a record. Put the
-identifier and the value that drives the next action together. If users
-reapply the same filters or grouping on every visit, give them a
-[saved view](/developers/extend/apps/layout/views).
-
-<Frame caption="The view controls which rows and columns appear in the list.">
+<Frame caption="Check the selection count beside the page title. The command appears on the right.">
   <div>
     <div className="page-layout-labels">
       <span>Sidebar</span>
+      <span>Record selection</span>
+    </div>
+    <div className="guide-focus" data-target="command">
+      <img
+        src="/images/docs/developers/extends/apps/guides/selection.png"
+        alt="Two rows are checked. The header shows 2 selected and the Update command."
+      />
+    </div>
+  </div>
+</Frame>
+
+### Side panels
+
+Open a [side panel](/developers/extend/apps/layout/front-components#basic-example)
+when someone needs to enter a value or choose options while keeping
+the current record or list in view. Show what the action applies to,
+especially for a selection of several records. After submission, make
+the result easy to find from the original screen.
+
+<Frame caption="The side panel opens a record alongside the list.">
+  <div>
+    <div className="page-layout-labels" data-layout="panel">
+      <span>Sidebar</span>
       <span>Record index</span>
+      <span>Side panel</span>
     </div>
     <img
-      src="/images/docs/developers/extends/apps/guides/record-index.png"
-      alt="Companies is selected in the sidebar. The All Companies view lists company names, domains and account owners."
+      src="/images/docs/developers/extends/apps/guides/side-panel.png"
+      alt="The selected company opens on the right. The list stays visible with the selected row highlighted."
     />
   </div>
 </Frame>
 
-### Record pages
+### Standalone pages
 
-A record page shows one record. On desktop, it can span two columns.
-Pin the first tab to keep the details visible on the left while users
-switch tabs on the right.
+A standalone page gives a task its own destination in the sidebar.
+Use it when the task can start independently of a record.
+[Choose the page width and arrange the widgets](/developers/extend/apps/guides/standalone-pages).
 
-Keep the pinned details short. Give a table of related records
-[its own tab](/developers/extend/apps/layout/page-layouts#field-widgets)
-when several columns need to stay visible. [Filter the table by the open
-record](/developers/extend/apps/layout/views#filter-by-the-current-record)
-and switch between two records to check that the rows change.
-
-<Frame caption="The pinned tab keeps the record details visible while you read the notes.">
+<Frame caption="The sidebar entry opens the page on the right. Twenty supplies the title and tab bar.">
   <div>
     <div className="page-layout-labels">
       <span>Sidebar</span>
-      <span>Record page</span>
+      <span>Standalone page</span>
     </div>
-    <img
-      src="/images/docs/developers/extends/apps/guides/record-page.png"
-      alt="The company record shows its fields on the left and the selected Notes tab on the right."
-    />
-    <div className="page-layout-labels" data-position="bottom">
-      <span>Pinned tab</span>
-      <span>Notes tab</span>
+    <div className="guide-focus" data-target="standalone">
+      <img
+        src="/images/docs/developers/extends/apps/guides/summary.png"
+        alt="My payouts is selected in the sidebar. The page has its own title and three tabs."
+      />
     </div>
   </div>
 </Frame>
@@ -189,124 +234,7 @@ users a way to reach the underlying list.
   </div>
 </Frame>
 
-### Standalone pages
-
-Reserve a standalone page for a task that needs its own destination.
-
-Compare the form in `NARROW` and `WIDE`. Use `FULL` for a map or canvas
-that needs to reach both edges. Keep persistent defaults in [Settings](#settings).
-
-<Tabs>
-  <Tab title="NARROW">
-    <Frame caption="Twenty centers the form and limits its width.">
-      <div>
-        <div className="page-layout-labels">
-          <span>Sidebar</span>
-          <span>Standalone page</span>
-        </div>
-        <img
-          src="/images/docs/developers/extends/apps/guides/page-width-narrow.png"
-          alt="NARROW — The Shipping defaults form has equal space on both sides of its centered fields."
-        />
-      </div>
-    </Frame>
-  </Tab>
-  <Tab title="WIDE">
-    <Frame caption="The fields expand, leaving 24 px on each side.">
-      <div>
-        <div className="page-layout-labels">
-          <span>Sidebar</span>
-          <span>Standalone page</span>
-        </div>
-        <img
-          src="/images/docs/developers/extends/apps/guides/page-width-wide.png"
-          alt="WIDE — The Shipping defaults form fills the page between two narrow margins."
-        />
-      </div>
-    </Frame>
-  </Tab>
-  <Tab title="FULL">
-    <Frame caption="The map reaches both edges. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)">
-      <div>
-        <div className="page-layout-labels">
-          <span>Sidebar</span>
-          <span>Standalone page</span>
-        </div>
-        <img
-          src="/images/docs/developers/extends/apps/guides/page-width-full.png"
-          alt="FULL — The delivery map extends from the sidebar to the right edge. A pin marks a sample delivery in Chicago."
-        />
-      </div>
-    </Frame>
-  </Tab>
-</Tabs>
-
-[Choose a width for the whole page](/developers/extend/apps/guides/logic-and-performance#choose-a-width-for-a-standalone-page)
-based on what users need to see together.
-
-If Twenty already shows the page title, start with the first section.
-For a page people read from top to bottom, try a single column before
-splitting the content into cards.
-
-## Page composition
-
-Each tab in a page layout holds one or more widgets. To add a chart to
-an existing [dashboard tab](#dashboards), add a widget there and keep
-the rest of the layout.
-
-### Tabs
-
-Use [page tabs](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility)
-for sections people visit independently, such as **New import** and **History**.
-Keep a preview beside the controls that change it so users can compare
-the result without switching tabs.
-
-Use [Tabs](/ui/primitives/navigation/tabs) inside a widget when only that
-widget changes, for example to switch between pending and completed items.
-
-### Widgets
-
-- For a field or relation on the open record, use a [field widget](/developers/extend/apps/layout/page-layouts#field-widgets).
-- For a saved list, use a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). Give it a separate view if its filters must differ from the sidebar list.
-- For an interaction built-in widgets cannot provide, embed a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page).
-
-On a standalone page, a single widget can fill the tab without a frame
-or title. Adding another can turn both into cards. Check the result in
-Twenty before separating sections that people use together.
-
-### Layout and spacing
-
-Stack widgets in reading order on a record or standalone page. Use a grid
-on a dashboard when people compare widgets side by side.
-
-On `NARROW` and `WIDE` standalone pages, aim for **24 px**
-([`theme.spacing[6]`](/ui/theming)) between the header or tabs and the
-first section. Measure the total gap before adding padding. Twenty already
-supplies the side margins. Keep `FULL` canvases edge to edge.
-
-## Side panels
-
-Open a [side panel](/developers/extend/apps/layout/front-components#basic-example)
-when someone needs to enter a value or choose options while keeping
-the current record or list in view. Show what the action applies to,
-especially for a selection of several records. After submission, make
-the result easy to find from the original screen.
-
-<Frame caption="The side panel opens a record alongside the list.">
-  <div>
-    <div className="page-layout-labels" data-layout="panel">
-      <span>Sidebar</span>
-      <span>Record index</span>
-      <span>Side panel</span>
-    </div>
-    <img
-      src="/images/docs/developers/extends/apps/guides/side-panel.png"
-      alt="The selected company opens on the right. The list stays visible with the selected row highlighted."
-    />
-  </div>
-</Frame>
-
-## Settings
+### Settings
 
 Put persistent choices in Settings. A choice that applies only to the
 current action belongs with that action.
@@ -318,66 +246,35 @@ for a multi-step setup or connection manager. Choose the
 for the whole workspace or for one member. For a personal setting,
 check that the workspace has **App preferences** and the member can open it.
 
-## Common patterns
+### Sidebar
 
-### Forms
+Give a recurring destination a [sidebar item](/developers/extend/apps/layout/navigation-menu-items#key-points).
+Name it after the work people recognize. If the destination is only useful
+while reading a record, put it on that record.
 
-Before building a form, check whether editing an existing field covers
-the task. Use [Settings](#settings) for configuration and a [side panel](#side-panels)
-for an action launched from a record or list. Reserve a standalone form
-for a task that needs dedicated space, such as mapping columns alongside
-an import preview.
+- Use `VIEW` to open a specific saved view every time.
+- Use `OBJECT` to return to the last view of that object.
+- Use `PAGE_LAYOUT` for a standalone page. Remove the starter's Welcome entry, page and component if they serve no task.
 
-Group fields that people edit together. If a website and documentation
-address are both editable, give each a label under **Links**. When the
-task is to visit a site, show a clickable link.
+## Plan for the next task
 
-For an example with a picker and submit action, see
-[Building the UI](/developers/extend/apps/tutorials/document-generator/building-the-ui).
+For each task you’ve set aside, note where it might start, which data and
+actions it could share with the first task and what would justify another
+screen. If you’re unsure, write down what you need to observe to decide.
 
-Check the [components](/ui/components/overview) in the installed version
-of Twenty UI before combining [primitives](/ui/primitives/overview).
-For field labels, clearing a selection and picking a file, see
-[TextInput](/ui/components/input/text-input), [CountrySelect](/ui/components/input/country-select)
-and [ImageInput](/ui/components/input/image-input#selection-and-preview).
-Follow the [host runtime guidance](/developers/extend/apps/layout/front-components#using-twenty-ui-components)
-for imports and the [translation guide](/developers/extend/apps/operations/translations#marking-front-component-strings)
-for user-facing text. Use [theme tokens](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
-for spacing and colors.
-
-### Loading and empty states
-
-While data loads, use a [Skeleton](/ui/primitives/feedback/skeleton)
-when you know the shape of the result. Wait for a successful response
-before showing an empty state. If filters hide all results, offer
-**Clear filters**. If a request failed, offer a retry.
-
-### Saving and feedback
-
-For autosave, reserve space near the fields so the form stays in place.
-
-1. Show **Saving…** if the save takes time.
-2. Show **Saved** briefly only after the latest values on screen have been stored.
-3. Clear **Saved** as soon as the user edits a field again.
-
-If a user edits a field during a save, the first response confirms only
-the earlier value. Wait for the latest save before showing success. For [queued work](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action),
-distinguish acceptance from completion.
-
-### Errors and recovery
-
-- **Invalid value.** Keep the typed value, explain the correction [under the field](/ui/components/input/text-input#errors) and wait for a valid value before saving.
-- **Failed request.** Keep edits in place. Offer **Retry** near the form, for example in a [Callout](/ui/components/feedback/callout).
+Ship the first task as a complete experience. Add a tab or button for the
+next task once people can actually use it. After a successful [test in 05](/developers/extend/apps/guides/review),
+[map the next task in 02](/developers/extend/apps/guides/user-interface#map-the-task). Then revisit the
+grouping here and check that earlier tasks still work.
 
 ## Checklist
 
-- [ ] Each addition meets a need the workspace could not cover.
-- [ ] The data model preserves the history users need.
-- [ ] You identified which actions each role can perform and which it must be denied.
-- [ ] Users can start where they expect to and keep essential information visible throughout the task.
-- [ ] Changing the open record updates its related rows.
-- [ ] Users can distinguish loading, an empty result and an error. A failed save preserves edits and a confirmation applies to the latest change.
+- [ ] Each element helps the user decide, act or see a result.
+- [ ] The entry point matches where the user starts the task.
+- [ ] You know which data, permissions and Twenty features to use.
+- [ ] Users can see the information they need to compare at the same time.
+- [ ] The first version works on its own. You know where the next task might fit.
 
-Next, [plan the screens and actions](/developers/extend/apps/guides/logic-and-performance) for your app.
+Next, [design the screens and actions](/developers/extend/apps/guides/screens-and-actions).
 
 <PageBanner illustration="section-apps-layout" />

@@ -1,51 +1,14 @@
 ---
-title: Screens and actions
-sidebarTitle: 04 · Screens and actions
-description: Keep related screens consistent and decide what happens when users start an action.
+title: Run actions
+sidebarTitle: 04.3 · Run actions
+description: Choose when to run work, how to track it and how to recover after an interruption.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-For an automated task with no screens, skip to [how to run the work](#choose-how-to-run-the-work).
-
-## Choose a width for a standalone page
-
-Twenty uses [one width for every tab](/developers/extend/apps/layout/page-layouts#standalone-pages)
-on a standalone page. Try the tab that needs the most space with realistic
-content. [Compare the three layouts](/developers/extend/apps/guides/design-patterns#standalone-pages).
-
-- **`NARROW`** — Start with a centered column for a document or form. If users need a preview while editing, try `WIDE` to fit it beside the fields.
-- **`WIDE`** (default) — Keep the side margins when comparing columns or working with two sections side by side. If the extra space only stretches the text and fields, try `NARROW`.
-- **`FULL`** — Reserve edge-to-edge layouts for maps and canvases that need the whole surface. For a data table, try `WIDE` first.
-
-If **New import** needs a side-by-side preview and **History** only shows
-a short list, use `WIDE` for both. Align the list with the left edge of the form.
-Size its columns to fit their content.
-
-## Organize page tabs
-
-Keep the tabs needed for the main task visible on desktop. Try the actual
-labels with the sidebar open and the window narrowed. On mobile, check
-that users can find the next tab.
-
-- If users open **More** for every import, move **New import** earlier in the row.
-- A seventh tab for **History** can work well in **More** if people rarely need it and can find it there.
-- Even two tabs can get in the way if users switch back and forth to compare values. Show those values together.
-
-Give a task its own page when people need to open it directly from the sidebar.
-Avoid splitting a page or nesting tabs just to meet a target count.
-
-## Keep related screens consistent
-
-Switch between tabs and compare screens that serve the same purpose.
-Keep the [first section](/developers/extend/apps/guides/design-patterns#layout-and-spacing) aligned across tabs.
-Use the same label and placement for the same action. If **Retry** only
-restarts failed rows, call it **Retry failed rows** everywhere.
-
-Show the same status wherever users follow an import. If a run is still
-queued, **History** should reflect that when users leave **New import**.
-
-If Twenty already handles the action, go to the [checklist](#verify-the-result).
+When does the user need the result? What starts the work, and how many
+records can it affect? For a fully automated task, start here after
+[organizing the app](/developers/extend/apps/guides/design-patterns).
 
 ## Choose how to run the work
 
@@ -62,6 +25,12 @@ If Twenty already handles the action, go to the [checklist](#verify-the-result).
 | A long import or backfill | Process [one page per job](/developers/extend/apps/logic/background-jobs#use-it-page-through-a-long-sync). Save the next cursor after the writes succeed and enqueue the next page. |
 | Independent calls to a rate-limited provider | Prefer its batch endpoint. If it only takes one record at a time, pace jobs with a [limiter](/developers/extend/apps/logic/background-jobs#pace-runs-with-a-limiter). |
 | A recurring sync across many installs | Set `spreadMs` and let the next run pick up missed work. Check [Scaling across workspaces](/developers/extend/apps/getting-started/good-practices) for shared limits. |
+
+## Respect the user’s permissions
+
+For a user action, use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses).
+It respects the member’s permissions and the app’s role. If access is denied,
+keep that decision in place. Check the selection again on the server.
 
 ## Track a bulk action
 
@@ -197,19 +166,15 @@ gets a new event ID and can schedule a fresh lookup.
 - **Handle a throttled provider.** A limiter spaces the initial runs within a workspace. Retries can still hit a `429`. Throw [`RetryableLogicFunctionError`](/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) for transient failures and set a finite `retryLimit`. Ordinary errors end the run.
 - **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing record, discard stale results if the input changed during processing and use an idempotency key for external writes.
 
+Resume from the last confirmed result after an interruption. Keep a record
+of completed and failed items so users can review them after leaving the screen.
+
 ## Checklist {#verify-the-result}
 
-Run the checks that apply to your app in a test workspace.
-
-- [ ] **Layout.** Users can reach the tabs they need and compare related values without switching back and forth.
-- [ ] **Consistency.** Shared actions have the same label and placement. Each screen shows the same status for the same run.
-- [ ] **Selection.** The processed record IDs match the selection. Other records stay unchanged.
-- [ ] **Batching.** For per-record jobs, a run with 201 records respects the [200-job limit per call](/developers/extend/apps/logic/background-jobs#enqueue-runs) without skipping or duplicating work.
-- [ ] **Triggers.** Changing a watched field starts the operation. Changing an unrelated field does not trigger it.
-- [ ] **Retries.** If the provider returns `429` on every request, retries stop at the configured limit.
-- [ ] **Recovery.** After a failure partway through a run, replaying the work preserves successful writes without duplicating them.
-
-Record the results in the [final checklist](/developers/extend/apps/guides/checklist).
+- [ ] The action respects the user’s permissions and selection, including unchecked rows.
+- [ ] Users can leave the screen and find the progress and outcome of a long operation when they return.
+- [ ] After an interruption, resuming processes only the remaining items.
+- [ ] The work stays within the time, volume and rate limits of the installed Twenty version and any external service.
 
 Next, [test the experience](/developers/extend/apps/guides/review).
 

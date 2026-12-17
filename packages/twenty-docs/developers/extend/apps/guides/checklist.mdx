@@ -1,80 +1,65 @@
 ---
 title: Final checklist
 sidebarTitle: 06 · Final checklist
-description: Check a Twenty app before sharing it and record what you verified, including any gaps.
+description: Check the version you plan to share and record what you verified.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-After you [test the experience](/developers/extend/apps/guides/review), run these checks
-on the version you plan to use, share or submit for
-[marketplace review](/developers/extend/apps/operations/marketplace-review).
-The marketplace has additional criteria for listing and a separate security review.
-
-## How to review
-
-Use representative data and a member with limited access. Start with
-[checks for every app](#every-app). Then check the interface, logic,
-integrations and upgrades your app includes. The [recommended checks](#recommended-checks)
-are optional.
+Install the version you plan to share in a test workspace. Check a box
+only after you’ve observed the expected result. Separate checks that don’t
+apply from those you haven’t run. [Marketplace review](/developers/extend/apps/operations/marketplace-review)
+has additional requirements.
 
 | Result | What to record |
 | --- | --- |
 | **Pass** | Evidence that the behavior matches the expected result. |
-| **Fail** | What went wrong and how to reproduce it. |
-| **N/A** | Why the check does not apply to this version. |
-| **Unverified** | What you still need to test and how to test it. |
+| **Fail** | The problem and how to reproduce it. |
+| **N/A** | Why the check doesn’t apply to this version. |
+| **Unverified** | What remains to test and how to test it. |
 
-Tick a box only for a pass. Test runtime behavior in Twenty. A successful
-build alone cannot confirm it.
+## Installation and user journeys {#every-app}
 
-## Every app
+- [ ] A clean install works on the oldest supported version of Twenty with the documented dependencies and settings.
+- [ ] For each planned task, a user starts where they normally work and reaches the [outcome from 01](/developers/extend/apps/guides/designing-your-app#define-success) without help.
+- [ ] After a reload, expected changes persist and unrelated records remain intact.
+- [ ] Each [permission](/developers/extend/apps/config/roles) serves a feature. A member with limited access can’t reach restricted data or actions.
 
-- [ ] **Setup.** Follow the published instructions from a clean install. Required configuration is clear and the first real task succeeds without editing source files.
-- [ ] **Result.** Verify the expected records or external effects before and after the task. Unrelated records and user edits remain intact.
-- [ ] **Native experience.** The app reuses [existing objects and surfaces](/developers/extend/apps/guides/design-patterns#reuse-what-exists) where they fit. Every entry point works. Remove unused starter pages, sample data and placeholder actions.
-- [ ] **Permissions.** Match each [role grant](/developers/extend/apps/config/roles) to a feature. Try a restricted member. The app respects their access for user actions and handles denial without switching to broader permissions.
-- [ ] **Compatibility.** [Build the app](/developers/extend/apps/operations/cli) and check it on the oldest Twenty version you support. Document the required version and any external dependencies.
+## If the app has screens {#user-interface}
 
-## User interface
+- [ ] The app uses built-in Twenty features and [Twenty UI controls](/developers/extend/apps/layout/front-components#using-twenty-ui-components) wherever they fit. Each custom control or override meets an identified need and preserves accessibility and behavior.
+- [ ] On large and small screens, in light and dark mode, long labels stay readable and the primary action stays accessible. In view mode, check [margins, section spacing and widget borders](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) for each role.
+- [ ] Users can complete the task by keyboard. Controls have accessible names. Focus stays visible and returns to the right place when a panel closes.
+- [ ] Users can distinguish a slow response, first use, no matching results and a failure. They can continue or retry without losing input.
 
-Apply these checks to each [custom interface](/developers/extend/apps/guides/design-patterns).
-A background-only app can mark this section N/A.
+## Check the patterns you use
 
-- [ ] **Controls.** Use [Twenty UI and supported host APIs](/developers/extend/apps/layout/front-components#using-twenty-ui-components) for standard actions, inputs and feedback. For each custom control, explain what Twenty UI cannot do.
-- [ ] **Choices.** The screens support the [steps you mapped out](/developers/extend/apps/guides/user-interface#map-the-task) within the [scope you chose](/developers/extend/apps/guides/user-interface#define-the-first-version).
-- [ ] **Overrides.** Check every Twenty UI control for changes to default styles, structure or behavior, including changes made by wrappers. Prefer supported props and variants. Remove unnecessary overrides. An override can pass if you explain why it's needed and verify that it preserves usability, accessibility and visual consistency.
-- [ ] **Across screens.** Check [page widths and tabs](/developers/extend/apps/guides/logic-and-performance#choose-a-width-for-a-standalone-page) with real labels and values. Confirm that repeated actions stay in the same place.
-- [ ] **Layout.** Open the component in Twenty in light and dark mode. Narrow the panel or widget. Try long labels and values, with and without optional images. Check that the [page title](/developers/extend/apps/guides/design-patterns#standalone-pages) appears once, fields stay aligned and actions remain reachable.
-- [ ] **Keyboard.** Complete the task without a mouse. Controls have accessible names, focus stays visible and pickers reopen after a selection.
-- [ ] **States.** Try an empty result, slow response and failed save. Users can distinguish each state and [retry a failed save](/developers/extend/apps/guides/design-patterns#errors-and-recovery) without retyping. Repeated clicks while saving cause no duplicate action.
-- [ ] **Autosave.** Edit a field again during a slow save. Check that the [save confirmation](/developers/extend/apps/guides/design-patterns#saving-and-feedback) appears only after the latest edit is saved, then disappears. Reload and verify that the latest value persists.
-- [ ] **Bulk selection.** If the command supports it, test individual rows and [Select all](/developers/extend/apps/layout/front-components#select-all) with a filter and an unchecked row. Only matching, checked records change.
+- [ ] **[Form](/developers/extend/apps/guides/composition-patterns#forms).** Correct an error, then edit again during a slow save. Only the latest value gets a confirmation and it survives a reload.
+- [ ] **[Data list](/developers/extend/apps/guides/composition-patterns#data-lists).** Try [Select all](/developers/extend/apps/layout/front-components#select-all) with a filter and an unchecked row. The bulk action leaves unchecked records intact. Search and filters persist when you return.
+- [ ] **[Summary and details](/developers/extend/apps/guides/composition-patterns#summary-and-details).** Change a filter. The total matches all relevant rows across pages. A filter with no results clears previous values.
 
-## Logic and performance
+## If the app runs jobs or calls a service {#logic-and-performance}
+
+- [ ] Across multiple batches, only the intended records change. Processing stays within the [platform](/developers/extend/apps/getting-started/good-practices) and service limits.
+- [ ] After an interruption or duplicate trigger, users can find the result. Successful operations don’t run twice.
+- [ ] The app verifies incoming requests. Secrets and confidential data stay out of client code, logs and error messages.
+
+<Accordion title="Additional tests for triggers, queues and integrations">
 
 Use the [execution guide](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work)
 to choose the cases that apply to your triggers and jobs.
 
-- [ ] **Bulk work.** Run more than one page of records. Compare request counts with batch sizes. Work stays within the function timeout and [shared limits](/developers/extend/apps/getting-started/good-practices). For per-record jobs, test 201 items against the [200 jobs per call limit](/developers/extend/apps/logic/background-jobs#enqueue-runs).
-- [ ] **Record triggers.** Change an unrelated field, then a watched field. Only relevant changes cause work. Writing the result does not trigger a loop.
-- [ ] **Scheduled work.** For recurring sweeps, check how runs are spread across workspaces. Skip a tick and verify the next run catches up.
-- [ ] **Throttling.** Simulate a provider returning `429`. Retries are bounded and paced. A persistent failure ends with an actionable error.
-- [ ] **Recovery.** Interrupt a run after the first write, then replay it. Remaining work finishes without repeating successful effects or skipping records.
-- [ ] **Completion.** A queued action reports acceptance separately from completion. Make one job fail permanently and check that the user or operator can find the failure and identify affected records.
+- **Bulk work.** Run more than one page of records. Compare request counts with batch sizes. Work stays within the function timeout and [shared limits](/developers/extend/apps/getting-started/good-practices). For per-record jobs, test 201 items against the [200 jobs per call limit](/developers/extend/apps/logic/background-jobs#enqueue-runs).
+- **Record triggers.** Change an unrelated field, then a watched field. Only relevant changes cause work. Writing the result does not trigger a loop.
+- **Scheduled work.** For recurring sweeps, check how runs are spread across workspaces. Skip a tick and verify the next run catches up.
+- **Throttling.** Simulate a provider returning `429`. Retries are bounded and paced. A persistent failure ends with an actionable error.
+- **Recovery.** Interrupt a run after the first write, then replay it. Remaining work finishes without repeating successful effects or skipping records.
+- **Completion.** A queued action reports acceptance separately from completion. Make one job fail permanently and check that the user or operator can find the failure and identify affected records.
 
-## Integrations and upgrades
+- **External services.** Account for what leaves the workspace, its destination and purpose. Check that [credentials](/developers/extend/apps/config/application) stay out of front components, responses, logs and ordinary storage.
+- **Inbound requests.** Verify that requests without valid authorization or provider verification cause no changes. For [shared routes](/developers/extend/apps/logic/logic-functions#server-route-trigger), test two workspaces and an unknown account. Only the intended workspace receives each event.
 
-- [ ] **External services.** Account for what leaves the workspace, its destination and purpose. Check that [credentials](/developers/extend/apps/config/application) stay out of front components, responses, logs and ordinary storage.
-- [ ] **Inbound requests.** Verify that requests without valid authorization or provider verification cause no changes. For [shared routes](/developers/extend/apps/logic/logic-functions#server-route-trigger), test two workspaces and an unknown account. Only the intended workspace receives each event.
-- [ ] **Upgrades.** Upgrade from the previous release with existing data. Entity identifiers stay stable, records and settings survive, and [new permissions](/developers/extend/apps/config/roles#permission-changes-on-upgrade) take effect only after approval where required.
-- [ ] **Install hooks.** Repeat setup and verify that it creates no duplicate data or subscriptions. If the app creates external resources, verify [cleanup on uninstall](/developers/extend/apps/config/install-hooks#uninstall-hook).
-
-## Recommended checks
-
-- [ ] Turn the highest-risk failure case into a [regression test](/developers/extend/apps/operations/testing).
-- [ ] Check [monitoring](/developers/extend/apps/operations/monitoring) after a representative import for skipped jobs, throttling and unexpected costs.
-- [ ] Try a second [language](/developers/extend/apps/operations/translations) and verify that translated labels fit.
+</Accordion>
 
 ## Review with a coding agent
 
@@ -92,13 +77,14 @@ For missing runtime evidence, mark Unverified and describe how to check it.
 Separate recommendations from failures. Do not include secrets or customer data.
 ```
 
-## Checklist {#checklist}
+## Before you share {#checklist}
 
 If a check fails, [return to the relevant step](/developers/extend/apps/guides/review#fix-problems-and-check-again),
-fix the problem and repeat the test before sharing this version.
+fix the problem and repeat the test.
 
-- [ ] Every applicable required check has a **Pass** with supporting evidence.
-- [ ] Every **N/A** entry explains why the check does not apply.
-- [ ] You retested the fixes on the version you plan to share.
+- [ ] An [upgrade](/developers/extend/apps/config/roles#permission-changes-on-upgrade) preserves records, settings and stable identifiers. You verified the effects of reinstalling and [uninstalling](/developers/extend/apps/config/install-hooks#uninstall-hook) in the test workspace.
+- [ ] Someone else can repeat the essential tests from the steps and results [recorded in 05](/developers/extend/apps/guides/review#try-the-task).
+- [ ] You documented known limitations, outstanding checks and their impact on users.
+- [ ] The version you plan to share is the one that passed these checks.
 
 <PageBanner illustration="card-page-testing" />

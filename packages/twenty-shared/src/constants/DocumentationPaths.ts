@@ -54,6 +54,8 @@ export const DOCUMENTATION_PATHS = {
     '/developers/extend/apps/getting-started/troubleshooting',
   DEVELOPERS_EXTEND_APPS_GUIDES_CHECKLIST:
     '/developers/extend/apps/guides/checklist',
+  DEVELOPERS_EXTEND_APPS_GUIDES_COMPOSITION_PATTERNS:
+    '/developers/extend/apps/guides/composition-patterns',
   DEVELOPERS_EXTEND_APPS_GUIDES_DESIGN_PATTERNS:
     '/developers/extend/apps/guides/design-patterns',
   DEVELOPERS_EXTEND_APPS_GUIDES_DESIGNING_YOUR_APP:
@@ -63,6 +65,10 @@ export const DOCUMENTATION_PATHS = {
   DEVELOPERS_EXTEND_APPS_GUIDES_OVERVIEW:
     '/developers/extend/apps/guides/overview',
   DEVELOPERS_EXTEND_APPS_GUIDES_REVIEW: '/developers/extend/apps/guides/review',
+  DEVELOPERS_EXTEND_APPS_GUIDES_SCREENS_AND_ACTIONS:
+    '/developers/extend/apps/guides/screens-and-actions',
+  DEVELOPERS_EXTEND_APPS_GUIDES_STANDALONE_PAGES:
+    '/developers/extend/apps/guides/standalone-pages',
   DEVELOPERS_EXTEND_APPS_GUIDES_USER_INTERFACE:
     '/developers/extend/apps/guides/user-interface',
   DEVELOPERS_EXTEND_APPS_GUIDES_WORKSHOP_CHECK_IN:

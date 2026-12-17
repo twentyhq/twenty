@@ -1,0 +1,156 @@
+---
+title: Standalone pages
+sidebarTitle: 04.2 · Standalone pages
+description: Choose a width for the whole page and decide when sections need separate widgets.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+A standalone page opens from the [Twenty sidebar](/developers/extend/apps/layout/navigation-menu-items#key-points).
+Use one from the first release if the task has its own starting point.
+Twenty provides the page title, navigation and tabs.
+
+**Start without an outer card.** For a continuous task, use a vertical list
+(`VERTICAL_LIST`) with one visible widget per tab. Group sections with
+headings and space. Inside the widget, a single card can help users
+recognize a set of navigation links.
+
+<Frame caption="Headings and spacing separate the summary from the details within one widget.">
+  <img
+    src="/images/docs/developers/extends/apps/guides/summary.png"
+    alt="A single widget contains the monthly summary and a list of payouts without enclosing cards."
+  />
+</Frame>
+
+## Choose a layout
+
+| Layout | When to use it | How to arrange it |
+| --- | --- | --- |
+| Home page | Users choose where to go next. | Group navigation links on a page without a visible tab bar. To monitor activity, consider a native dashboard. |
+| [Form with sections](/developers/extend/apps/guides/composition-patterns#forms) | Several groups of fields contribute to one task. | Keep one reading column. Group related fields in one widget. |
+| Guide or resources | Users look for an answer or a specific resource. | Group by goal and let users expand secondary details in place. |
+| [Summary and details](/developers/extend/apps/guides/composition-patterns#summary-and-details) | Users need to understand a result. | Keep related data visible together. Give independent searches a separate tab. |
+| Editor with a preview | Users check each change as they make it. | Keep controls close to the result. Preserve input when switching to the preview on small screens. |
+| Interactive canvas | Users manipulate content across the whole surface. | Extend the canvas to the edges and keep controls within reach. |
+| Dashboard | Users compare several metrics at once. | Use native charts in a grid. For work on individual rows, check whether a [view](/developers/extend/apps/layout/views) covers the task. |
+
+If two sections show the same data, check whether they can share filters.
+Change a filter and verify both results, including an empty result.
+Check that one user can do this without changing someone else’s view.
+
+## Choose a width for the whole page {#choose-a-width-for-a-standalone-page}
+
+All tabs on a [standalone page](/developers/extend/apps/layout/page-layouts#standalone-pages)
+share one width. Open the page on a large screen. Can you follow each
+label to its value without losing your place?
+
+- **`NARROW`** centers a column up to 760 px wide. Start here for a summary, a short list or a form.
+- **`WIDE`** is the default. It keeps the side margins. Use it when users need to see two sets of data side by side or edit while previewing changes. If values drift away from their labels, narrow the group or return to one column.
+- **`FULL`** removes the margins. Reserve it for a map or canvas users manipulate all the way to the edges. Keep controls accessible.
+
+**Avoid `FULL` for forms, summaries, lists of values and home pages.**
+If labels and values end up at opposite edges of the window, reduce the
+width. Adding a border leaves the gap in place. If only one tab needs
+the entire surface, consider giving that task its own page.
+
+<Tabs>
+  <Tab title="NARROW">
+    <Frame caption="Twenty centers the form and limits its width.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-narrow.png"
+          alt="NARROW — The Shipping defaults form has equal space on both sides of its centered fields."
+        />
+      </div>
+    </Frame>
+  </Tab>
+  <Tab title="WIDE">
+    <Frame caption="The fields expand, leaving 24 px on each side.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-wide.png"
+          alt="WIDE — The Shipping defaults form fills the page between two narrow margins."
+        />
+      </div>
+    </Frame>
+  </Tab>
+  <Tab title="FULL">
+    <Frame caption="The map reaches both edges. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-full.png"
+          alt="FULL — The delivery map extends from the sidebar to the right edge. A pin marks a sample delivery in Chicago."
+        />
+      </div>
+    </Frame>
+  </Tab>
+</Tabs>
+
+### Layout and spacing
+
+On `NARROW` and `WIDE` pages, aim for a **total gap of 24 px**
+([`theme.spacing[6]`](/ui/theming)) between the header or tabs and the
+first section. Measure before adding padding. Twenty already supplies
+the side margins.
+
+## Decide when to use separate widgets {#widgets-and-cards}
+
+A **section** groups related content inside a widget. A **widget** is a
+block that Twenty places on a tab. A **card** is the visual frame around
+a block.
+
+| Layout in view mode | What Twenty displays |
+| --- | --- |
+| Vertical list with one visible widget | The widget appears without an outer card. It can contain several sections. |
+| Vertical list with several visible widgets | Twenty places each widget in a card, including the first one. |
+| Grid | Each widget appears in a card, even when there’s only one. |
+
+**Changing the width won’t remove cards.** Check whether Twenty or the
+component draws the border. For a continuous task, put several sections
+in one widget in a vertical list. Remove decorative cards inside the widget.
+
+**Check the space around widgets in view mode.** In Twenty 2.72, apps can’t
+adjust the gap between native widget cards. If the cards touch each other
+or sit against the tabs, try two spaced sections within one widget.
+For a large collection of rows, link to the [object view](/developers/extend/apps/layout/views).
+Keep separate widgets when users must compare both at once.
+
+- For a saved list, use a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). Give it a separate view if its filters must differ from the sidebar list.
+- For an interaction built-in widgets cannot provide, embed a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page).
+
+See [Summary and details](/developers/extend/apps/guides/composition-patterns#summary-and-details)
+to decide between a short list and an embedded table.
+
+## Check scrolling and visibility
+
+In a vertical list, use `FIT_CONTENT` to let the widget grow with its
+content and let the page scroll. Use `TAB_VIEWPORT` for a widget that
+fills the height of the tab and handles its own scrolling. Only one
+active widget can use it, and it must come last.
+
+In view mode, Twenty hides the tab bar when only one tab is visible.
+Permissions and [visibility conditions](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility)
+can change which tabs and widgets appear. Check each role.
+
+## Checklist
+
+- [ ] Each tab serves a distinct task. A page used only for navigation opens without a visible tab bar.
+- [ ] The width works for every tab. Labels stay close to their values on large screens. Only an edge-to-edge interactive surface uses `FULL`.
+- [ ] In view mode, there’s space above the first section. Cards don’t touch or duplicate a border Twenty already provides.
+- [ ] On long pages, scrolling works over both the content and the margins. The last action stays within reach.
+
+Next, [plan how to run actions](/developers/extend/apps/guides/logic-and-performance).
+
+<PageBanner illustration="section-apps-layout" />

@@ -203,9 +203,10 @@ This section only calls out the fields that matter for standalone pages. Use `la
 - Use `type: 'STANDALONE_PAGE'`.
 - Do not set `objectUniversalIdentifier`; standalone pages are not record scoped.
 - Define at least one tab. Use one tab unless the page needs real top-level modes.
-- Use `PageLayoutTabLayoutMode.VERTICAL_LIST`; widgets inherit the tab's layout mode and follow their order in the `widgets` array. Put the `FRONT_COMPONENT` last and set its top-level `heightBehavior` to `'TAB_VIEWPORT'`.
+- For a continuous task, use `PageLayoutTabLayoutMode.VERTICAL_LIST` with one visible widget and group sections inside it. Check [how Twenty frames widgets](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode.
+- Use `heightBehavior: 'FIT_CONTENT'` for a page that scrolls. If the widget owns the scrolling, use `'TAB_VIEWPORT'` on the last active widget only. See [scrolling and visibility](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#check-scrolling-and-visibility).
 - Use a `FRONT_COMPONENT` widget with `configurationType: 'FRONT_COMPONENT'` and `frontComponentUniversalIdentifier`.
-- Set `width` only when the default does not fit. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, for forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for canvases, maps and boards. `width` is rejected on other page layout types.
+- Set `width` only when the default does not fit. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, for forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for interactive surfaces such as maps and canvases. `width` is rejected on other page layout types.
 
 `defineFrontComponent` owns the actual page experience:
 

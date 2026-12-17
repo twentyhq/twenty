@@ -1,0 +1,72 @@
+---
+title: Screens and actions
+sidebarTitle: 04 · Screens and actions
+description: Help users decide what to do next and see what changed.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Start with the decision someone needs to make on each screen. Place the
+information they need next to the action it informs. Check what stays visible
+while the action runs and when it finishes.
+
+If the task runs automatically and needs no screen, go straight to
+[Run actions](/developers/extend/apps/guides/logic-and-performance).
+
+## Compose a screen
+
+1. **Hierarchy.** Show the information that determines the next action first. If something blocks progress, show the user where to fix it.
+2. **Grouping.** Keep each label close to its value. Align comparable values in the same column, even on a wide screen.
+3. **Spacing.** Use [Twenty UI spacing tokens](/ui/theming). Check how much space Twenty already provides. Align the first section across related screens.
+4. **Density.** Keep the information needed for a decision visible. Leave occasional details on the record. If users open every record to read the same field, add it to the view.
+5. **Surfaces.** Start with headings and space. Use a divider to separate rows or a single card to group navigation links. Leave sections of a continuous task unframed.
+6. **Actions.** Put each action near what it changes. Make the primary action easy to distinguish from secondary options and name what it affects.
+7. **Small screens.** Preserve reading order and keep related values together as the window narrows. If a table needs horizontal scrolling, limit it to the table.
+
+## Keep related screens consistent
+
+Give the same action the same label, control and position across screens.
+Start with [Twenty UI components](/ui/components/overview). Combine
+[primitives](/ui/primitives/overview) if you need a custom control.
+Preserve keyboard behavior and visible focus. Use the [workspace theme](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+and [translate user-facing text](/developers/extend/apps/operations/translations#marking-front-component-strings).
+
+### Organize page tabs
+
+Keep the tabs needed for the main task visible with the sidebar open.
+If a less frequent task moves into the overflow menu, check that users can
+still find it. Watch how often they switch back and forth before deciding
+whether to split or combine tabs.
+
+## Show what an action does
+
+**Before.** While data loads, [show what’s loading](/ui/primitives/feedback/skeleton).
+If there’s no data yet, offer the first action available to this user.
+If filters hide all the results, let the user adjust them. If the request
+fails, explain what happened and offer a way to retry.
+
+**During.** Show what will change. For a bulk action, display the number of
+affected records before confirmation. If users need to check a match, put
+the two items side by side. Keep their input if a step fails.
+
+**After.** Show the result where users continue working. Restore relevant
+filters when they return. If an updated record leaves the view, explain
+where to find it. Distinguish completed items from those that still need attention.
+
+## Choose what to work on next
+
+- [04.1 · Composition patterns](/developers/extend/apps/guides/composition-patterns) — Arrange a form, a list or a summary with supporting details.
+- [04.2 · Standalone pages](/developers/extend/apps/guides/standalone-pages) — Choose the width, tabs and widgets for a page that opens from the sidebar.
+- [04.3 · Run actions](/developers/extend/apps/guides/logic-and-performance) — Decide how work starts, how users track it and how to resume it.
+
+## Checklist
+
+- [ ] Users can spot the most important information and the primary action.
+- [ ] Labels stay close to values. There’s more space between groups than within them.
+- [ ] Headings distinguish sections. Each additional border helps users recognize a group.
+- [ ] The same action keeps its name and position across screens and remains accessible in a narrow window.
+- [ ] Before acting, users know what will change. Afterward, they can see what succeeded and what remains to do.
+
+Next, [test the experience](/developers/extend/apps/guides/review).
+
+<PageBanner illustration="section-apps-layout" />

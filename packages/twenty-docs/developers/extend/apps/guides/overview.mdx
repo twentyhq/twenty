@@ -14,9 +14,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 <div className="app-guide-flow not-prose">
 
 1. [Understand the need <span>What problem are you solving, and for whom?</span>](/developers/extend/apps/guides/designing-your-app) <small>Wrong goal</small>
-2. [Define the experience <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small className="return-label"><span>02 → 01</span> User expects a different result</small> <small>Missing step</small>
-3. [Build with Twenty <span>What can you reuse, and what’s missing?</span>](/developers/extend/apps/guides/design-patterns) <small>Can’t find the action</small>
-4. [Screens and actions <span>What do users see before and after an action?</span>](/developers/extend/apps/guides/logic-and-performance) <small>Action fails</small>
+2. [Define the user journey <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small className="return-label"><span>02 → 01</span> User expects a different result</small> <small>Missing step</small>
+3. [Organize the app <span>Which information and actions belong together?</span>](/developers/extend/apps/guides/design-patterns) <small>Can’t find the action</small>
+4. [Screens and actions <span>What do users see before and after an action?</span>](/developers/extend/apps/guides/screens-and-actions) <small>Unclear or failed action</small>
 5. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small className="return-label"><span>05 → 02</span> Next task</small> <small>What went wrong?</small>
 6. [Final checklist <span>Is the app ready to share?</span>](/developers/extend/apps/guides/checklist)
 
@@ -28,8 +28,8 @@ Once all planned tasks pass, run the [final checklist (06)](/developers/extend/a
 
 ## When the result feels wrong
 
-**On paper (02).** [Walk through the task](/developers/extend/apps/guides/user-interface#walk-through-the-task)
-before writing code. If the user expects a different outcome, revisit
+**Before choosing screens (02).** [Check for missing steps](/developers/extend/apps/guides/user-interface#walk-through-the-task)
+in your notes. If the user expects a different outcome, revisit
 the brief in 01. If a step is missing, revise the sequence in 02.
 
 **In Twenty (05).** Find the first point where the user hesitates or

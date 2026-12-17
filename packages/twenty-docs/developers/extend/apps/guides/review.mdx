@@ -1,66 +1,45 @@
 ---
 title: Test the experience
 sidebarTitle: 05 · Test the experience
-description: Try the task in Twenty and find the first point where the experience differs from what users expected.
+description: Watch someone complete the task in Twenty and use the first point of difficulty to decide what to change.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-## Try the task
+Return to the [outcome you defined in 01](/developers/extend/apps/guides/designing-your-app#define-success).
+In a test workspace, ask someone to start the task where they normally would.
+Watch for the first time they hesitate, go back or leave the app.
 
-Use the [test case from your brief](/developers/extend/apps/guides/designing-your-app#checklist)
-and the [steps you mapped out](/developers/extend/apps/guides/user-interface#map-the-task).
-For an existing app, compare both versions with the same data and permissions.
+## Test the task in context {#try-the-task}
 
-1. **Prepare the data.** Install the app in a test workspace. Include a record the task should affect and one it should leave alone. Try long names and missing values.
-2. **Try the task.** If you built the app for yourself, do the task as you normally would. Otherwise, give the user the goal and let them try it without telling them where to click.
-3. **Check the outcome.** Reopen the affected records. What changed? What stayed the same? Who can see the result?
+1. **Prepare realistic sample data.** Include records the action should change and others it should leave untouched. Note their starting values.
+2. **Try each role.** Include a member with limited access. Let the user finish without telling them what to do next. Reload and compare the actual changes with the expected result.
+3. **Vary the conditions.** Try a large screen and a narrow window, long labels, missing values and light and dark themes. Complete the task using only the keyboard.
+4. **Check recovery.** Simulate a slow response, an empty result and a failure. Check that users can tell what happened and continue without losing their work.
 
-Repeat the test for each relevant role, including a member with limited
-access. For a background operation, trigger it and check its effect on the data.
+For an automation, trigger the work and check its effect on the data.
+Record the starting conditions, steps and results so someone else can repeat the test.
 
-## Check the layout in context
+## Decide where to go back {#fix-problems-and-check-again}
 
-- **Navigation.** Follow the entry point from the sidebar or command menu. Check the destination and the way back.
-- **Space.** Open the narrowest panel and the widest tab. Check that the important columns and actions stay visible and that the page title appears once.
-- **Tabs.** Switch tabs during a task. Can users find the next action without searching for it again?
-- **Interaction.** Complete the task using the keyboard. Check focus, field labels and feedback in light and dark themes.
-- **Recovery.** Try an empty result, a slow request and a failed save. Check that you can recover without retyping.
-
-## When the result feels wrong {#fix-problems-and-check-again}
-
-Even if the test passes, users may hesitate, backtrack or finish the task
-elsewhere. Find the first point where this happens. Ask “What were you
-trying to do here? What did you expect to happen?”
-
-Note the action, the expected result and what actually happened. If
-you're the user, ask yourself the same questions.
-
-| What you observe | Where to go back |
+| First problem you observe | Where to go back |
 | --- | --- |
-| The result doesn't solve the problem. | [01 · Understand the need](/developers/extend/apps/guides/designing-your-app#checklist) — Revise the brief and the success criteria. |
-| A step is missing, information arrives too late or users need a workaround. | [02 · Define the experience](/developers/extend/apps/guides/user-interface#map-the-task) — Revise the sequence and walk through it on paper. |
-| Users know what to do but can't find the action or access the right data. | [03 · Build with Twenty](/developers/extend/apps/guides/design-patterns#reuse-what-exists) — Check placement, the view and the user's permissions. |
-| Users keep switching tabs to compare values, or the same action moves between screens. | [04 · Screens and actions](/developers/extend/apps/guides/logic-and-performance#organize-page-tabs) — Keep related values together and align repeated actions. |
-| The action starts but the operation fails, runs twice or never finishes. | [04 · Screens and actions](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work) — Check the trigger, execution and retries. |
+| The user expects a different outcome. | [01 · Understand the need](/developers/extend/apps/guides/designing-your-app#checklist) — Revise the brief and the success criteria. |
+| A step is missing or happens too late. | [02 · Define the user journey](/developers/extend/apps/guides/user-interface#map-the-task) — Add the missing step or change the order. |
+| The user looks elsewhere for the action or keeps switching screens. | [03 · Organize the app](/developers/extend/apps/guides/design-patterns#choose-the-right-surface) — Revisit the entry point and what belongs together. |
+| The user finds the screen but can’t tell what to do, or the action has the wrong effect. | [04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions) — Check the layout, feedback and [how the action runs](/developers/extend/apps/guides/logic-and-performance). |
 
-Fix the cause, then [repeat the task](#try-the-task) with the same user,
-data and permissions. Can the user get past that step without help and
-reach the expected result? If they still get stuck, start again at the
-first point of difficulty.
+Fix the first problem, then repeat the test with the same data and permissions.
+If another task belongs in this release, [return to 02 to map it](/developers/extend/apps/guides/user-interface#map-the-task).
+Reuse what works and make sure earlier tasks still succeed.
 
 ## Checklist
 
-- [ ] You tested the task with each relevant role, including a member with limited access.
-- [ ] Users can finish the task without help and recognize the outcome.
-- [ ] The result matches the brief. Unrelated data stayed intact.
-- [ ] You retested each fix with the same data and permissions.
-- [ ] You recorded what remains unverified and how to test it.
+- [ ] You observed the expected result in Twenty.
+- [ ] The user finished without being told what to do next.
+- [ ] You corrected each problem and verified the fix under the same conditions.
+- [ ] Previously tested tasks still work after the change.
 
-If another task belongs in this version, [map its steps](/developers/extend/apps/guides/user-interface#map-the-task)
-and test it in turn.
-
-Run the [final checklist](/developers/extend/apps/guides/checklist)
-on the version you plan to share.
+Once every planned task passes, run the [final checklist](/developers/extend/apps/guides/checklist).
 
 <PageBanner illustration="card-page-testing" />

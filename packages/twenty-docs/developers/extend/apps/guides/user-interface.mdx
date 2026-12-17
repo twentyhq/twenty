@@ -1,56 +1,51 @@
 ---
-title: Define the experience
-sidebarTitle: 02 · Define the experience
-description: Describe how users will complete the task before choosing screens.
+title: Define the user journey
+sidebarTitle: 02 · Define the user journey
+description: Describe how someone completes the task before choosing screens.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Take the first task you chose in your [brief](/developers/extend/apps/guides/designing-your-app#checklist).
+Take the first task from your [brief](/developers/extend/apps/guides/designing-your-app#checklist).
 Describe it from the point of view of the person doing the work.
+You’ll choose screens in [step 03](/developers/extend/apps/guides/design-patterns).
 
 ## Map the task
 
-Write one line per step using the user's own words.
+Write one line per step in the user’s own words. Some steps may repeat or
+involve more than one person.
 
-| Step | Ask the user |
+| Stage | What to find out |
 | --- | --- |
-| Start | What prompts you to start this task? Where are you working at that point? |
-| Decision | What do you need to see before you can decide? |
-| Action | What do you do next? Who else needs to act? |
-| Result | How do you know you're done? What do you do afterward? |
+| Start | What prompts the user to start? Where are they working at that point? |
+| Decision | What do they need to know or compare before they act? |
+| Action | What does the user do? What does the app handle? Who acts next? |
+| Result | What change tells the user they’re done? Where do they continue working? |
 
-If part of the work happens automatically, note what triggers it, where
-users see the result and how they know when they need to intervene.
+For an automated step, note what triggers it, what it changes and when
+someone needs to intervene. If work stops partway through, which information
+should the app keep and where should the user resume?
 
-## Define the first version
+## Check for missing steps {#walk-through-the-task}
 
-Keep the steps required to reach the [expected outcome](/developers/extend/apps/guides/designing-your-app#define-success).
-For each step, ask whether the user could finish the task without it.
+Read through your notes. At each step, can you tell what the user already
+knows, what they can do and what they’ll see next? If they need more
+information to decide, note when they’ll get it.
 
-Plan how users will resume if information is missing or an action fails.
-What needs to be preserved so they can pick up where they left off?
+- **First use.** If there are no records yet, how does the user start? Do they create a record, import data or wait for someone else?
+- **Everyday use.** When records already exist, how does the user find the right one, take action and check the result?
 
-## Walk through the task
-
-Use your notes to try the task on paper. If you're building for someone
-else, let them describe what they would do at each step without giving
-away the next one.
-
-At the first mismatch, ask “What did you expect to be able to do here?”
-
-- If they wanted a different outcome, [revisit the brief](/developers/extend/apps/guides/designing-your-app#checklist).
-- If a step is missing or comes too late, [revise the sequence](#map-the-task).
-
-Go back one step and check that the user can finish the task.
+If you’re working with a user, ask them to describe what happens next in
+their own words. If they expect a different outcome, [revisit the brief in 01](/developers/extend/apps/guides/designing-your-app#checklist).
+If a step is missing, [add it to the sequence](#map-the-task).
 
 ## Checklist
 
-- [ ] You know what starts the task and how the user knows it's finished.
-- [ ] Each step identifies who acts and what information they need.
-- [ ] You know how users can resume after an interruption.
-- [ ] You walked through the task and noted what can wait for a later version.
+- [ ] The user can explain how to start and how they know they’re done.
+- [ ] Each decision has the information it needs. Each action has an owner.
+- [ ] You know how to resume after an interruption or failure.
+- [ ] You’ve identified which steps can wait without blocking the task.
 
-Next, [build with Twenty](/developers/extend/apps/guides/design-patterns).
+Next, [organize the app](/developers/extend/apps/guides/design-patterns).
 
 <PageBanner illustration="card-page-front-components" />

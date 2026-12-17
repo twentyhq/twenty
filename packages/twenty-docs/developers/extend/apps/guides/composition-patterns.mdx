@@ -1,0 +1,183 @@
+---
+title: Composition patterns
+sidebarTitle: 04.1 · Composition patterns
+description: Arrange the information and controls users need for a task.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+In [step 03](/developers/extend/apps/guides/design-patterns#choose-the-right-surface), you chose
+where the task starts. Now decide how to arrange the content. The same
+pattern can work on a record page, in a side panel or on a standalone page.
+
+| What does the user want to do? | Pattern |
+| --- | --- |
+| Enter several related values | [Form](#forms) |
+| Find, compare or select records | [Data list](#data-lists) |
+| Understand what contributed to a result | [Summary and details](#summary-and-details) |
+| Decide where to go or check activity | Home page · *Coming soon* |
+| Save preferences | Settings · *Coming soon* |
+| Find useful information | Resources · *Coming soon* |
+| Check the result while editing | Editor with a preview · *Coming soon* |
+| Complete a task in stages | Multi-step task · *Coming soon* |
+
+## Compose a form {#forms}
+
+For a single field, start with inline editing on the record. When an action
+needs several answers, keep the record or selection visible while the user
+fills in a [side panel](/developers/extend/apps/guides/design-patterns#side-panels). Put lasting
+preferences in [Settings](/developers/extend/apps/guides/design-patterns#settings).
+
+- **Order the fields.** Start with the choice that determines what comes next. Group related fields under one heading. Keep the title Twenty provides and explain which records the changes affect if the scope is unclear.
+- **Guide input.** Give every field a label and each group an accessible name. Use [Twenty UI controls](/ui/components/overview). Put two short choices side by side only when they belong together. Give long values a full row.
+- **Show the save state.** If users save explicitly, put the action at the end. For autosave, show progress near the fields. If another edit arrives during a save, finish the current write, then save the latest version. Only confirm once that version succeeds. On error, preserve the other answers and explain [how to fix the value](/ui/components/input/text-input#errors) beside the field.
+
+<Tabs>
+  <Tab title="Form">
+    <Frame caption="Related fields share a row. Extra space separates the two sections.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/form.png"
+        alt="The destination and shipping method share a row. Each URL takes a full row."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Error">
+    <Frame caption="The message below the field explains how to correct the value.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/form-error.png"
+        alt="The tracking URL has an inline error. The returns URL is unchanged."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Small screen">
+    <Frame caption="The controls stack in the same reading order.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/form-small.png"
+        alt="The destination appears above the shipping method, followed by both links."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+**Try it.** Narrow the window until the fields stack. Move through them by
+keyboard. Edit the same value twice during a slow save, then reload after
+confirmation. The latest change should still be there.
+
+## Present a data list {#data-lists}
+
+Start with an [object view](/developers/extend/apps/guides/design-patterns#record-index-and-views)
+when users need to find, sort or update multiple records. If a few rows
+explain a number, use a [summary with details](#summary-and-details).
+
+- **Make rows easy to compare.** Put the record name first, followed by the fields that help users choose a row. Keep the remaining details on the record. Use Twenty’s filters, sorting and selection.
+- **Show which records will change.** Keep active filters above the rows. Show the [command](/developers/extend/apps/guides/design-patterns#commands) and selection count together. Restore search and filters when users return. If a record leaves the view, explain where to find it.
+- **Explain an empty list.** Let users adjust filters that exclude every row. If no records exist, offer the first action their role allows. If loading fails, offer a retry.
+
+<Tabs>
+  <Tab title="View">
+    <Frame caption="The first field identifies each record. The other columns help users compare rows.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/record-index.png"
+        alt="A filtered list shows names, dates, statuses and amounts for three payouts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Selection">
+    <Frame caption="The header shows the selection count and command. Filters stay visible.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/selection.png"
+        alt="Two of three payouts are selected. Update is available in the header."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Small screen">
+    <Frame caption="Check which columns remain visible and how to reach the rest.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/list-small.png"
+        alt="The first columns of the same filtered list on a phone."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+**Try it.** Switch from a filtered view to an empty view and back. On a small
+screen, scroll through the columns. Only the table should scroll horizontally.
+Check that the selection still matches the intended rows.
+
+## Connect a summary to its details {#summary-and-details}
+
+Show what the result covers, then the result itself and the rows behind it.
+Keep them in one tab. On a standalone page, start with `NARROW` so the eye
+can follow each label to its value.
+
+- **Check what the total includes.** Apply the same dates, filters and permissions to the total and the rows. Count all matching records, even when users see only the first page.
+- **Keep short lists together.** Leave more space between the summary and the list than between rows. Align the values. Put the sort control beside the list heading and indicate the direction. Two sections in one widget are enough on a standalone page.
+- **Open the object view for deeper exploration.** Carry over the relevant filters. If the table must stay beside the summary, [check the gaps between widgets](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode. In Twenty 2.72, clicking an embedded table header doesn’t sort the rows.
+
+<Tabs>
+  <Tab title="Summary">
+    <Frame caption="The sort control belongs to the list below the summary.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/summary.png"
+        alt="Monthly totals appear above a short list of payouts in date order."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Sorted">
+    <Frame caption="Sorting changes the row order. Both totals stay the same.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/summary-sorted.png"
+        alt="Payouts are ordered from the smallest to the largest amount."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Small screen">
+    <Frame caption="Each amount stays aligned with the others, even when a label wraps.">
+      <img
+        src="/images/docs/developers/extends/apps/guides/summary-small.png"
+        alt="A long organization name wraps to a second line while its amount remains aligned."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+**Try it.** Change the period, then sort. The period can change the total.
+Sorting should only reorder the rows. Choose an empty period and check
+that no previous value remains. On small screens, check that each label
+stays close to its value.
+
+## Compose a home page
+
+*Coming soon*
+
+## Organize settings
+
+*Coming soon*
+
+## Present resources
+
+*Coming soon*
+
+## Compose an editor with a preview
+
+*Coming soon*
+
+## Guide users through a multi-step task
+
+*Coming soon*
+
+## Checklist
+
+Check only the patterns your screen uses.
+
+- [ ] **Form.** Fields follow the order of entry. Errors appear beside the affected field and corrections preserve other answers.
+- [ ] **Data list.** Active filters and the selection count are visible. Users can adjust filters when nothing matches.
+- [ ] **Summary and details.** The total and the rows cover the same data. Sorting preserves the total.
+
+If the task has its own page, [choose a standalone layout](/developers/extend/apps/guides/standalone-pages).
+Otherwise, [plan how to run the action](/developers/extend/apps/guides/logic-and-performance).
+
+<PageBanner illustration="section-apps-layout" />

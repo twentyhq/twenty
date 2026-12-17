@@ -1,62 +1,50 @@
 ---
 title: Understand the need
 sidebarTitle: 01 · Understand the need
-description: You can start with a problem and discover the solution as you go.
+description: Identify the problem, who it affects and how you’ll know the app helps.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
-Use these questions as prompts. Answer the ones you can and come back to the others as you learn more.
+You can start with an open question. Write down what you know about the problem,
+any ideas you have for solving it and what you still need to find out.
 
 ## Start a new app
 
-- What problem do you want to solve?
-- Do you already have a solution in mind? If so, how would it work?
-- Who will use the app?
-- How do they handle the task today?
+- Who needs to do this task, and when?
+- How do they do it today? Where do they get stuck?
+- Do you have a solution in mind? What would it change for them?
 
 ## Improve an existing app
 
-- What can users already do?
-- What's missing or getting in their way?
-- What change do you have in mind, if any?
-- What needs to keep working as it does today?
+Open the app and complete the task from start to finish. Where do you have to
+hunt for information, go back a step or leave Twenty? Note what slows you down
+and what already works well.
 
-## Break up the work if needed
+If you’re building for someone else, watch them do the task. When they
+hesitate, ask what they were trying to do at that point.
 
-If a single task solves the problem, keep it together. Otherwise, list the
-outcomes users want. For each one, note what gets in the way today and
-any solution you have in mind.
+## Choose a first outcome {#break-up-the-work-if-needed}
 
-Start with one useful outcome you can test from start to finish.
-A contact import might grow in three steps.
-
-1. **Create a record.** Values from one row appear in the right fields.
-2. **Update a record.** Importing the same contact with a new phone number updates the original record without creating a duplicate.
-3. **Fix an error.** Users can import just the row that failed.
-
-Test the first outcome before moving on. Use what you learn to adjust the plan.
+If the request covers several tasks, separate them by the outcome each one
+delivers. Pick one task that someone can finish and whose result you can
+check. Keep steps that depend on each other in the same release.
 
 ## Define success
 
-- What should users be able to do in Twenty?
-- How will you know the app meets that need?
+Describe the starting data, the action and the change you expect to see
+in Twenty. If you’re improving an app, record what happens now so you can
+[compare the results later](/developers/extend/apps/guides/review#try-the-task).
 
 ## Checklist
 
-Start a short brief with what you know. Update it as you map the task
-and test the app. If you have a solution in mind, include it as an idea
-to try.
+Write a short brief and update it as you learn.
 
-- [ ] **Problem.** Describe what's missing or what makes the task difficult.
-- [ ] **Users.** Identify who will use the app and when.
-- [ ] **Current process.** If people already do this task, outline the steps and what needs to keep working.
-- [ ] **Expected outcome.** Describe what users can do in the first version. Note what can wait.
-- [ ] **Success criteria.** For a [test you can run in Twenty](/developers/extend/apps/guides/review#try-the-task), specify the starting data, the action and what should happen.
+- [ ] The brief identifies the person, the problem and when it occurs.
+- [ ] It distinguishes the desired outcome from a possible solution and lists open questions.
+- [ ] You know which data, action and observable change will let you test the first task.
+- [ ] You’ve noted which tasks can wait and which behaviors to preserve.
 
-If you're improving an app, save the test result before making changes
-so you can compare the two versions.
-
-Next, [define the experience](/developers/extend/apps/guides/user-interface).
+Next, [define the user journey](/developers/extend/apps/guides/user-interface).
 
 <PageBanner illustration="card-page-objects" />

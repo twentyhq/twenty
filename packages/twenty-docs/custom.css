@@ -471,6 +471,52 @@ kbd {
   }
 }
 
+.guide-focus {
+  position: relative;
+}
+
+/* Underline the relevant controls at their position in the desktop capture. */
+.guide-focus::after,
+.guide-focus:not([data-target='tab'])::before {
+  position: absolute;
+  z-index: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--twenty-blue);
+  content: '';
+  pointer-events: none;
+}
+
+.guide-focus[data-target='tab']::after {
+  top: 15%;
+  left: 59.2%;
+  width: 5.8%;
+}
+
+.guide-focus[data-target='command']::before {
+  top: 6.1%;
+  left: 26%;
+  width: 5.5%;
+}
+
+.guide-focus[data-target='command']::after {
+  top: 6.1%;
+  left: 85%;
+  width: 6.4%;
+}
+
+.guide-focus[data-target='standalone']::before {
+  top: 26.3%;
+  left: 1.1%;
+  width: 7.7%;
+}
+
+.guide-focus[data-target='standalone']::after {
+  top: 6.1%;
+  left: 18.5%;
+  width: 7.5%;
+}
+
 .page-layout-labels {
   display: grid;
   /* Column ratios follow the boundaries in the desktop screenshots. */
