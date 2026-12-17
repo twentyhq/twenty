@@ -1,7 +1,4 @@
-import {
-  RecordIndexContextProvider,
-  type RecordIndexContextValue,
-} from '@/object-record/record-index/contexts/RecordIndexContext';
+import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
 
 import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -37,14 +34,7 @@ const StyledIndexContainer = styled.div`
   width: 100%;
 `;
 
-type RecordIndexContainerGaterComponentProps = Pick<
-  RecordIndexContextValue,
-  'viewPickerViews'
->;
-
-const RecordIndexContainerGaterComponent = ({
-  viewPickerViews,
-}: RecordIndexContainerGaterComponentProps) => {
+export const RecordIndexContainerGater = memo(() => {
   const setLastShowPageRecordId = useSetAtomComponentState(
     lastShowPageRecordIdState,
   );
@@ -101,7 +91,6 @@ const RecordIndexContainerGaterComponent = ({
         objectPermissionsByObjectMetadataId,
         recordIndexId,
         viewBarInstanceId: recordIndexId,
-        viewPickerViews,
         objectNamePlural: objectMetadataItem.namePlural,
         objectNameSingular: objectMetadataItem.nameSingular,
         objectMetadataItem,
@@ -143,8 +132,4 @@ const RecordIndexContainerGaterComponent = ({
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>
   );
-};
-
-export const RecordIndexContainerGater = memo(
-  RecordIndexContainerGaterComponent,
-);
+});

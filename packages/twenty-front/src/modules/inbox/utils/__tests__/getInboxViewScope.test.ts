@@ -28,12 +28,12 @@ const sales = {
 };
 const options = {
   channelFieldMetadataId: channelFilter.fieldMetadataId,
-  channels: [{ id: supportId, isAccessible: true }],
+  channels: [supportId, salesId].map((id) => ({ id, isAccessible: true })),
   views: [custom, mentions, sales, open],
 };
 
 describe('getInboxViewScope', () => {
-  it('opens the requested view and keeps custom views and personal Mentions in the same channel', () => {
+  it('keeps custom views and Mentions together and excludes other accessible channels', () => {
     expect(getInboxViewScope({ ...options, viewId: mentions.id })).toEqual({
       currentView: mentions,
       views: [custom, mentions],
@@ -61,7 +61,7 @@ describe('getInboxViewScope', () => {
 
     expect(getInboxViewScope({ ...link, channels: null })).toBeNull();
     expect(getInboxViewScope({ ...link, viewId: 'missing' })).toBeUndefined();
-    expect(getInboxViewScope({ ...link, viewId: sales.id })).toBeUndefined();
+    expect(getInboxViewScope({ ...link, channels: [] })).toBeUndefined();
     expect(
       getInboxViewScope({
         ...link,

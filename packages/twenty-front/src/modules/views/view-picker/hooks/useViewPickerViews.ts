@@ -1,6 +1,9 @@
+import { isArray } from '@sniptt/guards';
+import { useAtomValue } from 'jotai';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
-import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
+import { inboxViewScopeFamilySelector } from '@/inbox/states/selectors/inboxViewScopeFamilySelector';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { computeViewPickerVisibleViews } from '@/views/view-picker/utils/computeViewPickerVisibleViews';
@@ -8,17 +11,27 @@ import { computeViewPickerVisibleViews } from '@/views/view-picker/utils/compute
 export const useViewPickerViews = () => {
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
   const { currentView } = useGetCurrentViewOnly();
-  const scopedViews = useRecordIndexContextOrUndefined()?.viewPickerViews;
-  const views = useAtomFamilySelectorValue(
-    viewsFromObjectMetadataItemFamilySelector,
-    { objectMetadataItemId: objectMetadataItem.id },
+
+  const viewsOrScope = useAtomValue(
+    objectMetadataItem.nameSingular === StandardObjectNameSingular.InboxThread
+      ? inboxViewScopeFamilySelector.selectorFamily({ viewId: currentView?.id })
+      : viewsFromObjectMetadataItemFamilySelector.selectorFamily({
+          objectMetadataItemId: objectMetadataItem.id,
+        }),
   );
 
-  return {
-    currentView,
-    views: scopedViews ?? views,
-    visibleViews:
-      scopedViews ??
-      computeViewPickerVisibleViews({ views, currentViewId: currentView?.id }),
-  };
+  if (isArray(viewsOrScope)) {
+    return {
+      currentView,
+      views: viewsOrScope,
+      visibleViews: computeViewPickerVisibleViews({
+        views: viewsOrScope,
+        currentViewId: currentView?.id,
+      }),
+    };
+  }
+
+  const views = viewsOrScope?.views ?? [];
+
+  return { currentView: viewsOrScope?.currentView, views, visibleViews: views };
 };
