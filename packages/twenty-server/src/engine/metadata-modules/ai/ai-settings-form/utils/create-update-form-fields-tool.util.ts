@@ -1,8 +1,7 @@
-import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
-  type SettingsFormAiValue,
 } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -71,8 +70,11 @@ const buildFieldValueSchema = ({
   'label' | 'description' | 'type' | 'isNullable' | 'options' | 'itemColors'
 >) => {
   const valueSchema = buildValueSchema({ type, options, itemColors });
-  const optionsDescription = isNonEmptyArray(options)
-    ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
+  const optionsToDescribe = options?.filter(
+    (option) => option.label !== option.value,
+  );
+  const optionsDescription = isNonEmptyArray(optionsToDescribe)
+    ? ` Options: ${optionsToDescribe.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
     : '';
   const itemColorsDescription = isNonEmptyArray(itemColors)
     ? ` Item colors: ${itemColors.join(', ')}.`
@@ -105,13 +107,11 @@ export const createUpdateFormFieldsTool = ({
     )
     .strict(),
   execute: async (
-    input: Record<string, SettingsFormAiValue | undefined>,
+    update: SettingsFormAiForm['values'],
   ): Promise<ToolOutput> => {
-    const updatedFields = editableFields.filter(
-      ({ name }) => !isUndefined(input[name]),
-    );
+    const updatedFieldNames = Object.keys(update);
 
-    if (!isNonEmptyArray(updatedFields)) {
+    if (!isNonEmptyArray(updatedFieldNames)) {
       return {
         success: false,
         message: 'Nothing was sent to the form',
@@ -119,20 +119,11 @@ export const createUpdateFormFieldsTool = ({
       };
     }
 
-    onUpdate(
-      Object.fromEntries(
-        updatedFields.map(({ name, isNullable }) => [
-          name,
-          isNullable && isString(input[name]) && !isNonEmptyString(input[name])
-            ? null
-            : (input[name] ?? null),
-        ]),
-      ),
-    );
+    onUpdate(update);
 
     return {
       success: true,
-      message: `Sent to the form: ${updatedFields.map(({ label }) => label).join(', ')}. The person saves it themselves.`,
+      message: `Sent to the form: ${updatedFieldNames.join(', ')}. The person saves it themselves.`,
     };
   },
 });
