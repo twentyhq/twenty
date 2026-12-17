@@ -82,6 +82,7 @@ import { RoleModule } from 'src/engine/metadata-modules/role/role.module';
 import { InboxThreadAccessModule } from 'src/engine/permissions/inbox-thread-access/inbox-thread-access.module';
 import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibility/channel-visibility.module';
 import { RowLevelPermissionModule } from 'src/engine/metadata-modules/row-level-permission-predicate/row-level-permission.module';
+import { PrivateRecordModule } from 'src/engine/permissions/private-record/private-record.module';
 import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { MetadataShareModule } from 'src/engine/permissions/metadata-share/metadata-share.module';
 import { SubscriptionsModule } from 'src/engine/subscriptions/subscriptions.module';
@@ -108,6 +109,7 @@ import { StoredFormulaFieldModule } from 'src/engine/core-modules/stored-formula
     AccessPolicyModule,
     EmailDocumentModule,
     FileApiModule,
+    PrivateRecordModule,
     RecordShareModule,
     MetadataShareModule,
     RowLevelPermissionModule,

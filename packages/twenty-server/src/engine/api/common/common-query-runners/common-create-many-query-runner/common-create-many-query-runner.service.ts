@@ -42,6 +42,7 @@ import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-module
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { assertMutationNotOnRemoteObject } from 'src/engine/metadata-modules/object-metadata/utils/assert-mutation-not-on-remote-object.util';
+import { PrivateRecordWriteService } from 'src/engine/permissions/private-record/services/private-record-write.service';
 import { RecordSharingWriteService } from 'src/engine/permissions/record-share/services/record-sharing-write.service';
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { isRecordSharingEnabled } from 'src/engine/permissions/record-share/utils/is-record-sharing-enabled.util';
@@ -62,6 +63,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
   constructor(
     private readonly recordPositionService: RecordPositionService,
     private readonly recordSharingWriteService: RecordSharingWriteService,
+    private readonly privateRecordWriteService: PrivateRecordWriteService,
   ) {
     super();
   }
@@ -587,10 +589,25 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       );
     }
 
+    const recordIds = insertResult.generatedMaps.map((record) => record.id);
+
+    // Before the shares, whose recipients are checked against the private state
+    if (createdRecordSharing.isPrivate) {
+      await this.privateRecordWriteService.setRecordsPrivacyWithoutPermissionCheck(
+        {
+          workspaceId: authContext.workspace.id,
+          objectMetadataId: flatObjectMetadata.id,
+          recordIds,
+          isPrivate: true,
+          transactionScope,
+        },
+      );
+    }
+
     await this.recordSharingWriteService.insertRecordSharesForCreatedRecords({
       authContext,
       objectMetadataId: flatObjectMetadata.id,
-      recordIds: insertResult.generatedMaps.map((record) => record.id),
+      recordIds,
       createdRecordSharing,
       transactionScope,
     });

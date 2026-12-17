@@ -40,20 +40,6 @@ export class RecordSharingResolver {
   }
 
   @Mutation(() => RecordSharingDTO)
-  setRecordPrivate(
-    @Args('target') target: RecordTargetInput,
-    @Args('isPrivate', { type: () => Boolean }) isPrivate: boolean,
-  ) {
-    return this.handleRecordShareException(() =>
-      this.recordSharingWriteService.setRecordPrivacy({
-        ...target,
-        isPrivate,
-        authContext: this.getUserContext(),
-      }),
-    );
-  }
-
-  @Mutation(() => RecordSharingDTO)
   setRecordShare(
     @Args('target') target: RecordTargetInput,
     @Args('principal') principal: RecordSharePrincipalInput,

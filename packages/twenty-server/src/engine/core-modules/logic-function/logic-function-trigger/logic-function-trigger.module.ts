@@ -18,7 +18,6 @@ import { RouteTriggerService } from 'src/engine/core-modules/logic-function/logi
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
-import { RecordShareModule } from 'src/engine/permissions/record-share/record-share.module';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { DatabaseEventTriggerConditionModule } from 'src/engine/workspace-event-emitter/database-event-trigger-condition.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
@@ -33,7 +32,6 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     CronModule,
     EventLogEmitterModule,
     PermissionsModule,
-    RecordShareModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(LogicFunctionEntity),
