@@ -5,6 +5,7 @@ import {
   getConnection,
   kv,
   listMessageChannels,
+  updateMessageChannel,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -15,6 +16,7 @@ import {
   PERSON_MESSENGER_PROFILE_FIELD_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { type MessengerConnectionHookPayload } from 'src/logic-functions/types/messenger-connection-hook-payload.type';
+import { getMessengerUnipileAccountLinkedAt } from 'src/logic-functions/utils/messenger-unipile-account-linked-at-kv.util';
 import { getMessengerChannelIdentityOrThrow } from 'src/logic-functions/utils/get-messenger-channel-identity-or-throw.util';
 import { getMessengerSettings } from 'src/logic-functions/utils/get-messenger-settings.util';
 import { restartMessengerHistoryImport } from 'src/logic-functions/utils/restart-messenger-history-import.util';
@@ -23,7 +25,9 @@ import { getUnipileAccountClaimKey } from 'src/unipile/utils/get-unipile-account
 
 export const messengerOnConnectHandler = async ({
   connectedAccountId,
-}: MessengerConnectionHookPayload): Promise<{ messageChannelId: string }> => {
+}: MessengerConnectionHookPayload): Promise<{
+  messageChannelId: string | null;
+}> => {
   const connection = await getConnection(connectedAccountId);
   const unipileAccountId = connection.externalAccountId;
 
@@ -31,6 +35,13 @@ export const messengerOnConnectHandler = async ({
     throw new Error(
       `Messenger connection ${connectedAccountId} has no Unipile account`,
     );
+  }
+
+  // A disconnect clears this record, so a retry queued before it does not resume the archived connection
+  const linkedAt = await getMessengerUnipileAccountLinkedAt(unipileAccountId);
+
+  if (!isNonEmptyString(linkedAt)) {
+    return { messageChannelId: null };
   }
 
   const [existingChannel] = await listMessageChannels({ connectedAccountId });
@@ -50,6 +61,11 @@ export const messengerOnConnectHandler = async ({
 
   if (!isDefined(existingChannel)) {
     await storeMessengerDefaultImportPolicy(connectedAccountId);
+  }
+
+  // Disconnecting keeps the channel with sync disabled, so connecting the account again turns it back on
+  if (isDefined(existingChannel) && !existingChannel.isSyncEnabled) {
+    await updateMessageChannel({ id: existingChannel.id, isSyncEnabled: true });
   }
 
   await kv.set(getUnipileAccountClaimKey(unipileAccountId), undefined, {

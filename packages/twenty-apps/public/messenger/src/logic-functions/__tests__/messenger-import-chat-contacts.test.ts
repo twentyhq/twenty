@@ -169,6 +169,18 @@ describe('messengerImportChatContactsHandler', () => {
     );
   });
 
+  it('imports no message when the conversation is deselected while its avatars download', async () => {
+    mocks.setMessengerChatPersonAvatars.mockImplementationOnce(async () => {
+      mocks.kvStore.set(STATE_KEY, { ...RUNNING_STATE, runId: 'run-2' });
+    });
+
+    await expect(messengerImportChatContactsHandler(PAYLOAD)).resolves.toEqual({
+      status: 'CANCELLED',
+    });
+    expect(mocks.importMessengerChatMessagesPage).not.toHaveBeenCalled();
+    expect(mocks.enqueueJobs).not.toHaveBeenCalled();
+  });
+
   it('skips the conversation when its import policy needs a contact and nobody matches', async () => {
     mocks.resolveMessengerChatPersons.mockResolvedValue(undefined);
 
