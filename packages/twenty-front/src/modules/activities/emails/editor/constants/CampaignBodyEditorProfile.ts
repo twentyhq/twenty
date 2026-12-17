@@ -3,7 +3,7 @@ import { BlockDragAndDrop } from '@/advanced-text-editor/extensions/BlockDragAnd
 import { TemplateVariableWithFallbackTag } from '@/advanced-text-editor/extensions/variable-tag/TemplateVariableWithFallbackTag';
 import { ADVANCED_TEXT_EDITOR_BLOCK_EXTENSIONS } from '@/advanced-text-editor/constants/AdvancedTextEditorBlockExtensions';
 import { type AdvancedTextEditorProfile } from '@/advanced-text-editor/types/AdvancedTextEditorProfile';
-import { buildFullRichTextExtensions } from '@/advanced-text-editor/utils/buildFullRichTextExtensions';
+import { buildEmailBodyRichTextExtensions } from '@/advanced-text-editor/utils/buildFullRichTextExtensions';
 
 export const CAMPAIGN_BODY_EDITOR_PROFILE = {
   chrome: 'document',
@@ -13,7 +13,7 @@ export const CAMPAIGN_BODY_EDITOR_PROFILE = {
   emailSurface: 'designed',
   documentExtension: EmailThemedDocument,
   buildExtensions: (context) => [
-    ...buildFullRichTextExtensions(context),
+    ...buildEmailBodyRichTextExtensions(context),
     TemplateVariableWithFallbackTag,
     ...ADVANCED_TEXT_EDITOR_BLOCK_EXTENSIONS,
     BlockDragAndDrop,

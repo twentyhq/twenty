@@ -54,6 +54,30 @@ export const EMAIL_DOCUMENT_NODE_CATALOG = {
     renderMode: 'node',
     stringAttributes: {},
   },
+  [TIPTAP_NODE_TYPES.TASK_LIST]: {
+    renderMode: 'node',
+    stringAttributes: {},
+  },
+  [TIPTAP_NODE_TYPES.TASK_ITEM]: {
+    renderMode: 'parent',
+    stringAttributes: {},
+  },
+  [TIPTAP_NODE_TYPES.TABLE]: {
+    renderMode: 'node',
+    stringAttributes: {},
+  },
+  [TIPTAP_NODE_TYPES.TABLE_ROW]: {
+    renderMode: 'parent',
+    stringAttributes: {},
+  },
+  [TIPTAP_NODE_TYPES.TABLE_HEADER]: {
+    renderMode: 'parent',
+    stringAttributes: {},
+  },
+  [TIPTAP_NODE_TYPES.TABLE_CELL]: {
+    renderMode: 'parent',
+    stringAttributes: {},
+  },
   [TIPTAP_NODE_TYPES.HARD_BREAK]: {
     renderMode: 'node',
     stringAttributes: {},

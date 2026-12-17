@@ -94,6 +94,68 @@ describe('compileOutboundEmailContent', () => {
     expect(html).toContain('width:50%');
   });
 
+  it('should render a table with header and body cells', async () => {
+    const cell = (type: 'tableHeader' | 'tableCell', text: string) => ({
+      type,
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
+
+    const html = await compileDocument({
+      type: 'doc',
+      content: [
+        {
+          type: 'table',
+          content: [
+            {
+              type: 'tableRow',
+              content: [
+                cell('tableHeader', 'Plan'),
+                cell('tableHeader', 'Price'),
+              ],
+            },
+            {
+              type: 'tableRow',
+              content: [
+                cell('tableCell', 'Pro'),
+                { ...cell('tableCell', '$90'), attrs: { colspan: 2 } },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(html).toMatch(/<th[^>]*>.*Plan.*<\/th>/s);
+    expect(html).toMatch(/<td[^>]*>.*Pro.*<\/td>/s);
+    expect(html).toMatch(/colspan="2"/i);
+    expect(html).toContain('border:1px solid #E5E5E5');
+  });
+
+  it('should render a checklist with the state of each item', async () => {
+    const item = (checked: boolean, text: string) => ({
+      type: 'taskItem',
+      attrs: { checked },
+      content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+    });
+
+    const { html, plainText } = await compileOutboundEmailContent({
+      document: {
+        type: 'doc',
+        content: [
+          {
+            type: 'taskList',
+            content: [item(true, 'Kickoff'), item(false, 'Import contacts')],
+          },
+        ],
+      },
+    });
+
+    expect(html).toMatch(/☑.*Kickoff/s);
+    expect(html).toMatch(/☐.*Import contacts/s);
+    expect(plainText).toContain('Kickoff');
+    expect(plainText).toContain('Import contacts');
+  });
+
   it('should render a button as a styled link', async () => {
     const html = await compileDocument({
       type: 'doc',

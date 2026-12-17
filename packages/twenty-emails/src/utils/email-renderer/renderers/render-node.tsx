@@ -5,6 +5,8 @@ import { columns } from '@/utils/email-renderer/nodes/columns';
 import { divider } from '@/utils/email-renderer/nodes/divider';
 import { html } from '@/utils/email-renderer/nodes/html';
 import { section } from '@/utils/email-renderer/nodes/section';
+import { table } from '@/utils/email-renderer/nodes/table';
+import { taskList } from '@/utils/email-renderer/nodes/task-list';
 import { hardBreak } from '@/utils/email-renderer/nodes/hard-break';
 import { heading } from '@/utils/email-renderer/nodes/heading';
 import { image } from '@/utils/email-renderer/nodes/image';
@@ -38,7 +40,9 @@ const NODE_RENDERERS = {
   [TIPTAP_NODE_TYPES.BULLET_LIST]: bulletList,
   [TIPTAP_NODE_TYPES.ORDERED_LIST]: orderedList,
   [TIPTAP_NODE_TYPES.LIST_ITEM]: listItem,
+  [TIPTAP_NODE_TYPES.TASK_LIST]: taskList,
   [TIPTAP_NODE_TYPES.BLOCKQUOTE]: blockquote,
+  [TIPTAP_NODE_TYPES.TABLE]: table,
   [TIPTAP_NODE_TYPES.HARD_BREAK]: hardBreak,
   [TIPTAP_NODE_TYPES.SECTION]: section,
   [TIPTAP_NODE_TYPES.COLUMNS]: columns,

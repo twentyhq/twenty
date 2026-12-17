@@ -180,6 +180,25 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     TIPTAP_NODE_TYPES.COLUMN,
   );
 
+  const taskItemNodeSchema = z.looseObject({
+    type: z.literal(TIPTAP_NODE_TYPES.TASK_ITEM),
+    attrs: z.looseObject({ checked: z.boolean() }),
+    content: blockContentSchema.min(1),
+  });
+
+  const tableCellNodeSchema = z.looseObject({
+    type: z.enum([
+      TIPTAP_NODE_TYPES.TABLE_CELL,
+      TIPTAP_NODE_TYPES.TABLE_HEADER,
+    ]),
+    content: blockContentSchema.min(1),
+  });
+
+  const tableRowNodeSchema = z.looseObject({
+    type: z.literal(TIPTAP_NODE_TYPES.TABLE_ROW),
+    content: z.array(tableCellNodeSchema).min(1),
+  });
+
   const blockNodeSchemaByType = {
     [TIPTAP_NODE_TYPES.PARAGRAPH]: paragraphNodeSchema,
     [TIPTAP_NODE_TYPES.HEADING]: headingNodeSchema,
@@ -189,8 +208,17 @@ export const buildEmailDocumentSchema = (surface: EmailDocumentSurface) => {
     [TIPTAP_NODE_TYPES.ORDERED_LIST]: buildListNodeSchema(
       TIPTAP_NODE_TYPES.ORDERED_LIST,
     ),
+    [TIPTAP_NODE_TYPES.TASK_LIST]: z.looseObject({
+      type: z.literal(TIPTAP_NODE_TYPES.TASK_LIST),
+      attrs: z.looseObject({}).optional(),
+      content: z.array(taskItemNodeSchema).min(1),
+    }),
     [TIPTAP_NODE_TYPES.BLOCKQUOTE]: blockquoteNodeSchema,
     [TIPTAP_NODE_TYPES.IMAGE]: imageNodeSchema,
+    [TIPTAP_NODE_TYPES.TABLE]: z.looseObject({
+      type: z.literal(TIPTAP_NODE_TYPES.TABLE),
+      content: z.array(tableRowNodeSchema).min(1),
+    }),
     [TIPTAP_NODE_TYPES.SECTION]: buildStyledContainerNodeSchema(
       TIPTAP_NODE_TYPES.SECTION,
     ),

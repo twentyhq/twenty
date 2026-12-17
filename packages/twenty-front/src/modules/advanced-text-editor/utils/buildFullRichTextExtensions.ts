@@ -12,17 +12,22 @@ import { Italic } from '@tiptap/extension-italic';
 import { Link } from '@tiptap/extension-link';
 import { ListKit } from '@tiptap/extension-list';
 import { Strike } from '@tiptap/extension-strike';
+import { TableKit } from '@tiptap/extension-table';
 import { Underline } from '@tiptap/extension-underline';
 
-export const buildFullRichTextExtensions = (
-  context: AdvancedTextEditorExtensionContext,
-): AnyExtension[] => [
+const buildRichTextExtensions = ({
+  context,
+  listKit,
+}: {
+  context: AdvancedTextEditorExtensionContext;
+  listKit: AnyExtension;
+}): AnyExtension[] => [
   Bold,
   Italic,
   Strike,
   Underline,
   Heading.configure({ levels: [1, 2, 3] }),
-  ListKit.configure({ taskItem: false, taskList: false }),
+  listKit,
   Blockquote,
   Link.configure({ openOnClick: false }),
   ResizableImage,
@@ -32,6 +37,24 @@ export const buildFullRichTextExtensions = (
   }),
   SlashCommand,
   EmptyBlockHint,
+];
+
+export const buildFullRichTextExtensions = (
+  context: AdvancedTextEditorExtensionContext,
+): AnyExtension[] =>
+  buildRichTextExtensions({
+    context,
+    listKit: ListKit.configure({ taskItem: false, taskList: false }),
+  });
+
+export const buildEmailBodyRichTextExtensions = (
+  context: AdvancedTextEditorExtensionContext,
+): AnyExtension[] => [
+  ...buildRichTextExtensions({
+    context,
+    listKit: ListKit.configure({ taskItem: { nested: true } }),
+  }),
+  TableKit,
 ];
 
 export const buildFullRichTextWithVariableTagExtensions = (

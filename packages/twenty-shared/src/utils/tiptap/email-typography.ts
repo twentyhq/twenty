@@ -14,4 +14,8 @@ export const EMAIL_TYPOGRAPHY = {
   accentColor: '#999999',
   quoteBorderWidth: '2px',
   quoteIndent: '12px',
+  tableBorderColor: '#E5E5E5',
+  tableCellPadding: '8px 12px',
+  taskCheckboxWidth: '24px',
+  taskCheckboxFontSize: '18px',
 } as const;
