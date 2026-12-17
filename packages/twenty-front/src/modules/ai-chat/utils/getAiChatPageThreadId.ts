@@ -24,8 +24,12 @@ export const getAiChatPageThreadId = ({
     return urlThreadId;
   }
 
-  return isDefined(aiChatPageMatch) ||
+  if (
+    isDefined(aiChatPageMatch) ||
     urlThreadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT
-    ? newAiChatThreadId
-    : null;
+  ) {
+    return newAiChatThreadId;
+  }
+
+  return null;
 };

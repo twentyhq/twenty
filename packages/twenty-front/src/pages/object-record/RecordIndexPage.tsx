@@ -1,11 +1,9 @@
-import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { InboxRecordIndex } from '@/inbox/components/InboxRecordIndex';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { RecordIndexContainerGater } from '@/object-record/record-index/components/RecordIndexContainerGater';
+import { RecordIndexPageContent } from '@/object-record/record-index/components/RecordIndexPageContent';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageContainer } from '@/ui/layout/page/components/PageContainer';
@@ -79,13 +77,11 @@ export const RecordIndexPage = () => {
     );
   }
 
-  const recordIndex =
-    objectMetadataItem.nameSingular ===
-    StandardObjectNameSingular.InboxThread ? (
-      <InboxRecordIndex />
-    ) : (
-      <RecordIndexContainerGater />
-    );
+  const recordIndex = (
+    <RecordIndexPageContent
+      objectNameSingular={objectMetadataItem.nameSingular}
+    />
+  );
 
   if (workspaceSurface.type === 'side-panel') {
     return recordIndex;
