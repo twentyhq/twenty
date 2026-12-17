@@ -250,6 +250,21 @@ describe('telegramCallbackHandler', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
+  it('refuses without removing an account this workspace claimed when a repeated sign-in exposes no username or user id', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '',
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(telegramCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no username or user id',
+    );
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
   it('refuses without removing it an already linked account that exposes no username or user id', async () => {
     mocks.kvGet.mockResolvedValue('workspace-id');
     mocks.getUnipileAccount.mockResolvedValue({

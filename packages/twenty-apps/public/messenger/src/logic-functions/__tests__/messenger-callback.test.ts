@@ -286,6 +286,18 @@ describe('messengerCallbackHandler', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
+  it('refuses without removing an account this workspace claimed when a repeated sign-in exposes no username', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount(''));
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(messengerCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no profile username',
+    );
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
   it('names the connection after its username when no profile name can be read', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('ada.lovelace'));
     mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));

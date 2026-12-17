@@ -172,7 +172,11 @@ export const whatsappCallbackHandler = async (
 
   // onConnect needs the phone number to create the message channel, so refuse before the connection is created
   if (!isDefined(handle)) {
-    if (!isNonEmptyString(errorTitle)) {
+    // An account this workspace already claimed belongs to a connection
+    if (
+      !isNonEmptyString(errorTitle) &&
+      !isNonEmptyString(await getUnipileAccountClaimingWorkspaceId(account.id))
+    ) {
       await deleteUnipileAccountOrThrow(account.id).catch(() => undefined);
     }
 

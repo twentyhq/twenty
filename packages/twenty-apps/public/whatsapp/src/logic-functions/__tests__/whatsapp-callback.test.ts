@@ -262,6 +262,21 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
+  it('refuses without removing an account this workspace claimed when a repeated sign-in exposes no phone number', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '123456789@lid',
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(whatsappCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no phone number',
+    );
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
   it('refuses without removing it an already linked account that exposes no phone number', async () => {
     mocks.kvGet.mockResolvedValue('workspace-id');
     mocks.getUnipileAccount.mockResolvedValue({

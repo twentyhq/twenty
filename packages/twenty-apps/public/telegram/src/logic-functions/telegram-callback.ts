@@ -149,7 +149,11 @@ export const telegramCallbackHandler = async (
 
   // onConnect needs the handle to create the message channel, so refuse before the connection is created
   if (!isDefined(identity)) {
-    if (!isNonEmptyString(errorTitle)) {
+    // An account this workspace already claimed belongs to a connection
+    if (
+      !isNonEmptyString(errorTitle) &&
+      !isNonEmptyString(await getUnipileAccountClaimingWorkspaceId(account.id))
+    ) {
       await deleteUnipileAccountOrThrow(account.id).catch(() => undefined);
     }
 
