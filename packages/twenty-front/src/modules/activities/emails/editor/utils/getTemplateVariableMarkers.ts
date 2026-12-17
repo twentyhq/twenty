@@ -11,7 +11,7 @@ import {
 // monaco.MarkerSeverity.Error, kept literal so the monaco-editor runtime stays out of this module.
 const ERROR_MARKER_SEVERITY = 8;
 
-export const getCampaignHtmlVariableMarkers = ({
+export const getTemplateVariableMarkers = ({
   html,
   knownVariableNames,
 }: {
@@ -40,7 +40,7 @@ export const getCampaignHtmlVariableMarkers = ({
         {
           startOffset: index,
           endOffset: index + rawTemplateVariable.length,
-          message: t`${variableName} is not a campaign variable.`,
+          message: t`${variableName} is not an available variable.`,
         },
       ];
     });

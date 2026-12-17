@@ -2,14 +2,12 @@ import { useCallback } from 'react';
 import { SidePanelPages } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { CampaignHtmlVariableCompletionEffect } from '@/activities/emails/components/CampaignHtmlVariableCompletionEffect';
 import { useCampaignBodyState } from '@/activities/emails/hooks/useCampaignBodyState';
 import { useCampaignVariables } from '@/activities/emails/hooks/useCampaignVariables';
 import { EmailBodyEditor } from '@/activities/emails/editor/components/EmailBodyEditor';
 import { EmailEditorCanvas } from '@/activities/emails/editor/components/EmailEditorCanvas';
 import { CAMPAIGN_BODY_EDITOR_PROFILE } from '@/activities/emails/editor/constants/CampaignBodyEditorProfile';
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
-import { getCampaignHtmlVariableMarkers } from '@/activities/emails/utils/getCampaignHtmlVariableMarkers';
 import { activeEmailCampaignIdState } from '@/activities/emails/states/activeEmailCampaignIdState';
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
 import { campaignEmailPreviewDeviceState } from '@/activities/emails/states/campaignEmailPreviewDeviceState';
@@ -31,7 +29,6 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
   });
   const setActiveEmailEditor = useSetAtomState(activeEmailEditorState);
   const campaignVariables = useCampaignVariables();
-  const knownVariableNames = new Set(campaignVariables.map(({ name }) => name));
   const setActiveEmailCampaignId = useSetAtomState(activeEmailCampaignIdState);
   const { uploadEmailImage } = useUploadEmailImage();
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
@@ -64,10 +61,7 @@ export const CampaignBodyField = ({ campaign }: CampaignBodyFieldProps) => {
         onActiveEditorChange={handleActiveEditorChange}
         onImageUpload={uploadEmailImage}
         previewDevice={previewDevice}
-        HtmlVariableCompletionEffect={CampaignHtmlVariableCompletionEffect}
-        getHtmlMarkers={(html) =>
-          getCampaignHtmlVariableMarkers({ html, knownVariableNames })
-        }
+        templateVariables={campaignVariables}
       />
     </StyledWidgetScrollContainer>
   );
