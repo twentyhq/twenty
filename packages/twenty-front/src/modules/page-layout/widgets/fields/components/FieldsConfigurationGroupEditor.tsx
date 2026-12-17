@@ -69,6 +69,10 @@ type FieldsConfigurationGroupEditorProps = {
   isDragging: boolean;
   onAddGroup?: () => void;
   onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
+  onFieldVisibilityChange: (params: {
+    fieldMetadataItem: FieldMetadataItem;
+    isVisible: boolean;
+  }) => void;
   onRenameGroup: (params: { groupId: string; newName: string }) => void;
   onDeleteGroup: (params: { groupId: string }) => void;
   canCollapseGroupByDefault: boolean;
@@ -86,6 +90,7 @@ export const FieldsConfigurationGroupEditor = ({
   isDragging,
   onAddGroup,
   onOpenFieldVisibility,
+  onFieldVisibilityChange,
   onRenameGroup,
   onDeleteGroup,
   canCollapseGroupByDefault,
@@ -211,7 +216,13 @@ export const FieldsConfigurationGroupEditor = ({
                       hasConditionalAvailability={isDefined(
                         field.conditionalAvailability,
                       )}
-                      onOpenVisibility={() => {
+                      onVisibilityChange={(isVisible) => {
+                        onFieldVisibilityChange({
+                          fieldMetadataItem: field.fieldMetadataItem,
+                          isVisible,
+                        });
+                      }}
+                      onOpenVisibilityRule={() => {
                         onOpenFieldVisibility(field.fieldMetadataItem);
                       }}
                     />

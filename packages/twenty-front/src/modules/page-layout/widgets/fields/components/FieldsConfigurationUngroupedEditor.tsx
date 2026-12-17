@@ -39,6 +39,10 @@ type FieldsConfigurationUngroupedEditorProps = {
   ungroupedFields: FieldsWidgetGroupField[];
   onMoveField: (sourceIndex: number, destinationIndex: number) => void;
   onOpenFieldVisibility: (fieldMetadataItem: FieldMetadataItem) => void;
+  onFieldVisibilityChange: (params: {
+    fieldMetadataItem: FieldMetadataItem;
+    isVisible: boolean;
+  }) => void;
   onAddGroup: () => void;
 };
 
@@ -46,6 +50,7 @@ export const FieldsConfigurationUngroupedEditor = ({
   ungroupedFields,
   onMoveField,
   onOpenFieldVisibility,
+  onFieldVisibilityChange,
   onAddGroup,
 }: FieldsConfigurationUngroupedEditorProps) => {
   const { t } = useLingui();
@@ -156,7 +161,13 @@ export const FieldsConfigurationUngroupedEditor = ({
                     hasConditionalAvailability={isDefined(
                       field.conditionalAvailability,
                     )}
-                    onOpenVisibility={() => {
+                    onVisibilityChange={(isVisible) => {
+                      onFieldVisibilityChange({
+                        fieldMetadataItem: field.fieldMetadataItem,
+                        isVisible,
+                      });
+                    }}
+                    onOpenVisibilityRule={() => {
                       onOpenFieldVisibility(field.fieldMetadataItem);
                     }}
                   />

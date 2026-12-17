@@ -1,63 +1,36 @@
 import { ConditionalAvailabilityVisibilitySettings } from '@/conditional-availability/filter-builder/components/ConditionalAvailabilityVisibilitySettings';
 import { useConditionalAvailabilityFilterFields } from '@/conditional-availability/filter-builder/hooks/useConditionalAvailabilityFilterFields';
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { useObjectMetadataSelectHelpers } from '@/object-metadata/hooks/useObjectMetadataSelectHelpers';
-import { IconPicker } from '@/ui/input/components/IconPicker';
-import { Select } from '@/ui/input/components/Select';
-import { SelectControl } from '@/ui/input/components/SelectControl';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { TabList } from '@/ui/layout/tab-list/components/TabList';
+import { TabListRoot } from '@/ui/layout/tab-list/components/TabListRoot';
+import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
+import { type SingleTabProps } from '@/ui/layout/tab-list/types/SingleTabProps';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { type WorkflowManualTrigger } from '@/workflow/types/Workflow';
 import { WorkflowStepBody } from '@/workflow/workflow-steps/components/WorkflowStepBody';
 import { WorkflowStepFooter } from '@/workflow/workflow-steps/components/WorkflowStepFooter';
-import { MANUAL_TRIGGER_AVAILABILITY_TYPE_OPTIONS } from '@/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions';
-import { MANUAL_TRIGGER_IS_PINNED_OPTIONS } from '@/workflow/workflow-trigger/constants/ManualTriggerIsPinnedOptions';
-import { getManualTriggerDefaultSettings } from '@/workflow/workflow-trigger/utils/getManualTriggerDefaultSettings';
+import { WorkflowStepTabPanel } from '@/workflow/workflow-steps/components/WorkflowStepTabPanel';
+import { WorkflowEditTriggerManualSettingsFields } from '@/workflow/workflow-trigger/components/WorkflowEditTriggerManualSettingsFields';
+import { MANUAL_TRIGGER_TAB_LIST_COMPONENT_ID } from '@/workflow/workflow-trigger/constants/ManualTriggerTabListComponentId';
+import { MANUAL_TRIGGER_TABS } from '@/workflow/workflow-trigger/constants/ManualTriggerTabs';
+import { type WorkflowManualTriggerOptions } from '@/workflow/workflow-trigger/types/WorkflowManualTriggerOptions';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
-import { useIcons } from 'twenty-ui/icon/provider';
-import { type SelectOption } from 'twenty-ui/primitives/input';
+import { IconEye, IconEyeX, IconSettings } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type WorkflowEditTriggerManualProps = {
   trigger: WorkflowManualTrigger;
-  triggerOptions:
-    | {
-        readonly: true;
-        onTriggerUpdate?: undefined;
-      }
-    | {
-        readonly?: false;
-        onTriggerUpdate: (trigger: WorkflowManualTrigger) => void;
-      };
+  triggerOptions: WorkflowManualTriggerOptions;
 };
 
-const StyledLabel = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  font-size: ${themeCssVariables.font.size.xs};
-  font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing[1]};
-`;
-
-const StyledDescription = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  font-size: ${themeCssVariables.font.size.sm};
-  margin-top: 1px;
-`;
-
-const MANUAL_TRIGGER_VISIBLE_ICON_COUNT = 72;
-
-const StyledFieldContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const StyledVisibilitySettingsContainer = styled.div`
-  margin: calc(-1 * ${themeCssVariables.spacing[3]});
+const StyledTabListContainer = styled.div`
+  background-color: ${themeCssVariables.background.secondary};
+  padding-left: ${themeCssVariables.spacing[2]};
 `;
 
 export const WorkflowEditTriggerManual = ({
@@ -66,20 +39,8 @@ export const WorkflowEditTriggerManual = ({
 }: WorkflowEditTriggerManualProps) => {
   const { t } = useLingui();
 
-  const { getIcon } = useIcons();
-  const { getSelectIconPropsFromObjectMetadataItem } =
-    useObjectMetadataSelectHelpers();
-  const maxRecordsFormatted = QUERY_MAX_RECORDS.toLocaleString();
-
   const { activeNonSystemObjectMetadataItems } =
     useFilteredObjectMetadataItems();
-
-  const availableMetadata: Array<SelectOption<string>> =
-    activeNonSystemObjectMetadataItems.map((item) => ({
-      label: item.labelPlural,
-      value: item.nameSingular,
-      ...getSelectIconPropsFromObjectMetadataItem(item),
-    }));
 
   const availability = trigger.settings.availability;
 
@@ -98,196 +59,100 @@ export const WorkflowEditTriggerManual = ({
     )?.id,
   });
 
-  const availabilityDescriptions = {
-    SINGLE_RECORD: t`The selected record will be passed to your workflow`,
-    BULK_RECORDS: t`The selected records (up to ${maxRecordsFormatted}) will be passed to your workflow`,
-    GLOBAL: t`No record is required to trigger this workflow`,
-  };
+  const isVisibilityTabAvailable =
+    isCommandMenuItemConditionalAvailabilityEnabled &&
+    availability?.type === 'SINGLE_RECORD';
+
+  const tabs: SingleTabProps[] = [
+    {
+      id: MANUAL_TRIGGER_TABS.SETTINGS,
+      title: t`Settings`,
+      Icon: IconSettings,
+    },
+    {
+      id: MANUAL_TRIGGER_TABS.VISIBILITY,
+      title: t`Visibility`,
+      Icon: isDefined(trigger.settings.conditionalAvailability)
+        ? IconEyeX
+        : IconEye,
+    },
+  ];
+
+  const activeTabId = useAtomComponentStateValue(
+    activeTabIdComponentState,
+    MANUAL_TRIGGER_TAB_LIST_COMPONENT_ID,
+  );
+  const isVisibilityTabActive =
+    isVisibilityTabAvailable && activeTabId === MANUAL_TRIGGER_TABS.VISIBILITY;
+
+  if (!isVisibilityTabAvailable) {
+    return (
+      <>
+        <WorkflowStepBody>
+          <WorkflowEditTriggerManualSettingsFields
+            trigger={trigger}
+            triggerOptions={triggerOptions}
+          />
+        </WorkflowStepBody>
+        {!triggerOptions.readonly && (
+          <WorkflowStepFooter stepId={TRIGGER_STEP_ID} />
+        )}
+      </>
+    );
+  }
 
   return (
-    <>
-      <WorkflowStepBody>
-        <Select
-          dropdownId="workflow-edit-manual-trigger-availability"
-          label={t`Availability`}
-          description={
-            availability?.type
-              ? availabilityDescriptions[availability.type]
-              : undefined
-          }
-          fullWidth
-          disabled={triggerOptions.readonly}
-          value={availability?.type}
-          options={MANUAL_TRIGGER_AVAILABILITY_TYPE_OPTIONS.map((option) => ({
-            ...option,
-            label: t(option.label),
-          }))}
-          onChange={(availabilityType) => {
-            if (triggerOptions.readonly === true) {
-              return;
-            }
-
-            triggerOptions.onTriggerUpdate({
-              ...trigger,
-              settings: getManualTriggerDefaultSettings({
-                availabilityType,
-                activeNonSystemObjectMetadataItems,
-                icon: trigger.settings.icon,
-                isPinned: trigger.settings.isPinned,
-              }),
-            });
-          }}
-          dropdownSideOffset={4}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
+    <TabListRoot componentInstanceId={MANUAL_TRIGGER_TAB_LIST_COMPONENT_ID}>
+      <StyledTabListContainer>
+        <TabList
+          aria-label={t`Trigger configuration`}
+          tabs={tabs}
+          componentInstanceId={MANUAL_TRIGGER_TAB_LIST_COMPONENT_ID}
+          behaveAsLinks={false}
         />
-
-        {availability?.type === 'SINGLE_RECORD' ||
-        availability?.type === 'BULK_RECORDS' ? (
-          <Select
-            dropdownId="workflow-edit-manual-trigger-object"
-            label={t`Object`}
-            description={t`On which object(s) should this trigger be available`}
-            fullWidth
-            value={availability?.objectNameSingular}
-            options={availableMetadata}
-            disabled={triggerOptions.readonly}
-            onChange={(objectNameSingular) => {
-              if (
-                triggerOptions.readonly === true ||
-                !isDefined(availability)
-              ) {
-                return;
-              }
-
-              triggerOptions.onTriggerUpdate({
-                ...trigger,
-                settings: {
-                  ...trigger.settings,
-                  availability: {
-                    type: availability.type,
-                    objectNameSingular,
-                  },
-                  objectType: objectNameSingular,
-                  outputSchema: {},
-                  conditionalAvailability: null,
-                },
-              });
-            }}
-            dropdownSideOffset={4}
-            dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
-            withSearchInput
-          />
-        ) : null}
-
-        <IconPicker
-          dropdownId="workflow-edit-manual-trigger-icon"
-          selectedIconKey={trigger.settings.icon}
-          dropdownSideOffset={-12}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
-          maxIconsVisible={MANUAL_TRIGGER_VISIBLE_ICON_COUNT}
-          disabled={triggerOptions.readonly}
-          clickableComponent={
-            <StyledFieldContainer
-              aria-label={t`Command Icon`}
-              onClick={(e) => {
+      </StyledTabListContainer>
+      <WorkflowStepTabPanel
+        value={
+          isVisibilityTabActive
+            ? MANUAL_TRIGGER_TABS.VISIBILITY
+            : MANUAL_TRIGGER_TABS.SETTINGS
+        }
+      >
+        {isVisibilityTabActive ? (
+          <WorkflowStepBody paddingBlock="0" paddingInline="0">
+            <ConditionalAvailabilityVisibilitySettings
+              key={availability.objectNameSingular}
+              instanceId="workflow-edit-manual-trigger-visibility"
+              conditionalAvailability={trigger.settings.conditionalAvailability}
+              filterFields={visibilityFilterFields}
+              readonly={triggerOptions.readonly}
+              onConditionalAvailabilityChange={(conditionalAvailability) => {
                 if (triggerOptions.readonly === true) {
-                  e.stopPropagation();
-                  e.preventDefault();
+                  return;
                 }
-              }}
-            >
-              <StyledLabel>{t`Command Icon`}</StyledLabel>
-              <SelectControl
-                isDisabled={triggerOptions.readonly}
-                selectedOption={{
-                  Icon: getIcon(trigger.settings.icon),
-                  value: trigger.settings.icon || null,
-                  label: '',
-                }}
-              />
-              <StyledDescription>{t`The icon your workflow trigger will display in the command menu`}</StyledDescription>
-            </StyledFieldContainer>
-          }
-          onChange={({ iconKey }) => {
-            if (triggerOptions.readonly === true) {
-              return;
-            }
 
-            triggerOptions.onTriggerUpdate({
-              ...trigger,
-              settings: {
-                ...trigger.settings,
-                icon: iconKey,
-              },
-            });
-          }}
-        />
-
-        <Select
-          dropdownId="workflow-edit-manual-trigger-navbar"
-          label={t`Navbar`}
-          description={t`Display a button in the top navbar to trigger this workflow`}
-          fullWidth
-          value={trigger.settings.isPinned}
-          options={MANUAL_TRIGGER_IS_PINNED_OPTIONS.map((option) => ({
-            ...option,
-            label: t(option.label),
-          }))}
-          disabled={triggerOptions.readonly}
-          onChange={(updatedValue) => {
-            if (triggerOptions.readonly === true) {
-              return;
-            }
-
-            triggerOptions.onTriggerUpdate({
-              ...trigger,
-              settings: {
-                ...trigger.settings,
-                isPinned: updatedValue,
-                outputSchema: {},
-              },
-            });
-          }}
-          dropdownSideOffset={4}
-          dropdownWidth={GenericDropdownContentWidth.ExtraLarge}
-        />
-
-        {isCommandMenuItemConditionalAvailabilityEnabled &&
-          availability?.type === 'SINGLE_RECORD' && (
-            <StyledFieldContainer>
-              <StyledLabel>{t`Visibility`}</StyledLabel>
-              <StyledVisibilitySettingsContainer>
-                <ConditionalAvailabilityVisibilitySettings
-                  key={availability.objectNameSingular}
-                  instanceId="workflow-edit-manual-trigger-visibility"
-                  conditionalAvailability={
-                    trigger.settings.conditionalAvailability
-                  }
-                  filterFields={visibilityFilterFields}
-                  readonly={triggerOptions.readonly}
-                  onConditionalAvailabilityChange={(
+                triggerOptions.onTriggerUpdate({
+                  ...trigger,
+                  settings: {
+                    ...trigger.settings,
                     conditionalAvailability,
-                  ) => {
-                    if (triggerOptions.readonly === true) {
-                      return;
-                    }
-
-                    triggerOptions.onTriggerUpdate({
-                      ...trigger,
-                      settings: {
-                        ...trigger.settings,
-                        conditionalAvailability,
-                      },
-                    });
-                  }}
-                />
-              </StyledVisibilitySettingsContainer>
-            </StyledFieldContainer>
-          )}
-      </WorkflowStepBody>
+                  },
+                });
+              }}
+            />
+          </WorkflowStepBody>
+        ) : (
+          <WorkflowStepBody>
+            <WorkflowEditTriggerManualSettingsFields
+              trigger={trigger}
+              triggerOptions={triggerOptions}
+            />
+          </WorkflowStepBody>
+        )}
+      </WorkflowStepTabPanel>
       {!triggerOptions.readonly && (
         <WorkflowStepFooter stepId={TRIGGER_STEP_ID} />
       )}
-    </>
+    </TabListRoot>
   );
 };

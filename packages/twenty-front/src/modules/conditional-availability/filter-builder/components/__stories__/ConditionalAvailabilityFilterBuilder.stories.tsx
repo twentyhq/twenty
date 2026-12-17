@@ -215,7 +215,7 @@ export const RoleIsAnyOf: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Where')).toBeVisible();
+    await expect(await canvas.findByText('Visible when')).toBeVisible();
     await expect(await canvas.findByText('Admin')).toBeVisible();
     await expect(await canvas.findByText('Sales')).toBeVisible();
   },
@@ -232,7 +232,7 @@ export const DeviceIsMobile: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Where')).toBeVisible();
+    await expect(await canvas.findByText('Visible when')).toBeVisible();
     await expect(await canvas.findByText('Mobile')).toBeVisible();
   },
 };
@@ -262,8 +262,7 @@ export const WithFilterGroup: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Or')).toBeVisible();
-    await expect(await canvas.findByText('Add rule')).toBeVisible();
-    await expect(await canvas.findByText('Add filter rule')).toBeVisible();
+    await expect(await canvas.findAllByText('Add rule')).toHaveLength(2);
   },
 };
 
@@ -272,8 +271,8 @@ export const Empty: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Add filter rule')).toBeVisible();
-    await expect(canvas.queryByText('Where')).toBeNull();
+    await expect(await canvas.findByText('Add rule')).toBeVisible();
+    await expect(canvas.queryByText('Visible when')).toBeNull();
   },
 };
 
@@ -411,7 +410,6 @@ export const ReadOnly: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Tim Apple')).toBeVisible();
-    await expect(canvas.queryByText('Add filter rule')).toBeNull();
     await expect(canvas.queryByText('Add rule')).toBeNull();
   },
 };

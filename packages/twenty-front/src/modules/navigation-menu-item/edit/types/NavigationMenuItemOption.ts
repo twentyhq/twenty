@@ -11,6 +11,7 @@ export type NavigationMenuItemOption = {
   contextualText?: string;
   contextualTextPlacement?: ListItemDescriptionPlacement;
   Icon?: IconComponent;
+  EndIcon?: IconComponent;
   icon?: ReactNode;
   agentAvatar?: Pick<
     CoreAgentIconProps,

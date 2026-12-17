@@ -19,6 +19,7 @@ import { useDeleteFieldsWidgetEditorGroup } from '@/page-layout/widgets/fields/h
 import { useFieldsConfigurationEditorDragAndDrop } from '@/page-layout/widgets/fields/hooks/useFieldsConfigurationEditorDragAndDrop';
 import { useFieldsWidgetEditorMode } from '@/page-layout/widgets/fields/hooks/useFieldsWidgetEditorMode';
 import { useMoveUngroupedFieldInDraft } from '@/page-layout/widgets/fields/hooks/useMoveUngroupedFieldInDraft';
+import { useUpdateFieldVisibilityInDraft } from '@/page-layout/widgets/fields/hooks/useUpdateFieldVisibilityInDraft';
 import { useUpdateFieldsWidgetEditorGroup } from '@/page-layout/widgets/fields/hooks/useUpdateFieldsWidgetEditorGroup';
 import { type FieldsConfigurationDndData } from '@/page-layout/widgets/fields/types/FieldsConfigurationDndData';
 import { type FieldsConfigurationGroupDragData } from '@/page-layout/widgets/fields/types/FieldsConfigurationGroupDragData';
@@ -112,6 +113,11 @@ export const FieldsConfigurationEditor = ({
     widgetId,
   });
 
+  const { updateFieldVisibility } = useUpdateFieldVisibilityInDraft({
+    pageLayoutId,
+    widgetId,
+  });
+
   const { openDropdown } = useOpenDropdown();
 
   const { navigateToSidePanelSubPage } = useSidePanelSubPageHistory();
@@ -164,8 +170,27 @@ export const FieldsConfigurationEditor = ({
     });
   };
 
+  const handleFieldVisibilityChange = ({
+    fieldMetadataItem,
+    isVisible,
+  }: {
+    fieldMetadataItem: FieldMetadataItem;
+    isVisible: boolean;
+  }) => {
+    updateFieldVisibility({
+      fieldMetadataId: fieldMetadataItem.id,
+      isVisible,
+      conditionalAvailability: null,
+    });
+  };
+
   const handleOpenFieldVisibility = (fieldMetadataItem: FieldMetadataItem) => {
     const fieldLabel = fieldMetadataItem.label;
+
+    updateFieldVisibility({
+      fieldMetadataId: fieldMetadataItem.id,
+      isVisible: true,
+    });
 
     setFieldsWidgetVisibilityOpenFieldMetadataId(fieldMetadataItem.id);
     navigateToSidePanelSubPage(
@@ -180,6 +205,7 @@ export const FieldsConfigurationEditor = ({
         ungroupedFields={ungroupedFields}
         onMoveField={moveUngroupedField}
         onOpenFieldVisibility={handleOpenFieldVisibility}
+        onFieldVisibilityChange={handleFieldVisibilityChange}
         onAddGroup={() => handleAddGroup({})}
       />
     );
@@ -235,6 +261,7 @@ export const FieldsConfigurationEditor = ({
                       handleAddGroup({ afterGroupId: group.id })
                     }
                     onOpenFieldVisibility={handleOpenFieldVisibility}
+                    onFieldVisibilityChange={handleFieldVisibilityChange}
                     onRenameGroup={handleRenameGroup}
                     onDeleteGroup={handleDeleteGroup}
                     canCollapseGroupByDefault={canCollapseGroupsByDefault}

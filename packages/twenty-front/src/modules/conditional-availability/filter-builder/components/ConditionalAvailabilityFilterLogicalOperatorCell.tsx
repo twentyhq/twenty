@@ -1,10 +1,12 @@
 import { useConditionalAvailabilityFilterBuilderContextOrThrow } from '@/conditional-availability/filter-builder/contexts/ConditionalAvailabilityFilterBuilderContext';
 import { useUpdateConditionalAvailabilityFilterSettings } from '@/conditional-availability/filter-builder/hooks/useUpdateConditionalAvailabilityFilterSettings';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
+import { currentConditionalAvailabilityFilterGroupComponentState } from '@/conditional-availability/filter-builder/states/currentConditionalAvailabilityFilterGroupComponentState';
 import { getConditionalAvailabilityLogicalOperatorLabel } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel';
 import { updateConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilterGroup';
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
 import { Select } from '@/ui/input/components/Select';
+import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
@@ -19,6 +21,7 @@ const StyledText = styled.div`
   color: ${themeCssVariables.font.color.primary};
   display: flex;
   height: ${themeCssVariables.spacing[8]};
+  white-space: nowrap;
 `;
 
 const StyledContainer = styled.div`
@@ -41,11 +44,19 @@ export const ConditionalAvailabilityFilterLogicalOperatorCell = ({
   const { readonly } = useConditionalAvailabilityFilterBuilderContextOrThrow();
   const { updateConditionalAvailabilityFilterSettings } =
     useUpdateConditionalAvailabilityFilterSettings();
+  const currentConditionalAvailabilityFilterGroup = useAtomComponentStateValue(
+    currentConditionalAvailabilityFilterGroupComponentState,
+  );
 
   if (index === 0) {
+    const isRootFilterGroup =
+      filterGroup.id === currentConditionalAvailabilityFilterGroup?.id;
+
     return (
       <StyledContainer>
-        <StyledText>{t`Where`}</StyledText>
+        <StyledText>
+          {isRootFilterGroup ? t`Visible when` : t`Where`}
+        </StyledText>
       </StyledContainer>
     );
   }

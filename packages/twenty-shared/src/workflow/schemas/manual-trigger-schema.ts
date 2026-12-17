@@ -33,7 +33,8 @@ export const workflowManualTriggerSchema = baseTriggerSchema
         ])
         .optional()
         .nullable(),
-      conditionalAvailability: conditionalEvaluationNodeSchema
+      conditionalAvailability: z
+        .lazy(() => conditionalEvaluationNodeSchema)
         .optional()
         .nullable()
         .describe(
