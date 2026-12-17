@@ -1,0 +1,1 @@
+export const FILE_TEXT_PART_MAX_BYTE_LENGTH = 80_000;

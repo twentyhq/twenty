@@ -1,9 +1,9 @@
-import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
+import { getLambdaFunctionErrorCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-function-error-code.util';
 
-describe('getSdkClientGenerationLambdaFailureCode', () => {
+describe('getLambdaFunctionErrorCode', () => {
   it('should map a sandbox timeout to TIMED_OUT', () => {
     expect(
-      getSdkClientGenerationLambdaFailureCode({
+      getLambdaFunctionErrorCode({
         functionError: 'Unhandled',
         payload: JSON.stringify({
           errorType: 'Sandbox.Timedout',
@@ -16,7 +16,7 @@ describe('getSdkClientGenerationLambdaFailureCode', () => {
 
   it('should map a timeout reported only in the message to TIMED_OUT', () => {
     expect(
-      getSdkClientGenerationLambdaFailureCode({
+      getLambdaFunctionErrorCode({
         functionError: 'Unhandled',
         payload: JSON.stringify({
           errorMessage:
@@ -28,7 +28,7 @@ describe('getSdkClientGenerationLambdaFailureCode', () => {
 
   it('should map an out-of-memory kill to OUT_OF_MEMORY', () => {
     expect(
-      getSdkClientGenerationLambdaFailureCode({
+      getLambdaFunctionErrorCode({
         functionError: 'Unhandled',
         payload: JSON.stringify({
           errorType: 'Runtime.OutOfMemory',
@@ -39,7 +39,7 @@ describe('getSdkClientGenerationLambdaFailureCode', () => {
   });
 
   it('should map any other failure to FUNCTION_ERROR without its message', () => {
-    const failureCode = getSdkClientGenerationLambdaFailureCode({
+    const failureCode = getLambdaFunctionErrorCode({
       functionError: 'Unhandled',
       payload: JSON.stringify({
         errorType: 'Error',
@@ -52,7 +52,7 @@ describe('getSdkClientGenerationLambdaFailureCode', () => {
 
   it('should map a payload that is not JSON to FUNCTION_ERROR', () => {
     expect(
-      getSdkClientGenerationLambdaFailureCode({
+      getLambdaFunctionErrorCode({
         functionError: 'Unhandled',
         payload: 'not json',
       }),
@@ -61,7 +61,7 @@ describe('getSdkClientGenerationLambdaFailureCode', () => {
 
   it('should map a missing function error to EMPTY_RESPONSE', () => {
     expect(
-      getSdkClientGenerationLambdaFailureCode({
+      getLambdaFunctionErrorCode({
         functionError: undefined,
         payload: undefined,
       }),

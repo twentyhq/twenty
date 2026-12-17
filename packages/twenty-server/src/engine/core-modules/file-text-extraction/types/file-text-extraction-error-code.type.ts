@@ -1,0 +1,8 @@
+export type FileTextExtractionErrorCode =
+  | 'UNSUPPORTED_FILE_TYPE'
+  | 'FILE_TOO_LARGE'
+  | 'FILE_DOWNLOAD_FAILED'
+  | 'FILE_HAS_NO_TEXT'
+  | 'FILE_CONTENT_UNREADABLE'
+  | 'OFFSET_OUT_OF_RANGE'
+  | 'SHEET_NOT_FOUND';

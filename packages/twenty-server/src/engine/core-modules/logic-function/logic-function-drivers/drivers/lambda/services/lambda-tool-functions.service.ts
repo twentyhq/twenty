@@ -20,7 +20,20 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { YARN_ENGINE_DIRNAME } from 'src/engine/core-modules/application/application-package/constants/yarn-engine-dirname';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { FILE_TEXT_EXTRACTION_TIMEOUT_SECONDS } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-timeout-seconds.constant';
+import {
+  FileTextExtractionException,
+  FileTextExtractionExceptionCode,
+} from 'src/engine/core-modules/file-text-extraction/exceptions/file-text-extraction.exception';
+import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
+import { type FileTextExtractionHandlerResult } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-result.type';
+import { type FileTextPart } from 'src/engine/core-modules/file-text-extraction/types/file-text-part.type';
+import { buildFileTextExtractionHandlerBundle } from 'src/engine/core-modules/file-text-extraction/utils/build-file-text-extraction-handler-bundle.util';
+import { getFileTextPartOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/get-file-text-part-or-throw.util';
 import { COMMON_LAYER_DEPENDENCIES_DIRNAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies-dirname';
+import { FILE_TEXT_EXTRACTOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/file-text-extractor-function-name-prefix.constant';
+import { FILE_TEXT_EXTRACTOR_LAMBDA_INVOKE_TIMEOUT_MS } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/file-text-extractor-lambda-invoke-timeout-ms.constant';
+import { FILE_TEXT_EXTRACTOR_LAMBDA_MEMORY_MB } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/file-text-extractor-lambda-memory-mb.constant';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   BUILD_LOCK_MAX_RETRIES,
@@ -73,7 +86,7 @@ import { buildHttpEgressHandlerBundle } from 'src/engine/core-modules/logic-func
 import { buildHttpEgressRequestTooLargeResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-request-too-large-response.util';
 import { buildHttpEgressUnavailableResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
 import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-sdk-client-generation-handler-bundle.util';
-import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
+import { getLambdaFunctionErrorCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-function-error-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
 import { getBucketSpecificUploadHostOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-bucket-specific-upload-host-or-throw.util';
@@ -126,6 +139,9 @@ export class LambdaToolFunctionsService {
     | { functionName: string; handlerCode: string }
     | undefined;
   private sdkClientGeneratorFunctionPromise:
+    | Promise<{ functionName: string; handlerCode: string }>
+    | undefined;
+  private fileTextExtractorFunctionPromise:
     | Promise<{ functionName: string; handlerCode: string }>
     | undefined;
   private readonly systemFunctionVpcConfig: LambdaVpcConfig | undefined;
@@ -480,7 +496,7 @@ export class LambdaToolFunctionsService {
 
       if (isDefined(result.FunctionError) || !isDefined(result.Payload)) {
         return {
-          failureCode: getSdkClientGenerationLambdaFailureCode({
+          failureCode: getLambdaFunctionErrorCode({
             functionError: result.FunctionError,
             payload: result.Payload?.transformToString(),
           }),
@@ -548,6 +564,97 @@ export class LambdaToolFunctionsService {
         await fs.writeFile(join(directory, 'index.js'), handlerCode);
       },
       withCommonLayer: false,
+    });
+
+    return functionName;
+  }
+
+  async extractFileTextPart({
+    workspaceId,
+    ...payload
+  }: Omit<FileTextExtractionHandlerPayload, 'egressProxyUrl'> & {
+    workspaceId: string;
+  }): Promise<FileTextPart> {
+    const handlerPayload: FileTextExtractionHandlerPayload = {
+      ...payload,
+      ...(payload.source.type === 'presignedUrl' && {
+        egressProxyUrl:
+          await this.options.lambdaNetworkService.getEgressProxyUrl({
+            workspaceId,
+            logicFunctionId: FILE_TEXT_EXTRACTOR_FUNCTION_NAME_PREFIX,
+            allowedOutboundHosts: [
+              new URL(payload.source.presignedUrl).hostname,
+            ],
+            timeoutMs: FILE_TEXT_EXTRACTION_TIMEOUT_SECONDS * 1_000,
+          }),
+      }),
+    };
+
+    const functionName = await this.ensureFileTextExtractorLambdaIsActive();
+    const lambdaClient = await this.awsClient.getLambdaClient();
+    const abortSignal = AbortSignal.timeout(
+      FILE_TEXT_EXTRACTOR_LAMBDA_INVOKE_TIMEOUT_MS,
+    );
+
+    // AWS errors carry account, role and function ARNs, and the model reads the exception message
+    const result = await lambdaClient
+      .send(
+        new InvokeCommand({
+          FunctionName: functionName,
+          Payload: JSON.stringify(handlerPayload),
+          TenantId: workspaceId,
+        }),
+        { abortSignal },
+      )
+      .catch(async (error) => {
+        this.logger.error(
+          `File text extractor Lambda could not be invoked: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        await this.awsClient.clearFunctionCache(functionName);
+
+        throw new FileTextExtractionException(
+          'The file text extractor could not be reached',
+          isLambdaRequestTimeout(error, abortSignal)
+            ? FileTextExtractionExceptionCode.TIMED_OUT
+            : FileTextExtractionExceptionCode.EXTRACTION_FAILED,
+        );
+      });
+
+    if (isDefined(result.FunctionError) || !isDefined(result.Payload)) {
+      const errorCode = getLambdaFunctionErrorCode({
+        functionError: result.FunctionError,
+        payload: result.Payload?.transformToString(),
+      });
+
+      throw new FileTextExtractionException(
+        `The file text extractor failed: ${errorCode}`,
+        errorCode === 'TIMED_OUT'
+          ? FileTextExtractionExceptionCode.TIMED_OUT
+          : FileTextExtractionExceptionCode.EXTRACTION_FAILED,
+      );
+    }
+
+    const handlerResult: FileTextExtractionHandlerResult = JSON.parse(
+      result.Payload.transformToString(),
+    );
+
+    return getFileTextPartOrThrow(handlerResult);
+  }
+
+  private async ensureFileTextExtractorLambdaIsActive(): Promise<string> {
+    const { functionName, handlerCode } =
+      await this.getFileTextExtractorFunction();
+
+    await this.ensureBuildToolLambdaIsActive({
+      functionName,
+      memoryMb: FILE_TEXT_EXTRACTOR_LAMBDA_MEMORY_MB,
+      timeoutSeconds: FILE_TEXT_EXTRACTION_TIMEOUT_SECONDS,
+      copyFiles: async (directory) => {
+        await fs.writeFile(join(directory, 'index.js'), handlerCode);
+      },
+      withCommonLayer: false,
+      isTenantIsolated: true,
+      vpcConfig: this.systemFunctionVpcConfig,
     });
 
     return functionName;
@@ -911,6 +1018,46 @@ export class LambdaToolFunctionsService {
           String(SDK_CLIENT_GENERATOR_LAMBDA_MEMORY_MB),
           String(SDK_CLIENT_GENERATOR_LAMBDA_TIMEOUT_SECONDS),
           String(LAMBDA_EPHEMERAL_STORAGE_MB),
+          ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
+        ],
+      }),
+    };
+  }
+
+  private getFileTextExtractorFunction(): Promise<{
+    functionName: string;
+    handlerCode: string;
+  }> {
+    if (!isDefined(this.fileTextExtractorFunctionPromise)) {
+      this.fileTextExtractorFunctionPromise =
+        this.computeFileTextExtractorFunction().catch((error) => {
+          this.fileTextExtractorFunctionPromise = undefined;
+
+          throw error;
+        });
+    }
+
+    return this.fileTextExtractorFunctionPromise;
+  }
+
+  private async computeFileTextExtractorFunction(): Promise<{
+    functionName: string;
+    handlerCode: string;
+  }> {
+    const handlerCode = await buildFileTextExtractionHandlerBundle();
+
+    return {
+      handlerCode,
+      functionName: computeHashedLambdaResourceName({
+        resourceNamePrefix: FILE_TEXT_EXTRACTOR_FUNCTION_NAME_PREFIX,
+        namespace: this.options.resourceNamespace,
+        contents: [
+          handlerCode,
+          LOGIC_FUNCTION_RUNTIME,
+          String(FILE_TEXT_EXTRACTOR_LAMBDA_MEMORY_MB),
+          String(FILE_TEXT_EXTRACTION_TIMEOUT_SECONDS),
+          String(LAMBDA_EPHEMERAL_STORAGE_MB),
+          TenantIsolationMode.PER_TENANT,
           ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
         ],
       }),

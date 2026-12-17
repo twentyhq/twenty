@@ -2034,6 +2034,24 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
+      'Maximum number of file parts read as text per workspace in the file text extraction window',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  FILE_TEXT_EXTRACTION_THROTTLE_LIMIT = 100;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Time-to-live for file text extraction throttle in milliseconds',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  FILE_TEXT_EXTRACTION_THROTTLE_TTL = 60_000;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
       'Time-to-live for outbound email send rate limiting in milliseconds',
     type: ConfigVariableType.NUMBER,
   })

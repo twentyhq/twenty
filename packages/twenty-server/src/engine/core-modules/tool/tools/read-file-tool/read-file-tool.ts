@@ -3,6 +3,9 @@ import { Injectable } from '@nestjs/common';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { FileTextExtractionException } from 'src/engine/core-modules/file-text-extraction/exceptions/file-text-extraction.exception';
+import { FileTextExtractionService } from 'src/engine/core-modules/file-text-extraction/services/file-text-extraction.service';
+import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
@@ -33,13 +36,14 @@ const failure = (error: string): ToolOutput => ({
 @Injectable()
 export class ReadFileTool implements Tool {
   description =
-    'Read a PDF or an image of a record, from a files field such as the "file" field of an attachment, or the files of a rich text field such as the body of a note. The content of the file is added to the conversation right after this call. For other file types, pass the url of the file to code_interpreter instead.';
+    'Read a file of a record, from a files field such as the "file" field of an attachment, or the files of a rich text field such as the body of a note. The content of an image or a PDF is added to the conversation right after this call. Word, Excel, CSV and other text files are returned as text, one part at a time: when the result has a nextOffset, call again with it (and with nextSheetName for Excel) to read the next part. For other file types, pass the url of the file to code_interpreter instead.';
   inputSchema = ReadFileInputZodSchema;
 
   constructor(
     private readonly fileService: FileService,
     private readonly findRecordsService: FindRecordsService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly fileTextExtractionService: FileTextExtractionService,
   ) {}
 
   async execute(
@@ -56,7 +60,8 @@ export class ReadFileTool implements Tool {
       return failure('Reading a file needs an authenticated request.');
     }
 
-    const { objectName, recordId, fieldName, fileId } = parseResult.data;
+    const { objectName, recordId, fieldName, fileId, offset, sheetName } =
+      parseResult.data;
 
     const fileNotFound = failure(
       `No file ${fileId} in the field "${fieldName}" of this record.`,
@@ -112,15 +117,66 @@ export class ReadFileTool implements Tool {
       return fileNotFound;
     }
 
-    return {
-      success: true,
-      message: `The content of ${fileOfField.label} follows this tool result`,
-      modelInputFile: {
-        url: fileOfField.url,
-        filename: fileOfField.label,
-        mediaType: file.mimeType,
-      },
-    };
+    if (
+      file.mimeType.startsWith('image/') ||
+      file.mimeType === 'application/pdf'
+    ) {
+      return {
+        success: true,
+        message: `The content of ${fileOfField.label} follows this tool result`,
+        modelInputFile: {
+          url: fileOfField.url,
+          filename: fileOfField.label,
+          mediaType: file.mimeType,
+          textOffset: offset,
+        },
+      };
+    }
+
+    return this.readFileText({
+      file,
+      label: fileOfField.label,
+      workspaceId: context.workspaceId,
+      offset,
+      sheetName,
+    });
+  }
+
+  private async readFileText({
+    file,
+    label,
+    workspaceId,
+    offset,
+    sheetName,
+  }: {
+    file: FileEntity;
+    label: string;
+    workspaceId: string;
+    offset?: number;
+    sheetName?: string;
+  }): Promise<ToolOutput> {
+    try {
+      const filePart = await this.fileTextExtractionService.extractFileTextPart(
+        {
+          file,
+          workspaceId,
+          offset,
+          sheetName,
+        },
+      );
+
+      return {
+        success: true,
+        message: `Text of ${label}`,
+        result: filePart,
+      };
+    } catch (error) {
+      if (error instanceof FileTextExtractionException) {
+        return failure(error.message);
+      }
+
+      throw error;
+    }
   }
 
   private async findFieldHoldingFiles({

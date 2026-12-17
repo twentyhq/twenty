@@ -14,6 +14,9 @@ import { asSchema, type ToolExecuteFunction } from 'ai';
 import { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
+import { FileTextExtractionException } from 'src/engine/core-modules/file-text-extraction/exceptions/file-text-extraction.exception';
+import { FileTextExtractionService } from 'src/engine/core-modules/file-text-extraction/services/file-text-extraction.service';
+import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FileService } from 'src/engine/core-modules/file/services/file.service';
 import { TOOL_EXECUTION_DURATION_MS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-execution-duration-ms-bucket-boundaries.constant';
 import { TOOL_OUTPUT_TOKENS_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/tool-output-tokens-bucket-boundaries.constant';
@@ -24,6 +27,7 @@ import { getToolMetricName } from 'src/engine/core-modules/tool-provider/utils/g
 import { isFailedToolOutput } from 'src/engine/core-modules/tool-provider/utils/is-failed-tool-output.util';
 import { resolveToolName } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name.util';
 import { humanizeToolName } from 'src/engine/core-modules/tool-provider/utils/humanize-tool-name.util';
+import { type ModelInputFile } from 'src/engine/core-modules/tool/types/model-input-file.type';
 import { getModelInputFile } from 'src/engine/core-modules/tool/utils/get-model-input-file.util';
 import { streamToBuffer } from 'src/utils/stream-to-buffer';
 
@@ -41,6 +45,7 @@ export class McpToolExecutorService {
   constructor(
     private readonly metricsService: MetricsService,
     private readonly fileService: FileService,
+    private readonly fileTextExtractionService: FileTextExtractionService,
   ) {}
 
   async handleToolCall({
@@ -116,7 +121,10 @@ export class McpToolExecutorService {
         succeeded &&
         isDefined(viewContent);
 
-      const image = await this.readModelInputImage({ result, workspaceId });
+      const modelInputFileContent = await this.readModelInputFile({
+        result,
+        workspaceId,
+      });
 
       return {
         content: [
@@ -126,7 +134,7 @@ export class McpToolExecutorService {
               ? VIEW_ONLY_TOOL_RESULT_TEXT
               : JSON.stringify(result),
           },
-          ...(isDefined(image) ? [image] : []),
+          ...(isDefined(modelInputFileContent) ? [modelInputFileContent] : []),
         ],
         ...(isViewOnly
           ? { _meta: { [MCP_APP_VIEW_ONLY_RESULT_META_KEY]: viewContent } }
@@ -157,7 +165,7 @@ export class McpToolExecutorService {
     }
   }
 
-  private async readModelInputImage({
+  private async readModelInputFile({
     result,
     workspaceId,
   }: {
@@ -166,10 +174,7 @@ export class McpToolExecutorService {
   }): Promise<ImageContent | TextContent | undefined> {
     const modelInputFile = getModelInputFile(result);
 
-    if (
-      !isDefined(modelInputFile) ||
-      !modelInputFile.mediaType.startsWith('image/')
-    ) {
+    if (!isDefined(modelInputFile)) {
       return undefined;
     }
 
@@ -177,6 +182,11 @@ export class McpToolExecutorService {
       fileUrl: modelInputFile.url,
       workspaceId,
     });
+
+    // MCP clients only pass text and images to the model, so other files reach it as their text
+    if (isDefined(file) && !modelInputFile.mediaType.startsWith('image/')) {
+      return this.readModelInputFileText({ file, modelInputFile, workspaceId });
+    }
 
     if (isDefined(file) && file.size > MCP_MAX_IMAGE_SIZE_BYTES) {
       return {
@@ -203,6 +213,41 @@ export class McpToolExecutorService {
       data: buffer.toString('base64'),
       mimeType: fileStream.mimeType,
     };
+  }
+
+  private async readModelInputFileText({
+    file,
+    modelInputFile,
+    workspaceId,
+  }: {
+    file: FileEntity;
+    modelInputFile: ModelInputFile;
+    workspaceId: string;
+  }): Promise<TextContent> {
+    try {
+      const { text, nextOffset } =
+        await this.fileTextExtractionService.extractFileTextPart({
+          file,
+          workspaceId,
+          offset: modelInputFile.textOffset,
+        });
+
+      return {
+        type: 'text',
+        text: isDefined(nextOffset)
+          ? `${text}\n\n[${modelInputFile.filename} continues: call read_file again with offset ${nextOffset}]`
+          : text,
+      };
+    } catch (error) {
+      if (!(error instanceof FileTextExtractionException)) {
+        throw error;
+      }
+
+      return {
+        type: 'text',
+        text: `The text of ${modelInputFile.filename} could not be read: ${error.message}`,
+      };
+    }
   }
 
   async handleToolsListing(toolSet: McpToolSet): Promise<ListToolsResult> {

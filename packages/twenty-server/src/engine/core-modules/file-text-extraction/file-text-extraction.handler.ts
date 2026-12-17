@@ -1,0 +1,51 @@
+import { FileTextExtractionError } from 'src/engine/core-modules/file-text-extraction/errors/file-text-extraction.error';
+import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
+import { type FileTextExtractionHandlerResult } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-result.type';
+import { downloadFileContentOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/download-file-content-or-throw.util';
+import { extractFileTextPart } from 'src/engine/core-modules/file-text-extraction/utils/extract-file-text-part.util';
+
+// Runs isolated from the server, in a Lambda or a child process, since parsers read untrusted bytes
+export const handler = async ({
+  source,
+  mimeType,
+  offset,
+  sheetName,
+  egressProxyUrl,
+}: FileTextExtractionHandlerPayload): Promise<FileTextExtractionHandlerResult> => {
+  try {
+    const content =
+      source.type === 'inline'
+        ? Buffer.from(source.base64Content, 'base64')
+        : await downloadFileContentOrThrow({
+            url: source.presignedUrl,
+            egressProxyUrl,
+          });
+
+    const part = await extractFileTextPart({
+      content,
+      mimeType,
+      offset,
+      sheetName,
+    });
+
+    return { success: true, part };
+  } catch (error) {
+    if (error instanceof FileTextExtractionError) {
+      return {
+        success: false,
+        errorCode: error.code,
+        errorMessage: error.message,
+      };
+    }
+
+    // Parser errors can carry internals, so only the log keeps them
+    // oxlint-disable-next-line no-console
+    console.error(error);
+
+    return {
+      success: false,
+      errorCode: 'FILE_CONTENT_UNREADABLE',
+      errorMessage: 'The content of the file could not be read',
+    };
+  }
+};

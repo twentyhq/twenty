@@ -1,7 +1,7 @@
-import { randomUUID } from 'node:crypto';
-
-import request from 'supertest';
+import { createAttachmentWithFile } from 'test/integration/ai/utils/create-attachment-with-file.util';
 import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-through-mcp.util';
+import { readDevSeedSampleFile } from 'test/integration/ai/utils/read-dev-seed-sample-file.util';
+import { readFileThroughMcp } from 'test/integration/ai/utils/read-file-through-mcp.util';
 import { uploadFileWithDirectUpload } from 'test/integration/graphql/utils/upload-file-with-direct-upload.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
 import { jestExpectToBeDefined } from 'test/utils/jest-expect-to-be-defined.util.test';
@@ -9,76 +9,24 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
-type McpCallResult = {
-  content: Array<
-    | { type: 'text'; text: string }
-    | { type: 'image'; data: string; mimeType: string }
-  >;
-  isError?: boolean;
-};
-
 const ONE_PIXEL_PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAAABJRU5ErkJggg==',
   'base64',
 );
 
-const readFileThroughMcp = async (
-  toolArguments: Record<string, unknown>,
-): Promise<McpCallResult> => {
-  const response = await request(`http://localhost:${APP_PORT}`)
-    .post('/mcp')
-    .set('Authorization', `Bearer ${API_KEY_ACCESS_TOKEN}`)
-    .set('Content-Type', 'application/json')
-    .set('Accept', 'application/json')
-    .send(
-      JSON.stringify({
-        jsonrpc: '2.0',
-        method: 'tools/call',
-        id: `call-${randomUUID()}`,
-        params: { name: 'read_file', arguments: toolArguments },
-      }),
-    )
-    .expect(200);
-
-  return response.body.result;
-};
-
 describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
   const createdNoteIds: string[] = [];
 
-  const attachFile = async (filename: string) => {
-    const uploadedFile = await uploadFileWithDirectUpload({
-      filename,
-      content: ONE_PIXEL_PNG,
-      fileFolder: 'AgentChat',
-    });
+  const attachFile = async (
+    filename: string,
+    content: Buffer = ONE_PIXEL_PNG,
+  ) => {
+    const attachment = await createAttachmentWithFile({ filename, content });
 
-    const created = await executeToolThroughMcp<{ id: string }>({
-      toolName: 'create_one_attachment',
-      toolArguments: {
-        name: filename,
-        file: [{ fileId: uploadedFile.id, label: filename }],
-      },
-    });
+    createdAttachmentIds.push(attachment.attachmentId);
 
-    jestExpectToBeDefined(created.result);
-
-    createdAttachmentIds.push(created.result.id);
-
-    const saved = await executeToolThroughMcp<{
-      records: { file: { fileId: string }[] }[];
-    }>({
-      toolName: 'find_one_attachment',
-      toolArguments: { id: created.result.id, select: ['file'] },
-    });
-
-    jestExpectToBeDefined(saved.result);
-
-    return {
-      attachmentId: created.result.id,
-      fileId: saved.result.records[0].file[0].fileId,
-    };
+    return attachment;
   };
 
   beforeAll(() => {
@@ -187,5 +135,112 @@ describe('read_file through MCP (integration)', () => {
 
     expect(result.isError).toBe(true);
     expect(result.content.some((block) => block.type === 'image')).toBe(false);
+  });
+
+  describe('files read as text', () => {
+    const readFileTextPartThroughMcp = async (
+      toolArguments: Record<string, unknown>,
+    ) => {
+      const result = await readFileThroughMcp(toolArguments);
+      const [toolOutputBlock] = result.content;
+
+      expect(toolOutputBlock.type).toBe('text');
+
+      return {
+        isError: result.isError,
+        toolOutput: JSON.parse(
+          toolOutputBlock.type === 'text' ? toolOutputBlock.text : '{}',
+        ),
+      };
+    };
+
+    it('should give an MCP client the text of a PDF', async () => {
+      const { attachmentId, fileId } = await attachFile(
+        'contract.pdf',
+        await readDevSeedSampleFile('sample-contract.pdf'),
+      );
+
+      const result = await readFileThroughMcp({
+        objectName: 'attachment',
+        recordId: attachmentId,
+        fieldName: 'file',
+        fileId,
+      });
+
+      expect(result.isError).toBe(false);
+      expect(result.content).toContainEqual({
+        type: 'text',
+        text: '[Page 1 of 1]\nSample Contract Document',
+      });
+    });
+
+    it('should read the sheets of an Excel workbook', async () => {
+      const { attachmentId, fileId } = await attachFile(
+        'budget.xlsx',
+        await readDevSeedSampleFile('budget-2024.xlsx'),
+      );
+
+      const { isError, toolOutput } = await readFileTextPartThroughMcp({
+        objectName: 'attachment',
+        recordId: attachmentId,
+        fieldName: 'file',
+        fileId,
+      });
+
+      expect(isError).toBe(false);
+      expect(toolOutput.result.text).toMatch(/^The workbook has \d+ sheets?:/);
+    });
+
+    it('should read a long CSV one part at a time', async () => {
+      const rows = Array.from(
+        { length: 5_000 },
+        (_, rowIndex) => `Company ${rowIndex},${rowIndex * 100}`,
+      );
+      const { attachmentId, fileId } = await attachFile(
+        'deals.csv',
+        Buffer.from(['name,amount', ...rows].join('\n')),
+      );
+
+      const fileArguments = {
+        objectName: 'attachment',
+        recordId: attachmentId,
+        fieldName: 'file',
+        fileId,
+      };
+
+      const firstPart = await readFileTextPartThroughMcp(fileArguments);
+
+      expect(firstPart.isError).toBe(false);
+      expect(firstPart.toolOutput.result.text).toMatch(/^name,amount\n/);
+      expect(firstPart.toolOutput.result.nextOffset).toBeGreaterThan(0);
+
+      const secondPart = await readFileTextPartThroughMcp({
+        ...fileArguments,
+        offset: firstPart.toolOutput.result.nextOffset,
+      });
+
+      expect(secondPart.isError).toBe(false);
+      expect(secondPart.toolOutput.result.nextOffset).toBeUndefined();
+      expect(
+        `${firstPart.toolOutput.result.text}${secondPart.toolOutput.result.text}`,
+      ).toBe(['name,amount', ...rows].join('\n'));
+    });
+
+    it('should tell an MCP client a file type cannot be read as text', async () => {
+      const { attachmentId, fileId } = await attachFile(
+        'deck.pptx',
+        await readDevSeedSampleFile('presentation.pptx'),
+      );
+
+      const { isError, toolOutput } = await readFileTextPartThroughMcp({
+        objectName: 'attachment',
+        recordId: attachmentId,
+        fieldName: 'file',
+        fileId,
+      });
+
+      expect(isError).toBe(true);
+      expect(toolOutput.error).toContain('cannot be read as text');
+    });
   });
 });
