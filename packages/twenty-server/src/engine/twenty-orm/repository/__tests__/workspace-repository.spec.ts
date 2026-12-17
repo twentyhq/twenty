@@ -96,11 +96,11 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
-  readRecordsAccessSQLCondition = true,
+  hasAccessibleRows = true,
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
-  readRecordsAccessSQLCondition?: boolean;
+  hasAccessibleRows?: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
 }) => {
@@ -124,7 +124,7 @@ const buildRepository = ({
         assertCanRunOperationOrThrow: jest.fn(),
         buildReadRecordsAccessSQLCondition: jest
           .fn()
-          .mockResolvedValue(readRecordsAccessSQLCondition),
+          .mockResolvedValue(hasAccessibleRows),
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
         assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
@@ -559,7 +559,7 @@ describe('WorkspaceRepository reads', () => {
     const { repository, executedStatements } = buildRepository({
       shouldBypassPermissionChecks: false,
       shouldSkipEventEmission: true,
-      readRecordsAccessSQLCondition: false,
+      hasAccessibleRows: false,
     });
 
     await expect(repository.find()).resolves.toEqual([]);
