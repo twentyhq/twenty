@@ -66,7 +66,6 @@ export const useAiChatApprovalDrag = ({
         return;
       }
 
-      // The original handle can disappear when its card changes depth.
       event.currentTarget.setPointerCapture?.(event.pointerId);
       setDidDrag(true);
     }
@@ -94,7 +93,6 @@ export const useAiChatApprovalDrag = ({
 
     setDrag(null);
 
-    // No click follows a cancelled drag, so nothing would reset the suppression.
     if (event.type === 'pointercancel') {
       setDidDrag(false);
     }

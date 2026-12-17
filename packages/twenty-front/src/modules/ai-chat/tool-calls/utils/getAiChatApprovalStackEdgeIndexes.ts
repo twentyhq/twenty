@@ -11,7 +11,6 @@ export const getAiChatApprovalStackEdgeIndexes = ({
 }) => {
   const edgeIndexes = pendingIndexes.slice(0, MAX_EDGE_COUNT);
 
-  // Keep the held card on the back edge when it sits past the visible limit.
   if (
     isDefined(grabbedIndex) &&
     pendingIndexes.indexOf(grabbedIndex) >= MAX_EDGE_COUNT
