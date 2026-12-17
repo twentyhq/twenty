@@ -1,3 +1,7 @@
+const path = require('path');
+
+const evalMockPath = path.resolve(__dirname, 'wyw-eval.mock.mjs');
+
 module.exports = {
   babelOptions: {
     presets: [
@@ -7,5 +11,10 @@ module.exports = {
     ],
     plugins: [require.resolve('@babel/plugin-transform-export-namespace-from')],
     compact: true,
+  },
+  importOverrides: {
+    '@lingui/core/macro': { mock: evalMockPath },
+    '@lingui/react/macro': { mock: evalMockPath },
+    'next/font/local': { mock: evalMockPath },
   },
 };

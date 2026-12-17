@@ -25,6 +25,8 @@ import {
 
 const EMOJIBASE_DATA_FILE_NAMES = ['data.json', 'messages.json'];
 
+const WYW_LINGUI_MOCK_PATH = path.resolve(__dirname, 'wyw-lingui.mock.mjs');
+
 // The emoji picker fetches Emojibase data at runtime; serving it ourselves
 // keeps it working where its default CDN is unreachable
 const emojibaseDataPlugin = (): PluginOption => {
@@ -201,6 +203,11 @@ export default defineConfig(({ mode }) => {
           babelOptions: {
             presets: ['@babel/preset-typescript', '@babel/preset-react'],
             plugins: ['@babel/plugin-transform-export-namespace-from'],
+          },
+          importOverrides: {
+            '@lingui/core': { mock: WYW_LINGUI_MOCK_PATH },
+            '@lingui/core/macro': { mock: WYW_LINGUI_MOCK_PATH },
+            '@lingui/react/macro': { mock: WYW_LINGUI_MOCK_PATH },
           },
         }),
       ),
