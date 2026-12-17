@@ -85,7 +85,6 @@ export const useRecordSeededDraft = <TDraft extends object>({
     setResetGeneration((generation) => generation + 1);
     setHasUncommittedEdit(false);
   } else if (!isDeeplyEqual(upstreamDraft, lastUpstreamDraft)) {
-    // The answer to an earlier persist can land after a newer one left: adopting it would roll the editor back.
     const hasInFlightPersist =
       inFlightPersistResetGenerations.includes(resetGeneration);
 
