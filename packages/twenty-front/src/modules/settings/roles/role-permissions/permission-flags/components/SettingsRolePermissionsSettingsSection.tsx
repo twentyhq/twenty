@@ -63,7 +63,9 @@ export const SettingsRolePermissionsSettingsSection = ({
     standardPermissionsConfig: standardSettingsPermissionsConfig,
   });
 
-  const shouldShowAllAccessToggle = hasAllAccessSwitches(settingsDraftRole);
+  const shouldShowAllAccessToggle =
+    hasAllAccessSwitches(settingsDraftRole) ||
+    settingsDraftRole.canUpdateAllSettings;
 
   return (
     <Section.Root>

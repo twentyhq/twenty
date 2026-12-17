@@ -61,7 +61,9 @@ export const SettingsRolePermissionsToolSection = ({
     standardPermissionsConfig: standardToolPermissionsConfig,
   });
 
-  const shouldShowAllAccessToggle = hasAllAccessSwitches(settingsDraftRole);
+  const shouldShowAllAccessToggle =
+    hasAllAccessSwitches(settingsDraftRole) ||
+    settingsDraftRole.canAccessAllTools;
 
   return (
     <Section.Root>
