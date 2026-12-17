@@ -23891,7 +23891,7 @@ msgstr "옵션"
 #. js-lingui-id: Ooq5nQ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique API values"
-msgstr ""
+msgstr "옵션에는 고유한 API 값이 있어야 합니다"
 
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -36212,7 +36212,7 @@ msgstr "이 역할에서 무엇을 변경해야 하나요?"
 #. js-lingui-id: sFV192
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "What should change on this rule?"
-msgstr ""
+msgstr "이 규칙에서 무엇을 변경해야 하나요?"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
