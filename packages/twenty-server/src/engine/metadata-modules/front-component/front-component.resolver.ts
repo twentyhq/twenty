@@ -9,7 +9,10 @@ import {
 } from '@nestjs/graphql';
 
 import { type GraphQLResolveInfo } from 'graphql';
-import { type ApplicationCapability } from 'twenty-shared/application';
+import {
+  type ApplicationCapability,
+  FRONT_COMPONENT_BATCH_SIZE,
+} from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { type IframeMediaPermission } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -24,6 +27,7 @@ import { canCallerReachApplication } from 'src/engine/core-modules/application/u
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
+import { UserInputError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { IframeMediaPermissionDTO } from 'src/engine/core-modules/workspace/dtos/iframe-media-permission.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -38,6 +42,7 @@ import { FrontComponentDTO } from 'src/engine/metadata-modules/front-component/d
 import { UpdateFrontComponentInput } from 'src/engine/metadata-modules/front-component/dtos/update-front-component.input';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
+import { resolveFrontComponentBatch } from 'src/engine/metadata-modules/front-component/utils/resolve-front-component-batch.util';
 import { FrontComponentGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/front-component/interceptors/front-component-graphql-api-exception.interceptor';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
@@ -242,6 +247,41 @@ export class FrontComponentResolver {
       applicationTokenPair,
       applicationVariables,
     };
+  }
+
+  @Query(() => [FrontComponentDTO], { nullable: 'items' })
+  @UseGuards(AccessPolicyGuard(FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY))
+  async frontComponentsByIds(
+    @Args('ids', { type: () => [UUIDScalarType] }) ids: string[],
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @Info() info: GraphQLResolveInfo,
+  ): Promise<Promise<FrontComponentDTO | null>[]> {
+    if (ids.length > FRONT_COMPONENT_BATCH_SIZE) {
+      throw new UserInputError('Too many front component IDs');
+    }
+
+    const frontComponents = await this.frontComponentService.findByIds(
+      ids,
+      workspace.id,
+    );
+    const shouldLoadVariables = getGraphqlFieldSelections(info).some(
+      ({ fieldName }) => fieldName === 'applicationVariables',
+    );
+
+    return resolveFrontComponentBatch({
+      frontComponents,
+      loadVariables: shouldLoadVariables
+        ? (applicationId) =>
+            this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
+              {
+                workspaceId: workspace.id,
+                applicationId,
+                userWorkspaceId,
+              },
+            )
+        : undefined,
+    });
   }
 
   @Mutation(() => ApplicationTokenPairDTO)

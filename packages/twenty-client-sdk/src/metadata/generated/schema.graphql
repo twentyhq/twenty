@@ -4842,6 +4842,7 @@ type Query {
   findWorkspaceInvitations: [WorkspaceInvitation!]!
   frontComponent(id: UUID!): FrontComponent
   frontComponents: [FrontComponent!]!
+  frontComponentsByIds(ids: [UUID!]!): [FrontComponent]!
   getAddressDetails(placeId: String!, token: String!): PlaceDetailsResult!
   getAiSystemPromptPreview: AiSystemPromptPreview!
   getApiKeyRoles: [Role!]!

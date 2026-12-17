@@ -1,0 +1,1 @@
+export const FRONT_COMPONENT_BATCH_SIZE = 50;

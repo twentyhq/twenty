@@ -12918,6 +12918,15 @@ export default {
             "frontComponents": [
                 325
             ],
+            "frontComponentsByIds": [
+                325,
+                {
+                    "ids": [
+                        615,
+                        "[UUID!]!"
+                    ]
+                }
+            ],
             "getAddressDetails": [
                 485,
                 {

@@ -6730,6 +6730,7 @@ export type Query = {
   findWorkspaceInvitations: Array<WorkspaceInvitation>;
   frontComponent?: Maybe<FrontComponent>;
   frontComponents: Array<FrontComponent>;
+  frontComponentsByIds: Array<Maybe<FrontComponent>>;
   getAddressDetails: PlaceDetailsResult;
   getAiSystemPromptPreview: AiSystemPromptPreview;
   getApiKeyRoles: Array<Role>;
@@ -7115,6 +7116,11 @@ export type QueryFindWorkspaceFromInviteHashArgs = {
 
 export type QueryFrontComponentArgs = {
   id: Scalars['UUID']['input'];
+};
+
+
+export type QueryFrontComponentsByIdsArgs = {
+  ids: Array<Scalars['UUID']['input']>;
 };
 
 

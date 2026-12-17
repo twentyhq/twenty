@@ -3588,6 +3588,7 @@ export interface Query {
     findWorkspaceInvitations: WorkspaceInvitation[]
     frontComponent?: FrontComponent
     frontComponents: FrontComponent[]
+    frontComponentsByIds: (FrontComponent | undefined)[]
     getAddressDetails: PlaceDetailsResult
     getAiSystemPromptPreview: AiSystemPromptPreview
     getApiKeyRoles: Role[]
@@ -8913,6 +8914,7 @@ export interface QueryGenqlSelection{
     findWorkspaceInvitations?: WorkspaceInvitationGenqlSelection
     frontComponent?: (FrontComponentGenqlSelection & { __args: {id: Scalars['UUID']} })
     frontComponents?: FrontComponentGenqlSelection
+    frontComponentsByIds?: (FrontComponentGenqlSelection & { __args: {ids: Scalars['UUID'][]} })
     getAddressDetails?: (PlaceDetailsResultGenqlSelection & { __args: {placeId: Scalars['String'], token: Scalars['String']} })
     getAiSystemPromptPreview?: AiSystemPromptPreviewGenqlSelection
     getApiKeyRoles?: RoleGenqlSelection

@@ -55,6 +55,15 @@ export class FrontComponentService {
     id: string,
     workspaceId: string,
   ): Promise<FrontComponentDTO | null> {
+    const [frontComponent] = await this.findByIds([id], workspaceId);
+
+    return frontComponent ?? null;
+  }
+
+  async findByIds(
+    ids: string[],
+    workspaceId: string,
+  ): Promise<(FrontComponentDTO | null)[]> {
     const { flatFrontComponentMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -63,16 +72,16 @@ export class FrontComponentService {
         },
       );
 
-    const flatFrontComponent = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: id,
-      flatEntityMaps: flatFrontComponentMaps,
+    return ids.map((id) => {
+      const flatFrontComponent = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: id,
+        flatEntityMaps: flatFrontComponentMaps,
+      });
+
+      return isDefined(flatFrontComponent)
+        ? fromFlatFrontComponentToFrontComponentDto(flatFrontComponent)
+        : null;
     });
-
-    if (!isDefined(flatFrontComponent)) {
-      return null;
-    }
-
-    return fromFlatFrontComponentToFrontComponentDto(flatFrontComponent);
   }
 
   async createOne({
