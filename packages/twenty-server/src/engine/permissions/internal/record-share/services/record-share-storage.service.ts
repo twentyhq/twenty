@@ -6,7 +6,7 @@ import { RecordShareRowCause } from 'twenty-shared/types';
 
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { type RecordShareCriteria } from 'src/engine/permissions/internal/record-permission-repository/types/record-share-criteria.type';
-import { type RecordShareInput } from 'src/engine/permissions/record-share/types/record-share-input.type';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 
 @Injectable()

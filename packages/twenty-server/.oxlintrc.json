@@ -97,6 +97,7 @@
     "twenty/graphql-field-resolvers-should-declare-access": "error",
     "twenty/application-target-guards": "error",
     "twenty/upgrade-command-filename": "error",
+    "twenty/no-internal-permissions-import": "error",
     "twenty/no-runtime-import-from-upgrade-command": "error",
     "twenty/no-data-mutation-in-fast-instance-command": "error",
     "twenty/no-unscoped-catalog-query": "error",
