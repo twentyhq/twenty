@@ -125,8 +125,24 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
     });
   });
 
-  it('should default a field compared with a member field to the member value', () => {
+  it('skips the member query when no create predicate needs a member', () => {
+    mockCreateRuleWith([]);
+
+    const { result } = renderHook(() =>
+      useBuildRecordInputFromRLSPredicates({
+        objectMetadataItem: companyObjectMetadataItem,
+      }),
+    );
+
+    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({});
+    expect(useFindOneRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: true }),
+    );
+  });
+
+  it('defaults the owner from the signed-in member without a query', () => {
     mockCreateRuleWith([ownerPredicate]);
+    (useFindOneRecord as jest.Mock).mockReturnValue({ record: undefined });
 
     const { result } = renderHook(() =>
       useBuildRecordInputFromRLSPredicates({
@@ -137,6 +153,45 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
     expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
       accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
     });
+    expect(useFindOneRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: true }),
+    );
+  });
+
+  it('loads only the direct member fields needed by a junction target', () => {
+    mockCreateRuleWith([
+      ownedCompaniesPredicate,
+      buildPredicate({
+        id: 'name-predicate',
+        fieldMetadataId: getFieldId(companyObjectMetadataItem, 'name'),
+        workspaceMemberFieldMetadataId: getFieldId(
+          workspaceMemberObjectMetadataItem,
+          'name',
+        ),
+        workspaceMemberSubFieldName: 'firstName',
+      }),
+    ]);
+    (useFindOneRecord as jest.Mock).mockReturnValue({
+      record: { id: CURRENT_WORKSPACE_MEMBER_ID, name: { firstName: 'Alex' } },
+    });
+
+    const { result } = renderHook(() =>
+      useBuildRecordInputFromRLSPredicates({
+        targetObjectMetadataIds: [companyObjectMetadataItem.id],
+      }),
+    );
+
+    expect(useFindOneRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        skip: false,
+        recordGqlFields: { id: true, name: true },
+      }),
+    );
+    expect(
+      result.current.buildRecordInputFromRLSPredicates({
+        objectMetadataItem: companyObjectMetadataItem,
+      }),
+    ).toEqual({ name: 'Alex' });
   });
 
   it('should not default a field compared with a value reached through a member relation', () => {

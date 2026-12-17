@@ -11,6 +11,7 @@ import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useB
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
 import { findTargetFieldInfo } from '@/object-record/record-field/ui/utils/junction/findTargetFieldInfo';
 import { getSourceJoinColumnName } from '@/object-record/record-field/ui/utils/junction/getSourceJoinColumnName';
+import { getTargetObjectMetadataIdsFromField } from '@/object-record/record-field/ui/utils/junction/getTargetObjectMetadataIdsFromField';
 import { type ValidJunctionConfig } from '@/object-record/record-field/ui/utils/junction/types/ValidJunctionConfig';
 import { upsertJunctionRecordInSourceRecordStore } from '@/object-record/record-field/ui/utils/junction/upsertJunctionRecordInSourceRecordStore';
 import { useRecordCreationForm } from '@/object-record/record-form/hooks/useRecordCreationForm';
@@ -40,7 +41,11 @@ export const useCreateJunctionRecordWithNestedTarget = ({
   const { enqueueToast } = useToast();
   const { requestRecordCreation } = useRecordCreationForm();
   const { buildRecordInputFromRLSPredicates } =
-    useBuildRecordInputFromRLSPredicates();
+    useBuildRecordInputFromRLSPredicates({
+      targetObjectMetadataIds: junctionConfig?.targetFields.flatMap(
+        getTargetObjectMetadataIdsFromField,
+      ),
+    });
   const { createOneRecord: createJunctionRecord } = useCreateOneRecord({
     objectNameSingular:
       junctionConfig?.junctionObjectMetadata.nameSingular ??
