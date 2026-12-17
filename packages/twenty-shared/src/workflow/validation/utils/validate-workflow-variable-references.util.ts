@@ -278,9 +278,11 @@ export const validateWorkflowVariableReferences = ({
           variable,
           pathSegments,
           referencedStepId,
-          isTriggerReference,
-          trigger: workflow.trigger,
-          stepsById,
+          outputSchema:
+            workflow.outputSchemaByStepId?.get(referencedStepId) ??
+            (isTriggerReference
+              ? workflow.trigger?.settings?.outputSchema
+              : stepsById.get(referencedStepId)?.settings?.outputSchema),
         }),
       );
     }
@@ -294,27 +296,19 @@ const validateVariablePathAgainstOutputSchema = ({
   variable,
   pathSegments,
   referencedStepId,
-  isTriggerReference,
-  trigger,
-  stepsById,
+  outputSchema,
 }: {
   step: ValidatableWorkflowStep;
   variable: string;
   pathSegments: string[];
   referencedStepId: string;
-  isTriggerReference: boolean;
-  trigger: ValidatableWorkflow['trigger'];
-  stepsById: Map<string, ValidatableWorkflowStep>;
+  outputSchema: unknown;
 }): WorkflowValidationIssue[] => {
   const propertyPath = pathSegments.slice(1);
 
   if (propertyPath.length === 0) {
     return [];
   }
-
-  const outputSchema = isTriggerReference
-    ? trigger?.settings?.outputSchema
-    : stepsById.get(referencedStepId)?.settings?.outputSchema;
 
   const isEmptyOutputSchema =
     isDefined(outputSchema) &&

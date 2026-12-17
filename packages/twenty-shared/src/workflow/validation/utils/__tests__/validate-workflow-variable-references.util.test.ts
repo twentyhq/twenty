@@ -176,6 +176,40 @@ describe('validateWorkflowVariableReferences', () => {
     expect(getCodes(workflow)).toContain('VARIABLE_PATH_NOT_FOUND');
   });
 
+  it('should check against the given output schema rather than the stored one', () => {
+    const [issue, ...otherIssues] = getIssues({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        nextStepIds: ['s1'],
+        settings: { outputSchema: OUTPUT_SCHEMA },
+      },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: { input: { value: '{{trigger.name}}' } },
+        },
+      ],
+      outputSchemaByStepId: new Map([
+        [
+          'trigger',
+          {
+            object: { label: 'Person', fieldIdName: 'properties.after.id' },
+            fields: { 'properties.after.name': OUTPUT_SCHEMA.name },
+            _outputSchemaType: 'RECORD',
+          },
+        ],
+      ]),
+    });
+
+    expect(otherIssues).toEqual([]);
+    expect(issue).toMatchObject({
+      code: 'VARIABLE_PATH_NOT_FOUND',
+      path: 'trigger.name',
+      suggestions: ['trigger.properties.after.name'],
+    });
+  });
+
   it('should not flag a self-reference as not-upstream', () => {
     const workflow: ValidatableWorkflow = {
       trigger: { type: 'MANUAL', nextStepIds: ['s1'] },

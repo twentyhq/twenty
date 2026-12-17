@@ -13,6 +13,7 @@ import {
   WorkflowVersionValidationException,
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
+import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
 import { type WorkflowValidationApplicationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
 import { validateWorkflowContent } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-content.util';
 import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
@@ -35,6 +36,7 @@ export class WorkflowVersionValidationWorkspaceService {
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly codeStepRunnerService: CodeStepRunnerService,
+    private readonly workflowSchemaService: WorkflowSchemaWorkspaceService,
   ) {}
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
@@ -92,15 +94,21 @@ export class WorkflowVersionValidationWorkspaceService {
     trigger,
     steps,
   }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
-    const [metadata, application] = await Promise.all([
+    const [metadata, application, outputSchemaByStepId] = await Promise.all([
       this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
       this.getApplicationContext({ workspaceId, applicationId }),
+      this.workflowSchemaService.computeRunOutputSchemaByStepId({
+        trigger,
+        steps: steps ?? [],
+        workspaceId,
+      }),
     ]);
 
     return validateWorkflowContent({
       trigger,
       steps: steps ?? [],
       context: { ...metadata, application },
+      outputSchemaByStepId,
     });
   }
 

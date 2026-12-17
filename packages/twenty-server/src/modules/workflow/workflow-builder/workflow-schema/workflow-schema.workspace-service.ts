@@ -36,12 +36,14 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { generateFakeValue } from 'src/engine/utils/generate-fake-value';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
+import { DATA_MODEL_OUTPUT_TYPES } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/data-model-output-types.constant';
 import { DEFAULT_ITERATOR_CURRENT_ITEM } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/default-iterator-current-item.const';
 import {
   Leaf,
   Node,
   type OutputSchema,
 } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
+import { addRunOnlyPathsToOutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/add-run-only-paths-to-output-schema.util';
 import { extractPropertyPathFromVariable } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/extract-property-path-from-variable';
 import { generateFakeArrayItem } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-array-item';
 import { generateFakeFormResponse } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-form-response';
@@ -262,6 +264,51 @@ export class WorkflowSchemaWorkspaceService {
         }),
       ),
     );
+  }
+
+  async computeRunOutputSchemaByStepId({
+    trigger,
+    steps,
+    workspaceId,
+  }: {
+    trigger: WorkflowTrigger | null | undefined;
+    steps: WorkflowAction[];
+    workspaceId: string;
+  }): Promise<Map<string, object>> {
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
+
+    const stepsToCompute = [
+      ...(isDefined(trigger) ? [{ id: TRIGGER_STEP_ID, step: trigger }] : []),
+      ...steps.map((step) => ({ id: step.id, step })),
+    ].filter(({ step }) => DATA_MODEL_OUTPUT_TYPES.includes(step.type));
+
+    const outputSchemaByStepId = new Map<string, object>();
+
+    await Promise.all(
+      stepsToCompute.map(async ({ id, step }) => {
+        try {
+          const outputSchema = await this.computeStepOutputSchema({
+            step,
+            workspaceId,
+          });
+
+          outputSchemaByStepId.set(
+            id,
+            addRunOnlyPathsToOutputSchema({
+              step,
+              outputSchema,
+              flatObjectMetadataMaps,
+              flatFieldMetadataMaps,
+            }),
+          );
+        } catch {
+          return;
+        }
+      }),
+    );
+
+    return outputSchemaByStepId;
   }
 
   private computeOutputSchemaFromExpectedSample(

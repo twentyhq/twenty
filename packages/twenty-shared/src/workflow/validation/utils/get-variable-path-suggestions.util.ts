@@ -31,7 +31,9 @@ const rankClosestCandidates = (
   candidates
     .map((candidate) => ({
       candidate,
-      distance: getEditDistance(target, candidate),
+      distance: candidate.endsWith(`.${target}`)
+        ? 0
+        : getEditDistance(target, candidate),
     }))
     .filter(
       ({ candidate, distance }) => distance <= Math.ceil(candidate.length / 2),

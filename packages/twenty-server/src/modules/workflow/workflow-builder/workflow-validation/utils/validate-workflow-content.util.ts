@@ -28,12 +28,18 @@ export const validateWorkflowContent = async ({
   trigger,
   steps,
   context,
+  outputSchemaByStepId,
 }: {
   trigger: WorkflowTrigger | null | undefined;
   steps: WorkflowAction[];
   context: WorkflowValidationContext;
+  outputSchemaByStepId?: Map<string, object>;
 }): Promise<WorkflowValidationIssue[]> => {
-  const { errors, warnings } = validateWorkflowStructure({ trigger, steps });
+  const { errors, warnings } = validateWorkflowStructure({
+    trigger,
+    steps,
+    outputSchemaByStepId,
+  });
 
   const triggerIssues = isDefined(trigger)
     ? getTriggerRules(trigger).flatMap((rule) => rule({ trigger, ...context }))
