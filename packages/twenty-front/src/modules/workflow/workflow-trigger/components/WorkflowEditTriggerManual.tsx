@@ -85,21 +85,50 @@ export const WorkflowEditTriggerManual = ({
   const isVisibilityTabActive =
     isVisibilityTabAvailable && activeTabId === MANUAL_TRIGGER_TABS.VISIBILITY;
 
+  const settingsBody = (
+    <WorkflowStepBody>
+      <WorkflowEditTriggerManualSettingsFields
+        trigger={trigger}
+        triggerOptions={triggerOptions}
+      />
+    </WorkflowStepBody>
+  );
+
   if (!isVisibilityTabAvailable) {
     return (
       <>
-        <WorkflowStepBody>
-          <WorkflowEditTriggerManualSettingsFields
-            trigger={trigger}
-            triggerOptions={triggerOptions}
-          />
-        </WorkflowStepBody>
+        {settingsBody}
         {!triggerOptions.readonly && (
           <WorkflowStepFooter stepId={TRIGGER_STEP_ID} />
         )}
       </>
     );
   }
+
+  const visibilityBody = (
+    <WorkflowStepBody paddingBlock="0" paddingInline="0">
+      <ConditionalAvailabilityVisibilitySettings
+        key={availability.objectNameSingular}
+        instanceId="workflow-edit-manual-trigger-visibility"
+        conditionalAvailability={trigger.settings.conditionalAvailability}
+        filterFields={visibilityFilterFields}
+        readonly={triggerOptions.readonly}
+        onConditionalAvailabilityChange={(conditionalAvailability) => {
+          if (triggerOptions.readonly === true) {
+            return;
+          }
+
+          triggerOptions.onTriggerUpdate({
+            ...trigger,
+            settings: {
+              ...trigger.settings,
+              conditionalAvailability,
+            },
+          });
+        }}
+      />
+    </WorkflowStepBody>
+  );
 
   return (
     <TabListRoot componentInstanceId={MANUAL_TRIGGER_TAB_LIST_COMPONENT_ID}>
@@ -118,37 +147,7 @@ export const WorkflowEditTriggerManual = ({
             : MANUAL_TRIGGER_TABS.SETTINGS
         }
       >
-        {isVisibilityTabActive ? (
-          <WorkflowStepBody paddingBlock="0" paddingInline="0">
-            <ConditionalAvailabilityVisibilitySettings
-              key={availability.objectNameSingular}
-              instanceId="workflow-edit-manual-trigger-visibility"
-              conditionalAvailability={trigger.settings.conditionalAvailability}
-              filterFields={visibilityFilterFields}
-              readonly={triggerOptions.readonly}
-              onConditionalAvailabilityChange={(conditionalAvailability) => {
-                if (triggerOptions.readonly === true) {
-                  return;
-                }
-
-                triggerOptions.onTriggerUpdate({
-                  ...trigger,
-                  settings: {
-                    ...trigger.settings,
-                    conditionalAvailability,
-                  },
-                });
-              }}
-            />
-          </WorkflowStepBody>
-        ) : (
-          <WorkflowStepBody>
-            <WorkflowEditTriggerManualSettingsFields
-              trigger={trigger}
-              triggerOptions={triggerOptions}
-            />
-          </WorkflowStepBody>
-        )}
+        {isVisibilityTabActive ? visibilityBody : settingsBody}
       </WorkflowStepTabPanel>
       {!triggerOptions.readonly && (
         <WorkflowStepFooter stepId={TRIGGER_STEP_ID} />

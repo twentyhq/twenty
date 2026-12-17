@@ -104,7 +104,7 @@ export const Everyone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Visible to everyone')).toBeVisible();
+    await expect(await canvas.findByText('Add rule')).toBeVisible();
     await expect(canvas.queryByText('Visible when')).toBeNull();
   },
 };
@@ -116,6 +116,9 @@ export const CustomRuleOnRole: Story = {
     const body = within(canvasElement.ownerDocument.body);
 
     await userEvent.click(await canvas.findByText('Add rule'));
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: 'Add rule' }),
+    );
 
     await expect(await canvas.findByText('Visible when')).toBeVisible();
     await expect(getWidgetConditionalAvailability()).toBeNull();
@@ -148,7 +151,7 @@ export const StoredRuleBackToEveryone: Story = {
     await userEvent.click(await body.findByText('Delete'));
 
     await waitFor(() => expect(getWidgetConditionalAvailability()).toBeNull());
-    await expect(await canvas.findByText('Visible to everyone')).toBeVisible();
+    await expect(canvas.queryByText('Visible when')).toBeNull();
   },
 };
 

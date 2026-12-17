@@ -174,7 +174,7 @@ export const FieldsConfigurationEditor = ({
     fieldMetadataItem,
     isVisible,
   }: {
-    fieldMetadataItem: FieldMetadataItem;
+    fieldMetadataItem: Pick<FieldMetadataItem, 'id'>;
     isVisible: boolean;
   }) => {
     updateFieldVisibility({

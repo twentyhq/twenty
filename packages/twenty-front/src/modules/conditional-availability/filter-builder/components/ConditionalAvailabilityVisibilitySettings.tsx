@@ -9,7 +9,7 @@ import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { IconPlus, IconTrash } from 'twenty-ui/icon';
+import { IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -61,51 +61,35 @@ export const ConditionalAvailabilityVisibilitySettings = ({
         });
       }
 
+      const filterGroupWithEmptyRule =
+        createEmptyConditionalAvailabilityFilterGroup();
+
       return shouldStartWithEmptyRule && !readonly
-        ? createEmptyConditionalAvailabilityFilterGroup()
-        : null;
+        ? filterGroupWithEmptyRule
+        : { ...filterGroupWithEmptyRule, children: [] };
     });
 
-  const handleAddRule = () => {
-    setDefaultFilterGroup(createEmptyConditionalAvailabilityFilterGroup());
-  };
-
   const handleRemoveRule = () => {
-    setDefaultFilterGroup(null);
+    setDefaultFilterGroup({
+      ...createEmptyConditionalAvailabilityFilterGroup(),
+      children: [],
+    });
     onConditionalAvailabilityChange(null);
   };
 
   const handleFilterSettingsUpdate = (
     filterSettings: ConditionalAvailabilityFilterGroup,
   ) => {
-    if (!isNonEmptyArray(filterSettings.children)) {
-      handleRemoveRule();
-
-      return;
-    }
-
     onConditionalAvailabilityChange(
-      convertConditionalAvailabilityFilterOrGroupToNode({
-        filterOrGroup: filterSettings,
-      }),
+      isNonEmptyArray(filterSettings.children)
+        ? convertConditionalAvailabilityFilterOrGroupToNode({
+            filterOrGroup: filterSettings,
+          })
+        : null,
     );
   };
 
-  if (isDefined(defaultFilterGroup)) {
-    return (
-      <StyledContainer>
-        <ConditionalAvailabilityFilterBuilder
-          instanceId={instanceId}
-          filterFields={filterFields}
-          defaultValue={defaultFilterGroup}
-          readonly={readonly}
-          onFilterSettingsUpdate={handleFilterSettingsUpdate}
-        />
-      </StyledContainer>
-    );
-  }
-
-  if (isDefined(conditionalAvailability)) {
+  if (!isDefined(defaultFilterGroup)) {
     return (
       <StyledContainer>
         <StyledEmptyState>
@@ -124,20 +108,23 @@ export const ConditionalAvailabilityVisibilitySettings = ({
     );
   }
 
+  if (readonly && !isDefined(conditionalAvailability)) {
+    return (
+      <StyledContainer>
+        <StyledText>{t`Visible to everyone`}</StyledText>
+      </StyledContainer>
+    );
+  }
+
   return (
     <StyledContainer>
-      <StyledEmptyState>
-        <StyledText>{t`Visible to everyone`}</StyledText>
-        {!readonly && (
-          <Button
-            size="sm"
-            variant="outline"
-            color="neutral"
-            startIcon={<IconPlus />}
-            onClick={handleAddRule}
-          >{t`Add rule`}</Button>
-        )}
-      </StyledEmptyState>
+      <ConditionalAvailabilityFilterBuilder
+        instanceId={instanceId}
+        filterFields={filterFields}
+        defaultValue={defaultFilterGroup}
+        readonly={readonly}
+        onFilterSettingsUpdate={handleFilterSettingsUpdate}
+      />
     </StyledContainer>
   );
 };
