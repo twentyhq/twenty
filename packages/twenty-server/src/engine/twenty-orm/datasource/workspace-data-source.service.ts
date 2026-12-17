@@ -7,6 +7,7 @@ import { WorkspaceRecordStockService } from 'src/engine/core-modules/usage-limit
 import { RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordQueryPermissionsReadService } from 'src/engine/permissions/record-query-permissions-read.service';
 import { type WorkspaceInternalContext } from 'src/engine/twenty-orm/interfaces/workspace-internal-context.interface';
 import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { toTwentyOrmException } from 'src/engine/twenty-orm/utils/to-twenty-orm-exception.util';
@@ -19,6 +20,7 @@ export class WorkspaceDataSourceService {
   constructor(
     private readonly workspaceQueryExecutorService: WorkspaceQueryExecutorService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordQueryPermissionsReadService: RecordQueryPermissionsReadService,
     private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
     private readonly recordAccessGroupWriteService: RecordAccessGroupWriteService,
     private readonly workspaceEventEmitter: WorkspaceEventEmitter,
@@ -62,6 +64,7 @@ export class WorkspaceDataSourceService {
       eventEmitterService: this.workspaceEventEmitter,
       recordStock: this.workspaceRecordStockService,
       recordPermissions: this.recordPermissionsReadService,
+      recordQueryPermissions: this.recordQueryPermissionsReadService,
       recordFieldPermissions: this.recordFieldPermissionsReadService,
       recordAccessGroupWrite: this.recordAccessGroupWriteService,
       coreDataSource: this.coreDataSource,

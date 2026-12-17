@@ -35,7 +35,7 @@ import { type AccessGroupSyncService } from 'src/engine/permissions/internal/acc
 import { type RecordAccessGroupMetadataMapsService } from 'src/engine/permissions/internal/access-group/services/record-access-group-metadata-maps.service';
 import { findAccessGroupValueLookups } from 'src/engine/permissions/internal/access-group/value-lookup/utils/find-access-group-value-lookups.util';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import { type DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 
 const TEAM_OBJECT_NAME = 'accessRecordTeamMember';
@@ -126,15 +126,13 @@ describePermissionTestWorkspace({
             workspaceMemberId,
           }),
         });
-      const recordPermissionsReadService =
-        getAppProviderByClassName<RecordPermissionsReadService>(
-          'RecordPermissionsReadService',
-        );
+      const recordAccessService =
+        getAppProviderByClassName<RecordAccessService>('RecordAccessService');
       const readableRecords: PermissionTestRecordName[] = [];
 
       for (const record of VISIBILITY_TIER_RECORDS) {
         if (
-          await recordPermissionsReadService.canAccessRecords({
+          await recordAccessService.canAccessRecords({
             principals,
             objectMetadataId: workspace.objectMetadataId,
             recordIds: [workspace.recordIds[record]],

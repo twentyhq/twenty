@@ -1,6 +1,7 @@
 import { type RecordAccessGroupWriteService } from 'src/engine/permissions/record-access-group-write.service';
 import { type RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { type RecordQueryPermissionsReadService } from 'src/engine/permissions/record-query-permissions-read.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type DataSource } from 'typeorm';
 import { type FeatureFlagKey } from 'twenty-shared/types';
@@ -27,10 +28,10 @@ export interface WorkspaceInternalContext {
   eventEmitterService: Pick<WorkspaceEventEmitter, 'emitDatabaseBatchEvent'>;
   permissionsPrincipals: PermissionsPrincipalsWithRolesContext | undefined;
   recordReadRestrictions: RecordReadRestrictions;
-  recordPermissions: Pick<
-    RecordPermissionsReadService,
+  recordPermissions: Pick<RecordPermissionsReadService, 'canAccessSomeRecords'>;
+  recordQueryPermissions: Pick<
+    RecordQueryPermissionsReadService,
     | 'isReadDisabled'
-    | 'canAccessSomeRecords'
     | 'assertCanRunOperationOrThrow'
     | 'buildReadRecordsAccessSQLCondition'
     | 'buildWriteRecordsAccessSQLCondition'

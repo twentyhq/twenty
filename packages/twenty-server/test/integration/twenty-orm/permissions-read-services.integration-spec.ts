@@ -17,6 +17,7 @@ import { deleteApiKeysWithObjectRecordGrants } from 'test/integration/permission
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { type RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
 import { type RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
@@ -32,6 +33,7 @@ describe('permissions read services', () => {
   let personFlatObjectMetadata: FlatObjectMetadata;
   let principalPermissionsReadService: PrincipalPermissionsReadService;
   let recordPermissionsReadService: RecordPermissionsReadService;
+  let recordAccessService: RecordAccessService;
   let recordFieldPermissionsReadService: RecordFieldPermissionsReadService;
   let rolePermissionsService: RolePermissionsService;
   const missingRoleAuthContext: PermissionsAuthContext = {
@@ -75,6 +77,9 @@ describe('permissions read services', () => {
       getAppProviderByClassName<RecordPermissionsReadService>(
         'RecordPermissionsReadService',
       );
+    recordAccessService = getAppProviderByClassName<RecordAccessService>(
+      'RecordAccessService',
+    );
     recordFieldPermissionsReadService =
       getAppProviderByClassName<RecordFieldPermissionsReadService>(
         'RecordFieldPermissionsReadService',
@@ -122,7 +127,7 @@ describe('permissions read services', () => {
     authContext: PermissionsAuthContext;
     recordIds: string[];
   }): Promise<boolean> =>
-    recordPermissionsReadService.canAccessRecords({
+    recordAccessService.canAccessRecords({
       operationType,
       principals:
         await principalPermissionsReadService.resolvePermissionsPrincipals({

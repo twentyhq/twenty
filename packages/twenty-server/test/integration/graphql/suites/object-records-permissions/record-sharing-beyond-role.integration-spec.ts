@@ -33,6 +33,7 @@ import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs
 import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -247,6 +248,9 @@ describe('Records shared beyond the role that can access their object', () => {
       getAppProviderByClassName<RecordPermissionsReadService>(
         'RecordPermissionsReadService',
       );
+    const recordAccessService = getAppProviderByClassName<RecordAccessService>(
+      'RecordAccessService',
+    );
     const { flatObjectMetadataMaps } =
       await getAppProviderByClassName<WorkspaceCacheService>(
         'WorkspaceCacheService',
@@ -295,7 +299,7 @@ describe('Records shared beyond the role that can access their object', () => {
       }),
     ).toBe(false);
     expect(
-      await recordPermissionsReadService.canAccessRecords({
+      await recordAccessService.canAccessRecords({
         operationType: 'read',
         principals,
         objectMetadataId: flatObjectMetadata.id,
@@ -303,7 +307,7 @@ describe('Records shared beyond the role that can access their object', () => {
       }),
     ).toBe(false);
     expect(
-      await recordPermissionsReadService.canAccessRecords({
+      await recordAccessService.canAccessRecords({
         operationType: 'read',
         principals,
         objectMetadataId: flatObjectMetadata.id,
@@ -311,7 +315,7 @@ describe('Records shared beyond the role that can access their object', () => {
       }),
     ).toBe(true);
     expect(
-      await recordPermissionsReadService.canAccessRecords({
+      await recordAccessService.canAccessRecords({
         operationType: 'read',
         principals,
         objectMetadataId: flatObjectMetadata.id,

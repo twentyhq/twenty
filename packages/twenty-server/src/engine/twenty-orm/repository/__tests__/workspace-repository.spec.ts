@@ -117,8 +117,10 @@ const buildRepository = ({
       flatIndexMaps: createEmptyFlatEntityMaps(),
       permissionsPrincipals: undefined,
       recordPermissions: {
-        isReadDisabled: jest.fn().mockResolvedValue(false),
         canAccessSomeRecords: jest.fn().mockResolvedValue(true),
+      },
+      recordQueryPermissions: {
+        isReadDisabled: jest.fn().mockResolvedValue(false),
         assertCanRunOperationOrThrow: jest.fn(),
         buildReadRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),

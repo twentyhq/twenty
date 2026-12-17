@@ -24,7 +24,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 import { convertClassNameToObjectMetadataName } from 'src/engine/workspace-manager/utils/convert-class-to-object-metadata-name.util';
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordQueryPermissionsReadService } from 'src/engine/permissions/record-query-permissions-read.service';
 
 type OrmRepositoryOptions = WorkspaceRepositoryOptions & {
   useReplica?: boolean;
@@ -38,7 +38,7 @@ export class WorkspaceOrmManager {
     private readonly enterprisePlanService: EnterprisePlanService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordQueryPermissionsReadService: RecordQueryPermissionsReadService,
   ) {}
 
   getRepository<T extends ObjectLiteral = ObjectRecord>(
@@ -149,9 +149,11 @@ export class WorkspaceOrmManager {
         authContext,
       });
     const recordReadRestrictions = isDefined(permissionsPrincipals)
-      ? await this.recordPermissionsReadService.findRecordReadRestrictions({
-          principals: permissionsPrincipals,
-        })
+      ? await this.recordQueryPermissionsReadService.findRecordReadRestrictions(
+          {
+            principals: permissionsPrincipals,
+          },
+        )
       : NO_RECORD_READ_RESTRICTIONS;
 
     const flatValidationRuleMaps = isValidationRuleEnforcementEnabled({

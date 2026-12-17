@@ -2271,7 +2271,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return;
     }
 
-    await this.options.internalContext.recordPermissions.assertCanRunOperationOrThrow(
+    await this.options.internalContext.recordQueryPermissions.assertCanRunOperationOrThrow(
       {
         principals: this.resolvePermissionsPrincipalsOrThrow(),
         objectMetadataId: this.options.flatObjectMetadata.id,
@@ -2289,7 +2289,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return;
     }
 
-    await this.options.internalContext.recordPermissions.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
+    await this.options.internalContext.recordQueryPermissions.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
       {
         principals: this.resolvePermissionsPrincipalsOrThrow(),
         objectMetadataId: this.options.flatObjectMetadata.id,
@@ -2368,7 +2368,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return;
     }
 
-    await this.options.internalContext.recordPermissions.assertUpdatesKeepRecordAccessOrThrow(
+    await this.options.internalContext.recordQueryPermissions.assertUpdatesKeepRecordAccessOrThrow(
       {
         principals: this.resolvePermissionsPrincipalsOrThrow(),
         objectMetadataId: this.options.flatObjectMetadata.id,
@@ -2596,14 +2596,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
 
       // A disabled main alias has already thrown, and a disabled join reads as empty
       if (
-        await this.options.internalContext.recordPermissions.isReadDisabled(
+        await this.options.internalContext.recordQueryPermissions.isReadDisabled(
           question,
         )
       ) {
         continue;
       }
 
-      await this.options.internalContext.recordPermissions.assertCanRunOperationOrThrow(
+      await this.options.internalContext.recordQueryPermissions.assertCanRunOperationOrThrow(
         {
           ...question,
           operationType: 'read',
@@ -2652,7 +2652,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     queryBuilder: WorkspaceSelectQueryBuilder,
   ): Promise<void> {
     const principals = this.resolvePermissionsPrincipalsOrThrow();
-    const { recordPermissions, recordFieldPermissions } =
+    const { recordQueryPermissions, recordFieldPermissions } =
       this.options.internalContext;
 
     for (const tableShape of queryBuilder.getTableShapesMissingComputedTableSourcePermissions()) {
@@ -2689,7 +2689,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
             await Promise.all([
               alias === COMPUTED_COLUMN_RECORD_ALIAS
                 ? true
-                : recordPermissions.buildReadRecordsAccessSQLCondition({
+                : recordQueryPermissions.buildReadRecordsAccessSQLCondition({
                     principals,
                     objectMetadataId,
                     tableAlias: alias,
@@ -2793,7 +2793,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     operationType: ObjectRecordsOperationType;
   }): Promise<SQLCondition | boolean> {
     if (isMainAlias) {
-      await this.options.internalContext.recordPermissions.assertCanRunOperationOrThrow(
+      await this.options.internalContext.recordQueryPermissions.assertCanRunOperationOrThrow(
         {
           principals: this.resolvePermissionsPrincipalsOrThrow(),
           objectMetadataId: flatObjectMetadata.id,
@@ -2803,18 +2803,18 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       );
     }
 
-    const { recordPermissions } = this.options.internalContext;
+    const { recordQueryPermissions } = this.options.internalContext;
     const principals = this.resolvePermissionsPrincipalsOrThrow();
 
     if (operationType === 'read') {
-      return recordPermissions.buildReadRecordsAccessSQLCondition({
+      return recordQueryPermissions.buildReadRecordsAccessSQLCondition({
         principals,
         objectMetadataId: flatObjectMetadata.id,
         tableAlias: alias,
       });
     }
 
-    return recordPermissions.buildWriteRecordsAccessSQLCondition({
+    return recordQueryPermissions.buildWriteRecordsAccessSQLCondition({
       principals,
       objectMetadataId: flatObjectMetadata.id,
       operationType,
@@ -2929,7 +2929,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return false;
     }
 
-    return this.options.internalContext.recordPermissions.isReadDisabled({
+    return this.options.internalContext.recordQueryPermissions.isReadDisabled({
       principals: this.resolvePermissionsPrincipalsOrThrow(),
       objectMetadataId: this.options.flatObjectMetadata.id,
     });

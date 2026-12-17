@@ -13,7 +13,7 @@ import { v4 } from 'uuid';
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type DeferredWorkspaceOperationRunnerService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/deferred-workspace-operation-runner.service';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 
 const VISIBILITY_TIER_RECORDS: PermissionTestRecordName[] = [
   'lowVisibilityTier',
@@ -69,15 +69,13 @@ describePermissionTestWorkspace({
             workspaceMemberId,
           }),
         });
-      const recordPermissionsReadService =
-        getAppProviderByClassName<RecordPermissionsReadService>(
-          'RecordPermissionsReadService',
-        );
+      const recordAccessService =
+        getAppProviderByClassName<RecordAccessService>('RecordAccessService');
       const readableRecords: PermissionTestRecordName[] = [];
 
       for (const record of VISIBILITY_TIER_RECORDS) {
         if (
-          await recordPermissionsReadService.canAccessRecords({
+          await recordAccessService.canAccessRecords({
             principals,
             objectMetadataId: workspace.objectMetadataId,
             recordIds: [workspace.recordIds[record]],

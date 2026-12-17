@@ -47,7 +47,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type AccessGroupSyncService } from 'src/engine/permissions/internal/access-group/services/access-group-sync.service';
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
-import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -128,8 +128,8 @@ describe('Record access through related record paths', () => {
     });
 
   const canJonyReadTask = async (recordId: string) =>
-    getAppProviderByClassName<RecordPermissionsReadService>(
-      'RecordPermissionsReadService',
+    getAppProviderByClassName<RecordAccessService>(
+      'RecordAccessService',
     ).canAccessRecords({
       principals:
         await getAppProviderByClassName<PrincipalPermissionsReadService>(

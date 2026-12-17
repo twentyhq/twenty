@@ -9,7 +9,8 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { v4 } from 'uuid';
 
 import { type PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { type RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { type RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
+import { type RecordQueryPermissionsReadService } from 'src/engine/permissions/record-query-permissions-read.service';
 
 const REACHES_EVERY_OPERATION: PermissionTestExpectedAnswers = {
   findRecordsActions: {
@@ -317,19 +318,17 @@ describePermissionTestWorkspace({
           objectMetadataId,
           recordIds: [recordIds.insideEveryFilter],
         };
-        const recordPermissionsReadService =
-          getAppProviderByClassName<RecordPermissionsReadService>(
-            'RecordPermissionsReadService',
-          );
+        const recordAccessService =
+          getAppProviderByClassName<RecordAccessService>('RecordAccessService');
 
         expect(
-          await recordPermissionsReadService.canAccessRecords({
+          await recordAccessService.canAccessRecords({
             ...recordsQuestion,
             operationType: 'read',
           }),
         ).toBe(true);
         expect(
-          await recordPermissionsReadService.canAccessRecords({
+          await recordAccessService.canAccessRecords({
             ...recordsQuestion,
             operationType: 'update',
           }),
@@ -342,8 +341,8 @@ describePermissionTestWorkspace({
         const { workspaceId, roleIds, objectMetadataId } = findWorkspace();
 
         const roleIdsUnableToRead =
-          await getAppProviderByClassName<RecordPermissionsReadService>(
-            'RecordPermissionsReadService',
+          await getAppProviderByClassName<RecordAccessService>(
+            'RecordAccessService',
           ).filterRoleIdsWithoutReadAccess({
             workspaceId,
             roleIds: [roleIds.none, roleIds.rowLevel, roleIds.allRecords],
@@ -374,9 +373,9 @@ describePermissionTestWorkspace({
         );
 
         return {
-          recordPermissionsReadService:
-            getAppProviderByClassName<RecordPermissionsReadService>(
-              'RecordPermissionsReadService',
+          recordQueryPermissionsReadService:
+            getAppProviderByClassName<RecordQueryPermissionsReadService>(
+              'RecordQueryPermissionsReadService',
             ),
           principals:
             await getAppProviderByClassName<PrincipalPermissionsReadService>(
@@ -410,13 +409,13 @@ describePermissionTestWorkspace({
         targetRecord: 'insideEveryFilter' | 'outsideStatusFilter';
       }) => {
         const {
-          recordPermissionsReadService,
+          recordQueryPermissionsReadService,
           joinColumnName,
           recordIds,
           ...question
         } = await buildNoteTargetWriteQuestion(role);
 
-        return recordPermissionsReadService.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
+        return recordQueryPermissionsReadService.assertCreatedRecordsMatchRowLevelPermissionsOrThrow(
           {
             ...question,
             records: [{ id: v4(), [joinColumnName]: recordIds[targetRecord] }],
@@ -432,13 +431,13 @@ describePermissionTestWorkspace({
         targetRecordAfter: 'insideEveryFilter' | 'outsideStatusFilter';
       }) => {
         const {
-          recordPermissionsReadService,
+          recordQueryPermissionsReadService,
           joinColumnName,
           recordIds,
           ...question
         } = await buildNoteTargetWriteQuestion('rowLevel');
 
-        return recordPermissionsReadService.assertUpdatesKeepRecordAccessOrThrow(
+        return recordQueryPermissionsReadService.assertUpdatesKeepRecordAccessOrThrow(
           {
             ...question,
             updates: [

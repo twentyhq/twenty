@@ -7,7 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { NotFoundError } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import { RecordSharingReadService } from 'src/engine/permissions/internal/record-share/services/record-sharing-read.service';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { type RecordSharingDTO } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
@@ -26,7 +26,7 @@ export class RecordSharingChangeService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly recordShareRepository: RecordShareRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly recordSharingReadService: RecordSharingReadService,
   ) {}
 
@@ -81,24 +81,21 @@ export class RecordSharingChangeService {
                 authContext: args.authContext,
               },
             );
-          const isWritable =
-            await this.recordPermissionsReadService.canAccessRecords({
-              operationType: 'update',
-              principals,
-              objectMetadataId: args.objectMetadataId,
-              recordIds: [args.recordId],
-              transactionScope,
-            });
+          const isWritable = await this.recordAccessService.canAccessRecords({
+            operationType: 'update',
+            principals,
+            objectMetadataId: args.objectMetadataId,
+            recordIds: [args.recordId],
+            transactionScope,
+          });
 
           if (
             !isWritable ||
-            !(await this.recordPermissionsReadService.canAllRecordsOrRlsAccessOperation(
-              {
-                operationType: 'update',
-                principals,
-                objectMetadataId: args.objectMetadataId,
-              },
-            ))
+            !(await this.recordAccessService.canAllRecordsOrRlsAccessOperation({
+              operationType: 'update',
+              principals,
+              objectMetadataId: args.objectMetadataId,
+            }))
           ) {
             throw new NotFoundError('Record not found');
           }

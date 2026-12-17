@@ -25,6 +25,7 @@ import { PrivateRecordRepository } from 'src/engine/permissions/internal/private
 import { DENIED_RECORD_PERMISSIONS } from 'src/engine/permissions/internal/record-permissions/constants/denied-record-permissions.constant';
 import { type RecordPermissionsDTO } from 'src/engine/permissions/internal/record-permissions/dtos/record-permissions.dto';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import {
   type RecordSharingDTO,
   type RecordSharingGrantDTO,
@@ -52,6 +53,7 @@ export class RecordSharingReadService {
     private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
@@ -191,18 +193,16 @@ export class RecordSharingReadService {
     return (
       permissions.canUpdate &&
       viewerAccessLevel === RecordShareAccessLevel.FULL &&
-      (await this.recordPermissionsReadService.canAllRecordsOrRlsAccessOperation(
-        {
-          principals:
-            await this.principalPermissionsReadService.resolvePermissionsPrincipals(
-              {
-                authContext: args.authContext,
-              },
-            ),
-          objectMetadataId: flatObjectMetadata.id,
-          operationType: 'update',
-        },
-      ))
+      (await this.recordAccessService.canAllRecordsOrRlsAccessOperation({
+        principals:
+          await this.principalPermissionsReadService.resolvePermissionsPrincipals(
+            {
+              authContext: args.authContext,
+            },
+          ),
+        objectMetadataId: flatObjectMetadata.id,
+        operationType: 'update',
+      }))
     );
   }
 

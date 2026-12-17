@@ -9,7 +9,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { RecordAccessService } from 'src/engine/permissions/internal/combine/services/record-access.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import {
   RecordShareException,
@@ -31,7 +31,7 @@ type RecordSharePrincipal = Pick<
 export class RecordSharePrincipalService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly recordAccessService: RecordAccessService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
@@ -79,7 +79,7 @@ export class RecordSharePrincipalService {
       userWorkspaceRoleMap,
     });
     const roleIdsUnableToReadObject =
-      await this.recordPermissionsReadService.filterRoleIdsWithoutReadAccess({
+      await this.recordAccessService.filterRoleIdsWithoutReadAccess({
         workspaceId,
         roleIds: roleIdsByPrincipal.flat(),
         objectMetadataId: flatObjectMetadata.id,
@@ -111,7 +111,7 @@ export class RecordSharePrincipalService {
       }
 
       const canRecipientReadRecords =
-        await this.recordPermissionsReadService.canAccessRecords({
+        await this.recordAccessService.canAccessRecords({
           operationType: 'read',
           principals:
             await this.principalPermissionsReadService.resolvePermissionsPrincipals(
