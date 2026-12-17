@@ -20,6 +20,11 @@ export const createUnipileHostedAuthLink = async ({
   reconnectingAccountId?: string | null;
 }): Promise<string> => {
   const domain = process.env.UNIPILE_HOSTED_AUTH_DOMAIN;
+
+  console.log(
+    `[messenger] UNIPILE_HOSTED_AUTH_DOMAIN: ${isNonEmptyString(domain) ? domain : 'not set, using auth.unipile.com'}`,
+  );
+
   const linkSettings = {
     // Unipile only adds back a separate `state` on success, so it stays in the URL to come back on failures too
     redirect_uri: callbackUrl,
