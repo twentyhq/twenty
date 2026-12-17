@@ -570,41 +570,20 @@ export class InboxThreadService {
     threadIds: string[];
     assigneeWorkspaceMemberId: string | null;
   }): Promise<number> {
-    const workspaceId = authContext.workspace.id;
     const writableThreads = await this.sharingService.findCallerWritableThreads(
       {
         authContext,
         threadIds,
       },
     );
+    const skippedForCaller = threadIds.length - writableThreads.length;
+    const skippedForAssignee = await this.assignWritableThreads({
+      authContext,
+      threads: writableThreads,
+      assigneeWorkspaceMemberId,
+    });
 
-    if (!isNonEmptyArray(writableThreads)) {
-      return threadIds.length;
-    }
-
-    let eligibleThreads: InboxThreadWorkspaceEntity[] = writableThreads;
-    const isAssigningToAnotherMember =
-      isDefined(assigneeWorkspaceMemberId) &&
-      assigneeWorkspaceMemberId !== authContext.workspaceMemberId;
-
-    if (isAssigningToAnotherMember) {
-      eligibleThreads = await this.sharingService.findThreadsMemberCanReplyTo({
-        workspaceId,
-        memberId: assigneeWorkspaceMemberId,
-        threads: writableThreads,
-      });
-    }
-
-    if (isNonEmptyArray(eligibleThreads)) {
-      await this.setAssigneeForThreadsOrThrow({
-        workspaceId,
-        threads: eligibleThreads,
-        assigneeWorkspaceMemberId,
-        assignerWorkspaceMemberId: authContext.workspaceMemberId,
-      });
-    }
-
-    return threadIds.length - eligibleThreads.length;
+    return skippedForCaller + skippedForAssignee;
   }
 
   async assign({
@@ -620,35 +599,59 @@ export class InboxThreadService {
       authContext,
       threadId,
     });
+    const skippedForAssignee = await this.assignWritableThreads({
+      authContext,
+      threads: [thread],
+      assigneeWorkspaceMemberId,
+    });
 
+    assertInboxThreadAssigneeCanReplyOrThrow(skippedForAssignee === 0);
+  }
+
+  private async assignWritableThreads({
+    authContext,
+    threads,
+    assigneeWorkspaceMemberId,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threads: InboxThreadWorkspaceEntity[];
+    assigneeWorkspaceMemberId: string | null;
+  }): Promise<number> {
     const workspaceId = authContext.workspace.id;
     const assignerWorkspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId
       : undefined;
     const isSelfAssigned =
       assigneeWorkspaceMemberId === assignerWorkspaceMemberId;
+    const threadsToChange = isSelfAssigned
+      ? threads
+      : threads.filter(
+          ({ assigneeId }) => assigneeId !== assigneeWorkspaceMemberId,
+        );
 
-    if (!isSelfAssigned && thread.assigneeId === assigneeWorkspaceMemberId) {
-      return;
+    if (!isNonEmptyArray(threadsToChange)) {
+      return 0;
     }
 
-    if (isDefined(assigneeWorkspaceMemberId) && !isSelfAssigned) {
-      const [assigneeWhoCanReply] =
-        await this.sharingService.findMembersWhoCanReply({
-          workspaceId,
-          threadId: thread.id,
-          memberIds: [assigneeWorkspaceMemberId],
-        });
+    const eligibleThreads =
+      isDefined(assigneeWorkspaceMemberId) && !isSelfAssigned
+        ? await this.sharingService.findThreadsMemberCanReplyTo({
+            workspaceId,
+            memberId: assigneeWorkspaceMemberId,
+            threads: threadsToChange,
+          })
+        : threadsToChange;
 
-      assertInboxThreadAssigneeCanReplyOrThrow(isDefined(assigneeWhoCanReply));
+    if (isNonEmptyArray(eligibleThreads)) {
+      await this.setAssigneeForThreadsOrThrow({
+        workspaceId,
+        threads: eligibleThreads,
+        assigneeWorkspaceMemberId,
+        assignerWorkspaceMemberId,
+      });
     }
 
-    await this.setAssigneeOrThrow({
-      workspaceId,
-      thread,
-      assigneeWorkspaceMemberId,
-      assignerWorkspaceMemberId,
-    });
+    return threadsToChange.length - eligibleThreads.length;
   }
 
   async assertCanBeAssignedOrThrow({

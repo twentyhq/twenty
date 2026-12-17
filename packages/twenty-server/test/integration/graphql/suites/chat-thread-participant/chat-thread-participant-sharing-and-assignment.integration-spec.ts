@@ -1,5 +1,5 @@
-import { EventEmitter, once } from 'node:events';
 import { addMinutes } from 'date-fns';
+import { EventEmitter, once } from 'node:events';
 import { RecordShareAccessLevel } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
@@ -8,6 +8,7 @@ import {
   openDirectMessageWithJony,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
@@ -431,6 +432,39 @@ describe('Chat thread participant sharing, subscription and assignment through t
     expect(
       (await readThreadActivity(threadId)).writerWorkspaceMemberIds,
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JONY]);
+  });
+
+  it('preserves chats already assigned to the selected member without counting them as skipped', async () => {
+    const alreadyAssignedId = await createTestThread();
+    const otherThreadId = await createTestThread();
+    const assigneeWorkspaceMemberId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
+    const token = APPLE_JONY_MEMBER_ACCESS_TOKEN;
+
+    await assign(alreadyAssignedId, assigneeWorkspaceMemberId);
+    await runInboxAction('READ', alreadyAssignedId, { token });
+    await runInboxAction('ARCHIVE', alreadyAssignedId, { token });
+
+    const before = await findMyParticipant(alreadyAssignedId, token);
+
+    expect(before).toMatchObject({
+      lastReadAt: expect.anything(),
+      archivedAt: expect.anything(),
+    });
+
+    const skippedCount = await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
+    ).assignBatch({
+      authContext: await resolveWorkspaceMemberAuthContext({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      }),
+      threadIds: [alreadyAssignedId, otherThreadId],
+      assigneeWorkspaceMemberId,
+    });
+
+    expect(skippedCount).toBe(0);
+    expect(await readAssigneeId(otherThreadId)).toBe(assigneeWorkspaceMemberId);
+    expect(await findMyParticipant(alreadyAssignedId, token)).toEqual(before);
   });
 
   it('keeps both writers when two members are assigned the same chat concurrently', async () => {
