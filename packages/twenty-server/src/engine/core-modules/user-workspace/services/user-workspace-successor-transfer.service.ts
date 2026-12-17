@@ -70,7 +70,7 @@ export class UserWorkspaceSuccessorTransferService {
     removedUserWorkspace,
     actingUserWorkspaceId,
   }: {
-    removedUserWorkspace: UserWorkspaceEntity;
+    removedUserWorkspace: Pick<UserWorkspaceEntity, 'id' | 'workspaceId'>;
     actingUserWorkspaceId?: string;
   }): Promise<string | undefined> {
     const successorUserWorkspace =
