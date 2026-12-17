@@ -27,7 +27,7 @@ import {
 import { type ShareWithInput } from 'src/engine/permissions/record-share/types/share-with-input.type';
 import { RelationType } from 'src/engine/metadata-modules/field-metadata/interfaces/relation-type.interface';
 import { ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
-import { type RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -62,7 +62,7 @@ const findManyOperation = (recordId: string) =>
   });
 
 describe('createShareWithObjectRecordsPermissions', () => {
-  let recordPermissionReadRepository: RecordPermissionReadRepository;
+  let recordShareRepository: RecordShareRepository;
   let objectMetadataId: string;
   let personRelationFieldMetadataId: string;
 
@@ -70,7 +70,7 @@ describe('createShareWithObjectRecordsPermissions', () => {
   const createdPersonIds: string[] = [];
 
   const findRecordShares = (recordId: string) =>
-    recordPermissionReadRepository.findRecordShares({
+    recordShareRepository.findRecordShares({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       objectMetadataId,
       recordIds: [recordId],
@@ -85,10 +85,9 @@ describe('createShareWithObjectRecordsPermissions', () => {
   };
 
   beforeAll(async () => {
-    recordPermissionReadRepository =
-      getAppProviderByClassName<RecordPermissionReadRepository>(
-        'RecordPermissionReadRepository',
-      );
+    recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
+    );
 
     const { data } = await createOneObjectMetadata({
       input: {
