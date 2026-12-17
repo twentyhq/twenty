@@ -835,14 +835,14 @@ msgstr "{countNonRelation, plural, one {# veld} other {# velden}}"
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {{creditAmountDisplay} tegoed toegevoegd.} other {{creditAmountDisplay} tegoeden toegevoegd.}}"
 
 #. js-lingui-id: XZs77J
 #. placeholder {0}: formatNumber(creditAmount)
 #. placeholder {1}: formatNumber(creditAmount)
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
-msgstr ""
+msgstr "{creditAmount, plural, one {Koop {0} tegoed} other {Koop {1} tegoeden}}"
 
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
@@ -5612,7 +5612,7 @@ msgstr "BCC"
 #. js-lingui-id: 0RN/5C
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "before tax"
-msgstr ""
+msgstr "vóór belasting"
 
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -6031,13 +6031,13 @@ msgstr "Knop"
 #. js-lingui-id: 34+TCH
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy credits"
-msgstr ""
+msgstr "Credits kopen"
 
 #. js-lingui-id: QUjEEO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Buy one-time credits"
-msgstr ""
+msgstr "Eenmalige credits kopen"
 
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -6785,7 +6785,7 @@ msgstr "Kanalen"
 #. js-lingui-id: dNtGzS
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
-msgstr ""
+msgstr "Eenmalig, nu, in rekening gebracht via uw opgeslagen betaalmethode. Ze worden niet verlengd en verlopen niet, in tegenstelling tot uw maandelijkse credits."
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -8188,7 +8188,7 @@ msgstr "Bevestig dat u het bent voordat u uw e-mailadres wijzigt."
 #. js-lingui-id: oBe5E+
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm payment"
-msgstr ""
+msgstr "Betaling bevestigen"
 
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
@@ -8198,7 +8198,7 @@ msgstr "Rolwijziging bevestigen"
 #. js-lingui-id: VfSFPx
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Bevestig de betaling op de pagina die zojuist is geopend. Credits worden toegevoegd zodra de betaling is geslaagd."
 
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -8208,7 +8208,7 @@ msgstr "Bevestig upgrade"
 #. js-lingui-id: lYgvzc
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Confirm your payment"
-msgstr ""
+msgstr "Bevestig uw betaling"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -14751,7 +14751,7 @@ msgstr "Feedback: {feedback}"
 #. js-lingui-id: w9PLs0
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Fewer credits"
-msgstr ""
+msgstr "Minder credits"
 
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -15566,7 +15566,7 @@ msgstr "Vanaf {0} wordt {priceLabel} bij je in rekening gebracht."
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
-msgstr ""
+msgstr "Van {minimumDisplay} tot {maximumDisplay} credits, ${unitPriceDisplay} per credit."
 
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
@@ -20643,7 +20643,7 @@ msgstr "Meer acties"
 #. js-lingui-id: plW9To
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "More credits"
-msgstr ""
+msgstr "Meer credits"
 
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
@@ -37254,7 +37254,7 @@ msgstr "Uw app-versie is verouderd. Ververs de pagina, alstublieft."
 #. js-lingui-id: VH/FPp
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
-msgstr ""
+msgstr "Uw bank vraagt u deze betaling op een beveiligde pagina te bevestigen. Credits worden toegevoegd zodra de betaling is geslaagd."
 
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37384,12 +37384,12 @@ msgstr "Je betaalgegevens zijn onvolledig. Controleer ze en probeer het opnieuw.
 #. js-lingui-id: c8dSu6
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Uw betaling is nog niet bevestigd. Credits worden toegevoegd zodra de betaling is geslaagd."
 
 #. js-lingui-id: t8lswh
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "Your payment is processing. Credits are added as soon as it goes through."
-msgstr ""
+msgstr "Uw betaling wordt verwerkt. Credits worden toegevoegd zodra de betaling is geslaagd."
 
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
