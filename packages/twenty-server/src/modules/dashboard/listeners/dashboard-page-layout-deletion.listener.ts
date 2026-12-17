@@ -15,8 +15,6 @@ import {
 } from 'src/modules/dashboard/jobs/dashboard-page-layout-deletion.job';
 import { type DashboardWorkspaceEntity } from 'src/modules/dashboard/standard-objects/dashboard.workspace-entity';
 
-// A listener rather than a query hook: a pre hook runs before the destroy is permission checked,
-// and a post hook only sees the selected columns of a row that is already gone
 @Injectable()
 export class DashboardPageLayoutDeletionListener {
   constructor(
@@ -47,6 +45,12 @@ export class DashboardPageLayoutDeletionListener {
       {
         workspaceId: payload.workspaceId,
         isWorkspaceJob: true,
+        retryLimit: 3,
+        backoff: {
+          strategy: 'exponential',
+          initialDelayMilliseconds: 5_000,
+          jitter: 0.5,
+        },
       },
     );
   }
