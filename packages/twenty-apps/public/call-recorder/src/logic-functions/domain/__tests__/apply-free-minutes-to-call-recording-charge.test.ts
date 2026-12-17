@@ -20,6 +20,15 @@ describe('applyFreeMinutesToCallRecordingCharge', () => {
     ).toEqual({ creditsUsedMicro: 333_333, quantityMinutes: 30 });
   });
 
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+    'keeps the full price when free minutes are %s',
+    (freeMinutes) => {
+      expect(
+        applyFreeMinutesToCallRecordingCharge({ charge: CHARGE, freeMinutes }),
+      ).toEqual(CHARGE);
+    },
+  );
+
   it('charges nothing when free minutes cover the recording', () => {
     expect(
       applyFreeMinutesToCallRecordingCharge({
