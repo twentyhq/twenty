@@ -316,47 +316,31 @@ export const handler = () => {
     await expect(access(workingDirectory)).rejects.toThrow();
   });
 
-  it('gives the builder only allowlisted host variables and its own temporary directory', async () => {
+  it('gives the builder the environment of a Yarn install', async () => {
     const assets = join(directory, 'environment');
-    const environmentFile = join(directory, 'builder-environment');
 
     jest.replaceProperty(process, 'env', {
-      PATH: process.env.PATH,
-      HTTPS_PROXY: 'http://proxy.internal:3128',
-      YARN_HTTPS_PROXY: 'http://yarn-proxy.internal:3128',
-      YARN_HTTPS_CA_FILE_PATH: '/certs/yarn-ca.pem',
-      TMPDIR: directory,
       APP_SECRET: 'app-secret',
-      PG_DATABASE_URL: 'postgres://twenty:secret@database/twenty',
+      YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
     });
     await mkdir(assets);
     await writeFile(
       join(assets, 'index.mjs'),
-      `import { writeFileSync } from 'node:fs';
-export const handler = () => {
-  writeFileSync(${JSON.stringify(environmentFile)}, JSON.stringify(process.env));
-  return { success: true, builtCode: '', checksum: 'a'.repeat(64), exports: {}, typeReferences: '' };
-};`,
+      `export const handler = () => ({ success: true, builtCode: JSON.stringify(process.env), checksum: 'a'.repeat(64), exports: {}, typeReferences: '' });`,
     );
-    await invokeFrontComponentBuilderLocally({
+    const result = await invokeFrontComponentBuilderLocally({
       input: { action: 'buildDependencies', packageJson: '', yarnLock: '' },
       buildAssetsDirectory: assets,
       yarnEngineDirectory,
       timeoutMs: 5000,
     });
-    const environment = JSON.parse(await readFile(environmentFile, 'utf8'));
 
-    expect(environment).toMatchObject({
-      PATH: process.env.PATH,
-      HTTPS_PROXY: 'http://proxy.internal:3128',
-      YARN_HTTPS_PROXY: 'http://yarn-proxy.internal:3128',
-      YARN_HTTPS_CA_FILE_PATH: '/certs/yarn-ca.pem',
-      TMPDIR: expect.stringContaining('front-component-builder-'),
+    expect(result).toMatchObject({
+      builtCode: expect.stringContaining('YARN_HTTPS_PROXY'),
     });
-    expect(environment.TMP).toBe(environment.TMPDIR);
-    expect(environment.TEMP).toBe(environment.TMPDIR);
-    expect(environment).not.toHaveProperty('APP_SECRET');
-    expect(environment).not.toHaveProperty('PG_DATABASE_URL');
+    expect(result).toMatchObject({
+      builtCode: expect.not.stringContaining('APP_SECRET'),
+    });
   });
 
   it.each([

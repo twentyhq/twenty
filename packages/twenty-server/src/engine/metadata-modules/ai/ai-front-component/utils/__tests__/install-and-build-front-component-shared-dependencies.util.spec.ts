@@ -1,13 +1,5 @@
 import { execFile, type ExecFileOptions } from 'child_process';
-import {
-  access,
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  rm,
-  writeFile,
-} from 'fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'fs/promises';
 import { tmpdir } from 'os';
 import { join } from 'path';
 import { promisify } from 'util';
@@ -146,10 +138,8 @@ describe('installAndBuildFrontComponentSharedDependencies', () => {
   });
 
   it('does not run the lifecycle scripts of the stored package.json', async () => {
-    const scriptOutputDirectory = await mkdtemp(
-      join(tmpdir(), 'vendor-scripts-test-'),
-    );
-    const script = `echo ran > ${join(scriptOutputDirectory, 'output')}`;
+    const scriptOutput = join(yarnEngineDirectory, 'script-output');
+    const script = `echo ran > ${scriptOutput}`;
 
     install.mockImplementationOnce(
       promisify(
@@ -157,25 +147,16 @@ describe('installAndBuildFrontComponentSharedDependencies', () => {
           .execFile,
       ),
     );
+    await installAndBuildFrontComponentSharedDependencies({
+      packageJson: JSON.stringify({
+        name: 'lifecycle-scripts',
+        scripts: { preinstall: script, install: script, postinstall: script },
+      }),
+      yarnLock: LIFECYCLE_SCRIPTS_YARN_LOCK,
+      yarnEngineDirectory: YARN_ENGINE_DIRNAME,
+    });
 
-    try {
-      await installAndBuildFrontComponentSharedDependencies({
-        packageJson: JSON.stringify({
-          name: 'lifecycle-scripts',
-          scripts: {
-            preinstall: script,
-            install: script,
-            postinstall: script,
-          },
-        }),
-        yarnLock: LIFECYCLE_SCRIPTS_YARN_LOCK,
-        yarnEngineDirectory: YARN_ENGINE_DIRNAME,
-      });
-
-      expect(await readdir(scriptOutputDirectory)).toEqual([]);
-    } finally {
-      await rm(scriptOutputDirectory, { recursive: true, force: true });
-    }
+    await expect(access(scriptOutput)).rejects.toThrow();
   }, 30_000);
 
   it('includes required React and UI imports alongside the app declaration', async () => {

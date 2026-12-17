@@ -184,7 +184,6 @@ export class LocalDriver implements LogicFunctionDriver {
       const result = await this.childProcessRunner.runChild({
         runnerPath,
         executionDirectory: directory,
-        // The builder runs Yarn itself, so it inherits what a direct install would.
         env: getYarnInstallEnvironment({
           directory,
           env: { TMPDIR: directory, TMP: directory, TEMP: directory },
