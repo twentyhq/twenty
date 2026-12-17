@@ -187,9 +187,10 @@ describe('messengerHandleWebhookEventHandler', () => {
   });
 
   it('stores the image of a received message as a message attachment', async () => {
-    mocks.downloadUnipileMessageAttachment.mockResolvedValue(
-      Buffer.from('png'),
-    );
+    mocks.downloadUnipileMessageAttachment.mockResolvedValue({
+      content: Buffer.from('png'),
+      rateLimit: { limit: 100, remaining: 1, resetAtMs: Date.now() + 1_000 },
+    });
     mocks.ingestMessages.mockResolvedValue([
       {
         externalId: 'message-1',
