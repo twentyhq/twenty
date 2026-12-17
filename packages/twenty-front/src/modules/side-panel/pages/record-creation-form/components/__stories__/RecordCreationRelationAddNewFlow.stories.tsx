@@ -17,7 +17,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useStore } from 'jotai';
 import { graphql, HttpResponse } from 'msw';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import {
   expect,
   fireEvent,
@@ -59,10 +59,13 @@ const LAYOUT_METADATA = {
   deletedAt: null,
 };
 
-const findFieldIdOrThrow = (
-  objectMetadataItem: EnrichedObjectMetadataItem,
-  fieldName: string,
-) => {
+const findFieldIdOrThrow = ({
+  objectMetadataItem,
+  fieldName,
+}: {
+  objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldName: string;
+}) => {
   const field = objectMetadataItem.fields.find(
     ({ name }) => name === fieldName,
   );
@@ -76,10 +79,13 @@ const findFieldIdOrThrow = (
   return field.id;
 };
 
-const buildRecordFormLayout = (
-  objectMetadataItem: EnrichedObjectMetadataItem,
-  fieldNames: string[],
-) => {
+const buildRecordFormLayout = ({
+  objectMetadataItem,
+  fieldNames,
+}: {
+  objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldNames: string[];
+}) => {
   const layoutId = `${objectMetadataItem.nameSingular}-creation-story-layout`;
   const tabId = `${objectMetadataItem.nameSingular}-creation-story-tab`;
 
@@ -115,25 +121,30 @@ const buildRecordFormLayout = (
       objectMetadataId: objectMetadataItem.id,
       configuration: {
         configurationType: WidgetConfigurationType.FORM_FIELD,
-        fieldMetadataId: findFieldIdOrThrow(objectMetadataItem, fieldName),
+        fieldMetadataId: findFieldIdOrThrow({ objectMetadataItem, fieldName }),
       },
     })),
   };
 };
 
-const RecordCreationRelationAddNewFlow = () => {
+const RecordCreationRelationAddNewFlowSetupEffect = () => {
   const store = useStore();
   const { objectMetadataItem: personObjectMetadataItem } =
     useObjectMetadataItem({ objectNameSingular: 'person' });
   const { objectMetadataItem: companyObjectMetadataItem } =
     useObjectMetadataItem({ objectNameSingular: 'company' });
   const { replaceDraft, applyChanges } = useUpdateMetadataStoreDraft();
-  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     const layouts = [
-      buildRecordFormLayout(personObjectMetadataItem, ['jobTitle', 'company']),
-      buildRecordFormLayout(companyObjectMetadataItem, ['name']),
+      buildRecordFormLayout({
+        objectMetadataItem: personObjectMetadataItem,
+        fieldNames: ['jobTitle', 'company'],
+      }),
+      buildRecordFormLayout({
+        objectMetadataItem: companyObjectMetadataItem,
+        fieldNames: ['name'],
+      }),
     ];
 
     replaceDraft(
@@ -158,7 +169,6 @@ const RecordCreationRelationAddNewFlow = () => {
         ? { ...member, openRecordIn: OpenRecordIn.SIDE_PANEL }
         : member,
     );
-    setIsReady(true);
   }, [
     applyChanges,
     companyObjectMetadataItem,
@@ -167,25 +177,28 @@ const RecordCreationRelationAddNewFlow = () => {
     store,
   ]);
 
-  return isReady ? (
-    <WorkspaceRouteObjectsContext.Provider
-      value={[
-        {
-          path: AppPath.RecordShowPage,
-          handle: { workspaceSurfaces: ['main', 'side-panel'] },
-        },
-      ]}
-    >
-      <RecordCreationFormProvider>
-        <ContextStoreComponentInstanceContext.Provider
-          value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
-        >
-          <RecordCreationRelationAddNewFlowContent />
-        </ContextStoreComponentInstanceContext.Provider>
-      </RecordCreationFormProvider>
-    </WorkspaceRouteObjectsContext.Provider>
-  ) : null;
+  return null;
 };
+
+const RecordCreationRelationAddNewFlow = () => (
+  <WorkspaceRouteObjectsContext.Provider
+    value={[
+      {
+        path: AppPath.RecordShowPage,
+        handle: { workspaceSurfaces: ['main', 'side-panel'] },
+      },
+    ]}
+  >
+    <RecordCreationFormProvider>
+      <ContextStoreComponentInstanceContext.Provider
+        value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+      >
+        <RecordCreationRelationAddNewFlowSetupEffect />
+        <RecordCreationRelationAddNewFlowContent />
+      </ContextStoreComponentInstanceContext.Provider>
+    </RecordCreationFormProvider>
+  </WorkspaceRouteObjectsContext.Provider>
+);
 
 const RecordCreationRelationAddNewFlowContent = () => {
   const { objectMetadataItem } = useObjectMetadataItem({
