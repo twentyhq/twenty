@@ -142,7 +142,7 @@ export const resolveProposedToolCall = async ({
       return { proposal: { ...baseProposal, template } };
     }
     case 'email':
-      return buildEmailProposal(baseProposal);
+      return buildEmailProposal({ baseProposal });
     case 'application':
       return buildApplicationProposal({ baseProposal, executeTool });
     case 'recordCreate':

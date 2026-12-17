@@ -6,12 +6,14 @@ import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/emai
 import { type ProposedToolCallResolution } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/types/proposed-tool-call-resolution.type';
 
 // the card cannot show attachments, and it renders the body as the document stored here
-export const buildEmailProposal = (
-  baseProposal: Omit<ProposedToolCall, 'template'>,
-): ProposedToolCallResolution => {
-  const parsedArguments = EmailToolInputZodSchema.safeParse(
-    baseProposal.arguments,
-  );
+export const buildEmailProposal = ({
+  baseProposal,
+  argumentsSchema = EmailToolInputZodSchema,
+}: {
+  baseProposal: Omit<ProposedToolCall, 'template'>;
+  argumentsSchema?: z.ZodType<z.output<typeof EmailToolInputZodSchema>>;
+}): ProposedToolCallResolution => {
+  const parsedArguments = argumentsSchema.safeParse(baseProposal.arguments);
 
   if (!parsedArguments.success) {
     return {
