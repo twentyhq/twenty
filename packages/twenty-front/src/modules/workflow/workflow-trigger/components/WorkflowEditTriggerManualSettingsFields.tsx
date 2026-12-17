@@ -76,7 +76,7 @@ export const WorkflowEditTriggerManualSettingsFields = ({
         dropdownId="workflow-edit-manual-trigger-availability"
         label={t`Availability`}
         description={
-          availability?.type
+          isDefined(availability)
             ? availabilityDescriptions[availability.type]
             : undefined
         }
