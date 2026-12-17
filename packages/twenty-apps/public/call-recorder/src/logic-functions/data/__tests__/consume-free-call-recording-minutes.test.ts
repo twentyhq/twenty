@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { consumeFreeCallRecordingMinutes } from 'src/logic-functions/data/consume-free-call-recording-minutes.util';
 
@@ -25,6 +25,10 @@ const TRIAL_SUBSCRIPTION = {
 };
 
 describe('consumeFreeCallRecordingMinutes', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   beforeEach(() => {
     getBillingSubscriptionMock.mockReset();
     kvGetMock.mockReset();
@@ -59,6 +63,21 @@ describe('consumeFreeCallRecordingMinutes', () => {
 
     expect(await consumeFreeCallRecordingMinutes(30)).toBe(0);
     expect(kvSetMock).not.toHaveBeenCalled();
+  });
+
+  it('counts paid plan minutes in the current calendar month', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-17T15:00:00.000Z'));
+    getBillingSubscriptionMock.mockResolvedValue({
+      ...TRIAL_SUBSCRIPTION,
+      isTrialing: false,
+    });
+    kvGetMock.mockResolvedValue(100);
+
+    expect(await consumeFreeCallRecordingMinutes(30)).toBe(30);
+    expect(kvSetMock).toHaveBeenCalledWith('free-call-minutes:2026-12', 130, {
+      scope: 'WORKSPACE',
+    });
   });
 
   it('gives nothing on a plan without free minutes', async () => {

@@ -8,12 +8,15 @@ import { parseUsedFreeCallRecordingMinutes } from 'src/logic-functions/utils/par
 
 export const fetchFreeCallRecordingUsage = async ({
   metadataClient,
+  now,
 }: {
   metadataClient: Pick<MetadataApiClient, 'query'>;
+  now: Date;
 }): Promise<FreeCallRecordingUsage | undefined> => {
-  const allowance = getFreeCallRecordingAllowance(
-    await getBillingSubscription(),
-  );
+  const allowance = getFreeCallRecordingAllowance({
+    subscription: await getBillingSubscription(),
+    now,
+  });
 
   if (isUndefined(allowance)) {
     return undefined;

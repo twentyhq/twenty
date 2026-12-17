@@ -10,7 +10,10 @@ export const useFreeCallRecordingUsage = ():
   const [usage, setUsage] = useState<FreeCallRecordingUsage>();
 
   useEffect(() => {
-    fetchFreeCallRecordingUsage({ metadataClient: new MetadataApiClient() })
+    fetchFreeCallRecordingUsage({
+      metadataClient: new MetadataApiClient(),
+      now: new Date(),
+    })
       .then(setUsage)
       .catch((error: unknown) =>
         console.error(

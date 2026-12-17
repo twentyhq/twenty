@@ -2,25 +2,73 @@ import styled from '@emotion/styled';
 import { isUndefined } from '@sniptt/guards';
 import { useLocale } from 'twenty-sdk/front-component';
 import { Section } from 'twenty-ui/components/layout';
+import { IconInfoCircle, IconVideo } from 'twenty-ui/icon';
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
 import { Card } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { type FreeCallRecordingUsage } from 'src/front-components/types/free-call-recording-usage.type';
-import { formatCallRecordingDate } from 'src/front-components/utils/format-call-recording-date.util';
 import { formatFreeCallRecordingMinutes } from 'src/front-components/utils/format-free-call-recording-minutes.util';
+import { formatFreeCallRecordingResetDate } from 'src/front-components/utils/format-free-call-recording-reset-date.util';
+
+const StyledAllowanceHeading = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${() => themeCssVariables.spacing[2]};
+`;
+
+const StyledAllowance = styled.div`
+  align-items: baseline;
+  display: flex;
+  gap: ${() => themeCssVariables.spacing[1]};
+`;
+
+const StyledAllowanceAmount = styled.span`
+  color: ${() => themeCssVariables.font.color.primary};
+  font-size: ${() => themeCssVariables.font.size.md};
+  font-weight: ${() => themeCssVariables.font.weight.medium};
+  white-space: nowrap;
+`;
+
+const StyledAllowancePeriod = styled.span`
+  color: ${() => themeCssVariables.font.color.light};
+  font-size: ${() => themeCssVariables.font.size.md};
+  font-weight: ${() => themeCssVariables.font.weight.regular};
+  white-space: nowrap;
+`;
 
 const StyledUsage = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${() => themeCssVariables.spacing[2]};
-  padding: ${() => themeCssVariables.spacing[4]};
+  gap: ${() => themeCssVariables.spacing[3]};
 `;
 
-const StyledUsageText = styled.div`
-  color: ${() => themeCssVariables.font.color.secondary};
+const StyledUsageFooter = styled.div`
+  align-items: center;
+  color: ${() => themeCssVariables.font.color.tertiary};
+  display: flex;
+  flex-wrap: wrap;
   font-size: ${() => themeCssVariables.font.size.sm};
-  line-height: ${() => themeCssVariables.text.lineHeight.lg};
+  gap: ${() => themeCssVariables.spacing[2]};
+  justify-content: space-between;
+`;
+
+const StyledUsageNote = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${() => themeCssVariables.spacing[1]};
+`;
+
+const StyledUsageMetrics = styled.div`
+  display: flex;
+  gap: ${() => themeCssVariables.spacing[2]};
+  white-space: nowrap;
+`;
+
+const StyledMetricValue = styled.span`
+  color: ${() => themeCssVariables.font.color.secondary};
+  font-size: ${() => themeCssVariables.font.size.md};
+  font-weight: ${() => themeCssVariables.font.weight.medium};
 `;
 
 type FreeCallRecordingSectionProps = {
@@ -30,12 +78,11 @@ type FreeCallRecordingSectionProps = {
 export const FreeCallRecordingSection = ({
   usage,
 }: FreeCallRecordingSectionProps) => {
+  const theme = useTheme();
   const locale = useLocale();
-  const usedSummary = `${formatFreeCallRecordingMinutes(usage.usedMinutes)} of ${formatFreeCallRecordingMinutes(usage.freeMinutes)} used`;
-  const resetsOn = formatCallRecordingDate({
-    dateTime: usage.resetsAt,
-    locale,
-  });
+  const remainingPercentage = Math.round(
+    ((usage.freeMinutes - usage.usedMinutes) / usage.freeMinutes) * 100,
+  );
 
   return (
     <Section.Root>
@@ -44,19 +91,51 @@ export const FreeCallRecordingSection = ({
         description="Included with your plan and shared by the whole workspace. Recording beyond it uses credits."
       />
       <Card.Root fullWidth>
-        <StyledUsage>
-          <ProgressBar
-            value={(usage.usedMinutes / usage.freeMinutes) * 100}
-            aria-label="Free call recording minutes used"
-            backgroundColor={themeCssVariables.background.tertiary}
-            withBorderRadius
-          />
-          <StyledUsageText>
-            {isUndefined(resetsOn)
-              ? `${usedSummary} during your trial`
-              : `${usedSummary}, resets ${resetsOn}`}
-          </StyledUsageText>
-        </StyledUsage>
+        <Card.Header>
+          <StyledAllowanceHeading>
+            <IconVideo size={theme.icon.size.md} color={theme.color.green9} />
+            <StyledAllowance>
+              <StyledAllowanceAmount>
+                {`${formatFreeCallRecordingMinutes(usage.freeMinutes)} free`}
+              </StyledAllowanceAmount>
+              <StyledAllowancePeriod>
+                {isUndefined(usage.resetsAt) ? 'during your trial' : '/month'}
+              </StyledAllowancePeriod>
+            </StyledAllowance>
+          </StyledAllowanceHeading>
+        </Card.Header>
+        <Card.Content>
+          <StyledUsage>
+            <ProgressBar
+              value={remainingPercentage}
+              aria-label="Free call recording time left"
+              backgroundColor={themeCssVariables.background.tertiary}
+              barColor={themeCssVariables.color.green9}
+              withBorderRadius
+            />
+            <StyledUsageFooter>
+              <StyledUsageNote>
+                <IconInfoCircle size={theme.icon.size.sm} />
+                {isUndefined(usage.resetsAt)
+                  ? 'Available until your trial ends'
+                  : `Resets on ${formatFreeCallRecordingResetDate({ resetsAt: usage.resetsAt, locale })}`}
+              </StyledUsageNote>
+              <StyledUsageMetrics>
+                <span>
+                  <StyledMetricValue>
+                    {formatFreeCallRecordingMinutes(usage.usedMinutes)}
+                  </StyledMetricValue>{' '}
+                  used
+                </span>
+                <span>·</span>
+                <span>
+                  <StyledMetricValue>{remainingPercentage}</StyledMetricValue>%
+                  left
+                </span>
+              </StyledUsageMetrics>
+            </StyledUsageFooter>
+          </StyledUsage>
+        </Card.Content>
       </Card.Root>
     </Section.Root>
   );

@@ -10,9 +10,10 @@ import { parseUsedFreeCallRecordingMinutes } from 'src/logic-functions/utils/par
 export const consumeFreeCallRecordingMinutes = async (
   minutes: number,
 ): Promise<number> => {
-  const allowance = getFreeCallRecordingAllowance(
-    await getBillingSubscription(),
-  );
+  const allowance = getFreeCallRecordingAllowance({
+    subscription: await getBillingSubscription(),
+    now: new Date(),
+  });
 
   if (isUndefined(allowance)) {
     return 0;
