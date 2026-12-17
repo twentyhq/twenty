@@ -27,6 +27,7 @@ const ICON_VALUES = { icon: 'IconListCheck' };
 const applyUpdate = ({
   update,
   editableFields = EDITABLE_FIELDS,
+  currentEditableFields = editableFields,
   valuesKnownToAssistant = VALUES,
   currentValues = valuesKnownToAssistant,
   resolveIconName = (iconName) => iconName,
@@ -34,6 +35,7 @@ const applyUpdate = ({
 }: {
   update: SettingsFormAiForm['values'];
   editableFields?: SettingsFormAiEditableField[];
+  currentEditableFields?: SettingsFormAiEditableField[];
   valuesKnownToAssistant?: SettingsFormAiForm['values'];
   currentValues?: SettingsFormAiForm['values'];
   resolveIconName?: (requestedIconName: string) => string | null;
@@ -44,8 +46,12 @@ const applyUpdate = ({
   }));
   const outcomes = applySettingsFormAiUpdate({
     update,
-    integration: { editableFields, values: currentValues, onUpdate },
-    valuesKnownToAssistant,
+    integration: {
+      editableFields: currentEditableFields,
+      values: currentValues,
+      onUpdate,
+    },
+    formKnownToAssistant: { editableFields, values: valuesKnownToAssistant },
     resolveIconName,
   });
 
@@ -125,17 +131,22 @@ describe('applySettingsFormAiUpdate', () => {
     ]);
   });
 
-  it('should say nothing of a field that left the form since', () => {
+  it('should report a field that left the form since as refused', () => {
     expect(
       applyUpdate({
-        update: { expression: 'false', decimals: '2' },
-        valuesKnownToAssistant: { ...VALUES, decimals: '0' },
-        currentValues: VALUES,
+        update: { expression: 'false', errorFieldMetadataId: 'amount-id' },
+        currentEditableFields: EDITABLE_FIELDS.slice(0, 1),
+        currentValues: { expression: 'true' },
       }),
     ).toEqual({
       valuesGivenToForm: { expression: 'false' },
       outcomes: [
         { fieldName: 'expression', label: 'Condition', status: 'APPLIED' },
+        {
+          fieldName: 'errorFieldMetadataId',
+          label: 'Show on',
+          status: 'REJECTED_BY_FORM',
+        },
       ],
     });
   });
