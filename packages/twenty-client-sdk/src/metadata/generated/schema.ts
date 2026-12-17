@@ -1158,12 +1158,13 @@ export interface BillingSession {
 export interface BillingSubscription {
     billingSubscriptionItems?: BillingSubscriptionItem[]
     cancelAt?: Scalars['DateTime']
+    cancelAtPeriodEnd?: Scalars['Boolean']
     collectionMethod?: BillingSubscriptionCollectionMethod
+    currency?: Scalars['String']
     currentPeriodEnd?: Scalars['DateTime']
     hasUserCredits?: Scalars['Boolean']
     id: Scalars['UUID']
     interval?: SubscriptionInterval
-    isCreditOneTimeTopUpAllowed?: Scalars['Boolean']
     metadata: Scalars['JSON']
     phases: BillingSubscriptionSchedulePhase[]
     status: SubscriptionStatus
@@ -6159,12 +6160,13 @@ export interface BillingSessionGenqlSelection{
 export interface BillingSubscriptionGenqlSelection{
     billingSubscriptionItems?: BillingSubscriptionItemGenqlSelection
     cancelAt?: boolean | number
+    cancelAtPeriodEnd?: boolean | number
     collectionMethod?: boolean | number
+    currency?: boolean | number
     currentPeriodEnd?: boolean | number
     hasUserCredits?: boolean | number
     id?: boolean | number
     interval?: boolean | number
-    isCreditOneTimeTopUpAllowed?: boolean | number
     metadata?: boolean | number
     phases?: BillingSubscriptionSchedulePhaseGenqlSelection
     status?: boolean | number

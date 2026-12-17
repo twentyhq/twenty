@@ -1308,12 +1308,13 @@ type BillingSession {
 type BillingSubscription {
   billingSubscriptionItems: [BillingSubscriptionItem!]
   cancelAt: DateTime
+  cancelAtPeriodEnd: Boolean
   collectionMethod: BillingSubscriptionCollectionMethod
+  currency: String
   currentPeriodEnd: DateTime
   hasUserCredits: Boolean
   id: UUID!
   interval: SubscriptionInterval
-  isCreditOneTimeTopUpAllowed: Boolean
   metadata: JSON!
   phases: [BillingSubscriptionSchedulePhase!]!
   status: SubscriptionStatus!
