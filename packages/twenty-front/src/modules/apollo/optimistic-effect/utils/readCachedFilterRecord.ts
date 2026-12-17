@@ -67,11 +67,12 @@ export const readCachedFilterRecord = ({
       return;
     }
 
+    const fieldNames = Object.keys(selection);
     const relatedRecords = [];
     for (const reference of references) {
       isAffected ||= updatedReferences.has(reference.__ref);
       const relatedRecord: Record<string, unknown> = {};
-      for (const fieldName of Object.keys(selection)) {
+      for (const fieldName of fieldNames) {
         const fieldValue = readField(fieldName, reference);
         if (isUndefined(fieldValue)) {
           return;
