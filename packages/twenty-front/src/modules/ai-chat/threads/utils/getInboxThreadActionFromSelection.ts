@@ -17,7 +17,11 @@ export const getInboxThreadActionFromSelection = ({
       selection.loadedThreadIds === currentSelectedRecordIds;
 
     return {
-      input: { filter: selection.filter, threadIds: selection.loadedThreadIds },
+      input: {
+        filter: selection.filter,
+        threadIds: selection.loadedThreadIds,
+        isSelectAll: true,
+      },
       recordIndexIdToReset: isSelectionUnchanged
         ? selection.recordIndexId
         : undefined,
@@ -34,5 +38,7 @@ export const getInboxThreadActionFromSelection = ({
     return { input: { threadIds: [threadIds[0]] } };
   }
 
-  return { input: { filter: { id: { in: threadIds } }, threadIds } };
+  return {
+    input: { filter: { id: { in: threadIds } }, threadIds },
+  };
 };

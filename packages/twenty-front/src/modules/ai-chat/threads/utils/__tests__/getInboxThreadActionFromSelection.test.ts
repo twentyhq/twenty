@@ -20,7 +20,7 @@ describe('getInboxThreadActionFromSelection', () => {
         currentSelectedRecordIds: selection.loadedThreadIds,
       }),
     ).toEqual({
-      input: { filter: selection.filter, threadIds: [] },
+      input: { filter: selection.filter, threadIds: [], isSelectAll: true },
       recordIndexIdToReset: 'inbox',
     });
   });
@@ -40,6 +40,7 @@ describe('getInboxThreadActionFromSelection', () => {
     expect(action?.input).toEqual({
       filter: selection.filter,
       threadIds: ['thread-1'],
+      isSelectAll: true,
     });
     expect(action?.recordIndexIdToReset).toBeUndefined();
   });

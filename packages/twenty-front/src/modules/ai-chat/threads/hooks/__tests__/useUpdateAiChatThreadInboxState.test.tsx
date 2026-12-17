@@ -5,6 +5,7 @@ import { type ReactNode } from 'react';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
+import { getInboxThreadActionFromSelection } from '@/ai-chat/threads/utils/getInboxThreadActionFromSelection';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import {
   AgentChatInboxAction,
@@ -158,16 +159,60 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(rowsByThreadId[OTHER_THREAD_ID]).toBeUndefined();
   });
 
-  it('waits for subscription updates when the server can skip filtered threads', async () => {
+  it('updates checked subscriptions immediately and restores unconfirmed rows after a skip', async () => {
+    const { result, store } = renderUpdateInboxState();
+    const threadIds = [THREAD_ID, OTHER_THREAD_ID];
+    const action = getInboxThreadActionFromSelection({
+      selection: { threadIds },
+    });
+
+    mutate.mockResolvedValue({ data: { skippedCount: 1 } });
+
+    await act(async () => {
+      const update = result.current.updateAiChatThreadInboxState({
+        ...action!.input,
+        action: AgentChatInboxAction.UNSUBSCRIBE,
+      });
+
+      const { rowsByThreadId } = store.get(aiChatThreadParticipantsState.atom);
+
+      expect(rowsByThreadId[THREAD_ID]?.isSubscribed).toBe(false);
+      expect(rowsByThreadId[OTHER_THREAD_ID]?.isSubscribed).toBe(false);
+
+      store.set(aiChatThreadParticipantsState.atom, {
+        isLoaded: true,
+        rowsByThreadId: {
+          ...rowsByThreadId,
+          [THREAD_ID]: { ...READ_PARTICIPANT, isSubscribed: false },
+        },
+      });
+
+      await update;
+    });
+
+    const { rowsByThreadId } = store.get(aiChatThreadParticipantsState.atom);
+
+    expect(rowsByThreadId[THREAD_ID]?.isSubscribed).toBe(false);
+    expect(rowsByThreadId[OTHER_THREAD_ID]).toBeUndefined();
+  });
+
+  it('waits for subscription updates when Select All can include ineligible threads', async () => {
     const { result, store } = renderUpdateInboxState();
     mutate.mockResolvedValue({ data: { skippedCount: 1 } });
 
     await act(async () => {
-      await result.current.updateAiChatThreadInboxState({
+      const update = result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID],
         filter: FILTER_EXCLUDING_OTHER_THREAD,
+        isSelectAll: true,
         action: AgentChatInboxAction.SUBSCRIBE,
       });
+
+      expect(
+        store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
+      ).toBeUndefined();
+
+      await update;
     });
 
     expect(

@@ -45,21 +45,23 @@ export const useUpdateAiChatThreadInboxState = () => {
     async ({
       threadIds,
       filter,
+      isSelectAll = false,
       action,
       snoozedUntil,
     }: {
       threadIds: string[];
       filter?: RecordGqlOperationFilter;
+      isSelectAll?: boolean;
       action: AgentChatInboxAction;
       snoozedUntil?: Date;
     }) => {
       const now = new Date();
       const optimisticVisit = OPTIMISTIC_VISIT_BY_ACTION[action];
-      const isFilteredSubscriptionChange =
-        isDefined(filter) &&
-        (action === AgentChatInboxAction.SUBSCRIBE ||
-          action === AgentChatInboxAction.UNSUBSCRIBE);
-      const optimisticThreadIds = isFilteredSubscriptionChange ? [] : threadIds;
+      const isSubscriptionChange =
+        action === AgentChatInboxAction.SUBSCRIBE ||
+        action === AgentChatInboxAction.UNSUBSCRIBE;
+      const optimisticThreadIds =
+        isSelectAll && isSubscriptionChange ? [] : threadIds;
       const previousParticipants = store.get(
         aiChatThreadParticipantsState.atom,
       ).rowsByThreadId;
@@ -157,7 +159,13 @@ export const useUpdateAiChatThreadInboxState = () => {
               snoozedUntil: snoozedUntil?.toISOString(),
             },
           });
-          getInboxThreadActionResultOrThrow(data);
+          const skippedCount = getInboxThreadActionResultOrThrow(data);
+          const hasSkippedSubscriptions =
+            isSubscriptionChange && skippedCount > 0;
+
+          restoreParticipants(
+            hasSkippedSubscriptions ? optimisticThreadIds : [],
+          );
 
           return;
         }
