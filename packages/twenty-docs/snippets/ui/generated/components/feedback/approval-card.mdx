@@ -60,21 +60,3 @@
 <ParamField body="HeightLimit.maxHeight" type="string" required>
   CSS length that caps the height of every card inside. A taller card scrolls its content while its header and footer stay in place.
 </ParamField>
-
-### ApprovalCard.HeaderDrag
-
-<ParamField body="HeaderDrag.children" type="ReactNode" required>
-  The cards whose headers become drag handles. They do not have to be direct children.
-</ParamField>
-
-<ParamField body="HeaderDrag.disabled" type="boolean">
-  Keeps the headers static, for example when there is nothing to drag to. Defaults to false.
-</ParamField>
-
-<ParamField body="HeaderDrag.isGrabbed" type="boolean">
-  Highlights the headers while the drag holds their card. Defaults to false.
-</ParamField>
-
-<ParamField body="HeaderDrag.onPointerDown" type="(event: PointerEvent&lt;HTMLDivElement&gt;) =&gt; void" required>
-  Called when a pointer goes down on the header of a card inside, outside its buttons, links and fields. Start the drag from here.
-</ParamField>

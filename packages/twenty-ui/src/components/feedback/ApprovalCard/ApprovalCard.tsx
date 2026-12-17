@@ -1,20 +1,12 @@
 import { clsx } from 'clsx';
-import { type PointerEvent, useContext } from 'react';
 
 import { Card } from '@ui/primitives/surfaces/Card/Card';
-import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 import { isRenderableSlot } from '@ui/utilities/internal/isRenderableSlot';
 import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
-import { ApprovalCardHeaderDrag } from './internal/ApprovalCardHeaderDrag';
-import { ApprovalCardHeaderDragContext } from './internal/ApprovalCardHeaderDragContext';
 import { ApprovalCardHeightLimit } from './internal/ApprovalCardHeightLimit';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
-
-const HEADER_CONTROL_SELECTOR = doNotTranslate(
-  'button, a[href], input, select, textarea, [contenteditable]',
-);
 
 const observeContentOverflow = (content: HTMLDivElement | null) => {
   if (!isDefined(content) || !isDefined(globalThis.ResizeObserver)) {
@@ -46,20 +38,7 @@ const ApprovalCardComponent = ({
   children,
   ...props
 }: ApprovalCardProps) => {
-  const headerDrag = useContext(ApprovalCardHeaderDragContext);
-  const isHeaderDraggable = isDefined(headerDrag) && !headerDrag.disabled;
   const hasHeader = isRenderableSlot(title) || isRenderableSlot(icon);
-
-  const handleHeaderPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (
-      event.target instanceof Element &&
-      isDefined(event.target.closest(HEADER_CONTROL_SELECTOR))
-    ) {
-      return;
-    }
-
-    headerDrag?.onPointerDown(event);
-  };
   const hasContent = isRenderableSlot(children);
   const hasFooter = isRenderableSlot(hint) || isRenderableSlot(actions);
 
@@ -82,16 +61,7 @@ const ApprovalCardComponent = ({
     <Card.Root {...props} className={clsx(styles.root, className)} fullWidth>
       <div className={styles.layout}>
         {hasHeader && (
-          <div
-            data-draggable={isHeaderDraggable || undefined}
-            data-grabbed={
-              (isHeaderDraggable && headerDrag.isGrabbed) || undefined
-            }
-            className={styles.header}
-            onPointerDown={
-              isHeaderDraggable ? handleHeaderPointerDown : undefined
-            }
-          >
+          <div className={styles.header}>
             {isRenderableSlot(icon) && (
               <span className={styles.icon} aria-hidden="true">
                 {icon}
@@ -118,5 +88,4 @@ const ApprovalCardComponent = ({
 
 export const ApprovalCard = Object.assign(ApprovalCardComponent, {
   HeightLimit: ApprovalCardHeightLimit,
-  HeaderDrag: ApprovalCardHeaderDrag,
 });

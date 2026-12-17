@@ -171,14 +171,14 @@ describe('AiChatRecordApprovalDeck', () => {
     );
   });
 
-  it('moves the front approval to the back when pulling the header without answering', async () => {
+  it('moves the front approval to the back when pulling the stack without answering', async () => {
     const user = userEvent.setup();
     renderDeck({ recordApprovals: [RECORD_UPDATE, ...RECORD_CREATIONS] });
-    const header = screen.getByText('Update');
+    const edge = screen.getByRole('button', { name: 'Show request 2 of 2' });
 
     await user.pointer([
-      { keys: '[MouseLeft>]', target: header, coords: { y: 80 } },
-      { target: header, coords: { y: 180 } },
+      { keys: '[MouseLeft>]', target: edge, coords: { y: 80 } },
+      { target: edge, coords: { y: 180 } },
     ]);
     await user.pointer({
       keys: '[/MouseLeft]',

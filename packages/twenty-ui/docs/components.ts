@@ -1133,7 +1133,7 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/feedback',
     slug: 'components/feedback/approval-card',
     propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
-    parts: ['HeightLimit', 'HeaderDrag'],
+    parts: ['HeightLimit'],
     partPropDescriptions: APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
     propDefaults: {
       contentVariant: 'boxed',

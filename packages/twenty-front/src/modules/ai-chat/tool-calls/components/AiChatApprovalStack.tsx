@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
-import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
@@ -131,7 +130,6 @@ export const AiChatApprovalStack = ({
     activeIndex,
     cards,
   });
-  const canDrag = !disabled && pendingIndexes.length > 0;
   const {
     grabbedIndex,
     isDragging,
@@ -141,7 +139,7 @@ export const AiChatApprovalStack = ({
     handleClickCapture,
   } = useAiChatApprovalDrag({
     activeIndex,
-    pendingIndexes: canDrag ? pendingIndexes : [],
+    pendingIndexes: disabled ? [] : pendingIndexes,
     onSelect: onCardSelect,
   });
   const edgeIndexes = getAiChatApprovalStackEdgeIndexes({
@@ -175,13 +173,7 @@ export const AiChatApprovalStack = ({
       ))}
       <StyledCardSurface>
         <StyledCardScroller data-height-limited={isHeightLimited || undefined}>
-          <ApprovalCard.HeaderDrag
-            disabled={!canDrag}
-            isGrabbed={grabbedIndex === activeIndex}
-            onPointerDown={(event) => handleDragStart(event, activeIndex)}
-          >
-            {children}
-          </ApprovalCard.HeaderDrag>
+          {children}
         </StyledCardScroller>
       </StyledCardSurface>
     </StyledStack>

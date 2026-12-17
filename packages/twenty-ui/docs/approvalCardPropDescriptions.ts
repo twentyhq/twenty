@@ -27,17 +27,4 @@ export const APPROVAL_CARD_PART_PROP_DESCRIPTIONS = {
     keyof ComponentProps<typeof ApprovalCard.HeightLimit>,
     string
   >,
-  HeaderDrag: {
-    onPointerDown:
-      'Called when a pointer goes down on the header of a card inside, outside its buttons, links and fields. Start the drag from here.',
-    isGrabbed:
-      'Highlights the headers while the drag holds their card. Defaults to false.',
-    disabled:
-      'Keeps the headers static, for example when there is nothing to drag to. Defaults to false.',
-    children:
-      'The cards whose headers become drag handles. They do not have to be direct children.',
-  } satisfies Record<
-    keyof ComponentProps<typeof ApprovalCard.HeaderDrag>,
-    string
-  >,
 };

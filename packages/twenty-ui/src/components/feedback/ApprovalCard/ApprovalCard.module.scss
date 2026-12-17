@@ -32,23 +32,8 @@
   border-radius: var(--header-radius) var(--header-radius) 0 0;
   padding-inline: var(--t-spacing-3);
 
-  &[data-draggable] {
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-
-    &:active {
-      cursor: grabbing;
-    }
-  }
-
   &:not(:last-child) {
     border-bottom: 1px solid var(--t-border-color-medium);
-  }
-
-  &[data-grabbed] {
-    background-color: var(--t-background-tertiary);
-    border-color: var(--t-border-color-strong);
   }
 
   &:last-child {
