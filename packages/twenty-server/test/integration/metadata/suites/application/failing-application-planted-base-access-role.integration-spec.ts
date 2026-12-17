@@ -7,13 +7,16 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const PLANTING_APP_ID = 'a1b2c3d4-0040-4000-a000-000000000040';
 const PLANTING_APP_ROLE_ID = 'a1b2c3d4-0040-4000-a000-000000000041';
+const PLANTED_ROLE_ID = 'a1b2c3d4-0040-4000-a000-000000000042';
 const TARGET_APP_ID = 'a1b2c3d4-0041-4000-a000-000000000040';
 const TARGET_APP_ROLE_ID = 'a1b2c3d4-0041-4000-a000-000000000041';
 
@@ -56,15 +59,9 @@ describe('Application token should not use a role another application planted at
               description: 'Default role for the planting app',
             },
             {
-              universalIdentifier:
-                getPrincipalBaseAccessRoleUniversalIdentifier({
-                  principal: {
-                    type: 'application',
-                    applicationId: targetApplicationId,
-                  },
-                }),
+              universalIdentifier: PLANTED_ROLE_ID,
               label: 'Planted Role',
-              description: 'Declared at the target app base access identifier',
+              description: 'Moved to the target app base access identifier',
               canBeAssignedToUsers: false,
               canBeAssignedToApiKeys: false,
               recordsPermissions: { canReadAllRecords: true },
@@ -73,6 +70,25 @@ describe('Application token should not use a role another application planted at
         },
       }),
     });
+
+    // Manifests can no longer declare a role there, so the role is moved in directly
+    await globalThis.testDataSource.query(
+      `UPDATE core."role" SET "universalIdentifier" = $1
+       WHERE "universalIdentifier" = $2 AND "workspaceId" = $3`,
+      [
+        getPrincipalBaseAccessRoleUniversalIdentifier({
+          principal: {
+            type: 'application',
+            applicationId: targetApplicationId,
+          },
+        }),
+        PLANTED_ROLE_ID,
+        SEED_APPLE_WORKSPACE_ID,
+      ],
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatRoleMaps']);
 
     await syncApplication({
       expectToFail: false,
