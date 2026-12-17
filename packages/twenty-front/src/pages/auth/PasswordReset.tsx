@@ -179,11 +179,11 @@ export const PasswordReset = () => {
       const token = await getCaptchaToken();
 
       if (isOnAWorkspace) {
-        await signInWithCredentialsInWorkspace(
-          email || '',
-          formData.newPassword,
-          token,
-        );
+        await signInWithCredentialsInWorkspace({
+          email: email || '',
+          password: formData.newPassword,
+          captchaToken: token,
+        });
       } else {
         await signInWithCredentials(email || '', formData.newPassword, token);
       }

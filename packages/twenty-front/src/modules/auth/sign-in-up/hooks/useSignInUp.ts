@@ -129,12 +129,12 @@ export const useSignInUp = (form: UseFormReturn<Form>) => {
           signInUpMode === SignInUpMode.SignIn &&
           isOnAWorkspace
         ) {
-          return await signInWithCredentialsInWorkspace(
-            data.email.toLowerCase().trim(),
-            data.password,
-            token,
+          return await signInWithCredentialsInWorkspace({
+            email: data.email.toLowerCase().trim(),
+            password: data.password,
+            captchaToken: token,
             workspacePersonalInviteToken,
-          );
+          });
         }
 
         if (

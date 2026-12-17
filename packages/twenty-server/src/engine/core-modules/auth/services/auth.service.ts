@@ -160,11 +160,15 @@ export class AuthService {
     }
   }
 
-  private async getValidWorkspaceInvitationOrThrow(
-    workspace: WorkspaceEntity,
-    user: UserEntity,
-    workspacePersonalInviteToken?: string,
-  ): Promise<{
+  private async getValidWorkspaceInvitationOrThrow({
+    workspace,
+    user,
+    workspacePersonalInviteToken,
+  }: {
+    workspace: WorkspaceEntity;
+    user: UserEntity;
+    workspacePersonalInviteToken?: string;
+  }): Promise<{
     workspaceInvitation: WorkspaceInvitation;
     hasMatchingPersonalInviteToken: boolean;
   }> {
@@ -227,31 +231,47 @@ export class AuthService {
     return user;
   }
 
-  async validateLoginWithPasswordAndJoinWorkspaceIfInvited(
-    input: UserCredentialsInput,
-    workspace: WorkspaceEntity,
-    workspacePersonalInviteToken?: string,
-  ): Promise<UserEntity> {
-    const user = await this.findUserByEmailOrThrow(input.email);
+  async validateLoginWithPasswordAndJoinWorkspaceIfInvited({
+    input,
+    workspace,
+    workspacePersonalInviteToken,
+  }: {
+    input: UserCredentialsInput;
+    workspace: WorkspaceEntity;
+    workspacePersonalInviteToken?: string;
+  }): Promise<UserEntity> {
+    const foundUser = await this.findUserByEmailOrThrow(input.email);
 
-    await this.assertPasswordAuthAllowedOnWorkspaceOrThrow(user, workspace);
+    await this.assertPasswordAuthAllowedOnWorkspaceOrThrow(
+      foundUser,
+      workspace,
+    );
 
     // Access is checked before the password so that a non-member cannot tell a right password from a wrong one
     const isWorkspaceMember =
       await this.userWorkspaceService.checkUserWorkspaceExists(
-        user.id,
+        foundUser.id,
         workspace.id,
       );
 
     const invitationCheck = isWorkspaceMember
       ? undefined
-      : await this.getValidWorkspaceInvitationOrThrow(
+      : await this.getValidWorkspaceInvitationOrThrow({
           workspace,
-          user,
+          user: foundUser,
           workspacePersonalInviteToken,
-        );
+        });
 
-    await assertUserPasswordIsValidOrThrow({ user, password: input.password });
+    await assertUserPasswordIsValidOrThrow({
+      user: foundUser,
+      password: input.password,
+    });
+
+    const user =
+      !foundUser.isEmailVerified &&
+      invitationCheck?.hasMatchingPersonalInviteToken === true
+        ? await this.userService.markEmailAsVerified(foundUser.id)
+        : foundUser;
 
     await this.resendVerificationEmailIfEmailIsNotVerified({ user, workspace });
 
@@ -259,17 +279,13 @@ export class AuthService {
 
     if (isDefined(invitationCheck)) {
       if (!user.isEmailVerified) {
-        if (!invitationCheck.hasMatchingPersonalInviteToken) {
-          throw new AuthException(
-            'Accept the invitation from the email link to join this workspace.',
-            AuthExceptionCode.FORBIDDEN_EXCEPTION,
-            {
-              userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
-            },
-          );
-        }
-
-        await this.userService.markEmailAsVerified(user.id);
+        throw new AuthException(
+          'Accept the invitation from the email link to join this workspace.',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+          {
+            userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
+          },
+        );
       }
 
       await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(

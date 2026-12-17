@@ -132,7 +132,7 @@ describe('useAuth', () => {
 
     await act(async () => {
       expect(
-        await result.current.getLoginTokenFromCredentials(email, password),
+        await result.current.getLoginTokenFromCredentials({ email, password }),
       ).toStrictEqual(results.getLoginTokenFromCredentials);
     });
 
@@ -154,7 +154,10 @@ describe('useAuth', () => {
     const { result } = renderHooks();
 
     await act(async () => {
-      await result.current.signInWithCredentialsInWorkspace(email, password);
+      await result.current.signInWithCredentialsInWorkspace({
+        email,
+        password,
+      });
     });
 
     expect(mocks.getLoginTokenFromCredentials.result).toHaveBeenCalled();

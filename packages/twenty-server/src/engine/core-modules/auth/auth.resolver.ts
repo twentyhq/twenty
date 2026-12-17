@@ -307,9 +307,12 @@ export class AuthResolver {
 
     const user =
       await this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
-        getLoginTokenFromCredentialsInput,
-        workspace,
-        workspacePersonalInviteToken ?? undefined,
+        {
+          input: getLoginTokenFromCredentialsInput,
+          workspace,
+          workspacePersonalInviteToken:
+            workspacePersonalInviteToken ?? undefined,
+        },
       );
 
     const loginToken = await this.loginTokenService.generateLoginToken(

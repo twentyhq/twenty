@@ -27,11 +27,15 @@ const signUpUser = async (email: string): Promise<string> => {
   return data.signUp.tokens.accessOrWorkspaceAgnosticToken.token;
 };
 
-const loginOnAppleWorkspace = (
-  email: string,
-  password: string,
-  workspacePersonalInviteToken?: string,
-) =>
+const loginOnAppleWorkspace = ({
+  email,
+  password,
+  workspacePersonalInviteToken,
+}: {
+  email: string;
+  password: string;
+  workspacePersonalInviteToken?: string;
+}) =>
   makeMetadataApiRequest(
     getLoginTokenFromCredentialsQueryFactory({
       email,
@@ -68,7 +72,10 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
   });
 
   it('keeps the invitation and does not join the workspace on a wrong password', async () => {
-    const response = await loginOnAppleWorkspace(email, 'wrong-password');
+    const response = await loginOnAppleWorkspace({
+      email,
+      password: 'wrong-password',
+    });
 
     expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
     expect(response.body.errors[0].message).toBe('Wrong password');
@@ -76,7 +83,7 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
   });
 
   it('does not join the workspace through the invitation while the email is unverified', async () => {
-    const response = await loginOnAppleWorkspace(email, PASSWORD);
+    const response = await loginOnAppleWorkspace({ email, password: PASSWORD });
 
     expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
     expect(response.body.errors[0].message).toBe(
@@ -89,11 +96,11 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
   it('joins the workspace from the invitation link while the email is unverified', async () => {
     const [invitation] = await findWorkspaceInvitationsByEmail({ email });
 
-    const response = await loginOnAppleWorkspace(
+    const response = await loginOnAppleWorkspace({
       email,
-      PASSWORD,
-      invitation.value,
-    );
+      password: PASSWORD,
+      workspacePersonalInviteToken: invitation.value,
+    });
 
     expect(response.body.errors).toBeUndefined();
     expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(0);
@@ -102,7 +109,11 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
   });
 
   it('does not join the workspace with a token that is not the invitation token', async () => {
-    const response = await loginOnAppleWorkspace(email, PASSWORD, randomUUID());
+    const response = await loginOnAppleWorkspace({
+      email,
+      password: PASSWORD,
+      workspacePersonalInviteToken: randomUUID(),
+    });
 
     expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
     expect(response.body.errors[0].message).toBe(
@@ -118,7 +129,7 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
       [email],
     );
 
-    const response = await loginOnAppleWorkspace(email, PASSWORD);
+    const response = await loginOnAppleWorkspace({ email, password: PASSWORD });
 
     expect(response.body.errors).toBeUndefined();
     expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(0);
@@ -133,13 +144,40 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
     expect(errors).toBeUndefined();
   });
 
+  it('joins the workspace from the invitation link when verification is required', async () => {
+    await updateConfigVariable({
+      input: { key: 'IS_EMAIL_VERIFICATION_REQUIRED', value: true },
+    });
+
+    try {
+      const [invitation] = await findWorkspaceInvitationsByEmail({ email });
+
+      const response = await loginOnAppleWorkspace({
+        email,
+        password: PASSWORD,
+        workspacePersonalInviteToken: invitation.value,
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(await countAppleWorkspaceMemberships(email)).toBe(1);
+      expect(await isEmailVerified(email)).toBe(true);
+    } finally {
+      await updateConfigVariable({
+        input: { key: 'IS_EMAIL_VERIFICATION_REQUIRED', value: false },
+      });
+    }
+  });
+
   it('joins the workspace only once the email is verified when verification is required', async () => {
     await updateConfigVariable({
       input: { key: 'IS_EMAIL_VERIFICATION_REQUIRED', value: true },
     });
 
     try {
-      const response = await loginOnAppleWorkspace(email, PASSWORD);
+      const response = await loginOnAppleWorkspace({
+        email,
+        password: PASSWORD,
+      });
 
       expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
       expect(response.body.errors[0].extensions.subCode).toBe(
@@ -193,7 +231,7 @@ describe('getLoginTokenFromCredentials without access to the workspace (integrat
   it.each([PASSWORD, 'wrong-password'])(
     'rejects as not a member whatever the password (%s)',
     async (password) => {
-      const response = await loginOnAppleWorkspace(email, password);
+      const response = await loginOnAppleWorkspace({ email, password });
 
       expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
       expect(response.body.errors[0].message).toBe(
