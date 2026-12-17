@@ -2,6 +2,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
+import { resolveCurrentViewSnapshot } from '@/views/utils/resolveCurrentViewSnapshot';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -21,14 +22,15 @@ export const useGetCurrentViewSnapshot = (viewBarComponentId?: string) => {
       return;
     }
 
-    const viewScope = isDefined(viewScopeAtom)
-      ? store.get(viewScopeAtom)
-      : undefined;
-    const currentView = isDefined(viewScopeAtom)
-      ? viewScope?.currentView
-      : store.get(viewFromViewIdFamilySelector.selectorFamily({ viewId }));
+    const source = isDefined(viewScopeAtom)
+      ? { viewScope: store.get(viewScopeAtom) }
+      : {
+          unscopedView: store.get(
+            viewFromViewIdFamilySelector.selectorFamily({ viewId }),
+          ),
+        };
 
-    return currentView?.id === viewId ? { currentView, viewScope } : undefined;
+    return resolveCurrentViewSnapshot({ viewId, ...source });
   }, [store, viewIdState, viewScopeAtom]);
 
   return { getCurrentViewSnapshot };
