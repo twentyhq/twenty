@@ -88,4 +88,22 @@ describe('buildDisconnectedRecordFilter', () => {
       operand: RecordFilterOperand.IS,
     });
   });
+
+  it('keeps the workspace member of an actor field reached through a relation', () => {
+    expect(
+      buildRecordFilter({
+        bindingField: {
+          fieldMetadataId: 'company',
+          relationTargetFieldMetadataId: 'company-created-by',
+          subFieldName: 'workspaceMemberId',
+        },
+        fieldTypeAndLabel: { type: 'ACTOR', label: 'Company → Created by' },
+      }),
+    ).toMatchObject({
+      relationTargetFieldMetadataId: 'company-created-by',
+      type: 'ACTOR',
+      subFieldName: 'workspaceMemberId',
+      operand: RecordFilterOperand.IS,
+    });
+  });
 });

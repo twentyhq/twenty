@@ -16,10 +16,6 @@ const getDisconnectedSubFieldName = ({
   >;
   type: RecordFilter['type'];
 }) => {
-  if (isDefined(bindingField.relationTargetFieldMetadataId)) {
-    return null;
-  }
-
   if (
     isExpectedSubFieldName(
       FieldMetadataType.ACTOR,
@@ -28,6 +24,10 @@ const getDisconnectedSubFieldName = ({
     )
   ) {
     return bindingField.subFieldName;
+  }
+
+  if (isDefined(bindingField.relationTargetFieldMetadataId)) {
+    return null;
   }
 
   return getDefaultSubFieldNameForCompositeFilterableFieldType(type);
