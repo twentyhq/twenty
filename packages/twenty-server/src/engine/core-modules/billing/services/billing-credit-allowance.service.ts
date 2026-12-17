@@ -2,7 +2,6 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { type BillingSubscription } from 'twenty-shared/application-runtime';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NO_BILLING_SUBSCRIPTION } from 'src/engine/core-modules/billing/constants/no-billing-subscription.constant';
@@ -69,7 +68,7 @@ export class BillingCreditAllowanceService {
 
   async getSubscriptionPlan(
     workspaceId: string,
-  ): Promise<BillingSubscription | null> {
+  ): Promise<{ planKey: string | null; isTrialing: boolean } | null> {
     const subscription = await this.findCurrentBillingSubscription(workspaceId);
 
     if (!isDefined(subscription)) {
@@ -79,11 +78,6 @@ export class BillingCreditAllowanceService {
     return {
       planKey: subscription.planKey,
       isTrialing: subscription.status === SubscriptionStatus.Trialing,
-      seats: subscription.seats,
-      currentPeriodStart: new Date(
-        subscription.currentPeriodStart,
-      ).toISOString(),
-      currentPeriodEnd: new Date(subscription.currentPeriodEnd).toISOString(),
     };
   }
 

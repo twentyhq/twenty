@@ -1,56 +1,48 @@
-import { isBoolean, isNull, isNumber, isString } from '@sniptt/guards';
-import { type BillingSubscription } from 'twenty-shared/application-runtime';
-import { isPlainObject } from 'twenty-shared/utils';
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { isDefined } from 'twenty-shared/utils';
 
-import { getApplicationApiConfigOrThrow } from '@/sdk/logic-function/utils/get-application-api-config-or-throw.util';
-
-const BILLING_SUBSCRIPTION_TIMEOUT_MS = 5_000;
-
-const isBillingSubscription = (value: unknown): value is BillingSubscription =>
-  isPlainObject(value) &&
-  (isNull(value.planKey) || isString(value.planKey)) &&
-  isBoolean(value.isTrialing) &&
-  isNumber(value.seats) &&
-  isString(value.currentPeriodStart) &&
-  isString(value.currentPeriodEnd);
+export type BillingSubscriptionSummary = {
+  planKey: string | null;
+  isTrialing: boolean;
+  seats: number;
+  currentPeriodEnd: string | null;
+};
 
 // Null when billing is off or the workspace has no subscription. Throws on failure, so an outage never reads as "no subscription"
 export const getBillingSubscription =
-  async (): Promise<BillingSubscription | null> => {
-    const { apiUrl, accessToken } = getApplicationApiConfigOrThrow({
-      caller: 'getBillingSubscription',
+  async (): Promise<BillingSubscriptionSummary | null> => {
+    const client = new MetadataApiClient();
+
+    const { currentWorkspace } = await client.query({
+      currentWorkspace: {
+        currentBillingSubscription: {
+          status: true,
+          currentPeriodEnd: true,
+          billingSubscriptionItems: {
+            quantity: true,
+            billingProduct: { metadata: { planKey: true, productKey: true } },
+          },
+        },
+      },
     });
 
-    const response = await fetch(
-      `${apiUrl.replace(/\/$/, '')}/app/billing/subscription`,
-      {
-        method: 'GET',
-        headers: {
-          Authorization: `Bearer ${accessToken}`,
-          Accept: 'application/json',
-        },
-        signal: AbortSignal.timeout(BILLING_SUBSCRIPTION_TIMEOUT_MS),
-      },
-    );
+    const subscription = currentWorkspace.currentBillingSubscription;
 
-    if (!response.ok) {
-      throw new Error(
-        `getBillingSubscription() failed: HTTP ${response.status} ${response.statusText}`,
-      );
-    }
-
-    const body: unknown = await response.json();
-    const subscription = isPlainObject(body) ? body.subscription : undefined;
-
-    if (isNull(subscription)) {
+    if (!isDefined(subscription)) {
       return null;
     }
 
-    if (!isBillingSubscription(subscription)) {
-      throw new Error(
-        'getBillingSubscription() failed: unexpected response shape',
+    const baseProductSubscriptionItem =
+      subscription.billingSubscriptionItems?.find(
+        ({ billingProduct }) =>
+          billingProduct.metadata.productKey === 'BASE_PRODUCT',
       );
-    }
 
-    return subscription;
+    return {
+      planKey:
+        baseProductSubscriptionItem?.billingProduct.metadata.planKey ?? null,
+      isTrialing: subscription.status === 'Trialing',
+      seats: baseProductSubscriptionItem?.quantity ?? 0,
+      currentPeriodEnd: subscription.currentPeriodEnd ?? null,
+    };
   };

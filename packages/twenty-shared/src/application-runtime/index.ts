@@ -7,7 +7,6 @@
  *                              |___/
  */
 
-export type { BillingSubscription } from './billingSubscriptionType';
 export { CONNECTION_SCOPE_BY_LEGACY_VISIBILITY } from './constants/ConnectionScopeByLegacyVisibility';
 export { DEFAULT_API_KEY_NAME } from './constants/DefaultApiKeyName';
 export { DEFAULT_API_URL_NAME } from './constants/DefaultApiUrlName';

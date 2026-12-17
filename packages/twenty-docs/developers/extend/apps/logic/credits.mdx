@@ -189,8 +189,8 @@ It returns `null` when billing is off or the workspace has no subscription, and 
 |-------|-------------|
 | `planKey` | The plan, such as `PRO_V2` or `ORGANIZATION_V2`, or `null` when it is unknown |
 | `isTrialing` | Whether the workspace is on its trial |
-| `seats` | The most seats billed during the current period |
-| `currentPeriodStart`, `currentPeriodEnd` | The current billing period as ISO dates. On a yearly plan it lasts a year |
+| `seats` | The seats the subscription bills |
+| `currentPeriodEnd` | The end of the current billing period as an ISO date. On a yearly plan the period lasts a year |
 
 Unlike the helpers above, it throws when the server cannot be reached, so a failure never reads as a workspace without a subscription.
 

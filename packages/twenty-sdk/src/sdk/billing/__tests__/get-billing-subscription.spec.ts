@@ -8,24 +8,47 @@ import {
   type MockInstance,
 } from 'vitest';
 
-import { getBillingSubscription } from '@/sdk/billing/get-billing-subscription';
+const CURRENT_PERIOD_END = '2027-01-01T00:00:00.000Z';
 
-const SUBSCRIPTION = {
-  planKey: 'ORGANIZATION_V2',
-  isTrialing: false,
-  seats: 3,
-  currentPeriodStart: '2026-12-01T00:00:00.000Z',
-  currentPeriodEnd: '2027-01-01T00:00:00.000Z',
+const BASE_PRODUCT_ITEM = {
+  quantity: 3,
+  billingProduct: {
+    metadata: { planKey: 'ORGANIZATION_V2', productKey: 'BASE_PRODUCT' },
+  },
 };
 
-const respondWith = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status });
+const RESOURCE_CREDIT_ITEM = {
+  quantity: 1,
+  billingProduct: {
+    metadata: { planKey: null, productKey: 'RESOURCE_CREDIT' },
+  },
+};
+
+const importGetBillingSubscription = async () => {
+  const module = await import('@/sdk/billing/get-billing-subscription');
+
+  return module.getBillingSubscription;
+};
+
+const graphqlResponse = (body: unknown) =>
+  new Response(JSON.stringify(body), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+
+const currentBillingSubscriptionResponse = (
+  currentBillingSubscription: unknown,
+) =>
+  graphqlResponse({
+    data: { currentWorkspace: { currentBillingSubscription } },
+  });
 
 describe('getBillingSubscription', () => {
   let fetchSpy: MockInstance<typeof fetch>;
 
   beforeEach(() => {
-    vi.stubEnv('TWENTY_API_URL', 'https://api.test/');
+    vi.resetModules();
+    vi.stubEnv('TWENTY_API_URL', 'https://api.test');
     vi.stubEnv('TWENTY_APP_ACCESS_TOKEN', 'app-token');
     fetchSpy = vi.spyOn(globalThis, 'fetch');
   });
@@ -35,48 +58,97 @@ describe('getBillingSubscription', () => {
     fetchSpy.mockRestore();
   });
 
-  it('reads the subscription with the application token', async () => {
-    fetchSpy.mockResolvedValue(respondWith({ subscription: SUBSCRIPTION }));
+  it('reads the subscription of the current workspace on the metadata API', async () => {
+    fetchSpy.mockResolvedValue(
+      currentBillingSubscriptionResponse({
+        status: 'Active',
+        currentPeriodEnd: CURRENT_PERIOD_END,
+        billingSubscriptionItems: [RESOURCE_CREDIT_ITEM, BASE_PRODUCT_ITEM],
+      }),
+    );
 
-    await expect(getBillingSubscription()).resolves.toEqual(SUBSCRIPTION);
+    const getBillingSubscription = await importGetBillingSubscription();
+
+    await expect(getBillingSubscription()).resolves.toEqual({
+      planKey: 'ORGANIZATION_V2',
+      isTrialing: false,
+      seats: 3,
+      currentPeriodEnd: CURRENT_PERIOD_END,
+    });
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     const [url, requestInit] = fetchSpy.mock.calls[0];
 
-    expect(url).toBe('https://api.test/app/billing/subscription');
-    expect(requestInit?.method).toBe('GET');
-    expect(requestInit?.headers).toMatchObject({
-      Authorization: 'Bearer app-token',
+    expect(url).toBe('https://api.test/metadata');
+    expect(new Headers(requestInit?.headers).get('Authorization')).toBe(
+      'Bearer app-token',
+    );
+    expect(JSON.parse(String(requestInit?.body)).query).toContain(
+      'currentWorkspace{currentBillingSubscription{',
+    );
+  });
+
+  it('tells a trial apart', async () => {
+    fetchSpy.mockResolvedValue(
+      currentBillingSubscriptionResponse({
+        status: 'Trialing',
+        currentPeriodEnd: CURRENT_PERIOD_END,
+        billingSubscriptionItems: [BASE_PRODUCT_ITEM],
+      }),
+    );
+
+    const getBillingSubscription = await importGetBillingSubscription();
+
+    await expect(getBillingSubscription()).resolves.toMatchObject({
+      isTrialing: true,
+    });
+  });
+
+  it('reports no plan and no seats without a base product item', async () => {
+    fetchSpy.mockResolvedValue(
+      currentBillingSubscriptionResponse({
+        status: 'Active',
+        currentPeriodEnd: CURRENT_PERIOD_END,
+        billingSubscriptionItems: [RESOURCE_CREDIT_ITEM],
+      }),
+    );
+
+    const getBillingSubscription = await importGetBillingSubscription();
+
+    await expect(getBillingSubscription()).resolves.toEqual({
+      planKey: null,
+      isTrialing: false,
+      seats: 0,
+      currentPeriodEnd: CURRENT_PERIOD_END,
     });
   });
 
   it('returns null when the workspace has no subscription', async () => {
-    fetchSpy.mockResolvedValue(respondWith({ subscription: null }));
+    fetchSpy.mockResolvedValue(currentBillingSubscriptionResponse(null));
+
+    const getBillingSubscription = await importGetBillingSubscription();
 
     await expect(getBillingSubscription()).resolves.toBeNull();
   });
 
-  it('throws when the server refuses the request', async () => {
-    fetchSpy.mockResolvedValue(respondWith({}, 403));
-
-    await expect(getBillingSubscription()).rejects.toThrow('HTTP 403');
-  });
-
-  it('throws on an unexpected response shape', async () => {
+  it('surfaces GraphQL errors as a rejection', async () => {
     fetchSpy.mockResolvedValue(
-      respondWith({ subscription: { ...SUBSCRIPTION, seats: '3' } }),
+      graphqlResponse({ errors: [{ message: 'Forbidden resource' }] }),
     );
 
+    const getBillingSubscription = await importGetBillingSubscription();
+
     await expect(getBillingSubscription()).rejects.toThrow(
-      'unexpected response shape',
+      /Forbidden resource/,
     );
   });
 
-  it('throws without the runtime env vars', async () => {
-    vi.stubEnv('TWENTY_API_URL', '');
+  it('rejects when the server cannot be reached', async () => {
+    fetchSpy.mockRejectedValue(new TypeError('fetch failed'));
 
-    await expect(getBillingSubscription()).rejects.toThrow(
-      'requires the app runtime env vars',
-    );
-    expect(fetchSpy).not.toHaveBeenCalled();
+    const getBillingSubscription = await importGetBillingSubscription();
+
+    await expect(getBillingSubscription()).rejects.toThrow('fetch failed');
   });
 });
