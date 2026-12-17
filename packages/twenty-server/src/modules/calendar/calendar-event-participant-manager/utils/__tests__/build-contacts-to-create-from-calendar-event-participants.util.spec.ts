@@ -1,6 +1,6 @@
 import { CalendarChannelContactAutoCreationPolicy } from 'twenty-shared/types';
 
-import { buildCalendarContactsToCreate } from 'src/modules/calendar/calendar-event-participant-manager/utils/build-calendar-contacts-to-create.util';
+import { buildContactsToCreateFromCalendarEventParticipants } from 'src/modules/calendar/calendar-event-participant-manager/utils/build-contacts-to-create-from-calendar-event-participants.util';
 
 const ORGANIZED_EVENT_ID = 'organized-event-id';
 const INVITED_EVENT_ID = 'invited-event-id';
@@ -21,14 +21,14 @@ const PARTICIPANTS = [
 const buildContactsToCreate = (
   contactAutoCreationPolicy: CalendarChannelContactAutoCreationPolicy,
 ) =>
-  buildCalendarContactsToCreate({
+  buildContactsToCreateFromCalendarEventParticipants({
     participants: PARTICIPANTS,
     resourceHandles: [],
     contactAutoCreationPolicy,
     calendarEventIdsOrganizedByChannel: new Set([ORGANIZED_EVENT_ID]),
   });
 
-describe('buildCalendarContactsToCreate', () => {
+describe('buildContactsToCreateFromCalendarEventParticipants', () => {
   it('creates contacts from every event with AS_PARTICIPANT_AND_ORGANIZER', () => {
     expect(
       buildContactsToCreate(
@@ -64,7 +64,7 @@ describe('buildCalendarContactsToCreate', () => {
 
   it('skips resource handles', () => {
     expect(
-      buildCalendarContactsToCreate({
+      buildContactsToCreateFromCalendarEventParticipants({
         participants: PARTICIPANTS,
         resourceHandles: ['host@acme.com'],
         contactAutoCreationPolicy:

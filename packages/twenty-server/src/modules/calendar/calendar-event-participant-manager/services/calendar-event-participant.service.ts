@@ -16,7 +16,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { CALENDAR_EVENT_PARTICIPANT_CHUNK_SIZE } from 'src/modules/calendar/calendar-event-participant-manager/constants/calendar-event-participant-chunk-size';
 import { type CalendarEventParticipantSaveOperations } from 'src/modules/calendar/calendar-event-participant-manager/types/calendar-event-participant-save-operations.type';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
-import { buildCalendarContactsToCreate } from 'src/modules/calendar/calendar-event-participant-manager/utils/build-calendar-contacts-to-create.util';
+import { buildContactsToCreateFromCalendarEventParticipants } from 'src/modules/calendar/calendar-event-participant-manager/utils/build-contacts-to-create-from-calendar-event-participants.util';
 import { type FetchedParticipantWithCalendarEventId } from 'src/modules/calendar/common/types/fetched-participant-with-calendar-event-id.type';
 import {
   CreateCompanyAndContactJob,
@@ -123,12 +123,14 @@ export class CalendarEventParticipantService {
           savedParticipants.push(...participantsChunk);
         }
 
-        const contactsToCreate = buildCalendarContactsToCreate({
-          participants: [...savedParticipants, ...participantsOfLinkedEvents],
-          resourceHandles,
-          contactAutoCreationPolicy: calendarChannel.contactAutoCreationPolicy,
-          calendarEventIdsOrganizedByChannel,
-        });
+        const contactsToCreate =
+          buildContactsToCreateFromCalendarEventParticipants({
+            participants: [...savedParticipants, ...participantsOfLinkedEvents],
+            resourceHandles,
+            contactAutoCreationPolicy:
+              calendarChannel.contactAutoCreationPolicy,
+            calendarEventIdsOrganizedByChannel,
+          });
 
         if (
           calendarChannel.isContactAutoCreationEnabled &&
