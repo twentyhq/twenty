@@ -5,7 +5,7 @@ export const APPLICATION_CONNECTION_ACCESS_POLICY: AccessPolicy = {
     userSession: false,
     apiKey: false,
     oauthClient: false,
-    application: true,
+    application: { withUser: false, withoutUser: true },
   },
   requiredPermissionFlags: [],
 };

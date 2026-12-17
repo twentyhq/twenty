@@ -3,7 +3,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
-import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
@@ -121,14 +121,15 @@ export const setupApplicationWithAppConnection = async ({
     ],
   );
 
-  const applicationTokenPair = await generateAppleAdminApplicationTokenPair({
+  const applicationToken = await generateApplicationAccessToken({
+    workspaceId: SEED_APPLE_WORKSPACE_ID,
     applicationId: connectionProvider.applicationId,
   });
 
   return {
     applicationUniversalIdentifier,
     applicationId: connectionProvider.applicationId,
-    applicationToken: applicationTokenPair.applicationAccessToken.token,
+    applicationToken,
     connectionProviderName: CONNECTION_PROVIDER_NAME,
     connectedAccountId,
     connectedAccountHandle,

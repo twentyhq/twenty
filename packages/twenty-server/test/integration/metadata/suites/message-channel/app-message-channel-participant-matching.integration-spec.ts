@@ -9,7 +9,7 @@ import { setupApplicationForSync } from 'test/integration/metadata/suites/applic
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
@@ -219,11 +219,10 @@ describe('app message channel participant matching (e2e)', () => {
     );
 
     applicationDbId = provider.applicationId;
-    applicationToken = (
-      await generateAppleAdminApplicationTokenPair({
-        applicationId: applicationDbId,
-      })
-    ).applicationAccessToken.token;
+    applicationToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: applicationDbId,
+    });
 
     connectedAccountId = v4();
     await globalThis.testDataSource.query(

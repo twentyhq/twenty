@@ -11,7 +11,7 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import { type MarkerServer } from 'test/integration/types/marker-server.type';
-import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { startMarkerServer } from 'test/integration/utils/start-marker-server.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type SendAppMessagePayload } from 'twenty-shared/application';
@@ -362,11 +362,10 @@ describe('sendAppChannelMessage (e2e)', () => {
 
     applicationDbId = providers[0].applicationId;
 
-    const tokenPair = await generateAppleAdminApplicationTokenPair({
+    applicationToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId: applicationDbId,
     });
-
-    applicationToken = tokenPair.applicationAccessToken.token;
 
     sendingConnectionId = await insertConnection(findProviderId('sending'));
     silentConnectionId = await insertConnection(findProviderId('silent'));

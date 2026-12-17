@@ -3,8 +3,8 @@ import {
   APPLICATION_ONLY_REST_REQUEST_FACTORIES,
   makeApplicationOnlyRestRequest,
 } from 'test/integration/metadata/suites/application/utils/application-only-endpoint-request-factories.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
-import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { CREDIT_UNAVAILABLE_REASONS } from 'twenty-shared/application-runtime';
 import { isDefined } from 'twenty-shared/utils';
@@ -33,12 +33,10 @@ describe('AppBillingController (integration)', () => {
 
     applicationId = standardApplication.id;
 
-    const tokenPair = await generateApplicationTokenPair({
+    applicationToken = await generateApplicationAccessToken({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId,
     });
-
-    applicationToken = tokenPair.applicationAccessToken.token;
 
     const userBoundTokenPair = await generateAppleAdminApplicationTokenPair({
       applicationId,
