@@ -68,6 +68,7 @@ export class SettingsFormAiService {
         modelId: getChatModelId({ requestedModelId: modelId, workspace }),
       },
       toolsetOverride: {
+        authorization: 'caller',
         registryToolCategories: [ToolCategory.METADATA],
         registryToolNames,
         extraTools: {

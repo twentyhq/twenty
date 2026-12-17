@@ -73,7 +73,11 @@ describe('createUpdateFormFieldsTool', () => {
 
     expect(
       await tool.execute({ expression: 'true', errorFieldMetadataId: null }),
-    ).toMatchObject({ success: true });
+    ).toEqual({
+      success: true,
+      message:
+        'Sent to the form: Condition, Show on. The person saves it themselves.',
+    });
     expect(onUpdate).toHaveBeenCalledTimes(1);
     expect(onUpdate).toHaveBeenCalledWith({
       expression: 'true',

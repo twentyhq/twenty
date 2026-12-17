@@ -109,9 +109,9 @@ export const createUpdateFormFieldsTool = ({
   execute: async (
     update: SettingsFormAiForm['values'],
   ): Promise<ToolOutput> => {
-    const updatedFieldNames = Object.keys(update);
+    const updatedFields = editableFields.filter(({ name }) => name in update);
 
-    if (!isNonEmptyArray(updatedFieldNames)) {
+    if (!isNonEmptyArray(updatedFields)) {
       return {
         success: false,
         message: 'Nothing was sent to the form',
@@ -123,7 +123,7 @@ export const createUpdateFormFieldsTool = ({
 
     return {
       success: true,
-      message: `Sent to the form: ${updatedFieldNames.join(', ')}. The person saves it themselves.`,
+      message: `Sent to the form: ${updatedFields.map(({ label }) => label).join(', ')}. The person saves it themselves.`,
     };
   },
 });

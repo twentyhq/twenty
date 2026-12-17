@@ -168,6 +168,19 @@ export class AgentRunTurnService {
         persona.modelConfiguration?.twitterSearch?.enabled ?? false,
     };
 
+    if (
+      isDefined(toolsetOverride) &&
+      (canAskHumans ||
+        isNonEmptyArray(Object.keys(pausingTools)) ||
+        nativeToolOptions.webSearch ||
+        nativeToolOptions.twitterSearch)
+    ) {
+      throw new AiException(
+        'A toolset override cannot be combined with other tools',
+        AiExceptionCode.INVALID_AGENT_INPUT,
+      );
+    }
+
     const { userWorkspaceId } = executionContext;
     const spenders = buildSpenders({ persona, executionContext });
 
@@ -506,6 +519,21 @@ export class AgentRunTurnService {
     return output;
   }
 
+  private async resolveRegistryAuthContext({
+    toolsetOverride,
+    ...personaAuthContextInput
+  }: Parameters<AgentRunPersonaService['resolveRunAuthContext']>[0] & {
+    toolsetOverride?: AgentRunToolsetOverride;
+  }) {
+    if (toolsetOverride?.authorization === 'caller') {
+      return personaAuthContextInput.authContext;
+    }
+
+    return this.agentRunPersonaService.resolveRunAuthContext(
+      personaAuthContextInput,
+    );
+  }
+
   private async buildAgentRegistryAccess({
     persona,
     workspaceId,
@@ -521,13 +549,12 @@ export class AgentRunTurnService {
       AgentRunTurnInput,
       'threadId' | 'toolsetOverride'
     >): Promise<AgentRegistryAccess> {
-    const runAuthContext = isDefined(toolsetOverride)
-      ? authContext
-      : await this.agentRunPersonaService.resolveRunAuthContext({
-          workspaceId,
-          persona,
-          authContext,
-        });
+    const runAuthContext = await this.resolveRegistryAuthContext({
+      workspaceId,
+      persona,
+      authContext,
+      toolsetOverride,
+    });
 
     if (!isDefined(runAuthContext)) {
       return { type: 'none' };
