@@ -11,6 +11,7 @@ import {
 import { getLinkedinHistoryImportState } from 'src/logic-functions/utils/get-linkedin-history-import-state.util';
 import {
   deleteLinkedinHistoryImportData,
+  deleteLinkedinHistoryImportFinishedChatProgresses,
   getLinkedinHistoryImportChatProgress,
   getLinkedinHistoryImportFinishedChatProgresses,
   getLinkedinHistoryImportPlanning,
@@ -265,6 +266,15 @@ const getUnfinishedChatProgresses = async ({
   );
 };
 
+const isImportingRun = async ({
+  connectedAccountId,
+  runId,
+}: LinkedinHistoryImportRun): Promise<boolean> => {
+  const latestState = await getLinkedinHistoryImportState(connectedAccountId);
+
+  return latestState?.runId === runId && latestState.status === 'IMPORTING';
+};
+
 const getChatProgresses = async ({
   run,
   chatIds,
@@ -297,6 +307,11 @@ const getChatProgresses = async ({
         ...newlyFinishedChatProgresses,
       },
     });
+
+    // The run can be cancelled and cleaned up while this poll waits on its jobs
+    if (!(await isImportingRun(run))) {
+      await deleteLinkedinHistoryImportFinishedChatProgresses(run);
+    }
   }
 
   const unfinishedChatProgressById = new Map(

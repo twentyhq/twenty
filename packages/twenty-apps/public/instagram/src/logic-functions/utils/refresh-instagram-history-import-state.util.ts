@@ -11,6 +11,7 @@ import {
 import { getInstagramHistoryImportState } from 'src/logic-functions/utils/get-instagram-history-import-state.util';
 import {
   deleteInstagramHistoryImportData,
+  deleteInstagramHistoryImportFinishedChatProgresses,
   getInstagramHistoryImportChatProgress,
   getInstagramHistoryImportFinishedChatProgresses,
   getInstagramHistoryImportPlanning,
@@ -265,6 +266,15 @@ const getUnfinishedChatProgresses = async ({
   );
 };
 
+const isImportingRun = async ({
+  connectedAccountId,
+  runId,
+}: InstagramHistoryImportRun): Promise<boolean> => {
+  const latestState = await getInstagramHistoryImportState(connectedAccountId);
+
+  return latestState?.runId === runId && latestState.status === 'IMPORTING';
+};
+
 const getChatProgresses = async ({
   run,
   chatIds,
@@ -297,6 +307,11 @@ const getChatProgresses = async ({
         ...newlyFinishedChatProgresses,
       },
     });
+
+    // The run can be cancelled and cleaned up while this poll waits on its jobs
+    if (!(await isImportingRun(run))) {
+      await deleteInstagramHistoryImportFinishedChatProgresses(run);
+    }
   }
 
   const unfinishedChatProgressById = new Map(

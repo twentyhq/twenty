@@ -11,6 +11,7 @@ import {
 import { getMessengerHistoryImportState } from 'src/logic-functions/utils/get-messenger-history-import-state.util';
 import {
   deleteMessengerHistoryImportData,
+  deleteMessengerHistoryImportFinishedChatProgresses,
   getMessengerHistoryImportChatProgress,
   getMessengerHistoryImportFinishedChatProgresses,
   getMessengerHistoryImportPlanning,
@@ -265,6 +266,15 @@ const getUnfinishedChatProgresses = async ({
   );
 };
 
+const isImportingRun = async ({
+  connectedAccountId,
+  runId,
+}: MessengerHistoryImportRun): Promise<boolean> => {
+  const latestState = await getMessengerHistoryImportState(connectedAccountId);
+
+  return latestState?.runId === runId && latestState.status === 'IMPORTING';
+};
+
 const getChatProgresses = async ({
   run,
   chatIds,
@@ -297,6 +307,11 @@ const getChatProgresses = async ({
         ...newlyFinishedChatProgresses,
       },
     });
+
+    // The run can be cancelled and cleaned up while this poll waits on its jobs
+    if (!(await isImportingRun(run))) {
+      await deleteMessengerHistoryImportFinishedChatProgresses(run);
+    }
   }
 
   const unfinishedChatProgressById = new Map(

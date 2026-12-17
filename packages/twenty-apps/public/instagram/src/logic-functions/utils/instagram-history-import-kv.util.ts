@@ -67,6 +67,12 @@ export const saveInstagramHistoryImportFinishedChatProgresses = ({
 }): Promise<void> =>
   kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
 
+export const deleteInstagramHistoryImportFinishedChatProgresses = async (
+  run: InstagramHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteInstagramHistoryImportData = async (
   run: InstagramHistoryImportRun,
 ): Promise<void> => {

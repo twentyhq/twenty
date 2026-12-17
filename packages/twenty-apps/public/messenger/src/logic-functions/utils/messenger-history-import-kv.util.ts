@@ -67,6 +67,12 @@ export const saveMessengerHistoryImportFinishedChatProgresses = ({
 }): Promise<void> =>
   kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
 
+export const deleteMessengerHistoryImportFinishedChatProgresses = async (
+  run: MessengerHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteMessengerHistoryImportData = async (
   run: MessengerHistoryImportRun,
 ): Promise<void> => {

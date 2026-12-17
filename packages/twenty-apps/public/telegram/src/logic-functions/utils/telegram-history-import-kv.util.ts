@@ -65,6 +65,12 @@ export const saveTelegramHistoryImportFinishedChatProgresses = ({
 }): Promise<void> =>
   kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
 
+export const deleteTelegramHistoryImportFinishedChatProgresses = async (
+  run: TelegramHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteTelegramHistoryImportData = async (
   run: TelegramHistoryImportRun,
 ): Promise<void> => {

@@ -341,6 +341,25 @@ describe('refreshLinkedinHistoryImportState', () => {
     );
   });
 
+  it('leaves no finished conversations behind for a run replaced during the refresh', async () => {
+    setChats({
+      'chat-1': { status: 'IMPORTED' },
+      'chat-2': {
+        status: 'IMPORTING',
+        job: buildContactsJob({ chatId: 'chat-2' }),
+      },
+    });
+    mocks.getJobs.mockImplementationOnce(async () => {
+      mocks.kvStore.set(STATE_KEY, { ...RUNNING_STATE, runId: 'run-2' });
+
+      return [];
+    });
+
+    await refreshLinkedinHistoryImportState('connection-id');
+
+    expect(mocks.kvStore.has(FINISHED_CHATS_KEY)).toBe(false);
+  });
+
   it('still reads a conversation until it is finished', async () => {
     setChats({
       'chat-1': { status: 'PENDING', chat: buildChat('chat-1') },

@@ -79,6 +79,12 @@ export const saveWhatsappHistoryImportFinishedChatProgresses = ({
 }): Promise<void> =>
   kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
 
+export const deleteWhatsappHistoryImportFinishedChatProgresses = async (
+  run: WhatsappHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteWhatsappHistoryImportData = async (
   run: WhatsappHistoryImportRun,
 ): Promise<void> => {

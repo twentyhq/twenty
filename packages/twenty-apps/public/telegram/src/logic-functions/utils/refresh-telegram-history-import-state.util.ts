@@ -11,6 +11,7 @@ import {
 import { getTelegramHistoryImportState } from 'src/logic-functions/utils/get-telegram-history-import-state.util';
 import {
   deleteTelegramHistoryImportData,
+  deleteTelegramHistoryImportFinishedChatProgresses,
   getTelegramHistoryImportChatProgress,
   getTelegramHistoryImportFinishedChatProgresses,
   getTelegramHistoryImportPlanning,
@@ -265,6 +266,15 @@ const getUnfinishedChatProgresses = async ({
   );
 };
 
+const isImportingRun = async ({
+  connectedAccountId,
+  runId,
+}: TelegramHistoryImportRun): Promise<boolean> => {
+  const latestState = await getTelegramHistoryImportState(connectedAccountId);
+
+  return latestState?.runId === runId && latestState.status === 'IMPORTING';
+};
+
 const getChatProgresses = async ({
   run,
   chatIds,
@@ -297,6 +307,11 @@ const getChatProgresses = async ({
         ...newlyFinishedChatProgresses,
       },
     });
+
+    // The run can be cancelled and cleaned up while this poll waits on its jobs
+    if (!(await isImportingRun(run))) {
+      await deleteTelegramHistoryImportFinishedChatProgresses(run);
+    }
   }
 
   const unfinishedChatProgressById = new Map(

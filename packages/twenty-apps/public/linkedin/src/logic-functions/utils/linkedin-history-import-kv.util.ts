@@ -82,6 +82,12 @@ export const saveLinkedinHistoryImportFinishedChatProgresses = ({
 }): Promise<void> =>
   kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
 
+export const deleteLinkedinHistoryImportFinishedChatProgresses = async (
+  run: LinkedinHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteLinkedinHistoryImportData = async (
   run: LinkedinHistoryImportRun,
 ): Promise<void> => {
