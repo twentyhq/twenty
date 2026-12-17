@@ -101,6 +101,10 @@ describe('resolvePaneRoutes', () => {
 
   it.each([
     {
+      name: 'a legacy thread URL in place of the composer',
+      path: '/objects/inboxThreads/split/inbox/11111111-1111-4111-8111-111111111111',
+    },
+    {
       name: 'an inbox composer beside an unrelated list',
       path: '/objects/people/split/inbox/new',
     },
@@ -134,6 +138,18 @@ describe('resolvePaneRoutes', () => {
       });
     },
   );
+
+  it('keeps the selected view when the composer becomes standalone', () => {
+    expect(
+      resolvePath({
+        path: '/objects/inboxThreads/split/inbox/new?viewId=assigned&split.urlFragment=draft',
+        canDisplaySplitView: false,
+      }),
+    ).toEqual({
+      type: 'redirect',
+      to: '/inbox/new?viewId=assigned#draft',
+    });
+  });
 
   it('carries the inbox view to the thread when the list pane no longer fits', () => {
     expect(

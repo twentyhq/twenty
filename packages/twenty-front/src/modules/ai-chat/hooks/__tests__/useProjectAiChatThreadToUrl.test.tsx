@@ -1,19 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
 import { type ReactNode } from 'react';
-import { AppPath } from 'twenty-shared/types';
 
 import { useProjectAiChatThreadToUrl } from '@/ai-chat/hooks/useProjectAiChatThreadToUrl';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { createWorkspaceRouteObjects } from '@/app/routing/utils/createWorkspaceRouteObjects';
 
 const appNavigator = { push: jest.fn(), replace: jest.fn() };
-const routeObjects = [
-  { path: AppPath.RecordIndexPage },
-  { path: AppPath.RecordShowPage },
-  { path: AppPath.AiChatInbox },
-];
+const routeObjects = createWorkspaceRouteObjects({});
 const THREAD_ID = '11111111-1111-4111-8111-111111111111';
 
 const wrapper = ({ children }: { children: ReactNode }) => (

@@ -46,7 +46,7 @@ export const Panes = () => {
   const listBesideRecordObjectNamePlural =
     paneRoutes.first.routePath === AppPath.RecordIndexPage &&
     (secondPaneRoute?.routePath === AppPath.RecordShowPage ||
-      secondPaneRoute?.routePath === AppPath.AiChatInbox)
+      isDefined(secondPaneRoute?.standaloneDetailPath))
       ? paneRoutes.first.params.objectNamePlural
       : undefined;
 

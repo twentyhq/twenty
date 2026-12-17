@@ -4,4 +4,5 @@ export type PaneRoute = {
   location: Path;
   routePath: string | undefined;
   params: Params;
+  standaloneDetailPath?: string;
 };

@@ -9,6 +9,7 @@ import {
   SettingsRouteOutlet,
 } from '@/app/components/SettingsRoutes';
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
+import { getInboxSplitViewDetailPath } from '@/inbox/utils/getInboxSplitViewDetailPath';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 
@@ -189,7 +190,10 @@ export const createWorkspaceRouteObjects = ({
           <RecordShowPage />
         </LazyRoute>
       ),
-      handle: { workspaceSurfaces: MAIN_AND_SIDE_PANEL },
+      handle: {
+        workspaceSurfaces: MAIN_AND_SIDE_PANEL,
+        getSplitViewDetailPath: getInboxSplitViewDetailPath,
+      },
     },
     {
       path: AppPath.PageLayoutPage,
@@ -222,6 +226,10 @@ export const createWorkspaceRouteObjects = ({
           <InboxPage />
         </LazyRoute>
       ),
+      handle: {
+        workspaceSurfaces: ['main'],
+        getSplitViewDetailPath: getInboxSplitViewDetailPath,
+      },
     },
     {
       path: AppPath.Home,
