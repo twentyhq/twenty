@@ -13,6 +13,7 @@ const SESSION_KEYS_TO_CLEAR = [
   'currentWorkspaceState',
   'currentWorkspaceMemberState',
   'currentUserWorkspaceState',
+  'iframeMediaApprovalsState',
 ];
 
 export const clearSessionLocalStorageKeys = () => {

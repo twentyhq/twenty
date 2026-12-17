@@ -27,7 +27,7 @@ import {
 import { Button } from 'twenty-ui/primitives/input';
 import { Section } from 'twenty-ui/components/layout';
 import {
-  type Application,
+  type FindOneApplicationQuery,
   PermissionFlagType,
 } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
@@ -41,7 +41,7 @@ import { type ReactNode } from 'react';
 
 type SettingsApplicationDetailGeneralTabProps = {
   application: Pick<
-    Application,
+    NonNullable<FindOneApplicationQuery['findOneApplication']>,
     | 'id'
     | 'logoUrl'
     | 'autoUpgrade'

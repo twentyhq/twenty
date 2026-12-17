@@ -59,7 +59,7 @@ export const stubGoogleChatApi = ({
           httpMethod: init.method,
           path,
           query: Object.fromEntries(url.searchParams),
-          body: JSON.parse(String(init.body)),
+          body: isDefined(init.body) ? JSON.parse(String(init.body)) : {},
         });
 
         const failureStatus = pendingFailures.shift();

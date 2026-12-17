@@ -3,6 +3,8 @@ import { SettingsRolePermissionsSettingsTableHeader } from '@/settings/roles/rol
 import { SettingsRolePermissionsSettingsTableRow } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableRow';
 import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
 import { useRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useRolePermissionFlagConfig';
+import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -59,19 +61,22 @@ export const SettingsRolePermissionsToolSection = ({
     standardPermissionsConfig: standardToolPermissionsConfig,
   });
 
-  const shouldShowAllAccessToggle =
-    !settingsDraftRole.canBeAssignedToAgents ||
-    settingsDraftRole.canBeAssignedToUsers;
+  const shouldShowAllAccessToggle = hasAllAccessSwitches(settingsDraftRole);
 
   return (
     <Section.Root>
-      <Section.Header title={t`Logic`} description={t`Logic permissions`} />
+      <Section.Header
+        title={t`Logic`}
+        description={t(SETTINGS_ROLE_FORM_DEFINITION.logicPermissions.label)}
+      />
       {shouldShowAllAccessToggle && (
         <StyledCardContainer>
           <Card.Root>
             <SettingsOptionCardContentSwitch
               Icon={IconTool}
-              title={t`Logic All Access`}
+              title={t(
+                SETTINGS_ROLE_FORM_DEFINITION.hasAllLogicPermissions.label,
+              )}
               description={t`Full access to logic permissions`}
               checked={settingsDraftRole.canAccessAllTools}
               disabled={!isEditable}

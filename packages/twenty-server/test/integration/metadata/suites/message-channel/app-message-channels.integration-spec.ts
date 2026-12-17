@@ -231,6 +231,7 @@ type AppMessagePayload = {
   subject?: string;
   text: string;
   receivedAt: string;
+  isEdited?: boolean;
   participants: AppMessageParticipantPayload[];
   folderExternalIds?: string[];
   attachments?: { fileId: string; label: string }[];
@@ -1114,6 +1115,72 @@ describe('app message channels API (e2e)', () => {
       );
 
       expect(Number(count)).toBe(1);
+    });
+
+    it('replaces the text of a message re-ingested as edited, and keeps it on a later plain redelivery', async () => {
+      const channel = await createChannelOrThrow();
+      const threadExternalId = `thread-${uuidv4()}`;
+      const original = buildMessage({
+        externalId: 'edited',
+        threadExternalId,
+        senderHandle: 'candidate@linkedin.test',
+      });
+
+      const first = await ingest({
+        messageChannelId: channel.id,
+        messages: [original],
+      });
+      const edited = await ingest({
+        messageChannelId: channel.id,
+        messages: [
+          { ...original, text: 'Hi there, typo fixed', isEdited: true },
+        ],
+      });
+      const redelivered = await ingest({
+        messageChannelId: channel.id,
+        messages: [original],
+      });
+
+      expect(edited.body.errors).toBeUndefined();
+      expect(redelivered.body.errors).toBeUndefined();
+
+      const [{ messageId }] = first.body.data.ingestAppMessages.messages;
+
+      expect(edited.body.data.ingestAppMessages.messages[0].messageId).toBe(
+        messageId,
+      );
+      expect(
+        await globalThis.testDataSource.query(
+          `SELECT text, "isEdited" FROM "${WORKSPACE_SCHEMA}"."message" WHERE id = $1`,
+          [messageId],
+        ),
+      ).toEqual([{ text: 'Hi there, typo fixed', isEdited: true }]);
+    });
+
+    it('stores a message first ingested as edited with its flag', async () => {
+      const channel = await createChannelOrThrow();
+
+      const response = await ingest({
+        messageChannelId: channel.id,
+        messages: [
+          {
+            ...buildMessage({
+              externalId: 'edited-before-import',
+              threadExternalId: `thread-${uuidv4()}`,
+              senderHandle: 'candidate@linkedin.test',
+            }),
+            isEdited: true,
+          },
+        ],
+      });
+
+      expect(response.body.errors).toBeUndefined();
+      expect(
+        await globalThis.testDataSource.query(
+          `SELECT "isEdited" FROM "${WORKSPACE_SCHEMA}"."message" WHERE id = $1`,
+          [response.body.data.ingestAppMessages.messages[0].messageId],
+        ),
+      ).toEqual([{ isEdited: true }]);
     });
 
     it('derives direction from the sender, matching the handle case-insensitively', async () => {

@@ -16,6 +16,10 @@ export default defineApplication({
   emailSupport: 'contact@twenty.com',
   termsUrl: 'https://github.com/twentyhq/twenty?tab=License-1-ov-file#readme',
   websiteUrl: 'https://www.twenty.com',
+  galleryImages: [
+    'public/gallery/instagram-cover.png',
+    'public/gallery/instagram-sync.png',
+  ],
   billing: {
     description: '$7 per month per connected Instagram account',
     prices: [

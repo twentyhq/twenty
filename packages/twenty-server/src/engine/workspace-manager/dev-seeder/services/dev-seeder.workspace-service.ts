@@ -240,7 +240,7 @@ export class DevSeederWorkspaceService {
       light,
     });
 
-    // Before the chat seed, whose owner grants then cover these threads too.
+    // Before the chat seed, which then sets the inbox state of these threads too.
     await this.devSeederInboxPendingInputService.seed({ workspaceId });
     await this.devSeederInboxToolCallService.seed({ workspaceId });
     await this.devSeederInboxChannelService.seed({ workspaceId });

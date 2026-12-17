@@ -114,6 +114,7 @@ export class GroupByWithRecordsService {
         flatFieldMetadataMaps,
         parentObjectMetadataItem: flatObjectMetadata,
         parentObjectRecords: allRecords,
+        measureQueryPhase: queryRunnerContext.measureQueryPhase,
         selection: selectedFieldsResult,
         limit: RELATIONS_PER_RECORD_LIMIT,
         authContext,

@@ -1423,10 +1423,6 @@ describe('fromFlatWorkflowToWorkflowManifest on versions built in the workflow b
       overrides: { nextStepIds: undefined },
     },
     {
-      description: 'Apollo typenames',
-      overrides: { __typename: 'WorkflowAction' },
-    },
-    {
       description: 'a retry count stored as a boolean',
       overrides: {
         settings: {

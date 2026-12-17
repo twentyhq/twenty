@@ -1,6 +1,6 @@
 /* @license Enterprise */
 
-import { type RecordShare } from 'src/engine/permissions/record-share/types/record-share.type';
+import { type RecordShare } from 'src/engine/permissions/internal/record-share/types/record-share.type';
 
 export type RecordShareGrant = Pick<
   RecordShare,

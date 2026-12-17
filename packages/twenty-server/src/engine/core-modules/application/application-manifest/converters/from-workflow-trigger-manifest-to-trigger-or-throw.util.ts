@@ -58,8 +58,8 @@ type AppEventTriggerManifest = Extract<
 
 type TriggerBase = Pick<
   WorkflowTrigger,
-  'name' | 'nextStepIds' | 'position'
-> & { universalIdentifier?: string };
+  'universalIdentifier' | 'name' | 'nextStepIds' | 'position'
+>;
 
 const fromTriggerManifestBase = ({
   trigger,

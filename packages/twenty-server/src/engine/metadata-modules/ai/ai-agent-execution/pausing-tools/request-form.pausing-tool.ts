@@ -17,9 +17,9 @@ const requestFormFieldSchema = workflowFormFieldSchema.pick({
   settings: true,
 });
 
-// form steps used to issue this call with every field, so recorded calls skip the agent's limits
+// form steps used to issue this call with every field, ids and values included, so recorded calls skip the agent's limits
 const requestFormCallSchema = z.object({
-  fields: z.array(requestFormFieldSchema),
+  fields: z.array(requestFormFieldSchema.strip()),
 });
 
 export const requestFormInputSchema = z.object({

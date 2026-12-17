@@ -22,7 +22,15 @@ export class AccessGroupSyncSchedulerService {
     await this.messageQueueService.add<SyncAccessGroupsJobData>(
       SYNC_ACCESS_GROUPS_JOB_NAME,
       { workspaceId, isRelatedRecordPathChanged },
-      { isWorkspaceJob: true, workspaceId, retryLimit: 3 },
+      {
+        isWorkspaceJob: true,
+        workspaceId,
+        retryLimit: 3,
+        deduplication: {
+          id: `access-group-sync:${workspaceId}:${isRelatedRecordPathChanged}`,
+          keepLastIfActive: true,
+        },
+      },
     );
   }
 }

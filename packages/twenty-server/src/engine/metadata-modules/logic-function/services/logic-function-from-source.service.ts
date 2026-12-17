@@ -4,7 +4,7 @@ import crypto from 'crypto';
 import { type DatabaseEventTriggerSettings } from 'twenty-shared/application';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -67,7 +67,7 @@ export class LogicFunctionFromSourceService {
         { workspaceId },
       );
 
-    const logicFunctionId = input.id ?? v4();
+    const logicFunctionId = input.id ?? v7();
 
     const { sourceHandlerPath, builtHandlerPath } =
       this.helperService.buildHandlerPaths(logicFunctionId);
@@ -156,7 +156,7 @@ export class LogicFunctionFromSourceService {
         workspaceId,
       });
 
-    const newId = v4();
+    const newId = v7();
 
     const { sourceHandlerPath, builtHandlerPath } = existingLogicFunction;
 

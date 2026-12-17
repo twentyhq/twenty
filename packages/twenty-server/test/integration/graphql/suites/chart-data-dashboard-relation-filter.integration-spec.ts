@@ -15,12 +15,32 @@ describe('Dashboard relation filters on chart data', () => {
   const fixture = setupPageLayoutFilterBindingTestFixture();
 
   const recordIds = [v4(), v4(), v4()];
+  const companyId = v4();
   const chartFilterValue = `relation-chart-filter-${v4()}`;
   const ownedByMe = `${chartFilterValue} owned by me`;
   const ownedByJony = `${chartFilterValue} owned by Jony`;
   const withoutOwner = `${chartFilterValue} without owner`;
 
   beforeAll(async () => {
+    const companyResponse = await makeGraphqlApiRequest(
+      createManyOperationFactory({
+        objectMetadataSingularName: 'company',
+        objectMetadataPluralName: 'companies',
+        gqlFields: 'id',
+        data: [
+          {
+            id: companyId,
+            name: `${chartFilterValue} company`,
+            accountOwnerId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+            workPolicy: ['REMOTE_WORK'],
+          },
+        ],
+        upsert: true,
+      }),
+    );
+
+    expect(companyResponse.body.errors).toBeUndefined();
+
     const response = await makeGraphqlApiRequest(
       createManyOperationFactory({
         objectMetadataSingularName: 'opportunity',
@@ -31,6 +51,7 @@ describe('Dashboard relation filters on chart data', () => {
             id: recordIds[0],
             name: ownedByMe,
             ownerId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+            companyId,
           },
           {
             id: recordIds[1],
@@ -55,18 +76,39 @@ describe('Dashboard relation filters on chart data', () => {
         filter: { id: { in: recordIds } },
       }),
     );
+    await makeGraphqlApiRequest(
+      deleteManyOperationFactory({
+        objectMetadataSingularName: 'company',
+        objectMetadataPluralName: 'companies',
+        gqlFields: 'id',
+        filter: { id: { in: [companyId] } },
+      }),
+    );
   });
 
   const queryCountsByName = async ({
     operand,
     value,
+    getFilter = () =>
+      fixture.buildRelationFilter(
+        fixture.objectMetadataIdByNameSingular.workspaceMember,
+      ),
+    getBinding = () => ({
+      fieldMetadataId: fixture.opportunity.findFieldId('owner'),
+    }),
   }: {
     operand: ViewFilterOperand;
     value: string;
+    getFilter?: () =>
+      | ReturnType<typeof fixture.buildRelationFilter>
+      | ReturnType<typeof fixture.buildSelectFilter>;
+    getBinding?: () => {
+      fieldMetadataId: string;
+      relationTargetFieldMetadataId?: string;
+      subFieldName?: string;
+    };
   }) => {
-    const filter = fixture.buildRelationFilter(
-      fixture.objectMetadataIdByNameSingular.workspaceMember,
-    );
+    const filter = getFilter();
     const chartFilterGroupId = v4();
     const configuration = {
       configurationType: WidgetConfigurationType.PIE_CHART as const,
@@ -96,12 +138,7 @@ describe('Dashboard relation filters on chart data', () => {
         filters: [
           {
             ...filter,
-            bindings: [
-              {
-                pageLayoutWidgetId: widget.id,
-                fieldMetadataId: fixture.opportunity.findFieldId('owner'),
-              },
-            ],
+            bindings: [{ pageLayoutWidgetId: widget.id, ...getBinding() }],
           },
         ],
       },
@@ -157,6 +194,73 @@ describe('Dashboard relation filters on chart data', () => {
         selectedRecordIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
       }),
       getExpected: () => ({ [ownedByJony]: 1 }),
+    },
+    {
+      title: 'were created by the viewer',
+      operand: ViewFilterOperand.IS,
+      value: JSON.stringify({
+        isCurrentWorkspaceMemberSelected: true,
+        selectedRecordIds: [],
+      }),
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('createdBy'),
+        subFieldName: 'workspaceMemberId',
+      }),
+      getExpected: () => ({
+        [ownedByMe]: 1,
+        [ownedByJony]: 1,
+        [withoutOwner]: 1,
+      }),
+    },
+    {
+      title: 'were created by a member',
+      operand: ViewFilterOperand.IS_NOT_EMPTY,
+      value: '',
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('createdBy'),
+        subFieldName: 'workspaceMemberId',
+      }),
+      getExpected: () => ({
+        [ownedByMe]: 1,
+        [ownedByJony]: 1,
+        [withoutOwner]: 1,
+      }),
+    },
+    {
+      title: 'were not created by a member',
+      operand: ViewFilterOperand.IS_EMPTY,
+      value: '',
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('createdBy'),
+        subFieldName: 'workspaceMemberId',
+      }),
+      getExpected: () => ({}),
+    },
+    {
+      title: 'belong to a company with a chosen work policy',
+      operand: ViewFilterOperand.IS,
+      value: JSON.stringify(['REMOTE_WORK']),
+      getFilter: () =>
+        fixture.buildSelectFilter(fixture.company.findFieldId('workPolicy')),
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('company'),
+        relationTargetFieldMetadataId:
+          fixture.company.findFieldId('workPolicy'),
+      }),
+      getExpected: () => ({ [ownedByMe]: 1 }),
+    },
+    {
+      title: 'belong to a company whose account owner is a chosen member',
+      operand: ViewFilterOperand.IS,
+      value: JSON.stringify({
+        selectedRecordIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      }),
+      getBinding: () => ({
+        fieldMetadataId: fixture.opportunity.findFieldId('company'),
+        relationTargetFieldMetadataId:
+          fixture.company.findFieldId('accountOwner'),
+      }),
+      getExpected: () => ({ [ownedByMe]: 1 }),
     },
   ])('counts records that $title', async ({ getExpected, ...value }) => {
     const response = await queryCountsByName(value);

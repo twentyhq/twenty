@@ -13,6 +13,7 @@ export enum AppPath {
   PlanRequiredSuccess = '/plan-required/payment-success',
   BookCall = '/book-call',
 
+  FrontComponentPreview = '/component-preview/:draftId',
   AiChat = '/chat/:threadId?',
   AiChatInbox = '/inbox/:threadId?',
   GettingStarted = '/getting-started',

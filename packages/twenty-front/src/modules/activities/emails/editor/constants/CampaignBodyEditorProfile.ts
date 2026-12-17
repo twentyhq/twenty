@@ -10,6 +10,7 @@ export const CAMPAIGN_BODY_EDITOR_PROFILE = {
   variant: 'email',
   minHeight: 0,
   enableFullScreen: false,
+  emailSurface: 'designed',
   documentExtension: EmailThemedDocument,
   buildExtensions: (context) => [
     ...buildFullRichTextExtensions(context),

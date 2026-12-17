@@ -2,10 +2,10 @@ import { SettingsRolesQueryEffect } from '@/settings/roles/components/SettingsRo
 import { SettingsRole } from '@/settings/roles/role/components/SettingsRole';
 import { SettingsRoleCreateEffect } from '@/settings/roles/role/components/SettingsRoleCreateEffect';
 import { useState } from 'react';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const SettingsRoleCreate = () => {
-  const [newRoleId] = useState(() => v4());
+  const [newRoleId] = useState(() => v7());
 
   return (
     <>

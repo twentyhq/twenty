@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { isDefined } from 'twenty-shared/utils';
@@ -18,11 +19,13 @@ export const mapRecordFilterGroupToUrlFilterGroup = ({
   allRecordFilters,
   allRecordFilterGroups,
   objectMetadataItem,
+  fieldMetadataItemByIdMap,
 }: {
   recordFilterGroupId: string;
   allRecordFilters: PersistedRecordFilter[];
   allRecordFilterGroups: RecordFilterGroup[];
   objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldMetadataItemByIdMap: Map<string, FieldMetadataItem>;
 }): UrlFilterGroup | null => {
   const currentGroup = allRecordFilterGroups.find(
     (group) => group.id === recordFilterGroupId,
@@ -50,6 +53,7 @@ export const mapRecordFilterGroupToUrlFilterGroup = ({
         mapRecordFilterToUrlFilter({
           recordFilter: filter,
           objectMetadataItem,
+          fieldMetadataItemByIdMap,
         }),
       )
       .filter(isDefined);
@@ -75,6 +79,7 @@ export const mapRecordFilterGroupToUrlFilterGroup = ({
           allRecordFilters,
           allRecordFilterGroups,
           objectMetadataItem,
+          fieldMetadataItemByIdMap,
         }),
       )
       .filter(isDefined);

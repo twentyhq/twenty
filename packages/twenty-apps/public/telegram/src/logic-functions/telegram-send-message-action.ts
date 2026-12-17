@@ -5,6 +5,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { TELEGRAM_ATTACHMENT_DEADLINE_MARGIN_MILLISECONDS } from 'src/constants/telegram-attachments';
 import {
   TELEGRAM_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY,
+  TELEGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
   TELEGRAM_SEND_MESSAGE_TIMEOUT_SECONDS,
 } from 'src/constants/telegram-sync';
 import { TELEGRAM_SEND_MESSAGE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -17,6 +18,7 @@ import { startUnipileChat } from 'src/unipile/utils/start-unipile-chat.util';
 
 type TelegramSendMessageActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipient?: unknown;
   messageText?: unknown;
   attachments?: unknown;
@@ -25,6 +27,7 @@ type TelegramSendMessageActionInput = {
 export const telegramSendMessageActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipient,
     messageText,
     attachments,
@@ -47,6 +50,7 @@ export const telegramSendMessageActionHandler = async (
 
   const { unipileAccountId } = await findTelegramActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -86,6 +90,7 @@ export default defineLogicFunction({
           description: 'Telegram username, e.g. @jane_doe, or numeric user id.',
         },
         messageText: { type: 'string', description: 'Message text.' },
+        senderAccount: TELEGRAM_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
       },
       required: ['recipient', 'messageText'],
     },

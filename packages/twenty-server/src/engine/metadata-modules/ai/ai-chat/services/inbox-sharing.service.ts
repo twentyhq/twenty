@@ -46,6 +46,13 @@ import { RolePermissionsService } from 'src/engine/permissions/role-permissions.
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+type ThreadReplyFields = Pick<
+  InboxThreadWorkspaceEntity,
+  | 'conversationType'
+  | 'directMessageFirstWorkspaceMemberId'
+  | 'directMessageSecondWorkspaceMemberId'
+>;
+
 @Injectable()
 export class InboxSharingService {
   constructor(
@@ -182,7 +189,20 @@ export class InboxSharingService {
     return thread;
   }
 
-  async getCallerWritableThreadsOrThrow({
+  async getCallerWritableThreadsOrThrow(args: {
+    authContext: AgentInboxCallerAuthContext;
+    threadIds: string[];
+  }): Promise<InboxThreadWorkspaceEntity[]> {
+    const threads = await this.findCallerWritableThreads(args);
+
+    if (threads.length !== new Set(args.threadIds).size) {
+      throwInboxThreadNotFound();
+    }
+
+    return threads;
+  }
+
+  async findCallerWritableThreads({
     authContext,
     threadIds,
   }: {
@@ -211,10 +231,6 @@ export class InboxSharingService {
         : new Set<string>(),
     ]);
 
-    if (threads.length !== uniqueThreadIds.length) {
-      throwInboxThreadNotFound();
-    }
-
     const threadIdsToCheck = uniqueThreadIds.filter(
       (threadId) => !applicationParticipantThreadIds.has(threadId),
     );
@@ -233,11 +249,10 @@ export class InboxSharingService {
         authContext,
       );
 
-    if (grantedThreadIds.size !== threadIdsToCheck.length) {
-      throwInboxThreadNotFound();
-    }
-
-    return threads;
+    return threads.filter(
+      ({ id }) =>
+        applicationParticipantThreadIds.has(id) || grantedThreadIds.has(id),
+    );
   }
 
   private async findThreadOrThrow({
@@ -301,20 +316,6 @@ export class InboxSharingService {
       ],
       authContext,
     );
-  }
-
-  async shareThreadWithMembers({
-    memberIds,
-    applicationId,
-    ...args
-  }: InboxThreadAccessArgs & {
-    memberIds: string[];
-  }): Promise<string[]> {
-    return this.findEligibleParticipantWorkspaceMemberIds({
-      ...args,
-      applicationId,
-      memberIds,
-    });
   }
 
   async findEligibleParticipantWorkspaceMemberIds({
@@ -402,6 +403,10 @@ export class InboxSharingService {
       return throwInboxThreadNotFound();
     }
 
+    return this.getDirectMessageMemberIds(thread);
+  }
+
+  private getDirectMessageMemberIds(thread: ThreadReplyFields) {
     if (
       thread.conversationType !== InboxThreadConversationType.DIRECT_MESSAGE
     ) {
@@ -412,6 +417,31 @@ export class InboxSharingService {
       thread.directMessageFirstWorkspaceMemberId,
       thread.directMessageSecondWorkspaceMemberId,
     ];
+  }
+
+  async findThreadsMemberCanReplyTo<TThread extends ThreadReplyFields>({
+    workspaceId,
+    memberId,
+    threads,
+  }: {
+    workspaceId: string;
+    memberId: string;
+    threads: TThread[];
+  }): Promise<TThread[]> {
+    const eligibleMembers = await this.findParticipantIdsWithAiAccess({
+      workspaceId,
+      memberIds: [memberId],
+    });
+
+    if (!eligibleMembers.has(memberId)) {
+      return [];
+    }
+
+    return threads.filter((thread) => {
+      const memberIds = this.getDirectMessageMemberIds(thread);
+
+      return !isDefined(memberIds) || memberIds.includes(memberId);
+    });
   }
 
   async createThread(args: {
@@ -862,18 +892,6 @@ export class InboxSharingService {
           ? [userId]
           : [],
       ),
-    );
-  }
-
-  private async getThreadObjectMetadata(workspaceId: string) {
-    const { flatObjectMetadataMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatObjectMetadataMaps',
-      ]);
-
-    return (
-      findInboxFlatObjectMetadata(flatObjectMetadataMaps, 'inboxThread') ??
-      throwInboxThreadNotFound()
     );
   }
 }
