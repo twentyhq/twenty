@@ -20,6 +20,7 @@ describe('telegramAuthorizeHandler', () => {
     vi.stubEnv('UNIPILE_HOSTED_AUTH_DOMAIN', '');
     mocks.createAuthLink.mockResolvedValue({
       data: { link: 'https://account.unipile.com/qr-page' },
+      response: { status: 200 },
     });
   });
 

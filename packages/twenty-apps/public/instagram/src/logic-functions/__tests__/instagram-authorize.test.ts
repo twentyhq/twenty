@@ -20,6 +20,7 @@ describe('instagramAuthorizeHandler', () => {
     vi.stubEnv('UNIPILE_HOSTED_AUTH_DOMAIN', '');
     mocks.createAuthLink.mockResolvedValue({
       data: { link: 'https://account.unipile.com/sign-in-page' },
+      response: { status: 200 },
     });
   });
 

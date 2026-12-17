@@ -39,13 +39,13 @@ export const createUnipileHostedAuthLink = async ({
         : { ...linkSettings, providers: [provider] },
     });
 
-  if (isDefined(error) || !isDefined(data)) {
-    if (isReconnecting && response.status === UNIPILE_NOT_FOUND_STATUS) {
-      throw new Error(
-        'The account of this connection no longer exists. Add a new connection instead of reconnecting this one.',
-      );
-    }
+  if (isReconnecting && response.status === UNIPILE_NOT_FOUND_STATUS) {
+    throw new Error(
+      'The account of this connection no longer exists. Add a new connection instead of reconnecting this one.',
+    );
+  }
 
+  if (isDefined(error) || !isDefined(data)) {
     throw new Error(
       `Unipile hosted auth link creation failed with ${response.status}: ${JSON.stringify(error)}`,
     );
