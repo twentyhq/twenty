@@ -9,7 +9,7 @@ const StyledFetchMoreTrigger = styled.div`
 
 type FetchMoreTriggerProps = {
   hasNextPage: boolean;
-  onFetchMore: () => void;
+  onFetchMore?: () => void;
 };
 
 export const FetchMoreTrigger = ({
@@ -19,7 +19,7 @@ export const FetchMoreTrigger = ({
   const { ref } = useInView({
     onChange: (inView) => {
       if (inView) {
-        onFetchMore();
+        onFetchMore?.();
       }
     },
   });

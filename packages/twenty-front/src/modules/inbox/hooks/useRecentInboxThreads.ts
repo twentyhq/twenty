@@ -59,6 +59,16 @@ export const useRecentInboxThreads = (
     },
   });
 
+  const fetchMoreThreads = () => {
+    const isFetchingMore = store.get(
+      isFetchingMoreRecordsFamilyState.atomFamily(query.queryIdentifier),
+    );
+
+    if (!isFetchingMore) {
+      void query.fetchMoreRecords();
+    }
+  };
+
   return {
     threads: getRecentInboxThreads({
       records: query.records,
@@ -68,14 +78,6 @@ export const useRecentInboxThreads = (
     isLoadingMore: query.loading && hasRecords,
     hasNextPage: query.hasNextPage,
     endCursor: query.pageInfo?.endCursor,
-    fetchMoreThreads: () => {
-      const isFetchingMore = store.get(
-        isFetchingMoreRecordsFamilyState.atomFamily(query.queryIdentifier),
-      );
-
-      if (!query.loading && !isFetchingMore) {
-        void query.fetchMoreRecords();
-      }
-    },
+    fetchMoreThreads: query.loading ? undefined : fetchMoreThreads,
   };
 };
