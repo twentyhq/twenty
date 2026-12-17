@@ -46,6 +46,30 @@ describe('getFreeCallRecordingAllowance', () => {
     ).toBeUndefined();
   });
 
+  it.each([Number.NaN, Number.POSITIVE_INFINITY])(
+    'gives nothing when the seat count is %s',
+    (seats) => {
+      expect(
+        getFreeCallRecordingAllowance({ ...ORGANIZATION_SUBSCRIPTION, seats }),
+      ).toBeUndefined();
+    },
+  );
+
+  it('gives nothing when a subscription has no seat count', () => {
+    const subscriptionWithoutSeats = JSON.parse(
+      JSON.stringify({
+        planKey: 'ORGANIZATION_V2',
+        isTrialing: false,
+        currentPeriodStart: '2026-12-14T00:00:00.000Z',
+        currentPeriodEnd: '2027-01-14T00:00:00.000Z',
+      }),
+    );
+
+    expect(
+      getFreeCallRecordingAllowance(subscriptionWithoutSeats),
+    ).toBeUndefined();
+  });
+
   it('gives nothing without a subscription', () => {
     expect(getFreeCallRecordingAllowance(null)).toBeUndefined();
   });
