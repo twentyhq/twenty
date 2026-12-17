@@ -73,6 +73,7 @@ import { findAccessibleRecordIds } from 'src/engine/permissions/internal/combine
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
 import { type RecordShareGrant } from 'src/engine/permissions/internal/record-share/types/record-share-grant.type';
 import { buildRecordReadRestrictions } from 'src/engine/permissions/internal/role/utils/build-record-read-restrictions.util';
+import { buildRlsCreateDefaults } from 'src/engine/permissions/internal/rls/utils/build-rls-create-defaults.util';
 import { findRelationTargetRecordIdsByObjectMetadataId } from 'src/engine/permissions/internal/rls/utils/find-relation-target-record-ids-by-object-metadata-id.util';
 import { validateRlsPredicatesForRecords } from 'src/engine/permissions/internal/rls/utils/validate-rls-predicates-for-records.util';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
@@ -528,6 +529,17 @@ export class RecordPermissionsReadService {
       principalsAccessGroupCompactIds,
       principalsRelatedRecordPathAccessGroupCompactIds,
     });
+  }
+
+  async findRlsCreateDefaults(
+    question: Omit<RecordOperationQuestion, 'operationType'>,
+  ) {
+    const request = await this.findObjectAccessRequestOrThrow({
+      ...question,
+      operationType: 'create',
+    });
+
+    return buildRlsCreateDefaults(request);
   }
 
   async assertCreatedRecordsMatchRowLevelPermissionsOrThrow({
