@@ -67,19 +67,6 @@ export const computeStandardInboxThreadViews = (
         presetFilter: ViewPresetFilter.INBOX_OPEN,
       },
     }),
-    assigned: createStandardViewFlatMetadata({
-      ...args,
-      objectName: 'inboxThread',
-      context: {
-        viewName: 'assigned',
-        name: i18nLabel(msg({ message: `Assigned`, context: 'view.name' })),
-        ...INBOX_THREAD_LIST_VIEW_SETTINGS,
-        key: null,
-        position: 3.25,
-        icon: 'IconUsers',
-        presetFilter: ViewPresetFilter.INBOX_OPEN,
-      },
-    }),
     unassigned: createStandardViewFlatMetadata({
       ...args,
       objectName: 'inboxThread',

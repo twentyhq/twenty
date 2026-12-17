@@ -241,17 +241,6 @@ describe('Inbox thread views', () => {
           ],
         },
         {
-          name: 'Assigned',
-          presetFilter: ViewPresetFilter.INBOX_OPEN,
-          viewFilters: [
-            {
-              fieldMetadataId: assigneeFieldMetadataId,
-              operand: ViewFilterOperand.IS_NOT_EMPTY,
-              value: '',
-            },
-          ],
-        },
-        {
           name: 'Unassigned',
           presetFilter: ViewPresetFilter.INBOX_OPEN,
           viewFilters: [

@@ -1,10 +1,6 @@
 import { Command } from 'nest-commander';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  isDefined,
-  isNonEmptyArray,
-  typedObjectEntries,
-} from 'twenty-shared/utils';
+import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -17,17 +13,14 @@ import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/wo
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-const INBOX_ASSIGNMENT_VIEWS = [
-  STANDARD_OBJECTS.inboxThread.views.assigned,
-  STANDARD_OBJECTS.inboxThread.views.unassigned,
-];
+const UNASSIGNED_VIEW = STANDARD_OBJECTS.inboxThread.views.unassigned;
 
 @RegisteredWorkspaceCommand('2.74.0', 1797502389917)
 @Command({
-  name: 'upgrade:2-74:add-inbox-assignment-views',
-  description: 'Add Assigned and Unassigned views to the personal inbox',
+  name: 'upgrade:2-74:add-inbox-unassigned-view',
+  description: 'Add the Unassigned view to the personal inbox',
 })
-export class AddInboxAssignmentViewsCommand extends ProvisionedWorkspaceCommandRunner {
+export class AddInboxUnassignedViewCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly applicationService: ApplicationService,
@@ -65,18 +58,17 @@ export class AddInboxAssignmentViewsCommand extends ProvisionedWorkspaceCommandR
       return;
     }
 
-    const missingViews = INBOX_ASSIGNMENT_VIEWS.filter(
-      ({ universalIdentifier }) =>
-        !isDefined(flatViewMaps.byUniversalIdentifier[universalIdentifier]),
+    const hasUnassignedView = isDefined(
+      flatViewMaps.byUniversalIdentifier[UNASSIGNED_VIEW.universalIdentifier],
     );
 
-    if (!isNonEmptyArray(missingViews)) {
+    if (hasUnassignedView) {
       return;
     }
 
     if (options.dryRun) {
       this.logger.log(
-        `[DRY RUN] Workspace ${workspaceId}: add ${missingViews.length} inbox assignment view(s)`,
+        `[DRY RUN] Workspace ${workspaceId}: add the Unassigned inbox view`,
       );
 
       return;
@@ -96,10 +88,8 @@ export class AddInboxAssignmentViewsCommand extends ProvisionedWorkspaceCommandR
     const getChildUniversalIdentifiers = (
       key: 'viewFields' | 'viewFilters' | 'viewSorts',
     ) =>
-      missingViews.flatMap((view) =>
-        typedObjectEntries(view[key]).map(
-          ([, { universalIdentifier }]) => universalIdentifier,
-        ),
+      typedObjectEntries(UNASSIGNED_VIEW[key]).map(
+        ([, { universalIdentifier }]) => universalIdentifier,
       );
 
     const allFlatEntityOperationByMetadataName = {
@@ -107,9 +97,7 @@ export class AddInboxAssignmentViewsCommand extends ProvisionedWorkspaceCommandR
         flatEntityToCreate: getStandardFlatEntitiesToCreateOrThrow({
           standardFlatEntityMaps: allFlatEntityMaps.flatViewMaps,
           existingFlatEntityMaps: flatViewMaps,
-          universalIdentifiers: missingViews.map(
-            ({ universalIdentifier }) => universalIdentifier,
-          ),
+          universalIdentifiers: [UNASSIGNED_VIEW.universalIdentifier],
         }),
         flatEntityToDelete: [],
         flatEntityToUpdate: [],
@@ -158,7 +146,7 @@ export class AddInboxAssignmentViewsCommand extends ProvisionedWorkspaceCommandR
     if (result.status === 'fail') {
       throw new WorkspaceMigrationBuilderException(
         result,
-        `Failed to add inbox assignment views for workspace ${workspaceId}`,
+        `Failed to add the Unassigned inbox view for workspace ${workspaceId}`,
       );
     }
   }

@@ -1666,39 +1666,6 @@ export const STANDARD_OBJECTS = {
           },
         },
       },
-      assigned: {
-        universalIdentifier: '64ad278f-7a20-4eef-9df2-3d59c24f8116',
-        viewFields: {
-          title: {
-            universalIdentifier: '4118aced-defc-4ee1-a8d7-ff7090e4a7dc',
-          },
-          channelId: {
-            universalIdentifier: '4beba5b7-934d-4c64-86e1-a56ef7fbac9f',
-          },
-          lastMessageSenderWorkspaceMemberId: {
-            universalIdentifier: '44692f56-e05e-42cc-af8b-788f39b71005',
-          },
-          lastMessageText: {
-            universalIdentifier: '5650c533-6bdd-47bc-827a-d6c898c43ef3',
-          },
-          assignee: {
-            universalIdentifier: 'c4e40bf1-b98e-44f9-833f-1c5557943312',
-          },
-          createdAt: {
-            universalIdentifier: '2edefa89-5909-4b26-b33d-9f47bec7775a',
-          },
-        },
-        viewFilters: {
-          assigneeIsNotEmpty: {
-            universalIdentifier: '043f6794-9872-4adf-8d1a-79c6116bbef5',
-          },
-        },
-        viewSorts: {
-          lastActivityAtDescending: {
-            universalIdentifier: 'cbabc45f-6ca7-4bb6-ad0c-9e10a15a601e',
-          },
-        },
-      },
       unassigned: {
         universalIdentifier: 'a3c7fc26-5626-484d-b681-dab5e49ef38f',
         viewFields: {
