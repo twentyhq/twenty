@@ -7,7 +7,6 @@ import { isDefined } from '@ui/utilities/utils/isDefined';
 
 import styles from './ApprovalCard.module.scss';
 import { ApprovalCardHeightLimit } from './internal/ApprovalCardHeightLimit';
-import { getVisibleApprovalCardContent } from './internal/getVisibleApprovalCardContent';
 import { type ApprovalCardProps } from './types/ApprovalCardProps';
 
 const observeContentOverflow = (content: HTMLDivElement | null) => {
@@ -99,5 +98,4 @@ const ApprovalCardComponent = ({
 export const ApprovalCard = Object.assign(ApprovalCardComponent, {
   HeightLimit: ApprovalCardHeightLimit,
   HeaderDragContext,
-  getVisibleContent: getVisibleApprovalCardContent,
 });

@@ -62,7 +62,6 @@ type AiChatApprovalReviewDeckProps = {
   disabled?: boolean;
   isHeightLimited?: boolean;
   hasExternalPager?: boolean;
-  hasApprovalComposer?: boolean;
 };
 
 export const AiChatApprovalReviewDeck = ({
@@ -77,7 +76,6 @@ export const AiChatApprovalReviewDeck = ({
   disabled = false,
   isHeightLimited = false,
   hasExternalPager = false,
-  hasApprovalComposer = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
@@ -195,7 +193,6 @@ export const AiChatApprovalReviewDeck = ({
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
       <AiChatApprovalStack
-        hasApprovalComposer={hasApprovalComposer}
         isHeightLimited={isHeightLimited}
         activeIndex={activeIndex}
         cards={cards.map(({ id, status }) => ({

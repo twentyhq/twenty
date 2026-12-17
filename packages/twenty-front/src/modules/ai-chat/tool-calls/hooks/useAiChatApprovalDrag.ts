@@ -1,11 +1,4 @@
-import { useReducedMotion } from 'framer-motion';
-import {
-  type MouseEvent,
-  type PointerEvent,
-  type RefObject,
-  useCallback,
-  useState,
-} from 'react';
+import { type MouseEvent, type PointerEvent, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { getAiChatApprovalDragHandle } from '@/ai-chat/tool-calls/utils/getAiChatApprovalDragHandle';
@@ -15,7 +8,6 @@ const DRAG_THRESHOLD = 5;
 const DISTANCE_PER_CARD = 112;
 
 type ApprovalDrag = {
-  height: number;
   grabbedIndex: number;
   pointerId: number;
   startY: number;
@@ -23,33 +15,21 @@ type ApprovalDrag = {
   order: number[];
 };
 
-type ApprovalFade = {
-  height: number;
-  from: number;
-  to: number;
-};
-
 export const useAiChatApprovalDrag = ({
   activeIndex,
-  scrollerRef,
   pendingIndexes,
   onSelect,
 }: {
   activeIndex: number;
-  scrollerRef: RefObject<HTMLDivElement | null>;
   pendingIndexes: number[];
   onSelect: (index: number) => void;
 }) => {
   const [drag, setDrag] = useState<ApprovalDrag | null>(null);
   const [didDrag, setDidDrag] = useState(false);
-  const [fade, setFade] = useState<ApprovalFade>();
-  const shouldReduceMotion = useReducedMotion();
-  const onFadeComplete = useCallback(() => setFade(undefined), []);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (
       isDefined(drag) ||
-      !isDefined(scrollerRef.current) ||
       pendingIndexes.length === 0 ||
       !event.isPrimary ||
       event.button !== 0 ||
@@ -68,9 +48,7 @@ export const useAiChatApprovalDrag = ({
     const { edge } = handle;
     event.preventDefault();
     (edge ?? event.currentTarget).setPointerCapture?.(event.pointerId);
-    setFade(undefined);
     setDrag({
-      height: scrollerRef.current.offsetHeight,
       grabbedIndex: isDefined(edge)
         ? Number(edge.dataset.stackIndex)
         : activeIndex,
@@ -109,10 +87,6 @@ export const useAiChatApprovalDrag = ({
       return;
     }
 
-    if (!shouldReduceMotion && drag.height > 0) {
-      setFade({ from: activeIndex, to: selected, height: drag.height });
-    }
-
     onSelect(selected);
   };
 
@@ -137,12 +111,7 @@ export const useAiChatApprovalDrag = ({
     }
   };
 
-  const currentFade = fade?.to === activeIndex ? fade : undefined;
-
   return {
-    dragHeight: (didDrag ? drag?.height : undefined) ?? currentFade?.height,
-    fadingIndex: currentFade?.from,
-    onFadeComplete,
     grabbedIndex: drag?.grabbedIndex,
     isDragging: isDefined(drag) && didDrag,
     onPointerDown,

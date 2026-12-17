@@ -4,7 +4,6 @@ import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatAppro
 import { AiChatQuestionGroup } from '@/ai-chat/tool-calls/components/AiChatQuestionGroup';
 import { AiChatRecordApprovalDeck } from '@/ai-chat/tool-calls/components/AiChatRecordApprovalDeck';
 import { AiChatToolCallRequestCard } from '@/ai-chat/tool-calls/components/AiChatToolCallRequestCard';
-import { useAiChatApprovalComposer } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalComposer';
 import { useAiChatRecordApprovalNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRecordApprovalNavigation';
 import { useAiChatRequestCardNavigation } from '@/ai-chat/tool-calls/hooks/useAiChatRequestCardNavigation';
 
@@ -15,7 +14,6 @@ const StyledRequests = styled.div`
 `;
 
 export const AiChatPendingToolCallRequests = () => {
-  const { hasApprovalComposer } = useAiChatApprovalComposer();
   const recordApprovalNavigation = useAiChatRecordApprovalNavigation();
   const { requestCards, currentIndex, selectCard } =
     useAiChatRequestCardNavigation();
@@ -26,7 +24,6 @@ export const AiChatPendingToolCallRequests = () => {
         recordApprovals={recordApprovalNavigation.recordApprovals}
         activeIndex={recordApprovalNavigation.currentIndex}
         onActiveIndexChange={recordApprovalNavigation.selectCard}
-        hasApprovalComposer={hasApprovalComposer}
       />
     );
   }
@@ -35,7 +32,6 @@ export const AiChatPendingToolCallRequests = () => {
     <StyledRequests>
       <AiChatApprovalStack
         shouldKeepCardsMounted
-        hasApprovalComposer={hasApprovalComposer}
         isHeightLimited
         activeIndex={currentIndex}
         cards={requestCards.map(({ toolCallId, status }) => ({
@@ -44,7 +40,7 @@ export const AiChatPendingToolCallRequests = () => {
         }))}
         onCardSelect={selectCard}
       >
-        {({ index, isCurrent, isPreview }) => {
+        {({ index, isCurrent }) => {
           const { requests } = requestCards[index];
 
           return requests.length > 1 ? (
@@ -52,7 +48,7 @@ export const AiChatPendingToolCallRequests = () => {
           ) : (
             <AiChatToolCallRequestCard
               request={requests[0]}
-              isFrontComponentActive={isCurrent || isPreview}
+              isFrontComponentActive={isCurrent}
             />
           );
         }}

@@ -1,14 +1,12 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AiChatApprovalStackEffect } from '@/ai-chat/tool-calls/components/AiChatApprovalStackEffect';
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
 import { useAiChatApprovalDrag } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalDrag';
-import { useAiChatApprovalLeavingCard } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalLeavingCard';
 import { type AiChatApprovalStackCard } from '@/ai-chat/tool-calls/types/AiChatApprovalStackCard';
 
 const MAX_VISIBLE_CARDS = 10;
@@ -51,7 +49,7 @@ const StyledStackEdge = styled.button<{ depth: number }>`
     cursor: grabbing;
   }
 
-  [data-turning] & {
+  [data-dragging] & {
     transition: none;
   }
 
@@ -102,24 +100,7 @@ const StyledCardSurface = styled.div`
       transparent
     );
   position: relative;
-
-  &:not([inert]) {
-    z-index: 1;
-  }
-
-  &[inert] {
-    bottom: 0;
-    inset-inline: 0;
-    opacity: 0;
-    pointer-events: none;
-    position: absolute;
-    z-index: 2;
-  }
-
-  &[data-turn] {
-    height: var(--approval-drag-height);
-    overflow: clip;
-  }
+  z-index: 1;
 `;
 
 const StyledCardScroller = styled.div`
@@ -131,22 +112,16 @@ const StyledCardScroller = styled.div`
 
 type AiChatApprovalStackProps = {
   shouldKeepCardsMounted?: boolean;
-  hasApprovalComposer?: boolean;
   isHeightLimited?: boolean;
   activeIndex: number;
   cards: readonly AiChatApprovalStackCard[];
   onCardSelect: (index: number) => void;
   disabled?: boolean;
-  children: (state: {
-    index: number;
-    isCurrent: boolean;
-    isPreview: boolean;
-  }) => ReactNode;
+  children: (state: { index: number; isCurrent: boolean }) => ReactNode;
 };
 
 export const AiChatApprovalStack = ({
   shouldKeepCardsMounted = false,
-  hasApprovalComposer = false,
   isHeightLimited = false,
   activeIndex,
   cards,
@@ -156,10 +131,7 @@ export const AiChatApprovalStack = ({
 }: AiChatApprovalStackProps) => {
   const { t } = useLingui();
   // Inline reviews share one surface to preserve pager focus and the live status region.
-  const shouldReuseSurface = !shouldKeepCardsMounted && !hasApprovalComposer;
-  const scrollerRef = useRef<HTMLDivElement>(null);
-  const leavingRef = useRef<HTMLDivElement>(null);
-  const activeCardId = cards[activeIndex]?.id;
+  const shouldReuseSurface = !shouldKeepCardsMounted;
   const pendingIndexes: number[] = [];
 
   for (let offset = 1; offset < cards.length; offset++) {
@@ -173,9 +145,6 @@ export const AiChatApprovalStack = ({
   const visibleIndexes = pendingIndexes.slice(0, MAX_VISIBLE_CARDS - 1);
   const canDrag = !disabled && pendingIndexes.length > 0;
   const {
-    dragHeight,
-    fadingIndex,
-    onFadeComplete,
     grabbedIndex,
     isDragging,
     onPointerDown,
@@ -184,14 +153,8 @@ export const AiChatApprovalStack = ({
     onClickCapture,
   } = useAiChatApprovalDrag({
     activeIndex,
-    scrollerRef,
     pendingIndexes: canDrag ? pendingIndexes : [],
     onSelect: onCardSelect,
-  });
-  const { leavingCardId, clearLeavingCard } = useAiChatApprovalLeavingCard({
-    cards,
-    activeCardId,
-    isEnabled: hasApprovalComposer && !isDefined(dragHeight),
   });
 
   const activeHeaderDragState =
@@ -215,7 +178,6 @@ export const AiChatApprovalStack = ({
       onClickCapture={onClickCapture}
       count={visibleIndexes.length}
       data-dragging={isDragging || undefined}
-      data-turning={isDefined(dragHeight) || undefined}
     >
       {visibleIndexes.map((index, position) => (
         <StyledStackEdge
@@ -232,57 +194,30 @@ export const AiChatApprovalStack = ({
         />
       ))}
       {cards.map((card, index) => {
-        const cardId = card.id;
         const isCurrent = index === activeIndex;
-        const isLeaving =
-          !shouldReuseSurface && !isCurrent && cardId === leavingCardId;
 
-        const isPreview = index === fadingIndex;
-
-        if (!shouldKeepCardsMounted && !isCurrent && !isLeaving && !isPreview) {
+        if (shouldReuseSurface && !isCurrent) {
           return null;
         }
 
-        const incomingTurn =
-          isCurrent && isDefined(dragHeight) ? 'to' : undefined;
-        const turn = isPreview ? 'from' : incomingTurn;
         const headerDragState =
           isCurrent && canDrag ? activeHeaderDragState : undefined;
 
         return (
           <StyledCardSurface
-            key={
-              shouldReuseSurface && isCurrent && !isDefined(dragHeight)
-                ? 'inline'
-                : cardId
-            }
-            data-turn={turn}
-            hidden={!isCurrent && !isLeaving && !isPreview}
-            inert={!isCurrent}
-            aria-hidden={!isCurrent}
-            ref={isLeaving ? leavingRef : undefined}
+            key={shouldReuseSurface ? 'inline' : card.id}
+            hidden={!isCurrent}
           >
             <StyledCardScroller
-              ref={isCurrent ? scrollerRef : undefined}
               data-height-limited={isHeightLimited || undefined}
             >
               <ApprovalCard.HeaderDragContext value={headerDragState}>
-                {children({ index, isCurrent, isPreview })}
+                {children({ index, isCurrent })}
               </ApprovalCard.HeaderDragContext>
             </StyledCardScroller>
           </StyledCardSurface>
         );
       })}
-      <AiChatApprovalStackEffect
-        activeCardId={activeCardId}
-        dragHeight={dragHeight}
-        fadingIndex={fadingIndex}
-        onFadeComplete={onFadeComplete}
-        isPaged={cards.length > 1 && activeCardId !== leavingCardId}
-        scrollerRef={scrollerRef}
-        leavingRef={leavingRef}
-        onLeaveComplete={clearLeavingCard}
-      />
     </StyledStack>
   );
 };

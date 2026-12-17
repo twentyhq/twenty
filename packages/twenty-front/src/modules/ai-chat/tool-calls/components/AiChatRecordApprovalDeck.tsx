@@ -24,14 +24,12 @@ type AiChatRecordApprovalDeckProps = {
   recordApprovals: AiChatPendingRecordApproval[];
   activeIndex: number;
   onActiveIndexChange?: (index: number) => void;
-  hasApprovalComposer?: boolean;
 };
 
 export const AiChatRecordApprovalDeck = ({
   recordApprovals,
   activeIndex,
   onActiveIndexChange,
-  hasApprovalComposer = false,
 }: AiChatRecordApprovalDeckProps) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -252,7 +250,6 @@ export const AiChatRecordApprovalDeck = ({
       activeIndex={activeIndex}
       onActiveIndexChange={onActiveIndexChange}
       hasExternalPager
-      hasApprovalComposer={hasApprovalComposer}
       isHeightLimited
       onRequestApproval={(groupIdsToAnswer) =>
         void answerRecordApprovals({ groupIdsToAnswer, isDenied: false })
