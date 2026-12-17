@@ -1056,7 +1056,7 @@ msgstr "管理パネルまたはなりすましアクセスを持つアカウン
 #. js-lingui-id: B4EqXY
 #: src/engine/core-modules/user-workspace/user-workspace.service.ts
 msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
-msgstr ""
+msgstr "管理パネルまたはなりすましアクセス権を持つアカウントは、このサーバー上の別のワークスペースに参加できません。"
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -6932,17 +6932,17 @@ msgstr "フィルターバインディングが見つかりません"
 #. js-lingui-id: t6luI0
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
-msgstr ""
+msgstr "フィルターグループ \"{missingParentFilterGroupId}\" は filterGroups に存在しません"
 
 #. js-lingui-id: 5ALFbX
 #: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
 msgid "Filter group \"{reference}\" is not in filterGroups"
-msgstr ""
+msgstr "フィルターグループ \"{reference}\" は filterGroups に存在しません"
 
 #. js-lingui-id: IQzagE
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "Filter groups cannot contain each other"
-msgstr ""
+msgstr "フィルターグループを相互に含めることはできません"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6981,12 +6981,12 @@ msgstr "このオペランドに対して、フィルター値は無効です"
 #. js-lingui-id: YFjJGZ
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
-msgstr ""
+msgstr "filterGroups には parentFilterGroupId を持たないグループを一つしか含めることができません。ほかのグループはその下にネストしてください"
 
 #. js-lingui-id: lbRvDA
 #: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
 msgid "filterGroups must be sent with the filters they contain"
-msgstr ""
+msgstr "filterGroups は含まれるフィルターとともに送信する必要があります"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7371,7 +7371,7 @@ msgstr "グループハッシュ"
 #. js-lingui-id: Fy9zo0
 #: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
 msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
-msgstr ""
+msgstr "groups にはフィールド（mainGroupByFieldName）でグループ化されたビューが必要です"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7900,7 +7900,7 @@ msgstr "無効なキャプチャです。もう一度お試しください。"
 #. js-lingui-id: 3w8D0Z
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
 msgid "Invalid categories in field settings"
-msgstr ""
+msgstr "フィールド設定のカテゴリが無効です"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8869,7 +8869,7 @@ msgstr "下書きであるかどうか"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Is edited"
-msgstr ""
+msgstr "編集済み"
 
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -18807,7 +18807,7 @@ msgstr "このユニバーサル識別子を持つビューフィルターはす
 #. js-lingui-id: 9/YdJt
 #: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
 msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
-msgstr ""
+msgstr "ビューグループ \"{unknownFieldValue}\" は存在しません。利用可能な値: {availableFieldValueList}"
 
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
@@ -19336,7 +19336,7 @@ msgstr "ハンドルが単一のワークスペースメンバーに対してブ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the sender edited this message after sending it"
-msgstr ""
+msgstr "送信者が送信後にこのメッセージを編集したかどうか"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
