@@ -31,6 +31,19 @@ const userCreditLimit: LimitQuotaCounter = {
   spenderId: 'user-workspace-1',
 };
 
+const applicationCreditLimit: LimitQuotaCounter = {
+  ...workspaceCreditLimit,
+  key: 'application-credit-limit',
+  spenderType: 'application',
+  spenderId: 'application-1',
+};
+
+const userTokenLimit: LimitQuotaCounter = {
+  ...userCreditLimit,
+  key: 'user-token-limit',
+  unit: UsageUnit.TOKEN,
+};
+
 const weekUserAllowance: UserAllowanceQuotaCounter = {
   ...userCreditLimit,
   kind: 'userAllowance',
@@ -60,8 +73,18 @@ const { STOP, WORKSPACE_CREDITS } = UserCreditsFallback;
 
 const allExhausted = [
   userCreditLimit,
+  applicationCreditLimit,
+  userTokenLimit,
   workspaceCreditLimit,
   workspaceAllowance,
+];
+
+const allBlocking = [
+  workspaceAllowance,
+  userCreditLimit,
+  applicationCreditLimit,
+  userTokenLimit,
+  workspaceCreditLimit,
 ];
 
 describe('findBlockingCounters', () => {
@@ -77,42 +100,42 @@ describe('findBlockingCounters', () => {
       userAllowanceConsumedValues: [],
       userCreditsFallback: WORKSPACE_CREDITS,
       exhaustedCounters: allExhausted,
-      expected: [workspaceAllowance, userCreditLimit, workspaceCreditLimit],
+      expected: allBlocking,
     },
     {
       title: 'while spending user credits in spill mode',
       userAllowanceConsumedValues: [0, 0],
       userCreditsFallback: WORKSPACE_CREDITS,
       exhaustedCounters: allExhausted,
-      expected: [userCreditLimit],
+      expected: [userTokenLimit],
     },
     {
       title: 'once a user window is used up in spill mode',
       userAllowanceConsumedValues: [0, 1_000],
       userCreditsFallback: WORKSPACE_CREDITS,
       exhaustedCounters: [...allExhausted, dayUserAllowance],
-      expected: [workspaceAllowance, userCreditLimit, workspaceCreditLimit],
+      expected: allBlocking,
     },
     {
       title: 'while spending user credits in STOP mode',
       userAllowanceConsumedValues: [0, 0],
       userCreditsFallback: STOP,
       exhaustedCounters: allExhausted,
-      expected: [userCreditLimit],
+      expected: [userTokenLimit],
     },
     {
       title: 'once a user window is used up in STOP mode',
       userAllowanceConsumedValues: [0, 1_000],
       userCreditsFallback: STOP,
       exhaustedCounters: [...allExhausted, dayUserAllowance],
-      expected: [dayUserAllowance, userCreditLimit],
+      expected: [dayUserAllowance, userTokenLimit],
     },
     {
       title: 'when a user window was not read',
       userAllowanceConsumedValues: [0, null],
       userCreditsFallback: STOP,
       exhaustedCounters: allExhausted,
-      expected: [workspaceAllowance, userCreditLimit, workspaceCreditLimit],
+      expected: allBlocking,
     },
     {
       title: 'with the user window that ends last first',
@@ -138,7 +161,10 @@ describe('findBlockingCounters', () => {
               userAllowanceConsumedValues.length,
             ),
           ],
-          consumedValues: [1_000, 1_000, 5_000, ...userAllowanceConsumedValues],
+          consumedValues: [
+            ...allExhausted.map(() => 1_000),
+            ...userAllowanceConsumedValues,
+          ],
           exhaustedCounters,
           userCreditsFallback,
         }),
