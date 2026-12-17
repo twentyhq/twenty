@@ -376,7 +376,6 @@ export { stringifySafely } from './strings/stringifySafely';
 export { uncapitalize } from './strings/uncapitalize';
 export { getSubdomainSlugFromDisplayName } from './subdomain/getSubdomainSlugFromDisplayName';
 export { findMalformedTemplateVariableRanges } from './template-variable/find-malformed-template-variable-ranges';
-export { findMalformedTemplateVariable } from './template-variable/find-malformed-template-variable';
 export { formatTemplateVariableWithFallback } from './template-variable/format-template-variable-with-fallback';
 export { parseTemplateVariableWithFallback } from './template-variable/parse-template-variable-with-fallback';
 export { replaceTemplateVariables } from './template-variable/replace-template-variables';

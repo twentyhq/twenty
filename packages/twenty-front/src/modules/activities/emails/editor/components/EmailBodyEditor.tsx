@@ -3,10 +3,10 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { type Editor } from '@tiptap/core';
-import { type Monaco } from '@monaco-editor/react';
 import { type editor } from 'monaco-editor';
 import {
   type ComponentProps,
+  type ComponentType,
   type DragEvent,
   type ReactNode,
   useCallback,
@@ -38,7 +38,6 @@ import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/us
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
-import { type EmailHtmlVariableEffectComponent } from '@/activities/emails/types/EmailHtmlVariableEffectComponent';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
 import { FormAdvancedTextFieldInput } from '@/advanced-text-editor/components/FormAdvancedTextFieldInput';
 import { EMAIL_HTML_INSERT_DRAG_MIME_TYPE } from '@/activities/emails/editor/constants/EmailHtmlInsertDragMimeType';
@@ -126,7 +125,9 @@ type EmailBodyEditorProps = Pick<
   // A host that receives the active editor, like the campaign page, offers view and mode itself.
   onActiveEditorChange?: (activeEditor: ActiveEmailEditor | null) => void;
   previewDevice?: EmailPreviewDevice | null;
-  HtmlVariableEffect?: EmailHtmlVariableEffectComponent;
+  HtmlVariableCompletionEffect?: ComponentType<{
+    codeEditor: editor.IStandaloneCodeEditor;
+  }>;
   getHtmlMarkers?: (html: string) => editor.IMarkerData[];
 };
 
@@ -145,7 +146,7 @@ export const EmailBodyEditor = ({
   EditorComponent,
   onActiveEditorChange,
   previewDevice,
-  HtmlVariableEffect,
+  HtmlVariableCompletionEffect,
   getHtmlMarkers,
 }: EmailBodyEditorProps) => {
   const { t } = useLingui();
@@ -169,7 +170,6 @@ export const EmailBodyEditor = ({
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [inlineCodeEditor, setInlineCodeEditor] =
     useState<editor.IStandaloneCodeEditor>();
-  const [inlineMonaco, setInlineMonaco] = useState<Monaco>();
   const [fullScreenCodeEditor, setFullScreenCodeEditor] =
     useState<editor.IStandaloneCodeEditor>();
 
@@ -272,7 +272,6 @@ export const EmailBodyEditor = ({
   // Starts the cursor at the end of the body, so an insert before any click lands in the email.
   const handleInlineCodeEditorMount = (
     codeEditor: editor.IStandaloneCodeEditor,
-    monaco: Monaco,
   ) => {
     const model = codeEditor.getModel();
     const bodyEndOffset = model
@@ -285,7 +284,6 @@ export const EmailBodyEditor = ({
     }
 
     setInlineCodeEditor(codeEditor);
-    setInlineMonaco(monaco);
   };
 
   const handleRichEditorReady = useCallback(
@@ -464,13 +462,9 @@ export const EmailBodyEditor = ({
           setMarkers={getHtmlMarkers}
         />
         {!isInFullScreen &&
-          isDefined(HtmlVariableEffect) &&
-          isDefined(inlineCodeEditor) &&
-          isDefined(inlineMonaco) && (
-            <HtmlVariableEffect
-              codeEditor={inlineCodeEditor}
-              monaco={inlineMonaco}
-            />
+          isDefined(HtmlVariableCompletionEffect) &&
+          isDefined(inlineCodeEditor) && (
+            <HtmlVariableCompletionEffect codeEditor={inlineCodeEditor} />
           )}
       </StyledCodePane>
     );

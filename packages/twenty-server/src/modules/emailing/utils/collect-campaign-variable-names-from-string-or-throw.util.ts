@@ -1,6 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import {
-  findMalformedTemplateVariable,
+  findMalformedTemplateVariableRanges,
   isDefined,
   parseTemplateVariableWithFallback,
   TEMPLATE_VARIABLE_PATTERN,
@@ -21,9 +21,13 @@ export const collectCampaignVariableNamesFromStringOrThrow = (
     return names;
   }
 
-  const malformedTemplateVariable = findMalformedTemplateVariable(value);
+  const [malformedRange] = findMalformedTemplateVariableRanges(value);
 
-  if (isDefined(malformedTemplateVariable)) {
+  if (isDefined(malformedRange)) {
+    const malformedTemplateVariable = value.slice(
+      malformedRange.startOffset,
+      malformedRange.endOffset,
+    );
     const expectedSyntax = TEMPLATE_VARIABLE_SYNTAX_EXAMPLE;
 
     throw new EmailingDomainException(

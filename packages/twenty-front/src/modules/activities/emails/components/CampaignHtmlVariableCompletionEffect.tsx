@@ -1,21 +1,30 @@
+import { useMonaco } from '@monaco-editor/react';
+import { type editor } from 'monaco-editor';
 import { useEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
-import { type EmailHtmlVariableEffectComponent } from '@/activities/emails/types/EmailHtmlVariableEffectComponent';
 
 const OPEN_TEMPLATE_VARIABLE_BEFORE_CURSOR_REGEX = /\{\{[^{}]*$/;
 const AUTO_CLOSED_BRACES_AFTER_CURSOR_REGEX = /^\}{0,2}/;
 
-export const CampaignHtmlVariableEffect: EmailHtmlVariableEffectComponent = ({
+type CampaignHtmlVariableCompletionEffectProps = {
+  codeEditor: editor.IStandaloneCodeEditor;
+};
+
+export const CampaignHtmlVariableCompletionEffect = ({
   codeEditor,
-  monaco,
-}) => {
+}: CampaignHtmlVariableCompletionEffectProps) => {
+  const monaco = useMonaco();
   const { listVariablesWithExistingFallback } =
     useCampaignEmailEditorVariables();
 
   // listVariablesWithExistingFallback is new each render, so suggested fallbacks follow the HTML typed so far.
   useEffect(() => {
+    if (!isDefined(monaco)) {
+      return;
+    }
+
     const completionProvider = monaco.languages.registerCompletionItemProvider(
       'html',
       {

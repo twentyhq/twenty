@@ -3,64 +3,24 @@ import { isDefined } from '@/utils/validation/isDefined';
 import { parseTemplateVariableWithFallback } from './parse-template-variable-with-fallback';
 import { TEMPLATE_VARIABLE_PATTERN } from './template-variable-pattern';
 
-type MalformedTemplateVariableRange = {
-  startOffset: number;
-  endOffset: number;
-};
+const UNCLOSED_OR_INVALID_TEMPLATE_VARIABLE_PATTERN = /{{[\s\S]*?(?:}}|$)/g;
 
-export const findMalformedTemplateVariableRanges = (
-  template: string,
-): MalformedTemplateVariableRange[] => {
-  const validVariableOffsets = new Set<number>();
-
-  for (const { 0: rawTemplateVariable, index } of template.matchAll(
+export const findMalformedTemplateVariableRanges = (template: string) => {
+  const templateWithValidVariablesBlanked = template.replace(
     TEMPLATE_VARIABLE_PATTERN,
-  )) {
-    if (isDefined(parseTemplateVariableWithFallback(rawTemplateVariable))) {
-      for (
-        let offset = index;
-        offset < index + rawTemplateVariable.length;
-        offset++
-      ) {
-        validVariableOffsets.add(offset);
-      }
-    }
-  }
+    (rawTemplateVariable) =>
+      isDefined(parseTemplateVariableWithFallback(rawTemplateVariable))
+        ? ' '.repeat(rawTemplateVariable.length)
+        : rawTemplateVariable,
+  );
 
-  const ranges: MalformedTemplateVariableRange[] = [];
-  let openingOffset: number | undefined;
-  let firstBraceOffset: number | undefined;
-
-  for (let offset = 0; offset < template.length; offset++) {
-    if (validVariableOffsets.has(offset)) {
-      continue;
-    }
-
-    const expectedBrace = isDefined(openingOffset) ? '}' : '{';
-
-    if (template.charAt(offset) !== expectedBrace) {
-      firstBraceOffset = undefined;
-      continue;
-    }
-
-    if (!isDefined(firstBraceOffset)) {
-      firstBraceOffset = offset;
-      continue;
-    }
-
-    if (isDefined(openingOffset)) {
-      ranges.push({ startOffset: openingOffset, endOffset: offset + 1 });
-      openingOffset = undefined;
-    } else {
-      openingOffset = firstBraceOffset;
-    }
-
-    firstBraceOffset = undefined;
-  }
-
-  if (isDefined(openingOffset)) {
-    ranges.push({ startOffset: openingOffset, endOffset: template.length });
-  }
-
-  return ranges;
+  return Array.from(
+    templateWithValidVariablesBlanked.matchAll(
+      UNCLOSED_OR_INVALID_TEMPLATE_VARIABLE_PATTERN,
+    ),
+    ({ 0: malformedTemplateVariable, index }) => ({
+      startOffset: index,
+      endOffset: index + malformedTemplateVariable.length,
+    }),
+  );
 };

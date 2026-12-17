@@ -9,18 +9,18 @@ describe('findMalformedTemplateVariableRanges', () => {
     ).toEqual([]);
   });
 
-  it('should return every malformed variable with its offsets', () => {
+  it('should return every malformed variable', () => {
     expect(
       findMalformedTemplateVariableRanges(
-        'Hi {{name.firstName}}, {{jobTitle | there}} and {{oops!}}',
+        'Hi {{jobTitle | there}} and {{jobTitle | default: {there}}}',
       ),
     ).toEqual([
-      { startOffset: 23, endOffset: 43 },
-      { startOffset: 48, endOffset: 57 },
+      { startOffset: 3, endOffset: 23 },
+      { startOffset: 28, endOffset: 58 },
     ]);
   });
 
-  it('should span a valid variable that sits inside stray braces', () => {
+  it('should include a valid variable wrapped in stray braces', () => {
     expect(
       findMalformedTemplateVariableRanges('Hi {{ {{jobTitle}} }}'),
     ).toEqual([{ startOffset: 3, endOffset: 21 }]);

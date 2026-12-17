@@ -4,9 +4,9 @@ import { ListItemButton } from 'twenty-ui/components/navigation';
 import { IconVariable } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { EMAIL_HTML_INSERT_DRAG_MIME_TYPE } from '@/activities/emails/editor/constants/EmailHtmlInsertDragMimeType';
 import { useCampaignEmailEditorVariables } from '@/activities/emails/hooks/useCampaignEmailEditorVariables';
 import { useUploadEmailImage } from '@/activities/emails/hooks/useUploadEmailImage';
-import { EmailHtmlDraggableInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailHtmlDraggableInsertItem';
 import { EmailImageInsertItem } from '@/side-panel/pages/email-block-settings/components/EmailImageInsertItem';
 import { StyledEmailInsertList } from '@/side-panel/pages/email-block-settings/components/StyledEmailInsertList';
 import { CommandMenuItemSectionGroup } from '@/command-menu-item/display/components/CommandMenuItemSectionGroup';
@@ -63,26 +63,27 @@ export const EmailHtmlInsertList = ({
       <CommandMenuItemSectionGroup heading={t`Variables`}>
         {listVariablesWithExistingFallback().map(
           ({ label, name, rawTemplateVariable }) => (
-            <EmailHtmlDraggableInsertItem
+            <ListItemButton
               key={name}
-              text={rawTemplateVariable}
-              Icon={IconVariable}
-              label={label}
+              startIcon={
+                <ListItemIconContainer>
+                  <IconVariable
+                    color={themeCssVariables.color.blue9}
+                    size={16}
+                  />
+                </ListItemIconContainer>
+              }
+              draggable
+              onDragStart={(event) =>
+                event.dataTransfer.setData(
+                  EMAIL_HTML_INSERT_DRAG_MIME_TYPE,
+                  rawTemplateVariable,
+                )
+              }
+              onClick={() => insert(rawTemplateVariable)}
             >
-              <ListItemButton
-                startIcon={
-                  <ListItemIconContainer>
-                    <IconVariable
-                      color={themeCssVariables.color.blue9}
-                      size={16}
-                    />
-                  </ListItemIconContainer>
-                }
-                onClick={() => insert(rawTemplateVariable)}
-              >
-                {label}
-              </ListItemButton>
-            </EmailHtmlDraggableInsertItem>
+              {label}
+            </ListItemButton>
           ),
         )}
       </CommandMenuItemSectionGroup>
