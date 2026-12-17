@@ -78,6 +78,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 
 @Injectable()
 export class ApplicationInstallService {
@@ -104,6 +105,7 @@ export class ApplicationInstallService {
     private readonly metricsService: MetricsService,
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
+    private readonly inFlightDeferredWorkspaceOperationsService: InFlightDeferredWorkspaceOperationsService,
   ) {}
 
   async installApplication(params: {
@@ -197,6 +199,14 @@ export class ApplicationInstallService {
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
       );
     }
+
+    // A pending cleanup of removed functions would delete the built files this install writes at the same paths.
+    await this.inFlightDeferredWorkspaceOperationsService.throwIfLogicFunctionResourceDeletionsAreInProgress(
+      {
+        workspaceId: params.workspaceId,
+        applicationUniversalIdentifier: appRegistration.universalIdentifier,
+      },
+    );
 
     const existingApplication =
       await this.applicationLookupService.findByUniversalIdentifier({

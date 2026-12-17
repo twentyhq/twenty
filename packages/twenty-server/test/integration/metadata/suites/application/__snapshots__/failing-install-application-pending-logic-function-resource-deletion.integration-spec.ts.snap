@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Install application while a logic function resource deletion is pending refuses to install until the deletion is done 1`] = `
+{
+  "extensions": {
+    "code": "CONFLICT",
+    "subCode": "DEFERRED_WORKSPACE_MIGRATION_ACTIONS_IN_PROGRESS",
+    "userFriendlyMessage": "A previous data model change is still being applied in the background. Please try again in a moment.",
+  },
+  "message": "1 logic function resource deletion(s) are still running for application 20202020-6b0e-4b1e-9d3a-000000033711 on workspace 20202020-1c25-4d02-bf25-6aeccf7ea419",
+  "name": "ConflictError",
+}
+`;

@@ -22,6 +22,7 @@ import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service'
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
+import { InFlightDeferredWorkspaceOperationsService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/services/in-flight-deferred-workspace-operations.service';
 
 const WORKSPACE_ID = '6f1b5d8e-1d1e-4b1a-9a43-2f4cbbd0e002';
 
@@ -97,6 +98,12 @@ describe('ApplicationInstallService failure metrics', () => {
         { provide: MetricsService, useValue: metricsService },
         { provide: EventLogEmitterService, useValue: eventLogEmitterService },
         { provide: BillingSubscriptionUpdateService, useValue: {} },
+        {
+          provide: InFlightDeferredWorkspaceOperationsService,
+          useValue: {
+            throwIfLogicFunctionResourceDeletionsAreInProgress: jest.fn(),
+          },
+        },
       ],
     }).compile();
 
