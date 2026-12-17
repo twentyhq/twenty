@@ -1,3 +1,4 @@
+import { v4 } from 'uuid';
 import { triggerUpdateRecordOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffect';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { dispatchObjectRecordOperationBrowserEvent } from '@/browser-event/utils/dispatchObjectRecordOperationBrowserEvent';
@@ -143,6 +144,7 @@ export const useUpdateOneRecord = () => {
       isDefined(optimisticRecordWithConnection) &&
       isDefined(cachedRecordWithConnection);
 
+    const optimisticId = v4();
     if (shouldHandleOptimisticCache) {
       const recordGqlFields = generateDepthRecordGqlFieldsFromRecord({
         objectMetadataItem,
@@ -161,6 +163,7 @@ export const useUpdateOneRecord = () => {
       });
 
       triggerUpdateRecordOptimisticEffect({
+        optimisticId,
         cache: apolloCoreClient.cache,
         objectMetadataItem,
         currentRecord: cachedRecordWithConnection,
@@ -309,7 +312,10 @@ export const useUpdateOneRecord = () => {
 
         throw error;
       })
-      .finally(recordUpdate.settle);
+      .finally(() => {
+        recordUpdate.settle();
+        apolloCoreClient.cache.removeOptimistic(optimisticId);
+      });
 
     await refetchAggregateQueries({
       objectMetadataNamePlural: objectMetadataItem.namePlural,

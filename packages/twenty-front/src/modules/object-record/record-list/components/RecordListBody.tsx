@@ -23,7 +23,8 @@ export const RecordListBody = () => {
         getRecordListInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
     });
 
-  const isEmpty = !loading && !isDefined(error) && records.length === 0;
+  const isEmpty =
+    !hasNextPage && !loading && !isDefined(error) && records.length === 0;
 
   return (
     <>

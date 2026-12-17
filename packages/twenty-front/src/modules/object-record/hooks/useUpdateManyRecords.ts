@@ -1,3 +1,5 @@
+import { triggerUpdateRelatedQueriesOptimisticEffect } from '@/apollo/optimistic-effect/utils/triggerUpdateRelatedQueriesOptimisticEffect';
+import { v4 } from 'uuid';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { triggerUpdateRecordOptimisticEffectByBatch } from '@/apollo/optimistic-effect/utils/triggerUpdateRecordOptimisticEffectByBatch';
 import { apiConfigState } from '@/client-config/states/apiConfigState';
@@ -110,6 +112,8 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
       const computedOptimisticRecordsNode: RecordGqlNode[] = [];
       const computedOptimisticRecords: ObjectRecord[] = [];
 
+      const optimisticId = v4();
+
       if (!skipOptimisticEffect) {
         cachedRecords.forEach((cachedRecord) => {
           const cachedRecordNode = getRecordNodeFromRecord<ObjectRecord>({
@@ -160,6 +164,7 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
         });
 
         triggerUpdateRecordOptimisticEffectByBatch({
+          optimisticId,
           cache: apolloCoreClient.cache,
           objectMetadataItem,
           currentRecords: cachedRecordsNode,
@@ -178,6 +183,20 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
       const updatedRecordsResponse = await apolloCoreClient
         .mutate<Record<string, ObjectRecord[]>>({
           mutation: updateManyRecordsMutation,
+          update: (cache, { data }) => {
+            if (skipOptimisticEffect) {
+              return;
+            }
+
+            triggerUpdateRelatedQueriesOptimisticEffect({
+              cache,
+              objectNameSingular,
+              objectMetadataItems,
+              recordIds: (data?.[mutationResponseField] ?? []).map(
+                ({ id }) => id,
+              ),
+            });
+          },
           variables: {
             filter: { id: { in: batchedIdsToUpdate } },
             data: sanitizedInput,
@@ -248,7 +267,8 @@ export const useUpdateManyRecords = <T extends ObjectRecord = ObjectRecord>({
           });
 
           throw error;
-        });
+        })
+        .finally(() => apolloCoreClient.cache.removeOptimistic(optimisticId));
 
       const updatedRecordsForThisBatch =
         updatedRecordsResponse.data?.[mutationResponseField] ?? [];

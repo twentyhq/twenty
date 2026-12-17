@@ -37,6 +37,17 @@ describe('getRecordFilterRelationDependencies', () => {
         ],
       }),
     ).toEqual({
+      filterFields: {
+        updatedAt: true,
+        people: {
+          id: true,
+          companyId: true,
+          city: true,
+          createdAt: true,
+          updatedAt: true,
+          deletedAt: true,
+        },
+      },
       sourceFields: new Set(['updatedAt']),
       subscriptions: [
         {
@@ -81,14 +92,17 @@ describe('getRecordFilterRelationDependencies', () => {
   });
 
   it('tracks the join column on the source of a many-to-one relation', () => {
-    const { sourceFields, subscriptions } = getRecordFilterRelationDependencies(
-      {
+    const { sourceFields, subscriptions, filterFields } =
+      getRecordFilterRelationDependencies({
         filter: { company: { name: { eq: 'Acme' } } },
         objectMetadataItem: person,
         objectMetadataItemsByIdMap,
-      },
-    );
+      });
 
+    expect(filterFields).toEqual({
+      companyId: true,
+      company: { id: true, name: true, updatedAt: true },
+    });
     expect(subscriptions[0].sourceJoinColumns).toEqual(new Set(['companyId']));
     expect(sourceFields).toEqual(new Set(['company', 'companyId']));
   });
