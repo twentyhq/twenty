@@ -20,6 +20,7 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { computeOptimisticRecordFromInput } from '@/object-record/utils/computeOptimisticRecordFromInput';
 import { getUpdatedFieldsFromRecordInput } from '@/object-record/utils/getUpdatedFieldsFromRecordInput';
 import { getUpdateOneRecordMutationResponseField } from '@/object-record/utils/getUpdateOneRecordMutationResponseField';
+import { keepCachedRichTextFiles } from '@/object-record/utils/keepCachedRichTextFiles';
 import { sanitizeRecordInput } from '@/object-record/utils/sanitizeRecordInput';
 import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -86,7 +87,7 @@ export const useUpdateOneRecord = () => {
 
     const recordUpdate = trackLatestRecordUpdate(idToUpdate);
 
-    const optimisticRecordInput =
+    const requestedOptimisticRecord =
       optimisticRecord ??
       computeOptimisticRecordFromInput({
         objectMetadataItem,
@@ -112,6 +113,12 @@ export const useUpdateOneRecord = () => {
       recordId: idToUpdate,
       recordGqlFields: computedRecordGqlFields,
       objectPermissionsByObjectMetadataId,
+    });
+
+    const optimisticRecordInput = keepCachedRichTextFiles({
+      objectMetadataItem,
+      record: requestedOptimisticRecord,
+      cachedRecord,
     });
 
     const cachedRecordWithConnection = getRecordNodeFromRecord<ObjectRecord>({
