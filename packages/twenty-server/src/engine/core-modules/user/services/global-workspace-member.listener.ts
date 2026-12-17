@@ -1,12 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
+import { randomUUID } from 'crypto';
 import { isDefined } from 'twenty-shared/utils';
 import type {
+  ObjectRecordEvent,
   ObjectRecordUpdateEvent,
   ObjectRecordUpsertEvent,
 } from 'twenty-shared/database-events';
 
+import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
+import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
+import { INVALIDATE_WORKSPACE_MEMBER_RECORDS_SCRIPT } from 'src/engine/core-modules/user/constants/invalidate-workspace-member-records-script.constant';
+import { workspaceMemberVersionKey } from 'src/engine/core-modules/user/services/workspace-member-record-cache';
 import { WORKSPACE_MEMBER_CACHE_INVALIDATED_EVENT } from 'src/engine/core-modules/user/constants/workspace-member-cache-invalidated-event.constant';
 import { type WorkspaceMemberCacheInvalidatedEvent } from 'src/engine/core-modules/user/types/workspace-member-cache-invalidated-event.type';
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
@@ -22,6 +30,8 @@ export class GlobalWorkspaceMemberListener {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly userWorkspaceService: UserWorkspaceService,
     private readonly eventEmitter: EventEmitter2,
+    @InjectCacheStorage(CacheStorageNamespace.EngineWorkspace)
+    private readonly storage: CacheStorageService,
   ) {}
 
   // The ORM emits UPSERTED alongside both CREATED and UPDATED.
@@ -33,17 +43,23 @@ export class GlobalWorkspaceMemberListener {
     WorkspaceEventBatch<ObjectRecordUpsertEvent>,
     'workspaceId' | 'events'
   >) {
-    const isUpdate = events.every(
-      ({ properties }) =>
-        isDefined(properties.before) && isDefined(properties.updatedFields),
+    const updatedFields = events.flatMap(
+      ({ properties }) => properties.updatedFields ?? [],
     );
+    const isProfileUpdate =
+      events.every(
+        ({ properties }) =>
+          isDefined(properties.before) && isDefined(properties.updatedFields),
+      ) &&
+      !updatedFields.some((field) =>
+        ['id', 'userId', 'deletedAt'].includes(field),
+      );
 
-    await this.invalidateWorkspaceMembers({
+    await this.invalidateMembers(
       workspaceId,
-      updatedFields: isUpdate
-        ? events.flatMap(({ properties }) => properties.updatedFields ?? [])
-        : undefined,
-    });
+      events,
+      isProfileUpdate ? updatedFields : undefined,
+    );
   }
 
   @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.DELETED)
@@ -51,20 +67,41 @@ export class GlobalWorkspaceMemberListener {
   @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.RESTORED)
   async handleWorkspaceMemberEvent({
     workspaceId,
-  }: Pick<WorkspaceEventBatch<never>, 'workspaceId'>) {
-    await this.invalidateWorkspaceMembers({ workspaceId });
+    events,
+  }: Pick<WorkspaceEventBatch<ObjectRecordEvent>, 'workspaceId' | 'events'>) {
+    await this.invalidateMembers(workspaceId, events);
   }
 
-  private async invalidateWorkspaceMembers(
-    event: WorkspaceMemberCacheInvalidatedEvent,
+  private async invalidateMembers(
+    workspaceId: string,
+    events: ObjectRecordEvent[],
+    updatedFields?: string[],
   ) {
-    await this.workspaceCacheService.flush(event.workspaceId, [
-      'flatWorkspaceMemberMaps',
-    ]);
+    const keys = events.map(({ recordId }) =>
+      workspaceMemberVersionKey(workspaceId, recordId),
+    );
+
+    if (isDefined(updatedFields)) {
+      await this.storage.runScript({
+        script: INVALIDATE_WORKSPACE_MEMBER_RECORDS_SCRIPT,
+        keys: [`flatWorkspaceMemberMaps:${workspaceId}:hash`, ...keys],
+        args: [randomUUID(), String(WORKSPACE_CACHE_TTL_MS)],
+      });
+    } else {
+      await Promise.all([
+        this.storage.mdel(keys),
+        this.workspaceCacheService.flush(workspaceId, [
+          'flatWorkspaceMemberMaps',
+        ]),
+      ]);
+    }
 
     await this.eventEmitter.emitAsync(
       WORKSPACE_MEMBER_CACHE_INVALIDATED_EVENT,
-      event,
+      {
+        workspaceId,
+        updatedFields,
+      } satisfies WorkspaceMemberCacheInvalidatedEvent,
     );
   }
 

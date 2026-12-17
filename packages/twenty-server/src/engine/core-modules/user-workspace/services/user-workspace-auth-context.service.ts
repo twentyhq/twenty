@@ -120,11 +120,12 @@ export class UserWorkspaceAuthContextService {
     const workspaceMemberId =
       flatWorkspaceMemberMaps.idByUserId[userWorkspace.userId];
     const workspaceMember = isDefined(workspaceMemberId)
-      ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
+      ? await flatWorkspaceMemberMaps.records.get(workspaceMemberId)
       : undefined;
     if (
       !isDefined(workspaceMemberId) ||
       !isDefined(workspaceMember) ||
+      workspaceMember.userId !== userWorkspace.userId ||
       isDefined(workspaceMember.deletedAt)
     ) {
       throw new AuthException(

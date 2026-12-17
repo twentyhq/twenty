@@ -16,7 +16,9 @@ const isWorkspaceMemberBoundPredicate = (
   isDefined(predicate.workspaceMemberFieldMetadataId);
 
 export const buildRlsWorkspaceMemberPredicates = (
-  rolesPermissions: Record<string, RoleRecordsPermissions>,
+  rolesPermissions:
+    | Record<string, RoleRecordsPermissions>
+    | RoleRecordsPermissions[],
 ): RlsWorkspaceMemberPredicates => {
   const workspaceMemberBoundPredicates: WorkspaceMemberBoundPredicate[] = [];
   const workspaceMemberRelationPredicateByMemberFieldKey = new Map<

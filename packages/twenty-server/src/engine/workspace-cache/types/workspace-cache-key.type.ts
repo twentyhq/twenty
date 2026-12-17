@@ -10,6 +10,7 @@ import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/applicati
 import { type CurrentBillingSubscription } from 'src/engine/core-modules/billing/types/flat-billing-subscription.type';
 import { type BillingEntitlements } from 'src/engine/core-modules/billing/types/billing-entitlements.type';
 import { type FlatMetadataShareMaps } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share-maps.type';
+import { type WorkspaceMemberRecordCache } from 'src/engine/core-modules/user/services/workspace-member-record-cache';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { type WorkflowAutomatedTriggerMaps } from 'src/engine/core-modules/workflow/types/workflow-automated-trigger-maps.type';
 import { type CoreWorkflowVersionsByCoreWorkflowId } from 'src/engine/metadata-modules/flat-workflow-version/types/core-workflow-versions-by-core-workflow-id.type';
@@ -31,7 +32,9 @@ export type AdditionalCacheDataMaps = {
   flatFieldMetadataMapsOrm: FlatEntityMaps<OrmFlatFieldMetadata>;
   flatRowLevelPermissionPredicateMaps: FlatRowLevelPermissionPredicateMaps;
   flatRowLevelPermissionPredicateGroupMaps: FlatRowLevelPermissionPredicateGroupMaps;
-  flatWorkspaceMemberMaps: FlatWorkspaceMemberMaps;
+  flatWorkspaceMemberMaps: FlatWorkspaceMemberMaps & {
+    records: WorkspaceMemberRecordCache;
+  };
   rlsWorkspaceMemberRelationValueMaps: RlsWorkspaceMemberRelationValueMaps;
   userApplicationVariableValueMaps: UserApplicationVariableValueMaps;
   currentBillingSubscription: CurrentBillingSubscription;

@@ -1,15 +1,17 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
-import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
-import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
+import {
+  type FlatWorkspaceMemberMaps,
+  type WorkspaceMemberIdentity,
+} from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 
 // A user who left and rejoined keeps a soft-deleted member next to the live one
 export const buildFlatWorkspaceMemberMaps = ({
   workspaceMembers,
   userWorkspaces,
 }: {
-  workspaceMembers: FlatWorkspaceMember[];
+  workspaceMembers: WorkspaceMemberIdentity[];
   userWorkspaces: Pick<UserWorkspaceEntity, 'id' | 'userId'>[];
 }): FlatWorkspaceMemberMaps => {
   const flatWorkspaceMemberMaps: FlatWorkspaceMemberMaps = {

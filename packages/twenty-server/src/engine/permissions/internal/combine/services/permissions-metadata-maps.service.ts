@@ -7,8 +7,9 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { buildTemporaryChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/utils/build-temporary-channel-write-access.util';
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
-import { type WorkspaceCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
-import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
+import { buildRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/build-rls-workspace-member-predicates.util';
+import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
+import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -29,8 +30,10 @@ export class PermissionsMetadataMapsService {
 
   async load({
     workspaceId,
+    principals,
   }: {
     workspaceId: string;
+    principals?: PermissionsPrincipalsWithRolesContext;
   }): Promise<PermissionsMetadataMaps> {
     const {
       flatObjectMetadataMaps,
@@ -50,68 +53,54 @@ export class PermissionsMetadataMapsService {
       'flatRoleMaps',
     ]);
 
-    const metadataMaps: PermissionsMetadataMaps =
-      withRlsWorkspaceMemberPredicates({
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
-        flatFieldMetadataOptionMaps,
+    const metadataMaps: PermissionsMetadataMaps = {
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps: flatFieldMetadataMapsOrm,
+      flatFieldMetadataOptionMaps,
+      featureFlagsMap,
+      rolesPermissions,
+      flatRelatedRecordPathMaps,
+      // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
+      temporaryChannelWriteAccess: buildTemporaryChannelWriteAccess({
         featureFlagsMap,
-        rolesPermissions,
-        flatRelatedRecordPathMaps,
-        // TODO(@charlesBochet): remove after 2026-12-27. Temporary channel write access for admins and API keys, only to unblock customers who reported broken links, merges and deletes
-        temporaryChannelWriteAccess: buildTemporaryChannelWriteAccess({
-          featureFlagsMap,
-          flatRoleMaps,
-          flatObjectMetadataMaps,
-        }),
-      });
-    const { rlsWorkspaceMemberPredicates } = metadataMaps;
-
-    const [flatWorkspaceMemberMaps, rlsWorkspaceMemberRelationValueMaps] =
-      await Promise.all([
-        this.findCacheValueWhenPredicatesExist({
-          workspaceId,
-          hasPredicates: isNonEmptyArray(rlsWorkspaceMemberPredicates.bound),
-          cacheKeyName: 'flatWorkspaceMemberMaps',
-        }),
-        this.findCacheValueWhenPredicatesExist({
-          workspaceId,
-          hasPredicates: isNonEmptyArray(rlsWorkspaceMemberPredicates.relation),
-          cacheKeyName: 'rlsWorkspaceMemberRelationValueMaps',
-        }),
-      ]);
-
-    return {
-      ...metadataMaps,
-      ...(isDefined(flatWorkspaceMemberMaps) && { flatWorkspaceMemberMaps }),
-      ...(isDefined(rlsWorkspaceMemberRelationValueMaps) && {
-        rlsWorkspaceMemberRelationValueMaps,
+        flatRoleMaps,
+        flatObjectMetadataMaps,
       }),
     };
-  }
 
-  private async findCacheValueWhenPredicatesExist<
-    TCacheKeyName extends
-      | 'flatWorkspaceMemberMaps'
-      | 'rlsWorkspaceMemberRelationValueMaps',
-  >({
-    workspaceId,
-    hasPredicates,
-    cacheKeyName,
-  }: {
-    workspaceId: string;
-    hasPredicates: boolean;
-    cacheKeyName: TCacheKeyName;
-  }): Promise<WorkspaceCacheDataMap[TCacheKeyName] | undefined> {
-    if (!hasPredicates) {
-      return undefined;
+    if (
+      !isDefined(principals) ||
+      !isPermissionMainPrincipalWorkspaceMember(principals.mainPrincipal)
+    ) {
+      return metadataMaps;
     }
 
-    const cache = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      cacheKeyName,
+    const { bound, relation } = buildRlsWorkspaceMemberPredicates(
+      getPermissionsPrincipalsRoleIds(principals)
+        .map((id) => rolesPermissions[id])
+        .filter(isDefined),
+    );
+
+    if (!isNonEmptyArray(bound)) {
+      return metadataMaps;
+    }
+
+    const { flatWorkspaceMemberMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
+      ]);
+    const [workspaceMember, relationMaps] = await Promise.all([
+      flatWorkspaceMemberMaps.records.get(
+        principals.mainPrincipal.workspaceMemberId,
+      ),
+      isNonEmptyArray(relation)
+        ? this.workspaceCacheService.getOrRecompute(workspaceId, [
+            'rlsWorkspaceMemberRelationValueMaps',
+          ])
+        : undefined,
     ]);
 
-    return cache[cacheKeyName];
+    return { ...metadataMaps, workspaceMember, ...relationMaps };
   }
 
   async loadForPrincipals({
@@ -138,7 +127,7 @@ export class PermissionsMetadataMapsService {
     return recordsPermissions;
   }
 
-  private loadPermissionsForPrincipals({
+  loadPermissionsForPrincipals({
     principals,
   }: {
     principals: PermissionsPrincipalsWithRolesContext;
@@ -152,6 +141,7 @@ export class PermissionsMetadataMapsService {
 
     const loadedPermissions = this.load({
       workspaceId: principals.workspaceId,
+      principals,
     }).then((metadataMaps) => ({
       metadataMaps,
       recordsPermissions: getPermissionsPrincipalsRecordsPermissions({

@@ -13,7 +13,7 @@ export const findRoleAccessGroupCompactIds = async ({
   roleId: string;
   objectMetadataId: string;
 }): Promise<number[]> => {
-  const { rlsWorkspaceMemberPredicates } =
+  const metadataMaps =
     await getAppProviderByClassName<PermissionsMetadataMapsService>(
       'PermissionsMetadataMapsService',
     ).load({ workspaceId });
@@ -25,7 +25,7 @@ export const findRoleAccessGroupCompactIds = async ({
       workspaceId,
       roleIds: [roleId],
     }),
-    rlsWorkspaceMemberPredicates,
+    metadataMaps,
     objectMetadataId,
     operationType: 'read',
   });

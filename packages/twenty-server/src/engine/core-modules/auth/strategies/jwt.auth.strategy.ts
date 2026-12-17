@@ -183,33 +183,46 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
       return context;
     }
 
+    const workspaceMember = await this.findWorkspaceMemberOrThrow(
+      workspace.id,
+      user.id,
+    );
+
+    return {
+      ...context,
+      workspaceMemberId: workspaceMember.id,
+      workspaceMember,
+    };
+  }
+
+  private async findWorkspaceMemberOrThrow(
+    workspaceId: string,
+    userId: string,
+  ) {
     const { flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspace.id, [
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
       ]);
-
-    const workspaceMemberId = flatWorkspaceMemberMaps.idByUserId[user.id];
-
-    const workspaceMember = isDefined(workspaceMemberId)
-      ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
+    const memberId = flatWorkspaceMemberMaps.idByUserId[userId];
+    const member = isDefined(memberId)
+      ? await flatWorkspaceMemberMaps.records.get(memberId)
       : undefined;
 
-    assertIsDefinedOrThrow(
-      workspaceMember,
-      new AuthException(
+    if (
+      !isDefined(member) ||
+      member.userId !== userId ||
+      isDefined(member.deletedAt)
+    ) {
+      throw new AuthException(
         'User is not a member of the workspace',
         AuthExceptionCode.FORBIDDEN_EXCEPTION,
         {
           userFriendlyMessage: msg`User is not a member of the workspace.`,
         },
-      ),
-    );
+      );
+    }
 
-    return {
-      ...context,
-      workspaceMemberId,
-      workspaceMember,
-    };
+    return member;
   }
 
   private async resolveUserContext(params: {
@@ -405,34 +418,12 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
         return context;
       }
 
-      const { flatWorkspaceMemberMaps } =
-        await this.workspaceCacheService.getOrRecompute(workspace.id, [
-          'flatWorkspaceMemberMaps',
-        ]);
-
-      const workspaceMemberId =
-        flatWorkspaceMemberMaps.idByUserId[userContext.user.id];
-
-      const cachedWorkspaceMember = isDefined(workspaceMemberId)
-        ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
-        : undefined;
-
-      const workspaceMember = isDefined(cachedWorkspaceMember?.deletedAt)
-        ? undefined
-        : cachedWorkspaceMember;
-
-      assertIsDefinedOrThrow(
-        workspaceMember,
-        new AuthException(
-          'User is not a member of the workspace',
-          AuthExceptionCode.FORBIDDEN_EXCEPTION,
-          {
-            userFriendlyMessage: msg`User is not a member of the workspace.`,
-          },
-        ),
+      const workspaceMember = await this.findWorkspaceMemberOrThrow(
+        workspace.id,
+        userContext.user.id,
       );
 
-      context.workspaceMemberId = workspaceMemberId;
+      context.workspaceMemberId = workspaceMember.id;
       context.workspaceMember = workspaceMember;
     }
 

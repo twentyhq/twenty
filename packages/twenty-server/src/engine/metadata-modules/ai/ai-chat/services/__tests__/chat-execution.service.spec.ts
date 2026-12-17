@@ -144,9 +144,11 @@ const streamChatAndCaptureTurn = async ({
       {
         provide: WorkspaceCacheService,
         useValue: {
-          getOrRecompute: jest
-            .fn()
-            .mockResolvedValue({ flatWorkspaceMemberMaps: { byId: {} } }),
+          getOrRecompute: jest.fn().mockResolvedValue({
+            flatWorkspaceMemberMaps: {
+              records: { getMany: jest.fn().mockResolvedValue({}) },
+            },
+          }),
         },
       },
     ],

@@ -4,7 +4,6 @@ import {
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 
-import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
@@ -13,7 +12,6 @@ import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-r
 
 const OBJECT_ID = 'object-id';
 const BROKEN_ROLE_ID = 'broken';
-const TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 const flatObjectMetadataMaps = addFlatEntityToFlatEntityMapsOrThrow({
   flatEntity: getFlatObjectMetadataMock({
@@ -94,43 +92,7 @@ const rolesPermissions: Record<string, RoleRecordsPermissions> = {
   }),
 };
 
-const workspaceMember: FlatWorkspaceMember = {
-  id: 'member',
-  userId: 'user',
-  deletedAt: null,
-  createdAt: TIMESTAMP,
-  updatedAt: TIMESTAMP,
-  position: 0,
-  name: { firstName: 'Jane', lastName: 'Doe' },
-  colorScheme: 'System',
-  uiScale: 'Default',
-  openRecordIn: 'SIDE_PANEL',
-  locale: 'en',
-  avatarUrl: null,
-  userEmail: null,
-  jobTitle: null,
-  calendarStartDay: 0,
-  timeZone: 'system',
-  dateFormat: 'SYSTEM',
-  timeFormat: 'SYSTEM',
-  searchVector: '',
-  numberFormat: 'SYSTEM',
-  assignedTasks: [],
-  accountOwnerForCompanies: [],
-  authoredAttachments: [],
-  messageParticipants: [],
-  blocklist: [],
-  calendarEventParticipants: [],
-  accountOwnerForCalendarChannelEventAssociations: [],
-  accountOwnerForMessageChannelMessageAssociations: [],
-  timelineActivities: [],
-  inboxMessages: [],
-  inboxThreads: [],
-  inboxThreadParticipants: [],
-  inboxMessageReactions: [],
-  assignedInboxThreads: [],
-  ownedOpportunities: [],
-};
+const workspaceMember = { id: 'member' };
 
 describe('buildWorkspaceAccessGroups', () => {
   it('should report a role it cannot compute and still build the others', () => {

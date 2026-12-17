@@ -2,7 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { ACCESS_GROUP_COUNT_BUCKET_BOUNDARIES } from 'src/engine/core-modules/metrics/constants/access-group-count-bucket-boundaries.constant';
@@ -19,6 +19,7 @@ import { RecordAccessGroupPlanService } from 'src/engine/permissions/internal/ac
 import { AccessGroupRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/access-group.repository';
 import { type SyncAccessGroupsJobData } from 'src/engine/permissions/internal/access-group/types/sync-access-groups-job-data.type';
 import { buildRuleChangePlanSteps } from 'src/engine/permissions/internal/access-group/utils/build-rule-change-plan-steps.util';
+import { buildRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/build-rls-workspace-member-predicates.util';
 import { buildWorkspaceAccessGroups } from 'src/engine/permissions/internal/access-group/utils/build-workspace-access-groups.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -69,8 +70,30 @@ export class AccessGroupSyncService {
         'rlsWorkspaceMemberRelationValueMaps',
       ],
     );
+    const { idByUserWorkspaceId, records } =
+      workspaceCache.flatWorkspaceMemberMaps;
+    const rolesWithMemberPredicates = new Set(
+      Object.entries(workspaceCache.rolesPermissions)
+        .filter(([, permissions]) =>
+          isNonEmptyArray(
+            buildRlsWorkspaceMemberPredicates([permissions]).bound,
+          ),
+        )
+        .map(([roleId]) => roleId),
+    );
+    const byId = await records.getMany(
+      Object.entries(workspaceCache.userWorkspaceRoleMap)
+        .filter(([, roleIds]) =>
+          roleIds.some((roleId) => rolesWithMemberPredicates.has(roleId)),
+        )
+        .map(([id]) => idByUserWorkspaceId[id])
+        .filter(isDefined),
+    );
     const { accessGroups: newAccessGroups, hasFailures } =
-      buildWorkspaceAccessGroups(workspaceCache);
+      buildWorkspaceAccessGroups({
+        ...workspaceCache,
+        flatWorkspaceMemberMaps: { idByUserWorkspaceId, byId },
+      });
 
     const existingAccessGroups =
       await this.accessGroupRepository.findAccessGroups(workspaceId);

@@ -83,15 +83,12 @@ describe('JwtAuthStrategy', () => {
 
           if (cacheKeys.includes('flatWorkspaceMemberMaps')) {
             result.flatWorkspaceMemberMaps = {
-              byId: {
-                'workspace-member-id': {
+              records: {
+                get: jest.fn().mockResolvedValue({
                   id: 'workspace-member-id',
                   userId: 'valid-user-id',
-                  workspaceId: 'workspace-id',
-                  createdAt: new Date(),
-                  updatedAt: new Date(),
                   deletedAt: null,
-                },
+                }),
               },
               idByUserId: {
                 'valid-user-id': 'workspace-member-id',
@@ -761,12 +758,12 @@ describe('JwtAuthStrategy', () => {
 
           if (cacheKeys.includes('flatWorkspaceMemberMaps')) {
             result.flatWorkspaceMemberMaps = {
-              byId: {
-                [validWorkspaceMemberId]: {
+              records: {
+                get: jest.fn().mockResolvedValue({
                   id: validWorkspaceMemberId,
                   userId: validUserId,
                   deletedAt: new Date(),
-                },
+                }),
               },
               idByUserId: { [validUserId]: validWorkspaceMemberId },
             };

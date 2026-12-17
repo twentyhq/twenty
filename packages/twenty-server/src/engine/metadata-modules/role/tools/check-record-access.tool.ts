@@ -80,9 +80,10 @@ export class CheckRecordAccessTool extends BaseTool<
       'flatRoleMaps',
     ]);
 
-    const workspaceMember = flatWorkspaceMemberMaps.byId[workspaceMemberId];
+    const workspaceMember =
+      await flatWorkspaceMemberMaps.records.get(workspaceMemberId);
 
-    if (!isDefined(workspaceMember)) {
+    if (!isDefined(workspaceMember) || isDefined(workspaceMember.deletedAt)) {
       return {
         success: false,
         message: `No workspace member with id ${workspaceMemberId}`,

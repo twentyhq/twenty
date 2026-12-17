@@ -13,22 +13,22 @@ export const resolveRlsWorkspaceMember = ({
   principals: Pick<PermissionsPrincipalsWithRolesContext, 'mainPrincipal'>;
   metadataMaps: Pick<
     PermissionsMetadataMaps,
-    'flatWorkspaceMemberMaps' | 'rlsWorkspaceMemberRelationValueMaps'
+    'workspaceMember' | 'rlsWorkspaceMemberRelationValueMaps'
   >;
 }): RlsWorkspaceMember | undefined => {
-  const workspaceMemberId = isPermissionMainPrincipalWorkspaceMember(
-    principals.mainPrincipal,
-  )
-    ? principals.mainPrincipal.workspaceMemberId
-    : undefined;
+  const { workspaceMember, rlsWorkspaceMemberRelationValueMaps } = metadataMaps;
 
-  return isDefined(workspaceMemberId)
-    ? attachRlsRelationValues({
-        workspaceMember: metadataMaps.flatWorkspaceMemberMaps?.byId[
-          workspaceMemberId
-        ] ?? { id: workspaceMemberId },
-        rlsWorkspaceMemberRelationValueMaps:
-          metadataMaps.rlsWorkspaceMemberRelationValueMaps,
-      })
-    : undefined;
+  if (
+    !isPermissionMainPrincipalWorkspaceMember(principals.mainPrincipal) ||
+    !isDefined(workspaceMember) ||
+    isDefined(workspaceMember.deletedAt) ||
+    workspaceMember.id !== principals.mainPrincipal.workspaceMemberId
+  ) {
+    return undefined;
+  }
+
+  return attachRlsRelationValues({
+    workspaceMember,
+    rlsWorkspaceMemberRelationValueMaps,
+  });
 };

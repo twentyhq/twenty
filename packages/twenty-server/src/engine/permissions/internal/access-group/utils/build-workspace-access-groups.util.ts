@@ -19,8 +19,8 @@ import { temporaryExcludePermissionStorageObject } from 'src/engine/permissions/
 
 type AccessGroupWorkspaceMemberMaps = Pick<
   FlatWorkspaceMemberMaps,
-  'idByUserWorkspaceId' | 'byId'
->;
+  'idByUserWorkspaceId'
+> & { byId: Partial<Record<string, RlsWorkspaceMember>> };
 
 const groupWorkspaceMembersByRoleId = ({
   userWorkspaceRoleMap,
@@ -32,26 +32,30 @@ const groupWorkspaceMembersByRoleId = ({
   rlsWorkspaceMemberRelationValueMaps?: RlsWorkspaceMemberRelationValueMaps;
 }): Map<string, RlsWorkspaceMember[]> => {
   const workspaceMembersByRoleId = new Map<string, RlsWorkspaceMember[]>();
-  const userWorkspaceRoleIds = Object.entries(userWorkspaceRoleMap).flatMap(
-    ([userWorkspaceId, roleIds]) =>
-      roleIds.map((roleId): [string, string] => [userWorkspaceId, roleId]),
-  );
 
-  for (const [userWorkspaceId, roleId] of userWorkspaceRoleIds) {
+  for (const [userWorkspaceId, roleIds] of Object.entries(
+    userWorkspaceRoleMap,
+  )) {
     const workspaceMemberId =
       flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId];
     const workspaceMember = isDefined(workspaceMemberId)
       ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
       : undefined;
 
-    if (isDefined(workspaceMember)) {
-      workspaceMembersByRoleId.set(roleId, [
-        ...(workspaceMembersByRoleId.get(roleId) ?? []),
-        attachRlsRelationValues({
-          workspaceMember,
-          rlsWorkspaceMemberRelationValueMaps,
-        }),
-      ]);
+    if (!isDefined(workspaceMember) || isDefined(workspaceMember.deletedAt)) {
+      continue;
+    }
+
+    const member = attachRlsRelationValues({
+      workspaceMember,
+      rlsWorkspaceMemberRelationValueMaps,
+    });
+
+    for (const roleId of roleIds) {
+      const members = workspaceMembersByRoleId.get(roleId) ?? [];
+
+      members.push(member);
+      workspaceMembersByRoleId.set(roleId, members);
     }
   }
 

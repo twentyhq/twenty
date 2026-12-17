@@ -137,7 +137,7 @@ export class McpProtocolService {
         ]);
       const workspaceMemberId = flatWorkspaceMemberMaps.idByUserId[userId];
       const workspaceMember = isDefined(workspaceMemberId)
-        ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
+        ? await flatWorkspaceMemberMaps.records.get(workspaceMemberId)
         : undefined;
 
       if (isDefined(workspaceMember)) {

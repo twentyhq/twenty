@@ -203,9 +203,11 @@ export class ChatExecutionService {
       await this.workspaceCacheService.getOrRecompute(workspace.id, [
         'flatWorkspaceMemberMaps',
       ]);
+    const workspaceMemberIds = getInboxThreadMemberIds(thread);
     const threadMembers = buildInboxThreadMembers({
-      workspaceMemberIds: getInboxThreadMemberIds(thread),
-      workspaceMemberById: flatWorkspaceMemberMaps.byId,
+      workspaceMemberIds,
+      workspaceMemberById:
+        await flatWorkspaceMemberMaps.records.getMany(workspaceMemberIds),
     });
     const executionProfile = await this.buildExecutionProfile({
       thread,

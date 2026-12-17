@@ -1,48 +1,11 @@
-import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
+import { type WorkspaceMemberIdentity } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { buildFlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/utils/build-flat-workspace-member-maps.util';
 
-const buildWorkspaceMember = ({
-  id,
-  userId,
-  deletedAt = null,
-}: Pick<FlatWorkspaceMember, 'id' | 'userId'> &
-  Partial<Pick<FlatWorkspaceMember, 'deletedAt'>>): FlatWorkspaceMember => ({
-  id,
-  userId,
-  deletedAt,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
-  position: 0,
-  name: { firstName: 'Jane', lastName: 'Doe' },
-  colorScheme: 'System',
-  uiScale: 'Default',
-  openRecordIn: 'SIDE_PANEL',
-  locale: 'en',
-  avatarUrl: null,
-  userEmail: null,
-  jobTitle: null,
-  calendarStartDay: 0,
-  timeZone: 'system',
-  dateFormat: 'SYSTEM',
-  timeFormat: 'SYSTEM',
-  searchVector: '',
-  numberFormat: 'SYSTEM',
-  assignedTasks: [],
-  accountOwnerForCompanies: [],
-  authoredAttachments: [],
-  messageParticipants: [],
-  blocklist: [],
-  calendarEventParticipants: [],
-  accountOwnerForCalendarChannelEventAssociations: [],
-  accountOwnerForMessageChannelMessageAssociations: [],
-  timelineActivities: [],
-  inboxMessages: [],
-  inboxThreads: [],
-  inboxThreadParticipants: [],
-  inboxMessageReactions: [],
-  assignedInboxThreads: [],
-  ownedOpportunities: [],
-});
+const buildWorkspaceMember = (
+  member: Omit<WorkspaceMemberIdentity, 'deletedAt'> & {
+    deletedAt?: string;
+  },
+): WorkspaceMemberIdentity => ({ deletedAt: null, ...member });
 
 describe('buildFlatWorkspaceMemberMaps', () => {
   it('should map each user workspace to the member of its user', () => {

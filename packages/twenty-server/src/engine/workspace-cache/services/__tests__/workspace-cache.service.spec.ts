@@ -4,6 +4,8 @@ import { getDataSourceToken } from '@nestjs/typeorm';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { WorkspaceMemberRecordCache } from 'src/engine/core-modules/user/services/workspace-member-record-cache';
+import { type WorkspaceCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
 import { WorkspaceApiKeyMapCacheService } from 'src/engine/core-modules/api-key/services/workspace-api-key-map-cache.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -22,6 +24,29 @@ class RolesPermissionsTestProvider extends WorkspaceCacheProvider<
 > {
   computeForCache() {
     return ROLES_PERMISSIONS;
+  }
+}
+
+@WorkspaceCache('flatWorkspaceMemberMaps', {
+  localDataOnly: true,
+  packingPonderation: 1,
+})
+class MemberMapsTestProvider extends WorkspaceCacheProvider<
+  WorkspaceCacheDataMap['flatWorkspaceMemberMaps']
+> {
+  computeForCache() {
+    return {
+      byId: {},
+      idByUserId: {},
+      idByUserWorkspaceId: {},
+      userWorkspaceIdByUserId: {},
+      records: new WorkspaceMemberRecordCache(
+        WORKSPACE_ID,
+        { mget: jest.fn(), msetAndMdel: jest.fn() },
+        jest.fn(),
+        {},
+      ),
+    };
   }
 }
 
@@ -57,13 +82,17 @@ describe('WorkspaceCacheService', () => {
       providers: [
         WorkspaceCacheService,
         Reflector,
-        { provide: CacheStorageNamespace.EngineWorkspace, useValue: { mget } },
+        {
+          provide: CacheStorageNamespace.EngineWorkspace,
+          useValue: { mget, runScript: jest.fn().mockResolvedValue([1]) },
+        },
         { provide: getDataSourceToken(), useValue: {} },
         {
           provide: DiscoveryService,
           useValue: {
             getProviders: () => [
               { instance: new RolesPermissionsTestProvider() },
+              { instance: new MemberMapsTestProvider() },
               { instance: new WorkspaceApiKeyMapCacheService() },
             ],
           },
@@ -74,6 +103,8 @@ describe('WorkspaceCacheService', () => {
             start: jest.fn(),
             stop: jest.fn(),
             recordUnpacking: jest.fn(),
+            recordRecompute: jest.fn(),
+            recordRedisWrite: jest.fn(),
             recordPackingRun: jest.fn(),
           },
         },
@@ -103,6 +134,27 @@ describe('WorkspaceCacheService', () => {
     ]);
 
     expect(rolesPermissions).toBe(ROLES_PERMISSIONS);
+  });
+
+  it('reuses member identities across record versions but never after a membership change', async () => {
+    const key = 'flatWorkspaceMemberMaps';
+    const redisKey = `${key}:${WORKSPACE_ID}:hash`;
+    const read = () =>
+      service.getOrRecomputeWithHashes(WORKSPACE_ID, [key], {
+        checkFreshness: true,
+      });
+    redisHashes.set(redisKey, 'members');
+    const identities = (await read()).data.flatWorkspaceMemberMaps;
+
+    for (const hash of ['members:one', 'members:two']) {
+      redisHashes.set(redisKey, hash);
+      const { data, hashes } = await read();
+      expect(data.flatWorkspaceMemberMaps).toBe(identities);
+      expect(hashes.flatWorkspaceMemberMaps).toBe(hash);
+    }
+
+    redisHashes.set(redisKey, 'other');
+    expect((await read()).data.flatWorkspaceMemberMaps).not.toBe(identities);
   });
 
   it('updates overlapping cached reads only when a checked hash changes', async () => {

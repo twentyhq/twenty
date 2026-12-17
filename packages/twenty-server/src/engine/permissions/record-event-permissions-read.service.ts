@@ -10,7 +10,10 @@ import { buildRecordReadRestrictions } from 'src/engine/permissions/internal/rol
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { parseEventNameOrThrow } from 'src/engine/workspace-event-emitter/utils/parse-event-name';
 import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
-import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
+import {
+  type PermissionsObjectAccessRequest,
+  type PermissionsMetadataMaps,
+} from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { findAccessibleRecordIds } from 'src/engine/permissions/internal/combine/utils/find-accessible-record-ids.util';
 import { resolveEventRecordSnapshots } from 'src/engine/permissions/internal/combine/utils/resolve-event-record-snapshots.util';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
@@ -18,28 +21,27 @@ import { type PrivateRecordState } from 'src/engine/permissions/internal/private
 import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
 import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
 import { type RecordShareGrant } from 'src/engine/permissions/internal/record-share/types/record-share-grant.type';
-import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { omitUnreadableFieldsFromEvents } from 'src/engine/permissions/internal/field-access/utils/omit-unreadable-fields-from-events.util';
 import { resolveUnreadableFieldsOnMatchingRecords } from 'src/engine/permissions/internal/field-access/utils/resolve-unreadable-fields-on-matching-records.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
-import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { type WorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/workspace-event-batch.type';
 
-type EventBatchAccessLoaders = {
-  loadMetadataMaps: () => Promise<PermissionsMetadataMaps>;
-  findReadableRecordIdsInBatch: (
-    principals: PermissionsPrincipalsWithRolesContext,
-  ) => Promise<Set<string>>;
-};
+type EventPermissions = Pick<
+  PermissionsObjectAccessRequest,
+  'principals' | 'metadataMaps' | 'computedRecordPermissions'
+>;
+type FindReadableRecordIds = (
+  permissions: EventPermissions,
+) => Promise<Set<string>>;
 
 @Injectable()
 export class RecordEventPermissionsReadService {
   private readonly accessLoadersByEventBatch = new WeakMap<
     WorkspaceEventBatch<ObjectRecordEvent>,
-    EventBatchAccessLoaders
+    FindReadableRecordIds
   >();
 
   constructor(
@@ -65,13 +67,19 @@ export class RecordEventPermissionsReadService {
         authContext,
       });
 
-    if (!isDefined(principals)) {
+    if (
+      !isDefined(principals) ||
+      principals.workspaceId !== eventBatch.workspaceId
+    ) {
       return [];
     }
 
-    const { loadMetadataMaps, findReadableRecordIdsInBatch } =
-      this.findEventBatchAccessLoaders(eventBatch);
-    const metadataMaps = await loadMetadataMaps();
+    const findReadableRecordIdsInBatch =
+      this.getReadableRecordIdsLoader(eventBatch);
+    const { metadataMaps, recordsPermissions: computedRecordPermissions } =
+      await this.permissionsMetadataMapsService.loadPermissionsForPrincipals({
+        principals,
+      });
 
     if (
       getPermissionsPrincipalsRoleIds(principals).some(
@@ -81,12 +89,14 @@ export class RecordEventPermissionsReadService {
       return [];
     }
 
-    const readableRecordIds = await findReadableRecordIdsInBatch(principals);
+    const readableRecordIds = await findReadableRecordIdsInBatch({
+      principals,
+      metadataMaps,
+      computedRecordPermissions,
+    });
     const readableEvents = events.filter((event) =>
       readableRecordIds.has(event.recordId),
     );
-    const computedRecordPermissions =
-      getPermissionsPrincipalsRecordsPermissions({ principals, metadataMaps });
 
     const eventsWithoutUnreadableFields = omitUnreadableFieldsFromEvents({
       unreadableFieldsOnMatchingRecords:
@@ -122,13 +132,13 @@ export class RecordEventPermissionsReadService {
     );
   }
 
-  private findEventBatchAccessLoaders(
+  private getReadableRecordIdsLoader(
     eventBatch: WorkspaceEventBatch<ObjectRecordEvent>,
-  ): EventBatchAccessLoaders {
-    const cachedLoaders = this.accessLoadersByEventBatch.get(eventBatch);
+  ): FindReadableRecordIds {
+    const cachedLoader = this.accessLoadersByEventBatch.get(eventBatch);
 
-    if (isDefined(cachedLoaders)) {
-      return cachedLoaders;
+    if (isDefined(cachedLoader)) {
+      return cachedLoader;
     }
 
     const { workspaceId, objectMetadata, events } = eventBatch;
@@ -191,35 +201,31 @@ export class RecordEventPermissionsReadService {
       return recordSharesPerRecord.flat();
     };
 
-    let metadataMaps: Promise<PermissionsMetadataMaps> | undefined;
-    const loadMetadataMaps = () =>
-      (metadataMaps ??= this.permissionsMetadataMapsService.load({
-        workspaceId,
-      }));
-
     let privateRecordStates:
       | Promise<Map<string, PrivateRecordState>>
       | undefined;
-    const findPrivateRecordStates = () =>
-      (privateRecordStates ??= loadMetadataMaps().then(
-        ({ flatFieldMetadataMaps }) =>
-          this.privateRecordRepository.findPrivateRecordStates({
-            workspaceId,
-            flatObjectMetadata: objectMetadata,
-            flatFieldMetadataMaps,
-            recordIds: resolveEventRecordSnapshots(events).map(
-              (record) => record.id,
-            ),
-          }),
-      ));
+    const findPrivateRecordStates = ({
+      flatFieldMetadataMaps,
+    }: PermissionsMetadataMaps) =>
+      (privateRecordStates ??=
+        this.privateRecordRepository.findPrivateRecordStates({
+          workspaceId,
+          flatObjectMetadata: objectMetadata,
+          flatFieldMetadataMaps,
+          recordIds: resolveEventRecordSnapshots(events).map(
+            (record) => record.id,
+          ),
+        }));
 
     const isDestroyedRecordEventBatch =
       parseEventNameOrThrow(eventBatch.name).action ===
       DatabaseEventAction.DESTROYED;
 
-    const findReadableRecordIdsInBatch = async (
-      principals: PermissionsPrincipalsWithRolesContext,
-    ) => {
+    const findReadableRecordIdsInBatch: FindReadableRecordIds = async ({
+      principals,
+      metadataMaps,
+      computedRecordPermissions,
+    }) => {
       if (!isDestroyedRecordEventBatch) {
         return this.recordPermissionsReadService.filterGrantedRecordIds({
           principals,
@@ -230,22 +236,17 @@ export class RecordEventPermissionsReadService {
       }
 
       // a destroyed record has no row left to query, so only its last snapshot can be checked
-      const loadedMetadataMaps = await loadMetadataMaps();
-
       return findAccessibleRecordIds({
         principals,
-        metadataMaps: loadedMetadataMaps,
-        computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions({
-          principals,
-          metadataMaps: loadedMetadataMaps,
-        }),
+        metadataMaps,
+        computedRecordPermissions,
         flatObjectMetadata: objectMetadata,
         operationType: 'read',
         records: resolveEventRecordSnapshots(events),
         context: {
           shouldIgnoreSoftDeleteDefaultFilter: true,
           fetchRecordShares,
-          findPrivateRecordStates,
+          findPrivateRecordStates: () => findPrivateRecordStates(metadataMaps),
           findRelationJoinValues: (args) =>
             this.recordPermissionReadRepository.findRelationJoinValues({
               ...args,
@@ -255,10 +256,11 @@ export class RecordEventPermissionsReadService {
       });
     };
 
-    const loaders = { loadMetadataMaps, findReadableRecordIdsInBatch };
+    this.accessLoadersByEventBatch.set(
+      eventBatch,
+      findReadableRecordIdsInBatch,
+    );
 
-    this.accessLoadersByEventBatch.set(eventBatch, loaders);
-
-    return loaders;
+    return findReadableRecordIdsInBatch;
   }
 }

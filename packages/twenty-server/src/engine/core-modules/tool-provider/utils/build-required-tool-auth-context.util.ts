@@ -55,10 +55,15 @@ export const buildRequiredToolAuthContext = async ({
   const workspaceMemberId = flatWorkspaceMemberMaps.idByUserId[user.id];
 
   const workspaceMember = isDefined(workspaceMemberId)
-    ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
+    ? await flatWorkspaceMemberMaps.records.get(workspaceMemberId)
     : undefined;
 
-  if (!isDefined(workspaceMemberId) || !isDefined(workspaceMember)) {
+  if (
+    !isDefined(workspaceMemberId) ||
+    !isDefined(workspaceMember) ||
+    workspaceMember.userId !== user.id ||
+    isDefined(workspaceMember.deletedAt)
+  ) {
     throw new AuthException(
       'Workspace member not found',
       AuthExceptionCode.UNAUTHENTICATED,

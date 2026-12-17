@@ -14,6 +14,7 @@ import {
   buildRlsRecordFilter,
   type RlsRule,
 } from 'src/engine/permissions/internal/rls/utils/build-rls-record-filter.util';
+import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 import { resolveRlsWorkspaceMember } from 'src/engine/permissions/internal/rls/utils/resolve-rls-workspace-member.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
@@ -46,7 +47,11 @@ export const buildRlsRulesRecordFilter = ({
       ),
       flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
     }),
-    currentWorkspaceMemberId: workspaceMember?.id,
+    currentWorkspaceMemberId: isPermissionMainPrincipalWorkspaceMember(
+      principals.mainPrincipal,
+    )
+      ? principals.mainPrincipal.workspaceMemberId
+      : undefined,
     flatFieldMetadataMaps: metadataMaps.flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps: metadataMaps.flatFieldMetadataOptionMaps,
     flatObjectMetadataMaps: metadataMaps.flatObjectMetadataMaps,

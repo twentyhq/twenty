@@ -219,7 +219,8 @@ export class RoleAssignmentWriteService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
       ]);
-    const workspaceMember = flatWorkspaceMemberMaps.byId[workspaceMemberId];
+    const workspaceMember =
+      await flatWorkspaceMemberMaps.records.get(workspaceMemberId);
 
     if (!isDefined(workspaceMember) || isDefined(workspaceMember.deletedAt)) {
       throw new PermissionsException(
@@ -344,13 +345,13 @@ export class RoleAssignmentWriteService {
     adminRoleId: string;
     workspaceId: string;
   }) {
-    const workspaceMembersWithAdminRole =
-      await this.findWorkspaceMembersWithRole({
+    const workspaceMemberIdsWithAdminRole =
+      await this.findWorkspaceMemberIdsWithRole({
         roleId: adminRoleId,
         workspaceId,
       });
 
-    if (workspaceMembersWithAdminRole.length === 1) {
+    if (workspaceMemberIdsWithAdminRole.length === 1) {
       throw new PermissionsException(
         PermissionsExceptionMessage.CANNOT_UNASSIGN_LAST_ADMIN,
         PermissionsExceptionCode.CANNOT_UNASSIGN_LAST_ADMIN,
@@ -361,13 +362,13 @@ export class RoleAssignmentWriteService {
     }
   }
 
-  private async findWorkspaceMembersWithRole({
+  private async findWorkspaceMemberIdsWithRole({
     roleId,
     workspaceId,
   }: {
     roleId: string;
     workspaceId: string;
-  }): Promise<FlatWorkspaceMember[]> {
+  }): Promise<string[]> {
     const { flatRoleTargetMaps, flatWorkspaceMemberMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatRoleTargetMaps',
@@ -383,14 +384,10 @@ export class RoleAssignmentWriteService {
       )
       .map(({ userWorkspaceId }) => userWorkspaceId)
       .filter(isDefined)
-      .map((userWorkspaceId) => {
-        const workspaceMemberId =
-          flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId];
-
-        return isDefined(workspaceMemberId)
-          ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
-          : undefined;
-      })
+      .map(
+        (userWorkspaceId) =>
+          flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId],
+      )
       .filter(isDefined);
   }
 }

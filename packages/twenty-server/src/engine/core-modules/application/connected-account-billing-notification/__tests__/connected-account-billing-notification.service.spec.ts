@@ -78,6 +78,10 @@ describe('ConnectedAccountBillingNotificationService', () => {
                 byId: { [APPLICATION.id]: APPLICATION },
               },
               flatWorkspaceMemberMaps: {
+                records: {
+                  get: async (id: string) =>
+                    MEMBERS.find((member) => member.id === id),
+                },
                 byId: Object.fromEntries(
                   MEMBERS.map((member) => [member.id, member]),
                 ),

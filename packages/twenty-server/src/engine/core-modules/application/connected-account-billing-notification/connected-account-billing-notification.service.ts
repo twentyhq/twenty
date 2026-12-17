@@ -89,7 +89,7 @@ export class ConnectedAccountBillingNotificationService {
     const connectingMemberId =
       flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId];
     const connectingMember = isDefined(connectingMemberId)
-      ? flatWorkspaceMemberMaps.byId[connectingMemberId]
+      ? await flatWorkspaceMemberMaps.records.get(connectingMemberId)
       : undefined;
 
     const recipientWorkspaceMemberIds = await this.findRecipientIds({

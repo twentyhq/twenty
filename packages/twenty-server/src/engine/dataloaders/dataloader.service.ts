@@ -1132,17 +1132,17 @@ export class DataloaderService {
           .filter(isDefined);
       });
 
-      return userWorkspaceIdsByRoleId.map((userWorkspaceIds) =>
+      const memberIdsByRole = userWorkspaceIdsByRoleId.map((userWorkspaceIds) =>
         userWorkspaceIds
-          .map((userWorkspaceId) => {
-            const workspaceMemberId =
-              flatWorkspaceMemberMaps.idByUserWorkspaceId[userWorkspaceId];
-
-            return isDefined(workspaceMemberId)
-              ? flatWorkspaceMemberMaps.byId[workspaceMemberId]
-              : undefined;
-          })
+          .map((id) => flatWorkspaceMemberMaps.idByUserWorkspaceId[id])
           .filter(isDefined),
+      );
+      const members = await flatWorkspaceMemberMaps.records.getMany(
+        memberIdsByRole.flat(),
+      );
+
+      return memberIdsByRole.map((ids) =>
+        ids.map((id) => members[id]).filter(isDefined),
       );
     });
   }

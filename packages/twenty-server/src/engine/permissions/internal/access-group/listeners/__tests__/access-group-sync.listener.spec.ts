@@ -1,6 +1,7 @@
 import { EventEmitter2, EventEmitterModule } from '@nestjs/event-emitter';
 import { Test, type TestingModule } from '@nestjs/testing';
 
+import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { UserWorkspaceService } from 'src/engine/core-modules/user-workspace/user-workspace.service';
 import { GlobalWorkspaceMemberListener } from 'src/engine/core-modules/user/services/global-workspace-member.listener';
 import { AccessGroupSyncListener } from 'src/engine/permissions/internal/access-group/listeners/access-group-sync.listener';
@@ -44,7 +45,8 @@ describe('Workspace member cache invalidation', () => {
   let module: TestingModule;
   let eventEmitter: EventEmitter2;
   const flush = jest.fn();
-  const invalidateAndRecompute = jest.fn();
+  const runScript = jest.fn();
+  const mdel = jest.fn();
   const scheduleSync = jest.fn();
   const getOrRecompute = jest.fn().mockResolvedValue(TEAM_PERMISSIONS);
 
@@ -56,13 +58,10 @@ describe('Workspace member cache invalidation', () => {
         AccessGroupSyncListener,
         { provide: UserWorkspaceService, useValue: {} },
         {
-          provide: WorkspaceCacheService,
-          useValue: {
-            flush,
-            invalidateAndRecompute,
-            getOrRecompute,
-          },
+          provide: CacheStorageNamespace.EngineWorkspace,
+          useValue: { runScript, mdel },
         },
+        { provide: WorkspaceCacheService, useValue: { flush, getOrRecompute } },
         {
           provide: AccessGroupSyncSchedulerService,
           useValue: { scheduleSync },
@@ -82,87 +81,90 @@ describe('Workspace member cache invalidation', () => {
     eventEmitter.emitAsync(`workspaceMember.${action}`, {
       workspaceId: WORKSPACE_ID,
       objectMetadata: { id: 'workspace-member-object-id' },
-      events: records.map((properties) => ({ properties })),
+      events: records.map((properties, index) => ({
+        recordId: `member-${index}`,
+        properties,
+      })),
     });
 
-  it('schedules one sync when a later member in an upsert batch loses their RLS team', async () => {
-    await emitBatch(
-      'upserted',
-      {
-        before: { colorScheme: 'Light' },
-        after: { colorScheme: 'Dark' },
-        updatedFields: ['colorScheme'],
-      },
-      {
-        before: { teamId: 'team-id' },
-        after: { teamId: null },
-        updatedFields: ['team', 'teamId'],
-      },
+  const preference = {
+    before: { colorScheme: 'Light' },
+    after: { colorScheme: 'Dark' },
+    updatedFields: ['colorScheme'],
+  };
+
+  it('only expires the changed member on a preference update', async () => {
+    await emitBatch('updated', preference);
+    await emitBatch('upserted', preference);
+
+    expect(runScript).toHaveBeenCalledTimes(1);
+    expect(runScript).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keys: [
+          'flatWorkspaceMemberMaps:workspace-id:hash',
+          'workspaceMember:workspace-id:member-0',
+        ],
+      }),
     );
-
-    expect(flush).toHaveBeenCalledTimes(1);
-    expect(scheduleSync).toHaveBeenCalledTimes(1);
-    expect(scheduleSync).toHaveBeenCalledWith({ workspaceId: WORKSPACE_ID });
-    expect(invalidateAndRecompute).not.toHaveBeenCalled();
-  });
-
-  it('invalidates once without reloading members when preferences change', async () => {
-    const properties = {
-      before: { colorScheme: 'Light' },
-      after: { colorScheme: 'Dark' },
-      updatedFields: ['colorScheme'],
-    };
-
-    await emitBatch('updated', properties);
-    await emitBatch('upserted', properties);
-
-    expect(flush).toHaveBeenCalledTimes(1);
-    expect(flush).toHaveBeenCalledWith(WORKSPACE_ID, [
-      'flatWorkspaceMemberMaps',
-    ]);
-    expect(invalidateAndRecompute).not.toHaveBeenCalled();
+    expect(flush).not.toHaveBeenCalled();
     expect(scheduleSync).not.toHaveBeenCalled();
   });
 
-  it('invalidates timestamp-only changes without reading access rules', async () => {
-    await emitBatch('upserted', {
-      before: { updatedAt: '2026-01-01' },
-      after: { updatedAt: '2026-01-02' },
-      updatedFields: [],
+  it('expires the batch before scheduling sync when a later member loses their RLS team', async () => {
+    let finish!: () => void;
+    runScript.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const update = emitBatch('upserted', preference, {
+      before: { teamId: 'team-id' },
+      after: { teamId: null },
+      updatedFields: ['team', 'teamId'],
     });
 
-    expect(flush).toHaveBeenCalledTimes(1);
-    expect(getOrRecompute).not.toHaveBeenCalled();
+    expect(runScript).toHaveBeenCalledWith(
+      expect.objectContaining({
+        keys: [
+          'flatWorkspaceMemberMaps:workspace-id:hash',
+          'workspaceMember:workspace-id:member-0',
+          'workspaceMember:workspace-id:member-1',
+        ],
+      }),
+    );
     expect(scheduleSync).not.toHaveBeenCalled();
-  });
-
-  it('waits for invalidation before scheduling access group sync on creation', async () => {
-    const properties = { after: { id: 'member-id' }, updatedFields: ['id'] };
-    let finishFlush: () => void;
-    const pendingFlush = new Promise<void>((resolve) => {
-      finishFlush = resolve;
-    });
-
-    flush.mockReturnValueOnce(pendingFlush);
-
-    const created = emitBatch('created', properties);
-    const upserted = emitBatch('upserted', properties);
-
-    expect(flush).toHaveBeenCalledTimes(1);
-    expect(scheduleSync).not.toHaveBeenCalled();
-    finishFlush!();
-    await Promise.all([created, upserted]);
-
+    finish();
+    await update;
+    expect(flush).not.toHaveBeenCalled();
     expect(scheduleSync).toHaveBeenCalledTimes(1);
-    expect(scheduleSync).toHaveBeenCalledWith({ workspaceId: WORKSPACE_ID });
-    expect(invalidateAndRecompute).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { after: { id: 'new' } },
+    { before: { userId: 'old' }, updatedFields: ['userId'] },
+  ])(
+    'refreshes identities when an upsert changes membership %j',
+    async (change) => {
+      await emitBatch('upserted', preference, change);
+      expect(mdel).toHaveBeenCalledWith([
+        'workspaceMember:workspace-id:member-0',
+        'workspaceMember:workspace-id:member-1',
+      ]);
+      expect(flush).toHaveBeenCalledWith(WORKSPACE_ID, [
+        'flatWorkspaceMemberMaps',
+      ]);
+      expect(scheduleSync).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it.each(['deleted', 'destroyed', 'restored'])(
     'invalidates and schedules access group sync when a member is %s',
     async (action) => {
       await emitBatch(action, { before: { id: 'member-id' } });
 
+      expect(mdel).toHaveBeenCalledWith([
+        'workspaceMember:workspace-id:member-0',
+      ]);
       expect(flush).toHaveBeenCalledTimes(1);
       expect(scheduleSync).toHaveBeenCalledWith({ workspaceId: WORKSPACE_ID });
     },

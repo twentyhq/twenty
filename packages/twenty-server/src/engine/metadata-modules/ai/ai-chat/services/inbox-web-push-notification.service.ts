@@ -413,19 +413,13 @@ export class InboxWebPushNotificationService {
         'flatWorkspaceMemberMaps',
       ]);
 
+    const members =
+      await flatWorkspaceMemberMaps.records.getMany(workspaceMemberIds);
+
     return Object.fromEntries(
-      workspaceMemberIds.flatMap((workspaceMemberId) => {
-        const workspaceMember = flatWorkspaceMemberMaps.byId[workspaceMemberId];
-
-        if (
-          !isDefined(workspaceMember) ||
-          isDefined(workspaceMember.deletedAt)
-        ) {
-          return [];
-        }
-
-        return [[workspaceMemberId, workspaceMember]];
-      }),
+      Object.entries(members).filter(
+        ([, member]) => isDefined(member) && !isDefined(member.deletedAt),
+      ),
     );
   }
 }

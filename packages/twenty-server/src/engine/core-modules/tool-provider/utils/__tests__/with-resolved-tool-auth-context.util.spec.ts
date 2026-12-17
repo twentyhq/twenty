@@ -39,11 +39,8 @@ describe('withResolvedToolAuthContext', () => {
         flatWorkspaceMemberMaps: {
           idByUserId: { [userId]: workspaceMemberId },
           userWorkspaceIdByUserId: { [userId]: userWorkspaceId },
-          byId: {
-            [workspaceMemberId]: {
-              id: workspaceMemberId,
-              userId,
-            },
+          records: {
+            get: jest.fn().mockResolvedValue({ id: workspaceMemberId, userId }),
           },
         },
       }),

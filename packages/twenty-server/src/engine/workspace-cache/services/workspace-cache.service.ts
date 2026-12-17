@@ -647,8 +647,16 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
         isDefined(localEntry) &&
         isDefined(localVersion) &&
         isDefined(redisHash) &&
-        localEntry.latestHash === redisHash
+        (localEntry.latestHash === redisHash ||
+          (keyName === 'flatWorkspaceMemberMaps' &&
+            localEntry.latestHash.split(':')[0] === redisHash.split(':')[0]))
       ) {
+        if (localEntry.latestHash !== redisHash) {
+          localEntry.versions.delete(localEntry.latestHash);
+          localEntry.versions.set(redisHash, localVersion);
+          localEntry.latestHash = redisHash;
+        }
+
         localEntry.lastHashCheckedAt = Date.now();
         Object.assign(validatedEntries.data, {
           [keyName]: this.readVersion({
