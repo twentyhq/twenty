@@ -3,13 +3,7 @@ title: Data lists
 description: Find, sort or select records.
 ---
 
-Start with an [object view](/developers/extend/apps/guides/screens-and-actions#record-index-and-views)
-when users need to find, sort or update multiple records. If a few rows
-explain a number, use a [summary with details](/patterns/pages/summary-and-details).
-
-- **Make rows easy to compare.** Put the record name first, followed by the fields that help users choose a row. Keep the remaining details on the record. Use Twenty’s filters, sorting and selection.
-- **Show which records will change.** Keep active filters above the rows. Show the [command](/developers/extend/apps/guides/screens-and-actions#commands) and selection count together. Restore search and filters when users return. If a record leaves the view, explain where to find it.
-- **Explain an empty list.** Let users adjust filters that exclude every row. If no records exist, offer the first action their role allows. If loading fails, offer a retry.
+Use a list to find, compare or select records. If a few rows explain a number, use a [summary with details](/patterns/pages/summary-and-details).
 
 <Tabs>
   <Tab title="View">
@@ -39,7 +33,17 @@ explain a number, use a [summary with details](/patterns/pages/summary-and-detai
   </Tab>
 </Tabs>
 
-Use [saved views](/developers/extend/apps/layout/views) to define the list and [commands](/developers/extend/apps/layout/command-menu-items) for actions on a selection.
+## Where it fits
+
+Start with an [saved view](/developers/extend/apps/layout/views) for filtering, sorting and bulk actions. On a record, use a [table of related records](/developers/extend/apps/guides/screens-and-actions#record-tabs).
+
+If a list supports another task on a standalone page, embed a saved view with a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets). Link to the full view for further exploration.
+
+## Layout
+
+- **Make rows easy to compare.** Put the record name first, followed by the fields that help users choose a row. Keep the remaining details on the record. Use Twenty’s filters, sorting and selection.
+- **Show which records will change.** Keep active filters above the rows. Show the [command](/developers/extend/apps/layout/command-menu-items) and selection count together. Restore search and filters when users return. If a record leaves the view, explain where to find it.
+- **Explain an empty list.** Let users adjust filters that exclude every row. If no records exist, offer the first action their role allows. If loading fails, offer a retry.
 
 ## Try it
 

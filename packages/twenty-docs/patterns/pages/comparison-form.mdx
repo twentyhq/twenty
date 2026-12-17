@@ -3,7 +3,7 @@ title: Comparison form
 description: Check a value against existing records.
 ---
 
-Use a comparison form when someone needs to check a value against existing records before acting. Keep it separate from any action that changes records.
+Use a comparison form to check an entered value against existing records. Keep the comparison separate from any action that changes records.
 
 <Tabs>
   <Tab title="Difference">
@@ -41,11 +41,13 @@ Use a comparison form when someone needs to check a value against existing recor
   </Tab>
 </Tabs>
 
+## Where it fits
+
+When the comparison starts on a record or selection, open a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels) so the source stays visible. If people choose the scope themselves and return to the comparison directly, use a [narrow standalone page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page).
+
 ## Layout
 
 Put the scope first, then the value to compare. Keep the action below both fields. Show the conclusion underneath and let users inspect the records behind it.
-
-Keep the [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels) open when the task starts on a record. Use a narrow page for a separate destination.
 
 [Field.Root](/ui/primitives/input/field) · [Input](/ui/primitives/input/input) · [Select](/ui/primitives/input/select) · [MainButton](/ui/components/input/main-button) · [MetricRow](/ui/components/data-display/metric-row)
 

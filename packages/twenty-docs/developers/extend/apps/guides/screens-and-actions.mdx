@@ -62,8 +62,9 @@ Keep the selection visible and show the result on the original screen.
 
 ### Start an independent task {#standalone-pages}
 
+First try the task in an existing view, dashboard or settings page.
 Use a [standalone page](/developers/extend/apps/guides/standalone-pages)
-when people start a task independently of a record or selection.
+when the task needs its own destination and starts independently of a record or selection.
 Keep a [summary and its supporting records](/patterns/pages/summary-and-details)
 together when users need to verify a total. If they only need the list,
 link to the [filtered view](#record-index-and-views).
@@ -102,9 +103,10 @@ while reading a record, put it on that record.
 
 ## Compose a screen
 
+Once you know where the task belongs, choose a [page pattern](/patterns/overview#pages) to organize the content. A [form](/patterns/pages/forms) can open beside a selected record or fill a standalone page.
+
 Start with the information people need to decide what to do next.
-Group related fields in a [form](/patterns/pages/forms) and put each
-action beside what it changes.
+Group related fields and put each action beside what it changes.
 If people need to see the effect of each edit, put a [preview beside the editor](/patterns/pages/editor-with-preview).
 If one decision determines the next, [split the task into steps](/patterns/pages/multi-step-tasks).
 
@@ -146,7 +148,7 @@ and [translate user-facing text](/developers/extend/apps/operations/translations
 Once you’ve planned the screens and actions, identify what people most
 often need to do first when they open the app.
 
-Open an existing view directly if it already supports that task.
+Open an existing view or dashboard directly if it already supports that task.
 Otherwise, choose a layout that puts the first action within reach.
 Adapt the examples below to the needs of your app.
 

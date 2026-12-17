@@ -3,13 +3,7 @@ title: Summary and details
 description: Trace a total back to its records.
 ---
 
-Use a summary when people need to verify a total against a short list of records.
-Keep the period, totals and supporting rows in one tab. On a standalone page, start with `NARROW` so the eye
-can follow each label to its value.
-
-- **Check what the total includes.** Apply the same dates, filters and permissions to the total and the rows. Count all matching records, even when users see only the first page.
-- **Keep short lists together.** Leave more space between the summary and the list than between rows. Align the values. Put the sort control beside the list heading and indicate the direction. Use two sections in one widget on a standalone page.
-- **Open the object view for deeper exploration.** Carry over the relevant filters. If the table must stay beside the summary, [check the gaps between widgets](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode. In Twenty 2.72, clicking an embedded table header doesn’t sort the rows.
+Keep a total and its supporting rows together so people can check how the total was calculated.
 
 <Tabs>
   <Tab title="Summary">
@@ -38,6 +32,20 @@ can follow each label to its value.
     </Frame>
   </Tab>
 </Tabs>
+
+## Where it fits
+
+Use a [dashboard](/user-guide/dashboards/overview) to compare metrics. When the total belongs to one record, keep it with the [related rows](/developers/extend/apps/guides/screens-and-actions#record-tabs) on that record.
+
+If people need to check a total across records and act on a discrepancy in the same place, a [standalone page](/developers/extend/apps/guides/standalone-pages) can bring those steps together.
+
+## Layout
+
+Keep the period, totals and supporting rows in one tab. On a standalone page, start with `NARROW` and use two sections in one widget so labels stay close to their values.
+
+- **Check what the total includes.** Apply the same dates, filters and permissions to the total and the rows. Count all matching records, even when users see only the first page.
+- **Keep short lists together.** Leave more space between the summary and the list than between rows. Align the values. Put the sort control beside the list heading and indicate the direction.
+- **Open the object view for deeper exploration.** Carry over the relevant filters. If the table must stay beside the summary, [check the gaps between widgets](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode. In Twenty 2.72, clicking an embedded table header doesn’t sort the rows.
 
 Use [MetricRow](/ui/components/data-display/metric-row) for each total and [Section](/ui/components/layout/section) for the group of supporting details.
 

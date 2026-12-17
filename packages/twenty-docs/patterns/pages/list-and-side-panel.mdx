@@ -3,7 +3,7 @@ title: List and side panel
 description: Review records without losing your place.
 ---
 
-Start with a saved object view when users work through a queue. Open a record in the native side panel so its neighbors stay visible.
+Keep the list visible while people inspect one record at a time. Closing the panel should return them to the same point in the queue.
 
 <Tabs>
   <Tab title="Side panel">
@@ -40,11 +40,13 @@ Start with a saved object view when users work through a queue. Open a record in
   </Tab>
 </Tabs>
 
+## Where it fits
+
+Start with a [saved view](/developers/extend/apps/guides/screens-and-actions#record-index-and-views) and open records in Twenty’s [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels). If a standalone page already shows a [record table](/developers/extend/apps/layout/page-layouts#record-table-widgets), use the same record panel for details.
+
 ## Layout
 
 Choose a filter that defines the queue and a sort order that makes the next record easy to find. Show the identifying field first. Keep longer details in the panel.
-
-Use the [native record index](/developers/extend/apps/guides/screens-and-actions#record-index-and-views) to keep selection, filters and sorting.
 
 [defineView](/developers/extend/apps/layout/views) · [ViewFilterOperand](/developers/extend/apps/layout/views#filters)
 

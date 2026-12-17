@@ -32,15 +32,19 @@ Show a preview when the result of one edit guides the next. If people only need 
   </Tab>
 </Tabs>
 
+## Where it fits
+
+To edit a chart, open the dashboard, choose **Edit** and select the chart. Twenty opens [chart settings](/user-guide/dashboards/capabilities/chart-settings) beside the live result.
+
+If the editor works on one record, put it on a [record tab](/developers/extend/apps/guides/screens-and-actions#record-tabs). A [standalone page](/developers/extend/apps/guides/standalone-pages) fits when people start with a blank draft or combine content from several records.
+
 ## Layout
 
-For a dashboard, use Twenty’s [chart settings](/user-guide/dashboards/capabilities/chart-settings). People can change a setting and see the chart in context. For a custom [standalone page](/developers/extend/apps/guides/standalone-pages), start with `WIDE` and put the controls and preview in [two columns](/patterns/composition/two-columns) inside one widget.
+On a standalone page, use `WIDE` and arrange [two columns](/patterns/composition/two-columns) inside one widget.
 
-- **Keep the result in sight.** Give the preview enough room to show what changes. Keep the controls in a stable position so people can try several options without hunting for the same field.
+- **Keep the result in sight.** Give the preview enough room to show what changes. Keep the controls in place while the preview updates.
 - **Preview the current draft.** Read the inputs and render the result from the same values. If rendering takes time, show that the preview is updating and ignore responses for older edits. If it fails, keep the draft and explain which value needs attention.
 - **Separate editing from saving.** Keep the save action in one place. Let people cancel to restore the last saved version.
-
-For a custom chart, pair a labeled [Switch](/ui/primitives/input/switch) with a [BarChart](/ui/components/charts/bar-chart). Give the chart container a height so the preview stays in place as the data changes.
 
 When the two columns no longer fit, let people switch between editing and previewing. Keep their draft and return focus to the last field they edited.
 

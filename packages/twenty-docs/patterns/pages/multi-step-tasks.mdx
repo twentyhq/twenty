@@ -40,9 +40,15 @@ Split a task into steps when an earlier choice determines what people can do nex
   </Tab>
 </Tabs>
 
+## Where it fits
+
+To import a CSV, open the object’s list and find the import command in the **⋮** menu. Twenty’s [importer](/user-guide/data-migration/how-tos/import-companies-via-csv) already handles column matching, validation and corrections.
+
+For a sequence that starts with selected records, open a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels) from a command. Use a [standalone page](/developers/extend/apps/guides/standalone-pages) when the task starts outside a record and needs room for several steps, such as reviewing a table and resolving differences.
+
 ## Layout
 
-For a CSV import, use Twenty’s [built-in importer](/user-guide/data-migration/how-tos/import-companies-via-csv). If your app needs its own sequence, keep the steps together on one screen. Use `NARROW` for a sequence of questions and `WIDE` when people need to compare columns or review a table.
+Keep the steps in one place. On a standalone page, choose `NARROW` for a sequence of questions or `WIDE` for a table people need to review.
 
 - **Name each step after the task.** Show the current step, what’s complete and what comes next. Keep the step names short enough to scan. On a small screen, show the current step’s name and position.
 - **Make it safe to go back.** Keep earlier answers. If an edit invalidates later choices, explain which ones need attention and keep the rest. Warn people before a restart clears their work.

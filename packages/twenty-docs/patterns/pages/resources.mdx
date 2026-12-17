@@ -3,7 +3,7 @@ title: Resources
 description: Preview a resource and choose the right file.
 ---
 
-Use a resources page when people need to compare versions or formats before opening or downloading a file. For a single destination, a [link](/patterns/composition/quick-links) is enough. Keep files that belong to one record [on that record](/developers/extend/apps/guides/screens-and-actions#record-tabs).
+Put each preview next to the formats people can open or download. For a single destination, a [link](/patterns/composition/quick-links) is enough.
 
 <Tabs>
   <Tab title="Light background">
@@ -33,9 +33,13 @@ Use a resources page when people need to compare versions or formats before open
   </Tab>
 </Tabs>
 
+## Where it fits
+
+Keep files that belong to one record [on that record](/developers/extend/apps/guides/screens-and-actions#record-tabs). If people browse a shared collection to compare versions or formats across the app, use a [narrow standalone page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page).
+
 ## Layout
 
-Start with a [narrow standalone page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page). Group resources by what people need them for. If people return just to download files, give them a direct way to reach the downloads without reading the instructions again.
+Group resources by what people need them for. Give returning users a direct way to reach the downloads.
 
 - **Choose a row or a preview.** Use a row when a title and file type identify the right document. Use a card when seeing the item helps people choose. Put the preview and its actions in the same card.
 - **Name the action.** Distinguish opening a link from downloading a file. When several files share a format, include the resource name and version in each link’s accessible name.

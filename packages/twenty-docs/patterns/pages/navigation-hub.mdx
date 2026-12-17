@@ -3,7 +3,7 @@ title: Navigation hub
 description: Choose a destination in one step.
 ---
 
-Choose this home page when people switch between a few frequent destinations. Skip it if the sidebar already offers the same shortcuts. If people need to see a file before they choose it, use a [resources page](/patterns/pages/resources).
+Group frequent destinations by what people want to do. If they need to see a file before choosing it, use a [resources page](/patterns/pages/resources).
 
 <Tabs>
   <Tab title="With alert">
@@ -33,11 +33,15 @@ Choose this home page when people switch between a few frequent destinations. Sk
   </Tab>
 </Tabs>
 
+## Where it fits
+
+Use the [sidebar](/developers/extend/apps/guides/screens-and-actions#sidebar) for shortcuts people need throughout the app. If the right destination depends on an alert or the user’s current work, a [standalone home page](/developers/extend/apps/guides/standalone-pages) can show that context beside the links.
+
 ## Layout
 
-Use a single visible tab and a narrow column. Group related links under a short heading. Make the whole row clickable and use the same name as the destination. Reserve the space above the group for urgent work.
+On a standalone page, use a narrow column with a single tab and [one visible widget](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) for the group.
 
-Use [one visible widget](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) for the whole group.
+Group related links under a short heading. Make the whole row clickable and use the same name as the destination. Reserve the space above the group for urgent work.
 
 [Section](/ui/components/layout/section) · [InlineBanner](/ui/components/feedback/inline-banner) · [ListItemButton](/ui/components/navigation/list-item-button) · [Card.Root](/ui/primitives/surfaces/card)
 

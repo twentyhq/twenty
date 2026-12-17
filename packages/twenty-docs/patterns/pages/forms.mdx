@@ -3,14 +3,7 @@ title: Forms
 description: Enter and save related values.
 ---
 
-Edit a single field inline on the record. When an action
-needs several answers, keep the record or selection visible while the user
-fills in a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels). Put lasting
-preferences in [Settings](/patterns/pages/settings).
-
-- **Order the fields.** Start with the choice that determines what comes next. Group related fields under one heading. Keep the title Twenty provides and explain which records the changes affect if the scope is unclear.
-- **Guide input.** Give every field a label and each group an accessible name. Use [Twenty UI controls](/ui/components/overview). Put two short choices side by side only when they belong together. Give long values a full row.
-- **Show the save state.** If users save explicitly, put the action at the end. For autosave, show progress near the fields. If another edit arrives during a save, finish the current write, then save the latest version. Only confirm once that version succeeds. On error, preserve the other answers and explain [how to fix the value](/ui/components/input/text-input#errors) beside the field.
+Group fields in a form when people need to answer related questions together.
 
 <Tabs>
   <Tab title="Form">
@@ -39,6 +32,18 @@ preferences in [Settings](/patterns/pages/settings).
     </Frame>
   </Tab>
 </Tabs>
+
+## Where it fits
+
+Edit a single field directly on the record. For an action on a record or selection, collect the answers in a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels). Put lasting preferences in [Settings](/patterns/pages/settings).
+
+If the form starts an independent task, use a [narrow standalone page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page).
+
+## Layout
+
+- **Order the fields.** Start with the choice that determines what comes next. Group related fields under one heading. Keep the title Twenty provides and explain which records the changes affect if the scope is unclear.
+- **Guide input.** Give every field a label and each group an accessible name. Use [Twenty UI controls](/ui/components/overview). Put two short choices side by side only when they belong together. Give long values a full row.
+- **Show the save state.** If users save explicitly, put the action at the end. For autosave, show progress near the fields. If another edit arrives during a save, finish the current write, then save the latest version. Only confirm once that version succeeds. On error, preserve the other answers and explain [how to fix the value](/ui/components/input/text-input#errors) beside the field.
 
 Start with [TextInput](/ui/components/input/text-input) for a standard text field. Use [Field](/ui/primitives/input/field) when you need to compose the label, control and error yourself.
 

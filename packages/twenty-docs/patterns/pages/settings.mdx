@@ -3,7 +3,7 @@ title: Settings
 description: Set a default for future tasks.
 ---
 
-Use a setting when people expect a choice to apply the next time they do the same thing. If the choice depends on the current record, ask for it [when they act](/developers/extend/apps/guides/screens-and-actions#side-panels).
+Use a setting when people expect a choice to apply the next time they do the same thing. Ask for one-time choices [when people act](/developers/extend/apps/guides/screens-and-actions#side-panels).
 
 <Tabs>
   <Tab title="Preference">
@@ -41,9 +41,11 @@ Use a setting when people expect a choice to apply the next time they do the sam
   </Tab>
 </Tabs>
 
-## Layout
+## Where it fits
 
-The example shows a built-in Twenty preference. For your app, start with an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables) for a single value. Add a [settings tab](/developers/extend/apps/layout/front-components#settings-menu-items) when people need to configure several related options together.
+The preference shown here lives in **Settings → Experience**. For your app, use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables) for a single default. Add a [settings tab](/developers/extend/apps/layout/front-components#settings-menu-items) for related options that people configure together.
+
+## Layout
 
 - **Make the scope clear.** Say who the change affects. Check [where the setting appears](/developers/extend/apps/layout/front-components#workspace-and-user-scope) for the member who needs it.
 - **Group by decision.** Use a switch for an independent on/off choice. Show mutually exclusive options together when people need to compare their effects. For a long list, use a select.
