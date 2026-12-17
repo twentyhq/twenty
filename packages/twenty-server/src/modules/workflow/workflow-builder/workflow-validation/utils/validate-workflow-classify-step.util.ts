@@ -67,9 +67,11 @@ const getQuestionProblem = (
   return undefined;
 };
 
-export const validateWorkflowClassifyStep = (
-  step: WorkflowClassifyAction,
-): WorkflowValidationIssue[] => {
+export const validateWorkflowClassifyStep = ({
+  step,
+}: {
+  step: WorkflowClassifyAction;
+}): WorkflowValidationIssue[] => {
   const issues: WorkflowValidationIssue[] = [];
   const stepLabel = step.name ?? step.id;
   const input = step.settings?.input;

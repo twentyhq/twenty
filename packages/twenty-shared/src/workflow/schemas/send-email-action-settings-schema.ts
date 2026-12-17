@@ -26,7 +26,7 @@ export const workflowSendEmailActionSettingsSchema =
         bcc: z.string().optional(),
       }),
       subject: z.string().optional(),
-      // Saving checks the format (validateWorkflowStepParams); past runs must still parse
+      // Saving checks the format (getEmailStepBodyIssues); past runs must still parse
       body: z
         .string()
         .optional()

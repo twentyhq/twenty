@@ -1,50 +1,59 @@
 import { FieldMetadataType } from 'twenty-shared/types';
+import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { type ObjectMetadataInfo } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { getRecordCrudRichTextIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-crud-rich-text-issues.util';
+import { getRecordStepRichTextIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-step-rich-text-issues.util';
 
-type TestField = { id: string; name: string; type: FieldMetadataType };
+const TASK_OBJECT_ID = 'task-object';
 
-const buildObjectMetadataInfo = (
-  fields: TestField[],
-): Pick<
-  ObjectMetadataInfo,
-  'flatObjectMetadata' | 'flatFieldMetadataMaps'
-> => ({
-  flatObjectMetadata: getFlatObjectMetadataMock({
-    universalIdentifier: 'object-universal-id',
-    fieldIds: fields.map((field) => field.id),
-  }),
-  flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
-    flatEntities: fields.map((field) =>
-      getFlatFieldMetadataMock({
-        ...field,
-        universalIdentifier: field.id,
-        objectMetadataId: 'object-id',
-      }),
-    ),
-    flatEntityMaps: createEmptyFlatEntityMaps(),
-  }),
-});
-
-const objectMetadataInfo = buildObjectMetadataInfo([
+const fields = [
   { id: 'field-1', name: 'body', type: FieldMetadataType.RICH_TEXT },
   { id: 'field-2', name: 'title', type: FieldMetadataType.TEXT },
-]);
+];
 
 const getIssues = (objectRecord: Record<string, unknown>) =>
-  getRecordCrudRichTextIssues({
-    objectRecord,
-    objectMetadataInfo,
-    stepLabel: 'Create task',
-    stepId: 'step-1',
+  getRecordStepRichTextIssues({
+    step: {
+      id: 'step-1',
+      name: 'Create task',
+      type: WorkflowActionType.CREATE_RECORD,
+      valid: true,
+      settings: {
+        input: { objectName: 'task', objectRecord },
+        outputSchema: {},
+        errorHandlingOptions: {
+          retryOnFailure: { value: 0 },
+          continueOnFailure: { value: false },
+        },
+      },
+    },
+    objectIdByNameSingular: { task: TASK_OBJECT_ID },
+    flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+      flatEntities: [
+        getFlatObjectMetadataMock({
+          id: TASK_OBJECT_ID,
+          universalIdentifier: TASK_OBJECT_ID,
+          fieldIds: fields.map((field) => field.id),
+        }),
+      ],
+      flatEntityMaps: createEmptyFlatEntityMaps(),
+    }),
+    flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+      flatEntities: fields.map((field) =>
+        getFlatFieldMetadataMock({
+          ...field,
+          universalIdentifier: field.id,
+          objectMetadataId: TASK_OBJECT_ID,
+        }),
+      ),
+      flatEntityMaps: createEmptyFlatEntityMaps(),
+    }),
   });
 
-describe('getRecordCrudRichTextIssues', () => {
+describe('getRecordStepRichTextIssues', () => {
   it('flags a bare-string rich text value', () => {
     const issues = getIssues({ body: 'Hello {{name}}' });
 
