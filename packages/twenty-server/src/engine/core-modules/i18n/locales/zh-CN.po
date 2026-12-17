@@ -1053,6 +1053,11 @@ msgstr "公司账户所有者"
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "具有管理面板或模拟身份访问权限的账户无法通过 SSO 加入工作区。请使用其他登录方式接受邀请。"
 
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
+
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
 msgid "Action Needed to Reset Password"

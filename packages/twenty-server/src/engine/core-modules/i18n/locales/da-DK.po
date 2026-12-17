@@ -1053,6 +1053,11 @@ msgstr "Kontoejer for virksomheder"
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Konti med adgang til administrationspanel eller brugerefterligning kan ikke tilslutte sig et arbejdsområde via SSO. Acceptér invitationen med en anden loginmetode."
 
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr ""
+
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
 msgid "Action Needed to Reset Password"
