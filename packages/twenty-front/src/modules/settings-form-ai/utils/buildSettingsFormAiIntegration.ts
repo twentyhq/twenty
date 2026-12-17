@@ -28,16 +28,15 @@ export const buildSettingsFormAiIntegration = <
     const key = name as keyof TForm['values'];
     const { label, ai } = definition[key];
 
-    return isString(ai)
-      ? []
-      : [
-          {
-            name,
-            label,
-            ai: ai as SettingsFormFieldAi<unknown, TForm>,
-            value: formValues[key],
-          },
-        ];
+    if (isString(ai)) {
+      return [];
+    }
+
+    const fieldAi = ai as SettingsFormFieldAi<unknown, TForm>;
+
+    return (fieldAi.isAvailable?.(form) ?? true)
+      ? [{ name, label, ai: fieldAi, value: formValues[key] }]
+      : [];
   });
 
   return {
