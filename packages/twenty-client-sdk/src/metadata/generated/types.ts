@@ -2818,8 +2818,14 @@ export default {
             "cancelAt": [
                 244
             ],
+            "cancelAtPeriodEnd": [
+                1
+            ],
             "collectionMethod": [
                 146
+            ],
+            "currency": [
+                4
             ],
             "currentPeriodEnd": [
                 244
