@@ -1,4 +1,10 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { atom } from 'jotai';
+import { type RecordIndexViewScope } from '@/object-record/record-index/types/RecordIndexViewScope';
+import { ViewFilterOperand } from 'twenty-shared/types';
+import {
+  RecordIndexContextProvider,
+  useRecordIndexContextOrThrow,
+} from '@/object-record/record-index/contexts/RecordIndexContext';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -66,22 +72,34 @@ export const PresetFilter: Story = {
   },
 };
 
+const mentionsView = {
+  ...companyView,
+  presetFilter: ViewPresetFilter.INBOX_MENTIONS,
+};
+
+const viewScopeAtom = atom<RecordIndexViewScope>({
+  currentView: mentionsView,
+  views: [mentionsView],
+  lockedFilter: {
+    id: 'channel',
+    fieldMetadataId: companyView.viewFields[0].fieldMetadataId,
+    operand: ViewFilterOperand.IS,
+    value: JSON.stringify(['support']),
+    displayValue: 'Support',
+  },
+});
+
 export const ChannelMentions: Story = {
   decorators: [
-    (Story) => (
-      <InboxViewContext.Provider
-        value={{
-          currentView: {
-            ...companyView,
-            presetFilter: ViewPresetFilter.INBOX_MENTIONS,
-          },
-          views: [companyView],
-          channel: { id: 'support', name: 'Support' },
-        }}
-      >
-        <Story />
-      </InboxViewContext.Provider>
-    ),
+    function ChannelMentionsDecorator(Story) {
+      const recordIndex = useRecordIndexContextOrThrow();
+
+      return (
+        <RecordIndexContextProvider value={{ ...recordIndex, viewScopeAtom }}>
+          <Story />
+        </RecordIndexContextProvider>
+      );
+    },
   ],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

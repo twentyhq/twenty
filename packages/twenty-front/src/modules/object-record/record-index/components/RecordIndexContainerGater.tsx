@@ -1,5 +1,7 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
-import { RecordIndexContextProvider } from '@/object-record/record-index/contexts/RecordIndexContext';
+import {
+  RecordIndexContextProvider,
+  type RecordIndexContextValue,
+} from '@/object-record/record-index/contexts/RecordIndexContext';
 
 import { getCommandMenuIdFromRecordIndexId } from '@/command-menu-item/utils/getCommandMenuIdFromRecordIndexId';
 import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
@@ -24,12 +26,9 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { styled } from '@linaria/react';
-import { memo, useCallback, useContext } from 'react';
+import { memo, useCallback } from 'react';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import {
-  canAccessThroughAllRecordsOrRlsPermission,
-  isDefined,
-} from 'twenty-shared/utils';
+import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
 
 const StyledIndexContainer = styled.div`
   display: flex;
@@ -38,7 +37,15 @@ const StyledIndexContainer = styled.div`
   width: 100%;
 `;
 
-export const RecordIndexContainerGater = memo(() => {
+type RecordIndexContainerGaterComponentProps = Pick<
+  RecordIndexContextValue,
+  'scopeFilter' | 'viewScopeAtom'
+>;
+
+const RecordIndexContainerGaterComponent = ({
+  scopeFilter,
+  viewScopeAtom,
+}: RecordIndexContainerGaterComponentProps) => {
   const setLastShowPageRecordId = useSetAtomComponentState(
     lastShowPageRecordIdState,
   );
@@ -76,8 +83,6 @@ export const RecordIndexContainerGater = memo(() => {
     recordIndexId,
   );
 
-  const channel = useContext(InboxViewContext)?.channel;
-
   const indexContent = (
     <StyledIndexContainer className={RECORD_INDEX_DRAG_SELECT_BOUNDARY_CLASS}>
       {hasObjectReadPermissions ? (
@@ -97,9 +102,8 @@ export const RecordIndexContainerGater = memo(() => {
         objectPermissionsByObjectMetadataId,
         recordIndexId,
         viewBarInstanceId: recordIndexId,
-        scopeFilter: isDefined(channel)
-          ? { channelId: { in: [channel.id] } }
-          : undefined,
+        scopeFilter,
+        viewScopeAtom,
         objectNamePlural: objectMetadataItem.namePlural,
         objectNameSingular: objectMetadataItem.nameSingular,
         objectMetadataItem,
@@ -141,4 +145,8 @@ export const RecordIndexContainerGater = memo(() => {
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>
   );
-});
+};
+
+export const RecordIndexContainerGater = memo(
+  RecordIndexContainerGaterComponent,
+);

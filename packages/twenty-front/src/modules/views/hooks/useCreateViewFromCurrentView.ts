@@ -1,4 +1,3 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
@@ -23,7 +22,7 @@ import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToView
 import { mapRecordSortToViewSort } from '@/views/utils/mapRecordSortToViewSort';
 import { mapViewSortToCreateViewSortMutationVariables } from '@/views/utils/mapViewSortToCreateViewSortMutationVariables';
 import { useStore } from 'jotai';
-import { useCallback, useContext } from 'react';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { v7 } from 'uuid';
@@ -33,9 +32,8 @@ import { removeTypenames } from '~/utils/removeTypenames';
 export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
   const { performViewApiCreate, performViewApiDestroy } =
     usePerformViewApiPersist();
-  const inboxView = useContext(InboxViewContext);
-
-  const { objectMetadataItem, recordIndexId } = useRecordIndexContextOrThrow();
+  const { objectMetadataItem, recordIndexId, viewScopeAtom } =
+    useRecordIndexContextOrThrow();
 
   const currentViewId = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
@@ -115,9 +113,20 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
         return undefined;
       }
 
+      const viewScope = isDefined(viewScopeAtom)
+        ? store.get(viewScopeAtom)
+        : undefined;
+
+      if (
+        isDefined(viewScopeAtom) &&
+        viewScope?.currentView.id !== existingCurrentViewId
+      ) {
+        return undefined;
+      }
+
       const viewType = type ?? sourceView.type;
-      const isBlankInboxView =
-        isDefined(inboxView) && !shouldCopyFiltersAndSortsAndAggregate;
+      const isBlankScopedView =
+        isDefined(viewScope) && !shouldCopyFiltersAndSortsAndAggregate;
 
       const result = await performViewApiCreate(
         {
@@ -148,7 +157,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
               : mainGroupByFieldMetadataId,
             type: viewType,
             objectMetadataId: sourceView.objectMetadataId,
-            anyFieldFilterValue: isBlankInboxView
+            anyFieldFilterValue: isBlankScopedView
               ? undefined
               : anyFieldFilterValue,
             presetFilter: sourceView.presetFilter,
@@ -180,22 +189,22 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
         throw new Error(doNotTranslate('Failed to create view'));
       }
 
-      const channelFilter = inboxView?.channelFilter;
+      const lockedFilter = viewScope?.lockedFilter;
 
-      if (isDefined(channelFilter)) {
-        const channelResult = await performViewFilterApiCreate([
+      if (isDefined(lockedFilter)) {
+        const lockedFilterResult = await performViewFilterApiCreate([
           {
             input: {
               id: v7(),
               viewId: newViewId,
-              fieldMetadataId: channelFilter.fieldMetadataId,
-              operand: channelFilter.operand,
-              value: channelFilter.value,
+              fieldMetadataId: lockedFilter.fieldMetadataId,
+              operand: lockedFilter.operand,
+              value: lockedFilter.value,
             },
           },
         ]);
 
-        if (channelResult.status === 'failed') {
+        if (lockedFilterResult.status === 'failed') {
           await performViewApiDestroy({ id: newViewId });
           return undefined;
         }
@@ -325,7 +334,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       currentViewId,
       performViewApiCreate,
       performViewApiDestroy,
-      inboxView,
+      viewScopeAtom,
       anyFieldFilterValue,
       objectMetadataItem,
       performViewFieldApiCreate,

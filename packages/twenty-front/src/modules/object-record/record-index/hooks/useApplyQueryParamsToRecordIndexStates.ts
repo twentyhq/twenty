@@ -1,10 +1,8 @@
 import { useStore } from 'jotai';
-import { useContext } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
-import { getInboxViewChannelFilter } from '@/inbox/utils/getInboxViewChannelFilter';
+import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { removeRecordIndexQueryParams } from '@/object-record/record-index/utils/removeRecordIndexQueryParams';
@@ -20,7 +18,7 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
   const store = useStore();
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const [searchParams, setSearchParams] = useSearchParams();
-  const channelFilter = useContext(InboxViewContext)?.channelFilter;
+  const viewScope = useRecordIndexViewScope();
 
   const {
     hasSortsQueryParams,
@@ -47,18 +45,11 @@ export const useApplyQueryParamsToRecordIndexStates = () => {
     const recordSorts = getSortsFromQueryParams();
     const filterGroupsFromQueryParams = getFilterGroupsFromQueryParams();
     const viewFilters = getFiltersFromQueryParams();
-    const channelOverride = isDefined(channelFilter)
-      ? getInboxViewChannelFilter({
-          viewFilters,
-          channelFieldMetadataId: channelFilter.fieldMetadataId,
-        })
-      : undefined;
+    const lockedFilter = viewScope?.getLockedFilter?.(viewFilters);
     const recordFilters = [
       ...filterGroupsFromQueryParams.recordFilters,
       ...mapViewFiltersToFilters(
-        viewFilters.filter(
-          (filter) => filter.id !== channelOverride?.filter.id,
-        ),
+        viewFilters.filter((filter) => filter.id !== lockedFilter?.id),
         store.get(flattenedFieldMetadataItemsSelector.atom),
       ),
     ];

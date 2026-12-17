@@ -1,8 +1,8 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { IconHash } from 'twenty-ui/icon';
+import { useIcons } from 'twenty-ui/icon/provider';
 import { styled } from '@linaria/react';
-import { type ReactNode, useContext, useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
 import { useObjectNameSingularFromPlural } from '@/object-metadata/hooks/useObjectNameSingularFromPlural';
 import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/object-filter-dropdown/states/contexts/ObjectFilterDropdownComponentInstanceContext';
@@ -112,7 +112,9 @@ export const ViewBarDetails = ({
   objectNamePlural,
 }: ViewBarDetailsProps) => {
   const { t } = useLingui();
-  const { recordIndexId } = useRecordIndexContextOrThrow();
+  const { recordIndexId, fieldMetadataItemByFieldMetadataItemId } =
+    useRecordIndexContextOrThrow();
+  const { getIcon } = useIcons();
 
   const isViewBarExpanded = useAtomComponentStateValue(
     isViewBarExpandedComponentState,
@@ -215,9 +217,12 @@ export const ViewBarDetails = ({
   const { currentView } = useGetCurrentViewOnly();
 
   const currentViewPresetFilter = currentView?.presetFilter;
-  const channel = useContext(InboxViewContext)?.channel;
+  const lockedFilter = useRecordIndexViewScope()?.lockedFilter;
+  const lockedField = isDefined(lockedFilter)
+    ? fieldMetadataItemByFieldMetadataItemId[lockedFilter.fieldMetadataId]
+    : undefined;
   const hasLockedFilter =
-    isDefined(channel) || isDefined(currentViewPresetFilter);
+    isDefined(lockedFilter) || isDefined(currentViewPresetFilter);
 
   const shouldExpandViewBar =
     hasLockedFilter ||
@@ -267,11 +272,11 @@ export const ViewBarDetails = ({
                   <StyledSeparator />
                 </StyledSeparatorContainer>
               )}
-            {isDefined(channel) && (
+            {isDefined(lockedFilter) && isDefined(lockedField) && (
               <SortOrFilterChip
-                labelKey={t`Channel`}
-                labelValue={`: ${channel.name}`}
-                Icon={IconHash}
+                labelKey={lockedField.label}
+                labelValue={`: ${lockedFilter.displayValue ?? lockedFilter.value}`}
+                Icon={getIcon(lockedField.icon)}
                 type="filter"
               />
             )}

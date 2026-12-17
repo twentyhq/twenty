@@ -1,5 +1,4 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
-import { useContext } from 'react';
+import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { isFieldMetadataItemFilterableAndSortableSelector } from '@/object-metadata/states/isFieldMetadataItemFilterableAndSortableSelector';
@@ -128,12 +127,12 @@ export const RecordTableColumnHeadDropdownMenu = ({
       },
     );
 
-  const channelFieldId =
-    useContext(InboxViewContext)?.channelFilter?.fieldMetadataId;
+  const lockedFieldId =
+    useRecordIndexViewScope()?.lockedFilter?.fieldMetadataId;
   const isFilterable =
     isFieldFilterable &&
     !isSummaryColumn &&
-    recordField.fieldMetadataItemId !== channelFieldId;
+    recordField.fieldMetadataItemId !== lockedFieldId;
   const isSortable = isFieldSortable && !isSummaryColumn;
 
   const { canPersistChanges } = useCanPersistViewChanges();

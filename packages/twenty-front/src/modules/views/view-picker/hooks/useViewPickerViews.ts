@@ -1,7 +1,5 @@
-import { useContext } from 'react';
-
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
@@ -14,10 +12,10 @@ export const useViewPickerViews = () => {
     { objectMetadataItemId: objectMetadataItem.id },
   );
   const { currentView } = useGetCurrentViewOnly();
-  const inboxView = useContext(InboxViewContext);
+  const viewScope = useRecordIndexViewScope();
 
   const visibleViews =
-    inboxView?.views ??
+    viewScope?.views ??
     computeViewPickerVisibleViews({
       views,
       currentViewId: currentView?.id,
@@ -25,7 +23,7 @@ export const useViewPickerViews = () => {
 
   return {
     visibleViews,
-    viewsOnCurrentObject: inboxView?.views ?? views,
+    viewsOnCurrentObject: viewScope?.views ?? views,
     currentView,
   };
 };

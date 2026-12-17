@@ -58,11 +58,32 @@ describe('getInboxViewScope', () => {
   it('keeps a custom view and personal mentions together, with only other filters editable', () => {
     const scope = getInboxViewScope({ ...options, viewId: custom.id });
 
-    expect(scope?.channelFilter).toEqual(channelFilter);
+    expect(scope?.lockedFilter).toEqual({
+      ...channelFilter,
+      displayValue: support.name,
+    });
     expect(scope?.views).toEqual([
       { ...custom, viewFilters: [assignment] },
       { ...mentions, viewFilters: [] },
     ]);
+  });
+
+  it('prefers the channel Open view for deletion while it remains available', () => {
+    const open = {
+      id: 'support-open',
+      presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
+      viewFilters: [channelFilter],
+    };
+    const scope = getInboxViewScope({
+      ...options,
+      views: [...options.views, open],
+      viewId: custom.id,
+    });
+
+    expect(scope?.fallbackViewId).toBe(open.id);
+    expect(
+      getInboxViewScope({ ...options, viewId: custom.id })?.fallbackViewId,
+    ).toBe(mentions.id);
   });
 
   it('opens Inbox without a view ID and keeps optional and negative filters there', () => {

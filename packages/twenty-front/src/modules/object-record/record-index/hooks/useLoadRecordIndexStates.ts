@@ -1,4 +1,4 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { contextStoreTargetedRecordsRuleComponentState } from '@/context-store/states/contextStoreTargetedRecordsRuleComponentState';
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
 import { availableFieldMetadataItemsForFilterFamilySelector } from '@/object-metadata/states/availableFieldMetadataItemsForFilterFamilySelector';
@@ -46,14 +46,14 @@ import { mapViewFieldsToColumnDefinitions } from '@/views/utils/mapViewFieldsToC
 import { mapViewFilterGroupsToRecordFilterGroups } from '@/views/utils/mapViewFilterGroupsToRecordFilterGroups';
 import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
 import { atom, useStore } from 'jotai';
-import { useCallback, useContext } from 'react';
+import { useCallback } from 'react';
 import { DEFAULT_VIEW_GROUP_LOAD_LIMIT } from 'twenty-shared/constants';
 import { fastDeepEqual, isDefined } from 'twenty-shared/utils';
 import { ViewCalendarLayout } from '~/generated-metadata/graphql';
 
 export const useLoadRecordIndexStates = () => {
   const store = useStore();
-  const channelFilterId = useContext(InboxViewContext)?.channelFilter?.id;
+  const lockedFilterId = useRecordIndexViewScope()?.lockedFilter?.id;
 
   const contextStoreTargetedRecordsRuleAtom =
     useAtomComponentStateCallbackState(
@@ -259,8 +259,8 @@ export const useLoadRecordIndexStates = () => {
         flattenedFieldMetadataItems,
       );
 
-      const recordFilters = isDefined(channelFilterId)
-        ? contextStoreFilters.filter((filter) => filter.id !== channelFilterId)
+      const recordFilters = isDefined(lockedFilterId)
+        ? contextStoreFilters.filter((filter) => filter.id !== lockedFilterId)
         : contextStoreFilters;
 
       let recordIndexGroupFieldMetadataItemValue = undefined;
@@ -422,7 +422,7 @@ export const useLoadRecordIndexStates = () => {
       store,
       ambientViewInstanceId,
       contextStoreTargetedRecordsRuleAtom,
-      channelFilterId,
+      lockedFilterId,
       recordIndexGroupFieldMetadataItemAtom,
       recordIndexGroupAggregateOperationAtom,
       recordIndexGroupAggregateFieldMetadataItemAtom,

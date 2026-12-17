@@ -1,9 +1,9 @@
-import { InboxViewContext } from '@/inbox/contexts/InboxViewContext';
+import { useRecordIndexViewScope } from '@/object-record/record-index/hooks/useRecordIndexViewScope';
 import { isDefined } from 'twenty-shared/utils';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
 import { type PrimitiveAtom, useStore } from 'jotai';
-import { useContext, useEffect } from 'react';
+import { useEffect } from 'react';
 
 import { contextStoreAnyFieldFilterValueComponentState } from '@/context-store/states/contextStoreAnyFieldFilterValueComponentState';
 import { contextStoreFilterGroupsComponentState } from '@/context-store/states/contextStoreFilterGroupsComponentState';
@@ -38,7 +38,7 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
     recordIndexId,
   );
 
-  const channelFilter = useContext(InboxViewContext)?.channelFilter;
+  const lockedFilter = useRecordIndexViewScope()?.lockedFilter;
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
     currentRecordFilterGroupsComponentState,
@@ -152,10 +152,10 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
       }),
     );
 
-    const filters = isDefined(channelFilter)
+    const filters = isDefined(lockedFilter)
       ? [
           ...mapViewFiltersToFilters(
-            [channelFilter],
+            [lockedFilter],
             store.get(flattenedFieldMetadataItemsSelector.atom),
           ),
           ...currentRecordFilters,
@@ -182,7 +182,7 @@ export const RecordIndexFiltersToContextStoreEffect = () => {
     contextStoreRecordIdsInSelectionOrderAtom,
     contextStoreTargetedRecordsRuleAtom,
     currentRecordFilterGroups,
-    channelFilter,
+    lockedFilter,
     currentRecordFilters,
     isWholeViewTargeted,
     recordIndexAllRecordIds,

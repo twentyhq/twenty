@@ -4,6 +4,7 @@ import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 import { getDefaultInboxView } from '@/inbox/utils/getDefaultInboxView';
 import { getInboxViewChannelFilter } from '@/inbox/utils/getInboxViewChannelFilter';
 import { type View } from '@/views/types/View';
+import { type ViewFilter } from '@/views/types/ViewFilter';
 import { computeViewPickerVisibleViews } from '@/views/view-picker/utils/computeViewPickerVisibleViews';
 
 export const getInboxViewScope = <
@@ -22,12 +23,11 @@ export const getInboxViewScope = <
   channels: Pick<AiChatChannel, 'id' | 'name' | 'isAccessible'>[] | null;
   channelFieldMetadataId: string;
 }) => {
+  const getChannelFilter = (viewFilters: ViewFilter[]) =>
+    getInboxViewChannelFilter({ viewFilters, channelFieldMetadataId });
   const candidates = views.map((view) => ({
     view,
-    channelFilter: getInboxViewChannelFilter({
-      viewFilters: view.viewFilters,
-      channelFieldMetadataId,
-    }),
+    channelFilter: getChannelFilter(view.viewFilters),
   }));
   const selected = candidates.find(({ view }) => view.id === viewId);
   const channelId = selected?.channelFilter?.channelId;
@@ -63,10 +63,22 @@ export const getInboxViewScope = <
     return;
   }
 
+  const fallbackView = getDefaultInboxView({
+    views: visibleViews.filter((view) => view.id !== currentView.id),
+    isChannel: isDefined(channelId),
+  });
+  const channelFilter = selected?.channelFilter?.filter;
+
   return {
     views: visibleViews,
     currentView,
+    fallbackViewId: fallbackView?.id,
     channel,
-    channelFilter: selected?.channelFilter?.filter,
+    getLockedFilter: isDefined(channelFilter)
+      ? (filters: ViewFilter[]) => getChannelFilter(filters)?.filter
+      : undefined,
+    lockedFilter: isDefined(channelFilter)
+      ? { ...channelFilter, displayValue: channel?.name }
+      : undefined,
   };
 };

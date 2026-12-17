@@ -2,6 +2,8 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { type RecordIndexViewScope } from '@/object-record/record-index/types/RecordIndexViewScope';
+import { type Atom } from 'jotai';
 import { type ColumnDefinition } from '@/object-record/record-table/types/ColumnDefinition';
 import { createRequiredContext } from '~/utils/createRequiredContext';
 import {
@@ -27,6 +29,7 @@ export type RecordIndexContextValue = {
   >;
   recordLimit?: number;
   scopeFilter?: RecordGqlOperationFilter;
+  viewScopeAtom?: Atom<RecordIndexViewScope | undefined>;
 };
 
 export const [
