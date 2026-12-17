@@ -7,6 +7,7 @@ import { CoreResolver } from 'src/engine/api/graphql/graphql-config/decorators/c
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { PreventNestToAutoLogGraphqlErrorsFilter } from 'src/engine/core-modules/graphql/filters/prevent-nest-to-auto-log-graphql-errors.filter';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { CreateCoreWorkflowVersionEdgeInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow-version-edge.input';
 import { CreateCoreWorkflowVersionStepInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow-version-step.input';
@@ -28,6 +29,7 @@ import { WorkflowVersionValidationGraphqlApiExceptionFilter } from 'src/engine/c
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 import { CoreWorkflowVersionMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-version-mutation.workspace-service';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -117,10 +119,12 @@ export class CoreWorkflowVersionMutationResolver {
   @Mutation(() => WorkflowVersionStepChangesDTO)
   async createCoreWorkflowVersionStep(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input') input: CreateCoreWorkflowVersionStepInput,
   ): Promise<WorkflowVersionStepChangesDTO> {
     return this.coreWorkflowVersionMutationWorkspaceService.createStep({
       workspaceId,
+      authContext,
 
       input,
     });
@@ -129,11 +133,13 @@ export class CoreWorkflowVersionMutationResolver {
   @Mutation(() => WorkflowStepDTO)
   async updateCoreWorkflowVersionStep(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input')
     { coreWorkflowVersionId, step }: UpdateCoreWorkflowVersionStepInput,
   ): Promise<WorkflowStepDTO> {
     return this.coreWorkflowVersionMutationWorkspaceService.updateStep({
       workspaceId,
+      authContext,
 
       coreWorkflowVersionId,
       step,
@@ -171,11 +177,13 @@ export class CoreWorkflowVersionMutationResolver {
   @Mutation(() => WorkflowVersionStepChangesDTO)
   async duplicateCoreWorkflowVersionStep(
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input')
     { coreWorkflowVersionId, stepId }: DuplicateCoreWorkflowVersionStepInput,
   ): Promise<WorkflowVersionStepChangesDTO> {
     return this.coreWorkflowVersionMutationWorkspaceService.duplicateStep({
       workspaceId,
+      authContext,
 
       coreWorkflowVersionId,
       stepId,

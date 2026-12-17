@@ -155,6 +155,7 @@ export class MessagingProviderMessageSenderService {
       logicFunctionId: sendMessageLogicFunctionId,
       workspaceId,
       payload,
+      invocation: { type: 'trigger' },
       shouldEnforceUsageLimits: true,
       toException: (reason) =>
         new MessagingProviderException(
@@ -193,6 +194,7 @@ export class MessagingProviderMessageSenderService {
       logicFunctionId: startConversationLogicFunctionId,
       workspaceId,
       payload: { messagingProviderName: messagingProvider.name, ...payload },
+      invocation: { type: 'trigger' },
       shouldEnforceUsageLimits: true,
       toException: (reason) =>
         new MessagingProviderException(

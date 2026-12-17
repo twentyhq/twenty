@@ -170,6 +170,7 @@ describe('Logic function outbound traffic follows the app allowed hosts (integra
         logicFunctionId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         payload: { urls: [undeclaredHostUrl, twentyHostUrl] },
+        invocation: { type: 'trigger' },
       });
 
       expect(result).toMatchObject({

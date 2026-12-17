@@ -9,6 +9,8 @@ import { IsNull, Not } from 'typeorm';
 import { HTTPMethod } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { buildWorkspaceAuthContextFromRequest } from 'src/engine/core-modules/auth/utils/build-workspace-auth-context-from-request.util';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { isUsageRefusedError } from 'src/engine/core-modules/billing/utils/is-usage-refused-error.util';
 import { AccessTokenService } from 'src/engine/core-modules/auth/token/services/access-token.service';
@@ -293,8 +295,7 @@ export class RouteTriggerService {
 
     const httpRouteSettings = logicFunction.httpRouteTriggerSettings;
 
-    let userWorkspaceId: string | null = null;
-    let userId: string | null = null;
+    let callerAuthContext: WorkspaceAuthContext | undefined;
 
     if (httpRouteSettings?.isAuthRequired) {
       const routeAuthenticationContext =
@@ -323,8 +324,9 @@ export class RouteTriggerService {
         );
       }
 
-      userWorkspaceId = routeAuthenticationContext.userWorkspaceId ?? null;
-      userId = routeAuthenticationContext.user?.id ?? null;
+      callerAuthContext = buildWorkspaceAuthContextFromRequest(
+        routeAuthenticationContext,
+      );
     }
 
     let outcome;
@@ -337,8 +339,9 @@ export class RouteTriggerService {
         forwardedRequestHeaders:
           httpRouteSettings?.forwardedRequestHeaders ?? [],
         forwardAllHeaders: isPublicDomain,
-        userId,
-        userWorkspaceId,
+        invocation: isDefined(callerAuthContext)
+          ? { type: 'caller', authContext: callerAuthContext }
+          : { type: 'trigger' },
       });
     } catch (error) {
       if (

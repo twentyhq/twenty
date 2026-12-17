@@ -83,8 +83,11 @@ export class LogicFunctionJobRunnerService {
           logicFunctionId: logicFunctionPayload.logicFunctionId,
           workspaceId: logicFunctionPayload.workspaceId,
           payload: logicFunctionPayload.payload ?? {},
-          userId: logicFunctionPayload.userId,
-          userWorkspaceId: logicFunctionPayload.userWorkspaceId,
+          invocation: {
+            type: 'trigger',
+            userId: logicFunctionPayload.userId,
+            userWorkspaceId: logicFunctionPayload.userWorkspaceId,
+          },
           retry,
           handlerName: logicFunctionPayload.jobFailureHandlerName,
         });

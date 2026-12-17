@@ -181,6 +181,15 @@ export class CoreWorkflowMutationWorkspaceService {
         steps: sourceVersion.steps ?? [],
       });
 
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+      {
+        workspaceId,
+        authContext,
+        steps: remappedSteps,
+        existingSteps: [],
+      },
+    );
+
     const duplicatedWorkflow = await this.createWorkflow({
       workspaceId,
       authContext,
@@ -265,6 +274,15 @@ export class CoreWorkflowMutationWorkspaceService {
   }): Promise<CreatedCoreWorkflow> {
     // assembled before anything is created so an invalid edge leaves no workflow behind
     const content = assembleWorkflowVersionContent({ trigger, steps, edges });
+
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+      {
+        workspaceId,
+        authContext,
+        steps: content.steps ?? [],
+        existingSteps: [],
+      },
+    );
 
     const coreWorkflow = await this.createWorkflow({
       workspaceId,

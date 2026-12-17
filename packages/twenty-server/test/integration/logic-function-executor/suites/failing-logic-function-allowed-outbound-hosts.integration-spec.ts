@@ -126,6 +126,7 @@ describe('Logic function runs report why the outbound host guard refused a fetch
         logicFunctionId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         payload: { url: context.url },
+        invocation: { type: 'trigger' },
       });
 
       expect(result.status).toBe(LogicFunctionExecutionStatus.ERROR);

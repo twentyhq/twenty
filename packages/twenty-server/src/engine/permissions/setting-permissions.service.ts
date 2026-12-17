@@ -112,60 +112,79 @@ export class SettingPermissionsService {
     authContext: WorkspaceAuthContext | undefined;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    return this.hasEveryPermissionFlag({
+    if (!isDefined(authContext)) {
+      return false;
+    }
+
+    const notGrantedPermissionFlags = await this.findPermissionFlagsNotGranted({
       authContext,
-      resolvePermissionFlags: async () => [
-        toSystemPermissionFlagReference(permissionFlag),
-      ],
+      permissionFlags: [toSystemPermissionFlagReference(permissionFlag)],
     });
+
+    return notGrantedPermissionFlags.length === 0;
   }
 
   // flags declared by applications as well as system ones; a flag the workspace lacks is never granted
-  public async hasPermissionFlagsByUniversalIdentifiers({
+  public async findPermissionFlagUniversalIdentifiersNotGranted({
     authContext,
     permissionFlagUniversalIdentifiers,
   }: {
     authContext: WorkspaceAuthContext | undefined;
     permissionFlagUniversalIdentifiers: string[];
-  }): Promise<boolean> {
-    return this.hasEveryPermissionFlag({
-      authContext,
-      resolvePermissionFlags: async (workspaceId) => {
-        const { flatPermissionFlagMaps } =
-          await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatPermissionFlagMaps',
-          ]);
-
-        const permissionFlags = permissionFlagUniversalIdentifiers.map(
-          (universalIdentifier) =>
-            flatPermissionFlagMaps.byUniversalIdentifier[universalIdentifier],
-        );
-
-        return permissionFlags.every(isDefined)
-          ? permissionFlags.map(({ universalIdentifier, permissionType }) => ({
-              universalIdentifier,
-              permissionType,
-            }))
-          : undefined;
-      },
-    });
-  }
-
-  private async hasEveryPermissionFlag({
-    authContext,
-    resolvePermissionFlags,
-  }: {
-    authContext: WorkspaceAuthContext | undefined;
-    resolvePermissionFlags: (
-      workspaceId: string,
-    ) => Promise<PermissionFlagReference[] | undefined>;
-  }): Promise<boolean> {
-    if (!isDefined(authContext)) {
-      return false;
+  }): Promise<string[]> {
+    if (
+      !isDefined(authContext) ||
+      permissionFlagUniversalIdentifiers.length === 0
+    ) {
+      return permissionFlagUniversalIdentifiers;
     }
 
+    const { flatPermissionFlagMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['flatPermissionFlagMaps'],
+      );
+
+    const permissionFlags = permissionFlagUniversalIdentifiers
+      .map(
+        (universalIdentifier) =>
+          flatPermissionFlagMaps.byUniversalIdentifier[universalIdentifier],
+      )
+      .filter(isDefined)
+      .map(({ universalIdentifier, permissionType }) => ({
+        universalIdentifier,
+        permissionType,
+      }));
+
+    const grantablePermissionFlagUniversalIdentifiers = new Set(
+      permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
+    );
+
+    const notGrantedPermissionFlags = await this.findPermissionFlagsNotGranted({
+      authContext,
+      permissionFlags,
+    });
+
+    return [
+      ...permissionFlagUniversalIdentifiers.filter(
+        (universalIdentifier) =>
+          !grantablePermissionFlagUniversalIdentifiers.has(universalIdentifier),
+      ),
+      ...notGrantedPermissionFlags.map(
+        ({ universalIdentifier }) => universalIdentifier,
+      ),
+    ];
+  }
+
+  private async findPermissionFlagsNotGranted({
+    authContext,
+    permissionFlags,
+  }: {
+    authContext: WorkspaceAuthContext;
+    permissionFlags: PermissionFlagReference[];
+  }): Promise<PermissionFlagReference[]> {
     if (isSystemAuthContext(authContext)) {
-      return true;
+      return [];
     }
 
     const principals =
@@ -174,15 +193,7 @@ export class SettingPermissionsService {
       });
 
     if (!isDefined(principals)) {
-      return false;
-    }
-
-    const permissionFlags = await resolvePermissionFlags(
-      principals.workspaceId,
-    );
-
-    if (!isDefined(permissionFlags)) {
-      return false;
+      return permissionFlags;
     }
 
     const { flatRoleMaps, flatRolePermissionFlagMaps } =
@@ -194,7 +205,7 @@ export class SettingPermissionsService {
     const { runtimeLimitingRole } = principals;
     const limitingRoleIds = getPermissionsPrincipalsLimitingRoleIds(principals);
 
-    return permissionFlags.every((permissionFlag) => {
+    return permissionFlags.filter((permissionFlag) => {
       const isPermissionFlagGrantedToRole = (roleId: string) =>
         this.isPermissionFlagGrantedToRole({
           roleId,
@@ -203,15 +214,16 @@ export class SettingPermissionsService {
           flatRolePermissionFlagMaps,
         });
 
-      return (
+      const isGranted =
         (!isDefined(runtimeLimitingRole) ||
           isPermissionFlagGrantedByGrants({
             permissionFlagGrants: runtimeLimitingRole.permissionFlagGrants,
             permissionFlag,
           })) &&
         principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
-        limitingRoleIds.every(isPermissionFlagGrantedToRole)
-      );
+        limitingRoleIds.every(isPermissionFlagGrantedToRole);
+
+      return !isGranted;
     });
   }
 

@@ -9,6 +9,7 @@ export enum WorkflowVersionStepExceptionCode {
   NOT_FOUND = 'NOT_FOUND',
   CODE_STEP_FAILURE = 'CODE_STEP_FAILURE',
   AI_AGENT_STEP_FAILURE = 'AI_AGENT_STEP_FAILURE',
+  PERMISSION_FLAG_NOT_GRANTED = 'PERMISSION_FLAG_NOT_GRANTED',
 }
 
 const getWorkflowVersionStepExceptionUserFriendlyMessage = (
@@ -23,6 +24,8 @@ const getWorkflowVersionStepExceptionUserFriendlyMessage = (
       return msg`Code step execution failed.`;
     case WorkflowVersionStepExceptionCode.AI_AGENT_STEP_FAILURE:
       return msg`Agent step execution failed.`;
+    case WorkflowVersionStepExceptionCode.PERMISSION_FLAG_NOT_GRANTED:
+      return msg`Your role does not grant the permissions this step requires.`;
     default:
       assertUnreachable(code);
   }

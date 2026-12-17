@@ -341,6 +341,7 @@ export class ConnectionProviderLifecycleHookService {
         logicFunctionId: logicFunction.id,
         workspaceId,
         payload: this.buildPayload({ provider, connectedAccountId }),
+        invocation: { type: 'trigger' },
         shouldEnforceUsageLimits: false,
         shouldRefuseSuspendedWorkspace: false,
       });
@@ -396,8 +397,7 @@ export class ConnectionProviderLifecycleHookService {
         logicFunctionId: logicFunction.id,
         workspaceId,
         payload,
-        userId,
-        userWorkspaceId,
+        invocation: { type: 'trigger', userId, userWorkspaceId },
       });
 
       return isDefined(executionResult.error)
@@ -432,6 +432,7 @@ export class ConnectionProviderLifecycleHookService {
       logicFunctionId,
       workspaceId,
       payload,
+      invocation: { type: 'trigger' },
       shouldEnforceUsageLimits: true,
       toException: (reason) =>
         buildConnectionFlowHookFailedException({ hook, provider, reason }),

@@ -707,6 +707,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      invocation: { type: 'trigger' },
       // This version's connection providers are not synced yet when its pre-install hook runs.
       withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
@@ -887,6 +888,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      invocation: { type: 'trigger' },
     });
 
     if (!isDefined(result)) {

@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FilesFieldModule } from 'src/engine/core-modules/file/files-field/files-field.module';
+import { LogicFunctionPermissionModule } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.module';
 import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-crud.module';
 import { TOOL_PROVIDERS } from 'src/engine/core-modules/tool-provider/constants/tool-providers.token';
 import { ActionToolProvider } from 'src/engine/core-modules/tool-provider/providers/action-tool.provider';
@@ -55,6 +56,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     FeatureFlagModule,
     FilesFieldModule,
     PermissionsModule,
+    LogicFunctionPermissionModule,
     RecordSharingToolsModule,
     ViewToolsModule,
     FrontComponentToolsModule,

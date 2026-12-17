@@ -53,6 +53,7 @@ const buildService = async ({
   };
   const workflowVersionStepOperationsWorkspaceService = {
     runStepCreationSideEffectsAndBuildStep: jest.fn(),
+    assertCanAddLogicFunctionStepsOrThrow: jest.fn(),
   };
 
   const testingModule = await Test.createTestingModule({
@@ -110,6 +111,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
 
     const { step: updatedStep } = await service.updateStep({
       workspaceId: WORKSPACE_ID,
+      authContext: undefined,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
     });
@@ -147,6 +149,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
 
     const { step: updatedStep } = await service.updateStep({
       workspaceId: WORKSPACE_ID,
+      authContext: undefined,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
     });

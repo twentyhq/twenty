@@ -72,6 +72,7 @@ export class MessagingProviderThreadReadMarkerService {
       logicFunctionId: markThreadAsReadLogicFunctionId,
       workspaceId,
       payload: { messagingProviderName: messagingProvider.name, ...payload },
+      invocation: { type: 'trigger' },
       shouldEnforceUsageLimits: true,
       toException: (reason) =>
         new MessagingProviderException(

@@ -513,6 +513,7 @@ export class ServerRouteTriggerService {
         logicFunctionId: logicFunction.id,
         workspaceId,
         payload,
+        invocation: { type: 'trigger' },
       });
     } catch (error) {
       if (isUsageRefusedError(error)) {

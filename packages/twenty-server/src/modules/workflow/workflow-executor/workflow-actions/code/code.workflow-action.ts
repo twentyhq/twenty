@@ -172,7 +172,10 @@ export class CodeWorkflowAction implements WorkflowAction {
       logicFunctionId,
       workspaceId,
       payload,
-      ...getUserFromAuthContext(executionContext.authContext),
+      invocation: {
+        type: 'trigger',
+        ...getUserFromAuthContext(executionContext.authContext),
+      },
     });
   }
 

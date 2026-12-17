@@ -144,6 +144,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
       logicFunctionId,
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       payload: {},
+      invocation: { type: 'trigger' },
     });
 
     expect(result).toMatchObject({
@@ -165,6 +166,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
           logicFunctionId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           payload: {},
+          invocation: { type: 'trigger' },
         }),
       ).rejects.toMatchObject({
         code: LogicFunctionExceptionCode.LOGIC_FUNCTION_WORKSPACE_SUSPENDED,
@@ -183,6 +185,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
         logicFunctionId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         payload: {},
+        invocation: { type: 'trigger' },
         shouldEnforceUsageLimits: false,
       }),
     ).rejects.toMatchObject({
@@ -199,6 +202,7 @@ describe('Logic function runs on a suspended workspace (integration)', () => {
       logicFunctionId,
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       payload: {},
+      invocation: { type: 'trigger' },
       shouldEnforceUsageLimits: false,
       shouldRefuseSuspendedWorkspace: false,
     });

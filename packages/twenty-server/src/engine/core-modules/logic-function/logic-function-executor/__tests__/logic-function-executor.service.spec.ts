@@ -13,7 +13,12 @@ import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/f
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
-import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import {
+  LogicFunctionExecutionExceptionCode,
+  LogicFunctionExecutorService,
+} from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -390,5 +395,96 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       }),
     ).rejects.toThrow('Lambda down');
     expect(driverWarmUp).not.toHaveBeenCalled();
+  });
+});
+
+describe('LogicFunctionExecutorService.execute required permission flags', () => {
+  const createServiceRequiringFlags = async (notGrantedLabels: string[]) => {
+    const findRequiredPermissionFlagLabelsNotGranted = jest
+      .fn()
+      .mockResolvedValue(notGrantedLabels);
+
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        LogicFunctionExecutorService,
+        {
+          provide: LogicFunctionPermissionService,
+          useValue: { findRequiredPermissionFlagLabelsNotGranted },
+        },
+      ],
+    })
+      .useMocker(() => ({}))
+      .compile();
+
+    const logicFunctionExecutorService = testingModule.get(
+      LogicFunctionExecutorService,
+    );
+
+    jest
+      .spyOn(logicFunctionExecutorService as never, 'getFlatEntitiesOrThrow')
+      .mockResolvedValue({
+        flatApplication: FLAT_APPLICATION,
+        flatLogicFunction: {
+          id: 'logic-function-id',
+          name: 'enrich',
+          workspaceId: 'workspace-id',
+          applicationId: 'application-id',
+          requiredPermissionFlagUniversalIdentifiers: ['exa-flag'],
+        },
+        flatApplicationVariableMaps: {},
+      } as never);
+
+    const executeResolved = jest
+      .spyOn(logicFunctionExecutorService as never, 'executeResolved')
+      .mockResolvedValue({ data: 'ok' } as never);
+
+    return {
+      logicFunctionExecutorService,
+      executeResolved,
+      findRequiredPermissionFlagLabelsNotGranted,
+    };
+  };
+
+  const authContext = {
+    type: 'user',
+    workspace: { id: 'workspace-id' },
+  } as unknown as WorkspaceAuthContext;
+
+  it('refuses a caller whose role lacks a required flag, naming it', async () => {
+    const { logicFunctionExecutorService, executeResolved } =
+      await createServiceRequiringFlags(['Use Exa']);
+
+    await expect(
+      logicFunctionExecutorService.execute({
+        logicFunctionId: 'logic-function-id',
+        workspaceId: 'workspace-id',
+        payload: {},
+        invocation: { type: 'caller', authContext },
+      }),
+    ).rejects.toMatchObject({
+      code: LogicFunctionExecutionExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
+      message: expect.stringContaining('Use Exa'),
+    });
+    expect(executeResolved).not.toHaveBeenCalled();
+  });
+
+  it('runs a trigger without checking flags', async () => {
+    const {
+      logicFunctionExecutorService,
+      executeResolved,
+      findRequiredPermissionFlagLabelsNotGranted,
+    } = await createServiceRequiringFlags(['Use Exa']);
+
+    await logicFunctionExecutorService.execute({
+      logicFunctionId: 'logic-function-id',
+      workspaceId: 'workspace-id',
+      payload: {},
+      invocation: { type: 'trigger', userId: 'user-id' },
+    });
+
+    expect(findRequiredPermissionFlagLabelsNotGranted).not.toHaveBeenCalled();
+    expect(executeResolved).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'user-id' }),
+    );
   });
 });

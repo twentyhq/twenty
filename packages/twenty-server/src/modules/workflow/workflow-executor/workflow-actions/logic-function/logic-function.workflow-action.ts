@@ -103,7 +103,8 @@ export class LogicFunctionWorkflowAction implements WorkflowAction {
       logicFunctionId: workflowActionInput.logicFunctionId,
       workspaceId,
       payload,
-      ...getUserFromAuthContext(authContext),
+      // the builder's flags are checked when the step is saved
+      invocation: { type: 'trigger', ...getUserFromAuthContext(authContext) },
     });
 
     if (result.error) {

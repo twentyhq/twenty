@@ -166,6 +166,7 @@ describe('CodeWorkflowAction', () => {
       logicFunctionId: 'logic-function-id',
       workspaceId: 'workspace-id',
       payload: { a: 1 },
+      invocation: { type: 'trigger' },
     });
     expect(codeStepRunnerService.run).not.toHaveBeenCalled();
   });

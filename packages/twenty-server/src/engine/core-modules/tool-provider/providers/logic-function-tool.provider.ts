@@ -7,6 +7,7 @@ import {
 } from 'twenty-shared/logic-function';
 
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
@@ -31,6 +32,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
   constructor(
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
+    private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
   ) {}
 
   // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound
@@ -51,8 +53,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
       logicFunctionId: executionRef.logicFunctionId,
       workspaceId: context.workspaceId,
       payload: args,
-      userId: context.userId,
-      userWorkspaceId: context.userWorkspaceId,
+      invocation: { type: 'caller', authContext: context.authContext },
     });
 
     if (result.error) {
@@ -105,7 +106,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
       flatObjectMetadataMaps.byUniversalIdentifier[objectUniversalIdentifier]
         ?.labelSingular;
 
-    const logicFunctionsWithSchema = Object.values(
+    const reachableLogicFunctionsWithSchema = Object.values(
       flatLogicFunctionMaps.byUniversalIdentifier,
     ).filter(
       (fn): fn is FlatLogicFunction =>
@@ -120,6 +121,11 @@ export class LogicFunctionToolProvider implements ToolProvider {
             context.authContext?.workspace.workspaceCustomApplicationId,
         }),
     );
+
+    const logicFunctionsWithSchema = await this.filterGrantedLogicFunctions({
+      context,
+      logicFunctions: reachableLogicFunctionsWithSchema,
+    });
 
     const descriptors: (ToolIndexEntry | ToolDescriptor)[] = [];
 
@@ -159,5 +165,32 @@ export class LogicFunctionToolProvider implements ToolProvider {
     }
 
     return descriptors;
+  }
+
+  private async filterGrantedLogicFunctions({
+    context,
+    logicFunctions,
+  }: {
+    context: ToolContext;
+    logicFunctions: FlatLogicFunction[];
+  }): Promise<FlatLogicFunction[]> {
+    const grantedLogicFunctions = await Promise.all(
+      logicFunctions.map(async (logicFunction) => {
+        const notGrantedPermissionFlagLabels =
+          await this.logicFunctionPermissionService.findRequiredPermissionFlagLabelsNotGranted(
+            {
+              workspaceId: context.workspaceId,
+              authContext: context.authContext,
+              flatLogicFunction: logicFunction,
+            },
+          );
+
+        return notGrantedPermissionFlagLabels.length === 0
+          ? logicFunction
+          : undefined;
+      }),
+    );
+
+    return grantedLogicFunctions.filter(isDefined);
   }
 }

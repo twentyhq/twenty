@@ -234,6 +234,7 @@ export class ApplicationUninstallService {
         logicFunctionId: application.uninstallLogicFunctionId,
         workspaceId,
         payload,
+        invocation: { type: 'trigger' },
         shouldEnforceUsageLimits: false,
         shouldRefuseSuspendedWorkspace: false,
         ...(isDefined(workspaceDeletionRequestTimestamp)

@@ -11,6 +11,7 @@ import { TokenModule } from 'src/engine/core-modules/auth/token/token.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { LogicFunctionExecutionThrottleModule } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.module';
+import { LogicFunctionPermissionModule } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.module';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -30,6 +31,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     ApplicationVariableEntityModule,
     UsageLimitModule,
     CoreEntityCacheModule,
+    LogicFunctionPermissionModule,
     TypeOrmModule.forFeature([WorkspaceEntity]),
   ],
   providers: [LogicFunctionExecutorService],

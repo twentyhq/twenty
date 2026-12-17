@@ -20,6 +20,8 @@ export const getLogicFunctionExceptionHttpStatus = (
         return 404;
       case LogicFunctionExecutionExceptionCode.RATE_LIMIT_EXCEEDED:
         return 429;
+      case LogicFunctionExecutionExceptionCode.PERMISSION_FLAG_NOT_GRANTED:
+        return 403;
       default:
         return assertUnreachable(code);
     }

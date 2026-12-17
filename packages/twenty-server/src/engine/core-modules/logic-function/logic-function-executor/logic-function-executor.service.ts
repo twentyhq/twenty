@@ -80,6 +80,9 @@ import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/ty
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
+import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
+import { getLogicFunctionInvocationUser } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-invocation-user.util';
 import { cleanServerUrl } from 'src/utils/clean-server-url';
 import { CustomException } from 'src/utils/custom-exception';
 
@@ -107,6 +110,7 @@ export class LogicFunctionExecutionException extends CustomException<LogicFuncti
 export enum LogicFunctionExecutionExceptionCode {
   LOGIC_FUNCTION_NOT_FOUND = 'LOGIC_FUNCTION_NOT_FOUND',
   RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
+  PERMISSION_FLAG_NOT_GRANTED = 'PERMISSION_FLAG_NOT_GRANTED',
 }
 
 type ExecutionArgs = {
@@ -151,6 +155,7 @@ export class LogicFunctionExecutorService {
     private readonly applicationStopService: ApplicationStopService,
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
+    private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -184,13 +189,13 @@ export class LogicFunctionExecutorService {
     logicFunctionId,
     workspaceId,
     handlerName,
+    invocation,
     ...executionArgs
   }: {
     logicFunctionId: string;
     workspaceId: string;
     payload: object;
-    userId?: string;
-    userWorkspaceId?: string;
+    invocation: LogicFunctionInvocation;
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
@@ -202,8 +207,14 @@ export class LogicFunctionExecutorService {
         logicFunctionId,
       });
 
+    await this.assertInvocationHoldsRequiredPermissionFlagsOrThrow({
+      invocation,
+      flatLogicFunction,
+    });
+
     return this.executeResolved({
       ...executionArgs,
+      ...getLogicFunctionInvocationUser(invocation),
       workspaceId,
       flatApplication,
       flatLogicFunction: isDefined(handlerName)
@@ -590,6 +601,42 @@ export class LogicFunctionExecutorService {
         },
       );
     }
+  }
+
+  private async assertInvocationHoldsRequiredPermissionFlagsOrThrow({
+    invocation,
+    flatLogicFunction,
+  }: {
+    invocation: LogicFunctionInvocation;
+    flatLogicFunction: FlatLogicFunction;
+  }): Promise<void> {
+    if (invocation.type !== 'caller') {
+      return;
+    }
+
+    const notGrantedPermissionFlagLabels =
+      await this.logicFunctionPermissionService.findRequiredPermissionFlagLabelsNotGranted(
+        {
+          workspaceId: flatLogicFunction.workspaceId,
+          authContext: invocation.authContext,
+          flatLogicFunction,
+        },
+      );
+
+    if (notGrantedPermissionFlagLabels.length === 0) {
+      return;
+    }
+
+    const permissionFlagLabels = notGrantedPermissionFlagLabels.join(', ');
+
+    throw new LogicFunctionExecutionException(
+      `Running ${flatLogicFunction.name} requires the permissions ${permissionFlagLabels}, which the caller's role does not grant`,
+      LogicFunctionExecutionExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
+      {
+        userFriendlyMessage: msg`Your role does not grant the permissions this function requires: ${permissionFlagLabels}`,
+        statusCode: 403,
+      },
+    );
   }
 
   private async getFlatEntitiesOrThrow({

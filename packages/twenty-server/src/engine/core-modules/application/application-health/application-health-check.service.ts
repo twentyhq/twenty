@@ -114,8 +114,7 @@ export class ApplicationHealthCheckService {
         logicFunctionId: healthCheckLogicFunctionId,
         workspaceId,
         payload: isDefined(userWorkspaceId) ? { userWorkspaceId } : {},
-        userId,
-        userWorkspaceId,
+        invocation: { type: 'trigger', userId, userWorkspaceId },
       })
       .catch(() => null);
 

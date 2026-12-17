@@ -582,6 +582,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
           logicFunctionId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           payload: { a: 'prebuilt', b: 1 },
+          invocation: { type: 'trigger' },
         });
 
       expect(await runPrebuilt()).toMatchObject({
