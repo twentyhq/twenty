@@ -16,6 +16,8 @@ const ORGANIZATION_SUBSCRIPTION = {
   currentPeriodEnd: '2027-01-14T00:00:00.000Z',
 };
 
+const NOW = new Date('2026-12-17T15:00:00.000Z');
+
 const buildMetadataClient = (value: unknown) => ({
   query: vi
     .fn()
@@ -28,18 +30,20 @@ describe('fetchFreeCallRecordingUsage', () => {
     getBillingSubscriptionMock.mockResolvedValue(ORGANIZATION_SUBSCRIPTION);
   });
 
-  it('reads the minutes used in the current billing period', async () => {
+  it('reads the minutes used in the current calendar month', async () => {
     const metadataClient = buildMetadataClient(440);
 
-    expect(await fetchFreeCallRecordingUsage({ metadataClient })).toEqual({
+    expect(
+      await fetchFreeCallRecordingUsage({ metadataClient, now: NOW }),
+    ).toEqual({
       freeMinutes: 2_400,
       usedMinutes: 440,
-      resetsAt: '2027-01-14T00:00:00.000Z',
+      resetsAt: '2027-01-01T00:00:00.000Z',
     });
     expect(metadataClient.query).toHaveBeenCalledWith({
       appKeyValue: {
         __args: {
-          key: 'free-call-minutes:2026-12-14T00:00:00.000Z',
+          key: 'free-call-minutes:2026-12',
           scope: 'WORKSPACE',
         },
         value: true,
@@ -51,6 +55,7 @@ describe('fetchFreeCallRecordingUsage', () => {
     expect(
       await fetchFreeCallRecordingUsage({
         metadataClient: buildMetadataClient(null),
+        now: NOW,
       }),
     ).toMatchObject({ usedMinutes: 0 });
   });
@@ -61,7 +66,7 @@ describe('fetchFreeCallRecordingUsage', () => {
     const metadataClient = buildMetadataClient(0);
 
     expect(
-      await fetchFreeCallRecordingUsage({ metadataClient }),
+      await fetchFreeCallRecordingUsage({ metadataClient, now: NOW }),
     ).toBeUndefined();
     expect(metadataClient.query).not.toHaveBeenCalled();
   });
