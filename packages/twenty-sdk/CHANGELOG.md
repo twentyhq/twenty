@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- **`getBillingSubscription()` in `twenty-sdk/billing`.** Returns the workspace's `planKey`, `isTrialing`, `seats` and `currentPeriodEnd`, or `null` when billing is off or the workspace has no subscription, so an app can shape its own pricing around the plan. It works from a logic function and from a front component, and throws when the server cannot be reached.
+- **`getBillingSubscription()` in `twenty-sdk/billing`.** Returns the workspace's `planKey`, `isTrialing`, `seats` and `currentPeriodEnd`, or `null` when billing is off or the workspace has no subscription, so an app can shape its own pricing around the plan. It works from a logic function and from a front component, and throws when the server cannot be reached or does not answer within 5 seconds.
 
 - **`assignInboxThread({ threadId, assigneeWorkspaceMemberId })` in `twenty-sdk/logic-function` and `twenty-sdk/front-component`.** Assigns a conversation to a member, reassigns it, or unassigns it with `null`, as a teammate would from the inbox. It runs like `attachRecordToInboxThread`: a member must be able to edit the conversation, and your application can act on one it wrote in or one its default role was granted. The assignee must be able to reply, or the call fails with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` and changes nothing. Requires Twenty 2.73.
 

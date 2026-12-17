@@ -55,7 +55,7 @@ describe('getBillingSubscription', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    fetchSpy.mockRestore();
+    vi.restoreAllMocks();
   });
 
   it('reads the subscription of the current workspace on the metadata API', async () => {
@@ -85,7 +85,7 @@ describe('getBillingSubscription', () => {
       'Bearer app-token',
     );
     expect(JSON.parse(String(requestInit?.body)).query).toContain(
-      'currentWorkspace{currentBillingSubscription{',
+      'currentWorkspace{currentBillingSubscription{status,currentPeriodEnd,billingSubscriptionItems{quantity,billingProduct{metadata{planKey,productKey}}}}}',
     );
   });
 
@@ -150,5 +150,24 @@ describe('getBillingSubscription', () => {
     const getBillingSubscription = await importGetBillingSubscription();
 
     await expect(getBillingSubscription()).rejects.toThrow('fetch failed');
+  });
+
+  it('gives up when the server does not answer within 5 seconds', async () => {
+    const timeoutSpy = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValue(
+        AbortSignal.abort(new DOMException('timed out', 'TimeoutError')),
+      );
+
+    fetchSpy.mockImplementation(async (_url, requestInit) => {
+      requestInit?.signal?.throwIfAborted();
+
+      return currentBillingSubscriptionResponse(null);
+    });
+
+    const getBillingSubscription = await importGetBillingSubscription();
+
+    await expect(getBillingSubscription()).rejects.toThrow('timed out');
+    expect(timeoutSpy).toHaveBeenCalledWith(5_000);
   });
 });

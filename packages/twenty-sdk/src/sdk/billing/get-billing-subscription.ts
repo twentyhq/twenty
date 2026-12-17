@@ -1,6 +1,8 @@
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
+const BILLING_SUBSCRIPTION_TIMEOUT_MS = 5_000;
+
 export type BillingSubscriptionSummary = {
   planKey: string | null;
   isTrialing: boolean;
@@ -11,7 +13,9 @@ export type BillingSubscriptionSummary = {
 // Null when billing is off or the workspace has no subscription. Throws on failure, so an outage never reads as "no subscription"
 export const getBillingSubscription =
   async (): Promise<BillingSubscriptionSummary | null> => {
-    const client = new MetadataApiClient();
+    const client = new MetadataApiClient({
+      signal: AbortSignal.timeout(BILLING_SUBSCRIPTION_TIMEOUT_MS),
+    });
 
     const { currentWorkspace } = await client.query({
       currentWorkspace: {
