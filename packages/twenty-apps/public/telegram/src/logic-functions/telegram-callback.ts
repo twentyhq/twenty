@@ -59,7 +59,7 @@ const getAlreadyLinkedTelegramAccountOrThrow = async ({
   throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
-const getNewlyLinkedTelegramAccountOrThrow = async ({
+const getRedirectedTelegramAccountOrThrow = async ({
   accountId,
   workspaceId,
 }: {
@@ -90,9 +90,9 @@ const getNewlyLinkedTelegramAccountOrThrow = async ({
     );
   }
 
-  // A reconnect returns an account this workspace claimed long ago; core refuses it if it belongs to another connection or member
+  // Only an unclaimed account must be new: a reconnect returns one this workspace claimed long ago, which core refuses if it belongs to another connection or member
   if (
-    claimingWorkspaceId !== workspaceId &&
+    !isNonEmptyString(claimingWorkspaceId) &&
     Date.now() - new Date(account.created_at).getTime() >
       UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
   ) {
@@ -123,7 +123,7 @@ const getLinkedTelegramAccountOrThrow = async ({
     });
   }
 
-  return getNewlyLinkedTelegramAccountOrThrow({ accountId, workspaceId });
+  return getRedirectedTelegramAccountOrThrow({ accountId, workspaceId });
 };
 
 export const telegramCallbackHandler = async (

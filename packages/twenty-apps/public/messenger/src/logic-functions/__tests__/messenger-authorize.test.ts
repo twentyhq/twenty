@@ -77,4 +77,24 @@ describe('messengerAuthorizeHandler', () => {
     });
     expect(body).not.toHaveProperty('providers');
   });
+
+  it('asks for a new connection when the reconnected Unipile account no longer exists', async () => {
+    mocks.createAuthLink.mockResolvedValueOnce({
+      data: undefined,
+      error: { status: 404, type: 'api/resource_not_found' },
+      response: { status: 404 },
+    });
+
+    await expect(
+      messengerAuthorizeHandler({
+        connectionProviderId: 'provider-id',
+        connectionProviderName: 'messenger',
+        callbackUrl: 'https://twenty.example/apps/callback?state=signed-state',
+        reconnectingConnection: {
+          id: 'connection-id',
+          externalAccountId: 'acc_1',
+        },
+      }),
+    ).rejects.toThrow('Add a new connection instead of reconnecting this one.');
+  });
 });

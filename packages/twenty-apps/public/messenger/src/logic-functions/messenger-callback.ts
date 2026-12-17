@@ -65,7 +65,7 @@ const getAlreadyLinkedMessengerAccountOrThrow = async ({
   throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
-const getNewlyLinkedMessengerAccountOrThrow = async ({
+const getRedirectedMessengerAccountOrThrow = async ({
   accountId,
   workspaceId,
 }: {
@@ -96,9 +96,9 @@ const getNewlyLinkedMessengerAccountOrThrow = async ({
     );
   }
 
-  // A reconnect returns an account this workspace claimed long ago; core refuses it if it belongs to another connection or member
+  // Only an unclaimed account must be new: a reconnect returns one this workspace claimed long ago, which core refuses if it belongs to another connection or member
   if (
-    claimingWorkspaceId !== workspaceId &&
+    !isNonEmptyString(claimingWorkspaceId) &&
     Date.now() - new Date(account.created_at).getTime() >
       UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
   ) {
@@ -129,7 +129,7 @@ const getLinkedMessengerAccountOrThrow = async ({
     });
   }
 
-  return getNewlyLinkedMessengerAccountOrThrow({ accountId, workspaceId });
+  return getRedirectedMessengerAccountOrThrow({ accountId, workspaceId });
 };
 
 export const messengerCallbackHandler = async (

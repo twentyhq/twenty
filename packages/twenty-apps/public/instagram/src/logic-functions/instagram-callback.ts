@@ -65,7 +65,7 @@ const getAlreadyLinkedInstagramAccountOrThrow = async ({
   throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
-const getNewlyLinkedInstagramAccountOrThrow = async ({
+const getRedirectedInstagramAccountOrThrow = async ({
   accountId,
   workspaceId,
 }: {
@@ -96,9 +96,9 @@ const getNewlyLinkedInstagramAccountOrThrow = async ({
     );
   }
 
-  // A reconnect returns an account this workspace claimed long ago; core refuses it if it belongs to another connection or member
+  // Only an unclaimed account must be new: a reconnect returns one this workspace claimed long ago, which core refuses if it belongs to another connection or member
   if (
-    claimingWorkspaceId !== workspaceId &&
+    !isNonEmptyString(claimingWorkspaceId) &&
     Date.now() - new Date(account.created_at).getTime() >
       UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
   ) {
@@ -129,7 +129,7 @@ const getLinkedInstagramAccountOrThrow = async ({
     });
   }
 
-  return getNewlyLinkedInstagramAccountOrThrow({ accountId, workspaceId });
+  return getRedirectedInstagramAccountOrThrow({ accountId, workspaceId });
 };
 
 export const instagramCallbackHandler = async (
