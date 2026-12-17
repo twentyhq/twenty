@@ -42,7 +42,6 @@ import { FrontComponentDTO } from 'src/engine/metadata-modules/front-component/d
 import { UpdateFrontComponentInput } from 'src/engine/metadata-modules/front-component/dtos/update-front-component.input';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 import { FrontComponentApplicationVariablesService } from 'src/engine/metadata-modules/front-component/services/front-component-application-variables.service';
-import { resolveFrontComponentBatch } from 'src/engine/metadata-modules/front-component/utils/resolve-front-component-batch.util';
 import { FrontComponentGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/front-component/interceptors/front-component-graphql-api-exception.interceptor';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
@@ -253,7 +252,7 @@ export class FrontComponentResolver {
   @UseGuards(AccessPolicyGuard(FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY))
   async frontComponentsByIds(
     @Args('ids', { type: () => [UUIDScalarType] }) ids: string[],
-    @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @Info() info: GraphQLResolveInfo,
   ): Promise<Promise<FrontComponentDTO | null>[]> {
@@ -263,24 +262,26 @@ export class FrontComponentResolver {
 
     const frontComponents = await this.frontComponentService.findByIds(
       ids,
-      workspace.id,
+      workspaceId,
     );
-    const shouldLoadVariables = getGraphqlFieldSelections(info).some(
+    const loadVariables = getGraphqlFieldSelections(info).some(
       ({ fieldName }) => fieldName === 'applicationVariables',
-    );
+    )
+      ? this.frontComponentApplicationVariablesService.createPublicVariablesLoader(
+          workspaceId,
+          userWorkspaceId,
+        )
+      : undefined;
 
-    return resolveFrontComponentBatch({
-      frontComponents,
-      loadVariables: shouldLoadVariables
-        ? (applicationId) =>
-            this.frontComponentApplicationVariablesService.getPublicApplicationVariables(
-              {
-                workspaceId: workspace.id,
-                applicationId,
-                userWorkspaceId,
-              },
-            )
-        : undefined,
+    return frontComponents.map(async (component) => {
+      if (!isDefined(component) || !isDefined(loadVariables)) {
+        return component;
+      }
+
+      return {
+        ...component,
+        applicationVariables: await loadVariables(component.applicationId),
+      };
     });
   }
 

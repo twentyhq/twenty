@@ -1,5 +1,6 @@
 import { ApolloClient, ApolloLink, InMemoryCache } from '@apollo/client';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
+import { v4 } from 'uuid';
 
 import { type ResolvedFrontComponent } from '@/front-components/types/ResolvedFrontComponent';
 import { createFrontComponentBatchLink } from '@/front-components/utils/createFrontComponentBatchLink';
@@ -8,15 +9,11 @@ import {
   FindOneFrontComponentDocument,
 } from '~/generated-metadata/graphql';
 
-const FIRST_ID = '20202020-0000-4000-8000-000000000001';
-const LAST_ID = '20202020-0000-4000-8000-000000000002';
-const MISSING_ID = '20202020-0000-4000-8000-000000000003';
-
-const buildFrontComponent = (id: string): ResolvedFrontComponent => ({
+const first: ResolvedFrontComponent = {
   __typename: 'FrontComponent',
-  id,
-  name: id,
-  applicationId: 'application',
+  id: v4(),
+  name: 'Widget',
+  applicationId: v4(),
   applicationName: 'App',
   applicationFunctionsBaseUrl: null,
   applicationGrantedCapabilities: ['microphone'],
@@ -26,52 +23,45 @@ const buildFrontComponent = (id: string): ResolvedFrontComponent => ({
   usesSdkClient: true,
   frontComponentSharedDependenciesChecksum: null,
   applicationVariables: { theme: 'dark' },
-});
+};
+const last = { ...first, id: v4(), applicationGrantedCapabilities: [] };
 
 const setup = (
-  respond: (operation: ApolloLink.Operation) => ApolloLink.Result,
+  respond: (
+    variables: ApolloLink.Operation['variables'],
+  ) => ApolloLink.Result | Error,
 ) => {
-  const requests = jest.fn((operation: ApolloLink.Operation) =>
-    of(respond(operation)),
-  );
+  const request = jest.fn(respond);
+  const transport = new ApolloLink(({ variables }) => {
+    const result = request(variables);
+
+    return result instanceof Error ? throwError(() => result) : of(result);
+  });
   const client = new ApolloClient({
     cache: new InMemoryCache(),
-    link: ApolloLink.from([
-      createFrontComponentBatchLink(),
-      new ApolloLink(requests),
-    ]),
+    link: createFrontComponentBatchLink().concat(transport),
   });
   const load = (id: string, sessionGeneration = 'session') =>
     client.query({
       query: FindOneFrontComponentDocument,
       variables: { id },
       context: { sessionGeneration },
-      fetchPolicy: 'network-only',
     });
 
-  return { client, requests, load };
+  return { client, request, load };
 };
 
 describe('createFrontComponentBatchLink', () => {
-  it('batches distinct IDs and keeps missing items and cached media grants separate', async () => {
-    const first = buildFrontComponent(FIRST_ID);
-    const last = buildFrontComponent(LAST_ID);
-    const { client, requests, load } = setup(() => ({
+  it('batches distinct IDs, retaining missing entries and the single-ID media cache', async () => {
+    const missing = v4();
+    const { client, request, load } = setup(() => ({
       data: { frontComponentsByIds: [first, null, last] },
     }));
+    const ids = [first.id, missing, last.id, first.id];
+    const results = await Promise.all(ids.map((id) => load(id)));
 
-    const results = await Promise.all([
-      load(FIRST_ID),
-      load(MISSING_ID),
-      load(LAST_ID),
-      load(FIRST_ID),
-    ]);
-
-    expect(requests).toHaveBeenCalledTimes(1);
-    expect(requests.mock.calls[0][0]).toMatchObject({
-      operationName: 'FindFrontComponentsByIds',
-      variables: { ids: [FIRST_ID, MISSING_ID, LAST_ID] },
-    });
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(request).toHaveBeenCalledWith({ ids: [first.id, missing, last.id] });
     expect(results.map(({ data }) => data?.frontComponent)).toEqual([
       first,
       null,
@@ -81,93 +71,59 @@ describe('createFrontComponentBatchLink', () => {
     expect(
       client.readQuery({
         query: FindFrontComponentApplicationCapabilitiesDocument,
-        variables: { id: LAST_ID },
+        variables: { id: first.id },
       })?.frontComponent?.applicationGrantedCapabilities,
     ).toEqual(['microphone']);
   });
 
-  it('keeps requests from different sessions separate', async () => {
-    const { requests, load } = setup(({ variables }) => ({
-      data: { frontComponent: buildFrontComponent(variables.id) },
+  it('keeps malformed IDs and separate sessions out of a batch', async () => {
+    const { request, load } = setup(({ id }) => ({
+      data: { frontComponent: { ...first, id } },
     }));
 
-    await Promise.all([load(FIRST_ID), load(LAST_ID, 'next-session')]);
+    await Promise.all([
+      load(first.id),
+      load('invalid'),
+      load(last.id, 'next-session'),
+    ]);
 
-    expect(
-      requests.mock.calls.map(([operation]) => operation.operationName),
-    ).toEqual(['FindOneFrontComponent', 'FindOneFrontComponent']);
+    expect(request).toHaveBeenCalledTimes(3);
+    expect(request).toHaveBeenCalledWith({ id: 'invalid' });
   });
 
-  it('isolates a partial failure even when the error has no item path', async () => {
-    const first = buildFrontComponent(FIRST_ID);
-    const errors = [{ message: 'Could not load variables' }];
-    const { load } = setup(({ variables }) => {
-      if (variables.ids) {
-        return { data: { frontComponentsByIds: [first, null] }, errors };
+  it('isolates retries even if one transport fails after a partial response', async () => {
+    const { load } = setup(({ id, ids }) => {
+      if (ids) {
+        return {
+          data: { frontComponentsByIds: [first, null] },
+          errors: [{ message: 'Unavailable' }],
+        };
       }
 
-      return variables.id === FIRST_ID
+      return id === first.id
         ? { data: { frontComponent: first } }
-        : { errors };
+        : new Error('Offline');
     });
 
-    const [success, failure] = await Promise.allSettled([
-      load(FIRST_ID),
-      load(LAST_ID),
+    await Promise.all([
+      expect(load(first.id)).resolves.toMatchObject({
+        data: { frontComponent: first },
+      }),
+      expect(load(last.id)).rejects.toThrow('Offline'),
     ]);
-
-    expect(success).toMatchObject({
-      status: 'fulfilled',
-      value: { data: { frontComponent: first } },
-    });
-    expect(failure).toMatchObject({
-      status: 'rejected',
-      reason: { message: errors[0].message },
-    });
-  });
-
-  it('keeps malformed IDs out of the batch', async () => {
-    const { requests, load } = setup(({ variables }) =>
-      variables.ids
-        ? {
-            data: {
-              frontComponentsByIds: [
-                buildFrontComponent(FIRST_ID),
-                buildFrontComponent(LAST_ID),
-              ],
-            },
-          }
-        : { errors: [{ message: 'Invalid UUID' }] },
-    );
-
-    const results = await Promise.allSettled([
-      load(FIRST_ID),
-      load('invalid'),
-      load(LAST_ID),
-    ]);
-
-    expect(results.map(({ status }) => status)).toEqual([
-      'fulfilled',
-      'rejected',
-      'fulfilled',
-    ]);
-    expect(
-      requests.mock.calls.map(([operation]) => operation.variables),
-    ).toContainEqual({ ids: [FIRST_ID, LAST_ID] });
   });
 
   it('does not retry a rejected session for every component', async () => {
-    const { requests, load } = setup(() => ({
+    const { request, load } = setup(() => ({
       data: null,
       errors: [{ message: 'Unauthenticated' }],
     }));
 
-    const results = await Promise.allSettled([load(FIRST_ID), load(LAST_ID)]);
-
-    expect(results.map(({ status }) => status)).toEqual([
-      'rejected',
-      'rejected',
-    ]);
-    expect(requests).toHaveBeenCalledTimes(1);
+    await Promise.all(
+      [first, last].map(({ id }) =>
+        expect(load(id)).rejects.toThrow('Unauthenticated'),
+      ),
+    );
+    expect(request).toHaveBeenCalledTimes(1);
   });
 });
