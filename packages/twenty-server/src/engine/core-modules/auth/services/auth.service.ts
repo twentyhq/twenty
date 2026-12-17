@@ -1148,6 +1148,23 @@ export class AuthService {
     }
   }
 
+  private async reclaimUnverifiedPasswordAccount<
+    TUser extends Pick<UserEntity, 'id' | 'isEmailVerified' | 'passwordHash'>,
+  >(user: TUser): Promise<TUser> {
+    if (user.isEmailVerified || !isNonEmptyString(user.passwordHash)) {
+      return user;
+    }
+
+    await this.userService.clearPasswordAndMarkEmailAsVerified(user.id);
+
+    await this.userSessionService.revokeAllSessionsForUser({
+      userId: user.id,
+      reason: UserSessionRevokedReason.EmailVerified,
+    });
+
+    return { ...user, passwordHash: undefined, isEmailVerified: true };
+  }
+
   async signInUpWithSocialSso(
     {
       firstName,
@@ -1165,8 +1182,11 @@ export class AuthService {
   ): Promise<string> {
     const email = rawEmail.toLowerCase();
 
-    const existingUser =
+    const foundUser =
       await this.userService.findUserByEmailWithWorkspaces(email);
+    const existingUser = isDefined(foundUser)
+      ? await this.reclaimUnverifiedPasswordAccount(foundUser)
+      : foundUser;
 
     if (!workspaceId && !workspaceInviteHash) {
       const user =
