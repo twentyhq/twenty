@@ -16411,7 +16411,7 @@ msgstr "Αυτή η εφαρμογή αναβαθμίζεται. Περιμέν�
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
-msgstr ""
+msgstr "Αυτή η εφαρμογή δεν είναι εγκατεστημένη σε αυτόν τον χώρο εργασίας. Ζητήστε από έναν διαχειριστή να την εγκαταστήσει πρώτα."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16840,7 +16840,7 @@ msgstr "Αυτό το μέλος δεν μπορεί να απαντήσει σ�
 #. js-lingui-id: rC5w+o
 #: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
 msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
-msgstr ""
+msgstr "Δεν είναι δυνατή η αφαίρεση αυτού του μέλους: δεν απομένει διαχειριστής για να αναλάβει τους συνδεδεμένους λογαριασμούς, τις ιδιωτικές προβολές και τα Workflows του."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts

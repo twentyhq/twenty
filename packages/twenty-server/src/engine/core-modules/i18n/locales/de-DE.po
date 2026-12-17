@@ -16411,7 +16411,7 @@ msgstr "Diese Anwendung wird aktualisiert. Bitte warten Sie, bis die Aktualisier
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
-msgstr ""
+msgstr "Diese Anwendung ist in diesem Arbeitsbereich nicht installiert. Bitten Sie einen Administrator, sie zuerst zu installieren."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16840,7 +16840,7 @@ msgstr "Dieses Mitglied kann in diesem Chat nicht antworten und kann ihm daher n
 #. js-lingui-id: rC5w+o
 #: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
 msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
-msgstr ""
+msgstr "Dieses Mitglied kann nicht entfernt werden: Es ist kein Administrator mehr vorhanden, der die verbundenen Konten, privaten Ansichten und Workflows übernehmen kann."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts

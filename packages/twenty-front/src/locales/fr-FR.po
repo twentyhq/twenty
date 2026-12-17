@@ -4580,7 +4580,7 @@ msgstr "Appliquer"
 #. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Apply private records. Turning this off makes records set as private visible again."
-msgstr ""
+msgstr "Appliquer les enregistrements privés. Désactiver cette option rend à nouveau visibles les enregistrements définis comme privés."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

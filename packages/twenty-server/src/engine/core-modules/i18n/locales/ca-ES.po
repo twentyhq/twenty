@@ -16411,7 +16411,7 @@ msgstr "Aquesta aplicació s'està actualitzant. Espereu que finalitzi abans de 
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
-msgstr ""
+msgstr "Aquesta aplicació no està instal·lada en aquest espai de treball. Demana a un administrador que la instal·li primer."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16840,7 +16840,7 @@ msgstr "Aquest membre no pot respondre en aquest xat, així que no se li pot ass
 #. js-lingui-id: rC5w+o
 #: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
 msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
-msgstr ""
+msgstr "Aquest membre no es pot eliminar: no queda cap administrador que es faci càrrec dels seus comptes connectats, vistes privades i fluxos de treball."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts

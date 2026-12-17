@@ -4580,7 +4580,7 @@ msgstr "Qo‘llash"
 #. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Apply private records. Turning this off makes records set as private visible again."
-msgstr ""
+msgstr "Maxfiy yozuvlarni qo'llash. Buni o'chirish maxfiy qilib belgilangan yozuvlarni yana ko'rinadigan qiladi."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

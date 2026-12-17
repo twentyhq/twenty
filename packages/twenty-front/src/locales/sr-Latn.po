@@ -4580,7 +4580,7 @@ msgstr "Primeni"
 #. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Apply private records. Turning this off makes records set as private visible again."
-msgstr ""
+msgstr "Primeni privatne zapise. Isključivanjem ove opcije zapisi postavljeni kao privatni ponovo postaju vidljivi."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx
