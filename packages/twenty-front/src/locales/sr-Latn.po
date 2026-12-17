@@ -395,7 +395,7 @@ msgstr "{0, plural, one {Pošalji pozivnicu} few {Pošalji # pozivnice} other {P
 #. placeholder {0}: invalidLabels.length
 #: src/modules/settings/data-model/fields/forms/select/hooks/useSelectOptionLabelsPaste.ts
 msgid "{0, plural, one {Skipped one option with an invalid API value} other {Skipped # options with invalid API values}}"
-msgstr ""
+msgstr "{0, plural, one {Preskočena je jedna opcija sa nevažećom API vrednošću} few {Preskočene su # opcije sa nevažećim API vrednostima} other {Preskočeno je # opcija sa nevažećim API vrednostima}}"
 
 #. js-lingui-id: ZibzHZ
 #. placeholder {0}: records.length
@@ -4382,7 +4382,7 @@ msgstr "API zahtevi su odbijeni, a poslovi okidača preskočeni jer je aplikacij
 #. js-lingui-id: FdZ2SL
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "API value"
-msgstr ""
+msgstr "API vrednost"
 
 #. js-lingui-id: 0UMxlw
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -6561,24 +6561,24 @@ msgstr "Sinhronizacija kataloga je započeta. Ponovite pretragu za trenutak."
 #. js-lingui-id: NUrY9o
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Categories"
-msgstr ""
+msgstr "Kategorije"
 
 #. js-lingui-id: K7tIrx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category"
-msgstr ""
+msgstr "Kategorija"
 
 #. js-lingui-id: HaT0w4
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "Category and country: {categoryLabel}, {countryLabel}"
-msgstr ""
+msgstr "Kategorija i zemlja: {categoryLabel}, {countryLabel}"
 
 #. js-lingui-id: 4WV9YV
 #. placeholder {0}: selectedCategory.label
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category: {0}"
-msgstr ""
+msgstr "Kategorija: {0}"
 
 #. js-lingui-id: RpYfjZ
 #: src/modules/activities/emails/recipients/components/EmailRecipientsFieldRows.tsx
@@ -12253,7 +12253,7 @@ msgstr "Polja profila koja se mogu uređivati"
 #. js-lingui-id: MRZxAn
 #: src/modules/activities/emails/components/ChatThreadMessage.tsx
 msgid "Edited"
-msgstr ""
+msgstr "Izmenjeno"
 
 #. js-lingui-id: uBAxNB
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
@@ -12353,7 +12353,7 @@ msgstr "Imejl ne može biti prazan"
 #. js-lingui-id: 0yFyUn
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Email Categories"
-msgstr ""
+msgstr "Kategorije e-pošte"
 
 #. js-lingui-id: ioPfqt
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -18772,12 +18772,12 @@ msgstr "Omogućite ovom članu da se ponovo prijavi ako je izgubio aplikaciju za
 #. js-lingui-id: lVGTDt
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Let users pick a category for each email address, e.g. Work or Personal"
-msgstr ""
+msgstr "Omogućite korisnicima da izaberu kategoriju za svaku adresu e-pošte, npr. Posao ili Privatno"
 
 #. js-lingui-id: WQwPmc
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Let users pick a category for each phone number, e.g. Mobile or Work"
-msgstr ""
+msgstr "Omogućite korisnicima da izaberu kategoriju za svaki broj telefona, npr. Mobilni ili Posao"
 
 #. js-lingui-id: RIWS8s
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
@@ -21714,7 +21714,7 @@ msgstr "Bez pozivnog koda"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "No category"
-msgstr ""
+msgstr "Bez kategorije"
 
 #. js-lingui-id: ydE3k+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -24623,7 +24623,7 @@ msgstr "ID lica"
 #. js-lingui-id: 7MuXko
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Personal"
-msgstr ""
+msgstr "Privatno"
 
 #. js-lingui-id: Lz7jRL
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -25223,7 +25223,7 @@ msgstr "Primarni pozivni broj telefona"
 #. js-lingui-id: fSkHa4
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Primary Phone Category"
-msgstr ""
+msgstr "Kategorija primarnog telefona"
 
 #. js-lingui-id: IKC0Ab
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -36429,7 +36429,7 @@ msgstr "bez kreditne kartice"
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Work"
-msgstr ""
+msgstr "Posao"
 
 #. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx

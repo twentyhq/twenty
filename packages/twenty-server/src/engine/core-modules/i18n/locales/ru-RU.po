@@ -1056,7 +1056,7 @@ msgstr "Учётные записи с доступом к панели адми
 #. js-lingui-id: B4EqXY
 #: src/engine/core-modules/user-workspace/user-workspace.service.ts
 msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
-msgstr ""
+msgstr "Учетные записи с доступом к панели администратора или возможностью выдавать себя за другого пользователя не могут присоединиться к другому рабочему пространству на этом сервере."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -6932,17 +6932,17 @@ msgstr "Привязка фильтра не найдена"
 #. js-lingui-id: t6luI0
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
-msgstr ""
+msgstr "Группа фильтров \"{missingParentFilterGroupId}\" отсутствует в filterGroups"
 
 #. js-lingui-id: 5ALFbX
 #: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
 msgid "Filter group \"{reference}\" is not in filterGroups"
-msgstr ""
+msgstr "Группа фильтров \"{reference}\" отсутствует в filterGroups"
 
 #. js-lingui-id: IQzagE
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "Filter groups cannot contain each other"
-msgstr ""
+msgstr "Группы фильтров не могут содержать друг друга"
 
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6981,12 +6981,12 @@ msgstr "Значение фильтра недопустимо для этого
 #. js-lingui-id: YFjJGZ
 #: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
 msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
-msgstr ""
+msgstr "filterGroups может содержать только одну группу без parentFilterGroupId; остальные должны быть вложены в нее"
 
 #. js-lingui-id: lbRvDA
 #: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
 msgid "filterGroups must be sent with the filters they contain"
-msgstr ""
+msgstr "filterGroups необходимо отправлять вместе с содержащимися в них filters"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7371,7 +7371,7 @@ msgstr "Хеш группы"
 #. js-lingui-id: Fy9zo0
 #: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
 msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
-msgstr ""
+msgstr "groups требуется представление, сгруппированное по полю (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7900,7 +7900,7 @@ msgstr "Недействительная капча. Пожалуйста, по�
 #. js-lingui-id: 3w8D0Z
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
 msgid "Invalid categories in field settings"
-msgstr ""
+msgstr "Недопустимые категории в настройках поля"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8869,7 +8869,7 @@ msgstr "Является черновиком"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Is edited"
-msgstr ""
+msgstr "Отредактировано"
 
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -18807,7 +18807,7 @@ msgstr "Фильтр представления с таким универсал
 #. js-lingui-id: 9/YdJt
 #: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
 msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
-msgstr ""
+msgstr "Группа представления \"{unknownFieldValue}\" не существует. Доступные значения: {availableFieldValueList}"
 
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
@@ -19336,7 +19336,7 @@ msgstr "Заблокирован ли идентификатор для одно
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the sender edited this message after sending it"
-msgstr ""
+msgstr "Было ли это сообщение отредактировано отправителем после отправки"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
