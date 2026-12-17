@@ -1,23 +1,21 @@
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
 import { type ReactNode } from 'react';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { APPROVAL_STACK_HEIGHT_LIMIT } from '@/ai-chat/tool-calls/constants/ApprovalStackHeightLimit';
-import { useAiChatApprovalDrag } from '@/ai-chat/tool-calls/hooks/useAiChatApprovalDrag';
-import { type AiChatApprovalStackCard } from '@/ai-chat/tool-calls/types/AiChatApprovalStackCard';
-import { getAiChatApprovalPendingIndexes } from '@/ai-chat/tool-calls/utils/getAiChatApprovalPendingIndexes';
-import { getAiChatApprovalStackEdgeIndexes } from '@/ai-chat/tool-calls/utils/getAiChatApprovalStackEdgeIndexes';
 
 const STACK_CARD_RADIUS = `calc(${themeCssVariables.border.radius.md} + ${themeCssVariables.spacing[1]})`;
+const STACK_EDGE_VISIBLE_HEIGHTS_PX = [4, 4, 4, 3, 3, 3, 2, 2, 2];
+const STACK_TALL_PILE_EDGE_COUNT = 6;
 
-const getStackOffset = (depth: number) =>
-  2 * depth + Math.min(depth, 3) + Math.min(depth, 6);
+const getStackEdgeOffset = (depth: number) =>
+  STACK_EDGE_VISIBLE_HEIGHTS_PX.slice(0, depth).reduce(
+    (offset, height) => offset + height,
+    0,
+  );
 
-const StyledStackEdge = styled.button<{ depth: number }>`
-  --contrast: calc(100% - (var(--depth) * var(--depth) - 1) * 1%);
-  --depth: ${({ depth }) => depth};
-  --offset: ${({ depth }) => getStackOffset(depth)}px;
+const StyledStackEdge = styled.div<{ depth: number }>`
+  --contrast: ${({ depth }) => 100 - (depth * depth - 1)}%;
 
   background: color-mix(
     in srgb,
@@ -32,71 +30,38 @@ const StyledStackEdge = styled.button<{ depth: number }>`
     );
   border-bottom: 0;
   border-radius: ${STACK_CARD_RADIUS} ${STACK_CARD_RADIUS} 0 0;
-  bottom: calc(100% - var(--edge-height) - ${STACK_CARD_RADIUS});
   box-sizing: border-box;
-  cursor: grab;
-  height: calc(${STACK_CARD_RADIUS} + var(--offset));
-  inset-inline: calc(2 * var(--offset));
-  padding: 0;
-  pointer-events: auto;
-  position: absolute;
-  touch-action: none;
-  user-select: none;
-  z-index: calc(-2 * var(--depth));
-
-  &:active {
-    cursor: grabbing;
-  }
-
-  [data-dragging] & {
-    transition: none;
-  }
+  height: calc(
+    ${STACK_CARD_RADIUS} +
+      ${({ depth }) => STACK_EDGE_VISIBLE_HEIGHTS_PX[depth - 1]}px
+  );
+  margin: 0 ${({ depth }) => 2 * getStackEdgeOffset(depth)}px
+    calc(-1 * ${STACK_CARD_RADIUS});
 
   @media (prefers-reduced-motion: no-preference) {
-    --duration: calc(${themeCssVariables.animation.duration.normal} * 1s);
-
-    transition:
-      opacity var(--duration) ease-out,
-      height var(--duration) ease-out,
-      inset-inline var(--duration) ease-out;
+    transition: opacity
+      calc(${themeCssVariables.animation.duration.normal} * 1s) ease-out;
 
     @starting-style {
       opacity: 0.4;
     }
   }
-
-  &:enabled:hover,
-  &:enabled[data-grabbed] {
-    background: ${themeCssVariables.background.tertiary};
-    border-color: ${themeCssVariables.border.color.strong};
-  }
-
-  &:disabled {
-    cursor: default;
-  }
 `;
 
-const StyledStack = styled.div<{ count: number }>`
-  --edge-height: ${({ count }) => getStackOffset(count)}px;
-  --shadow-strength: ${({ count }) => (count >= 6 ? 80 : 100)}%;
+const StyledStack = styled.div`
   isolation: isolate;
-  padding-top: var(--edge-height);
-  position: relative;
-
-  &[data-dragging],
-  &[data-dragging] * {
-    cursor: grabbing;
-  }
 `;
 
-const StyledCardSurface = styled.div`
+const StyledCardSurface = styled.div<{ edgeCount: number }>`
   background: ${themeCssVariables.background.primary};
   border-radius: ${STACK_CARD_RADIUS};
   box-shadow: 0 0 ${themeCssVariables.spacing[5]} 0
     color-mix(
       in srgb,
-      ${themeCssVariables.boxShadow.color} var(--shadow-strength),
-      transparent
+      ${themeCssVariables.boxShadow.color}
+        ${({ edgeCount }) =>
+            edgeCount >= STACK_TALL_PILE_EDGE_COUNT ? 80 : 100}%,
+        transparent
     );
   position: relative;
 `;
@@ -109,69 +74,30 @@ const StyledCardScroller = styled.div`
 `;
 
 type AiChatApprovalStackProps = {
+  backCardCount: number;
   isHeightLimited?: boolean;
-  activeIndex: number;
-  cards: readonly AiChatApprovalStackCard[];
-  onCardSelect: (index: number) => void;
-  disabled?: boolean;
   children: ReactNode;
 };
 
 export const AiChatApprovalStack = ({
+  backCardCount,
   isHeightLimited = false,
-  activeIndex,
-  cards,
-  onCardSelect,
-  disabled = false,
   children,
 }: AiChatApprovalStackProps) => {
-  const { t } = useLingui();
-  const pendingIndexes = getAiChatApprovalPendingIndexes({
-    activeIndex,
-    cards,
-  });
-  const {
-    grabbedIndex,
-    isDragging,
-    handleDragStart,
-    handlePointerMove,
-    handleDragEnd,
-    handleClickCapture,
-  } = useAiChatApprovalDrag({
-    activeIndex,
-    pendingIndexes: disabled ? [] : pendingIndexes,
-    onSelect: onCardSelect,
-  });
-  const edgeIndexes = getAiChatApprovalStackEdgeIndexes({
-    pendingIndexes,
-    grabbedIndex,
-  });
+  const edgeCount = Math.min(
+    backCardCount,
+    STACK_EDGE_VISIBLE_HEIGHTS_PX.length,
+  );
 
   return (
-    <StyledStack
-      onPointerMove={handlePointerMove}
-      onPointerUp={handleDragEnd}
-      onPointerCancel={handleDragEnd}
-      onLostPointerCapture={handleDragEnd}
-      onClickCapture={handleClickCapture}
-      count={edgeIndexes.length}
-      data-dragging={isDragging || undefined}
-    >
-      {edgeIndexes.map((index, position) => (
+    <StyledStack>
+      {Array.from({ length: edgeCount }, (_, position) => (
         <StyledStackEdge
-          key={index}
-          data-grabbed={index === grabbedIndex || undefined}
-          type="button"
-          aria-label={t`Show request ${index + 1} of ${cards.length}`}
-          disabled={disabled}
-          depth={position + 1}
-          tabIndex={-1}
-          onMouseDown={(event) => event.preventDefault()}
-          onPointerDown={(event) => handleDragStart(event, index)}
-          onClick={() => onCardSelect(index)}
+          key={edgeCount - position}
+          depth={edgeCount - position}
         />
       ))}
-      <StyledCardSurface>
+      <StyledCardSurface edgeCount={edgeCount}>
         <StyledCardScroller data-height-limited={isHeightLimited || undefined}>
           {children}
         </StyledCardScroller>

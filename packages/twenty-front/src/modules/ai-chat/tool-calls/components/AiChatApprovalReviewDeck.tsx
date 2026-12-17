@@ -11,6 +11,7 @@ import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApp
 import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
+import { getAiChatApprovalBackCardCount } from '@/ai-chat/tool-calls/utils/getAiChatApprovalBackCardCount';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 const StyledDeck = styled.div`
@@ -61,7 +62,6 @@ type AiChatApprovalReviewDeckProps = {
   nextLabel?: string;
   disabled?: boolean;
   isHeightLimited?: boolean;
-  hasExternalPager?: boolean;
 };
 
 export const AiChatApprovalReviewDeck = ({
@@ -75,7 +75,6 @@ export const AiChatApprovalReviewDeck = ({
   nextLabel,
   disabled = false,
   isHeightLimited = false,
-  hasExternalPager = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
@@ -101,7 +100,7 @@ export const AiChatApprovalReviewDeck = ({
   const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
   const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
   const pager =
-    isDefined(onActiveIndexChange) && !hasExternalPager && cards.length > 1 ? (
+    isDefined(onActiveIndexChange) && cards.length > 1 ? (
       <CountPager
         isCompact
         index={activeIndex}
@@ -117,11 +116,8 @@ export const AiChatApprovalReviewDeck = ({
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
       <AiChatApprovalStack
+        backCardCount={getAiChatApprovalBackCardCount({ activeIndex, cards })}
         isHeightLimited={isHeightLimited}
-        activeIndex={activeIndex}
-        cards={cards.map(({ status }) => ({ isPending: status === 'pending' }))}
-        disabled={disabled || !isDefined(onActiveIndexChange)}
-        onCardSelect={(index) => onActiveIndexChange?.(index)}
       >
         <ApprovalCard
           role="group"
