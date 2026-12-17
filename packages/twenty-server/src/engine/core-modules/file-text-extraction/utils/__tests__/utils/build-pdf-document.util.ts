@@ -1,5 +1,4 @@
-// Page texts must not contain parentheses or backslashes, which PDF strings escape.
-// A 1pt font in lines of 1,000 characters keeps long texts on the page, where pdfjs reads them.
+// Texts must hold no ( ) or \, and the 1pt font in 1,000-character lines keeps long texts on the page for pdfjs
 export const buildPdfDocument = (pageTexts: string[]): Buffer => {
   const fontObjectNumber = 3 + pageTexts.length * 2;
   const objects = [

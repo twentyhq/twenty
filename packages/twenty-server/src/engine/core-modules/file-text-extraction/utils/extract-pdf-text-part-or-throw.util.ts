@@ -7,7 +7,7 @@ import { type FileTextPart } from 'src/engine/core-modules/file-text-extraction/
 import { FileTextPartWriter } from 'src/engine/core-modules/file-text-extraction/utils/file-text-part-writer';
 import { readPdfPageText } from 'src/engine/core-modules/file-text-extraction/utils/read-pdf-page-text.util';
 
-export const extractPdfTextPart = async ({
+export const extractPdfTextPartOrThrow = async ({
   content,
   offset,
 }: {

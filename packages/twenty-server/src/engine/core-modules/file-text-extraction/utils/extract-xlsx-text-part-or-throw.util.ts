@@ -10,7 +10,7 @@ import { readXlsxSheetOverviewOrThrow } from 'src/engine/core-modules/file-text-
 import { readXlsxSheetRowsOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/read-xlsx-sheet-rows-or-throw.util';
 import { readXlsxSheetsOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/read-xlsx-sheets-or-throw.util';
 
-export const extractXlsxTextPart = async ({
+export const extractXlsxTextPartOrThrow = async ({
   content,
   offset,
   sheetName,

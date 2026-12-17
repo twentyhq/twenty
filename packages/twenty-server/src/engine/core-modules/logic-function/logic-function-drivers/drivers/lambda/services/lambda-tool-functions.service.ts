@@ -28,7 +28,7 @@ import {
 import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
 import { type FileTextExtractionHandlerResult } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-result.type';
 import { type FileTextPart } from 'src/engine/core-modules/file-text-extraction/types/file-text-part.type';
-import { buildFileTextExtractionHandlerBundle } from 'src/engine/core-modules/file-text-extraction/utils/build-file-text-extraction-handler-bundle.util';
+import { buildFileTextExtractionHandlerBundleOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/build-file-text-extraction-handler-bundle-or-throw.util';
 import { getFileTextPartOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/get-file-text-part-or-throw.util';
 import { COMMON_LAYER_DEPENDENCIES_DIRNAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/common-layer-dependencies-dirname';
 import { FILE_TEXT_EXTRACTOR_FUNCTION_NAME_PREFIX } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/file-text-extractor-function-name-prefix.constant';
@@ -1044,7 +1044,7 @@ export class LambdaToolFunctionsService {
     functionName: string;
     handlerCode: string;
   }> {
-    const handlerCode = await buildFileTextExtractionHandlerBundle();
+    const handlerCode = await buildFileTextExtractionHandlerBundleOrThrow();
 
     return {
       handlerCode,

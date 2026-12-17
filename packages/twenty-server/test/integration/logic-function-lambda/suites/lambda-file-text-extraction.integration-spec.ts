@@ -13,7 +13,13 @@ describe('File text extraction on the Lambda driver', () => {
   let flociLambdaDriver: FlociLambdaDriver;
   const createdAttachmentIds: string[] = [];
 
-  const readAttachedFile = async (filename: string, content: Buffer) => {
+  const readAttachedFile = async ({
+    filename,
+    content,
+  }: {
+    filename: string;
+    content: Buffer;
+  }) => {
     const { attachmentId, fileId } = await createAttachmentWithFile({
       filename,
       content,
@@ -42,10 +48,10 @@ describe('File text extraction on the Lambda driver', () => {
   it(
     'reads the text of a PDF in the extractor Lambda',
     async () => {
-      const result = await readAttachedFile(
-        'contract.pdf',
-        await readDevSeedSampleFile('sample-contract.pdf'),
-      );
+      const result = await readAttachedFile({
+        filename: 'contract.pdf',
+        content: await readDevSeedSampleFile('sample-contract.pdf'),
+      });
 
       expect(result.isError).toBe(false);
       expect(result.content).toContainEqual({
@@ -70,7 +76,10 @@ describe('File text extraction on the Lambda driver', () => {
   it(
     'reports why the extractor Lambda could not read a file',
     async () => {
-      const result = await readAttachedFile('blank.csv', Buffer.from('   '));
+      const result = await readAttachedFile({
+        filename: 'blank.csv',
+        content: Buffer.from('   '),
+      });
 
       expect(result.isError).toBe(true);
       expect(JSON.stringify(result.content)).toContain('holds no text');

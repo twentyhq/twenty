@@ -1,6 +1,8 @@
 import { createServer, type Server } from 'http';
 import { type AddressInfo } from 'net';
 
+import { isUndefined } from '@sniptt/guards';
+
 import { DOCX_MIME_TYPE } from 'src/engine/core-modules/file-text-extraction/constants/docx-mime-type.constant';
 import { FILE_TEXT_EXTRACTION_MAX_FILE_SIZE_BYTES } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-max-file-size-bytes.constant';
 import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
@@ -31,7 +33,7 @@ describe('file text extraction handler', () => {
     storageServer = createServer((request, response) => {
       const fileBody = FILE_BODY_BY_PATH[request.url ?? ''];
 
-      if (fileBody === undefined) {
+      if (isUndefined(fileBody)) {
         response.writeHead(403).end();
 
         return;

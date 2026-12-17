@@ -221,7 +221,7 @@ export class McpToolExecutorService {
     workspaceId,
   }: {
     file: FileEntity;
-    modelInputFile: ModelInputFile;
+    modelInputFile: Pick<ModelInputFile, 'filename' | 'textOffset'>;
     workspaceId: string;
   }): Promise<TextContent> {
     try {

@@ -14,7 +14,7 @@ import { type FileTextExtractionDriver } from 'src/engine/core-modules/file-text
 import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
 import { type FileTextExtractionHandlerResult } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-result.type';
 import { type FileTextPart } from 'src/engine/core-modules/file-text-extraction/types/file-text-part.type';
-import { buildFileTextExtractionHandlerBundle } from 'src/engine/core-modules/file-text-extraction/utils/build-file-text-extraction-handler-bundle.util';
+import { buildFileTextExtractionHandlerBundleOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/build-file-text-extraction-handler-bundle-or-throw.util';
 import { getFileTextPartOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/get-file-text-part-or-throw.util';
 import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { type FileService } from 'src/engine/core-modules/file/services/file.service';
@@ -138,13 +138,12 @@ export class LocalFileTextExtractionDriver implements FileTextExtractionDriver {
 
   private getHandlerCode(): Promise<string> {
     if (!isDefined(this.handlerCodePromise)) {
-      this.handlerCodePromise = buildFileTextExtractionHandlerBundle().catch(
-        (error) => {
+      this.handlerCodePromise =
+        buildFileTextExtractionHandlerBundleOrThrow().catch((error) => {
           this.handlerCodePromise = undefined;
 
           throw error;
-        },
-      );
+        });
     }
 
     return this.handlerCodePromise;

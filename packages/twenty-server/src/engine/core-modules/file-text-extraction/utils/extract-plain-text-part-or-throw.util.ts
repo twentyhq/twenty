@@ -5,7 +5,7 @@ import { FileTextExtractionError } from 'src/engine/core-modules/file-text-extra
 import { type FileTextPart } from 'src/engine/core-modules/file-text-extraction/types/file-text-part.type';
 import { truncateTextToByteLength } from 'src/engine/core-modules/file-text-extraction/utils/truncate-text-to-byte-length.util';
 
-export const extractPlainTextPart = ({
+export const extractPlainTextPartOrThrow = ({
   content,
   offset,
 }: {
@@ -29,10 +29,10 @@ export const extractPlainTextPart = ({
   }
 
   const remainingText = text.slice(offset);
-  const partText = truncateTextToByteLength(
-    remainingText,
-    FILE_TEXT_PART_MAX_BYTE_LENGTH,
-  );
+  const partText = truncateTextToByteLength({
+    text: remainingText,
+    maxByteLength: FILE_TEXT_PART_MAX_BYTE_LENGTH,
+  });
 
   if (partText.length === remainingText.length) {
     return { text: partText };

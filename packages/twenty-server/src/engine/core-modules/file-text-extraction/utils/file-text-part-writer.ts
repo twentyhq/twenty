@@ -28,12 +28,13 @@ export class FileTextPartWriter {
     block: string;
     truncationNote: string;
   }): void {
-    const truncatedBlock = truncateTextToByteLength(
-      block,
-      this.remainingByteLength -
+    const truncatedBlock = truncateTextToByteLength({
+      text: block,
+      maxByteLength:
+        this.remainingByteLength -
         this.getSeparatorByteLength() -
         Buffer.byteLength(truncationNote),
-    );
+    });
 
     this.blocks.push(`${truncatedBlock}${truncationNote}`);
     this.remainingByteLength = 0;

@@ -2,7 +2,7 @@ import { FileTextExtractionError } from 'src/engine/core-modules/file-text-extra
 import { type FileTextExtractionHandlerPayload } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-payload.type';
 import { type FileTextExtractionHandlerResult } from 'src/engine/core-modules/file-text-extraction/types/file-text-extraction-handler-result.type';
 import { downloadFileContentOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/download-file-content-or-throw.util';
-import { extractFileTextPart } from 'src/engine/core-modules/file-text-extraction/utils/extract-file-text-part.util';
+import { extractFileTextPartOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/extract-file-text-part-or-throw.util';
 
 // Runs isolated from the server, in a Lambda or a child process, since parsers read untrusted bytes
 export const handler = async ({
@@ -21,7 +21,7 @@ export const handler = async ({
             egressProxyUrl,
           });
 
-    const part = await extractFileTextPart({
+    const part = await extractFileTextPartOrThrow({
       content,
       mimeType,
       offset,

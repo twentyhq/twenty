@@ -18,16 +18,22 @@ describe('read_file through MCP (integration)', () => {
   const createdAttachmentIds: string[] = [];
   const createdNoteIds: string[] = [];
 
-  const attachFile = async (
-    filename: string,
-    content: Buffer = ONE_PIXEL_PNG,
-  ) => {
+  const attachDocument = async ({
+    filename,
+    content,
+  }: {
+    filename: string;
+    content: Buffer;
+  }) => {
     const attachment = await createAttachmentWithFile({ filename, content });
 
     createdAttachmentIds.push(attachment.attachmentId);
 
     return attachment;
   };
+
+  const attachFile = (filename: string) =>
+    attachDocument({ filename, content: ONE_PIXEL_PNG });
 
   beforeAll(() => {
     jest.useRealTimers();
@@ -155,10 +161,10 @@ describe('read_file through MCP (integration)', () => {
     };
 
     it('should give an MCP client the text of a PDF', async () => {
-      const { attachmentId, fileId } = await attachFile(
-        'contract.pdf',
-        await readDevSeedSampleFile('sample-contract.pdf'),
-      );
+      const { attachmentId, fileId } = await attachDocument({
+        filename: 'contract.pdf',
+        content: await readDevSeedSampleFile('sample-contract.pdf'),
+      });
 
       const result = await readFileThroughMcp({
         objectName: 'attachment',
@@ -175,10 +181,10 @@ describe('read_file through MCP (integration)', () => {
     });
 
     it('should read the sheets of an Excel workbook', async () => {
-      const { attachmentId, fileId } = await attachFile(
-        'budget.xlsx',
-        await readDevSeedSampleFile('budget-2024.xlsx'),
-      );
+      const { attachmentId, fileId } = await attachDocument({
+        filename: 'budget.xlsx',
+        content: await readDevSeedSampleFile('budget-2024.xlsx'),
+      });
 
       const { isError, toolOutput } = await readFileTextPartThroughMcp({
         objectName: 'attachment',
@@ -196,10 +202,10 @@ describe('read_file through MCP (integration)', () => {
         { length: 5_000 },
         (_, rowIndex) => `Company ${rowIndex},${rowIndex * 100}`,
       );
-      const { attachmentId, fileId } = await attachFile(
-        'deals.csv',
-        Buffer.from(['name,amount', ...rows].join('\n')),
-      );
+      const { attachmentId, fileId } = await attachDocument({
+        filename: 'deals.csv',
+        content: Buffer.from(['name,amount', ...rows].join('\n')),
+      });
 
       const fileArguments = {
         objectName: 'attachment',
@@ -227,10 +233,10 @@ describe('read_file through MCP (integration)', () => {
     });
 
     it('should tell an MCP client a file type cannot be read as text', async () => {
-      const { attachmentId, fileId } = await attachFile(
-        'deck.pptx',
-        await readDevSeedSampleFile('presentation.pptx'),
-      );
+      const { attachmentId, fileId } = await attachDocument({
+        filename: 'deck.pptx',
+        content: await readDevSeedSampleFile('presentation.pptx'),
+      });
 
       const { isError, toolOutput } = await readFileTextPartThroughMcp({
         objectName: 'attachment',

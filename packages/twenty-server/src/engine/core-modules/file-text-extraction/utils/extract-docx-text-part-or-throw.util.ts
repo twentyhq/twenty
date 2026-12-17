@@ -7,7 +7,7 @@ import { getXmlLocalName } from 'src/engine/core-modules/file-text-extraction/ut
 import { openOfficeDocumentOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/open-office-document-or-throw.util';
 import { parseOfficeDocumentEntryOrThrow } from 'src/engine/core-modules/file-text-extraction/utils/parse-office-document-entry-or-throw.util';
 
-export const extractDocxTextPart = async ({
+export const extractDocxTextPartOrThrow = async ({
   content,
   offset,
 }: {

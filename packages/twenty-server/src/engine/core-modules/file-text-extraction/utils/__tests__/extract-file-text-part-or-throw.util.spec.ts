@@ -59,21 +59,21 @@ const buildWorkbook = (sheets: { name: string; rows: string[][] }[]) =>
 // unzipper keeps the timers it finds when loaded, so it must load after the real ones are back
 jest.useRealTimers();
 
-const extractFileTextPart = async (
+const extractFileTextPartOrThrow = async (
   ...parameters: Parameters<
-    typeof import('src/engine/core-modules/file-text-extraction/utils/extract-file-text-part.util').extractFileTextPart
+    typeof import('src/engine/core-modules/file-text-extraction/utils/extract-file-text-part-or-throw.util').extractFileTextPartOrThrow
   >
 ) => {
-  const { extractFileTextPart } =
-    await import('src/engine/core-modules/file-text-extraction/utils/extract-file-text-part.util');
+  const { extractFileTextPartOrThrow } =
+    await import('src/engine/core-modules/file-text-extraction/utils/extract-file-text-part-or-throw.util');
 
-  return extractFileTextPart(...parameters);
+  return extractFileTextPartOrThrow(...parameters);
 };
 
-describe('extractFileTextPart', () => {
+describe('extractFileTextPartOrThrow', () => {
   describe('plain text', () => {
     it('should read a whole small file', async () => {
-      const filePart = await extractFileTextPart({
+      const filePart = await extractFileTextPartOrThrow({
         content: Buffer.from('name,amount\nAcme,100'),
         mimeType: 'text/csv',
         offset: 0,
@@ -85,7 +85,7 @@ describe('extractFileTextPart', () => {
     it('should read a large file in parts counted in characters', async () => {
       const text = 'é'.repeat(FILE_TEXT_PART_MAX_BYTE_LENGTH);
 
-      const firstPart = await extractFileTextPart({
+      const firstPart = await extractFileTextPartOrThrow({
         content: Buffer.from(text),
         mimeType: 'text/plain',
         offset: 0,
@@ -96,7 +96,7 @@ describe('extractFileTextPart', () => {
         FILE_TEXT_PART_MAX_BYTE_LENGTH,
       );
 
-      const secondPart = await extractFileTextPart({
+      const secondPart = await extractFileTextPartOrThrow({
         content: Buffer.from(text),
         mimeType: 'text/plain',
         offset: firstPart.nextOffset ?? 0,
@@ -108,7 +108,7 @@ describe('extractFileTextPart', () => {
 
     it('should refuse an offset past the end of the file', async () => {
       await expect(
-        extractFileTextPart({
+        extractFileTextPartOrThrow({
           content: Buffer.from('short'),
           mimeType: 'application/json',
           offset: 5,
@@ -118,7 +118,7 @@ describe('extractFileTextPart', () => {
 
     it('should report a file without text', async () => {
       await expect(
-        extractFileTextPart({
+        extractFileTextPartOrThrow({
           content: Buffer.from('  \n '),
           mimeType: 'text/plain',
           offset: 0,
@@ -129,7 +129,7 @@ describe('extractFileTextPart', () => {
 
   describe('PDF', () => {
     it('should read a PDF with its page numbers', async () => {
-      const filePart = await extractFileTextPart({
+      const filePart = await extractFileTextPartOrThrow({
         content: await readSampleFile('sample-contract.pdf'),
         mimeType: 'application/pdf',
         offset: 0,
@@ -144,7 +144,7 @@ describe('extractFileTextPart', () => {
       const pageText = 'word '.repeat(6_000);
       const content = buildPdfDocument([pageText, pageText, pageText]);
 
-      const firstPart = await extractFileTextPart({
+      const firstPart = await extractFileTextPartOrThrow({
         content,
         mimeType: 'application/pdf',
         offset: 0,
@@ -154,7 +154,7 @@ describe('extractFileTextPart', () => {
       expect(firstPart.text).toContain('[Page 2 of 3]');
       expect(firstPart.text).not.toContain('[Page 3 of 3]');
 
-      const secondPart = await extractFileTextPart({
+      const secondPart = await extractFileTextPartOrThrow({
         content,
         mimeType: 'application/pdf',
         offset: 2,
@@ -165,7 +165,7 @@ describe('extractFileTextPart', () => {
     });
 
     it('should cut a page larger than a part and continue with the next page', async () => {
-      const filePart = await extractFileTextPart({
+      const filePart = await extractFileTextPartOrThrow({
         content: buildPdfDocument(['word '.repeat(20_000), 'Last page']),
         mimeType: 'application/pdf',
         offset: 0,
@@ -182,7 +182,7 @@ describe('extractFileTextPart', () => {
 
     it('should report a PDF with only empty pages', async () => {
       await expect(
-        extractFileTextPart({
+        extractFileTextPartOrThrow({
           content: buildPdfDocument(['', '']),
           mimeType: 'application/pdf',
           offset: 0,
@@ -192,7 +192,7 @@ describe('extractFileTextPart', () => {
 
     it('should refuse an offset past the last page', async () => {
       await expect(
-        extractFileTextPart({
+        extractFileTextPartOrThrow({
           content: buildPdfDocument(['Only page']),
           mimeType: 'application/pdf',
           offset: 1,
@@ -211,7 +211,7 @@ describe('extractFileTextPart', () => {
         </w:body></w:document>`,
       });
 
-      const filePart = await extractFileTextPart({
+      const filePart = await extractFileTextPartOrThrow({
         content,
         mimeType: DOCX_MIME_TYPE,
         offset: 0,
@@ -230,7 +230,7 @@ describe('extractFileTextPart', () => {
         `${paragraph}end`,
       ]);
 
-      const firstPart = await extractFileTextPart({
+      const firstPart = await extractFileTextPartOrThrow({
         content,
         mimeType: DOCX_MIME_TYPE,
         offset: 0,
@@ -239,7 +239,7 @@ describe('extractFileTextPart', () => {
       expect(firstPart.nextOffset).toBe(2);
       expect(firstPart.text).toBe(`${paragraph}\n${paragraph}`);
 
-      const secondPart = await extractFileTextPart({
+      const secondPart = await extractFileTextPartOrThrow({
         content,
         mimeType: DOCX_MIME_TYPE,
         offset: 2,
@@ -250,7 +250,7 @@ describe('extractFileTextPart', () => {
 
     it('should refuse an offset past the last paragraph', async () => {
       await expect(
-        extractFileTextPart({
+        extractFileTextPartOrThrow({
           content: await buildWordDocument(['One', 'Two']),
           mimeType: DOCX_MIME_TYPE,
           offset: 2,
@@ -266,7 +266,11 @@ describe('extractFileTextPart', () => {
       });
 
       await expect(
-        extractFileTextPart({ content, mimeType: DOCX_MIME_TYPE, offset: 0 }),
+        extractFileTextPartOrThrow({
+          content,
+          mimeType: DOCX_MIME_TYPE,
+          offset: 0,
+        }),
       ).rejects.toMatchObject({ code: 'FILE_TOO_LARGE' });
     });
   });
@@ -288,7 +292,7 @@ describe('extractFileTextPart', () => {
         'xl/worksheets/sheet2.xml': '<worksheet><sheetData/></worksheet>',
       });
 
-      const filePart = await extractFileTextPart({
+      const filePart = await extractFileTextPartOrThrow({
         content,
         mimeType: XLSX_MIME_TYPE,
         offset: 0,
@@ -324,7 +328,7 @@ describe('extractFileTextPart', () => {
         { name: 'Owners', rows: [['Owner'], ['Ada']] },
       ]);
 
-      const firstPart = await extractFileTextPart({
+      const firstPart = await extractFileTextPartOrThrow({
         content,
         mimeType: XLSX_MIME_TYPE,
         offset: 0,
@@ -333,7 +337,7 @@ describe('extractFileTextPart', () => {
       expect(firstPart.nextSheetName).toBe('Deals');
       expect(firstPart.nextOffset).toBeGreaterThan(1);
 
-      const secondPart = await extractFileTextPart({
+      const secondPart = await extractFileTextPartOrThrow({
         content,
         mimeType: XLSX_MIME_TYPE,
         offset: firstPart.nextOffset ?? 0,
@@ -353,7 +357,7 @@ describe('extractFileTextPart', () => {
 
     it('should name the sheets when the requested one does not exist', async () => {
       await expect(
-        extractFileTextPart({
+        extractFileTextPartOrThrow({
           content: await buildWorkbook([{ name: 'Deals', rows: [['A']] }]),
           mimeType: XLSX_MIME_TYPE,
           offset: 0,
@@ -367,7 +371,7 @@ describe('extractFileTextPart', () => {
     });
 
     it('should read a workbook saved by a spreadsheet application', async () => {
-      const filePart = await extractFileTextPart({
+      const filePart = await extractFileTextPartOrThrow({
         content: await readSampleFile('budget-2024.xlsx'),
         mimeType: XLSX_MIME_TYPE,
         offset: 0,
@@ -380,7 +384,7 @@ describe('extractFileTextPart', () => {
 
   it('should refuse a file type it cannot read', async () => {
     await expect(
-      extractFileTextPart({
+      extractFileTextPartOrThrow({
         content: Buffer.from('zip'),
         mimeType: 'application/zip',
         offset: 0,

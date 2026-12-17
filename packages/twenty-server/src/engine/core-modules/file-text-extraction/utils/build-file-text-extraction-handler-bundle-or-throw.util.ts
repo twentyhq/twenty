@@ -6,7 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { FILE_TEXT_EXTRACTION_HANDLER_UNUSED_OPTIONAL_PACKAGES } from 'src/engine/core-modules/file-text-extraction/constants/file-text-extraction-handler-unused-optional-packages.constant';
 
-export const buildFileTextExtractionHandlerBundle =
+export const buildFileTextExtractionHandlerBundleOrThrow =
   async (): Promise<string> => {
     const handlerDirectory = join(__dirname, '..');
     const entryPathWithoutExtension = join(
