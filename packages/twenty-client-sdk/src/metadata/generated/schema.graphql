@@ -119,6 +119,11 @@ enum AgentChatInboxAction {
   UNSUBSCRIBE
 }
 
+enum AgentChatInboxActionTarget {
+  CHANNEL
+  PERSONAL
+}
+
 type AgentChatThread {
   contextWindowTokens: Int
   conversationSize: Int!
@@ -3821,6 +3826,9 @@ type Mutation {
   approveApplicationPendingPermissions(applicationId: UUID!, applicationVersion: String!): Application!
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
+
+  """Assigns matching threads and returns the number skipped."""
+  assignInboxThreadsByFilter(assigneeWorkspaceMemberId: UUID, filter: JSON!): Int!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
@@ -4061,6 +4069,9 @@ type Mutation {
   updateAgentChatChannel(channelId: UUID!, input: UpdateAgentChatChannelInput!): AgentChatChannel!
   updateAgentChatThreadChannelInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean!
   updateAgentChatThreadInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [AgentChatThreadParticipant!]!
+
+  """Updates matching threads and returns the number skipped."""
+  updateAgentChatThreadInboxStateByFilter(action: AgentChatInboxAction!, filter: JSON!, snoozedUntil: DateTime, target: AgentChatInboxActionTarget!): Int!
   updateApiKey(input: UpdateApiKeyInput!): ApiKey
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
   updateApplication(id: UUID!, input: UpdateApplicationInput!): Application!
