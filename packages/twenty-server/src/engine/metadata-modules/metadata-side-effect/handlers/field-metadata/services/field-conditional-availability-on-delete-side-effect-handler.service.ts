@@ -52,8 +52,7 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
         ({ universalIdentifier }) => universalIdentifier,
       ),
     );
-    // The engine keeps only the first update per entity, so one run covers every field deleted in the migration.
-    // Fields of a deleted object are left out: its layouts and views go with it.
+    // One run covers every deleted field since the engine keeps only the first update per entity; a deleted object's layouts go with it
     const ruleFieldMetadataUniversalIdentifiers = new Set(
       deletedFlatFieldMetadatas
         .filter(
@@ -108,11 +107,15 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
             })
           : flatPageLayoutTab.overrides;
 
-        return conditionalAvailability ===
-          flatPageLayoutTab.conditionalAvailability &&
+        if (
+          conditionalAvailability ===
+            flatPageLayoutTab.conditionalAvailability &&
           fastDeepEqual(overrides, flatPageLayoutTab.overrides)
-          ? undefined
-          : { ...flatPageLayoutTab, conditionalAvailability, overrides };
+        ) {
+          return undefined;
+        }
+
+        return { ...flatPageLayoutTab, conditionalAvailability, overrides };
       },
     });
 
@@ -160,18 +163,22 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
             })
           : flatPageLayoutWidget.universalOverrides;
 
-        return conditionalAvailability ===
-          flatPageLayoutWidget.conditionalAvailability &&
+        if (
+          conditionalAvailability ===
+            flatPageLayoutWidget.conditionalAvailability &&
           fastDeepEqual(
             universalOverrides,
             flatPageLayoutWidget.universalOverrides,
           )
-          ? undefined
-          : {
-              ...flatPageLayoutWidget,
-              conditionalAvailability,
-              universalOverrides,
-            };
+        ) {
+          return undefined;
+        }
+
+        return {
+          ...flatPageLayoutWidget,
+          conditionalAvailability,
+          universalOverrides,
+        };
       },
     });
 
@@ -229,11 +236,18 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
             })
           : flatViewField.universalOverrides;
 
-        return conditionalAvailability ===
-          flatViewField.conditionalAvailability &&
+        if (
+          conditionalAvailability === flatViewField.conditionalAvailability &&
           fastDeepEqual(universalOverrides, flatViewField.universalOverrides)
-          ? undefined
-          : { ...flatViewField, conditionalAvailability, universalOverrides };
+        ) {
+          return undefined;
+        }
+
+        return {
+          ...flatViewField,
+          conditionalAvailability,
+          universalOverrides,
+        };
       },
     });
 
@@ -252,7 +266,10 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
     flatPageLayoutWidget,
     deletedFieldMetadataUniversalIdentifiers,
   }: {
-    flatPageLayoutWidget: MetadataUniversalFlatEntity<'pageLayoutWidget'>;
+    flatPageLayoutWidget: Pick<
+      MetadataUniversalFlatEntity<'pageLayoutWidget'>,
+      'universalConfiguration'
+    >;
     deletedFieldMetadataUniversalIdentifiers: Set<string>;
   }): boolean {
     const { universalConfiguration } = flatPageLayoutWidget;
