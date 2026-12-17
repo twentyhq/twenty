@@ -1,15 +1,13 @@
 import { i18n } from '@lingui/core';
-import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
+import { isString, isUndefined } from '@sniptt/guards';
 import { type SettingsFormAiValue } from 'twenty-shared/ai';
 
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
+import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
 import {
   type SettingsFormDefinition,
   type SettingsFormFieldAi,
 } from '@/settings/types/SettingsFormDefinition';
-
-const toTextOrNull = (value: unknown) =>
-  isNonEmptyString(value) ? value : null;
 
 const toFormValue = <TForm>(
   ai: SettingsFormFieldAi<unknown, TForm>,
