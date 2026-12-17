@@ -3,7 +3,6 @@ import { createStore } from 'jotai';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { FeatureFlagKey } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -27,19 +26,17 @@ import {
   mockedWorkspaceMemberData,
 } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
-const opportunityFields =
-  getMockObjectMetadataItemOrThrow('opportunity').fields;
+const opportunityObjectMetadataItem =
+  getMockObjectMetadataItemOrThrow('opportunity');
 
-const closeDateField = opportunityFields.find(
-  ({ name }) => name === 'closeDate',
-);
-
-if (!isDefined(closeDateField)) {
-  throw new Error('Missing opportunity close date mock field');
-}
+const closeDateField = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: opportunityObjectMetadataItem,
+  fieldName: 'closeDate',
+});
 
 const PAGE_LAYOUT_ID = 'dashboard';
 const WIDGET_ID = 'pipeline-chart';
@@ -138,7 +135,7 @@ const renderWidgetRecordFilters = ({
     () =>
       useDashboardWidgetRecordFilters({
         widgetId: WIDGET_ID,
-        fieldMetadataItems: opportunityFields,
+        fieldMetadataItems: opportunityObjectMetadataItem.fields,
       }),
     { wrapper },
   ).result.current;
