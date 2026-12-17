@@ -6,17 +6,23 @@ import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMeta
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { mapObjectMetadataToGraphQLQuery } from '@/object-metadata/utils/mapObjectMetadataToGraphQLQuery';
 import { type RecordGqlFields } from 'twenty-shared/types';
+import { EMPTY_QUERY } from '@/object-record/constants/EmptyQuery';
+import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { capitalize } from 'twenty-shared/utils';
+import { capitalize, isDefined } from 'twenty-shared/utils';
 
 export const useFindOneRecordQuery = ({
   objectNameSingular,
   recordGqlFields,
+  defaultDepth = 0,
   withSoftDeleted = false,
+  skip = false,
 }: {
   objectNameSingular: string;
   recordGqlFields?: RecordGqlFields;
+  defaultDepth?: 0 | 1;
   withSoftDeleted?: boolean;
+  skip?: boolean;
 }) => {
   const { objectMetadataItem } = useObjectMetadataItem({
     objectNameSingular,
@@ -26,8 +32,21 @@ export const useFindOneRecordQuery = ({
 
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
 
-  const findOneRecordQuery = useMemo(
-    () => gql`
+  const findOneRecordQuery = useMemo(() => {
+    if (skip) {
+      return EMPTY_QUERY;
+    }
+
+    const fields =
+      !isDefined(recordGqlFields) && defaultDepth === 1
+        ? generateDepthRecordGqlFieldsFromObject({
+            objectMetadataItem,
+            objectMetadataItems,
+            depth: defaultDepth,
+          })
+        : recordGqlFields;
+
+    return gql`
       query FindOne${capitalize(
         objectMetadataItem.nameSingular,
       )}($objectRecordId: UUID!) {
@@ -48,19 +67,20 @@ export const useFindOneRecordQuery = ({
         })${mapObjectMetadataToGraphQLQuery({
           objectMetadataItems,
           objectMetadataItem,
-          recordGqlFields,
+          recordGqlFields: fields,
           objectPermissionsByObjectMetadataId,
         })}
       },
-  `,
-    [
-      objectMetadataItem,
-      objectMetadataItems,
-      recordGqlFields,
-      withSoftDeleted,
-      objectPermissionsByObjectMetadataId,
-    ],
-  );
+  `;
+  }, [
+    skip,
+    defaultDepth,
+    objectMetadataItem,
+    objectMetadataItems,
+    recordGqlFields,
+    withSoftDeleted,
+    objectPermissionsByObjectMetadataId,
+  ]);
 
   return {
     findOneRecordQuery,

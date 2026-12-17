@@ -4,7 +4,6 @@ import { useLazyQuery } from '@apollo/client/react';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type ObjectMetadataItemIdentifier } from '@/object-metadata/types/ObjectMetadataItemIdentifier';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
-import { useGenerateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/hooks/useGenerateDepthRecordGqlFieldsFromObject';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { useFindOneRecordQuery } from '@/object-record/hooks/useFindOneRecordQuery';
@@ -29,15 +28,10 @@ export const useLazyFindOneRecord = <T extends ObjectRecord = ObjectRecord>({
 }: UseLazyFindOneRecordParams) => {
   const apolloCoreClient = useApolloCoreClient();
 
-  const { recordGqlFields: depthOneRecordGqlFields } =
-    useGenerateDepthRecordGqlFieldsFromObject({
-      objectNameSingular,
-      depth: 1,
-    });
-
   const { findOneRecordQuery } = useFindOneRecordQuery({
     objectNameSingular,
-    recordGqlFields: recordGqlFields ?? depthOneRecordGqlFields,
+    recordGqlFields,
+    defaultDepth: 1,
     withSoftDeleted,
   });
 

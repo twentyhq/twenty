@@ -5,13 +5,14 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type ObjectMetadataItemIdentifier } from '@/object-metadata/types/ObjectMetadataItemIdentifier';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
-import { useGenerateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/hooks/useGenerateDepthRecordGqlFieldsFromObject';
 import { type RecordGqlNode } from '@/object-record/graphql/types/RecordGqlNode';
 import { useFindOneRecordQuery } from '@/object-record/hooks/useFindOneRecordQuery';
 import { useCanReadObjectRecordsOrSharedRecords } from '@/object-record/record-sharing/hooks/useCanReadObjectRecordsOrSharedRecords';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+
+const skipRefetch = () => Promise.resolve();
 
 export const useFindOneRecord = <T extends ObjectRecord = ObjectRecord>({
   objectNameSingular,
@@ -29,33 +30,27 @@ export const useFindOneRecord = <T extends ObjectRecord = ObjectRecord>({
     objectNameSingular,
   });
 
-  const { recordGqlFields: depthOneRecordGqlFields } =
-    useGenerateDepthRecordGqlFieldsFromObject({
-      objectNameSingular,
-      depth: 1,
-    });
-
   const apolloCoreClient = useApolloCoreClient();
-
-  const computedRecordGqlFields = recordGqlFields ?? depthOneRecordGqlFields;
+  const hasReadPermission =
+    useCanReadObjectRecordsOrSharedRecords(objectMetadataItem);
+  const shouldSkip =
+    !isDefined(objectMetadataItem) ||
+    !objectRecordId ||
+    skip ||
+    !hasReadPermission;
 
   const { findOneRecordQuery } = useFindOneRecordQuery({
     objectNameSingular,
-    recordGqlFields: computedRecordGqlFields,
+    recordGqlFields,
+    defaultDepth: 1,
     withSoftDeleted,
+    skip: shouldSkip,
   });
-
-  const hasReadPermission =
-    useCanReadObjectRecordsOrSharedRecords(objectMetadataItem);
 
   const { data, loading, error, refetch } = useQuery<{
     [nameSingular: string]: RecordGqlNode;
   }>(findOneRecordQuery, {
-    skip:
-      !isDefined(objectMetadataItem) ||
-      !objectRecordId ||
-      skip ||
-      !hasReadPermission,
+    skip: shouldSkip,
     variables: { objectRecordId },
     client: apolloCoreClient,
   });
@@ -75,6 +70,6 @@ export const useFindOneRecord = <T extends ObjectRecord = ObjectRecord>({
     record: recordWithoutConnection,
     loading,
     error,
-    refetch,
+    refetch: shouldSkip ? skipRefetch : refetch,
   };
 };
