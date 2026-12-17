@@ -83,10 +83,7 @@ export class RequireCallDirectionAndParticipantRoleCommand extends ProvisionedWo
       );
 
     if (result.status === 'fail') {
-      throw new WorkspaceMigrationBuilderException(
-        result,
-        `Failed to remove call field defaults for workspace ${workspaceId}`,
-      );
+      throw new WorkspaceMigrationBuilderException(result);
     }
   }
 }
