@@ -16,7 +16,8 @@ import { hasCreatedByField } from 'src/engine/permissions/internal/record-permis
 import { type RecordSharingChange } from 'src/engine/permissions/internal/record-share/types/record-sharing-change.type';
 import { PrivateRecordSystemWriteService } from 'src/engine/permissions/private-record/services/private-record-system-write.service';
 import { RecordSharePrincipalService } from 'src/engine/permissions/internal/record-share/services/record-share-principal.service';
-import { RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
+import { type RecordShareInput } from 'src/engine/permissions/internal/record-share/types/record-share-input.type';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -47,7 +48,7 @@ import { isApplicationAuthContext } from 'src/engine/core-modules/auth/guards/is
 export class RecordSharingWriteService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordShareStorageService: RecordShareStorageService,
+    private readonly recordShareRepository: RecordShareRepository,
     private readonly recordSharingChangeService: RecordSharingChangeService,
     private readonly recordSharePrincipalService: RecordSharePrincipalService,
     private readonly privateRecordSystemWriteService: PrivateRecordSystemWriteService,
@@ -77,16 +78,24 @@ export class RecordSharingWriteService {
         flatObjectMetadata,
         featureFlagsMap,
       }) => {
-        await this.recordShareStorageService.setManualShare({
+        const recordShare = {
+          ...principal,
+          objectMetadataId: args.objectMetadataId,
+          recordId: args.recordId,
+          sourceId: args.recordId,
+          rowCause: RecordShareRowCause.MANUAL,
+        };
+
+        await this.deleteManualRecordShare({
           workspaceId,
           transactionScope,
-          enabled: true,
-          share: {
-            ...principal,
-            objectMetadataId: args.objectMetadataId,
-            recordId: args.recordId,
-            sourceId: args.recordId,
-          },
+          recordShare,
+        });
+        await this.recordShareRepository.insertRecordShares({
+          workspaceId,
+          transactionScope,
+          recordShares: [recordShare],
+          shouldIgnoreConflicts: false,
         });
         await this.recordSharePrincipalService.assertShareRecipientsCanReadRecordsOrThrow(
           {
@@ -110,16 +119,13 @@ export class RecordSharingWriteService {
     return this.recordSharingChangeService.runChange({
       args,
       write: ({ workspaceId, transactionScope }) =>
-        this.recordShareStorageService.setManualShare({
+        this.deleteManualRecordShare({
           workspaceId,
           transactionScope,
-          enabled: false,
-          share: {
+          recordShare: {
             ...principal,
-            accessLevel: RecordShareAccessLevel.READ,
             objectMetadataId: args.objectMetadataId,
             recordId: args.recordId,
-            sourceId: args.recordId,
           },
         }),
     });
@@ -180,10 +186,9 @@ export class RecordSharingWriteService {
     const workspaceId = authContext.workspace.id;
 
     // A hard-destroyed record leaves its rows behind, and a client may reuse its id
-    await this.recordShareStorageService.deleteByRecordIds({
+    await this.recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds,
+      criteria: { objectMetadataId, recordIds },
       transactionScope,
     });
 
@@ -205,8 +210,9 @@ export class RecordSharingWriteService {
       );
     }
 
-    await this.recordShareStorageService.insertMany({
+    await this.recordShareRepository.insertRecordShares({
       workspaceId,
+      shouldIgnoreConflicts: true,
       recordShares: buildRecordShareInputsForCreatedRecords({
         recordIds,
         objectMetadataId,
@@ -244,6 +250,31 @@ export class RecordSharingWriteService {
         recordIds,
       },
     );
+  }
+
+  private deleteManualRecordShare({
+    workspaceId,
+    transactionScope,
+    recordShare: { objectMetadataId, recordId, principalId, principalType },
+  }: {
+    workspaceId: string;
+    transactionScope: RecordPermissionTransactionScope;
+    recordShare: Pick<
+      RecordShareInput,
+      'objectMetadataId' | 'recordId' | 'principalId' | 'principalType'
+    >;
+  }): Promise<void> {
+    return this.recordShareRepository.deleteRecordShares({
+      workspaceId,
+      transactionScope,
+      criteria: {
+        objectMetadataId,
+        recordIds: [recordId],
+        principalId,
+        principalType,
+        rowCause: RecordShareRowCause.MANUAL,
+      },
+    });
   }
 
   private async writeRecordPrivacy({
@@ -286,7 +317,7 @@ export class RecordSharingWriteService {
         return;
       }
 
-      await this.recordShareStorageService.deleteMatching({
+      await this.recordShareRepository.deleteRecordShares({
         workspaceId,
         transactionScope,
         criteria: {
@@ -299,7 +330,7 @@ export class RecordSharingWriteService {
       return;
     }
 
-    await this.recordShareStorageService.deleteMatching({
+    await this.recordShareRepository.deleteRecordShares({
       workspaceId,
       transactionScope,
       criteria: {
@@ -314,8 +345,9 @@ export class RecordSharingWriteService {
       return;
     }
 
-    await this.recordShareStorageService.insertMany({
+    await this.recordShareRepository.insertRecordShares({
       workspaceId,
+      shouldIgnoreConflicts: true,
       transactionScope,
       recordShares: [
         {
