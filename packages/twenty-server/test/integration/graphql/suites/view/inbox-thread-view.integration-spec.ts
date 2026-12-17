@@ -13,6 +13,7 @@ import { findObjectMetadataIdByName } from 'test/integration/utils/find-object-m
 import {
   ViewFilterOperand,
   ViewPresetFilter,
+  ViewSortDirection,
   ViewType,
 } from 'twenty-shared/types';
 
@@ -28,6 +29,10 @@ type InboxThreadView = {
     fieldMetadataId: string;
     position: number;
     isVisible: boolean;
+  }[];
+  viewSorts: {
+    fieldMetadataId: string;
+    direction: ViewSortDirection;
   }[];
   viewFilters: {
     fieldMetadataId: string;
@@ -48,6 +53,10 @@ const INBOX_THREAD_VIEW_GQL_FIELDS = `
     fieldMetadataId
     position
     isVisible
+  }
+  viewSorts {
+    fieldMetadataId
+    direction
   }
   viewFilters {
     fieldMetadataId
@@ -191,6 +200,7 @@ describe('Inbox thread views', () => {
           name: view.name,
           presetFilter: view.presetFilter,
           viewFilters: view.viewFilters,
+          viewSorts: view.viewSorts,
           ...toInboxThreadViewListSettings(view),
         })),
     ).toEqual(
@@ -231,6 +241,28 @@ describe('Inbox thread views', () => {
           ],
         },
         {
+          name: 'Assigned',
+          presetFilter: ViewPresetFilter.INBOX_OPEN,
+          viewFilters: [
+            {
+              fieldMetadataId: assigneeFieldMetadataId,
+              operand: ViewFilterOperand.IS_NOT_EMPTY,
+              value: '',
+            },
+          ],
+        },
+        {
+          name: 'Unassigned',
+          presetFilter: ViewPresetFilter.INBOX_OPEN,
+          viewFilters: [
+            {
+              fieldMetadataId: assigneeFieldMetadataId,
+              operand: ViewFilterOperand.IS_EMPTY,
+              value: '',
+            },
+          ],
+        },
+        {
           name: 'Snoozed',
           presetFilter: ViewPresetFilter.INBOX_SNOOZED,
           viewFilters: [],
@@ -242,6 +274,13 @@ describe('Inbox thread views', () => {
         },
       ].map((standardView) => ({
         ...standardView,
+        viewSorts: [
+          {
+            fieldMetadataId:
+              expectedInboxThreadViewListSettings.listPinnedFieldMetadataId,
+            direction: ViewSortDirection.DESC,
+          },
+        ],
         ...expectedInboxThreadViewListSettings,
       })),
     );

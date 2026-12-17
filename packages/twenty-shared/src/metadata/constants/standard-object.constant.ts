@@ -1666,6 +1666,72 @@ export const STANDARD_OBJECTS = {
           },
         },
       },
+      assigned: {
+        universalIdentifier: '64ad278f-7a20-4eef-9df2-3d59c24f8116',
+        viewFields: {
+          title: {
+            universalIdentifier: '4118aced-defc-4ee1-a8d7-ff7090e4a7dc',
+          },
+          channelId: {
+            universalIdentifier: '4beba5b7-934d-4c64-86e1-a56ef7fbac9f',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '44692f56-e05e-42cc-af8b-788f39b71005',
+          },
+          lastMessageText: {
+            universalIdentifier: '5650c533-6bdd-47bc-827a-d6c898c43ef3',
+          },
+          assignee: {
+            universalIdentifier: 'c4e40bf1-b98e-44f9-833f-1c5557943312',
+          },
+          createdAt: {
+            universalIdentifier: '2edefa89-5909-4b26-b33d-9f47bec7775a',
+          },
+        },
+        viewFilters: {
+          assigneeIsNotEmpty: {
+            universalIdentifier: '043f6794-9872-4adf-8d1a-79c6116bbef5',
+          },
+        },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: 'cbabc45f-6ca7-4bb6-ad0c-9e10a15a601e',
+          },
+        },
+      },
+      unassigned: {
+        universalIdentifier: 'a3c7fc26-5626-484d-b681-dab5e49ef38f',
+        viewFields: {
+          title: {
+            universalIdentifier: '29f845ce-4fa1-411f-9160-fcbd98d09cd3',
+          },
+          channelId: {
+            universalIdentifier: '988220d9-56d3-439b-a4bf-9b8860f89cf5',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '7279251c-ca6f-4976-8413-1ef8a7fd1e48',
+          },
+          lastMessageText: {
+            universalIdentifier: '86389e6e-ca76-4c91-9767-dacecd5c098a',
+          },
+          assignee: {
+            universalIdentifier: '01ba7afa-aa13-4203-9625-974d3abae74c',
+          },
+          createdAt: {
+            universalIdentifier: '14c39350-d383-4748-9860-e252bf2a834d',
+          },
+        },
+        viewFilters: {
+          assigneeIsEmpty: {
+            universalIdentifier: 'f10a5f4b-06ca-41e0-b2b1-617f62386d3b',
+          },
+        },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '379db5a1-7077-4c0f-aeb9-3c400d2c5d1e',
+          },
+        },
+      },
       snoozed: {
         universalIdentifier: '31e8f41f-53ed-4dfd-aaa7-6d0d5dd2d56d',
         viewFields: {
