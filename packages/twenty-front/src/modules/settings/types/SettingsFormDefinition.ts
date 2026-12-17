@@ -6,6 +6,7 @@ import {
 
 type SettingsFormFieldAiType<TForm> =
   | { type: 'TEXT' | 'ICON' }
+  | { type: 'LIST'; itemColors: readonly string[] }
   | {
       type: 'SELECT' | 'MULTI_SELECT';
       getOptions: (form: TForm) => SettingsFormAiEditableField['options'];
@@ -24,6 +25,7 @@ export type SettingsFormFieldAi<TValue, TForm> =
   SettingsFormFieldAiType<TForm> &
     Pick<SettingsFormAiEditableField, 'isNullable' | 'description'> &
     Partial<SettingsFormFieldAiConversion<TValue>> & {
+      getDescription?: (form: TForm) => string;
       isAvailable?: (form: TForm) => boolean;
     };
 

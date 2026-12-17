@@ -55,14 +55,14 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       'icon',
       'formula',
       'displayFormat',
-      'customDateFormat',
+      'customUnicodeDateFormat',
     ]);
     expect(values).toEqual({
       label: 'Renewal',
       icon: 'IconCalendarEvent',
       formula: null,
       displayFormat: 'USER_SETTINGS',
-      customDateFormat: null,
+      customUnicodeDateFormat: null,
     });
   });
 
@@ -169,8 +169,15 @@ describe('buildFieldSettingsFormAiIntegration', () => {
     ]);
   });
 
-  it('should refuse an empty list of options and the values its type refuses', () => {
-    const { isValueAccepted } = buildIntegration();
+  it('should refuse an empty list of options', () => {
+    const { isValueAccepted } = buildFieldSettingsFormAiIntegration({
+      objectMetadataItem: company,
+      objectMetadataItems: [],
+      fieldType: FieldMetadataType.SELECT,
+      values: { label: 'Stage', icon: 'IconTag', options: [] },
+      validationErrors: [],
+      onUpdate: jest.fn(),
+    });
 
     expect(isValueAccepted?.('options', { options: [] })).toBe(false);
     expect(
@@ -178,10 +185,17 @@ describe('buildFieldSettingsFormAiIntegration', () => {
         options: [{ label: 'Won', color: 'green' }],
       }),
     ).toBe(true);
-    expect(
-      isValueAccepted?.('customDateFormat', { customDateFormat: 'DD/MM/YYYY' }),
-    ).toBe(false);
+  });
+
+  it('should refuse the values its type refuses', () => {
+    const { isValueAccepted } = buildIntegration();
+
     expect(isValueAccepted?.('label', { label: 'Renewal' })).toBe(true);
+    expect(
+      isValueAccepted?.('customUnicodeDateFormat', {
+        customUnicodeDateFormat: 'DD/MM/YYYY',
+      }),
+    ).toBe(false);
   });
 
   it('should pass on only the fields the update sets', () => {
@@ -230,8 +244,8 @@ describe('buildFieldSettingsFormAiIntegration', () => {
       'icon',
       'formula',
       'formulaCurrencyCode',
-      'defaultCurrency',
-      'currencyFormat',
+      'currencyCode',
+      'format',
       'decimals',
     ]);
     expect(values).toMatchObject({

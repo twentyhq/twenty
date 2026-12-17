@@ -1,6 +1,6 @@
 import { i18n } from '@lingui/core';
 import { isString, isUndefined } from '@sniptt/guards';
-import { type SettingsFormAiValue } from 'twenty-shared/ai';
+import { type SettingsFormAiForm } from 'twenty-shared/ai';
 
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
@@ -9,19 +9,12 @@ import {
   type SettingsFormFieldAi,
 } from '@/settings/types/SettingsFormDefinition';
 
-const toFormValue = <TForm>(
-  ai: SettingsFormFieldAi<unknown, TForm>,
-  aiValue: SettingsFormAiValue,
-) =>
-  ai.fromAiValue
-    ? ai.fromAiValue(aiValue)
-    : (toTextOrNull(aiValue) ?? (ai.isNullable ? '' : undefined));
-
 export const buildSettingsFormAiIntegration = <
   TForm extends { values: object },
 >({
   definition,
   form,
+  isValueAccepted = () => true,
   onUpdate,
   ...integration
 }: Pick<
@@ -30,6 +23,10 @@ export const buildSettingsFormAiIntegration = <
 > & {
   definition: SettingsFormDefinition<TForm>;
   form: TForm;
+  isValueAccepted?: (
+    key: keyof TForm['values'],
+    update: Partial<TForm['values']>,
+  ) => boolean;
   onUpdate: (update: Partial<TForm['values']>) => void;
 }): SettingsFormAiIntegration => {
   const formValues: TForm['values'] = form.values;
@@ -48,15 +45,33 @@ export const buildSettingsFormAiIntegration = <
       : [];
   });
 
+  const toFormUpdate = (update: SettingsFormAiForm['values']) =>
+    Object.fromEntries(
+      fields.flatMap(({ name, ai }) => {
+        const aiValue = update[name];
+
+        if (isUndefined(aiValue)) {
+          return [];
+        }
+
+        const value = ai.fromAiValue
+          ? ai.fromAiValue(aiValue)
+          : (toTextOrNull(aiValue) ?? (ai.isNullable ? '' : undefined));
+
+        return isUndefined(value) ? [] : [[name, value]];
+      }),
+    ) as Partial<TForm['values']>;
+
   return {
     ...integration,
     editableFields: fields.map(({ name, label, ai }) => ({
       name,
       label: i18n._(label),
-      description: ai.description,
+      description: ai.getDescription?.(form) ?? ai.description,
       type: ai.type,
       isNullable: ai.isNullable,
       options: 'getOptions' in ai ? ai.getOptions(form) : undefined,
+      itemColors: 'itemColors' in ai ? [...ai.itemColors] : undefined,
     })),
     values: Object.fromEntries(
       fields.map(({ name, ai, value }) => [
@@ -64,27 +79,14 @@ export const buildSettingsFormAiIntegration = <
         (ai.toAiValue ?? toTextOrNull)(value),
       ]),
     ),
-    isValueAccepted: (fieldName, update) =>
-      fields.some(
-        ({ name, ai }) =>
-          name === fieldName &&
-          !isUndefined(toFormValue(ai, update[fieldName])),
-      ),
-    onUpdate: (update) =>
-      onUpdate(
-        Object.fromEntries(
-          fields.flatMap(({ name, ai }) => {
-            const aiValue = update[name];
+    isValueAccepted: (fieldName, update) => {
+      const formUpdate = toFormUpdate(update);
 
-            if (isUndefined(aiValue)) {
-              return [];
-            }
-
-            const value = toFormValue(ai, aiValue);
-
-            return isUndefined(value) ? [] : [[name, value]];
-          }),
-        ) as Partial<TForm['values']>,
-      ),
+      return (
+        fieldName in formUpdate &&
+        isValueAccepted(fieldName as keyof TForm['values'], formUpdate)
+      );
+    },
+    onUpdate: (update) => onUpdate(toFormUpdate(update)),
   };
 };
