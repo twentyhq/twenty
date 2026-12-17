@@ -12,7 +12,7 @@ import {
   PageLayoutTabLayoutMode,
   PageLayoutType,
 } from 'twenty-shared/types';
-import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 const TAB_GQL_FIELDS = `
   id
@@ -88,7 +88,7 @@ describe('Visibility rules reading a deleted field', () => {
       gqlFields: WIDGET_GQL_FIELDS,
     });
 
-    if (createdTabId !== undefined) {
+    if (isDefined(createdTabId)) {
       await destroyOnePageLayoutTab({
         expectToFail: false,
         input: { id: createdTabId },
