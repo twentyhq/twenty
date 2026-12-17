@@ -87,10 +87,10 @@ export const CampaignHtmlVariableEffect: EmailHtmlVariableEffectComponent = ({
       monaco.editor.setModelMarkers(
         model,
         CAMPAIGN_VARIABLE_MARKER_OWNER,
-        findCampaignHtmlVariableProblems(
-          model.getValue(),
+        findCampaignHtmlVariableProblems({
+          html: model.getValue(),
           knownVariableNames,
-        ).map((problem) => {
+        }).map((problem) => {
           const start = model.getPositionAt(problem.startOffset);
           const end = model.getPositionAt(problem.endOffset);
 

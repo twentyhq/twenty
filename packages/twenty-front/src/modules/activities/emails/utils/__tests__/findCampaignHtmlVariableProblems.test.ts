@@ -5,10 +5,10 @@ const KNOWN_VARIABLE_NAMES = new Set(['name.firstName', 'fullName']);
 describe('findCampaignHtmlVariableProblems', () => {
   it('accepts known variables, with or without a fallback', () => {
     expect(
-      findCampaignHtmlVariableProblems(
-        '<p>Hi {{name.firstName | default: "there"}}, {{ fullName }}</p>',
-        KNOWN_VARIABLE_NAMES,
-      ),
+      findCampaignHtmlVariableProblems({
+        html: '<p>Hi {{name.firstName | default: "there"}}, {{ fullName }}</p>',
+        knownVariableNames: KNOWN_VARIABLE_NAMES,
+      }),
     ).toEqual([]);
   });
 
@@ -16,7 +16,10 @@ describe('findCampaignHtmlVariableProblems', () => {
     const html = '<style>{{namedfdsf.firstName}}</style>';
 
     expect(
-      findCampaignHtmlVariableProblems(html, KNOWN_VARIABLE_NAMES),
+      findCampaignHtmlVariableProblems({
+        html,
+        knownVariableNames: KNOWN_VARIABLE_NAMES,
+      }),
     ).toEqual([
       {
         type: 'unknown',
@@ -29,10 +32,10 @@ describe('findCampaignHtmlVariableProblems', () => {
 
   it('marks a variable written in the wrong format', () => {
     expect(
-      findCampaignHtmlVariableProblems(
-        '<p>{{fullName | upper}} and {{1st}}</p>',
-        KNOWN_VARIABLE_NAMES,
-      ),
+      findCampaignHtmlVariableProblems({
+        html: '<p>{{fullName | upper}} and {{1st}}</p>',
+        knownVariableNames: KNOWN_VARIABLE_NAMES,
+      }),
     ).toEqual([
       { type: 'malformed', startOffset: 3, endOffset: 23 },
       { type: 'malformed', startOffset: 28, endOffset: 35 },
@@ -41,17 +44,17 @@ describe('findCampaignHtmlVariableProblems', () => {
 
   it('marks braces that never close into a variable', () => {
     expect(
-      findCampaignHtmlVariableProblems(
-        '<p>{{fullName there</p>',
-        KNOWN_VARIABLE_NAMES,
-      ),
+      findCampaignHtmlVariableProblems({
+        html: '<p>{{fullName there</p>',
+        knownVariableNames: KNOWN_VARIABLE_NAMES,
+      }),
     ).toEqual([{ type: 'malformed', startOffset: 3, endOffset: 5 }]);
 
     expect(
-      findCampaignHtmlVariableProblems(
-        '<p>{{ {{fullName}} }}</p>',
-        KNOWN_VARIABLE_NAMES,
-      ),
+      findCampaignHtmlVariableProblems({
+        html: '<p>{{ {{fullName}} }}</p>',
+        knownVariableNames: KNOWN_VARIABLE_NAMES,
+      }),
     ).toEqual([{ type: 'malformed', startOffset: 3, endOffset: 21 }]);
   });
 });

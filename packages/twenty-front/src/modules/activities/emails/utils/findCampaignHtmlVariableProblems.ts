@@ -9,10 +9,13 @@ type CampaignHtmlVariableProblem = {
   endOffset: number;
 } & ({ type: 'malformed' } | { type: 'unknown'; name: string });
 
-export const findCampaignHtmlVariableProblems = (
-  html: string,
-  knownVariableNames: ReadonlySet<string>,
-): CampaignHtmlVariableProblem[] => {
+export const findCampaignHtmlVariableProblems = ({
+  html,
+  knownVariableNames,
+}: {
+  html: string;
+  knownVariableNames: ReadonlySet<string>;
+}): CampaignHtmlVariableProblem[] => {
   const problems: CampaignHtmlVariableProblem[] = [];
 
   for (const { 0: rawTemplateVariable, index } of html.matchAll(
