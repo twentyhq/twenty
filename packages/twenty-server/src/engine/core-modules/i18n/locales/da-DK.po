@@ -17940,6 +17940,12 @@ msgstr "Kan ikke få adgang til AI-historikken. Prøv igen."
 msgid "Unable to retrieve the application package."
 msgstr "Kunne ikke hente applikationspakken."
 
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr ""
+
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
