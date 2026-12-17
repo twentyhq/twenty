@@ -3,7 +3,7 @@ title: Comparison form
 description: Check a value against existing records.
 ---
 
-Use a comparison form when someone needs a result before deciding what to do. Keep it separate from any action that changes records.
+Use a comparison form when someone needs to check a value against existing records before acting. Keep it separate from any action that changes records.
 
 <Tabs>
   <Tab title="Difference">
@@ -45,7 +45,7 @@ Use a comparison form when someone needs a result before deciding what to do. Ke
 
 Put the scope first, then the value to compare. Keep the action below both fields. Show the conclusion underneath and let users inspect the records behind it.
 
-For a task that starts on a record, keep the [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels) open. For a separate destination, start with a narrow page.
+Keep the [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels) open when the task starts on a record. Use a narrow page for a separate destination.
 
 [Field.Root](/ui/primitives/input/field) · [Input](/ui/primitives/input/input) · [Select](/ui/primitives/input/select) · [MainButton](/ui/components/input/main-button) · [MetricRow](/ui/components/data-display/metric-row)
 
@@ -69,7 +69,7 @@ Keep the result region mounted so assistive technology can announce a change.
 
 ## Try it
 
-Change either field after a comparison. Clear the previous result immediately and ignore a late response for the old inputs. Try a match, a difference and a period with no records.
+Run a comparison, then change one input. Check that the result clears immediately. Repeat while a request is still running and verify that a late response cannot restore the old result. Choose an empty period and check that you can still edit the form.
 
 ## Related patterns
 

@@ -15,10 +15,10 @@ Note what they can already do and where they get stuck.
 Write one line per step in the user’s own words. Include repeated steps
 and handoffs. Distinguish what the user does from what the app handles.
 
-1. **Identify the starting point.** “At month end, I open Payouts.”
-2. **List what the user compares.** “I check which November payouts are still pending and who owns them.”
-3. **Name who does what.** “I contact each owner and enter a follow-up date.”
-4. **Describe how to check the result.** “I see the date on the payout and move to the next one.”
+1. **Identify the starting point.** What prompts the user to act, and where do they start?
+2. **List what the user compares.** Which records and fields help them decide what to do?
+3. **Name who does what.** Who takes each action, and what does the app do automatically?
+4. **Describe how to check the result.** What can the user see or reopen to confirm the change?
 
 For automated work, record what triggers it, what changes and when someone
 needs to intervene. Decide what to save if the task stops halfway through
@@ -26,15 +26,14 @@ and where the user should resume.
 
 ## Trace the information each person needs
 
-Check existing records before adding fields. For the monthly
-review, filter payouts by period and status. Check whether the finance lead
-can already find the amount and owner of each pending payout. Reuse those
-fields wherever the team needs them.
+Match each decision to the fields the user needs. Open an existing record
+with the user’s permissions. If the information is already there, make it
+easy to find before adding another field.
 
 ### Decide what to store {#define-the-data-model}
 
-- **Track the next follow-up.** Look for a follow-up date on the payout. If there’s no field for it, [add one](/developers/extend/apps/data/extending-objects).
-- **Keep a history.** If the team needs every follow-up, create a [related object](/developers/extend/apps/data/objects). [Link each follow-up](/developers/extend/apps/data/relations) to the payout so a new entry preserves the earlier ones.
+- **Keep one current value.** Reuse an existing field or [add one](/developers/extend/apps/data/extending-objects) if each update can replace the previous value.
+- **Keep a history.** Create a [related object](/developers/extend/apps/data/objects) if users need to look up earlier entries. [Link each entry](/developers/extend/apps/data/relations) to its parent record.
 
 <Accordion title="Set up identifiers, configuration and progress tracking">
 
@@ -47,11 +46,12 @@ fields wherever the team needs them.
 
 ### Define roles and permissions
 
-Separate the right to review a payout from the right to mark it as paid.
-List which records each participant can read, create, update or delete.
-Give the [app role](/developers/extend/apps/config/roles) only the operations
-the feature needs. Check that both the member and the app can access
-the objects a front component reads.
+List which records each role needs to read, create, update or delete.
+Grant write access only to roles that need to change those records.
+
+Give the [app role](/developers/extend/apps/config/roles) only the permissions
+each feature needs. For every object a front component reads, check that
+both the member and the app have read access.
 
 Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
 for user actions so both the member’s and the app’s permissions apply.
@@ -59,9 +59,8 @@ Check scheduled work against the app’s own permissions. Reserve
 `runAs: 'application'` for an operation the app owns, such as reading
 private configuration. Never switch identities to bypass a permission error.
 
-Test access with a limited role. If a member can review payouts but can’t
-mark them as paid, verify that the underlying update is denied even when
-the button is hidden.
+Test with a read-only role. Verify that the member can open the record
+and that the server rejects an update even if the interface hides the edit action.
 
 ## Check for missing steps {#walk-through-the-task}
 

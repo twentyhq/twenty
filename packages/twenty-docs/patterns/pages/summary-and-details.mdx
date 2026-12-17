@@ -1,19 +1,19 @@
 ---
 title: Summary and details
-description: See which records explain a total.
+description: Trace a total back to its records.
 ---
 
-Show what the result covers, then the result itself and the rows behind it.
-Keep them in one tab. On a standalone page, start with `NARROW` so the eye
+Use a summary when people need to verify a total against a short list of records.
+Keep the period, totals and supporting rows in one tab. On a standalone page, start with `NARROW` so the eye
 can follow each label to its value.
 
 - **Check what the total includes.** Apply the same dates, filters and permissions to the total and the rows. Count all matching records, even when users see only the first page.
-- **Keep short lists together.** Leave more space between the summary and the list than between rows. Align the values. Put the sort control beside the list heading and indicate the direction. Two sections in one widget are enough on a standalone page.
+- **Keep short lists together.** Leave more space between the summary and the list than between rows. Align the values. Put the sort control beside the list heading and indicate the direction. Use two sections in one widget on a standalone page.
 - **Open the object view for deeper exploration.** Carry over the relevant filters. If the table must stay beside the summary, [check the gaps between widgets](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode. In Twenty 2.72, clicking an embedded table header doesn’t sort the rows.
 
 <Tabs>
   <Tab title="Summary">
-    <Frame caption="The sort control belongs to the list below the summary.">
+    <Frame caption="Put the sort control beside the list heading to show which rows it affects.">
       <img
         src="/images/docs/developers/extends/apps/guides/summary.png"
         alt="Monthly totals appear above a short list of payouts in date order."
@@ -21,7 +21,7 @@ can follow each label to its value.
     </Frame>
   </Tab>
   <Tab title="Sorted">
-    <Frame caption="Sorting changes the row order. Both totals stay the same.">
+    <Frame caption="Sort by amount and check that both totals stay the same.">
       <img
         src="/images/docs/developers/extends/apps/guides/summary-sorted.png"
         alt="Payouts are ordered from the smallest to the largest amount."
@@ -29,7 +29,7 @@ can follow each label to its value.
     </Frame>
   </Tab>
   <Tab title="Small screen">
-    <Frame caption="Each amount stays aligned with the others, even when a label wraps.">
+    <Frame caption="Align the amounts so users can compare them even when a name wraps.">
       <img
         src="/images/docs/developers/extends/apps/guides/summary-small.png"
         alt="A long organization name wraps to a second line while its amount remains aligned."
@@ -43,10 +43,7 @@ Use [MetricRow](/ui/components/data-display/metric-row) for each total and [Sect
 
 ## Try it
 
-Change the period, then sort. The period can change the total.
-Sorting should only reorder the rows. Choose an empty period and check
-that no previous value remains. On small screens, check that each label
-stays close to its value.
+Check the total against all matching records, including later pages. Sort the list and verify that only the row order changes. Select an empty period and check that the old total disappears. On a phone, check that a long label wraps beside its value.
 
 ## Related patterns
 

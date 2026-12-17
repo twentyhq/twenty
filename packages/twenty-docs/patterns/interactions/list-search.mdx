@@ -34,7 +34,7 @@ Use a scoped search when users know part of a name and want to stay on the curre
 
 ## How it works
 
-Name the collection in the field. Show results directly below it, with enough context to distinguish duplicate names. Preserve unrelated groups while the user types.
+Name the collection in the field. Show results directly below it, with enough context to distinguish duplicate names. Keep unrelated groups in place as users type. If you search only recent records, say so in the field. Search the full collection on the server when users need older records too.
 
 [SearchInput](/ui/components/input/search-input) · [ListItemButton](/ui/components/navigation/list-item-button) · [Avatar](/ui/primitives/data-display/avatar)
 
@@ -57,7 +57,7 @@ Keep the search value when there are no matches. Show recent records when the fi
 
 ## Try it
 
-Search for a missing record, then clear the query. The previous list should return. If only a subset of records is available locally, state the scope or search the full collection on the server.
+Search for a record outside your recent history. Check that you can distinguish it from a similar result and that unrelated sections stay visible. Try a query with no matches, then clear it and verify that the recent records return.
 
 ## Related patterns
 

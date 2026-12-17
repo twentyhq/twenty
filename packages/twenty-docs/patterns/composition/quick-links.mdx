@@ -34,12 +34,12 @@ Use a short list of links when people already know where they want to go. Keep a
 
 ## Layout
 
-Use a full row for each destination. A heading and spacing are enough in a secondary column. A single frame can group links on a narrow page. In a widget grid, Twenty already provides that frame.
+Use a full row for each destination. Separate links in a secondary column with a heading and spacing. Add a frame on a narrow page if the links blend into nearby content. In a widget grid, reuse the frame Twenty provides.
 
 [ListItemButton](/ui/components/navigation/list-item-button) · [Section](/ui/components/layout/section) · [IconChevronRight](/ui/icons)
 
 <Accordion title="Code to adapt">
-Use the same handler for the entire row. The chevron indicates navigation.
+Give the whole row one click handler and add a chevron to signal navigation.
 
 ```tsx
 <ListItemButton
@@ -54,7 +54,7 @@ Use the same handler for the entire row. The chevron indicates navigation.
 
 ## Try it
 
-Compare the three layouts. Check for a second border around the same links. Follow each destination and confirm the label matches the page or view that opens.
+Click the label, then the far edge of the same row. Check that both open the destination named in the link. Move the group into a widget grid and check that the links have only one border around them.
 
 ## Related patterns
 

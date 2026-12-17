@@ -3,7 +3,7 @@ title: Forms
 description: Enter and save related values.
 ---
 
-For a single field, start with inline editing on the record. When an action
+Edit a single field inline on the record. When an action
 needs several answers, keep the record or selection visible while the user
 fills in a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels). Put lasting
 preferences in [Settings](/developers/extend/apps/guides/screens-and-actions#settings).
@@ -14,7 +14,7 @@ preferences in [Settings](/developers/extend/apps/guides/screens-and-actions#set
 
 <Tabs>
   <Tab title="Form">
-    <Frame caption="Related fields share a row. Extra space separates the two sections.">
+    <Frame caption="Pair short, related choices. Give long values a full row so users can check them.">
       <img
         src="/images/docs/developers/extends/apps/guides/form.png"
         alt="The destination and shipping method share a row. Each URL takes a full row."
@@ -22,7 +22,7 @@ preferences in [Settings](/developers/extend/apps/guides/screens-and-actions#set
     </Frame>
   </Tab>
   <Tab title="Error">
-    <Frame caption="The message below the field explains how to correct the value.">
+    <Frame caption="Explain how to fix the invalid value beside the field. Keep the other answers intact.">
       <img
         src="/images/docs/developers/extends/apps/guides/form-error.png"
         alt="The tracking URL has an inline error. The returns URL is unchanged."
@@ -30,7 +30,7 @@ preferences in [Settings](/developers/extend/apps/guides/screens-and-actions#set
     </Frame>
   </Tab>
   <Tab title="Small screen">
-    <Frame caption="The controls stack in the same reading order.">
+    <Frame caption="Stack the fields in the same order users reach them by keyboard.">
       <img
         src="/images/docs/developers/extends/apps/guides/form-small.png"
         alt="The destination appears above the shipping method, followed by both links."
@@ -40,13 +40,11 @@ preferences in [Settings](/developers/extend/apps/guides/screens-and-actions#set
   </Tab>
 </Tabs>
 
-For a standard text field, start with [TextInput](/ui/components/input/text-input). Use [Field](/ui/primitives/input/field) when you need to compose the label, control and error yourself.
+Start with [TextInput](/ui/components/input/text-input) for a standard text field. Use [Field](/ui/primitives/input/field) when you need to compose the label, control and error yourself.
 
 ## Try it
 
-Narrow the window until the fields stack. Move through them by
-keyboard. Edit the same value twice during a slow save, then reload after
-confirmation. The latest change should still be there.
+Narrow the window and tab through the fields. Enter an invalid value and check that the other answers stay intact. Edit the same field twice during a slow save. Reload after confirmation and verify that the last valid edit persists.
 
 ## Related patterns
 

@@ -1,9 +1,9 @@
 ---
 title: Empty results
-description: Help users recover from an empty selection.
+description: Help users adjust a search or filter.
 ---
 
-Use this state when the request succeeded and the current filter or query matched no records. First use, a zero total and a failed request each need a different explanation.
+Offer to change the filter or query when a successful search finds no records. Show zero when matching records add up to zero. Offer a first action when no records exist yet, or a retry when the request fails.
 
 <Tabs>
   <Tab title="Empty period">
@@ -54,7 +54,7 @@ Show the hint only after a successful request returns no matches.
 
 ## Try it
 
-Switch from a populated period to an empty one and back. Try an unmatched search. Verify that clearing the query restores the previous list without resetting unrelated controls.
+Switch from a period with records to an empty one and back. Check that the old result clears and the original records return. Try a search with no matches. Clear it and verify that the other filters still apply.
 
 ## Related patterns
 

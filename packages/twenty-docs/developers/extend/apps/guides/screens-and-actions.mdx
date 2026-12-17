@@ -13,17 +13,20 @@ automated task, go straight to [Run actions](/developers/extend/apps/guides/logi
 
 ## Choose a screen or action {#choose-the-right-surface}
 
+Choose based on what the user needs to keep in view while they work.
+If you’re new to Twenty, see [Layout](/getting-started/core-concepts/layout)
+to find views, record pages and the side panel.
+
 ### Compare records in a view {#record-index-and-views}
 
 Use a [saved view](/developers/extend/apps/layout/views) when people return to
-the same list. For a monthly payout review, filter by period, sort by date
-and show the status and amount side by side. To follow up on unpaid
-payouts, filter by status and include the owner. Create a separate view
-if others need to keep their filters.
+the same list. Filter out records that need no action. Put the fields
+people compare side by side and sort the list so the next record is
+easy to find. Create a separate view if others need to keep their filters.
 
-<Accordion title="Review payouts for one month">
+<Accordion title="Review records for one month">
 
-<Frame caption="Keep the period visible so reviewers can check which payouts the list includes.">
+<Frame caption="Keep the active filter visible so users can check which records the list includes.">
   <div>
     <div className="page-layout-labels">
       <span>Sidebar</span>
@@ -121,7 +124,7 @@ before a destructive change.
 ### Ask for input in context {#side-panels}
 
 Open a [side panel](/developers/extend/apps/layout/front-components#basic-example)
-when someone needs to enter a follow-up date or review a record without
+when someone needs to enter a value or review a record without
 losing their place in the list. Keep the selection visible and show the
 result on the original screen.
 
@@ -146,13 +149,13 @@ result on the original screen.
 ### Start an independent task {#standalone-pages}
 
 Use a [standalone page](/developers/extend/apps/guides/standalone-pages)
-when people start a task independently of a record or selection. Let a partner
-check their monthly total and the payouts behind it in **My payouts**.
-If they only need the rows for November, link to the [filtered view](#record-index-and-views).
+when people start a task independently of a record or selection. Use it to
+combine a summary with the records behind it. If users only need the list,
+link to the [filtered view](#record-index-and-views).
 
-<Accordion title="Check a total against individual payouts">
+<Accordion title="Check a total against individual records">
 
-<Frame caption="Show the total and the rows that explain it together so partners can reconcile them.">
+<Frame caption="Show the total and the rows that explain it together so users can reconcile them.">
   <div>
     <div className="page-layout-labels">
       <span>Sidebar</span>
@@ -171,7 +174,7 @@ If they only need the rows for November, link to the [filtered view](#record-ind
 
 ### Compare metrics {#dashboards}
 
-Put related charts together in a [dashboard grid](/developers/extend/apps/layout/page-layouts#key-points).
+Use a [dashboard grid](/developers/extend/apps/layout/page-layouts#key-points) when people need to compare metrics at a glance.
 Label the periods and units. Link to the underlying records when users
 need to investigate a change.
 
@@ -198,8 +201,8 @@ need to investigate a change.
 
 ### Save a preference {#settings}
 
-Put a default reminder interval in Settings. For a one-time reminder,
-ask for the date when the user schedules it.
+Save a preference in Settings when it applies across tasks. Ask for a
+one-time choice where the user takes the action.
 
 Use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables)
 for a single default. Add a [settings tab](/developers/extend/apps/layout/front-components#settings-menu-items)

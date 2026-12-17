@@ -1,9 +1,9 @@
 ---
 title: Status changes
-description: Continue when a record leaves a view.
+description: Check which record you’re about to edit.
 ---
 
-Use the native status field when a record needs to move to the next stage. In a filtered queue, updating the status can remove the current record from the list.
+Use the native status field to move a record to the next stage. If the new status removes it from a filtered queue, keep the updated record visible in the panel until the user selects another one or closes it.
 
 <Tabs>
   <Tab title="Edit">
@@ -47,7 +47,7 @@ Keep the record name and status visible together in the panel. Leave the filter 
 [defineView](/developers/extend/apps/layout/views) · [ViewFilterOperand](/developers/extend/apps/layout/views#filters)
 
 <Accordion title="Code to adapt">
-Apply this filter to a saved view. Twenty handles the edit in the record panel.
+Apply this filter to a saved view and let users edit the status in the native record panel.
 
 ```ts
 const statusFilter = {
@@ -61,7 +61,7 @@ const statusFilter = {
 
 ## Try it
 
-After the edit, compare the panel title with the highlighted row. They can refer to different records. Select the next record and verify the title before continuing.
+Change a status so the record leaves the queue. If the highlight moves to another row, check which record is still open in the panel. Select the next row and verify that the panel title matches it before editing.
 
 ## Related patterns
 

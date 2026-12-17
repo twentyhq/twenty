@@ -1,6 +1,6 @@
 ---
 title: Widget grid
-description: Compare independent widgets.
+description: Configure each widget separately.
 ---
 
 Use a grid when each block needs its own settings or behavior, such as a native chart with a legend and tooltips. Check whether a dashboard already covers the task.
@@ -43,9 +43,9 @@ Use a grid when each block needs its own settings or behavior, such as a native 
 
 ## Layout
 
-Give the chart the larger share of the grid. Twenty frames each widget. Keep the content inside each widget free of extra containers. For a continuous task, use two columns inside a single widget instead.
+Give the chart the larger share of the grid. Use the frame Twenty provides for each widget and skip extra containers. For a continuous task, use two columns inside a single widget instead.
 
-Use a [grid of widgets](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) if each block needs a separate configuration.
+Set the order in the [grid of widgets](/developers/extend/apps/guides/standalone-pages#widgets-and-cards) so the most important block comes first on a phone.
 
 [definePageLayout](/developers/extend/apps/layout/page-layouts) · [GRID](/developers/extend/apps/layout/page-layouts#standalone-pages)
 
@@ -62,7 +62,7 @@ const positions = [
 
 ## Try it
 
-Check the legend, hover details and stacking order at smaller widths. Verify which records count toward each total before comparing the numbers.
+Hover over a data point and compare each value with the underlying records. Narrow the window until the widgets stack. Check that the most important widget comes first and that the legend still distinguishes each series.
 
 ## Related patterns
 
