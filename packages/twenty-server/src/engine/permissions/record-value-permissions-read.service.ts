@@ -7,12 +7,6 @@ import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray, isPlainObject } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
-import { RecordReadCustomPermissionHandler } from 'src/engine/permissions/record-read-custom-permissions/decorators/record-read-custom-permission-handler.decorator';
-import {
-  type RecordReadCustomPermissionEventsInput,
-  type RecordReadCustomPermissionHandlerService,
-  type RecordReadCustomPermissionRecordsInput,
-} from 'src/engine/permissions/record-read-custom-permissions/types/record-read-custom-permission-handler-service.type';
 import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -21,33 +15,39 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
+import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
-import { buildIsTimelineActivitySourceRecordReadable } from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/build-is-timeline-activity-source-record-readable.util';
-import { findTimelineActivitySourceColumnNames } from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/find-timeline-activity-source-column-names.util';
-import { omitUnreadableFieldsFromTimelineActivityEvent } from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-event.util';
+import { buildIsTimelineActivitySourceRecordReadable } from 'src/engine/permissions/timeline-activity/utils/build-is-timeline-activity-source-record-readable.util';
+import { findTimelineActivitySourceColumnNames } from 'src/engine/permissions/timeline-activity/utils/find-timeline-activity-source-column-names.util';
+import { omitUnreadableFieldsFromTimelineActivityEvent } from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-event.util';
 import {
   type IsTimelineActivitySourceRecordReadable,
   omitUnreadableFieldsFromTimelineActivityProperties,
-} from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
+} from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
 
 @Injectable()
-@RecordReadCustomPermissionHandler('timelineActivity')
-export class TimelineActivityReadCustomPermissionHandlerService implements RecordReadCustomPermissionHandlerService {
+export class RecordValuePermissionsReadService {
   constructor(
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
   ) {}
 
-  public async applyToRecords({
-    records,
+  async omitUnreadableValuesFromRecords({
+    findRecordsOfObject,
     authContext,
     recordReadRestrictions,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
-  }: RecordReadCustomPermissionRecordsInput): Promise<void> {
-    const timelineActivities = records.filter(
+  }: {
+    findRecordsOfObject: (objectNameSingular: string) => ObjectRecord[];
+    authContext: WorkspaceAuthContext;
+    recordReadRestrictions: RecordReadRestrictions;
+    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+  }): Promise<void> {
+    const timelineActivities = findRecordsOfObject('timelineActivity').filter(
       (timelineActivity) => 'properties' in timelineActivity,
     );
 
@@ -86,13 +86,25 @@ export class TimelineActivityReadCustomPermissionHandlerService implements Recor
     }
   }
 
-  public async applyToEvents<TEvent extends ObjectRecordEvent>({
+  async omitUnreadableValuesFromEvents<TEvent extends ObjectRecordEvent>({
+    objectNameSingular,
     events,
     permissionsPrincipals,
     recordReadRestrictions,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
-  }: RecordReadCustomPermissionEventsInput<TEvent>): Promise<TEvent[]> {
+  }: {
+    objectNameSingular: string;
+    events: TEvent[];
+    permissionsPrincipals: PermissionsPrincipalsWithRolesContext;
+    recordReadRestrictions: RecordReadRestrictions;
+    flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
+    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+  }): Promise<TEvent[]> {
+    if (objectNameSingular !== 'timelineActivity' || events.length === 0) {
+      return events;
+    }
+
     const timelineActivitySnapshots = events.flatMap(({ properties }) =>
       [
         'before' in properties ? properties.before : undefined,

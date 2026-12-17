@@ -10,8 +10,8 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { buildRecordReadRestrictions } from 'src/engine/permissions/internal/role/utils/build-record-read-restrictions.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
-import { omitUnreadableFieldsFromTimelineActivityEvent } from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-event.util';
-import { omitUnreadableFieldsFromTimelineActivityProperties } from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
+import { omitUnreadableFieldsFromTimelineActivityEvent } from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-event.util';
+import { omitUnreadableFieldsFromTimelineActivityProperties } from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
 
 const PERSON_OBJECT = getFlatObjectMetadataMock({
   id: 'person-object-id',

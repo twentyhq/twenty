@@ -4,7 +4,7 @@ import {
   RelationType,
 } from 'twenty-shared/types';
 
-import { collectRecordsByObjectNameSingular } from 'src/engine/api/common/common-record-read-custom-permissions/utils/collect-records-by-object-name-singular.util';
+import { collectRecordsOfObject } from 'src/engine/api/common/utils/collect-records-of-object.util';
 import { type CommonSelection } from 'src/engine/api/common/types/common-selection.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -84,14 +84,14 @@ const collect = ({
   records,
   flatObjectMetadata,
   selection = PARTICIPANT_EVENT_SELECTION,
-  objectNameSingulars,
+  objectNameSingular,
 }: {
   records: ObjectRecord[];
   flatObjectMetadata: FlatObjectMetadata;
   selection?: CommonSelection;
-  objectNameSingulars: string[];
+  objectNameSingular: string;
 }) =>
-  collectRecordsByObjectNameSingular({
+  collectRecordsOfObject({
     records,
     flatObjectMetadata,
     selection,
@@ -104,10 +104,10 @@ const collect = ({
       participantsField,
       calendarEventField,
     ]),
-    objectNameSingulars: new Set(objectNameSingulars),
+    objectNameSingular,
   });
 
-describe('collectRecordsByObjectNameSingular', () => {
+describe('collectRecordsOfObject', () => {
   it('should collect root records of a requested object', () => {
     const event: ObjectRecord = { id: 'event-1', title: 'Demo' };
 
@@ -116,9 +116,9 @@ describe('collectRecordsByObjectNameSingular', () => {
         records: [event],
         flatObjectMetadata: calendarEvent,
         selection: buildSelection(),
-        objectNameSingulars: ['calendarEvent'],
+        objectNameSingular: 'calendarEvent',
       }),
-    ).toEqual(new Map([['calendarEvent', [event]]]));
+    ).toEqual([event]);
   });
 
   it('should collect records nested through one-to-many and many-to-one relations', () => {
@@ -139,14 +139,10 @@ describe('collectRecordsByObjectNameSingular', () => {
     const collectedRecords = collect({
       records,
       flatObjectMetadata: person,
-      objectNameSingulars: ['calendarEvent'],
+      objectNameSingular: 'calendarEvent',
     });
 
-    expect(collectedRecords.get('calendarEvent')).toEqual([
-      firstEvent,
-      secondEvent,
-    ]);
-    expect(collectedRecords.has('person')).toBe(false);
+    expect(collectedRecords).toEqual([firstEvent, secondEvent]);
   });
 
   it('should collect a record shared by several parents once', () => {
@@ -166,8 +162,8 @@ describe('collectRecordsByObjectNameSingular', () => {
       collect({
         records,
         flatObjectMetadata: person,
-        objectNameSingulars: ['calendarEvent'],
-      }).get('calendarEvent'),
+        objectNameSingular: 'calendarEvent',
+      }),
     ).toEqual([sharedEvent]);
   });
 
@@ -196,8 +192,8 @@ describe('collectRecordsByObjectNameSingular', () => {
             }),
           },
         }),
-        objectNameSingulars: ['calendarEvent'],
-      }).get('calendarEvent'),
+        objectNameSingular: 'calendarEvent',
+      }),
     ).toEqual([event]);
   });
 
@@ -210,9 +206,9 @@ describe('collectRecordsByObjectNameSingular', () => {
       collect({
         records,
         flatObjectMetadata: person,
-        objectNameSingulars: ['message'],
-      }).size,
-    ).toBe(0);
+        objectNameSingular: 'message',
+      }),
+    ).toEqual([]);
   });
 
   it('should throw when a returned relation cannot be resolved to a target object', () => {
@@ -230,7 +226,7 @@ describe('collectRecordsByObjectNameSingular', () => {
             selection: buildSelection(),
           },
         }),
-        objectNameSingulars: ['calendarEvent'],
+        objectNameSingular: 'calendarEvent',
       }),
     ).toThrow('Target object of relation unknownRelation on person not found');
   });

@@ -5,7 +5,7 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 import {
   type IsTimelineActivitySourceRecordReadable,
   resolveTimelineActivitySourceRecord,
-} from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
+} from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
 
 export const buildIsTimelineActivitySourceRecordReadable = async ({
   timelineActivities,

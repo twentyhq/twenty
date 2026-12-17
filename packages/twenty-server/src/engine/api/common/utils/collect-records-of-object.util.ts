@@ -14,25 +14,22 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 
-export const collectRecordsByObjectNameSingular = ({
+export const collectRecordsOfObject = ({
   records,
   flatObjectMetadata,
   selection,
   flatObjectMetadataMaps,
   flatFieldMetadataMaps,
-  objectNameSingulars,
+  objectNameSingular,
 }: {
   records: ObjectRecord[];
   flatObjectMetadata: FlatObjectMetadata;
   selection: CommonSelection;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-  objectNameSingulars: ReadonlySet<string>;
-}): Map<string, ObjectRecord[]> => {
-  const collectedRecordsByObjectNameSingular = new Map<
-    string,
-    Set<ObjectRecord>
-  >();
+  objectNameSingular: string;
+}): ObjectRecord[] => {
+  const collectedRecords = new Set<ObjectRecord>();
 
   const visit = ({
     record,
@@ -43,16 +40,8 @@ export const collectRecordsByObjectNameSingular = ({
     objectMetadata: FlatObjectMetadata;
     selection: CommonSelection;
   }) => {
-    if (objectNameSingulars.has(objectMetadata.nameSingular)) {
-      const collectedRecords =
-        collectedRecordsByObjectNameSingular.get(objectMetadata.nameSingular) ??
-        new Set<ObjectRecord>();
-
+    if (objectMetadata.nameSingular === objectNameSingular) {
       collectedRecords.add(record);
-      collectedRecordsByObjectNameSingular.set(
-        objectMetadata.nameSingular,
-        collectedRecords,
-      );
     }
 
     const { fieldIdByName } = buildFieldMapsFromFlatObjectMetadata(
@@ -112,12 +101,5 @@ export const collectRecordsByObjectNameSingular = ({
     visit({ record, objectMetadata: flatObjectMetadata, selection });
   }
 
-  return new Map(
-    [...collectedRecordsByObjectNameSingular].map(
-      ([objectNameSingular, collectedRecords]) => [
-        objectNameSingular,
-        [...collectedRecords],
-      ],
-    ),
-  );
+  return [...collectedRecords];
 };

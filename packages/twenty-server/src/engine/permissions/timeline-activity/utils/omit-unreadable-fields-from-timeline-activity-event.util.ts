@@ -8,7 +8,7 @@ import { type RecordReadRestrictions } from 'src/engine/permissions/types/record
 import {
   type IsTimelineActivitySourceRecordReadable,
   omitUnreadableFieldsFromTimelineActivityProperties,
-} from 'src/engine/permissions/record-read-custom-permissions/handlers/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
+} from 'src/engine/permissions/timeline-activity/utils/omit-unreadable-fields-from-timeline-activity-properties.util';
 
 export const omitUnreadableFieldsFromTimelineActivityEvent = <
   TEvent extends ObjectRecordEvent,
