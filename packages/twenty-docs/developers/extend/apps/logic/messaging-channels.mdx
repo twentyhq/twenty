@@ -110,6 +110,8 @@ export const linkedinInboundHandler = async (payload: LinkedinWebhookPayload) =>
 
 **De-duplication.** `externalId` is the key. Ingesting the same one twice creates nothing and changes nothing, apart from [attachments](#attaching-files) on a message that had none, so a redelivered webhook is safe to replay and a backfill may overlap a live stream. The returned `messageId` is stable across replays. Calls against one channel are serialised, so a redelivery arriving while its original is still being written waits rather than racing it.
 
+**Edits.** When the provider reports that a message was edited, ingest it again with its new `text` and `isEdited: true`. Twenty replaces the stored text and shows the message as edited in the conversation. A message first ingested with `isEdited: true` is stored as edited, so a backfill keeps the mark. Without the flag, a later redelivery of the original leaves the edited text in place. Requires `"engines": { "twenty": ">=2.74.0" }`.
+
 **Threading.** Messages sharing a `threadExternalId` land in one Message Thread, which then appears on the Person, Company and Opportunity records of its participants.
 
 **Direction.** Derived, not declared: the message is outgoing when the `FROM` participant's handle equals the channel's handle, incoming otherwise. Exactly one participant must carry `FROM` — direction, the thread's sender column and the timeline preview all read it, so a message without one is rejected rather than rendering as an empty conversation.

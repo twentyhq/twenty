@@ -173,6 +173,8 @@ Every read of a composite field selects the columns of all the sub-fields its co
 
 The column is named like any sub-field column, `<field><SubField>`. A field of the same object may already have that name: the workspace command of release N must fail on such a workspace rather than share the column.
 
+An earlier version's command can still update the field before release N's command reaches the workspace, for example when upgrading from an old version. So a change to a composite field's name, default value or nullability first adds any of its sub-field columns that are missing.
+
 ## Execution Order
 
 Within a given version of Twenty, the upgrade pipeline runs commands in this order, sorted by timestamp within each group:

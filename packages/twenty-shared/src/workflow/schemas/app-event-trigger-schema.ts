@@ -5,7 +5,7 @@ import { stepFilterSchema } from './step-filter-schema';
 
 export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
   type: z.literal('APP_EVENT'),
-  settings: z.object({
+  settings: z.strictObject({
     eventUniversalIdentifier: z
       .uuid()
       .describe('Universal identifier of the app event that starts the run.'),
@@ -16,7 +16,7 @@ export const workflowAppEventTriggerSchema = baseTriggerSchema.extend({
         'Connected account whose events start the run. Required when the event belongs to a connection.',
       ),
     filter: z
-      .object({
+      .strictObject({
         stepFilterGroups: z.array(stepFilterGroupSchema),
         stepFilters: z.array(stepFilterSchema),
       })

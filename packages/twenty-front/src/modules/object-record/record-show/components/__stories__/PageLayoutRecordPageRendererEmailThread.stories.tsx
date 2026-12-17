@@ -90,6 +90,7 @@ const threadMessage = {
   text: 'Here is the report you asked for.',
   receivedAt: '2026-08-01T10:00:00.000Z',
   isDraft: false,
+  isEdited: false,
   messageThreadId: THREAD_ID,
   messageThread: { __typename: 'MessageThread', id: THREAD_ID },
   messageParticipants: buildConnection('MessageParticipant', [

@@ -24,9 +24,10 @@ import { AccessGroupReadService } from 'src/engine/permissions/internal/access-g
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
-import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
+import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { arePrivateRecordsApplicable } from 'src/engine/permissions/internal/private-record/utils/are-private-records-applicable.util';
-import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
+import { PrivateRecordRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/private-record.repository';
 import { buildRecordShareTableExpression } from 'src/engine/permissions/internal/record-permission-repository/utils/build-record-share-table-expression.util';
 import {
   type PermissionsMetadataMaps,
@@ -37,7 +38,7 @@ import {
 import {
   type ObjectOperationQuestion,
   type ObjectQuestion,
-} from 'src/engine/permissions/types/record-permissions-question.type';
+} from 'src/engine/permissions/internal/types/record-permissions-question.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -67,7 +68,7 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { PermissionsMetadataMapsService } from 'src/engine/permissions/internal/combine/services/permissions-metadata-maps.service';
-import { type RecordPermissionsDTO } from 'src/engine/permissions/record-permissions/dtos/record-permissions.dto';
+import { type RecordPermissionsDTO } from 'src/engine/permissions/internal/record-permissions/dtos/record-permissions.dto';
 import { isNonEmptyString } from '@sniptt/guards';
 import { findAccessibleRecordIds } from 'src/engine/permissions/internal/combine/utils/find-accessible-record-ids.util';
 import { type PrivateRecordState } from 'src/engine/permissions/internal/private-record/types/private-record-state.type';
@@ -85,7 +86,6 @@ type RecordOperationQuestion = {
 
 type RecordsQuestion = ObjectQuestion & {
   recordIds: string[];
-  hypotheticalRecordShareAccessLevel?: RecordShareAccessLevel;
   transactionScope?: RecordPermissionTransactionScope;
 };
 
@@ -100,7 +100,8 @@ export class RecordPermissionsReadService {
 
   constructor(
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
-    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
+    private readonly recordRuleReadRepository: RecordRuleReadRepository,
+    private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly accessGroupReadService: AccessGroupReadService,
@@ -753,7 +754,6 @@ export class RecordPermissionsReadService {
     objectMetadataId,
     operationType,
     recordIds,
-    hypotheticalRecordShareAccessLevel,
     transactionScope,
   }: RecordsOperationQuestion): Promise<Set<string>> {
     const uniqueRecordIds = [
@@ -780,22 +780,19 @@ export class RecordPermissionsReadService {
       computedRecordPermissions: request.computedRecordPermissions,
       flatObjectMetadata: request.flatObjectMetadata,
       operationType: request.operationType,
-      hypotheticalRecordShareAccessLevel,
     });
 
     if (sqlCondition === false) {
       return new Set();
     }
 
-    return this.recordPermissionReadRepository.findRecordIdsMatchingSQLCondition(
-      {
-        workspaceId: principals.workspaceId,
-        flatObjectMetadata: request.flatObjectMetadata,
-        recordIds: uniqueRecordIds,
-        sqlCondition,
-        transactionScope,
-      },
-    );
+    return this.recordRuleReadRepository.findRecordIdsMatchingSQLCondition({
+      workspaceId: principals.workspaceId,
+      flatObjectMetadata: request.flatObjectMetadata,
+      recordIds: uniqueRecordIds,
+      sqlCondition,
+      transactionScope,
+    });
   }
 
   private async findGrantedRecordIdsByOperationType({
@@ -857,15 +854,13 @@ export class RecordPermissionsReadService {
         : true,
     );
     const recordIdsBySQLCondition =
-      await this.recordPermissionReadRepository.findRecordIdsMatchingSQLConditions(
-        {
-          workspaceId,
-          flatObjectMetadata,
-          recordIds,
-          sqlConditions,
-          transactionScope,
-        },
-      );
+      await this.recordRuleReadRepository.findRecordIdsMatchingSQLConditions({
+        workspaceId,
+        flatObjectMetadata,
+        recordIds,
+        sqlConditions,
+        transactionScope,
+      });
 
     return new Map(
       operationTypes.map((operationType, index) => [
@@ -882,10 +877,8 @@ export class RecordPermissionsReadService {
     flatObjectMetadata,
     operationType,
     tableAlias = flatObjectMetadata.nameSingular,
-    hypotheticalRecordShareAccessLevel,
   }: PermissionsObjectAccessRequest & {
     tableAlias?: string;
-    hypotheticalRecordShareAccessLevel?: RecordShareAccessLevel;
   }): SQLCondition | boolean {
     if (operationType === 'create') {
       return this.buildEntrySQLCondition({
@@ -895,7 +888,6 @@ export class RecordPermissionsReadService {
         flatObjectMetadata,
         operationType,
         tableAlias,
-        hypotheticalRecordShareAccessLevel,
       });
     }
 
@@ -911,10 +903,6 @@ export class RecordPermissionsReadService {
           principals,
           operationType,
           ...entry,
-          hypotheticalRecordShareAccessLevel:
-            entry.flatObjectMetadata.id === flatObjectMetadata.id
-              ? hypotheticalRecordShareAccessLevel
-              : undefined,
         }),
     });
   }
@@ -988,7 +976,6 @@ export class RecordPermissionsReadService {
     flatObjectMetadata,
     operationType,
     tableAlias,
-    hypotheticalRecordShareAccessLevel,
   }: {
     principals: PermissionsPrincipalsWithRolesContext;
     metadataMaps: PermissionsMetadataMaps;
@@ -996,7 +983,6 @@ export class RecordPermissionsReadService {
     flatObjectMetadata: FlatObjectMetadata;
     operationType: ObjectRecordsOperationType;
     tableAlias: string;
-    hypotheticalRecordShareAccessLevel?: RecordShareAccessLevel;
   }): SQLCondition | boolean {
     if (
       !areRecordIdsReadableByPrincipals({
@@ -1020,7 +1006,6 @@ export class RecordPermissionsReadService {
       recordShareTableExpression: buildRecordShareTableExpression({
         workspaceId: principals.workspaceId,
       }),
-      hypotheticalRecordShareAccessLevel,
     });
   }
 
@@ -1099,12 +1084,10 @@ export class RecordPermissionsReadService {
     }
 
     const sharedAccessLevels =
-      this.recordPermissionReadRepository.findRecordShareAccessLevelsByObjectMetadataId(
-        {
-          workspaceId: principals.workspaceId,
-          principalIds: getPermissionsPrincipalsShareKeys(principals),
-        },
-      );
+      this.recordShareRepository.findRecordShareAccessLevelsByObjectMetadataId({
+        workspaceId: principals.workspaceId,
+        principalIds: getPermissionsPrincipalsShareKeys(principals),
+      });
 
     this.sharedAccessLevelsByPrincipals.set(principals, sharedAccessLevels);
 
@@ -1149,7 +1132,7 @@ export class RecordPermissionsReadService {
       }) => {
         const recordShareGrants =
           recordShareGrantsByObjectMetadataId.get(objectMetadataId) ??
-          this.recordPermissionReadRepository.findRecordShares({
+          this.recordShareRepository.findRecordShares({
             workspaceId,
             objectMetadataId,
             recordIds,
@@ -1187,7 +1170,7 @@ export class RecordPermissionsReadService {
     transactionScope?: RecordPermissionTransactionScope;
   }): RowAccessEvaluationContext['findRelationJoinValues'] {
     return (args) =>
-      this.recordPermissionReadRepository.findRelationJoinValues({
+      this.recordRuleReadRepository.findRelationJoinValues({
         ...args,
         workspaceId,
         transactionScope,

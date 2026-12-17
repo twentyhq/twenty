@@ -9,8 +9,20 @@ import {
 import { buildInboxChannelViewsToCreateForChannels } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-views-to-create-for-channels.util';
 
 const CHANNEL_WITH_OPEN_VIEW_ID = '20202020-0000-4000-8000-00000000000a';
-const CHANNEL_WITHOUT_VIEW_ID = '20202020-0000-4000-8000-00000000000b';
+const CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID =
+  '20202020-0000-4000-8000-00000000000b';
 const WORKSPACE_CUSTOM_APPLICATION = '20202020-0000-4000-8000-0000000000c1';
+
+const {
+  assignee,
+  channelId: channelField,
+  pendingQuestionMessageId,
+} = STANDARD_OBJECTS.inboxThread.fields;
+
+const CURRENT_MEMBER_FILTER_VALUE = JSON.stringify({
+  isCurrentWorkspaceMemberSelected: true,
+  selectedRecordIds: [],
+});
 
 const EXPECTED_INBOX_THREAD_VIEW_FIELDS = [
   { fieldName: 'title', isVisible: true },
@@ -22,93 +34,164 @@ const EXPECTED_INBOX_THREAD_VIEW_FIELDS = [
 ] as const;
 
 describe('buildInboxChannelViewsToCreateForChannels', () => {
+  it('saves the Open variants with their own top-level filters', () => {
+    const { viewsToCreate, viewFiltersToCreate } =
+      buildInboxChannelViewsToCreateForChannels({
+        channelIds: [CHANNEL_WITH_OPEN_VIEW_ID],
+        flatViewMaps: { byUniversalIdentifier: {} },
+        flatViewFilterMaps: { byUniversalIdentifier: {} },
+        applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+      });
+
+    const additionalFilters = viewFiltersToCreate
+      .filter(
+        ({ fieldMetadataUniversalIdentifier }) =>
+          fieldMetadataUniversalIdentifier !== channelField.universalIdentifier,
+      )
+      .map((filter) => ({
+        name: viewsToCreate.find(
+          ({ universalIdentifier }) =>
+            universalIdentifier === filter.viewUniversalIdentifier,
+        )?.name,
+        field: filter.fieldMetadataUniversalIdentifier,
+        operand: filter.operand,
+        value: filter.value,
+        group: filter.viewFilterGroupUniversalIdentifier,
+      }));
+
+    expect(additionalFilters).toEqual([
+      {
+        name: 'Needs input',
+        field: pendingQuestionMessageId.universalIdentifier,
+        operand: ViewFilterOperand.IS_NOT_EMPTY,
+        value: '',
+        group: null,
+      },
+      {
+        name: 'Assigned to me',
+        field: assignee.universalIdentifier,
+        operand: ViewFilterOperand.IS,
+        value: CURRENT_MEMBER_FILTER_VALUE,
+        group: null,
+      },
+      {
+        name: 'Unassigned',
+        field: assignee.universalIdentifier,
+        operand: ViewFilterOperand.IS_EMPTY,
+        value: '',
+        group: null,
+      },
+    ]);
+  });
+
   it('should create only the views a channel does not have yet', () => {
+    const channelOpenPreset = {
+      presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
+      isPrivate: false,
+      anyFieldFilterValue: null,
+    };
+    const openViewFilter = {
+      viewUniversalIdentifier: 'openView',
+      fieldMetadataUniversalIdentifier: channelField.universalIdentifier,
+      operand: ViewFilterOperand.IS,
+      value: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
+      viewFilterGroupId: null,
+      relationTargetFieldMetadataId: null,
+    };
+    const assigneeFilter = {
+      ...openViewFilter,
+      viewUniversalIdentifier: 'assignedToMeView',
+      fieldMetadataUniversalIdentifier: assignee.universalIdentifier,
+      operand: ViewFilterOperand.IS,
+      value: CURRENT_MEMBER_FILTER_VALUE,
+    };
+
     const {
       viewsToCreate,
       viewFiltersToCreate,
       viewFieldsToCreate,
       viewSortsToCreate,
     } = buildInboxChannelViewsToCreateForChannels({
-      channelIds: [CHANNEL_WITH_OPEN_VIEW_ID, CHANNEL_WITHOUT_VIEW_ID],
+      channelIds: [
+        CHANNEL_WITH_OPEN_VIEW_ID,
+        CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID,
+      ],
       flatViewMaps: {
         byUniversalIdentifier: {
-          openView: { presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN },
+          openView: channelOpenPreset,
+          assignedToMeView: channelOpenPreset,
+          customView: channelOpenPreset,
         },
       },
       flatViewFilterMaps: {
         byUniversalIdentifier: {
-          openViewFilter: {
-            viewUniversalIdentifier: 'openView',
-            fieldMetadataUniversalIdentifier:
-              STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier,
-            operand: ViewFilterOperand.IS,
-            value: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
-            viewFilterGroupId: null,
+          openViewFilter,
+          assigneeFilter,
+          assignedToMeViewFilter: {
+            ...openViewFilter,
+            viewUniversalIdentifier: 'assignedToMeView',
+            value: JSON.stringify([CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID]),
+          },
+          customChannelFilter: {
+            ...openViewFilter,
+            viewUniversalIdentifier: 'customView',
+          },
+          customAssigneeFilter: {
+            ...assigneeFilter,
+            viewUniversalIdentifier: 'customView',
+            relationTargetFieldMetadataId: 'email',
           },
         },
       },
       applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
     });
 
-    expect(
-      viewsToCreate.map(({ universalIdentifier, presetFilter }) => ({
-        presetFilter,
-        channelFilterValue: viewFiltersToCreate.find(
-          ({ viewUniversalIdentifier }) =>
-            viewUniversalIdentifier === universalIdentifier,
-        )?.value,
-      })),
-    ).toEqual([
-      {
-        presetFilter: ViewPresetFilter.INBOX_MENTIONS,
-        channelFilterValue: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
-      },
-      {
-        presetFilter: ViewPresetFilter.INBOX_CHANNEL_SNOOZED,
-        channelFilterValue: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
-      },
-      {
-        presetFilter: ViewPresetFilter.INBOX_CHANNEL_DONE,
-        channelFilterValue: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
-      },
-      {
-        presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
-        channelFilterValue: JSON.stringify([CHANNEL_WITHOUT_VIEW_ID]),
-      },
-      {
-        presetFilter: ViewPresetFilter.INBOX_MENTIONS,
-        channelFilterValue: JSON.stringify([CHANNEL_WITHOUT_VIEW_ID]),
-      },
-      {
-        presetFilter: ViewPresetFilter.INBOX_CHANNEL_SNOOZED,
-        channelFilterValue: JSON.stringify([CHANNEL_WITHOUT_VIEW_ID]),
-      },
-      {
-        presetFilter: ViewPresetFilter.INBOX_CHANNEL_DONE,
-        channelFilterValue: JSON.stringify([CHANNEL_WITHOUT_VIEW_ID]),
-      },
+    const createdViewNames = (channelId: string) =>
+      viewsToCreate
+        .filter(({ universalIdentifier }) =>
+          viewFiltersToCreate.some(
+            (filter) =>
+              filter.viewUniversalIdentifier === universalIdentifier &&
+              filter.fieldMetadataUniversalIdentifier ===
+                channelField.universalIdentifier &&
+              filter.operand === ViewFilterOperand.IS &&
+              filter.value === JSON.stringify([channelId]) &&
+              filter.viewFilterGroupUniversalIdentifier === null,
+          ),
+        )
+        .map(({ name }) => name);
+
+    expect(createdViewNames(CHANNEL_WITH_OPEN_VIEW_ID)).toEqual([
+      'Needs input',
+      'Mentions',
+      'Assigned to me',
+      'Unassigned',
+      'Snoozed',
+      'Done',
+    ]);
+    expect(createdViewNames(CHANNEL_WITH_ASSIGNED_TO_ME_VIEW_ID)).toEqual([
+      'Open',
+      'Needs input',
+      'Mentions',
+      'Unassigned',
+      'Snoozed',
+      'Done',
     ]);
 
-    const [mentionsView] = viewsToCreate;
+    const [needsInputView] = viewsToCreate;
 
-    expect(mentionsView).toMatchObject({
+    expect(needsInputView).toMatchObject({
       type: ViewType.LIST,
       isCompact: false,
       listPinnedFieldMetadataUniversalIdentifier:
         STANDARD_OBJECTS.inboxThread.fields.lastActivityAt.universalIdentifier,
     });
     expect(
-      viewFieldsToCreate
-        .filter(
-          ({ viewUniversalIdentifier }) =>
-            viewUniversalIdentifier === mentionsView.universalIdentifier,
-        )
-        .map(({ fieldMetadataUniversalIdentifier, position, isVisible }) => ({
-          fieldMetadataUniversalIdentifier,
-          position,
-          isVisible,
-        })),
-    ).toEqual(
+      viewFieldsToCreate.filter(
+        ({ viewUniversalIdentifier }) =>
+          viewUniversalIdentifier === needsInputView.universalIdentifier,
+      ),
+    ).toMatchObject(
       EXPECTED_INBOX_THREAD_VIEW_FIELDS.map(
         ({ fieldName, isVisible }, position) => ({
           fieldMetadataUniversalIdentifier:
@@ -118,20 +201,10 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
         }),
       ),
     );
-    expect(viewFieldsToCreate).toHaveLength(viewsToCreate.length * 6);
-    expect(
-      viewSortsToCreate.map(
-        ({
-          viewUniversalIdentifier,
-          fieldMetadataUniversalIdentifier,
-          direction,
-        }) => ({
-          viewUniversalIdentifier,
-          fieldMetadataUniversalIdentifier,
-          direction,
-        }),
-      ),
-    ).toEqual(
+    expect(viewFieldsToCreate).toHaveLength(
+      viewsToCreate.length * EXPECTED_INBOX_THREAD_VIEW_FIELDS.length,
+    );
+    expect(viewSortsToCreate).toMatchObject(
       viewsToCreate.map(({ universalIdentifier }) => ({
         viewUniversalIdentifier: universalIdentifier,
         fieldMetadataUniversalIdentifier:

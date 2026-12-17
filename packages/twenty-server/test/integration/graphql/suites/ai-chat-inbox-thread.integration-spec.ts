@@ -2,19 +2,13 @@ import { randomUUID } from 'node:crypto';
 
 import { parse } from 'graphql';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-} from 'twenty-shared/types';
-import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { INBOX_OBJECT_PERMISSIONS } from 'test/integration/constants/inbox-object-permissions.constant';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { type GraphQLResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
-import { findApplicationRoleIds } from 'test/integration/metadata/suites/application-grant-role/utils/find-application-role-ids.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import {
   type ApplicationWithResources,
@@ -25,11 +19,9 @@ import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { AiExceptionCode } from 'src/engine/metadata-modules/ai/ai.exception';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -71,7 +63,6 @@ describe('Inbox thread mutations for members and applications', () => {
   const threadIds: string[] = [];
   let application: ApplicationWithResources;
   let applicationToken: string;
-  let applicationRoleId: string;
 
   type LinkRecordArgs = {
     threadId: string;
@@ -180,35 +171,6 @@ describe('Inbox thread mutations for members and applications', () => {
       [threadId, companyId],
     );
 
-  const grantApplicationRoleAccess = async ({
-    threadId,
-    accessLevel,
-  }: {
-    threadId: string;
-    accessLevel: RecordShareAccessLevel;
-  }): Promise<void> => {
-    const { flatObjectMetadataMaps } =
-      await getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatObjectMetadataMaps']);
-
-    await setManualRecordShare({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      enabled: true,
-      share: {
-        objectMetadataId:
-          flatObjectMetadataMaps.byUniversalIdentifier[
-            STANDARD_OBJECTS.inboxThread.universalIdentifier
-          ]!.id,
-        recordId: threadId,
-        principalId: applicationRoleId,
-        principalType: RecordSharePrincipalType.ROLE,
-        accessLevel,
-        sourceId: threadId,
-      },
-    });
-  };
-
   const createMemberThread = async (): Promise<string> => {
     const threadId = randomUUID();
 
@@ -280,13 +242,6 @@ describe('Inbox thread mutations for members and applications', () => {
         applicationId: application.id,
       })
     ).applicationAccessToken.token;
-
-    const { grantRoleId } = await findApplicationRoleIds({
-      input: { id: application.id },
-    });
-
-    assertIsDefinedOrThrow(grantRoleId);
-    applicationRoleId = grantRoleId;
   });
 
   afterAll(async () => {
@@ -425,20 +380,6 @@ describe('Inbox thread mutations for members and applications', () => {
           restrictedApplication.universalIdentifier,
       });
     }
-  });
-
-  it('lets an application whose role was granted the conversation attach records', async () => {
-    const threadId = await createMemberThread();
-
-    await grantApplicationRoleAccess({
-      threadId,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    });
-
-    expect(
-      (await attachRecord({ threadId, token: applicationToken })).body,
-    ).toEqual({ data: { attachRecordToInboxThread: true } });
-    expect(await readCompanyLinks(threadId)).toEqual([{ deletedAt: null }]);
   });
 
   it('archives the conversation for the members the application wrote to', async () => {

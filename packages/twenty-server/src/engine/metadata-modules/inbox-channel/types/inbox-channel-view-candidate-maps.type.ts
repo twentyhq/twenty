@@ -16,6 +16,7 @@ export type InboxChannelViewCandidateMaps<
           | 'operand'
           | 'value'
           | 'viewFilterGroupId'
+          | 'relationTargetFieldMetadataId'
         >
       >
     >;

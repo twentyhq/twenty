@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
-import { SYNC_CHANNEL_VISIBILITY_RULES_JOB_NAME } from 'src/engine/permissions/channel-visibility/constants/sync-channel-visibility-rules-job-name.constant';
-import { type SyncChannelVisibilityRulesJobData } from 'src/engine/permissions/channel-visibility/types/sync-channel-visibility-rules-job-data.type';
+import { SYNC_CHANNEL_VISIBILITY_RULES_JOB_NAME } from 'src/engine/permissions/internal/channel-visibility/constants/sync-channel-visibility-rules-job-name.constant';
+import { type SyncChannelVisibilityRulesJobData } from 'src/engine/permissions/internal/channel-visibility/types/sync-channel-visibility-rules-job-data.type';
 
 @Injectable()
 export class ChannelVisibilityRuleSyncSchedulerService {

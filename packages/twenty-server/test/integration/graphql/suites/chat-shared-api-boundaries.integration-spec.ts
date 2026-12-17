@@ -1,6 +1,5 @@
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
 import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { randomUUID } from 'node:crypto';
 
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
@@ -20,7 +19,7 @@ import {
   grantRoleWideAccessToChannelObjects,
   revokeRoleWideAccessToChannelObjects,
 } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
-import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -34,17 +33,6 @@ import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
-
-const setRecordSharingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-    value,
-    expectToFail: false,
-  });
-
-beforeAll(() => setRecordSharingEnabled(true));
-
-afterAll(() => setRecordSharingEnabled(false));
 
 describe('Shared conversation API boundaries', () => {
   beforeAll(async () => {
@@ -96,16 +84,12 @@ describe('Shared conversation API boundaries', () => {
   const createSharedThread = async () => {
     const threadId = await context.createThread();
 
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
+    await context.addJonyAsParticipant(threadId);
 
     return threadId;
   };
 
-  it('reads messages and catchup for a viewer without changing ownership and rejects every read after revocation', async () => {
+  it('reads messages and catchup for a viewer without changing ownership and rejects every read once they lose access', async () => {
     const threadId = await context.createThread(false);
     const message = await context.saveMessage({ threadId });
     const publisher = getAppProviderByClassName<InboxEventPublisherService>(
@@ -120,27 +104,24 @@ describe('Shared conversation API boundaries', () => {
         chunk: { type: 'text-delta', id: 'answer', delta: 'Stored answer' },
       },
     });
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
-    const readable = await readThread(threadId);
+    await runWithReadOnlyChatPermission({
+      workspaceId: context.workspaceId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      work: async () => {
+        const readable = await readThread(threadId);
 
-    expect(readable.body.errors).toBeUndefined();
-    expect(readable.body.data.chatThread.id).toBe(threadId);
-    expect(readable.body.data.chatMessages).toContainEqual(
-      expect.objectContaining({ id: message.id }),
-    );
-    expect(readable.body.data.chatStreamCatchupChunks).toEqual({
-      chunks: [{ type: 'text-delta', id: 'answer', delta: 'Stored answer' }],
-      maxSeq: 1,
-    });
-
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.NONE,
+        expect(readable.body.errors).toBeUndefined();
+        expect(readable.body.data.chatThread.id).toBe(threadId);
+        expect(readable.body.data.chatMessages).toContainEqual(
+          expect.objectContaining({ id: message.id }),
+        );
+        expect(readable.body.data.chatStreamCatchupChunks).toEqual({
+          chunks: [
+            { type: 'text-delta', id: 'answer', delta: 'Stored answer' },
+          ],
+          maxSeq: 1,
+        });
+      },
     });
     for (const revokedRead of [
       readChatThreadFieldOperationFactory({ threadId, field: 'chatThread' }),
@@ -181,66 +162,65 @@ describe('Shared conversation API boundaries', () => {
     });
     const streamId = randomUUID();
 
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
-    await global.testDataSource.query(
-      `UPDATE "${context.schema}"."inboxThread" SET "activeStreamId" = $2 WHERE id = $1`,
-      [threadId, streamId],
-    );
-    const redis =
-      getAppProviderByClassName<RedisClientService>(
-        'RedisClientService',
-      ).getClient();
-    const publish = jest.spyOn(redis, 'publish');
-    const sent = await sendChatParticipationMessage({
-      threadId,
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-    const stopped = await makeMetadataApiRequest(
-      stopInboxStreamOperationFactory({ threadId }),
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-    const deleted = await makeMetadataApiRequest(
-      deleteQueuedChatMessageOperationFactory({ messageId: queued.id }),
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
+    await runWithReadOnlyChatPermission({
+      workspaceId: context.workspaceId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      work: async () => {
+        await global.testDataSource.query(
+          `UPDATE "${context.schema}"."inboxThread" SET "activeStreamId" = $2 WHERE id = $1`,
+          [threadId, streamId],
+        );
+        const redis =
+          getAppProviderByClassName<RedisClientService>(
+            'RedisClientService',
+          ).getClient();
+        const publish = jest.spyOn(redis, 'publish');
+        const sent = await sendChatParticipationMessage({
+          threadId,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        });
+        const stopped = await makeMetadataApiRequest(
+          stopInboxStreamOperationFactory({ threadId }),
+          APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        );
+        const deleted = await makeMetadataApiRequest(
+          deleteQueuedChatMessageOperationFactory({ messageId: queued.id }),
+          APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        );
 
-    for (const response of [sent, stopped, deleted]) {
-      expect(response.body.errors).toBeDefined();
-    }
-    expect(publish).not.toHaveBeenCalledWith(
-      getCancelChannel(threadId, streamId),
-      'cancel',
-    );
-    expect((await context.readThread(threadId)).activeStreamId).toBe(streamId);
-    expect(
-      await queue.findQueuedMessage({
-        messageId: queued.id,
-        workspaceId: context.workspaceId,
-      }),
-    ).toBeDefined();
+        for (const response of [sent, stopped, deleted]) {
+          expect(response.body.errors).toBeDefined();
+        }
+        expect(publish).not.toHaveBeenCalledWith(
+          getCancelChannel(threadId, streamId),
+          'cancel',
+        );
+        expect((await context.readThread(threadId)).activeStreamId).toBe(
+          streamId,
+        );
+        expect(
+          await queue.findQueuedMessage({
+            messageId: queued.id,
+            workspaceId: context.workspaceId,
+          }),
+        ).toBeDefined();
 
-    await markDeleted(threadId);
-    await expect(
-      context.threadService.restoreThread({
-        threadId,
-        workspaceId: context.workspaceId,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      }),
-    ).rejects.toBeDefined();
-    expect((await context.readThread(threadId)).deletedAt).not.toBeNull();
+        await markDeleted(threadId);
+        await expect(
+          context.threadService.restoreThread({
+            threadId,
+            workspaceId: context.workspaceId,
+            workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+          }),
+        ).rejects.toBeDefined();
+        expect((await context.readThread(threadId)).deletedAt).not.toBeNull();
+      },
+    });
     await global.testDataSource.query(
       `UPDATE "${context.schema}"."inboxThread" SET "deletedAt" = NULL, "activeStreamId" = NULL WHERE id = $1`,
       [threadId],
     );
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    });
+    await context.addJonyAsParticipant(threadId);
     const editorDeleted = await makeMetadataApiRequest(
       deleteQueuedChatMessageOperationFactory({ messageId: queued.id }),
       APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -394,11 +374,7 @@ describe('Shared conversation API boundaries', () => {
     const messageId = randomUUID();
 
     await context.saveMessage({ threadId });
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    });
+    await context.addJonyAsParticipant(threadId);
     const response = await sendChatParticipationMessage({
       threadId,
       messageId,
@@ -438,31 +414,25 @@ describe('Shared conversation API boundaries', () => {
   it('lets the owner keep writing in their thread after their role loses the update permission', async () => {
     const threadId = context.registerThread();
 
-    await setRecordSharingEnabled(false);
+    await context.threadService.createThread({
+      id: threadId,
+      workspaceId: context.workspaceId,
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+    await runWithReadOnlyChatPermission({
+      workspaceId: context.workspaceId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      work: async () => {
+        const readable = await readThread(threadId);
+        const sent = await sendChatParticipationMessage({
+          threadId,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        });
 
-    try {
-      await context.threadService.createThread({
-        id: threadId,
-        workspaceId: context.workspaceId,
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      });
-      await runWithReadOnlyChatPermission({
-        workspaceId: context.workspaceId,
-        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
-        work: async () => {
-          const readable = await readThread(threadId);
-          const sent = await sendChatParticipationMessage({
-            threadId,
-            token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-          });
-
-          expect(readable.body.errors).toBeUndefined();
-          expect(sent.body.errors).toBeUndefined();
-        },
-      });
-    } finally {
-      await setRecordSharingEnabled(true);
-    }
+        expect(readable.body.errors).toBeUndefined();
+        expect(sent.body.errors).toBeUndefined();
+      },
+    });
   });
 
   it('cannot take over a chat ID that another member creates concurrently', async () => {

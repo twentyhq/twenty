@@ -9,6 +9,7 @@ import {
   TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES,
   TELEGRAM_IMPORTED_ATTACHMENT_TYPES,
 } from 'src/constants/telegram-attachments';
+import { type TelegramAttachmentDownloadBudget } from 'src/logic-functions/types/telegram-attachment-download-budget.type';
 import { type TelegramMessageAttachments } from 'src/logic-functions/types/telegram-message-attachments.type';
 import { buildTelegramAttachmentFilename } from 'src/logic-functions/utils/build-telegram-attachment-filename.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
@@ -41,27 +42,44 @@ type DownloadedAttachment = {
   content: Buffer;
 };
 
-const downloadAttachment = async ({
-  unipileAccountId,
-  message,
-  attachment,
-  deadlineAtMs,
-}: {
+type AttachmentDownloadInput = {
   unipileAccountId: string;
   message: UnipileMessage;
   attachment: UnipileMessageAttachment;
   deadlineAtMs: number;
-}): Promise<Buffer | undefined> => {
+  downloadBudget: TelegramAttachmentDownloadBudget | undefined;
+};
+
+const downloadUnipileAttachmentContent = async ({
+  unipileAccountId,
+  message,
+  attachment,
+  deadlineAtMs,
+  downloadBudget,
+}: AttachmentDownloadInput): Promise<Buffer> => {
+  const { content, rateLimit } = await downloadUnipileMessageAttachment({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    attachmentId: attachment.id,
+    maxSizeBytes: TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES,
+    deadlineAtMs,
+  });
+
+  if (isDefined(rateLimit)) {
+    await downloadBudget?.recordRateLimit(rateLimit);
+  }
+
+  return content;
+};
+
+const downloadAttachment = async (
+  input: AttachmentDownloadInput,
+): Promise<Buffer | undefined> => {
+  const { message, attachment } = input;
   const content = isNonEmptyString(attachment.content)
     ? Buffer.from(attachment.content, 'base64')
-    : await downloadUnipileMessageAttachment({
-        accountId: unipileAccountId,
-        chatId: message.chat_id,
-        messageId: message.id,
-        attachmentId: attachment.id,
-        maxSizeBytes: TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES,
-        deadlineAtMs,
-      });
+    : await downloadUnipileAttachmentContent(input);
 
   if (content.byteLength > TELEGRAM_ATTACHMENT_MAX_SIZE_BYTES) {
     console.warn(
@@ -98,11 +116,13 @@ export const importTelegramMessageAttachments = async ({
   unipileAccountId,
   messages,
   deadlineAtMs,
+  downloadBudget,
   onMessageAttachments,
 }: {
   unipileAccountId: string;
   messages: UnipileMessage[];
   deadlineAtMs: number;
+  downloadBudget?: TelegramAttachmentDownloadBudget;
   onMessageAttachments: (
     messageAttachments: TelegramMessageAttachments,
   ) => Promise<void>;
@@ -121,12 +141,25 @@ export const importTelegramMessageAttachments = async ({
         return importedCount;
       }
 
+      if (
+        !isNonEmptyString(attachment.content) &&
+        isDefined(downloadBudget) &&
+        (await downloadBudget.isUsedUp())
+      ) {
+        console.warn(
+          `[telegram] chat ${message.chat_id}: attachment download quota used up, files of message ${message.id} and later ones skipped`,
+        );
+
+        return importedCount;
+      }
+
       try {
         const content = await downloadAttachment({
           unipileAccountId,
           message,
           attachment,
           deadlineAtMs,
+          downloadBudget,
         });
 
         if (isDefined(content)) {

@@ -6,13 +6,13 @@ import { isDefined, typedObjectEntries } from 'twenty-shared/utils';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
+import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
+import { SETTINGS_OBJECT_FORM_DEFINITION } from '@/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition';
 import { useFillObjectNamesFromLabels } from '@/settings/data-model/objects/forms/hooks/useFillObjectNamesFromLabels';
-import {
-  buildObjectSettingsFormAiIntegration,
-  type ObjectSettingsFormAiValues,
-} from '@/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration';
+import { getObjectSettingsFormAiContext } from '@/settings/data-model/objects/forms/utils/getObjectSettingsFormAiContext';
 import { type SettingsDataModelObjectAboutFormValues } from '@/settings/data-model/validation-schemas/settingsDataModelObjectAboutFormSchema';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 type SettingsDataModelObjectFormAiProps = {
   conflictingObjectMetadataItem?: EnrichedObjectMetadataItem;
@@ -30,7 +30,9 @@ export const SettingsDataModelObjectFormAi = ({
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const { fillObjectNamesFromLabels } = useFillObjectNamesFromLabels();
 
-  const handleUpdate = (update: Partial<ObjectSettingsFormAiValues>) => {
+  const handleUpdate = (
+    update: Partial<SettingsDataModelObjectAboutFormValues>,
+  ) => {
     for (const [name, value] of typedObjectEntries(update)) {
       if (!isUndefined(value)) {
         setValue(name, value, { shouldDirty: true });
@@ -50,9 +52,13 @@ export const SettingsDataModelObjectFormAi = ({
 
   return (
     <SettingsFormAi
-      integration={buildObjectSettingsFormAiIntegration({
-        objectMetadataItems,
-        values: getValues(),
+      integration={buildSettingsFormAiIntegration<{
+        values: SettingsDataModelObjectAboutFormValues;
+      }>({
+        definition: SETTINGS_OBJECT_FORM_DEFINITION,
+        form: { values: getValues() },
+        formType: SettingsFormAiFormType.OBJECT,
+        examplePrompt: t`What should this object track?`,
         validationErrors: isDefined(conflictingObjectMetadataItem)
           ? [
               {
@@ -61,6 +67,7 @@ export const SettingsDataModelObjectFormAi = ({
               },
             ]
           : [],
+        context: getObjectSettingsFormAiContext({ objectMetadataItems }),
         onUpdate: handleUpdate,
       })}
     />
