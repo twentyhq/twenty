@@ -7,6 +7,7 @@ import {
 } from 'test/integration/metadata/suites/dashboard/utils/dashboard-graphql.util';
 import { destroyOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/destroy-one-page-layout.util';
 import { findOnePageLayout } from 'test/integration/metadata/suites/page-layout/utils/find-one-page-layout.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 describe('Dashboard to Page Layout sync should succeed', () => {
   describe('destroyOne dashboard', () => {
@@ -43,6 +44,7 @@ describe('Dashboard to Page Layout sync should succeed', () => {
       expect(beforeData.getPageLayout).toBeDefined();
 
       await destroyDashboardWithGraphQL(dashboard.id);
+      await waitForAllJobsToFinish();
 
       const { errors } = await findOnePageLayout({
         expectToFail: true,
@@ -102,6 +104,7 @@ describe('Dashboard to Page Layout sync should succeed', () => {
       await destroyManyDashboardsWithGraphQL({
         id: { in: dashboardIds },
       });
+      await waitForAllJobsToFinish();
 
       for (const pageLayoutId of pageLayoutIds) {
         const { errors } = await findOnePageLayout({
