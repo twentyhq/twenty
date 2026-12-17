@@ -8,6 +8,7 @@ import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename
 import { getRecordFromCache } from '@/object-record/cache/utils/getRecordFromCache';
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { getRecordNodeFromRecord } from '@/object-record/cache/utils/getRecordNodeFromRecord';
+import { generateRecordCacheFragment } from '@/object-record/cache/utils/generateRecordCacheFragment';
 import { updateRecordFromCache } from '@/object-record/cache/utils/updateRecordFromCache';
 import { type RecordGqlFields } from 'twenty-shared/types';
 import { generateDepthRecordGqlFieldsFromObject } from '@/object-record/graphql/record-gql-fields/utils/generateDepthRecordGqlFieldsFromObject';
@@ -20,6 +21,7 @@ import { computeOptimisticRecordFromInput } from '@/object-record/utils/computeO
 import { getUpdatedFieldsFromRecordInput } from '@/object-record/utils/getUpdatedFieldsFromRecordInput';
 import { getUpdateOneRecordMutationResponseField } from '@/object-record/utils/getUpdateOneRecordMutationResponseField';
 import { sanitizeRecordInput } from '@/object-record/utils/sanitizeRecordInput';
+import { trackLatestRecordUpdate } from '@/object-record/utils/trackLatestRecordUpdate';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isNull } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
@@ -81,6 +83,8 @@ export const useUpdateOneRecord = () => {
           },
         },
       });
+
+    const recordUpdate = trackLatestRecordUpdate(idToUpdate);
 
     const optimisticRecordInput =
       optimisticRecord ??
@@ -192,16 +196,26 @@ export const useUpdateOneRecord = () => {
           idToUpdate,
           input: sanitizedInput,
         },
+        fetchPolicy: 'no-cache',
         update: (cache, { data }) => {
           const record = (data as Record<string, any>)?.[mutationResponseField];
-          if (!isDefined(record)) {
+          if (!isDefined(record) || recordUpdate.isSuperseded()) {
             return;
           }
 
-          const recordToUpsert = getRecordFromRecordNode({
-            recordNode: record,
+          cache.writeFragment({
+            id: cache.identify(record),
+            fragment: generateRecordCacheFragment({
+              objectMetadataItems,
+              objectMetadataItem,
+              recordGqlFields: computedRecordGqlFields,
+              objectPermissionsByObjectMetadataId,
+            }),
+            data: record,
           });
-          upsertRecordsInStore({ partialRecords: [recordToUpsert] });
+          upsertRecordsInStore({
+            partialRecords: [getRecordFromRecordNode({ recordNode: record })],
+          });
 
           triggerUpdateRecordOptimisticEffect({
             cache,
@@ -215,7 +229,7 @@ export const useUpdateOneRecord = () => {
         },
       })
       .catch((error: Error) => {
-        if (!shouldHandleOptimisticCache) {
+        if (!shouldHandleOptimisticCache || recordUpdate.isSuperseded()) {
           throw error;
         }
         const cachedRecordKeys = new Set(Object.keys(cachedRecord));
@@ -294,7 +308,8 @@ export const useUpdateOneRecord = () => {
         );
 
         throw error;
-      });
+      })
+      .finally(recordUpdate.settle);
 
     await refetchAggregateQueries({
       objectMetadataNamePlural: objectMetadataItem.namePlural,
@@ -304,7 +319,27 @@ export const useUpdateOneRecord = () => {
       (updatedRecord?.data as Record<string, any>)?.[mutationResponseField] ??
       null;
 
-    dispatchUpdateOneRecordOperation(updateOneRecordInput);
+    if (!recordUpdate.isSuperseded()) {
+      dispatchUpdateOneRecordOperation(updateOneRecordInput);
+    } else {
+      const currentRecord = getRecordFromCache({
+        cache: apolloCoreClient.cache,
+        objectMetadataItem,
+        objectMetadataItems,
+        recordId: idToUpdate,
+        recordGqlFields: computedRecordGqlFields,
+        objectPermissionsByObjectMetadataId,
+      });
+
+      dispatchUpdateOneRecordOperation(
+        Object.fromEntries(
+          Object.keys(updateOneRecordInput).map((fieldName) => [
+            fieldName,
+            currentRecord?.[fieldName] ?? null,
+          ]),
+        ),
+      );
+    }
 
     return resultRecord;
   };

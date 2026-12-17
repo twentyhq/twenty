@@ -10,6 +10,7 @@ export type GrantApprovalRoleRequest = Pick<
       | 'permissionFlagUniversalIdentifiers'
       | 'canUpdateAllSettings'
       | 'canAccessAllTools'
+      | 'canAccessAllInboxChannels'
       | 'canAccessAllAgentChatChannels'
     >
   >;

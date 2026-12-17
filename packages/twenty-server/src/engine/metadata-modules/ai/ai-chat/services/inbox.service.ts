@@ -401,7 +401,10 @@ export class InboxService {
           threadId,
           role: Not(InboxMessageRole.SYSTEM),
         },
-        order: { processedAt: { order: 'ASC', nulls: 'NULLS LAST' } },
+        order: {
+          processedAt: { order: 'ASC', nulls: 'NULLS LAST' },
+          parts: { orderIndex: 'ASC' },
+        },
         relations: ['parts', 'parts.file'],
       }),
       this.turnRepository.find(workspaceId, { where: { threadId } }),

@@ -1,0 +1,51 @@
+---
+title: ErrorState
+description: Show what failed when a view cannot load and give the user a way to recover.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import ErrorStateReference from '/snippets/ui/generated/components/feedback/error-state.mdx';
+
+## Overview
+
+Use `ErrorState` when an error replaces the contents of a card or page. If the user can still work with the content, use an [InlineBanner](/ui/components/feedback/inline-banner) instead.
+
+<StoryEmbed
+  storyId="ui-feedback-errorstate--display"
+  title="A billing error with a retry button"
+  height={240}
+/>
+
+## Usage
+
+```tsx
+import { ErrorState } from 'twenty-ui/components/feedback';
+import { IconRefresh } from 'twenty-ui/icon';
+import { Button } from 'twenty-ui/primitives/input';
+
+export const PlansError = ({ onRetry }: { onRetry: () => void }) => (
+  <ErrorState.Root>
+    <ErrorState.Content>
+      <ErrorState.Title>We couldn't load the plans</ErrorState.Title>
+      <ErrorState.Description>
+        Something went wrong while contacting our billing service.
+      </ErrorState.Description>
+    </ErrorState.Content>
+    <Button variant="outline" startIcon={<IconRefresh />} onClick={onRetry}>
+      Try again
+    </Button>
+  </ErrorState.Root>
+);
+```
+
+`ErrorState.Root` centers its children in the available space. Place an optional illustration before `ErrorState.Content` and a retry button or navigation link after it. Your app provides the text, illustration, and action.
+
+`ErrorState.Title` renders an `h2` by default. Use `level={1}` for the main heading of a page. The description wraps without a line limit, so allow the container to grow for longer translations.
+
+## Props
+
+<ErrorStateReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

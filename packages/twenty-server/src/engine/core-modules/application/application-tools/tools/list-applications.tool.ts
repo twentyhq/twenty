@@ -11,7 +11,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 
 export const LIST_APPLICATIONS_TOOL_NAME = 'list_applications';
 
-const listApplicationsInputSchema = z.object({
+const listApplicationsInputSchema = z.strictObject({
   universalIdentifier: z
     .uuid()
     .optional()

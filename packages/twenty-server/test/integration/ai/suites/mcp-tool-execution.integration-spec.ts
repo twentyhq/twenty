@@ -732,6 +732,21 @@ describe('MCP tool execution (integration)', () => {
     });
   });
 
+  describe('action tools', () => {
+    it('should refuse an unknown argument instead of dropping it', async () => {
+      const result = await callMcpTool('search_help_center', {
+        query: 'workflows',
+        maxResults: 3,
+      });
+
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.content?.[0]?.text ?? '{}')).toMatchObject({
+        success: false,
+        error: expect.stringContaining('unknown argument(s) maxResults'),
+      });
+    });
+  });
+
   describe('restore_records and destroy_records', () => {
     const namePrefix = `mcp-restore-${randomUUID()}`;
     let deletedCompanyId: string;

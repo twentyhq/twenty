@@ -17,7 +17,6 @@ import {
   type LogicFunctionExecutionContext,
   type LogicFunctionRetryContext,
 } from 'twenty-shared/logic-function';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
@@ -301,10 +300,7 @@ export class LogicFunctionExecutorService {
         flatApplication,
         env: envVariables,
         secretValues,
-        proxiedOutboundHosts: await this.getProxiedOutboundHosts({
-          workspaceId,
-          allowedOutboundHosts,
-        }),
+        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
       };
     } catch (error) {
       this.logger.warn(
@@ -462,10 +458,6 @@ export class LogicFunctionExecutorService {
     });
 
     const driver = this.logicFunctionDriverFactory.getCurrentDriver();
-    const proxiedOutboundHosts = await this.getProxiedOutboundHosts({
-      workspaceId,
-      allowedOutboundHosts,
-    });
 
     let resultLogicFunction: LogicFunctionExecuteResult;
 
@@ -477,7 +469,7 @@ export class LogicFunctionExecutorService {
         context,
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
-        proxiedOutboundHosts,
+        proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
@@ -680,26 +672,6 @@ export class LogicFunctionExecutorService {
       ]);
 
     return resolveWorkspaceMemberIdForUser({ userId, flatWorkspaceMemberMaps });
-  }
-
-  // Apps that declare no hosts keep direct internet access, so only declared hosts can go through the proxy.
-  private async getProxiedOutboundHosts({
-    workspaceId,
-    allowedOutboundHosts,
-  }: {
-    workspaceId: string;
-    allowedOutboundHosts: string[] | null;
-  }): Promise<string[] | undefined> {
-    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
-      workspaceId,
-      ['featureFlagsMap'],
-    );
-
-    return featureFlagsMap[
-      FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED
-    ] === true && isDefined(allowedOutboundHosts)
-      ? allowedOutboundHosts
-      : undefined;
   }
 
   private async getExecutionEnvVariables({

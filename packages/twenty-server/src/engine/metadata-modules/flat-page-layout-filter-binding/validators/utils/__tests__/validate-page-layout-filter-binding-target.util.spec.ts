@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -78,6 +79,29 @@ const flatFieldMetadataMaps = {
       objectMetadataId: 'opportunity',
       objectMetadataUniversalIdentifier: 'opportunity',
       type: FieldMetadataType.DATE_TIME,
+    }),
+    opportunityCompany: getFlatFieldMetadataMock({
+      universalIdentifier: 'opportunityCompany',
+      objectMetadataId: 'opportunity',
+      objectMetadataUniversalIdentifier: 'opportunity',
+      type: FieldMetadataType.RELATION,
+      relationTargetObjectMetadataUniversalIdentifier: 'company',
+      universalSettings: {
+        relationType: RelationType.MANY_TO_ONE,
+        joinColumnName: 'companyId',
+      },
+    }),
+    opportunityCreatedBy: getFlatFieldMetadataMock({
+      universalIdentifier: 'opportunityCreatedBy',
+      objectMetadataId: 'opportunity',
+      objectMetadataUniversalIdentifier: 'opportunity',
+      type: FieldMetadataType.ACTOR,
+    }),
+    createdBy: getFlatFieldMetadataMock({
+      universalIdentifier: 'createdBy',
+      objectMetadataId: 'task',
+      objectMetadataUniversalIdentifier: 'task',
+      type: FieldMetadataType.ACTOR,
     }),
     amount: getFlatFieldMetadataMock({
       universalIdentifier: 'amount',
@@ -208,6 +232,64 @@ describe('validatePageLayoutFilterBindingTarget', () => {
           pageLayoutFilter: buildRelationFilter(null),
         }),
       ).toBeUndefined();
+    });
+
+    it('supports a relation on the related record', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'opportunity',
+          relationTargetFieldMetadataUniversalIdentifier: 'opportunityCompany',
+          pageLayoutFilter: buildRelationFilter('company'),
+        }),
+      ).toBeUndefined();
+    });
+
+    it('supports the workspace member of an actor field on a workspace member filter', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'createdBy',
+          subFieldName: 'workspaceMemberId',
+          pageLayoutFilter: buildRelationFilter(
+            STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+          ),
+        }),
+      ).toBeUndefined();
+    });
+
+    it('supports the workspace member of an actor field on the related record', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'opportunity',
+          relationTargetFieldMetadataUniversalIdentifier:
+            'opportunityCreatedBy',
+          subFieldName: 'workspaceMemberId',
+          pageLayoutFilter: buildRelationFilter(
+            STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+          ),
+        }),
+      ).toBeUndefined();
+    });
+
+    it("rejects the workspace member of an actor field on another object's filter", () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'createdBy',
+          subFieldName: 'workspaceMemberId',
+          pageLayoutFilter: buildRelationFilter('company'),
+        })?.message,
+      ).toBe("Choose a relation field pointing to the filter's object.");
+    });
+
+    it('rejects another part of an actor field', () => {
+      expect(
+        validate({
+          fieldMetadataUniversalIdentifier: 'createdBy',
+          subFieldName: 'source',
+          pageLayoutFilter: buildRelationFilter(
+            STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+          ),
+        })?.message,
+      ).toBe('Choose the whole field, not one of its parts.');
     });
 
     it('rejects a field that is not a relation', () => {

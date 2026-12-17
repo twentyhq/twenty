@@ -7,7 +7,7 @@ import {
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -183,7 +183,7 @@ export class ChannelVisibilityRoleWideAccessRevokeService {
 
         if (!isDefined(existingObjectPermission)) {
           operations.flatEntityToCreate.push({
-            id: v4(),
+            id: v7(),
             universalIdentifier: getObjectPermissionUniversalIdentifier({
               applicationUniversalIdentifier,
               roleUniversalIdentifier,

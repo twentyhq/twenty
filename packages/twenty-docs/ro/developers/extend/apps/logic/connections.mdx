@@ -102,7 +102,7 @@ Puncte cheie:
 * Până când ambele `serverVariables` sunt completate, fila de Vizualizare generală a aplicației afișează un indiciu de tipul "necesită server admin" și butonul "Adaugă conexiune" este dezactivat.
 * `type` este `'oauth'` (cu un bloc `oauth`), `'oauth-discovery'` (cu un bloc `oauthDiscovery`, vedeți mai jos), `'custom'` (cu un bloc `custom`, vedeți "Fluxuri de conexiune personalizate") sau `'api-key'` (fără bloc, vedeți "Conexiuni cu cheie API"). Discriminatorul este compatibil cu versiunile viitoare: tipurile viitoare vor adăuga noi blocuri de subconfigurare alături de acestea.
 
-Pentru un serviciu care își publică setările OAuth, cum ar fi un server MCP la distanță, declarați `type: 'oauth-discovery'` cu `oauthDiscovery: { resourceUrl }`, un URL HTTP sau HTTPS. La momentul conectării, Twenty descoperă serverul de autorizare din resursă (RFC 9728), se identifică prin documentul său de metadate ale clientului atunci când serverul îl acceptă, în caz contrar înregistrează dinamic un client și reîmprospătează tokenurile ca orice conexiune OAuth. Nu sunt necesare `serverVariables`. Funcționalitatea de descoperire este disponibilă în Twenty 2.59.0: dacă aplicația dvs. declară un furnizor `oauth-discovery`, declarați `"engines": { "twenty": ">=2.59.0" }` în `package.json` al acesteia.
+Pentru un serviciu care își publică setările OAuth, cum ar fi un server MCP la distanță, declarați `type: 'oauth-discovery'` cu `oauthDiscovery: { resourceUrl }`, un URL HTTP sau HTTPS. La momentul conectării, Twenty descoperă serverul de autorizare din resursă (RFC 9728), se identifică prin documentul său de metadate ale clientului atunci când serverul îl acceptă, în caz contrar înregistrează dinamic un client și reîmprospătează tokenurile ca orice conexiune OAuth. Nu sunt necesare `serverVariables`. Funcționalitatea de descoperire este disponibilă în Twenty 2.59.0: dacă aplicația dvs. declară un furnizor `oauth-discovery`, declarați `"engines": { "twenty": ">=2.59.0" }` în `package.json` al acesteia. `resourceUrl` nu poate fi modificat într-o versiune ulterioară a aplicației dvs., deoarece conexiunile existente dețin tokenuri emise pentru resursa veche: pentru a indica o altă resursă, declarați un furnizor nou de conexiuni cu un nou `universalIdentifier`.
 
 URL-ul de callback OAuth pe care furnizorul tău trebuie să îl includă pe lista albă este:
 
@@ -166,54 +166,59 @@ Referințele la o funcție logică sau la un furnizor de conexiune sunt scrise c
 **Adăugarea conexiunii** și **Reconectarea** funcționează ca pentru OAuth. Twenty verifică dacă membrul se poate conecta, semnează o stare cu durată scurtă pentru încercare și rulează funcția logică de autorizare cu un `callbackUrl` care o include. Returnați unde să fie trimis utilizatorul:
 
 ```ts src/logic-functions/handlers/linkedin-authorize-handler.ts
+import { isNonEmptyString } from '@sniptt/guards';
 import { type AuthorizeConnectionPayload } from 'twenty-sdk/logic-function';
 
 export const linkedinAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload) => {
-  const response = await fetch(
-    `${process.env.UNIPILE_DSN}/api/v1/hosted/accounts/link`,
-    {
-      method: 'POST',
-      headers: {
-        'X-API-KEY': process.env.UNIPILE_API_KEY ?? '',
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        type: 'create',
-        providers: ['LINKEDIN'],
-        api_url: process.env.UNIPILE_DSN,
-        expiresOn: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
-        // The browser comes back here, and the account id is posted here.
-        success_redirect_url: callbackUrl,
-        failure_redirect_url: callbackUrl,
-        notify_url: callbackUrl,
-      }),
+  const reconnectingAccountId = reconnectingConnection?.externalAccountId;
+
+  const response = await fetch('https://api.unipile.com/v2/auth/link', {
+    method: 'POST',
+    headers: {
+      'X-API-KEY': process.env.UNIPILE_API_KEY ?? '',
+      'Content-Type': 'application/json',
     },
-  );
+    body: JSON.stringify({
+      ...(isNonEmptyString(reconnectingAccountId)
+        ? { account_id: reconnectingAccountId }
+        : { providers: ['linkedin'] }),
+      redirect_uri: callbackUrl,
+      expires_on: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+    }),
+  });
 
-  const { url } = await response.json();
+  const { link } = await response.json();
 
-  return { authorizationUrl: url };
+  return { authorizationUrl: link };
 };
 ```
 
-Transmiteți `callbackUrl` serviciului fără modificări. Twenty o acceptă ca redirecționare în browser (`GET`) și ca notificare de server (`POST`) și rulează funcția logică de callback pentru fiecare solicitare cu metoda acesteia, parametrii de interogare (fără `state`), anteturile, corpul analizat și `rawBody` (octeții exacți ai solicitării, `null` pentru `GET`). Returnează contul pe care îl dovedește cererea sau `null` atunci când nu conține niciunul — de obicei, când browserul revine, în timp ce ID-ul contului este transmis prin notificare:
+La **Reconectare**, încărcătura utilă include și `reconnectingConnection`: `id`-ul conexiunii și `externalAccountId` stocat pe aceasta. Serviciile care pot reautentifica direct un cont existent, precum Unipile cu `account_id` de mai sus, ar trebui să facă acest lucru: dacă returnează în schimb un cont nou, refuzul reconectării descris mai jos îl respinge. Twenty anterior versiunii 2.73 nu îl trimite niciodată.
+
+Transmiteți `callbackUrl` serviciului fără modificări. Twenty o acceptă ca redirecționare în browser (`GET`) și ca notificare de server (`POST`) și rulează funcția logică de callback pentru fiecare solicitare cu metoda acesteia, parametrii de interogare (fără `state`), anteturile, corpul analizat și `rawBody` (octeții exacți ai solicitării, `null` pentru `GET`). Returnează contul pe care îl dovedește cererea sau `null` când aceasta nu conține niciunul, cum ar fi o revenire din browser de la un serviciu care trimite ID-ul contului prin notificare. Unipile îl plasează în query-ul redirecționării:
 
 ```ts src/logic-functions/handlers/linkedin-callback-handler.ts
+import { isNonEmptyString } from '@sniptt/guards';
 import { type ConnectionCallbackPayload } from 'twenty-sdk/logic-function';
 
 export const linkedinCallbackHandler = async ({
-  httpMethod,
-  body,
+  queryStringParameters,
 }: ConnectionCallbackPayload) => {
-  if (httpMethod !== 'POST') {
+  const { account_id: accountId, error_title: errorTitle } =
+    queryStringParameters;
+
+  if (isNonEmptyString(errorTitle)) {
+    throw new Error(errorTitle);
+  }
+
+  if (!isNonEmptyString(accountId)) {
     return null;
   }
 
-  const { account_id: accountId } = body as { account_id: string };
-
-  // Never trust the payload alone: confirm the account with the service.
+  // Anyone can forge the query string: confirm the account with the service.
   const account = await fetchUnipileAccount(accountId);
 
   return { externalAccountId: account.id, handle: account.name };

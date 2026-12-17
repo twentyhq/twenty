@@ -76,7 +76,7 @@ describe('useUpdateWorkflowVersionStep', () => {
     };
 
     mockMutate.mockResolvedValue({
-      data: { updateWorkflowVersionStep: updatedStep },
+      data: { updateWorkflowVersionStep: { step: updatedStep } },
     });
 
     const { result } = renderHook(() => useUpdateWorkflowVersionStep(), {
@@ -119,7 +119,9 @@ describe('useUpdateWorkflowVersionStep', () => {
       type: 'UPDATE_RECORD',
       settings: { input: { objectRecordId: 'business-record-id' } },
     };
-    mockMutate.mockResolvedValue({ data: { updateWorkflowVersionStep: step } });
+    mockMutate.mockResolvedValue({
+      data: { updateWorkflowVersionStep: { step } },
+    });
     const { result } = renderHook(() => useUpdateWorkflowVersionStep(), {
       wrapper: Wrapper,
     });

@@ -71,6 +71,58 @@ export const ConnectedDashboardFilter: Story = {
   },
 };
 
+export const NewRulesAreAddedBelowConnectedRules: Story = {
+  beforeEach: () => {
+    const createdAtField = getMockFieldMetadataItemOrThrow({
+      objectMetadataItem: getMockObjectMetadataItemOrThrow('opportunity'),
+      fieldName: 'createdAt',
+    });
+    const draft = jotaiStore.get(draftState);
+
+    jotaiStore.set(draftState, {
+      ...draft,
+      filters: [
+        ...(draft.filters ?? []),
+        {
+          id: 'creation-period',
+          type: PageLayoutFilterType.DATE,
+          label: 'Creation period',
+          position: 1,
+          bindings: [
+            {
+              id: `creation-period-${widgetId}`,
+              pageLayoutWidgetId: widgetId,
+              fieldMetadataId: createdAtField.id,
+            },
+          ],
+        },
+      ],
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter' }),
+    );
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter rule' }),
+    );
+    await userEvent.click(await page.findByText('Add rule'));
+
+    await canvas.findByText('Creation period');
+    const andLabels = await canvas.findAllByText('And');
+
+    expect(canvas.getAllByText('Where')).toHaveLength(1);
+    expect(andLabels).toHaveLength(3);
+
+    await userEvent.click(andLabels[2]);
+
+    expect(await page.findByText('Or')).toBeVisible();
+  },
+};
+
 export const Disconnect: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

@@ -31,7 +31,7 @@ const ROLE_MANIFEST: LegacyCompliantRoleManifest = {
   icon: 'IconHeadset',
   canUpdateAllSettings: false,
   canAccessAllTools: true,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllAgentChatChannels: true,
   canBeAssignedToUsers: true,
   canBeAssignedToAgents: false,
   canBeAssignedToApiKeys: true,

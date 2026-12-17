@@ -4,7 +4,7 @@ import { getIsMetadataItemCustom } from '@/object-metadata/utils/getIsMetadataIt
 import { type FieldsWidgetGroup } from '@/page-layout/widgets/fields/types/FieldsWidgetGroup';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isFieldMetadataEligibleForFieldsWidget } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const buildDefaultFieldsWidgetGroups = ({
   fields,
@@ -41,7 +41,7 @@ export const buildDefaultFieldsWidgetGroups = ({
 
   if (nonCustomFields.length > 0) {
     groups.push({
-      id: uuidv4(),
+      id: v7(),
       name: t`General`,
       position: 0,
       isVisible: true,
@@ -57,7 +57,7 @@ export const buildDefaultFieldsWidgetGroups = ({
 
   if (customFields.length > 0) {
     groups.push({
-      id: uuidv4(),
+      id: v7(),
       name: t`Other`,
       position: 1,
       isVisible: true,

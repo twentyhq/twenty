@@ -486,12 +486,14 @@ export class FileStorageService {
     fileId,
     settings,
     queryRunner,
+    shouldAssertStorageStock = true,
   }: ResourceIdentifier & {
     sourceFile: string | Buffer | Uint8Array;
     applicationId?: string;
     fileId?: string;
     settings: FileSettings;
     queryRunner?: QueryRunner;
+    shouldAssertStorageStock?: boolean;
   }): Promise<FileEntity> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
 
@@ -540,11 +542,13 @@ export class FileStorageService {
 
         const delta = buildStockDelta({ existingFile, size });
 
-        await this.assertStorageStockAvailable({
-          workspaceId,
-          applicationId: resolvedApplicationId,
-          delta,
-        });
+        if (shouldAssertStorageStock) {
+          await this.assertStorageStockAvailable({
+            workspaceId,
+            applicationId: resolvedApplicationId,
+            delta,
+          });
+        }
 
         const isStoredContentUnchanged =
           !isDefined(queryRunner) &&

@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type RecordFilterGroup } from '@/object-record/record-filter-group/types/RecordFilterGroup';
 import { type PersistedRecordFilter } from '@/object-record/record-filter/types/PersistedRecordFilter';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,10 +11,12 @@ export const buildFilterQueryParams = ({
   recordFilters = [],
   recordFilterGroups = [],
   objectMetadataItem,
+  fieldMetadataItemByIdMap,
 }: {
   recordFilters?: PersistedRecordFilter[];
   recordFilterGroups?: RecordFilterGroup[];
   objectMetadataItem: EnrichedObjectMetadataItem;
+  fieldMetadataItemByIdMap: Map<string, FieldMetadataItem>;
 }): URLSearchParams => {
   const params = new URLSearchParams();
 
@@ -27,6 +30,7 @@ export const buildFilterQueryParams = ({
       allRecordFilters: recordFilters,
       allRecordFilterGroups: recordFilterGroups,
       objectMetadataItem,
+      fieldMetadataItemByIdMap,
     });
 
     if (isDefined(urlFilterGroup)) {
@@ -41,6 +45,12 @@ export const buildFilterQueryParams = ({
             params.set(
               `filterGroup[filters][${index}][subField]`,
               filter.subField,
+            );
+          }
+          if (isDefined(filter.relationTargetField)) {
+            params.set(
+              `filterGroup[filters][${index}][relationTargetField]`,
+              filter.relationTargetField,
             );
           }
         }
@@ -64,12 +74,17 @@ export const buildFilterQueryParams = ({
     const urlFilter = mapRecordFilterToUrlFilter({
       recordFilter: filter,
       objectMetadataItem,
+      fieldMetadataItemByIdMap,
     });
 
     if (isDefined(urlFilter)) {
-      const fieldName = isDefined(urlFilter.subField)
-        ? `${urlFilter.field}.${urlFilter.subField}`
-        : urlFilter.field;
+      const fieldName = [
+        urlFilter.field,
+        urlFilter.relationTargetField,
+        urlFilter.subField,
+      ]
+        .filter(isDefined)
+        .join('.');
 
       params.append(`filter[${fieldName}][${urlFilter.op}]`, urlFilter.value);
     }

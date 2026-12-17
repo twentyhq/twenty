@@ -232,6 +232,7 @@ export const SidePanelPageLayoutDashboardWidgetTypeSelect = () => {
       type: WidgetType.RECORD_TABLE,
       title: objectMetadataItem.labelPlural,
       configuration: {
+        __typename: 'RecordTableConfiguration',
         configurationType: WidgetConfigurationType.RECORD_TABLE,
         isUIEditable: pageLayoutDraft.type === PageLayoutType.RECORD_PAGE,
       },

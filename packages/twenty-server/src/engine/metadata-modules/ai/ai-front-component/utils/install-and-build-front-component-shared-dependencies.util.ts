@@ -16,10 +16,12 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
   packageJson,
   yarnLock,
   yarnEngineDirectory,
+  proxyUrl,
 }: {
   packageJson: string;
   yarnLock: string;
   yarnEngineDirectory: string;
+  proxyUrl?: string;
 }) => {
   const packageJsonContent = z
     .object({
@@ -49,7 +51,9 @@ export const installAndBuildFrontComponentSharedDependencies = async ({
     await installYarnDependencies({
       directory,
       yarnEngineDirectory,
-      args: ['install', '--immutable'],
+      // YARN_ENABLE_SCRIPTS=false still runs the root package's scripts and those of packages it marks as built.
+      args: ['install', '--immutable', '--mode=skip-build'],
+      proxyUrl,
       env: {
         YARN_ENABLE_SCRIPTS: 'false',
         YARN_ENABLE_GLOBAL_CACHE: 'false',

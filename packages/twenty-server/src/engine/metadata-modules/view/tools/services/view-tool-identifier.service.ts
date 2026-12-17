@@ -2,30 +2,47 @@ import { Injectable } from '@nestjs/common';
 
 import {
   FieldMetadataType,
+  RelationType,
   ViewCalendarLayout,
   ViewType,
 } from 'twenty-shared/types';
-import { isDefined, isFieldMetadataDateKind } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isFieldMetadataDateKind,
+  isFormulaFieldMetadata,
+  isValidUuid,
+  isWidgetViewType,
+} from 'twenty-shared/utils';
+import { v4 } from 'uuid';
 
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { getObjectMetadataIdByName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-object-metadata-id-by-name.util';
+import { type ViewFieldRelationScopeInput } from 'src/engine/metadata-modules/view-field/dtos/inputs/view-field-relation-scope.input';
 import { type ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
+import { resolveNullableName } from 'src/engine/metadata-modules/view/tools/utils/resolve-nullable-name.util';
 import {
   ViewException,
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
+import { type SaveViewRelationScopeInput } from 'src/engine/metadata-modules/view/tools/schemas/save-view-input.schema';
 
 type FieldReference = { fieldName?: string; fieldMetadataId?: string };
 
-type UpsertCompleteViewIdentifiers = {
+type FieldWithRelationTargetReference = FieldReference & {
+  relationTargetFieldName?: string;
+  relationTargetFieldMetadataId?: string;
+};
+
+type SaveViewIdentifiers = {
   existingViewId?: string;
   objectMetadataId: string;
-  mainGroupByFieldMetadataId?: string;
-  kanbanAggregateOperationFieldMetadataId?: string;
+  mainGroupByFieldMetadataId?: string | null;
+  kanbanAggregateOperationFieldMetadataId?: string | null;
   calendarFieldMetadataId?: string;
-  calendarEndFieldMetadataId?: string;
+  calendarEndFieldMetadataId?: string | null;
 };
 
 @Injectable()
@@ -121,10 +138,12 @@ export class ViewToolIdentifierService {
     workspaceId,
     objectMetadataId,
     fieldName,
+    viewType,
   }: {
     workspaceId: string;
     objectMetadataId: string;
     fieldName: string;
+    viewType: ViewType;
   }): Promise<string> {
     const fieldMetadata = await this.findFlatFieldMetadataByNameOrThrow({
       workspaceId,
@@ -132,9 +151,20 @@ export class ViewToolIdentifierService {
       fieldName,
     });
 
-    if (fieldMetadata.type !== FieldMetadataType.SELECT) {
+    // Matches the app: widgets have no add-group flow, so only server-generated SELECT groups
+    const isWidgetView = isWidgetViewType(viewType);
+    const isGroupable =
+      fieldMetadata.type === FieldMetadataType.SELECT ||
+      (!isWidgetView &&
+        isFlatFieldMetadataOfType(fieldMetadata, FieldMetadataType.RELATION) &&
+        fieldMetadata.settings.relationType === RelationType.MANY_TO_ONE &&
+        !isFormulaFieldMetadata(fieldMetadata));
+
+    if (!isGroupable) {
       throw new ViewException(
-        `Field "${fieldName}" has type "${fieldMetadata.type}" and cannot be used as a group-by field. Only SELECT fields are supported for grouping (board columns and table groups).`,
+        isWidgetView
+          ? `Field "${fieldName}" (${fieldMetadata.type}) cannot group a widget view: only SELECT fields can.`
+          : `Field "${fieldName}" (${fieldMetadata.type}) cannot group a view: use a SELECT field or a many-to-one relation (e.g. "company").`,
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
@@ -167,14 +197,12 @@ export class ViewToolIdentifierService {
     return fieldMetadata.id;
   }
 
-  async resolveRelationTargetFieldMetadataIdOrThrow({
+  private async findRelationTargetObjectMetadataIdOrThrow({
     workspaceId,
     relationFieldMetadataId,
-    fieldName,
   }: {
     workspaceId: string;
     relationFieldMetadataId: string;
-    fieldName: string;
   }): Promise<string> {
     const { flatFieldMetadataMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -191,16 +219,102 @@ export class ViewToolIdentifierService {
 
     if (!isDefined(relationTargetObjectMetadataId)) {
       throw new ViewException(
-        'relationTargetFieldName needs a relation field.',
+        'relationTargetFieldName and relationScope need a relation field.',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 
+    return relationTargetObjectMetadataId;
+  }
+
+  async resolveRelationTargetFieldMetadataIdOrThrow({
+    workspaceId,
+    relationFieldMetadataId,
+    fieldName,
+  }: {
+    workspaceId: string;
+    relationFieldMetadataId: string;
+    fieldName: string;
+  }): Promise<string> {
     return this.resolveFieldMetadataIdOrThrow({
       workspaceId,
-      objectMetadataId: relationTargetObjectMetadataId,
+      objectMetadataId: await this.findRelationTargetObjectMetadataIdOrThrow({
+        workspaceId,
+        relationFieldMetadataId,
+      }),
       fieldName,
     });
+  }
+
+  async resolveRelationScopeOrThrow({
+    workspaceId,
+    relationFieldMetadataId,
+    relationScope,
+  }: {
+    workspaceId: string;
+    relationFieldMetadataId: string;
+    relationScope: SaveViewRelationScopeInput;
+  }): Promise<ViewFieldRelationScopeInput> {
+    const relatedObjectMetadataId =
+      await this.findRelationTargetObjectMetadataIdOrThrow({
+        workspaceId,
+        relationFieldMetadataId,
+      });
+    const filterGroups = relationScope.filterGroups ?? [];
+    const filterGroupIdByKey = new Map(
+      filterGroups.map(({ id }) => [id, isValidUuid(id) ? id : v4()]),
+    );
+    const resolveFilterGroupKeyOrThrow = (key: string | undefined) => {
+      if (!isDefined(key)) {
+        return undefined;
+      }
+
+      const filterGroupId = filterGroupIdByKey.get(key);
+
+      if (!isDefined(filterGroupId)) {
+        throw new ViewException(
+          `relationScope filter group "${key}" is not in its filterGroups`,
+          ViewExceptionCode.INVALID_VIEW_DATA,
+        );
+      }
+
+      return filterGroupId;
+    };
+    const resolveReferences = (reference: FieldWithRelationTargetReference) =>
+      this.resolveViewFieldReferencesOrThrow({
+        workspaceId,
+        objectMetadataId: relatedObjectMetadataId,
+        viewField: reference,
+      });
+
+    return {
+      filters: await Promise.all(
+        (relationScope.filters ?? []).map(async (filter) => ({
+          id: v4(),
+          ...(await resolveReferences(filter)),
+          operand: filter.operand,
+          value: filter.value,
+          subFieldName: filter.subFieldName,
+          filterGroupId: resolveFilterGroupKeyOrThrow(filter.filterGroupId),
+        })),
+      ),
+      filterGroups: filterGroups.map((filterGroup) => ({
+        id: filterGroupIdByKey.get(filterGroup.id) ?? filterGroup.id,
+        logicalOperator: filterGroup.logicalOperator,
+        parentFilterGroupId: resolveFilterGroupKeyOrThrow(
+          filterGroup.parentFilterGroupId,
+        ),
+      })),
+      sorts: await Promise.all(
+        (relationScope.sorts ?? []).map(async (sort) => ({
+          ...(await resolveReferences(sort)),
+          direction: sort.direction,
+          subFieldName: sort.subFieldName,
+        })),
+      ),
+      limit: relationScope.limit,
+      aggregateOperation: relationScope.aggregateOperation,
+    };
   }
 
   async resolveViewFieldReferencesOrThrow({
@@ -210,10 +324,7 @@ export class ViewToolIdentifierService {
   }: {
     workspaceId: string;
     objectMetadataId: string;
-    viewField: FieldReference & {
-      relationTargetFieldName?: string;
-      relationTargetFieldMetadataId?: string;
-    };
+    viewField: FieldWithRelationTargetReference;
   }): Promise<{
     fieldMetadataId: string;
     relationTargetFieldMetadataId?: string;
@@ -245,51 +356,6 @@ export class ViewToolIdentifierService {
     };
   }
 
-  async resolveUpdatedRelationTargetFieldMetadataIdOrThrow({
-    workspaceId,
-    viewFieldId,
-    relationTargetFieldName,
-    relationTargetFieldMetadataId,
-  }: {
-    workspaceId: string;
-    viewFieldId: string;
-    relationTargetFieldName?: string;
-    relationTargetFieldMetadataId?: string | null;
-  }): Promise<string | null | undefined> {
-    if (
-      relationTargetFieldMetadataId !== undefined ||
-      !isDefined(relationTargetFieldName)
-    ) {
-      return relationTargetFieldMetadataId;
-    }
-
-    const { flatViewFieldMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatViewFieldMaps'],
-        },
-      );
-
-    const viewField = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: viewFieldId,
-      flatEntityMaps: flatViewFieldMaps,
-    });
-
-    if (!isDefined(viewField)) {
-      throw new ViewException(
-        `View field ${viewFieldId} not found`,
-        ViewExceptionCode.INVALID_VIEW_DATA,
-      );
-    }
-
-    return this.resolveRelationTargetFieldMetadataIdOrThrow({
-      workspaceId,
-      relationFieldMetadataId: viewField.fieldMetadataId,
-      fieldName: relationTargetFieldName,
-    });
-  }
-
   async getFieldMetadataIdOrThrow({
     workspaceId,
     objectMetadataId,
@@ -317,7 +383,7 @@ export class ViewToolIdentifierService {
     );
   }
 
-  async resolveUpsertCompleteViewIdentifiersOrThrow({
+  async resolveSaveViewIdentifiersOrThrow({
     input,
     existingView,
     workspaceId,
@@ -325,56 +391,53 @@ export class ViewToolIdentifierService {
     input: {
       objectName?: string;
       type?: ViewType;
-      mainGroupByFieldName?: string;
-      kanbanAggregateOperationFieldName?: string;
+      mainGroupByFieldName?: string | null;
+      kanbanAggregateOperationFieldName?: string | null;
       calendarLayout?: ViewCalendarLayout;
       calendarFieldName?: string;
-      calendarEndFieldName?: string;
+      calendarEndFieldName?: string | null;
     };
-    existingView?: ViewDTO;
+    existingView?: Pick<
+      ViewDTO,
+      | 'id'
+      | 'objectMetadataId'
+      | 'type'
+      | 'mainGroupByFieldMetadataId'
+      | 'calendarFieldMetadataId'
+      | 'calendarLayout'
+    >;
     workspaceId: string;
-  }): Promise<UpsertCompleteViewIdentifiers> {
-    if (isDefined(existingView)) {
-      const calendarEndFieldMetadataId = isDefined(input.calendarEndFieldName)
-        ? await this.resolveCalendarFieldMetadataIdOrThrow({
-            workspaceId,
-            objectMetadataId: existingView.objectMetadataId,
-            fieldName: input.calendarEndFieldName,
-          })
-        : undefined;
+  }): Promise<SaveViewIdentifiers> {
+    const objectMetadataId = isDefined(existingView)
+      ? existingView.objectMetadataId
+      : await this.resolveObjectMetadataIdOrThrow({
+          workspaceId,
+          objectName: this.getObjectNameForCreationOrThrow(input.objectName),
+        });
+    const nextType = input.type ?? existingView?.type;
+    const hasGroupByField =
+      input.mainGroupByFieldName === undefined
+        ? isDefined(existingView?.mainGroupByFieldMetadataId)
+        : isDefined(input.mainGroupByFieldName);
 
-      return {
-        existingViewId: existingView.id,
-        objectMetadataId: existingView.objectMetadataId,
-        calendarEndFieldMetadataId,
-      };
-    }
-
-    if (!isDefined(input.objectName)) {
-      throw new ViewException(
-        'objectName is required when creating a view (no id provided).',
-        ViewExceptionCode.INVALID_VIEW_DATA,
-      );
-    }
-
-    const objectMetadataId = await this.resolveObjectMetadataIdOrThrow({
-      workspaceId,
-      objectName: input.objectName,
-    });
+    const isChangingTypeOrGrouping =
+      isDefined(input.type) || input.mainGroupByFieldName !== undefined;
 
     if (
-      input.type === ViewType.KANBAN &&
-      !isDefined(input.mainGroupByFieldName)
+      nextType === ViewType.KANBAN &&
+      !hasGroupByField &&
+      isChangingTypeOrGrouping
     ) {
       throw new ViewException(
-        'KANBAN views require mainGroupByFieldName. Provide a SELECT field name (e.g. "stage").',
+        'KANBAN views require mainGroupByFieldName: a SELECT field (e.g. "stage") or a many-to-one relation (e.g. "company").',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 
     if (
       input.type === ViewType.CALENDAR &&
-      !isDefined(input.calendarFieldName)
+      !isDefined(input.calendarFieldName) &&
+      !isDefined(existingView?.calendarFieldMetadataId)
     ) {
       throw new ViewException(
         'CALENDAR views require calendarFieldName (a DATE or DATE_TIME field name).',
@@ -382,30 +445,37 @@ export class ViewToolIdentifierService {
       );
     }
 
-    if (input.type === ViewType.CALENDAR && !isDefined(input.calendarLayout)) {
+    if (
+      input.type === ViewType.CALENDAR &&
+      !isDefined(input.calendarLayout) &&
+      !isDefined(existingView?.calendarLayout)
+    ) {
       throw new ViewException(
         'CALENDAR views require calendarLayout. Provide one of: "DAY", "WEEK", "MONTH".',
         ViewExceptionCode.INVALID_VIEW_DATA,
       );
     }
 
-    const mainGroupByFieldMetadataId = isDefined(input.mainGroupByFieldName)
-      ? await this.resolveGroupByFieldMetadataIdOrThrow({
+    const mainGroupByFieldMetadataId = await resolveNullableName({
+      name: input.mainGroupByFieldName,
+      resolve: (fieldName) =>
+        this.resolveGroupByFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
-          fieldName: input.mainGroupByFieldName,
-        })
-      : undefined;
+          fieldName,
+          viewType: nextType ?? ViewType.TABLE,
+        }),
+    });
 
-    const kanbanAggregateOperationFieldMetadataId = isDefined(
-      input.kanbanAggregateOperationFieldName,
-    )
-      ? await this.resolveFieldMetadataIdOrThrow({
+    const kanbanAggregateOperationFieldMetadataId = await resolveNullableName({
+      name: input.kanbanAggregateOperationFieldName,
+      resolve: (fieldName) =>
+        this.resolveFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
-          fieldName: input.kanbanAggregateOperationFieldName,
-        })
-      : undefined;
+          fieldName,
+        }),
+    });
 
     const calendarFieldMetadataId = isDefined(input.calendarFieldName)
       ? await this.resolveCalendarFieldMetadataIdOrThrow({
@@ -415,20 +485,34 @@ export class ViewToolIdentifierService {
         })
       : undefined;
 
-    const calendarEndFieldMetadataId = isDefined(input.calendarEndFieldName)
-      ? await this.resolveCalendarFieldMetadataIdOrThrow({
+    const calendarEndFieldMetadataId = await resolveNullableName({
+      name: input.calendarEndFieldName,
+      resolve: (fieldName) =>
+        this.resolveCalendarFieldMetadataIdOrThrow({
           workspaceId,
           objectMetadataId,
-          fieldName: input.calendarEndFieldName,
-        })
-      : undefined;
+          fieldName,
+        }),
+    });
 
     return {
+      existingViewId: existingView?.id,
       objectMetadataId,
       mainGroupByFieldMetadataId,
       kanbanAggregateOperationFieldMetadataId,
       calendarFieldMetadataId,
       calendarEndFieldMetadataId,
     };
+  }
+
+  private getObjectNameForCreationOrThrow(objectName: string | undefined) {
+    if (!isDefined(objectName)) {
+      throw new ViewException(
+        'objectName is required when creating a view (no id provided).',
+        ViewExceptionCode.INVALID_VIEW_DATA,
+      );
+    }
+
+    return objectName;
   }
 }

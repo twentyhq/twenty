@@ -28,15 +28,18 @@ const WORKSPACE_MEMBERS = [
 
 const getPlaceholder = ({
   firstNames = [],
+  hasApprovalComposer = false,
   isAssistantParticipant = false,
   isDirectMessage = false,
 }: {
   firstNames?: string[];
+  hasApprovalComposer?: boolean;
   isAssistantParticipant?: boolean;
   isDirectMessage?: boolean;
 }) =>
   i18n._(
     getAiChatComposerPlaceholder({
+      hasApprovalComposer,
       isDirectMessage,
       isAssistantParticipant,
       workspaceMembers: WORKSPACE_MEMBERS.filter(({ name }) =>
@@ -51,6 +54,15 @@ describe('getAiChatComposerPlaceholder', () => {
     expect(getPlaceholder({ isAssistantParticipant: true })).toBe(
       'Ask, search or make anything...',
     );
+  });
+
+  it('invites changes while an approval is pending', () => {
+    expect(
+      getPlaceholder({
+        isAssistantParticipant: true,
+        hasApprovalComposer: true,
+      }),
+    ).toBe('Ask for changes...');
   });
 
   it('addresses a single teammate by first name', () => {

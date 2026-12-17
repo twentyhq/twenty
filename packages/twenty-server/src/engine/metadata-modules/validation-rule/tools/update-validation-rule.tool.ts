@@ -18,7 +18,7 @@ import { resolveFieldMetadataReferenceOrThrow } from 'src/engine/core-modules/to
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 
-const updateValidationRuleInputSchema = z.object({
+const updateValidationRuleInputSchema = z.strictObject({
   id: z.uuid().describe('Validation rule ID'),
   name: z.string().optional().describe('Short rule name'),
   expression: z

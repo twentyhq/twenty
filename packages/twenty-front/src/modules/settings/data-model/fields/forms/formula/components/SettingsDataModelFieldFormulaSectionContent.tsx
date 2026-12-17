@@ -8,6 +8,7 @@ import { SettingsDataModelFieldFormulaEvaluationField } from '@/settings/data-mo
 import { SettingsDataModelFieldFormulaEvaluationEffect } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationEffect';
 import { SettingsDataModelFieldFormulaForm } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 
 const getFormulaSectionDescription = (fieldType: FieldMetadataType) => {
   if (fieldType === FieldMetadataType.SELECT) {
@@ -57,7 +58,7 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
       />
       <Section.Root>
         <Section.Header
-          title={t`Formula`}
+          title={t(SETTINGS_FIELD_FORM_DEFINITION.formula.label)}
           description={getFormulaSectionDescription(fieldType)}
         />
         <SettingsDataModelFieldFormulaForm
@@ -65,13 +66,13 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
           editorFields={editorFields}
           compileExpression={compileExpression}
           name="formula"
-          ariaLabel={t`Formula`}
+          ariaLabel={t(SETTINGS_FIELD_FORM_DEFINITION.formula.label)}
         />
       </Section.Root>
       {fieldType === FieldMetadataType.CURRENCY && (
         <Section.Root>
           <Section.Header
-            title={t`Formula currency`}
+            title={t(SETTINGS_FIELD_FORM_DEFINITION.formulaCurrencyCode.label)}
             description={t`The currency of the computed amount: a code in quotes such as "USD", or the currency code of another field.`}
           />
           <SettingsDataModelFieldFormulaForm
@@ -79,7 +80,9 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
             editorFields={editorFields}
             compileExpression={compileExpression}
             name="formulaCurrencyCode"
-            ariaLabel={t`Formula currency`}
+            ariaLabel={t(
+              SETTINGS_FIELD_FORM_DEFINITION.formulaCurrencyCode.label,
+            )}
           />
         </Section.Root>
       )}

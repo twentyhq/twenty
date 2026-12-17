@@ -1,3 +1,4 @@
+import { type ReactElement } from 'react';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { AiChatFormCard } from '@/ai-chat/tool-calls/components/AiChatFormCard';
@@ -8,15 +9,22 @@ import { type AiChatPendingToolCall } from '@/ai-chat/tool-calls/types/AiChatPen
 type AiChatAskCardProps = {
   pendingToolCall: AiChatPendingToolCall;
   isActive?: boolean;
+  questionPager?: ReactElement;
 };
 
 export const AiChatAskCard = ({
   pendingToolCall,
   isActive = true,
+  questionPager,
 }: AiChatAskCardProps) => {
   switch (pendingToolCall.kind) {
     case 'question':
-      return <AiChatQuestionCard pendingQuestion={pendingToolCall} />;
+      return (
+        <AiChatQuestionCard
+          pendingQuestion={pendingToolCall}
+          pager={questionPager}
+        />
+      );
     case 'form':
       return (
         <AiChatFormCard
