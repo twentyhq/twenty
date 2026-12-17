@@ -118,6 +118,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
   private readonly unreadableRelationConditions: UnreadableRelationConditions =
     {};
   private shouldReadStoredColumnsOnly = false;
+  private shouldReadNoRecordOnDeniedRowAccess = false;
   private readonly computedTableSourcePermissionsByObjectMetadataId = new Map<
     string,
     ComputedTableSourcePermissions
@@ -185,6 +186,8 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     }
 
     cloned.shouldReadStoredColumnsOnly = this.shouldReadStoredColumnsOnly;
+    cloned.shouldReadNoRecordOnDeniedRowAccess =
+      this.shouldReadNoRecordOnDeniedRowAccess;
 
     for (const [objectMetadataId, permissions] of this
       .computedTableSourcePermissionsByObjectMetadataId) {
@@ -621,6 +624,16 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     this.shouldReadStoredColumnsOnly = true;
 
     return this;
+  }
+
+  withNoRecordOnDeniedRowAccess(): this {
+    this.shouldReadNoRecordOnDeniedRowAccess = true;
+
+    return this;
+  }
+
+  readsNoRecordOnDeniedRowAccess(): boolean {
+    return this.shouldReadNoRecordOnDeniedRowAccess;
   }
 
   getTableShapesMissingComputedTableSourcePermissions(): WorkspaceTableShape[] {

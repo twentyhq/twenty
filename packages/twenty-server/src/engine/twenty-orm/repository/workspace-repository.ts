@@ -2974,14 +2974,17 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       return;
     }
 
-    if (operationType === 'read') {
+    if (
+      operationType === 'read' &&
+      queryBuilder.readsNoRecordOnDeniedRowAccess()
+    ) {
       queryBuilder.addRowAccessCondition(ALWAYS_FALSE_CONDITION);
 
       return;
     }
 
     throw new PermissionsException(
-      `${PermissionsExceptionMessage.PERMISSION_DENIED}: records of "${flatObjectMetadata.nameSingular}" are not writable through the API`,
+      `${PermissionsExceptionMessage.PERMISSION_DENIED}: records of "${flatObjectMetadata.nameSingular}" are not ${operationType === 'read' ? 'readable' : 'writable'} through the API`,
       PermissionsExceptionCode.PERMISSION_DENIED,
     );
   }
