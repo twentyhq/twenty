@@ -4,7 +4,7 @@ import {
   StepLogicalOperator,
   ViewFilterOperand,
 } from 'twenty-shared/types';
-import { getStepFilterSupportedOperands } from 'twenty-shared/workflow';
+import { getStepFilterOperands } from 'twenty-shared/workflow';
 
 import { WorkflowStepExecutorExceptionCode } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { evaluateFilterConditions } from 'src/modules/workflow/workflow-executor/workflow-actions/filter/utils/evaluate-filter-conditions.util';
@@ -2490,16 +2490,16 @@ describe('evaluateFilterConditions', () => {
       }
     };
 
-    // the save-time check reads getStepFilterSupportedOperands, so it must match what the evaluator accepts
+    // the editor offers and save accepts only these operands, so each must be one the evaluator runs
     it.each(SAMPLE_OPERANDS_BY_TYPE)(
-      'should evaluate exactly the shared supported operands for a %s condition (sub-field %s)',
+      'should evaluate every operand offered for a %s condition (sub-field %s)',
       (type, compositeFieldSubFieldName, leftOperand, rightOperand) => {
-        const supportedOperands = getStepFilterSupportedOperands({
-          type,
-          compositeFieldSubFieldName,
+        const offeredOperands = getStepFilterOperands({
+          filterType: type,
+          subFieldName: compositeFieldSubFieldName,
         });
 
-        for (const operand of Object.values(ViewFilterOperand)) {
+        for (const operand of offeredOperands) {
           const filter = {
             ...createFilter(
               operand,
@@ -2515,10 +2515,7 @@ describe('evaluateFilterConditions', () => {
           expect({
             operand,
             rejected: isRejectedAsUnsupported(filter),
-          }).toEqual({
-            operand,
-            rejected: !supportedOperands.includes(operand),
-          });
+          }).toEqual({ operand, rejected: false });
         }
       },
     );

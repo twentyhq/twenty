@@ -8,7 +8,7 @@ import {
 import { convertViewFilterOperandToCoreOperand, isDefined } from '@/utils';
 import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
 import { stepFilterSchema } from '@/workflow/schemas/step-filter-schema';
-import { getStepFilterSupportedOperands } from '@/workflow/utils/getStepFilterSupportedOperands';
+import { getStepFilterOperands } from '@/workflow/utils/getStepFilterOperands';
 import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
 import { parseVariablePath } from '@/workflow/utils/variable-path.util';
 import {
@@ -96,9 +96,9 @@ const getStepFilterOperandIssues = ({
     return [];
   }
 
-  const supportedOperands = getStepFilterSupportedOperands({
-    type: stepFilter.type,
-    compositeFieldSubFieldName:
+  const supportedOperands = getStepFilterOperands({
+    filterType: stepFilter.type,
+    subFieldName:
       'compositeFieldSubFieldName' in stepFilter &&
       isString(stepFilter.compositeFieldSubFieldName)
         ? stepFilter.compositeFieldSubFieldName
@@ -113,7 +113,7 @@ const getStepFilterOperandIssues = ({
     {
       severity: 'error',
       code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED',
-      message: `Step "${step.name ?? step.id}" compares "${stepFilter.stepOutputKey}" with ${operand}, which a ${stepFilter.type} condition cannot evaluate: use one of ${supportedOperands.join(', ')}.`,
+      message: `Step "${step.name ?? step.id}" compares "${stepFilter.stepOutputKey}" with ${operand}, which a ${stepFilter.type} condition does not support: use one of ${supportedOperands.join(', ')}.`,
       stepId: step.id,
     },
   ];

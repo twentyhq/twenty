@@ -468,15 +468,16 @@ describe('validateWorkflowVariableReferences', () => {
       ['UUID', 'isNotNull'],
       ['SELECT', 'CONTAINS'],
       ['TEXT', 'IS_AFTER'],
+      ['EMAILS', 'IS'],
     ])(
-      'should flag a %s condition compared with %s, which it cannot evaluate',
+      'should flag a %s condition compared with %s, which it does not support',
       (type, operand) => {
         expect(getIssues(triggerConditionWorkflow({ type, operand }))).toEqual([
           expect.objectContaining({
             code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED',
             stepId: 'trigger',
             message: expect.stringContaining(
-              `which a ${type} condition cannot evaluate: use one of`,
+              `which a ${type} condition does not support: use one of`,
             ),
           }),
         ]);
@@ -486,7 +487,7 @@ describe('validateWorkflowVariableReferences', () => {
     it.each([
       ['RELATION', 'IS_NOT_EMPTY', undefined],
       ['UUID', 'isNotEmpty', undefined],
-      ['EMAILS', 'IS', undefined],
+      ['EMAILS', 'CONTAINS', undefined],
       ['CURRENCY', 'GREATER_THAN_OR_EQUAL', 'amountMicros'],
       ['ACTOR', 'IS', 'source'],
       ['unknown', 'CONTAINS', undefined],
