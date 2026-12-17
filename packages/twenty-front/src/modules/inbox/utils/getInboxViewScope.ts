@@ -41,16 +41,18 @@ export const getInboxViewScope = <
 
   const viewsInScope = candidates
     .filter(({ channelFilter }) => channelFilter?.channelId === channelId)
-    .map(({ view, channelFilter }) =>
-      isDefined(channelFilter)
-        ? {
-            ...view,
-            viewFilters: view.viewFilters.filter(
-              (filter) => filter.id !== channelFilter.filter.id,
-            ),
-          }
-        : view,
-    );
+    .map(({ view, channelFilter }) => {
+      if (!isDefined(channelFilter)) {
+        return view;
+      }
+
+      return {
+        ...view,
+        viewFilters: view.viewFilters.filter(
+          (filter) => filter.id !== channelFilter.filter.id,
+        ),
+      };
+    });
   const visibleViews = computeViewPickerVisibleViews({
     views: viewsInScope,
     currentViewId: viewId ?? undefined,
