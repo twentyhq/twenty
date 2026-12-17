@@ -8,6 +8,7 @@ import {
   currentUserWorkspaceState,
 } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceDeletedMembersState } from '@/auth/states/currentWorkspaceDeletedMembersState';
+import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -34,6 +35,9 @@ export const UserMetadataProviderInitialEffect = () => {
   const [isInitialized, setIsInitialized] = useState(false);
 
   const setCurrentUser = useSetAtomState(currentUserState);
+  const setCurrentWorkspaceMemberRecord = useSetAtomState(
+    currentWorkspaceMemberRecordState,
+  );
   const setCurrentWorkspace = useSetAtomState(currentWorkspaceState);
   const setCurrentUserWorkspace = useSetAtomState(currentUserWorkspaceState);
   const setAvailableWorkspaces = useSetAtomState(availableWorkspacesState);
@@ -91,7 +95,10 @@ export const UserMetadataProviderInitialEffect = () => {
       return;
     }
 
-    setCurrentUser(userQueryData.currentUser);
+    const { workspaceMemberRecord, ...user } = userQueryData.currentUser;
+
+    setCurrentWorkspaceMemberRecord(workspaceMemberRecord ?? null);
+    setCurrentUser(user);
 
     if (isDefined(userQueryData.currentUser.currentWorkspace)) {
       setCurrentWorkspace({
@@ -192,6 +199,7 @@ export const UserMetadataProviderInitialEffect = () => {
     userQueryLoading,
     userQueryData?.currentUser,
     setCurrentUser,
+    setCurrentWorkspaceMemberRecord,
     setCurrentUserWorkspace,
     setCurrentWorkspaceMembers,
     setAvailableWorkspaces,

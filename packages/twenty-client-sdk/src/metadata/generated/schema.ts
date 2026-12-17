@@ -4428,6 +4428,7 @@ export interface User {
     userVars?: Scalars['JSONObject']
     userWorkspaces: UserWorkspace[]
     workspaceMember?: WorkspaceMember
+    workspaceMemberRecord?: Scalars['JSONObject']
     workspaceMembers?: WorkspaceMember[]
     workspaces: UserWorkspace[]
     __typename: 'User'
@@ -10117,6 +10118,7 @@ export interface UserGenqlSelection{
     userVars?: boolean | number
     userWorkspaces?: UserWorkspaceGenqlSelection
     workspaceMember?: WorkspaceMemberGenqlSelection
+    workspaceMemberRecord?: boolean | number
     workspaceMembers?: WorkspaceMemberGenqlSelection
     workspaces?: UserWorkspaceGenqlSelection
     __typename?: boolean | number

@@ -29,6 +29,7 @@ import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { isPendingServerSignOutState } from '@/auth/states/isPendingServerSignOutState';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
+import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { returnToPathState } from '@/auth/states/returnToPathState';
@@ -134,6 +135,7 @@ export const useAuth = () => {
     sessionStorage.clear();
     store.set(isCookieAuthActiveState.atom, false);
     store.set(currentUserState.atom, null);
+    store.set(currentWorkspaceMemberRecordState.atom, null);
     store.set(currentWorkspaceState.atom, null);
     store.set(currentWorkspaceMemberState.atom, null);
     store.set(currentUserWorkspaceState.atom, null);

@@ -37,6 +37,8 @@ import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.ty
 import { type RecordPermissionTransactionScope } from 'src/engine/permissions/types/record-permission-transaction-scope.type';
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
+import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
 import { formatData } from 'src/engine/twenty-orm/utils/format-data.util';
 import { formatResult } from 'src/engine/twenty-orm/utils/format-result.util';
@@ -2896,7 +2898,10 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
   }
 
   // TODO(@charlesBochet): remove once reads redact the columns a role cannot read instead of throwing
-  async findReadableColumnsSelect(): Promise<Record<string, true>> {
+  async findReadableColumnsSelect(
+    includeField?: (field: OrmFlatFieldMetadata) => boolean,
+  ): Promise<Record<string, true>> {
+    const { flatFieldMetadataMaps } = this.options.internalContext;
     const unreadableFieldMetadataIds = this.options.shouldBypassPermissionChecks
       ? new Set<string>()
       : await this.options.internalContext.recordFieldPermissions.findUnreadableFields(
@@ -2910,7 +2915,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
       Object.entries(
         getColumnNameToFieldMetadataIdMap(
           this.options.flatObjectMetadata,
-          this.options.internalContext.flatFieldMetadataMaps,
+          flatFieldMetadataMaps,
         ),
       )
         .filter(
@@ -2918,7 +2923,14 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
             !unreadableFieldMetadataIds.has(fieldMetadataId) &&
             !isDefined(
               this.options.tableShape.relationShapeByFieldName[columnName],
-            ),
+            ) &&
+            (!includeField ||
+              includeField(
+                findFlatEntityByIdInFlatEntityMapsOrThrow({
+                  flatEntityMaps: flatFieldMetadataMaps,
+                  flatEntityId: fieldMetadataId,
+                }),
+              )),
         )
         .map(([columnName]) => [columnName, true]),
     );

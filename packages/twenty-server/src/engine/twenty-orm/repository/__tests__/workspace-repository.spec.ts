@@ -92,11 +92,13 @@ const getStatementKind = (statement: CompiledStatement) =>
   statement.text.split(' ')[0];
 
 const buildRepository = ({
+  unreadableFields = new Set<string>(),
   shouldBypassPermissionChecks = true,
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
 }: {
+  unreadableFields?: Set<string>;
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
@@ -127,7 +129,7 @@ const buildRepository = ({
       },
       recordFieldPermissions: {
         buildUnreadableFieldsSQLConditions: jest.fn().mockResolvedValue([]),
-        findUnreadableFields: jest.fn().mockResolvedValue(new Set()),
+        findUnreadableFields: jest.fn().mockResolvedValue(unreadableFields),
       },
       recordAccessGroupWrite: {
         isWriteTransactionRequired: jest.fn().mockResolvedValue(false),
@@ -188,6 +190,24 @@ const buildRepository = ({
     emitDatabaseBatchEvent,
   };
 };
+
+it('selects only requested readable columns in one statement', async () => {
+  const { repository, executedStatements } = buildRepository({
+    shouldBypassPermissionChecks: false,
+    shouldSkipEventEmission: false,
+    unreadableFields: new Set(['field-state']),
+  });
+
+  const select = await repository.findReadableColumnsSelect(
+    ({ type }) => type !== FieldMetadataType.FILES,
+  );
+
+  await repository.findOne({ where: { id: 'delivery-id' }, select });
+
+  expect(executedStatements).toHaveLength(1);
+  expect(executedStatements[0].text).toContain('"id"');
+  expect(executedStatements[0].text).not.toMatch(/"state"|"attachments"/);
+});
 
 describe('WorkspaceRepository mutations', () => {
   describe('on a repository that bypasses permission checks and skips events', () => {

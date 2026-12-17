@@ -6778,6 +6778,7 @@ type User {
   userVars: JSONObject
   userWorkspaces: [UserWorkspace!]!
   workspaceMember: WorkspaceMember
+  workspaceMemberRecord: JSONObject
   workspaceMembers: [WorkspaceMember!]
   workspaces: [UserWorkspace!]!
 }

@@ -17576,6 +17576,9 @@ export default {
             "workspaceMember": [
                 775
             ],
+            "workspaceMemberRecord": [
+                376
+            ],
             "workspaceMembers": [
                 775
             ],

@@ -1,45 +1,37 @@
 import { renderHook } from '@testing-library/react';
+import { createStore, Provider } from 'jotai';
 import {
+  type ObjectRecord,
   type ObjectRecordsPermissions,
   type RowLevelPermissionPredicate,
   RowLevelPermissionPredicateOperand,
 } from 'twenty-shared/types';
 
+import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { getDefaultObjectPermissions } from '@/object-metadata/utils/getDefaultObjectPermissions';
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
-import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 jest.mock('@/object-metadata/hooks/useObjectMetadataItem', () => ({
   useObjectMetadataItem: jest.fn(),
 }));
-jest.mock('@/object-record/hooks/useFindOneRecord', () => ({
-  useFindOneRecord: jest.fn(),
-}));
 jest.mock('@/object-record/hooks/useObjectPermissions', () => ({
   useObjectPermissions: jest.fn(),
 }));
-jest.mock('@/ui/input/components/internal/date/hooks/useUserTimezone', () => ({
-  useUserTimezone: jest.fn(),
-}));
-jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
-  useAtomStateValue: jest.fn(),
-}));
 
-const CURRENT_WORKSPACE_MEMBER_ID = 'current-workspace-member-id';
+const memberId = mockedWorkspaceMemberData.id;
 
-const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
-const workspaceMemberObjectMetadataItem =
-  getMockObjectMetadataItemOrThrow('workspaceMember');
+const company = getMockObjectMetadataItemOrThrow('company');
+const memberMetadata = getMockObjectMetadataItemOrThrow('workspaceMember');
 
-const getFieldId = (
-  objectMetadataItem: typeof companyObjectMetadataItem,
-  fieldName: string,
-) => getMockFieldMetadataItemOrThrow({ objectMetadataItem, fieldName }).id;
+const getFieldId = (objectMetadataItem: typeof company, fieldName: string) =>
+  getMockFieldMetadataItemOrThrow({ objectMetadataItem, fieldName }).id;
 
 const buildPredicate = (
   predicate: Pick<
@@ -48,7 +40,7 @@ const buildPredicate = (
   > &
     Partial<RowLevelPermissionPredicate>,
 ): RowLevelPermissionPredicate => ({
-  objectMetadataId: companyObjectMetadataItem.id,
+  objectMetadataId: company.id,
   operand: RowLevelPermissionPredicateOperand.IS,
   value: null,
   subFieldName: null,
@@ -60,33 +52,31 @@ const buildPredicate = (
 
 const ownerPredicate = buildPredicate({
   id: 'owner-predicate',
-  fieldMetadataId: getFieldId(companyObjectMetadataItem, 'accountOwner'),
-  workspaceMemberFieldMetadataId: getFieldId(
-    workspaceMemberObjectMetadataItem,
-    'id',
-  ),
+  fieldMetadataId: getFieldId(company, 'accountOwner'),
+  workspaceMemberFieldMetadataId: getFieldId(memberMetadata, 'id'),
 });
 
-// The compared field (company id) lives on the related object, not on the member
-const ownedCompaniesPredicate = buildPredicate({
-  id: 'owned-companies-predicate',
-  fieldMetadataId: getFieldId(companyObjectMetadataItem, 'id'),
-  workspaceMemberFieldMetadataId: getFieldId(companyObjectMetadataItem, 'id'),
-  workspaceMemberRelationFieldMetadataId: getFieldId(
-    workspaceMemberObjectMetadataItem,
-    'accountOwnerForCompanies',
-  ),
+const namePredicate = buildPredicate({
+  id: 'name-predicate',
+  fieldMetadataId: getFieldId(company, 'name'),
+  workspaceMemberFieldMetadataId: getFieldId(memberMetadata, 'name'),
+  workspaceMemberSubFieldName: 'firstName',
 });
 
-const mockCreateRuleWith = (predicates: RowLevelPermissionPredicate[]) => {
+const buildDefaults = (
+  memberRecord: ObjectRecord | null,
+  predicates: RowLevelPermissionPredicate[],
+  readableFields = memberMetadata.readableFields,
+  store = createStore(),
+) => {
+  store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
+  store.set(currentWorkspaceMemberRecordState.atom, memberRecord);
+  jest.mocked(useObjectMetadataItem).mockReturnValue({
+    objectMetadataItem: { ...memberMetadata, readableFields },
+  });
   const companyPermissions: ObjectRecordsPermissions = {
+    ...getDefaultObjectPermissions(),
     canCreateAllRecords: false,
-    canReadAllRecords: true,
-    canUpdateAllRecords: true,
-    canSoftDeleteAllRecords: true,
-    canDestroyAllRecords: true,
-    unreadableFields: [],
-    uneditableFields: [],
     rowLevelRecordsPermissions: [
       {
         ruleId: 'create-rule',
@@ -103,82 +93,127 @@ const mockCreateRuleWith = (predicates: RowLevelPermissionPredicate[]) => {
     ],
   };
 
-  (useObjectPermissions as jest.Mock).mockReturnValue({
+  jest.mocked(useObjectPermissions).mockReturnValue({
     objectPermissionsByObjectMetadataId: {
-      [companyObjectMetadataItem.id]: companyPermissions,
+      [company.id]: companyPermissions,
     },
+  });
+  const { result } = renderHook(() => useBuildRecordInputFromRLSPredicates(), {
+    wrapper: ({ children }) => <Provider store={store}>{children}</Provider>,
+  });
+
+  return result.current.buildRecordInputFromRLSPredicates({
+    objectMetadataItem: company,
   });
 };
 
 describe('useBuildRecordInputFromRLSPredicates', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    (useAtomStateValue as jest.Mock).mockReturnValue({
-      id: CURRENT_WORKSPACE_MEMBER_ID,
-    });
-    (useUserTimezone as jest.Mock).mockReturnValue({ userTimezone: 'UTC' });
-    (useFindOneRecord as jest.Mock).mockReturnValue({ record: undefined });
-    (useObjectMetadataItem as jest.Mock).mockReturnValue({
-      objectMetadataItem: workspaceMemberObjectMetadataItem,
-    });
+  it.each([
+    null,
+    { id: memberId },
+    { id: 'other-member', name: { firstName: 'Other' } },
+  ])(
+    'keeps only the trusted ID when member fields are unavailable (%p)',
+    (record) => {
+      expect(buildDefaults(record, [ownerPredicate, namePredicate])).toEqual({
+        accountOwnerId: memberId,
+      });
+    },
+  );
+
+  it('ignores a cached value after the field becomes unreadable', () => {
+    const record = { id: memberId, name: { firstName: 'Alex' } };
+
+    expect(buildDefaults(record, [namePredicate], [])).toEqual({});
   });
 
   it.each([
-    { predicates: [], defaults: {} },
     {
-      predicates: [ownerPredicate, ownedCompaniesPredicate],
-      defaults: { accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID },
+      member: { updatedAt: '2026-03-01', name: { firstName: 'Alex' } },
+      expected: { name: 'Sam' },
     },
-  ])('builds $defaults without a query', ({ predicates, defaults }) => {
-    mockCreateRuleWith(predicates);
+    {
+      member: { updatedAt: '2026-03-03', name: { firstName: 'Alex' } },
+      expected: { name: 'Alex' },
+    },
+    { member: { updatedAt: '2026-03-01' }, expected: {} },
+  ])(
+    'only uses newer store values for fields the session received ($member)',
+    ({ member, expected }) => {
+      const store = createStore();
+      store.set(recordStoreFamilyState.atomFamily(memberId), {
+        __typename: 'WorkspaceMember',
+        id: memberId,
+        updatedAt: '2026-03-02',
+        name: { firstName: 'Sam' },
+      });
 
-    const { result } = renderHook(() =>
-      useBuildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
+      expect(
+        buildDefaults(
+          { id: memberId, ...member },
+          [namePredicate],
+          memberMetadata.readableFields,
+          store,
+        ),
+      ).toEqual(expected);
+    },
+  );
+
+  it('uses direct member values, skipping collections and traversals', () => {
+    const ownedCompaniesId = getFieldId(
+      memberMetadata,
+      'accountOwnerForCompanies',
+    );
+    const record = {
+      id: memberId,
+      name: { firstName: 'Alex' },
+      calendarStartDay: 0,
+      accountOwnerForCompanies: [{ id: 'company' }],
+    };
+    const defaults = buildDefaults(record, [
+      namePredicate,
+      buildPredicate({
+        id: 'employees',
+        fieldMetadataId: getFieldId(company, 'employees'),
+        workspaceMemberFieldMetadataId: getFieldId(
+          memberMetadata,
+          'calendarStartDay',
+        ),
       }),
-    );
+      { ...ownerPredicate, workspaceMemberFieldMetadataId: ownedCompaniesId },
+      {
+        ...ownerPredicate,
+        workspaceMemberRelationFieldMetadataId: ownedCompaniesId,
+      },
+      { ...ownerPredicate, fieldMetadataId: getFieldId(company, 'people') },
+    ]);
 
-    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual(
-      defaults,
-    );
-    expect(useFindOneRecord).toHaveBeenCalledWith(
-      expect.objectContaining({ skip: true }),
-    );
+    expect(defaults).toEqual({ name: 'Alex', employees: 0 });
   });
 
-  it('loads only the direct member fields needed by a junction target', () => {
-    mockCreateRuleWith([
-      ownedCompaniesPredicate,
-      buildPredicate({
-        id: 'name-predicate',
-        fieldMetadataId: getFieldId(companyObjectMetadataItem, 'name'),
-        workspaceMemberFieldMetadataId: getFieldId(
-          workspaceMemberObjectMetadataItem,
-          'name',
-        ),
-        workspaceMemberSubFieldName: 'firstName',
+  it('uses the foreign key for a member relation and preserves static defaults', () => {
+    const manager = {
+      ...getMockFieldMetadataItemOrThrow({
+        objectMetadataItem: company,
+        fieldName: 'accountOwner',
       }),
-    ]);
-    (useFindOneRecord as jest.Mock).mockReturnValue({
-      record: { id: CURRENT_WORKSPACE_MEMBER_ID, name: { firstName: 'Alex' } },
-    });
-
-    const { result } = renderHook(() =>
-      useBuildRecordInputFromRLSPredicates({
-        targetObjectMetadataItems: [companyObjectMetadataItem],
-      }),
+      id: 'manager-field',
+      name: 'manager',
+    };
+    const defaults = buildDefaults(
+      { id: memberId, managerId: 'manager-id' },
+      [
+        { ...ownerPredicate, workspaceMemberFieldMetadataId: manager.id },
+        {
+          ...namePredicate,
+          workspaceMemberFieldMetadataId: null,
+          workspaceMemberSubFieldName: null,
+          value: 'Acme',
+        },
+      ],
+      [manager],
     );
 
-    expect(useFindOneRecord).toHaveBeenCalledWith(
-      expect.objectContaining({
-        skip: false,
-        recordGqlFields: { id: true, name: true },
-      }),
-    );
-    expect(
-      result.current.buildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    ).toEqual({ name: 'Alex' });
+    expect(defaults).toEqual({ accountOwnerId: 'manager-id', name: 'Acme' });
   });
 });

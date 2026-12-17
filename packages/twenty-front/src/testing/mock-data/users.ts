@@ -36,6 +36,7 @@ type MockedUser = Pick<
   | 'supportUserHash'
   | 'onboardingStatus'
   | 'userVars'
+  | 'workspaceMemberRecord'
   | 'availableWorkspaces'
   | 'hasPassword'
 > & {
@@ -230,6 +231,7 @@ export const mockedUserData: MockedUser = {
   supportUserHash:
     'a95afad9ff6f0b364e2a3fd3e246a1a852c22b6e55a3ca33745a86c201f9c10d',
   workspaceMember: mockedWorkspaceMemberData,
+  workspaceMemberRecord: null,
   currentWorkspace: mockCurrentWorkspace,
   currentUserWorkspace: {
     permissionFlags: [
@@ -303,6 +305,7 @@ export const mockedOnboardingUserData = (
     supportUserHash:
       '4fb61d34ed3a4aeda2476d4b308b5162db9e1809b2b8277e6fdc6efc4a609254',
     workspaceMember: null,
+    workspaceMemberRecord: null,
     workspaceMembers: [],
     currentWorkspace: mockCurrentWorkspace,
     currentUserWorkspace: {

@@ -14,6 +14,7 @@ import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storag
 import { msg } from '@lingui/core/macro';
 import { GraphQLJSONObject } from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
@@ -55,6 +56,7 @@ import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { assertWorkspaceMemberUpdateUsesNonCustomFieldsOnly } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-non-custom-fields.util';
 import { assertWorkspaceMemberUpdateValuesAreValid } from 'src/engine/core-modules/user/utils/assert-workspace-member-update-values-are-valid.util';
 import { trimWorkspaceMemberName } from 'src/engine/core-modules/user/utils/trim-workspace-member-name.util';
+import { isWorkspaceSuspended } from 'src/engine/core-modules/workspace/utils/is-workspace-suspended.util';
 import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { AuthApiKey } from 'src/engine/decorators/auth/auth-api-key.decorator';
@@ -84,6 +86,7 @@ import { RolePermissionsService } from 'src/engine/permissions/role-permissions.
 import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { fromUserWorkspacePermissionsToUserWorkspacePermissionsDto } from 'src/engine/metadata-modules/role/utils/fromUserWorkspacePermissionsToUserWorkspacePermissionsDto';
+import { getWorkspaceContext } from 'src/engine/twenty-orm/storage/orm-workspace-context.storage';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { AccountsToReconnectKeys } from 'src/modules/connected-account/types/accounts-to-reconnect-key-value.type';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
@@ -109,6 +112,24 @@ const USER_SESSION_ACCESS_POLICY: AccessPolicy = {
     application: false,
   },
   requiredPermissionFlags: [],
+};
+
+const getCurrentUserAuthContext = (user: UserEntity) => {
+  const context = workspaceAuthContextStorage.getStore();
+
+  if (
+    context?.type === 'user' &&
+    context.user.id === user.id &&
+    context.workspace.id === user.currentUserWorkspace?.workspaceId &&
+    context.userWorkspaceId === user.currentUserWorkspace.id &&
+    context.workspaceMember.id === context.workspaceMemberId &&
+    context.workspaceMember.userId === user.id &&
+    !isDefined(context.workspaceMember.deletedAt)
+  ) {
+    return context;
+  }
+
+  return undefined;
 };
 
 const getHMACKey = (email?: string, key?: string | null) => {
@@ -249,6 +270,55 @@ export class UserResolver {
     return Object.fromEntries(filteredMap);
   }
 
+  @ResolveField(() => GraphQLJSONObject, { nullable: true })
+  @UseGuards(NoPermissionGuard)
+  async workspaceMemberRecord(
+    @Parent() user: UserEntity,
+    @AuthIsUserSession() isUserSession: boolean,
+  ): Promise<Record<string, unknown> | null> {
+    const authContext = getCurrentUserAuthContext(user);
+
+    if (
+      !isUserSession ||
+      !isDefined(authContext) ||
+      isWorkspaceSuspended(authContext.workspace) ||
+      isDefined(authContext.workspace.deletedAt)
+    ) {
+      return null;
+    }
+
+    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
+      const { objectIdByNameSingular } = getWorkspaceContext();
+      const permissions =
+        user.currentUserWorkspace?.objectRecordsPermissions?.find(
+          ({ objectMetadataId }) =>
+            objectMetadataId === objectIdByNameSingular.workspaceMember,
+        );
+
+      if (!permissions?.canReadSomeRecords) {
+        return null;
+      }
+
+      const repository =
+        this.workspaceOrmManager.getRepository('workspaceMember');
+      const select = await repository.findReadableColumnsSelect(
+        ({ isActive, type }) =>
+          isActive &&
+          type !== FieldMetadataType.FILES &&
+          type !== FieldMetadataType.TS_VECTOR,
+      );
+
+      if (!select.id) {
+        return null;
+      }
+
+      return repository.findOne({
+        where: { id: authContext.workspaceMemberId },
+        select,
+      });
+    }, authContext);
+  }
+
   @ResolveField(() => WorkspaceMemberDTO, {
     nullable: true,
   })
@@ -262,10 +332,11 @@ export class UserResolver {
       return null;
     }
 
-    const workspaceMemberEntity = await this.userService.loadWorkspaceMember(
-      user,
-      workspace,
-    );
+    const authContext = getCurrentUserAuthContext(user);
+    const workspaceMemberEntity =
+      authContext?.workspace.id === workspace.id
+        ? authContext.workspaceMember
+        : await this.userService.loadWorkspaceMember(user, workspace);
 
     if (!isDefined(workspaceMemberEntity)) {
       return null;
@@ -273,10 +344,13 @@ export class UserResolver {
 
     const workspaceId = workspace.id;
     const userWorkspace =
-      await this.userWorkspaceService.getUserWorkspaceForUserOrThrow({
-        userId: workspaceMemberEntity.userId,
-        workspaceId: workspace.id,
-      });
+      user.currentUserWorkspace?.workspaceId === workspaceId &&
+      user.currentUserWorkspace.userId === workspaceMemberEntity.userId
+        ? user.currentUserWorkspace
+        : await this.userWorkspaceService.getUserWorkspaceForUserOrThrow({
+            userId: workspaceMemberEntity.userId,
+            workspaceId,
+          });
 
     const roleOfUserWorkspace =
       await this.rolePermissionsService.findRolesByUserWorkspaceIds({

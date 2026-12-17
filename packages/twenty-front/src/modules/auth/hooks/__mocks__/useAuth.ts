@@ -74,6 +74,7 @@ export const results = {
       canImpersonate: 'canImpersonate',
       canDeleteUser: true,
       supportUserHash: 'supportUserHash',
+      workspaceMemberRecord: { id: 'id', region: 'private-region' },
       workspaceMember: {
         id: 'id',
         name: {

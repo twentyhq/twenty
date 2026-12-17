@@ -9317,6 +9317,7 @@ export type User = {
   userVars?: Maybe<Scalars['JSONObject']['output']>;
   userWorkspaces: Array<UserWorkspace>;
   workspaceMember?: Maybe<WorkspaceMember>;
+  workspaceMemberRecord?: Maybe<Scalars['JSONObject']['output']>;
   workspaceMembers?: Maybe<Array<WorkspaceMember>>;
   workspaces: Array<UserWorkspace>;
 };

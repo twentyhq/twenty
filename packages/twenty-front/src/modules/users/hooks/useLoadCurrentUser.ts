@@ -6,6 +6,7 @@ import {
   type CurrentUserWorkspace,
   currentUserWorkspaceState,
 } from '@/auth/states/currentUserWorkspaceState';
+import { currentWorkspaceMemberRecordState } from '@/auth/states/currentWorkspaceMemberRecordState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -30,6 +31,9 @@ import { type UiScale } from '@/ui/theme/types/UiScale';
 
 export const useLoadCurrentUser = () => {
   const setCurrentUser = useSetAtomState(currentUserState);
+  const setCurrentWorkspaceMemberRecord = useSetAtomState(
+    currentWorkspaceMemberRecordState,
+  );
   const setAvailableWorkspaces = useSetAtomState(availableWorkspacesState);
   const setCurrentWorkspaceMember = useSetAtomState(
     currentWorkspaceMemberState,
@@ -61,14 +65,15 @@ export const useLoadCurrentUser = () => {
       throw new Error(currentUserResult.error.message);
     }
 
-    const user = currentUserResult.data?.currentUser;
-
-    if (!isDefined(user)) {
+    if (!isDefined(currentUserResult.data?.currentUser)) {
       throw new Error(t`No current user result`);
     }
 
     let workspaceMember = null;
+    const { workspaceMemberRecord, ...user } =
+      currentUserResult.data.currentUser;
 
+    setCurrentWorkspaceMemberRecord(workspaceMemberRecord ?? null);
     setCurrentUser(user);
 
     if (isDefined(user.workspaceMembers)) {
@@ -158,6 +163,7 @@ export const useLoadCurrentUser = () => {
   }, [
     client,
     setCurrentUser,
+    setCurrentWorkspaceMemberRecord,
     setCurrentWorkspace,
     isOnAWorkspace,
     setCurrentWorkspaceMembers,
