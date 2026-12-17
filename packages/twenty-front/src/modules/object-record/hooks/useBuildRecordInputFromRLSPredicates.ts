@@ -10,7 +10,6 @@ import {
   StandardObjectNameSingular,
   RelationType,
   type RecordGqlFields,
-  type RowLevelPermissionPredicate,
 } from 'twenty-shared/types';
 import { findSingleCreateRowLevelPermissionRule } from '@/object-metadata/utils/findSingleCreateRowLevelPermissionRule';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
@@ -65,60 +64,49 @@ export const useBuildRecordInputFromRLSPredicates = ({
         doNotTranslate(`${fieldMetadataItem.name}Id`)
       : fieldMetadataItem.name;
 
-  const { recordGqlFields, predicatesByObjectId } = useMemo(() => {
+  const objectMetadataId = defaultObjectMetadataItem?.id;
+  const { recordGqlFields, rlsPredicates } = useMemo(() => {
     const recordGqlFields: RecordGqlFields = { id: true };
-    const predicatesByObjectId = new Map<
-      string,
-      RowLevelPermissionPredicate[]
-    >();
 
     // Junction creation only supplies the target object when building the draft.
-    const objectIds = defaultObjectMetadataItem
-      ? [defaultObjectMetadataItem.id]
-      : Object.keys(objectPermissionsByObjectMetadataId);
+    if (!isDefined(objectMetadataId)) {
+      return { recordGqlFields, rlsPredicates: [] };
+    }
 
-    for (const objectId of objectIds) {
-      const permissions = getObjectPermissionsForObject(
-        objectPermissionsByObjectMetadataId,
-        objectId,
-      );
-      const rule = findSingleCreateRowLevelPermissionRule(permissions);
+    const permissions = getObjectPermissionsForObject(
+      objectPermissionsByObjectMetadataId,
+      objectMetadataId,
+    );
+    const rule = findSingleCreateRowLevelPermissionRule(permissions);
+    const rlsPredicates =
+      rule?.predicates.filter(
+        (predicate) => predicate.objectMetadataId === objectMetadataId,
+      ) ?? [];
 
-      const predicates = rule?.predicates.filter(
-        (predicate) => predicate.objectMetadataId === objectId,
-      );
-
-      if (!isNonEmptyArray(predicates)) {
+    for (const predicate of rlsPredicates) {
+      if (
+        !isDefined(predicate.workspaceMemberFieldMetadataId) ||
+        isDefined(predicate.workspaceMemberRelationFieldMetadataId)
+      ) {
         continue;
       }
 
-      predicatesByObjectId.set(objectId, predicates);
-
-      for (const predicate of predicates) {
-        if (
-          !isDefined(predicate.workspaceMemberFieldMetadataId) ||
-          isDefined(predicate.workspaceMemberRelationFieldMetadataId)
-        ) {
-          continue;
-        }
-
-        const field = workspaceMemberObjectMetadataItem.readableFields.find(
-          (field) => field.id === predicate.workspaceMemberFieldMetadataId,
-        );
-        if (
-          field?.isActive &&
-          field.type !== 'MORPH_RELATION' &&
-          (field.type !== 'RELATION' ||
-            field.settings?.relationType === RelationType.MANY_TO_ONE)
-        ) {
-          recordGqlFields[getRecordInputFieldName(field)] = true;
-        }
+      const field = workspaceMemberObjectMetadataItem.readableFields.find(
+        (field) => field.id === predicate.workspaceMemberFieldMetadataId,
+      );
+      if (
+        field?.isActive &&
+        field.type !== 'MORPH_RELATION' &&
+        (field.type !== 'RELATION' ||
+          field.settings?.relationType === RelationType.MANY_TO_ONE)
+      ) {
+        recordGqlFields[getRecordInputFieldName(field)] = true;
       }
     }
 
-    return { recordGqlFields, predicatesByObjectId };
+    return { recordGqlFields, rlsPredicates };
   }, [
-    defaultObjectMetadataItem,
+    objectMetadataId,
     objectPermissionsByObjectMetadataId,
     workspaceMemberObjectMetadataItem,
   ]);
@@ -183,17 +171,11 @@ export const useBuildRecordInputFromRLSPredicates = ({
   }: {
     objectMetadataItem?: EnrichedObjectMetadataItem;
   } = {}): Partial<ObjectRecord> => {
-    if (!isDefined(objectMetadataItem)) {
-      throw new Error(
-        doNotTranslate(
-          'Object metadata item is required to build RLS defaults',
-        ),
-      );
-    }
-
-    const rlsPredicates = predicatesByObjectId.get(objectMetadataItem.id);
-
-    if (!isDefined(rlsPredicates)) {
+    if (
+      !isDefined(objectMetadataItem) ||
+      objectMetadataItem.id !== objectMetadataId ||
+      !isNonEmptyArray(rlsPredicates)
+    ) {
       return {};
     }
 

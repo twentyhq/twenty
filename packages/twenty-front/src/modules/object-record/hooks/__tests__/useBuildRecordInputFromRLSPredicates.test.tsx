@@ -67,6 +67,15 @@ const ownerPredicate = buildPredicate({
   ),
 });
 
+const timeZonePredicate = buildPredicate({
+  id: 'name-predicate',
+  fieldMetadataId: getFieldId(companyObjectMetadataItem, 'name'),
+  workspaceMemberFieldMetadataId: getFieldId(
+    workspaceMemberObjectMetadataItem,
+    'timeZone',
+  ),
+});
+
 // The compared field (company id) lives on the related object, not on the member
 const ownedCompaniesPredicate = buildPredicate({
   id: 'owned-companies-predicate',
@@ -143,20 +152,14 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
   });
 
   it('only queries referenced member fields and preserves other defaults while loading', () => {
-    mockCreateRuleWith([
-      ownerPredicate,
-      buildPredicate({
-        id: 'name-predicate',
-        fieldMetadataId: getFieldId(companyObjectMetadataItem, 'name'),
-        workspaceMemberFieldMetadataId: getFieldId(
-          workspaceMemberObjectMetadataItem,
-          'timeZone',
-        ),
-      }),
-    ]);
+    mockCreateRuleWith([ownerPredicate, timeZonePredicate]);
     (useFindOneRecord as jest.Mock).mockReturnValue({ loading: true });
 
-    const { result } = renderHook(() => useBuildRecordInputFromRLSPredicates());
+    const { result } = renderHook(() =>
+      useBuildRecordInputFromRLSPredicates({
+        objectMetadataItem: companyObjectMetadataItem,
+      }),
+    );
 
     expect(useFindOneRecord).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -164,11 +167,24 @@ describe('useBuildRecordInputFromRLSPredicates', () => {
         skip: false,
       }),
     );
+    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
+      accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
+    });
+  });
+
+  it('skips the member query and prefill for a late junction target', () => {
+    mockCreateRuleWith([ownerPredicate, timeZonePredicate]);
+
+    const { result } = renderHook(() => useBuildRecordInputFromRLSPredicates());
+
+    expect(useFindOneRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: true }),
+    );
     expect(
       result.current.buildRecordInputFromRLSPredicates({
         objectMetadataItem: companyObjectMetadataItem,
       }),
-    ).toEqual({ accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID });
+    ).toEqual({});
   });
 
   it('should not default a field compared with a value reached through a member relation', () => {
