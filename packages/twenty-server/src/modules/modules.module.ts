@@ -2,7 +2,6 @@ import { Module } from '@nestjs/common';
 
 import { MessagingQueryHookModule } from 'src/modules/messaging/common/query-hooks/messaging-query-hook.module';
 import { CalendarQueryHookModule } from 'src/modules/calendar/common/query-hooks/calendar-query-hook.module';
-import { CallQueryHookModule } from 'src/modules/call/query-hooks/call-query-hook.module';
 import { CallRecordingQueryHookModule } from 'src/modules/call-recording/query-hooks/call-recording-query-hook.module';
 import { DashboardQueryHookModule } from 'src/modules/dashboard/query-hooks/dashboard-query-hook.module';
 import { BlocklistQueryHookModule } from 'src/modules/blocklist/query-hooks/blocklist-query-hook.module';
@@ -43,7 +42,6 @@ import { WorkspaceMemberModule } from 'src/modules/workspace-member/workspace-me
     SendEmailModule,
     MessagingQueryHookModule,
     CalendarQueryHookModule,
-    CallQueryHookModule,
     CallRecordingQueryHookModule,
     DashboardQueryHookModule,
     BlocklistQueryHookModule,
