@@ -4580,7 +4580,7 @@ msgstr "적용"
 #. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Apply private records. Turning this off makes records set as private visible again."
-msgstr ""
+msgstr "비공개 레코드를 적용합니다. 이 기능을 끄면 비공개로 설정된 레코드가 다시 표시됩니다."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

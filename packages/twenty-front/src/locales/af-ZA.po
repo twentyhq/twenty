@@ -4580,7 +4580,7 @@ msgstr "Pas toe"
 #. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Apply private records. Turning this off makes records set as private visible again."
-msgstr ""
+msgstr "Pas private rekords toe. Deur dit af te skakel, word rekords wat as privaat gestel is, weer sigbaar."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx

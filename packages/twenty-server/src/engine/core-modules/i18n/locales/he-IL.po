@@ -16411,7 +16411,7 @@ msgstr "יישום זה נמצא בשדרוג. יש להמתין לסיום הש
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
-msgstr ""
+msgstr "יישום זה אינו מותקן בסביבת עבודה זו. בקש ממנהל מערכת להתקין אותו תחילה."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16840,7 +16840,7 @@ msgstr "חבר זה אינו יכול להשיב בצ'אט זה, ולכן לא �
 #. js-lingui-id: rC5w+o
 #: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
 msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
-msgstr ""
+msgstr "לא ניתן להסיר חבר זה: לא נותר מנהל מערכת שייקח על עצמו את החשבונות המחוברים, התצוגות הפרטיות ותהליכי העבודה שלו."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts

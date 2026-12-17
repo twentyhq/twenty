@@ -16411,7 +16411,7 @@ msgstr "Az alkalmazás frissítése folyamatban van. Az eltávolítás előtt v�
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
-msgstr ""
+msgstr "Ez az alkalmazás nincs telepítve ezen a munkaterületen. Kérjen meg egy rendszergazdát, hogy először telepítse."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16840,7 +16840,7 @@ msgstr "Ez a tag nem tud válaszolni ebben a chatben, ezért nem rendelhető hoz
 #. js-lingui-id: rC5w+o
 #: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
 msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
-msgstr ""
+msgstr "Ez a tag nem távolítható el: nem maradt rendszergazda, aki átvehetné a kapcsolt fiókjait, privát nézeteit és munkafolyamatait."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts

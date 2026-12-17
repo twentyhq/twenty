@@ -16411,7 +16411,7 @@ msgstr "Ova aplikacija se nadograđuje. Sačekajte da se završi pre nego što j
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
-msgstr ""
+msgstr "Ova aplikacija nije instalirana u ovom radnom prostoru. Zatražite od administratora da je prvo instalira."
 
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
@@ -16840,7 +16840,7 @@ msgstr "Ovaj član ne može da odgovara u ovom četu, pa mu se ne može dodeliti
 #. js-lingui-id: rC5w+o
 #: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
 msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
-msgstr ""
+msgstr "Ovaj član se ne može ukloniti: nije preostao nijedan administrator koji bi preuzeo njegove povezane naloge, privatne prikaze i radne tokove."
 
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
