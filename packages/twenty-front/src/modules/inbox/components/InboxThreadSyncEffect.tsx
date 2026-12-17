@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -19,7 +18,6 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
-import { isInboxPath } from '~/utils/isInboxPath';
 
 const INBOX_THREADS_LOAD_RETRY_DELAY_MS = 3000;
 
@@ -50,15 +48,12 @@ export const InboxThreadSyncEffect = () => {
 
   const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
   const { prependInboxThreadToRecentList } = useAddInboxThread();
-  const { pathname } = useLocation();
-  const isInboxPage = isInboxPath(pathname);
   const { refreshRecentThreads, reloadThreads } = useReloadInboxThreads();
   const { handleInboxThreadRecordOperation } =
     useHandleInboxThreadRecordOperation();
 
   useEffect(() => {
     if (
-      !isInboxPage ||
       !areFieldMetadataItemsLoaded ||
       !canLoadChatThreads ||
       !inboxRecentThreadsLoading
@@ -100,7 +95,6 @@ export const InboxThreadSyncEffect = () => {
     inboxRecentThreadsLoading,
     areFieldMetadataItemsLoaded,
     canLoadChatThreads,
-    isInboxPage,
     refreshRecentThreads,
     refreshShownInboxThreadList,
   ]);
@@ -133,10 +127,10 @@ export const InboxThreadSyncEffect = () => {
   }, [aiChatPageThreadId, isPageThreadFetched, prependInboxThreadToRecentList]);
 
   useEffect(() => {
-    if (isInboxPage && isPageThreadNotFound) {
+    if (isPageThreadNotFound) {
       void refreshRecentThreads();
     }
-  }, [isInboxPage, isPageThreadNotFound, refreshRecentThreads]);
+  }, [isPageThreadNotFound, refreshRecentThreads]);
 
   return null;
 };
