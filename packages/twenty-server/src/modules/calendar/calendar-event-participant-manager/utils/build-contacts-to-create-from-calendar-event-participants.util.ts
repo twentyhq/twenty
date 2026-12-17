@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { type CalendarChannelContactAutoCreationPolicy } from 'twenty-shared/types';
 
 import { shouldCreateContactsFromCalendarEvent } from 'src/modules/calendar/calendar-event-participant-manager/utils/should-create-contacts-from-calendar-event.util';
@@ -18,17 +19,20 @@ export const buildContactsToCreateFromCalendarEventParticipants = ({
   contactAutoCreationPolicy: CalendarChannelContactAutoCreationPolicy;
   calendarEventIdsOrganizedByChannel: Set<string>;
 }): CreateCompanyAndContactJobData['contactsToCreate'] =>
-  participants
-    .filter(
-      (participant) =>
-        !resourceHandles.includes(participant.handle ?? '') &&
-        shouldCreateContactsFromCalendarEvent({
-          contactAutoCreationPolicy,
-          isCalendarEventOrganizedByChannel:
-            calendarEventIdsOrganizedByChannel.has(participant.calendarEventId),
-        }),
-    )
-    .map((participant) => ({
-      handle: participant.handle ?? '',
-      displayName: participant.displayName ?? participant.handle ?? '',
-    }));
+  participants.flatMap(({ calendarEventId, handle, displayName }) => {
+    if (!isNonEmptyString(handle) || resourceHandles.includes(handle)) {
+      return [];
+    }
+
+    if (
+      !shouldCreateContactsFromCalendarEvent({
+        contactAutoCreationPolicy,
+        isCalendarEventOrganizedByChannel:
+          calendarEventIdsOrganizedByChannel.has(calendarEventId),
+      })
+    ) {
+      return [];
+    }
+
+    return [{ handle, displayName: displayName ?? handle }];
+  });

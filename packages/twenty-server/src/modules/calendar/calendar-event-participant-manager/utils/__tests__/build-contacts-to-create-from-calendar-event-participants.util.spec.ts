@@ -73,4 +73,26 @@ describe('buildContactsToCreateFromCalendarEventParticipants', () => {
       }),
     ).toEqual([{ handle: 'guest@acme.com', displayName: 'Guest' }]);
   });
+
+  it('skips participants without a handle', () => {
+    expect(
+      buildContactsToCreateFromCalendarEventParticipants({
+        participants: [
+          ...PARTICIPANTS,
+          {
+            calendarEventId: INVITED_EVENT_ID,
+            handle: null,
+            displayName: 'No Email',
+          },
+        ],
+        resourceHandles: [],
+        contactAutoCreationPolicy:
+          CalendarChannelContactAutoCreationPolicy.AS_PARTICIPANT_AND_ORGANIZER,
+        calendarEventIdsOrganizedByChannel: new Set(),
+      }),
+    ).toEqual([
+      { handle: 'guest@acme.com', displayName: 'Guest' },
+      { handle: 'host@acme.com', displayName: 'host@acme.com' },
+    ]);
+  });
 });
