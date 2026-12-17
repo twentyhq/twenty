@@ -1,4 +1,3 @@
-import { InMemoryCache } from '@apollo/client';
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
@@ -6,10 +5,8 @@ import { type ReactNode } from 'react';
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { AgentChatInboxAction } from '~/generated-metadata/graphql';
-import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 
 const THREAD_ID = '20202020-0000-4000-8000-0000000000aa';
 const OTHER_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
@@ -27,13 +24,12 @@ const READ_PARTICIPANT = {
   updatedAt: '2026-10-01T10:00:00.000Z',
 };
 
-let cache: InMemoryCache;
 const mutate = jest.fn();
 const enqueueToast = jest.fn();
 
 jest.mock('@apollo/client/react', () => ({
   ...jest.requireActual('@apollo/client/react'),
-  useApolloClient: () => ({ mutate, cache }),
+  useApolloClient: () => ({ mutate }),
 }));
 
 jest.mock('twenty-ui/components/feedback', () => ({
@@ -74,7 +70,6 @@ const renderUpdateInboxState = () => {
 describe('useUpdateAiChatThreadInboxState', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    cache = new InMemoryCache();
   });
 
   it('reads a thread up to its last activity before the server answers, without following it', async () => {
@@ -99,55 +94,6 @@ describe('useUpdateAiChatThreadInboxState', () => {
       lastMentionedAt: null,
       mentionsResolvedAt: null,
     });
-  });
-
-  it('marks a cached thread read before the inbox loads and rolls back a skipped update', async () => {
-    const { result, store } = renderUpdateInboxState();
-    store.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
-    store.set(recordStoreFamilyState.atomFamily(THREAD_ID), null);
-    store.set(aiChatThreadParticipantsState.atom, {
-      isLoaded: false,
-      rowsByThreadId: {},
-    });
-    const participantId = 'InboxThreadParticipant:participant-id';
-
-    cache.restore({
-      [`InboxThread:${THREAD_ID}`]: {
-        __typename: 'InboxThread',
-        id: THREAD_ID,
-        lastActivityAt: LAST_ACTIVITY_AT,
-        participants: {
-          __typename: 'InboxThreadParticipantConnection',
-          edges: [
-            {
-              __typename: 'InboxThreadParticipantEdge',
-              node: { __ref: participantId },
-            },
-          ],
-        },
-      },
-      [participantId]: {
-        ...READ_PARTICIPANT,
-        __typename: 'InboxThreadParticipant',
-        workspaceMemberId: mockedWorkspaceMemberData.id,
-        lastReadAt: null,
-      },
-    });
-    mutate.mockResolvedValue(buildAcceptedResponse([]));
-
-    await act(async () => {
-      const update = result.current.updateAiChatThreadInboxState({
-        threadIds: [THREAD_ID],
-        action: AgentChatInboxAction.READ,
-      });
-
-      expect(cache.extract(true)[participantId]?.lastReadAt).toBe(
-        LAST_ACTIVITY_AT,
-      );
-      await update;
-    });
-
-    expect(cache.extract(true)[participantId]?.lastReadAt).toBeNull();
   });
 
   it('archives every selected thread in one request the server accepted', async () => {

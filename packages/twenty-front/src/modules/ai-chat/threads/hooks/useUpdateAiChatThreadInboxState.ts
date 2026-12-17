@@ -6,11 +6,7 @@ import { useCallback } from 'react';
 import { applyInboxAction } from 'twenty-shared/ai';
 import { CustomError, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
-import { v4 } from 'uuid';
 
-import { updateCachedInboxThreadParticipant } from '@/ai-chat/threads/utils/updateCachedInboxThreadParticipant';
-import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
-import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import {
   type AiChatThreadVisit,
@@ -21,7 +17,6 @@ import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsF
 import { closeAiChatThreadWebPushNotifications } from '@/ai-chat/threads/utils/closeAiChatThreadWebPushNotifications';
 import {
   AgentChatInboxAction,
-  type AgentChatThreadParticipantFieldsFragment,
   UpdateAgentChatThreadInboxStateDocument,
 } from '~/generated-metadata/graphql';
 import { logError } from '~/utils/logError';
@@ -39,7 +34,6 @@ const OPTIMISTIC_VISIT_BY_ACTION: Partial<
 
 export const useUpdateAiChatThreadInboxState = () => {
   const client = useApolloClient();
-  const { cache } = useApolloCoreClient();
   const store = useStore();
   const { enqueueToast } = useToast();
 
@@ -54,7 +48,6 @@ export const useUpdateAiChatThreadInboxState = () => {
       snoozedUntil?: Date;
     }) => {
       const now = new Date();
-      const snoozedUntilIso = snoozedUntil?.toISOString();
       const optimisticVisit = OPTIMISTIC_VISIT_BY_ACTION[action];
       const previousParticipants = store.get(
         aiChatThreadParticipantsState.atom,
@@ -100,7 +93,7 @@ export const useUpdateAiChatThreadInboxState = () => {
                 action,
                 now,
                 threadLastActivityAt: getThreadLastActivityAt(threadId),
-                snoozedUntil: snoozedUntilIso,
+                snoozedUntil: snoozedUntil?.toISOString(),
               }),
               threadId,
             };
@@ -142,50 +135,13 @@ export const useUpdateAiChatThreadInboxState = () => {
         );
       };
 
-      const workspaceMemberId = store.get(currentWorkspaceMemberState.atom)?.id;
-      const optimisticId = v4();
-
-      const updateParticipantCache = (
-        writtenParticipants?: AgentChatThreadParticipantFieldsFragment[],
-      ) => {
-        if (!isDefined(workspaceMemberId)) {
-          return;
-        }
-
-        const changes =
-          writtenParticipants ??
-          threadIds.map((threadId) => ({
-            threadId,
-            action,
-            now,
-            snoozedUntil: snoozedUntilIso,
-          }));
-
-        cache.batch({
-          optimistic: isDefined(writtenParticipants) ? false : optimisticId,
-          removeOptimistic: isDefined(writtenParticipants)
-            ? optimisticId
-            : undefined,
-          update: (cache) => {
-            for (const change of changes) {
-              updateCachedInboxThreadParticipant({
-                cache,
-                workspaceMemberId,
-                change,
-              });
-            }
-          },
-        });
-      };
-
       try {
-        updateParticipantCache();
         const { data } = await client.mutate({
           mutation: UpdateAgentChatThreadInboxStateDocument,
           variables: {
             threadIds,
             action,
-            snoozedUntil: snoozedUntilIso,
+            snoozedUntil: snoozedUntil?.toISOString(),
           },
         });
         const writtenParticipants = data?.updateAgentChatThreadInboxState;
@@ -193,8 +149,6 @@ export const useUpdateAiChatThreadInboxState = () => {
         if (!isDefined(writtenParticipants)) {
           throw new CustomError(t`Could not confirm the inbox update.`);
         }
-
-        updateParticipantCache(writtenParticipants);
 
         const writtenThreadIds = new Set(
           writtenParticipants.map(({ threadId }) => threadId),
@@ -204,7 +158,6 @@ export const useUpdateAiChatThreadInboxState = () => {
           threadIds.filter((threadId) => !writtenThreadIds.has(threadId)),
         );
       } catch (error) {
-        cache.removeOptimistic(optimisticId);
         enqueueToast(getToastOptionsFromError({ error }));
 
         for (const {
@@ -220,7 +173,7 @@ export const useUpdateAiChatThreadInboxState = () => {
         restoreParticipants(threadIds);
       }
     },
-    [cache, client, enqueueToast, store],
+    [client, enqueueToast, store],
   );
 
   return { updateAiChatThreadInboxState };
