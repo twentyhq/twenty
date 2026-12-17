@@ -89,6 +89,7 @@ describe('resolveVariablePathInOutputSchema', () => {
     ['RAW_JSON', ['value', 'key'], true],
     ['unknown', ['value', 'key'], true],
     ['array', ['value', '0', 'key'], true],
+    ['array', ['value', 'length'], true],
     ['array', ['value', 'key'], false],
     ['TEXT', ['value', 'key'], false],
   ])(

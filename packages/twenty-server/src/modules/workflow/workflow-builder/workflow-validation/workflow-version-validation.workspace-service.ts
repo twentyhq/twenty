@@ -13,6 +13,7 @@ import {
   WorkflowVersionValidationException,
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
+import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/is-variable-returned-by-run.util';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
 import { type WorkflowValidationApplicationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
 import { validateWorkflowContent } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-content.util';
@@ -44,7 +45,7 @@ export class WorkflowVersionValidationWorkspaceService {
   async assertWorkflowVersionIsActivableOrThrow(
     args: WorkflowVersionValidationArgs,
   ): Promise<void> {
-    const issues = await this.validate(args);
+    const issues = await this.getContentIssues(args);
 
     const blockingIssues = issues.filter(
       isWorkflowValidationIssueBlockingActivation,
@@ -94,21 +95,48 @@ export class WorkflowVersionValidationWorkspaceService {
     trigger,
     steps,
   }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
-    const [metadata, application, outputSchemaByStepId] = await Promise.all([
+    const [metadata, contentWithOutputSchemas] = await Promise.all([
       this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
-      this.getApplicationContext({ workspaceId, applicationId }),
-      this.workflowSchemaService.computeRunOutputSchemaByStepId({
+      this.workflowSchemaService.fillDataModelOutputSchemas({
         trigger,
         steps: steps ?? [],
         workspaceId,
       }),
     ]);
 
+    const issues = await this.getContentIssues({
+      workspaceId,
+      applicationId,
+      ...contentWithOutputSchemas,
+    });
+
+    return issues.filter(
+      ({ code, path }) =>
+        code !== 'VARIABLE_PATH_NOT_FOUND' ||
+        !isDefined(path) ||
+        !isVariableReturnedByRun({
+          variable: path,
+          ...contentWithOutputSchemas,
+          ...metadata,
+        }),
+    );
+  }
+
+  private async getContentIssues({
+    workspaceId,
+    applicationId,
+    trigger,
+    steps,
+  }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
+    const [metadata, application] = await Promise.all([
+      this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
+      this.getApplicationContext({ workspaceId, applicationId }),
+    ]);
+
     return validateWorkflowContent({
       trigger,
       steps: steps ?? [],
       context: { ...metadata, application },
-      outputSchemaByStepId,
     });
   }
 

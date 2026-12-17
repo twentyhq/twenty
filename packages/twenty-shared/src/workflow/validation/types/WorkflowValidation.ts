@@ -59,5 +59,4 @@ export type ValidatableWorkflowTrigger = {
 export type ValidatableWorkflow = {
   trigger: ValidatableWorkflowTrigger | null | undefined;
   steps: ValidatableWorkflowStep[] | null | undefined;
-  outputSchemaByStepId?: Map<string, unknown>;
 };

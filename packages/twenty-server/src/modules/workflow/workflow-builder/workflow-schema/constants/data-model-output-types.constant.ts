@@ -14,5 +14,4 @@ export const DATA_MODEL_OUTPUT_TYPES: string[] = [
   WorkflowActionType.FIND_RECORDS,
   WorkflowActionType.FORM,
   WorkflowActionType.WAIT_FOR_EVENT,
-  WorkflowActionType.SEND_EMAIL,
 ];

@@ -1,0 +1,225 @@
+import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { WorkflowActionType } from 'twenty-shared/workflow';
+
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
+import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
+import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/is-variable-returned-by-run.util';
+import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import {
+  type WorkflowTrigger,
+  WorkflowTriggerType,
+} from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
+
+const PERSON_ID = 'person-id';
+const STEP_ID = '11111111-1111-4111-8111-111111111111';
+
+const fields = [
+  getFlatFieldMetadataMock({
+    id: 'job-title-id',
+    universalIdentifier: 'job-title-id',
+    objectMetadataId: PERSON_ID,
+    name: 'jobTitle',
+    type: FieldMetadataType.TEXT,
+  }),
+  getFlatFieldMetadataMock({
+    id: 'position-id',
+    universalIdentifier: 'position-id',
+    objectMetadataId: PERSON_ID,
+    name: 'position',
+    type: FieldMetadataType.POSITION,
+    isSystem: true,
+  }),
+  getFlatFieldMetadataMock({
+    id: 'company-id',
+    universalIdentifier: 'company-id',
+    objectMetadataId: PERSON_ID,
+    name: 'company',
+    type: FieldMetadataType.RELATION,
+    settings: { relationType: RelationType.MANY_TO_ONE },
+  }),
+  getFlatFieldMetadataMock({
+    id: 'notes-id',
+    universalIdentifier: 'notes-id',
+    objectMetadataId: PERSON_ID,
+    name: 'notes',
+    type: FieldMetadataType.RELATION,
+    settings: { relationType: RelationType.ONE_TO_MANY },
+  }),
+];
+
+const dataModel = {
+  flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
+    flatEntity: getFlatObjectMetadataMock({
+      id: PERSON_ID,
+      universalIdentifier: PERSON_ID,
+      nameSingular: 'person',
+      fieldIds: fields.map(({ id }) => id),
+    }),
+    flatEntityMaps: createEmptyFlatEntityMaps(),
+  }),
+  flatFieldMetadataMaps: fields.reduce(
+    (flatEntityMaps, flatEntity) =>
+      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
+    createEmptyFlatEntityMaps(),
+  ),
+  objectIdByNameSingular: { person: PERSON_ID },
+};
+
+const isReturnedByEvent = ({
+  eventName,
+  path,
+}: {
+  eventName: string;
+  path: string;
+}) =>
+  isVariableReturnedByRun({
+    variable: `trigger.${path}`,
+    trigger: {
+      name: 'Event',
+      type: WorkflowTriggerType.DATABASE_EVENT,
+      settings: { eventName, outputSchema: {} },
+    } as WorkflowTrigger,
+    steps: [],
+    ...dataModel,
+  });
+
+const isReturnedByStep = ({
+  type,
+  input,
+  path,
+}: {
+  type: WorkflowActionType;
+  input: unknown;
+  path: string;
+}) =>
+  isVariableReturnedByRun({
+    variable: `${STEP_ID}.${path}`,
+    trigger: null,
+    steps: [
+      {
+        id: STEP_ID,
+        name: 'Step',
+        type,
+        valid: true,
+        settings: {
+          input,
+          outputSchema: {},
+          errorHandlingOptions: {
+            retryOnFailure: { value: 0 },
+            continueOnFailure: { value: false },
+          },
+        },
+      } as WorkflowAction,
+    ],
+    ...dataModel,
+  });
+
+describe('isVariableReturnedByRun', () => {
+  it.each([
+    ['person.updated', 'recordId', true],
+    ['person.updated', 'properties.before.jobTitle', true],
+    ['person.updated', 'properties.before.company.name', true],
+    ['person.updated', 'properties.diff.jobTitle.after', true],
+    ['person.updated', 'properties.after.position', true],
+    ['person.updated', 'jobTitle', false],
+    ['person.updated', 'properties.after.jobTitel', false],
+    ['person.updated', 'properties.after.notesId', false],
+    ['person.created', 'properties.after.company.name', true],
+    ['person.created', 'properties.before.jobTitle', false],
+    ['person.created', 'properties.updatedFields', false],
+    ['person.deleted', 'properties.after.jobTitle', true],
+    ['person.deleted', 'properties.after.company.name', false],
+    ['person.upserted', 'properties.after.company.name', false],
+  ])('on %s, %s: %s', (eventName, path, expected) => {
+    expect(isReturnedByEvent({ eventName, path })).toBe(expected);
+  });
+
+  it.each([
+    ['jobTitle', true],
+    ['payload.company.name', true],
+    ['payload.jobTitel', false],
+    ['jobTitel', false],
+  ])('on a manual trigger on a record, %s: %s', (path, expected) => {
+    expect(
+      isVariableReturnedByRun({
+        variable: `trigger.${path}`,
+        trigger: {
+          name: 'Launch',
+          type: WorkflowTriggerType.MANUAL,
+          settings: {
+            availability: {
+              type: 'SINGLE_RECORD',
+              objectNameSingular: 'person',
+            },
+            outputSchema: {},
+          },
+        } as WorkflowTrigger,
+        steps: [],
+        ...dataModel,
+      }),
+    ).toBe(expected);
+  });
+
+  it.each([
+    [
+      WorkflowActionType.FIND_RECORDS,
+      { objectName: 'person' },
+      'first.position',
+      true,
+    ],
+    [
+      WorkflowActionType.FIND_RECORDS,
+      { objectName: 'person' },
+      'first.company.name',
+      false,
+    ],
+    [
+      WorkflowActionType.FIND_RECORDS,
+      { objectName: 'person' },
+      'all.jobTitle',
+      false,
+    ],
+    [
+      WorkflowActionType.CREATE_RECORD,
+      { objectName: 'person', objectRecord: {} },
+      'company.name',
+      false,
+    ],
+    [
+      WorkflowActionType.WAIT_FOR_EVENT,
+      { eventName: 'person.deleted' },
+      'before.jobTitle',
+      true,
+    ],
+    [
+      WorkflowActionType.WAIT_FOR_EVENT,
+      { eventName: 'person.updated' },
+      'eventName',
+      true,
+    ],
+    [
+      WorkflowActionType.WAIT_FOR_EVENT,
+      { eventName: 'person.updated' },
+      'record.company.name',
+      false,
+    ],
+    [
+      WorkflowActionType.FORM,
+      [
+        {
+          id: '22222222-2222-4222-8222-222222222222',
+          name: 'contact',
+          label: 'Contact',
+          type: 'RECORD',
+          settings: { objectName: 'person' },
+        },
+      ],
+      'contact.company.name',
+      true,
+    ],
+  ])('on a %s step with %j, %s: %s', (type, input, path, expected) => {
+    expect(isReturnedByStep({ type, input, path })).toBe(expected);
+  });
+});

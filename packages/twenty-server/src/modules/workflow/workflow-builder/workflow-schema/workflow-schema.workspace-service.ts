@@ -25,7 +25,9 @@ import {
   WORKFLOW_TRIGGER_PAYLOAD_KEY,
   WORKFLOW_TRIGGER_RECORD_LABEL,
   WORKFLOW_TRIGGER_RECORDS_LABEL,
+  workflowActionSchema,
   WorkflowActionType,
+  workflowTriggerSchema,
 } from 'twenty-shared/workflow';
 
 import { type DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -35,6 +37,10 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { generateFakeValue } from 'src/engine/utils/generate-fake-value';
+import {
+  WorkflowCommonException,
+  WorkflowCommonExceptionCode,
+} from 'src/modules/workflow/common/exceptions/workflow-common.exception';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { DATA_MODEL_OUTPUT_TYPES } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/data-model-output-types.constant';
 import { DEFAULT_ITERATOR_CURRENT_ITEM } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/default-iterator-current-item.const';
@@ -43,7 +49,6 @@ import {
   Node,
   type OutputSchema,
 } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
-import { addRunOnlyPathsToOutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/add-run-only-paths-to-output-schema.util';
 import { extractPropertyPathFromVariable } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/extract-property-path-from-variable';
 import { generateFakeArrayItem } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-array-item';
 import { generateFakeFormResponse } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-form-response';
@@ -266,7 +271,7 @@ export class WorkflowSchemaWorkspaceService {
     );
   }
 
-  async computeRunOutputSchemaByStepId({
+  async fillDataModelOutputSchemas({
     trigger,
     steps,
     workspaceId,
@@ -274,41 +279,50 @@ export class WorkflowSchemaWorkspaceService {
     trigger: WorkflowTrigger | null | undefined;
     steps: WorkflowAction[];
     workspaceId: string;
-  }): Promise<Map<string, object>> {
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
+  }): Promise<{
+    trigger: WorkflowTrigger | null | undefined;
+    steps: WorkflowAction[];
+  }> {
+    const [filledTrigger, filledSteps] = await Promise.all([
+      workflowTriggerSchema.safeParse(trigger).success && isDefined(trigger)
+        ? this.fillDataModelOutputSchema({ step: trigger, workspaceId })
+        : trigger,
+      Promise.all(
+        steps.map((step) =>
+          workflowActionSchema.safeParse(step).success
+            ? this.fillDataModelOutputSchema({ step, workspaceId })
+            : step,
+        ),
+      ),
+    ]);
 
-    const stepsToCompute = [
-      ...(isDefined(trigger) ? [{ id: TRIGGER_STEP_ID, step: trigger }] : []),
-      ...steps.map((step) => ({ id: step.id, step })),
-    ].filter(({ step }) => DATA_MODEL_OUTPUT_TYPES.includes(step.type));
+    return { trigger: filledTrigger, steps: filledSteps };
+  }
 
-    const outputSchemaByStepId = new Map<string, object>();
+  private async fillDataModelOutputSchema<
+    TStep extends WorkflowTrigger | WorkflowAction,
+  >({ step, workspaceId }: { step: TStep; workspaceId: string }) {
+    if (!DATA_MODEL_OUTPUT_TYPES.includes(step.type)) {
+      return step;
+    }
 
-    await Promise.all(
-      stepsToCompute.map(async ({ id, step }) => {
-        try {
-          const outputSchema = await this.computeStepOutputSchema({
-            step,
-            workspaceId,
-          });
+    try {
+      const outputSchema = await this.computeStepOutputSchema({
+        step,
+        workspaceId,
+      });
 
-          outputSchemaByStepId.set(
-            id,
-            addRunOnlyPathsToOutputSchema({
-              step,
-              outputSchema,
-              flatObjectMetadataMaps,
-              flatFieldMetadataMaps,
-            }),
-          );
-        } catch {
-          return;
-        }
-      }),
-    );
+      return { ...step, settings: { ...step.settings, outputSchema } };
+    } catch (error) {
+      if (
+        error instanceof WorkflowCommonException &&
+        error.code === WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND
+      ) {
+        return step;
+      }
 
-    return outputSchemaByStepId;
+      throw error;
+    }
   }
 
   private computeOutputSchemaFromExpectedSample(

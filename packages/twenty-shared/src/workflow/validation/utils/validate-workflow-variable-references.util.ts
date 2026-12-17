@@ -10,7 +10,10 @@ import { TRIGGER_STEP_ID } from '@/workflow/constants/TriggerStepId';
 import { stepFilterSchema } from '@/workflow/schemas/step-filter-schema';
 import { getStepFilterOperands } from '@/workflow/utils/getStepFilterOperands';
 import { isStandaloneVariableString } from '@/workflow/utils/isStandaloneVariableString';
-import { parseVariablePath } from '@/workflow/utils/variable-path.util';
+import {
+  joinVariablePath,
+  parseVariablePath,
+} from '@/workflow/utils/variable-path.util';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -20,6 +23,7 @@ import {
 import { type WorkflowGraph } from '@/workflow/validation/utils/build-workflow-graph.util';
 import { extractVariablesFromInput } from '@/workflow/validation/utils/extract-variables-from-input.util';
 import { getVariablePathSuggestions } from '@/workflow/validation/utils/get-variable-path-suggestions.util';
+import { canRunReadVariable } from '@/workflow/workflow-schema/utils/can-run-read-variable';
 import {
   collectOutputSchemaVariablePaths,
   resolveVariablePathInOutputSchema,
@@ -278,11 +282,9 @@ export const validateWorkflowVariableReferences = ({
           variable,
           pathSegments,
           referencedStepId,
-          outputSchema:
-            workflow.outputSchemaByStepId?.get(referencedStepId) ??
-            (isTriggerReference
-              ? workflow.trigger?.settings?.outputSchema
-              : stepsById.get(referencedStepId)?.settings?.outputSchema),
+          isTriggerReference,
+          trigger: workflow.trigger,
+          stepsById,
         }),
       );
     }
@@ -296,19 +298,27 @@ const validateVariablePathAgainstOutputSchema = ({
   variable,
   pathSegments,
   referencedStepId,
-  outputSchema,
+  isTriggerReference,
+  trigger,
+  stepsById,
 }: {
   step: ValidatableWorkflowStep;
   variable: string;
   pathSegments: string[];
   referencedStepId: string;
-  outputSchema: unknown;
+  isTriggerReference: boolean;
+  trigger: ValidatableWorkflow['trigger'];
+  stepsById: Map<string, ValidatableWorkflowStep>;
 }): WorkflowValidationIssue[] => {
   const propertyPath = pathSegments.slice(1);
 
   if (propertyPath.length === 0) {
     return [];
   }
+
+  const outputSchema = isTriggerReference
+    ? trigger?.settings?.outputSchema
+    : stepsById.get(referencedStepId)?.settings?.outputSchema;
 
   const isEmptyOutputSchema =
     isDefined(outputSchema) &&
@@ -325,12 +335,17 @@ const validateVariablePathAgainstOutputSchema = ({
     propertyPath,
   });
 
-  if (!resolved.found) {
-    const suggestions = getVariablePathSuggestions({
-      schema: outputSchema,
-      propertyPath,
-      referencedStepId,
-    });
+  const isUnreadableListItem =
+    resolved.isInsideList === true && !canRunReadVariable(variable);
+
+  if (!resolved.found || isUnreadableListItem) {
+    const suggestions = isUnreadableListItem
+      ? [joinReadableVariablePath(pathSegments)]
+      : getVariablePathSuggestions({
+          schema: outputSchema,
+          propertyPath,
+          referencedStepId,
+        });
 
     const availablePaths = collectAvailablePaths(
       outputSchema,
@@ -365,6 +380,17 @@ const validateVariablePathAgainstOutputSchema = ({
   }
 
   return [];
+};
+
+const joinReadableVariablePath = (pathSegments: string[]): string => {
+  const variable = joinVariablePath(pathSegments);
+
+  return canRunReadVariable(variable)
+    ? variable
+    : [
+        joinVariablePath(pathSegments.slice(0, -1)),
+        `[${pathSegments[pathSegments.length - 1]}]`,
+      ].join('.');
 };
 
 const MAX_AVAILABLE_PATHS = 20;

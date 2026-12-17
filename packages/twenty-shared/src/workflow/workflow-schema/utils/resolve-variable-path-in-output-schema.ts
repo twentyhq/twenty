@@ -5,6 +5,7 @@ export type ResolvedVariable = {
   found: boolean;
   type?: string;
   label?: string;
+  isInsideList?: boolean;
 };
 
 const NOT_FOUND: ResolvedVariable = { found: false };
@@ -46,15 +47,26 @@ const fieldResult = (field: SchemaField): ResolvedVariable => ({
   label: isString(field.label) ? field.label : undefined,
 });
 
-const isPathInsideLeaf = (field: SchemaField, segments: string[]): boolean => {
-  if (!field.isLeaf || !isDefined(field.type)) {
-    return false;
+const resolveInsideLeaf = (
+  field: SchemaField,
+  segments: string[],
+): ResolvedVariable => {
+  const [segment, ...rest] = segments;
+
+  if (!isString(field.type) || !isString(segment)) {
+    return NOT_FOUND;
   }
 
-  return (
-    UNDESCRIBED_LEAF_TYPES.includes(field.type) ||
-    (LIST_LEAF_TYPES.includes(field.type) && /^\d+$/.test(segments[0] ?? ''))
-  );
+  if (UNDESCRIBED_LEAF_TYPES.includes(field.type)) {
+    return { found: true };
+  }
+
+  const isItemOrLength =
+    /^\d+$/.test(segment) || (segment === 'length' && rest.length === 0);
+
+  return LIST_LEAF_TYPES.includes(field.type) && isItemOrLength
+    ? { found: true, isInsideList: true }
+    : NOT_FOUND;
 };
 
 const descendIntoField = (
@@ -65,8 +77,8 @@ const descendIntoField = (
     return fieldResult(field);
   }
 
-  if (isPathInsideLeaf(field, segments)) {
-    return { found: true };
+  if (field.isLeaf) {
+    return resolveInsideLeaf(field, segments);
   }
 
   return resolveInSchema(field.value, segments);
