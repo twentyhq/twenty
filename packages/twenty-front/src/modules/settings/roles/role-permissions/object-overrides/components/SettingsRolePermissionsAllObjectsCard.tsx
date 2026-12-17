@@ -1,9 +1,10 @@
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { StyledSettingsSelectGroup } from '@/settings/components/SettingsOptions/StyledSettingsSelectGroup';
 import { SettingsRolePermissionsObjectOperationsSelect } from '@/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOperationsSelect';
-import { SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectLevelPermissionToRoleObjectPermissionMapping';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
-import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
+import { getAllObjectsOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsOperations';
+import { getAllObjectsPermissions } from '@/settings/roles/role-permissions/object-overrides/utils/getAllObjectsPermissions';
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -37,18 +38,7 @@ export const SettingsRolePermissionsAllObjectsCard = ({
   ) => {
     setSettingsDraftRole((currentSettingsDraftRole) => ({
       ...currentSettingsDraftRole,
-      canReadAllObjectRecords: selectedOperations.includes(
-        'canReadObjectRecords',
-      ),
-      canUpdateAllObjectRecords: selectedOperations.includes(
-        'canUpdateObjectRecords',
-      ),
-      canSoftDeleteAllObjectRecords: selectedOperations.includes(
-        'canSoftDeleteObjectRecords',
-      ),
-      canDestroyAllObjectRecords: selectedOperations.includes(
-        'canDestroyObjectRecords',
-      ),
+      ...getAllObjectsPermissions(selectedOperations),
     }));
   };
 
@@ -57,19 +47,12 @@ export const SettingsRolePermissionsAllObjectsCard = ({
       <Card.Root>
         <SettingsOptionCardContentSelect
           Icon={IconDatabase}
-          title={t`All objects`}
+          title={t(SETTINGS_ROLE_FORM_DEFINITION.recordPermissions.label)}
           description={t`Applies to all objects before overrides`}
         >
           <SettingsRolePermissionsObjectOperationsSelect
             dropdownId={`settings-role-all-objects-actions-${roleId}`}
-            selectedOperations={SETTINGS_ROLE_OBJECT_PERMISSION_KEYS.filter(
-              (operation) =>
-                settingsDraftRole[
-                  SETTINGS_ROLE_OBJECT_LEVEL_PERMISSION_TO_ROLE_OBJECT_PERMISSION_MAPPING[
-                    operation
-                  ]
-                ],
-            )}
+            selectedOperations={getAllObjectsOperations(settingsDraftRole)}
             onChange={handleChange}
             disabled={!isEditable}
           />
