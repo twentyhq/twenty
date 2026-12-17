@@ -28,6 +28,7 @@ const fieldMetadataItemByIdMap = new Map(
     { id: 'close-date', isActive: true },
     { id: 'created-at', isActive: true },
     { id: 'archived-date', isActive: false },
+    { id: 'company-created-at', isActive: true },
     {
       id: 'company',
       isActive: true,
@@ -50,6 +51,14 @@ const fieldMetadataItemByIdMap = new Map(
   ].map((field) => [field.id, field]),
 );
 
+const opportunityFieldMetadataItems = [
+  { id: 'close-date' },
+  { id: 'created-at' },
+  { id: 'archived-date' },
+  { id: 'deleted-field' },
+  { id: 'company' },
+];
+
 describe('getDashboardFilterRules', () => {
   it('lists the date filters bound to the widget with the field each one filters', () => {
     const filters = [
@@ -70,6 +79,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
+        fieldMetadataItems: opportunityFieldMetadataItems,
         fieldMetadataItemByIdMap,
       }),
     ).toEqual([
@@ -114,6 +124,27 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
+        fieldMetadataItems: opportunityFieldMetadataItems,
+        fieldMetadataItemByIdMap,
+      }),
+    ).toEqual([]);
+  });
+
+  it('leaves out filters bound to a field of another object', () => {
+    const filters = [
+      makeDateFilter({
+        id: 'company-period',
+        bindings: [
+          { widgetId: 'pipeline-chart', fieldMetadataId: 'company-created-at' },
+        ],
+      }),
+    ];
+
+    expect(
+      getDashboardFilterRules({
+        filters,
+        widgetId: 'pipeline-chart',
+        fieldMetadataItems: opportunityFieldMetadataItems,
         fieldMetadataItemByIdMap,
       }),
     ).toEqual([]);
