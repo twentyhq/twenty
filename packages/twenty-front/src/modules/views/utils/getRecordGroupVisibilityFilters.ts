@@ -1,9 +1,8 @@
-import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { computeRecordGroupOptionsFilter } from '@/object-record/record-group/utils/computeRecordGroupOptionsFilter';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { type ViewCountFilters } from '@/views/types/ViewCountFilters';
+import { type View } from '@/views/types/View';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import {
   FieldMetadataType,
@@ -17,24 +16,24 @@ type RecordGroupVisibilityFilters = {
   recordGroupGqlFilter: RecordGqlOperationFilter | null;
 };
 
-export const useGetRecordGroupVisibilityFilters = (
-  currentView?: ViewCountFilters,
-): RecordGroupVisibilityFilters => {
-  const flattenedFieldMetadataItems = useAtomStateValue(
-    flattenedFieldMetadataItemsSelector,
-  );
-
-  const mainGroupByFieldMetadataId = currentView?.mainGroupByFieldMetadataId;
+export const getRecordGroupVisibilityFilters = ({
+  view,
+  fieldMetadataItems,
+}: {
+  view: Pick<View, 'mainGroupByFieldMetadataId' | 'viewGroups'> | undefined;
+  fieldMetadataItems: FieldMetadataItem[];
+}): RecordGroupVisibilityFilters => {
+  const mainGroupByFieldMetadataId = view?.mainGroupByFieldMetadataId;
 
   if (!isDefined(mainGroupByFieldMetadataId)) {
     return { recordFilters: [], recordGroupGqlFilter: null };
   }
 
-  const mainGroupByFieldMetadataItem = flattenedFieldMetadataItems.find(
+  const mainGroupByFieldMetadataItem = fieldMetadataItems.find(
     (fieldMetadataItem) => fieldMetadataItem.id === mainGroupByFieldMetadataId,
   );
 
-  const viewGroups = currentView?.viewGroups ?? [];
+  const viewGroups = view?.viewGroups ?? [];
 
   if (
     isDefined(mainGroupByFieldMetadataItem) &&

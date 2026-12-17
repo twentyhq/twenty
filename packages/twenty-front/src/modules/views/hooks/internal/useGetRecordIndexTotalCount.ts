@@ -10,8 +10,8 @@ import { AggregateOperations } from '@/object-record/record-table/constants/Aggr
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
-import { useGetRecordGroupVisibilityFilters } from '@/views/hooks/useGetRecordGroupVisibilityFilters';
 import { type ViewCountFilters } from '@/views/types/ViewCountFilters';
+import { getRecordGroupVisibilityFilters } from '@/views/utils/getRecordGroupVisibilityFilters';
 import { mapViewFilterGroupsToRecordFilterGroups } from '@/views/utils/mapViewFilterGroupsToRecordFilterGroups';
 import { mapViewFiltersToFilters } from '@/views/utils/mapViewFiltersToFilters';
 import { turnViewPresetFilterIntoRecordGqlOperationFilter } from 'twenty-shared/ai';
@@ -42,7 +42,10 @@ export const useGetRecordIndexTotalCount = (savedView?: ViewCountFilters) => {
   );
 
   const { recordFilters: recordGroupsVisibilityFilter, recordGroupGqlFilter } =
-    useGetRecordGroupVisibilityFilters(view);
+    getRecordGroupVisibilityFilters({
+      view,
+      fieldMetadataItems: flattenedFieldMetadataItems,
+    });
 
   const recordFilters = isDefined(savedView)
     ? mapViewFiltersToFilters(
