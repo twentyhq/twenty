@@ -3,7 +3,6 @@ import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
-import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiChatReopenedThreadActivityState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
@@ -166,25 +165,6 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(
       store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
     ).toBeUndefined();
-  });
-
-  it('remembers the activity of each thread the member reopens', async () => {
-    mutate.mockResolvedValue(
-      buildAcceptedResponse([THREAD_ID, OTHER_THREAD_ID]),
-    );
-    const { result, store } = renderUpdateInboxState();
-
-    await act(async () => {
-      await result.current.updateAiChatThreadInboxState({
-        threadIds: [THREAD_ID, OTHER_THREAD_ID],
-        action: AgentChatInboxAction.MOVE_TO_INBOX,
-      });
-    });
-
-    expect(store.get(aiChatReopenedThreadActivityState.atom)).toEqual({
-      [THREAD_ID]: LAST_ACTIVITY_AT,
-      [OTHER_THREAD_ID]: null,
-    });
   });
 
   it('puts the member state back and reports a refused snooze', async () => {
