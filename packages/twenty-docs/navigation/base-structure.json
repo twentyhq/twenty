@@ -562,7 +562,9 @@
                 "patterns/pages/list-and-side-panel",
                 "patterns/pages/widget-grid",
                 "patterns/pages/settings",
-                "patterns/pages/resources"
+                "patterns/pages/resources",
+                "patterns/pages/editor-with-preview",
+                "patterns/pages/multi-step-tasks"
               ]
             },
             {
