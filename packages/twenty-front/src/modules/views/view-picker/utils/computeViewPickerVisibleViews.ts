@@ -5,6 +5,9 @@ import {
 } from 'twenty-shared/types';
 import { isDefined, isValidUuid, parseJson } from 'twenty-shared/utils';
 
+import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
+import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type View } from '@/views/types/View';
 import { ViewKey } from '@/views/types/ViewKey';
 
@@ -18,11 +21,10 @@ export const computeViewPickerVisibleViews = <
 }: {
   views: TView[];
   currentViewId?: string;
-  objectMetadataItem: {
-    nameSingular: string;
-    fields: { id: string; name: string }[];
+  objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'nameSingular'> & {
+    fields: Pick<FieldMetadataItem, 'id' | 'name'>[];
   };
-  accessibleChannels: { id: string }[];
+  accessibleChannels: Pick<AiChatChannel, 'id'>[];
 }): TView[] => {
   let scopedViews = views;
 
