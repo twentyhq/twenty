@@ -24,7 +24,7 @@ describe('Removing a non-nullable field default', () => {
     caller = standard,
     isSystemBuild = true,
     isNullable = false,
-    alreadyRequired = false,
+    isAlreadyRequired = false,
   } = {}) => {
     const maps = createEmptyAllFlatEntityMaps();
     const object = getFlatObjectMetadataMock({
@@ -37,7 +37,7 @@ describe('Removing a non-nullable field default', () => {
       applicationUniversalIdentifier: owner,
       type: FieldMetadataType.TEXT,
       isNullable,
-      defaultValue: alreadyRequired ? null : "'text'",
+      defaultValue: isAlreadyRequired ? null : "'text'",
     });
 
     maps.flatFieldMetadataMaps.byUniversalIdentifier[
@@ -50,7 +50,7 @@ describe('Removing a non-nullable field default', () => {
     return validator.validateFlatFieldMetadataUpdate({
       workspaceId: object.workspaceId,
       universalIdentifier: field.universalIdentifier,
-      flatEntityUpdate: alreadyRequired
+      flatEntityUpdate: isAlreadyRequired
         ? { description: 'Updated description' }
         : { defaultValue: null, isNullable: false },
       optimisticFlatEntityMapsAndRelatedFlatEntityMaps: maps,
@@ -77,7 +77,11 @@ describe('Removing a non-nullable field default', () => {
 
   it('allows unrelated edits once a field is required', () => {
     expect(
-      validate({ isSystemBuild: false, caller: custom, alreadyRequired: true }),
+      validate({
+        isSystemBuild: false,
+        caller: custom,
+        isAlreadyRequired: true,
+      }),
     ).toEqual([]);
   });
 

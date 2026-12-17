@@ -251,7 +251,6 @@ export class FlatFieldMetadataValidatorService {
       });
     }
 
-    // Dropping a default on an already non-nullable column needs no backfill.
     const canRemoveStandardFieldDefault =
       buildOptions.isSystemBuild &&
       isCallerTwentyStandardApp(buildOptions) &&
