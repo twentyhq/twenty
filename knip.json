@@ -64,7 +64,8 @@
         "src/modules/geo-map/graphql-query/*.{ts,tsx}",
         "vitest.config.ts",
         "nyc.config.cjs",
-        "jest-failures-only-reporter.cjs"
+        "jest-failures-only-reporter.cjs",
+        "wyw-lingui.mock.mjs"
       ],
       "graphql-codegen": [
         "codegen.cjs",
@@ -106,7 +107,7 @@
       "ignoreDependencies": ["preact"]
     },
     "packages/twenty-website": {
-      "entry": ["wyw-in-js.config.cjs"],
+      "entry": ["wyw-in-js.config.cjs", "wyw-eval.mock.mjs"],
       "ignoreDependencies": ["@lingui/swc-plugin"]
     }
   }
