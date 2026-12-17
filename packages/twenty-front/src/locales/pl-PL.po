@@ -23891,7 +23891,7 @@ msgstr "Opcje"
 #. js-lingui-id: Ooq5nQ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique API values"
-msgstr ""
+msgstr "Opcje muszą mieć unikalne wartości API"
 
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -36212,7 +36212,7 @@ msgstr "Co powinno się zmienić w tej roli?"
 #. js-lingui-id: sFV192
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "What should change on this rule?"
-msgstr ""
+msgstr "Co powinno się zmienić w tej regule?"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx

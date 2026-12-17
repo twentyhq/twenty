@@ -23891,7 +23891,7 @@ msgstr "选项"
 #. js-lingui-id: Ooq5nQ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique API values"
-msgstr ""
+msgstr "选项必须具有唯一的 API 值"
 
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -36212,7 +36212,7 @@ msgstr "此角色应更改什么？"
 #. js-lingui-id: sFV192
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "What should change on this rule?"
-msgstr ""
+msgstr "此规则应如何更改？"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
