@@ -68,6 +68,7 @@ export const FieldVisibilitySettings = ({
         updateFieldVisibility({
           fieldMetadataId: field.fieldMetadataItem.id,
           conditionalAvailability,
+          ...(isDefined(conditionalAvailability) ? { isVisible: true } : {}),
         })
       }
       shouldStartWithEmptyRule

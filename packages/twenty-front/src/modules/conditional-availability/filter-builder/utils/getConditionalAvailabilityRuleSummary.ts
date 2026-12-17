@@ -5,7 +5,6 @@ import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availabil
 import { type ConditionalAvailabilityFilterOperator } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterOperator';
 import { findConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/utils/findConditionalAvailabilityFilterField';
 import { getConditionalAvailabilityFilterOperatorLabel } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel';
-import { getConditionalAvailabilityFilterValueLabel } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterValueLabel';
 import { t } from '@lingui/core/macro';
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -63,21 +62,19 @@ export const getConditionalAvailabilityRuleSummary = ({
   }
 
   const fieldLabel = firstFilterField.label;
+  const valueLabels = firstFilter.values.map(
+    (value) =>
+      firstFilterField.options.find((option) => option.value === value)?.label,
+  );
   const operatorLabel = getConditionalAvailabilityFilterOperatorLabel({
     operator:
       firstFilter.values.length === 1
         ? getSingleValueOperator(firstFilter.operator)
         : firstFilter.operator,
   }).toLowerCase();
-  const valuesLabel = firstFilter.values
-    .map((value) =>
-      getConditionalAvailabilityFilterValueLabel({
-        options: firstFilterField.options,
-        value: String(value),
-      }),
-    )
-    .join(', ');
-  const firstFilterSummary = `${fieldLabel} ${operatorLabel} ${valuesLabel}`;
+  const firstFilterSummary = valueLabels.every(isDefined)
+    ? `${fieldLabel} ${operatorLabel} ${valueLabels.join(', ')}`
+    : t`Rule on ${fieldLabel}`;
   const otherFiltersCount = otherFilters.length;
 
   return otherFiltersCount === 0

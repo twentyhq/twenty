@@ -4,7 +4,6 @@ import { type ConditionalAvailabilityFilter } from '@/conditional-availability/f
 import { type ConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterField';
 import { canConditionalAvailabilityFilterOperatorHoldSeveralValues } from '@/conditional-availability/filter-builder/utils/canConditionalAvailabilityFilterOperatorHoldSeveralValues';
 import { findConditionalAvailabilityFilterField } from '@/conditional-availability/filter-builder/utils/findConditionalAvailabilityFilterField';
-import { getConditionalAvailabilityFilterValueLabel } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterValueLabel';
 import { updateConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilter';
 import { DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET } from '@/object-record/advanced-filter/constants/DefaultAdvancedFilterDropdownSideOffset';
 import { StyledControlContainer } from '@/ui/input/components/SelectControl';
@@ -109,11 +108,9 @@ export const ConditionalAvailabilityFilterValueInput = ({
     [];
 
   const getValueLabel = (value: string) =>
-    getConditionalAvailabilityFilterValueLabel({
-      options,
-      value,
-      unknownValueLabel,
-    });
+    options.find((option) => option.value === value)?.label ??
+    unknownValueLabel ??
+    value;
 
   const values = filter.values.filter(isString);
 

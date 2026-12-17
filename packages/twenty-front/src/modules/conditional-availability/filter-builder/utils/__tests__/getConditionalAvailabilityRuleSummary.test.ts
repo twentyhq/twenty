@@ -63,6 +63,12 @@ describe('getConditionalAvailabilityRuleSummary', () => {
     );
   });
 
+  it('should name only the field when a value has no label', () => {
+    expect(
+      getSummary([{ ...ROLE_IS_ADMIN, values: ['deleted-role-identifier'] }]),
+    ).toBe('Rule on Role');
+  });
+
   it('should fall back to a generic label for a rule the builder cannot read', () => {
     expect(
       getConditionalAvailabilityRuleSummary({
