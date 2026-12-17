@@ -4,6 +4,7 @@ import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-enti
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatPageLayoutMaps } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout-maps.type';
 import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layout/types/flat-page-layout.type';
+import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
 import { findDashboardPageLayoutIdsToDestroy } from 'src/modules/dashboard/utils/find-dashboard-page-layout-ids-to-destroy.util';
 
 const DASHBOARD_PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000001';
@@ -12,19 +13,54 @@ const RECORD_PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000003';
 const RECORD_FORM_LAYOUT_ID = '20202020-0000-4000-8000-000000000004';
 const STANDALONE_PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000005';
 const MISSING_PAGE_LAYOUT_ID = '20202020-0000-4000-8000-000000000006';
+const STANDARD_DASHBOARD_PAGE_LAYOUT_ID =
+  '20202020-0000-4000-8000-000000000007';
+const CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER =
+  '20202020-0000-4000-8000-000000000008';
 
-const buildFlatPageLayout = (id: string, type: PageLayoutType) =>
-  ({ id, universalIdentifier: id, type }) as FlatPageLayout;
+const buildFlatPageLayout = ({
+  id,
+  type,
+  applicationUniversalIdentifier = CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+}: {
+  id: string;
+  type: PageLayoutType;
+  applicationUniversalIdentifier?: string;
+}) =>
+  ({
+    id,
+    universalIdentifier: id,
+    type,
+    applicationUniversalIdentifier,
+  }) as FlatPageLayout;
 
 const flatPageLayoutMaps: FlatPageLayoutMaps = [
-  buildFlatPageLayout(DASHBOARD_PAGE_LAYOUT_ID, PageLayoutType.DASHBOARD),
-  buildFlatPageLayout(OTHER_DASHBOARD_PAGE_LAYOUT_ID, PageLayoutType.DASHBOARD),
-  buildFlatPageLayout(RECORD_PAGE_LAYOUT_ID, PageLayoutType.RECORD_PAGE),
-  buildFlatPageLayout(RECORD_FORM_LAYOUT_ID, PageLayoutType.RECORD_FORM),
-  buildFlatPageLayout(
-    STANDALONE_PAGE_LAYOUT_ID,
-    PageLayoutType.STANDALONE_PAGE,
-  ),
+  buildFlatPageLayout({
+    id: DASHBOARD_PAGE_LAYOUT_ID,
+    type: PageLayoutType.DASHBOARD,
+  }),
+  buildFlatPageLayout({
+    id: OTHER_DASHBOARD_PAGE_LAYOUT_ID,
+    type: PageLayoutType.DASHBOARD,
+  }),
+  buildFlatPageLayout({
+    id: RECORD_PAGE_LAYOUT_ID,
+    type: PageLayoutType.RECORD_PAGE,
+  }),
+  buildFlatPageLayout({
+    id: RECORD_FORM_LAYOUT_ID,
+    type: PageLayoutType.RECORD_FORM,
+  }),
+  buildFlatPageLayout({
+    id: STANDALONE_PAGE_LAYOUT_ID,
+    type: PageLayoutType.STANDALONE_PAGE,
+  }),
+  buildFlatPageLayout({
+    id: STANDARD_DASHBOARD_PAGE_LAYOUT_ID,
+    type: PageLayoutType.DASHBOARD,
+    applicationUniversalIdentifier:
+      TWENTY_STANDARD_APPLICATION.universalIdentifier,
+  }),
 ].reduce<FlatPageLayoutMaps>(
   (flatEntityMaps, flatEntity) =>
     addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
@@ -66,6 +102,16 @@ describe('findDashboardPageLayoutIdsToDestroy', () => {
           RECORD_FORM_LAYOUT_ID,
           STANDALONE_PAGE_LAYOUT_ID,
         ],
+        flatPageLayoutMaps,
+        remainingDashboards: [],
+      }),
+    ).toEqual([]);
+  });
+
+  it('should keep a dashboard layout of the standard application', () => {
+    expect(
+      findDashboardPageLayoutIdsToDestroy({
+        pageLayoutIds: [STANDARD_DASHBOARD_PAGE_LAYOUT_ID],
         flatPageLayoutMaps,
         remainingDashboards: [],
       }),
