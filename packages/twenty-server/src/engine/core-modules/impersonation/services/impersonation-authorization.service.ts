@@ -53,7 +53,7 @@ export class ImpersonationAuthorizationService {
   }: {
     impersonatorUserWorkspace: UserWorkspaceEntity;
     targetUserWorkspace: UserWorkspaceEntity;
-    impersonatorAuthProvider?: AuthProviderEnum;
+    impersonatorAuthProvider: AuthProviderEnum | undefined;
   }): Promise<ImpersonationAuthorizationResult> {
     const level = this.getImpersonationLevel(
       impersonatorUserWorkspace,

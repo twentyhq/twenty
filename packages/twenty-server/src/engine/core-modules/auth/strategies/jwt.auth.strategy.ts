@@ -301,6 +301,7 @@ export class JwtAuthStrategy extends PassportStrategy(Strategy, 'jwt') {
         {
           impersonatorUserWorkspace,
           targetUserWorkspace: impersonatedUserWorkspace,
+          impersonatorAuthProvider: undefined,
         },
       );
 

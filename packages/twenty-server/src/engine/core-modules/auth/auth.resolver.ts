@@ -1144,6 +1144,7 @@ export class AuthResolver {
         {
           impersonatorUserWorkspace,
           targetUserWorkspace: toImpersonateUserWorkspace,
+          impersonatorAuthProvider: undefined,
         },
       );
 
