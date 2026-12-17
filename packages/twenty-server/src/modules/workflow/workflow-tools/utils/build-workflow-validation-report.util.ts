@@ -11,22 +11,9 @@ export type WorkflowValidationReport = {
 };
 
 const toReportEntry = ({
-  code,
-  message,
-  stepId,
-  path,
-  hint,
-  suggestions,
-  availablePaths,
-}: WorkflowValidationIssue): WorkflowValidationReportEntry => ({
-  code,
-  message,
-  stepId,
-  path,
-  hint,
-  suggestions,
-  availablePaths,
-});
+  severity: _severity,
+  ...entry
+}: WorkflowValidationIssue): WorkflowValidationReportEntry => entry;
 
 export const buildWorkflowValidationReport = (
   validationIssues: WorkflowValidationIssue[],

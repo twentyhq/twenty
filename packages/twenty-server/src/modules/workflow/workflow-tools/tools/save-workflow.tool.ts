@@ -531,7 +531,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         coreWorkflowVersionId,
       }),
     );
-    const { issues } = validationReport;
+    const { issues, warnings } = validationReport;
 
     const savedContent =
       await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId({
@@ -592,7 +592,10 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
     return {
       success: true,
-      message: `Saved and activated workflow "${name}"`,
+      message:
+        warnings.length === 0
+          ? `Saved and activated workflow "${name}"`
+          : `Saved and activated workflow "${name}" with ${warnings.length} warning(s): fix those that are not intended.`,
       result: { ...result, status: CoreWorkflowVersionStatus.ACTIVE },
     };
   }
