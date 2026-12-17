@@ -123,20 +123,17 @@ export class CalendarEventParticipantService {
           savedParticipants.push(...participantsChunk);
         }
 
-        const contactsToCreate = calendarChannel.isContactAutoCreationEnabled
-          ? buildCalendarContactsToCreate({
-              participants: [
-                ...savedParticipants,
-                ...participantsOfLinkedEvents,
-              ],
-              resourceHandles,
-              contactAutoCreationPolicy:
-                calendarChannel.contactAutoCreationPolicy,
-              calendarEventIdsOrganizedByChannel,
-            })
-          : [];
+        const contactsToCreate = buildCalendarContactsToCreate({
+          participants: [...savedParticipants, ...participantsOfLinkedEvents],
+          resourceHandles,
+          contactAutoCreationPolicy: calendarChannel.contactAutoCreationPolicy,
+          calendarEventIdsOrganizedByChannel,
+        });
 
-        if (isNonEmptyArray(contactsToCreate)) {
+        if (
+          calendarChannel.isContactAutoCreationEnabled &&
+          isNonEmptyArray(contactsToCreate)
+        ) {
           await this.messageQueueService.add<CreateCompanyAndContactJobData>(
             CreateCompanyAndContactJob.name,
             {
