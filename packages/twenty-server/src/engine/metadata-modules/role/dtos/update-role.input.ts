@@ -44,6 +44,11 @@ export class UpdateRolePayload {
   @IsBoolean()
   @IsOptional()
   @Field({ nullable: true })
+  canAccessAllApplications?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @Field({ nullable: true })
   canAccessAllInboxChannels?: boolean;
 
   @IsBoolean()

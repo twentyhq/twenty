@@ -20,6 +20,9 @@ export class ApplicationPendingPermissionsDTO {
   @Field({ deprecationReason: LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON })
   canAccessAllAgentChatChannels: boolean;
 
+  @Field()
+  canAccessAllApplications: boolean;
+
   @Field(() => [String])
   permissionFlagUniversalIdentifiers: string[];
 }

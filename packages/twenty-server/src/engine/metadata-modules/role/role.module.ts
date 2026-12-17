@@ -8,6 +8,7 @@ import { FlatAgentModule } from 'src/engine/metadata-modules/flat-agent/flat-age
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { WorkspaceFlatRoleTargetMapCacheService } from 'src/engine/metadata-modules/flat-role-target/services/workspace-flat-role-target-map-cache.service';
 import { ObjectPermissionModule } from 'src/engine/metadata-modules/object-permission/object-permission.module';
+import { RoleApplicationModule } from 'src/engine/metadata-modules/role-application/role-application.module';
 import { RolePermissionFlagModule } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.module';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { RoleResolver } from 'src/engine/metadata-modules/role/role.resolver';
@@ -29,6 +30,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     PermissionsModule,
     FeatureFlagModule,
     ObjectPermissionModule,
+    RoleApplicationModule,
     RolePermissionFlagModule,
     RowLevelPermissionModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,

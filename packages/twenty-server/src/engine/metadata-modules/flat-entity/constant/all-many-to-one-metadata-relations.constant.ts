@@ -387,6 +387,18 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       universalForeignKey: 'permissionFlagUniversalIdentifier',
     },
   },
+  roleApplication: {
+    workspace: null,
+    application: null,
+    role: {
+      metadataName: 'role',
+      foreignKey: 'roleId',
+      inverseOneToManyProperty: 'roleApplications',
+      isNullable: false,
+      universalForeignKey: 'roleUniversalIdentifier',
+    },
+    authorizedApplication: null,
+  },
   permissionFlag: {
     workspace: null,
     application: null,

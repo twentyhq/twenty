@@ -47,6 +47,7 @@ const buildPendingPermissions = ({
   canUpdateAllSettings = false,
   canAccessAllTools = false,
   canAccessAllAgentChatChannels = false,
+  canAccessAllApplications = false,
   permissionFlagUniversalIdentifiers = [],
 }: Partial<Omit<ApprovedPermissions, 'recordsPermissions'>> & {
   allRecords?: Partial<ApprovedRecordsPermissions>;
@@ -65,6 +66,7 @@ const buildPendingPermissions = ({
   canUpdateAllSettings,
   canAccessAllTools,
   canAccessAllAgentChatChannels,
+  canAccessAllApplications,
   permissionFlagUniversalIdentifiers,
 });
 
@@ -86,6 +88,7 @@ const buildPermissions = ({
     canUpdateAllSettings: false,
     canAccessAllTools: false,
     canAccessAllAgentChatChannels: false,
+    canAccessAllApplications: false,
     ...role,
   },
   objectPermissions,
@@ -152,6 +155,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
           canUpdateAllSettings: true,
           canAccessAllTools: true,
           canAccessAllAgentChatChannels: true,
+          canAccessAllApplications: true,
         },
       }),
       grantPermissions: buildPermissions({}),
@@ -159,6 +163,7 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         canUpdateAllSettings: true,
         canAccessAllTools: true,
         canAccessAllAgentChatChannels: true,
+        canAccessAllApplications: true,
       }),
       expectedRequestedPermissionsWithoutPending: buildPermissions({}),
     },

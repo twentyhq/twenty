@@ -84,6 +84,7 @@ export class WorkspaceActivationRoleService {
         canUpdateAllSettings: false,
         canAccessAllTools: true,
         canAccessAllAgentChatChannels: true,
+        canAccessAllApplications: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: true,
         canSoftDeleteAllObjectRecords: true,

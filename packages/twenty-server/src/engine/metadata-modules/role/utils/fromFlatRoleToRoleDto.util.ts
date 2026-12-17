@@ -3,6 +3,7 @@ import { type RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 
 export const fromFlatRoleToRoleDto = ({
   canAccessAllAgentChatChannels,
+  canAccessAllApplications,
   canAccessAllTools,
   canBeAssignedToAgents,
   canBeAssignedToApiKeys,
@@ -22,6 +23,7 @@ export const fromFlatRoleToRoleDto = ({
 }: FlatRole): RoleDTO => {
   return {
     canAccessAllAgentChatChannels,
+    canAccessAllApplications,
     canAccessAllTools,
     canBeAssignedToAgents,
     canBeAssignedToApiKeys,

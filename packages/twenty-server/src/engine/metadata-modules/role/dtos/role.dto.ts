@@ -79,6 +79,9 @@ export class RoleDTO {
   @Field({ nullable: false })
   canAccessAllTools: boolean;
 
+  @Field({ nullable: false })
+  canAccessAllApplications: boolean;
+
   @Field({ deprecationReason: LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON })
   canAccessAllAgentChatChannels: boolean;
 

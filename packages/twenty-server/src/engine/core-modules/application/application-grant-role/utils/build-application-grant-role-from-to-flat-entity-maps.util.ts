@@ -385,6 +385,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
         rowLevelPermissionPredicateUniversalIdentifiers: [],
         rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
         agentChatChannelRoleUniversalIdentifiers: [],
+        roleApplicationUniversalIdentifiers: [],
         updatedAt: now,
       },
     ]),

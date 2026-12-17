@@ -34,6 +34,7 @@ export const fromFlatRoleToLegacyCompliantRoleManifest = ({
   canUpdateAllSettings: flatRole.canUpdateAllSettings,
   canAccessAllTools: flatRole.canAccessAllTools,
   canAccessAllAgentChatChannels: flatRole.canAccessAllAgentChatChannels,
+  canAccessAllApplications: flatRole.canAccessAllApplications,
   canBeAssignedToUsers: flatRole.canBeAssignedToUsers,
   canBeAssignedToAgents: flatRole.canBeAssignedToAgents,
   canBeAssignedToApiKeys: flatRole.canBeAssignedToApiKeys,

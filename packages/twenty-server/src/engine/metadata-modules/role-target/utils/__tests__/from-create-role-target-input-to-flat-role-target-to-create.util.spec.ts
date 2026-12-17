@@ -28,6 +28,7 @@ const FLAT_ROLE: FlatRole = {
   canUpdateAllSettings: false,
   canAccessAllTools: false,
   canAccessAllAgentChatChannels: false,
+  canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
@@ -43,6 +44,7 @@ const FLAT_ROLE: FlatRole = {
   fieldPermissionIds: [],
   rowLevelPermissionRuleIds: [],
   agentChatChannelRoleIds: [],
+  roleApplicationIds: [],
   rowLevelPermissionPredicateIds: [],
   rowLevelPermissionPredicateGroupIds: [],
   roleTargetUniversalIdentifiers: [],
@@ -51,6 +53,7 @@ const FLAT_ROLE: FlatRole = {
   fieldPermissionUniversalIdentifiers: [],
   rowLevelPermissionRuleUniversalIdentifiers: [],
   agentChatChannelRoleUniversalIdentifiers: [],
+  roleApplicationUniversalIdentifiers: [],
   rowLevelPermissionPredicateUniversalIdentifiers: [],
   rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
 };

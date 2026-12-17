@@ -137,6 +137,7 @@ type RoleManifestBase = SyncableEntityOptions &
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
     | 'canAccessAllAgentChatChannels'
+    | 'canAccessAllApplications'
     | 'permissionFlagUniversalIdentifiers'
   > & {
     label: string;

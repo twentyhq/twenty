@@ -100,6 +100,7 @@ exports[`registry-derived override property maps derives the overridable propert
     "isActive",
   ],
   "role": [],
+  "roleApplication": [],
   "rolePermissionFlag": [],
   "roleTarget": [],
   "rowLevelPermissionPredicate": [],

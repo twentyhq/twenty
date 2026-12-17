@@ -88,6 +88,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     permissionFlag: true,
     role: true,
   },
+  roleApplication: {
+    role: true,
+  },
   permissionFlag: {
     rolePermissionFlag: true,
   },

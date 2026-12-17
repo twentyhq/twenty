@@ -327,6 +327,13 @@ const CONTAINED_FLAT_ENTITY_SCANS: ContainedFlatEntityScan[] = [
     containerUniversalForeignKey: 'roleUniversalIdentifier',
   }),
   buildContainedFlatEntityScan({
+    metadataName: 'roleApplication',
+    selectFlatEntityMaps: (allFlatEntityMaps) =>
+      allFlatEntityMaps.flatRoleApplicationMaps,
+    containerMetadataName: 'role',
+    containerUniversalForeignKey: 'roleUniversalIdentifier',
+  }),
+  buildContainedFlatEntityScan({
     metadataName: 'objectPermission',
     selectFlatEntityMaps: (allFlatEntityMaps) =>
       allFlatEntityMaps.flatObjectPermissionMaps,

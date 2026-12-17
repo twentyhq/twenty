@@ -13,6 +13,7 @@ export type ApprovedPermissions = {
   canAccessAllTools: boolean;
   canAccessAllInboxChannels?: boolean;
   canAccessAllAgentChatChannels: boolean;
+  canAccessAllApplications: boolean;
   permissionFlagUniversalIdentifiers: string[];
 };
 

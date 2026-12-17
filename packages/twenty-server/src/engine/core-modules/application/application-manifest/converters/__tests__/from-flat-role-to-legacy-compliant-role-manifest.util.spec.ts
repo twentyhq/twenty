@@ -32,6 +32,7 @@ const ROLE_MANIFEST: LegacyCompliantRoleManifest = {
   canUpdateAllSettings: false,
   canAccessAllTools: true,
   canAccessAllAgentChatChannels: true,
+  canAccessAllApplications: false,
   canBeAssignedToUsers: true,
   canBeAssignedToAgents: false,
   canBeAssignedToApiKeys: true,
