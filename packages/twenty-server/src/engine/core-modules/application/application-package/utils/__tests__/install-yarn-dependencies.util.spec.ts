@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'fs/promises';
+import { type AddressInfo, createServer } from 'net';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
@@ -82,6 +83,63 @@ writeFileSync('install-result.json', JSON.stringify({
     ).rejects.toMatchObject({
       stderr: 'dependency resolution failed',
       code: 1,
+    });
+  });
+});
+
+describe('installYarnDependencies with a proxy', () => {
+  it('opens registry tunnels through the proxy with the credentials of its URL', async () => {
+    const connectRequests: { requestLine: string; authorization?: string }[] =
+      [];
+    const proxy = createServer((socket) => {
+      socket.on('error', () => undefined);
+      socket.once('data', (data) => {
+        const [requestLine, ...headerLines] = data
+          .toString('latin1')
+          .split('\r\n\r\n')[0]
+          .split('\r\n');
+
+        connectRequests.push({
+          requestLine,
+          authorization: headerLines
+            .find((line) => /^proxy-authorization:/i.test(line))
+            ?.replace(/^proxy-authorization:\s*/i, ''),
+        });
+        socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      });
+    });
+    const directory = await mkdtemp(join(tmpdir(), 'yarn-proxy-test-'));
+
+    await new Promise<void>((resolve) => proxy.listen(0, '127.0.0.1', resolve));
+
+    try {
+      await writeFile(
+        join(directory, 'package.json'),
+        JSON.stringify({
+          name: 'probe',
+          dependencies: { 'is-number': '7.0.0' },
+        }),
+      );
+      await writeFile(join(directory, 'yarn.lock'), '');
+
+      await expect(
+        installYarnDependencies({
+          directory,
+          yarnEngineDirectory: join(__dirname, '../../constants/yarn-engine'),
+          args: ['install', '--mode=skip-build'],
+          env: { YARN_ENABLE_SCRIPTS: 'false', YARN_ENABLE_TELEMETRY: '0' },
+          proxyUrl: `http://twenty:${encodeURIComponent('token+value')}@127.0.0.1:${(proxy.address() as AddressInfo).port}`,
+          timeout: 60_000,
+        }),
+      ).rejects.toBeDefined();
+    } finally {
+      proxy.close();
+      await rm(directory, { recursive: true, force: true });
+    }
+
+    expect(connectRequests[0]).toEqual({
+      requestLine: 'CONNECT registry.yarnpkg.com:443 HTTP/1.1',
+      authorization: `Basic ${Buffer.from('twenty:token+value').toString('base64')}`,
     });
   });
 });

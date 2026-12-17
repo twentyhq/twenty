@@ -46,7 +46,10 @@ const buildRelationFilterProperty = ({
   if (
     !isDefined(relationTargetObjectMetadataById) ||
     !isMorphOrRelationFlatFieldMetadata(field) ||
-    !isFilterableRelationFieldMetadata(field) ||
+    !isFilterableRelationFieldMetadata({
+      type: field.type,
+      relationType: field.settings?.relationType,
+    }) ||
     !isDefined(field.relationTargetObjectMetadataId)
   ) {
     return undefined;

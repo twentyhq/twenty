@@ -264,6 +264,7 @@ export class InboxChannelService {
         id,
         label,
         icon,
+        canAccessAllInboxChannels: canAccessAllAgentChatChannels,
         canAccessAllAgentChatChannels,
       }))
       .sort((left, right) => left.label.localeCompare(right.label));

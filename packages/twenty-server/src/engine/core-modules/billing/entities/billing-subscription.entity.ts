@@ -113,9 +113,11 @@ export class BillingSubscriptionEntity extends WorkspaceRelatedEntity {
   })
   billingCustomer: Relation<BillingCustomerEntity>;
 
+  @Field(() => Boolean, { nullable: true })
   @Column({ nullable: false, default: false })
   cancelAtPeriodEnd: boolean;
 
+  @Field(() => String, { nullable: true })
   @Column({ nullable: false, default: 'USD' })
   currency: string;
 

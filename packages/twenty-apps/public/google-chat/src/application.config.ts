@@ -6,7 +6,7 @@ export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Google Chat',
   description:
-    'Google Chat for Twenty. This version only installs the data model; answering in Google Chat comes in a later version.',
+    'Ask Twenty from Google Chat, in a direct message or by mentioning the app in a space. It answers as the workspace member whose email matches the Google account.',
   logo: 'public/google-chat.svg',
   author: 'Twenty',
   category: 'Communication',
@@ -15,6 +15,10 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  galleryImages: [
+    'public/gallery/google-chat-cover.png',
+    'public/gallery/google-chat-in-twenty.png',
+  ],
   serverVariables: {
     GOOGLE_CHAT_PROJECT_NUMBER: {
       description:

@@ -11,26 +11,31 @@ import {
 import {
   type BaseAccessRolePrincipal,
   type PrincipalBaseAccessRole,
-} from 'src/engine/permissions/principal-base-access-role/types/principal-base-access-role.type';
+} from 'src/engine/permissions/internal/principal-base-access-role/types/principal-base-access-role.type';
+import { copyAllFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/copy-all-flat-entity-maps-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { getMetadataRelatedMetadataNamesForValidation } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-related-metadata-names-for-validation.util';
 import {
   buildPrincipalBaseAccessRolesFromToFlatEntityMaps,
   PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES,
-} from 'src/engine/permissions/principal-base-access-role/utils/build-principal-base-access-roles-from-to-flat-entity-maps.util';
-import { getPrincipalBaseAccessRoleUniversalIdentifier } from 'src/engine/permissions/principal-base-access-role/utils/get-principal-base-access-role-universal-identifier.util';
+} from 'src/engine/permissions/internal/principal-base-access-role/utils/build-principal-base-access-roles-from-to-flat-entity-maps.util';
+import { findPrincipalBaseAccessFlatRole } from 'src/engine/permissions/principal-base-access-role/utils/find-principal-base-access-flat-role.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-const DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = [
+const DEPENDENCY_METADATA_NAMES = [
   ...new Set(
     PRINCIPAL_BASE_ACCESS_ROLE_METADATA_NAMES.flatMap((metadataName) => [
       metadataName,
       ...getMetadataRelatedMetadataNamesForValidation(metadataName),
     ]),
   ),
-].map(getMetadataFlatEntityMapsKey);
+];
+
+const DEPENDENCY_FLAT_ENTITY_MAPS_KEYS = DEPENDENCY_METADATA_NAMES.map(
+  getMetadataFlatEntityMapsKey,
+);
 
 @Injectable()
 export class PrincipalBaseAccessRoleService {
@@ -80,7 +85,10 @@ export class PrincipalBaseAccessRoleService {
                 workspaceCustomFlatApplication.universalIdentifier,
               now: new Date().toISOString(),
             }),
-          dependencyAllFlatEntityMaps: structuredClone(flatEntityMaps),
+          dependencyAllFlatEntityMaps: copyAllFlatEntityMapsOrThrow({
+            metadataNames: DEPENDENCY_METADATA_NAMES,
+            fromAllFlatEntityMaps: flatEntityMaps,
+          }),
           additionalCacheDataMaps: { featureFlagsMap, billingEntitlements },
         },
       );
@@ -110,10 +118,11 @@ export class PrincipalBaseAccessRoleService {
           await this.workspaceCacheService.getOrRecompute(workspaceId, [
             'flatRoleMaps',
           ]);
-        const flatRole =
-          flatRoleMaps.byUniversalIdentifier[
-            getPrincipalBaseAccessRoleUniversalIdentifier({ principal })
-          ];
+        const flatRole = findPrincipalBaseAccessFlatRole({
+          flatRoleMaps,
+          principal,
+          workspaceCustomApplicationId: workspaceCustomFlatApplication.id,
+        });
 
         if (!isDefined(flatRole)) {
           return;

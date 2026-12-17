@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -95,7 +95,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
               : null,
           position: sectionDefinition.position,
           parent,
-          navigationMenuItemId: v4(),
+          navigationMenuItemId: v7(),
           workspaceId,
           twentyStandardApplicationId,
           now,
@@ -118,7 +118,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
         icon: homeTabDefinition.icon,
         color: null,
         position: homeTabDefinition.position,
-        navigationMenuItemId: v4(),
+        navigationMenuItemId: v7(),
         workspaceId,
         twentyStandardApplicationId,
         now,
@@ -136,7 +136,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
       icon: chatsTabDefinition.icon,
       color: null,
       position: chatsTabDefinition.position,
-      navigationMenuItemId: v4(),
+      navigationMenuItemId: v7(),
       workspaceId,
       twentyStandardApplicationId,
       now,
@@ -159,7 +159,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
     universalIdentifier: workspaceSectionDefinition.universalIdentifier,
     name: workspaceSectionDefinition.name,
     position: workspaceSectionDefinition.position,
-    navigationMenuItemId: v4(),
+    navigationMenuItemId: v7(),
     workspaceId,
     twentyStandardApplicationId,
     now,
@@ -181,7 +181,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
         viewUniversalIdentifier:
           navigationMenuItemDefinition.viewUniversalIdentifier,
         position: navigationMenuItemDefinition.position,
-        navigationMenuItemId: v4(),
+        navigationMenuItemId: v7(),
         parent: workspaceSection,
         dependencyFlatEntityMaps: {
           flatViewMaps,
@@ -199,7 +199,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
 
   for (const { folderName, itemNames } of FOLDERS) {
     const folderDefinition = STANDARD_NAVIGATION_MENU_ITEMS[folderName];
-    const folderId = v4();
+    const folderId = v7();
     const folder = createStandardNavigationMenuItemFolderFlatMetadata({
       universalIdentifier: folderDefinition.universalIdentifier,
       name: folderDefinition.name,
@@ -226,7 +226,7 @@ export const buildStandardFlatNavigationMenuItemMaps = ({
         {
           ...folderItemDefinition,
           folderId,
-          navigationMenuItemId: v4(),
+          navigationMenuItemId: v7(),
           workspaceId,
           twentyStandardApplicationId,
           dependencyFlatEntityMaps: {

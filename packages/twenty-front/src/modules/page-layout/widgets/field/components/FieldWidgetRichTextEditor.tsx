@@ -85,6 +85,7 @@ export const FieldWidgetRichTextEditor = ({
               recordId={recordId}
               objectNameSingular={objectNameSingular}
               fieldName={fieldName}
+              minHeight={0}
             />
           </Suspense>
         </StyledEditorContainer>

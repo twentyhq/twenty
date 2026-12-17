@@ -10,7 +10,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { buildObjectIdByNameMaps } from 'src/engine/metadata-modules/flat-object-metadata/utils/build-object-id-by-name-maps.util';
 import { ROLE_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/role/constants/role-read-access-policy.constant';
 import { AccessGroupPropagationProgressReadService } from 'src/engine/permissions/access-group-propagation-progress-read.service';
-import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
+import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record-field-permissions-read.service';
@@ -19,7 +19,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 
 const MAX_RECORD_IDS = 50;
 
-const checkRecordAccessInputSchema = z.object({
+const checkRecordAccessInputSchema = z.strictObject({
   workspaceMemberId: z
     .uuid()
     .describe('Id of the workspace member whose access is checked'),
@@ -51,6 +51,7 @@ export class CheckRecordAccessTool extends BaseTool<
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
+    private readonly rolePermissionsService: RolePermissionsService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly recordFieldPermissionsReadService: RecordFieldPermissionsReadService,
     private readonly accessGroupPropagationProgressReadService: AccessGroupPropagationProgressReadService,
@@ -114,6 +115,7 @@ export class CheckRecordAccessTool extends BaseTool<
       uneditableFieldMetadataIds,
       recordUnreadableFieldMetadataIdsByRecordId,
       accessGroupPropagation,
+      roleIds,
     ] = await Promise.all([
       this.recordPermissionsReadService.findRecordsActions({
         authContext,
@@ -132,6 +134,7 @@ export class CheckRecordAccessTool extends BaseTool<
         { principals, objectMetadataId, recordIds },
       ),
       this.accessGroupPropagationProgressReadService.findProgress(workspaceId),
+      this.rolePermissionsService.findRoleIds({ authContext }),
     ]);
 
     const toFieldNames = (fieldMetadataIds: Iterable<string>) =>
@@ -175,10 +178,7 @@ export class CheckRecordAccessTool extends BaseTool<
             .filter(isDefined)
             .join(' '),
         },
-        roles: (isDefined(principals)
-          ? getPermissionsPrincipalsRoleIds(principals)
-          : []
-        ).map((roleId) => ({
+        roles: roleIds.map((roleId) => ({
           id: roleId,
           label: findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: roleId,

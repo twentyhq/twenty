@@ -8,10 +8,15 @@ import { Readable } from 'node:stream';
 import { finished, pipeline } from 'node:stream/promises';
 import { type ReadableStream as NodeWebReadableStream } from 'node:stream/web';
 
+import { resolveMediaUploadUrl } from 'src/logic-functions/domain/resolve-media-upload-url.util';
+
 type MediaUploadTarget = {
   uploadUrl: string;
   contentType: string;
 };
+
+const API_URL_ENV_VAR_NAME = 'TWENTY_API_URL';
+const INTERNAL_API_URL_ENV_VAR_NAME = 'TWENTY_INTERNAL_API_URL';
 
 const HTTP_STATUS_OK_LOWER_BOUND = 200;
 const HTTP_STATUS_OK_UPPER_BOUND = 300;
@@ -57,7 +62,14 @@ const streamMediaDownloadReadableToUploadTarget = async ({
   uploadTarget: MediaUploadTarget;
   signal: AbortSignal;
 }): Promise<void> => {
-  const uploadUrl = new URL(uploadTarget.uploadUrl);
+  // Behind a proxy capping request size (Cloud Run: 32 MiB), recordings must skip the public URL.
+  const uploadUrl = new URL(
+    resolveMediaUploadUrl({
+      issuedUploadUrl: uploadTarget.uploadUrl,
+      apiUrl: process.env[API_URL_ENV_VAR_NAME],
+      internalApiUrl: process.env[INTERNAL_API_URL_ENV_VAR_NAME],
+    }),
+  );
   const requestUpload =
     uploadUrl.protocol === 'http:' ? requestOverHttp : requestOverHttps;
   const uploadRequest = requestUpload(uploadUrl, {

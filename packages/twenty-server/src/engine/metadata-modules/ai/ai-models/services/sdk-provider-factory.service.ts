@@ -230,6 +230,7 @@ export class SdkProviderFactoryService {
     const provider = createOpenAICompatible({
       name: config.name ?? 'openai-compatible',
       baseURL: config.baseUrl,
+      includeUsage: true,
       ...(config.apiKey && { apiKey: config.apiKey }),
     });
 

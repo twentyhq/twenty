@@ -1,0 +1,39 @@
+---
+title: Linea scheletro
+description: Mostra una breve riga durante il caricamento di una pagina o di una sezione.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import SkeletonLineReference from '/snippets/ui/generated/components/feedback/skeleton-line.mdx';
+
+## Panoramica {#overview}
+
+Posiziona `SkeletonLine` nel punto in cui apparirà il primo elemento. La linea è alta 16 px e occupa il 40% della larghezza disponibile, fino a 160 px.
+
+<StoryEmbed storyId="ui-feedback-skeleton-line--display" title="Una singola linea di caricamento con limite di 160 px" height={100} />
+
+## Utilizzo {#usage}
+
+```tsx
+import { SkeletonLine } from 'twenty-ui/components/feedback';
+
+export const PagePlaceholder = () => <SkeletonLine />;
+```
+
+Mantieni visibili l'intestazione della pagina e le schede. Se è in caricamento una sola sezione, inserisci la linea all'interno di quella sezione. Sostituiscila con il contenuto o un messaggio di errore al termine della richiesta.
+
+In un pannello di 300 px, la linea è larga 120 px. In un contenitore di 400 px o più, rimane a 160 px. Per un segnaposto che deve corrispondere a una forma specifica, usa [Skeleton](/it/ui/primitives/feedback/skeleton).
+
+## Accessibilità {#accessibility}
+
+La regione di caricamento ha `aria-live="polite"` e rimane occupata mentre è montata. La linea stessa è decorativa. Fornisci eventuali messaggi di caricamento nel contenuto circostante.
+
+L'effetto shimmer si interrompe quando l'utente preferisce un movimento ridotto. Imposta `isAnimated={false}` per disattivarlo esplicitamente. Entrambe le opzioni mantengono lo stato occupato.
+
+## Props
+
+<SkeletonLineReference />
+
+<PageBanner illustration="card-page-messaging-channels" />

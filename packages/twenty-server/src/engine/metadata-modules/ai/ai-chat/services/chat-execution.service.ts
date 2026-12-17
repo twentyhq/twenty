@@ -302,7 +302,7 @@ export class ChatExecutionService {
             userContext,
             threadMembers,
             canMentionThreadMembers: executionProfile.canMentionThreadMembers,
-            userWorkspaceId,
+            workspaceMemberId: authContext.workspaceMemberId,
           });
 
         return {

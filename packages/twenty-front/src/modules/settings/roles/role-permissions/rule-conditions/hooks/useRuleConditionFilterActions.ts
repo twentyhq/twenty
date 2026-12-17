@@ -7,7 +7,7 @@ import {
 } from 'twenty-shared/types';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { availableFieldMetadataItemsForFilterFamilySelector } from '@/object-metadata/states/availableFieldMetadataItemsForFilterFamilySelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
@@ -108,7 +108,7 @@ export const useRuleConditionFilterActions = ({
     }
 
     const newRecordFilterGroup = {
-      id: v4(),
+      id: v7(),
       logicalOperator: RecordFilterGroupLogicalOperator.AND,
     };
 
@@ -147,7 +147,7 @@ export const useRuleConditionFilterActions = ({
       getDefaultSubFieldNameForCompositeFilterableFieldType(filterType);
 
     const newRecordFilter: RecordFilter = {
-      id: v4(),
+      id: v7(),
       fieldMetadataId: defaultFieldMetadataItemForRLS.id,
       type: filterType,
       operand: getRecordFilterOperands({ filterType })[0],

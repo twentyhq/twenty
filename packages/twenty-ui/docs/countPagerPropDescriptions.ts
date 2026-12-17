@@ -13,6 +13,8 @@ export const COUNT_PAGER_PROP_DESCRIPTIONS = {
   nextLabel: 'Accessible name of the Next button.',
   disabled:
     'Disables both navigation buttons without changing the position text.',
+  isCompact:
+    'Uses round buttons and keeps the position text on one line with fixed-width digits, for short counts such as 2/5.',
   positionPlacement:
     'Places the position text between the buttons or at the start of the row. Start placement lets the text fill the available width.',
   render: 'Replaces the root element while preserving its props and contents.',

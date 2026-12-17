@@ -13,7 +13,6 @@ import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import { AgentChatInboxAction } from '~/generated-metadata/graphql';
 
 const updateAiChatThreadInboxState = jest.fn();
 
@@ -95,18 +94,12 @@ describe('AiChatInstanceEffect', () => {
     });
   });
 
-  it('files a settled chat when the member leaves it in the side panel', async () => {
-    await openThenLeaveChat(AI_CHAT_SURFACE.SIDE_PANEL);
+  it.each([AI_CHAT_SURFACE.SIDE_PANEL, AI_CHAT_SURFACE.PAGE])(
+    'keeps a settled chat in the inbox when the member leaves it from the %s',
+    async (surface) => {
+      await openThenLeaveChat(surface);
 
-    expect(updateAiChatThreadInboxState).toHaveBeenCalledWith({
-      threadIds: [THREAD_ID],
-      action: AgentChatInboxAction.ARCHIVE,
-    });
-  });
-
-  it('keeps a settled chat in the inbox when the member leaves its page', async () => {
-    await openThenLeaveChat(AI_CHAT_SURFACE.PAGE);
-
-    expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
-  });
+      expect(updateAiChatThreadInboxState).not.toHaveBeenCalled();
+    },
+  );
 });

@@ -18,6 +18,6 @@ export const getLookupTargetFieldMetadataItems = (
     )
     .toSorted(
       (fieldMetadataItemA, fieldMetadataItemB) =>
-        Number(fieldMetadataItemA.isSystem === true) -
-        Number(fieldMetadataItemB.isSystem === true),
+        Number(fieldMetadataItemA.isSystem ?? false) -
+        Number(fieldMetadataItemB.isSystem ?? false),
     );

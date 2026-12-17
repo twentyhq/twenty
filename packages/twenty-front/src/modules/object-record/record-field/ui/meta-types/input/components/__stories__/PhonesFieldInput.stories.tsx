@@ -269,6 +269,7 @@ export const CountryChangePreservesStoredPhoneFields: Story = {
         primaryPhoneCountryCode: 'DE',
         primaryPhoneNumber: '30123456',
         primaryPhoneCallingCode: '+49',
+        primaryPhoneCategory: null,
         additionalPhones: [],
       },
       skipClose: true,

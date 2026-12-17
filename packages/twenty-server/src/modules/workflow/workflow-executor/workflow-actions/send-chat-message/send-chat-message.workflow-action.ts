@@ -45,15 +45,31 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
       );
     }
 
-    const { workspaceMemberId, title, text, toolCall, conversation } =
-      resolveInput(
-        step.settings.input,
-        context,
-      ) as WorkflowSendChatMessageActionInput;
+    const {
+      workspaceMemberId,
+      assigneeWorkspaceMemberId,
+      title,
+      text,
+      toolCall,
+      conversation,
+    } = resolveInput(
+      step.settings.input,
+      context,
+    ) as WorkflowSendChatMessageActionInput;
 
     if (!isValidUuid(workspaceMemberId)) {
       throw new WorkflowStepExecutorException(
         'Recipient must be a workspace member',
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+      );
+    }
+
+    if (
+      isNonEmptyString(assigneeWorkspaceMemberId) &&
+      !isValidUuid(assigneeWorkspaceMemberId)
+    ) {
+      throw new WorkflowStepExecutorException(
+        'Assignee must be a workspace member',
         WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
       );
     }
@@ -84,6 +100,9 @@ export class SendChatMessageWorkflowAction implements WorkflowAction {
       sender,
       message: {
         workspaceMemberIds: [workspaceMemberId],
+        assigneeWorkspaceMemberId: isNonEmptyString(assigneeWorkspaceMemberId)
+          ? assigneeWorkspaceMemberId
+          : undefined,
         threadKey,
         // a conversation shared by key holds every run's messages, so each run keys its own
         idempotencyKey:

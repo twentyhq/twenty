@@ -1,6 +1,6 @@
 import { type ViewFilter } from '@/views/types/ViewFilter';
 import { type ViewFilterGroup } from '@/views/types/ViewFilterGroup';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -19,7 +19,7 @@ export const duplicateViewFiltersAndViewFilterGroups = ({
   for (const viewFilterGroupToCopy of viewFilterGroupsToDuplicate) {
     oldViewFilterGroupIdToNewViewFilterGroupIdMap.set(
       viewFilterGroupToCopy.id,
-      v4(),
+      v7(),
     );
   }
 
@@ -73,7 +73,7 @@ export const duplicateViewFiltersAndViewFilterGroups = ({
 
     return {
       ...viewFilter,
-      id: v4(),
+      id: v7(),
       viewFilterGroupId: newParentViewFilterGroupId,
     } satisfies ViewFilter;
   });

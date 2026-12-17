@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isRecordTableWidgetViewType } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
@@ -94,9 +94,16 @@ export class ViewAccessService {
   async findModifiableViewOrThrow({
     viewId,
     authContext,
+    isLayoutsPermissionEnoughForWidgetView,
+    nextIsPrivate,
   }: {
     viewId: string;
     authContext: WorkspaceAuthContext | undefined;
+    // A widget view is part of its page layout, as upsertViewWidget treats it
+    isLayoutsPermissionEnoughForWidgetView?: (
+      view: ViewDTO,
+    ) => Promise<boolean>;
+    nextIsPrivate?: boolean;
   }): Promise<ViewDTO> {
     if (!isDefined(authContext)) {
       this.throwModifyPermissionDenied();
@@ -120,7 +127,23 @@ export class ViewAccessService {
       );
     }
 
-    await this.assertCanModifyViewOrThrow({ view, authContext });
+    if (
+      isDefined(isLayoutsPermissionEnoughForWidgetView) &&
+      isRecordTableWidgetViewType(view.type) &&
+      (await this.settingPermissionsService.hasPermissionFlag({
+        authContext,
+        permissionFlag: PermissionFlagType.LAYOUTS,
+      })) &&
+      (await isLayoutsPermissionEnoughForWidgetView(view))
+    ) {
+      return view;
+    }
+
+    await this.assertCanModifyViewOrThrow({
+      view,
+      authContext,
+      nextIsPrivate,
+    });
 
     return view;
   }

@@ -46,5 +46,11 @@ export default defineApplication({
       isSecret: true,
       isRequired: true,
     },
+    UNIPILE_HOSTED_AUTH_DOMAIN: {
+      description:
+        'Hostname verified under Custom domains in Unipile, such as auth.example.com, that serves the connection page instead of auth.unipile.com. Leave empty to use auth.unipile.com.',
+      isSecret: false,
+      isRequired: false,
+    },
   },
 });

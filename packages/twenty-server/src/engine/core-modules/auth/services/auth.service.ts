@@ -22,6 +22,9 @@ import {
   AppTokenEntity,
   AppTokenType,
 } from 'src/engine/core-modules/app-token/app-token.entity';
+import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { isRedirectUriListedInClientIdMetadataDocument } from 'src/engine/core-modules/application/application-oauth/client-id-metadata-document/utils/is-redirect-uri-listed-in-client-id-metadata-document.util';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { toOAuthClientAuthorizationSettings } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/utils/to-oauth-client-authorization-settings.util';
@@ -116,6 +119,7 @@ export class AuthService {
     private readonly featureFlagService: FeatureFlagService,
     private readonly createSsoConnectedAccountService: CreateSsoConnectedAccountService,
     private readonly userSessionService: UserSessionService,
+    private readonly applicationService: ApplicationService,
   ) {}
 
   private async findUserByEmailOrThrow(email: string) {
@@ -241,6 +245,16 @@ export class AuthService {
     await this.checkIsEmailVerified(user.isEmailVerified);
 
     if (isDefined(workspaceInvitation)) {
+      if (!user.isEmailVerified) {
+        throw new AuthException(
+          'Accept the invitation from the email link to join this workspace.',
+          AuthExceptionCode.FORBIDDEN_EXCEPTION,
+          {
+            userFriendlyMessage: msg`Accept the invitation from the email link to join this workspace.`,
+          },
+        );
+      }
+
       await this.userWorkspaceService.addUserToWorkspaceIfUserNotInWorkspace(
         user,
         workspace,
@@ -682,6 +696,11 @@ export class AuthService {
       );
     }
 
+    await this.assertApplicationIsInstalledOrThrow({
+      applicationRegistration: resolvedClient.registration,
+      workspaceId: workspace.id,
+    });
+
     if (resolvedClient.kind === 'clientIdMetadataDocument') {
       await this.oAuthClientRegistrationResolverService.registerClientIdMetadataDocumentClient(
         resolvedClient,
@@ -727,6 +746,39 @@ export class AuthService {
     }
 
     return { redirectUrl: redirectUriValidation.parsed.toString() };
+  }
+
+  private async assertApplicationIsInstalledOrThrow({
+    applicationRegistration,
+    workspaceId,
+  }: {
+    applicationRegistration: ApplicationRegistrationEntity | null;
+    workspaceId: string;
+  }): Promise<void> {
+    if (
+      !isDefined(applicationRegistration) ||
+      isOAuthOnlyApplication(applicationRegistration)
+    ) {
+      return;
+    }
+
+    const installedApplication =
+      await this.applicationService.findOneApplication({
+        universalIdentifier: applicationRegistration.universalIdentifier,
+        workspaceId,
+      });
+
+    if (isDefined(installedApplication)) {
+      return;
+    }
+
+    throw new AuthException(
+      `Application '${applicationRegistration.name}' is not installed in this workspace`,
+      AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      {
+        userFriendlyMessage: msg`This application is not installed in this workspace. Ask an admin to install it first.`,
+      },
+    );
   }
 
   private getServedOrigins({
@@ -1106,6 +1158,23 @@ export class AuthService {
     }
   }
 
+  private async reclaimUnverifiedPasswordAccount<
+    TUser extends Pick<UserEntity, 'id' | 'isEmailVerified' | 'passwordHash'>,
+  >(user: TUser): Promise<TUser> {
+    if (user.isEmailVerified || !isNonEmptyString(user.passwordHash)) {
+      return user;
+    }
+
+    await this.userService.clearPasswordAndMarkEmailAsVerified(user.id);
+
+    await this.userSessionService.revokeAllSessionsForUser({
+      userId: user.id,
+      reason: UserSessionRevokedReason.EmailVerified,
+    });
+
+    return { ...user, passwordHash: undefined, isEmailVerified: true };
+  }
+
   async signInUpWithSocialSso(
     {
       firstName,
@@ -1123,8 +1192,11 @@ export class AuthService {
   ): Promise<string> {
     const email = rawEmail.toLowerCase();
 
-    const existingUser =
+    const foundUser =
       await this.userService.findUserByEmailWithWorkspaces(email);
+    const existingUser = isDefined(foundUser)
+      ? await this.reclaimUnverifiedPasswordAccount(foundUser)
+      : foundUser;
 
     if (!workspaceId && !workspaceInviteHash) {
       const user =
