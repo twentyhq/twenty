@@ -7,7 +7,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { usePerformViewFilterApiPersist } from '@/views/hooks/internal/usePerformViewFilterApiPersist';
 import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/usePerformViewFilterGroupApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
-import { useCurrentViewAtom } from '@/views/hooks/useCurrentViewAtom';
+import { type View } from '@/views/types/View';
 import { getViewFilterGroupsToCreate } from '@/views/utils/getViewFilterGroupsToCreate';
 import { getViewFilterGroupsToDelete } from '@/views/utils/getViewFilterGroupsToDelete';
 import { getViewFilterGroupsToUpdate } from '@/views/utils/getViewFilterGroupsToUpdate';
@@ -17,13 +17,16 @@ import { getViewFiltersToUpdate } from '@/views/utils/getViewFiltersToUpdate';
 import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
 import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+
+type SaveFiltersInput = {
+  currentView: View;
+  reservedFieldMetadataId?: string;
+};
 
 export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
   () => {
     const { canPersistChanges } = useCanPersistViewChanges();
-    const currentViewAtom = useCurrentViewAtom();
 
     const store = useStore();
 
@@ -48,10 +51,8 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
       useAtomComponentStateCallbackState(currentRecordFiltersComponentState);
 
     const saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
-      useCallback(async () => {
-        const { currentView, viewScope } = store.get(currentViewAtom) ?? {};
-
-        if (!canPersistChanges || !isDefined(currentView)) {
+      async ({ currentView, reservedFieldMetadataId }: SaveFiltersInput) => {
+        if (!canPersistChanges) {
           return;
         }
 
@@ -71,7 +72,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         } = getEditableRecordFilters({
           recordFilters: currentRecordFilters,
           recordFilterGroups: currentRecordFilterGroups,
-          reservedFieldMetadataId: viewScope?.reservedFieldMetadataId,
+          reservedFieldMetadataId,
         });
 
         const newViewFilterGroups = currentRecordFilterGroups.map(
@@ -204,19 +205,7 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
             ),
           }));
         }
-      }, [
-        canPersistChanges,
-        currentViewAtom,
-        store,
-        currentRecordFilterGroupsCallbackState,
-        currentRecordFiltersCallbackState,
-        performViewFilterGroupApiCreate,
-        performViewFilterGroupApiUpdate,
-        performViewFilterGroupApiDestroy,
-        performViewFilterApiCreate,
-        performViewFilterApiUpdate,
-        performViewFilterApiDestroy,
-      ]);
+      };
 
     return {
       saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters,
