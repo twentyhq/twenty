@@ -36,8 +36,8 @@ import { EMAIL_BODY_WIDE_LAYOUT_MIN_WIDTH } from '@/activities/emails/editor/con
 import { EMPTY_EMAIL_BODY } from '@/activities/emails/editor/constants/EmptyEmailBody';
 import { useCompileEmailDocumentHtml } from '@/activities/emails/editor/hooks/useCompileEmailDocumentHtml';
 import { getEmailBodyMode } from '@/activities/emails/editor/utils/getEmailBodyMode';
-import { getTemplateVariableMarkers } from '@/activities/emails/editor/utils/getTemplateVariableMarkers';
 import { registerTemplateVariableCompletion } from '@/activities/emails/editor/utils/registerTemplateVariableCompletion';
+import { registerTemplateVariableMarkers } from '@/activities/emails/editor/utils/registerTemplateVariableMarkers';
 import { type ActiveEmailEditor } from '@/activities/emails/types/ActiveEmailEditor';
 import { type EmailBodyView } from '@/activities/emails/types/EmailBodyView';
 import { type EmailPreviewDevice } from '@/activities/emails/types/EmailPreviewDevice';
@@ -271,10 +271,6 @@ export const EmailBodyEditor = ({
     );
   };
 
-  const getHtmlMarkers = isDefined(templateVariables)
-    ? (html: string) => getTemplateVariableMarkers({ html, templateVariables })
-    : undefined;
-
   // Starts the cursor at the end of the body, so an insert before any click lands in the email.
   const handleInlineCodeEditorMount = (
     codeEditor: editor.IStandaloneCodeEditor,
@@ -293,6 +289,11 @@ export const EmailBodyEditor = ({
     // The full screen editor shares this model, so one registration serves both.
     if (isDefined(templateVariables)) {
       registerTemplateVariableCompletion({
+        monaco,
+        codeEditor,
+        templateVariables,
+      });
+      registerTemplateVariableMarkers({
         monaco,
         codeEditor,
         templateVariables,
@@ -475,7 +476,6 @@ export const EmailBodyEditor = ({
               : handleInlineCodeEditorMount
           }
           onChange={updateHtml}
-          setMarkers={getHtmlMarkers}
         />
       </StyledCodePane>
     );

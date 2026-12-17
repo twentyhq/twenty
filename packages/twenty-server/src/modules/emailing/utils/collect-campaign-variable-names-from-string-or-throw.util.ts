@@ -1,10 +1,9 @@
 import { msg } from '@lingui/core/macro';
 import {
-  findMalformedTemplateVariableRanges,
+  findMalformedTemplateVariable,
   isDefined,
   parseTemplateVariableWithFallback,
   TEMPLATE_VARIABLE_PATTERN,
-  TEMPLATE_VARIABLE_SYNTAX_EXAMPLE,
 } from 'twenty-shared/utils';
 
 import {
@@ -21,14 +20,10 @@ export const collectCampaignVariableNamesFromStringOrThrow = (
     return names;
   }
 
-  const [malformedRange] = findMalformedTemplateVariableRanges(value);
+  const malformedTemplateVariable = findMalformedTemplateVariable(value);
 
-  if (isDefined(malformedRange)) {
-    const malformedTemplateVariable = value.slice(
-      malformedRange.startOffset,
-      malformedRange.endOffset,
-    );
-    const expectedSyntax = TEMPLATE_VARIABLE_SYNTAX_EXAMPLE;
+  if (isDefined(malformedTemplateVariable)) {
+    const expectedSyntax = '{{jobTitle}} or {{jobTitle | default: "there"}}';
 
     throw new EmailingDomainException(
       `Malformed campaign variable: ${malformedTemplateVariable}. Expected ${expectedSyntax}`,
