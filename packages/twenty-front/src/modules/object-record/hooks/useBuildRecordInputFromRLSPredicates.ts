@@ -10,6 +10,7 @@ import { useMemo } from 'react';
 import {
   StandardObjectNameSingular,
   type RecordGqlFields,
+  type RowLevelPermissionPredicate,
 } from 'twenty-shared/types';
 import { findSingleCreateRowLevelPermissionRule } from '@/object-metadata/utils/findSingleCreateRowLevelPermissionRule';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
@@ -41,6 +42,37 @@ const mergeCompositeValues = (
     ? { ...existingValue, ...incomingValue }
     : incomingValue;
 
+const getMemberFieldsForPredicates = (
+  rlsPredicates: RowLevelPermissionPredicate[],
+  readableFields: FieldMetadataItem[],
+) => {
+  const recordGqlFields: RecordGqlFields = { id: true };
+  const memberFieldsByPredicateId = new Map<string, FieldMetadataItem>();
+
+  for (const predicate of rlsPredicates) {
+    if (
+      !isDefined(predicate.workspaceMemberFieldMetadataId) ||
+      isDefined(predicate.workspaceMemberRelationFieldMetadataId)
+    ) {
+      continue;
+    }
+
+    const field = readableFields.find(
+      (field) => field.id === predicate.workspaceMemberFieldMetadataId,
+    );
+    if (
+      field?.isActive &&
+      field.type !== 'MORPH_RELATION' &&
+      (field.type !== 'RELATION' || isManyToOneRelationField(field))
+    ) {
+      memberFieldsByPredicateId.set(predicate.id, field);
+      recordGqlFields[getFieldMetadataItemGqlFieldName(field)] = true;
+    }
+  }
+
+  return { recordGqlFields, memberFieldsByPredicateId };
+};
+
 export const useBuildRecordInputFromRLSPredicates = ({
   objectMetadataItem,
 }: {
@@ -59,9 +91,6 @@ export const useBuildRecordInputFromRLSPredicates = ({
 
   const { recordGqlFields, rlsPredicates, memberFieldsByPredicateId } =
     useMemo(() => {
-      const recordGqlFields: RecordGqlFields = { id: true };
-      const memberFieldsByPredicateId = new Map<string, FieldMetadataItem>();
-
       const permissions = getObjectPermissionsForObject(
         objectPermissionsByObjectMetadataId,
         objectMetadataItem.id,
@@ -72,32 +101,17 @@ export const useBuildRecordInputFromRLSPredicates = ({
           (predicate) => predicate.objectMetadataId === objectMetadataItem.id,
         ) ?? [];
 
-      for (const predicate of rlsPredicates) {
-        if (
-          !isDefined(predicate.workspaceMemberFieldMetadataId) ||
-          isDefined(predicate.workspaceMemberRelationFieldMetadataId)
-        ) {
-          continue;
-        }
-
-        const field = workspaceMemberObjectMetadataItem.readableFields.find(
-          (field) => field.id === predicate.workspaceMemberFieldMetadataId,
-        );
-        if (
-          field?.isActive &&
-          field.type !== 'MORPH_RELATION' &&
-          (field.type !== 'RELATION' || isManyToOneRelationField(field))
-        ) {
-          memberFieldsByPredicateId.set(predicate.id, field);
-          recordGqlFields[getFieldMetadataItemGqlFieldName(field)] = true;
-        }
-      }
-
-      return { recordGqlFields, rlsPredicates, memberFieldsByPredicateId };
+      return {
+        rlsPredicates,
+        ...getMemberFieldsForPredicates(
+          rlsPredicates,
+          workspaceMemberObjectMetadataItem.readableFields,
+        ),
+      };
     }, [
       objectMetadataItem.id,
       objectPermissionsByObjectMetadataId,
-      workspaceMemberObjectMetadataItem,
+      workspaceMemberObjectMetadataItem.readableFields,
     ]);
 
   const { record, error } = useFindOneRecord<
@@ -117,7 +131,11 @@ export const useBuildRecordInputFromRLSPredicates = ({
       return currentWorkspaceMember?.id;
     }
 
-    if (error || !record || record.id !== currentWorkspaceMember?.id) {
+    if (
+      isDefined(error) ||
+      !isDefined(record) ||
+      record.id !== currentWorkspaceMember?.id
+    ) {
       return;
     }
 
