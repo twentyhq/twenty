@@ -1,3 +1,4 @@
+import { isUndefined } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -15,13 +16,16 @@ type OverridableFlatEntityToUpdate = {
   overrides: AuthoredOverrides<object> | null;
 };
 
-const pickDefinedProperties = (
-  record: Record<string, unknown>,
-  properties: readonly string[],
-): Record<string, unknown> =>
+const pickDefinedProperties = ({
+  record,
+  properties,
+}: {
+  record: Record<string, unknown>;
+  properties: readonly string[];
+}): Record<string, unknown> =>
   Object.fromEntries(
     properties
-      .filter((property) => record[property] !== undefined)
+      .filter((property) => !isUndefined(record[property]))
       .map((property) => [property, record[property]]),
   );
 
@@ -44,7 +48,10 @@ export const applyUpdateToOverridableFlatEntity = <
     Pick<AllFlatEntityMaps, 'flatFieldMetadataMaps' | 'flatViewFilterGroupMaps'>
   >;
 }): TFlatEntity => {
-  const updateRecord = pickDefinedProperties(update, Object.keys(update));
+  const updateRecord = pickDefinedProperties({
+    record: update,
+    properties: Object.keys(update),
+  });
   const relationUniversalIdentifiers =
     resolveEntityRelationUniversalIdentifiers({
       metadataName,
@@ -69,13 +76,13 @@ export const applyUpdateToOverridableFlatEntity = <
   const linkedValues = linkedProperties.some(
     (property) => property in updateRecord,
   )
-    ? pickDefinedProperties(
-        {
+    ? pickDefinedProperties({
+        record: {
           ...resolveEffectiveFlatEntity({ metadataName, flatEntity }),
           ...updateRecord,
         },
-        linkedProperties,
-      )
+        properties: linkedProperties,
+      })
     : {};
 
   const { overrides, updatedEditableProperties: columnProperties } =
@@ -110,23 +117,27 @@ export const applyUpdateToOverridableFlatEntity = <
         }
       : overrides;
 
-  return {
+  const updatedFlatEntity = {
     ...flatEntity,
     ...columnProperties,
     overrides: completedOverrides,
-    ...('universalOverrides' in flatEntity
-      ? {
-          universalOverrides: fromOverridesToUniversalOverrides({
-            metadataName,
-            overrides: completedOverrides,
-            resolveUniversalIdentifier: ({ relatedMetadataName, identifier }) =>
-              relatedFlatEntityMaps[
-                getMetadataFlatEntityMapsKey(
-                  relatedMetadataName,
-                ) as keyof typeof relatedFlatEntityMaps
-              ]?.universalIdentifierById[identifier],
-          }),
-        }
-      : {}),
+  };
+
+  if (!('universalOverrides' in flatEntity)) {
+    return updatedFlatEntity;
+  }
+
+  return {
+    ...updatedFlatEntity,
+    universalOverrides: fromOverridesToUniversalOverrides({
+      metadataName,
+      overrides: completedOverrides,
+      resolveUniversalIdentifier: ({ relatedMetadataName, identifier }) =>
+        relatedFlatEntityMaps[
+          getMetadataFlatEntityMapsKey(
+            relatedMetadataName,
+          ) as keyof typeof relatedFlatEntityMaps
+        ]?.universalIdentifierById[identifier],
+    }),
   };
 };

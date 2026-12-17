@@ -41,7 +41,9 @@ const buildViewFilter = ({
   value,
   ...viewFilter
 }: Pick<FlatViewFilter, 'operand' | 'value'> &
-  Partial<FlatViewFilter>): FlatViewFilter => ({
+  Partial<
+    Pick<FlatViewFilter, 'isActive' | 'overrides' | 'universalOverrides'>
+  >): FlatViewFilter => ({
   id: FILTER_ID,
   universalIdentifier: FILTER_ID,
   workspaceId: '55555555-5555-4555-8555-555555555555',
