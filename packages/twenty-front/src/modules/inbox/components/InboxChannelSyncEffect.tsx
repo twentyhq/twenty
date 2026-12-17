@@ -12,6 +12,7 @@ import { SSE_CLIENT_RECONNECTED_EVENT_NAME } from '@/sse-db-event/constants/SseC
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { logError } from '~/utils/logError';
 
 const INBOX_CHANNELS_REFRESH_DEBOUNCE_MS = 1000;
 const INBOX_ATTENTION_REFRESH_MAX_WAIT_MS = 5000;
@@ -35,7 +36,7 @@ export const InboxChannelSyncEffect = () => {
 
   const debouncedRefreshChannels = useDebouncedCallback(() => {
     refreshInboxAttention();
-    void refreshInboxChannels();
+    refreshInboxChannels().catch(logError);
   }, INBOX_CHANNELS_REFRESH_DEBOUNCE_MS);
   const debouncedRefreshAttention = useDebouncedCallback(
     refreshInboxAttention,
@@ -45,7 +46,7 @@ export const InboxChannelSyncEffect = () => {
 
   useEffect(() => {
     if (isChannelSyncEnabled) {
-      void refreshInboxChannels();
+      refreshInboxChannels().catch(logError);
     }
   }, [isChannelSyncEnabled, refreshInboxChannels]);
 

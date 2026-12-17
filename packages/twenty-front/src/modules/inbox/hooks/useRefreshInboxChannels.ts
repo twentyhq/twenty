@@ -11,14 +11,12 @@ export const useRefreshInboxChannels = () => {
   const store = useStore();
 
   const refreshInboxChannels = useCallback(async () => {
-    const channelsResult = await apolloClient
-      .query({
-        query: GetAgentChatChannelsDocument,
-        fetchPolicy: 'network-only',
-      })
-      .catch(() => undefined);
+    const { data } = await apolloClient.query({
+      query: GetAgentChatChannelsDocument,
+      fetchPolicy: 'network-only',
+    });
 
-    const channels = channelsResult?.data?.agentChatChannels;
+    const channels = data?.agentChatChannels;
 
     if (isDefined(channels)) {
       store.set(aiChatChannelsState.atom, channels);
