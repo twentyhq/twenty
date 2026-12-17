@@ -36,6 +36,7 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
@@ -432,7 +433,7 @@ export const SettingsDataModelFieldSelectForm = ({
                 <StyledOptionsHeaderContainer>
                   <StyledOptionsHeaderLabels>
                     {isBulkInputMode ? (
-                      t`Options`
+                      t(SETTINGS_FIELD_FORM_DEFINITION.options.label)
                     ) : (
                       <SettingsDataModelFieldSelectFormOptionColumns
                         isApiValueVisible={isApiValuesVisible}

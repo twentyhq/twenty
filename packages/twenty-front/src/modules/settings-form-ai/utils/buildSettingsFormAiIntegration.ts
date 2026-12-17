@@ -44,10 +44,11 @@ export const buildSettingsFormAiIntegration = <
     editableFields: fields.map(({ name, label, ai }) => ({
       name,
       label: i18n._(label),
-      description: ai.description,
+      description: ai.getDescription?.(form) ?? ai.description,
       type: ai.type,
       isNullable: ai.isNullable,
       options: 'getOptions' in ai ? ai.getOptions(form) : undefined,
+      itemColors: 'itemColors' in ai ? [...ai.itemColors] : undefined,
     })),
     values: Object.fromEntries(
       fields.map(({ name, ai, value }) => [
