@@ -57,7 +57,7 @@ const StyledLayout = styled(NodeDimension)`
   min-height: 0;
 `;
 
-const StyledHeader = styled.div<{ hasFieldChrome: boolean }>`
+const StyledHeader = styled.div`
   align-items: center;
   display: grid;
   gap: ${themeCssVariables.spacing[1]};
@@ -65,8 +65,6 @@ const StyledHeader = styled.div<{ hasFieldChrome: boolean }>`
   grid-auto-flow: column;
   grid-template-columns: minmax(0, 1fr);
   min-height: ${themeCssVariables.spacing[6]};
-  padding-right: ${({ hasFieldChrome }) =>
-    hasFieldChrome ? '0' : themeCssVariables.spacing[3]};
 `;
 
 const StyledVariablePickerSlot = styled.div`
@@ -385,12 +383,8 @@ export const EmailBodyEditor = ({
 
   const optionsMenu = <EmailBodyOptionsMenu sections={optionsMenuSections} />;
 
-  // A host keeps its preview open, so an insert would land in the hidden editor.
-  const isVariablePickerOffered =
-    isHtmlEditable && !(isHosted && shownView === 'preview');
-
   const variablePicker =
-    isVariablePickerOffered && isDefined(VariablePicker) ? (
+    isHtmlEditable && isDefined(VariablePicker) ? (
       <StyledVariablePickerSlot>
         <VariablePicker
           instanceId={instanceId}
@@ -426,8 +420,7 @@ export const EmailBodyEditor = ({
           profile={profile}
           readonly={readonly}
           minHeight={minHeight}
-          // A host inserts rich content from its own panel, so its picker only serves the HTML.
-          VariablePicker={isHosted ? undefined : VariablePicker}
+          VariablePicker={VariablePicker}
           enableFullScreen={enableFullScreen}
           fullScreenBreadcrumbs={fullScreenBreadcrumbs}
         />
@@ -460,7 +453,12 @@ export const EmailBodyEditor = ({
               : Math.max(editorMinHeight, CODE_EDITOR_MIN_HEIGHT)
           }
           resizable={!isFillingCodePane}
-          options={{ wordWrap: 'on', minimap: { enabled: false }, tabSize: 2 }}
+          options={{
+            wordWrap: 'on',
+            minimap: { enabled: false },
+            stickyScroll: { enabled: false },
+            tabSize: 2,
+          }}
           onMount={
             isInFullScreen
               ? setFullScreenCodeEditor
@@ -513,7 +511,7 @@ export const EmailBodyEditor = ({
     <>
       <StyledLayout onDimensionChange={({ width }) => setLayoutWidth(width)}>
         {isHeaderShown && (
-          <StyledHeader hasFieldChrome={hasFieldChrome}>
+          <StyledHeader>
             <Field.Root>
               {isDefined(label) && <Field.Label>{label}</Field.Label>}
             </Field.Root>
