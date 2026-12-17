@@ -560,7 +560,9 @@
                 "patterns/pages/summary-and-details",
                 "patterns/pages/comparison-form",
                 "patterns/pages/list-and-side-panel",
-                "patterns/pages/widget-grid"
+                "patterns/pages/widget-grid",
+                "patterns/pages/settings",
+                "patterns/pages/resources"
               ]
             },
             {

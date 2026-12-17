@@ -1,0 +1,81 @@
+---
+title: Settings
+description: Set a default for future tasks.
+---
+
+Use a setting when people expect a choice to apply the next time they do the same thing. If the choice depends on the current record, ask for it [when they act](/developers/extend/apps/guides/screens-and-actions#side-panels).
+
+<Tabs>
+  <Tab title="Preference">
+    <Frame caption="Explain the effect of each option where people choose it.">
+      <img
+        src="/images/docs/developers/patterns/settings.png"
+        alt="Twenty’s Experience settings group three ways to open a record under Navigation. Side panel is selected."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Side panel">
+    <Frame caption="With Side panel selected, opening a record keeps the list in view.">
+      <img
+        src="/images/docs/developers/patterns/settings-panel.png"
+        alt="The Azur payout opens to the right of the November list. Its row stays highlighted."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Full page">
+    <Frame caption="Change the preference and open the same record again.">
+      <img
+        src="/images/docs/developers/patterns/settings-full.png"
+        alt="The same Azur payout now opens on its own page in place of the list."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame caption="Keep each option beside its explanation as the column narrows.">
+      <img
+        src="/images/docs/developers/patterns/settings-mobile.png"
+        alt="On a narrow screen the navigation options stack vertically, with a radio button on the right of each row."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+The example shows a built-in Twenty preference. For your app, start with an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables) for a single value. Add a [settings tab](/developers/extend/apps/layout/front-components#settings-menu-items) when people need to configure several related options together.
+
+- **Make the scope clear.** Say who the change affects. Check [where the setting appears](/developers/extend/apps/layout/front-components#workspace-and-user-scope) for the member who needs it.
+- **Group by decision.** Use a switch for an independent on/off choice. Show mutually exclusive options together when people need to compare their effects. For a long list, use a select.
+- **Show the current value.** If members can override a workspace default, show the inherited value and let them return to it. Put an explicit save action next to the group it applies to. For [autosave](/patterns/pages/forms), confirm when the change takes effect.
+
+[Section](/ui/components/layout/section) · [Switch](/ui/primitives/input/switch) · [RadioGroup](/ui/primitives/input/radio-group) · [SelectInput](/ui/components/input/select-input)
+
+<Accordion title="Code to adapt">
+For a group with an explicit save action, load the saved value into the form first. Keep the draft selection if saving fails.
+
+```tsx
+<RadioGroup
+  name={preferenceName}
+  aria-label={groupLabel}
+  value={draftValue}
+  onValueChange={setDraftValue}
+>
+  {options.map((option) => (
+    <Radio key={option.value} value={option.value}>
+      {option.label}
+    </Radio>
+  ))}
+</RadioGroup>
+```
+</Accordion>
+
+## Try it
+
+Change one preference, reload, then repeat the task it controls. Check the result with a second member. A personal change should leave their experience unchanged. A shared default should apply to members who use it. Restore the original value and repeat the task.
+
+## Related patterns
+
+[Forms](/patterns/pages/forms) · [List and side panel](/patterns/pages/list-and-side-panel) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

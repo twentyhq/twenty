@@ -181,6 +181,8 @@ export const DOCUMENTATION_PATHS = {
   PATTERNS_PAGES_LIST_AND_SIDE_PANEL: '/patterns/pages/list-and-side-panel',
   PATTERNS_PAGES_NAVIGATION_HUB: '/patterns/pages/navigation-hub',
   PATTERNS_PAGES_RECENT_WORK: '/patterns/pages/recent-work',
+  PATTERNS_PAGES_RESOURCES: '/patterns/pages/resources',
+  PATTERNS_PAGES_SETTINGS: '/patterns/pages/settings',
   PATTERNS_PAGES_SUMMARY_AND_DETAILS: '/patterns/pages/summary-and-details',
   PATTERNS_PAGES_WIDGET_GRID: '/patterns/pages/widget-grid',
   UI_ACCESSIBILITY: '/ui/accessibility',
