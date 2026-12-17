@@ -17,10 +17,10 @@ export type WorkflowEmailFiles = z.infer<typeof workflowEmailFilesSchema>;
 
 export const workflowSendEmailActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       connectedAccountId: z.string(),
       fromHandle: z.string().trim().optional(),
-      recipients: z.object({
+      recipients: z.strictObject({
         to: z.string().optional(),
         cc: z.string().optional(),
         bcc: z.string().optional(),
