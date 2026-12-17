@@ -316,6 +316,33 @@ export const handler = () => {
     await expect(access(workingDirectory)).rejects.toThrow();
   });
 
+  it('gives the builder the environment of a Yarn install', async () => {
+    const assets = join(directory, 'environment');
+
+    jest.replaceProperty(process, 'env', {
+      APP_SECRET: 'app-secret',
+      YARN_HTTPS_PROXY: 'http://proxy.internal:3128',
+    });
+    await mkdir(assets);
+    await writeFile(
+      join(assets, 'index.mjs'),
+      `export const handler = () => ({ success: true, builtCode: JSON.stringify(process.env), checksum: 'a'.repeat(64), exports: {}, typeReferences: '' });`,
+    );
+    const result = await invokeFrontComponentBuilderLocally({
+      input: { action: 'buildDependencies', packageJson: '', yarnLock: '' },
+      buildAssetsDirectory: assets,
+      yarnEngineDirectory,
+      timeoutMs: 5000,
+    });
+
+    expect(result).toMatchObject({
+      builtCode: expect.stringContaining('YARN_HTTPS_PROXY'),
+    });
+    expect(result).toMatchObject({
+      builtCode: expect.not.stringContaining('APP_SECRET'),
+    });
+  });
+
   it.each([
     {
       description: 'an invalid failure code',
