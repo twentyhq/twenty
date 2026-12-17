@@ -5,6 +5,7 @@ import { type APP_LOCALES } from 'twenty-shared/translations';
 import { Repository } from 'typeorm';
 
 import { ApplicationTranslationEntity } from 'src/engine/core-modules/application/application-translation/application-translation.entity';
+import { normalizeLegacyMessageIds } from 'src/engine/core-modules/application/application-translation/utils/normalize-legacy-message-ids.util';
 import { PromiseMemoizer } from 'src/engine/twenty-orm/storage/promise-memoizer.storage';
 import { type CacheKey } from 'src/engine/twenty-orm/storage/types/cache-key.type';
 
@@ -74,7 +75,7 @@ export class ApplicationTranslationCacheService {
     const catalogsByLocale: ApplicationCatalogsByLocale = {};
 
     for (const row of rows) {
-      catalogsByLocale[row.locale] = row.messages;
+      catalogsByLocale[row.locale] = normalizeLegacyMessageIds(row.messages);
     }
 
     return catalogsByLocale;

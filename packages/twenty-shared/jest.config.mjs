@@ -4,9 +4,9 @@ const jestConfig = {
   preset: '../../jest.preset.js',
   testEnvironment: 'jsdom',
   setupFiles: ['<rootDir>/jest.setup.ts'],
-  transformIgnorePatterns: ['../../node_modules/'],
+  transformIgnorePatterns: ['../../node_modules/(?!(@lingui|@messageformat)/)'],
   transform: {
-    '^.+\\.[tj]sx?$': [
+    '^.+\\.(mjs|[tj]sx?)$': [
       '@swc/jest',
       {
         jsc: {
@@ -29,7 +29,7 @@ const jestConfig = {
     '\\.(jpg|jpeg|png|gif|webp|svg|svg\\?react)$':
       '<rootDir>/__mocks__/imageMockShared.js',
   },
-  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx'],
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'mjs'],
   extensionsToTreatAsEsm: ['.ts', '.tsx'],
   coverageDirectory: './coverage',
   coverageThreshold: {

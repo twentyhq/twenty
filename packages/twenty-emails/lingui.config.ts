@@ -1,3 +1,4 @@
+import { createBabelExtractor } from '@lingui/cli/api/extractors/babel';
 import { defineConfig } from '@lingui/conf';
 import { formatter } from '@lingui/format-po';
 import { APP_LOCALES, SOURCE_LOCALE } from 'twenty-shared/translations';
@@ -9,9 +10,9 @@ export default defineConfig({
   fallbackLocales: {
     default: SOURCE_LOCALE,
   },
-  extractorParserOptions: {
-    tsExperimentalDecorators: true,
-  },
+  extractors: [
+    createBabelExtractor({ parserOptions: { tsExperimentalDecorators: true } }),
+  ],
   catalogs: [
     {
       path: '<rootDir>/src/locales/{locale}',
