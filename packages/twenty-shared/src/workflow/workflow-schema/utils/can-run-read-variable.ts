@@ -1,4 +1,5 @@
 import { evalFromContext } from '@/utils/evalFromContext';
+import { isPlainObject } from '@/utils/typeguard/isPlainObject';
 import { parseVariablePath } from '@/workflow/utils/variable-path.util';
 
 export const canRunReadVariable = (variable: string): boolean => {
@@ -8,7 +9,7 @@ export const canRunReadVariable = (variable: string): boolean => {
   );
 
   return (
-    evalFromContext(`{{${variable}}}`, context as Record<string, unknown>) ===
-    true
+    isPlainObject(context) &&
+    evalFromContext(`{{${variable}}}`, context) === true
   );
 };

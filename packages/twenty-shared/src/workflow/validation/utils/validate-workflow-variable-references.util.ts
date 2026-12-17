@@ -336,7 +336,7 @@ const validateVariablePathAgainstOutputSchema = ({
   });
 
   const isUnreadableListItem =
-    resolved.isInsideList === true && !canRunReadVariable(variable);
+    resolved.isInsideList && !canRunReadVariable(variable);
 
   if (!resolved.found || isUnreadableListItem) {
     const suggestions = isUnreadableListItem

@@ -68,7 +68,7 @@ const parseEventName = (eventName: string) => {
   const [objectName, action] = eventName.split('.');
 
   return checkStringIsDatabaseEventAction(action)
-    ? { objectName, ...EVENT_RECORDS_BY_ACTION[action as DatabaseEventAction] }
+    ? { objectName, ...EVENT_RECORDS_BY_ACTION[action] }
     : undefined;
 };
 

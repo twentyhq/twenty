@@ -284,41 +284,80 @@ export class WorkflowSchemaWorkspaceService {
     steps: WorkflowAction[];
   }> {
     const [filledTrigger, filledSteps] = await Promise.all([
-      workflowTriggerSchema.safeParse(trigger).success && isDefined(trigger)
-        ? this.fillDataModelOutputSchema({ step: trigger, workspaceId })
+      isDefined(trigger)
+        ? this.fillTriggerOutputSchema({ trigger, workspaceId })
         : trigger,
       Promise.all(
-        steps.map((step) =>
-          workflowActionSchema.safeParse(step).success
-            ? this.fillDataModelOutputSchema({ step, workspaceId })
-            : step,
-        ),
+        steps.map((step) => this.fillStepOutputSchema({ step, workspaceId })),
       ),
     ]);
 
     return { trigger: filledTrigger, steps: filledSteps };
   }
 
-  private async fillDataModelOutputSchema<
-    TStep extends WorkflowTrigger | WorkflowAction,
-  >({ step, workspaceId }: { step: TStep; workspaceId: string }) {
-    if (!DATA_MODEL_OUTPUT_TYPES.includes(step.type)) {
+  private async fillTriggerOutputSchema({
+    trigger,
+    workspaceId,
+  }: {
+    trigger: WorkflowTrigger;
+    workspaceId: string;
+  }): Promise<WorkflowTrigger> {
+    const outputSchema = workflowTriggerSchema.safeParse(trigger).success
+      ? await this.computeDataModelOutputSchema({ step: trigger, workspaceId })
+      : undefined;
+
+    if (!isDefined(outputSchema)) {
+      return trigger;
+    }
+
+    const result = { ...trigger };
+
+    result.settings = { ...result.settings, outputSchema };
+
+    return result;
+  }
+
+  private async fillStepOutputSchema({
+    step,
+    workspaceId,
+  }: {
+    step: WorkflowAction;
+    workspaceId: string;
+  }): Promise<WorkflowAction> {
+    const outputSchema = workflowActionSchema.safeParse(step).success
+      ? await this.computeDataModelOutputSchema({ step, workspaceId })
+      : undefined;
+
+    if (!isDefined(outputSchema)) {
       return step;
     }
 
-    try {
-      const outputSchema = await this.computeStepOutputSchema({
-        step,
-        workspaceId,
-      });
+    const result = { ...step };
 
-      return { ...step, settings: { ...step.settings, outputSchema } };
+    result.settings = { ...result.settings, outputSchema };
+
+    return result;
+  }
+
+  private async computeDataModelOutputSchema({
+    step,
+    workspaceId,
+  }: {
+    step: WorkflowTrigger | WorkflowAction;
+    workspaceId: string;
+  }): Promise<OutputSchema | undefined> {
+    if (!DATA_MODEL_OUTPUT_TYPES.includes(step.type)) {
+      return undefined;
+    }
+
+    try {
+      return await this.computeStepOutputSchema({ step, workspaceId });
     } catch (error) {
       if (
         error instanceof WorkflowCommonException &&
         error.code === WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND
       ) {
-        return step;
+        return undefined;
       }
 
       throw error;
