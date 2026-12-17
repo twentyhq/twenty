@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FileModule } from 'src/engine/core-modules/file/file.module';
+import { InboxThreadRecordIdentifierService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { FlatNavigationMenuItemModule } from 'src/engine/metadata-modules/flat-navigation-menu-item/flat-navigation-menu-item.module';
 import { NavigationMenuItemDeletionJob } from 'src/engine/metadata-modules/navigation-menu-item/jobs/navigation-menu-item-deletion.job';
@@ -13,6 +14,7 @@ import { NavigationMenuItemAccessService } from 'src/engine/metadata-modules/nav
 import { NavigationMenuItemDeletionService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-deletion.service';
 import { NavigationMenuItemRecordIdentifierService } from 'src/engine/metadata-modules/navigation-menu-item/services/navigation-menu-item-record-identifier.service';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
 
@@ -20,6 +22,7 @@ import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules
   imports: [
     ApplicationTranslationCatalogModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
+    WorkspaceCacheModule,
     WorkspaceMigrationModule,
     ApplicationModule,
     FlatNavigationMenuItemModule,
@@ -28,6 +31,7 @@ import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules
     FileModule,
   ],
   providers: [
+    InboxThreadRecordIdentifierService,
     NavigationMenuItemService,
     NavigationMenuItemAccessService,
     NavigationMenuItemDeletionService,

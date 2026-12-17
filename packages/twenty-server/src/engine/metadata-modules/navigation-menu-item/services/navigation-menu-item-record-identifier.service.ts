@@ -7,6 +7,7 @@ import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.s
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { getRecordImageIdentifier } from 'src/engine/core-modules/record-crud/utils/get-record-image-identifier.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { InboxThreadRecordIdentifierService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { RecordIdentifierDTO } from 'src/engine/metadata-modules/navigation-menu-item/dtos/record-identifier.dto';
@@ -23,6 +24,7 @@ import { FileFolder } from 'twenty-shared/types';
 export class NavigationMenuItemRecordIdentifierService {
   constructor(
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly inboxThreadRecordIdentifierService: InboxThreadRecordIdentifierService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -33,11 +35,13 @@ export class NavigationMenuItemRecordIdentifierService {
     targetObjectMetadataId,
     workspaceId,
     authContext,
+    userWorkspaceId,
   }: {
     targetRecordId: string;
     targetObjectMetadataId: string;
     workspaceId: string;
     authContext?: WorkspaceAuthContext;
+    userWorkspaceId?: string;
   }): Promise<RecordIdentifierDTO | null> {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -56,10 +60,16 @@ export class NavigationMenuItemRecordIdentifierService {
       return null;
     }
 
-    const minimalSelectColumns = getMinimalSelectForRecordIdentifier({
-      flatObjectMetadata: objectMetadata,
-      flatFieldMetadataMaps,
-    });
+    const identifierResolver = [this.inboxThreadRecordIdentifierService].find(
+      ({ objectNameSingular }) =>
+        objectNameSingular === objectMetadata.nameSingular,
+    );
+    const minimalSelectColumns =
+      identifierResolver?.selectColumns ??
+      getMinimalSelectForRecordIdentifier({
+        flatObjectMetadata: objectMetadata,
+        flatFieldMetadataMaps,
+      });
 
     const resolvedAuthContext: WorkspaceAuthContext =
       authContext ??
@@ -92,7 +102,7 @@ export class NavigationMenuItemRecordIdentifierService {
           return null;
         }
 
-        return formatResult<Record<string, unknown>>(
+        return formatResult<{ id: string }>(
           rawResult,
           objectMetadata,
           flatObjectMetadataMaps,
@@ -112,6 +122,17 @@ export class NavigationMenuItemRecordIdentifierService {
 
     if (!isDefined(record)) {
       return null;
+    }
+
+    if (isDefined(identifierResolver)) {
+      return identifierResolver.resolve({
+        workspaceId,
+        userWorkspaceId:
+          authContext?.type === 'user'
+            ? authContext.userWorkspaceId
+            : userWorkspaceId,
+        record,
+      });
     }
 
     const labelIdentifier = getRecordDisplayName(
@@ -136,7 +157,7 @@ export class NavigationMenuItemRecordIdentifierService {
     });
 
     return {
-      id: record.id as string,
+      id: record.id,
       labelIdentifier,
       imageIdentifier,
     };
