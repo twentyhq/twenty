@@ -4,6 +4,7 @@ import { type FlatViewFilter } from '@/metadata-store/types/FlatViewFilter';
 import { type MetadataRequestResult } from '@/object-metadata/types/MetadataRequestResult';
 import { usePerformViewEntityApiPersistOperation } from '@/views/hooks/internal/usePerformViewEntityApiPersistOperation';
 import { useMutation } from '@apollo/client/react';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import { CrudOperationType } from 'twenty-shared/types';
 import { convertViewFilterValueToString, isDefined } from 'twenty-shared/utils';
 import {
@@ -44,7 +45,15 @@ export const usePerformViewFilterApiPersist = () => {
     > =>
       performViewEntityApiPersistBatchOperation({
         inputs: createViewFilterInputs,
-        mutate: (variables) => createViewFilterMutation({ variables }),
+        mutate: async (variables) => {
+          const result = await createViewFilterMutation({ variables });
+
+          if (!isDefined(result.data?.createViewFilter)) {
+            throw new Error(doNotTranslate('Failed to create view filter'));
+          }
+
+          return result;
+        },
         applyResultToDraft: (fulfilledMutations, { addToDraft }) =>
           addToDraft({
             key: 'viewFilters',

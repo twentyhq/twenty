@@ -195,10 +195,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           },
         ]);
 
-        if (
-          channelResult.status === 'failed' ||
-          !isDefined(channelResult.response[0]?.data?.createViewFilter)
-        ) {
+        if (channelResult.status === 'failed') {
           await performViewApiDestroy({ id: newViewId });
           return undefined;
         }
