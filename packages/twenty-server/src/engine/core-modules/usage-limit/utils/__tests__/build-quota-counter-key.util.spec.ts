@@ -36,8 +36,21 @@ describe('buildQuotaCounterKey', () => {
     ['spenderId', { spenderId: 'user-1' }],
     ['periodUnit', { periodUnit: 'week' as const }],
     ['periodStart', { periodStart: new Date('2026-10-01T00:00:00.000Z') }],
+    ['applicationId', { applicationId: 'application-1' }],
   ])('gives two counters differing only by %s their own key', (_, differs) => {
     expect(buildKey(differs)).not.toBe(buildKey());
+  });
+
+  it('keys an application scoped counter by the application next to its spender', () => {
+    expect(
+      buildKey({
+        spenderType: 'userWorkspace',
+        spenderId: 'user-1',
+        applicationId: 'application-1',
+      }),
+    ).toBe(
+      `{${WORKSPACE_ID}}:quota-consumed:AI:AI_CHAT_TOKEN:userWorkspace:user-1:application:application-1:CREDIT:month:${PERIOD_START.getTime()}`,
+    );
   });
 
   it('keys a counter over several operations by their sorted list', () => {

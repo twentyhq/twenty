@@ -1,5 +1,5 @@
+import { type BlockingQuotaCounter } from 'src/engine/core-modules/usage-limit/types/blocking-quota-counter.type';
 import { type ExhaustedScope } from 'src/engine/core-modules/usage-limit/types/exhausted-scope.type';
-import { type QuotaCounter } from 'src/engine/core-modules/usage-limit/types/quota-counter.type';
 import { findSingleOperationType } from 'src/engine/core-modules/usage-limit/utils/find-single-operation-type.util';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
@@ -11,7 +11,7 @@ export const buildQuotaExhaustedScope = ({
 }: {
   resourceType: UsageResourceType;
   operationType: UsageOperationType;
-  counter: QuotaCounter;
+  counter: BlockingQuotaCounter;
 }): ExhaustedScope => {
   const retryAfterMs = Math.max(counter.periodEnd.getTime() - Date.now(), 0);
 

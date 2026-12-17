@@ -1,4 +1,5 @@
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
+import { type AppFreeUsageQuotaCounter } from 'src/engine/core-modules/usage-limit/types/app-free-usage-quota-counter.type';
 import { type LimitQuotaCounter } from 'src/engine/core-modules/usage-limit/types/limit-quota-counter.type';
 import { type QuotaCounter } from 'src/engine/core-modules/usage-limit/types/quota-counter.type';
 import { type UserAllowanceQuotaCounter } from 'src/engine/core-modules/usage-limit/types/user-allowance-quota-counter.type';
@@ -143,6 +144,28 @@ describe('findBlockingCounters', () => {
           userCreditsFallback,
         }),
       ).toEqual(expected);
+    },
+  );
+
+  it.each([WORKSPACE_CREDITS, STOP])(
+    'never blocks on a used up application free usage in %s mode',
+    (userCreditsFallback) => {
+      const appFreeUsage: AppFreeUsageQuotaCounter = {
+        ...weekUserAllowance,
+        kind: 'appFreeUsage',
+        key: 'app-free-usage',
+        resourceType: UsageResourceType.APP,
+        applicationId: 'application-1',
+      };
+
+      expect(
+        findBlockingCounters({
+          counters: [appFreeUsage, workspaceAllowance],
+          consumedValues: [1_000, 0],
+          exhaustedCounters: [appFreeUsage],
+          userCreditsFallback,
+        }),
+      ).toEqual([]);
     },
   );
 });

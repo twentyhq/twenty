@@ -129,6 +129,45 @@ describe('computeQuotaConsumed', () => {
     ).toBe(23);
   });
 
+  it("sums a user's free credits spent through one application only", () => {
+    const appRows = [
+      buildRow({
+        operationType: UsageOperationType.CALL_RECORDING,
+        applicationId: 'application-1',
+        creditsUsedMicro: '300',
+        userCreditsUsedMicro: '200',
+      }),
+      buildRow({
+        operationType: UsageOperationType.CALL_RECORDING,
+        applicationId: 'application-2',
+        creditsUsedMicro: '50',
+        userCreditsUsedMicro: '50',
+      }),
+      buildRow({
+        operationType: UsageOperationType.CALL_RECORDING,
+        userWorkspaceId: 'user-2',
+        applicationId: 'application-1',
+        creditsUsedMicro: '70',
+        userCreditsUsedMicro: '70',
+      }),
+    ];
+
+    expect(
+      computeQuotaConsumed({
+        rows: appRows,
+        scope: {
+          ...buildCounter({
+            unit: UsageUnit.USER_CREDIT,
+            operationTypes: [UsageOperationType.CALL_RECORDING],
+            spenderType: 'userWorkspace',
+            spenderId: 'user-1',
+          }),
+          applicationId: 'application-1',
+        },
+      }),
+    ).toBe(200);
+  });
+
   it('matches a named agent on its own column', () => {
     expect(
       computeQuotaConsumed({

@@ -61,7 +61,31 @@ describe('buildConsumeScriptArguments', () => {
       '[false,60000,false]',
       '[false,"userCredits","workspaceCredits"]',
       '[false,1000,false]',
-      'true',
+      '[false,true,false]',
     ]);
+  });
+
+  it('caps a forced user credits split at its limit whatever the fallback', () => {
+    const [, , , , , userCreditsFallbacks] = buildConsumeScriptArguments({
+      entries: [
+        {
+          amount: 300,
+          warm: null,
+          split: { kind: 'userCredits', limitValue: 1_000 },
+        },
+        {
+          amount: 300,
+          warm: null,
+          split: {
+            kind: 'userCredits',
+            limitValue: 1_000,
+            isFallbackForced: true,
+          },
+        },
+      ],
+      isUserCreditsFallbackEnabled: false,
+    });
+
+    expect(userCreditsFallbacks).toBe('[false,true]');
   });
 });

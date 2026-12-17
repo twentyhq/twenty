@@ -1,8 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import uniqBy from 'lodash.uniqby';
+import { isTwentyPublicApplication } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
 import { BillingCreditAllowanceService } from 'src/engine/core-modules/billing/services/billing-credit-allowance.service';
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -11,12 +14,14 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { PERIOD_UNIT_BY_APPLICATION_FREE_USAGE_PERIOD } from 'src/engine/core-modules/usage-limit/constants/period-unit-by-application-free-usage-period.constant';
 import { WARM_AND_CONSUME_COUNTERS_SCRIPT } from 'src/engine/core-modules/usage-limit/constants/warm-and-consume-counters-script.constant';
 import { UsageLimitException } from 'src/engine/core-modules/usage-limit/exceptions/usage-limit.exception';
 import { UsageLimitDefaultValueService } from 'src/engine/core-modules/usage-limit/services/usage-limit-default-value.service';
 import { UsageLimitEntitlementService } from 'src/engine/core-modules/usage-limit/services/usage-limit-entitlement.service';
 import { UsagePeriodService } from 'src/engine/core-modules/usage-limit/services/usage-period.service';
 import { type AllowanceUsage } from 'src/engine/core-modules/usage-limit/types/allowance-usage.type';
+import { type AppFreeUsageQuotaCounter } from 'src/engine/core-modules/usage-limit/types/app-free-usage-quota-counter.type';
 import { type WorkspaceAllowanceQuotaCounter } from 'src/engine/core-modules/usage-limit/types/workspace-allowance-quota-counter.type';
 import { type ExhaustedKind } from 'src/engine/core-modules/usage-limit/types/exhausted-kind.type';
 import { type ExhaustedScope } from 'src/engine/core-modules/usage-limit/types/exhausted-scope.type';
@@ -31,6 +36,7 @@ import { type QuotaDebitResult } from 'src/engine/core-modules/usage-limit/types
 import { type QuotaLimitDefaultWithNullableValue } from 'src/engine/core-modules/usage-limit/types/quota-limit-default-with-nullable-value.type';
 import { type QuotaLimitDefault } from 'src/engine/core-modules/usage-limit/types/quota-limit-default.type';
 import { type UserAllowanceQuotaCounter } from 'src/engine/core-modules/usage-limit/types/user-allowance-quota-counter.type';
+import { buildAppFreeUsageCounter } from 'src/engine/core-modules/usage-limit/utils/build-app-free-usage-counter.util';
 import { buildWorkspaceAllowanceCounterKey } from 'src/engine/core-modules/usage-limit/utils/build-workspace-allowance-counter-key.util';
 import { buildConsumeScriptArguments } from 'src/engine/core-modules/usage-limit/utils/build-consume-script-arguments.util';
 import { buildIntraWorkspaceLimitCounterKeys } from 'src/engine/core-modules/usage-limit/utils/build-intra-workspace-limit-counter-keys.util';
@@ -43,6 +49,7 @@ import { buildQuotaExhaustedScope } from 'src/engine/core-modules/usage-limit/ut
 import { buildSpendersFromUsageSpenders } from 'src/engine/core-modules/usage-limit/utils/build-spenders-from-usage-spenders.util';
 import { computeCreditAllowanceMicro } from 'src/engine/core-modules/usage-limit/utils/compute-credit-allowance-micro.util';
 import { computeQuotaConsumed } from 'src/engine/core-modules/usage-limit/utils/compute-quota-consumed.util';
+import { findAppFreeUsage } from 'src/engine/core-modules/usage-limit/utils/find-app-free-usage.util';
 import { findBlockingCounters } from 'src/engine/core-modules/usage-limit/utils/find-blocking-counters.util';
 import { findExhaustedCounters } from 'src/engine/core-modules/usage-limit/utils/find-exhausted-counters.util';
 import { findLimitsForResource } from 'src/engine/core-modules/usage-limit/utils/find-limits-for-resource.util';
@@ -588,7 +595,9 @@ export class UsageLimitQuotaService {
   }: {
     workspaceId: string;
     events: RecordUsageInput[];
-  }): Promise<(LimitQuotaCounter | UserAllowanceQuotaCounter)[]> {
+  }): Promise<
+    (LimitQuotaCounter | UserAllowanceQuotaCounter | AppFreeUsageQuotaCounter)[]
+  > {
     const scopeEvents = uniqBy(events, (event) =>
       JSON.stringify([
         event.resourceType,
@@ -598,14 +607,19 @@ export class UsageLimitQuotaService {
     );
 
     const counters = await Promise.all(
-      scopeEvents.map(({ resourceType, operationType, spenders }) =>
-        this.buildQuotaCountersForScope({
+      scopeEvents.flatMap(({ resourceType, operationType, spenders }) => {
+        const scope = {
           workspaceId,
           resourceType,
           operationType,
           spenders: spenders ?? {},
-        }),
-      ),
+        };
+
+        return [
+          this.buildQuotaCountersForScope(scope),
+          this.buildAppFreeUsageCounters(scope),
+        ];
+      }),
     );
 
     return uniqBy(counters.flat(), (counter) => counter.key);
@@ -723,6 +737,74 @@ export class UsageLimitQuotaService {
         ],
       }),
     });
+  }
+
+  private async buildAppFreeUsageCounters({
+    workspaceId,
+    resourceType,
+    operationType,
+    spenders,
+  }: QuotaConsumeArgs): Promise<AppFreeUsageQuotaCounter[]> {
+    const { applicationId } = spenders;
+
+    // Without ClickHouse a cold pot cannot rebuild, and an unwarmed pot leaves the whole charge free
+    if (
+      resourceType !== UsageResourceType.APP ||
+      !isNonEmptyString(applicationId) ||
+      !this.twentyConfigService.get('CLICKHOUSE_URL')
+    ) {
+      return [];
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const application = findActiveFlatApplicationById(
+      flatApplicationMaps,
+      applicationId,
+    );
+
+    if (
+      !isDefined(application) ||
+      !isTwentyPublicApplication(application.universalIdentifier)
+    ) {
+      return [];
+    }
+
+    const subscriptionPlan =
+      await this.billingCreditAllowanceService.getSubscriptionPlan(workspaceId);
+
+    const freeUsage = findAppFreeUsage({
+      freeUsageEntries: application.billing?.freeUsage,
+      operationType,
+      planKey: subscriptionPlan?.planKey ?? null,
+    });
+
+    if (!isDefined(freeUsage)) {
+      return [];
+    }
+
+    const period = await this.usagePeriodService.findCurrentPeriod({
+      workspaceId,
+      periodUnit:
+        PERIOD_UNIT_BY_APPLICATION_FREE_USAGE_PERIOD[freeUsage.period],
+    });
+
+    if (!isDefined(period)) {
+      return [];
+    }
+
+    const counter = buildAppFreeUsageCounter({
+      workspaceId,
+      applicationId,
+      userWorkspaceId: spenders.userWorkspaceId,
+      freeUsage,
+      period,
+    });
+
+    return isDefined(counter) ? [counter] : [];
   }
 
   private async findQuotaLimitsAndDefaults({
@@ -1094,7 +1176,10 @@ export class UsageLimitQuotaService {
     counter,
   }: {
     workspaceId: string;
-    counter: LimitQuotaCounter | UserAllowanceQuotaCounter;
+    counter: Pick<
+      LimitQuotaCounter,
+      'resourceType' | 'periodStart' | 'periodEnd' | 'periodUnit'
+    >;
   }): Promise<UsageConsumptionRow[]> {
     return this.usageAnalyticsService.getConsumptionRowsForAllScopes({
       workspaceId,

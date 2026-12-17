@@ -4,7 +4,7 @@ export type QuotaDebit = {
   counter: QuotaCounter;
   amount: number;
   split:
-    | { kind: 'userCredits'; limitValue: number }
+    | { kind: 'userCredits'; limitValue: number; isFallbackForced?: boolean }
     | { kind: 'workspaceCredits' }
     | null;
 };

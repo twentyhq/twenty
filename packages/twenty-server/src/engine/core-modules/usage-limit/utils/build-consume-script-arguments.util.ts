@@ -54,6 +54,12 @@ export const buildConsumeScriptArguments = ({
         split?.kind === 'userCredits' ? split.limitValue : false,
       ),
     ),
-    String(isUserCreditsFallbackEnabled),
+    JSON.stringify(
+      entries.map(
+        ({ split }) =>
+          split?.kind === 'userCredits' &&
+          (isUserCreditsFallbackEnabled || split.isFallbackForced === true),
+      ),
+    ),
   ];
 };

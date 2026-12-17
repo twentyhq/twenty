@@ -8,7 +8,7 @@ local warmValues = cjson.decode(ARGV[2])
 local warmTtls = cjson.decode(ARGV[3])
 local splits = cjson.decode(ARGV[4] or '[]')
 local userLimits = cjson.decode(ARGV[5] or '[]')
-local isUserCreditsFallbackEnabled = ARGV[6] == 'true'
+local userCreditsFallbacks = cjson.decode(ARGV[6] or '[]')
 local result = {}
 local isSplitCold = false
 local userShare = false
@@ -26,7 +26,7 @@ for i = 1, #KEYS do
     elseif splits[i] == 'userCredits' then
       local share = amounts[i]
 
-      if isUserCreditsFallbackEnabled then
+      if userCreditsFallbacks[i] then
         share = math.max(0, math.min(share, userLimits[i] - tonumber(consumed)))
       end
 

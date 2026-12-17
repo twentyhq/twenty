@@ -1,6 +1,8 @@
 import {
+  type ApplicationFreeUsage,
   MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS,
   MAX_RECURRING_CHARGE_MICRO_CREDITS_PER_UNIT,
+  TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS,
 } from 'twenty-shared/application';
 import { MAX_ALLOWED_IFRAME_ORIGINS } from 'twenty-shared/constants';
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -598,6 +600,135 @@ describe('defineApplication', () => {
     expect(result.errors).toContain(
       '"recordMeeting" is declared both as a recurring charge and as a billable operation. Give them distinct names.',
     );
+  });
+
+  describe('billing.freeUsage', () => {
+    const freeCallRecording: ApplicationFreeUsage = {
+      key: 'calls',
+      label: 'Free call recording',
+      creditsMicro: 10_000_000,
+      per: 'user',
+      period: 'billingPeriod',
+      operationTypes: ['CALL_RECORDING'],
+      planKeys: ['ORGANIZATION_V2'],
+    };
+
+    const defineTwentyApplicationWithFreeUsage = (
+      freeUsage: ApplicationFreeUsage[],
+    ) =>
+      defineApplication({
+        universalIdentifier:
+          TWENTY_PUBLIC_APP_UNIVERSAL_IDENTIFIERS.CALL_RECORDER,
+        displayName: 'Call Recorder',
+        description: 'Records calls',
+        billing: { freeUsage },
+      });
+
+    it('should accept per user and per workspace entries on distinct operation types', () => {
+      const result = defineTwentyApplicationWithFreeUsage([
+        freeCallRecording,
+        {
+          key: 'operations',
+          label: 'Free operations',
+          creditsMicro: 1_000_000,
+          per: 'workspace',
+          period: 'month',
+          operationTypes: ['APP_OPERATION'],
+        },
+      ]);
+
+      expect(result.success).toBe(true);
+      expect(result.errors).toEqual([]);
+      expect(result.warnings).toEqual([]);
+    });
+
+    it('should accept a single entry covering all of the app usage', () => {
+      const { operationTypes: _operationTypes, ...allUsage } =
+        freeCallRecording;
+
+      const result = defineTwentyApplicationWithFreeUsage([allUsage]);
+
+      expect(result.success).toBe(true);
+    });
+
+    it('should return an error for each invalid field', () => {
+      const result = defineTwentyApplicationWithFreeUsage([
+        {
+          key: '',
+          label: '',
+          creditsMicro: 0,
+          per: 'member' as never,
+          period: 'year' as never,
+          operationTypes: [],
+          planKeys: [],
+        },
+        {
+          ...freeCallRecording,
+          creditsMicro: 1.5,
+          operationTypes: ['SUBSCRIPTION' as never],
+          planKeys: [''],
+        },
+      ]);
+
+      expect(result.success).toBe(false);
+      expect(result.errors).toEqual([
+        'billing.freeUsage[0] must have a non empty key',
+        'billing.freeUsage[0] must have a non empty label',
+        'billing.freeUsage[0] must have a positive integer creditsMicro',
+        'billing.freeUsage[0] must be per a known scope (user, workspace)',
+        'billing.freeUsage[0] must have a known period (day, week, month, billingPeriod)',
+        "billing.freeUsage[0] must list at least one operationType, or omit operationTypes to cover all of the app's usage",
+        'billing.freeUsage[0] must list non empty planKeys, or omit planKeys to apply on every plan',
+        'billing.freeUsage[1] must have a positive integer creditsMicro',
+        'billing.freeUsage[1] must only list known operationTypes (AI_CHAT_TOKEN, AI_WORKFLOW_TOKEN, WORKFLOW_EXECUTION, CODE_EXECUTION, WEB_SEARCH, CALL_RECORDING, EMAIL_SEND, APP_OPERATION)',
+        'billing.freeUsage[1] must list non empty planKeys, or omit planKeys to apply on every plan',
+      ]);
+    });
+
+    it('should return an error when keys repeat or an operation type is in two entries', () => {
+      const result = defineTwentyApplicationWithFreeUsage([
+        freeCallRecording,
+        {
+          ...freeCallRecording,
+          operationTypes: ['APP_OPERATION', 'CALL_RECORDING'],
+        },
+      ]);
+
+      expect(result.success).toBe(false);
+      expect(result.errors).toEqual([
+        'billing.freeUsage[1] reuses the key "calls". Free usage keys must be unique.',
+        'billing.freeUsage[1] covers CALL_RECORDING, which billing.freeUsage[0] already covers. An operationType can be in at most one free usage entry.',
+      ]);
+    });
+
+    it('should return an error when an entry covering all usage is not the only one', () => {
+      const { operationTypes: _operationTypes, ...allUsage } =
+        freeCallRecording;
+
+      const result = defineTwentyApplicationWithFreeUsage([
+        { ...allUsage, key: 'all' },
+        freeCallRecording,
+      ]);
+
+      expect(result.success).toBe(false);
+      expect(result.errors).toEqual([
+        "A billing.freeUsage entry without operationTypes covers all of the app's usage, so it must be the only entry",
+      ]);
+    });
+
+    it("should warn that free usage is ignored outside Twenty's own applications", () => {
+      const result = defineApplication({
+        universalIdentifier: 'a9faf5f8-cf7e-4f24-9d37-fd523c30febe',
+        displayName: 'My App',
+        description: 'My app description',
+        billing: { freeUsage: [freeCallRecording] },
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.warnings).toEqual([
+        "`billing.freeUsage` is only honored for Twenty's own applications, so it is ignored for this one.",
+      ]);
+    });
   });
 
   it('should accept allowed outbound hosts', () => {

@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { USAGE_SPENDER_COLUMN_BY_SPENDER_TYPE } from 'src/engine/core-modules/usage-limit/constants/usage-spender-column-by-spender-type.constant';
 
+import { type AppFreeUsageQuotaCounter } from 'src/engine/core-modules/usage-limit/types/app-free-usage-quota-counter.type';
 import { type LimitQuotaCounter } from 'src/engine/core-modules/usage-limit/types/limit-quota-counter.type';
 import { computeRowConsumed } from 'src/engine/core-modules/usage-limit/utils/compute-row-consumed.util';
 import { isOperationInScope } from 'src/engine/core-modules/usage-limit/utils/is-operation-in-scope.util';
@@ -17,7 +18,8 @@ const spenderColumnMatches = (
 export type QuotaConsumptionScope = Pick<
   LimitQuotaCounter,
   'operationTypes' | 'spenderType' | 'spenderId' | 'unit'
->;
+> &
+  Pick<AppFreeUsageQuotaCounter, 'applicationId'>;
 
 const rowMatchesScope = (
   row: UsageConsumptionRow,
@@ -28,6 +30,13 @@ const rowMatchesScope = (
       operationTypes: scope.operationTypes,
       operationType: row.operationType,
     })
+  ) {
+    return false;
+  }
+
+  if (
+    isNonEmptyString(scope.applicationId) &&
+    row.applicationId !== scope.applicationId
   ) {
     return false;
   }

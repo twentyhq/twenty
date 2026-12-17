@@ -53,6 +53,11 @@ export {
   APPLICATION_CATEGORIES,
   isKnownApplicationCategory,
 } from './applicationCategoryType';
+export type {
+  ApplicationFreeUsageScope,
+  ApplicationFreeUsagePeriod,
+  ApplicationFreeUsage,
+} from './applicationFreeUsageType';
 export { ApplicationHealthStatus } from './applicationHealthStatus';
 export type {
   ApplicationHealthCheckReportedStatus,
@@ -102,6 +107,8 @@ export { APPLICATION_BILLING_PRICE_PERIODS } from './constants/ApplicationBillin
 export { APPLICATION_BILLING_PRICE_TYPES } from './constants/ApplicationBillingPriceTypes';
 export { APPLICATION_BILLING_PRICE_UNITS } from './constants/ApplicationBillingPriceUnits';
 export { APPLICATION_FILE_UPLOAD_BATCH_SIZE } from './constants/ApplicationFileUploadBatchSize';
+export { APPLICATION_FREE_USAGE_PERIODS } from './constants/ApplicationFreeUsagePeriods';
+export { APPLICATION_FREE_USAGE_SCOPES } from './constants/ApplicationFreeUsageScopes';
 export { APPLICATION_PACKAGE_YARN_LOCK_PATH } from './constants/ApplicationPackageYarnLockPath';
 export { ASSETS_DIR } from './constants/AssetDirectory';
 export { CONNECTION_PROVIDER_SCOPES } from './constants/ConnectionProviderScopes';
@@ -256,7 +263,12 @@ export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCu
 export { isApplicationBillingPricePeriod } from './isApplicationBillingPricePeriod';
 export { isApplicationBillingPriceType } from './isApplicationBillingPriceType';
 export { isApplicationBillingPriceUnit } from './isApplicationBillingPriceUnit';
+export { isApplicationFreeUsage } from './isApplicationFreeUsage';
+export { isApplicationFreeUsageCreditsMicro } from './isApplicationFreeUsageCreditsMicro';
+export { isApplicationFreeUsagePeriod } from './isApplicationFreeUsagePeriod';
+export { isApplicationFreeUsageScope } from './isApplicationFreeUsageScope';
 export { isRecordEventTriggerManifestSettings } from './isRecordEventTriggerManifestSettings';
+export { isTwentyPublicApplication } from './isTwentyPublicApplication';
 export type {
   LogicFunctionManifest,
   CronTriggerSettings,

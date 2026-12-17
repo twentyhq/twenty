@@ -19,9 +19,21 @@ const ALLOWANCE_CONSUMPTION_SCOPE: QuotaConsumptionScope = {
   unit: UsageUnit.CREDIT,
 };
 
+const isUserCreditsCounter = (counter: QuotaCounter): boolean =>
+  counter.kind === 'userAllowance' || counter.kind === 'appFreeUsage';
+
 const findDebitSplit = (counter: QuotaCounter): QuotaDebit['split'] => {
   if (counter.kind === 'userAllowance') {
     return { kind: 'userCredits', limitValue: counter.limitValue };
+  }
+
+  // An app's free usage always spills to workspace credits, whatever the user credits fallback
+  if (counter.kind === 'appFreeUsage') {
+    return {
+      kind: 'userCredits',
+      limitValue: counter.limitValue,
+      isFallbackForced: true,
+    };
   }
 
   return counter.kind === 'workspaceAllowance' ||
@@ -52,10 +64,9 @@ export const buildQuotaDebits = ({
                   event.resourceType === counter.resourceType,
               )
               .map(fromRecordUsageInputToUsageConsumptionRow),
-            scope:
-              counter.kind === 'userAllowance'
-                ? { ...counter, unit: UsageUnit.CREDIT }
-                : counter,
+            scope: isUserCreditsCounter(counter)
+              ? { ...counter, unit: UsageUnit.CREDIT }
+              : counter,
           });
 
     return amount > 0 && isValidCreditAmountMicro(amount)
@@ -63,12 +74,12 @@ export const buildQuotaDebits = ({
       : [];
   });
 
-  const hasUserAllowanceDebit = debits.some(
-    ({ counter }) => counter.kind === 'userAllowance',
+  const hasUserCreditsDebit = debits.some(({ counter }) =>
+    isUserCreditsCounter(counter),
   );
 
   return debits.map((debit) => ({
     ...debit,
-    split: hasUserAllowanceDebit ? findDebitSplit(debit.counter) : null,
+    split: hasUserCreditsDebit ? findDebitSplit(debit.counter) : null,
   }));
 };

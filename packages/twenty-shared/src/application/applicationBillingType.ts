@@ -1,5 +1,6 @@
 import { type BillableOperations } from '@/application/billableOperationsType';
 import { type ApplicationBillingPrice } from '@/application/applicationBillingPriceType';
+import { type ApplicationFreeUsage } from '@/application/applicationFreeUsageType';
 
 /** @deprecated Use `billing.prices` */
 export const RECURRING_CHARGE_PERIODS = ['MONTH'] as const;
@@ -77,4 +78,6 @@ export type ApplicationBilling = {
   recurring?: RecurringCharges;
   prices?: ApplicationBillingPrice[];
   operations?: BillableOperations;
+  // Honored only for Twenty's own applications
+  freeUsage?: ApplicationFreeUsage[];
 };

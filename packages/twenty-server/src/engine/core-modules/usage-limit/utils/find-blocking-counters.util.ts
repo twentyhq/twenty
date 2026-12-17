@@ -1,10 +1,11 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { UserCreditsFallback } from 'src/engine/core-modules/billing/enums/billing-user-credits-fallback.enum';
+import { type BlockingQuotaCounter } from 'src/engine/core-modules/usage-limit/types/blocking-quota-counter.type';
 import { type QuotaCounter } from 'src/engine/core-modules/usage-limit/types/quota-counter.type';
 import { isWorkspaceCreditLimitCounter } from 'src/engine/core-modules/usage-limit/utils/is-workspace-credit-limit-counter.util';
 
-const PRIORITY_BY_KIND: Record<QuotaCounter['kind'], number> = {
+const PRIORITY_BY_KIND: Record<BlockingQuotaCounter['kind'], number> = {
   workspaceAllowance: 0,
   userAllowance: 1,
   limit: 2,
@@ -20,7 +21,7 @@ export const findBlockingCounters = ({
   consumedValues: (number | null)[];
   exhaustedCounters: QuotaCounter[];
   userCreditsFallback: UserCreditsFallback;
-}): QuotaCounter[] => {
+}): BlockingQuotaCounter[] => {
   const isStopMode = userCreditsFallback === UserCreditsFallback.STOP;
   const userAllowanceIndexes = counters.flatMap((counter, index) =>
     counter.kind === 'userAllowance' ? [index] : [],
@@ -33,6 +34,11 @@ export const findBlockingCounters = ({
       !exhaustedCounters.some((counter) => counter.kind === 'userAllowance'));
 
   return exhaustedCounters
+    .filter(
+      // An app's free usage only decides who pays, so running out of it never blocks
+      (counter): counter is BlockingQuotaCounter =>
+        counter.kind !== 'appFreeUsage',
+    )
     .filter((counter) => {
       if (counter.kind === 'userAllowance') {
         return isStopMode;

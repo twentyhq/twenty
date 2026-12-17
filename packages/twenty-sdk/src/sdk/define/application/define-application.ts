@@ -5,16 +5,22 @@ import {
   APPLICATION_BILLING_PRICE_TYPES,
   APPLICATION_BILLING_PRICE_UNITS,
   APPLICATION_CATEGORIES,
+  APPLICATION_FREE_USAGE_PERIODS,
+  APPLICATION_FREE_USAGE_SCOPES,
   APPLICATION_VARIABLE_SCOPES,
   isApplicationBillingPriceAmount,
   isApplicationBillingPriceCurrency,
   isApplicationBillingPricePeriod,
   isApplicationBillingPriceType,
   isApplicationBillingPriceUnit,
+  isApplicationFreeUsageCreditsMicro,
+  isApplicationFreeUsagePeriod,
+  isApplicationFreeUsageScope,
   isApplicationVariableScope,
   isKnownApplicationCategory,
   isRecurringChargePeriod,
   isRecurringChargeUnit,
+  isTwentyPublicApplication,
   isUsageOperationTypeValue,
   MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS,
   MAX_RECURRING_CHARGE_MICRO_CREDITS_PER_UNIT,
@@ -117,6 +123,104 @@ export const defineApplication: DefineEntity<ApplicationConfig> = (config) => {
         `Billable operation "${operationName}" must have a non empty icon when set`,
       );
     }
+  }
+
+  const freeUsageEntries = config.billing?.freeUsage ?? [];
+  const freeUsageKeys = new Set<string>();
+  const freeUsageNameByOperationType = new Map<string, string>();
+
+  freeUsageEntries.forEach((freeUsage, index) => {
+    const freeUsageName = `billing.freeUsage[${index}]`;
+    const { key, operationTypes, planKeys } = freeUsage;
+
+    if (!isNonEmptyString(key)) {
+      errors.push(`${freeUsageName} must have a non empty key`);
+    } else if (freeUsageKeys.has(key)) {
+      errors.push(
+        `${freeUsageName} reuses the key "${key}". Free usage keys must be unique.`,
+      );
+    } else {
+      freeUsageKeys.add(key);
+    }
+
+    if (!isNonEmptyString(freeUsage.label)) {
+      errors.push(`${freeUsageName} must have a non empty label`);
+    }
+
+    if (!isApplicationFreeUsageCreditsMicro(freeUsage.creditsMicro)) {
+      errors.push(`${freeUsageName} must have a positive integer creditsMicro`);
+    }
+
+    if (!isApplicationFreeUsageScope(freeUsage.per)) {
+      errors.push(
+        `${freeUsageName} must be per a known scope (${APPLICATION_FREE_USAGE_SCOPES.join(
+          ', ',
+        )})`,
+      );
+    }
+
+    if (!isApplicationFreeUsagePeriod(freeUsage.period)) {
+      errors.push(
+        `${freeUsageName} must have a known period (${APPLICATION_FREE_USAGE_PERIODS.join(
+          ', ',
+        )})`,
+      );
+    }
+
+    if (isDefined(operationTypes)) {
+      if (!isNonEmptyArray(operationTypes)) {
+        errors.push(
+          `${freeUsageName} must list at least one operationType, or omit operationTypes to cover all of the app's usage`,
+        );
+      } else if (!operationTypes.every(isUsageOperationTypeValue)) {
+        errors.push(
+          `${freeUsageName} must only list known operationTypes (${USAGE_OPERATION_TYPES.join(
+            ', ',
+          )})`,
+        );
+      } else {
+        for (const operationType of new Set(operationTypes)) {
+          const coveringFreeUsageName =
+            freeUsageNameByOperationType.get(operationType);
+
+          if (isDefined(coveringFreeUsageName)) {
+            errors.push(
+              `${freeUsageName} covers ${operationType}, which ${coveringFreeUsageName} already covers. An operationType can be in at most one free usage entry.`,
+            );
+          } else {
+            freeUsageNameByOperationType.set(operationType, freeUsageName);
+          }
+        }
+      }
+    }
+
+    if (
+      isDefined(planKeys) &&
+      !(isNonEmptyArray(planKeys) && planKeys.every(isNonEmptyString))
+    ) {
+      errors.push(
+        `${freeUsageName} must list non empty planKeys, or omit planKeys to apply on every plan`,
+      );
+    }
+  });
+
+  if (
+    freeUsageEntries.length > 1 &&
+    freeUsageEntries.some((freeUsage) => !isDefined(freeUsage.operationTypes))
+  ) {
+    errors.push(
+      "A billing.freeUsage entry without operationTypes covers all of the app's usage, so it must be the only entry",
+    );
+  }
+
+  if (
+    isNonEmptyArray(freeUsageEntries) &&
+    isNonEmptyString(config.universalIdentifier) &&
+    !isTwentyPublicApplication(config.universalIdentifier)
+  ) {
+    warnings.push(
+      "`billing.freeUsage` is only honored for Twenty's own applications, so it is ignored for this one.",
+    );
   }
 
   for (const [chargeName, recurringCharge] of Object.entries(

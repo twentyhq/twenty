@@ -1,3 +1,4 @@
+import { type AppFreeUsageQuotaCounter } from 'src/engine/core-modules/usage-limit/types/app-free-usage-quota-counter.type';
 import { type WorkspaceAllowanceQuotaCounter } from 'src/engine/core-modules/usage-limit/types/workspace-allowance-quota-counter.type';
 import { type LimitQuotaCounter } from 'src/engine/core-modules/usage-limit/types/limit-quota-counter.type';
 import { type UserAllowanceQuotaCounter } from 'src/engine/core-modules/usage-limit/types/user-allowance-quota-counter.type';
@@ -166,6 +167,64 @@ describe('buildQuotaDebits', () => {
       {
         counter: workspaceAllowanceCounter,
         amount: 500,
+        split: { kind: 'workspaceCredits' },
+      },
+    ]);
+  });
+
+  it('forces the spill of an application free usage to workspace credits', () => {
+    const applicationId = '20202020-0000-4000-8000-000000000001';
+    const appFreeUsageCounter: AppFreeUsageQuotaCounter = {
+      kind: 'appFreeUsage',
+      key: 'app-free-usage',
+      limitValue: 1_000,
+      unit: UsageUnit.USER_CREDIT,
+      resourceType: UsageResourceType.APP,
+      operationTypes: [UsageOperationType.CALL_RECORDING],
+      periodUnit: 'allowancePeriod',
+      spenderType: 'userWorkspace',
+      spenderId: 'user-workspace-1',
+      applicationId,
+      periodStart: PERIOD_START,
+      periodEnd: PERIOD_END,
+    };
+    const callRecordingEvent: RecordUsageInput = {
+      resourceType: UsageResourceType.APP,
+      operationType: UsageOperationType.CALL_RECORDING,
+      creditsUsedMicro: 700,
+      quantity: 7,
+      unit: UsageUnit.MINUTE,
+      spenders: { userWorkspaceId: 'user-workspace-1', applicationId },
+    };
+
+    expect(
+      buildQuotaDebits({
+        counters: [appFreeUsageCounter, workspaceAllowanceCounter],
+        events: [
+          callRecordingEvent,
+          {
+            ...callRecordingEvent,
+            creditsUsedMicro: 50,
+            spenders: {
+              userWorkspaceId: 'user-workspace-1',
+              applicationId: '20202020-0000-4000-8000-000000000002',
+            },
+          },
+        ],
+      }),
+    ).toEqual([
+      {
+        counter: appFreeUsageCounter,
+        amount: 700,
+        split: {
+          kind: 'userCredits',
+          limitValue: 1_000,
+          isFallbackForced: true,
+        },
+      },
+      {
+        counter: workspaceAllowanceCounter,
+        amount: 750,
         split: { kind: 'workspaceCredits' },
       },
     ]);
