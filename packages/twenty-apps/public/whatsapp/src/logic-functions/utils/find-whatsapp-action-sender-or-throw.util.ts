@@ -15,11 +15,20 @@ type ActionContext = Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>;
 const normalizeSenderAccount = (value: string): string =>
   value.trim().replace(/^@/, '').toLowerCase();
 
-const formatSenderAccount = ({
-  name,
-  handle,
-}: Pick<AppConnection, 'name' | 'handle'>): string =>
-  name === handle ? handle : `${handle} (${name})`;
+const formatSenderAccounts = (connections: AppConnection[]): string =>
+  connections
+    .map(({ id, name, handle }) => {
+      const account = name === handle ? handle : `${handle} (${name})`;
+      const isHandleShared = connections.some(
+        (connection) =>
+          connection.id !== id &&
+          normalizeSenderAccount(connection.handle) ===
+            normalizeSenderAccount(handle),
+      );
+
+      return isHandleShared ? `${account} [id ${id}]` : account;
+    })
+    .join(', ');
 
 const isConnectionAvailableToRun = ({
   connection: { scope, userWorkspaceId },
@@ -65,23 +74,29 @@ const findSenderConnectionOrThrow = async ({
   context: ActionContext;
 }): Promise<AppConnection | undefined> => {
   const connections = await listSenderConnections(context);
-  const availableAccounts = connections.map(formatSenderAccount).join(', ');
+  const availableAccounts = formatSenderAccounts(connections);
 
   if (isNonEmptyString(senderAccount)) {
     const normalizedSenderAccount = normalizeSenderAccount(senderAccount);
-    const connection = connections.find(
+    const namedConnections = connections.filter(
       ({ id, handle }) =>
         id === senderAccount ||
         normalizeSenderAccount(handle) === normalizedSenderAccount,
     );
 
-    if (!isDefined(connection)) {
+    if (!isNonEmptyArray(namedConnections)) {
       throw new Error(
         `No WhatsApp account ${senderAccount} is available to this run. Available accounts: ${availableAccounts || 'none'}.`,
       );
     }
 
-    return connection;
+    if (namedConnections.length > 1) {
+      throw new Error(
+        `Several WhatsApp accounts use the handle ${senderAccount}, so name the one to use by its id: ${formatSenderAccounts(namedConnections)}.`,
+      );
+    }
+
+    return namedConnections[0];
   }
 
   if (connections.length > 1) {

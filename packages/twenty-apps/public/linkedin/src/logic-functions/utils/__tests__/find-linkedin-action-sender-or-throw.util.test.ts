@@ -128,6 +128,38 @@ describe('findLinkedinActionSenderOrThrow', () => {
     ).resolves.toMatchObject({ connectedAccountId: 'connection-ada' });
   });
 
+  it('refuses a handle several accounts share, and lists them with their id', async () => {
+    mocks.listConnections.mockResolvedValue([
+      ADA,
+      { ...SUPPORT, handle: ADA.handle, name: ADA.name },
+    ]);
+
+    await expect(
+      findLinkedinActionSenderOrThrow({
+        connectedAccountId: undefined,
+        senderAccount: ADA.handle,
+        context: CONTEXT,
+      }),
+    ).rejects.toThrow(
+      `Several LinkedIn accounts use the handle ${ADA.handle}, so name the one to use by its id: ${ADA.handle} (Ada Lovelace) [id connection-ada], ${ADA.handle} (Ada Lovelace) [id connection-support].`,
+    );
+  });
+
+  it('sends from an account sharing its handle when named by its id', async () => {
+    mocks.listConnections.mockResolvedValue([
+      ADA,
+      { ...SUPPORT, handle: ADA.handle, name: ADA.name },
+    ]);
+
+    await expect(
+      findLinkedinActionSenderOrThrow({
+        connectedAccountId: undefined,
+        senderAccount: 'connection-support',
+        context: CONTEXT,
+      }),
+    ).resolves.toMatchObject({ connectedAccountId: 'connection-support' });
+  });
+
   it('fails when the named account is not available to the run', async () => {
     mocks.listConnections.mockResolvedValue([ADA]);
 
