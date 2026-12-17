@@ -12,14 +12,44 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 ## From task to release {#from-request-to-release}
 
 <div className="app-guide-flow not-prose">
+<div className="guide-journey">
 
-1. [Understand the need <span>What problem are you solving, and for whom?</span>](/developers/extend/apps/guides/designing-your-app) <small>Wrong goal</small>
-2. [Define the user journey <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small className="return-label"><span>02 → 01</span> User expects a different result</small> <small>Missing step</small>
-3. [Organize the app <span>Which information and actions belong together?</span>](/developers/extend/apps/guides/design-patterns) <small>Can’t find the action</small>
-4. [Screens and actions <span>What do users see before and after an action?</span>](/developers/extend/apps/guides/screens-and-actions) <small>Unclear or failed action</small>
-5. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small className="return-label"><span>05 → 02</span> Next task</small> <small>What went wrong?</small>
+1. [Understand the need <span>What problem are you solving, and for whom?</span>](/developers/extend/apps/guides/designing-your-app)
+2. [Define the user journey <span>What steps take users from start to finish?</span>](/developers/extend/apps/guides/user-interface) <small><span><span>02 → 01</span> Different result expected</span></small>
+3. [Organize the app <span>Where will users look for information and actions?</span>](/developers/extend/apps/guides/design-patterns)
+4. [Screens and actions <span>What do users see before and after an action?</span>](/developers/extend/apps/guides/screens-and-actions)
+5. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small><span><span>05 → 02</span> Another task to test</span></small>
 6. [Final checklist <span>Is the app ready to share?</span>](/developers/extend/apps/guides/checklist)
 
+<div className="guide-test">
+  <div className="guide-origin">Step 05 · Test</div>
+  <div className="guide-question" id="guide-question">What went wrong?</div>
+  <div>Choose a situation.</div>
+  <div className="guide-problems" role="radiogroup" aria-labelledby="guide-question">
+    <label><input type="radio" name="guide-problem" value="need" />The user expects a different result. <span className="guide-return"><span className="sr-only">Return to step </span>01</span></label>
+    <label><input type="radio" name="guide-problem" value="journey" />A step is missing. <span className="guide-return"><span className="sr-only">Return to step </span>02</span></label>
+    <label><input type="radio" name="guide-problem" value="location" defaultChecked />The user can’t find the action. <span className="guide-return"><span className="sr-only">Return to step </span>03</span></label>
+    <label><input type="radio" name="guide-problem" value="action" />The action fails or has no effect. <span className="guide-return"><span className="sr-only">Return to step </span>04</span></label>
+  </div>
+  <div className="guide-fix" aria-live="polite" aria-atomic="true">
+
+[05 → 01 · Understand the need](/developers/extend/apps/guides/designing-your-app#define-success)
+Ask what the user wanted to achieve. Agree on what a successful result would look like.
+
+[05 → 02 · Define the user journey](/developers/extend/apps/guides/user-interface#map-the-task)
+Find the last step the user completed. Add what they needed to do next.
+
+[05 → 03 · Organize the app](/developers/extend/apps/guides/design-patterns#choose-the-right-surface)
+Check where the user looked for the action. Can you make it available there?
+
+[05 → 04 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)
+Check what the action changes and how the screen shows the result.
+
+[Then repeat the test.](/developers/extend/apps/guides/review#try-the-task)
+
+  </div>
+</div>
+</div>
 </div>
 
 **After a successful test (05).** If this release includes another task,
@@ -33,8 +63,9 @@ in your notes. If the user expects a different outcome, revisit
 the brief in 01. If a step is missing, revise the sequence in 02.
 
 **In Twenty (05).** Find the first point where the user hesitates or
-gets an unexpected result. [Follow the arrow back to the relevant step](/developers/extend/apps/guides/review#fix-problems-and-check-again)
-and make a change. Repeat the same test with the user.
+gets an unexpected result. Choose the problem in the diagram to see
+[which step to revisit](/developers/extend/apps/guides/review#fix-problems-and-check-again).
+Make a change and repeat the same test with the user.
 
 ## Work with a coding agent
 
