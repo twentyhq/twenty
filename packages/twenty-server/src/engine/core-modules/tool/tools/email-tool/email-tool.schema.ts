@@ -2,7 +2,7 @@ import { isValidUuid, messageEmailDocumentSchema } from 'twenty-shared/utils';
 import { workflowFileSchema } from 'twenty-shared/workflow';
 import { z } from 'zod';
 
-import { buildEmailBodyInputSchema } from 'src/engine/core-modules/email/utils/build-email-body-input-schema.util';
+import { emailBodyInputSchema } from 'src/engine/core-modules/email/schemas/email-body-input.schema';
 
 const EmailRecipientsZodSchema = z.object({
   to: z
@@ -26,7 +26,7 @@ export const EmailToolInputZodSchema = z.strictObject({
     'Recipients object with to, cc, and bcc fields (comma-separated)',
   ),
   subject: z.string().describe('The email subject line'),
-  body: buildEmailBodyInputSchema('message').describe(
+  body: emailBodyInputSchema.describe(
     'The email body, as a list of blocks. A text block holds Markdown: paragraphs, # to ### headings, bullet, numbered and "- [ ]" checklists, > quotes, tables, **bold**, *italic*, ~~strike~~ and [links](https://example.com). A single line break stays a line break. An image block shows a picture from its public https URL. Write real values: {{...}} placeholders are sent literally. Example: {"blocks":[{"type":"text","markdown":"Hi Alice,\\n\\nThanks for the call."}]}',
   ),
   connectedAccountId: z

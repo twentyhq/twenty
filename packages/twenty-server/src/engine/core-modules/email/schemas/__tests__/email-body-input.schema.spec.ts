@@ -1,21 +1,19 @@
 import { EMAIL_DOCUMENT_SCHEMA_VERSION } from 'twenty-shared/utils';
 
-import { buildEmailBodyInputSchema } from 'src/engine/core-modules/email/utils/build-email-body-input-schema.util';
-
-const messageBodySchema = buildEmailBodyInputSchema('message');
+import { emailBodyInputSchema } from 'src/engine/core-modules/email/schemas/email-body-input.schema';
 
 const parseMarkdown = (markdown: string) =>
-  messageBodySchema.parse({ blocks: [{ type: 'text', markdown }] });
+  emailBodyInputSchema.parse({ blocks: [{ type: 'text', markdown }] });
 
 const readIssues = (input: unknown) => {
-  const result = messageBodySchema.safeParse(input);
+  const result = emailBodyInputSchema.safeParse(input);
 
   return result.success
     ? []
     : result.error.issues.map(({ message }) => message);
 };
 
-describe('buildEmailBodyInputSchema', () => {
+describe('emailBodyInputSchema', () => {
   it('turns Markdown paragraphs and line breaks into an email document', () => {
     expect(
       parseMarkdown('Hi **Ada**,\n\nThanks for the call.\nBest,\nJane'),
@@ -97,7 +95,7 @@ describe('buildEmailBodyInputSchema', () => {
   });
 
   it('places image blocks between text blocks', () => {
-    const { content } = messageBodySchema.parse({
+    const { content } = emailBodyInputSchema.parse({
       blocks: [
         { type: 'text', markdown: 'Our new office:' },
         { type: 'image', src: 'https://example.com/office.png', alt: 'Office' },
