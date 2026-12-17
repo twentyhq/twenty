@@ -3,10 +3,12 @@ import {
   type AdvancedFilterSidePanelRecordFilterColumnProps,
 } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelRecordFilterColumn';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
+import { useDashboardFilterKindForBindingField } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterKindForBindingField';
+import { getDashboardFilterBindingFieldFromRecordFilter } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFieldFromRecordFilter';
 import { DashboardFilterControls } from '@/side-panel/pages/page-layout/components/DashboardFilterControls';
-import { isRecordFilterConnectableToDashboardFilter } from '@/side-panel/pages/page-layout/utils/isRecordFilterConnectableToDashboardFilter';
 import { useContext } from 'react';
 import { RecordFilterGroupLogicalOperator } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
 type DashboardRecordFilterColumnProps = Omit<
   AdvancedFilterSidePanelRecordFilterColumnProps,
@@ -18,16 +20,17 @@ export const DashboardRecordFilterColumn = ({
   recordFilterGroup,
   recordFilterIndex,
 }: DashboardRecordFilterColumnProps) => {
-  const { objectMetadataItem, readonly } = useContext(AdvancedFilterContext);
+  const { readonly } = useContext(AdvancedFilterContext);
+
+  const bindingField =
+    getDashboardFilterBindingFieldFromRecordFilter(recordFilter);
+  const filterKind = useDashboardFilterKindForBindingField(bindingField);
 
   const canConnectDashboardFilter =
     !readonly &&
     recordFilterGroup.logicalOperator ===
       RecordFilterGroupLogicalOperator.AND &&
-    isRecordFilterConnectableToDashboardFilter({
-      recordFilter,
-      fieldMetadataItems: objectMetadataItem.fields,
-    });
+    isDefined(filterKind);
 
   if (!canConnectDashboardFilter) {
     return (
@@ -47,7 +50,7 @@ export const DashboardRecordFilterColumn = ({
     >
       <DashboardFilterControls
         recordFilterId={recordFilter.id}
-        fieldMetadataId={recordFilter.fieldMetadataId}
+        bindingField={bindingField}
         operand={recordFilter.operand}
       />
     </AdvancedFilterSidePanelRecordFilterColumn>

@@ -1,11 +1,16 @@
 import { type MultiItemFieldInputSpacing } from '@/object-record/record-field/ui/meta-types/input/types/MultiItemFieldInputSpacing';
 import { getMultiItemInputKeyDownHandler } from '@/object-record/record-field/ui/meta-types/input/utils/getMultiItemInputKeyDownHandler';
+import {
+  PhonesFieldCategoryAndCountryPicker,
+  type PhonesFieldCategoryPickerProps,
+} from '@/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker';
 import { PhoneCountryPickerDropdownButton } from '@/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton';
 import { styled } from '@linaria/react';
 import { type CountryCode, type E164Number } from 'libphonenumber-js';
 import { type Ref } from 'react';
 import ReactPhoneNumberInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledPhoneInputContainer = styled.div<{
@@ -87,6 +92,7 @@ type PhonesFieldPhoneInputProps = {
   onBlur?: () => void;
   shouldPreventTabNavigation?: boolean;
   ref?: Ref<HTMLInputElement>;
+  categoryPicker?: PhonesFieldCategoryPickerProps;
 };
 
 export const PhonesFieldPhoneInput = ({
@@ -103,6 +109,7 @@ export const PhonesFieldPhoneInput = ({
   onBlur,
   shouldPreventTabNavigation,
   ref,
+  categoryPicker,
 }: PhonesFieldPhoneInputProps) => (
   <StyledPhoneInputContainer
     hasBorder={hasBorder}
@@ -125,7 +132,12 @@ export const PhonesFieldPhoneInput = ({
         })}
         international={true}
         withCountryCallingCode={true}
-        countrySelectComponent={PhoneCountryPickerDropdownButton}
+        countrySelectComponent={
+          isDefined(categoryPicker)
+            ? PhonesFieldCategoryAndCountryPicker
+            : PhoneCountryPickerDropdownButton
+        }
+        countrySelectProps={categoryPicker}
         defaultCountry={defaultCountry}
       />
     </StyledPhoneInputWrapper>

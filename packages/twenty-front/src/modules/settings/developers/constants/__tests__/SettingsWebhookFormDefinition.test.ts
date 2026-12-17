@@ -75,6 +75,15 @@ describe('SETTINGS_WEBHOOK_FORM_DEFINITION', () => {
     expect(getOptionValues('roleId')).toEqual(['role-id']);
   });
 
+  it('should refuse an empty list of events, which the form cannot save', () => {
+    const { isValueAccepted } = buildIntegration();
+
+    expect(isValueAccepted?.('operations', { operations: [] })).toBe(false);
+    expect(
+      isValueAccepted?.('operations', { operations: ['company.created'] }),
+    ).toBe(true);
+  });
+
   it('should turn events into rows, with an empty one to add more', () => {
     const onUpdate = jest.fn();
 

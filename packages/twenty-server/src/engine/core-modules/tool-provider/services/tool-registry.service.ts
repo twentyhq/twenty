@@ -30,6 +30,7 @@ import { findSimilarToolNames } from 'src/engine/core-modules/tool-provider/util
 import { ToolOutputSpillService } from 'src/engine/core-modules/tool/services/tool-output-spill.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { resolveToolCallAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-call-alias.util';
+import { RETIRED_TOOL_REPLACEMENTS } from 'src/engine/core-modules/tool-provider/constants/retired-tool-replacements.constant';
 import { resolveToolNameAlias } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-name-alias.util';
 
 @Injectable()
@@ -368,6 +369,17 @@ export class ToolRegistryService {
               missingPermissionFlags:
                 permissionDeniedTool.missingPermissionFlags,
             });
+          }
+
+          const retiredToolReplacement =
+            RETIRED_TOOL_REPLACEMENTS.get(toolName);
+
+          if (isDefined(retiredToolReplacement)) {
+            return {
+              success: false,
+              message: `Tool "${toolName}" was removed`,
+              error: `Tool "${toolName}" was removed. ${retiredToolReplacement}`,
+            };
           }
 
           const similarToolNames = findSimilarToolNames(

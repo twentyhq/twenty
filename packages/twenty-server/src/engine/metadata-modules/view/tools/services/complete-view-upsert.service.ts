@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
+import { isUndefined } from '@sniptt/guards';
 import { ViewType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -12,11 +13,13 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import {
-  buildCompleteViewChildrenFlatOperations,
   type CompleteViewFieldSpec,
+  type CompleteViewFilterGroupSpec,
   type CompleteViewFilterSpec,
+  type CompleteViewGroupSpec,
   type CompleteViewSortSpec,
-} from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations.util';
+} from 'src/engine/metadata-modules/flat-view/types/complete-view-children.type';
+import { buildCompleteViewChildrenFlatOperationsOrThrow } from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
@@ -33,6 +36,7 @@ type ViewUpsertFlatEntityOperations = {
   view?: FlatEntityToCreateDeleteUpdate<'view'>;
   viewGroup?: FlatEntityToCreateDeleteUpdate<'viewGroup'>;
   viewField?: FlatEntityToCreateDeleteUpdate<'viewField'>;
+  viewFilterGroup?: FlatEntityToCreateDeleteUpdate<'viewFilterGroup'>;
   viewFilter?: FlatEntityToCreateDeleteUpdate<'viewFilter'>;
   viewSort?: FlatEntityToCreateDeleteUpdate<'viewSort'>;
 };
@@ -45,8 +49,7 @@ type ViewUpsertRootOperations = Pick<
   viewUniversalIdentifier?: string;
 };
 
-// Backs the AI `upsert_complete_view` tool: upserts a view together with its
-// fields, filters and sorts in a single workspace migration.
+// One migration for the view and its children, which are updated in place
 @Injectable()
 export class CompleteViewUpsertService {
   constructor(
@@ -63,8 +66,10 @@ export class CompleteViewUpsertService {
     objectMetadataId,
     settings,
     fields,
+    filterGroups,
     filters,
     sorts,
+    viewGroups,
   }: {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
@@ -72,8 +77,10 @@ export class CompleteViewUpsertService {
     objectMetadataId: string;
     settings: CompleteViewSettings;
     fields?: CompleteViewFieldSpec[];
+    filterGroups?: CompleteViewFilterGroupSpec[];
     filters?: CompleteViewFilterSpec[];
     sorts?: CompleteViewSortSpec[];
+    viewGroups?: CompleteViewGroupSpec[];
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -151,38 +158,29 @@ export class CompleteViewUpsertService {
           }
         : flatViewMaps;
 
-    const childrenOperations = buildCompleteViewChildrenFlatOperations({
+    const childrenOperations = buildCompleteViewChildrenFlatOperationsOrThrow({
       viewId,
       flatApplication: workspaceCustomFlatApplication,
+      viewGroupOperations: rootOperations.viewGroup,
       flatFieldMetadataMaps,
       flatViewMaps: flatViewMapsForChildren,
       flatViewFieldMaps,
       flatViewFilterMaps,
-      flatViewSortMaps,
-      flatViewFieldGroupMaps,
       flatViewFilterGroupMaps,
+      flatViewSortMaps,
+      flatViewGroupMaps,
+      flatViewFieldGroupMaps,
       fields,
+      filterGroups,
       filters,
       sorts,
+      viewGroups,
     });
 
     const allFlatEntityOperationByMetadataName: ViewUpsertFlatEntityOperations =
       {
-        ...(isDefined(rootOperations.view)
-          ? { view: rootOperations.view }
-          : {}),
-        ...(isDefined(rootOperations.viewGroup)
-          ? { viewGroup: rootOperations.viewGroup }
-          : {}),
-        ...(isDefined(childrenOperations.viewField)
-          ? { viewField: childrenOperations.viewField }
-          : {}),
-        ...(isDefined(childrenOperations.viewFilter)
-          ? { viewFilter: childrenOperations.viewFilter }
-          : {}),
-        ...(isDefined(childrenOperations.viewSort)
-          ? { viewSort: childrenOperations.viewSort }
-          : {}),
+        ...(isDefined(rootOperations.view) && { view: rootOperations.view }),
+        ...childrenOperations,
       };
 
     const validateAndBuildResult =
@@ -244,6 +242,16 @@ export class CompleteViewUpsertService {
           icon: settings.icon ?? 'IconList',
           type: settings.type ?? ViewType.TABLE,
           isPrivate: settings.isPrivate ?? false,
+          mainGroupByFieldMetadataId:
+            settings.mainGroupByFieldMetadataId ?? undefined,
+          kanbanAggregateOperation:
+            settings.kanbanAggregateOperation ?? undefined,
+          kanbanAggregateOperationFieldMetadataId:
+            settings.kanbanAggregateOperationFieldMetadataId ?? undefined,
+          calendarFieldMetadataId:
+            settings.calendarFieldMetadataId ?? undefined,
+          calendarEndFieldMetadataId:
+            settings.calendarEndFieldMetadataId ?? undefined,
         },
         createdByUserWorkspaceId,
         flatApplication,
@@ -289,7 +297,8 @@ export class CompleteViewUpsertService {
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
     flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
   }): ViewUpsertRootOperations {
-    if (!Object.values(settings).some(isDefined)) {
+    // null clears a setting, so only undefined means unchanged
+    if (Object.values(settings).every(isUndefined)) {
       return { viewId: existingViewId };
     }
 

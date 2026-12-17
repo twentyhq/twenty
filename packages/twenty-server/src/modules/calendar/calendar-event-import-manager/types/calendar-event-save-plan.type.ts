@@ -6,6 +6,7 @@ export type CalendarEventSavePlan = {
   saveOperations: CalendarEventSaveOperations;
   existingCalendarEventIds: string[];
   channelRoleByCalendarEventId: Map<string, CalendarEventChannelRole>;
+  calendarEventIdsOrganizedByChannel: Set<string>;
   participantsOfNewEvents: FetchedParticipantWithCalendarEventId[];
   participantsOfExistingEvents: FetchedParticipantWithCalendarEventId[];
   participantsOfLinkedEvents: FetchedParticipantWithCalendarEventId[];

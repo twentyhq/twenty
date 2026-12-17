@@ -20,8 +20,8 @@ import { type PrivateRecordState } from 'src/engine/permissions/internal/private
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
-import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
-import { PrivateRecordRepository } from 'src/engine/permissions/internal/private-record/repositories/private-record.repository';
+import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
+import { PrivateRecordRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/private-record.repository';
 import { DENIED_RECORD_PERMISSIONS } from 'src/engine/permissions/internal/record-permissions/constants/denied-record-permissions.constant';
 import { type RecordPermissionsDTO } from 'src/engine/permissions/internal/record-permissions/dtos/record-permissions.dto';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
@@ -49,7 +49,7 @@ type ViewerRecordAccess = {
 export class RecordSharingReadService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
-    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
+    private readonly recordShareRepository: RecordShareRepository,
     private readonly privateRecordRepository: PrivateRecordRepository,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
@@ -331,7 +331,7 @@ export class RecordSharingReadService {
       getPermissionsPrincipalsLimitingRoleIds(principals).every(
         canRoleAccessAllRecords,
       );
-    const shares = await this.recordPermissionReadRepository.findRecordShares({
+    const shares = await this.recordShareRepository.findRecordShares({
       workspaceId,
       objectMetadataId,
       recordIds: [recordId],

@@ -10,7 +10,9 @@ export const CURRENT_BILLING_SUBSCRIPTION_FRAGMENT = gql`
     metadata
     currentPeriodEnd
     cancelAt
+    cancelAtPeriodEnd
     collectionMethod
+    currency
     hasUserCredits
     phases {
       ...BillingSubscriptionSchedulePhaseFragment

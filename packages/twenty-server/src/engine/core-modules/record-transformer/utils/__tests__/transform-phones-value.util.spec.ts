@@ -168,4 +168,23 @@ describe('transformPhonesValue', () => {
       ).toThrow(RecordTransformerException);
     });
   });
+
+  it('should keep the category of the primary and additional phones', () => {
+    const result = transformPhonesValue({
+      input: {
+        primaryPhoneNumber: '+14155552671',
+        primaryPhoneCategory: 'MOBILE',
+        additionalPhones: [
+          { number: '+14155552672', category: 'WORK' },
+          { number: '+14155552673', category: '' },
+        ],
+      },
+    });
+
+    expect(result?.primaryPhoneCategory).toBe('MOBILE');
+    expect(JSON.parse(String(result?.additionalPhones))).toEqual([
+      expect.objectContaining({ number: '4155552672', category: 'WORK' }),
+      expect.not.objectContaining({ category: expect.anything() }),
+    ]);
+  });
 });

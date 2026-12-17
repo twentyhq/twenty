@@ -1,4 +1,4 @@
-import { getStepFilterOperands } from '@/workflow/workflow-steps/filters/utils/getStepFilterOperands';
+import { getStepFilterOperands } from 'twenty-shared/workflow';
 import { FieldMetadataType, type StepFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 

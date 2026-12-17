@@ -13,11 +13,13 @@ const buildRecordFilters = ({
   operand,
   value,
   fieldMetadataItems = [closeDateField],
+  widgetFieldMetadataItems = fieldMetadataItems,
 }: {
   fieldMetadataId: string;
   operand: ViewFilterOperand;
   value: string;
   fieldMetadataItems?: (typeof closeDateField)[];
+  widgetFieldMetadataItems?: (typeof closeDateField)[];
 }) =>
   buildDashboardWidgetRecordFilters({
     filterValues: [
@@ -28,7 +30,10 @@ const buildRecordFilters = ({
         value,
       },
     ],
-    fieldMetadataItems,
+    fieldMetadataItems: widgetFieldMetadataItems,
+    fieldMetadataItemByIdMap: new Map(
+      fieldMetadataItems.map((field) => [field.id, field]),
+    ),
     timeZone: 'Asia/Kolkata',
   });
 
@@ -56,6 +61,17 @@ describe('buildDashboardWidgetRecordFilters', () => {
         operand: ViewFilterOperand.IS_TODAY,
         value: '',
         fieldMetadataItems: [{ ...closeDateField, isActive: false }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('should leave the chart unfiltered when its bound field is on another object', () => {
+    expect(
+      buildRecordFilters({
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_TODAY,
+        value: '',
+        widgetFieldMetadataItems: [],
       }),
     ).toEqual([]);
   });

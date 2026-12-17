@@ -21,7 +21,7 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
-import { RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
+import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type ObjectQuestion } from 'src/engine/permissions/internal/types/record-permissions-question.type';
@@ -37,7 +37,7 @@ export class RecordFieldPermissionsReadService {
   constructor(
     private readonly permissionsMetadataMapsService: PermissionsMetadataMapsService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
-    private readonly recordPermissionReadRepository: RecordPermissionReadRepository,
+    private readonly recordRuleReadRepository: RecordRuleReadRepository,
   ) {}
 
   async findRecordUnreadableFieldMetadataIdsByRecordId({
@@ -71,16 +71,14 @@ export class RecordFieldPermissionsReadService {
     }
 
     const matchingRecordIdsByCondition =
-      await this.recordPermissionReadRepository.findRecordIdsMatchingSQLConditions(
-        {
-          workspaceId: principals.workspaceId,
-          flatObjectMetadata,
-          recordIds,
-          sqlConditions: unreadableFieldsSQLConditions.map(
-            ({ sqlCondition }) => sqlCondition,
-          ),
-        },
-      );
+      await this.recordRuleReadRepository.findRecordIdsMatchingSQLConditions({
+        workspaceId: principals.workspaceId,
+        flatObjectMetadata,
+        recordIds,
+        sqlConditions: unreadableFieldsSQLConditions.map(
+          ({ sqlCondition }) => sqlCondition,
+        ),
+      });
 
     unreadableFieldsSQLConditions.forEach(({ fieldMetadataIds }, index) => {
       for (const recordId of matchingRecordIdsByCondition[index]) {

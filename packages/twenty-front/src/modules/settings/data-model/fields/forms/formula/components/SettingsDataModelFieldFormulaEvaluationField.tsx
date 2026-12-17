@@ -8,6 +8,7 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
 import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { Select } from '@/ui/input/components/Select';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 
 type SettingsDataModelFieldFormulaEvaluationFieldProps = {
   hasFormula: boolean;
@@ -81,7 +82,7 @@ export const SettingsDataModelFieldFormulaEvaluationField = ({
       <Card.Root fullWidth>
         <SettingsOptionCardContentSelect
           Icon={IconDatabase}
-          title={t`Compute the value`}
+          title={t(SETTINGS_FIELD_FORM_DEFINITION.formulaEvaluation.label)}
           description={descriptionByEvaluation[evaluation]}
         >
           <Select<FieldMetadataFormulaEvaluation>

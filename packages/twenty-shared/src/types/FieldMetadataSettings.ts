@@ -62,6 +62,22 @@ type FieldMetadataAddressSettings = {
   subFields?: AllowedAddressSubField[];
 };
 
+export type FieldMetadataCategoryOption = {
+  id: string;
+  label: string;
+  // Stored on records, so it must not change once the category is saved
+  value: string;
+  icon: string;
+  position: number;
+};
+
+export type FieldMetadataCategoriesSettings = {
+  categories?: FieldMetadataCategoryOption[] | null;
+};
+
+type FieldMetadataMultiItemCategoriesSettings = FieldMetadataMultiItemSettings &
+  FieldMetadataCategoriesSettings;
+
 type FieldMetadataLinksSettings = FieldMetadataMultiItemSettings & {
   type?: FieldLinksVariant;
 };
@@ -80,8 +96,8 @@ export type FieldMetadataSettingsMapping = {
   [FieldMetadataType.ADDRESS]: FieldMetadataAddressSettings | null;
   [FieldMetadataType.MORPH_RELATION]: FieldMetadataRelationSettings;
   [FieldMetadataType.TS_VECTOR]: null;
-  [FieldMetadataType.PHONES]: FieldMetadataMultiItemSettings | null;
-  [FieldMetadataType.EMAILS]: FieldMetadataMultiItemSettings | null;
+  [FieldMetadataType.PHONES]: FieldMetadataMultiItemCategoriesSettings | null;
+  [FieldMetadataType.EMAILS]: FieldMetadataMultiItemCategoriesSettings | null;
   [FieldMetadataType.LINKS]: FieldMetadataLinksSettings | null;
   [FieldMetadataType.ARRAY]: FieldMetadataMultiItemSettings | null;
   [FieldMetadataType.FILES]: FieldMetadataFilesSettings;
