@@ -2,6 +2,7 @@ import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/
 import { useRecordIndexContextOrUndefined } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
+import { isNonEmptyString } from '@sniptt/guards';
 import { atom } from 'jotai';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -18,11 +19,9 @@ export const useCurrentViewAtom = () => {
         const viewId = get(viewIdAtom);
 
         if (!isDefined(viewScopeAtom)) {
-          const currentView = get(
-            viewFromViewIdFamilySelector.selectorFamily({
-              viewId: viewId ?? '',
-            }),
-          );
+          const currentView = isNonEmptyString(viewId)
+            ? get(viewFromViewIdFamilySelector.selectorFamily({ viewId }))
+            : undefined;
 
           return { currentView, viewScope: undefined };
         }
