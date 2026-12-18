@@ -76,45 +76,59 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
           : undefined,
     },
   },
-  hasAllLayoutPermissions: {
-    label: msg`Layout All Access`,
+  hasAllSettingsPages: {
+    label: msg`All settings pages`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
       isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
     },
   },
-  layoutPermissions: {
-    label: msg`Layout permissions`,
+  settingsPages: {
+    label: msg`Settings pages`,
     ai: getPermissionFlagsFieldAi(
-      ({ layoutPermissionFlags }) => layoutPermissionFlags,
+      ({ settingsPagePermissionFlags }) => settingsPagePermissionFlags,
     ),
   },
-  hasAllLogicPermissions: {
-    label: msg`Logic All Access`,
+  hasAllActions: {
+    label: msg`All actions`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
       isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
     },
   },
-  logicPermissions: {
-    label: msg`Logic permissions`,
+  actions: {
+    label: msg`Actions`,
     ai: getPermissionFlagsFieldAi(
-      ({ logicPermissionFlags }) => logicPermissionFlags,
+      ({ actionPermissionFlags }) => actionPermissionFlags,
     ),
   },
   canAccessAllApplications: {
-    label: msg`All apps`,
-    ai: SETTINGS_FORM_AI_BOOLEAN_FIELD,
+    label: msg`Apps installed later`,
+    ai: {
+      ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
+      description: doNotTranslate(
+        'Gives apps installed from now on, with all their permissions. Apps already installed keep their access.',
+      ),
+    },
   },
-  authorizedApplicationIds: {
+  usableApplicationIds: {
     label: msg`Apps`,
     ai: {
       type: 'MULTI_SELECT',
       isNullable: false,
-      description: doNotTranslate('Has no effect while all apps is on.'),
-      isAvailable: ({ applications }) => applications.length > 0,
+      description: doNotTranslate(
+        'Installed apps the role can use. An app turned on gets all its permissions.',
+      ),
+      isAvailable: ({ applications }) =>
+        applications.some(
+          ({ isWorkspaceCustomApplication }) => !isWorkspaceCustomApplication,
+        ),
       getOptions: ({ applications }) =>
-        applications.map(({ id, name }) => ({ value: id, label: name })),
+        applications
+          .filter(
+            ({ isWorkspaceCustomApplication }) => !isWorkspaceCustomApplication,
+          )
+          .map(({ id, name }) => ({ value: id, label: name })),
       toAiValue: (applicationIds) => applicationIds,
       fromAiValue: (applicationIds) =>
         Array.isArray(applicationIds)

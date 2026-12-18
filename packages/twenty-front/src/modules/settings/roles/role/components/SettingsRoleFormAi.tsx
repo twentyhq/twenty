@@ -1,10 +1,8 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsFormAi } from '@/settings-form-ai/components/SettingsFormAi';
 import { useObjectMetadataItemsThatCanHavePermission } from '@/settings/roles/role-permissions/object-overrides/hooks/useObjectMetadataItemsThatCanHavePermission';
-import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
-import { useRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useRolePermissionFlagConfig';
-import { useSettingsRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig';
-import { getRoleAuthorizableApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleAuthorizableApplications';
+import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
+import { getRoleApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleApplications';
 import { buildRoleSettingsFormAiIntegration } from '@/settings/roles/role/utils/buildRoleSettingsFormAiIntegration';
 import { getNewRoleWithUpdate } from '@/settings/roles/role/utils/getNewRoleWithUpdate';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
@@ -48,34 +46,17 @@ export const SettingsRoleFormAi = ({
     objectMetadataItemsThatCanHavePermission,
     advancedObjectMetadataItems,
   } = useObjectMetadataItemsThatCanHavePermission();
-  const assignmentCapabilities = {
-    canBeAssignedToUsers: settingsDraftRole.canBeAssignedToUsers,
-    canBeAssignedToAgents: settingsDraftRole.canBeAssignedToAgents,
-    canBeAssignedToApiKeys: settingsDraftRole.canBeAssignedToApiKeys,
-  };
-  const standardLayoutPermissionFlags = useSettingsRolePermissionFlagConfig({
-    assignmentCapabilities,
-  });
-  const standardLogicPermissionFlags = useActionRolePermissionFlagConfig({
-    assignmentCapabilities,
-  });
-  const layoutPermissionFlags = useRolePermissionFlagConfig({
-    permissionType: 'settings',
-    standardPermissionsConfig: standardLayoutPermissionFlags,
-  });
-  const logicPermissionFlags = useRolePermissionFlagConfig({
-    permissionType: 'tool',
-    standardPermissionsConfig: standardLogicPermissionFlags,
-  });
+  const twentyPermissionFlags =
+    useTwentyRolePermissionFlagConfig(settingsDraftRole);
 
   return (
     <SettingsFormAi
       integration={buildRoleSettingsFormAiIntegration({
         role: settingsDraftRole,
         isNewRole: isCreateMode,
-        layoutPermissionFlags,
-        logicPermissionFlags,
-        applications: getRoleAuthorizableApplications(currentWorkspace),
+        settingsPagePermissionFlags: twentyPermissionFlags.settings,
+        actionPermissionFlags: twentyPermissionFlags.tool,
+        applications: getRoleApplications(currentWorkspace),
         objectMetadataItems: objectMetadataItemsThatCanHavePermission,
         isAiChatInboxEnabled,
         onUpdate: (update) =>

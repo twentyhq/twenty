@@ -6,6 +6,12 @@ export const UPSERT_ROLE_APPLICATIONS = gql`
   ) {
     upsertRoleApplications(
       upsertRoleApplicationsInput: $upsertRoleApplicationsInput
-    )
+    ) {
+      id
+      roleId
+      authorizedApplicationId
+      canAccessApplication
+      canAccessAllPermissionFlags
+    }
   }
 `;

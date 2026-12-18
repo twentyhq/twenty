@@ -2176,6 +2176,7 @@ export type CreateRelatedRecordPathInput = {
 };
 
 export type CreateRoleInput = {
+  /** Applies to applications without their own role application entry: the role can use them with all their permissions */
   canAccessAllApplications?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
@@ -4352,7 +4353,7 @@ export type Mutation = {
   upsertFieldsWidget: View;
   upsertObjectPermissions: Array<ObjectPermission>;
   upsertPermissionFlags: Array<RolePermissionFlag>;
-  upsertRoleApplications: Array<Scalars['UUID']['output']>;
+  upsertRoleApplications: Array<RoleApplication>;
   upsertRowLevelPermissionRules: UpsertRowLevelPermissionRulesResult;
   upsertViewWidget: View;
   upsertWebPushSubscription: Scalars['Boolean']['output'];
@@ -7595,9 +7596,9 @@ export type Role = {
   apiKeys: Array<ApiKeyForRole>;
   applicationId: Scalars['UUID']['output'];
   areRecordPermissionsEditable: Scalars['Boolean']['output'];
-  authorizedApplicationIds: Array<Scalars['UUID']['output']>;
   /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
+  /** Applies to applications without their own role application entry: the role can use them with all their permissions */
   canAccessAllApplications: Scalars['Boolean']['output'];
   canAccessAllInboxChannels: Scalars['Boolean']['output'];
   canAccessAllTools: Scalars['Boolean']['output'];
@@ -7617,12 +7618,28 @@ export type Role = {
   label: Scalars['String']['output'];
   objectPermissions?: Maybe<Array<ObjectPermission>>;
   permissionFlags?: Maybe<Array<RolePermissionFlag>>;
+  roleApplications: Array<RoleApplication>;
   rowLevelPermissionFieldPermissions?: Maybe<Array<FieldPermission>>;
   rowLevelPermissionPredicateGroups?: Maybe<Array<RowLevelPermissionPredicateGroup>>;
   rowLevelPermissionPredicates?: Maybe<Array<RowLevelPermissionPredicate>>;
   rowLevelPermissionRules?: Maybe<Array<RowLevelPermissionRule>>;
   universalIdentifier?: Maybe<Scalars['UUID']['output']>;
   workspaceMembers: Array<WorkspaceMember>;
+};
+
+export type RoleApplication = {
+  __typename?: 'RoleApplication';
+  authorizedApplicationId: Scalars['UUID']['output'];
+  canAccessAllPermissionFlags: Scalars['Boolean']['output'];
+  canAccessApplication: Scalars['Boolean']['output'];
+  id: Scalars['UUID']['output'];
+  roleId: Scalars['UUID']['output'];
+};
+
+export type RoleApplicationInput = {
+  authorizedApplicationId: Scalars['UUID']['input'];
+  canAccessAllPermissionFlags: Scalars['Boolean']['input'];
+  canAccessApplication: Scalars['Boolean']['input'];
 };
 
 export type RolePermissionFlag = {
@@ -8763,6 +8780,7 @@ export type UpdateRoleInput = {
 };
 
 export type UpdateRolePayload = {
+  /** Applies to applications without their own role application entry: the role can use them with all their permissions */
   canAccessAllApplications?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllInboxChannels?: InputMaybe<Scalars['Boolean']['input']>;
   canAccessAllTools?: InputMaybe<Scalars['Boolean']['input']>;
@@ -9052,7 +9070,7 @@ export type UpsertPermissionFlagsInput = {
 };
 
 export type UpsertRoleApplicationsInput = {
-  authorizedApplicationIds: Array<Scalars['UUID']['input']>;
+  roleApplications: Array<RoleApplicationInput>;
   roleId: Scalars['UUID']['input'];
 };
 

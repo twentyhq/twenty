@@ -67,7 +67,7 @@ export const SettingsRoleCreateEffect = ({
       canUpdateAllSettings: true,
       canAccessAllTools: true,
       canAccessAllApplications: true,
-      authorizedApplicationIds: [],
+      roleApplications: [],
       canAccessAllInboxChannels: true,
       canReadAllObjectRecords: true,
       canUpdateAllObjectRecords: true,

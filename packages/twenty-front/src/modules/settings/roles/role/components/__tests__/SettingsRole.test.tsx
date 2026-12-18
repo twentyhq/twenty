@@ -126,7 +126,7 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
   canUpdateAllSettings: false,
   canAccessAllTools: false,
   canAccessAllApplications: false,
-  authorizedApplicationIds: [],
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   canReadAllObjectRecords: true,
   canUpdateAllObjectRecords: true,

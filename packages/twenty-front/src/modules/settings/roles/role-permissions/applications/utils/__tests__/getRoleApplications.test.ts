@@ -1,6 +1,8 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
-import { getRoleAuthorizableApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleAuthorizableApplications';
+import { getRoleApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleApplications';
+import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
 const INSTALLED_APPLICATION = {
   description: null,
@@ -9,10 +11,14 @@ const INSTALLED_APPLICATION = {
   runHealthCheckOnUserPreferences: false,
 };
 
-describe('getRoleAuthorizableApplications', () => {
-  it('lists installed apps by name, without the ones every role may use', () => {
+describe('getRoleApplications', () => {
+  beforeAll(() => {
+    dynamicActivate(SOURCE_LOCALE);
+  });
+
+  it('lists installed apps by name, without Twenty itself', () => {
     expect(
-      getRoleAuthorizableApplications({
+      getRoleApplications({
         workspaceCustomApplication: { id: 'custom-id' },
         installedApplications: [
           {
@@ -31,7 +37,7 @@ describe('getRoleAuthorizableApplications', () => {
           {
             ...INSTALLED_APPLICATION,
             id: 'custom-id',
-            name: 'Custom',
+            name: 'My workspace app',
             universalIdentifier: 'workspace-custom',
           },
           {
@@ -41,11 +47,19 @@ describe('getRoleAuthorizableApplications', () => {
             universalIdentifier: 'exa',
           },
         ],
-      }).map(({ name }) => name),
-    ).toEqual(['Exa', 'LinkedIn']);
+      }),
+    ).toEqual([
+      { id: 'custom-id', name: 'Custom', isWorkspaceCustomApplication: true },
+      { id: 'exa-id', name: 'Exa', isWorkspaceCustomApplication: false },
+      {
+        id: 'linkedin-id',
+        name: 'LinkedIn',
+        isWorkspaceCustomApplication: false,
+      },
+    ]);
   });
 
   it('lists nothing before the workspace is loaded', () => {
-    expect(getRoleAuthorizableApplications(null)).toEqual([]);
+    expect(getRoleApplications(null)).toEqual([]);
   });
 });

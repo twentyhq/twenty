@@ -9,7 +9,13 @@ export const ROLE_FRAGMENT = gql`
     canUpdateAllSettings
     canAccessAllTools
     canAccessAllApplications
-    authorizedApplicationIds
+    roleApplications {
+      id
+      roleId
+      authorizedApplicationId
+      canAccessApplication
+      canAccessAllPermissionFlags
+    }
     canAccessAllInboxChannels: canAccessAllAgentChatChannels
     isEditable
     # TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
