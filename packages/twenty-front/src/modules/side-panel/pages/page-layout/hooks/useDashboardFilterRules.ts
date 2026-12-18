@@ -1,5 +1,4 @@
 import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { dashboardDraftFiltersComponentSelector } from '@/page-layout/dashboard-filters/states/selectors/dashboardDraftFiltersComponentSelector';
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { usePageLayoutSidePanelTarget } from '@/side-panel/pages/page-layout/hooks/usePageLayoutSidePanelTarget';
@@ -10,9 +9,9 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { isDefined } from 'twenty-shared/utils';
 
 export const useDashboardFilterRules = ({
-  fieldMetadataItems,
+  objectMetadataId,
 }: {
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
+  objectMetadataId: string;
 }) => {
   const { pageLayoutId } = usePageLayoutSidePanelTarget();
   const pageLayoutEditingWidgetId = useAtomComponentStateValue(
@@ -36,7 +35,7 @@ export const useDashboardFilterRules = ({
     rules: getDashboardFilterRules({
       filters,
       widgetId: pageLayoutEditingWidgetId,
-      fieldMetadataItems,
+      objectMetadataId,
       fieldMetadataItemByIdMap,
     }),
   };

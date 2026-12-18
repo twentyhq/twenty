@@ -55,7 +55,7 @@ export const RecordTableWidgetRendererContent = ({
   const dashboardWidgetRecordGqlOperationFilter =
     useDashboardWidgetRecordGqlOperationFilter({
       widgetId,
-      fieldMetadataItems: objectMetadataItem.fields,
+      objectMetadataId: objectMetadataItem.id,
     });
 
   const draftSnapshot = useAtomComponentFamilySelectorValue(

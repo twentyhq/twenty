@@ -16,6 +16,7 @@ export default defineApplication({
   description:
     'Sync Microsoft Teams meeting transcripts into Call Recordings, including an initial import of the last 31 days. Optionally generate AI summaries using your workspace AI credits.',
   logo: 'public/teams.svg',
+  galleryImages: ['public/gallery/teams-cover.png'],
   author: 'Twenty',
   category: 'Communication',
   websiteUrl:
