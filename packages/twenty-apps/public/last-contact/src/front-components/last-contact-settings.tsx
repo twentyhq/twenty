@@ -16,6 +16,7 @@ import { ALL_VIEW_FIELDS } from 'src/constants/all-view-fields';
 import { MANUAL_BACKFILL_JOB_ID } from 'src/constants/backfill';
 import {
   BACKFILL_POST_INSTALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  DISMISS_VIEW_FIELDS_SUGGESTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { VIEW_FIELDS_SUGGESTION_DISMISSED_KEY } from 'src/constants/view-fields-suggestion';
@@ -79,14 +80,15 @@ const LastContactSettings = () => {
   const handleHideSuggestion = async () => {
     try {
       await new MetadataApiClient().mutation({
-        setAppKeyValue: {
+        enqueueJobs: {
           __args: {
             input: {
-              key: VIEW_FIELDS_SUGGESTION_DISMISSED_KEY,
-              value: { isDismissed: true },
+              logicFunctionUniversalIdentifier:
+                DISMISS_VIEW_FIELDS_SUGGESTION_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+              jobs: [{ payload: {} }],
             },
           },
-          key: true,
+          enqueued: true,
         },
       });
       setColumnsSuggestionState('dismissed');
