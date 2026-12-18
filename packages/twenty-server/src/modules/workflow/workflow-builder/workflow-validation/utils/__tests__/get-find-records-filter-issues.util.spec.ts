@@ -189,6 +189,8 @@ const getIssues = (step: WorkflowFindRecordsAction) =>
     flatFieldMetadataMaps,
   });
 
+const FILTER_PATH = 'settings.input.filter.recordFilters.0';
+
 describe('getFindRecordsFilterIssues', () => {
   describe('filter values', () => {
     it('accepts a stringified array of options', () => {
@@ -269,7 +271,8 @@ describe('getFindRecordsFilterIssues', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          code: 'INVALID_RECORD_FILTER_FIELD',
+          code: 'FIELD_REFERENCE_NOT_SUPPORTED',
+          path: `${FILTER_PATH}.relationTargetFieldMetadataId`,
           message: expect.stringContaining(
             '"people.nickname" is a deactivated field',
           ),
@@ -287,8 +290,39 @@ describe('getFindRecordsFilterIssues', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          code: 'INVALID_RECORD_FILTER_FIELD',
+          code: 'FIELD_NOT_FOUND',
+          path: `${FILTER_PATH}.fieldMetadataId`,
           message: expect.stringContaining('is not a field of opportunity'),
+        }),
+      ]);
+    });
+
+    it('suggests the id of a field given by its name', () => {
+      expect(
+        getIssues(
+          buildFindRecordsStep({ fieldMetadataId: 'stage', value: '' }),
+        ),
+      ).toEqual([
+        expect.objectContaining({
+          code: 'FIELD_NOT_FOUND',
+          path: `${FILTER_PATH}.fieldMetadataId`,
+          suggestions: [STAGE_FIELD_ID],
+        }),
+      ]);
+    });
+
+    it('flags an unknown field id without a suggestion', () => {
+      expect(
+        getIssues(
+          buildFindRecordsStep({
+            fieldMetadataId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+            value: '',
+          }),
+        ),
+      ).toEqual([
+        expect.objectContaining({
+          code: 'FIELD_NOT_FOUND',
+          suggestions: undefined,
         }),
       ]);
     });
@@ -303,7 +337,8 @@ describe('getFindRecordsFilterIssues', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          code: 'INVALID_RECORD_FILTER_FIELD',
+          code: 'FIELD_REFERENCE_NOT_SUPPORTED',
+          path: `${FILTER_PATH}.fieldMetadataId`,
           message: expect.stringContaining(
             '"people" is a one-to-many relation',
           ),
@@ -322,7 +357,8 @@ describe('getFindRecordsFilterIssues', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          code: 'INVALID_RECORD_FILTER_FIELD',
+          code: 'FIELD_REFERENCE_NOT_SUPPORTED',
+          path: `${FILTER_PATH}.relationTargetFieldMetadataId`,
           message: expect.stringContaining(
             '"company.people" is a one-to-many relation',
           ),
@@ -341,7 +377,8 @@ describe('getFindRecordsFilterIssues', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          code: 'INVALID_RECORD_FILTER_FIELD',
+          code: 'FIELD_NOT_FOUND',
+          path: `${FILTER_PATH}.relationTargetFieldMetadataId`,
           message: expect.stringContaining('is not a field of the record'),
         }),
       ]);
@@ -358,7 +395,8 @@ describe('getFindRecordsFilterIssues', () => {
         ),
       ).toEqual([
         expect.objectContaining({
-          code: 'INVALID_RECORD_FILTER_FIELD',
+          code: 'FIELD_REFERENCE_NOT_SUPPORTED',
+          path: `${FILTER_PATH}.relationTargetFieldMetadataId`,
           message: expect.stringContaining(
             '"stage" is not a relation a filter can follow',
           ),

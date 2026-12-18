@@ -12,7 +12,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { getEffectiveFilterFieldType } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-effective-filter-field-type.util';
 import { getUnsupportedFilterOperand } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-unsupported-filter-operand.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { getFindRecordsFilterFieldIssue } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-field-issue.util';
+import { getRecordFilterFieldIssue } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-filter-field-issue.util';
 import { type WorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 export const getFindRecordsFilterIssues = ({
@@ -23,9 +23,11 @@ export const getFindRecordsFilterIssues = ({
   step: Pick<WorkflowFindRecordsAction, 'id' | 'name' | 'settings'>;
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): WorkflowValidationIssue[] =>
-  (step.settings.input.filter?.recordFilters ?? []).flatMap(
-    (rawRecordFilter: unknown): WorkflowValidationIssue[] => {
+}): WorkflowValidationIssue[] => {
+  const stepLabel = step.name ?? step.id;
+
+  return (step.settings.input.filter?.recordFilters ?? []).flatMap(
+    (rawRecordFilter: unknown, index): WorkflowValidationIssue[] => {
       const parsedRecordFilter = recordFilterSchema.safeParse(rawRecordFilter);
 
       if (!parsedRecordFilter.success) {
@@ -33,9 +35,9 @@ export const getFindRecordsFilterIssues = ({
       }
 
       const recordFilter = parsedRecordFilter.data;
-      const { value } = recordFilter;
+      const recordFilterPath = `settings.input.filter.recordFilters.${index}`;
 
-      const fieldIssue = getFindRecordsFilterFieldIssue({
+      const fieldIssue = getRecordFilterFieldIssue({
         fieldMetadataId: recordFilter.fieldMetadataId,
         relationTargetFieldMetadataId:
           recordFilter.relationTargetFieldMetadataId,
@@ -47,9 +49,11 @@ export const getFindRecordsFilterIssues = ({
         return [
           {
             severity: 'error',
-            code: 'INVALID_RECORD_FILTER_FIELD',
-            message: `Step "${step.name ?? step.id}" has a filter that cannot run: ${fieldIssue}`,
+            code: fieldIssue.code,
+            message: `Step "${stepLabel}" has a filter that cannot run: ${fieldIssue.message}`,
             stepId: step.id,
+            path: `${recordFilterPath}.${fieldIssue.settingKey}`,
+            suggestions: fieldIssue.suggestions,
           },
         ];
       }
@@ -84,33 +88,34 @@ export const getFindRecordsFilterIssues = ({
           {
             severity: 'error',
             code: 'RECORD_FILTER_OPERAND_NOT_SUPPORTED',
-            message: `Step "${step.name ?? step.id}" filters "${flatFieldMetadata.name}" with operand "${recordFilter.operand}", which field type "${unsupportedOperand.filterType}" does not support. Supported operands: ${unsupportedOperand.allowedOperands.join(', ')}.`,
+            message: `Step "${stepLabel}" filters "${flatFieldMetadata.name}" with operand "${recordFilter.operand}", which field type "${unsupportedOperand.filterType}" does not support. Supported operands: ${unsupportedOperand.allowedOperands.join(', ')}.`,
             stepId: step.id,
+            path: `${recordFilterPath}.operand`,
+            suggestions: [...unsupportedOperand.allowedOperands],
           },
         ];
       }
 
-      const fieldType = getEffectiveFilterFieldType({
-        fieldType: flatFieldMetadata.type,
-        relationTargetFieldType: relationTargetFlatFieldMetadata?.type,
-      });
+      const { value: filterValue } = recordFilter;
 
-      // Variables are only resolved when the step runs
       if (
-        !isNonEmptyString(value) ||
-        isDefined(value.match(CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX))
+        !isNonEmptyString(filterValue) ||
+        isDefined(filterValue.match(CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX))
       ) {
         return [];
       }
 
-      const issue = getFilterValueValidationIssue({
-        fieldType,
+      const valueIssue = getFilterValueValidationIssue({
+        fieldType: getEffectiveFilterFieldType({
+          fieldType: flatFieldMetadata.type,
+          relationTargetFieldType: relationTargetFlatFieldMetadata?.type,
+        }),
         operand: recordFilter.operand,
         subFieldName: recordFilter.subFieldName,
-        value,
+        value: filterValue,
       });
 
-      if (!isDefined(issue)) {
+      if (!isDefined(valueIssue)) {
         return [];
       }
 
@@ -119,9 +124,11 @@ export const getFindRecordsFilterIssues = ({
           severity: 'error',
           code: 'INVALID_RECORD_FILTER_VALUE',
           message:
-            `Step "${step.name ?? step.id}" filters "${flatFieldMetadata.name}" with value "${issue.stringifiedValue}", which is not valid for operand "${issue.operand}" on field type "${issue.filterType}". ${issue.hint}`.trim(),
+            `Step "${stepLabel}" filters "${flatFieldMetadata.name}" with value "${valueIssue.stringifiedValue}", which is not valid for operand "${valueIssue.operand}" on field type "${valueIssue.filterType}". ${valueIssue.hint}`.trim(),
           stepId: step.id,
+          path: `${recordFilterPath}.value`,
         },
       ];
     },
   );
+};
