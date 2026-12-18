@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { AppPath } from 'twenty-shared/types';
 
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
@@ -13,12 +13,8 @@ import {
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 
-const navigateApp = jest.fn();
+const appNavigator = { push: jest.fn(), replace: jest.fn() };
 const loadAiChatThread = jest.fn();
-
-jest.mock('~/hooks/useNavigateApp', () => ({
-  useNavigateApp: () => navigateApp,
-}));
 
 jest.mock('@/ai-chat/threads/hooks/useLoadAiChatThread', () => ({
   useLoadAiChatThread: () => ({ loadAiChatThread }),
@@ -52,7 +48,9 @@ const buildFollowedParticipant = (threadId: string) => ({
 });
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
-  <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
+  <AppNavigatorContext.Provider value={appNavigator}>
+    <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
+  </AppNavigatorContext.Provider>
 );
 
 const leave = async () => {
@@ -76,6 +74,10 @@ describe('useLeaveRemovedInboxThread', () => {
     );
   });
 
+  afterEach(() => {
+    expect(appNavigator.push).not.toHaveBeenCalled();
+  });
+
   it('moves to the most recent chat when the current one is gone', async () => {
     setInboxThreadList(jotaiStore, [
       buildChat(OLDER_CHAT_ID, '2026-09-01T00:00:00.000Z'),
@@ -93,10 +95,9 @@ describe('useLeaveRemovedInboxThread', () => {
 
     await leave();
 
-    expect(navigateApp).toHaveBeenCalledWith(
-      AppPath.RecordShowPage,
-      { objectNameSingular: 'inboxThread', objectRecordId: RECENT_CHAT_ID },
-      undefined,
+    expect(appNavigator.replace).toHaveBeenCalledWith(
+      `/object/inboxThread/${RECENT_CHAT_ID}`,
+      null,
       { replace: true, state: null },
     );
   });
@@ -106,12 +107,10 @@ describe('useLeaveRemovedInboxThread', () => {
 
     await leave();
 
-    expect(navigateApp).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: 'new' },
-      undefined,
-      { replace: true, state: null },
-    );
+    expect(appNavigator.replace).toHaveBeenCalledWith('/inbox/new', null, {
+      replace: true,
+      state: null,
+    });
   });
 
   it('leaves a split record view in place when a thread disappears', async () => {
@@ -124,7 +123,7 @@ describe('useLeaveRemovedInboxThread', () => {
 
     await leave();
 
-    expect(navigateApp).not.toHaveBeenCalled();
+    expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 
   it('stays on the new chat, which has no thread until its first message', async () => {
@@ -134,7 +133,7 @@ describe('useLeaveRemovedInboxThread', () => {
     await leave();
 
     expect(loadAiChatThread).not.toHaveBeenCalled();
-    expect(navigateApp).not.toHaveBeenCalled();
+    expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 
   it('stays on a chat that is still listed', async () => {
@@ -145,7 +144,7 @@ describe('useLeaveRemovedInboxThread', () => {
     await leave();
 
     expect(loadAiChatThread).not.toHaveBeenCalled();
-    expect(navigateApp).not.toHaveBeenCalled();
+    expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 
   it('stays on an older chat that exists past the loaded pages', async () => {
@@ -159,6 +158,6 @@ describe('useLeaveRemovedInboxThread', () => {
     await leave();
 
     expect(loadAiChatThread).toHaveBeenCalledWith(REMOVED_CHAT_ID);
-    expect(navigateApp).not.toHaveBeenCalled();
+    expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 });

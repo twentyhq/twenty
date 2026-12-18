@@ -1,12 +1,10 @@
 import { useLingui } from '@lingui/react/macro';
 import { useLocation } from 'react-router-dom';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
 import { IconX } from 'twenty-ui/icon';
 import { IconButton } from 'twenty-ui/components/input';
 
 import { useReturnFromExpandedAiChat } from '@/ai-chat/hooks/useReturnFromExpandedAiChat';
-import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
+import { AI_CHAT_INBOX_INDEX_PATH } from '@/ai-chat/constants/AiChatInboxIndexPath';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const AiChatCloseButton = () => {
@@ -15,9 +13,7 @@ export const AiChatCloseButton = () => {
   const returnFromExpandedAiChat = useReturnFromExpandedAiChat({
     reopenSidePanel: false,
     destinationPath: isInboxPath(pathname)
-      ? getAppPath(AppPath.RecordIndexPage, {
-          objectNamePlural: StandardObjectNamePlural.InboxThread,
-        })
+      ? AI_CHAT_INBOX_INDEX_PATH
       : undefined,
   });
 

@@ -1,8 +1,6 @@
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath, isDefined, isValidUuid } from 'twenty-shared/utils';
+import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
-import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
-import { getInboxRedirectPath } from '@/inbox/utils/getInboxRedirectPath';
+import { getAiChatPagePath } from '@/ai-chat/utils/getAiChatPagePath';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -17,14 +15,9 @@ export const useLegacyAiChatInboxRedirectPath = (
     return null;
   }
 
-  if (isDefined(urlThreadId) && isValidUuid(urlThreadId)) {
-    return getInboxRedirectPath({
-      threadId: urlThreadId,
-      isAiChatInboxEnabled,
-    });
-  }
-
-  return getAppPath(AppPath.AiChatInbox, {
-    threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT,
+  return getAiChatPagePath({
+    isInbox: true,
+    threadId:
+      isDefined(urlThreadId) && isValidUuid(urlThreadId) ? urlThreadId : null,
   });
 };

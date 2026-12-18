@@ -1,16 +1,12 @@
-import { useCallback } from 'react';
-import {
-  AppPath,
-  StandardObjectNameSingular,
-  type NavigateOptions,
-} from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { useCallback, useContext } from 'react';
+import { type NavigateOptions } from 'twenty-shared/types';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
-import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
+import { getAiChatPagePath } from '@/ai-chat/utils/getAiChatPagePath';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 
 export const useNavigateToAiChatRoute = () => {
-  const navigate = useNavigateApp();
+  const appNavigator = useContext(AppNavigatorContext);
 
   return useCallback(
     ({
@@ -22,31 +18,17 @@ export const useNavigateToAiChatRoute = () => {
       threadId: string | null;
       options: NavigateOptions;
     }) => {
-      if (!isInbox) {
-        navigate(AppPath.AiChat, { threadId }, undefined, options);
-        return;
-      }
+      assertIsDefinedOrThrow(appNavigator);
 
-      if (!isDefined(threadId)) {
-        navigate(
-          AppPath.AiChatInbox,
-          { threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT },
-          undefined,
-          options,
-        );
-        return;
-      }
+      const navigate =
+        options.replace === true ? appNavigator.replace : appNavigator.push;
 
       navigate(
-        AppPath.RecordShowPage,
-        {
-          objectNameSingular: StandardObjectNameSingular.InboxThread,
-          objectRecordId: threadId,
-        },
-        undefined,
+        getAiChatPagePath({ isInbox, threadId }),
+        options.state,
         options,
       );
     },
-    [navigate],
+    [appNavigator],
   );
 };
