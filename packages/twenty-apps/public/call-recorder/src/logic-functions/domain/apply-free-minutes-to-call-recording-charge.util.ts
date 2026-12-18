@@ -6,15 +6,10 @@ export const applyFreeMinutesToCallRecordingCharge = ({
 }: {
   charge: CallRecordingCharge;
   freeMinutes: number;
-}): CallRecordingCharge => {
-  const appliedFreeMinutes = Number.isFinite(freeMinutes) ? freeMinutes : 0;
-
-  return {
-    quantityMinutes: charge.quantityMinutes,
-    creditsUsedMicro: Math.round(
-      (charge.creditsUsedMicro *
-        (charge.quantityMinutes - appliedFreeMinutes)) /
-        charge.quantityMinutes,
-    ),
-  };
-};
+}): CallRecordingCharge => ({
+  quantityMinutes: charge.quantityMinutes,
+  creditsUsedMicro: Math.round(
+    (charge.creditsUsedMicro * (charge.quantityMinutes - freeMinutes)) /
+      charge.quantityMinutes,
+  ),
+});
