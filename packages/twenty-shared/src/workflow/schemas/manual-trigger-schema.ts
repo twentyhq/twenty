@@ -33,7 +33,9 @@ export const workflowManualTriggerSchema = baseTriggerSchema
         ])
         .optional()
         .nullable(),
-      conditionalAvailability: conditionalEvaluationNodeSchema
+      // Lazy so schema walkers like the 2-73 key cleanup stop here instead of following the rule's recursive getters
+      conditionalAvailability: z
+        .lazy(() => conditionalEvaluationNodeSchema)
         .optional()
         .nullable()
         .describe(
