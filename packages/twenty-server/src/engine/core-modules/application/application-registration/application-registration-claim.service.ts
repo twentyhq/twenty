@@ -1,8 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { randomUUID } from 'crypto';
+
 import { isNonEmptyString } from '@sniptt/guards';
 import axios from 'axios';
+import { type Request } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 import { type Repository } from 'typeorm';
 import { z } from 'zod';
@@ -13,6 +16,10 @@ import {
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
+import {
+  GITHUB_CLAIM_BROWSER_NONCE_COOKIE_NAME,
+  GITHUB_CLAIM_BROWSER_NONCE_SECURE_COOKIE_NAME,
+} from 'src/engine/core-modules/application/application-registration/constants/github-claim-browser-nonce-cookie-name.constant';
 import { type AdminApplicationRegistrationClaimDTO } from 'src/engine/core-modules/application/application-registration/dtos/admin-application-registration-claim.dto';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { isValidNpmVersionSpec } from 'src/engine/core-modules/application/application-package/utils/is-valid-npm-version-spec.util';
@@ -20,9 +27,11 @@ import { type ApplicationRegistrationGithubClaimStateJwtPayload } from 'src/engi
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { isSecureCookieDeployment } from 'src/engine/core-modules/user-session/utils/is-secure-cookie-deployment.util';
+import { readCookieValue } from 'src/engine/core-modules/user-session/utils/read-cookie-value.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
-const GITHUB_CLAIM_STATE_EXPIRES_IN = '15m';
+const GITHUB_CLAIM_STATE_EXPIRES_IN_SECONDS = 15 * 60;
 
 const attestationsResponseSchema = z.object({
   attestations: z.array(
@@ -79,6 +88,7 @@ export class ApplicationRegistrationClaimService {
     applicationRegistrationId: string;
     workspaceId: string;
     userId: string | null;
+    request: Request;
   }): Promise<string> {
     const registration =
       await this.applicationRegistrationService.findOneByIdGlobal(
@@ -102,10 +112,11 @@ export class ApplicationRegistrationClaimService {
       applicationRegistrationId: registration.id,
       workspaceId: params.workspaceId,
       userId: params.userId,
+      browserNonce: this.attachBrowserNonceCookie(params.request),
     };
 
     const state = await this.jwtWrapperService.signAsyncOrThrow(statePayload, {
-      expiresIn: GITHUB_CLAIM_STATE_EXPIRES_IN,
+      expiresIn: GITHUB_CLAIM_STATE_EXPIRES_IN_SECONDS,
     });
 
     const authorizationUrl = new URL(
@@ -144,6 +155,17 @@ export class ApplicationRegistrationClaimService {
     }
 
     return payload;
+  }
+
+  readBrowserNonceCookie(request: Request): string | undefined {
+    const cookieHeader = request.headers.cookie;
+
+    return isNonEmptyString(cookieHeader)
+      ? readCookieValue({
+          cookieHeader,
+          cookieName: this.resolveBrowserNonceCookieName(),
+        })
+      : undefined;
   }
 
   async completeGithubClaim(params: {
@@ -221,6 +243,39 @@ export class ApplicationRegistrationClaimService {
     }
 
     return registration.sourcePackage;
+  }
+
+  private attachBrowserNonceCookie(request: Request): string {
+    const response = request.res;
+
+    if (!isDefined(response)) {
+      throw new Error('Cannot start a GitHub claim without an HTTP response');
+    }
+
+    const browserNonce = randomUUID();
+
+    response.cookie(this.resolveBrowserNonceCookieName(), browserNonce, {
+      httpOnly: true,
+      secure: this.isSecureDeployment(),
+      sameSite: 'lax',
+      path: '/',
+      maxAge: GITHUB_CLAIM_STATE_EXPIRES_IN_SECONDS * 1000,
+    });
+
+    return browserNonce;
+  }
+
+  private resolveBrowserNonceCookieName(): string {
+    return this.isSecureDeployment()
+      ? GITHUB_CLAIM_BROWSER_NONCE_SECURE_COOKIE_NAME
+      : GITHUB_CLAIM_BROWSER_NONCE_COOKIE_NAME;
+  }
+
+  private isSecureDeployment(): boolean {
+    return isSecureCookieDeployment({
+      serverUrl: this.twentyConfigService.get('SERVER_URL'),
+      sameSite: this.twentyConfigService.get('AUTH_COOKIE_SAME_SITE'),
+    });
   }
 
   private buildCallbackUrl(): string {

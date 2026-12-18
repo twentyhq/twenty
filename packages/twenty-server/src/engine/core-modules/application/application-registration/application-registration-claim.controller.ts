@@ -1,14 +1,15 @@
-import { Controller, Get, Query, Res, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, Req, Res, UseGuards } from '@nestjs/common';
 
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { ApiPath, SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath } from 'twenty-shared/utils';
+import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 
 import { ApplicationRegistrationClaimService } from 'src/engine/core-modules/application/application-registration/application-registration-claim.service';
 import {
   ApplicationRegistrationException,
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
+import { isGithubClaimStateBoundToBrowser } from 'src/engine/core-modules/application/application-registration/utils/is-github-claim-state-bound-to-browser.util';
 import { CustomException } from 'src/utils/custom-exception';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
@@ -18,8 +19,8 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 
 // GitHub OAuth callback of the trusted-publishers claim flow. Auth context
-// travels in the signed state token, not in a session, hence the public
-// endpoint.
+// travels in the signed state token, bound to the starting browser by a nonce
+// cookie rather than a session, hence the public endpoint.
 @Controller(ApiPath.ApplicationRegistrationClaim)
 export class ApplicationRegistrationClaimController {
   constructor(
@@ -35,6 +36,7 @@ export class ApplicationRegistrationClaimController {
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Query('error') oauthError: string | undefined,
+    @Req() req: Request,
     @Res() res: Response,
   ) {
     let workspace: WorkspaceEntity | null = null;
@@ -49,6 +51,34 @@ export class ApplicationRegistrationClaimController {
         await this.applicationRegistrationClaimService.findWorkspaceById(
           statePayload.workspaceId,
         );
+
+      const browserNonce =
+        this.applicationRegistrationClaimService.readBrowserNonceCookie(req);
+
+      // The nonce cookie lives on the workspace host that served the GraphQL call, not on SERVER_URL.
+      if (!isDefined(browserNonce) && workspace !== null) {
+        const workspaceHostCallbackUrl =
+          this.workspaceDomainsService.findWorkspaceHostUrl({
+            request: req,
+            workspace,
+          });
+
+        if (isDefined(workspaceHostCallbackUrl)) {
+          return res.redirect(workspaceHostCallbackUrl);
+        }
+      }
+
+      if (
+        !isGithubClaimStateBoundToBrowser({
+          stateBrowserNonce: statePayload.browserNonce,
+          browserNonce,
+        })
+      ) {
+        throw new ApplicationRegistrationException(
+          'GitHub claim must be completed in the browser that started it',
+          ApplicationRegistrationExceptionCode.GITHUB_AUTH_FAILED,
+        );
+      }
 
       if (oauthError !== undefined || code === undefined) {
         throw new ApplicationRegistrationException(
