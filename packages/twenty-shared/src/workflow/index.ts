@@ -209,6 +209,7 @@ export type { WorkflowValidationIssueBlockingLevel } from './validation/types/Wo
 export type { WorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { buildWorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { extractVariablesFromInput } from './validation/utils/extract-variables-from-input.util';
+export { getClosestCandidates } from './validation/utils/get-closest-candidates.util';
 export { getEditDistance } from './validation/utils/get-edit-distance.util';
 export {
   getStepInput,
