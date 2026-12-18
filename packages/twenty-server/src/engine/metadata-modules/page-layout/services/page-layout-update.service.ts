@@ -116,14 +116,6 @@ export class PageLayoutUpdateService {
       );
 
     const { tabs, filters, ...updateData } = input;
-    const pageLayoutFilterOperations = isDefined(filters)
-      ? await this.pageLayoutFilterService.computeOperations({
-          pageLayout: existingPageLayout,
-          workspaceId,
-          workspaceCustomApplication: workspaceCustomFlatApplication,
-          filters,
-        })
-      : undefined;
 
     const flatPageLayoutToUpdate: FlatPageLayout = {
       ...existingPageLayout,
@@ -202,13 +194,12 @@ export class PageLayoutUpdateService {
       tabsToDelete,
       flatPageLayoutWidgetMaps,
     });
-    const pageLayoutFilterBindingOperations = isDefined(filters)
-      ? await this.pageLayoutFilterBindingService.computeOperationsOrThrow({
+    const pageLayoutFilterOperationByMetadataName = isDefined(filters)
+      ? await this.computePageLayoutFilterOperations({
+          existingPageLayout,
           workspaceId,
           workspaceCustomApplication: workspaceCustomFlatApplication,
-          pageLayoutId: id,
           filters,
-          createdFilters: pageLayoutFilterOperations?.flatEntityToCreate ?? [],
           tabs,
           changedTabs: [...tabsToCreate, ...tabsToUpdate],
           changedWidgets: [...widgetsToCreate, ...widgetsToUpdate],
@@ -216,18 +207,13 @@ export class PageLayoutUpdateService {
           flatPageLayoutWidgetMaps,
           flatFieldMetadataMaps,
         })
-      : undefined;
+      : {};
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
           allFlatEntityOperationByMetadataName: {
-            ...(isDefined(pageLayoutFilterOperations) && {
-              pageLayoutFilter: pageLayoutFilterOperations,
-            }),
-            ...(isDefined(pageLayoutFilterBindingOperations) && {
-              pageLayoutFilterBinding: pageLayoutFilterBindingOperations,
-            }),
+            ...pageLayoutFilterOperationByMetadataName,
             pageLayout: {
               flatEntityToCreate: [],
               flatEntityToDelete: [],
@@ -350,44 +336,28 @@ export class PageLayoutUpdateService {
         { workspaceId },
       );
 
-    const pageLayoutFilterOperations =
-      await this.pageLayoutFilterService.computeOperations({
-        pageLayout: existingPageLayout,
-        workspaceId,
-        workspaceCustomApplication: workspaceCustomFlatApplication,
-        filters,
-      });
-
     const { tabs } = reconstructFlatPageLayoutWithTabsAndWidgets({
       layout: existingPageLayout,
       flatPageLayoutTabMaps,
       flatPageLayoutWidgetMaps,
     });
 
-    const pageLayoutFilterBindingOperations =
-      await this.pageLayoutFilterBindingService.computeOperationsOrThrow({
-        workspaceId,
-        workspaceCustomApplication: workspaceCustomFlatApplication,
-        pageLayoutId: id,
-        filters,
-        createdFilters: pageLayoutFilterOperations.flatEntityToCreate,
-        tabs,
-        changedTabs: [],
-        changedWidgets: [],
-        flatPageLayoutTabMaps,
-        flatPageLayoutWidgetMaps,
-        flatFieldMetadataMaps,
-      });
-
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
-          allFlatEntityOperationByMetadataName: {
-            pageLayoutFilter: pageLayoutFilterOperations,
-            ...(isDefined(pageLayoutFilterBindingOperations) && {
-              pageLayoutFilterBinding: pageLayoutFilterBindingOperations,
+          allFlatEntityOperationByMetadataName:
+            await this.computePageLayoutFilterOperations({
+              existingPageLayout,
+              workspaceId,
+              workspaceCustomApplication: workspaceCustomFlatApplication,
+              filters,
+              tabs,
+              changedTabs: [],
+              changedWidgets: [],
+              flatPageLayoutTabMaps,
+              flatPageLayoutWidgetMaps,
+              flatFieldMetadataMaps,
             }),
-          },
           workspaceId,
           isSystemBuild: false,
           applicationUniversalIdentifier:
@@ -414,6 +384,45 @@ export class PageLayoutUpdateService {
       pageLayout: existingPageLayout,
       workspaceId,
     });
+  }
+
+  private async computePageLayoutFilterOperations({
+    existingPageLayout,
+    workspaceId,
+    workspaceCustomApplication,
+    filters,
+    ...bindingContext
+  }: {
+    existingPageLayout: FlatPageLayout;
+    filters: UpdatePageLayoutFilterInput[];
+  } & Omit<
+    Parameters<PageLayoutFilterBindingService['computeOperationsOrThrow']>[0],
+    'pageLayoutId' | 'filters' | 'createdFilters'
+  >) {
+    const pageLayoutFilterOperations =
+      await this.pageLayoutFilterService.computeOperations({
+        pageLayout: existingPageLayout,
+        workspaceId,
+        workspaceCustomApplication,
+        filters,
+      });
+
+    const pageLayoutFilterBindingOperations =
+      await this.pageLayoutFilterBindingService.computeOperationsOrThrow({
+        ...bindingContext,
+        workspaceId,
+        workspaceCustomApplication,
+        pageLayoutId: existingPageLayout.id,
+        filters,
+        createdFilters: pageLayoutFilterOperations.flatEntityToCreate,
+      });
+
+    return {
+      pageLayoutFilter: pageLayoutFilterOperations,
+      ...(isDefined(pageLayoutFilterBindingOperations) && {
+        pageLayoutFilterBinding: pageLayoutFilterBindingOperations,
+      }),
+    };
   }
 
   private computeTabOperations({
