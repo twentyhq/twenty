@@ -30,7 +30,6 @@ export const narrowPrincipalsPermissionsToFieldReaders = ({
     objectMetadataId,
     fieldMetadataId,
   });
-  // Roles combine object by object: only the narrowed object needs recomputing
   const narrowedObjectRecordsPermissions =
     getPermissionsPrincipalsRecordsPermissions({
       principals,
@@ -40,22 +39,18 @@ export const narrowPrincipalsPermissionsToFieldReaders = ({
           roleIds.flatMap((roleId) => {
             const roleRecordsPermissions =
               narrowedMetadataMaps.rolesPermissions[roleId];
-            const objectRecordsPermissions =
-              roleRecordsPermissions?.objects[objectMetadataId];
 
-            return isDefined(roleRecordsPermissions)
-              ? [
-                  [
-                    roleId,
-                    {
-                      ...roleRecordsPermissions,
-                      objects: isDefined(objectRecordsPermissions)
-                        ? { [objectMetadataId]: objectRecordsPermissions }
-                        : {},
-                    },
-                  ],
-                ]
-              : [];
+            if (!isDefined(roleRecordsPermissions)) {
+              return [];
+            }
+
+            const objectRecordsPermissions =
+              roleRecordsPermissions.objects[objectMetadataId];
+            const objects = isDefined(objectRecordsPermissions)
+              ? { [objectMetadataId]: objectRecordsPermissions }
+              : {};
+
+            return [[roleId, { ...roleRecordsPermissions, objects }]];
           }),
         ),
       },
