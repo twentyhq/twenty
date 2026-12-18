@@ -25,6 +25,8 @@ import {
 
 const EMOJIBASE_DATA_FILE_NAMES = ['data.json', 'messages.json'];
 
+const WYW_LINGUI_MOCK_PATH = path.resolve(__dirname, 'wyw-lingui.mock.mjs');
+
 // The emoji picker fetches Emojibase data at runtime; serving it ourselves
 // keeps it working where its default CDN is unreachable
 const emojibaseDataPlugin = (): PluginOption => {
@@ -163,6 +165,16 @@ export default defineConfig(({ mode }) => {
       svgr(),
       emojibaseDataPlugin(),
       frontComponentMcpAppRuntimePlugin(),
+      // wyw re-resolves raw macro imports to track dev dependencies; Lingui's guard would throw on them
+      {
+        name: 'wyw-lingui-macro-dependency',
+        enforce: 'pre',
+        apply: 'serve',
+        resolveId: (id) =>
+          id === '@lingui/core/macro' || id === '@lingui/react/macro'
+            ? WYW_LINGUI_MOCK_PATH
+            : undefined,
+      },
       lingui({
         configPath: path.resolve(__dirname, './lingui.config.ts'),
       }),
@@ -198,9 +210,12 @@ export default defineConfig(({ mode }) => {
             '**/graphql/**',
             '**/decorators/**',
           ],
-          babelOptions: {
-            presets: ['@babel/preset-typescript', '@babel/preset-react'],
-            plugins: ['@babel/plugin-transform-export-namespace-from'],
+          importOverrides: {
+            '@lingui/core': { mock: WYW_LINGUI_MOCK_PATH },
+            '@lingui/core/macro': { mock: WYW_LINGUI_MOCK_PATH },
+            '@lingui/react/macro': { mock: WYW_LINGUI_MOCK_PATH },
+            // Its "module" build uses extensionless imports that Node's ESM resolver rejects
+            'class-validator': { mock: 'class-validator/cjs/index.js' },
           },
         }),
       ),
