@@ -1,7 +1,9 @@
 import { RATING_VALUES } from '@/constants/RatingValues';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { type FirstDayOfTheWeek } from '@/types/FirstDayOfTheWeek';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
+import { relativeDateFilterStringifiedSchema } from '@/utils/filter/dates/utils/relativeDateFilterStringifiedSchema';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
 import { isExpectedSubFieldName } from '@/utils/filter/utils/isExpectedSubFieldName';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
@@ -80,6 +82,27 @@ const hasMatchingRatingScore = ({
   }
 };
 
+const getViewerRelativeDateValue = ({
+  value,
+  timeZone,
+  firstDayOfTheWeek,
+}: {
+  value: string;
+  timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
+}) => {
+  const relativeDateFilter =
+    relativeDateFilterStringifiedSchema.safeParse(value).data;
+
+  if (!isDefined(relativeDateFilter)) {
+    return value;
+  }
+
+  const { direction, amount, unit } = relativeDateFilter;
+
+  return `${direction}_${amount ?? 1}_${unit};;${timeZone};;${firstDayOfTheWeek};;`;
+};
+
 const buildSelectPageFilterRecordFilters = ({
   fieldMetadataId,
   relationTargetFieldMetadataId,
@@ -126,10 +149,12 @@ export const buildPageFilterRecordFilters = ({
   bindings,
   values,
   timeZone,
+  firstDayOfTheWeek,
 }: {
   bindings: PageFilterBinding[];
   values: PageFilterValue[];
   timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
 }) =>
   bindings.flatMap<Omit<RecordFilter, 'id'>>(
     ({
@@ -194,6 +219,21 @@ export const buildPageFilterRecordFilters = ({
         operand === ViewFilterOperand.DOES_NOT_CONTAIN
       ) {
         return [];
+      }
+
+      if (operand === ViewFilterOperand.IS_RELATIVE) {
+        return [
+          {
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            operand,
+            value: getViewerRelativeDateValue({
+              value,
+              timeZone,
+              firstDayOfTheWeek,
+            }),
+          },
+        ];
       }
 
       if (

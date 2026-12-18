@@ -1,6 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
 import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
+import { type FirstDayOfTheWeek } from 'twenty-shared/types';
 import { buildPageFilterRecordFilters, isDefined } from 'twenty-shared/utils';
 
 export const buildDashboardWidgetRecordFilters = ({
@@ -8,6 +9,7 @@ export const buildDashboardWidgetRecordFilters = ({
   fieldMetadataItems,
   fieldMetadataItemByIdMap,
   timeZone,
+  firstDayOfTheWeek,
 }: {
   filterValues: DashboardWidgetFilterValue[];
   fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
@@ -16,6 +18,7 @@ export const buildDashboardWidgetRecordFilters = ({
     Pick<FieldMetadataItem, 'type' | 'isActive' | 'relation' | 'options'>
   >;
   timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
 }) =>
   buildPageFilterRecordFilters({
     bindings: filterValues.flatMap(
@@ -52,6 +55,7 @@ export const buildDashboardWidgetRecordFilters = ({
     ),
     values: filterValues,
     timeZone,
+    firstDayOfTheWeek,
   }).map(
     ({
       fieldMetadataId,

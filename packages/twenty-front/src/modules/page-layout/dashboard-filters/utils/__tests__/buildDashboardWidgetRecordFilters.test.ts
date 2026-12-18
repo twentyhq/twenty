@@ -1,5 +1,5 @@
 import { buildDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardWidgetRecordFilters';
-import { FieldMetadataType } from 'twenty-shared/types';
+import { FieldMetadataType, FirstDayOfTheWeek } from 'twenty-shared/types';
 import { ViewFilterOperand } from '~/generated-metadata/graphql';
 
 const closeDateField = {
@@ -35,6 +35,7 @@ const buildRecordFilters = ({
       fieldMetadataItems.map((field) => [field.id, field]),
     ),
     timeZone: 'Asia/Kolkata',
+    firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
   });
 
 describe('buildDashboardWidgetRecordFilters', () => {
