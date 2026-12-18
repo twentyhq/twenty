@@ -27,6 +27,14 @@ const StyledChipsContainer = styled.div`
   flex: 1;
   min-width: 0;
   overflow-x: hidden;
+
+  & > * {
+    scrollbar-width: none;
+  }
+
+  & > *::-webkit-scrollbar {
+    display: none;
+  }
 `;
 
 const StyledChips = styled.div`
