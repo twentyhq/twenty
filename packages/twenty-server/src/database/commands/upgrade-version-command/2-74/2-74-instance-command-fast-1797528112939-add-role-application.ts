@@ -15,8 +15,15 @@ export class AddRoleApplicationFastInstanceCommand implements FastInstanceComman
     await queryRunner.query(
       'CREATE INDEX "IDX_ROLE_APPLICATION_WORKSPACE_ID_ROLE_ID" ON "core"."roleApplication" ("workspaceId", "roleId") ',
     );
+    // Existing users and API keys keep every app from the first request; agents never had app tools
     await queryRunner.query(
-      'ALTER TABLE "core"."role" ADD "canAccessAllApplications" boolean NOT NULL DEFAULT false',
+      'ALTER TABLE "core"."role" ADD "canAccessAllApplications" boolean NOT NULL DEFAULT true',
+    );
+    await queryRunner.query(
+      'UPDATE "core"."role" SET "canAccessAllApplications" = false WHERE "canBeAssignedToAgents" = true AND "canBeAssignedToUsers" = false AND "canBeAssignedToApiKeys" = false',
+    );
+    await queryRunner.query(
+      'ALTER TABLE "core"."role" ALTER COLUMN "canAccessAllApplications" SET DEFAULT false',
     );
     await queryRunner.query(
       'ALTER TABLE "core"."roleApplication" ADD CONSTRAINT "FK_af5a548b3e303a13a8835ba15ae" FOREIGN KEY ("workspaceId") REFERENCES "core"."workspace"("id") ON DELETE CASCADE ON UPDATE NO ACTION',

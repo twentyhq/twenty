@@ -64,6 +64,46 @@ export class LogicFunctionPermissionService {
       : undefined;
   }
 
+  async findGrantedLogicFunctions<
+    TFlatLogicFunction extends LogicFunctionAccessArgs['flatLogicFunction'],
+  >({
+    workspaceId,
+    authContext,
+    flatLogicFunctions,
+  }: Omit<LogicFunctionAccessArgs, 'flatLogicFunction'> & {
+    flatLogicFunctions: TFlatLogicFunction[];
+  }): Promise<TFlatLogicFunction[]> {
+    const unauthorizedApplicationIds =
+      await this.applicationAccessService.findUnauthorizedApplicationIds({
+        workspaceId,
+        authContext,
+        applicationIds: flatLogicFunctions.map(
+          ({ applicationId }) => applicationId,
+        ),
+      });
+
+    const grantedLogicFunctions = await Promise.all(
+      flatLogicFunctions
+        .filter(
+          ({ applicationId }) => !unauthorizedApplicationIds.has(applicationId),
+        )
+        .map(async (flatLogicFunction) => {
+          const permissionFlagLabels =
+            await this.findRequiredPermissionFlagLabelsNotGranted({
+              workspaceId,
+              authContext,
+              flatLogicFunction,
+            });
+
+          return permissionFlagLabels.length > 0
+            ? undefined
+            : flatLogicFunction;
+        }),
+    );
+
+    return grantedLogicFunctions.filter(isDefined);
+  }
+
   // an undefined auth context holds no flag
   private async findRequiredPermissionFlagLabelsNotGranted({
     workspaceId,
@@ -84,6 +124,7 @@ export class LogicFunctionPermissionService {
         })
       : undefined;
 
+    // the application's own token is exempt for its own functions
     if (isDefined(authContext) && !isDefined(authContextToCheck)) {
       return [];
     }

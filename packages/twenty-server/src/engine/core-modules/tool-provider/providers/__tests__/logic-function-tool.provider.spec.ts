@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { Test } from '@nestjs/testing';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -54,12 +56,16 @@ const buildProvider = async (
       {
         provide: LogicFunctionPermissionService,
         useValue: {
-          findAccessDenial: jest.fn(
+          findGrantedLogicFunctions: jest.fn(
             async ({
-              flatLogicFunction,
+              flatLogicFunctions,
             }: {
-              flatLogicFunction: { name: string };
-            }) => findAccessDenial(flatLogicFunction),
+              flatLogicFunctions: { name: string }[];
+            }) =>
+              flatLogicFunctions.filter(
+                (flatLogicFunction) =>
+                  !isDefined(findAccessDenial(flatLogicFunction)),
+              ),
           ),
         },
       },

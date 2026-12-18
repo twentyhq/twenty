@@ -122,10 +122,12 @@ export class LogicFunctionToolProvider implements ToolProvider {
         }),
     );
 
-    const logicFunctionsWithSchema = await this.filterGrantedLogicFunctions({
-      context,
-      logicFunctions: reachableLogicFunctionsWithSchema,
-    });
+    const logicFunctionsWithSchema =
+      await this.logicFunctionPermissionService.findGrantedLogicFunctions({
+        workspaceId: context.workspaceId,
+        authContext: context.authContext,
+        flatLogicFunctions: reachableLogicFunctionsWithSchema,
+      });
 
     const descriptors: (ToolIndexEntry | ToolDescriptor)[] = [];
 
@@ -165,28 +167,5 @@ export class LogicFunctionToolProvider implements ToolProvider {
     }
 
     return descriptors;
-  }
-
-  private async filterGrantedLogicFunctions({
-    context,
-    logicFunctions,
-  }: {
-    context: ToolContext;
-    logicFunctions: FlatLogicFunction[];
-  }): Promise<FlatLogicFunction[]> {
-    const grantedLogicFunctions = await Promise.all(
-      logicFunctions.map(async (logicFunction) => {
-        const accessDenial =
-          await this.logicFunctionPermissionService.findAccessDenial({
-            workspaceId: context.workspaceId,
-            authContext: context.authContext,
-            flatLogicFunction: logicFunction,
-          });
-
-        return isDefined(accessDenial) ? undefined : logicFunction;
-      }),
-    );
-
-    return grantedLogicFunctions.filter(isDefined);
   }
 }

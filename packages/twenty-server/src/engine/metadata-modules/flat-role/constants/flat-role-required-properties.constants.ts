@@ -5,7 +5,6 @@ export const FLAT_ROLE_REQUIRED_PROPERTIES = [
   'canUpdateAllSettings',
   'canAccessAllTools',
   'canAccessAllAgentChatChannels',
-  'canAccessAllApplications',
   'canReadAllObjectRecords',
   'canUpdateAllObjectRecords',
   'canSoftDeleteAllObjectRecords',

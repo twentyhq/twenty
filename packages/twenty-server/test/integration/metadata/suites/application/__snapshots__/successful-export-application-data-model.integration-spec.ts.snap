@@ -1086,6 +1086,7 @@ exports[`Application export - data model exports the whole application as a stab
   "roles": [
     {
       "canAccessAllAgentChatChannels": false,
+      "canAccessAllApplications": false,
       "canAccessAllTools": false,
       "canBeAssignedToAgents": true,
       "canBeAssignedToApiKeys": false,
