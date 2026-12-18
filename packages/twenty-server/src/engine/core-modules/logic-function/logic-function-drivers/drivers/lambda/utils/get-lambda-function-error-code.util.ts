@@ -1,7 +1,7 @@
 import { isString } from '@sniptt/guards';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
-import { type SdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/sdk-client-generation-lambda.type';
+import { type LambdaFunctionErrorCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-function-error-code.type';
 
 const parseLambdaErrorPayload = (payload: string): Record<string, unknown> => {
   try {
@@ -13,14 +13,14 @@ const parseLambdaErrorPayload = (payload: string): Record<string, unknown> => {
   }
 };
 
-// Returns a code, never the error message: it can quote schema text.
-export const getSdkClientGenerationLambdaFailureCode = ({
+// Returns a code, never the error message: it can quote the function's input.
+export const getLambdaFunctionErrorCode = ({
   functionError,
   payload,
 }: {
   functionError: string | undefined;
   payload: string | undefined;
-}): SdkClientGenerationLambdaFailureCode => {
+}): LambdaFunctionErrorCode => {
   if (!isDefined(functionError)) {
     return 'EMPTY_RESPONSE';
   }
