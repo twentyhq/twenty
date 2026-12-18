@@ -1,7 +1,6 @@
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const ROLE_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [],
   registryToolNames: [],
   instructions: `The form defines a role: what the members, AI agents and API keys that have it can do in the workspace. The form context says whether the role is new and how many of each have it.
 

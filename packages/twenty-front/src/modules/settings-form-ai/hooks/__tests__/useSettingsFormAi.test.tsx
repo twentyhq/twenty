@@ -7,6 +7,7 @@ import { useSettingsFormAi } from '@/settings-form-ai/hooks/useSettingsFormAi';
 import { SettingsFormAiComponentInstanceContext } from '@/settings-form-ai/contexts/SettingsFormAiComponentInstanceContext';
 import { settingsFormAiIntegrationComponentState } from '@/settings-form-ai/states/settingsFormAiIntegrationComponentState';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
+import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
 import { SettingsFormAiFormType } from '~/generated-metadata/graphql';
 
 const mockMutate = jest.fn();
@@ -33,20 +34,29 @@ const buildIntegration = ({
   values,
   onUpdate = jest.fn(),
 }: {
-  values: Record<string, string | null>;
+  values: { expression: string; message: string };
   onUpdate?: jest.Mock;
-}): SettingsFormAiIntegration => ({
-  formType: SettingsFormAiFormType.VALIDATION_RULE,
-  examplePrompt: 'Every company needs a name',
-  editableFields: [
-    { name: 'expression', label: 'Condition', type: 'TEXT', isNullable: false },
-    { name: 'message', label: 'Message', type: 'TEXT', isNullable: false },
-  ],
-  values,
-  validationErrors: [],
-  context: {},
-  onUpdate,
-});
+}) =>
+  buildSettingsFormAiIntegration<{
+    values: { expression: string; message: string };
+  }>({
+    definition: {
+      expression: {
+        label: { id: 'condition', message: 'Condition' },
+        ai: { type: 'TEXT', isNullable: false },
+      },
+      message: {
+        label: { id: 'message', message: 'Message' },
+        ai: { type: 'TEXT', isNullable: false },
+      },
+    },
+    form: { values },
+    formType: SettingsFormAiFormType.VALIDATION_RULE,
+    examplePrompt: 'Every company needs a name',
+    validationErrors: [],
+    context: {},
+    onUpdate,
+  });
 
 const renderSettingsFormAi = ({
   integration,

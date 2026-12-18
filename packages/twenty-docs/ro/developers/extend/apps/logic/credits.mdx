@@ -168,10 +168,31 @@ Când creditele nu sunt disponibile, este furnizat un `reason`: `no-credits`, `n
 
 Notițe:
 
-* Indică dacă aplicația dvs. poate cheltui în acest spațiu de lucru, nu cât a mai rămas. Aplicația dvs. nu vede soldul, planul sau limitele acestuia.
+* Indică dacă aplicația dvs. poate cheltui în acest spațiu de lucru, nu cât a mai rămas. Aplicația dvs. nu vede soldul sau limitele acestuia.
 * Eșuează deschis. Dacă verificarea expiră sau serverul nu poate fi accesat, raportează că există credite disponibile, astfel încât o problemă de infrastructură să nu oprească aplicația dvs. Tratați-l ca pe un indiciu care merită respectat, nu ca pe o decizie de autorizare.
 * Este o instantanee. Creditele se pot epuiza între verificare și lucrare — inclusiv din cauza propriilor debitări, deoarece fiecare debitare pe care o efectuați modifică același contor pe care îl citește acesta.
 * Restricția nu este aplicată uniform. Nu toate căile de e-mail de ieșire sunt condiționate de credite, astfel că un `false` aici vă indică faptul că aplicația dvs. nu ar trebui să cheltuiască acum, în loc să prezică exact care apeluri vor eșua.
+
+## Consultarea abonamentului {#reading-the-subscription}
+
+Pentru a vă configura propria tarifare în funcție de planul spațiului de lucru, cum ar fi utilizarea gratuită per loc, citiți abonamentul acestuia. Funcționează dintr-o funcție logică și dintr-o componentă frontend:
+
+```ts
+import { getBillingSubscription } from 'twenty-sdk/billing';
+
+const subscription = await getBillingSubscription();
+```
+
+Returnează `null` când facturarea este dezactivată sau spațiul de lucru nu are abonament și, în caz contrar:
+
+| Câmp               | Descriere                                                                                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `planKey`          | Planul, cum ar fi `PRO_V2` sau `ORGANIZATION_V2`, sau `null` când este necunoscut                                                                                          |
+| `isTrialing`       | Dacă spațiul de lucru este în perioada de probă. `false` nu înseamnă că este plătitor: un abonament restant sau suspendat returnează în continuare planul și locurile sale |
+| `locuri`           | Locurile pentru care abonamentul facturează                                                                                                                                |
+| `currentPeriodEnd` | Sfârșitul perioadei curente de facturare ca dată ISO. Într-un plan anual, perioada durează un an                                                                           |
+
+Spre deosebire de funcțiile utilitare de mai sus, generează o eroare când serverul nu poate fi accesat sau nu răspunde în decurs de 5 secunde, astfel încât o eroare nu este niciodată interpretată ca un spațiu de lucru fără abonament.
 
 ## Informarea utilizatorilor despre costuri {#telling-people-what-it-costs}
 

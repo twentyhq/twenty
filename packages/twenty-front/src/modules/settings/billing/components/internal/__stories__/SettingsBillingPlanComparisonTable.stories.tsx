@@ -141,9 +141,6 @@ export const WithLegacyPlan: Story = {
 };
 
 export const MobileBillingPeriod: Story = {
-  parameters: {
-    viewport: { defaultViewport: 'mobile1' },
-  },
   play: async (context) => {
     const canvas = within(context.canvasElement);
     const periodGroup = canvas.getByRole('radiogroup', {
@@ -161,4 +158,5 @@ export const MobileBillingPeriod: Story = {
 
     await playBillingPeriodToggle(context);
   },
+  globals: { viewport: { value: 'mobile1' } },
 };
