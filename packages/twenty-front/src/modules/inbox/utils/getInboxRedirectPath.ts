@@ -3,14 +3,14 @@ import { getAppPath, isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
-import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
-export const useInboxRedirectPath = (threadId: string | undefined) => {
-  const isAiChatInboxEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-  );
-
+export const getInboxRedirectPath = ({
+  threadId,
+  isAiChatInboxEnabled,
+}: {
+  threadId: string | undefined;
+  isAiChatInboxEnabled: boolean;
+}) => {
   if (!isAiChatInboxEnabled) {
     return getAppPath(AppPath.AiChat, { threadId: threadId ?? null });
   }

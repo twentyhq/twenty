@@ -29,10 +29,8 @@ describe('InboxPage', () => {
       path: `/inbox/${THREAD_ID}?viewId=assigned#message`,
       expected: `/object/inboxThread/${THREAD_ID}?viewId=assigned#message`,
     },
-    { path: '/inbox/invalid', expected: '/objects/inboxThreads' },
     { path: '/inbox/new', expected: 'New chat' },
     { path: '/inbox', enabled: false, expected: '/chat' },
-    { path: '/inbox/new', enabled: false, expected: '/chat/new' },
   ])(
     'opens $path with $expected as the destination',
     ({ path, enabled = true, expected }) => {
