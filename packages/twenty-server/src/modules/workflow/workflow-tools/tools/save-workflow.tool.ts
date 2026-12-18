@@ -39,7 +39,7 @@ import { workflowStepToolInputSchema } from 'src/modules/workflow/workflow-tools
 import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-connection-options.schema';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
-import { resolveFindRecordsStepFieldNames } from 'src/modules/workflow/workflow-tools/utils/resolve-find-records-step-field-names.util';
+import { resolveFindRecordsStepFieldNamesOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-find-records-step-field-names-or-throw.util';
 import { assertIfElseStepsEndWithElseBranchOrThrow } from 'src/modules/workflow/workflow-tools/utils/assert-if-else-steps-end-with-else-branch-or-throw.util';
 import {
   collectWorkflowValidationIssues,
@@ -202,7 +202,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
       const steps = parameters.steps.map((step) =>
         step.type === WorkflowActionType.FIND_RECORDS
-          ? resolveFindRecordsStepFieldNames({ step, metadata })
+          ? resolveFindRecordsStepFieldNamesOrThrow({ step, metadata })
           : step,
       );
 

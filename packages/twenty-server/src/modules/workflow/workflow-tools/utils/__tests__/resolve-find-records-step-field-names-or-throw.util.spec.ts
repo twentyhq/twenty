@@ -1,4 +1,5 @@
 import { ViewFilterOperand, ViewSortDirection } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import {
@@ -9,7 +10,7 @@ import {
   type FindRecordsStepToolInput,
   workflowStepToolInputSchema,
 } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-tool-input.schema';
-import { resolveFindRecordsStepFieldNames } from 'src/modules/workflow/workflow-tools/utils/resolve-find-records-step-field-names.util';
+import { resolveFindRecordsStepFieldNamesOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-find-records-step-field-names-or-throw.util';
 
 const FIELD_IDS_BY_OBJECT: Record<string, Record<string, string>> = {
   'company-object-id': { employees: 'employees-id', accountOwner: 'owner-id' },
@@ -28,7 +29,7 @@ const buildMetadata = () => ({
     }) => {
       const fieldId = FIELD_IDS_BY_OBJECT[objectMetadataId]?.[name ?? ''];
 
-      if (fieldId === undefined) {
+      if (!isDefined(fieldId)) {
         throw new FieldMetadataException(
           `Field "${name}" not found`,
           FieldMetadataExceptionCode.FIELD_METADATA_NOT_FOUND,
@@ -78,9 +79,9 @@ const buildFilterStep = (
     },
   });
 
-describe('resolveFindRecordsStepFieldNames', () => {
+describe('resolveFindRecordsStepFieldNamesOrThrow', () => {
   it('should replace field names in filters and sorts with field ids', () => {
-    const step = resolveFindRecordsStepFieldNames({
+    const step = resolveFindRecordsStepFieldNamesOrThrow({
       step: buildFindRecordsStep({
         filter: {
           recordFilters: [
@@ -113,7 +114,7 @@ describe('resolveFindRecordsStepFieldNames', () => {
   });
 
   it('should resolve a relation target field on the related object', () => {
-    const step = resolveFindRecordsStepFieldNames({
+    const step = resolveFindRecordsStepFieldNamesOrThrow({
       step: buildFilterStep({
         fieldName: 'accountOwner',
         relationTargetFieldName: 'name',
@@ -130,7 +131,7 @@ describe('resolveFindRecordsStepFieldNames', () => {
   it('should keep a field id sent alone and not look up the object', () => {
     const metadata = buildMetadata();
 
-    const step = resolveFindRecordsStepFieldNames({
+    const step = resolveFindRecordsStepFieldNamesOrThrow({
       step: buildFilterStep({ fieldMetadataId: 'given-id' }),
       metadata,
     });
@@ -143,7 +144,7 @@ describe('resolveFindRecordsStepFieldNames', () => {
 
   it('should refuse an unknown field name', () => {
     expect(() =>
-      resolveFindRecordsStepFieldNames({
+      resolveFindRecordsStepFieldNamesOrThrow({
         step: buildFilterStep({ fieldName: 'unknown' }),
         metadata: buildMetadata(),
       }),
@@ -152,7 +153,7 @@ describe('resolveFindRecordsStepFieldNames', () => {
 
   it('should refuse a relation target field name on a field that is not a relation', () => {
     expect(() =>
-      resolveFindRecordsStepFieldNames({
+      resolveFindRecordsStepFieldNamesOrThrow({
         step: buildFilterStep({
           fieldName: 'employees',
           relationTargetFieldName: 'name',

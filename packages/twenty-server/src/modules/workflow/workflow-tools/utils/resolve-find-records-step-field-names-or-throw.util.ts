@@ -13,7 +13,7 @@ type MetadataReferences = Pick<
   'objectIdOrThrow' | 'fieldIdOrThrow' | 'relationTargetObjectId'
 >;
 
-export const resolveFindRecordsStepFieldNames = ({
+export const resolveFindRecordsStepFieldNamesOrThrow = ({
   step,
   metadata,
 }: {
@@ -23,7 +23,13 @@ export const resolveFindRecordsStepFieldNames = ({
   const { input } = step.settings;
 
   // Looked up only for a name, so a step written with ids alone needs no valid objectName here
-  const resolveFieldId = (fieldMetadataId?: string, fieldName?: string) =>
+  const resolveFieldIdOrThrow = ({
+    fieldMetadataId,
+    fieldName,
+  }: {
+    fieldMetadataId?: string;
+    fieldName?: string;
+  }) =>
     fieldMetadataId ??
     metadata.fieldIdOrThrow({
       name: fieldName,
@@ -35,10 +41,10 @@ export const resolveFindRecordsStepFieldNames = ({
 
   const recordFilters = input.filter?.recordFilters?.map(
     ({ fieldName, relationTargetFieldName, ...recordFilter }) => {
-      const fieldMetadataId = resolveFieldId(
-        recordFilter.fieldMetadataId,
+      const fieldMetadataId = resolveFieldIdOrThrow({
+        fieldMetadataId: recordFilter.fieldMetadataId,
         fieldName,
-      );
+      });
 
       if (!isNonEmptyString(relationTargetFieldName)) {
         return { ...recordFilter, fieldMetadataId };
@@ -69,7 +75,10 @@ export const resolveFindRecordsStepFieldNames = ({
   const recordSorts = input.orderBy?.recordSorts?.map(
     ({ fieldName, ...recordSort }) => ({
       ...recordSort,
-      fieldMetadataId: resolveFieldId(recordSort.fieldMetadataId, fieldName),
+      fieldMetadataId: resolveFieldIdOrThrow({
+        fieldMetadataId: recordSort.fieldMetadataId,
+        fieldName,
+      }),
     }),
   );
 
