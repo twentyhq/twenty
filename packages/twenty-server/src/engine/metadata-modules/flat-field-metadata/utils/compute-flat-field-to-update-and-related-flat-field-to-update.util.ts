@@ -172,7 +172,7 @@ export const computeFlatFieldToUpdateAndRelatedFlatFieldToUpdate = ({
         flatObjectMetadata,
       });
 
-    const relatedMorphRelationFlatFieldMetdataTo =
+    const relatedMorphRelationFlatFieldMetadataTo =
       morphRelationFlatFieldMetadatas.map<
         FromTo<FlatFieldMetadata, 'flatFieldMetadata'>
       >((relatedFlatFieldMetadataFrom) => {
@@ -221,7 +221,7 @@ export const computeFlatFieldToUpdateAndRelatedFlatFieldToUpdate = ({
         toFlatFieldMetadata,
       },
       relatedFlatFieldMetadatasFromTo: [
-        ...relatedMorphRelationFlatFieldMetdataTo,
+        ...relatedMorphRelationFlatFieldMetadataTo,
         ...relatedRelationFlatFieldMetadataTo,
       ],
     };
