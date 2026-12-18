@@ -49,6 +49,11 @@ Set `canAccessAllInboxChannels` to `true` to request access to every inbox chann
 With `false` or no value, the role only has access to channels that list it.
 Every limiting role must also allow the channel.
 
+Each role also says which installed apps its holders may use. Apps a role does not allow have their
+functions, MCP servers, front components and menu items refused or hidden. Set
+`canAccessAllApplications` to `true` when your role must call other apps' functions. Your app's own
+token always reaches its own functions, and workspace admins pick specific apps in role settings.
+
 `canAccessAllAgentChatChannels` is deprecated. Use `canAccessAllInboxChannels` in new
 roles. Existing manifests still work. If both names are present, their values must
 agree. The SDK writes the older key so earlier servers can read the grant.
@@ -377,7 +382,7 @@ An app reads what is still waiting with its own token, through `findOneApplicati
 
 - `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: grants on every object.
 - `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`, with the same `can…AllRecords` fields.
-- `canUpdateAllSettings`, `canAccessAllTools` and `canAccessAllInboxChannels`. For approval
+- `canUpdateAllSettings`, `canAccessAllTools`, `canAccessAllApplications` and `canAccessAllInboxChannels`. For approval
   events queued by earlier servers, read `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` from `approvedPermissions`.
 - `permissionFlagUniversalIdentifiers`: permission flags.
 
