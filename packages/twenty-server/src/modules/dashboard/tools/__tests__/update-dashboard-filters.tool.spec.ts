@@ -80,6 +80,7 @@ const buildTool = () => {
     } as never,
     {
       getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
+        flatPageLayoutMaps: flatEntityMaps([{ id: PAGE_LAYOUT_ID } as never]),
         flatPageLayoutTabMaps: flatEntityMaps([
           { id: TAB_ID, pageLayoutId: PAGE_LAYOUT_ID } as never,
         ]),
