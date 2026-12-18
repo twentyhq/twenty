@@ -5,12 +5,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { type FlatCommandMenuItemMaps } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item-maps.type';
 import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
+import { STANDARD_COMMAND_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant';
 
-const NEW_CHAT_UNIVERSAL_IDENTIFIER = '604bc9b2-e438-4572-bd35-726fa0fb2ec7';
+const STANDARD_NEW_CHAT = STANDARD_COMMAND_MENU_ITEMS.newAiChat;
 const PREVIOUS_PINNED_EXPRESSION =
   'pageType == "RECORD_PAGE" and objectMetadataItem.nameSingular == "inboxThread" and not isInSidePanel';
-const PINNED_EXPRESSION =
-  'objectMetadataItem.nameSingular == "inboxThread" and not isInSidePanel and (pageType == "RECORD_PAGE" or (pageType == "INDEX_PAGE" and numberOfSelectedRecords == 0 and not isSelectAll))';
 
 const getPinningRule = (conditionalPinnedExpression: string) =>
   fromCommandMenuItemExpressionsToConditionalRules({
@@ -19,7 +18,9 @@ const getPinningRule = (conditionalPinnedExpression: string) =>
   }).conditionalPinned;
 
 const PREVIOUS_PINNING_RULE = getPinningRule(PREVIOUS_PINNED_EXPRESSION);
-const PINNING_RULE = getPinningRule(PINNED_EXPRESSION);
+const PINNING_RULE = getPinningRule(
+  STANDARD_NEW_CHAT.conditionalPinnedExpression,
+);
 
 export const buildNewChatPinningUpdate = ({
   flatCommandMenuItemMaps,
@@ -33,7 +34,7 @@ export const buildNewChatPinningUpdate = ({
 }): FlatCommandMenuItem | undefined => {
   const newChat =
     flatCommandMenuItemMaps.byUniversalIdentifier[
-      NEW_CHAT_UNIVERSAL_IDENTIFIER
+      STANDARD_NEW_CHAT.universalIdentifier
     ];
 
   if (
@@ -49,8 +50,8 @@ export const buildNewChatPinningUpdate = ({
 
   return {
     ...newChat,
-    isPinned: true,
-    conditionalPinnedExpression: PINNED_EXPRESSION,
+    isPinned: STANDARD_NEW_CHAT.isPinned,
+    conditionalPinnedExpression: STANDARD_NEW_CHAT.conditionalPinnedExpression,
     conditionalPinned: PINNING_RULE,
     updatedAt: now,
   };
