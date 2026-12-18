@@ -3888,6 +3888,12 @@ msgstr "すべての使用状況"
 msgid "All users"
 msgstr "すべてのユーザー"
 
+#. js-lingui-id: OkVTu6
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+msgid "All views"
+msgstr "すべてのビュー"
+
 #. js-lingui-id: qf6r3X
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All workflows"

@@ -244,8 +244,13 @@ describe('buildChartDrilldownQueryParams', () => {
             value: 'PAST_30_DAY;;Pacific/Kiritimati;;SUNDAY;;',
           },
         ],
-        fieldMetadataItems: opportunity.fields,
-        fieldMetadataItemByIdMap,
+        objectMetadataId: opportunity.id,
+        fieldMetadataItemByIdMap: new Map([
+          [
+            closeDateField.id,
+            { ...closeDateField, objectMetadataId: opportunity.id },
+          ],
+        ]),
         timeZone: 'Asia/Kolkata',
         firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
       }),

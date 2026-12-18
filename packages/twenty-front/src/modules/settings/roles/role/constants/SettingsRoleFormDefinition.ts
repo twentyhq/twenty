@@ -79,7 +79,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     label: msg`Layout All Access`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllLayoutAccess }) => canSwitchAllLayoutAccess,
     },
   },
   layoutPermissions: {
@@ -92,7 +92,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     label: msg`Logic All Access`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllLogicAccess }) => canSwitchAllLogicAccess,
     },
   },
   logicPermissions: {

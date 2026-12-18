@@ -16541,11 +16541,6 @@ msgstr "Hierdie veldtog se lys is in die asblik. Herstel dit of kies ’n ander 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Hierdie verandering sal meer lede faktureer as wat die harde sitplekbeperking toelaat."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Hierdie verandering sal die werkvloei korrup maak; dit is nie gestoor nie"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17930,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Tipe"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Die bygewerkte veld is nie 'n polimorfiese verhouding of 'n verhouding nie."
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18246,11 @@ msgstr "Opgedateer op"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Opgedateer deur"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Bygewerkte veld is nie 'n polimorfiese verhouding of 'n verhouding nie"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

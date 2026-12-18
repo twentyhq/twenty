@@ -1,5 +1,4 @@
 import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { useDashboardWidgetFilterValues } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetFilterValues';
 import { buildDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/utils/buildDashboardWidgetRecordFilters';
 import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/hooks/useUserFirstDayOfTheWeek';
@@ -8,10 +7,10 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 
 export const useDashboardWidgetRecordFilters = ({
   widgetId,
-  fieldMetadataItems,
+  objectMetadataId,
 }: {
   widgetId: string;
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
+  objectMetadataId: string;
 }) => {
   const widgetFilterValues = useDashboardWidgetFilterValues(widgetId);
   const fieldMetadataItemByIdMap = useAtomStateValue(
@@ -22,7 +21,7 @@ export const useDashboardWidgetRecordFilters = ({
 
   return buildDashboardWidgetRecordFilters({
     filterValues: widgetFilterValues,
-    fieldMetadataItems,
+    objectMetadataId,
     fieldMetadataItemByIdMap,
     timeZone: userTimezone,
     firstDayOfTheWeek: userFirstDayOfTheWeek,
