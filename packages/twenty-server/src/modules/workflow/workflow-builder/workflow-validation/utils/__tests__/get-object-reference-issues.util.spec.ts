@@ -6,6 +6,7 @@ const getIssues = (objectName: string) =>
     step: { id: 'step-1', name: 'Create record' },
     path: 'settings.input.objectName',
     value: objectName,
+    flatObjectMetadata: undefined,
     objectIdByNameSingular: { company: 'company-id', person: 'person-id' },
     flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
     flatFieldMetadataMaps: createEmptyFlatEntityMaps(),

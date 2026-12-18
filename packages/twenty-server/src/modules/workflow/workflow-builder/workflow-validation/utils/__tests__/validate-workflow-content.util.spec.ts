@@ -105,6 +105,11 @@ describe('validateWorkflowContent', () => {
       ['OBJECT_NOT_FOUND'],
     ],
     [
+      WorkflowActionType.CREATE_RECORD,
+      { objectName: 'note', objectRecord: { title: 'Hello' } },
+      ['RECORD_KEY_NOT_FOUND'],
+    ],
+    [
       WorkflowActionType.UPDATE_RECORD,
       {
         objectName: 'note',

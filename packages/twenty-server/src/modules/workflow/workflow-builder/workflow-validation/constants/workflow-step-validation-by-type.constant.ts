@@ -37,7 +37,14 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   },
   [WorkflowActionType.CREATE_CALENDAR_EVENT]: NO_VALIDATION,
   [WorkflowActionType.CREATE_RECORD]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    settings: [
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
+      {
+        kind: 'RECORD_DATA',
+        inputKey: 'objectRecord',
+        objectInputKey: 'objectName',
+      },
+    ],
     rules: [],
   },
   [WorkflowActionType.DELAY]: NO_VALIDATION,
@@ -71,11 +78,25 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   },
   [WorkflowActionType.SEND_EMAIL]: NO_VALIDATION,
   [WorkflowActionType.UPDATE_RECORD]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    settings: [
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
+      {
+        kind: 'RECORD_DATA',
+        inputKey: 'objectRecord',
+        objectInputKey: 'objectName',
+      },
+    ],
     rules: [],
   },
   [WorkflowActionType.UPSERT_RECORD]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    settings: [
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
+      {
+        kind: 'RECORD_DATA',
+        inputKey: 'objectRecord',
+        objectInputKey: 'objectName',
+      },
+    ],
     rules: [],
   },
   [WorkflowActionType.WAIT_FOR_EVENT]: {

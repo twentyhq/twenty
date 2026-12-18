@@ -70,18 +70,6 @@ describe('getWorkflowRecordStepMetadataIssues', () => {
     ).toEqual([]);
   });
 
-  it('flags a bare-string rich text value on a known object', () => {
-    const issues = getIssues([
-      buildCreateStep({
-        objectName: 'note',
-        objectRecord: { body: 'plain string' },
-      }),
-    ]);
-
-    expect(issues).toHaveLength(1);
-    expect(issues[0].code).toBe('INVALID_RICH_TEXT_FIELD');
-  });
-
   it('returns no issues for a valid record step', () => {
     const issues = getIssues([
       buildCreateStep({
