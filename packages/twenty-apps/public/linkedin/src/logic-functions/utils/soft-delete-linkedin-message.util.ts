@@ -1,7 +1,6 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-// Soft delete on purpose: the message stays restorable in Twenty
 export const softDeleteLinkedinMessage = async ({
   messageChannelId,
   messageExternalId,
