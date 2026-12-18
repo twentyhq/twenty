@@ -6,7 +6,6 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
 import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
-import { getConditionalAvailabilityDevice } from '@/conditional-availability/conditional-availability-user-context/utils/getConditionalAvailabilityDevice';
 import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
 import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
@@ -247,7 +246,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
         : null,
     currentRole: currentUserContext.currentRole,
     currentWorkspaceMember: currentUserContext.currentWorkspaceMember,
-    device: getConditionalAvailabilityDevice({ isMobile, isInSidePanel }),
+    device: isMobile || isInSidePanel ? 'MOBILE' : 'DESKTOP',
     featureFlags,
     permissionFlags: permissionFlagMap,
     targetObjectReadPermissions,
