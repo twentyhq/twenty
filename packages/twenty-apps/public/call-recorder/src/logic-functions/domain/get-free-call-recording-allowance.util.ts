@@ -1,5 +1,5 @@
 import { isNull } from '@sniptt/guards';
-import { type BillingSubscription } from 'twenty-sdk/billing';
+import { type BillingSubscriptionSummary } from 'twenty-sdk/billing';
 
 import { FREE_CALL_RECORDING_MINUTES_KEY_PREFIX } from 'src/logic-functions/constants/free-call-recording-minutes-key-prefix';
 import { FREE_CALL_RECORDING_MINUTES_PER_SEAT } from 'src/logic-functions/constants/free-call-recording-minutes-per-seat';
@@ -12,7 +12,7 @@ export const getFreeCallRecordingAllowance = ({
   subscription,
   now,
 }: {
-  subscription: BillingSubscription | null;
+  subscription: BillingSubscriptionSummary | null;
   now: Date;
 }): FreeCallRecordingAllowance | undefined => {
   if (isNull(subscription)) {
