@@ -152,8 +152,8 @@ export const usePageLayoutHeaderInfo = ({
         isReadonly: false,
         tab: undefined,
         widgetInEditMode: undefined,
-        isIconEditable: false,
-        selectedIconKey: null,
+        isIconEditable: true,
+        selectedIconKey: filter.icon ?? null,
       };
     }
 
