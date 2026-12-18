@@ -5,8 +5,9 @@ import { render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 
-import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
+import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/NavigationDrawerPersonalInboxLink';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -30,13 +31,13 @@ import {
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-const NO_ATTENTION: InboxAttentionCount = {
+const EMPTY_INBOX_ATTENTION: InboxAttentionCount = {
   count: 0,
   level: InboxAttentionLevel.NONE,
 };
 
-const renderTriage = ({
-  triage = NO_ATTENTION,
+const renderPersonalInboxLink = ({
+  triage = EMPTY_INBOX_ATTENTION,
 }: {
   triage?: InboxAttentionCount;
 } = {}) =>
@@ -72,14 +73,16 @@ const renderTriage = ({
           ]}
         >
           <MemoryRouter initialEntries={['/inbox']}>
-            <NavigationDrawerInboxTriageSection />
+            <ToastProvider>
+              <NavigationDrawerPersonalInboxLink />
+            </ToastProvider>
           </MemoryRouter>
         </MockedProvider>
       </I18nProvider>
     </JotaiProvider>,
   );
 
-describe('NavigationDrawerInboxTriageSection', () => {
+describe('NavigationDrawerPersonalInboxLink', () => {
   beforeEach(() => {
     localStorage.clear();
     resetJotaiStore();
@@ -101,43 +104,25 @@ describe('NavigationDrawerInboxTriageSection', () => {
     [InboxAttentionLevel.RED, 'red'],
     [InboxAttentionLevel.GRAY, 'tertiary'],
   ] as const)(
-    'counts the chats with %s attention and flags Open',
+    'counts the chats with %s attention and flags Inbox',
     async (level, expectedBadgeColor) => {
-      renderTriage({ triage: { count: 2, level } });
+      renderPersonalInboxLink({ triage: { count: 2, level } });
 
       expect(await screen.findByText('2')).toHaveAttribute(
         'data-badge-color',
         expectedBadgeColor,
       );
       expect(
-        screen.getByRole('button', { name: /^Open\s*, unread/ }),
+        screen.getByRole('button', { name: /^Inbox\s*, unread/ }),
       ).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
+      expect(screen.getAllByRole('button')).toHaveLength(1);
     },
   );
 
-  it('shows Open as read without a count when nothing needs attention', async () => {
-    renderTriage();
+  it('shows Inbox as read without a count when nothing needs attention', async () => {
+    renderPersonalInboxLink();
 
-    expect(await screen.findByRole('button', { name: 'Open' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Inbox' })).toBeVisible();
     expect(screen.queryByText('0')).not.toBeInTheDocument();
-  });
-
-  it('keeps Open, Snoozed and Done in navigation', () => {
-    renderTriage();
-
-    expect(screen.getByRole('button', { name: 'Open' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: 'Needs input' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Assigned' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Mentions' }),
-    ).not.toBeInTheDocument();
   });
 });

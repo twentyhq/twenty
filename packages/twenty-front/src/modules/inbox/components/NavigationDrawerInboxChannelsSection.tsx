@@ -11,8 +11,8 @@ import { NavigationDrawerInboxChannelItem } from '@/inbox/components/NavigationD
 import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { useCreateInboxChannel } from '@/inbox/hooks/useCreateInboxChannel';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
-import { useOpenInboxChannel } from '@/inbox/hooks/useOpenInboxChannel';
-import { inboxChannelSummariesState } from '@/inbox/states/inboxChannelSummariesState';
+import { useNavigateToDefaultInboxView } from '@/inbox/hooks/useNavigateToDefaultInboxView';
+import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
@@ -39,7 +39,6 @@ export const NavigationDrawerInboxChannelsSection = ({
   const aiChatAccessibleChannels = useAtomStateValue(
     aiChatAccessibleChannelsSelector,
   );
-  const inboxChannelSummaries = useAtomStateValue(inboxChannelSummariesState);
   const { channels: channelAttentions, getChannelAttention } =
     useInboxAttention();
   const { openNavigationSection } = useNavigationSection(
@@ -49,26 +48,17 @@ export const NavigationDrawerInboxChannelsSection = ({
   const canManageChannels = useHasPermissionFlag(
     PermissionFlagType.AI_SETTINGS,
   );
-  const { openInboxChannel } = useOpenInboxChannel();
+  const { navigateToDefaultInboxView } = useNavigateToDefaultInboxView();
   const [newChannelName, setNewChannelName] = useState<string | null>(null);
-  const inaccessibleChannels = (aiChatChannels ?? []).filter(
-    ({ isAccessible }) => !isAccessible,
-  );
+  const inaccessibleChannels = canManageChannels
+    ? (aiChatChannels ?? []).filter(({ isAccessible }) => !isAccessible)
+    : [];
   const {
     visibleItems: visibleChannels,
     hiddenItems: hiddenChannels,
     hasHiddenItems,
   } = getNavigationSectionVisibleItems({
-    items: [
-      ...aiChatAccessibleChannels.map((channel) => ({
-        channel,
-        isAccessible: true,
-      })),
-      ...inaccessibleChannels.map((channel) => ({
-        channel,
-        isAccessible: false,
-      })),
-    ],
+    items: [...aiChatAccessibleChannels, ...inaccessibleChannels],
     visibleItemLimit,
   });
 
@@ -76,20 +66,16 @@ export const NavigationDrawerInboxChannelsSection = ({
     return null;
   }
 
-  const renderChannel = ({
-    channel,
-    isAccessible,
-  }: (typeof visibleChannels)[number]) => (
+  const renderChannel = (channel: AiChatChannel) => (
     <NavigationDrawerInboxChannelItem
       key={channel.id}
       channel={channel}
-      summary={isAccessible ? inboxChannelSummaries[channel.id] : undefined}
-      attention={isAccessible ? getChannelAttention(channel.id) : undefined}
-      destinationChannels={
-        isAccessible
-          ? aiChatAccessibleChannels.filter(({ id }) => id !== channel.id)
-          : aiChatAccessibleChannels
+      attention={
+        channel.isAccessible ? getChannelAttention(channel.id) : undefined
       }
+      destinationChannels={aiChatAccessibleChannels.filter(
+        ({ id }) => id !== channel.id,
+      )}
       canManage={canManageChannels}
     />
   );
@@ -111,7 +97,7 @@ export const NavigationDrawerInboxChannelsSection = ({
     const channelId = await createInboxChannel(trimmedName);
 
     if (isDefined(channelId)) {
-      openInboxChannel({ channelId });
+      await navigateToDefaultInboxView(channelId);
     }
   };
 

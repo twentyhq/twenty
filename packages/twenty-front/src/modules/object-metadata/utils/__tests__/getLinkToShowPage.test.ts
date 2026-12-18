@@ -7,9 +7,9 @@ describe('getLinkToShowPage', () => {
     );
   });
 
-  it('links a chat to the chat page', () => {
+  it('links a chat to its record page', () => {
     expect(getLinkToShowPage('inboxThread', { id: 'chat-id' })).toBe(
-      '/inbox/chat-id',
+      '/object/inboxThread/chat-id',
     );
   });
 
