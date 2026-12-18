@@ -13,5 +13,7 @@ export const aiRunScopeSchema = z
     canAccessAllAgentChatChannels: true,
   })
   .extend({
-    applicationPermissions: z.array(applicationPermissionGrantSchema).optional(),
+    applicationPermissions: z
+      .array(applicationPermissionGrantSchema)
+      .optional(),
   });
