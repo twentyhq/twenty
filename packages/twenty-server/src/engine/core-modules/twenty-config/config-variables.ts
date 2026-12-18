@@ -2139,6 +2139,33 @@ export class ConfigVariables {
   @CastToPositiveNumber()
   APPLICATION_REGISTRATION_JOB_ENQUEUE_RATE_LIMITING_LIMIT = 2000;
 
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Time-to-live for the password sign-in rate limiting window, in milliseconds',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  PASSWORD_SIGN_IN_RATE_LIMITING_TTL_IN_MS = 900_000;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of failed password sign-in attempts for a single email address in the rate limiting window, whether or not an account uses that address',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_LIMIT = 10;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of failed password sign-in attempts from a single client IP in the rate limiting window, across all email addresses',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  PASSWORD_SIGN_IN_RATE_LIMITING_PER_IP_LIMIT = 50;
+
   @CastToPositiveNumber()
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,

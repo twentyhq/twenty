@@ -2,6 +2,8 @@ import { type CanActivate, Logger } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { type Request } from 'express';
+
 import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
 import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
@@ -195,6 +197,7 @@ describe('AuthResolver', () => {
           provide: ThrottlerService,
           useValue: {
             tokenBucketThrottleOrThrow: jest.fn(),
+            tokenBucketRefund: jest.fn(),
           },
         },
         {
@@ -256,7 +259,7 @@ describe('AuthResolver', () => {
         },
         {
           provide: TwentyConfigService,
-          useValue: {},
+          useValue: { get: jest.fn() },
         },
         {
           provide: EventLogEmitterService,
@@ -299,6 +302,7 @@ describe('AuthResolver', () => {
       token: 'login-token',
       expiresAt: new Date('2026-01-01T00:00:00.000Z'),
     };
+    const requestContext = { req: { ip: '127.0.0.1' } as Request };
 
     it('uses the password provider when verifying an email on a workspace domain', async () => {
       const appToken = { user, context: {} };
@@ -343,10 +347,13 @@ describe('AuthResolver', () => {
         subdomainUrl: 'https://workspace.example.com',
       });
 
-      await resolver.signUpInWorkspace({
-        email: user.email,
-        password: 'password',
-      });
+      await resolver.signUpInWorkspace(
+        {
+          email: user.email,
+          password: 'password',
+        },
+        requestContext,
+      );
 
       expect(emailVerificationService.sendVerificationEmail).toHaveBeenCalled();
       expect(loginTokenService.generateLoginToken).toHaveBeenCalledWith(
@@ -368,11 +375,14 @@ describe('AuthResolver', () => {
       });
       loginTokenService.generateLoginToken.mockResolvedValue(loginToken);
 
-      const result = await resolver.signUpInWorkspace({
-        email: user.email,
-        password: 'password',
-        workspacePersonalInviteToken: 'invite-token',
-      });
+      const result = await resolver.signUpInWorkspace(
+        {
+          email: user.email,
+          password: 'password',
+          workspacePersonalInviteToken: 'invite-token',
+        },
+        requestContext,
+      );
 
       expect(
         emailVerificationService.sendVerificationEmail,
@@ -393,10 +403,13 @@ describe('AuthResolver', () => {
       });
       loginTokenService.generateLoginToken.mockResolvedValue(loginToken);
 
-      const result = await resolver.signUpInWorkspace({
-        email: user.email,
-        password: 'password',
-      });
+      const result = await resolver.signUpInWorkspace(
+        {
+          email: user.email,
+          password: 'password',
+        },
+        requestContext,
+      );
 
       expect(authService.signInUp).not.toHaveBeenCalled();
       expect(emailVerificationService.sendVerificationEmail).toHaveBeenCalled();
@@ -413,10 +426,13 @@ describe('AuthResolver', () => {
       authService.signInUp.mockResolvedValue({ user, workspace });
       loginTokenService.generateLoginToken.mockResolvedValue(loginToken);
 
-      await resolver.signUpInWorkspace({
-        email: user.email,
-        password: 'password',
-      });
+      await resolver.signUpInWorkspace(
+        {
+          email: user.email,
+          password: 'password',
+        },
+        requestContext,
+      );
 
       expect(authService.signUpWithoutJoiningWorkspace).not.toHaveBeenCalled();
       expect(authService.checkAccessForSignIn).toHaveBeenCalled();
