@@ -20,7 +20,6 @@ const TRIAL_SUBSCRIPTION = {
   planKey: 'ORGANIZATION_V2',
   isTrialing: true,
   seats: 1,
-  currentPeriodStart: '2026-12-14T00:00:00.000Z',
   currentPeriodEnd: '2026-12-28T00:00:00.000Z',
 };
 
