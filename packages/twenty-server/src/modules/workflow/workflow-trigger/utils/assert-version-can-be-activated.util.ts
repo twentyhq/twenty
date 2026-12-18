@@ -1,4 +1,5 @@
 import { isString } from '@sniptt/guards';
+import { validateConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { isPlainObject, isValidUuid } from 'twenty-shared/utils';
 import { msg } from '@lingui/core/macro';
 
@@ -101,6 +102,8 @@ function assertTriggerSettingsAreValid(
       assertDatabaseEventTriggerSettingsAreValid(settings);
       break;
     case WorkflowTriggerType.MANUAL:
+      assertManualTriggerSettingsAreValid(settings);
+      break;
     case WorkflowTriggerType.WEBHOOK:
       break;
     case WorkflowTriggerType.CRON:
@@ -117,6 +120,23 @@ function assertTriggerSettingsAreValid(
           userFriendlyMessage: msg`Invalid trigger type for enabling workflow trigger`,
         },
       );
+  }
+}
+
+function assertManualTriggerSettingsAreValid(settings: unknown) {
+  const validationResult = validateConditionalEvaluationNode({
+    node: isPlainObject(settings) ? settings.conditionalAvailability : null,
+    metadataName: 'commandMenuItem',
+  });
+
+  if (!validationResult.isValid) {
+    throw new WorkflowTriggerException(
+      `Invalid manual trigger visibility rule: ${validationResult.errorMessage}`,
+      WorkflowTriggerExceptionCode.INVALID_WORKFLOW_TRIGGER,
+      {
+        userFriendlyMessage: msg`The visibility rule cannot be read`,
+      },
+    );
   }
 }
 

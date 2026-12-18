@@ -3973,6 +3973,9 @@ export default {
             "availabilityType": [
                 185
             ],
+            "conditionalAvailability": [
+                375
+            ],
             "conditionalAvailabilityExpression": [
                 4
             ],
@@ -15695,6 +15698,9 @@ export default {
             ],
             "availabilityType": [
                 185
+            ],
+            "conditionalAvailability": [
+                375
             ],
             "engineComponentKey": [
                 280

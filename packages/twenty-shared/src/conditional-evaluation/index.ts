@@ -14,6 +14,8 @@ export { CONDITIONAL_EVALUATION_FUNCTIONS } from './common/constants/Conditional
 export { NAVIGATION_MENU_ITEM_CONDITIONAL_EVALUATION_CONFIGURATION } from './common/constants/NavigationMenuItemConditionalEvaluationConfiguration';
 export { PAGE_LAYOUT_CONDITIONAL_EVALUATION_CONFIGURATION } from './common/constants/PageLayoutConditionalEvaluationConfiguration';
 export type { ConditionalEvaluationConfiguration } from './common/types/ConditionalEvaluationConfiguration';
+export type { ConditionalEvaluationCurrentRole } from './common/types/ConditionalEvaluationCurrentRole';
+export type { ConditionalEvaluationCurrentWorkspaceMember } from './common/types/ConditionalEvaluationCurrentWorkspaceMember';
 export type { ConditionalEvaluationDevice } from './common/types/ConditionalEvaluationDevice';
 export type { ConditionalEvaluationMetadataName } from './common/types/ConditionalEvaluationMetadataName';
 export type { ConditionalEvaluationNode } from './common/types/ConditionalEvaluationNode';

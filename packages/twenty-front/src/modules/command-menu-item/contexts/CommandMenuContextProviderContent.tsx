@@ -17,11 +17,13 @@ import { doesCommandMenuItemMatchSelectionState } from '@/command-menu-item/util
 import { getCommandMenuContextApiForContainerType } from '@/command-menu-item/utils/getCommandMenuContextApiForContainerType';
 import { mergeGlobalRecordCreationCommandMenuItems } from '@/command-menu-item/utils/mergeGlobalRecordCreationCommandMenuItems';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import {
   currentPageLayoutIdState,
   PageLayoutIdContext,
 } from '@/page-layout/states/currentPageLayoutIdState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
 import { useContext, useMemo } from 'react';
 import { isString } from '@sniptt/guards';
 import {
@@ -29,6 +31,7 @@ import {
   StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
 
 const INBOX_HEADER_UNPINNED_COMMANDS = new Set<EngineComponentKey>([
@@ -81,6 +84,7 @@ export const CommandMenuContextProviderContent = ({
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const commandMenuItemsDraft = useAtomStateValue(commandMenuItemsDraftState);
+  const { objectMetadataItems } = useObjectMetadataItems();
   const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
   const pageLayoutIdFromContext = useContext(PageLayoutIdContext);
   const effectivePageLayoutId =
@@ -102,6 +106,16 @@ export const CommandMenuContextProviderContent = ({
       commandMenuContextApi.objectMetadataItem.id;
     const hasSelectedRecords =
       commandMenuContextApi.numberOfSelectedRecords > 0;
+    const currentObjectMetadataItem = objectMetadataItems.find(
+      (objectMetadataItem) =>
+        objectMetadataItem.id === currentObjectMetadataItemId,
+    );
+    const currentObjectFields = isDefined(currentObjectMetadataItem)
+      ? buildValidationRuleFieldDescriptors({
+          objectMetadataItem: currentObjectMetadataItem,
+          objectMetadataItems,
+        })
+      : [];
     const commandMenuItemsToDisplay = isInPreviewMode
       ? (commandMenuItemsDraft ?? commandMenuItems)
       : commandMenuItems;
@@ -148,6 +162,7 @@ export const CommandMenuContextProviderContent = ({
           conditionalRule: item.conditionalAvailability,
           conditionalExpression: item.conditionalAvailabilityExpression,
           commandMenuContextApi: commandMenuContextApiForAvailability,
+          fields: currentObjectFields,
         }),
       )
       .map((item) =>
@@ -186,6 +201,7 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
+    objectMetadataItems,
   ]);
 
   return (

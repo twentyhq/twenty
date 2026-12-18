@@ -55,6 +55,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 - Trigger type: manual record selection.
 - The selected record is the trigger payload — no wrapping `record` field.
 - Reference fields with `{{trigger.<field>}}`. Do not use `{{trigger.record.<field>}}`.
+- To show the button only for some records, set `settings.conditionalAvailability` to a command menu rule. It is only accepted with `SINGLE_RECORD` availability, and `activateCoreWorkflowVersion` refuses a rule it cannot read.
 
 ## Lifecycle Through the Core Workflow API
 

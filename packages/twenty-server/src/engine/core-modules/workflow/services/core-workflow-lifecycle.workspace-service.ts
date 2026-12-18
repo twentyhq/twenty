@@ -589,6 +589,11 @@ export class CoreWorkflowLifecycleWorkspaceService {
       name: resolved.coreWorkflow.name,
     });
 
+    const conditionalAvailability =
+      trigger.settings.availability?.type === 'SINGLE_RECORD'
+        ? (trigger.settings.conditionalAvailability ?? null)
+        : null;
+
     const existingCommandMenuItem =
       await this.commandMenuItemService.findByCoreWorkflowVersionId(
         resolved.coreWorkflowVersion.id,
@@ -605,6 +610,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           isPinned: trigger.settings.isPinned,
           availabilityType,
           availabilityObjectMetadataId,
+          conditionalAvailability,
         },
         workspaceId,
       );
@@ -627,6 +633,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
           isPinned: trigger.settings.isPinned,
           availabilityType,
           availabilityObjectMetadataId,
+          conditionalAvailability,
         },
         workspaceId,
       );

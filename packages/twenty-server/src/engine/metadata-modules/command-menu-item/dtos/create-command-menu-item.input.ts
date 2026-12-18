@@ -12,6 +12,7 @@ import {
   IsUUID,
 } from 'class-validator';
 import GraphQLJSON from 'graphql-type-json';
+import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { type PathCommandMenuItemPayload } from 'src/engine/metadata-modules/command-menu-item/dtos/types/path-command-menu-item-payload.type';
@@ -88,6 +89,11 @@ export class CreateCommandMenuItemInput {
   @IsOptional()
   @Field({ nullable: true })
   conditionalPinnedExpression?: string;
+
+  @IsObject()
+  @IsOptional()
+  @Field(() => GraphQLJSON, { nullable: true })
+  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @IsUUID()
   @IsOptional()
