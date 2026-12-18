@@ -9,7 +9,7 @@ import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/appl
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { getFindRecordsFilterIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-issues.util';
+import { getRecordFilterIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-filter-issues.util';
 import { type WorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const OPPORTUNITY_OBJECT_ID = '33333333-3333-4333-8333-333333333333';
@@ -183,15 +183,25 @@ const buildFindRecordsStep = ({
 });
 
 const getIssues = (step: WorkflowFindRecordsAction) =>
-  getFindRecordsFilterIssues({
+  getRecordFilterIssues({
     step,
+    path: 'settings.input.filter',
+    value: step.settings.input.filter,
     flatObjectMetadata,
+    flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+      flatEntities: [flatObjectMetadata],
+      flatEntityMaps: createEmptyFlatEntityMaps(),
+    }),
     flatFieldMetadataMaps,
+    objectIdByNameSingular: {
+      [flatObjectMetadata.nameSingular]: flatObjectMetadata.id,
+    },
+    application: null,
   });
 
 const FILTER_PATH = 'settings.input.filter.recordFilters.0';
 
-describe('getFindRecordsFilterIssues', () => {
+describe('getRecordFilterIssues', () => {
   describe('filter values', () => {
     it('accepts a stringified array of options', () => {
       expect(

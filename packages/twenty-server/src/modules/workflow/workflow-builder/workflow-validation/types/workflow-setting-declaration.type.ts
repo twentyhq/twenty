@@ -3,7 +3,8 @@ import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/work
 export type WorkflowSettingKind =
   | 'OBJECT_REFERENCE'
   | 'RECORD_DATA'
-  | 'FIELD_REFERENCE';
+  | 'FIELD_REFERENCE'
+  | 'RECORD_FILTER';
 
 export type WorkflowStepInputKey<TStep extends WorkflowAction> = TStep extends {
   settings: { input: infer TInput };

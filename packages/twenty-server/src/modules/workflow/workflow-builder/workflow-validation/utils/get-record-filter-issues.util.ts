@@ -1,33 +1,40 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { getFilterValueValidationIssue, isDefined } from 'twenty-shared/utils';
+import {
+  getFilterValueValidationIssue,
+  isDefined,
+  isPlainObject,
+} from 'twenty-shared/utils';
 import {
   CAPTURE_ALL_VARIABLE_TAG_INNER_REGEX,
   recordFilterSchema,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getEffectiveFilterFieldType } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-effective-filter-field-type.util';
 import { getUnsupportedFilterOperand } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-unsupported-filter-operand.util';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type WorkflowSettingRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-setting-rule.type';
 import { getRecordFilterFieldIssue } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-filter-field-issue.util';
-import { type WorkflowFindRecordsAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-export const getFindRecordsFilterIssues = ({
+export const getRecordFilterIssues: WorkflowSettingRule = ({
   step,
+  path,
+  value,
   flatObjectMetadata,
   flatFieldMetadataMaps,
-}: {
-  step: Pick<WorkflowFindRecordsAction, 'id' | 'name' | 'settings'>;
-  flatObjectMetadata: FlatObjectMetadata;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): WorkflowValidationIssue[] => {
+}) => {
+  if (
+    !isDefined(flatObjectMetadata) ||
+    !isPlainObject(value) ||
+    !Array.isArray(value.recordFilters)
+  ) {
+    return [];
+  }
+
   const stepLabel = step.name ?? step.id;
 
-  return (step.settings.input.filter?.recordFilters ?? []).flatMap(
-    (rawRecordFilter: unknown, index: number): WorkflowValidationIssue[] => {
+  return value.recordFilters.flatMap(
+    (rawRecordFilter: unknown, index): WorkflowValidationIssue[] => {
       const parsedRecordFilter = recordFilterSchema.safeParse(rawRecordFilter);
 
       if (!parsedRecordFilter.success) {
@@ -35,7 +42,7 @@ export const getFindRecordsFilterIssues = ({
       }
 
       const recordFilter = parsedRecordFilter.data;
-      const recordFilterPath = `settings.input.filter.recordFilters.${index}`;
+      const recordFilterPath = `${path}.recordFilters.${index}`;
 
       const fieldIssue = getRecordFilterFieldIssue({
         fieldMetadataId: recordFilter.fieldMetadataId,
