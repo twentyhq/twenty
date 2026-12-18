@@ -18,7 +18,7 @@ export class FieldMorphRelationHeadOnDeleteSideEffectHandlerService extends Meta
     metadataName: 'fieldMetadata',
     name: 'fieldMorphRelationHeadOnDelete',
     description:
-      'When the last target of a morph relation is deleted, delete its head and the view fields displaying it. Counterpart of fieldMorphRelationHeadOnCreate: manifest deletion inference excludes isSystemSideEffect rows, so removing a morph field from a manifest would otherwise leave the head behind, still reserving the field name. Noop while another target of the same morphId survives or is created in the same batch, and when the field at the morphId is not a head on the same object, owned by the same application as the target.',
+      'When the last target of a morph relation is deleted, delete its head and the view fields displaying it. Counterpart of fieldMorphRelationHeadOnCreate: manifest deletion inference excludes isSystemSideEffect rows, so removing a morph field from a manifest would otherwise leave the head behind, still reserving the field name. Noop while another target of the same morphId survives or is created in the same batch.',
   },
 ) {
   buildSideEffects({
