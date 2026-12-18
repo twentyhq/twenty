@@ -63,10 +63,7 @@ export const validateCrossApplicationRelationOnDelete = ({
   const wasAlreadyCascading =
     isDefined(existingSettings) && isCascading(existingSettings);
 
-  const willCascade = isCascading({
-    relationType: settings?.relationType ?? existingSettings?.relationType,
-    onDelete: settings?.onDelete,
-  });
+  const willCascade = isDefined(settings) && isCascading(settings);
 
   if (wasAlreadyCascading || !willCascade) {
     return [];

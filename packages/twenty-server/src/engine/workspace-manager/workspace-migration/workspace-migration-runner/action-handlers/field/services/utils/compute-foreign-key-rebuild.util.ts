@@ -26,9 +26,7 @@ export const computeForeignKeyRebuild = ({
   }
 
   const fromRelationType = flatFieldMetadata.settings?.relationType;
-  const toRelationType = updatedSettings.relationType ?? fromRelationType;
-
-  if (toRelationType !== RelationType.MANY_TO_ONE) {
+  if (updatedSettings.relationType !== RelationType.MANY_TO_ONE) {
     return undefined;
   }
 

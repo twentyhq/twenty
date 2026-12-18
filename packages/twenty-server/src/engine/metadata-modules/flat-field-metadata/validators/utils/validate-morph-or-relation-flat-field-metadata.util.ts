@@ -11,6 +11,7 @@ import { validateCrossApplicationRelationOnDelete } from 'src/engine/metadata-mo
 import { validateJunctionTargetSettings } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-junction-target-settings.util';
 import { validateMorphOrRelationFlatFieldJoinColumName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
 import { validateMorphOrRelationFlatFieldOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util';
+import { validateMorphOrRelationFlatFieldSettingsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util';
 import { type UniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-update.type';
 
 type ValidateMorphOrRelationFlatFieldMetadataUpdatesArgs = Omit<
@@ -73,6 +74,10 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
   }
 
   errors.push(
+    ...validateMorphOrRelationFlatFieldSettingsUpdate({
+      universalSettings: universalFlatFieldMetadata.universalSettings,
+      isSettingsUpdated: update.universalSettings !== undefined,
+    }),
     ...validateMorphOrRelationFlatFieldOnDelete({
       universalFlatFieldMetadata,
     }),

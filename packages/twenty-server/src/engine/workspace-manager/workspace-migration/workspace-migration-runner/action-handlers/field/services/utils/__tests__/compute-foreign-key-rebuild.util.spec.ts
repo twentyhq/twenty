@@ -1,5 +1,4 @@
 import {
-  type FieldMetadataSettingsMapping,
   FieldMetadataType,
   RelationOnDeleteAction,
   RelationType,
@@ -54,21 +53,6 @@ describe('computeForeignKeyRebuild', () => {
       ).toEqual({ onDelete: expected, isRelationTypeSwitch: false });
     },
   );
-
-  it('should rebuild the foreign key when the settings leave relationType out', () => {
-    const settingsWithoutRelationType = {
-      onDelete: RelationOnDeleteAction.SET_NULL,
-    } as FieldMetadataSettingsMapping['RELATION'];
-
-    expect(
-      computeForeignKeyRebuild({
-        flatFieldMetadata: buildRelationField({
-          onDelete: RelationOnDeleteAction.CASCADE,
-        }),
-        updatedSettings: settingsWithoutRelationType,
-      }),
-    ).toEqual({ onDelete: 'SET NULL', isRelationTypeSwitch: false });
-  });
 
   it.each([
     {

@@ -17,11 +17,7 @@ export const validateMorphOrRelationFlatFieldOnDelete = ({
 }): FlatFieldMetadataValidationError[] => {
   const errors: FlatFieldMetadataValidationError[] = [];
 
-  if (!isDefined(universalFlatFieldMetadata.universalSettings?.relationType)) {
-    return errors;
-  }
-
-  const { onDelete } = universalFlatFieldMetadata.universalSettings;
+  const onDelete = universalFlatFieldMetadata.universalSettings?.onDelete;
   const onDeleteActions = Object.values(RelationOnDeleteAction);
 
   if (isDefined(onDelete) && !onDeleteActions.includes(onDelete)) {
@@ -31,6 +27,10 @@ export const validateMorphOrRelationFlatFieldOnDelete = ({
       userFriendlyMessage: msg`Invalid on delete action`,
       value: onDelete,
     });
+  }
+
+  if (!isDefined(universalFlatFieldMetadata.universalSettings?.relationType)) {
+    return errors;
   }
 
   if (
