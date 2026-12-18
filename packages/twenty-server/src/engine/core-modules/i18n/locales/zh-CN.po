@@ -677,7 +677,7 @@ msgstr "关系筛选器需要一个激活的目标对象"
 #. js-lingui-id: c3kEFp
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
 msgid "A relation on an object owned by another application cannot cascade on delete"
-msgstr ""
+msgstr "由另一个应用程序拥有的对象上的关系无法在删除时级联"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -8317,7 +8317,7 @@ msgstr "对象输入无效。"
 #. js-lingui-id: /uGJp3
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
 msgid "Invalid on delete action"
-msgstr ""
+msgstr "无效的删除操作"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13061,7 +13061,7 @@ msgstr "关系范围排序具有无效的方向"
 #. js-lingui-id: PwYm9H
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
 msgid "Relation settings must include the relation type"
-msgstr ""
+msgstr "关系设置必须包含关系类型"
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
