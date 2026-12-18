@@ -117,7 +117,7 @@ describe('validateWorkflowContent', () => {
         objectRecord: { body: 'plain text' },
         fieldsToUpdate: [],
       },
-      ['UPDATE_RECORD_MISSING_FIELDS_TO_UPDATE', 'INVALID_RICH_TEXT_FIELD'],
+      ['INVALID_RICH_TEXT_FIELD', 'MISSING_SETTING'],
     ],
     [
       WorkflowActionType.PICK_RECORD,

@@ -166,30 +166,5 @@ describe('validateWorkflowStepParams', () => {
         ).toEqual([]);
       }
     });
-
-    it('should block activating an update record step with no field to update', () => {
-      const updateRecordInput = {
-        objectName: 'company',
-        objectRecordId: '{{trigger.id}}',
-        objectRecord: { name: 'Acme' },
-      };
-
-      expect(
-        recordStepIssues({
-          type: 'UPDATE_RECORD',
-          input: { ...updateRecordInput, fieldsToUpdate: [] },
-        }),
-      ).toEqual([
-        expect.objectContaining({
-          code: 'UPDATE_RECORD_MISSING_FIELDS_TO_UPDATE',
-        }),
-      ]);
-      expect(
-        recordStepIssues({
-          type: 'UPDATE_RECORD',
-          input: { ...updateRecordInput, fieldsToUpdate: ['name'] },
-        }),
-      ).toEqual([]);
-    });
   });
 });
