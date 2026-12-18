@@ -677,7 +677,7 @@ msgstr "Bir ilişki filtresi etkin bir hedef nesne gerektirir"
 #. js-lingui-id: c3kEFp
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
 msgid "A relation on an object owned by another application cannot cascade on delete"
-msgstr ""
+msgstr "Başka bir uygulamanın sahip olduğu bir nesne üzerindeki ilişki, silme işleminde basamaklı olarak devam edemez"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -8317,7 +8317,7 @@ msgstr "Geçersiz nesne girdisi."
 #. js-lingui-id: /uGJp3
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
 msgid "Invalid on delete action"
-msgstr ""
+msgstr "Geçersiz silme eylemi"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13061,7 +13061,7 @@ msgstr "İlişki kapsamı sıralaması geçersiz bir yöne sahip"
 #. js-lingui-id: PwYm9H
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
 msgid "Relation settings must include the relation type"
-msgstr ""
+msgstr "İlişki ayarları ilişki türünü içermelidir"
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
