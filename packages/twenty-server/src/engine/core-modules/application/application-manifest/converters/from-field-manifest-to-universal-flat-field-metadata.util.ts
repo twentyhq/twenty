@@ -111,7 +111,10 @@ const resolveManifestFieldUniversalSettings = ({
   ) {
     return {
       ...fieldManifest.universalSettings,
-      onDelete: RelationOnDeleteAction.SET_NULL,
+      onDelete:
+        fieldManifest.isNullable === false
+          ? RelationOnDeleteAction.RESTRICT
+          : RelationOnDeleteAction.SET_NULL,
     };
   }
 

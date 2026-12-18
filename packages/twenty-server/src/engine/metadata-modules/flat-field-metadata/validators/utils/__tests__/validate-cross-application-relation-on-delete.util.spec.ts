@@ -54,7 +54,7 @@ const validate = ({
 const CASCADE_ERROR = expect.objectContaining({
   code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
   message:
-    'A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL',
+    'A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL or RESTRICT',
 });
 
 describe('validateCrossApplicationRelationOnDelete', () => {
@@ -125,6 +125,24 @@ describe('validateCrossApplicationRelationOnDelete', () => {
         ).toEqual([CASCADE_ERROR]);
       },
     );
+
+    it('should refuse a cascade from settings that leave relationType out', () => {
+      const settingsWithoutRelationType = {
+        onDelete: RelationOnDeleteAction.CASCADE,
+      } as ReturnType<typeof buildField>['universalSettings'];
+
+      expect(
+        validate({
+          field: {
+            ...buildField(),
+            universalSettings: settingsWithoutRelationType,
+          },
+          existingField: buildField({
+            onDelete: RelationOnDeleteAction.SET_NULL,
+          }),
+        }),
+      ).toEqual([CASCADE_ERROR]);
+    });
 
     it('should accept a switch from many to one to one to many', () => {
       expect(

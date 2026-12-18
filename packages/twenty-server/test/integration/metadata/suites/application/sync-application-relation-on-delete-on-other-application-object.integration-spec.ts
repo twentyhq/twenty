@@ -139,7 +139,7 @@ const buildManifest = ({
 
 const CASCADE_REFUSED_ERROR = expect.objectContaining({
   message:
-    'A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL',
+    'A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL or RESTRICT',
 });
 
 const findFieldErrors = (
@@ -329,8 +329,9 @@ describe('Sync application with a relation on the object of another application'
     );
   }, 60000);
 
-  it('leaves the foreign key untouched when an installed relation switches to one to many and back', async () => {
+  it('rebuilds the foreign key when an installed cascade switches to one to many and back', async () => {
     await syncApplication({ manifest: buildManifest(), expectToFail: false });
+    await makeInstalledPersonRelationCascade();
 
     const { errors: oneToManyErrors } = await syncApplication({
       manifest: buildManifest({
@@ -347,9 +348,9 @@ describe('Sync application with a relation on the object of another application'
     const manyToOneForeignKey = await findPersonBatchForeignKey();
 
     expect(oneToManyErrors).toBeUndefined();
-    expect(oneToManyForeignKey?.definition).toContain('ON DELETE SET NULL');
+    expect(oneToManyForeignKey?.definition).toContain('ON DELETE CASCADE');
     expect(manyToOneErrors).toBeUndefined();
-    expect(manyToOneForeignKey).toEqual(oneToManyForeignKey);
+    expect(manyToOneForeignKey?.definition).toContain('ON DELETE SET NULL');
   }, 60000);
 
   it('lets an app installed with a cascade relabel the field, then drops the cascade once onDelete is omitted', async () => {

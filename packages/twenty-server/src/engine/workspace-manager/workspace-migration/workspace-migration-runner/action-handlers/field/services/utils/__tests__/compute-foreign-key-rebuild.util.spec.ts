@@ -1,11 +1,12 @@
 import {
+  type FieldMetadataSettingsMapping,
   FieldMetadataType,
   RelationOnDeleteAction,
   RelationType,
 } from 'twenty-shared/types';
 
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
-import { computeRebuiltForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-rebuilt-foreign-key-on-delete.util';
+import { computeForeignKeyRebuild } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-foreign-key-rebuild.util';
 
 const buildRelationField = ({
   relationType = RelationType.MANY_TO_ONE,
@@ -22,7 +23,7 @@ const buildRelationField = ({
     settings: { relationType, onDelete },
   });
 
-describe('computeRebuiltForeignKeyOnDelete', () => {
+describe('computeForeignKeyRebuild', () => {
   it.each([
     {
       from: RelationOnDeleteAction.SET_NULL,
@@ -43,16 +44,31 @@ describe('computeRebuiltForeignKeyOnDelete', () => {
     'should rebuild the foreign key from $from to $to',
     ({ from, to, expected }) => {
       expect(
-        computeRebuiltForeignKeyOnDelete({
+        computeForeignKeyRebuild({
           flatFieldMetadata: buildRelationField({ onDelete: from }),
           updatedSettings: {
             relationType: RelationType.MANY_TO_ONE,
             onDelete: to,
           },
         }),
-      ).toBe(expected);
+      ).toEqual({ onDelete: expected, isRelationTypeSwitch: false });
     },
   );
+
+  it('should rebuild the foreign key when the settings leave relationType out', () => {
+    const settingsWithoutRelationType = {
+      onDelete: RelationOnDeleteAction.SET_NULL,
+    } as FieldMetadataSettingsMapping['RELATION'];
+
+    expect(
+      computeForeignKeyRebuild({
+        flatFieldMetadata: buildRelationField({
+          onDelete: RelationOnDeleteAction.CASCADE,
+        }),
+        updatedSettings: settingsWithoutRelationType,
+      }),
+    ).toEqual({ onDelete: 'SET NULL', isRelationTypeSwitch: false });
+  });
 
   it.each([
     {
@@ -63,7 +79,7 @@ describe('computeRebuiltForeignKeyOnDelete', () => {
     { from: RelationOnDeleteAction.CASCADE, to: undefined },
   ])('should keep the foreign key when it stays $to', ({ from, to }) => {
     expect(
-      computeRebuiltForeignKeyOnDelete({
+      computeForeignKeyRebuild({
         flatFieldMetadata: buildRelationField({ onDelete: from }),
         updatedSettings: {
           relationType: RelationType.MANY_TO_ONE,
@@ -75,7 +91,7 @@ describe('computeRebuiltForeignKeyOnDelete', () => {
 
   it('should keep the foreign key when the relation becomes one to many', () => {
     expect(
-      computeRebuiltForeignKeyOnDelete({
+      computeForeignKeyRebuild({
         flatFieldMetadata: buildRelationField({
           onDelete: RelationOnDeleteAction.SET_NULL,
         }),
@@ -84,23 +100,23 @@ describe('computeRebuiltForeignKeyOnDelete', () => {
     ).toBeUndefined();
   });
 
-  it('should not build a foreign key when the relation becomes many to one', () => {
+  it('should rebuild the foreign key when the relation becomes many to one again', () => {
     expect(
-      computeRebuiltForeignKeyOnDelete({
+      computeForeignKeyRebuild({
         flatFieldMetadata: buildRelationField({
           relationType: RelationType.ONE_TO_MANY,
         }),
         updatedSettings: {
           relationType: RelationType.MANY_TO_ONE,
-          onDelete: RelationOnDeleteAction.CASCADE,
+          onDelete: RelationOnDeleteAction.SET_NULL,
         },
       }),
-    ).toBeUndefined();
+    ).toEqual({ onDelete: 'SET NULL', isRelationTypeSwitch: true });
   });
 
   it('should ignore an update without settings', () => {
     expect(
-      computeRebuiltForeignKeyOnDelete({
+      computeForeignKeyRebuild({
         flatFieldMetadata: buildRelationField(),
         updatedSettings: undefined,
       }),

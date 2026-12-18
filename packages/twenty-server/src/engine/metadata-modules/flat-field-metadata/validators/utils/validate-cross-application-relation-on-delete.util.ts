@@ -18,11 +18,14 @@ type CrossApplicationRelationFieldMetadata = Pick<
 >;
 
 const isCascading = ({
-  universalSettings,
-}: Pick<CrossApplicationRelationFieldMetadata, 'universalSettings'>) =>
-  universalSettings?.relationType === RelationType.MANY_TO_ONE &&
-  (!isDefined(universalSettings.onDelete) ||
-    universalSettings.onDelete === RelationOnDeleteAction.CASCADE);
+  relationType,
+  onDelete,
+}: {
+  relationType?: RelationType;
+  onDelete?: RelationOnDeleteAction;
+}) =>
+  relationType === RelationType.MANY_TO_ONE &&
+  (!isDefined(onDelete) || onDelete === RelationOnDeleteAction.CASCADE);
 
 export const validateCrossApplicationRelationOnDelete = ({
   universalFlatFieldMetadata,
@@ -53,11 +56,19 @@ export const validateCrossApplicationRelationOnDelete = ({
     return [];
   }
 
-  const wasAlreadyCascading =
-    isDefined(existingUniversalFlatFieldMetadata) &&
-    isCascading(existingUniversalFlatFieldMetadata);
+  const existingSettings =
+    existingUniversalFlatFieldMetadata?.universalSettings;
+  const settings = universalFlatFieldMetadata.universalSettings;
 
-  if (wasAlreadyCascading || !isCascading(universalFlatFieldMetadata)) {
+  const wasAlreadyCascading =
+    isDefined(existingSettings) && isCascading(existingSettings);
+
+  const willCascade = isCascading({
+    relationType: settings?.relationType ?? existingSettings?.relationType,
+    onDelete: settings?.onDelete,
+  });
+
+  if (wasAlreadyCascading || !willCascade) {
     return [];
   }
 
@@ -65,7 +76,7 @@ export const validateCrossApplicationRelationOnDelete = ({
     {
       code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
       message:
-        'A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL',
+        'A relation on an object owned by another application cannot cascade on delete, set onDelete to SET_NULL or RESTRICT',
       userFriendlyMessage: msg`A relation on an object owned by another application cannot cascade on delete`,
     },
   ];

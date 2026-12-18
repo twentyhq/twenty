@@ -596,9 +596,10 @@ identifier, not its workspace database ID.
 Relations additionally require `--target-object` and `--target-field`;
 `--relation-type` defaults to `ONE_TO_MANY` and `--on-delete` to `None`, which
 leaves the setting out. The server then picks it for a `MANY_TO_ONE` relation:
-`CASCADE` on the app's own objects, `SET_NULL` on any other object, where it
-refuses `CASCADE`. The command does not create the reverse field or check that
-these identifiers exist in a workspace.
+`CASCADE` on the app's own objects, `SET_NULL` on any other object (`RESTRICT`
+if the relation is not nullable), where it refuses `CASCADE`. The command does
+not create the reverse field or check that these identifiers exist in a
+workspace.
 
 Review the generated definition and its type-specific settings, then run
 `twenty app build` and `twenty app plan`. Generation does not install or apply

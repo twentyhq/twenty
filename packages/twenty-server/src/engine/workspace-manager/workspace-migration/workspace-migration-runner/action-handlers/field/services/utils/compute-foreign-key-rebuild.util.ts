@@ -6,7 +6,7 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { computeForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-foreign-key-on-delete.util';
 
-export const computeRebuiltForeignKeyOnDelete = ({
+export const computeForeignKeyRebuild = ({
   flatFieldMetadata,
   updatedSettings,
 }: {
@@ -20,21 +20,30 @@ export const computeRebuiltForeignKeyOnDelete = ({
       FieldMetadataType.RELATION,
     ) ||
     !isMorphOrRelationFlatFieldMetadata(flatFieldMetadata) ||
-    isMorphRelationHead(flatFieldMetadata) ||
-    flatFieldMetadata.settings?.relationType !== RelationType.MANY_TO_ONE ||
-    updatedSettings.relationType !== RelationType.MANY_TO_ONE
+    isMorphRelationHead(flatFieldMetadata)
   ) {
     return undefined;
   }
 
-  const fromForeignKeyOnDelete = computeForeignKeyOnDelete({
-    onDelete: flatFieldMetadata.settings?.onDelete,
-  });
-  const toForeignKeyOnDelete = computeForeignKeyOnDelete({
+  const fromRelationType = flatFieldMetadata.settings?.relationType;
+  const toRelationType = updatedSettings.relationType ?? fromRelationType;
+
+  if (toRelationType !== RelationType.MANY_TO_ONE) {
+    return undefined;
+  }
+
+  const onDelete = computeForeignKeyOnDelete({
     onDelete: updatedSettings.onDelete,
   });
 
-  return toForeignKeyOnDelete === fromForeignKeyOnDelete
+  if (fromRelationType !== RelationType.MANY_TO_ONE) {
+    return { onDelete, isRelationTypeSwitch: true };
+  }
+
+  return onDelete ===
+    computeForeignKeyOnDelete({
+      onDelete: flatFieldMetadata.settings?.onDelete,
+    })
     ? undefined
-    : toForeignKeyOnDelete;
+    : { onDelete, isRelationTypeSwitch: false };
 };

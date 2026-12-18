@@ -43,7 +43,7 @@ import {
 import { serializeDefaultValue } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/utils/serialize-default-value.util';
 import { isFieldMetadataFormulaUnchanged } from 'src/engine/metadata-modules/formula-field/utils/is-field-metadata-formula-unchanged.util';
 import { type DeferredWorkspaceOperation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/deferred-workspace-operation.type';
-import { computeRebuiltForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-rebuilt-foreign-key-on-delete.util';
+import { computeForeignKeyRebuild } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/compute-foreign-key-rebuild.util';
 import { getDeferredStoredFormulaFieldsComputation } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/get-deferred-stored-formula-fields-computation.util';
 import { fromUniversalSettingsToFlatFieldMetadataSettings } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/field/services/utils/from-universal-settings-to-flat-field-metadata-settings.util';
 import {
@@ -159,14 +159,15 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       },
     );
 
+    const foreignKeyRebuild = computeForeignKeyRebuild({
+      flatFieldMetadata: existingFlatFieldMetadata,
+      updatedSettings: update.settings,
+    });
+
     const deferredForeignKeyValidations: DeferredWorkspaceOperation[] =
       shouldDeferActions === true &&
-      isDefined(
-        computeRebuiltForeignKeyOnDelete({
-          flatFieldMetadata: existingFlatFieldMetadata,
-          updatedSettings: update.settings,
-        }),
-      )
+      isDefined(foreignKeyRebuild) &&
+      !foreignKeyRebuild.isRelationTypeSwitch
         ? [
             {
               name: 'validate_foreignKey',
@@ -363,12 +364,12 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
     if (isDefined(update.settings)) {
       // Handle onDelete change (for morph/relation fields) order matters
       if (isMorphOrRelationFlatFieldMetadata(optimisticFlatFieldMetadata)) {
-        const rebuiltForeignKeyOnDelete = computeRebuiltForeignKeyOnDelete({
+        const foreignKeyRebuild = computeForeignKeyRebuild({
           flatFieldMetadata: currentFlatFieldMetadata,
           updatedSettings: update.settings,
         });
 
-        if (isDefined(rebuiltForeignKeyOnDelete)) {
+        if (isDefined(foreignKeyRebuild)) {
           const joinColumnName = computeMorphOrRelationFieldJoinColumnName({
             name: optimisticFlatFieldMetadata.name,
           });
@@ -382,47 +383,52 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
               },
             );
 
-          if (!isDefined(foreignKeyName)) {
+          if (
+            !isDefined(foreignKeyName) &&
+            !foreignKeyRebuild.isRelationTypeSwitch
+          ) {
             throw new WorkspaceMigrationActionExecutionException({
               message: 'Foreign key not found',
               code: WorkspaceMigrationActionExecutionExceptionCode.NOT_SUPPORTED,
             });
           }
 
-          await this.workspaceSchemaManagerService.foreignKeyManager.dropForeignKey(
-            {
-              queryRunner,
-              schemaName,
-              tableName,
-              foreignKeyName,
-            },
-          );
-
-          const targetFlatObjectMetadata =
-            findFlatEntityByIdInFlatEntityMapsOrThrow({
-              flatEntityId:
-                optimisticFlatFieldMetadata.relationTargetObjectMetadataId,
-              flatEntityMaps: flatObjectMetadataMaps,
-            });
-
-          const referencedTableName = computeObjectTargetTable(
-            targetFlatObjectMetadata,
-          );
-
-          await this.workspaceSchemaManagerService.foreignKeyManager.createForeignKey(
-            {
-              queryRunner,
-              schemaName,
-              foreignKey: {
+          if (isDefined(foreignKeyName)) {
+            await this.workspaceSchemaManagerService.foreignKeyManager.dropForeignKey(
+              {
+                queryRunner,
+                schemaName,
                 tableName,
-                columnName: joinColumnName,
-                referencedTableName,
-                referencedColumnName: 'id',
-                onDelete: rebuiltForeignKeyOnDelete,
+                foreignKeyName,
               },
-              isNotValid: shouldDeferActions === true,
-            },
-          );
+            );
+
+            const targetFlatObjectMetadata =
+              findFlatEntityByIdInFlatEntityMapsOrThrow({
+                flatEntityId:
+                  optimisticFlatFieldMetadata.relationTargetObjectMetadataId,
+                flatEntityMaps: flatObjectMetadataMaps,
+              });
+
+            await this.workspaceSchemaManagerService.foreignKeyManager.createForeignKey(
+              {
+                queryRunner,
+                schemaName,
+                foreignKey: {
+                  tableName,
+                  columnName: joinColumnName,
+                  referencedTableName: computeObjectTargetTable(
+                    targetFlatObjectMetadata,
+                  ),
+                  referencedColumnName: 'id',
+                  onDelete: foreignKeyRebuild.onDelete,
+                },
+                isNotValid:
+                  shouldDeferActions === true &&
+                  !foreignKeyRebuild.isRelationTypeSwitch,
+              },
+            );
+          }
         }
       }
     }
