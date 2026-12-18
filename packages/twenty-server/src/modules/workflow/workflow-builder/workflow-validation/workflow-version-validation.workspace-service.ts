@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import {
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES,
-  NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES,
+  isWorkflowValidationIssueBlockingActivation,
   validateWorkflowStructure,
   WorkflowActionType,
   type WorkflowValidationIssue,
@@ -29,9 +28,12 @@ import {
 } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
-const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code) ||
-  NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code);
+type WorkflowVersionValidationArgs = {
+  workspaceId: string;
+  applicationId: string;
+  trigger: WorkflowTrigger | null | undefined;
+  steps: WorkflowAction[] | null | undefined;
+};
 
 @Injectable()
 export class WorkflowVersionValidationWorkspaceService {
@@ -43,25 +45,14 @@ export class WorkflowVersionValidationWorkspaceService {
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
   // non-activable issues are refused
-  async assertWorkflowVersionIsActivableOrThrow({
-    workspaceId,
-    applicationId,
-    trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    trigger: WorkflowTrigger | null | undefined;
-    steps: WorkflowAction[] | null | undefined;
-  }): Promise<void> {
-    const issues = await this.collectIssues({
-      workspaceId,
-      applicationId,
-      trigger: trigger ?? null,
-      steps: steps ?? [],
-    });
+  async assertWorkflowVersionIsActivableOrThrow(
+    args: WorkflowVersionValidationArgs,
+  ): Promise<void> {
+    const issues = await this.validate(args);
 
-    const blockingIssues = issues.filter(isBlockingActivation);
+    const blockingIssues = issues.filter(
+      isWorkflowValidationIssueBlockingActivation,
+    );
 
     if (blockingIssues.length === 0) {
       return;
@@ -73,17 +64,13 @@ export class WorkflowVersionValidationWorkspaceService {
     );
   }
 
-  private async collectIssues({
+  async validate({
     workspaceId,
     applicationId,
     trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    trigger: WorkflowTrigger | null;
-    steps: WorkflowAction[];
-  }): Promise<WorkflowValidationIssue[]> {
+    steps: nullableSteps,
+  }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
+    const steps = nullableSteps ?? [];
     const structureResult = validateWorkflowStructure({ trigger, steps });
 
     const stepTypeIssues = steps.flatMap((step) => {

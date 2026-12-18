@@ -16541,11 +16541,6 @@ msgstr "Η λίστα αυτής της καμπάνιας βρίσκεται σ
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Αυτή η αλλαγή θα χρέωνε περισσότερα μέλη από όσα επιτρέπει το αυστηρό ανώτατο όριο θέσεων."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Αυτή η αλλαγή θα κατέστρεφε τη ροή εργασίας και δεν αποθηκεύτηκε"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17930,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Τύπος"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Το ενημερωμένο πεδίο δεν είναι morph relation ούτε σχέση."
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18246,11 @@ msgstr "Ενημερώθηκε στις"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Ενημερώθηκε από"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr ""
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

@@ -12,6 +12,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 import { msg } from '@lingui/core/macro';
 import { CommandMenuItemAvailabilityType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 import { DataSource } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -85,7 +86,7 @@ export class CoreWorkflowLifecycleWorkspaceService {
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
-  }): Promise<boolean> {
+  }): Promise<WorkflowValidationIssue[]> {
     const loaded =
       await this.coreWorkflowAccessService.findReadableCoreWorkflowVersion({
         workspaceId,
@@ -114,16 +115,12 @@ export class CoreWorkflowLifecycleWorkspaceService {
       );
     }
 
-    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsActivableOrThrow(
-      {
-        workspaceId,
-        applicationId: coreWorkflow.applicationId,
-        trigger: coreWorkflowVersion.triggers?.[0] ?? null,
-        steps: coreWorkflowVersion.steps,
-      },
-    );
-
-    return true;
+    return this.workflowVersionValidationWorkspaceService.validate({
+      workspaceId,
+      applicationId: coreWorkflow.applicationId,
+      trigger: coreWorkflowVersion.triggers?.[0] ?? null,
+      steps: coreWorkflowVersion.steps,
+    });
   }
 
   async activateCoreWorkflowVersion({
