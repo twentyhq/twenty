@@ -1,6 +1,6 @@
 import styled from '@emotion/styled';
 import { isUndefined } from '@sniptt/guards';
-import { useLocale } from 'twenty-sdk/front-component';
+import { useTranslate } from 'twenty-sdk/front-component';
 import { Section } from 'twenty-ui/components/layout';
 import { IconInfoCircle, IconVideo } from 'twenty-ui/icon';
 import { ProgressBar } from 'twenty-ui/primitives/feedback';
@@ -65,12 +65,6 @@ const StyledUsageMetrics = styled.div`
   white-space: nowrap;
 `;
 
-const StyledMetricValue = styled.span`
-  color: ${() => themeCssVariables.font.color.secondary};
-  font-size: ${() => themeCssVariables.font.size.md};
-  font-weight: ${() => themeCssVariables.font.weight.medium};
-`;
-
 type FreeCallRecordingSectionProps = {
   usage: FreeCallRecordingUsage;
 };
@@ -79,7 +73,7 @@ export const FreeCallRecordingSection = ({
   usage,
 }: FreeCallRecordingSectionProps) => {
   const theme = useTheme();
-  const locale = useLocale();
+  const { t, locale } = useTranslate();
   const remainingPercentage = Math.round(
     ((usage.freeMinutes - usage.usedMinutes) / usage.freeMinutes) * 100,
   );
@@ -87,8 +81,10 @@ export const FreeCallRecordingSection = ({
   return (
     <Section.Root>
       <Section.Header
-        title="Free call recording"
-        description="Included with your plan and shared by the whole workspace. Recording beyond it uses credits."
+        title={t('Free call recording')}
+        description={t(
+          'Included with your plan and shared by the whole workspace. Recording beyond it uses credits.',
+        )}
       />
       <Card.Root fullWidth>
         <Card.Header>
@@ -96,10 +92,14 @@ export const FreeCallRecordingSection = ({
             <IconVideo size={theme.icon.size.md} color={theme.color.green9} />
             <StyledAllowance>
               <StyledAllowanceAmount>
-                {`${formatFreeCallRecordingMinutes(usage.freeMinutes)} free`}
+                {t('{duration} free', {
+                  duration: formatFreeCallRecordingMinutes(usage.freeMinutes),
+                })}
               </StyledAllowanceAmount>
               <StyledAllowancePeriod>
-                {isUndefined(usage.resetsAt) ? 'during your trial' : '/month'}
+                {isUndefined(usage.resetsAt)
+                  ? t('during your trial')
+                  : t('/month')}
               </StyledAllowancePeriod>
             </StyledAllowance>
           </StyledAllowanceHeading>
@@ -108,7 +108,7 @@ export const FreeCallRecordingSection = ({
           <StyledUsage>
             <ProgressBar
               value={remainingPercentage}
-              aria-label="Free call recording time left"
+              aria-label={t('Free call recording time left')}
               backgroundColor={themeCssVariables.background.tertiary}
               barColor={themeCssVariables.color.green9}
               withBorderRadius
@@ -117,20 +117,23 @@ export const FreeCallRecordingSection = ({
               <StyledUsageNote>
                 <IconInfoCircle size={theme.icon.size.sm} />
                 {isUndefined(usage.resetsAt)
-                  ? 'Available until your trial ends'
-                  : `Resets on ${formatFreeCallRecordingResetDate({ resetsAt: usage.resetsAt, locale })}`}
+                  ? t('Available until your trial ends')
+                  : t('Resets on {date}', {
+                      date: formatFreeCallRecordingResetDate({
+                        resetsAt: usage.resetsAt,
+                        locale,
+                      }),
+                    })}
               </StyledUsageNote>
               <StyledUsageMetrics>
                 <span>
-                  <StyledMetricValue>
-                    {formatFreeCallRecordingMinutes(usage.usedMinutes)}
-                  </StyledMetricValue>{' '}
-                  used
+                  {t('{duration} used', {
+                    duration: formatFreeCallRecordingMinutes(usage.usedMinutes),
+                  })}
                 </span>
                 <span>·</span>
                 <span>
-                  <StyledMetricValue>{remainingPercentage}</StyledMetricValue>%
-                  left
+                  {t('{percentage}% left', { percentage: remainingPercentage })}
                 </span>
               </StyledUsageMetrics>
             </StyledUsageFooter>
