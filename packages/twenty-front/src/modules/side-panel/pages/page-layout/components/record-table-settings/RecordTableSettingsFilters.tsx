@@ -63,7 +63,7 @@ export const RecordTableSettingsFilters = ({
     RootRecordFilterColumn,
     leadingFilterRules,
   } = useDashboardFilterAdvancedFilterProps({
-    fieldMetadataItems: objectMetadataItem.fields,
+    objectMetadataId: objectMetadataItem.id,
     isEnabled:
       isDashboardFiltersEnabled &&
       pageLayoutDraft.type === PageLayoutType.DASHBOARD,

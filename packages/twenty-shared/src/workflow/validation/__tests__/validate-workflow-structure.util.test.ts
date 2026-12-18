@@ -1,6 +1,6 @@
 import { StepLogicalOperator } from '@/types/StepFilters';
 import { WorkflowActionType } from '@/workflow/types/WorkflowActionType';
-import { NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES } from '@/workflow/validation/constants/non-activable-workflow-validation-issue-codes.constant';
+import { isWorkflowValidationIssueBlockingActivation } from '@/workflow/validation/utils/is-workflow-validation-issue-blocking-activation.util';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -184,9 +184,7 @@ describe('validateWorkflowStructure', () => {
         }),
       ]);
       expect(
-        NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES.has(
-          'ITERATOR_MISSING_RETURN',
-        ),
+        result.errors.every(isWorkflowValidationIssueBlockingActivation),
       ).toBe(true);
     });
 
