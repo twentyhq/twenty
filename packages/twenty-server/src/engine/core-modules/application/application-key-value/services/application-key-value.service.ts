@@ -122,6 +122,9 @@ export class ApplicationKeyValueService {
       throw new ApplicationException(
         `Key "${key}" is writable by logic functions only: set isWritableByLogicFunctionsOnly to write it`,
         ApplicationExceptionCode.FORBIDDEN,
+        {
+          userFriendlyMessage: msg`This key is writable by logic functions only. Set isWritableByLogicFunctionsOnly to write it.`,
+        },
       );
     }
 
@@ -189,6 +192,9 @@ export class ApplicationKeyValueService {
       throw new ApplicationException(
         `Key "${key}" is writable by logic functions only and cannot be deleted by this caller`,
         ApplicationExceptionCode.FORBIDDEN,
+        {
+          userFriendlyMessage: msg`This key is writable by logic functions only and cannot be deleted by this caller.`,
+        },
       );
     }
 

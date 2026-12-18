@@ -80,7 +80,7 @@ export const kv = {
           key,
           value,
           scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE,
-          ...(options?.isWritableByLogicFunctionsOnly === true
+          ...(options?.isWritableByLogicFunctionsOnly
             ? { isWritableByLogicFunctionsOnly: true }
             : {}),
         },
