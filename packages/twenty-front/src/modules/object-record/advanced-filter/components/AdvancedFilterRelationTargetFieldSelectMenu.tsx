@@ -1,8 +1,7 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { isManyToOneRelationField } from '@/object-metadata/utils/isManyToOneRelationField';
-import { useApplyAdvancedFilterRelationTargetField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterRelationTargetField';
+import { useApplyAdvancedFilter } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilter';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
-import { useApplyAdvancedFilterSourceField } from '@/object-record/advanced-filter/hooks/useApplyAdvancedFilterSourceField';
 import { usePushFocusForLeafFieldValuePicker } from '@/object-record/advanced-filter/hooks/usePushFocusForLeafFieldValuePicker';
 import { useFilterableFieldMetadataItems } from '@/object-record/record-filter/hooks/useFilterableFieldMetadataItems';
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
@@ -30,10 +29,7 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
   const { shouldOfferRecordEntryForEveryRelation } = useContext(
     AdvancedFilterContext,
   );
-  const { applyAdvancedFilterRelationTargetField } =
-    useApplyAdvancedFilterRelationTargetField();
-  const { applyAdvancedFilterSourceField } =
-    useApplyAdvancedFilterSourceField();
+  const { applyAdvancedFilter } = useApplyAdvancedFilter();
   const { pushFocusForLeafFieldValuePicker } =
     usePushFocusForLeafFieldValuePicker();
   const objectMetadataItemsByIdMap = useAtomStateValue(
@@ -65,7 +61,7 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
   const handleSelectTargetField = (
     relationTargetFieldMetadataItem: FieldMetadataItem,
   ) => {
-    applyAdvancedFilterRelationTargetField({
+    applyAdvancedFilter({
       sourceFieldMetadataItem,
       relationTargetFieldMetadataItem,
       recordFilterId,
@@ -74,7 +70,7 @@ export const AdvancedFilterRelationTargetFieldSelectMenu = ({
   };
 
   const handleSelectRelationRecord = () => {
-    applyAdvancedFilterSourceField({
+    applyAdvancedFilter({
       sourceFieldMetadataItem,
       recordFilterId,
     });

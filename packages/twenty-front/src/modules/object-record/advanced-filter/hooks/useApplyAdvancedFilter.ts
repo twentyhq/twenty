@@ -1,4 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getRelationTargetFieldLabel } from '@/object-metadata/utils/getRelationTargetFieldLabel';
+import { getDefaultAdvancedFilterOperand } from '@/object-record/advanced-filter/utils/getDefaultAdvancedFilterOperand';
 import { useGetInitialFilterValue } from '@/object-record/object-filter-dropdown/hooks/useGetInitialFilterValue';
 import { fieldMetadataItemIdUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemIdUsedInDropdownComponentState';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
@@ -9,23 +11,27 @@ import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { type CompositeFieldSubFieldName } from '@/settings/data-model/types/CompositeFieldSubFieldName';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
-type ApplyAdvancedFilterCompositeSubFieldParams = {
+type ApplyAdvancedFilterParams = {
   sourceFieldMetadataItem: FieldMetadataItem;
-  subFieldName: CompositeFieldSubFieldName | null;
   recordFilterId: string;
-};
+} & (
+  | {
+      subFieldName?: CompositeFieldSubFieldName | null;
+      relationTargetFieldMetadataItem?: never;
+    }
+  | {
+      subFieldName?: never;
+      relationTargetFieldMetadataItem: FieldMetadataItem;
+    }
+);
 
-// Creates an advanced filter from a composite source field together with
-// the user's chosen sub-field (e.g. address city, name first name). The
-// filter type is still driven by the source field's composite type.
-export const useApplyAdvancedFilterCompositeSubField = () => {
+export const useApplyAdvancedFilter = () => {
   const setSelectedOperandInDropdown = useSetAtomComponentState(
     selectedOperandInDropdownComponentState,
   );
@@ -58,21 +64,24 @@ export const useApplyAdvancedFilterCompositeSubField = () => {
   const { upsertRecordFilter } = useUpsertRecordFilter();
   const { getInitialFilterValue } = useGetInitialFilterValue();
 
-  const applyAdvancedFilterCompositeSubField = ({
+  const applyAdvancedFilter = ({
     sourceFieldMetadataItem,
-    subFieldName,
     recordFilterId,
-  }: ApplyAdvancedFilterCompositeSubFieldParams) => {
+    subFieldName = null,
+    relationTargetFieldMetadataItem,
+  }: ApplyAdvancedFilterParams) => {
     setFieldMetadataItemIdUsedInDropdown(sourceFieldMetadataItem.id);
 
-    const filterType = getFilterTypeFromFieldType(sourceFieldMetadataItem.type);
+    const filterType = getFilterTypeFromFieldType(
+      (relationTargetFieldMetadataItem ?? sourceFieldMetadataItem).type,
+    );
 
-    const firstOperand = getRecordFilterOperands({
+    const defaultOperand = getDefaultAdvancedFilterOperand({
       filterType,
       subFieldName,
-    })?.[0];
+    });
 
-    if (!isDefined(firstOperand)) {
+    if (!isDefined(defaultOperand)) {
       throw new Error(
         doNotTranslate(
           `No valid operand found for filter type: ${filterType} and subFieldName: ${subFieldName}`,
@@ -80,34 +89,44 @@ export const useApplyAdvancedFilterCompositeSubField = () => {
       );
     }
 
-    setSelectedOperandInDropdown(firstOperand);
+    setSelectedOperandInDropdown(defaultOperand);
 
     const { value, displayValue } = getInitialFilterValue(
       filterType,
-      firstOperand,
+      defaultOperand,
     );
 
     const existingRecordFilter = currentRecordFilters.find(
       (recordFilter) => recordFilter.id === recordFilterId,
     );
 
+    const relationTargetFieldMetadataId =
+      relationTargetFieldMetadataItem?.id ?? null;
+
     const newAdvancedFilter = {
       id: recordFilterId,
       fieldMetadataId: sourceFieldMetadataItem.id,
       displayValue,
-      operand: firstOperand,
+      operand: defaultOperand,
       value,
       recordFilterGroupId: existingRecordFilter?.recordFilterGroupId,
       positionInRecordFilterGroup:
         existingRecordFilter?.positionInRecordFilterGroup,
       type: filterType,
-      label: sourceFieldMetadataItem.label,
+      label: isDefined(relationTargetFieldMetadataItem)
+        ? getRelationTargetFieldLabel({
+            sourceFieldMetadataItem,
+            relationTargetFieldMetadataItem,
+          })
+        : sourceFieldMetadataItem.label,
       subFieldName,
-      relationTargetFieldMetadataId: null,
+      relationTargetFieldMetadataId,
     } satisfies RecordFilter;
 
     setSubFieldNameUsedInDropdown(subFieldName);
-    setRelationTargetFieldMetadataIdUsedInDropdown(null);
+    setRelationTargetFieldMetadataIdUsedInDropdown(
+      relationTargetFieldMetadataId,
+    );
 
     setObjectFilterDropdownSearchInput('');
 
@@ -116,6 +135,6 @@ export const useApplyAdvancedFilterCompositeSubField = () => {
   };
 
   return {
-    applyAdvancedFilterCompositeSubField,
+    applyAdvancedFilter,
   };
 };
