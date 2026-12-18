@@ -78,22 +78,20 @@ export class ApplicationKeyValueService {
     key,
     value,
     scope,
-    isWritableByLogicFunctionsOnly,
+    type,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     value: unknown;
     scope: AppKeyValueScope;
-    isWritableByLogicFunctionsOnly: boolean;
+    type:
+      | KeyValuePairType.APPLICATION_VARIABLE
+      | KeyValuePairType.APPLICATION_PROTECTED_VARIABLE;
   }): Promise<AppKeyValue> {
     if (scope === AppKeyValueScope.SERVER) {
       return this.claimServerKey({ application, workspaceId, key });
     }
-
-    const type = isWritableByLogicFunctionsOnly
-      ? KeyValuePairType.APPLICATION_PROTECTED_VARIABLE
-      : KeyValuePairType.APPLICATION_VARIABLE;
 
     const { raw: writtenRows } = await this.keyValuePairRepository
       .createQueryBuilder()
@@ -110,16 +108,13 @@ export class ApplicationKeyValueService {
       .orUpdate(['value', 'type'], ['key', 'applicationId'], {
         indexPredicate:
           '"applicationId" IS NOT NULL AND "workspaceId" IS NOT NULL',
-        ...(isWritableByLogicFunctionsOnly
-          ? {}
-          : {
-              overwriteCondition: {
-                where: '"keyValuePair"."type" = :overwritableType',
-                parameters: {
-                  overwritableType: KeyValuePairType.APPLICATION_VARIABLE,
-                },
-              },
-            }),
+        overwriteCondition: {
+          where:
+            '"keyValuePair"."type" IN (:overwritableType, EXCLUDED."type")',
+          parameters: {
+            overwritableType: KeyValuePairType.APPLICATION_VARIABLE,
+          },
+        },
       })
       .execute();
 
