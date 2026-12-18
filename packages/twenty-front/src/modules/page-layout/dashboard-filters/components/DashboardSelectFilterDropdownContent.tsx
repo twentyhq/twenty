@@ -1,11 +1,9 @@
+import { DashboardFilterOperandSelect } from '@/page-layout/dashboard-filters/components/DashboardFilterOperandSelect';
 import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
 import { fieldMetadataItemByIdSelector } from '@/object-metadata/states/fieldMetadataItemByIdSelector';
-import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
 import { DASHBOARD_SELECT_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardSelectFilterOperands';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
-import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/DropdownMenuInnerSelect';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
@@ -18,7 +16,6 @@ import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCircleOff } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { normalizeSearchText } from 'twenty-ui/utilities';
-import { type SelectOption } from 'twenty-ui/primitives/input';
 import {
   type PageLayoutFilter,
   type PageLayoutFilterDefaultValue,
@@ -60,25 +57,6 @@ export const DashboardSelectFilterDropdownContent = ({
     normalizedSearchFilter,
   );
 
-  const operandOptions: SelectOption[] = DASHBOARD_SELECT_FILTER_OPERANDS.map(
-    (operand) => ({ label: getOperandLabel(operand), value: operand }),
-  );
-
-  const handleOperandChange = ({ value }: SelectOption) => {
-    const operand = DASHBOARD_SELECT_FILTER_OPERANDS.find(
-      (selectOperand) => selectOperand === value,
-    );
-
-    if (!isDefined(operand)) {
-      return;
-    }
-
-    setDashboardFilterValue({
-      filterId: selectFilter.id,
-      value: { operand, value: filterValue.value },
-    });
-  };
-
   const handleSelectedOptionValuesChange = (optionValues: string[]) => {
     // Field order keeps re-ticked values equal to the saved ones; options deleted from the field drop out.
     const orderedOptionValues = [
@@ -100,16 +78,10 @@ export const DashboardSelectFilterDropdownContent = ({
   return (
     <>
       <DashboardFilterDropdownHeader label={selectFilter.label} />
-      <DropdownMenuInnerSelect
-        dropdownId={`dashboard-filter-${selectFilter.id}-operand`}
-        aria-label={t`Operand`}
-        selectedOption={
-          operandOptions.find(({ value }) => value === filterValue.operand) ??
-          operandOptions[0]
-        }
-        onChange={handleOperandChange}
-        options={operandOptions}
-        widthInPixels={GenericDropdownContentWidth.ExtraLarge}
+      <DashboardFilterOperandSelect
+        filterId={selectFilter.id}
+        operands={DASHBOARD_SELECT_FILTER_OPERANDS}
+        filterValue={filterValue}
       />
       <Dropdown.Separator />
       <Dropdown.Search
