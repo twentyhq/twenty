@@ -2,11 +2,21 @@ import { MessageFolderImportPolicy } from 'twenty-shared/types';
 import { filterGmailMessagesByFolderPolicy } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/filter-gmail-messages-by-folder-policy.util';
 import { type MessageWithParticipants } from 'src/modules/messaging/message-import-manager/types/message.type';
 
+const CONNECTED_ACCOUNT = {
+  handle: 'jane@acme.com',
+  handleAliases: ['jane@acme.io'],
+};
+
 const createMessage = (
   externalId: string,
   labelIds: string[],
+  listId?: string,
 ): MessageWithParticipants =>
-  ({ externalId, labelIds }) as MessageWithParticipants;
+  ({
+    externalId,
+    labelIds,
+    messageHeaders: listId ? [{ name: 'List-Id', value: listId }] : [],
+  }) as MessageWithParticipants;
 
 const createFolder = ({
   externalId,
@@ -28,9 +38,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('3', ['INBOX', 'CATEGORY_SOCIAL']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
-        messageFolderImportPolicy: MessageFolderImportPolicy.ALL_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.ALL_FOLDERS,
+        },
       });
 
       expect(result).toHaveLength(3);
@@ -54,15 +70,19 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('3', ['SENT']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [
-          createFolder({ externalId: 'INBOX', isSynced: false }),
-          createFolder({ externalId: 'SENT', isSynced: false }),
-          createFolder({ externalId: 'IMPORTANT', isSynced: false }),
-          createFolder({ externalId: CRM_LABEL, isSynced: true }),
-          createFolder({ externalId: DEALS_LABEL, isSynced: true }),
-        ],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: false }),
+            createFolder({ externalId: 'SENT', isSynced: false }),
+            createFolder({ externalId: 'IMPORTANT', isSynced: false }),
+            createFolder({ externalId: CRM_LABEL, isSynced: true }),
+            createFolder({ externalId: DEALS_LABEL, isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -77,11 +97,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('5', [CRM_LABEL, 'CATEGORY_PERSONAL']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [
-          createFolder({ externalId: CRM_LABEL, isSynced: true }),
-        ],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: CRM_LABEL, isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result).toHaveLength(5);
@@ -98,9 +122,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('5', ['INBOX', 'CATEGORY_UPDATES']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -112,9 +142,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('2', ['INBOX', 'CATEGORY_PROMOTIONS']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -126,9 +162,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('2', ['SENT', 'CATEGORY_PROMOTIONS']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [createFolder({ externalId: 'SENT', isSynced: true })],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'SENT', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
@@ -140,14 +182,89 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('2', ['IMPORTANT', 'CATEGORY_SOCIAL']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [
-          createFolder({ externalId: 'IMPORTANT', isSynced: true }),
-        ],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'IMPORTANT', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['1']);
+    });
+  });
+
+  describe('Google Groups on the account domain', () => {
+    const syncInboxOnly = {
+      messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
+      messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+    };
+
+    it('imports forums mail from a group on the account or alias domain', () => {
+      const messages = [
+        createMessage(
+          '1',
+          ['INBOX', 'CATEGORY_FORUMS'],
+          'Security <security.acme.com>',
+        ),
+        createMessage('2', ['INBOX', 'CATEGORY_FORUMS'], '<sales.acme.io>'),
+        createMessage('3', ['INBOX', 'CATEGORY_FORUMS'], 'support.eu.acme.com'),
+      ];
+
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: syncInboxOnly,
+      });
+
+      expect(result.map((m) => m.externalId)).toEqual(['1', '2', '3']);
+    });
+
+    it('still excludes forums mail from outside mailing lists', () => {
+      const messages = [
+        createMessage('1', ['INBOX', 'CATEGORY_FORUMS']),
+        createMessage(
+          '2',
+          ['INBOX', 'CATEGORY_FORUMS'],
+          '<dev.lists.apache.org>',
+        ),
+        createMessage('3', ['INBOX', 'CATEGORY_FORUMS'], '<notacme.com>'),
+        createMessage('4', ['INBOX', 'CATEGORY_FORUMS'], '<acme.com.evil.org>'),
+      ];
+
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: syncInboxOnly,
+      });
+
+      expect(result).toHaveLength(0);
+    });
+
+    it('keeps other excluded categories excluded for own-domain groups', () => {
+      const messages = [
+        createMessage(
+          '1',
+          ['INBOX', 'CATEGORY_UPDATES'],
+          '<security.acme.com>',
+        ),
+        createMessage(
+          '2',
+          ['INBOX', 'CATEGORY_FORUMS', 'CATEGORY_PROMOTIONS'],
+          '<security.acme.com>',
+        ),
+      ];
+
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: syncInboxOnly,
+      });
+
+      expect(result).toHaveLength(0);
     });
   });
 
@@ -159,11 +276,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('3', ['STARRED', 'CATEGORY_SOCIAL']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [
-          createFolder({ externalId: 'STARRED', isSynced: true }),
-        ],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'STARRED', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result).toHaveLength(3);
@@ -180,12 +301,16 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('3', ['INBOX']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [
-          createFolder({ externalId: 'INBOX', isSynced: true }),
-          createFolder({ externalId: SALES_LABEL, isSynced: true }),
-        ],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+            createFolder({ externalId: SALES_LABEL, isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['2', '3']);
@@ -198,14 +323,18 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('3', ['INBOX', 'SPAM']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [
-          createFolder({ externalId: 'INBOX', isSynced: true }),
-          createFolder({ externalId: SALES_LABEL, isSynced: true }),
-          createFolder({ externalId: 'TRASH', isSynced: false }),
-          createFolder({ externalId: 'SPAM', isSynced: false }),
-        ],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+            createFolder({ externalId: SALES_LABEL, isSynced: true }),
+            createFolder({ externalId: 'TRASH', isSynced: false }),
+            createFolder({ externalId: 'SPAM', isSynced: false }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result.map((m) => m.externalId)).toEqual(['2', '3']);
@@ -220,9 +349,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
         createMessage('3', ['DRAFT']),
       ];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result).toHaveLength(0);
@@ -231,9 +366,15 @@ describe('filterGmailMessagesByFolderPolicy', () => {
     it('handles messages with empty labelIds', () => {
       const messages = [createMessage('1', [])];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [createFolder({ externalId: 'INBOX', isSynced: true })],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [
+            createFolder({ externalId: 'INBOX', isSynced: true }),
+          ],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result).toHaveLength(0);
@@ -242,9 +383,13 @@ describe('filterGmailMessagesByFolderPolicy', () => {
     it('handles empty messageFolders array', () => {
       const messages = [createMessage('1', ['INBOX'])];
 
-      const result = filterGmailMessagesByFolderPolicy(messages, {
-        messageFolders: [],
-        messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+      const result = filterGmailMessagesByFolderPolicy({
+        messages,
+        connectedAccount: CONNECTED_ACCOUNT,
+        messageChannel: {
+          messageFolders: [],
+          messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        },
       });
 
       expect(result).toHaveLength(0);
