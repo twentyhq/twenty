@@ -1,29 +1,23 @@
 import { useCallback } from 'react';
 
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
-import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
+import { useRefreshRecentInboxThreads } from '@/inbox/hooks/useRefreshRecentInboxThreads';
 import { useRefreshInboxAttention } from '@/inbox/hooks/useRefreshInboxAttention';
 
 export const useReloadInboxThreads = () => {
-  const { loadInboxThreadList } = useLoadInboxThreadList();
+  const { refreshRecentInboxThreads } = useRefreshRecentInboxThreads();
   const { leaveRemovedInboxThread } = useLeaveRemovedInboxThread();
   const { refreshInboxAttention } = useRefreshInboxAttention();
 
-  const refreshRecentThreads = useCallback(
-    () =>
-      loadInboxThreadList({
-        source: INBOX_RECENT_THREAD_LIST_SOURCE,
-        mode: 'refresh',
-      }),
-    [loadInboxThreadList],
-  );
-
-  const reloadThreads = useCallback(async () => {
+  const reloadInboxThreads = useCallback(async () => {
     refreshInboxAttention();
-    await refreshRecentThreads();
+    await refreshRecentInboxThreads();
     await leaveRemovedInboxThread();
-  }, [leaveRemovedInboxThread, refreshInboxAttention, refreshRecentThreads]);
+  }, [
+    leaveRemovedInboxThread,
+    refreshInboxAttention,
+    refreshRecentInboxThreads,
+  ]);
 
-  return { refreshRecentThreads, reloadThreads };
+  return { refreshRecentInboxThreads, reloadInboxThreads };
 };

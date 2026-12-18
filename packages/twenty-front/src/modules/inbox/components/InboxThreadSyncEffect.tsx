@@ -18,7 +18,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
-const INBOX_THREADS_LOAD_RETRY_DELAY_MS = 3000;
+const RECENT_INBOX_THREADS_RETRY_DELAY_MS = 3000;
 
 const INBOX_THREADS_OPERATION_SIGNATURE = {
   objectNameSingular: StandardObjectNameSingular.InboxThread,
@@ -46,7 +46,8 @@ export const InboxThreadSyncEffect = () => {
   );
 
   const { prependInboxThreadToRecentList } = useAddInboxThread();
-  const { refreshRecentThreads, reloadThreads } = useReloadInboxThreads();
+  const { refreshRecentInboxThreads, reloadInboxThreads } =
+    useReloadInboxThreads();
   const { handleInboxThreadRecordOperation } =
     useHandleInboxThreadRecordOperation();
 
@@ -62,20 +63,20 @@ export const InboxThreadSyncEffect = () => {
     let isActive = true;
     let retryTimeoutId: number | undefined;
 
-    const refreshUntilLoaded = async () => {
-      const inboxThreads = await refreshRecentThreads();
+    const refreshRecentThreadsUntilLoaded = async () => {
+      const didRefreshRecentThreads = await refreshRecentInboxThreads();
 
-      if (!isActive || isDefined(inboxThreads)) {
+      if (!isActive || didRefreshRecentThreads) {
         return;
       }
 
       retryTimeoutId = window.setTimeout(
-        () => void refreshUntilLoaded(),
-        INBOX_THREADS_LOAD_RETRY_DELAY_MS,
+        () => void refreshRecentThreadsUntilLoaded(),
+        RECENT_INBOX_THREADS_RETRY_DELAY_MS,
       );
     };
 
-    void refreshUntilLoaded();
+    void refreshRecentThreadsUntilLoaded();
 
     return () => {
       isActive = false;
@@ -88,14 +89,14 @@ export const InboxThreadSyncEffect = () => {
     inboxRecentThreadsLoading,
     areFieldMetadataItemsLoaded,
     canLoadChatThreads,
-    refreshRecentThreads,
+    refreshRecentInboxThreads,
   ]);
 
   useListenToEventsForQuery({
     queryId: 'inbox-thread-record-operations',
     operationSignature: INBOX_THREADS_OPERATION_SIGNATURE,
     skip: !isThreadSyncEnabled,
-    onSseReconnected: reloadThreads,
+    onSseReconnected: reloadInboxThreads,
   });
 
   useListenToObjectRecordOperationBrowserEvent({
@@ -120,9 +121,9 @@ export const InboxThreadSyncEffect = () => {
 
   useEffect(() => {
     if (isPageThreadNotFound) {
-      void refreshRecentThreads();
+      void refreshRecentInboxThreads();
     }
-  }, [isPageThreadNotFound, refreshRecentThreads]);
+  }, [isPageThreadNotFound, refreshRecentInboxThreads]);
 
   return null;
 };

@@ -53,13 +53,18 @@ describe('useLeaveRemovedInboxThread', () => {
     resetJotaiStore();
     loadAiChatThread.mockResolvedValue(null);
     jotaiStore.set(newAiChatThreadIdState.atom, NEW_CHAT_ID);
-    window.history.pushState(null, '', `/inbox/${REMOVED_CHAT_ID}`);
+    window.history.pushState(
+      null,
+      '',
+      `/objects/inboxThreads/split/object/inboxThread/${REMOVED_CHAT_ID}`,
+    );
   });
 
   it('opens a new chat when the current chat was removed', async () => {
-    setInboxThreadList(jotaiStore, [
-      buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z'),
-    ]);
+    setInboxThreadList({
+      store: jotaiStore,
+      threads: [buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z')],
+    });
 
     await leave();
 
@@ -67,7 +72,7 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('stays on the new chat, which has no thread until its first message', async () => {
-    setInboxThreadList(jotaiStore, []);
+    setInboxThreadList({ store: jotaiStore, threads: [] });
     window.history.pushState(null, '', '/inbox/new');
 
     await leave();
@@ -77,9 +82,10 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('stays on a chat that is still listed', async () => {
-    setInboxThreadList(jotaiStore, [
-      buildChat(REMOVED_CHAT_ID, '2026-09-01T00:00:00.000Z'),
-    ]);
+    setInboxThreadList({
+      store: jotaiStore,
+      threads: [buildChat(REMOVED_CHAT_ID, '2026-09-01T00:00:00.000Z')],
+    });
 
     await leave();
 
@@ -88,9 +94,10 @@ describe('useLeaveRemovedInboxThread', () => {
   });
 
   it('stays on an older chat that exists past the loaded pages', async () => {
-    setInboxThreadList(jotaiStore, [
-      buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z'),
-    ]);
+    setInboxThreadList({
+      store: jotaiStore,
+      threads: [buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z')],
+    });
     loadAiChatThread.mockResolvedValue(
       buildChat(REMOVED_CHAT_ID, '2025-01-01T00:00:00.000Z'),
     );

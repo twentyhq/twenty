@@ -5,18 +5,17 @@ import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiCh
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
 import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
-import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
-import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
+import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 import { getInboxThreadUpdateFromRecordUpdate } from '@/inbox/utils/getInboxThreadUpdateFromRecordUpdate';
 
 export const useHandleInboxThreadRecordOperation = () => {
   const store = useStore();
   const { addInboxThread } = useAddInboxThread();
   const { applyAiChatThreadUpdate } = useApplyAiChatThreadUpdate();
-  const { refreshRecentThreads, reloadThreads } = useReloadInboxThreads();
+  const { refreshRecentInboxThreads, reloadInboxThreads } =
+    useReloadInboxThreads();
 
   const handleInboxThreadRecordOperation = useCallback(
     ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
@@ -41,18 +40,14 @@ export const useHandleInboxThreadRecordOperation = () => {
           applyUpdates(updateInputs.map(getInboxThreadUpdateFromRecordUpdate));
 
           const listedThreadIds =
-            store.get(
-              inboxThreadListFamilyState.atomFamily(
-                getInboxThreadListSourceKey(INBOX_RECENT_THREAD_LIST_SOURCE),
-              ),
-            )?.threadIds ?? [];
+            store.get(inboxRecentThreadIdsState.atom) ?? [];
 
           if (
             updateInputs.some(
               ({ recordId }) => !listedThreadIds.includes(recordId),
             )
           ) {
-            void refreshRecentThreads();
+            void refreshRecentInboxThreads();
           }
           return;
         }
@@ -80,14 +75,14 @@ export const useHandleInboxThreadRecordOperation = () => {
           return;
         }
         default:
-          void reloadThreads();
+          void reloadInboxThreads();
       }
     },
     [
       addInboxThread,
       applyAiChatThreadUpdate,
-      refreshRecentThreads,
-      reloadThreads,
+      refreshRecentInboxThreads,
+      reloadInboxThreads,
       store,
     ],
   );

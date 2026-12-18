@@ -1,23 +1,16 @@
 export const mergeInboxThreadListIds = ({
-  mode,
-  threadIdsBeforeRequest,
+  threadIdsBeforeRefresh,
   currentThreadIds,
-  pageThreadIds,
+  fetchedThreadIds,
 }: {
-  mode: 'refresh' | 'fetch-more';
-  threadIdsBeforeRequest: string[];
+  threadIdsBeforeRefresh: string[];
   currentThreadIds: string[];
-  pageThreadIds: string[];
-}): string[] => {
-  const keptThreadIds =
-    mode === 'fetch-more'
-      ? currentThreadIds
-      : currentThreadIds.filter(
-          (threadId) => !threadIdsBeforeRequest.includes(threadId),
-        );
+  fetchedThreadIds: string[];
+}) => {
+  const previousThreadIds = new Set(threadIdsBeforeRefresh);
+  const threadIdsAddedDuringRefresh = currentThreadIds.filter(
+    (threadId) => !previousThreadIds.has(threadId),
+  );
 
-  return [
-    ...keptThreadIds,
-    ...pageThreadIds.filter((threadId) => !keptThreadIds.includes(threadId)),
-  ];
+  return [...new Set([...threadIdsAddedDuringRefresh, ...fetchedThreadIds])];
 };
