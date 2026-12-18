@@ -1,4 +1,4 @@
-import { useContext, useMemo } from 'react';
+import { type Ref, useContext, useMemo } from 'react';
 import { Key } from 'ts-key-enum';
 
 import { SELECT_COUNTRY_DROPDOWN_ID } from '@/ui/input/components/internal/country/constants/SelectCountryDropdownId';
@@ -23,6 +23,8 @@ type CountrySelectProps = {
   selectedCountryName: string;
   onChange: (countryName: string) => void;
   dropdownId?: string;
+  ref?: Ref<HTMLButtonElement>;
+  onFocus?: () => void;
 };
 
 export const CountrySelect = ({
@@ -30,6 +32,8 @@ export const CountrySelect = ({
   selectedCountryName,
   onChange,
   dropdownId = SELECT_COUNTRY_DROPDOWN_ID,
+  ref,
+  onFocus,
 }: CountrySelectProps) => {
   const { t } = useLingui();
   const countries = useCountries();
@@ -70,6 +74,8 @@ export const CountrySelect = ({
     <>
       <DropdownCleanupEffect dropdownId={dropdownId} />
       <SharedCountrySelect
+        ref={ref}
+        onFocus={onFocus}
         countries={countryChoices}
         value={selectedCountryValue}
         onValueChange={handleValueChange}
