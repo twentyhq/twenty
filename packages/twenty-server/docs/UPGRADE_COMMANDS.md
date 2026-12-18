@@ -158,6 +158,12 @@ A workspace command runs once per workspace (about 6k on cloud), one after anoth
 
 Two older commands break the second rule: `1-21 add-global-key-value-pair-unique-index` and `2-23 upgrade-people-data-labs-application` run instance-wide DDL behind a run-once flag. Upgrade an instance from before 2.23 with the default of 1 worker.
 
+## Pausing when the database is under pressure
+
+Every `upgrade` samples Postgres every 10 seconds and logs an `event=database.sample` line: active sessions, lock waiters, connections, the oldest open transaction and the WAL write rate. When two samples in a row are over a limit (see `evaluate-database-pressure.util.ts`), it pauses: workspaces in progress finish, but no new one starts. Three healthy samples in a row resume it. While paused, every sample line, failed ones included, also says how long the pause has lasted, how many workspaces wait and when the run would fail, and each held-back workspace logs `event=workspace.waiting`. Replica lag is not a signal: Aurora readers are not in `pg_stat_replication`, so on Cloud it only ever measured CDC consumers like ClickPipes, which confirm their position in batches. A workspace held back for 10 minutes fails the run, which resumes from where it stopped once rerun; time paused while no workspace waits, such as during an instance command, does not count. Instance commands are never paused. `--disable-database-pause` keeps the samples in the logs but never pauses, for when a limit fires on a healthy database. The self-host Docker images pass it, so self-hosted upgrades never pause.
+
+Without `pg_monitor` on the database role, Postgres hides other roles' sessions from the samples. CPU is not a pause signal, so load from many cheap queries, like the 2.65 catalog scans, shows only as a rising `activeSessions`.
+
 ## Adding a sub-field to a composite type
 
 Every read of a composite field selects the columns of all the sub-fields its composite type declares. Code that declares a sub-field serves every workspace as soon as it deploys, while a workspace command adds the column one workspace at a time. Split the change across two releases:
@@ -166,6 +172,8 @@ Every read of a composite field selects the columns of all the sub-fields its co
 2. **Release N+1: declare it.** Move the sub-field from `PROVISIONED_COMPOSITE_PROPERTIES` to its composite type. The code that reads or writes it must not ship in release N.
 
 The column is named like any sub-field column, `<field><SubField>`. A field of the same object may already have that name: the workspace command of release N must fail on such a workspace rather than share the column.
+
+An earlier version's command can still update the field before release N's command reaches the workspace, for example when upgrading from an old version. So a change to a composite field's name, default value or nullability first adds any of its sub-field columns that are missing.
 
 ## Execution Order
 
@@ -201,7 +209,7 @@ yarn command:prod:background:logs               # re-attach from another shell
 yarn command:prod:background:stop               # graceful stop; --now immediate, --force SIGKILL
 ```
 
-`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4). The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
+`<command> [args]` is forwarded verbatim to `node dist/command/command`, so `yarn command:prod:background upgrade -w <id>` is the detached form of `yarn command:prod upgrade -w <id>`. For `upgrade` the accepted args are `-d/--dry-run`, `-v/--verbose`, `-w/--workspace-id <id>` (repeatable), `--start-from-workspace-id <id>`, `--workspace-count-limit <n>`, `--max-workers <n>` (1 to 4), `--disable-database-pause`. The two workspace selectors are mutually exclusive. `--include-slow` is not among them, it belongs to `run-instance-commands`.
 
 Ctrl+C detaches the stream only, and `logs` takes any number of concurrent readers. `logs` reports whether a run is alive before streaming, and on a finished one prints the verdict and the log tail rather than following a log that will never grow again: a segment can run for minutes without printing, so a silent log alone cannot tell a slow step from a dead process.
 

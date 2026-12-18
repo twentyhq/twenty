@@ -1,9 +1,14 @@
+import { ModuleRef } from '@nestjs/core';
+
 import { Command, CommandRunner, Option } from 'nest-commander';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { colorUpgradeLogs } from 'src/database/commands/command-runners/utils/color-upgrade-logs.util';
 import { CommandLogger } from 'src/database/commands/logger';
+import { LOGGER_DRIVER } from 'src/engine/core-modules/logger/logger.constants';
 import { UPGRADE_MAX_WORKERS } from 'src/engine/core-modules/upgrade/constants/upgrade-max-workers.constant';
+import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { UpgradeSequenceRunnerService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-runner.service';
 import { UpgradeStatusService } from 'src/engine/core-modules/upgrade/services/upgrade-status.service';
@@ -14,6 +19,7 @@ type RawUpgradeCommandOptions = {
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
   maxWorkers?: number;
+  disableDatabasePause?: boolean;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -39,6 +45,8 @@ export class UpgradeCommand extends CommandRunner {
     protected readonly upgradeSequenceRunnerService: UpgradeSequenceRunnerService,
     protected readonly upgradeStatusService: UpgradeStatusService,
     protected readonly commandShutdownService: CommandShutdownService,
+    protected readonly upgradeDatabaseMonitorService: UpgradeDatabaseMonitorService,
+    private readonly moduleRef: ModuleRef,
   ) {
     super();
     this.logger = new CommandLogger({
@@ -130,6 +138,16 @@ export class UpgradeCommand extends CommandRunner {
     return maxWorkers;
   }
 
+  @Option({
+    flags: '--disable-database-pause',
+    description:
+      'Keep logging database samples but never pause, even when the database is under pressure.',
+    required: false,
+  })
+  parseDisableDatabasePause(): boolean {
+    return true;
+  }
+
   override async run(
     _passedParams: string[],
     options: RawUpgradeCommandOptions,
@@ -153,6 +171,10 @@ export class UpgradeCommand extends CommandRunner {
     this.commandShutdownService.listenToShutdownSignals();
 
     const maxWorkers = options.maxWorkers ?? 1;
+    const restoreLogColors =
+      maxWorkers > 1 && process.stdout.isTTY
+        ? colorUpgradeLogs(this.moduleRef.get(LOGGER_DRIVER, { strict: false }))
+        : undefined;
 
     try {
       const sequence = this.upgradeSequenceReaderService.getUpgradeSequence();
@@ -183,6 +205,10 @@ export class UpgradeCommand extends CommandRunner {
           }),
         );
       }
+
+      await this.upgradeDatabaseMonitorService.start({
+        canPause: !options.disableDatabasePause,
+      });
 
       const { totalSuccesses, totalFailures } =
         await this.upgradeSequenceRunnerService.run({
@@ -225,7 +251,9 @@ export class UpgradeCommand extends CommandRunner {
       );
       throw error;
     } finally {
+      await this.upgradeDatabaseMonitorService.stop();
       await this.safeInvalidateUpgradeStatusCache();
+      restoreLogColors?.();
     }
   }
 

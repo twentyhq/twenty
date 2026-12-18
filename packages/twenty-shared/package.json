@@ -37,7 +37,7 @@
     "slash": "^5.1.0",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.19.3",
-    "vite": "^8.0.0"
+    "vite": "^8.1.7"
   },
   "dependencies": {
     "@dagrejs/dagre": "^1.1.8",

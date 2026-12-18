@@ -21,7 +21,7 @@ import { PUBLISH_WORKSPACE_CACHE_SCRIPT } from 'src/engine/workspace-cache/const
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
 import { PromiseMemoizer } from 'src/engine/twenty-orm/storage/promise-memoizer.storage';
 import {
   WORKSPACE_CACHE_KEY,
@@ -136,7 +136,6 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
     private readonly discoveryService: DiscoveryService,
     private readonly reflector: Reflector,
     private readonly cacheMetricsService: WorkspaceCacheMetricsService,
-    private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
   async onModuleInit() {
@@ -537,7 +536,7 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
       entries: invalidatedKeys.map(({ keyName, expectedHash }) => ({
         key: `${this.buildCacheKey(workspaceId, keyName)}:hash`,
         value: expectedHash,
-        ttl: this.twentyConfigService.get('CACHE_STORAGE_TTL') * 1000,
+        ttl: WORKSPACE_CACHE_TTL_MS,
       })),
       keysToDelete: cacheKeyNames.map(
         (keyName) => `${this.buildCacheKey(workspaceId, keyName)}:data`,
@@ -816,8 +815,6 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
 
     if (computed.length > 0) {
       const redisWriteStartedAt = performance.now();
-      const cacheTtlMs =
-        this.twentyConfigService.get('CACHE_STORAGE_TTL') * 1000;
       const publishArgumentsByEntry = computed.map(
         ({ keyName, data, expectedHash, hashToPublish }) => {
           const serializedExpectedHash = isDefined(expectedHash)
@@ -846,7 +843,10 @@ export class WorkspaceCacheService implements OnModuleInit, OnModuleDestroy {
             workspaceId,
             computed.map(({ keyName }) => keyName),
           ),
-          args: [String(cacheTtlMs), ...publishArgumentsByEntry.flat()],
+          args: [
+            String(WORKSPACE_CACHE_TTL_MS),
+            ...publishArgumentsByEntry.flat(),
+          ],
         });
       } finally {
         this.cacheMetricsService.recordRedisWrite(

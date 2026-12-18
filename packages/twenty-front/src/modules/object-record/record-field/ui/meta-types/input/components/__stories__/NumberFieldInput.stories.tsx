@@ -257,3 +257,22 @@ export const ShiftTab: Story = {
     });
   },
 };
+
+export const EnterWithInvalidNumber: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByTestId('is-ready-marker');
+
+    const input = canvas.getByRole('textbox');
+    await userEvent.clear(input);
+    await userEvent.type(input, '1,500{enter}');
+    await userEvent.click(
+      canvas.getByTestId('data-field-input-click-outside-div'),
+    );
+
+    expect(handleEnterMocked).not.toHaveBeenCalled();
+    expect(handleClickoutsideMocked).not.toHaveBeenCalled();
+    expect(input).toHaveValue('1,500');
+  },
+};

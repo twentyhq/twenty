@@ -8,8 +8,10 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApprovalOutcome';
+import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
+import { getAiChatApprovalBackCardCount } from '@/ai-chat/tool-calls/utils/getAiChatApprovalBackCardCount';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 const StyledDeck = styled.div`
@@ -52,13 +54,14 @@ const StyledEmpty = styled.div`
 type AiChatApprovalReviewDeckProps = {
   cards: readonly AiChatApprovalReviewCard[];
   activeIndex: number;
-  onActiveIndexChange: (index: number) => void;
+  onActiveIndexChange?: (index: number) => void;
   onRequestApproval: (cardIds: string[]) => void;
   onDeny: (cardId: string) => void;
   getApproveAllLabel?: (pendingCardCount: number) => string;
   previousLabel?: string;
   nextLabel?: string;
   disabled?: boolean;
+  isHeightLimited?: boolean;
 };
 
 export const AiChatApprovalReviewDeck = ({
@@ -71,6 +74,7 @@ export const AiChatApprovalReviewDeck = ({
   previousLabel,
   nextLabel,
   disabled = false,
+  isHeightLimited = false,
 }: AiChatApprovalReviewDeckProps) => {
   const { t } = useLingui();
   const activeCard = cards[activeIndex];
@@ -95,10 +99,26 @@ export const AiChatApprovalReviewDeck = ({
   const pendingCardCount = pendingCards.length;
   const selectionSummary = t`${activeCard.selectedCount} selected · ${activeCard.skippedCount} skipped`;
   const hint = activeCard.skippedCount > 0 ? selectionSummary : activeCard.hint;
+  const pager =
+    isDefined(onActiveIndexChange) && cards.length > 1 ? (
+      <CountPager
+        isCompact
+        index={activeIndex}
+        count={cards.length}
+        disabled={disabled}
+        onIndexChange={onActiveIndexChange}
+        positionText={`${activeIndex + 1}/${cards.length}`}
+        previousLabel={previousLabel ?? t`Previous approval`}
+        nextLabel={nextLabel ?? t`Next approval`}
+      />
+    ) : null;
 
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
-      <AiChatApprovalStack cardCount={cards.length}>
+      <AiChatApprovalStack
+        backCardCount={getAiChatApprovalBackCardCount({ activeIndex, cards })}
+        isHeightLimited={isHeightLimited}
+      >
         <ApprovalCard
           role="group"
           aria-label={activeCard.ariaLabel ?? activeCard.title}
@@ -123,17 +143,6 @@ export const AiChatApprovalReviewDeck = ({
           hint={hint}
           actions={
             <StyledActions>
-              {cards.length > 1 && (
-                <CountPager
-                  index={activeIndex}
-                  count={cards.length}
-                  disabled={disabled}
-                  onIndexChange={onActiveIndexChange}
-                  positionText={`${activeIndex + 1}/${cards.length}`}
-                  previousLabel={previousLabel ?? t`Previous approval`}
-                  nextLabel={nextLabel ?? t`Next approval`}
-                />
-              )}
               <Button
                 size="sm"
                 variant="outline"
@@ -180,6 +189,9 @@ export const AiChatApprovalReviewDeck = ({
           </StyledStatus>
         </ApprovalCard>
       </AiChatApprovalStack>
+      {isDefined(pager) && (
+        <AiChatApprovalPagerChip>{pager}</AiChatApprovalPagerChip>
+      )}
     </StyledDeck>
   );
 };

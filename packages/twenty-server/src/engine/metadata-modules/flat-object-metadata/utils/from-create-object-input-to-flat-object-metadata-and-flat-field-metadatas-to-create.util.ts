@@ -5,7 +5,7 @@ import {
   isDefined,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type CreateObjectInput } from 'src/engine/metadata-modules/object-metadata/dtos/create-object.input';
@@ -41,7 +41,7 @@ export const fromCreateObjectInputToFlatObjectMetadataAndFlatFieldMetadatasToCre
         ],
       );
 
-    const objectMetadataId = v4();
+    const objectMetadataId = v7();
     const universalIdentifier = createObjectInput.universalIdentifier ?? v4();
     const createdAt = new Date().toISOString();
 

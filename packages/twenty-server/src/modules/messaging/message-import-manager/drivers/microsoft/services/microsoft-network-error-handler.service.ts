@@ -1,5 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { z } from 'zod';
+
 import {
   MessageImportDriverException,
   MessageImportDriverExceptionCode,
@@ -10,15 +12,19 @@ import { isMicrosoftClientTemporaryError } from 'src/modules/messaging/message-i
 export class MicrosoftNetworkErrorHandler {
   private readonly logger = new Logger(MicrosoftNetworkErrorHandler.name);
 
-  // oxlint-disable-next-line typescript/no-explicit-any
-  public handleError(error: any): MessageImportDriverException | null {
-    const isBodyString = error.body && typeof error.body === 'string';
+  public handleError(
+    error: Error & {
+      code?: string;
+      body?: unknown;
+    },
+  ): MessageImportDriverException | null {
+    const parsedBody = z.string().safeParse(error.body);
     const isTemporaryError =
-      isBodyString && isMicrosoftClientTemporaryError(error.body);
+      parsedBody.success && isMicrosoftClientTemporaryError(parsedBody.data);
 
     if (isTemporaryError) {
       return new MessageImportDriverException(
-        `code: ${error.code} - body: ${error.body}`,
+        `code: ${error.code} - body: ${parsedBody.data}`,
         MessageImportDriverExceptionCode.TEMPORARY_ERROR,
         { cause: error },
       );

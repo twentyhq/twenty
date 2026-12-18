@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type KeyboardEvent, useState, useContext } from 'react';
+import { type KeyboardEvent, type ReactElement, useState } from 'react';
 import { type AskQuestionToolResult } from 'twenty-shared/ai';
 import { isDefined } from 'twenty-shared/utils';
 import { ApprovalCard } from 'twenty-ui/components/feedback';
@@ -12,7 +12,6 @@ import { useIsTouchDevice } from 'twenty-ui/utilities';
 import { TextWithChatReferences } from '@/ai-chat/message-content/components/TextWithChatReferences';
 import { AiChatQuestionOptionItem } from '@/ai-chat/tool-calls/components/AiChatQuestionOptionItem';
 import { AiChatQuestionOtherOption } from '@/ai-chat/tool-calls/components/AiChatQuestionOtherOption';
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { useAnswerAiChatToolCall } from '@/ai-chat/tool-calls/hooks/useAnswerAiChatToolCall';
 import { type AiChatPendingQuestion } from '@/ai-chat/tool-calls/types/AiChatPendingQuestion';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
@@ -26,15 +25,16 @@ const StyledQuestionTitle = styled.span`
 type AiChatQuestionCardProps = {
   pendingQuestion: AiChatPendingQuestion;
   onSkip?: () => void;
+  pager?: ReactElement;
 };
 
 export const AiChatQuestionCard = ({
   pendingQuestion,
+  pager,
   onSkip,
 }: AiChatQuestionCardProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const isTouchDevice = useIsTouchDevice();
   const { toolCallId, question } = pendingQuestion;
 

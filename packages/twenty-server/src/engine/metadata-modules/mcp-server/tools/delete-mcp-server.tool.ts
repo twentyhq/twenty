@@ -9,7 +9,7 @@ import { MCP_SERVER_WRITE_ACCESS_POLICY } from 'src/engine/metadata-modules/mcp-
 import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-server.service';
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 
-const deleteMcpServerInputSchema = z.object({
+const deleteMcpServerInputSchema = z.strictObject({
   id: z.uuid().describe('MCP server ID, from list_mcp_servers'),
 });
 

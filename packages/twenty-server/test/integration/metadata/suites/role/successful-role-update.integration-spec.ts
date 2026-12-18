@@ -14,6 +14,7 @@ describe('Role update should succeed', () => {
         icon: 'IconSettings',
         canUpdateAllSettings: false,
         canAccessAllTools: false,
+        canAccessAllAgentChatChannels: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: false,
         canSoftDeleteAllObjectRecords: false,
@@ -52,6 +53,8 @@ describe('Role update should succeed', () => {
       label: 'Updated Role Label',
       description: 'Original description',
       icon: 'IconSettings',
+      canAccessAllInboxChannels: true,
+      canAccessAllAgentChatChannels: true,
     });
   });
 
@@ -102,6 +105,7 @@ describe('Role update should succeed', () => {
         updatePayload: {
           canUpdateAllSettings: true,
           canAccessAllTools: true,
+          canAccessAllInboxChannels: false,
         },
       },
     });
@@ -112,6 +116,8 @@ describe('Role update should succeed', () => {
       id: testRoleId,
       canUpdateAllSettings: true,
       canAccessAllTools: true,
+      canAccessAllInboxChannels: false,
+      canAccessAllAgentChatChannels: false,
       canReadAllObjectRecords: true,
     });
   });

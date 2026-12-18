@@ -49,8 +49,8 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
     return [
       {
         code: FieldMetadataExceptionCode.FIELD_METADATA_NOT_FOUND,
-        message: 'Udpated field is not a morph relation or a relation',
-        userFriendlyMessage: msg`Udpated field is not a morph relation or a relation`,
+        message: 'Updated field is not a morph relation or a relation',
+        userFriendlyMessage: msg`Updated field is not a morph relation or a relation`,
       },
     ];
   }

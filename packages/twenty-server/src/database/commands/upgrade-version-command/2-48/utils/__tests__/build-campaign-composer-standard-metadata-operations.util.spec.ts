@@ -65,12 +65,6 @@ const { allFlatEntityMaps: standardFlatEntityMaps } =
     twentyStandardApplicationId: '20202020-2222-4222-8222-222222222222',
   });
 
-const CURRENT_WORKSPACE: CampaignComposerWorkspace = {
-  flatObjectMetadataMaps: standardFlatEntityMaps.flatObjectMetadataMaps,
-  flatFieldMetadataMaps: standardFlatEntityMaps.flatFieldMetadataMaps,
-  flatCommandMenuItemMaps: standardFlatEntityMaps.flatCommandMenuItemMaps,
-};
-
 const getFlatEntity = <TFlatEntity extends SyncableFlatEntity>(
   flatEntityMaps: FlatEntityMaps<TFlatEntity>,
   universalIdentifier: string,
@@ -101,6 +95,22 @@ const withUpdatedFlatEntities = <TFlatEntity extends SyncableFlatEntity>(
     ),
   },
 });
+
+// 2-72 renames Add Block to Insert, so pin the label 2-48 targets.
+const ADD_BLOCK_PRESENTATION: CommandMenuItemPresentation = {
+  label: 'Add Block',
+  shortLabel: 'Add Block',
+  icon: 'IconPlus',
+};
+
+const CURRENT_WORKSPACE: CampaignComposerWorkspace = {
+  flatObjectMetadataMaps: standardFlatEntityMaps.flatObjectMetadataMaps,
+  flatFieldMetadataMaps: standardFlatEntityMaps.flatFieldMetadataMaps,
+  flatCommandMenuItemMaps: withUpdatedFlatEntities(
+    standardFlatEntityMaps.flatCommandMenuItemMaps,
+    { [EMAIL_BLOCK_SETTINGS_UNIVERSAL_IDENTIFIER]: ADD_BLOCK_PRESENTATION },
+  ),
+};
 
 const buildPreviousWorkspace = ({
   countFieldLabels = PREVIOUS_COUNT_FIELD_LABELS,
@@ -168,17 +178,6 @@ const CURRENT_COUNT_FIELD_LABELS = getLabelByUniversalIdentifier(
   ),
 );
 
-const currentEmailBlockSettings = getFlatEntity(
-  CURRENT_WORKSPACE.flatCommandMenuItemMaps,
-  EMAIL_BLOCK_SETTINGS_UNIVERSAL_IDENTIFIER,
-);
-
-const CURRENT_EMAIL_BLOCK_SETTINGS_PRESENTATION: CommandMenuItemPresentation = {
-  label: currentEmailBlockSettings.label,
-  shortLabel: currentEmailBlockSettings.shortLabel,
-  icon: currentEmailBlockSettings.icon,
-};
-
 describe('buildCampaignComposerStandardMetadataOperations', () => {
   it('moves a workspace on the previous campaign defaults to the current standard metadata', () => {
     const operations = syncWorkspace(buildPreviousWorkspace(), 'up');
@@ -193,7 +192,7 @@ describe('buildCampaignComposerStandardMetadataOperations', () => {
     expect(operations.flatCommandMenuItemsToUpdate).toMatchObject([
       {
         universalIdentifier: EMAIL_BLOCK_SETTINGS_UNIVERSAL_IDENTIFIER,
-        ...CURRENT_EMAIL_BLOCK_SETTINGS_PRESENTATION,
+        ...ADD_BLOCK_PRESENTATION,
       },
     ]);
     expect(operations.flatObjectMetadatasToUpdate).toMatchObject([
@@ -250,7 +249,7 @@ describe('buildCampaignComposerStandardMetadataOperations', () => {
       );
 
       expect(operations.flatCommandMenuItemsToUpdate).toMatchObject([
-        { ...CURRENT_EMAIL_BLOCK_SETTINGS_PRESENTATION, ...customization },
+        { ...ADD_BLOCK_PRESENTATION, ...customization },
       ]);
     },
   );

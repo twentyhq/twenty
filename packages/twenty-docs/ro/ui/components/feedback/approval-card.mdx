@@ -100,6 +100,19 @@ export const FollowUpQuestions = ({ onSend }: { onSend: () => void }) => {
 
 Conținutul se află pe fundalul principal al cardului, între antet și subsol. `contentVariant` setează doar spațierea sa interioară: implicit, spațierea standard, `contentVariant="list"` una redusă pentru o listă care își desenează propriile rânduri și `contentVariant="plain"` una mică pentru conținutul care își aduce propria dispunere, cum ar fi un editor de e-mail. Conținutul care trebuie să ajungă la marginile cardului anulează acea spațiere cu o margine negativă.
 
+Un card se extinde odată cu conținutul său. Pentru a-i limita înălțimea, încadrați cardurile în `ApprovalCard.HeightLimit`: un card mai înalt decât `maxHeight` își derulează conținutul, în timp ce antetul și subsolul rămân pe loc.
+
+```tsx
+import { type ReactNode } from 'react';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+
+export const PendingApprovals = ({ children }: { children: ReactNode }) => (
+  <ApprovalCard.HeightLimit maxHeight="50dvh">
+    {children}
+  </ApprovalCard.HeightLimit>
+);
+```
+
 ## Subsol {#footer}
 
 Subsolul apare numai când transmiți `hint` sau `actions`. `hint` se află la începutul rândului: text de sprijin sau rezultatul unei decizii. Denumește butonul principal după acțiunea pe care o execută și poziționează-l ultimul. Aplicația ta gestionează etichetele, traducerile acestora și stările de încărcare și dezactivare.

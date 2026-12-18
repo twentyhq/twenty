@@ -4,6 +4,8 @@ import { useLingui } from '@lingui/react/macro';
 import { Controller, useFormContext } from 'react-hook-form';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { IndexType } from '~/generated-metadata/graphql';
+import { SETTINGS_OBJECT_INDEX_FORM_DEFINITION } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition';
+import { SETTINGS_OBJECT_INDEX_TYPE_LABELS } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels';
 import { type SettingsObjectNewIndexFormValues } from '@/settings/data-model/indexes/forms/validation-schemas/settingsObjectNewIndexFormSchema';
 
 const StyledContent = styled.div`
@@ -23,21 +25,12 @@ export const SettingsObjectIndexOptionsForm = () => {
   const { t } = useLingui();
   const { control } = useFormContext<SettingsObjectNewIndexFormValues>();
 
-  const indexTypeOptions = [
-    {
-      value: IndexType.BTREE,
-      label: t`BTREE (default, good for sorting and equality)`,
-    },
-    {
-      value: IndexType.GIN,
-      label: t`GIN (full-text search and JSONB)`,
-    },
-  ];
-
   return (
     <StyledContent>
       <div>
-        <StyledFieldLabel>{t`Type`}</StyledFieldLabel>
+        <StyledFieldLabel>
+          {t(SETTINGS_OBJECT_INDEX_FORM_DEFINITION.indexType.label)}
+        </StyledFieldLabel>
         <Controller
           name="indexType"
           control={control}
@@ -45,7 +38,10 @@ export const SettingsObjectIndexOptionsForm = () => {
             <Select
               dropdownId="settings-object-new-index-type"
               value={value}
-              options={indexTypeOptions}
+              options={Object.values(IndexType).map((indexType) => ({
+                value: indexType,
+                label: t(SETTINGS_OBJECT_INDEX_TYPE_LABELS[indexType]),
+              }))}
               onChange={onChange}
               fullWidth
             />

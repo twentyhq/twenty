@@ -4,7 +4,7 @@ import {
   isDefined,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import {
   AiException,
@@ -76,7 +76,7 @@ const computeAgentFlatRoleTargetToUpdate = ({
 
   return {
     flatRoleTargetToCreate: {
-      id: v4(),
+      id: v7(),
       roleId,
       roleUniversalIdentifier: flatRole.universalIdentifier,
       isSystemSideEffect: false,

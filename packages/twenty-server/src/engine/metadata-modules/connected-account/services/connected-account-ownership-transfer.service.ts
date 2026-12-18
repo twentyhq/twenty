@@ -1,7 +1,5 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
-
 import { UserWorkspaceSuccessorService } from 'src/engine/core-modules/user-workspace/services/user-workspace-successor.service';
 import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
@@ -24,18 +22,28 @@ export class ConnectedAccountOwnershipTransferService {
     removedUserWorkspace: UserWorkspaceEntity;
     actingUserWorkspaceId?: string;
   }) {
-    const successorUserWorkspace =
-      await this.userWorkspaceSuccessorService.findSuccessorUserWorkspace({
-        removedUserWorkspace,
-        actingUserWorkspaceId,
-      });
-
-    if (isDefined(successorUserWorkspace)) {
-      await this.connectedAccountMetadataService.transferOwnership({
-        fromUserWorkspaceId: removedUserWorkspace.id,
-        toUserWorkspaceId: successorUserWorkspace.id,
+    const connectedAccountIds =
+      await this.connectedAccountMetadataService.getUserConnectedAccountIds({
+        userWorkspaceId: removedUserWorkspace.id,
         workspaceId: removedUserWorkspace.workspaceId,
       });
+
+    if (connectedAccountIds.length === 0) {
+      return;
     }
+
+    const successorUserWorkspace =
+      await this.userWorkspaceSuccessorService.findSuccessorUserWorkspaceOrThrow(
+        {
+          removedUserWorkspace,
+          actingUserWorkspaceId,
+        },
+      );
+
+    await this.connectedAccountMetadataService.transferOwnership({
+      fromUserWorkspaceId: removedUserWorkspace.id,
+      toUserWorkspaceId: successorUserWorkspace.id,
+      workspaceId: removedUserWorkspace.workspaceId,
+    });
   }
 }

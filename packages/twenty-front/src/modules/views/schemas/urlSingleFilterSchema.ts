@@ -6,4 +6,5 @@ export const urlSingleFilterSchema = z.object({
   op: z.enum(ViewFilterOperand),
   value: z.string(),
   subField: z.string().optional(),
+  relationTargetField: z.string().optional(),
 });

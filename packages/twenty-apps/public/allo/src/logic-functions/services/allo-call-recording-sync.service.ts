@@ -74,7 +74,7 @@ export class AlloCallRecordingSyncService {
       status: 'COMPLETED',
       externalRecordingId: call.id,
       callId,
-      transcript: buildAlloCallTranscript(call),
+      transcript: buildAlloCallTranscript({ call, personName }),
       ...(isNonEmptyString(summary) && { summary: toRichText(summary) }),
     };
     const existingRecording = await this.findRecordingOrThrow({ recordingId });

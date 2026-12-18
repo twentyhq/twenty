@@ -189,7 +189,7 @@ export class NavigationMenuItemEntity
     nullable: true,
   })
   @JoinColumn({ name: 'agentChatChannelId' })
-  agentChatChannel: Relation<InboxChannelEntity> | null;
+  inboxChannel: Relation<InboxChannelEntity> | null;
 
   @WasIntroducedInUpgrade({
     upgradeCommandName:

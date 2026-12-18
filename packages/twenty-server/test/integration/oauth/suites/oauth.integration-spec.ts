@@ -9,6 +9,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { assertIsDefinedOrThrow, base64UrlEncode } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { type DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -40,6 +41,7 @@ const insertRegistration = async (
     clientSecretHash: string | null;
     redirectUris: string[];
     scopes: string[];
+    sourceType?: ApplicationRegistrationSourceType;
   },
 ): Promise<TestRegistration> => {
   const id = crypto.randomUUID();
@@ -48,8 +50,8 @@ const insertRegistration = async (
 
   await ds.query(
     `INSERT INTO core."applicationRegistration"
-      (id, "universalIdentifier", name, "oAuthClientId", "oAuthClientSecretHash", "oAuthRedirectUris", "oAuthScopes", "workspaceId")
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      (id, "universalIdentifier", name, "oAuthClientId", "oAuthClientSecretHash", "oAuthRedirectUris", "oAuthScopes", "workspaceId", "sourceType")
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
     [
       id,
       universalIdentifier,
@@ -59,6 +61,7 @@ const insertRegistration = async (
       params.redirectUris,
       params.scopes,
       TEST_WORKSPACE_ID,
+      params.sourceType ?? ApplicationRegistrationSourceType.LOCAL,
     ],
   );
 
@@ -198,6 +201,7 @@ describe('OAuth (integration)', () => {
       clientSecretHash: autoInstallSecretHash,
       redirectUris: ['https://example.com/callback'],
       scopes: ['api'],
+      sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
     });
     createdEntityIds.registrations.push(autoInstallRegistration.id);
   });
@@ -971,7 +975,7 @@ describe('OAuth (integration)', () => {
       return code;
     };
 
-    it('should auto-install application during authorization code exchange', async () => {
+    it('should create the application of an OAuth-only client during authorization code exchange', async () => {
       const code = await createAutoInstallAuthCode();
 
       const res = await postToken({

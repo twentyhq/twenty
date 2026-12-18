@@ -48,7 +48,7 @@ export const useUpdateWorkflowRunStep = () => {
         enqueueToast(getToastOptionsFromError({ error }));
       },
     });
-    const updatedStep = result?.data?.updateWorkflowRunStep;
+    const updatedStep = result?.data?.updateWorkflowRunStep.step;
     if (!isDefined(updatedStep)) {
       return;
     }

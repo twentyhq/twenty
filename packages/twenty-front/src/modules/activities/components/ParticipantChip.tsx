@@ -1,9 +1,11 @@
 import { styled } from '@linaria/react';
 import React from 'react';
 
+import { type EmailThreadMessageParticipant } from '@/activities/emails/types/EmailThreadMessageParticipant';
 import { getDisplayNameFromParticipant } from '@/activities/emails/utils/getDisplayNameFromParticipant';
 import { getEmailParticipantAvatarColorSeed } from '@/activities/emails/utils/getEmailParticipantAvatarColorSeed';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { Avatar } from 'twenty-ui/primitives/data-display';
@@ -46,7 +48,7 @@ export const ParticipantChip = ({
   variant = 'default',
   className,
 }: {
-  participant: any;
+  participant: EmailThreadMessageParticipant;
   variant?: ParticipantChipVariant;
   className?: string;
 }) => {
@@ -61,7 +63,7 @@ export const ParticipantChip = ({
 
   return (
     <StyledContainer className={className}>
-      {person ? (
+      {isDefined(person) ? (
         <RecordChip
           objectNameSingular={StandardObjectNameSingular.Person}
           record={person}

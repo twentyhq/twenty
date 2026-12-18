@@ -3,7 +3,7 @@ import {
   isDefined,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -41,7 +41,7 @@ export const fromCreateViewFilterInputToFlatViewFilterToCreate = ({
     );
 
   const createdAt = new Date().toISOString();
-  const viewFilterId = createViewFilterInput.id ?? v4();
+  const viewFilterId = createViewFilterInput.id ?? v7();
 
   const {
     fieldMetadataUniversalIdentifier,

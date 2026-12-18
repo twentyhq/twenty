@@ -1,11 +1,8 @@
 import { Injectable } from '@nestjs/common';
 
 import { t } from '@lingui/core/macro';
-import {
-  AggregateOperations,
-  ViewCalendarLayout,
-  ViewType,
-} from 'twenty-shared/types';
+import { isUndefined } from '@sniptt/guards';
+import { ViewType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -16,11 +13,13 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
 import {
-  buildCompleteViewChildrenFlatOperations,
   type CompleteViewFieldSpec,
+  type CompleteViewFilterGroupSpec,
   type CompleteViewFilterSpec,
+  type CompleteViewGroupSpec,
   type CompleteViewSortSpec,
-} from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations.util';
+} from 'src/engine/metadata-modules/flat-view/types/complete-view-children.type';
+import { buildCompleteViewChildrenFlatOperationsOrThrow } from 'src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util';
 import { fromCreateViewInputToFlatViewToCreate } from 'src/engine/metadata-modules/flat-view/utils/from-create-view-input-to-flat-view-to-create.util';
 import { fromUpdateViewInputToFlatViewToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view/utils/from-update-view-input-to-flat-view-to-update-or-throw.util';
 import { ViewDTO } from 'src/engine/metadata-modules/view/dtos/view.dto';
@@ -29,6 +28,7 @@ import {
   ViewExceptionCode,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
+import { type CompleteViewSettings } from 'src/engine/metadata-modules/view/tools/types/complete-view-settings.type';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -36,6 +36,7 @@ type ViewUpsertFlatEntityOperations = {
   view?: FlatEntityToCreateDeleteUpdate<'view'>;
   viewGroup?: FlatEntityToCreateDeleteUpdate<'viewGroup'>;
   viewField?: FlatEntityToCreateDeleteUpdate<'viewField'>;
+  viewFilterGroup?: FlatEntityToCreateDeleteUpdate<'viewFilterGroup'>;
   viewFilter?: FlatEntityToCreateDeleteUpdate<'viewFilter'>;
   viewSort?: FlatEntityToCreateDeleteUpdate<'viewSort'>;
 };
@@ -48,8 +49,7 @@ type ViewUpsertRootOperations = Pick<
   viewUniversalIdentifier?: string;
 };
 
-// Backs the AI `upsert_complete_view` tool: upserts a view together with its
-// fields, filters and sorts in a single workspace migration.
+// One migration for the view and its children, which are updated in place
 @Injectable()
 export class CompleteViewUpsertService {
   constructor(
@@ -64,37 +64,23 @@ export class CompleteViewUpsertService {
     authContext,
     existingViewId,
     objectMetadataId,
-    name,
-    icon,
-    type,
-    isPrivate,
-    mainGroupByFieldMetadataId,
-    kanbanAggregateOperation,
-    kanbanAggregateOperationFieldMetadataId,
-    calendarLayout,
-    calendarFieldMetadataId,
-    calendarEndFieldMetadataId,
+    settings,
     fields,
+    filterGroups,
     filters,
     sorts,
+    viewGroups,
   }: {
     workspaceId: string;
     authContext: WorkspaceAuthContext | undefined;
     existingViewId?: string;
-    objectMetadataId?: string;
-    name?: string;
-    icon?: string;
-    type?: ViewType;
-    isPrivate?: boolean;
-    mainGroupByFieldMetadataId?: string;
-    kanbanAggregateOperation?: AggregateOperations;
-    kanbanAggregateOperationFieldMetadataId?: string;
-    calendarLayout?: ViewCalendarLayout;
-    calendarFieldMetadataId?: string;
-    calendarEndFieldMetadataId?: string;
+    objectMetadataId: string;
+    settings: CompleteViewSettings;
     fields?: CompleteViewFieldSpec[];
+    filterGroups?: CompleteViewFilterGroupSpec[];
     filters?: CompleteViewFilterSpec[];
     sorts?: CompleteViewSortSpec[];
+    viewGroups?: CompleteViewGroupSpec[];
   }): Promise<ViewDTO> {
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -141,9 +127,7 @@ export class CompleteViewUpsertService {
     const rootOperations = isDefined(existingViewId)
       ? this.buildUpdateViewRootOperationsOrThrow({
           existingViewId,
-          name,
-          icon,
-          calendarEndFieldMetadataId,
+          settings,
           applicationUniversalIdentifier,
           flatViewMaps,
           flatViewGroupMaps,
@@ -152,16 +136,7 @@ export class CompleteViewUpsertService {
         })
       : this.buildCreateViewRootOperationsOrThrow({
           objectMetadataId,
-          name,
-          icon,
-          type,
-          isPrivate,
-          mainGroupByFieldMetadataId,
-          kanbanAggregateOperation,
-          kanbanAggregateOperationFieldMetadataId,
-          calendarLayout,
-          calendarFieldMetadataId,
-          calendarEndFieldMetadataId,
+          settings,
           createdByUserWorkspaceId:
             getUserWorkspaceIdFromAuthContext(authContext),
           flatApplication: workspaceCustomFlatApplication,
@@ -183,38 +158,29 @@ export class CompleteViewUpsertService {
           }
         : flatViewMaps;
 
-    const childrenOperations = buildCompleteViewChildrenFlatOperations({
+    const childrenOperations = buildCompleteViewChildrenFlatOperationsOrThrow({
       viewId,
       flatApplication: workspaceCustomFlatApplication,
+      viewGroupOperations: rootOperations.viewGroup,
       flatFieldMetadataMaps,
       flatViewMaps: flatViewMapsForChildren,
       flatViewFieldMaps,
       flatViewFilterMaps,
-      flatViewSortMaps,
-      flatViewFieldGroupMaps,
       flatViewFilterGroupMaps,
+      flatViewSortMaps,
+      flatViewGroupMaps,
+      flatViewFieldGroupMaps,
       fields,
+      filterGroups,
       filters,
       sorts,
+      viewGroups,
     });
 
     const allFlatEntityOperationByMetadataName: ViewUpsertFlatEntityOperations =
       {
-        ...(isDefined(rootOperations.view)
-          ? { view: rootOperations.view }
-          : {}),
-        ...(isDefined(rootOperations.viewGroup)
-          ? { viewGroup: rootOperations.viewGroup }
-          : {}),
-        ...(isDefined(childrenOperations.viewField)
-          ? { viewField: childrenOperations.viewField }
-          : {}),
-        ...(isDefined(childrenOperations.viewFilter)
-          ? { viewFilter: childrenOperations.viewFilter }
-          : {}),
-        ...(isDefined(childrenOperations.viewSort)
-          ? { viewSort: childrenOperations.viewSort }
-          : {}),
+        ...(isDefined(rootOperations.view) && { view: rootOperations.view }),
+        ...childrenOperations,
       };
 
     const validateAndBuildResult =
@@ -252,60 +218,40 @@ export class CompleteViewUpsertService {
 
   private buildCreateViewRootOperationsOrThrow({
     objectMetadataId,
-    name,
-    icon,
-    type,
-    isPrivate,
-    mainGroupByFieldMetadataId,
-    kanbanAggregateOperation,
-    kanbanAggregateOperationFieldMetadataId,
-    calendarLayout,
-    calendarFieldMetadataId,
-    calendarEndFieldMetadataId,
+    settings,
     createdByUserWorkspaceId,
     flatApplication,
     flatFieldMetadataMaps,
     flatFieldMetadataOptionMaps,
     flatObjectMetadataMaps,
   }: {
-    objectMetadataId?: string;
-    name?: string;
-    icon?: string;
-    type?: ViewType;
-    isPrivate?: boolean;
-    mainGroupByFieldMetadataId?: string;
-    kanbanAggregateOperation?: AggregateOperations;
-    kanbanAggregateOperationFieldMetadataId?: string;
-    calendarLayout?: ViewCalendarLayout;
-    calendarFieldMetadataId?: string;
-    calendarEndFieldMetadataId?: string;
+    objectMetadataId: string;
+    settings: CompleteViewSettings;
     createdByUserWorkspaceId?: string;
     flatApplication: FlatApplication;
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
     flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
     flatObjectMetadataMaps: AllFlatEntityMaps['flatObjectMetadataMaps'];
   }): ViewUpsertRootOperations {
-    if (!isDefined(objectMetadataId)) {
-      throw new ViewException(
-        t`ObjectMetadataId is required when creating a view`,
-        ViewExceptionCode.INVALID_VIEW_DATA,
-      );
-    }
-
     const { flatViewToCreate, flatViewGroupsToCreate } =
       fromCreateViewInputToFlatViewToCreate({
         createViewInput: {
-          name: name ?? 'Untitled view',
+          ...settings,
+          name: settings.name ?? 'Untitled view',
           objectMetadataId,
-          icon: icon ?? 'IconList',
-          type: type ?? ViewType.TABLE,
-          isPrivate: isPrivate ?? false,
-          mainGroupByFieldMetadataId,
-          kanbanAggregateOperation,
-          kanbanAggregateOperationFieldMetadataId,
-          calendarLayout,
-          calendarFieldMetadataId,
-          calendarEndFieldMetadataId,
+          icon: settings.icon ?? 'IconList',
+          type: settings.type ?? ViewType.TABLE,
+          isPrivate: settings.isPrivate ?? false,
+          mainGroupByFieldMetadataId:
+            settings.mainGroupByFieldMetadataId ?? undefined,
+          kanbanAggregateOperation:
+            settings.kanbanAggregateOperation ?? undefined,
+          kanbanAggregateOperationFieldMetadataId:
+            settings.kanbanAggregateOperationFieldMetadataId ?? undefined,
+          calendarFieldMetadataId:
+            settings.calendarFieldMetadataId ?? undefined,
+          calendarEndFieldMetadataId:
+            settings.calendarEndFieldMetadataId ?? undefined,
         },
         createdByUserWorkspaceId,
         flatApplication,
@@ -336,9 +282,7 @@ export class CompleteViewUpsertService {
 
   private buildUpdateViewRootOperationsOrThrow({
     existingViewId,
-    name,
-    icon,
-    calendarEndFieldMetadataId,
+    settings,
     applicationUniversalIdentifier,
     flatViewMaps,
     flatViewGroupMaps,
@@ -346,31 +290,21 @@ export class CompleteViewUpsertService {
     flatFieldMetadataOptionMaps,
   }: {
     existingViewId: string;
-    name?: string;
-    icon?: string;
-    calendarEndFieldMetadataId?: string;
+    settings: CompleteViewSettings;
     applicationUniversalIdentifier: string;
     flatViewMaps: AllFlatEntityMaps['flatViewMaps'];
     flatViewGroupMaps: AllFlatEntityMaps['flatViewGroupMaps'];
     flatFieldMetadataMaps: AllFlatEntityMaps['flatFieldMetadataMaps'];
     flatFieldMetadataOptionMaps: AllFlatEntityMaps['flatFieldMetadataOptionMaps'];
   }): ViewUpsertRootOperations {
-    if (
-      !isDefined(name) &&
-      !isDefined(icon) &&
-      !isDefined(calendarEndFieldMetadataId)
-    ) {
+    // null clears a setting, so only undefined means unchanged
+    if (Object.values(settings).every(isUndefined)) {
       return { viewId: existingViewId };
     }
 
     const { flatViewToUpdate, flatViewGroupsToDelete, flatViewGroupsToCreate } =
       fromUpdateViewInputToFlatViewToUpdateOrThrow({
-        updateViewInput: {
-          id: existingViewId,
-          name,
-          icon,
-          calendarEndFieldMetadataId,
-        },
+        updateViewInput: { ...settings, id: existingViewId },
         flatViewMaps,
         flatViewGroupMaps,
         flatFieldMetadataMaps,

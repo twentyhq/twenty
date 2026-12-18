@@ -1,7 +1,6 @@
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const OBJECT_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [],
   registryToolNames: [],
   instructions: `The form defines an object: a kind of record the workspace keeps, such as Companies or Invoices. The form context has every existing object, hidden and system ones included.
 

@@ -22,9 +22,16 @@ export const convertPageLayoutFiltersToUpdateInput = ({
         }
       : null,
     bindings: filter.bindings.map(
-      ({ pageLayoutWidgetId, fieldMetadataId }) => ({
+      ({
         pageLayoutWidgetId,
         fieldMetadataId,
+        relationTargetFieldMetadataId,
+        subFieldName,
+      }) => ({
+        pageLayoutWidgetId,
+        fieldMetadataId,
+        relationTargetFieldMetadataId: relationTargetFieldMetadataId ?? null,
+        subFieldName: subFieldName ?? null,
       }),
     ),
   }));

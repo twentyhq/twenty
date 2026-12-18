@@ -11,6 +11,11 @@ import { useSelectSettingsFormInitialValues } from '@/settings/data-model/fields
 import { convertBulkTextToOptions } from '@/settings/data-model/fields/forms/select/utils/convertBulkTextToOptions';
 import { convertOptionsToBulkText } from '@/settings/data-model/fields/forms/select/utils/convertOptionsToBulkText';
 import { generateNewSelectOption } from '@/settings/data-model/fields/forms/select/utils/generateNewSelectOption';
+import { useSelectOptionInputNavigation } from '@/settings/data-model/fields/forms/select/hooks/useSelectOptionInputNavigation';
+import { insertSelectOptions } from '@/settings/data-model/fields/forms/select/utils/insertSelectOptions';
+import { useSelectOptionLabelsPaste } from '@/settings/data-model/fields/forms/select/hooks/useSelectOptionLabelsPaste';
+import { SettingsDataModelFieldSelectFormOptionColumns } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionColumns';
+import { SettingsDataModelFieldSelectFormOptionTrailingColumn } from '@/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionTrailingColumn';
 import { clearSelectOptionsKeepingApplicationOnes } from '@/settings/data-model/fields/forms/select/utils/clearSelectOptionsKeepingApplicationOnes';
 import { getApplicationSelectOptionIds } from '@/settings/data-model/fields/forms/select/utils/getApplicationSelectOptionIds';
 import { keepDefaultSelectOptionsActive } from '@/settings/data-model/fields/forms/select/utils/keepDefaultSelectOptionsActive';
@@ -31,6 +36,7 @@ import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
@@ -44,7 +50,7 @@ import {
   IconTrash,
 } from 'twenty-ui/icon';
 
-import { Collapsible } from 'twenty-ui/primitives/layout';
+import { Field } from 'twenty-ui/primitives/input';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { SettingsDataModelFieldSelectFormOptionRow } from './SettingsDataModelFieldSelectFormOptionRow';
@@ -71,37 +77,22 @@ type SettingsDataModelFieldSelectFormProps = {
   disabled?: boolean;
 };
 
-const StyledOptionsLabel = styled.div<{
-  isApiValuesVisible: boolean;
-  isBulkInputMode: boolean;
-}>`
-  color: ${themeCssVariables.font.color.light};
-  font-size: ${themeCssVariables.font.size.xs};
-  font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
-  margin-left: ${({ isApiValuesVisible, isBulkInputMode }) =>
-    isApiValuesVisible && !isBulkInputMode
-      ? themeCssVariables.spacing[10]
-      : themeCssVariables.spacing[0]};
-  margin-top: ${themeCssVariables.spacing[1]};
-  width: 100%;
-`;
-
-const StyledApiValuesLabel = styled.span`
-  color: ${themeCssVariables.font.color.light};
-  display: block;
-  font-size: ${themeCssVariables.font.size.xs};
-  font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
-  margin-top: ${themeCssVariables.spacing[1]};
-  padding-left: ${themeCssVariables.spacing[5]};
-  white-space: nowrap;
-`;
-
-const StyledLabelContainer = styled.div`
+const StyledOptionsHeaderContainer = styled.div`
   align-items: center;
+  color: ${themeCssVariables.font.color.light};
   display: flex;
-  width: 100%;
+  font-size: ${themeCssVariables.font.size.xs};
+  font-weight: ${themeCssVariables.font.weight.semiBold};
+  margin-bottom: ${themeCssVariables.spacing[1]};
+`;
+
+const StyledOptionsHeaderLabels = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
+
+const StyledCardContent = styled(Card.Content)`
+  padding: ${themeCssVariables.spacing[3]};
 `;
 
 const StyledFooter = styled(Card.Footer)`
@@ -109,32 +100,26 @@ const StyledFooter = styled(Card.Footer)`
   padding: ${themeCssVariables.spacing[1]};
 `;
 
-const StyledOptionsHeaderContainer = styled.div`
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
-  margin-top: ${themeCssVariables.spacing[1]};
-  width: 100%;
-`;
-
-const StyledTextAreaContainer = styled.div`
-  margin-bottom: ${themeCssVariables.spacing[2]};
+const StyledOptionRowsContainer = styled.div`
+  margin-bottom: calc(-1 * ${themeCssVariables.spacing[1]});
 `;
 
 const StyledInactiveOptionsLabel = styled.div`
   color: ${themeCssVariables.font.color.light};
   font-size: ${themeCssVariables.font.size.xs};
   font-weight: ${themeCssVariables.font.weight.semiBold};
-  margin-bottom: ${themeCssVariables.spacing['1.5']};
+  margin-bottom: ${themeCssVariables.spacing[1]};
   margin-top: ${themeCssVariables.spacing[3]};
 `;
 
 const StyledHelpText = styled.div`
   color: ${themeCssVariables.font.color.light};
   font-size: ${themeCssVariables.font.size.xs};
-  margin-bottom: ${themeCssVariables.spacing[2]};
   margin-top: ${themeCssVariables.spacing[1]};
+`;
+
+const StyledOptionsError = styled.div`
+  margin-top: ${themeCssVariables.spacing[2]};
 `;
 
 export const SettingsDataModelFieldSelectForm = ({
@@ -172,7 +157,7 @@ export const SettingsDataModelFieldSelectForm = ({
     () => splitSelectOptionsByIsActive(initialOptions).activeOptions.at(-1)?.id,
   );
   const [isBulkInputMode, setIsBulkInputMode] = useState(false);
-  const [bulkInputText, setBulkInputText] = useState('');
+  const [bulkInput, setBulkInput] = useState({ text: '', optionsText: '' });
   const [isApiValuesVisible, setIsApiValuesVisible] = useState(() =>
     initialOptions.some(
       (option) => option.value !== computeOptionValueFromLabel(option.label),
@@ -199,10 +184,15 @@ export const SettingsDataModelFieldSelectForm = ({
     }
   }, [searchParams, hasAppliedNewOption, initialOptions, setFormValue]);
 
+  const updateOptions = (options: FieldMetadataItemOption[]) =>
+    setFormValue('options', options, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+
   const handleDragEnd = (
     values: FieldMetadataItemOption[],
     result: DraggableListDropResult,
-    onChange: (options: FieldMetadataItemOption[]) => void,
   ) => {
     if (!result.destination) {
       return;
@@ -218,7 +208,7 @@ export const SettingsDataModelFieldSelectForm = ({
       ...inactiveOptions,
     ].map((option, index) => ({ ...option, position: index }));
 
-    onChange(nextOptions);
+    updateOptions(nextOptions);
   };
 
   const isOptionDefaultValue = (
@@ -291,18 +281,27 @@ export const SettingsDataModelFieldSelectForm = ({
 
   const addNewOption = () => {
     const currentOptions = getValues('options');
-    const { activeOptions, inactiveOptions } =
-      splitSelectOptionsByIsActive(currentOptions);
     const newOption = generateNewSelectOption(currentOptions);
 
     setOptionIdToFocus(newOption.id);
-    setFormValue(
-      'options',
-      [...activeOptions, newOption, ...inactiveOptions].map(
-        (option, position) => ({ ...option, position }),
-      ),
-      { shouldDirty: true, shouldValidate: true },
+    updateOptions(
+      insertSelectOptions({ options: currentOptions, newOptions: [newOption] }),
     );
+  };
+
+  const moveDefaultToOptionValue = ({
+    previousValue,
+    nextValue,
+  }: {
+    previousValue: FieldMetadataItemOption['value'];
+    nextValue: FieldMetadataItemOption['value'];
+  }) => {
+    if (previousValue === nextValue || !isOptionDefaultValue(previousValue)) {
+      return;
+    }
+
+    handleRemoveOptionAsDefault(previousValue);
+    handleSetOptionAsDefault(nextValue);
   };
 
   const handleRemoveOption = (optionId: string) => {
@@ -310,14 +309,25 @@ export const SettingsDataModelFieldSelectForm = ({
       return;
     }
 
-    setFormValue(
-      'options',
+    updateOptions(
       getValues('options')
         .filter((option) => option.id !== optionId)
         .map((option, position) => ({ ...option, position })),
-      { shouldDirty: true, shouldValidate: true },
     );
   };
+
+  const { addOptionButtonRef, handleMoveFocus, handleEmptyLabelBackspace } =
+    useSelectOptionInputNavigation({
+      disabled,
+      onRemoveOption: handleRemoveOption,
+    });
+
+  const { handleLabelsPaste } = useSelectOptionLabelsPaste({
+    disabled,
+    applicationOptionIds,
+    onOptionsAdded: setOptionIdToFocus,
+    onOptionValueChange: moveDefaultToOptionValue,
+  });
 
   const handleSetOptionIsActive = ({
     optionId,
@@ -330,14 +340,12 @@ export const SettingsDataModelFieldSelectForm = ({
       return;
     }
 
-    setFormValue(
-      'options',
+    updateOptions(
       setSelectOptionIsActive({
         options: getValues('options'),
         optionId,
         isActive,
       }),
-      { shouldDirty: true, shouldValidate: true },
     );
   };
 
@@ -353,104 +361,107 @@ export const SettingsDataModelFieldSelectForm = ({
         name="options"
         control={control}
         defaultValue={initialOptions}
-        render={({ field: { onChange, value: options } }) => {
+        render={({ field: { value: options }, fieldState: { error } }) => {
           const { activeOptions, inactiveOptions } =
             splitSelectOptionsByIsActive(options);
+          const optionsText = convertOptionsToBulkText(options);
+          const optionsMenu = disabled ? null : (
+            <DropdownRoot dropdownId={OPTIONS_DROPDOWN_ID} type="menu">
+              <Dropdown.Trigger
+                render={
+                  <LightIconButton
+                    emphasis="subtle"
+                    aria-label={t`More options`}
+                  >
+                    <IconDotsVertical />
+                  </LightIconButton>
+                }
+              />
+              <DropdownContent
+                width={GenericDropdownContentWidth.Narrow}
+                align="end"
+              >
+                <Dropdown.Section>
+                  <Dropdown.ActionItem
+                    startIcon={<IconPencil />}
+                    onClick={() => {
+                      if (!isBulkInputMode) {
+                        setBulkInput({
+                          text: optionsText,
+                          optionsText,
+                        });
+                      }
+                      setIsBulkInputMode(
+                        (currentInputMode) => !currentInputMode,
+                      );
+                    }}
+                  >
+                    {isBulkInputMode ? t`Single edit` : t`Bulk edit`}
+                  </Dropdown.ActionItem>
+                  {!isBulkInputMode && (
+                    <Dropdown.ActionItem
+                      startIcon={<IconApi />}
+                      onClick={() =>
+                        setIsApiValuesVisible(
+                          (currentIsApiValuesVisible) =>
+                            !currentIsApiValuesVisible,
+                        )
+                      }
+                    >
+                      {isApiValuesVisible
+                        ? t`Hide API values`
+                        : t`Show API values`}
+                    </Dropdown.ActionItem>
+                  )}
+                  <Dropdown.ActionItem
+                    color="danger"
+                    startIcon={<IconTrash />}
+                    onClick={() =>
+                      updateOptions(
+                        clearSelectOptionsKeepingApplicationOnes({
+                          options,
+                          applicationOptionIds,
+                          isDefaultOptionValue: isOptionDefaultValue,
+                        }),
+                      )
+                    }
+                  >{t`Remove all`}</Dropdown.ActionItem>
+                </Dropdown.Section>
+              </DropdownContent>
+            </DropdownRoot>
+          );
 
           return (
             <>
-              <Card.Content>
+              <StyledCardContent>
                 <StyledOptionsHeaderContainer>
-                  <StyledLabelContainer>
-                    <Collapsible.Root
-                      open={isApiValuesVisible && !isBulkInputMode}
-                    >
-                      <Collapsible.Panel
-                        dimension="width"
-                        containAnimation={false}
-                      >
-                        <StyledApiValuesLabel>{t`API values`}</StyledApiValuesLabel>
-                      </Collapsible.Panel>
-                    </Collapsible.Root>
-                    <StyledOptionsLabel
-                      isApiValuesVisible={isApiValuesVisible}
-                      isBulkInputMode={isBulkInputMode}
-                    >
-                      {t`Options`}
-                    </StyledOptionsLabel>
-                  </StyledLabelContainer>
-                  {!disabled && (
-                    <DropdownRoot dropdownId={OPTIONS_DROPDOWN_ID} type="menu">
-                      <Dropdown.Trigger
-                        render={
-                          <LightIconButton
-                            emphasis="subtle"
-                            aria-label={t`More options`}
-                          >
-                            <IconDotsVertical />
-                          </LightIconButton>
-                        }
+                  <StyledOptionsHeaderLabels>
+                    {isBulkInputMode ? (
+                      t(SETTINGS_FIELD_FORM_DEFINITION.options.label)
+                    ) : (
+                      <SettingsDataModelFieldSelectFormOptionColumns
+                        isApiValueVisible={isApiValuesVisible}
+                        apiValue={t`API value`}
+                        label={t`Option`}
+                        description={t`Description`}
                       />
-                      <DropdownContent
-                        width={GenericDropdownContentWidth.Narrow}
-                        align="end"
-                      >
-                        <Dropdown.Section>
-                          <Dropdown.ActionItem
-                            startIcon={<IconPencil />}
-                            onClick={() => {
-                              if (!isBulkInputMode) {
-                                setBulkInputText(
-                                  convertOptionsToBulkText(options),
-                                );
-                              }
-                              setIsBulkInputMode(
-                                (currentInputMode) => !currentInputMode,
-                              );
-                            }}
-                          >
-                            {isBulkInputMode ? t`Single edit` : t`Bulk edit`}
-                          </Dropdown.ActionItem>
-                          {!isBulkInputMode && (
-                            <Dropdown.ActionItem
-                              startIcon={<IconApi />}
-                              onClick={() =>
-                                setIsApiValuesVisible(
-                                  (currentIsApiValuesVisible) =>
-                                    !currentIsApiValuesVisible,
-                                )
-                              }
-                            >
-                              {isApiValuesVisible
-                                ? t`Hide API values`
-                                : t`Show API values`}
-                            </Dropdown.ActionItem>
-                          )}
-                          <Dropdown.ActionItem
-                            color="danger"
-                            startIcon={<IconTrash />}
-                            onClick={() =>
-                              onChange(
-                                clearSelectOptionsKeepingApplicationOnes({
-                                  options,
-                                  applicationOptionIds,
-                                  isDefaultOptionValue: isOptionDefaultValue,
-                                }),
-                              )
-                            }
-                          >{t`Remove all`}</Dropdown.ActionItem>
-                        </Dropdown.Section>
-                      </DropdownContent>
-                    </DropdownRoot>
-                  )}
+                    )}
+                  </StyledOptionsHeaderLabels>
+                  <SettingsDataModelFieldSelectFormOptionTrailingColumn>
+                    {optionsMenu}
+                  </SettingsDataModelFieldSelectFormOptionTrailingColumn>
                 </StyledOptionsHeaderContainer>
 
                 {isBulkInputMode ? (
-                  <StyledTextAreaContainer>
+                  <>
                     <TextArea
                       textAreaId="bulk-options-input"
                       placeholder={t`Enter one option per line`}
-                      value={bulkInputText}
+                      value={
+                        bulkInput.optionsText === optionsText
+                          ? bulkInput.text
+                          : optionsText
+                      }
                       onChange={(nextOptionAsText) => {
                         if (disabled) {
                           return;
@@ -465,8 +476,11 @@ export const SettingsDataModelFieldSelectForm = ({
                           isDefaultOptionValue: isOptionDefaultValue,
                         });
 
-                        onChange(nextOptions);
-                        setBulkInputText(nextOptionAsText);
+                        updateOptions(nextOptions);
+                        setBulkInput({
+                          text: nextOptionAsText,
+                          optionsText: convertOptionsToBulkText(nextOptions),
+                        });
                       }}
                       minRows={5}
                       maxRows={15}
@@ -477,14 +491,12 @@ export const SettingsDataModelFieldSelectForm = ({
                         ? t`Enter one option per line. Each line will become a new option. Options that come with the field are deactivated when their line is removed.`
                         : t`Enter one option per line. Each line will become a new option.`}
                     </StyledHelpText>
-                  </StyledTextAreaContainer>
+                  </>
                 ) : (
-                  <>
+                  <StyledOptionRowsContainer>
                     <DraggableList
                       onDragEnd={(result) =>
-                        !disabled
-                          ? handleDragEnd(options, result, onChange)
-                          : undefined
+                        !disabled ? handleDragEnd(options, result) : undefined
                       }
                       draggableItems={
                         <>
@@ -506,7 +518,7 @@ export const SettingsDataModelFieldSelectForm = ({
                                     if (disabled) {
                                       return;
                                     }
-                                    onChange(
+                                    updateOptions(
                                       options.map((currentOption) =>
                                         currentOption.id === option.id
                                           ? nextOption
@@ -514,15 +526,10 @@ export const SettingsDataModelFieldSelectForm = ({
                                       ),
                                     );
 
-                                    if (
-                                      nextOption.value !== option.value &&
-                                      isOptionDefaultValue(option.value)
-                                    ) {
-                                      handleRemoveOptionAsDefault(option.value);
-                                      handleSetOptionAsDefault(
-                                        nextOption.value,
-                                      );
-                                    }
+                                    moveDefaultToOptionValue({
+                                      previousValue: option.value,
+                                      nextValue: nextOption.value,
+                                    });
                                   }}
                                   onRemove={
                                     applicationOptionIds.has(option.id)
@@ -555,6 +562,26 @@ export const SettingsDataModelFieldSelectForm = ({
                                     }
                                     addNewOption();
                                   }}
+                                  onEmptyLabelBackspace={() =>
+                                    handleEmptyLabelBackspace(option.id)
+                                  }
+                                  onLabelsPaste={({
+                                    labels,
+                                    shouldReplaceLabel,
+                                  }) =>
+                                    handleLabelsPaste({
+                                      optionId: option.id,
+                                      labels,
+                                      shouldReplaceLabel,
+                                    })
+                                  }
+                                  onMoveFocus={({ direction, column }) =>
+                                    handleMoveFocus({
+                                      optionId: option.id,
+                                      direction,
+                                      column,
+                                    })
+                                  }
                                 />
                               }
                             />
@@ -587,12 +614,22 @@ export const SettingsDataModelFieldSelectForm = ({
                         ))}
                       </>
                     )}
-                  </>
+                  </StyledOptionRowsContainer>
                 )}
-              </Card.Content>
+                {error?.type === 'custom' && (
+                  <StyledOptionsError>
+                    <Field.Root invalid>
+                      <Field.Error match role="alert">
+                        {error.message}
+                      </Field.Error>
+                    </Field.Root>
+                  </StyledOptionsError>
+                )}
+              </StyledCardContent>
               {!disabled && !isBulkInputMode && (
                 <StyledFooter>
                   <LightButton
+                    ref={addOptionButtonRef}
                     startIcon={<IconPlus />}
                     fullWidth
                     onClick={addNewOption}
