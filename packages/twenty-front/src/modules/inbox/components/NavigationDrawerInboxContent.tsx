@@ -1,12 +1,16 @@
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { InboxThreadConversationType } from 'twenty-shared/ai';
+import {
+  getLoudestInboxAttentionLevel,
+  InboxThreadConversationType,
+} from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/NavigationDrawerInboxChannelsSection';
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
 import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
 import { NavigationDrawerInboxDirectMessagesSection } from '@/inbox/components/NavigationDrawerInboxDirectMessagesSection';
@@ -14,6 +18,7 @@ import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMe
 import { INBOX_RECENT_THREADS_MAX_COUNT } from '@/inbox/constants/InboxRecentThreadsMaxCount';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
@@ -53,6 +58,7 @@ export const NavigationDrawerInboxContent = () => {
     InboxThreadConversationType.STANDARD,
   );
   const { directMessages, suggestedMembers } = useInboxDirectMessages();
+  const { getThreadAttentionLevel } = useInboxAttention();
   const { switchToNewAiChat } = useSwitchToNewAiChat({
     shouldOpenInFullPage: true,
   });
@@ -97,6 +103,13 @@ export const NavigationDrawerInboxContent = () => {
               threads={recentThreads}
               currentThreadId={aiChatPageThreadId}
               onThreadClick={handleThreadClick}
+              collapsedLabelAccessory={
+                <NavigationDrawerInboxSectionAttentionDot
+                  attentionLevel={getLoudestInboxAttentionLevel(
+                    recentThreads.map(({ id }) => getThreadAttentionLevel(id)),
+                  )}
+                />
+              }
             />
           )}
         </StyledSectionsContainer>

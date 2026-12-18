@@ -56,6 +56,7 @@ const renderTriage = ({
                     triage: { __typename: 'InboxAttentionCount', ...triage },
                     channels: [],
                     directMessages: [],
+                    threads: [],
                     triageCounts: {
                       __typename: 'InboxTriageCounts',
                       openCount: 0,

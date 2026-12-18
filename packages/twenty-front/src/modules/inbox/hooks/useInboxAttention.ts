@@ -38,6 +38,7 @@ export const useInboxAttention = () => {
   const inboxAttention = data?.inboxAttention;
   const channels = inboxAttention?.channels ?? [];
   const directMessages = inboxAttention?.directMessages ?? [];
+  const threads = inboxAttention?.threads ?? [];
 
   return {
     total: inboxAttention?.total ?? EMPTY_INBOX_ATTENTION_COUNT,
@@ -52,6 +53,9 @@ export const useInboxAttention = () => {
       directMessages.find(
         (directMessage) => directMessage.threadId === threadId,
       )?.level ?? InboxAttentionLevel.NONE,
+    getThreadAttentionLevel: (threadId: string): InboxAttentionLevel =>
+      threads.find((thread) => thread.threadId === threadId)?.level ??
+      InboxAttentionLevel.NONE,
     isInboxAttentionLoaded: isDefined(data),
   };
 };

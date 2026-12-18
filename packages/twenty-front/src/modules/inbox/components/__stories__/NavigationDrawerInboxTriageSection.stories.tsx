@@ -74,6 +74,7 @@ const meta: Meta = {
                   },
                   channels: [],
                   directMessages: [],
+                  threads: [],
                   triageCounts: {
                     __typename: 'InboxTriageCounts',
                     openCount: 0,

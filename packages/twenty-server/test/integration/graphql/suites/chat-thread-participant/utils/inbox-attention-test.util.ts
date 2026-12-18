@@ -18,7 +18,7 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 const { JANE, JONY } = WORKSPACE_MEMBER_DATA_SEED_IDS;
 
 const INBOX_ATTENTION = parse(
-  `query InboxAttention { inboxAttention { total { count level } triage { count level } channels { channelId count level } directMessages { threadId level } triageCounts { openCount needsInputCount mentionedCount assignedToMeCount assignedCount unassignedCount } } }`,
+  `query InboxAttention { inboxAttention { total { count level } triage { count level } channels { channelId count level } directMessages { threadId level } threads { threadId level } triageCounts { openCount needsInputCount mentionedCount assignedToMeCount assignedCount unassignedCount } } }`,
 );
 
 const OPEN_DIRECT_MESSAGE = parse(
@@ -41,6 +41,7 @@ type InboxAttention = {
   triage: { count: number; level: string };
   channels: { channelId: string; count: number; level: string }[];
   directMessages: { threadId: string; level: string }[];
+  threads: { threadId: string; level: string }[];
   triageCounts: TriageCounts;
 };
 
@@ -69,6 +70,11 @@ export const findDirectMessageAttention = (
   attention.directMessages.find(
     (directMessage) => directMessage.threadId === threadId,
   );
+
+export const findThreadAttention = (
+  attention: InboxAttention,
+  threadId: string,
+) => attention.threads.find((thread) => thread.threadId === threadId);
 
 export const computeCountChange = (
   before: Pick<InboxAttention, 'total' | 'triage'>,

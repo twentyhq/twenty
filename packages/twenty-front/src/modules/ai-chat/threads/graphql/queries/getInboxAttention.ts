@@ -20,6 +20,10 @@ export const GET_INBOX_ATTENTION = gql`
         threadId
         level
       }
+      threads {
+        threadId
+        level
+      }
       triageCounts {
         openCount
         needsInputCount

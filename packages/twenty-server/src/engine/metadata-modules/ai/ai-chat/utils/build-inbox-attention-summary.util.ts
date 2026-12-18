@@ -64,5 +64,6 @@ export const buildInboxAttentionSummary = ({
     directMessages: threadLevels
       .filter(isDirectMessage)
       .map(({ threadId, level }) => ({ threadId, level })),
+    threads: threadLevels.map(({ threadId, level }) => ({ threadId, level })),
   };
 };

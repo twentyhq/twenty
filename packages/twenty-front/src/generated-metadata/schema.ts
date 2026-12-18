@@ -3304,7 +3304,8 @@ export type Impersonate = {
 export type InboxAttention = {
   __typename?: 'InboxAttention';
   channels: Array<InboxChannelAttention>;
-  directMessages: Array<InboxDirectMessageAttention>;
+  directMessages: Array<InboxThreadAttention>;
+  threads: Array<InboxThreadAttention>;
   total: InboxAttentionCount;
   triage: InboxAttentionCount;
   triageCounts: InboxTriageCounts;
@@ -3334,12 +3335,6 @@ export type InboxChannelAttention = {
   level: InboxAttentionLevel;
 };
 
-export type InboxDirectMessageAttention = {
-  __typename?: 'InboxDirectMessageAttention';
-  level: InboxAttentionLevel;
-  threadId: Scalars['UUID']['output'];
-};
-
 export type InboxPreference = {
   __typename?: 'InboxPreference';
   badge?: Maybe<InboxAttentionLevel>;
@@ -3360,6 +3355,12 @@ export enum InboxPreferenceKey {
   FOLLOWED = 'FOLLOWED',
   MENTION = 'MENTION'
 }
+
+export type InboxThreadAttention = {
+  __typename?: 'InboxThreadAttention';
+  level: InboxAttentionLevel;
+  threadId: Scalars['UUID']['output'];
+};
 
 export type InboxThreadRecordInput = {
   objectNameSingular: Scalars['String']['input'];

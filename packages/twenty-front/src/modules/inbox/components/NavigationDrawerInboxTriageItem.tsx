@@ -14,7 +14,9 @@ import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { useOpenInboxPresetFilter } from '@/inbox/hooks/useOpenInboxPresetFilter';
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { isInboxOpenThreadPresetFilter } from '@/inbox/utils/isInboxOpenThreadPresetFilter';
+import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
+import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { isInboxPath } from '~/utils/isInboxPath';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
@@ -30,6 +32,8 @@ export const NavigationDrawerInboxTriageItem = ({
 }: NavigationDrawerInboxTriageItemProps) => {
   const { t } = useLingui();
   const location = useLocation();
+  const isNavigationDrawerContentExpanded =
+    useIsNavigationDrawerContentExpanded();
   const inboxSelectedThreadListSource = useAtomStateValue(
     inboxSelectedThreadListSourceState,
   );
@@ -52,6 +56,14 @@ export const NavigationDrawerInboxTriageItem = ({
         label={t(INBOX_THREAD_PRESET_FILTER_LABELS[presetFilter])}
         isUnread={hasAttention}
         Icon={INBOX_THREAD_PRESET_FILTER_ICONS[presetFilter]}
+        iconAccessory={
+          hasAttention && !isNavigationDrawerContentExpanded ? (
+            <StyledNavigationDrawerAttentionDot
+              data-attention-level={attention.level}
+              aria-hidden="true"
+            />
+          ) : undefined
+        }
         active={isInboxPath(location.pathname) && isCurrentFilter}
         onClick={() => openInboxPresetFilter(presetFilter)}
         triggerEvent="CLICK"

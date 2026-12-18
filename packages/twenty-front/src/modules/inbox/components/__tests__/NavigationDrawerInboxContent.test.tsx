@@ -73,6 +73,7 @@ jest.mock('@/inbox/hooks/useInboxAttention', () => ({
   useInboxAttention: () => ({
     directMessages: [],
     getDirectMessageAttentionLevel: () => 'NONE',
+    getThreadAttentionLevel: () => 'NONE',
   }),
 }));
 

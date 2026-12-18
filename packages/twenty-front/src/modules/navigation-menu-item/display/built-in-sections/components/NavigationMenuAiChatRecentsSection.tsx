@@ -1,14 +1,19 @@
 import { useLingui } from '@lingui/react/macro';
-import { InboxThreadConversationType } from 'twenty-shared/ai';
+import {
+  getLoudestInboxAttentionLevel,
+  InboxThreadConversationType,
+} from 'twenty-shared/ai';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { NavigationDrawerInboxThreadItem } from '@/inbox/components/NavigationDrawerInboxThreadItem';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
+import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
 import { useHasNavigationMenuDirectMessagesSection } from '@/navigation-menu-item/display/hooks/useHasNavigationMenuDirectMessagesSection';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
@@ -33,6 +38,7 @@ export const NavigationMenuAiChatRecentsSection = ({
   });
   const isExpanded = useIsNavigationDrawerContentExpanded();
   const hasDirectMessagesSection = useHasNavigationMenuDirectMessagesSection();
+  const { getThreadAttentionLevel } = useInboxAttention();
   const {
     threads: recentThreads,
     isLoading,
@@ -77,6 +83,13 @@ export const NavigationMenuAiChatRecentsSection = ({
       threads={visibleThreads}
       currentThreadId={currentThreadId}
       onThreadClick={handleThreadClick}
+      collapsedLabelAccessory={
+        <NavigationDrawerInboxSectionAttentionDot
+          attentionLevel={getLoudestInboxAttentionLevel(
+            recentThreads.map(({ id }) => getThreadAttentionLevel(id)),
+          )}
+        />
+      }
       headerAction={headerAction}
       footer={
         <>
@@ -89,6 +102,7 @@ export const NavigationMenuAiChatRecentsSection = ({
                     <NavigationDrawerInboxThreadItem
                       key={thread.id}
                       thread={thread}
+                      attentionLevel={getThreadAttentionLevel(thread.id)}
                       isActive={currentThreadId === thread.id}
                       onClick={handleThreadClick}
                     />

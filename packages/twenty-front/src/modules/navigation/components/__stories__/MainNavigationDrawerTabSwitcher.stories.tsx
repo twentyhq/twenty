@@ -46,6 +46,7 @@ const INBOX_ATTENTION_MOCK = {
         },
         channels: [],
         directMessages: [],
+        threads: [],
         triageCounts: {
           __typename: 'InboxTriageCounts' as const,
           openCount: 0,

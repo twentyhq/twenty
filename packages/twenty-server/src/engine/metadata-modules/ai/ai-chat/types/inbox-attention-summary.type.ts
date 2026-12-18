@@ -5,9 +5,15 @@ type InboxAttentionCount = {
   level: InboxAttentionLevel;
 };
 
+type InboxThreadAttentionLevel = {
+  threadId: string;
+  level: InboxAttentionLevel;
+};
+
 export type InboxAttentionSummary = {
   total: InboxAttentionCount;
   triage: InboxAttentionCount;
   channels: (InboxAttentionCount & { channelId: string })[];
-  directMessages: { threadId: string; level: InboxAttentionLevel }[];
+  directMessages: InboxThreadAttentionLevel[];
+  threads: InboxThreadAttentionLevel[];
 };

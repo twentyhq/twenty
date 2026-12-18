@@ -3,9 +3,15 @@ import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
+import {
+  INBOX_ATTENTION_LEVEL,
+  type InboxAttentionLevel,
+} from 'twenty-shared/ai';
 
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
+import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLevelLabels';
+import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
 import { useAiChatThreadRename } from '@/ai-chat/threads/hooks/useAiChatThreadRename';
 import { useAiChatThreadDisplayLabel } from '@/ai-chat/threads/hooks/useAiChatThreadDisplayLabel';
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
@@ -19,12 +25,14 @@ import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/dis
 
 type NavigationDrawerInboxThreadItemProps = {
   thread: InboxThreadListItemData;
+  attentionLevel: InboxAttentionLevel;
   isActive: boolean;
   onClick: (thread: InboxThreadListItemData) => void;
 };
 
 export const NavigationDrawerInboxThreadItem = ({
   thread,
+  attentionLevel,
   isActive,
   onClick,
 }: NavigationDrawerInboxThreadItemProps) => {
@@ -40,6 +48,7 @@ export const NavigationDrawerInboxThreadItem = ({
   } = useAiChatThreadRename(thread);
 
   const isDeleted = isNonEmptyString(thread.deletedAt);
+  const hasAttention = attentionLevel !== INBOX_ATTENTION_LEVEL.NONE;
   const aiChatThreadViewVisit = useAtomFamilyStateValue(
     aiChatThreadViewVisitFamilyState,
     { threadId: thread.id },
@@ -73,6 +82,28 @@ export const NavigationDrawerInboxThreadItem = ({
       )}
       <NavigationDrawerItem
         Icon={isExpanded ? undefined : IconMessage}
+        iconAccessory={
+          hasAttention && !isExpanded ? (
+            <StyledNavigationDrawerAttentionDot
+              data-attention-level={attentionLevel}
+              aria-hidden="true"
+            />
+          ) : undefined
+        }
+        trailingIcon={
+          hasAttention ? (
+            <StyledNavigationDrawerAttentionDot
+              data-attention-level={attentionLevel}
+              data-placement="inline"
+              aria-hidden="true"
+            />
+          ) : undefined
+        }
+        accessibleSecondaryLabel={
+          hasAttention
+            ? t(INBOX_ATTENTION_LEVEL_LABELS[attentionLevel])
+            : undefined
+        }
         label={displayLabel}
         active={isActive}
         onClick={() => onClick(thread)}

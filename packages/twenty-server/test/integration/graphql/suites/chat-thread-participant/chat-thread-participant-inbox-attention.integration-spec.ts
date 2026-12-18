@@ -14,6 +14,7 @@ import {
   findChannelAttention,
   findDirectMessageAttention,
   findInboxAttention,
+  findThreadAttention,
   markReadByJane,
   mentionJane,
   openDirectMessageWithJony,
@@ -62,6 +63,10 @@ describe('inboxAttention (integration)', () => {
       count: 1,
       level: 'GRAY',
     });
+    expect(findThreadAttention(after, personalThreadId)).toEqual({
+      threadId: personalThreadId,
+      level: 'GRAY',
+    });
     expect(computeCountChange(before, after)).toEqual({ total: 2, triage: 2 });
   });
 
@@ -72,9 +77,17 @@ describe('inboxAttention (integration)', () => {
     await simulateNewMessageActivity(threadId);
     await mentionJane(threadId);
 
-    expect(findChannelAttention(await findInboxAttention(), channelId)).toEqual(
-      { channelId, count: 1, level: 'RED' },
-    );
+    const attention = await findInboxAttention();
+
+    expect(findChannelAttention(attention, channelId)).toEqual({
+      channelId,
+      count: 1,
+      level: 'RED',
+    });
+    expect(findThreadAttention(attention, threadId)).toEqual({
+      threadId,
+      level: 'RED',
+    });
   });
 
   it('should count an unread thread assigned to me as red', async () => {
@@ -218,9 +231,17 @@ describe('inboxAttention (integration)', () => {
     await simulateNewMessageActivity(threadId);
     await storeJanePreferences({ member: { ASSIGNED: { badge: 'GRAY' } } });
 
-    expect(findChannelAttention(await findInboxAttention(), channelId)).toEqual(
-      { channelId, count: 1, level: 'GRAY' },
-    );
+    const attention = await findInboxAttention();
+
+    expect(findChannelAttention(attention, channelId)).toEqual({
+      channelId,
+      count: 1,
+      level: 'GRAY',
+    });
+    expect(findThreadAttention(attention, threadId)).toEqual({
+      threadId,
+      level: 'GRAY',
+    });
   });
 
   it('should count the personal views', async () => {

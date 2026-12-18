@@ -143,6 +143,7 @@ const buildInboxAttentionMock = (total: InboxAttentionCount) => ({
         triage: { __typename: 'InboxAttentionCount' as const, ...total },
         channels: [],
         directMessages: [],
+        threads: [],
         triageCounts: {
           __typename: 'InboxTriageCounts' as const,
           openCount: 0,
