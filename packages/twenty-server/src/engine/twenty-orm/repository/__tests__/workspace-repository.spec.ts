@@ -104,7 +104,6 @@ const buildRepository = ({
 }) => {
   const executedStatements: CompiledStatement[] = [];
   const emitDatabaseBatchEvent = jest.fn();
-  const findRlsCreateDefaults = jest.fn();
 
   const repository = new WorkspaceRepository({
     tableShape: { ...tableShape, computedColumnShapes },
@@ -123,7 +122,6 @@ const buildRepository = ({
         assertCanRunOperationOrThrow: jest.fn(),
         buildReadRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
-        findRlsCreateDefaults,
         assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
         assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
       },
@@ -188,36 +186,10 @@ const buildRepository = ({
     executedStatements,
     getExecutedStatementKinds,
     emitDatabaseBatchEvent,
-    findRlsCreateDefaults,
   };
 };
 
 describe('WorkspaceRepository mutations', () => {
-  it('applies create defaults once per insert batch while preserving supplied values', async () => {
-    const { repository, executedStatements, findRlsCreateDefaults } =
-      buildRepository({
-        shouldBypassPermissionChecks: false,
-        shouldSkipEventEmission: true,
-      });
-    findRlsCreateDefaults.mockResolvedValue({ state: 'PENDING' });
-
-    await repository.insert([
-      {},
-      { state: undefined },
-      { state: null },
-      { state: 'SENT' },
-    ]);
-
-    expect(findRlsCreateDefaults).toHaveBeenCalledTimes(1);
-    expect(executedStatements).toHaveLength(1);
-    expect(executedStatements[0].values).toEqual([
-      'PENDING',
-      'PENDING',
-      null,
-      'SENT',
-    ]);
-  });
-
   describe('on a repository that bypasses permission checks and skips events', () => {
     it('should update without reading a before-image', async () => {
       const { repository, getExecutedStatementKinds } = buildRepository({

@@ -1,4 +1,3 @@
-import { useStore } from 'jotai';
 import { useEffect } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -12,7 +11,6 @@ import { useHandleInboxThreadRecordOperation } from '@/inbox/hooks/useHandleInbo
 import { useInboxThreadSyncStatus } from '@/inbox/hooks/useInboxThreadSyncStatus';
 import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
-import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { inboxRecentThreadsLoadingSelector } from '@/inbox/states/selectors/inboxRecentThreadsLoadingSelector';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
@@ -29,7 +27,6 @@ const INBOX_THREADS_OPERATION_SIGNATURE = {
 };
 
 export const InboxThreadSyncEffect = () => {
-  const store = useStore();
   const { chatObjectMetadataItemId, isThreadSyncEnabled, canLoadChatThreads } =
     useInboxThreadSyncStatus();
   const areFieldMetadataItemsLoaded = useAtomFamilySelectorValue(
@@ -39,9 +36,6 @@ export const InboxThreadSyncEffect = () => {
   const inboxRecentThreadsLoading = useAtomStateValue(
     inboxRecentThreadsLoadingSelector,
   );
-  const favoriteThreadIdsKey = useAtomStateValue(inboxFavoriteThreadsSelector)
-    .map(({ id }) => id)
-    .join(',');
   const aiChatPageThreadId = useAiChatPageThreadId();
   const aiChatPageThreadRecord = useAtomFamilySelectorValue(
     aiChatThreadRecordFamilySelector,
@@ -59,15 +53,11 @@ export const InboxThreadSyncEffect = () => {
     useHandleInboxThreadRecordOperation();
 
   useEffect(() => {
-    if (!areFieldMetadataItemsLoaded || !canLoadChatThreads) {
-      return;
-    }
-
-    const hasUnloadedFavoriteThreads = store
-      .get(inboxFavoriteThreadsSelector.atom)
-      .some(({ conversationType }) => !isDefined(conversationType));
-
-    if (!inboxRecentThreadsLoading && !hasUnloadedFavoriteThreads) {
+    if (
+      !areFieldMetadataItemsLoaded ||
+      !canLoadChatThreads ||
+      !inboxRecentThreadsLoading
+    ) {
       return;
     }
 
@@ -105,10 +95,8 @@ export const InboxThreadSyncEffect = () => {
     inboxRecentThreadsLoading,
     areFieldMetadataItemsLoaded,
     canLoadChatThreads,
-    favoriteThreadIdsKey,
     refreshRecentThreads,
     refreshShownInboxThreadList,
-    store,
   ]);
 
   useListenToEventsForQuery({
