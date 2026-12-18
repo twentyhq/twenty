@@ -37,6 +37,10 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
+## Cine poate scrie {#who-can-write}
+
+Doar o funcție logică poate scrie: `kv.set` și `kv.delete` necesită tokenul aplicației cu care rulează o funcție logică. Tokenul unei componente front-end este asociat membrului autentificat, astfel încât poate citi o intrare, dar operațiile sale de scriere și ștergere sunt refuzate. Pentru a modifica o intrare dintr-o componentă front-end, apelează o funcție logică care face acest lucru.
+
 ## Domenii de aplicare {#scopes}
 
 Fiecare intrare are un domeniu de aplicare, transmis ca opțiune la fiecare apel. Valoarea implicită este `WORKSPACE`.
