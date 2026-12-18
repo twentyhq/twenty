@@ -53,9 +53,10 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
       allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
         STANDARD_OBJECTS.workspaceMember.universalIdentifier
       ];
-    const opportunityFields = allFlatEntityMaps.flatFieldMetadataMaps;
     const getFieldId = (universalIdentifier: string) =>
-      opportunityFields.byUniversalIdentifier[universalIdentifier]?.id;
+      allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
+        universalIdentifier
+      ]?.id;
 
     const filters = Object.values(
       allFlatEntityMaps.flatPageLayoutFilterMaps.byUniversalIdentifier,
