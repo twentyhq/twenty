@@ -1,6 +1,6 @@
 import { ToolCategory } from 'twenty-shared/ai';
 import { PAGE_LAYOUT_FILTER_TYPES } from 'twenty-shared/constants';
-import { ViewFilterOperand } from 'twenty-shared/types';
+import { FeatureFlagKey, ViewFilterOperand } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { z } from 'zod';
@@ -119,7 +119,10 @@ Call get_dashboard first: send every filter you want to keep, with its id, becau
 
 Types: DATE, NUMBER, TEXT and BOOLEAN bind to fields of that type. SELECT needs the select field its options come from (sourceObjectName + sourceFieldName) and binds to select fields. RELATION needs targetObjectName and binds to relation fields pointing at that object.`,
   category: ToolCategory.PAGE_LAYOUT,
-  accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+  accessPolicy: {
+    ...PAGE_LAYOUT_TOOL_ACCESS_POLICY,
+    requiredFeatureFlags: [FeatureFlagKey.IS_DASHBOARD_FILTERS_ENABLED],
+  },
   icon: 'IconFilter',
   isDestructive: true,
 })
