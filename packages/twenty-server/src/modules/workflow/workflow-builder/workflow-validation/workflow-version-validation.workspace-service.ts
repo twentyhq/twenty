@@ -111,19 +111,24 @@ export class WorkflowVersionValidationWorkspaceService {
     workspaceId: string;
     applicationId: string;
   }): Promise<WorkflowValidationApplicationContext> {
-    const { flatApplicationMaps } =
+    const { flatApplicationMaps, flatEventMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
+        'flatEventMetadataMaps',
       ]);
 
     const flatApplication = flatApplicationMaps.byId[applicationId];
 
-    // Builds through the run's cache, so a version that passes is already built for its first run
-    return isDefined(flatApplication)
-      ? {
-          buildCode: (code: string) =>
-            this.codeStepRunnerService.getOrBuild({ flatApplication, code }),
-        }
-      : {};
+    return {
+      applicationId,
+      flatEventMetadataMaps,
+      // Builds through the run's cache, so a version that passes is already built for its first run
+      ...(isDefined(flatApplication)
+        ? {
+            buildCode: (code: string) =>
+              this.codeStepRunnerService.getOrBuild({ flatApplication, code }),
+          }
+        : {}),
+    };
   }
 }
