@@ -14,8 +14,6 @@ import { isObjectMetadataEligibleAsRelationTarget } from '@/object-metadata/util
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
 import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
-import { type SettingsDataModelFieldFormulaFormValues } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
-import { type SettingsDataModelFieldMorphRelationFormValues } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm';
 import { convertSettingsFormAiListToSelectOptions } from '@/settings/data-model/fields/forms/select/utils/convertSettingsFormAiListToSelectOptions';
 import { type SettingsFieldForm } from '@/settings/data-model/fields/forms/types/SettingsFieldForm';
 import {
@@ -29,36 +27,14 @@ import {
   SettingsFormAiFormType,
 } from '~/generated-metadata/graphql';
 
-type FieldBaseSettingsFormAiValues = {
-  label: string;
-  icon: string | null;
-  description?: string | null;
-};
-
-type FieldSelectSettingsFormAiValues = {
-  options?: FieldMetadataItemOption[];
-};
-
-type FieldFormulaSettingsFormAiValues = Pick<
-  SettingsDataModelFieldFormulaFormValues,
-  'formula' | 'formulaCurrencyCode'
->;
-
-type FieldRelationSettingsFormAiValues = Partial<
-  Pick<
-    SettingsDataModelFieldMorphRelationFormValues,
-    | 'relationType'
-    | 'morphRelationObjectMetadataIds'
-    | 'targetFieldLabel'
-    | 'iconOnDestination'
-  >
->;
-
-export type FieldSettingsFormAiValues = FieldBaseSettingsFormAiValues &
-  FieldSelectSettingsFormAiValues &
-  FieldFormulaSettingsFormAiValues &
-  FieldRelationSettingsFormAiValues &
-  FieldTypeSettingsFormAiValues;
+export type FieldSettingsFormAiValues = Omit<
+  SettingsFieldForm['values'],
+  'options' | 'targetObject'
+> &
+  FieldTypeSettingsFormAiValues & {
+    options?: FieldMetadataItemOption[];
+    morphRelationObjectMetadataIds?: string[];
+  };
 
 type ExistingFieldMetadataItem = Pick<
   FieldMetadataItem,

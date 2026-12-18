@@ -17,11 +17,6 @@ import {
 } from '@/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration';
 import { type FieldMetadataType } from '~/generated-metadata/graphql';
 
-type SettingsDataModelFieldFormAiFormValues = FieldSettingsFormAiValues & {
-  name: string;
-  isLabelSyncedWithName?: boolean;
-};
-
 type SettingsDataModelFieldFormAiProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
   fieldType: FieldMetadataType;
@@ -34,7 +29,7 @@ export const SettingsDataModelFieldFormAi = ({
   fieldMetadataItem,
 }: SettingsDataModelFieldFormAiProps) => {
   const { control, getValues, setValue, formState } =
-    useFormContext<SettingsDataModelFieldFormAiFormValues>();
+    useFormContext<FieldSettingsFormAiValues>();
   const canUseSettingsFormAi = useCanUseSettingsFormAi();
   useWatch({ control, disabled: !canUseSettingsFormAi });
   const { activeObjectMetadataItems } = useFilteredObjectMetadataItems();
