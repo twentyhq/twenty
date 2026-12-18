@@ -1,5 +1,8 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
+import {
+  TRIGGER_STEP_ID,
+  type WorkflowValidationIssue,
+} from 'twenty-shared/workflow';
 
 import { WorkflowTriggerException } from 'src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception';
 import { type WorkflowCronTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
@@ -29,6 +32,17 @@ export const getCronTriggerScheduleIssues = ({
   const problem = getCronPatternProblem(trigger);
 
   return isNonEmptyString(problem)
-    ? [{ severity: 'error', code: 'CRON_INVALID_PATTERN', message: problem }]
+    ? [
+        {
+          severity: 'error',
+          code: 'INVALID_SETTING_VALUE',
+          message: problem,
+          stepId: TRIGGER_STEP_ID,
+          path:
+            trigger.settings.type === 'CUSTOM'
+              ? 'settings.pattern'
+              : 'settings.schedule',
+        },
+      ]
     : [];
 };

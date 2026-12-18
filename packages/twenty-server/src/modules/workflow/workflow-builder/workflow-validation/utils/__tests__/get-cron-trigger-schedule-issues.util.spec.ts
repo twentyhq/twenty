@@ -33,7 +33,11 @@ describe('getCronTriggerScheduleIssues', () => {
     'reports the custom pattern "%s"',
     (pattern) => {
       expect(getIssues({ type: 'CUSTOM', pattern, outputSchema: {} })).toEqual([
-        expect.objectContaining({ code: 'CRON_INVALID_PATTERN' }),
+        expect.objectContaining({
+          code: 'INVALID_SETTING_VALUE',
+          stepId: 'trigger',
+          path: 'settings.pattern',
+        }),
       ]);
     },
   );

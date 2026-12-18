@@ -1,5 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
-import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
+import {
+  TRIGGER_STEP_ID,
+  type WorkflowValidationIssue,
+} from 'twenty-shared/workflow';
 
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type WorkflowValidationApplicationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
@@ -32,8 +35,10 @@ export const getAppEventTriggerAccountIssues = ({
     ? [
         {
           severity: 'error',
-          code: 'APP_EVENT_MISSING_CONNECTED_ACCOUNT',
+          code: 'MISSING_SETTING',
           message: 'The app event trigger has no connected account.',
+          stepId: TRIGGER_STEP_ID,
+          path: 'settings.connectedAccountId',
           hint: 'Set settings.connectedAccountId to the account whose events start the workflow.',
         },
       ]

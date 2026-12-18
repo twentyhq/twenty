@@ -105,6 +105,11 @@ describe('validateWorkflowContent', () => {
       ['OBJECT_NOT_FOUND'],
     ],
     [
+      WorkflowActionType.CREATE_RECORD,
+      { objectName: 'note', objectRecord: { title: 'Hello' } },
+      ['RECORD_KEY_NOT_FOUND'],
+    ],
+    [
       WorkflowActionType.UPDATE_RECORD,
       {
         objectName: 'note',
@@ -112,7 +117,7 @@ describe('validateWorkflowContent', () => {
         objectRecord: { body: 'plain text' },
         fieldsToUpdate: [],
       },
-      ['INVALID_RICH_TEXT_FIELD', 'UPDATE_RECORD_MISSING_FIELDS_TO_UPDATE'],
+      ['INVALID_RICH_TEXT_FIELD', 'MISSING_SETTING'],
     ],
     [
       WorkflowActionType.PICK_RECORD,
@@ -139,11 +144,11 @@ describe('validateWorkflowContent', () => {
       { connectedAccountId: '', recipients: {}, body: '<p>Hi</p>' },
       ['INVALID_STEP_PARAMS'],
     ],
-    [WorkflowActionType.FORM, [], ['FORM_HAS_NO_FIELDS']],
+    [WorkflowActionType.FORM, [], ['MISSING_SETTING']],
     [
       WorkflowActionType.WAIT_FOR_EVENT,
       { eventName: 'company.renamed' },
-      ['WAIT_FOR_EVENT_INVALID_EVENT_NAME'],
+      ['INVALID_SETTING_VALUE'],
     ],
     [WorkflowActionType.WAIT_FOR_EVENT, { eventName: 'company.updated' }, []],
   ])('runs the rules of a %s step: %j', async (type, input, expectedCodes) => {
@@ -175,7 +180,7 @@ describe('validateWorkflowContent', () => {
         },
         steps: [createNoteStep],
       }),
-    ).toEqual(['CRON_INVALID_PATTERN']);
+    ).toEqual(['INVALID_SETTING_VALUE']);
   });
 
   it('reports only the schema problem of a trigger whose configuration does not parse', async () => {
@@ -248,7 +253,7 @@ describe('validateWorkflowContent', () => {
       });
 
     expect(await getAppEventCodes('workspace-app')).toEqual([
-      'APP_EVENT_MISSING_CONNECTED_ACCOUNT',
+      'MISSING_SETTING',
     ]);
     expect(await getAppEventCodes('slack-app')).toEqual([]);
   });

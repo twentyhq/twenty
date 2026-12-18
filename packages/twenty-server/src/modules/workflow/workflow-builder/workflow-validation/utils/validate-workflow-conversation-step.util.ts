@@ -24,9 +24,10 @@ export const validateWorkflowConversationStep = ({
   return [
     {
       severity: 'error',
-      code: 'CONVERSATION_MISSING_KEY',
+      code: 'MISSING_SETTING',
       message: `Step "${step.name ?? step.id}" shares its conversation by key but has no key.`,
       stepId: step.id,
+      path: 'settings.input.conversation.key',
     },
   ];
 };

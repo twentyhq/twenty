@@ -15,32 +15,38 @@ export const getFormStepIssues = ({
     return [
       {
         severity: 'error',
-        code: 'FORM_HAS_NO_FIELDS',
+        code: 'MISSING_SETTING',
         message: `Form step "${stepLabel}" must have at least one field.`,
         stepId: step.id,
+        path: 'settings.input',
       },
     ];
   }
 
   const fieldNames = formFields.map(({ name }) => name);
-  const duplicateFieldNames = new Set(
-    fieldNames.filter((name, index) => fieldNames.indexOf(name) !== index),
-  );
+  const issues: WorkflowValidationIssue[] = [];
 
-  return [
-    ...[...duplicateFieldNames].map((name): WorkflowValidationIssue => ({
-      severity: 'error',
-      code: 'FORM_DUPLICATE_FIELD_NAME',
-      message: `Form step "${stepLabel}" has several fields named "${name}": each name must be unique.`,
-      stepId: step.id,
-    })),
-    ...formFields
-      .filter(({ label }) => !isNonEmptyString(label))
-      .map(({ name }): WorkflowValidationIssue => ({
+  formFields.forEach(({ name, label }, index) => {
+    if (fieldNames.indexOf(name) !== index) {
+      issues.push({
         severity: 'error',
-        code: 'FORM_FIELD_MISSING_LABEL',
+        code: 'INVALID_SETTING_VALUE',
+        message: `Form step "${stepLabel}" has several fields named "${name}": each name must be unique.`,
+        stepId: step.id,
+        path: `settings.input.${index}.name`,
+      });
+    }
+
+    if (!isNonEmptyString(label)) {
+      issues.push({
+        severity: 'error',
+        code: 'MISSING_SETTING',
         message: `Form step "${stepLabel}" has no label for its field "${name}".`,
         stepId: step.id,
-      })),
-  ];
+        path: `settings.input.${index}.label`,
+      });
+    }
+  });
+
+  return issues;
 };
