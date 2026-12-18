@@ -16547,11 +16547,6 @@ msgstr "Den här kampanjens lista ligger i papperskorgen. Återställ den eller 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Den här ändringen skulle fakturera fler medlemmar än den hårda platsgränsen tillåter."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Den här ändringen skulle skada arbetsflödet och sparades inte"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17941,11 +17936,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Typ"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Det uppdaterade fältet är inte en morph-relation eller en relation"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18262,6 +18252,11 @@ msgstr "Uppdaterad den"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Uppdaterad av"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr ""
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
