@@ -101,6 +101,7 @@ export const SettingsPageContainer = ({
         <ScrollRestorationEffect
           key={scrollStorageKey}
           scrollTop={savedScrollTop}
+          waitForVerticalOverflow
         />
       )}
       <SaveSettingsPageScrollPositionEffect storageKey={scrollStorageKey} />

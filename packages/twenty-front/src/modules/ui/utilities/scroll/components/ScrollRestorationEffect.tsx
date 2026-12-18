@@ -6,10 +6,14 @@ import { restoreScrollTopWhenScrollable } from '@/ui/utilities/scroll/utils/rest
 
 type ScrollRestorationEffectProps = {
   scrollTop: number;
+  scrollLeft?: number;
+  waitForVerticalOverflow?: boolean;
 };
 
 export const ScrollRestorationEffect = ({
   scrollTop,
+  scrollLeft,
+  waitForVerticalOverflow = false,
 }: ScrollRestorationEffectProps) => {
   const { getScrollWrapperElement } = useGetScrollWrapperElement();
 
@@ -20,8 +24,19 @@ export const ScrollRestorationEffect = ({
       return;
     }
 
-    return restoreScrollTopWhenScrollable({ scrollWrapperElement, scrollTop });
-  }, [getScrollWrapperElement, scrollTop]);
+    if (isDefined(scrollLeft)) {
+      scrollWrapperElement.scrollLeft = scrollLeft;
+    }
+
+    if (waitForVerticalOverflow && scrollTop > 0) {
+      return restoreScrollTopWhenScrollable({
+        scrollWrapperElement,
+        scrollTop,
+      });
+    }
+
+    scrollWrapperElement.scrollTop = scrollTop;
+  }, [getScrollWrapperElement, scrollLeft, scrollTop, waitForVerticalOverflow]);
 
   return null;
 };
