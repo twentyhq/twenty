@@ -17,6 +17,12 @@ export const fieldPermissionGrantSchema = z.strictObject({
   canUpdateFieldValue: z.boolean().optional(),
 });
 
+export const applicationPermissionGrantSchema = z.strictObject({
+  applicationUniversalIdentifier: z.string(),
+  canAccessApplication: z.boolean().optional(),
+  canAccessAllPermissionFlags: z.boolean().optional(),
+});
+
 export const rolePermissionGrantsSchema = inboxChannelPermissionFieldsSchema
   .safeExtend({
     canReadAllObjectRecords: z.boolean().optional(),
@@ -33,6 +39,10 @@ export const rolePermissionGrantsSchema = inboxChannelPermissionFieldsSchema
   .strict();
 
 export type ObjectPermissionGrant = z.infer<typeof objectPermissionGrantSchema>;
+
+export type ApplicationPermissionGrant = z.infer<
+  typeof applicationPermissionGrantSchema
+>;
 
 export type FieldPermissionGrant = z.infer<typeof fieldPermissionGrantSchema>;
 

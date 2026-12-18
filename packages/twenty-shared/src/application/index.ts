@@ -332,12 +332,14 @@ export type {
 export { LEGACY_ROLE_RECORDS_PERMISSIONS_MANIFEST_KEYS } from './roleManifestType';
 export type {
   ObjectPermissionGrant,
+  ApplicationPermissionGrant,
   FieldPermissionGrant,
   RolePermissionGrants,
 } from './rolePermissionGrantsSchema';
 export {
   objectPermissionGrantSchema,
   fieldPermissionGrantSchema,
+  applicationPermissionGrantSchema,
   rolePermissionGrantsSchema,
 } from './rolePermissionGrantsSchema';
 export type { RunAgentMessageAttachment } from './runAgentMessageAttachmentType';
