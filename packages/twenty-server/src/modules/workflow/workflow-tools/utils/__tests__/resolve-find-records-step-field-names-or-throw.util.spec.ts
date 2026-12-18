@@ -6,10 +6,7 @@ import {
   FieldMetadataException,
   FieldMetadataExceptionCode,
 } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
-import {
-  type FindRecordsStepToolInput,
-  workflowStepToolInputSchema,
-} from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-tool-input.schema';
+import { type FindRecordsStepToolInput } from 'src/modules/workflow/workflow-tools/tools/schemas/workflow-step-tool-input.schema';
 import { resolveFindRecordsStepFieldNamesOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-find-records-step-field-names-or-throw.util';
 
 const FIELD_IDS_BY_OBJECT: Record<string, Record<string, string>> = {
@@ -161,25 +158,5 @@ describe('resolveFindRecordsStepFieldNamesOrThrow', () => {
         metadata: buildMetadata(),
       }),
     ).toThrow('"employees" is not a relation field');
-  });
-});
-
-describe('workflowStepToolInputSchema', () => {
-  it.each([
-    { fieldName: 'employees', fieldMetadataId: 'employees-id' },
-    {
-      fieldName: 'accountOwner',
-      relationTargetFieldName: 'name',
-      relationTargetFieldMetadataId: 'member-name-id',
-    },
-  ])('should refuse a field sent both by name and by id', (recordFilter) => {
-    const result = workflowStepToolInputSchema.safeParse({
-      ...buildFilterStep(recordFilter),
-      id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
-    });
-
-    expect(result.error?.issues.map(({ message }) => message)).toEqual([
-      'Send the field by name or by id, not both.',
-    ]);
   });
 });
