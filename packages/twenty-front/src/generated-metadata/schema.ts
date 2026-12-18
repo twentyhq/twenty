@@ -7966,8 +7966,7 @@ export type Sentry = {
 };
 
 export type SetAppKeyValueInput = {
-  /** A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot. */
-  isProtected?: InputMaybe<Scalars['Boolean']['input']>;
+  isWritableByLogicFunctionsOnly?: InputMaybe<Scalars['Boolean']['input']>;
   key: Scalars['String']['input'];
   scope?: InputMaybe<AppKeyValueScope>;
   value?: InputMaybe<Scalars['JSON']['input']>;

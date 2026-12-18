@@ -9418,9 +9418,7 @@ export interface SentryGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SetAppKeyValueInput {
-/** A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot. */
-isProtected?: (Scalars['Boolean'] | null),key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
+export interface SetAppKeyValueInput {isWritableByLogicFunctionsOnly?: (Scalars['Boolean'] | null),key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
 
 export interface SetInboxAttentionPreferencesInput {preferences: InboxPreferenceInput[]}
 

@@ -32,11 +32,6 @@ export class SetAppKeyValueInput {
 
   @IsBoolean()
   @IsOptional()
-  @Field(() => Boolean, {
-    nullable: true,
-    defaultValue: false,
-    description:
-      'A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot.',
-  })
-  isProtected?: boolean;
+  @Field(() => Boolean, { nullable: true, defaultValue: false })
+  isWritableByLogicFunctionsOnly?: boolean;
 }

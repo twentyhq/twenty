@@ -9,7 +9,6 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { APP_KEY_VALUE_PAIR_TYPES } from 'src/engine/core-modules/application/application-key-value/constants/app-key-value-pair-types.constant';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
-import { validateAppKeyValueProtectionOrThrow } from 'src/engine/core-modules/application/application-key-value/utils/validate-app-key-value-protection-or-throw.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
@@ -79,28 +78,20 @@ export class ApplicationKeyValueService {
     key,
     value,
     scope,
-    isProtected,
-    isCallerBoundToUser,
+    isWritableByLogicFunctionsOnly,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     value: unknown;
     scope: AppKeyValueScope;
-    isProtected: boolean;
-    isCallerBoundToUser: boolean;
+    isWritableByLogicFunctionsOnly: boolean;
   }): Promise<AppKeyValue> {
-    validateAppKeyValueProtectionOrThrow({
-      isProtected,
-      scope,
-      isCallerBoundToUser,
-    });
-
     if (scope === AppKeyValueScope.SERVER) {
       return this.claimServerKey({ application, workspaceId, key });
     }
 
-    const type = isProtected
+    const type = isWritableByLogicFunctionsOnly
       ? KeyValuePairType.APPLICATION_PROTECTED_VARIABLE
       : KeyValuePairType.APPLICATION_VARIABLE;
 
@@ -119,7 +110,7 @@ export class ApplicationKeyValueService {
       .orUpdate(['value', 'type'], ['key', 'applicationId'], {
         indexPredicate:
           '"applicationId" IS NOT NULL AND "workspaceId" IS NOT NULL',
-        ...(isProtected
+        ...(isWritableByLogicFunctionsOnly
           ? {}
           : {
               overwriteCondition: {
@@ -134,7 +125,7 @@ export class ApplicationKeyValueService {
 
     if (!isNonEmptyArray(writtenRows)) {
       throw new ApplicationException(
-        `Key "${key}" holds a protected entry and can only be written as protected`,
+        `Key "${key}" is writable by logic functions only: set isWritableByLogicFunctionsOnly to write it`,
         ApplicationExceptionCode.FORBIDDEN,
       );
     }

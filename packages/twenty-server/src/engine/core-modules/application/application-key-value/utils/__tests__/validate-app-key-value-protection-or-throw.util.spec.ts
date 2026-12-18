@@ -8,7 +8,7 @@ describe('validateAppKeyValueProtectionOrThrow', () => {
     (scope) => {
       expect(() =>
         validateAppKeyValueProtectionOrThrow({
-          isProtected: false,
+          isWritableByLogicFunctionsOnly: false,
           scope,
           isCallerBoundToUser: true,
         }),
@@ -19,7 +19,7 @@ describe('validateAppKeyValueProtectionOrThrow', () => {
   it('should allow a protected write from a caller without a user', () => {
     expect(() =>
       validateAppKeyValueProtectionOrThrow({
-        isProtected: true,
+        isWritableByLogicFunctionsOnly: true,
         scope: AppKeyValueScope.WORKSPACE,
         isCallerBoundToUser: false,
       }),
@@ -29,7 +29,7 @@ describe('validateAppKeyValueProtectionOrThrow', () => {
   it('should refuse a protected write from a caller bound to a user', () => {
     expect(() =>
       validateAppKeyValueProtectionOrThrow({
-        isProtected: true,
+        isWritableByLogicFunctionsOnly: true,
         scope: AppKeyValueScope.WORKSPACE,
         isCallerBoundToUser: true,
       }),
@@ -41,7 +41,7 @@ describe('validateAppKeyValueProtectionOrThrow', () => {
   it('should reject a protected write in the SERVER scope', () => {
     expect(() =>
       validateAppKeyValueProtectionOrThrow({
-        isProtected: true,
+        isWritableByLogicFunctionsOnly: true,
         scope: AppKeyValueScope.SERVER,
         isCallerBoundToUser: false,
       }),

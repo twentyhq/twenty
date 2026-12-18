@@ -10,6 +10,7 @@ import { AppKeyValueDto } from 'src/engine/core-modules/application/application-
 import { SetAppKeyValueInput } from 'src/engine/core-modules/application/application-key-value/dtos/set-app-key-value.input';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
 import { ApplicationKeyValueService } from 'src/engine/core-modules/application/application-key-value/services/application-key-value.service';
+import { validateAppKeyValueProtectionOrThrow } from 'src/engine/core-modules/application/application-key-value/utils/validate-app-key-value-protection-or-throw.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
@@ -64,14 +65,23 @@ export class ApplicationKeyValueResolver {
     @AuthUser({ allowUndefined: true }) user: AuthContextUser | undefined,
     @Args('input') input: SetAppKeyValueInput,
   ): Promise<AppKeyValue> {
+    const scope = input.scope ?? AppKeyValueScope.WORKSPACE;
+    const isWritableByLogicFunctionsOnly =
+      input.isWritableByLogicFunctionsOnly ?? false;
+
+    validateAppKeyValueProtectionOrThrow({
+      isWritableByLogicFunctionsOnly,
+      scope,
+      isCallerBoundToUser: isDefined(user),
+    });
+
     return this.applicationKeyValueService.set({
       application,
       workspaceId: workspace.id,
       key: input.key,
       value: input.value,
-      scope: input.scope ?? AppKeyValueScope.WORKSPACE,
-      isProtected: input.isProtected ?? false,
-      isCallerBoundToUser: isDefined(user),
+      scope,
+      isWritableByLogicFunctionsOnly,
     });
   }
 

@@ -38,7 +38,7 @@ type KvOptions = {
 };
 
 type KvSetOptions = KvOptions & {
-  isProtected?: boolean;
+  isWritableByLogicFunctionsOnly?: boolean;
 };
 
 export const kv = {
@@ -69,7 +69,7 @@ export const kv = {
           key: string;
           value: TValue;
           scope: AppKeyValueScope;
-          isProtected?: boolean;
+          isWritableByLogicFunctionsOnly?: boolean;
         };
       },
       { setAppKeyValue: AppKeyValue }
@@ -80,7 +80,9 @@ export const kv = {
           key,
           value,
           scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE,
-          ...(options?.isProtected === true ? { isProtected: true } : {}),
+          ...(options?.isWritableByLogicFunctionsOnly === true
+            ? { isWritableByLogicFunctionsOnly: true }
+            : {}),
         },
       },
       caller: 'kv.set',

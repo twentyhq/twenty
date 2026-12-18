@@ -5,28 +5,28 @@ import {
 } from 'src/engine/core-modules/application/application.exception';
 
 export const validateAppKeyValueProtectionOrThrow = ({
-  isProtected,
+  isWritableByLogicFunctionsOnly,
   scope,
   isCallerBoundToUser,
 }: {
-  isProtected: boolean;
+  isWritableByLogicFunctionsOnly: boolean;
   scope: AppKeyValueScope;
   isCallerBoundToUser: boolean;
 }): void => {
-  if (!isProtected) {
+  if (!isWritableByLogicFunctionsOnly) {
     return;
   }
 
   if (scope === AppKeyValueScope.SERVER) {
     throw new ApplicationException(
-      'SERVER key-value entries cannot be protected',
+      'isWritableByLogicFunctionsOnly is not supported for SERVER key-value entries',
       ApplicationExceptionCode.INVALID_INPUT,
     );
   }
 
   if (isCallerBoundToUser) {
     throw new ApplicationException(
-      'Protected key-value entries can only be written with an application token that is not bound to a user',
+      'Key-value entries writable by logic functions only cannot be written with an application token bound to a user',
       ApplicationExceptionCode.FORBIDDEN,
     );
   }

@@ -111,7 +111,7 @@ describe('kv', () => {
     });
   });
 
-  it('sets a protected entry when isProtected is true', async () => {
+  it('sends isWritableByLogicFunctionsOnly when the option is true', async () => {
     fetchSpy.mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -127,7 +127,9 @@ describe('kv', () => {
       ),
     );
 
-    await kv.set('free-minutes:used', 42, { isProtected: true });
+    await kv.set('free-minutes:used', 42, {
+      isWritableByLogicFunctionsOnly: true,
+    });
 
     const [, requestInit] = fetchSpy.mock.calls[0];
     const sentBody = JSON.parse(requestInit?.body as string);
@@ -137,7 +139,7 @@ describe('kv', () => {
         key: 'free-minutes:used',
         value: 42,
         scope: 'WORKSPACE',
-        isProtected: true,
+        isWritableByLogicFunctionsOnly: true,
       },
     });
   });

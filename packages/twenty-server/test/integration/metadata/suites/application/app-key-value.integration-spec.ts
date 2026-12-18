@@ -164,7 +164,9 @@ describe('application key-value store (e2e)', () => {
     const userBoundSetResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
-        variables: { input: { key, value: 0, isProtected: true } },
+        variables: {
+          input: { key, value: 0, isWritableByLogicFunctionsOnly: true },
+        },
       },
       appToken,
     );
@@ -177,7 +179,11 @@ describe('application key-value store (e2e)', () => {
       {
         query: SET_APP_KEY_VALUE,
         variables: {
-          input: { key, value: { usedMinutes: 42 }, isProtected: true },
+          input: {
+            key,
+            value: { usedMinutes: 42 },
+            isWritableByLogicFunctionsOnly: true,
+          },
         },
       },
       appTokenWithoutUser,
@@ -201,7 +207,11 @@ describe('application key-value store (e2e)', () => {
       {
         query: SET_APP_KEY_VALUE,
         variables: {
-          input: { key, value: { usedMinutes: 0 }, isProtected: true },
+          input: {
+            key,
+            value: { usedMinutes: 0 },
+            isWritableByLogicFunctionsOnly: true,
+          },
         },
       },
       appToken,
@@ -247,7 +257,7 @@ describe('application key-value store (e2e)', () => {
       {
         query: SET_APP_KEY_VALUE,
         variables: {
-          input: { key, value: 42, isProtected: true },
+          input: { key, value: 42, isWritableByLogicFunctionsOnly: true },
         },
       },
       appTokenWithoutUser,
@@ -286,7 +296,7 @@ describe('application key-value store (e2e)', () => {
       {
         query: SET_APP_KEY_VALUE,
         variables: {
-          input: { key, value: 42, isProtected: true },
+          input: { key, value: 42, isWritableByLogicFunctionsOnly: true },
         },
       },
       appTokenWithoutUser,
@@ -317,7 +327,9 @@ describe('application key-value store (e2e)', () => {
     const protectedServerSetResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
-        variables: { input: { key, scope: 'SERVER', isProtected: true } },
+        variables: {
+          input: { key, scope: 'SERVER', isWritableByLogicFunctionsOnly: true },
+        },
       },
       appTokenWithoutUser,
     );

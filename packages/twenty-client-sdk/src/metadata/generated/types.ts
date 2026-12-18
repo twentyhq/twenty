@@ -14706,7 +14706,7 @@ export default {
             ]
         },
         "SetAppKeyValueInput": {
-            "isProtected": [
+            "isWritableByLogicFunctionsOnly": [
                 1
             ],
             "key": [

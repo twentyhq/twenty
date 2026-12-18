@@ -5462,10 +5462,7 @@ type Sentry {
 }
 
 input SetAppKeyValueInput {
-  """
-  A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot.
-  """
-  isProtected: Boolean = false
+  isWritableByLogicFunctionsOnly: Boolean = false
   key: String!
   scope: AppKeyValueScope = WORKSPACE
   value: JSON
