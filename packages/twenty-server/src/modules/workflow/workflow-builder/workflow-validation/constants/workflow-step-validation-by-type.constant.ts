@@ -85,6 +85,12 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
         inputKey: 'objectRecord',
         objectInputKey: 'objectName',
       },
+      {
+        kind: 'FIELD_REFERENCE',
+        inputKey: 'fieldsToUpdate',
+        objectInputKey: 'objectName',
+        isRequired: true,
+      },
     ],
     rules: [],
   },

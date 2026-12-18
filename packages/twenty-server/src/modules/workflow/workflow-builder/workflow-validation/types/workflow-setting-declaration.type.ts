@@ -1,6 +1,9 @@
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-export type WorkflowSettingKind = 'OBJECT_REFERENCE' | 'RECORD_DATA';
+export type WorkflowSettingKind =
+  | 'OBJECT_REFERENCE'
+  | 'RECORD_DATA'
+  | 'FIELD_REFERENCE';
 
 export type WorkflowStepInputKey<TStep extends WorkflowAction> = TStep extends {
   settings: { input: infer TInput };
@@ -12,6 +15,7 @@ export type WorkflowSettingDeclaration<
   TStep extends WorkflowAction = WorkflowAction,
 > = {
   inputKey: WorkflowStepInputKey<TStep>;
+  isRequired?: true;
 } & (
   | { kind: 'OBJECT_REFERENCE' }
   | {
