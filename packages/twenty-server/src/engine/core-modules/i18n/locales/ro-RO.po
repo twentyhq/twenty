@@ -16541,11 +16541,6 @@ msgstr "Lista acestei campanii se află în coșul de gunoi. Restaurați-o sau s
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Această modificare ar factura mai mulți membri decât permite limita strictă de locuri."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Această modificare ar corupe fluxul de lucru, nu a fost salvată"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17930,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Tip"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Câmpul actualizat nu este nicio relație morph, nici nicio relație obișnuită."
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18246,11 @@ msgstr "Actualizat la"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Actualizat de"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Câmpul actualizat nu este o relație morph sau o relație"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

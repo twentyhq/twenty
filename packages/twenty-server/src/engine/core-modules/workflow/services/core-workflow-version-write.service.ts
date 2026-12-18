@@ -141,7 +141,6 @@ export class CoreWorkflowVersionWriteService {
 
     await this.assertContentIsNotMalformed({
       workspaceId,
-      coreWorkflowVersionId,
       trigger,
       steps: versionedSteps,
     });
@@ -271,7 +270,6 @@ export class CoreWorkflowVersionWriteService {
 
     await this.assertContentIsNotMalformed({
       workspaceId,
-      coreWorkflowVersionId: 'new draft',
       trigger,
       steps: versionedSteps,
     });
@@ -327,12 +325,10 @@ export class CoreWorkflowVersionWriteService {
 
   private async assertContentIsNotMalformed({
     workspaceId,
-    coreWorkflowVersionId,
     trigger,
     steps,
   }: {
     workspaceId: string;
-    coreWorkflowVersionId: string;
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[] | null;
   }): Promise<void> {
@@ -342,22 +338,12 @@ export class CoreWorkflowVersionWriteService {
       objectIdByNameSingular,
     } = await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
 
-    try {
-      assertWorkflowVersionIsNotMalformedOrThrow({
-        trigger,
-        steps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      });
-    } catch (error) {
-      throw new WorkflowQueryValidationException(
-        `Refusing malformed content write on core workflow version '${coreWorkflowVersionId}': ${error instanceof Error ? error.message : String(error)}`,
-        WorkflowQueryValidationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`This change would corrupt the workflow, it was not saved`,
-        },
-      );
-    }
+    assertWorkflowVersionIsNotMalformedOrThrow({
+      trigger,
+      steps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      objectIdByNameSingular,
+    });
   }
 }

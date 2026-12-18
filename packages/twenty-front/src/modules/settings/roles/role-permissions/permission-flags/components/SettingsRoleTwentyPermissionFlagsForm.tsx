@@ -3,7 +3,7 @@ import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsR
 import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
 import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
 import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
-import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
+import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -60,7 +60,10 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
     >
       <Section.Root>
         <Section.Header title={title} description={t(description)} />
-        {(hasAllAccessSwitches(settingsDraftRole) || hasAllAccess) && (
+        {shouldShowAllAccessSwitch({
+          role: settingsDraftRole,
+          hasAllAccess,
+        }) && (
           <StyledCardContainer>
             <Card.Root>
               <SettingsOptionCardContentSwitch

@@ -80,7 +80,8 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     label: msg`All settings pages`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllSettingsPagesAccess }) =>
+        canSwitchAllSettingsPagesAccess,
     },
   },
   settingsPages: {
@@ -93,7 +94,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     label: msg`All actions`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllActionsAccess }) => canSwitchAllActionsAccess,
     },
   },
   actions: {

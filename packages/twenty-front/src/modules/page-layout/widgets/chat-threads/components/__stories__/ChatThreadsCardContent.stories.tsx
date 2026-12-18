@@ -1,10 +1,10 @@
 import { styled } from '@linaria/react';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { isArray } from '@sniptt/guards';
 import { type ComponentProps } from 'react';
 import mockDatePreview from 'storybook-addon-mock-date/preview';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from 'twenty-ui/primitives/input';
+import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -100,23 +100,7 @@ type ChatThreadsCardContentStoryArgs = ComponentProps<
 const meta = {
   title: 'Modules/PageLayout/Widgets/ChatThreadsCardContent',
   component: ChatThreadsCardContent,
-  decorators: [
-    (Story, context) => {
-      if ('clock' in Date) {
-        return <Story />;
-      }
-
-      const mockDateDecorator = isArray(mockDatePreview.decorators)
-        ? mockDatePreview.decorators[0]
-        : mockDatePreview.decorators;
-
-      mockDateDecorator?.(() => null, context);
-
-      return <Story />;
-    },
-    MemoryRouterDecorator,
-    ToastDecorator,
-  ],
+  decorators: [MemoryRouterDecorator, ToastDecorator],
   args: {
     loading: false,
     threads: THREADS,
@@ -125,9 +109,12 @@ const meta = {
     isFetchingMoreThreads: false,
     onLoadMore: fn(),
   },
-  beforeEach: () => {
-    jotaiStore.set(currentWorkspaceMembersState.atom, WORKSPACE_MEMBERS);
-  },
+  beforeEach: [
+    ...[mockDatePreview.beforeEach].flat().filter(isDefined),
+    () => {
+      jotaiStore.set(currentWorkspaceMembersState.atom, WORKSPACE_MEMBERS);
+    },
+  ],
   render: (args) => (
     <StyledWidget>
       <ChatThreadsCardContent

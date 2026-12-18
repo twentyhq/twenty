@@ -55,5 +55,6 @@ export type SettingsRoleForm = {
   settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
   actionPermissionFlags: SettingsRoleFormPermissionFlag[];
   applications: SettingsRoleApplication[];
-  canSwitchAllAccess: boolean;
+  canSwitchAllSettingsPagesAccess: boolean;
+  canSwitchAllActionsAccess: boolean;
 };

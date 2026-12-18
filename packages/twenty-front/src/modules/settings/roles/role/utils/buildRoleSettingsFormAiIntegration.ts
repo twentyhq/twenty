@@ -14,7 +14,7 @@ import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/
 import { getRoleWithCanAccessAllApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleWithCanAccessAllApplications';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
-import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
+import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
 import { SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { type SettingsRoleApplication } from '@/settings/roles/role-permissions/applications/types/SettingsRoleApplication';
@@ -45,22 +45,13 @@ export const buildRoleSettingsFormAiIntegration = ({
   onUpdate: (update: Partial<RoleWithPartialMembers>) => void;
 }): SettingsFormAiIntegration => {
   const currentPermissionFlags = role.permissionFlags ?? [];
-  const canSwitchAllAccess = hasAllAccessSwitches(role);
 
-  const getGrantedPermissionFlagKeys = ({
-    permissionFlags,
-    hasAllAccess,
-  }: {
-    permissionFlags: SettingsRoleFormPermissionFlag[];
-    hasAllAccess: boolean;
-  }) =>
+  const getGrantedPermissionFlagKeys = (
+    permissionFlags: SettingsRoleFormPermissionFlag[],
+  ) =>
     permissionFlags
       .map(({ key }) => key)
-      .filter(
-        (key) =>
-          (hasAllAccess && !canSwitchAllAccess) ||
-          currentPermissionFlags.some(({ flag }) => flag === key),
-      );
+      .filter((key) => currentPermissionFlags.some(({ flag }) => flag === key));
 
   const getUpdatedPermissionFlags = (
     sections: {
@@ -173,15 +164,9 @@ export const buildRoleSettingsFormAiIntegration = ({
         ).filter((key) => role[key]),
         recordPermissions: getAllObjectsOperations(role),
         hasAllSettingsPages: role.canUpdateAllSettings,
-        settingsPages: getGrantedPermissionFlagKeys({
-          permissionFlags: settingsPagePermissionFlags,
-          hasAllAccess: role.canUpdateAllSettings,
-        }),
+        settingsPages: getGrantedPermissionFlagKeys(settingsPagePermissionFlags),
         hasAllActions: role.canAccessAllTools,
-        actions: getGrantedPermissionFlagKeys({
-          permissionFlags: actionPermissionFlags,
-          hasAllAccess: role.canAccessAllTools,
-        }),
+        actions: getGrantedPermissionFlagKeys(actionPermissionFlags),
         usableApplicationIds: applications
           .filter(
             (application) =>
@@ -194,7 +179,14 @@ export const buildRoleSettingsFormAiIntegration = ({
       settingsPagePermissionFlags,
       actionPermissionFlags,
       applications,
-      canSwitchAllAccess,
+      canSwitchAllSettingsPagesAccess: shouldShowAllAccessSwitch({
+        role,
+        hasAllAccess: role.canUpdateAllSettings,
+      }),
+      canSwitchAllActionsAccess: shouldShowAllAccessSwitch({
+        role,
+        hasAllAccess: role.canAccessAllTools,
+      }),
     },
     formType: SettingsFormAiFormType.ROLE,
     examplePrompt: isNewRole
@@ -248,56 +240,15 @@ export const buildRoleSettingsFormAiIntegration = ({
             ),
           }
         : undefined;
-      const willHaveAllAccessSwitches = hasAllAccessSwitches({
-        ...role,
-        ...applicability,
-      });
-
-      const getSectionUpdate = ({
-        permissionFlags,
-        hasAllAccess,
-        updatedHasAllAccess,
-        selectedKeys,
-      }: {
-        permissionFlags: SettingsRoleFormPermissionFlag[];
-        hasAllAccess: boolean;
-        updatedHasAllAccess: boolean | undefined;
-        selectedKeys: string[] | undefined;
-      }) => {
-        const shouldListAllAccess =
-          !willHaveAllAccessSwitches &&
-          (updatedHasAllAccess ?? hasAllAccess) &&
-          (isDefined(applicability) || isDefined(selectedKeys));
-
-        return shouldListAllAccess
-          ? {
-              permissionFlags,
-              hasAllAccess: false,
-              selectedKeys:
-                selectedKeys ?? permissionFlags.map(({ key }) => key),
-            }
-          : {
-              permissionFlags,
-              hasAllAccess: updatedHasAllAccess,
-              selectedKeys,
-            };
-      };
-
-      const settingsPagesUpdate = getSectionUpdate({
-        permissionFlags: settingsPagePermissionFlags,
-        hasAllAccess: role.canUpdateAllSettings,
-        updatedHasAllAccess: hasAllSettingsPages,
-        selectedKeys: settingsPages,
-      });
-      const actionsUpdate = getSectionUpdate({
-        permissionFlags: actionPermissionFlags,
-        hasAllAccess: role.canAccessAllTools,
-        updatedHasAllAccess: hasAllActions,
-        selectedKeys: actions,
-      });
       const permissionFlags = getUpdatedPermissionFlags([
-        settingsPagesUpdate,
-        actionsUpdate,
+        {
+          permissionFlags: settingsPagePermissionFlags,
+          selectedKeys: settingsPages,
+        },
+        {
+          permissionFlags: actionPermissionFlags,
+          selectedKeys: actions,
+        },
       ]);
       const applicationsUpdate = getApplicationsUpdate({
         canAccessAllApplications,
@@ -309,11 +260,11 @@ export const buildRoleSettingsFormAiIntegration = ({
         ...applicability,
         ...(isDefined(recordPermissions) &&
           getAllObjectsPermissions(recordPermissions)),
-        ...(isDefined(settingsPagesUpdate.hasAllAccess) && {
-          canUpdateAllSettings: settingsPagesUpdate.hasAllAccess,
+        ...(isDefined(hasAllSettingsPages) && {
+          canUpdateAllSettings: hasAllSettingsPages,
         }),
-        ...(isDefined(actionsUpdate.hasAllAccess) && {
-          canAccessAllTools: actionsUpdate.hasAllAccess,
+        ...(isDefined(hasAllActions) && {
+          canAccessAllTools: hasAllActions,
         }),
         ...(isDefined(permissionFlags) && { permissionFlags }),
         ...applicationsUpdate,
