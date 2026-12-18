@@ -164,17 +164,18 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       updatedSettings: update.settings,
     });
 
-    const deferredForeignKeyValidations: DeferredWorkspaceOperation[] =
-      shouldDeferActions === true &&
+    const deferredOperations: DeferredWorkspaceOperation[] = [];
+
+    if (
+      shouldDeferActions &&
       isDefined(foreignKeyRebuild) &&
       !foreignKeyRebuild.isRelationTypeSwitch
-        ? [
-            {
-              name: 'validate_foreignKey',
-              payload: { fieldMetadataId: entityId },
-            },
-          ]
-        : [];
+    ) {
+      deferredOperations.push({
+        name: 'validate_foreignKey',
+        payload: { fieldMetadataId: entityId },
+      });
+    }
 
     if (
       !isDefined(update.formula) ||
@@ -185,7 +186,7 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
         getFieldMetadataFormulaEvaluation({ formula: update.formula }) ===
           getFieldMetadataFormulaEvaluation(existingFlatFieldMetadata))
     ) {
-      return deferredForeignKeyValidations;
+      return deferredOperations;
     }
 
     const deferredOperation = getDeferredStoredFormulaFieldsComputation({
@@ -195,9 +196,11 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
       },
     });
 
-    return isDefined(deferredOperation)
-      ? [...deferredForeignKeyValidations, deferredOperation]
-      : deferredForeignKeyValidations;
+    if (isDefined(deferredOperation)) {
+      deferredOperations.push(deferredOperation);
+    }
+
+    return deferredOperations;
   }
 
   async executeForMetadata(
@@ -424,8 +427,7 @@ export class UpdateFieldActionHandlerService extends WorkspaceMigrationRunnerAct
                   onDelete: foreignKeyRebuild.onDelete,
                 },
                 isNotValid:
-                  shouldDeferActions === true &&
-                  !foreignKeyRebuild.isRelationTypeSwitch,
+                  shouldDeferActions && !foreignKeyRebuild.isRelationTypeSwitch,
               },
             );
           }
