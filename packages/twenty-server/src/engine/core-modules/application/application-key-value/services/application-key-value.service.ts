@@ -96,8 +96,6 @@ export class ApplicationKeyValueService {
       return this.claimServerKey({ application, workspaceId, key });
     }
 
-    // A key holds one entry whatever its type: an APPLICATION_VARIABLE write must
-    // never replace a protected entry, while a protected write takes the key over.
     const { raw: writtenRows } = await this.keyValuePairRepository
       .createQueryBuilder()
       .insert()
@@ -173,7 +171,6 @@ export class ApplicationKeyValueService {
       key,
       applicationId: application.id,
       workspaceId,
-      // A token bound to a user never removes a protected entry.
       type: isCallerBoundToUser
         ? KeyValuePairType.APPLICATION_VARIABLE
         : In(APP_KEY_VALUE_PAIR_TYPES),

@@ -85,7 +85,6 @@ export const kv = {
           key,
           value,
           scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE,
-          // Sent only when given, so plain writes still work on servers that predate the field.
           ...(isDefined(type) ? { type } : {}),
         },
       },
