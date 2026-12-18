@@ -55,11 +55,10 @@ export class GmailGetMessagesService {
       connectedAccount,
     );
 
-    const filteredMessages = filterGmailMessagesByFolderPolicy({
-      messages: fetchedMessages,
+    const filteredMessages = filterGmailMessagesByFolderPolicy(
+      fetchedMessages,
       messageChannel,
-      connectedAccount,
-    });
+    );
 
     if (
       messageChannel.messageFolderImportPolicy !==

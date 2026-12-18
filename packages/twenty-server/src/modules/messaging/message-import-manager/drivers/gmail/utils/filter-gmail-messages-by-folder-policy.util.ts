@@ -1,27 +1,16 @@
 import { MessageFolderImportPolicy } from 'twenty-shared/types';
-import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
 import { MESSAGING_GMAIL_EXCLUDED_CATEGORY_LABELS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-excluded-category-labels.constant';
 import { MESSAGING_GMAIL_FOLDERS_WITH_CATEGORY_EXCLUSIONS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-folders-with-category-exclusions.constant';
-import { isOwnDomainMailingListMessage } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/is-own-domain-mailing-list-message.util';
 import { type MessageWithParticipants } from 'src/modules/messaging/message-import-manager/types/message.type';
 
-const GMAIL_FORUMS_CATEGORY_LABEL = 'CATEGORY_FORUMS';
-
-export const filterGmailMessagesByFolderPolicy = <
-  TMessage extends Pick<MessageWithParticipants, 'labelIds' | 'messageHeaders'>,
->({
-  messages,
-  messageChannel,
-  connectedAccount,
-}: {
-  messages: TMessage[];
+export const filterGmailMessagesByFolderPolicy = (
+  messages: MessageWithParticipants[],
   messageChannel: Pick<MessageChannelEntity, 'messageFolderImportPolicy'> & {
     messageFolders?: Pick<MessageFolderEntity, 'externalId' | 'isSynced'>[];
-  };
-  connectedAccount: Pick<ConnectedAccountEntity, 'handle' | 'handleAliases'>;
-}): TMessage[] => {
+  },
+): MessageWithParticipants[] => {
   const { messageFolders, messageFolderImportPolicy } = messageChannel;
 
   if (messageFolderImportPolicy === MessageFolderImportPolicy.ALL_FOLDERS) {
@@ -53,24 +42,10 @@ export const filterGmailMessagesByFolderPolicy = <
       return true;
     }
 
-    const excludedCategoryLabelIds = messageLabelIds.filter((labelId) =>
+    const messageHasExcludedCategoryLabel = messageLabelIds.some((labelId) =>
       MESSAGING_GMAIL_EXCLUDED_CATEGORY_LABELS.includes(labelId),
     );
 
-    if (excludedCategoryLabelIds.length === 0) {
-      return true;
-    }
-
-    const isOnlyInForumsCategory = excludedCategoryLabelIds.every(
-      (labelId) => labelId === GMAIL_FORUMS_CATEGORY_LABEL,
-    );
-
-    return (
-      isOnlyInForumsCategory &&
-      isOwnDomainMailingListMessage({
-        messageHeaders: message.messageHeaders ?? [],
-        connectedAccount,
-      })
-    );
+    return !messageHasExcludedCategoryLabel;
   });
 };
