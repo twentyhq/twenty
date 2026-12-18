@@ -70,9 +70,12 @@ export class UpdateDashboardFiltersTool extends BaseTool<
     try {
       const dashboard =
         await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-          const repo = this.workspaceOrmManager.getRepository('dashboard');
+          const dashboardRepository =
+            this.workspaceOrmManager.getRepository('dashboard');
 
-          return repo.findOne({ where: { id: parameters.dashboardId } });
+          return dashboardRepository.findOne({
+            where: { id: parameters.dashboardId },
+          });
         }, context.authContext);
 
       if (!isDefined(dashboard) || !isDefined(dashboard.pageLayoutId)) {
