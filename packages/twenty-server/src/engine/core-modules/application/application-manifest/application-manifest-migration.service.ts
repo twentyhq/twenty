@@ -16,6 +16,7 @@ import { isMarketplaceApplication } from 'src/engine/core-modules/application/ap
 import { restrictMarketplaceApplicationRoleAssignabilityThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/restrict-marketplace-application-role-assignability-through-mutation.util';
 import { getApplicationSubAllFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/get-application-sub-all-flat-entity-maps.util';
 import { assertConnectionProviderLogicFunctionsAreOwn } from 'src/engine/core-modules/application/application-manifest/utils/assert-connection-provider-logic-functions-are-own.util';
+import { assertSideEffectFieldOperationsAreOwn } from 'src/engine/core-modules/application/application-manifest/utils/assert-side-effect-field-operations-are-own.util';
 import { resolveApplicationReferenceIdOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-application-reference-id-or-throw.util';
 import { resolveManifestWidgetViewReferencesOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/resolve-manifest-widget-view-references-or-throw.util';
 import {
@@ -359,7 +360,14 @@ export class ApplicationManifestMigrationService {
         isMarketplaceApplication: isOwnerMarketplaceApplication,
         excludedViewReferenceUniversalIdentifiers:
           privateUniversalIdentifiersByMetadataName.view,
-        prepareExpandedOperations: (expandedOperationsToMutate) =>
+        prepareExpandedOperations: (expandedOperationsToMutate) => {
+          assertSideEffectFieldOperationsAreOwn({
+            submittedFieldOperations:
+              allFlatEntityOperationRecordByMetadataName.fieldMetadata,
+            expandedFieldOperations: expandedOperationsToMutate.fieldMetadata,
+            applicationUniversalIdentifier:
+              ownerFlatApplication.universalIdentifier,
+          });
           resolveManifestWidgetViewReferencesOrThrow({
             submittedWidgetOperations:
               allFlatEntityOperationRecordByMetadataName.pageLayoutWidget,
@@ -367,7 +375,8 @@ export class ApplicationManifestMigrationService {
             existingFlatViewMaps: existingAllFlatEntityMaps.flatViewMaps,
             privateViewUniversalIdentifiers:
               privateUniversalIdentifiersByMetadataName.view,
-          }),
+          });
+        },
         idByUniversalIdentifierByMetadataName,
         dryRun: isDryRun,
         shouldDeferActions,
