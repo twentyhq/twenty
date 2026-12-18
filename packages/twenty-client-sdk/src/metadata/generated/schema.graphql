@@ -2045,6 +2045,10 @@ input CreateRelatedRecordPathInput {
 
 input CreateRoleInput {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
   canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
@@ -4130,7 +4134,7 @@ type Mutation {
   upsertFieldsWidget(input: UpsertFieldsWidgetInput!): View!
   upsertObjectPermissions(upsertObjectPermissionsInput: UpsertObjectPermissionsInput!): [ObjectPermission!]!
   upsertPermissionFlags(upsertPermissionFlagsInput: UpsertPermissionFlagsInput!): [RolePermissionFlag!]!
-  upsertRoleApplications(upsertRoleApplicationsInput: UpsertRoleApplicationsInput!): [UUID!]!
+  upsertRoleApplications(upsertRoleApplicationsInput: UpsertRoleApplicationsInput!): [RoleApplication!]!
   upsertRowLevelPermissionRules(input: UpsertRowLevelPermissionRulesInput!): UpsertRowLevelPermissionRulesResult!
   upsertViewWidget(input: UpsertViewWidgetInput!): View!
   upsertWebPushSubscription(input: UpsertWebPushSubscriptionInput!): Boolean!
@@ -4875,7 +4879,6 @@ type Query {
   getSSOIdentityProviders: [FindAvailableSSOIDP!]!
   getToolIndex: [ToolIndexEntry!]!
   getToolInputSchema(toolName: String!): JSON
-  getToolPermissionFlags: [PermissionFlag!]!
   getUsageAnalytics(input: UsageAnalyticsInput): UsageAnalytics!
   getView(id: String!): View
   getViewField(id: String!): ViewField
@@ -5103,8 +5106,11 @@ type Role {
   apiKeys: [ApiKeyForRole!]!
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
-  authorizedApplicationIds: [UUID!]!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
   canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
@@ -5124,12 +5130,27 @@ type Role {
   label: String!
   objectPermissions: [ObjectPermission!]
   permissionFlags: [RolePermissionFlag!]
+  roleApplications: [RoleApplication!]!
   rowLevelPermissionFieldPermissions: [FieldPermission!]
   rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]
   rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]
   rowLevelPermissionRules: [RowLevelPermissionRule!]
   universalIdentifier: UUID
   workspaceMembers: [WorkspaceMember!]!
+}
+
+type RoleApplication {
+  authorizedApplicationId: UUID!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
+  id: UUID!
+  roleId: UUID!
+}
+
+input RoleApplicationInput {
+  authorizedApplicationId: UUID!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
 }
 
 type RolePermissionFlag {
@@ -6193,6 +6214,10 @@ input UpdateRoleInput {
 
 input UpdateRolePayload {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
   canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
@@ -6504,7 +6529,7 @@ input UpsertPermissionFlagsInput {
 }
 
 input UpsertRoleApplicationsInput {
-  authorizedApplicationIds: [UUID!]!
+  roleApplications: [RoleApplicationInput!]!
   roleId: UUID!
 }
 
