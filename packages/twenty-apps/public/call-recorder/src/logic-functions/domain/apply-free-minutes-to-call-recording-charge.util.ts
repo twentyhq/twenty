@@ -4,7 +4,7 @@ export const applyFreeMinutesToCallRecordingCharge = ({
   charge,
   freeMinutes,
 }: {
-  charge: CallRecordingCharge;
+  charge: Pick<CallRecordingCharge, 'creditsUsedMicro' | 'quantityMinutes'>;
   freeMinutes: number;
 }): CallRecordingCharge => ({
   quantityMinutes: charge.quantityMinutes,
