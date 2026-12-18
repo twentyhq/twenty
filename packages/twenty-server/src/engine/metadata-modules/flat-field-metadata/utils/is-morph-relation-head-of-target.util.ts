@@ -8,7 +8,6 @@ type MorphRelationGroupMember = Pick<
   | 'universalIdentifier'
   | 'morphId'
   | 'objectMetadataUniversalIdentifier'
-  | 'applicationUniversalIdentifier'
 >;
 
 export const isMorphRelationHeadOfTarget = ({
@@ -21,6 +20,4 @@ export const isMorphRelationHeadOfTarget = ({
   isMorphRelationHead(candidateHead) &&
   candidateHead.morphId === target.morphId &&
   candidateHead.objectMetadataUniversalIdentifier ===
-    target.objectMetadataUniversalIdentifier &&
-  candidateHead.applicationUniversalIdentifier ===
-    target.applicationUniversalIdentifier;
+    target.objectMetadataUniversalIdentifier;

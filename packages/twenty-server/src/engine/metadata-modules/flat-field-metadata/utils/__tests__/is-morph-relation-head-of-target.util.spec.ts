@@ -9,13 +9,12 @@ const target = {
   universalIdentifier: 'target',
   morphId: MORPH_ID,
   objectMetadataUniversalIdentifier: 'object',
-  applicationUniversalIdentifier: 'application',
 };
 
 const head = { ...target, universalIdentifier: MORPH_ID };
 
 describe('isMorphRelationHeadOfTarget', () => {
-  it('accepts the head on the same object owned by the same application', () => {
+  it('accepts the head on the same object', () => {
     expect(isMorphRelationHeadOfTarget({ candidateHead: head, target })).toBe(
       true,
     );
@@ -23,16 +22,16 @@ describe('isMorphRelationHeadOfTarget', () => {
 
   it.each([
     {
-      case: 'a field that is not a morph relation head',
-      candidateHead: { ...head, type: FieldMetadataType.TEXT, morphId: null },
+      case: 'a field of another type',
+      candidateHead: { ...head, type: FieldMetadataType.TEXT },
+    },
+    {
+      case: 'another target of the morph relation',
+      candidateHead: { ...head, universalIdentifier: 'other-target' },
     },
     {
       case: 'a head on another object',
       candidateHead: { ...head, objectMetadataUniversalIdentifier: 'other' },
-    },
-    {
-      case: 'a head owned by another application',
-      candidateHead: { ...head, applicationUniversalIdentifier: 'other' },
     },
   ])('rejects $case', ({ candidateHead }) => {
     expect(isMorphRelationHeadOfTarget({ candidateHead, target })).toBe(false);

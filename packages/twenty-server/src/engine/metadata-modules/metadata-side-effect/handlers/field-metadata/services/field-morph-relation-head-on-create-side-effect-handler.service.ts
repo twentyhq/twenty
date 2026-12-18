@@ -23,7 +23,7 @@ export class FieldMorphRelationHeadOnCreateSideEffectHandlerService extends Meta
     metadataName: 'fieldMetadata',
     name: 'fieldMorphRelationHeadOnCreate',
     description:
-      'When a morph relation target is created and its morph relation has no head yet, create the head: an engine-owned MORPH_RELATION field whose universal identifier is the morphId, with no relation target and no column. The first target of a batch emits it and the others see it in the pending operations, so a morph field created with several targets gets one head. Noop when the head already exists or is created in the same batch, fails when the morphId points at any other field (not a head, or on another object or application), and noop for engine-emitted targets (such as the reverse relations objectSystemRelationsOnCreate adds to standard morph fields), which only ever join an existing morph relation. twenty-standard declares its heads itself and does not run through this handler.',
+      'When a morph relation target is created and its morph relation has no head yet, create the head: an engine-owned MORPH_RELATION field whose universal identifier is the morphId, with no relation target and no column. The first target of a batch emits it and the others see it in the pending operations, so a morph field created with several targets gets one head. Noop when the head already exists or is created in the same batch, fails when the morphId points at any other field (not a head, or on another object), and noop for engine-emitted targets (such as the reverse relations objectSystemRelationsOnCreate adds to standard morph fields), which only ever join an existing morph relation. twenty-standard declares its heads itself and does not run through this handler.',
   },
 ) {
   buildSideEffects({
@@ -39,16 +39,16 @@ export class FieldMorphRelationHeadOnCreateSideEffectHandlerService extends Meta
       return { status: 'noop' };
     }
 
-    const existingHead =
+    const fieldAtMorphId =
       allFlatEntityOperationRecordByMetadataName.fieldMetadata
         ?.flatEntityToCreate[target.morphId] ??
       relatedFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
         target.morphId
       ];
 
-    if (isDefined(existingHead)) {
+    if (isDefined(fieldAtMorphId)) {
       if (
-        isMorphRelationHeadOfTarget({ candidateHead: existingHead, target })
+        isMorphRelationHeadOfTarget({ candidateHead: fieldAtMorphId, target })
       ) {
         return { status: 'noop' };
       }
@@ -64,7 +64,7 @@ export class FieldMorphRelationHeadOnCreateSideEffectHandlerService extends Meta
         errors: [
           {
             code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-            message: `Morph id ${target.morphId} of field ${target.name} must reference a morph relation head on the same object, owned by the same application`,
+            message: `Morph id ${target.morphId} of field ${target.name} must reference a morph relation head on the same object`,
             userFriendlyMessage: msg`Invalid morph relation field`,
           },
         ],
