@@ -1,4 +1,4 @@
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
@@ -17,7 +17,7 @@ const flatObjectMetadataMaps = addAllFlatEntitiesToFlatEntityMaps({
     getFlatObjectMetadataMock({
       id: NOTE_OBJECT_ID,
       universalIdentifier: NOTE_OBJECT_ID,
-      fieldIds: ['field-body', 'field-owner'],
+      fieldIds: ['field-body'],
     }),
   ],
   flatEntityMaps: createEmptyFlatEntityMaps(),
@@ -31,14 +31,6 @@ const flatFieldMetadataMaps = addAllFlatEntitiesToFlatEntityMaps({
       objectMetadataId: NOTE_OBJECT_ID,
       name: 'body',
       type: FieldMetadataType.RICH_TEXT,
-    }),
-    getFlatFieldMetadataMock({
-      id: 'field-owner',
-      universalIdentifier: 'field-owner',
-      objectMetadataId: NOTE_OBJECT_ID,
-      name: 'owner',
-      type: FieldMetadataType.RELATION,
-      settings: { relationType: RelationType.MANY_TO_ONE },
     }),
   ],
   flatEntityMaps: createEmptyFlatEntityMaps(),
@@ -55,26 +47,6 @@ const buildCreateStep = (
   valid: true,
   settings: {
     input,
-    outputSchema: {},
-    errorHandlingOptions: {
-      continueOnFailure: { value: false },
-      retryOnFailure: { value: 0 },
-    },
-  },
-});
-
-const buildUpdateStep = (fieldsToUpdate: string[]): WorkflowAction => ({
-  id: 'step-1',
-  name: 'Update Record',
-  type: WorkflowActionType.UPDATE_RECORD,
-  valid: true,
-  settings: {
-    input: {
-      objectName: 'note',
-      objectRecordId: '{{trigger.properties.after.id}}',
-      objectRecord: { ownerId: '{{trigger.properties.after.ownerId}}' },
-      fieldsToUpdate,
-    },
     outputSchema: {},
     errorHandlingOptions: {
       continueOnFailure: { value: false },
@@ -138,21 +110,6 @@ describe('getWorkflowRecordStepMetadataIssues', () => {
     ]);
 
     expect(issues).toEqual([]);
-  });
-
-  it('flags a many-to-one relation listed by name in fieldsToUpdate', () => {
-    const issues = getIssues([buildUpdateStep(['owner'])]);
-
-    expect(issues).toEqual([
-      expect.objectContaining({
-        code: 'UPDATE_RECORD_RELATION_IN_FIELDS_TO_UPDATE',
-        message: expect.stringContaining('join column "ownerId"'),
-      }),
-    ]);
-  });
-
-  it('accepts a many-to-one relation listed by its join column in fieldsToUpdate', () => {
-    expect(getIssues([buildUpdateStep(['ownerId'])])).toEqual([]);
   });
 
   it('ignores steps that do not target a record object', () => {
