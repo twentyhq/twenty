@@ -5,7 +5,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { type LifecycleEventType } from '@microsoft/microsoft-graph-types';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type AssertUnreachable } from 'twenty-shared/types';
+import {
+  type AssertUnreachable,
+  WebhookSubscriptionChannelType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In, Repository } from 'typeorm';
 
@@ -13,7 +16,7 @@ import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handl
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
-import { MessagingWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/messaging-webhook-subscription.service';
+import { WebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-subscription.service';
 import { WebhookSyncTriggerService } from 'src/modules/connected-account/webhook-subscription-manager/services/webhook-sync-trigger.service';
 import { type MicrosoftGraphNotification } from 'src/modules/connected-account-sync-webhooks/types/microsoft-graph-notification.type';
 import { type WebhookNotificationHandler } from 'src/modules/connected-account-sync-webhooks/types/webhook-notification-handler.type';
@@ -29,7 +32,7 @@ export class MicrosoftMessagingNotificationHandler implements WebhookNotificatio
   constructor(
     @InjectRepository(MessageChannelEntity)
     private readonly messageChannelRepository: Repository<MessageChannelEntity>,
-    private readonly messagingWebhookSubscriptionService: MessagingWebhookSubscriptionService,
+    private readonly webhookSubscriptionService: WebhookSubscriptionService,
     private readonly webhookSyncTriggerService: WebhookSyncTriggerService,
     private readonly metricsService: MetricsService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
@@ -134,8 +137,9 @@ export class MicrosoftMessagingNotificationHandler implements WebhookNotificatio
   }): Promise<void> {
     switch (lifecycleEvent) {
       case 'subscriptionRemoved':
-        await this.messagingWebhookSubscriptionService.recreateSubscription({
-          messageChannelId: messageChannel.id,
+        await this.webhookSubscriptionService.recreateSubscription({
+          channelType: WebhookSubscriptionChannelType.MESSAGING,
+          channelId: messageChannel.id,
           workspaceId: messageChannel.workspaceId,
           removedSubscriptionId,
         });
@@ -145,8 +149,9 @@ export class MicrosoftMessagingNotificationHandler implements WebhookNotificatio
         );
         break;
       case 'reauthorizationRequired':
-        await this.messagingWebhookSubscriptionService.renewSubscription({
-          messageChannelId: messageChannel.id,
+        await this.webhookSubscriptionService.renewSubscription({
+          channelType: WebhookSubscriptionChannelType.MESSAGING,
+          channelId: messageChannel.id,
           workspaceId: messageChannel.workspaceId,
         });
         break;
