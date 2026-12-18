@@ -27,6 +27,7 @@ export const getEmailStepBodyIssues = ({
       code: 'INVALID_STEP_PARAMS',
       message: `Step "${step.name ?? step.id}" configuration is invalid - settings.input.body: must be a serialized email document ({"type":"doc","content":[...]}), not HTML or plain text`,
       stepId: step.id,
+      path: 'settings.input.body',
     },
   ];
 };

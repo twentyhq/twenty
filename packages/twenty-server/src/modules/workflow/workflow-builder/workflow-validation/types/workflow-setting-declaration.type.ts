@@ -15,12 +15,12 @@ export type WorkflowStepInputKey<TStep extends WorkflowAction> = TStep extends {
 export type WorkflowSettingDeclaration<
   TStep extends WorkflowAction = WorkflowAction,
 > = {
-  setting: WorkflowStepInputKey<TStep>;
+  inputKey: WorkflowStepInputKey<TStep>;
   isRequired?: true;
 } & (
   | { kind: 'OBJECT_REFERENCE' }
   | {
       kind: Exclude<WorkflowSettingKind, 'OBJECT_REFERENCE'>;
-      objectSetting: WorkflowStepInputKey<TStep>;
+      objectInputKey: WorkflowStepInputKey<TStep>;
     }
 );

@@ -24,15 +24,15 @@ export const getWorkflowStepSettingIssues = ({
   context: WorkflowValidationContext;
 }): WorkflowValidationIssue[] =>
   declarations.flatMap((declaration) => {
-    const path = `settings.input.${declaration.setting}`;
-    const value = getInputValue(step.settings.input, declaration.setting);
+    const path = `settings.input.${declaration.inputKey}`;
+    const value = getInputValue(step.settings.input, declaration.inputKey);
 
     if (declaration.isRequired === true && isMissingValue(value)) {
       return [
         {
           severity: 'error',
           code: 'MISSING_SETTING',
-          message: `Step "${step.name ?? step.id}" has no ${declaration.setting}.`,
+          message: `Step "${step.name ?? step.id}" has no ${declaration.inputKey}.`,
           stepId: step.id,
           path,
           hint: `Set ${path}; it cannot be empty.`,
@@ -41,8 +41,8 @@ export const getWorkflowStepSettingIssues = ({
     }
 
     const objectName =
-      'objectSetting' in declaration
-        ? getInputValue(step.settings.input, declaration.objectSetting)
+      'objectInputKey' in declaration
+        ? getInputValue(step.settings.input, declaration.objectInputKey)
         : undefined;
 
     return WORKFLOW_SETTING_RULES_BY_KIND[declaration.kind]({

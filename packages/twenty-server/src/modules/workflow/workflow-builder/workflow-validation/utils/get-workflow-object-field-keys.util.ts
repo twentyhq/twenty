@@ -1,13 +1,12 @@
-import { FieldMetadataType, RelationType } from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 
-import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
+import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { getMorphNameFromMorphFieldMetadataName } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-morph-name-from-morph-field-metadata-name.util';
 
 export type WorkflowObjectFieldKeys = {
@@ -24,40 +23,36 @@ export const getWorkflowObjectFieldKeys = ({
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
 }): WorkflowObjectFieldKeys => {
-  const writableKeys = new Set<string>();
+  const { fieldIdByName, fieldIdByJoinColumnName } =
+    buildFieldMapsFromFlatObjectMetadata(
+      flatFieldMetadataMaps,
+      flatObjectMetadata,
+    );
+
+  const writableKeys = new Set([
+    ...Object.keys(fieldIdByName),
+    ...Object.keys(fieldIdByJoinColumnName),
+  ]);
   const joinColumnNameByRelationName = new Map<string, string>();
 
-  for (const field of getFlatFieldsFromFlatObjectMetadata(
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
+  for (const [joinColumnName, fieldMetadataId] of Object.entries(
+    fieldIdByJoinColumnName,
   )) {
-    writableKeys.add(field.name);
+    const field = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: fieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    });
 
-    if (
-      isFlatFieldMetadataOfType(field, FieldMetadataType.RELATION) &&
-      field.settings.relationType === RelationType.MANY_TO_ONE
-    ) {
-      const joinColumnName = computeMorphOrRelationFieldJoinColumnName({
-        name: field.name,
-      });
-
-      writableKeys.add(joinColumnName);
-      joinColumnNameByRelationName.set(field.name, joinColumnName);
+    if (!isDefined(field)) {
       continue;
     }
+
+    joinColumnNameByRelationName.set(field.name, joinColumnName);
 
     if (
       !isFlatFieldMetadataOfType(field, FieldMetadataType.MORPH_RELATION) ||
-      field.settings.relationType !== RelationType.MANY_TO_ONE
+      isMorphRelationHead(field)
     ) {
-      continue;
-    }
-
-    writableKeys.add(
-      computeMorphOrRelationFieldJoinColumnName({ name: field.name }),
-    );
-
-    if (isMorphRelationHead(field)) {
       continue;
     }
 
@@ -66,17 +61,15 @@ export const getWorkflowObjectFieldKeys = ({
       flatEntityMaps: flatObjectMetadataMaps,
     });
 
-    if (!isDefined(targetFlatObjectMetadata)) {
-      continue;
+    if (isDefined(targetFlatObjectMetadata)) {
+      writableKeys.add(
+        getMorphNameFromMorphFieldMetadataName({
+          morphRelationFlatFieldMetadata: field,
+          nameSingular: targetFlatObjectMetadata.nameSingular,
+          namePlural: targetFlatObjectMetadata.namePlural,
+        }),
+      );
     }
-
-    writableKeys.add(
-      getMorphNameFromMorphFieldMetadataName({
-        morphRelationFlatFieldMetadata: field,
-        nameSingular: targetFlatObjectMetadata.nameSingular,
-        namePlural: targetFlatObjectMetadata.namePlural,
-      }),
-    );
   }
 
   return { writableKeys, joinColumnNameByRelationName };

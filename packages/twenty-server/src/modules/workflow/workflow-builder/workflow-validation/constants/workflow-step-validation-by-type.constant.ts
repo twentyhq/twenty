@@ -39,18 +39,18 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   [WorkflowActionType.CREATE_CALENDAR_EVENT]: NO_VALIDATION,
   [WorkflowActionType.CREATE_RECORD]: {
     settings: [
-      { kind: 'OBJECT_REFERENCE', setting: 'objectName' },
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
       {
         kind: 'RECORD_DATA',
-        setting: 'objectRecord',
-        objectSetting: 'objectName',
+        inputKey: 'objectRecord',
+        objectInputKey: 'objectName',
       },
     ],
     rules: [],
   },
   [WorkflowActionType.DELAY]: NO_VALIDATION,
   [WorkflowActionType.DELETE_RECORD]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', setting: 'objectName' }],
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
     rules: [],
   },
   [WorkflowActionType.DRAFT_EMAIL]: {
@@ -61,8 +61,12 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   [WorkflowActionType.FILTER]: NO_VALIDATION,
   [WorkflowActionType.FIND_RECORDS]: {
     settings: [
-      { kind: 'OBJECT_REFERENCE', setting: 'objectName' },
-      { kind: 'RECORD_FILTER', setting: 'filter', objectSetting: 'objectName' },
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
+      {
+        kind: 'RECORD_FILTER',
+        inputKey: 'filter',
+        objectInputKey: 'objectName',
+      },
     ],
     rules: [],
   },
@@ -76,7 +80,7 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   [WorkflowActionType.LOGIC_FUNCTION]: NO_VALIDATION,
   [WorkflowActionType.MCP_TOOL]: NO_VALIDATION,
   [WorkflowActionType.PICK_RECORD]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', setting: 'objectName' }],
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
     rules: [getPickRecordLoadBalanceIssues],
   },
   [WorkflowActionType.SEND_CHAT_MESSAGE]: {
@@ -89,16 +93,16 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   },
   [WorkflowActionType.UPDATE_RECORD]: {
     settings: [
-      { kind: 'OBJECT_REFERENCE', setting: 'objectName' },
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
       {
         kind: 'RECORD_DATA',
-        setting: 'objectRecord',
-        objectSetting: 'objectName',
+        inputKey: 'objectRecord',
+        objectInputKey: 'objectName',
       },
       {
         kind: 'FIELD_REFERENCE',
-        setting: 'fieldsToUpdate',
-        objectSetting: 'objectName',
+        inputKey: 'fieldsToUpdate',
+        objectInputKey: 'objectName',
         isRequired: true,
       },
     ],
@@ -106,11 +110,11 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   },
   [WorkflowActionType.UPSERT_RECORD]: {
     settings: [
-      { kind: 'OBJECT_REFERENCE', setting: 'objectName' },
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
       {
         kind: 'RECORD_DATA',
-        setting: 'objectRecord',
-        objectSetting: 'objectName',
+        inputKey: 'objectRecord',
+        objectInputKey: 'objectName',
       },
     ],
     rules: [],

@@ -40,9 +40,9 @@ export const getFieldReferenceIssues: WorkflowSettingRule = ({
       if (isDefined(joinColumnName)) {
         return [
           {
-            severity: 'error',
-            code: 'FIELD_REFERENCE_NOT_SUPPORTED',
-            message: `Step "${stepLabel}" lists the relation "${fieldName}", which the run skips: a relation to a single record is written through its join column.`,
+            severity: 'warning',
+            code: 'RECORD_KEY_NOT_FOUND',
+            message: `Step "${stepLabel}" lists the relation "${fieldName}", which the run ignores: a relation to a single record is updated through its join column.`,
             stepId: step.id,
             path: fieldPath,
             hint: `Replace "${fieldName}" with "${joinColumnName}", and set "${joinColumnName}" to the related record id in objectRecord.`,
@@ -63,7 +63,12 @@ export const getFieldReferenceIssues: WorkflowSettingRule = ({
           stepId: step.id,
           path: fieldPath,
           hint: `Use a field name of ${flatObjectMetadata.nameSingular}, or the join column of a relation (such as companyId).`,
-          suggestions: getClosestCandidates(fieldName, [...writableKeys]),
+          suggestions: getClosestCandidates(
+            fieldName,
+            [...writableKeys].filter(
+              (key) => !joinColumnNameByRelationName.has(key),
+            ),
+          ),
         },
       ];
     },

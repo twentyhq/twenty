@@ -133,11 +133,11 @@ const getIssues = (objectNameSingular: string, fieldNames: unknown[]) =>
   });
 
 describe('getFieldReferenceIssues', () => {
-  it('flags a relation listed by name and suggests its join column', () => {
+  it('warns about a relation listed by name and suggests its join column', () => {
     expect(getIssues('company', ['name', 'owner'])).toEqual([
       expect.objectContaining({
-        severity: 'error',
-        code: 'FIELD_REFERENCE_NOT_SUPPORTED',
+        severity: 'warning',
+        code: 'RECORD_KEY_NOT_FOUND',
         stepId: 'step-1',
         path: 'settings.input.fieldsToUpdate.1',
         suggestions: ['ownerId'],
@@ -149,19 +149,30 @@ describe('getFieldReferenceIssues', () => {
     expect(getIssues('company', ['name', 'ownerId', 'people'])).toEqual([]);
   });
 
-  it('accepts a morph relation by its name, its target field or its join column', () => {
-    expect(
-      getIssues('noteTarget', ['target', 'targetPerson', 'targetPersonId']),
-    ).toEqual([]);
+  it('accepts a morph relation by its morph name or its join column', () => {
+    expect(getIssues('noteTarget', ['target', 'targetPersonId'])).toEqual([]);
   });
 
-  it('warns about a field the run ignores, with the closest names', () => {
-    expect(getIssues('company', ['nme'])).toEqual([
+  it('warns about a morph target listed by its field name', () => {
+    expect(getIssues('noteTarget', ['targetPerson'])).toEqual([
+      expect.objectContaining({
+        code: 'RECORD_KEY_NOT_FOUND',
+        suggestions: ['targetPersonId'],
+      }),
+    ]);
+  });
+
+  it('warns about a field the run ignores, suggesting names it updates', () => {
+    expect(getIssues('company', ['nme', 'ownr'])).toEqual([
       expect.objectContaining({
         severity: 'warning',
         code: 'RECORD_KEY_NOT_FOUND',
         path: 'settings.input.fieldsToUpdate.0',
         suggestions: ['name'],
+      }),
+      expect.objectContaining({
+        path: 'settings.input.fieldsToUpdate.1',
+        suggestions: ['ownerId'],
       }),
     ]);
   });
