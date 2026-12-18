@@ -5,7 +5,7 @@ import { type PanePageHistory } from '@/pane-page/types/PanePageHistory';
 export const getSecondPaneHistoryStartIndex = ({
   entries,
   currentEntryIndex,
-}: PanePageHistory) => {
+}: Pick<PanePageHistory, 'entries' | 'currentEntryIndex'>) => {
   const firstPanePageId = entries[currentEntryIndex]?.panePageIds.first;
 
   for (let entryIndex = currentEntryIndex - 1; entryIndex >= 0; entryIndex--) {
