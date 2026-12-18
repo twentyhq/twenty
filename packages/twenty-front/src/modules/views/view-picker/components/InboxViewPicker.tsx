@@ -3,6 +3,7 @@ import { TAB_LIST_GAP } from '@/ui/layout/tab-list/constants/TabListGap';
 import { useTabListMeasurements } from '@/ui/layout/tab-list/hooks/useTabListMeasurements';
 import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimension';
 import { useChangeView } from '@/views/hooks/useChangeView';
+import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose';
 import { useViewPickerVisibleViews } from '@/views/view-picker/hooks/useViewPickerVisibleViews';
 import { css, cx } from '@linaria/core';
 import { styled } from '@linaria/react';
@@ -54,15 +55,15 @@ const StyledAllViewsLabel = styled.span`
 
 type InboxViewPickerProps = {
   isOpen: boolean;
-  onClose: () => Promise<void>;
 };
 
-export const InboxViewPicker = ({ isOpen, onClose }: InboxViewPickerProps) => {
+export const InboxViewPicker = ({ isOpen }: InboxViewPickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { currentView, visibleViews } = useViewPickerVisibleViews();
   const { changeView } = useChangeView();
   const { toggleDropdown } = useToggleDropdown();
+  const { handleClose } = useViewPickerClose(isOpen);
 
   const handleViewClick = async (viewId?: string) => {
     const shouldChangeView = isDefined(viewId) && viewId !== currentView?.id;
@@ -72,7 +73,7 @@ export const InboxViewPicker = ({ isOpen, onClose }: InboxViewPickerProps) => {
     }
 
     if (isOpen) {
-      await onClose();
+      await handleClose();
     }
 
     if (shouldChangeView) {

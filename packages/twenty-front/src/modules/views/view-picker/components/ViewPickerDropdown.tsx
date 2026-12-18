@@ -11,8 +11,7 @@ import { ViewPickerContentCreateMode } from '@/views/view-picker/components/View
 import { ViewPickerContentEditMode } from '@/views/view-picker/components/ViewPickerContentEditMode';
 import { ViewPickerContentEffect } from '@/views/view-picker/components/ViewPickerContentEffect';
 import { ViewPickerListContent } from '@/views/view-picker/components/ViewPickerListContent';
-import { useUpdateViewFromCurrentState } from '@/views/view-picker/hooks/useUpdateViewFromCurrentState';
-import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
+import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose';
 import { getViewPickerDropdownId } from '@/views/view-picker/utils/getViewPickerDropdownId';
 import { styled } from '@linaria/react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -80,7 +79,6 @@ const CurrentViewButton = ({ isOpen }: { isOpen: boolean }) => {
 };
 
 export const ViewPickerDropdown = () => {
-  const { updateViewFromCurrentState } = useUpdateViewFromCurrentState();
   const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
   const isInbox = objectNameSingular === StandardObjectNameSingular.InboxThread;
   const dropdownId = getViewPickerDropdownId(recordIndexId);
@@ -90,14 +88,7 @@ export const ViewPickerDropdown = () => {
     dropdownId,
   );
 
-  const { viewPickerMode, setViewPickerMode } = useViewPickerMode();
-
-  const handleClose = async () => {
-    if (isDropdownOpen && viewPickerMode === 'edit') {
-      await updateViewFromCurrentState();
-    }
-    setViewPickerMode('list');
-  };
+  const { viewPickerMode, handleClose } = useViewPickerClose(isDropdownOpen);
 
   return (
     <Dropdown
@@ -110,7 +101,7 @@ export const ViewPickerDropdown = () => {
       disableClickForClickableComponent={isInbox}
       clickableComponent={
         isInbox ? (
-          <InboxViewPicker isOpen={isDropdownOpen} onClose={handleClose} />
+          <InboxViewPicker isOpen={isDropdownOpen} />
         ) : (
           <CurrentViewButton isOpen={isDropdownOpen} />
         )
