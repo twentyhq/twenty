@@ -133,13 +133,13 @@ export class ApplicationKeyValueService {
     workspaceId,
     key,
     scope,
-    isCallerBoundToUser,
+    types,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     scope: AppKeyValueScope;
-    isCallerBoundToUser: boolean;
+    types: KeyValuePairType[];
   }): Promise<boolean> {
     if (scope === AppKeyValueScope.SERVER) {
       const result = await this.keyValuePairRepository
@@ -165,9 +165,7 @@ export class ApplicationKeyValueService {
       key,
       applicationId: application.id,
       workspaceId,
-      type: isCallerBoundToUser
-        ? KeyValuePairType.APPLICATION_VARIABLE
-        : In(APP_KEY_VALUE_PAIR_TYPES),
+      type: In(types),
     });
 
     return (result.affected ?? 0) > 0;
