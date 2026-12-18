@@ -18250,7 +18250,7 @@ msgstr "Aktualisiert von"
 #. js-lingui-id: P2pWsr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
 msgid "Updated field is not a morph relation or a relation"
-msgstr ""
+msgstr "Das aktualisierte Feld ist weder eine Morph-Relation noch eine Relation"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
