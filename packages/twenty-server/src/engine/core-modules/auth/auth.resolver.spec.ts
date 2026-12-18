@@ -2,8 +2,6 @@ import { type CanActivate, Logger } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { type Request } from 'express';
-
 import { ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.entity';
 import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
@@ -303,7 +301,7 @@ describe('AuthResolver', () => {
       token: 'login-token',
       expiresAt: new Date('2026-01-01T00:00:00.000Z'),
     };
-    const requestContext = { req: { ip: '127.0.0.1' } as Request };
+    const requestContext = { req: { ip: '127.0.0.1' } };
 
     it('uses the password provider when verifying an email on a workspace domain', async () => {
       const appToken = { user, context: {} };

@@ -229,17 +229,17 @@ export class AuthResolver {
 
   private throttlePasswordSignIn<TResult>({
     email,
-    request,
+    clientIp,
     checkPassword,
   }: {
     email: string;
-    request: Request;
+    clientIp: string | undefined;
     checkPassword: () => Promise<TResult>;
   }): Promise<TResult> {
     return runThrottledPasswordCheck({
       throttlerService: this.throttlerService,
       email,
-      clientIp: request.ip,
+      clientIp,
       rateLimit: {
         perEmailLimit: this.twentyConfigService.get(
           'PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_LIMIT',
@@ -317,7 +317,7 @@ export class AuthResolver {
     @Args()
     getLoginTokenFromCredentialsInput: UserCredentialsInput,
     @Args('origin') origin: string,
-    @Context() context: { req: Request },
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<LoginTokenDTO> {
     const workspace =
       await this.workspaceDomainsService.getWorkspaceByOriginOrDefaultWorkspace(
@@ -334,7 +334,7 @@ export class AuthResolver {
 
     const user = await this.throttlePasswordSignIn({
       email: getLoginTokenFromCredentialsInput.email,
-      request: context.req,
+      clientIp: context.req.ip,
       checkPassword: () =>
         this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
           getLoginTokenFromCredentialsInput,
@@ -362,7 +362,7 @@ export class AuthResolver {
   ): Promise<AvailableWorkspacesAndAccessTokensDTO> {
     const user = await this.throttlePasswordSignIn({
       email: userCredentials.email,
-      request: context.req,
+      clientIp: context.req.ip,
       checkPassword: () =>
         this.authService.validateLoginWithPassword(userCredentials),
     });
@@ -668,11 +668,11 @@ export class AuthResolver {
   @AllowSuspendedWorkspace()
   async signUpInWorkspace(
     @Args() signUpInput: SignUpInput,
-    @Context() context: { req: Request },
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<SignUpDTO> {
     return this.throttlePasswordSignIn({
       email: signUpInput.email,
-      request: context.req,
+      clientIp: context.req.ip,
       checkPassword: () => this.signUpOrSignInInWorkspace(signUpInput),
     });
   }
