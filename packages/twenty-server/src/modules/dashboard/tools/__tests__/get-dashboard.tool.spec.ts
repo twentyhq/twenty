@@ -120,6 +120,28 @@ describe('get_dashboard tool', () => {
       ],
     };
 
+    const filters = [
+      {
+        id: 'filter-1',
+        label: 'Owner',
+        type: 'RELATION',
+        position: 0,
+        icon: null,
+        fieldMetadataId: OWNER_FIELD_ID,
+        targetObjectMetadataId: PERSON_OBJECT_ID,
+        defaultValue: null,
+        bindings: [
+          {
+            id: 'binding-1',
+            pageLayoutWidgetId: 'widget-1',
+            fieldMetadataId: OWNER_FIELD_ID,
+            relationTargetFieldMetadataId: null,
+            subFieldName: null,
+          },
+        ],
+      },
+    ];
+
     const deps = {
       pageLayoutService: {
         findByIdOrThrow: jest.fn().mockResolvedValue(pageLayout),
@@ -137,12 +159,16 @@ describe('get_dashboard tool', () => {
           flatFieldMetadataMaps,
         }),
       },
+      pageLayoutFilterService: {
+        findByPageLayout: jest.fn().mockResolvedValue(filters),
+      },
     };
 
     const tool = new GetDashboardTool(
       deps.pageLayoutService as never,
       deps.workspaceOrmManager as never,
       deps.flatEntityMapsCacheService as never,
+      deps.pageLayoutFilterService as never,
     );
 
     const result = await tool.execute({
@@ -151,7 +177,7 @@ describe('get_dashboard tool', () => {
     });
 
     expect(result).toMatchObject({
-      result: { layout: { tabs: [{ isActive: true }] } },
+      result: { layout: { tabs: [{ isActive: true }], filters } },
     });
     expect(result.success).toBe(true);
     const widgets =
