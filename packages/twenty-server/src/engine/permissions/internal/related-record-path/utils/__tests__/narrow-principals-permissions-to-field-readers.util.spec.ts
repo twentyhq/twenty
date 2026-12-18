@@ -3,8 +3,7 @@ import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
-import { getPrincipalsRecordsPermissionsNarrowedOnObject } from 'src/engine/permissions/internal/related-record-path/utils/get-principals-records-permissions-narrowed-on-object.util';
-import { omitPermissionsUnableToReadField } from 'src/engine/permissions/internal/related-record-path/utils/omit-permissions-unable-to-read-field.util';
+import { narrowPrincipalsPermissionsToFieldReaders } from 'src/engine/permissions/internal/related-record-path/utils/narrow-principals-permissions-to-field-readers.util';
 import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
@@ -73,7 +72,7 @@ const allRecordsReader = buildRole({
   opportunity: { canReadAllRecords: true },
 });
 
-describe('getPrincipalsRecordsPermissionsNarrowedOnObject', () => {
+describe('narrowPrincipalsPermissionsToFieldReaders', () => {
   it.each([
     {
       title: 'a role cannot read the relation field',
@@ -135,27 +134,48 @@ describe('getPrincipalsRecordsPermissionsNarrowedOnObject', () => {
     'should match the permissions recomputed on every object when $title',
     ({ sales, support, agent }) => {
       const metadataMaps = buildMetadataMaps({ sales, support, agent });
-      const narrowedMetadataMaps = omitPermissionsUnableToReadField({
+      const narrowedPermissions = narrowPrincipalsPermissionsToFieldReaders({
+        principals: PRINCIPALS,
         metadataMaps,
+        computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions({
+          principals: PRINCIPALS,
+          metadataMaps,
+        }),
         objectMetadataId: 'company',
         fieldMetadataId: 'companyAttachments',
       });
 
-      expect(
-        getPrincipalsRecordsPermissionsNarrowedOnObject({
-          principals: { ...PRINCIPALS },
-          computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions(
-            { principals: PRINCIPALS, metadataMaps },
-          ),
-          narrowedMetadataMaps,
-          narrowedObjectMetadataId: 'company',
-        }),
-      ).toEqual(
+      expect(narrowedPermissions.computedRecordPermissions).toEqual(
         getPermissionsPrincipalsRecordsPermissions({
           principals: PRINCIPALS,
-          metadataMaps: narrowedMetadataMaps,
+          metadataMaps: narrowedPermissions.metadataMaps,
         }),
       );
     },
   );
+
+  it('should only narrow the roles of the principals', () => {
+    const outsider = buildRole({
+      company: { unreadableFields: ['companyAttachments'] },
+    });
+    const metadataMaps = buildMetadataMaps({
+      sales: allRecordsReader,
+      support: allRecordsReader,
+      agent: allRecordsReader,
+      outsider,
+    });
+
+    expect(
+      narrowPrincipalsPermissionsToFieldReaders({
+        principals: PRINCIPALS,
+        metadataMaps,
+        computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions({
+          principals: PRINCIPALS,
+          metadataMaps,
+        }),
+        objectMetadataId: 'company',
+        fieldMetadataId: 'companyAttachments',
+      }).metadataMaps.rolesPermissions.outsider,
+    ).toBe(outsider);
+  });
 });

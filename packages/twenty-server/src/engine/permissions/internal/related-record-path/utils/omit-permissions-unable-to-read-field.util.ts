@@ -66,64 +66,39 @@ const omitObjectRecordsIfFieldUnreadable = ({
   };
 };
 
-const rolesPermissionsByReadFieldCache = new WeakMap<
-  Record<string, RoleRecordsPermissions>,
-  Map<string, Record<string, RoleRecordsPermissions>>
->();
-
-const omitRolesPermissionsUnableToReadField = ({
-  rolesPermissions,
-  objectMetadataId,
-  fieldMetadataId,
-}: {
-  rolesPermissions: Record<string, RoleRecordsPermissions>;
-  objectMetadataId: string;
-  fieldMetadataId: string;
-}): Record<string, RoleRecordsPermissions> => {
-  const rolesPermissionsByReadField =
-    rolesPermissionsByReadFieldCache.get(rolesPermissions) ??
-    new Map<string, Record<string, RoleRecordsPermissions>>();
-  const readFieldKey = `${objectMetadataId}:${fieldMetadataId}`;
-  const cachedRolesPermissions = rolesPermissionsByReadField.get(readFieldKey);
-
-  if (isDefined(cachedRolesPermissions)) {
-    return cachedRolesPermissions;
-  }
-
-  const narrowedRolesPermissions: Record<string, RoleRecordsPermissions> = {};
-
-  for (const roleId in rolesPermissions) {
-    narrowedRolesPermissions[roleId] = omitObjectRecordsIfFieldUnreadable({
-      roleRecordsPermissions: rolesPermissions[roleId],
-      objectMetadataId,
-      fieldMetadataId,
-    });
-  }
-
-  rolesPermissionsByReadField.set(readFieldKey, narrowedRolesPermissions);
-  rolesPermissionsByReadFieldCache.set(
-    rolesPermissions,
-    rolesPermissionsByReadField,
-  );
-
-  return narrowedRolesPermissions;
-};
-
 export const omitPermissionsUnableToReadField = <
   TMetadataMaps extends Pick<PermissionsMetadataMaps, 'rolesPermissions'>,
 >({
   metadataMaps,
+  roleIds,
   objectMetadataId,
   fieldMetadataId,
 }: {
   metadataMaps: TMetadataMaps;
+  roleIds: string[];
   objectMetadataId: string;
   fieldMetadataId: string;
 }): TMetadataMaps => ({
   ...metadataMaps,
-  rolesPermissions: omitRolesPermissionsUnableToReadField({
-    rolesPermissions: metadataMaps.rolesPermissions,
-    objectMetadataId,
-    fieldMetadataId,
-  }),
+  rolesPermissions: {
+    ...metadataMaps.rolesPermissions,
+    ...Object.fromEntries(
+      roleIds.flatMap((roleId) => {
+        const roleRecordsPermissions = metadataMaps.rolesPermissions[roleId];
+
+        return isDefined(roleRecordsPermissions)
+          ? [
+              [
+                roleId,
+                omitObjectRecordsIfFieldUnreadable({
+                  roleRecordsPermissions,
+                  objectMetadataId,
+                  fieldMetadataId,
+                }),
+              ],
+            ]
+          : [];
+      }),
+    ),
+  },
 });
