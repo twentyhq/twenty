@@ -265,18 +265,15 @@ describe('fromFieldManifestToUniversalFlatFieldMetadata', () => {
     const convertRelation = ({
       relationType = RelationType.MANY_TO_ONE,
       onDelete,
-      isNullable,
       existingObjectApplicationUniversalIdentifier,
     }: {
       relationType?: RelationType;
       onDelete?: RelationOnDeleteAction;
-      isNullable?: boolean;
       existingObjectApplicationUniversalIdentifier?: string;
     }) =>
       fromFieldManifestToUniversalFlatFieldMetadata({
         fieldManifest: buildFieldManifest({
           type: FieldMetadataType.RELATION,
-          isNullable,
           relationTargetFieldMetadataUniversalIdentifier: 'target-field',
           relationTargetObjectMetadataUniversalIdentifier: 'target-object',
           universalSettings: { relationType, onDelete },
@@ -294,18 +291,6 @@ describe('fromFieldManifestToUniversalFlatFieldMetadata', () => {
       ).toEqual({
         relationType: RelationType.MANY_TO_ONE,
         onDelete: RelationOnDeleteAction.SET_NULL,
-      });
-    });
-
-    it('defaults to RESTRICT for a required relation on an object of another application', () => {
-      expect(
-        convertRelation({
-          isNullable: false,
-          existingObjectApplicationUniversalIdentifier: OTHER_APP_UID,
-        }),
-      ).toEqual({
-        relationType: RelationType.MANY_TO_ONE,
-        onDelete: RelationOnDeleteAction.RESTRICT,
       });
     });
 
