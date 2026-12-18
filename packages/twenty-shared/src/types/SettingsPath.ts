@@ -112,6 +112,9 @@ export enum SettingsPath {
   RoleCreate = 'members/roles/create',
   RoleDetail = 'members/roles/:roleId',
   RoleRule = 'members/roles/:roleId/object/:objectMetadataId',
+  RoleSettingsPages = 'members/roles/:roleId/settings-pages',
+  RoleActions = 'members/roles/:roleId/actions',
+  RoleApplication = 'members/roles/:roleId/application/:applicationId',
 
   Legal = 'legal',
   LegalDpa = 'legal/dpa',
