@@ -66,7 +66,7 @@ export const getVariablePathSuggestions = ({
 
   const allPaths = collectOutputSchemaPaths(schema);
 
-  return getClosestVariablePaths(propertyPath.join('.'), allPaths).map(
-    (path) => [referencedStepId, path].join('.'),
+  return getClosestVariablePaths(propertyPath.join('.'), allPaths).map((path) =>
+    [referencedStepId, path].join('.'),
   );
 };

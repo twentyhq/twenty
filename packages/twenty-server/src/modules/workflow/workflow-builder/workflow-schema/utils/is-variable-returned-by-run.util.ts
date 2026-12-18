@@ -150,10 +150,11 @@ const isReturnedByManualTrigger = ({
   dataModel: WorkflowDataModel;
 }): boolean => {
   const { availability, outputSchema } = trigger.settings;
-  const payloadPath =
-    propertyPath[0] === WORKFLOW_TRIGGER_PAYLOAD_KEY
-      ? propertyPath.slice(1)
-      : propertyPath;
+  const [rootKey, ...payloadPath] = propertyPath;
+
+  if (rootKey !== WORKFLOW_TRIGGER_PAYLOAD_KEY) {
+    return false;
+  }
 
   if (availability?.type === 'SINGLE_RECORD') {
     return canRunReadRecordPath({

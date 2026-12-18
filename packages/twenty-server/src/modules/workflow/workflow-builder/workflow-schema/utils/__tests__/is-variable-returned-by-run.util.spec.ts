@@ -7,6 +7,7 @@ import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-module
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/is-variable-returned-by-run.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import {
@@ -15,6 +16,7 @@ import {
 } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
 const PERSON_ID = 'person-id';
+const COMPANY_ID = 'company-id';
 const STEP_ID = '11111111-1111-4111-8111-111111111111';
 
 const fields = [
@@ -39,6 +41,7 @@ const fields = [
     objectMetadataId: PERSON_ID,
     name: 'company',
     type: FieldMetadataType.RELATION,
+    relationTargetObjectMetadataId: COMPANY_ID,
     settings: { relationType: RelationType.MANY_TO_ONE },
   }),
   getFlatFieldMetadataMock({
@@ -49,24 +52,44 @@ const fields = [
     type: FieldMetadataType.RELATION,
     settings: { relationType: RelationType.ONE_TO_MANY },
   }),
+  getFlatFieldMetadataMock({
+    id: 'company-name-id',
+    universalIdentifier: 'company-name-id',
+    objectMetadataId: COMPANY_ID,
+    name: 'name',
+    type: FieldMetadataType.TEXT,
+  }),
+];
+
+const objects = [
+  getFlatObjectMetadataMock({
+    id: PERSON_ID,
+    universalIdentifier: PERSON_ID,
+    nameSingular: 'person',
+    fieldIds: fields
+      .filter(({ objectMetadataId }) => objectMetadataId === PERSON_ID)
+      .map(({ id }) => id),
+  }),
+  getFlatObjectMetadataMock({
+    id: COMPANY_ID,
+    universalIdentifier: COMPANY_ID,
+    nameSingular: 'company',
+    fieldIds: ['company-name-id'],
+  }),
 ];
 
 const dataModel = {
-  flatObjectMetadataMaps: addFlatEntityToFlatEntityMapsOrThrow({
-    flatEntity: getFlatObjectMetadataMock({
-      id: PERSON_ID,
-      universalIdentifier: PERSON_ID,
-      nameSingular: 'person',
-      fieldIds: fields.map(({ id }) => id),
-    }),
-    flatEntityMaps: createEmptyFlatEntityMaps(),
-  }),
+  flatObjectMetadataMaps: objects.reduce<FlatEntityMaps<FlatObjectMetadata>>(
+    (flatEntityMaps, flatEntity) =>
+      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
+    createEmptyFlatEntityMaps(),
+  ),
   flatFieldMetadataMaps: fields.reduce<FlatEntityMaps<FlatFieldMetadata>>(
     (flatEntityMaps, flatEntity) =>
       addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
     createEmptyFlatEntityMaps(),
   ),
-  objectIdByNameSingular: { person: PERSON_ID },
+  objectIdByNameSingular: { person: PERSON_ID, company: COMPANY_ID },
 };
 
 const isReturnedByEvent = ({
@@ -128,6 +151,10 @@ describe('isVariableReturnedByRun', () => {
     ['person.updated', 'jobTitle', false],
     ['person.updated', 'properties.after.jobTitel', false],
     ['person.updated', 'properties.after.notesId', false],
+    ['person.updated', 'properties.after.company', true],
+    ['person.updated', 'properties.after.company.nme', false],
+    ['person.updated', 'properties.after.company.company', false],
+    ['person.updated', 'properties.after.notes.0.name', false],
     ['person.created', 'properties.after.company.name', true],
     ['person.created', 'properties.before.jobTitle', false],
     ['person.created', 'properties.updatedFields', false],
@@ -139,10 +166,10 @@ describe('isVariableReturnedByRun', () => {
   });
 
   it.each([
-    ['jobTitle', true],
+    ['payload.jobTitle', true],
     ['payload.company.name', true],
     ['payload.jobTitel', false],
-    ['jobTitel', false],
+    ['jobTitle', false],
   ])('on a manual trigger on a record, %s: %s', (path, expected) => {
     expect(
       isVariableReturnedByRun({

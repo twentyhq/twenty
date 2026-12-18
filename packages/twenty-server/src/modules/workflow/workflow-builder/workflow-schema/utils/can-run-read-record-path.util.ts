@@ -4,40 +4,26 @@ import { resolveVariablePathInOutputSchema } from 'twenty-shared/workflow';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { buildFieldMapsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/build-field-maps-from-flat-object-metadata.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
-import { type ObjectMetadataInfo } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
+import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { generateFakeObjectRecord } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/generate-fake-object-record';
 import { shouldGenerateFieldFakeValue } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/should-generate-field-fake-value';
+import { type WorkflowValidationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
 
-export type WorkflowDataModel = Pick<
-  ObjectMetadataInfo,
-  'flatObjectMetadataMaps' | 'flatFieldMetadataMaps'
-> & { objectIdByNameSingular: Record<string, string> };
+export type WorkflowDataModel = Omit<WorkflowValidationContext, 'application'>;
 
-export const canRunReadRecordPath = ({
-  objectName,
+const canRunReadObjectRecordPath = ({
+  flatObjectMetadata,
   recordPath,
   areRelationsLoaded,
-  dataModel: {
-    flatObjectMetadataMaps,
-    flatFieldMetadataMaps,
-    objectIdByNameSingular,
-  },
+  dataModel,
 }: {
-  objectName: string;
+  flatObjectMetadata: FlatObjectMetadata;
   recordPath: string[];
   areRelationsLoaded: boolean;
   dataModel: WorkflowDataModel;
 }): boolean => {
-  const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-    flatEntityId: objectIdByNameSingular[objectName],
-    flatEntityMaps: flatObjectMetadataMaps,
-  });
-
-  if (!isDefined(flatObjectMetadata)) {
-    return false;
-  }
-
-  const [fieldName] = recordPath;
+  const { flatObjectMetadataMaps, flatFieldMetadataMaps } = dataModel;
+  const [fieldName, ...relatedRecordPath] = recordPath;
 
   if (!isDefined(fieldName)) {
     return true;
@@ -77,7 +63,55 @@ export const canRunReadRecordPath = ({
     return false;
   }
 
-  return isMorphOrRelationFlatFieldMetadata(field)
-    ? areRelationsLoaded
-    : !shouldGenerateFieldFakeValue(field);
+  if (!isMorphOrRelationFlatFieldMetadata(field)) {
+    return !shouldGenerateFieldFakeValue(field);
+  }
+
+  const isLoadedRelation =
+    areRelationsLoaded &&
+    Object.values(fieldIdByJoinColumnName).includes(field.id);
+
+  const relatedFlatObjectMetadata = isLoadedRelation
+    ? findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: field.relationTargetObjectMetadataId,
+        flatEntityMaps: flatObjectMetadataMaps,
+      })
+    : undefined;
+
+  return (
+    isDefined(relatedFlatObjectMetadata) &&
+    canRunReadObjectRecordPath({
+      flatObjectMetadata: relatedFlatObjectMetadata,
+      recordPath: relatedRecordPath,
+      areRelationsLoaded: false,
+      dataModel,
+    })
+  );
+};
+
+export const canRunReadRecordPath = ({
+  objectName,
+  recordPath,
+  areRelationsLoaded,
+  dataModel,
+}: {
+  objectName: string;
+  recordPath: string[];
+  areRelationsLoaded: boolean;
+  dataModel: WorkflowDataModel;
+}): boolean => {
+  const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
+    flatEntityId: dataModel.objectIdByNameSingular[objectName],
+    flatEntityMaps: dataModel.flatObjectMetadataMaps,
+  });
+
+  return (
+    isDefined(flatObjectMetadata) &&
+    canRunReadObjectRecordPath({
+      flatObjectMetadata,
+      recordPath,
+      areRelationsLoaded,
+      dataModel,
+    })
+  );
 };
