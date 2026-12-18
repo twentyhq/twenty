@@ -12,8 +12,11 @@ export const validateMorphOrRelationFlatFieldSettingsUpdate = ({
 }: {
   universalSettings:
     | Partial<
-        NonNullable<
-          UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>['universalSettings']
+        Pick<
+          NonNullable<
+            UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>['universalSettings']
+          >,
+          'relationType'
         >
       >
     | null
