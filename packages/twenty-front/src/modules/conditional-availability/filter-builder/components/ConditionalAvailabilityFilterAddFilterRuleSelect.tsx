@@ -4,16 +4,15 @@ import { currentConditionalAvailabilityFilterGroupComponentState } from '@/condi
 import { type ConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilter';
 import { type ConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/types/ConditionalAvailabilityFilterGroup';
 import { createEmptyConditionalAvailabilityFilter } from '@/conditional-availability/filter-builder/utils/createEmptyConditionalAvailabilityFilter';
+import { createEmptyConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/utils/createEmptyConditionalAvailabilityFilterGroup';
 import { updateConditionalAvailabilityFilterGroup } from '@/conditional-availability/filter-builder/utils/updateConditionalAvailabilityFilterGroup';
 import { NavigationButton } from '@/ui/input/components/NavigationButton';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useLingui } from '@lingui/react/macro';
-import { doNotTranslate } from 'twenty-shared/i18n';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconLibraryPlus, IconPlus } from 'twenty-ui/icon';
-import { v4 } from 'uuid';
 
 type ConditionalAvailabilityFilterAddFilterRuleSelectProps = {
   filterGroup: ConditionalAvailabilityFilterGroup;
@@ -53,14 +52,7 @@ export const ConditionalAvailabilityFilterAddFilterRuleSelect = ({
   };
 
   const handleAddFilterGroup = () => {
-    addFilterGroupChild({
-      type: 'filterGroup',
-      id: v4(),
-      logicalOperator: doNotTranslate('AND'),
-      children: [
-        createEmptyConditionalAvailabilityFilter({ variable: 'currentRole' }),
-      ],
-    });
+    addFilterGroupChild(createEmptyConditionalAvailabilityFilterGroup());
   };
 
   const isFilterRuleGroupOptionVisible =
@@ -92,9 +84,9 @@ export const ConditionalAvailabilityFilterAddFilterRuleSelect = ({
             variant="outline"
             color="neutral"
             startIcon={<IconPlus />}
-            aria-label={t`Add filter rule`}
+            aria-label={t`Add rule`}
           >
-            {t`Add filter rule`}
+            {t`Add rule`}
           </NavigationButton>
         }
       />

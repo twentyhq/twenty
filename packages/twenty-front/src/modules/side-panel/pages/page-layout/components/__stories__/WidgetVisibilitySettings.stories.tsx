@@ -104,8 +104,8 @@ export const Everyone: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Everyone')).toBeVisible();
-    await expect(canvas.queryByText('Where')).toBeNull();
+    await expect(await canvas.findByText('Add rule')).toBeVisible();
+    await expect(canvas.queryByText('Visible when')).toBeNull();
   },
 };
 
@@ -115,10 +115,12 @@ export const CustomRuleOnRole: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
 
-    await userEvent.click(await canvas.findByText('Everyone'));
-    await userEvent.click(await body.findByText('Custom rule'));
+    await userEvent.click(await canvas.findByText('Add rule'));
+    await userEvent.click(
+      await body.findByRole('menuitem', { name: 'Add rule' }),
+    );
 
-    await expect(await canvas.findByText('Where')).toBeVisible();
+    await expect(await canvas.findByText('Visible when')).toBeVisible();
     await expect(getWidgetConditionalAvailability()).toBeNull();
 
     await userEvent.click(await canvas.findByText('Select roles'));
@@ -145,11 +147,11 @@ export const StoredRuleBackToEveryone: Story = {
     await expect(await canvas.findByText('Device')).toBeVisible();
     await expect(await canvas.findByText('Mobile')).toBeVisible();
 
-    await userEvent.click(await canvas.findByText('Custom rule'));
-    await userEvent.click(await body.findByText('Everyone'));
+    await userEvent.click(await canvas.findByLabelText('Rule options'));
+    await userEvent.click(await body.findByText('Delete'));
 
     await waitFor(() => expect(getWidgetConditionalAvailability()).toBeNull());
-    await expect(canvas.queryByText('Where')).toBeNull();
+    await expect(canvas.queryByText('Visible when')).toBeNull();
   },
 };
 
@@ -163,12 +165,10 @@ export const RuleThatCannotBeEdited: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(await canvas.findByText('Custom rule')).toBeVisible();
     await expect(
-      await canvas.findByText(
-        'This rule cannot be edited here. Select Everyone to remove it.',
-      ),
+      await canvas.findByText('This rule cannot be edited here.'),
     ).toBeVisible();
-    await expect(canvas.queryByText('Where')).toBeNull();
+    await expect(await canvas.findByText('Remove rule')).toBeVisible();
+    await expect(canvas.queryByText('Visible when')).toBeNull();
   },
 };

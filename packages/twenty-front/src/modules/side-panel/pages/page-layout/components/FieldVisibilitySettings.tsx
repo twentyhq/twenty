@@ -68,15 +68,10 @@ export const FieldVisibilitySettings = ({
         updateFieldVisibility({
           fieldMetadataId: field.fieldMetadataItem.id,
           conditionalAvailability,
+          ...(isDefined(conditionalAvailability) ? { isVisible: true } : {}),
         })
       }
-      isHidden={!field.isVisible}
-      onHiddenChange={(isHidden) =>
-        updateFieldVisibility({
-          fieldMetadataId: field.fieldMetadataItem.id,
-          isVisible: !isHidden,
-        })
-      }
+      shouldStartWithEmptyRule
     />
   );
 };

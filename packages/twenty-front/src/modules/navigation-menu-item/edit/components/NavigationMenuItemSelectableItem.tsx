@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { isDefined } from 'twenty-shared/utils';
 import {
   Dropdown,
   type DropdownOptionItemProps,
@@ -37,6 +38,7 @@ export const NavigationMenuItemSelectableItem = ({
           {item.icon}
         </>
       }
+      endIcon={isDefined(item.EndIcon) ? <item.EndIcon /> : undefined}
       onSelect={item.onClick}
       closeOnSelect={!item.hasSubMenu}
       disabled={item.isDisabled}
