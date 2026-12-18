@@ -4,10 +4,12 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
-import { animatePromotedPaneWithoutResizing } from '@/pane-page/utils/animatePromotedPaneWithoutResizing';
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
+import { slidePromotedPane } from '@/pane-page/utils/slidePromotedPane';
+
+const PROMOTE_SECOND_PANE = 'promote-second-pane';
 
 export const navigateWithPaneTransition = async ({
   store,
@@ -41,7 +43,7 @@ export const navigateWithPaneTransition = async ({
       }
 
       if (paneTransitionType === 'promote') {
-        transition.types.add('promote-second-pane');
+        transition.types.add(PROMOTE_SECOND_PANE);
       }
 
       return flushSync(navigate);
@@ -55,7 +57,7 @@ export const navigateWithPaneTransition = async ({
     return;
   }
 
-  if (paneTransitionType === 'promote') {
-    animatePromotedPaneWithoutResizing();
+  if (transition.types.has(PROMOTE_SECOND_PANE)) {
+    slidePromotedPane();
   }
 };

@@ -7,6 +7,8 @@
 }
 
 ::view-transition-group(.split-pane) {
+  --pane-direction: 1;
+
   animation-duration: calc(var(--t-animation-duration-normal) * 1s);
   animation-timing-function: ease-in-out;
   overflow: clip;
@@ -20,17 +22,16 @@
   object-position: left top;
 }
 
-:root:active-view-transition-type(promote-second-pane)::view-transition-group(
-    second-pane
-  ) {
-  overflow: visible;
-}
+:root:active-view-transition-type(promote-second-pane) {
+  &::view-transition-group(second-pane) {
+    animation-name: none;
+    overflow: visible;
+  }
 
-:root:active-view-transition-type(promote-second-pane)::view-transition-old(
-    second-pane
-  ) {
-  inset-inline: 0 auto;
-  width: auto;
+  &::view-transition-old(second-pane) {
+    inset-inline: 0 auto;
+    width: auto;
+  }
 }
 
 ::view-transition-group(.first-pane) {
@@ -61,7 +62,7 @@
 
 @keyframes slide-pane-in {
   from {
-    translate: calc(var(--pane-offset) * var(--pane-direction, 1));
+    translate: calc(var(--pane-offset) * var(--pane-direction));
   }
 }
 
