@@ -6,6 +6,7 @@ import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDrop
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetRecordIndexTotalCount } from '@/views/hooks/internal/useGetRecordIndexTotalCount';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { InboxViewPicker } from '@/views/view-picker/components/InboxViewPicker';
 import { ViewPickerContentCreateMode } from '@/views/view-picker/components/ViewPickerContentCreateMode';
 import { ViewPickerContentEditMode } from '@/views/view-picker/components/ViewPickerContentEditMode';
 import { ViewPickerContentEffect } from '@/views/view-picker/components/ViewPickerContentEffect';
@@ -14,6 +15,7 @@ import { useUpdateViewFromCurrentState } from '@/views/view-picker/hooks/useUpda
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
 import { getViewPickerDropdownId } from '@/views/view-picker/utils/getViewPickerDropdownId';
 import { styled } from '@linaria/react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { IconChevronDown, IconList } from 'twenty-ui/icon';
@@ -48,18 +50,39 @@ const StyledViewName = styled.span`
   }
 `;
 
-export const ViewPickerDropdown = () => {
+const CurrentViewButton = ({ isOpen }: { isOpen: boolean }) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { currentView } = useGetCurrentViewOnly();
-
-  const { updateViewFromCurrentState } = useUpdateViewFromCurrentState();
-
   const { totalCount } = useGetRecordIndexTotalCount();
-
   const { formatNumber } = useNumberFormat();
+  const { getIcon } = useIcons();
+  const CurrentViewIcon = getIcon(currentView?.icon);
 
-  const { recordIndexId } = useRecordIndexContextOrThrow();
+  return (
+    <StyledDropdownButtonContainer isUnfolded={isOpen}>
+      <StyledIconContainer>
+        {isDefined(currentView) && isDefined(CurrentViewIcon) ? (
+          <CurrentViewIcon size={theme.icon.size.md} />
+        ) : (
+          <IconList size={theme.icon.size.md} />
+        )}
+      </StyledIconContainer>
+      <StyledViewName>
+        <OverflowingTextWithTooltip text={currentView?.name ?? t`All`} />
+      </StyledViewName>
+      <StyledDropdownLabelAdornments>
+        {isDefined(totalCount) && <>· {formatNumber(totalCount)} </>}
+        <IconChevronDown size={theme.icon.size.sm} />
+      </StyledDropdownLabelAdornments>
+    </StyledDropdownButtonContainer>
+  );
+};
+
+export const ViewPickerDropdown = () => {
+  const { updateViewFromCurrentState } = useUpdateViewFromCurrentState();
+  const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
+  const isInbox = objectNameSingular === StandardObjectNameSingular.InboxThread;
   const dropdownId = getViewPickerDropdownId(recordIndexId);
 
   const isDropdownOpen = useAtomComponentStateValue(
@@ -69,10 +92,7 @@ export const ViewPickerDropdown = () => {
 
   const { viewPickerMode, setViewPickerMode } = useViewPickerMode();
 
-  const { getIcon } = useIcons();
-  const CurrentViewIcon = getIcon(currentView?.icon);
-
-  const handleClickOutside = async () => {
+  const handleClose = async () => {
     if (isDropdownOpen && viewPickerMode === 'edit') {
       await updateViewFromCurrentState();
     }
@@ -84,24 +104,16 @@ export const ViewPickerDropdown = () => {
       dropdownId={dropdownId}
       dropdownOffset={{ x: 0, y: 8 }}
       dropdownPlacement="bottom-start"
-      onClickOutside={handleClickOutside}
+      onClickOutside={handleClose}
+      clickableComponentWidth={isInbox ? '100%' : 'auto'}
+      clickableComponentRole={isInbox ? 'presentation' : 'button'}
+      disableClickForClickableComponent={isInbox}
       clickableComponent={
-        <StyledDropdownButtonContainer isUnfolded={isDropdownOpen}>
-          <StyledIconContainer>
-            {isDefined(currentView) && isDefined(CurrentViewIcon) ? (
-              <CurrentViewIcon size={theme.icon.size.md} />
-            ) : (
-              <IconList size={theme.icon.size.md} />
-            )}
-          </StyledIconContainer>
-          <StyledViewName>
-            <OverflowingTextWithTooltip text={currentView?.name ?? t`All`} />
-          </StyledViewName>
-          <StyledDropdownLabelAdornments>
-            {isDefined(totalCount) && <>· {formatNumber(totalCount)} </>}
-            <IconChevronDown size={theme.icon.size.sm} />
-          </StyledDropdownLabelAdornments>
-        </StyledDropdownButtonContainer>
+        isInbox ? (
+          <InboxViewPicker isOpen={isDropdownOpen} onClose={handleClose} />
+        ) : (
+          <CurrentViewButton isOpen={isDropdownOpen} />
+        )
       }
       dropdownComponents={(() => {
         switch (viewPickerMode) {
