@@ -3,15 +3,18 @@ import crypto from 'crypto';
 import gql from 'graphql-tag';
 import { http, HttpResponse } from 'msw';
 import request, { type Response } from 'supertest';
+import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { type DataSource } from 'typeorm';
 
 import {
   GITHUB_CLAIM_BROWSER_NONCE_COOKIE_NAME,
   GITHUB_CLAIM_BROWSER_NONCE_SECURE_COOKIE_NAME,
 } from 'src/engine/core-modules/application/application-registration/constants/github-claim-browser-nonce-cookie-name.constant';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 import { setupHttpMock } from 'test/integration/utils/http-mock.util';
 
@@ -153,14 +156,13 @@ describe('Application registration GitHub claim (integration)', () => {
 
     expect(authorizationUrl.origin).toBe('https://github.com');
 
+    const state = authorizationUrl.searchParams.get('state');
     const browserCookie = readBrowserNonceCookie(response);
 
-    expect(browserCookie).toBeDefined();
+    assertIsDefinedOrThrow(state);
+    assertIsDefinedOrThrow(browserCookie);
 
-    return {
-      state: authorizationUrl.searchParams.get('state') as string,
-      browserCookie: browserCookie as string,
-    };
+    return { state, browserCookie };
   };
 
   const callback = (
@@ -222,6 +224,69 @@ describe('Application registration GitHub claim (integration)', () => {
     await expect(
       readOwnerWorkspaceId(dataSource, registrationId),
     ).resolves.toBeNull();
+  });
+
+  it('finishes a server host callback on the workspace subdomain, never on its custom domain', async () => {
+    const sourcePackage = `@${PUBLISHER_ORG}/server-host`;
+    const registrationId = await insertClaimableRegistration(
+      dataSource,
+      sourcePackage,
+    );
+    const customDomain = `claim-${crypto.randomUUID().slice(0, 8)}.example.com`;
+    const serverHost = new URL(
+      getAppProviderByClassName<TwentyConfigService>('TwentyConfigService').get(
+        'SERVER_URL',
+      ),
+    ).host;
+
+    stubPublisherIsOrgAdmin(sourcePackage);
+
+    const [original] = await dataSource.query(
+      'SELECT "customDomain", "isCustomDomainEnabled" FROM core.workspace WHERE id = $1',
+      [SEED_APPLE_WORKSPACE_ID],
+    );
+
+    await dataSource.query(
+      'UPDATE core.workspace SET "customDomain" = $1, "isCustomDomainEnabled" = true WHERE id = $2',
+      [customDomain, SEED_APPLE_WORKSPACE_ID],
+    );
+
+    try {
+      const { state, browserCookie } = await startClaim(registrationId);
+
+      const bounce = await request(baseUrl)
+        .get(CALLBACK_PATH)
+        .set('Host', serverHost)
+        .query({ code: 'github-code', state });
+
+      expect(bounce.status).toBe(302);
+
+      const workspaceCallbackUrl = new URL(bounce.headers.location);
+
+      expect(workspaceCallbackUrl.hostname).not.toBe(customDomain);
+      expect(workspaceCallbackUrl.host).not.toBe(serverHost);
+      expect(workspaceCallbackUrl.pathname).toBe(CALLBACK_PATH);
+
+      const response = await request(baseUrl)
+        .get(`${workspaceCallbackUrl.pathname}${workspaceCallbackUrl.search}`)
+        .set('Host', workspaceCallbackUrl.host)
+        .set('Cookie', browserCookie);
+
+      expect(response.status).toBe(302);
+      expect(response.headers.location).not.toContain('claimErrorCode');
+      await expect(
+        readOwnerWorkspaceId(dataSource, registrationId),
+      ).resolves.toBe(SEED_APPLE_WORKSPACE_ID);
+    } finally {
+      await dataSource.query(
+        'UPDATE core.workspace SET "customDomain" = $1, "isCustomDomainEnabled" = $2 WHERE id = $3',
+        [
+          original.customDomain,
+          original.isCustomDomainEnabled,
+          SEED_APPLE_WORKSPACE_ID,
+        ],
+      );
+    }
   });
 
   it('leaves the registration unowned when GitHub denies the authorization', async () => {

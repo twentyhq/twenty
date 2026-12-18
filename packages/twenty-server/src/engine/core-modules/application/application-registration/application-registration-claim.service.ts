@@ -5,7 +5,7 @@ import { randomUUID } from 'crypto';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import axios from 'axios';
-import { type Request } from 'express';
+import { type Request, type Response } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 import { type Repository } from 'typeorm';
 import { z } from 'zod';
@@ -22,6 +22,7 @@ import {
 } from 'src/engine/core-modules/application/application-registration/constants/github-claim-browser-nonce-cookie-name.constant';
 import { type AdminApplicationRegistrationClaimDTO } from 'src/engine/core-modules/application/application-registration/dtos/admin-application-registration-claim.dto';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { isGithubClaimStateBoundToBrowser } from 'src/engine/core-modules/application/application-registration/utils/is-github-claim-state-bound-to-browser.util';
 import { isValidNpmVersionSpec } from 'src/engine/core-modules/application/application-package/utils/is-valid-npm-version-spec.util';
 import { type ApplicationRegistrationGithubClaimStateJwtPayload } from 'src/engine/core-modules/auth/types/application-registration-github-claim-state-jwt-payload.type';
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
@@ -88,7 +89,7 @@ export class ApplicationRegistrationClaimService {
     applicationRegistrationId: string;
     workspaceId: string;
     userId: string | null;
-    request: Request;
+    response: Response;
   }): Promise<string> {
     const registration =
       await this.applicationRegistrationService.findOneByIdGlobal(
@@ -112,7 +113,7 @@ export class ApplicationRegistrationClaimService {
       applicationRegistrationId: registration.id,
       workspaceId: params.workspaceId,
       userId: params.userId,
-      browserNonce: this.attachBrowserNonceCookie(params.request),
+      browserNonce: this.attachBrowserNonceCookie(params.response),
     };
 
     const state = await this.jwtWrapperService.signAsyncOrThrow(statePayload, {
@@ -171,7 +172,20 @@ export class ApplicationRegistrationClaimService {
   async completeGithubClaim(params: {
     statePayload: ApplicationRegistrationGithubClaimStateJwtPayload;
     code: string;
+    browserNonce: string | undefined;
   }): Promise<ApplicationRegistrationEntity> {
+    if (
+      !isGithubClaimStateBoundToBrowser({
+        stateBrowserNonce: params.statePayload.browserNonce,
+        browserNonce: params.browserNonce,
+      })
+    ) {
+      throw new ApplicationRegistrationException(
+        'GitHub claim must be completed in the browser that started it',
+        ApplicationRegistrationExceptionCode.GITHUB_AUTH_FAILED,
+      );
+    }
+
     const registration =
       await this.applicationRegistrationService.findOneByIdGlobal(
         params.statePayload.applicationRegistrationId,
@@ -245,13 +259,7 @@ export class ApplicationRegistrationClaimService {
     return registration.sourcePackage;
   }
 
-  private attachBrowserNonceCookie(request: Request): string {
-    const response = request.res;
-
-    if (!isDefined(response)) {
-      throw new Error('Cannot start a GitHub claim without an HTTP response');
-    }
-
+  private attachBrowserNonceCookie(response: Response): string {
     const browserNonce = randomUUID();
 
     response.cookie(this.resolveBrowserNonceCookieName(), browserNonce, {

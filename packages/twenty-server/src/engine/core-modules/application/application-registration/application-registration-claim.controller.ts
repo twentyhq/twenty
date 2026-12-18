@@ -9,7 +9,6 @@ import {
   ApplicationRegistrationException,
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
-import { isGithubClaimStateBoundToBrowser } from 'src/engine/core-modules/application/application-registration/utils/is-github-claim-state-bound-to-browser.util';
 import { CustomException } from 'src/utils/custom-exception';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { GuardRedirectService } from 'src/engine/core-modules/guard-redirect/services/guard-redirect.service';
@@ -19,8 +18,8 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 
 // GitHub OAuth callback of the trusted-publishers claim flow. Auth context
-// travels in the signed state token, bound to the starting browser by a nonce
-// cookie rather than a session, hence the public endpoint.
+// travels in the signed state token, not in a session, hence the public
+// endpoint.
 @Controller(ApiPath.ApplicationRegistrationClaim)
 export class ApplicationRegistrationClaimController {
   constructor(
@@ -55,29 +54,20 @@ export class ApplicationRegistrationClaimController {
       const browserNonce =
         this.applicationRegistrationClaimService.readBrowserNonceCookie(req);
 
-      // The nonce cookie lives on the workspace host that served the GraphQL call, not on SERVER_URL.
-      if (!isDefined(browserNonce) && workspace !== null) {
-        const workspaceHostCallbackUrl =
+      if (!isDefined(browserNonce) && isDefined(workspace)) {
+        const workspaceSubdomainCallbackUrl =
           this.workspaceDomainsService.findWorkspaceHostUrl({
             request: req,
-            workspace,
+            workspace: {
+              subdomain: workspace.subdomain,
+              customDomain: null,
+              isCustomDomainEnabled: false,
+            },
           });
 
-        if (isDefined(workspaceHostCallbackUrl)) {
-          return res.redirect(workspaceHostCallbackUrl);
+        if (isDefined(workspaceSubdomainCallbackUrl)) {
+          return res.redirect(workspaceSubdomainCallbackUrl);
         }
-      }
-
-      if (
-        !isGithubClaimStateBoundToBrowser({
-          stateBrowserNonce: statePayload.browserNonce,
-          browserNonce,
-        })
-      ) {
-        throw new ApplicationRegistrationException(
-          'GitHub claim must be completed in the browser that started it',
-          ApplicationRegistrationExceptionCode.GITHUB_AUTH_FAILED,
-        );
       }
 
       if (oauthError !== undefined || code === undefined) {
@@ -90,6 +80,7 @@ export class ApplicationRegistrationClaimController {
       await this.applicationRegistrationClaimService.completeGithubClaim({
         statePayload,
         code,
+        browserNonce,
       });
 
       if (workspace === null) {

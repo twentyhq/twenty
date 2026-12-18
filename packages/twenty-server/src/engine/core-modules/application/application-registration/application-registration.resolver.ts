@@ -9,7 +9,7 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
-import { type Request } from 'express';
+import { type Response } from 'express';
 import { type GraphQLResolveInfo } from 'graphql';
 import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
 import { PermissionFlagType } from 'twenty-shared/constants';
@@ -521,14 +521,14 @@ export class ApplicationRegistrationResolver {
     { applicationRegistrationId }: ApplicationRegistrationClaimInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
-    @Context() context: { req: Request },
+    @Context() context: { res: Response },
   ): Promise<string> {
     return this.applicationRegistrationClaimService.buildGithubAuthorizationUrl(
       {
         applicationRegistrationId,
         workspaceId,
         userId: user?.id ?? null,
-        request: context.req,
+        response: context.res,
       },
     );
   }
