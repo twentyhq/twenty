@@ -7,9 +7,11 @@ import {
 } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 // A draft can pick sharing by key before typing the key, so it is caught before activation rather than on save
-export const validateWorkflowConversationStep = (
-  step: WorkflowAiAgentAction | WorkflowSendChatMessageAction,
-): WorkflowValidationIssue[] => {
+export const validateWorkflowConversationStep = ({
+  step,
+}: {
+  step: WorkflowAiAgentAction | WorkflowSendChatMessageAction;
+}): WorkflowValidationIssue[] => {
   const conversation = step.settings?.input?.conversation;
 
   if (
