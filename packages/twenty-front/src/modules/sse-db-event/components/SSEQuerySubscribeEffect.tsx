@@ -61,7 +61,7 @@ export const SSEQuerySubscribeEffect = () => {
       const queryIdsToRemove = isAdding
         ? []
         : pending.map(({ queryId }) => queryId);
-      let updated = false;
+      let isStreamUpdated = false;
 
       try {
         const { data } = await client.mutate({
@@ -70,7 +70,7 @@ export const SSEQuerySubscribeEffect = () => {
             input: { eventStreamId, queriesToAdd, queryIdsToRemove },
           },
         });
-        updated = data?.updateEventStreamQueries === true;
+        isStreamUpdated = data?.updateEventStreamQueries ?? false;
       } catch (error) {
         if (
           isCurrentEventStream({ store, eventStreamId }) &&
@@ -86,7 +86,7 @@ export const SSEQuerySubscribeEffect = () => {
         return;
       }
 
-      if (!updated) {
+      if (!isStreamUpdated) {
         store.set(shouldDestroyEventStreamState.atom, true);
         return;
       }
