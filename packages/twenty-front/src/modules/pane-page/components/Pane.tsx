@@ -3,6 +3,7 @@ import { useStore } from 'jotai';
 import { type Path } from 'react-router-dom';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
+import { contextStoreEntryIdByInstanceIdFamilySelector } from '@/context-store/states/selectors/contextStoreEntryIdByInstanceIdFamilySelector';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
@@ -10,8 +11,14 @@ import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/Sp
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 
-const StyledPane = styled.div`
+import '@/pane-page/components/pane-transitions.css';
+
+const StyledPane = styled.div<{
+  panePageId: string;
+  panePosition: PanePosition;
+}>`
   display: flex;
   flex: 1 1 0;
   min-height: 0;
@@ -23,6 +30,12 @@ const StyledPane = styled.div`
         ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
         ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
       );
+  }
+
+  :root:active-view-transition-type(split-view) & {
+    view-transition-class: split-pane
+      ${({ panePosition }) => `${panePosition}-pane`};
+    view-transition-name: ${({ panePageId }) => `pane-${panePageId}`};
   }
 
   @media print {
@@ -49,6 +62,10 @@ export const Pane = ({
   hasListPaneWidth = false,
 }: PaneProps) => {
   const store = useStore();
+  const panePageId = useAtomFamilySelectorValue(
+    contextStoreEntryIdByInstanceIdFamilySelector,
+    panePosition,
+  );
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
@@ -58,6 +75,8 @@ export const Pane = ({
     >
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
+          panePosition={panePosition}
+          panePageId={panePageId}
           data-has-list-pane-width={hasListPaneWidth}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}
