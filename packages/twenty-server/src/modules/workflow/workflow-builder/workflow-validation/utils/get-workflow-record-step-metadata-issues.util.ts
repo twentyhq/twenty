@@ -44,34 +44,12 @@ export const getWorkflowRecordStepMetadataIssues = ({
     const objectName =
       isObject(input) && 'objectName' in input ? input.objectName : undefined;
 
-    if (!isString(objectName)) {
-      issues.push({
-        severity: 'error',
-        code: 'OBJECT_NOT_FOUND',
-        message: `Step "${step.name ?? step.id}" has an invalid object name.`,
-        stepId: step.id,
-      });
-
-      continue;
-    }
-
-    const objectId = objectIdByNameSingular[objectName];
-
-    if (!isDefined(objectId)) {
-      issues.push({
-        severity: 'error',
-        code: 'OBJECT_NOT_FOUND',
-        message: `Step "${step.name ?? step.id}" targets object "${objectName}" which does not exist in this workspace.`,
-        stepId: step.id,
-      });
-
-      continue;
-    }
-
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: objectId,
-      flatEntityMaps: flatObjectMetadataMaps,
-    });
+    const flatObjectMetadata = isString(objectName)
+      ? findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: objectIdByNameSingular[objectName],
+          flatEntityMaps: flatObjectMetadataMaps,
+        })
+      : undefined;
 
     if (!isDefined(flatObjectMetadata)) {
       continue;

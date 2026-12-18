@@ -36,13 +36,22 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
     rules: [getCodeStepCompilationIssues],
   },
   [WorkflowActionType.CREATE_CALENDAR_EVENT]: NO_VALIDATION,
-  [WorkflowActionType.CREATE_RECORD]: NO_VALIDATION,
+  [WorkflowActionType.CREATE_RECORD]: {
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    rules: [],
+  },
   [WorkflowActionType.DELAY]: NO_VALIDATION,
-  [WorkflowActionType.DELETE_RECORD]: NO_VALIDATION,
+  [WorkflowActionType.DELETE_RECORD]: {
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    rules: [],
+  },
   [WorkflowActionType.DRAFT_EMAIL]: NO_VALIDATION,
   [WorkflowActionType.EMPTY]: NO_VALIDATION,
   [WorkflowActionType.FILTER]: NO_VALIDATION,
-  [WorkflowActionType.FIND_RECORDS]: NO_VALIDATION,
+  [WorkflowActionType.FIND_RECORDS]: {
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    rules: [],
+  },
   [WorkflowActionType.FORM]: {
     settings: [],
     rules: [getFormStepIssues],
@@ -53,7 +62,7 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   [WorkflowActionType.LOGIC_FUNCTION]: NO_VALIDATION,
   [WorkflowActionType.MCP_TOOL]: NO_VALIDATION,
   [WorkflowActionType.PICK_RECORD]: {
-    settings: [],
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
     rules: [getPickRecordLoadBalanceIssues],
   },
   [WorkflowActionType.SEND_CHAT_MESSAGE]: {
@@ -61,8 +70,14 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
     rules: [validateWorkflowConversationStep],
   },
   [WorkflowActionType.SEND_EMAIL]: NO_VALIDATION,
-  [WorkflowActionType.UPDATE_RECORD]: NO_VALIDATION,
-  [WorkflowActionType.UPSERT_RECORD]: NO_VALIDATION,
+  [WorkflowActionType.UPDATE_RECORD]: {
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    rules: [],
+  },
+  [WorkflowActionType.UPSERT_RECORD]: {
+    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    rules: [],
+  },
   [WorkflowActionType.WAIT_FOR_EVENT]: {
     settings: [],
     rules: [getWaitForEventNameIssues],
