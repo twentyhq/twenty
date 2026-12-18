@@ -13,7 +13,6 @@ import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/
 import { evaluateCommandMenuItemRule } from '@/command-menu-item/utils/evaluateCommandMenuItemRule';
 import { resolveCommandMenuItemPinning } from '@/command-menu-item/utils/resolveCommandMenuItemPinning';
 import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
-import { getConditionalAvailabilityDevice } from '@/conditional-availability/conditional-availability-user-context/utils/getConditionalAvailabilityDevice';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
@@ -66,10 +65,7 @@ export const StandalonePageCommandMenu = () => {
       currentRecord: null,
       currentRole: currentUserContext.currentRole,
       currentWorkspaceMember: currentUserContext.currentWorkspaceMember,
-      device: getConditionalAvailabilityDevice({
-        isMobile,
-        isInSidePanel: false,
-      }),
+      device: isMobile ? 'MOBILE' : 'DESKTOP',
       featureFlags,
       permissionFlags: permissionFlagMap,
       targetObjectReadPermissions,
