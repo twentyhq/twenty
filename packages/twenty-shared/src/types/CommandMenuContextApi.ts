@@ -1,3 +1,5 @@
+import { type ConditionalEvaluationCurrentRole } from '@/conditional-evaluation/common/types/ConditionalEvaluationCurrentRole';
+import { type ConditionalEvaluationCurrentWorkspaceMember } from '@/conditional-evaluation/common/types/ConditionalEvaluationCurrentWorkspaceMember';
 import { type ConditionalEvaluationDevice } from '@/conditional-evaluation/common/types/ConditionalEvaluationDevice';
 
 import { type ContextStorePageType } from './ContextStorePageType';
@@ -22,12 +24,8 @@ export type CommandMenuContextApi = {
   objectPermissions: ObjectPermissions & { objectMetadataId: string };
   selectedRecords: ObjectRecord[];
   currentRecord: ObjectRecord | null;
-  currentRole: {
-    universalIdentifier: string | null;
-    readableObjectUniversalIdentifiers: string[];
-    updatableObjectUniversalIdentifiers: string[];
-  };
-  currentWorkspaceMember: { id: string | null };
+  currentRole: ConditionalEvaluationCurrentRole;
+  currentWorkspaceMember: ConditionalEvaluationCurrentWorkspaceMember;
   device: ConditionalEvaluationDevice;
   featureFlags: Record<string, boolean>;
   permissionFlags: Record<string, boolean>;

@@ -1,6 +1,11 @@
-import { type CommandMenuContextApi } from 'twenty-shared/types';
+import {
+  type ConditionalEvaluationCurrentRole,
+  type ConditionalEvaluationCurrentWorkspaceMember,
+} from 'twenty-shared/conditional-evaluation';
 
-export type ConditionalAvailabilityCurrentUserContext = Pick<
-  CommandMenuContextApi,
-  'featureFlags' | 'permissionFlags' | 'currentRole' | 'currentWorkspaceMember'
->;
+export type ConditionalAvailabilityCurrentUserContext = {
+  featureFlags: Record<string, boolean>;
+  permissionFlags: Record<string, boolean>;
+  currentRole: ConditionalEvaluationCurrentRole;
+  currentWorkspaceMember: ConditionalEvaluationCurrentWorkspaceMember;
+};

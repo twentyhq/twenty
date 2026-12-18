@@ -1578,7 +1578,6 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toCompare: true,
       toStringify: true,
       universalProperty: undefined,
-      isOverridable: true,
     },
     conditionalPinned: {
       toCompare: true,

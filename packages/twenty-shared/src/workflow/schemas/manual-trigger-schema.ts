@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 import { conditionalEvaluationNodeSchema } from '@/conditional-evaluation/validate/utils/conditionalEvaluationNodeSchema';
 
+import { isDefined } from '@/utils';
+
 import { baseTriggerSchema } from './base-trigger-schema';
 
 export const workflowManualTriggerSchema = baseTriggerSchema
@@ -40,7 +42,17 @@ export const workflowManualTriggerSchema = baseTriggerSchema
         .describe(
           'Rule deciding when the command is shown, only with SINGLE_RECORD availability. Leave empty to always show it.',
         ),
-    }),
+    })
+      .refine(
+        (settings) =>
+          !isDefined(settings.conditionalAvailability) ||
+          settings.availability?.type === 'SINGLE_RECORD',
+        {
+          message:
+            'conditionalAvailability is only supported with SINGLE_RECORD availability',
+          path: ['conditionalAvailability'],
+        },
+      ),
   })
   .describe(
     'Manual trigger that can be launched by the user. If a record is selected when launched, it is accessible via {{trigger.payload.fieldName}}. If no record is selected, no record data is available.',
