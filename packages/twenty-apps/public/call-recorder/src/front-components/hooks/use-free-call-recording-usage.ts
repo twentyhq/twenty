@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 
-import { type FreeCallRecordingUsage } from 'src/front-components/types/free-call-recording-usage.type';
 import { fetchFreeCallRecordingUsage } from 'src/front-components/utils/fetch-free-call-recording-usage.util';
+import { type FreeCallRecordingUsage } from 'src/logic-functions/types/free-call-recording-usage.type';
 
 export const useFreeCallRecordingUsage = ():
   | FreeCallRecordingUsage
@@ -10,10 +9,7 @@ export const useFreeCallRecordingUsage = ():
   const [usage, setUsage] = useState<FreeCallRecordingUsage>();
 
   useEffect(() => {
-    fetchFreeCallRecordingUsage({
-      metadataClient: new MetadataApiClient(),
-      now: new Date(),
-    })
+    fetchFreeCallRecordingUsage()
       .then(setUsage)
       .catch((error: unknown) =>
         console.error(

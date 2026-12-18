@@ -7,7 +7,7 @@ import { ProgressBar } from 'twenty-ui/primitives/feedback';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-import { type FreeCallRecordingUsage } from 'src/front-components/types/free-call-recording-usage.type';
+import { type FreeCallRecordingUsage } from 'src/logic-functions/types/free-call-recording-usage.type';
 import { formatFreeCallRecordingMinutes } from 'src/front-components/utils/format-free-call-recording-minutes.util';
 import { formatFreeCallRecordingResetDate } from 'src/front-components/utils/format-free-call-recording-reset-date.util';
 
