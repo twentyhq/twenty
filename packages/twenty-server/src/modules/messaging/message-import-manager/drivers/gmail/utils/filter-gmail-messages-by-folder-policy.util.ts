@@ -9,17 +9,19 @@ import { type MessageWithParticipants } from 'src/modules/messaging/message-impo
 
 const GMAIL_FORUMS_CATEGORY_LABEL = 'CATEGORY_FORUMS';
 
-export const filterGmailMessagesByFolderPolicy = ({
+export const filterGmailMessagesByFolderPolicy = <
+  TMessage extends Pick<MessageWithParticipants, 'labelIds' | 'messageHeaders'>,
+>({
   messages,
   messageChannel,
   connectedAccount,
 }: {
-  messages: MessageWithParticipants[];
+  messages: TMessage[];
   messageChannel: Pick<MessageChannelEntity, 'messageFolderImportPolicy'> & {
     messageFolders?: Pick<MessageFolderEntity, 'externalId' | 'isSynced'>[];
   };
   connectedAccount: Pick<ConnectedAccountEntity, 'handle' | 'handleAliases'>;
-}): MessageWithParticipants[] => {
+}): TMessage[] => {
   const { messageFolders, messageFolderImportPolicy } = messageChannel;
 
   if (messageFolderImportPolicy === MessageFolderImportPolicy.ALL_FOLDERS) {

@@ -24,8 +24,6 @@ const extractListIdentifier = (
   return (bracketedValue ?? listIdHeaderValue).trim().toLowerCase();
 };
 
-// A Google Group on the account's own domain (List-Id <security.twenty.com>)
-// is the company's own shared inbox, not an outside mailing list.
 export const isOwnDomainMailingListMessage = ({
   messageHeaders,
   connectedAccount,
