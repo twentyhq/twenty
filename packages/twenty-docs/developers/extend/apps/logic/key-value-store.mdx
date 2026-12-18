@@ -42,7 +42,15 @@ await kv.delete('sync-cursor:linear');
 Each entry has a scope, passed as an option on every call. The default is `WORKSPACE`.
 
 - **`WORKSPACE`** (default) — the entry is private to the current workspace install of your app. Each workspace that installs the app gets its own independent set of keys. This is what you want for caches, cursors, and per-workspace state.
+- **`WORKSPACE_PROTECTED`** — private to the current workspace install like `WORKSPACE`, but only a logic function can write or delete the entry. A [front component](/developers/extend/apps/layout/front-components) runs in the member's browser with a token bound to that member: it can read the entry, never change it. Use it for state a member must not be able to alter, such as a usage counter or a quota. To let a member trigger a change, have the front component [call a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function) that validates the request and writes the entry.
 - **`SERVER`** — the entry is shared across **every install** of your app on the server. Server entries behave like **claims**: the stored value is always the workspaceId that claimed the key (omit `value` on `set` to claim the key for the current workspace), and only that workspace can overwrite or delete it. Any install can read the entry.
+
+`WORKSPACE` and `WORKSPACE_PROTECTED` share one key space per install, so a key holds a single entry. Writing a key in `WORKSPACE_PROTECTED` takes it over, and from then on `kv.set` on that key in the `WORKSPACE` scope throws.
+
+```ts
+// In a logic function: only this side can move the counter.
+await kv.set('free-minutes:used', usedMinutes, { scope: 'WORKSPACE_PROTECTED' });
+```
 
 Server claims exist for cross-workspace routing. A [server-route resolver](/developers/extend/apps/logic/logic-functions#server-route-trigger) runs in the application registration owner workspace, but an inbound webhook usually only carries an external account id — not a Twenty workspaceId. Have each workspace claim its external id at connect time, then resolve it in the route:
 

@@ -1,6 +1,7 @@
 import gql from 'graphql-tag';
 import { findManyApplications } from 'test/integration/graphql/utils/find-many-applications.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { v4 as uuidv4 } from 'uuid';
 
@@ -38,6 +39,7 @@ const KEY_PREFIX = `test-kv-${uuidv4()}`;
 
 describe('application key-value store (e2e)', () => {
   let appToken: string;
+  let appTokenWithoutUser: string;
 
   beforeAll(async () => {
     const { data } = await findManyApplications({ expectToFail: false });
@@ -55,6 +57,13 @@ describe('application key-value store (e2e)', () => {
     });
 
     appToken = tokenPair.applicationAccessToken.token;
+
+    const tokenPairWithoutUser = await generateApplicationTokenPair({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: standardApplication!.id,
+    });
+
+    appTokenWithoutUser = tokenPairWithoutUser.applicationAccessToken.token;
   });
 
   afterAll(async () => {
@@ -147,6 +156,177 @@ describe('application key-value store (e2e)', () => {
 
     expect(response.body.errors).toBeUndefined();
     expect(response.body.data.appKeyValue).toBeNull();
+  });
+
+  it('lets only a token without a user write and delete a WORKSPACE_PROTECTED entry', async () => {
+    const key = `${KEY_PREFIX}:protected`;
+    const scope = 'WORKSPACE_PROTECTED';
+
+    const userBoundSetResponse = await makeMetadataApiRequest(
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: { input: { key, value: 0, scope } },
+      },
+      appToken,
+    );
+
+    expect(userBoundSetResponse.body.errors[0].extensions.code).toBe(
+      'FORBIDDEN',
+    );
+
+    const setResponse = await makeMetadataApiRequest(
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: { input: { key, value: { usedMinutes: 42 }, scope } },
+      },
+      appTokenWithoutUser,
+    );
+
+    expect(setResponse.body.errors).toBeUndefined();
+    expect(setResponse.body.data.setAppKeyValue).toEqual({
+      key,
+      value: { usedMinutes: 42 },
+      scope,
+    });
+
+    const userBoundOverwriteResponse = await makeMetadataApiRequest(
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: { input: { key, value: { usedMinutes: 0 }, scope } },
+      },
+      appToken,
+    );
+
+    expect(userBoundOverwriteResponse.body.errors[0].extensions.code).toBe(
+      'FORBIDDEN',
+    );
+
+    const userBoundDeleteResponse = await makeMetadataApiRequest(
+      { query: DELETE_APP_KEY_VALUE, variables: { key, scope } },
+      appToken,
+    );
+
+    expect(userBoundDeleteResponse.body.errors[0].extensions.code).toBe(
+      'FORBIDDEN',
+    );
+
+    const userBoundGetResponse = await makeMetadataApiRequest(
+      { query: GET_APP_KEY_VALUE, variables: { key, scope } },
+      appToken,
+    );
+
+    expect(userBoundGetResponse.body.errors).toBeUndefined();
+    expect(userBoundGetResponse.body.data.appKeyValue).toEqual({
+      key,
+      value: { usedMinutes: 42 },
+      scope,
+    });
+
+    const deleteResponse = await makeMetadataApiRequest(
+      { query: DELETE_APP_KEY_VALUE, variables: { key, scope } },
+      appTokenWithoutUser,
+    );
+
+    expect(deleteResponse.body.errors).toBeUndefined();
+    expect(deleteResponse.body.data.deleteAppKeyValue).toBe(true);
+  });
+
+  it('refuses a WORKSPACE write or delete on a key that holds a WORKSPACE_PROTECTED entry', async () => {
+    const key = `${KEY_PREFIX}:protected-against-workspace-scope`;
+
+    await makeMetadataApiRequest(
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: {
+          input: { key, value: 42, scope: 'WORKSPACE_PROTECTED' },
+        },
+      },
+      appTokenWithoutUser,
+    );
+
+    for (const token of [appToken, appTokenWithoutUser]) {
+      const workspaceSetResponse = await makeMetadataApiRequest(
+        { query: SET_APP_KEY_VALUE, variables: { input: { key, value: 0 } } },
+        token,
+      );
+
+      expect(workspaceSetResponse.body.errors[0].extensions.code).toBe(
+        'FORBIDDEN',
+      );
+
+      const workspaceDeleteResponse = await makeMetadataApiRequest(
+        { query: DELETE_APP_KEY_VALUE, variables: { key } },
+        token,
+      );
+
+      expect(workspaceDeleteResponse.body.data.deleteAppKeyValue).toBe(false);
+    }
+
+    const getWorkspaceScopeResponse = await makeMetadataApiRequest(
+      { query: GET_APP_KEY_VALUE, variables: { key } },
+      appToken,
+    );
+
+    expect(getWorkspaceScopeResponse.body.data.appKeyValue).toBeNull();
+
+    const getProtectedScopeResponse = await makeMetadataApiRequest(
+      {
+        query: GET_APP_KEY_VALUE,
+        variables: { key, scope: 'WORKSPACE_PROTECTED' },
+      },
+      appToken,
+    );
+
+    expect(getProtectedScopeResponse.body.data.appKeyValue.value).toBe(42);
+  });
+
+  it('lets a WORKSPACE_PROTECTED write take over a key first written in the WORKSPACE scope', async () => {
+    const key = `${KEY_PREFIX}:taken-over`;
+
+    const workspaceSetResponse = await makeMetadataApiRequest(
+      { query: SET_APP_KEY_VALUE, variables: { input: { key, value: 0 } } },
+      appToken,
+    );
+
+    expect(workspaceSetResponse.body.errors).toBeUndefined();
+
+    const protectedSetResponse = await makeMetadataApiRequest(
+      {
+        query: SET_APP_KEY_VALUE,
+        variables: {
+          input: { key, value: 42, scope: 'WORKSPACE_PROTECTED' },
+        },
+      },
+      appTokenWithoutUser,
+    );
+
+    expect(protectedSetResponse.body.errors).toBeUndefined();
+
+    const getWorkspaceScopeResponse = await makeMetadataApiRequest(
+      { query: GET_APP_KEY_VALUE, variables: { key } },
+      appToken,
+    );
+
+    expect(getWorkspaceScopeResponse.body.data.appKeyValue).toBeNull();
+
+    const workspaceSetAfterTakeoverResponse = await makeMetadataApiRequest(
+      { query: SET_APP_KEY_VALUE, variables: { input: { key, value: 0 } } },
+      appToken,
+    );
+
+    expect(
+      workspaceSetAfterTakeoverResponse.body.errors[0].extensions.code,
+    ).toBe('FORBIDDEN');
+
+    const getProtectedScopeResponse = await makeMetadataApiRequest(
+      {
+        query: GET_APP_KEY_VALUE,
+        variables: { key, scope: 'WORKSPACE_PROTECTED' },
+      },
+      appToken,
+    );
+
+    expect(getProtectedScopeResponse.body.data.appKeyValue.value).toBe(42);
   });
 
   it('claims a SERVER key for the caller workspace and keeps it separate from WORKSPACE entries', async () => {

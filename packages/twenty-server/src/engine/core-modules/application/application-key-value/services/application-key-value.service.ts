@@ -5,8 +5,9 @@ import { msg } from '@lingui/core/macro';
 import { IsNull, Repository } from 'typeorm';
 
 import { type AppKeyValue } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE } from 'src/engine/core-modules/application/application-key-value/constants/key-value-pair-type-by-app-key-value-scope.constant';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -58,7 +59,7 @@ export class ApplicationKeyValueService {
     const entry = await this.keyValuePairRepository.findOne({
       where: {
         key,
-        type: KeyValuePairType.APPLICATION_VARIABLE,
+        type: KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE[scope],
         ...scopedWhere,
       },
     });
@@ -87,21 +88,42 @@ export class ApplicationKeyValueService {
       return this.claimServerKey({ application, workspaceId, key });
     }
 
-    await this.keyValuePairRepository.upsert(
-      {
+    // Both workspace scopes share one unique index per key: a WORKSPACE write must
+    // never replace a WORKSPACE_PROTECTED entry, while the reverse takes the key over.
+    const { raw: writtenRows } = await this.keyValuePairRepository
+      .createQueryBuilder()
+      .insert()
+      .into(KeyValuePairEntity)
+      .values({
         key,
         value: value as KeyValuePairEntity['value'],
         applicationId: application.id,
         workspaceId,
         userId: null,
-        type: KeyValuePairType.APPLICATION_VARIABLE,
-      },
-      {
-        conflictPaths: ['key', 'applicationId'],
+        type: KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE[scope],
+      })
+      .orUpdate(['value', 'type'], ['key', 'applicationId'], {
         indexPredicate:
           '"applicationId" IS NOT NULL AND "workspaceId" IS NOT NULL',
-      },
-    );
+        ...(scope === AppKeyValueScope.WORKSPACE
+          ? {
+              overwriteCondition: {
+                where: '"keyValuePair"."type" = :overwritableType',
+                parameters: {
+                  overwritableType: KeyValuePairType.APPLICATION_VARIABLE,
+                },
+              },
+            }
+          : {}),
+      })
+      .execute();
+
+    if (!isNonEmptyArray(writtenRows)) {
+      throw new ApplicationException(
+        `Key "${key}" holds a WORKSPACE_PROTECTED entry and cannot be written in the WORKSPACE scope`,
+        ApplicationExceptionCode.FORBIDDEN,
+      );
+    }
 
     return { key, value, scope };
   }
@@ -141,7 +163,7 @@ export class ApplicationKeyValueService {
       key,
       applicationId: application.id,
       workspaceId,
-      type: KeyValuePairType.APPLICATION_VARIABLE,
+      type: KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE[scope],
     });
 
     return (result.affected ?? 0) > 0;
