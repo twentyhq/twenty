@@ -10,17 +10,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { getFindRecordsFilterIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-issues.util';
-import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
-import { getRecordCrudRichTextIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-crud-rich-text-issues.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-
-const RECORD_CRUD_ACTION_TYPES_WITH_OBJECT_RECORD = new Set<WorkflowActionType>(
-  [
-    WorkflowActionType.CREATE_RECORD,
-    WorkflowActionType.UPDATE_RECORD,
-    WorkflowActionType.UPSERT_RECORD,
-  ],
-);
 
 export const getWorkflowRecordStepMetadataIssues = ({
   steps,
@@ -36,7 +26,7 @@ export const getWorkflowRecordStepMetadataIssues = ({
   const issues: WorkflowValidationIssue[] = [];
 
   for (const step of steps) {
-    if (!OBJECT_TARGETING_ACTION_TYPES.has(step.type)) {
+    if (step.type !== WorkflowActionType.FIND_RECORDS) {
       continue;
     }
 
@@ -55,34 +45,11 @@ export const getWorkflowRecordStepMetadataIssues = ({
       continue;
     }
 
-    if (step.type === WorkflowActionType.FIND_RECORDS) {
-      issues.push(
-        ...getFindRecordsFilterIssues({
-          step,
-          flatObjectMetadata,
-          flatFieldMetadataMaps,
-        }),
-      );
-    }
-
-    const objectRecord =
-      RECORD_CRUD_ACTION_TYPES_WITH_OBJECT_RECORD.has(step.type) &&
-      isObject(input) &&
-      'objectRecord' in input &&
-      isObject(input.objectRecord)
-        ? (input.objectRecord as Record<string, unknown>)
-        : undefined;
-
-    if (!isDefined(objectRecord)) {
-      continue;
-    }
-
     issues.push(
-      ...getRecordCrudRichTextIssues({
-        objectRecord,
-        objectMetadataInfo: { flatObjectMetadata, flatFieldMetadataMaps },
-        stepLabel: step.name ?? step.id,
-        stepId: step.id,
+      ...getFindRecordsFilterIssues({
+        step,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
       }),
     );
   }
