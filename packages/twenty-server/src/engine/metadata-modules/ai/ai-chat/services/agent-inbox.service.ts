@@ -76,12 +76,14 @@ export class AgentInboxService {
     input,
     buildAwaitingToolCall,
     fileThreadInChannel,
+    assertExistingThreadIsWritable,
     resolveProposal = async (proposeToolCallInput) =>
       resolveEmailToolCallProposal(proposeToolCallInput),
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
     assignerWorkspaceMemberId?: string;
+    assertExistingThreadIsWritable?: (threadId: string) => Promise<void>;
     input: Omit<SendInboxMessageInput, 'toolCall' | 'toolCalls'> & {
       toolCall?: unknown;
       toolCalls?: unknown;
@@ -114,6 +116,10 @@ export class AgentInboxService {
     // that exists was already delivered.
     if (isDefined(existingThread?.deletedAt)) {
       return { threadId, toolCallId, isDismissed: true };
+    }
+
+    if (isDefined(existingThread)) {
+      await assertExistingThreadIsWritable?.(threadId);
     }
 
     // opened on every send, so members a later send lists join the
