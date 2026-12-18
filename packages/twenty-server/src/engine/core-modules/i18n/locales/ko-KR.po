@@ -7077,6 +7077,7 @@ msgstr "폼 작업에는 적어도 하나의 필드가 있어야 합니다"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "이전 멤버"
 
@@ -10516,6 +10517,7 @@ msgstr "계정의 새 백업 코드가 생성되었습니다"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "새 채팅"
 

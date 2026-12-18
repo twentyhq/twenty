@@ -1,5 +1,9 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
+import { isDefined } from 'twenty-shared/utils';
+import {
+  TRIGGER_STEP_ID,
+  type WorkflowValidationIssue,
+} from 'twenty-shared/workflow';
 
 import { WorkflowTriggerException } from 'src/modules/workflow/workflow-trigger/exceptions/workflow-trigger.exception';
 import { type WorkflowCronTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
@@ -7,17 +11,20 @@ import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-tr
 
 const getCronPatternProblem = (
   trigger: WorkflowCronTrigger,
-): string | undefined => {
+): Pick<WorkflowValidationIssue, 'code' | 'message'> | undefined => {
   try {
     return isNonEmptyString(computeCronPatternFromSchedule(trigger))
       ? undefined
-      : 'No pattern provided in CUSTOM cron trigger';
+      : {
+          code: 'MISSING_SETTING',
+          message: 'No pattern provided in CUSTOM cron trigger',
+        };
   } catch (error) {
     if (!(error instanceof WorkflowTriggerException)) {
       throw error;
     }
 
-    return error.message;
+    return { code: 'INVALID_SETTING_VALUE', message: error.message };
   }
 };
 
@@ -28,7 +35,17 @@ export const getCronTriggerScheduleIssues = ({
 }): WorkflowValidationIssue[] => {
   const problem = getCronPatternProblem(trigger);
 
-  return isNonEmptyString(problem)
-    ? [{ severity: 'error', code: 'CRON_INVALID_PATTERN', message: problem }]
+  return isDefined(problem)
+    ? [
+        {
+          severity: 'error',
+          ...problem,
+          stepId: TRIGGER_STEP_ID,
+          path:
+            trigger.settings.type === 'CUSTOM'
+              ? 'settings.pattern'
+              : 'settings.schedule',
+        },
+      ]
     : [];
 };

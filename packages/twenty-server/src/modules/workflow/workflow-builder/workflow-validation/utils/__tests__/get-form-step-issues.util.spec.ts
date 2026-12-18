@@ -24,7 +24,7 @@ const getIssues = (fields: { name: string; label: string }[]) =>
         },
       },
     } as WorkflowFormAction,
-  }).map(({ code, message }) => ({ code, message }));
+  }).map(({ code, message, path }) => ({ code, message, path }));
 
 describe('getFormStepIssues', () => {
   it('accepts a form whose fields all have a label and their own name', () => {
@@ -39,13 +39,14 @@ describe('getFormStepIssues', () => {
   it('asks for at least one field', () => {
     expect(getIssues([])).toEqual([
       {
-        code: 'FORM_HAS_NO_FIELDS',
+        code: 'MISSING_SETTING',
         message: 'Form step "Ask details" must have at least one field.',
+        path: 'settings.input',
       },
     ]);
   });
 
-  it('reports each repeated name once, along with every missing label', () => {
+  it('reports each repeated name and each missing label at its field', () => {
     expect(
       getIssues([
         { name: 'text', label: 'First' },
@@ -55,13 +56,21 @@ describe('getFormStepIssues', () => {
       ]),
     ).toEqual([
       {
-        code: 'FORM_DUPLICATE_FIELD_NAME',
+        code: 'INVALID_SETTING_VALUE',
         message:
           'Form step "Ask details" has several fields named "text": each name must be unique.',
+        path: 'settings.input.1.name',
       },
       {
-        code: 'FORM_FIELD_MISSING_LABEL',
+        code: 'INVALID_SETTING_VALUE',
+        message:
+          'Form step "Ask details" has several fields named "text": each name must be unique.',
+        path: 'settings.input.2.name',
+      },
+      {
+        code: 'MISSING_SETTING',
         message: 'Form step "Ask details" has no label for its field "owner".',
+        path: 'settings.input.3.label',
       },
     ]);
   });

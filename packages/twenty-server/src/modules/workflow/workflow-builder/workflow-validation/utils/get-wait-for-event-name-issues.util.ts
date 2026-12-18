@@ -15,9 +15,10 @@ export const getWaitForEventNameIssues = ({
   return [
     {
       severity: 'error',
-      code: 'WAIT_FOR_EVENT_INVALID_EVENT_NAME',
+      code: 'INVALID_SETTING_VALUE',
       message: `Step "${step.name ?? step.id}" has no valid event to wait for.`,
       stepId: step.id,
+      path: 'settings.input.eventName',
       hint: 'Set settings.input.eventName to objectName.action, where action is created, updated, deleted or upserted, such as "company.updated".',
     },
   ];

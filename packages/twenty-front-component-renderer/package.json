@@ -56,7 +56,7 @@
     "recharts": "^3.9.2",
     "storybook": "^10.6.3",
     "styled-components": "^6.1.0",
-    "ts-morph": "^25.0.0",
+    "ts-morph": "^28.0.0",
     "tsc-alias": "^1.8.16",
     "tsx": "^4.7.0",
     "twenty-client-sdk": "workspace:*",

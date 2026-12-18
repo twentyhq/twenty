@@ -48,9 +48,10 @@ describe('validateWorkflowConversationStep', () => {
         }),
       ).toEqual([
         expect.objectContaining({
-          code: 'CONVERSATION_MISSING_KEY',
+          code: 'MISSING_SETTING',
           severity: 'error',
           stepId: 'step-id',
+          path: 'settings.input.conversation.key',
         }),
       ]);
     },

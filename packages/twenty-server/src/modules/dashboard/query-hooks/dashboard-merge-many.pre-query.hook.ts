@@ -9,7 +9,7 @@ import {
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { WorkspaceQueryHook } from 'src/engine/api/graphql/workspace-query-runner/workspace-query-hook/decorators/workspace-query-hook.decorator';
 
-// Merge hard-deletes the losing records, which would skip the destroy hooks that remove their page layouts.
+// Merge hard-deletes the losing records, and their page layouts would be destroyed with them.
 @WorkspaceQueryHook(`dashboard.mergeMany`)
 export class DashboardMergeManyPreQueryHook implements WorkspacePreQueryHookInstance {
   async execute(): Promise<MergeManyResolverArgs> {
