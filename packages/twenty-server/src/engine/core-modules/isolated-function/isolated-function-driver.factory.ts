@@ -17,7 +17,6 @@ import { ConfigVariablesGroup } from 'src/engine/core-modules/twenty-config/enum
 import { ConfigGroupHashService } from 'src/engine/core-modules/twenty-config/services/config-group-hash.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
-// Isolated functions run wherever logic functions run, so they share its config group
 @Injectable()
 export class IsolatedFunctionDriverFactory extends DriverFactoryBase<IsolatedFunctionDriver> {
   constructor(

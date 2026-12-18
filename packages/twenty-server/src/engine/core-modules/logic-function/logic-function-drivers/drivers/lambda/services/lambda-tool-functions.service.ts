@@ -573,7 +573,6 @@ export class LambdaToolFunctionsService {
     const lambdaClient = await this.awsClient.getLambdaClient();
     const abortSignal = AbortSignal.timeout(toolFunction.invokeTimeoutMs);
 
-    // AWS errors carry account, role and function ARNs, and callers may show the exception message
     const result = await lambdaClient
       .send(
         new InvokeCommand({

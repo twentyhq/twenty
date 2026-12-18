@@ -4,7 +4,6 @@ import { dirname } from 'path';
 import { build } from 'esbuild';
 import { isDefined } from 'twenty-shared/utils';
 
-// twenty-shared only exposes barrels, which pull in React, class-validator and zod.
 const FORBIDDEN_BUNDLE_INPUT_REGEX =
   /(?:^|\/)(?:@nestjs|typeorm|twenty-shared)\//;
 
@@ -30,8 +29,6 @@ export const buildFrameworkFreeHandlerBundleOrThrow = async ({
     target: 'node22',
     format: 'cjs',
     external: externalPackages,
-    // Path comments in the bundle are relative to it, and the bundle is hashed
-    // into the function name: the process's working directory must not matter.
     absWorkingDir: dirname(entryPathWithoutExtension),
     write: false,
     metafile: true,

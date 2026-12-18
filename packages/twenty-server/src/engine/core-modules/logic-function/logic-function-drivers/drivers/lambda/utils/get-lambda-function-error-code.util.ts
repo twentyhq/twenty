@@ -13,7 +13,6 @@ const parseLambdaErrorPayload = (payload: string): Record<string, unknown> => {
   }
 };
 
-// Returns a code, never the error message: it can quote the function's input.
 export const getLambdaFunctionErrorCode = ({
   functionError,
   payload,
