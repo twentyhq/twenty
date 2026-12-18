@@ -16541,11 +16541,6 @@ msgstr "A lista desta campanha está na lixeira. Restaure-a ou selecione outra l
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Esta alteração cobraria mais membros do que o limite rígido de assentos permite."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Esta alteração corromperia o fluxo de trabalho e não foi salva"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

@@ -16541,11 +16541,6 @@ msgstr "このキャンペーンのリストはゴミ箱にあります。復元
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "この変更により、ハードシート上限で許可される数を超えるメンバーに請求されます。"
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "この変更によりワークフローが破損するため、保存されませんでした"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

@@ -16541,11 +16541,6 @@ msgstr "Lista tej kampanii znajduje się w koszu. Przywróć ją lub wybierz inn
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Ta zmiana spowodowałaby naliczenie opłat za większą liczbę członków, niż dopuszcza twardy limit miejsc."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Ta zmiana uszkodziłaby przepływ pracy, więc nie został on zapisany"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

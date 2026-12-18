@@ -16541,11 +16541,6 @@ msgstr "Η λίστα αυτής της καμπάνιας βρίσκεται σ
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Αυτή η αλλαγή θα χρέωνε περισσότερα μέλη από όσα επιτρέπει το αυστηρό ανώτατο όριο θέσεων."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Αυτή η αλλαγή θα κατέστρεφε τη ροή εργασίας και δεν αποθηκεύτηκε"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

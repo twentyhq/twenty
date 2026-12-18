@@ -16541,11 +16541,6 @@ msgstr "Die Liste dieser Kampagne befindet sich im Papierkorb. Stellen Sie sie w
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Diese Änderung würde mehr Mitglieder abrechnen, als die feste Sitzplatzobergrenze zulässt."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Diese Änderung würde den Workflow beschädigen und wurde nicht gespeichert"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
