@@ -164,7 +164,9 @@ export const buildRoleSettingsFormAiIntegration = ({
         ).filter((key) => role[key]),
         recordPermissions: getAllObjectsOperations(role),
         hasAllSettingsPages: role.canUpdateAllSettings,
-        settingsPages: getGrantedPermissionFlagKeys(settingsPagePermissionFlags),
+        settingsPages: getGrantedPermissionFlagKeys(
+          settingsPagePermissionFlags,
+        ),
         hasAllActions: role.canAccessAllTools,
         actions: getGrantedPermissionFlagKeys(actionPermissionFlags),
         usableApplicationIds: applications
