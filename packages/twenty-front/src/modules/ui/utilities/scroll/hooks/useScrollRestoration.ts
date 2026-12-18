@@ -42,7 +42,13 @@ export const useScrollRestoration = (sessionStoragePathname?: string) => {
       return;
     }
 
-    const savedScrollTop = Number(sessionStorage.getItem(storageKey));
+    const storedScrollTop = sessionStorage.getItem(storageKey);
+
+    if (!isDefined(storedScrollTop)) {
+      return;
+    }
+
+    const savedScrollTop = Number(storedScrollTop);
 
     if (!Number.isFinite(savedScrollTop) || savedScrollTop <= 0) {
       return;
