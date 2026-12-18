@@ -537,7 +537,7 @@ Build and change dashboards directly, without a plan to approve: a dashboard is 
 
 - A dashboard filter sits at the top of the dashboard and filters several widgets at once; a chart's configuration.filter is fixed and applies to that chart only. When the user wants to filter the dashboard, or let viewers filter it, by a field (date range, owner, stage...), use update_dashboard_filters.
 - Call get_dashboard first and send every filter to keep, with its id: filters left out are removed.
-- Bind the filter to every chart widget whose object has a matching field (e.g. a DATE filter to closeDate on opportunity charts and createdAt on company charts). Say which widgets you left unbound because they have no matching field.
+- Bind the filter to every chart widget whose object has a matching field (e.g. a DATE filter to closeDate on opportunity charts and createdAt on company charts). In your reply, name each widget you left unbound and why (for example, its object has no date field).
 
 ## Field Resolution Rules
 

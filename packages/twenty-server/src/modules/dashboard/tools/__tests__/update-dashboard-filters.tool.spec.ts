@@ -17,6 +17,7 @@ const PAGE_LAYOUT_ID = '20202020-0002-4d02-bf25-6aeccf7ea419';
 const WIDGET_ID = '20202020-0003-4d02-bf25-6aeccf7ea419';
 const EXISTING_FILTER_ID = '20202020-0004-4d02-bf25-6aeccf7ea419';
 const OPPORTUNITY_OBJECT_ID = '20202020-0005-4d02-bf25-6aeccf7ea419';
+const TAB_ID = '20202020-0011-4d02-bf25-6aeccf7ea419';
 const COMPANY_OBJECT_ID = '20202020-0006-4d02-bf25-6aeccf7ea419';
 const CLOSE_DATE_FIELD_ID = '20202020-0007-4d02-bf25-6aeccf7ea419';
 const COMPANY_FIELD_ID = '20202020-0008-4d02-bf25-6aeccf7ea419';
@@ -79,8 +80,16 @@ const buildTool = () => {
     } as never,
     {
       getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
+        flatPageLayoutTabMaps: flatEntityMaps([
+          { id: TAB_ID, pageLayoutId: PAGE_LAYOUT_ID } as never,
+        ]),
         flatPageLayoutWidgetMaps: flatEntityMaps([
-          { id: WIDGET_ID, objectMetadataId: OPPORTUNITY_OBJECT_ID } as never,
+          {
+            id: WIDGET_ID,
+            title: 'Pipeline by Close Date',
+            pageLayoutTabId: TAB_ID,
+            objectMetadataId: OPPORTUNITY_OBJECT_ID,
+          } as never,
         ]),
         flatFieldMetadataMaps: flatEntityMaps([
           {
@@ -205,6 +214,29 @@ describe('update_dashboard_filters tool', () => {
 
     expect(result.success).toBe(false);
     expect(result.error).toContain('Field "amount" not found');
+    expect(updatePageLayoutFilters).not.toHaveBeenCalled();
+  });
+
+  it('lists the dashboard widgets when a widget id is unknown', async () => {
+    const { tool, updatePageLayoutFilters } = buildTool();
+
+    const result = await execute(tool, [
+      {
+        label: 'Close date',
+        type: 'DATE',
+        bindings: [
+          {
+            widgetId: '20202020-9999-4d02-bf25-6aeccf7ea419',
+            fieldName: 'closeDate',
+          },
+        ],
+      },
+    ]);
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain(
+      `This dashboard's widgets: ${WIDGET_ID} (Pipeline by Close Date)`,
+    );
     expect(updatePageLayoutFilters).not.toHaveBeenCalled();
   });
 

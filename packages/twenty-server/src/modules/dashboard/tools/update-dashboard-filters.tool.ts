@@ -166,13 +166,28 @@ export class UpdateDashboardFiltersTool extends BaseTool<
         await this.pageLayoutToolService.computePageLayoutIdentifierMaps({
           workspaceId: context.workspaceId,
         });
-      const { flatPageLayoutWidgetMaps, flatFieldMetadataMaps } =
+      const {
+        flatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps,
+        flatFieldMetadataMaps,
+      } =
         await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
             workspaceId: context.workspaceId,
-            flatMapsKeys: ['flatPageLayoutWidgetMaps', 'flatFieldMetadataMaps'],
+            flatMapsKeys: [
+              'flatPageLayoutTabMaps',
+              'flatPageLayoutWidgetMaps',
+              'flatFieldMetadataMaps',
+            ],
           },
         );
+
+      const dashboardTabIds = new Set(
+        Object.values(flatPageLayoutTabMaps.byUniversalIdentifier)
+          .filter(isDefined)
+          .filter((tab) => tab.pageLayoutId === dashboard.pageLayoutId)
+          .map((tab) => tab.id),
+      );
 
       const resolveBinding = (binding: BindingInput) => {
         const widget = findFlatEntityByIdInFlatEntityMaps({
@@ -181,8 +196,20 @@ export class UpdateDashboardFiltersTool extends BaseTool<
         });
 
         if (!isDefined(widget)) {
+          const dashboardWidgets = Object.values(
+            flatPageLayoutWidgetMaps.byUniversalIdentifier,
+          )
+            .filter(isDefined)
+            .filter(
+              (candidate) =>
+                dashboardTabIds.has(candidate.pageLayoutTabId) &&
+                !isDefined(candidate.deletedAt),
+            )
+            .map((candidate) => `${candidate.id} (${candidate.title})`)
+            .join(', ');
+
           throw new Error(
-            `Widget "${binding.widgetId}" not found. Use get_dashboard to list widget ids.`,
+            `Widget "${binding.widgetId}" not found. This dashboard's widgets: ${dashboardWidgets}`,
           );
         }
 
