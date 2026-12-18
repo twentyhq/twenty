@@ -150,6 +150,10 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           allUniversalFlatEntityMaps.flatObjectMetadataMaps
             .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
             ?.isSearchable,
+        existingObjectApplicationUniversalIdentifier:
+          existingAllFlatEntityMaps.flatObjectMetadataMaps
+            .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
+            ?.applicationUniversalIdentifier,
       });
 
       this.addFieldMetadataAndOptions({

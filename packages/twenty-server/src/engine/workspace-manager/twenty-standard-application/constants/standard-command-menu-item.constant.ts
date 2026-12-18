@@ -876,7 +876,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression: 'permissionFlags.AI',
     conditionalPinnedExpression:
-      'pageType == "RECORD_PAGE" and objectMetadataItem.nameSingular == "inboxThread" and not isInSidePanel',
+      'objectMetadataItem.nameSingular == "inboxThread" and not isInSidePanel and (pageType == "RECORD_PAGE" or (pageType == "INDEX_PAGE" and numberOfSelectedRecords == 0 and not isSelectAll))',
     availabilityObjectMetadataUniversalIdentifier: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NEW_AI_CHAT,

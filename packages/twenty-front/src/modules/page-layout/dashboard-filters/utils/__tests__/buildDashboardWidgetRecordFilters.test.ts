@@ -2,8 +2,11 @@ import { buildDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filte
 import { FieldMetadataType } from 'twenty-shared/types';
 import { ViewFilterOperand } from '~/generated-metadata/graphql';
 
+const OPPORTUNITY_ID = 'opportunity-object-id';
+
 const closeDateField = {
   id: 'close-date',
+  objectMetadataId: OPPORTUNITY_ID,
   type: FieldMetadataType.DATE,
   isActive: true,
 };
@@ -13,13 +16,13 @@ const buildRecordFilters = ({
   operand,
   value,
   fieldMetadataItems = [closeDateField],
-  widgetFieldMetadataItems = fieldMetadataItems,
+  objectMetadataId = OPPORTUNITY_ID,
 }: {
   fieldMetadataId: string;
   operand: ViewFilterOperand;
   value: string;
   fieldMetadataItems?: (typeof closeDateField)[];
-  widgetFieldMetadataItems?: (typeof closeDateField)[];
+  objectMetadataId?: string;
 }) =>
   buildDashboardWidgetRecordFilters({
     filterValues: [
@@ -30,7 +33,7 @@ const buildRecordFilters = ({
         value,
       },
     ],
-    fieldMetadataItems: widgetFieldMetadataItems,
+    objectMetadataId,
     fieldMetadataItemByIdMap: new Map(
       fieldMetadataItems.map((field) => [field.id, field]),
     ),
@@ -71,7 +74,7 @@ describe('buildDashboardWidgetRecordFilters', () => {
         fieldMetadataId: 'close-date',
         operand: ViewFilterOperand.IS_TODAY,
         value: '',
-        widgetFieldMetadataItems: [],
+        objectMetadataId: 'company-object-id',
       }),
     ).toEqual([]);
   });

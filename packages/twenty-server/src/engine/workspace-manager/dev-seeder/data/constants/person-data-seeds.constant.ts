@@ -20466,7 +20466,7 @@ export const PERSON_DATA_SEEDS: PersonDataSeed[] = PERSON_DATA_SEEDS_RAW.map(
     );
     const workspaceMemberName = isDefined(workspaceMember)
       ? `${workspaceMember?.nameFirstName} ${workspaceMember?.nameLastName}`
-      : 'Unkonwn';
+      : 'Unknown';
 
     const dataSeed: PersonDataSeed = {
       ...person,

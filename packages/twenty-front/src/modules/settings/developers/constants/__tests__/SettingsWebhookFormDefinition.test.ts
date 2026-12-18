@@ -48,7 +48,7 @@ describe('SETTINGS_WEBHOOK_FORM_DEFINITION', () => {
     integration.onUpdate({ secret: 'other-secret' });
 
     expect(JSON.stringify(integration)).not.toContain('secret');
-    expect(onUpdate).toHaveBeenCalledWith({});
+    expect(onUpdate).not.toHaveBeenCalled();
   });
 
   it('should give the events without the empty row', () => {
@@ -76,12 +76,14 @@ describe('SETTINGS_WEBHOOK_FORM_DEFINITION', () => {
   });
 
   it('should refuse an empty list of events, which the form cannot save', () => {
-    const { isValueAccepted } = buildIntegration();
+    const integration = buildIntegration();
 
-    expect(isValueAccepted?.('operations', { operations: [] })).toBe(false);
-    expect(
-      isValueAccepted?.('operations', { operations: ['company.created'] }),
-    ).toBe(true);
+    expect(integration.onUpdate({ operations: [] })).toEqual({
+      appliedFieldNames: [],
+    });
+    expect(integration.onUpdate({ operations: ['company.created'] })).toEqual({
+      appliedFieldNames: ['operations'],
+    });
   });
 
   it('should turn events into rows, with an empty one to add more', () => {
