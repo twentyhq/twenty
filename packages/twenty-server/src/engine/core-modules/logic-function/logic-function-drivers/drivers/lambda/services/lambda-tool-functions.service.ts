@@ -75,6 +75,7 @@ import { buildHttpEgressRequestTooLargeResponse } from 'src/engine/core-modules/
 import { buildHttpEgressUnavailableResponse } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
 import { buildSdkClientGenerationHandlerBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-sdk-client-generation-handler-bundle.util';
 import { getLambdaFunctionErrorCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-function-error-code.util';
+import { getSdkClientGenerationLambdaFailureCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-sdk-client-generation-lambda-failure-code.util';
 import { buildYarnInstallFailureException } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-yarn-install-failure-exception.util';
 import { computeHashedLambdaResourceName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/compute-hashed-lambda-resource-name.util';
 import { getBucketSpecificUploadHostOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-bucket-specific-upload-host-or-throw.util';
@@ -485,7 +486,7 @@ export class LambdaToolFunctionsService {
 
       if (isDefined(result.FunctionError) || !isDefined(result.Payload)) {
         return {
-          failureCode: getLambdaFunctionErrorCode({
+          failureCode: getSdkClientGenerationLambdaFailureCode({
             functionError: result.FunctionError,
             payload: result.Payload?.transformToString(),
           }),

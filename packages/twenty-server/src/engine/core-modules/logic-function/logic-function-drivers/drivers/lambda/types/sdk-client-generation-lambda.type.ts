@@ -1,4 +1,3 @@
-import { type LambdaFunctionErrorCode } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-function-error-code.type';
 import { type SdkClientArchiveContent } from 'src/engine/core-modules/sdk-client/types/sdk-client-archive-content.type';
 
 export type SdkClientGenerationLambdaPayload = {
@@ -16,7 +15,10 @@ export type SdkClientGenerationLambdaResult =
 
 export type SdkClientGenerationLambdaFailureCode =
   | SdkClientGenerationLambdaErrorCode
-  | LambdaFunctionErrorCode
   | 'SCHEMA_TOO_LARGE'
+  | 'TIMED_OUT'
+  | 'OUT_OF_MEMORY'
+  | 'FUNCTION_ERROR'
+  | 'EMPTY_RESPONSE'
   | 'INVOKE_FAILED'
   | 'INVALID_RESPONSE';
