@@ -1,19 +1,22 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
-import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
+import { getDashboardFilterBindingFilteredFieldOnObject } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredFieldOnObject';
 import { buildPageFilterRecordFilters, isDefined } from 'twenty-shared/utils';
 
 export const buildDashboardWidgetRecordFilters = ({
   filterValues,
-  fieldMetadataItems,
+  objectMetadataId,
   fieldMetadataItemByIdMap,
   timeZone,
 }: {
   filterValues: DashboardWidgetFilterValue[];
-  fieldMetadataItems: Pick<FieldMetadataItem, 'id'>[];
+  objectMetadataId: string;
   fieldMetadataItemByIdMap: Map<
     string,
-    Pick<FieldMetadataItem, 'type' | 'isActive' | 'relation' | 'options'>
+    Pick<
+      FieldMetadataItem,
+      'objectMetadataId' | 'type' | 'isActive' | 'relation' | 'options'
+    >
   >;
   timeZone: string;
 }) =>
@@ -25,12 +28,9 @@ export const buildDashboardWidgetRecordFilters = ({
         relationTargetFieldMetadataId,
         subFieldName,
       }) => {
-        if (!fieldMetadataItems.some(({ id }) => id === fieldMetadataId)) {
-          return [];
-        }
-
-        const filteredField = getDashboardFilterBindingFilteredField({
+        const filteredField = getDashboardFilterBindingFilteredFieldOnObject({
           bindingField: { fieldMetadataId, relationTargetFieldMetadataId },
+          objectMetadataId,
           fieldMetadataItemByIdMap,
         });
 
