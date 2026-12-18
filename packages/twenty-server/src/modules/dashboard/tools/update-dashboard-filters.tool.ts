@@ -121,6 +121,17 @@ export class UpdateDashboardFiltersTool extends BaseTool<
         dashboardWidgets.map((widget) => [widget.id.toLowerCase(), widget]),
       );
 
+      const resolveOptionalFieldMetadataIdOrThrow = (
+        field: Omit<Parameters<typeof getFieldMetadataIdOrThrow>[0], 'maps'>,
+        fieldLabel: string,
+      ) => {
+        if (!isDefined(field.fieldMetadataId) && !isDefined(field.fieldName)) {
+          return null;
+        }
+
+        return getFieldMetadataIdOrThrow({ ...field, maps }, fieldLabel);
+      };
+
       const resolveBindingOrThrow = (binding: DashboardFilterBindingInput) => {
         const widget = dashboardWidgetById.get(binding.widgetId.toLowerCase());
 
@@ -144,9 +155,6 @@ export class UpdateDashboardFiltersTool extends BaseTool<
           },
           'binding field',
         );
-        const hasRelationTargetField =
-          isDefined(binding.relationTargetFieldMetadataId) ||
-          isDefined(binding.relationTargetFieldName);
         const relationTargetObjectMetadataId =
           findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: fieldMetadataId,
@@ -156,17 +164,14 @@ export class UpdateDashboardFiltersTool extends BaseTool<
         return {
           pageLayoutWidgetId: binding.widgetId,
           fieldMetadataId,
-          relationTargetFieldMetadataId: hasRelationTargetField
-            ? getFieldMetadataIdOrThrow(
-                {
-                  fieldMetadataId: binding.relationTargetFieldMetadataId,
-                  fieldName: binding.relationTargetFieldName,
-                  objectMetadataId: relationTargetObjectMetadataId,
-                  maps,
-                },
-                'relation target field',
-              )
-            : null,
+          relationTargetFieldMetadataId: resolveOptionalFieldMetadataIdOrThrow(
+            {
+              fieldMetadataId: binding.relationTargetFieldMetadataId,
+              fieldName: binding.relationTargetFieldName,
+              objectMetadataId: relationTargetObjectMetadataId,
+            },
+            'relation target field',
+          ),
           subFieldName: binding.subFieldName ?? null,
         };
       };
@@ -183,19 +188,14 @@ export class UpdateDashboardFiltersTool extends BaseTool<
           label: filter.label,
           type: filter.type,
           position,
-          fieldMetadataId:
-            isDefined(filter.sourceFieldMetadataId) ||
-            isDefined(filter.sourceFieldName)
-              ? getFieldMetadataIdOrThrow(
-                  {
-                    fieldMetadataId: filter.sourceFieldMetadataId,
-                    fieldName: filter.sourceFieldName,
-                    objectMetadataId: sourceObjectMetadataId,
-                    maps,
-                  },
-                  'select source field',
-                )
-              : null,
+          fieldMetadataId: resolveOptionalFieldMetadataIdOrThrow(
+            {
+              fieldMetadataId: filter.sourceFieldMetadataId,
+              fieldName: filter.sourceFieldName,
+              objectMetadataId: sourceObjectMetadataId,
+            },
+            'select source field',
+          ),
           targetObjectMetadataId:
             getObjectMetadataId({
               objectMetadataId: filter.targetObjectMetadataId,
