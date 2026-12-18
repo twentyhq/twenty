@@ -3,7 +3,7 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
 import { getEmailStepBodyIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-email-step-body-issues.util';
-import { getFindRecordsFilterValueIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-value-issues.util';
+import { getFindRecordsFilterIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-issues.util';
 import { getFormStepIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util';
 import { getPickRecordLoadBalanceIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-pick-record-load-balance-issues.util';
 import { getRecordStepRichTextIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-step-rich-text-issues.util';
@@ -40,7 +40,7 @@ export const WORKFLOW_STEP_RULES_BY_TYPE: WorkflowStepRulesByType = {
   [WorkflowActionType.FILTER]: [],
   [WorkflowActionType.FIND_RECORDS]: [
     getRecordStepTargetObjectIssues,
-    getFindRecordsFilterValueIssues,
+    getFindRecordsFilterIssues,
   ],
   [WorkflowActionType.FORM]: [getFormStepIssues],
   [WorkflowActionType.HTTP_REQUEST]: [],

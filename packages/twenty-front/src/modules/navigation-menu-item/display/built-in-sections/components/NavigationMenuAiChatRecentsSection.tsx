@@ -11,14 +11,12 @@ import { NavigationDrawerInboxThreadSection } from '@/inbox/components/Navigatio
 import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
-import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { filterInboxRecentThreads } from '@/inbox/utils/filterInboxRecentThreads';
 import { useHasNavigationMenuDirectMessagesSection } from '@/navigation-menu-item/display/hooks/useHasNavigationMenuDirectMessagesSection';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type NavigationMenuAiChatRecentsSectionProps = {
   visibleItemLimit?: number | null;
@@ -38,11 +36,9 @@ export const NavigationMenuAiChatRecentsSection = ({
   const { threads, inboxThreadList, isLoading } = useInboxThreadList(
     INBOX_RECENT_THREAD_LIST_SOURCE,
   );
-  const inboxFavoriteThreads = useAtomStateValue(inboxFavoriteThreadsSelector);
   const hasDirectMessagesSection = useHasNavigationMenuDirectMessagesSection();
   const recentThreads = filterInboxRecentThreads({
     threads,
-    favoriteThreads: inboxFavoriteThreads,
     shouldExcludeDirectMessages: hasDirectMessagesSection,
   });
 

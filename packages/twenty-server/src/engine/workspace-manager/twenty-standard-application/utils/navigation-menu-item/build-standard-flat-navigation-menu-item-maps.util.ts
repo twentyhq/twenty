@@ -33,7 +33,6 @@ const HOME_BUILT_IN_SECTION_NAMES = [
 ] as const;
 
 const CHATS_TAB_SECTION_NAMES = [
-  'chatsTabFavoriteChats',
   'chatsTabChannels',
   'chatsTabDirectMessages',
   'chatsTabRecentChats',
