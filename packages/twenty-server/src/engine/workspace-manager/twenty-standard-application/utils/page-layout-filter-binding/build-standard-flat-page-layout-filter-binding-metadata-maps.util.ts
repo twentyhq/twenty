@@ -14,15 +14,6 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 import { type StandardObjectMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-object-metadata-related-entity-ids.util';
 import { type StandardPageLayoutMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-page-layout-metadata-related-entity-ids.util';
 
-const OWNER_FILTER_WIDGET_NAMES = [
-  'dealsByCompany',
-  'pipelineValueByStage',
-  'revenueTimeline',
-  'opportunitiesByOwner',
-  'dealsCreatedThisMonth',
-  'dealValueCreatedThisMonth',
-] as const;
-
 export const buildStandardFlatPageLayoutFilterBindingMetadataMaps = ({
   now,
   workspaceId,
@@ -50,16 +41,18 @@ export const buildStandardFlatPageLayoutFilterBindingMetadataMaps = ({
   const widgetIds =
     standardPageLayoutMetadataRelatedEntityIds.myFirstDashboard.tabs.tab1
       .widgets;
-  const widgetDefinitions = myFirstDashboard.tabs.tab1.widgets;
+  const widgetDefinitions: Record<string, { universalIdentifier: string }> =
+    myFirstDashboard.tabs.tab1.widgets;
 
   let flatPageLayoutFilterBindingMaps = createEmptyFlatEntityMaps();
 
-  for (const widgetName of OWNER_FILTER_WIDGET_NAMES) {
+  for (const [widgetName, bindingDefinition] of Object.entries(
+    ownerFilterDefinition.bindings,
+  )) {
     flatPageLayoutFilterBindingMaps = addFlatEntityToFlatEntityMapsOrThrow({
       flatEntity: {
         id: v7(),
-        universalIdentifier:
-          ownerFilterDefinition.bindings[widgetName].universalIdentifier,
+        universalIdentifier: bindingDefinition.universalIdentifier,
         applicationId: twentyStandardApplicationId,
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION.universalIdentifier,
