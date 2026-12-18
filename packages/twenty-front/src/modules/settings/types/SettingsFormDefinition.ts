@@ -17,7 +17,10 @@ type SettingsFormFieldAiConversion<TValue> = {
   fromAiValue: (aiValue: SettingsFormAiValue) => TValue | undefined;
 };
 
-type IsPlainText<TValue> = [TValue, string] extends [string | undefined, TValue]
+type IsPlainText<TValue> = [TValue, string] extends [
+  string | null | undefined,
+  TValue,
+]
   ? true
   : false;
 

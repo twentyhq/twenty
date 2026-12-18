@@ -37,6 +37,10 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
+## Chi può scrivere {#who-can-write}
+
+Solo una funzione logica può scrivere: `kv.set` e `kv.delete` richiedono il token dell'applicazione con cui viene eseguita una funzione logica. Il token di un componente front-end è associato al membro che ha effettuato l'accesso, quindi può leggere una voce, ma le relative scritture ed eliminazioni vengono rifiutate. Per modificare una voce da un componente front-end, chiama una funzione logica che lo fa.
+
 ## Ambiti {#scopes}
 
 Ogni voce ha un ambito, passato come opzione a ogni chiamata. L'impostazione predefinita è `WORKSPACE`.
