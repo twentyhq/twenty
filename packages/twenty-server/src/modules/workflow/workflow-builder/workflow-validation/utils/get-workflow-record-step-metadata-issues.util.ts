@@ -11,7 +11,6 @@ import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-m
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { getFindRecordsFilterIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-find-records-filter-issues.util';
 import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
-import { getPickRecordLoadBalanceConfigError } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-pick-record-load-balance-config-error.util';
 import { getRecordCrudRichTextIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-record-crud-rich-text-issues.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
@@ -45,51 +44,12 @@ export const getWorkflowRecordStepMetadataIssues = ({
     const objectName =
       isObject(input) && 'objectName' in input ? input.objectName : undefined;
 
-    if (!isString(objectName)) {
-      issues.push({
-        severity: 'error',
-        code: 'OBJECT_NOT_FOUND',
-        message: `Step "${step.name ?? step.id}" has an invalid object name.`,
-        stepId: step.id,
-      });
-
-      continue;
-    }
-
-    const objectId = objectIdByNameSingular[objectName];
-
-    if (!isDefined(objectId)) {
-      issues.push({
-        severity: 'error',
-        code: 'OBJECT_NOT_FOUND',
-        message: `Step "${step.name ?? step.id}" targets object "${objectName}" which does not exist in this workspace.`,
-        stepId: step.id,
-      });
-
-      continue;
-    }
-
-    if (step.type === WorkflowActionType.PICK_RECORD) {
-      const loadBalanceError = getPickRecordLoadBalanceConfigError({
-        step,
-        objectIdByNameSingular,
-        flatFieldMetadataMaps,
-      });
-
-      if (isDefined(loadBalanceError)) {
-        issues.push({
-          severity: 'error',
-          code: 'INCOMPLETE_PICK_RECORD_CONFIG',
-          message: loadBalanceError,
-          stepId: step.id,
-        });
-      }
-    }
-
-    const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: objectId,
-      flatEntityMaps: flatObjectMetadataMaps,
-    });
+    const flatObjectMetadata = isString(objectName)
+      ? findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: objectIdByNameSingular[objectName],
+          flatEntityMaps: flatObjectMetadataMaps,
+        })
+      : undefined;
 
     if (!isDefined(flatObjectMetadata)) {
       continue;

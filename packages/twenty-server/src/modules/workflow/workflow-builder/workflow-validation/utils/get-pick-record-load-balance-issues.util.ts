@@ -1,24 +1,27 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { FieldMetadataType, RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
+import { type WorkflowValidationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
 import { type WorkflowPickRecordAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
-export const getPickRecordLoadBalanceConfigError = ({
+type PickRecordLoadBalanceArgs = {
+  step: WorkflowPickRecordAction;
+} & Pick<
+  WorkflowValidationContext,
+  'objectIdByNameSingular' | 'flatFieldMetadataMaps'
+>;
+
+const getLoadBalanceProblem = ({
   step,
   objectIdByNameSingular,
   flatFieldMetadataMaps,
-}: {
-  step: WorkflowPickRecordAction;
-  objectIdByNameSingular: Record<string, string>;
-  flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-}): string | undefined => {
-  const input = step.settings?.input;
+}: PickRecordLoadBalanceArgs): string | undefined => {
+  const { input } = step.settings;
 
-  if (!isDefined(input) || input.strategy !== 'LOAD_BALANCED') {
+  if (input.strategy !== 'LOAD_BALANCED') {
     return undefined;
   }
 
@@ -35,7 +38,7 @@ export const getPickRecordLoadBalanceConfigError = ({
   const poolObjectId = objectIdByNameSingular[input.objectName];
 
   if (!isDefined(poolObjectId)) {
-    return `Step "${stepName}" picks from object "${input.objectName}" which does not exist in this workspace.`;
+    return undefined;
   }
 
   const loadBalanceObjectId =
@@ -66,4 +69,21 @@ export const getPickRecordLoadBalanceConfigError = ({
   }
 
   return undefined;
+};
+
+export const getPickRecordLoadBalanceIssues = (
+  args: PickRecordLoadBalanceArgs,
+): WorkflowValidationIssue[] => {
+  const problem = getLoadBalanceProblem(args);
+
+  return isDefined(problem)
+    ? [
+        {
+          severity: 'error',
+          code: 'INCOMPLETE_PICK_RECORD_CONFIG',
+          message: problem,
+          stepId: args.step.id,
+        },
+      ]
+    : [];
 };

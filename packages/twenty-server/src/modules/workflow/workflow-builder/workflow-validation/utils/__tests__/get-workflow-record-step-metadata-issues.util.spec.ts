@@ -64,29 +64,10 @@ const getIssues = (steps: WorkflowAction[]) =>
   });
 
 describe('getWorkflowRecordStepMetadataIssues', () => {
-  it('flags an unknown target object as OBJECT_NOT_FOUND', () => {
-    const issues = getIssues([
-      buildCreateStep({ objectName: 'ghost', objectRecord: {} }),
-    ]);
-
-    expect(issues).toHaveLength(1);
-    expect(issues[0]).toMatchObject({
-      code: 'OBJECT_NOT_FOUND',
-      stepId: 'step-1',
-    });
-  });
-
-  it('flags a non-string object name as OBJECT_NOT_FOUND', () => {
-    const issues = getIssues([
-      buildCreateStep({
-        // @ts-expect-error stored step inputs are unvalidated JSON
-        objectName: 123,
-        objectRecord: {},
-      }),
-    ]);
-
-    expect(issues).toHaveLength(1);
-    expect(issues[0].code).toBe('OBJECT_NOT_FOUND');
+  it('skips a step whose object is unknown, which the object check reports', () => {
+    expect(
+      getIssues([buildCreateStep({ objectName: 'ghost', objectRecord: {} })]),
+    ).toEqual([]);
   });
 
   it('flags a bare-string rich text value on a known object', () => {
