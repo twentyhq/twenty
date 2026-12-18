@@ -4,11 +4,10 @@ import { useLingui } from '@lingui/react/macro';
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
-import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
-import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
+import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
+import { FetchMoreTrigger } from '@/ui/utilities/scroll/components/FetchMoreTrigger';
 
 const StyledContainer = styled.div`
   display: flex;
@@ -34,11 +33,10 @@ export const LegacyAiChatNavigationDrawerContent = () => {
   const { handleThreadClick } = useAiChatThreadClick({
     resetNavigationStack: true,
   });
-  const { threads, isLoading } = useInboxThreadList(
-    INBOX_RECENT_THREAD_LIST_SOURCE,
-  );
+  const { threads, isLoading, endCursor, hasNextPage, fetchMoreThreads } =
+    useRecentInboxThreads();
 
-  if (isLoading && threads.length === 0) {
+  if (isLoading) {
     return (
       <StyledContainer>
         {isExpanded && <AiChatSkeletonLoader />}
@@ -58,8 +56,10 @@ export const LegacyAiChatNavigationDrawerContent = () => {
             onThreadClick={handleThreadClick}
           />
         )}
-        <InboxThreadListFetchMoreTrigger
-          source={INBOX_RECENT_THREAD_LIST_SOURCE}
+        <FetchMoreTrigger
+          key={endCursor}
+          hasNextPage={hasNextPage}
+          onFetchMore={fetchMoreThreads}
         />
       </StyledThreadList>
     </StyledContainer>

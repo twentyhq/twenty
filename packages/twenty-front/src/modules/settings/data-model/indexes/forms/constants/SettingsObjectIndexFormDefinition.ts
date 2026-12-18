@@ -1,7 +1,9 @@
+import { i18n } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { isString } from '@sniptt/guards';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
+import { SETTINGS_OBJECT_INDEX_TYPE_LABELS } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels';
 import { type SettingsObjectIndexForm } from '@/settings/data-model/indexes/forms/types/SettingsObjectIndexForm';
 import { buildIndexableSelectOptions } from '@/settings/data-model/indexes/utils/buildIndexableSelectOptions';
 import { decodeIndexableOptionValue } from '@/settings/data-model/indexes/utils/decodeIndexableOptionValue';
@@ -43,7 +45,7 @@ export const SETTINGS_OBJECT_INDEX_FORM_DEFINITION = {
       getOptions: () =>
         Object.values(IndexType).map((indexType) => ({
           value: indexType,
-          label: indexType,
+          label: i18n._(SETTINGS_OBJECT_INDEX_TYPE_LABELS[indexType]),
         })),
       toAiValue: (indexType) => indexType,
       fromAiValue: (aiValue) =>

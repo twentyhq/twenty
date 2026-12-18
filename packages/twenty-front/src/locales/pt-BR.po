@@ -5925,7 +5925,7 @@ msgid "Browse the marketplace"
 msgstr "Explorar o marketplace"
 
 #. js-lingui-id: GsXRxc
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "BTREE (default, good for sorting and equality)"
 msgstr "BTREE (padrão, bom para ordenação e igualdade)"
 
@@ -15909,7 +15909,7 @@ msgid "Getting started steps"
 msgstr "Etapas de Começando"
 
 #. js-lingui-id: XXtAx5
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "GIN (full-text search and JSONB)"
 msgstr "GIN (pesquisa de texto completo e JSONB)"
 
