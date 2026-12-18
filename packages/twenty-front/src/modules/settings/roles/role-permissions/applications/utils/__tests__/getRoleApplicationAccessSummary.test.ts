@@ -55,4 +55,17 @@ describe('getRoleApplicationAccessSummary', () => {
       }),
     ).toBe('1 of 3 permissions');
   });
+
+  it('uses the singular for an app with one permission', () => {
+    expect(
+      getRoleApplicationAccessSummary({
+        access: {
+          ...ON_WITH_ALL_PERMISSIONS,
+          canAccessAllPermissionFlags: false,
+        },
+        grantedPermissionFlagCount: 0,
+        permissionFlagCount: 1,
+      }),
+    ).toBe('0 of 1 permission');
+  });
 });

@@ -1,5 +1,5 @@
 import { type RoleApplicationAccess } from '@/settings/roles/role-permissions/applications/types/RoleApplicationAccess';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 
 export const getRoleApplicationAccessSummary = ({
   access,
@@ -22,5 +22,8 @@ export const getRoleApplicationAccessSummary = ({
     return t`All, including later ones`;
   }
 
-  return t`${grantedPermissionFlagCount} of ${permissionFlagCount} permissions`;
+  return plural(permissionFlagCount, {
+    one: `${grantedPermissionFlagCount} of # permission`,
+    other: `${grantedPermissionFlagCount} of # permissions`,
+  });
 };
