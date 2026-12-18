@@ -1,6 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { LAMBDA_SANDBOX_AWS_MAX_CONCURRENT_INVOCATIONS } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-aws-max-concurrent-invocations.constant';
 import { LAMBDA_SANDBOX_INVOKE_TIMEOUT_MARGIN_MS } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-invoke-timeout-margin-ms.constant';
 import {
   LambdaSandboxException,
@@ -18,15 +17,8 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
-import {
-  type ConcurrencyLimiter,
-  createConcurrencyLimiter,
-} from 'src/utils/create-concurrency-limiter.util';
 
 export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
-  private readonly runWithConcurrencyLimit: ConcurrencyLimiter =
-    createConcurrencyLimiter(LAMBDA_SANDBOX_AWS_MAX_CONCURRENT_INVOCATIONS);
-
   constructor(
     private readonly lambdaToolFunctionsService: LambdaToolFunctionsService,
     private readonly lambdaNetworkService: LambdaNetworkService,
@@ -59,8 +51,8 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
       }),
     };
 
-    const resultPayload = await this.runWithConcurrencyLimit(() =>
-      this.lambdaToolFunctionsService.invokeTenantIsolatedToolFunction({
+    const resultPayload = await this.lambdaToolFunctionsService
+      .invokeTenantIsolatedToolFunction({
         toolFunction: {
           functionNamePrefix: sandboxFunction.name,
           handlerCode,
@@ -72,20 +64,20 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
         },
         tenantId: workspaceId,
         payload: invocation,
-      }),
-    ).catch((error: unknown) => {
-      const isTimeout =
-        error instanceof LogicFunctionException &&
-        error.code ===
-          LogicFunctionExceptionCode.LOGIC_FUNCTION_EXECUTION_TIMEOUT;
+      })
+      .catch((error: unknown) => {
+        const isTimeout =
+          error instanceof LogicFunctionException &&
+          error.code ===
+            LogicFunctionExceptionCode.LOGIC_FUNCTION_EXECUTION_TIMEOUT;
 
-      throw new LambdaSandboxException(
-        `${sandboxFunction.name} did not complete in its Lambda`,
-        isTimeout
-          ? LambdaSandboxExceptionCode.TIMED_OUT
-          : LambdaSandboxExceptionCode.INVOKE_FAILED,
-      );
-    });
+        throw new LambdaSandboxException(
+          `${sandboxFunction.name} did not complete in its Lambda`,
+          isTimeout
+            ? LambdaSandboxExceptionCode.TIMED_OUT
+            : LambdaSandboxExceptionCode.INVOKE_FAILED,
+        );
+      });
 
     const parsedOutcome = lambdaSandboxRunOutcomeSchema.safeParse(
       JSON.parse(resultPayload),
