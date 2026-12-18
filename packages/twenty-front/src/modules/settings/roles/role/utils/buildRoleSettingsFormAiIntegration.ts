@@ -41,20 +41,12 @@ export const buildRoleSettingsFormAiIntegration = ({
   const currentPermissionFlags = role.permissionFlags ?? [];
   const canSwitchAllAccess = hasAllAccessSwitches(role);
 
-  const getGrantedPermissionFlagKeys = ({
-    permissionFlags,
-    hasAllAccess,
-  }: {
-    permissionFlags: SettingsRoleFormPermissionFlag[];
-    hasAllAccess: boolean;
-  }) =>
+  const getGrantedPermissionFlagKeys = (
+    permissionFlags: SettingsRoleFormPermissionFlag[],
+  ) =>
     permissionFlags
       .map(({ key }) => key)
-      .filter(
-        (key) =>
-          (hasAllAccess && !canSwitchAllAccess) ||
-          currentPermissionFlags.some(({ flag }) => flag === key),
-      );
+      .filter((key) => currentPermissionFlags.some(({ flag }) => flag === key));
 
   const getUpdatedPermissionFlags = (
     sections: {
@@ -103,15 +95,9 @@ export const buildRoleSettingsFormAiIntegration = ({
         ).filter((key) => role[key]),
         recordPermissions: getAllObjectsOperations(role),
         hasAllLayoutPermissions: role.canUpdateAllSettings,
-        layoutPermissions: getGrantedPermissionFlagKeys({
-          permissionFlags: layoutPermissionFlags,
-          hasAllAccess: role.canUpdateAllSettings,
-        }),
+        layoutPermissions: getGrantedPermissionFlagKeys(layoutPermissionFlags),
         hasAllLogicPermissions: role.canAccessAllTools,
-        logicPermissions: getGrantedPermissionFlagKeys({
-          permissionFlags: logicPermissionFlags,
-          hasAllAccess: role.canAccessAllTools,
-        }),
+        logicPermissions: getGrantedPermissionFlagKeys(logicPermissionFlags),
       },
       layoutPermissionFlags,
       logicPermissionFlags,
@@ -167,56 +153,15 @@ export const buildRoleSettingsFormAiIntegration = ({
             ),
           }
         : undefined;
-      const willHaveAllAccessSwitches = hasAllAccessSwitches({
-        ...role,
-        ...applicability,
-      });
-
-      const getSectionUpdate = ({
-        permissionFlags,
-        hasAllAccess,
-        updatedHasAllAccess,
-        selectedKeys,
-      }: {
-        permissionFlags: SettingsRoleFormPermissionFlag[];
-        hasAllAccess: boolean;
-        updatedHasAllAccess: boolean | undefined;
-        selectedKeys: string[] | undefined;
-      }) => {
-        const shouldListAllAccess =
-          !willHaveAllAccessSwitches &&
-          (updatedHasAllAccess ?? hasAllAccess) &&
-          (isDefined(applicability) || isDefined(selectedKeys));
-
-        return shouldListAllAccess
-          ? {
-              permissionFlags,
-              hasAllAccess: false,
-              selectedKeys:
-                selectedKeys ?? permissionFlags.map(({ key }) => key),
-            }
-          : {
-              permissionFlags,
-              hasAllAccess: updatedHasAllAccess,
-              selectedKeys,
-            };
-      };
-
-      const layoutUpdate = getSectionUpdate({
-        permissionFlags: layoutPermissionFlags,
-        hasAllAccess: role.canUpdateAllSettings,
-        updatedHasAllAccess: hasAllLayoutPermissions,
-        selectedKeys: layoutPermissions,
-      });
-      const logicUpdate = getSectionUpdate({
-        permissionFlags: logicPermissionFlags,
-        hasAllAccess: role.canAccessAllTools,
-        updatedHasAllAccess: hasAllLogicPermissions,
-        selectedKeys: logicPermissions,
-      });
       const permissionFlags = getUpdatedPermissionFlags([
-        layoutUpdate,
-        logicUpdate,
+        {
+          permissionFlags: layoutPermissionFlags,
+          selectedKeys: layoutPermissions,
+        },
+        {
+          permissionFlags: logicPermissionFlags,
+          selectedKeys: logicPermissions,
+        },
       ]);
 
       onUpdate({
@@ -224,11 +169,11 @@ export const buildRoleSettingsFormAiIntegration = ({
         ...applicability,
         ...(isDefined(recordPermissions) &&
           getAllObjectsPermissions(recordPermissions)),
-        ...(isDefined(layoutUpdate.hasAllAccess) && {
-          canUpdateAllSettings: layoutUpdate.hasAllAccess,
+        ...(isDefined(hasAllLayoutPermissions) && {
+          canUpdateAllSettings: hasAllLayoutPermissions,
         }),
-        ...(isDefined(logicUpdate.hasAllAccess) && {
-          canAccessAllTools: logicUpdate.hasAllAccess,
+        ...(isDefined(hasAllLogicPermissions) && {
+          canAccessAllTools: hasAllLogicPermissions,
         }),
         ...(isDefined(permissionFlags) && { permissionFlags }),
       });
