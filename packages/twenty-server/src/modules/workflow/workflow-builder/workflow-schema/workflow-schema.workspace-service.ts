@@ -42,7 +42,7 @@ import {
   WorkflowCommonExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-common.exception';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { DATA_MODEL_OUTPUT_TYPES } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/data-model-output-types.constant';
+import { IS_DATA_MODEL_OUTPUT_TYPE } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/is-data-model-output-type.constant';
 import { DEFAULT_ITERATOR_CURRENT_ITEM } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/default-iterator-current-item.const';
 import {
   Leaf,
@@ -346,7 +346,7 @@ export class WorkflowSchemaWorkspaceService {
     step: WorkflowTrigger | WorkflowAction;
     workspaceId: string;
   }): Promise<OutputSchema | undefined> {
-    if (!DATA_MODEL_OUTPUT_TYPES.includes(step.type)) {
+    if (!IS_DATA_MODEL_OUTPUT_TYPE[step.type]) {
       return undefined;
     }
 
