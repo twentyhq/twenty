@@ -27,7 +27,7 @@ export const getFindRecordsFilterIssues = ({
   const stepLabel = step.name ?? step.id;
 
   return (step.settings.input.filter?.recordFilters ?? []).flatMap(
-    (rawRecordFilter: unknown, index): WorkflowValidationIssue[] => {
+    (rawRecordFilter: unknown, index: number): WorkflowValidationIssue[] => {
       const parsedRecordFilter = recordFilterSchema.safeParse(rawRecordFilter);
 
       if (!parsedRecordFilter.success) {
