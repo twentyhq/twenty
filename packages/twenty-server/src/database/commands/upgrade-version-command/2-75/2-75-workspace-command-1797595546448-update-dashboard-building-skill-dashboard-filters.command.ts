@@ -4,9 +4,9 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.74.0', 1797587363470)
+@RegisteredWorkspaceCommand('2.75.0', 1797595546448)
 @Command({
-  name: 'upgrade:2-74:update-dashboard-building-skill-dashboard-filters',
+  name: 'upgrade:2-75:update-dashboard-building-skill-dashboard-filters',
   description:
     'Update the standard dashboard-building skill to set dashboard filters with update_dashboard_filters',
 })
