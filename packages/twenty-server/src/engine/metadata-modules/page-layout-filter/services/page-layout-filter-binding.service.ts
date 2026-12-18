@@ -29,6 +29,8 @@ import {
 } from 'src/engine/metadata-modules/page-layout-filter/exceptions/page-layout-filter.exception';
 import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
+import { type UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
+import { type UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/update-page-layout-widget-with-id.input';
 import { resolveRecordFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-record-filter-field-path.util';
 
 @Injectable()
@@ -61,7 +63,9 @@ export class PageLayoutFilterBindingService {
       'id' | 'type' | 'targetObjectMetadataId' | 'bindings'
     >[];
     createdFilters: FlatEntityToCreateDeleteUpdate<'pageLayoutFilter'>['flatEntityToCreate'];
-    tabs: { id: string; widgets: { id: string }[] }[];
+    tabs: (Pick<UpdatePageLayoutTabWithWidgetsInput, 'id'> & {
+      widgets: Pick<UpdatePageLayoutWidgetWithIdInput, 'id'>[];
+    })[];
     changedTabs: FlatPageLayoutTab[];
     changedWidgets: FlatPageLayoutWidget[];
   } & Pick<
