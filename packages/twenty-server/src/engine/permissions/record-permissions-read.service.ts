@@ -24,7 +24,9 @@ import { AccessGroupReadService } from 'src/engine/permissions/internal/access-g
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
-import { narrowPrincipalsPermissionsToFieldReaders } from 'src/engine/permissions/internal/related-record-path/utils/narrow-principals-permissions-to-field-readers.util';
+import { omitPermissionsUnableToReadField } from 'src/engine/permissions/internal/related-record-path/utils/omit-permissions-unable-to-read-field.util';
+import { recomputePermissionsPrincipalsRecordsPermissionsOnObject } from 'src/engine/permissions/internal/role/utils/recompute-permissions-principals-records-permissions-on-object.util';
+import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
 import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { arePrivateRecordsApplicable } from 'src/engine/permissions/internal/private-record/utils/are-private-records-applicable.util';
@@ -928,13 +930,28 @@ export class RecordPermissionsReadService {
       tableAlias,
       metadataMaps,
       computedRecordPermissions,
-      narrowPermissionsToFieldReaders: (readField) =>
-        narrowPrincipalsPermissionsToFieldReaders({
-          principals,
+      narrowPermissionsToFieldReaders: ({
+        objectMetadataId,
+        fieldMetadataId,
+      }) => {
+        const narrowedMetadataMaps = omitPermissionsUnableToReadField({
           metadataMaps,
-          computedRecordPermissions,
-          ...readField,
-        }),
+          roleIds: getPermissionsPrincipalsRoleIds(principals),
+          objectMetadataId,
+          fieldMetadataId,
+        });
+
+        return {
+          metadataMaps: narrowedMetadataMaps,
+          computedRecordPermissions:
+            recomputePermissionsPrincipalsRecordsPermissionsOnObject({
+              principals,
+              metadataMaps: narrowedMetadataMaps,
+              computedRecordPermissions,
+              objectMetadataId,
+            }),
+        };
+      },
       buildEntrySQLCondition,
       isUncorrelated,
       canRelatedRecordPathExtendAccessToObject: (reachedFlatObjectMetadata) =>
