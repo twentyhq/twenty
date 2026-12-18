@@ -51,5 +51,6 @@ export type SettingsRoleForm = {
   };
   layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
   logicPermissionFlags: SettingsRoleFormPermissionFlag[];
-  canSwitchAllAccess: boolean;
+  canSwitchAllLayoutAccess: boolean;
+  canSwitchAllLogicAccess: boolean;
 };
