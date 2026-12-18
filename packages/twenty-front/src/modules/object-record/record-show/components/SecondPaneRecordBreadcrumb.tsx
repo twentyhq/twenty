@@ -17,6 +17,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 const PREVIOUS_RECORD_LINKS_MAX_WIDTH = '50cqi';
 
 const StyledBreadcrumbNavigation = styled.nav`
+  contain-intrinsic-inline-size: 100vw;
   container-type: inline-size;
   width: 100%;
 `;
