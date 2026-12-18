@@ -1,8 +1,8 @@
 import 'twenty-ui/style.css';
 
 import styled from '@emotion/styled';
-import { isUndefined } from '@sniptt/guards';
 import { useState } from 'react';
+import { isDefined } from 'twenty-sdk/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FreeCallRecordingSection } from 'src/front-components/components/FreeCallRecordingSection';
@@ -41,7 +41,7 @@ export const CallRecorderSettings = () => {
   return (
     <FrontComponentThemeProvider>
       <StyledContainer>
-        {!isUndefined(freeCallRecordingUsage) && (
+        {isDefined(freeCallRecordingUsage) && (
           <FreeCallRecordingSection usage={freeCallRecordingUsage} />
         )}
         <SchedulingSection
