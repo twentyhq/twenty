@@ -1,6 +1,7 @@
 import { WorkspaceSurfaceContext } from '@/ui/layout/contexts/WorkspaceSurfaceContext';
 import { RecordIndexPage } from '~/pages/object-record/RecordIndexPage';
 import { render, screen } from '@testing-library/react';
+import { Suspense } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
 let mockObjectNamePlural = 'people';
@@ -29,6 +30,11 @@ jest.mock('@/object-metadata/hooks/useObjectMetadataItems', () => ({
         id: 'person-object-metadata-id',
         nameSingular: 'person',
         namePlural: 'people',
+      },
+      {
+        id: 'inbox-thread-object-metadata-id',
+        nameSingular: 'inboxThread',
+        namePlural: 'inboxThreads',
       },
     ],
   }),
@@ -94,6 +100,22 @@ describe('RecordIndexPage workspace surface composition', () => {
 
     expect(screen.getByTestId('page-container')).toBeInTheDocument();
     expect(screen.getByTestId('record-index-gater')).toBeInTheDocument();
+  });
+
+  it('keeps the standard list hidden when Inbox is disabled', async () => {
+    mockObjectNamePlural = 'inboxThreads';
+    mockCurrentObjectMetadataItemId = 'inbox-thread-object-metadata-id';
+
+    render(
+      <MemoryRouter>
+        <Suspense fallback={null}>
+          <RecordIndexPage />
+        </Suspense>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByTestId('route-unavailable')).toBeInTheDocument();
+    expect(screen.queryByTestId('record-index-gater')).not.toBeInTheDocument();
   });
 
   it('renders a panel-local fallback for a removed object', () => {
