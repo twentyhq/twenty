@@ -1,1 +1,1 @@
-export type AppKeyValueScope = 'WORKSPACE' | 'WORKSPACE_PROTECTED' | 'SERVER';
+export type AppKeyValueScope = 'WORKSPACE' | 'SERVER';

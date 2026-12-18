@@ -2,13 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
-import { IsNull, Repository } from 'typeorm';
+import { In, IsNull, Repository } from 'typeorm';
 
 import { type AppKeyValue } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
-import { KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE } from 'src/engine/core-modules/application/application-key-value/constants/key-value-pair-type-by-app-key-value-scope.constant';
+import { APP_KEY_VALUE_PAIR_TYPES } from 'src/engine/core-modules/application/application-key-value/constants/app-key-value-pair-types.constant';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
+import { validateAppKeyValuePairTypeOrThrow } from 'src/engine/core-modules/application/application-key-value/utils/validate-app-key-value-pair-type-or-throw.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
@@ -50,16 +51,17 @@ export class ApplicationKeyValueService {
         ? {
             applicationId: await this.resolveServerApplicationId(application),
             workspaceId: IsNull(),
+            type: KeyValuePairType.APPLICATION_VARIABLE,
           }
         : {
             applicationId: application.id,
             workspaceId,
+            type: In(APP_KEY_VALUE_PAIR_TYPES),
           };
 
     const entry = await this.keyValuePairRepository.findOne({
       where: {
         key,
-        type: KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE[scope],
         ...scopedWhere,
       },
     });
@@ -77,19 +79,25 @@ export class ApplicationKeyValueService {
     key,
     value,
     scope,
+    type,
+    isCallerBoundToUser,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     value: unknown;
     scope: AppKeyValueScope;
+    type: KeyValuePairType;
+    isCallerBoundToUser: boolean;
   }): Promise<AppKeyValue> {
+    validateAppKeyValuePairTypeOrThrow({ type, scope, isCallerBoundToUser });
+
     if (scope === AppKeyValueScope.SERVER) {
       return this.claimServerKey({ application, workspaceId, key });
     }
 
-    // Both workspace scopes share one unique index per key: a WORKSPACE write must
-    // never replace a WORKSPACE_PROTECTED entry, while the reverse takes the key over.
+    // A key holds one entry whatever its type: an APPLICATION_VARIABLE write must
+    // never replace a protected entry, while a protected write takes the key over.
     const { raw: writtenRows } = await this.keyValuePairRepository
       .createQueryBuilder()
       .insert()
@@ -100,12 +108,12 @@ export class ApplicationKeyValueService {
         applicationId: application.id,
         workspaceId,
         userId: null,
-        type: KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE[scope],
+        type,
       })
       .orUpdate(['value', 'type'], ['key', 'applicationId'], {
         indexPredicate:
           '"applicationId" IS NOT NULL AND "workspaceId" IS NOT NULL',
-        ...(scope === AppKeyValueScope.WORKSPACE
+        ...(type === KeyValuePairType.APPLICATION_VARIABLE
           ? {
               overwriteCondition: {
                 where: '"keyValuePair"."type" = :overwritableType',
@@ -120,7 +128,7 @@ export class ApplicationKeyValueService {
 
     if (!isNonEmptyArray(writtenRows)) {
       throw new ApplicationException(
-        `Key "${key}" holds a WORKSPACE_PROTECTED entry and cannot be written in the WORKSPACE scope`,
+        `Key "${key}" holds an APPLICATION_PROTECTED_VARIABLE entry and cannot be written as APPLICATION_VARIABLE`,
         ApplicationExceptionCode.FORBIDDEN,
       );
     }
@@ -133,11 +141,13 @@ export class ApplicationKeyValueService {
     workspaceId,
     key,
     scope,
+    isCallerBoundToUser,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     scope: AppKeyValueScope;
+    isCallerBoundToUser: boolean;
   }): Promise<boolean> {
     if (scope === AppKeyValueScope.SERVER) {
       const result = await this.keyValuePairRepository
@@ -163,7 +173,10 @@ export class ApplicationKeyValueService {
       key,
       applicationId: application.id,
       workspaceId,
-      type: KEY_VALUE_PAIR_TYPE_BY_APP_KEY_VALUE_SCOPE[scope],
+      // A token bound to a user never removes a protected entry.
+      type: isCallerBoundToUser
+        ? KeyValuePairType.APPLICATION_VARIABLE
+        : In(APP_KEY_VALUE_PAIR_TYPES),
     });
 
     return (result.affected ?? 0) > 0;

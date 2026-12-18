@@ -111,6 +111,39 @@ describe('kv', () => {
     });
   });
 
+  it('sets a protected entry when a type is given', async () => {
+    fetchSpy.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          data: {
+            setAppKeyValue: {
+              key: 'free-minutes:used',
+              value: 42,
+              scope: 'WORKSPACE',
+            },
+          },
+        }),
+        { status: 200 },
+      ),
+    );
+
+    await kv.set('free-minutes:used', 42, {
+      type: 'APPLICATION_PROTECTED_VARIABLE',
+    });
+
+    const [, requestInit] = fetchSpy.mock.calls[0];
+    const sentBody = JSON.parse(requestInit?.body as string);
+
+    expect(sentBody.variables).toEqual({
+      input: {
+        key: 'free-minutes:used',
+        value: 42,
+        scope: 'WORKSPACE',
+        type: 'APPLICATION_PROTECTED_VARIABLE',
+      },
+    });
+  });
+
   it('deletes a key and returns whether a row was removed', async () => {
     fetchSpy.mockResolvedValue(
       new Response(JSON.stringify({ data: { deleteAppKeyValue: true } }), {

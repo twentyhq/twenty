@@ -2,6 +2,7 @@ import {
   type AppKeyValue,
   type AppKeyValueScope,
 } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { postGraphqlRequest } from '@/sdk/logic-function/utils/post-graphql-request.util';
 
@@ -37,6 +38,12 @@ type KvOptions = {
   scope?: AppKeyValueScope;
 };
 
+type KvPairType = 'APPLICATION_VARIABLE' | 'APPLICATION_PROTECTED_VARIABLE';
+
+type KvSetOptions = KvOptions & {
+  type?: KvPairType;
+};
+
 export const kv = {
   async get<TValue = unknown>(
     key: string,
@@ -57,11 +64,18 @@ export const kv = {
   async set<TValue>(
     key: string,
     value: TValue,
-    options?: KvOptions,
+    options?: KvSetOptions,
   ): Promise<void> {
+    const type = options?.type;
+
     await postGraphqlRequest<
       {
-        input: { key: string; value: TValue; scope: AppKeyValueScope };
+        input: {
+          key: string;
+          value: TValue;
+          scope: AppKeyValueScope;
+          type?: KvPairType;
+        };
       },
       { setAppKeyValue: AppKeyValue }
     >({
@@ -71,6 +85,8 @@ export const kv = {
           key,
           value,
           scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE,
+          // Sent only when given, so plain writes still work on servers that predate the field.
+          ...(isDefined(type) ? { type } : {}),
         },
       },
       caller: 'kv.set',

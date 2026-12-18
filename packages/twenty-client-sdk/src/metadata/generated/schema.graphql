@@ -493,12 +493,11 @@ type AppKeyValue {
 }
 
 """
-WORKSPACE entries are private to one workspace install of the application. WORKSPACE_PROTECTED entries are private to one workspace install too, but only an application token that is not bound to a user can write or delete them: a logic function can, a front component can only read them. SERVER entries are shared across every install: the value is always the claiming workspaceId and only that workspace can overwrite or delete the key.
+WORKSPACE entries are private to one workspace install of the application. SERVER entries are shared across every install: the value is always the claiming workspaceId and only that workspace can overwrite or delete the key.
 """
 enum AppKeyValueScope {
   SERVER
   WORKSPACE
-  WORKSPACE_PROTECTED
 }
 
 input AppMessageAttachmentInput {
@@ -3302,6 +3301,17 @@ type JobStatus {
   state: JobState!
 }
 
+"""
+Applications can only set APPLICATION_VARIABLE and APPLICATION_PROTECTED_VARIABLE. An APPLICATION_PROTECTED_VARIABLE entry can only be written or deleted with an application token that is not bound to a user: a logic function can, a front component can only read it.
+"""
+enum KeyValuePairType {
+  APPLICATION_PROTECTED_VARIABLE
+  APPLICATION_VARIABLE
+  CONFIG_VARIABLE
+  FEATURE_FLAG
+  USER_VARIABLE
+}
+
 type LineChartConfiguration {
   aggregateFieldMetadataId: UUID!
   aggregateOperation: AggregateOperations!
@@ -5465,6 +5475,7 @@ type Sentry {
 input SetAppKeyValueInput {
   key: String!
   scope: AppKeyValueScope = WORKSPACE
+  type: KeyValuePairType = APPLICATION_VARIABLE
   value: JSON
 }
 

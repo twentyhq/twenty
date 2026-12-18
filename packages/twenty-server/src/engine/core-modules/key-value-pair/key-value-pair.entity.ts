@@ -1,4 +1,4 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 
 import {
   Column,
@@ -26,6 +26,12 @@ export enum KeyValuePairType {
   APPLICATION_VARIABLE = 'APPLICATION_VARIABLE',
   APPLICATION_PROTECTED_VARIABLE = 'APPLICATION_PROTECTED_VARIABLE',
 }
+
+registerEnumType(KeyValuePairType, {
+  name: 'KeyValuePairType',
+  description:
+    'Applications can only set APPLICATION_VARIABLE and APPLICATION_PROTECTED_VARIABLE. An APPLICATION_PROTECTED_VARIABLE entry can only be written or deleted with an application token that is not bound to a user: a logic function can, a front component can only read it.',
+});
 
 @Entity({ name: 'keyValuePair', schema: 'core' })
 @ObjectType('KeyValuePair')

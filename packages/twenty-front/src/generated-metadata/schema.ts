@@ -532,11 +532,10 @@ export type AppKeyValue = {
   value?: Maybe<Scalars['JSON']['output']>;
 };
 
-/** WORKSPACE entries are private to one workspace install of the application. WORKSPACE_PROTECTED entries are private to one workspace install too, but only an application token that is not bound to a user can write or delete them: a logic function can, a front component can only read them. SERVER entries are shared across every install: the value is always the claiming workspaceId and only that workspace can overwrite or delete the key. */
+/** WORKSPACE entries are private to one workspace install of the application. SERVER entries are shared across every install: the value is always the claiming workspaceId and only that workspace can overwrite or delete the key. */
 export enum AppKeyValueScope {
   SERVER = 'SERVER',
-  WORKSPACE = 'WORKSPACE',
-  WORKSPACE_PROTECTED = 'WORKSPACE_PROTECTED'
+  WORKSPACE = 'WORKSPACE'
 }
 
 export type AppMessageAttachmentInput = {
@@ -3482,6 +3481,15 @@ export type JobStatus = {
   startedAt?: Maybe<Scalars['Float']['output']>;
   state: JobState;
 };
+
+/** Applications can only set APPLICATION_VARIABLE and APPLICATION_PROTECTED_VARIABLE. An APPLICATION_PROTECTED_VARIABLE entry can only be written or deleted with an application token that is not bound to a user: a logic function can, a front component can only read it. */
+export enum KeyValuePairType {
+  APPLICATION_PROTECTED_VARIABLE = 'APPLICATION_PROTECTED_VARIABLE',
+  APPLICATION_VARIABLE = 'APPLICATION_VARIABLE',
+  CONFIG_VARIABLE = 'CONFIG_VARIABLE',
+  FEATURE_FLAG = 'FEATURE_FLAG',
+  USER_VARIABLE = 'USER_VARIABLE'
+}
 
 export type LineChartConfiguration = {
   __typename?: 'LineChartConfiguration';
@@ -7969,6 +7977,7 @@ export type Sentry = {
 export type SetAppKeyValueInput = {
   key: Scalars['String']['input'];
   scope?: InputMaybe<AppKeyValueScope>;
+  type?: InputMaybe<KeyValuePairType>;
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
 
