@@ -57,7 +57,7 @@ import { AccessTokenService } from 'src/engine/core-modules/auth/token/services/
 import { EmailVerificationTokenService } from 'src/engine/core-modules/auth/token/services/email-verification-token.service';
 import { LoginTokenService } from 'src/engine/core-modules/auth/token/services/login-token.service';
 import { assertLoginTokenIsNotForImpersonation } from 'src/engine/core-modules/auth/utils/assert-login-token-is-not-for-impersonation.util';
-import { runThrottledPasswordCheck } from 'src/engine/core-modules/auth/utils/run-throttled-password-check.util';
+import { runThrottledPasswordCheckOrThrow } from 'src/engine/core-modules/auth/utils/run-throttled-password-check-or-throw.util';
 import { RenewTokenService } from 'src/engine/core-modules/auth/token/services/renew-token.service';
 import { SsoExchangeTokenService } from 'src/engine/core-modules/auth/token/services/sso-exchange-token.service';
 import { TransientTokenService } from 'src/engine/core-modules/auth/token/services/transient-token.service';
@@ -227,7 +227,7 @@ export class AuthResolver {
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  private throttlePasswordSignIn<TResult>({
+  private throttlePasswordSignInOrThrow<TResult>({
     email,
     clientIp,
     checkPassword,
@@ -236,7 +236,7 @@ export class AuthResolver {
     clientIp: string | undefined;
     checkPassword: () => Promise<TResult>;
   }): Promise<TResult> {
-    return runThrottledPasswordCheck({
+    return runThrottledPasswordCheckOrThrow({
       throttlerService: this.throttlerService,
       email,
       clientIp,
@@ -332,7 +332,7 @@ export class AuthResolver {
       ),
     );
 
-    const user = await this.throttlePasswordSignIn({
+    const user = await this.throttlePasswordSignInOrThrow({
       email: getLoginTokenFromCredentialsInput.email,
       clientIp: context.req.ip,
       checkPassword: () =>
@@ -360,7 +360,7 @@ export class AuthResolver {
     userCredentials: UserCredentialsInput,
     @Context() context: { req: Request },
   ): Promise<AvailableWorkspacesAndAccessTokensDTO> {
-    const user = await this.throttlePasswordSignIn({
+    const user = await this.throttlePasswordSignInOrThrow({
       email: userCredentials.email,
       clientIp: context.req.ip,
       checkPassword: () =>
@@ -670,7 +670,7 @@ export class AuthResolver {
     @Args() signUpInput: SignUpInput,
     @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<SignUpDTO> {
-    return this.throttlePasswordSignIn({
+    return this.throttlePasswordSignInOrThrow({
       email: signUpInput.email,
       clientIp: context.req.ip,
       checkPassword: () => this.signUpOrSignInInWorkspace(signUpInput),

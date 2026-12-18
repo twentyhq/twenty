@@ -4,8 +4,8 @@ import {
 } from 'src/engine/core-modules/auth/auth.exception';
 import {
   type PasswordCheckRateLimit,
-  runThrottledPasswordCheck,
-} from 'src/engine/core-modules/auth/utils/run-throttled-password-check.util';
+  runThrottledPasswordCheckOrThrow,
+} from 'src/engine/core-modules/auth/utils/run-throttled-password-check-or-throw.util';
 import {
   ThrottlerException,
   ThrottlerExceptionCode,
@@ -70,7 +70,7 @@ const wrongPassword = async () => {
   );
 };
 
-describe('runThrottledPasswordCheck', () => {
+describe('runThrottledPasswordCheckOrThrow', () => {
   it('refuses attempts on an email past its limit before checking the password, whatever the casing or client IP', async () => {
     const throttlerService = createInMemoryThrottler();
     const emailVariants = [
@@ -81,7 +81,7 @@ describe('runThrottledPasswordCheck', () => {
 
     for (const [index, email] of emailVariants.entries()) {
       await expect(
-        runThrottledPasswordCheck({
+        runThrottledPasswordCheckOrThrow({
           throttlerService,
           email,
           clientIp: `10.0.0.${index}`,
@@ -94,7 +94,7 @@ describe('runThrottledPasswordCheck', () => {
     const checkPassword = jest.fn();
 
     await expect(
-      runThrottledPasswordCheck({
+      runThrottledPasswordCheckOrThrow({
         throttlerService,
         email: 'victim@example.com',
         clientIp: '10.0.0.9',
@@ -110,7 +110,7 @@ describe('runThrottledPasswordCheck', () => {
 
     for (let index = 0; index < RATE_LIMIT.perIpLimit; index++) {
       await expect(
-        runThrottledPasswordCheck({
+        runThrottledPasswordCheckOrThrow({
           throttlerService,
           email: `user-${index}@example.com`,
           clientIp: '203.0.113.7',
@@ -121,7 +121,7 @@ describe('runThrottledPasswordCheck', () => {
     }
 
     await expect(
-      runThrottledPasswordCheck({
+      runThrottledPasswordCheckOrThrow({
         throttlerService,
         email: 'someone-else@example.com',
         clientIp: '203.0.113.7',
@@ -131,7 +131,7 @@ describe('runThrottledPasswordCheck', () => {
     ).rejects.toMatchObject({ code: ThrottlerExceptionCode.LIMIT_REACHED });
 
     await expect(
-      runThrottledPasswordCheck({
+      runThrottledPasswordCheckOrThrow({
         throttlerService,
         email: 'someone-else@example.com',
         clientIp: '198.51.100.1',
@@ -146,7 +146,7 @@ describe('runThrottledPasswordCheck', () => {
 
     for (let index = 0; index < RATE_LIMIT.perIpLimit; index++) {
       await expect(
-        runThrottledPasswordCheck({
+        runThrottledPasswordCheckOrThrow({
           throttlerService,
           email: `user-${index}@example.com`,
           clientIp: '203.0.113.7',
@@ -158,7 +158,7 @@ describe('runThrottledPasswordCheck', () => {
 
     for (let index = 0; index < RATE_LIMIT.perEmailLimit; index++) {
       await expect(
-        runThrottledPasswordCheck({
+        runThrottledPasswordCheckOrThrow({
           throttlerService,
           email: 'victim@example.com',
           clientIp: '203.0.113.7',
@@ -169,7 +169,7 @@ describe('runThrottledPasswordCheck', () => {
     }
 
     await expect(
-      runThrottledPasswordCheck({
+      runThrottledPasswordCheckOrThrow({
         throttlerService,
         email: 'victim@example.com',
         clientIp: '198.51.100.1',
@@ -184,7 +184,7 @@ describe('runThrottledPasswordCheck', () => {
 
     for (let index = 0; index < RATE_LIMIT.perEmailLimit * 2; index++) {
       await expect(
-        runThrottledPasswordCheck({
+        runThrottledPasswordCheckOrThrow({
           throttlerService,
           email: 'user@example.com',
           clientIp: '203.0.113.7',

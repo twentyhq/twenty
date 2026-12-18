@@ -12,7 +12,7 @@ export type PasswordCheckRateLimit = {
   windowMs: number;
 };
 
-export const runThrottledPasswordCheck = async <TResult>({
+export const runThrottledPasswordCheckOrThrow = async <TResult>({
   throttlerService,
   email,
   clientIp,
