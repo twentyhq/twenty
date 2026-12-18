@@ -8,6 +8,7 @@ import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutIn
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useLingui } from '@lingui/react/macro';
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -27,12 +28,12 @@ const StyledChipsContainer = styled.div`
   flex: 1;
   min-width: 0;
   overflow-x: hidden;
+`;
 
-  & > * {
-    scrollbar-width: none;
-  }
+const hiddenScrollbarStyles = css`
+  scrollbar-width: none;
 
-  & > *::-webkit-scrollbar {
+  &::-webkit-scrollbar {
     display: none;
   }
 `;
@@ -73,6 +74,7 @@ export const DashboardFiltersBar = ({
           <StyledChipsContainer>
             <ScrollWrapper
               componentInstanceId={`dashboard-filters-bar-${currentPageLayout.id}`}
+              className={hiddenScrollbarStyles}
               defaultEnableYScroll={false}
             >
               <StyledChips>

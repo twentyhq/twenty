@@ -179,17 +179,21 @@ export const buildPageFilterRecordFilters = ({
       }
 
       // The phone compiler drops a value without a digit, which would leave the chart unfiltered.
-      if (fieldType === FieldMetadataType.PHONES && !/[0-9]/.test(value)) {
-        if (operand === ViewFilterOperand.CONTAINS) {
-          return buildMatchNothingRecordFilters({
-            fieldMetadataId,
-            relationTargetFieldMetadataId,
-          });
-        }
+      const isPhoneValueWithoutDigit =
+        fieldType === FieldMetadataType.PHONES && !/[0-9]/.test(value);
 
-        if (operand === ViewFilterOperand.DOES_NOT_CONTAIN) {
-          return [];
-        }
+      if (isPhoneValueWithoutDigit && operand === ViewFilterOperand.CONTAINS) {
+        return buildMatchNothingRecordFilters({
+          fieldMetadataId,
+          relationTargetFieldMetadataId,
+        });
+      }
+
+      if (
+        isPhoneValueWithoutDigit &&
+        operand === ViewFilterOperand.DOES_NOT_CONTAIN
+      ) {
+        return [];
       }
 
       if (

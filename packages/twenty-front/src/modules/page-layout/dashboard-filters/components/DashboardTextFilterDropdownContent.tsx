@@ -2,8 +2,6 @@ import { DashboardFilterOperandSelect } from '@/page-layout/dashboard-filters/co
 import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
 import { DashboardFilterDropdownValueInput } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownValueInput';
 import { DASHBOARD_TEXT_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardTextFilterOperands';
-import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { isRecordFilterOperandExpectingValue } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
@@ -19,18 +17,9 @@ type DashboardTextFilterDropdownContentProps = {
 export const DashboardTextFilterDropdownContent = ({
   textFilter,
 }: DashboardTextFilterDropdownContentProps) => {
-  const { setDashboardFilterValue } = useSetDashboardFilterValue();
-  const { closeDropdown } = useCloseDropdown();
   const filterValue: PageLayoutFilterDefaultValue = textFilter.defaultValue ?? {
     operand: ViewFilterOperand.CONTAINS,
     value: '',
-  };
-
-  const handleValueChange = (value: string) => {
-    setDashboardFilterValue({
-      filterId: textFilter.id,
-      value: { operand: filterValue.operand, value },
-    });
   };
 
   return (
@@ -46,10 +35,8 @@ export const DashboardTextFilterDropdownContent = ({
           <Dropdown.Separator />
           <DashboardFilterDropdownValueInput
             type="text"
-            label={textFilter.label}
-            value={filterValue.value}
-            onValueChange={handleValueChange}
-            onEnter={() => closeDropdown(`dashboard-filter-${textFilter.id}`)}
+            filter={textFilter}
+            filterValue={filterValue}
           />
         </>
       )}

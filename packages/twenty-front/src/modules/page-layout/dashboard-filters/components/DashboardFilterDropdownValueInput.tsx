@@ -1,34 +1,46 @@
+import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { styled } from '@linaria/react';
 import { type KeyboardEvent } from 'react';
 import { Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
+import {
+  type PageLayoutFilter,
+  type PageLayoutFilterDefaultValue,
+} from '~/generated-metadata/graphql';
 
 const StyledValueRow = styled.div`
   align-items: center;
   box-sizing: border-box;
   display: flex;
-  height: 32px;
+  height: ${themeCssVariables.spacing[8]};
   padding: 0 ${themeCssVariables.spacing[2]};
 `;
 
 type DashboardFilterDropdownValueInputProps = {
   type: 'text' | 'number';
-  label: string;
-  value: string;
-  onValueChange: (value: string) => void;
-  onEnter: () => void;
+  filter: Pick<PageLayoutFilter, 'id' | 'label'>;
+  filterValue: PageLayoutFilterDefaultValue;
 };
 
 export const DashboardFilterDropdownValueInput = ({
   type,
-  label,
-  value,
-  onValueChange,
-  onEnter,
+  filter,
+  filterValue,
 }: DashboardFilterDropdownValueInputProps) => {
+  const { setDashboardFilterValue } = useSetDashboardFilterValue();
+  const { closeDropdown } = useCloseDropdown();
+
+  const handleValueChange = (value: string) => {
+    setDashboardFilterValue({
+      filterId: filter.id,
+      value: { operand: filterValue.operand, value },
+    });
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
-      onEnter();
+      closeDropdown(`dashboard-filter-${filter.id}`);
     }
   };
 
@@ -38,10 +50,10 @@ export const DashboardFilterDropdownValueInput = ({
         type={type}
         variant="plain"
         hasFocusRing={false}
-        aria-label={label}
-        placeholder={label}
-        value={value}
-        onValueChange={onValueChange}
+        aria-label={filter.label}
+        placeholder={filter.label}
+        value={filterValue.value}
+        onValueChange={handleValueChange}
         onKeyDown={handleKeyDown}
         autoFocus
       />
