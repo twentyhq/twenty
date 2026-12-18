@@ -2,6 +2,8 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
+import { getFormStepIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util';
+import { getWaitForEventNameIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util';
 import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
 import { validateWorkflowClassifyStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-classify-step.util';
 import { validateWorkflowConversationStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-conversation-step.util';
@@ -28,7 +30,7 @@ export const WORKFLOW_STEP_RULES_BY_TYPE: WorkflowStepRulesByType = {
   [WorkflowActionType.EMPTY]: [],
   [WorkflowActionType.FILTER]: [],
   [WorkflowActionType.FIND_RECORDS]: [],
-  [WorkflowActionType.FORM]: [],
+  [WorkflowActionType.FORM]: [getFormStepIssues],
   [WorkflowActionType.HTTP_REQUEST]: [],
   [WorkflowActionType.IF_ELSE]: [],
   [WorkflowActionType.ITERATOR]: [],
@@ -39,5 +41,5 @@ export const WORKFLOW_STEP_RULES_BY_TYPE: WorkflowStepRulesByType = {
   [WorkflowActionType.SEND_EMAIL]: [],
   [WorkflowActionType.UPDATE_RECORD]: [],
   [WorkflowActionType.UPSERT_RECORD]: [],
-  [WorkflowActionType.WAIT_FOR_EVENT]: [],
+  [WorkflowActionType.WAIT_FOR_EVENT]: [getWaitForEventNameIssues],
 };
