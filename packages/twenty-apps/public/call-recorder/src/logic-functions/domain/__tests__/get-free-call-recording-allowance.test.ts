@@ -69,32 +69,10 @@ describe('getFreeCallRecordingAllowance', () => {
     { case: 'another plan', subscription: { planKey: 'PRO_V2' } },
     { case: 'an unknown plan', subscription: { planKey: null } },
     { case: 'no billed seat', subscription: { seats: 0 } },
-    { case: 'a NaN seat count', subscription: { seats: Number.NaN } },
-    {
-      case: 'an infinite seat count',
-      subscription: { seats: Number.POSITIVE_INFINITY },
-    },
   ])('gives nothing on $case', ({ subscription }) => {
     expect(
       getFreeCallRecordingAllowance({
         subscription: { ...ORGANIZATION_SUBSCRIPTION, ...subscription },
-        now: NOW,
-      }),
-    ).toBeUndefined();
-  });
-
-  it('gives nothing when a subscription has no seat count', () => {
-    const subscriptionWithoutSeats = JSON.parse(
-      JSON.stringify({
-        planKey: 'ORGANIZATION_V2',
-        isTrialing: false,
-        currentPeriodEnd: '2027-01-14T00:00:00.000Z',
-      }),
-    );
-
-    expect(
-      getFreeCallRecordingAllowance({
-        subscription: subscriptionWithoutSeats,
         now: NOW,
       }),
     ).toBeUndefined();

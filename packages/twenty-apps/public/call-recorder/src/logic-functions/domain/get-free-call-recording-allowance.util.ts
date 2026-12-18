@@ -27,12 +27,9 @@ export const getFreeCallRecordingAllowance = ({
     };
   }
 
-  const hasBilledSeats =
-    Number.isFinite(subscription.seats) && subscription.seats > 0;
-
   if (
     subscription.planKey !== FREE_CALL_RECORDING_PLAN_KEY ||
-    !hasBilledSeats
+    subscription.seats <= 0
   ) {
     return undefined;
   }
