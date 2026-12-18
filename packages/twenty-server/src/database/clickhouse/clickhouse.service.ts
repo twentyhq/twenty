@@ -201,29 +201,23 @@ export class ClickHouseService implements OnModuleInit, OnModuleDestroy {
     params?: Record<string, any>,
     clientId?: string,
   ): Promise<T[]> {
-    try {
-      const client = clientId
-        ? await this.connectToClient(clientId)
-        : this.mainClient;
+    const client = clientId
+      ? await this.connectToClient(clientId)
+      : this.mainClient;
 
-      if (!client) {
-        return [];
-      }
-
-      const resultSet = await client.query({
-        query,
-        format: 'JSONEachRow',
-        query_params: params,
-      });
-
-      const result = await resultSet.json<T>();
-
-      return Array.isArray(result) ? result : [];
-    } catch (err) {
-      this.logger.error('Error executing select query in ClickHouse', err);
-
+    if (!client) {
       return [];
     }
+
+    const resultSet = await client.query({
+      query,
+      format: 'JSONEachRow',
+      query_params: params,
+    });
+
+    const result = await resultSet.json<T>();
+
+    return Array.isArray(result) ? result : [];
   }
 
   public async selectOrThrow<T>(
