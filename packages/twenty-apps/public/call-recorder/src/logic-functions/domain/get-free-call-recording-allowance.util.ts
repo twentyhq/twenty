@@ -7,7 +7,6 @@ import { FREE_CALL_RECORDING_PLAN_KEY } from 'src/logic-functions/constants/free
 import { FREE_CALL_RECORDING_TRIAL_MINUTES } from 'src/logic-functions/constants/free-call-recording-trial-minutes';
 import { type FreeCallRecordingAllowance } from 'src/logic-functions/types/free-call-recording-allowance.type';
 
-// One pot for the whole workspace: per UTC calendar month on the plan, once for the whole trial
 export const getFreeCallRecordingAllowance = ({
   subscription,
   now,
