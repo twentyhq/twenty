@@ -27,7 +27,6 @@ import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat
 import { AgentInboxAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-access.service';
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
 import { AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
-import { buildAgentInboxExistingThreadWriteCheck } from 'src/engine/metadata-modules/ai/ai-chat/utils/build-agent-inbox-existing-thread-write-check.util';
 import { getAgentInboxCallerAuthContextOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/get-agent-inbox-caller-auth-context-or-throw.util';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -77,14 +76,9 @@ export class AgentInboxResolver {
     return this.agentInboxService.sendMessage({
       workspaceId: workspace.id,
       sender: { type: 'application', application },
-      assignerWorkspaceMemberId: isUserAuthContext(authContext)
+      actingWorkspaceMemberId: isUserAuthContext(authContext)
         ? authContext.workspaceMemberId
         : undefined,
-      assertExistingThreadIsWritable: buildAgentInboxExistingThreadWriteCheck({
-        authContext,
-        assertThreadIsWritableOrThrow: (args) =>
-          this.inboxAccessService.assertThreadIsWritableOrThrow(args),
-      }),
       input,
       fileThreadInChannel: isDefined(channel)
         ? (threadId) =>
