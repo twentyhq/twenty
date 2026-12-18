@@ -1,15 +1,18 @@
-const isVerticallyScrollable = ({ scrollHeight, clientHeight }: HTMLElement) =>
-  scrollHeight > clientHeight;
-
 export const restoreScrollTopWhenScrollable = ({
   scrollWrapperElement,
   scrollTop,
 }: {
-  scrollWrapperElement: HTMLElement;
+  scrollWrapperElement: Pick<
+    HTMLElement,
+    'scrollHeight' | 'clientHeight' | 'scrollTo'
+  >;
   scrollTop: number;
 }) => {
   const tryRestoreScrollTop = () => {
-    if (!isVerticallyScrollable(scrollWrapperElement)) {
+    const isVerticallyScrollable =
+      scrollWrapperElement.scrollHeight > scrollWrapperElement.clientHeight;
+
+    if (!isVerticallyScrollable) {
       animationFrameId = requestAnimationFrame(tryRestoreScrollTop);
       return;
     }
