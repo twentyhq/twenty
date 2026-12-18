@@ -53,14 +53,18 @@ export class FieldMorphRelationHeadOnCreateSideEffectHandlerService extends Meta
         return { status: 'noop' };
       }
 
+      const flatEntityMinimalInformation: Partial<
+        MetadataFlatEntity<'fieldMetadata'>
+      > = {
+        universalIdentifier: target.universalIdentifier,
+        name: target.name,
+      };
+
       return {
         status: 'fail',
         type: 'create',
         metadataName: 'fieldMetadata',
-        flatEntityMinimalInformation: {
-          universalIdentifier: target.universalIdentifier,
-          name: target.name,
-        } as Partial<MetadataFlatEntity<'fieldMetadata'>>,
+        flatEntityMinimalInformation,
         errors: [
           {
             code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
