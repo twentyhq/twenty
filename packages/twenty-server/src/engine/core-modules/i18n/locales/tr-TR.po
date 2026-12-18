@@ -8285,6 +8285,7 @@ msgstr "Geçersiz mesajlaşma sağlayıcısı girdisi."
 
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Geçersiz morph ilişki alanı"
 
