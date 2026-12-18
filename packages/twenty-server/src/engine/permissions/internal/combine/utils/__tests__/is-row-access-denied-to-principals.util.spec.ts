@@ -178,7 +178,7 @@ describe('isRowAccessDeniedToPrincipals', () => {
         },
         applicationGrants: {
           canAccessAllApplications: false,
-          applicationUniversalIdentifiers: [],
+          applicationPermissions: [],
         },
       },
     });
@@ -216,7 +216,7 @@ describe('isRowAccessDeniedToPrincipals', () => {
           },
           applicationGrants: {
             canAccessAllApplications: false,
-            applicationUniversalIdentifiers: [],
+            applicationPermissions: [],
           },
         },
       };

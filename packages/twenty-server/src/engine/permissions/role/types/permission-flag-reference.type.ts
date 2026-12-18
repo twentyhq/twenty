@@ -3,4 +3,5 @@ import { type PermissionFlagPermissionType } from 'src/engine/metadata-modules/p
 export type PermissionFlagReference = {
   universalIdentifier: string;
   permissionType: PermissionFlagPermissionType;
+  applicationUniversalIdentifier: string;
 };

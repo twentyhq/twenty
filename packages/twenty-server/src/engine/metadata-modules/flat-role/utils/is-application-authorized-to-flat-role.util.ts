@@ -1,20 +1,26 @@
 import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
-import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { findFlatRoleApplicationPermission } from 'src/engine/metadata-modules/flat-role/utils/find-flat-role-application-permission.util';
+import { isApplicationAuthorizedByRoleAccess } from 'src/engine/permissions/role/utils/is-application-authorized-by-role-access.util';
 
 export const isApplicationAuthorizedToFlatRole = ({
   flatRole,
-  applicationId,
+  applicationUniversalIdentifier,
   flatRoleApplicationMaps,
 }: {
   flatRole: Pick<FlatRole, 'canAccessAllApplications' | 'roleApplicationIds'>;
-  applicationId: string;
+  applicationUniversalIdentifier: string;
   flatRoleApplicationMaps: FlatRoleApplicationMaps;
 }): boolean =>
-  flatRole.canAccessAllApplications ||
-  findManyFlatEntityByIdInFlatEntityMaps({
-    flatEntityIds: flatRole.roleApplicationIds,
-    flatEntityMaps: flatRoleApplicationMaps,
-  }).some(
-    ({ authorizedApplicationId }) => authorizedApplicationId === applicationId,
-  );
+  isApplicationAuthorizedByRoleAccess({
+    roleAccess: {
+      canAccessAllApplications: flatRole.canAccessAllApplications,
+      findApplicationPermission: (applicationUniversalIdentifierToFind) =>
+        findFlatRoleApplicationPermission({
+          flatRole,
+          applicationUniversalIdentifier: applicationUniversalIdentifierToFind,
+          flatRoleApplicationMaps,
+        }),
+    },
+    applicationUniversalIdentifier,
+  });

@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { buildGrantsRoleAccess } from 'src/engine/permissions/role/utils/build-grants-role-access.util';
 import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
@@ -89,7 +90,7 @@ export const resolveRuntimeLimitingRole = ({
 }): RuntimeLimitingRole => {
   if (hasAiRunScopeRepeatedEntries(scope)) {
     throw new PermissionsException(
-      'An AI run scope lists an object or field more than once',
+      'An AI run scope lists an object, field or application more than once',
       PermissionsExceptionCode.INVALID_ARG,
     );
   }
@@ -117,11 +118,23 @@ export const resolveRuntimeLimitingRole = ({
       scope.permissionFlagUniversalIdentifiers ?? [],
   };
 
-  const isPermissionFlagGranted = buildIsPermissionFlagGranted({
-    role: permissionFlagGrants,
-    permissionFlagUniversalIdentifiers:
-      permissionFlagGrants.permissionFlagUniversalIdentifiers,
-  });
+  const applicationGrants = {
+    canAccessAllApplications: scope.canAccessAllApplications ?? false,
+    applicationPermissions: (scope.applicationPermissions ?? []).map(
+      (applicationPermission) => ({
+        applicationUniversalIdentifier:
+          applicationPermission.applicationUniversalIdentifier,
+        canAccessApplication:
+          applicationPermission.canAccessApplication ?? false,
+        canAccessAllPermissionFlags:
+          applicationPermission.canAccessAllPermissionFlags ?? false,
+      }),
+    ),
+  };
+
+  const isPermissionFlagGranted = buildIsPermissionFlagGranted(
+    buildGrantsRoleAccess({ permissionFlagGrants, applicationGrants }),
+  );
 
   const objectPermissions = (scope.objectPermissions ?? []).map(
     (objectPermission) => ({
@@ -211,10 +224,6 @@ export const resolveRuntimeLimitingRole = ({
       objectPermissions,
     }),
     permissionFlagGrants,
-    applicationGrants: {
-      canAccessAllApplications: scope.canAccessAllApplications ?? false,
-      applicationUniversalIdentifiers:
-        scope.applicationUniversalIdentifiers ?? [],
-    },
+    applicationGrants,
   };
 };

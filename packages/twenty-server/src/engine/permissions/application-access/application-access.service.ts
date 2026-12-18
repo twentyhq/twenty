@@ -9,6 +9,7 @@ import { findActiveFlatApplicationById } from 'src/engine/core-modules/applicati
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { isApplicationAuthorizedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-application-authorized-to-flat-role.util';
+import { isApplicationAuthorizedByGrants } from 'src/engine/permissions/role/utils/is-application-authorized-by-grants.util';
 import { getAuthContextToCheckForApplication } from 'src/engine/permissions/application-access/utils/get-auth-context-to-check-for-application.util';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -132,7 +133,7 @@ export class ApplicationAccessService {
           !flatRoles.some((flatRole) =>
             isApplicationAuthorizedToFlatRole({
               flatRole,
-              applicationId: application.id,
+              applicationUniversalIdentifier: application.universalIdentifier,
               flatRoleApplicationMaps,
             }),
           ),
@@ -183,10 +184,10 @@ export class ApplicationAccessService {
 
     const isAuthorizedToRuntimeLimitingRole =
       !isDefined(runtimeLimitingRole) ||
-      runtimeLimitingRole.applicationGrants.canAccessAllApplications ||
-      runtimeLimitingRole.applicationGrants.applicationUniversalIdentifiers.includes(
+      isApplicationAuthorizedByGrants({
+        applicationGrants: runtimeLimitingRole.applicationGrants,
         applicationUniversalIdentifier,
-      );
+      });
 
     if (!isAuthorizedToRuntimeLimitingRole || isOpenToEveryRole) {
       return isAuthorizedToRuntimeLimitingRole;
@@ -209,7 +210,7 @@ export class ApplicationAccessService {
         isDefined(flatRole) &&
         isApplicationAuthorizedToFlatRole({
           flatRole,
-          applicationId,
+          applicationUniversalIdentifier,
           flatRoleApplicationMaps,
         })
       );

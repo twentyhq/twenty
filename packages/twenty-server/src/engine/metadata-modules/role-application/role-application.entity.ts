@@ -53,6 +53,12 @@ export class RoleApplicationEntity
   @JoinColumn({ name: 'authorizedApplicationId' })
   authorizedApplication: Relation<ApplicationEntity>;
 
+  @Column({ nullable: false, default: true })
+  canAccessApplication: boolean;
+
+  @Column({ nullable: false, default: true })
+  canAccessAllPermissionFlags: boolean;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

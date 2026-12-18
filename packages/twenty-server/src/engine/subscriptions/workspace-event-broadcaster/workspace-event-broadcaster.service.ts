@@ -149,13 +149,19 @@ export class WorkspaceEventBroadcaster {
       return allowedUserWorkspaceIdsByPermissionFlag;
     }
 
-    const { flatRoleMaps, flatRolePermissionFlagMaps, flatRoleTargetMaps } =
+    const {
+      flatRoleMaps,
+      flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
+      flatRoleTargetMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
           flatMapsKeys: [
             'flatRoleMaps',
             'flatRolePermissionFlagMaps',
+            'flatRoleApplicationMaps',
             'flatRoleTargetMaps',
           ],
         },
@@ -169,6 +175,7 @@ export class WorkspaceEventBroadcaster {
             permissionFlag,
             flatRoleMaps,
             flatRolePermissionFlagMaps,
+            flatRoleApplicationMaps,
             flatRoleTargetMaps,
           }),
         ),

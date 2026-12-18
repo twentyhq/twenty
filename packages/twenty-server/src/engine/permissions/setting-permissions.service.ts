@@ -7,6 +7,7 @@ import { buildTemporaryChannelWriteAccess } from 'src/engine/permissions/interna
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
@@ -42,6 +43,7 @@ export class SettingPermissionsService {
       userWorkspaceRoleMap,
       flatRoleMaps,
       flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
       rolesPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
@@ -50,6 +52,7 @@ export class SettingPermissionsService {
       'userWorkspaceRoleMap',
       'flatRoleMaps',
       'flatRolePermissionFlagMaps',
+      'flatRoleApplicationMaps',
       'rolesPermissions',
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
@@ -70,6 +73,7 @@ export class SettingPermissionsService {
             permissionFlag: toSystemPermissionFlagReference(permissionFlag),
             flatRoleMaps,
             flatRolePermissionFlagMaps,
+            flatRoleApplicationMaps,
           }),
         ),
       ]),
@@ -151,10 +155,17 @@ export class SettingPermissionsService {
           flatPermissionFlagMaps.byUniversalIdentifier[universalIdentifier],
       )
       .filter(isDefined)
-      .map(({ universalIdentifier, permissionType }) => ({
-        universalIdentifier,
-        permissionType,
-      }));
+      .map(
+        ({
+          universalIdentifier,
+          permissionType,
+          applicationUniversalIdentifier,
+        }) => ({
+          universalIdentifier,
+          permissionType,
+          applicationUniversalIdentifier,
+        }),
+      );
 
     const grantablePermissionFlagUniversalIdentifiers = new Set(
       permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
@@ -196,11 +207,14 @@ export class SettingPermissionsService {
       return permissionFlags;
     }
 
-    const { flatRoleMaps, flatRolePermissionFlagMaps } =
-      await this.workspaceCacheService.getOrRecompute(principals.workspaceId, [
-        'flatRoleMaps',
-        'flatRolePermissionFlagMaps',
-      ]);
+    const {
+      flatRoleMaps,
+      flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
+    } = await this.workspaceCacheService.getOrRecompute(
+      principals.workspaceId,
+      ['flatRoleMaps', 'flatRolePermissionFlagMaps', 'flatRoleApplicationMaps'],
+    );
 
     const { runtimeLimitingRole } = principals;
     const limitingRoleIds = getPermissionsPrincipalsLimitingRoleIds(principals);
@@ -212,12 +226,14 @@ export class SettingPermissionsService {
           permissionFlag,
           flatRoleMaps,
           flatRolePermissionFlagMaps,
+          flatRoleApplicationMaps,
         });
 
       const isGranted =
         (!isDefined(runtimeLimitingRole) ||
           isPermissionFlagGrantedByGrants({
             permissionFlagGrants: runtimeLimitingRole.permissionFlagGrants,
+            applicationGrants: runtimeLimitingRole.applicationGrants,
             permissionFlag,
           })) &&
         principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
@@ -236,12 +252,17 @@ export class SettingPermissionsService {
     userWorkspaceId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const { userWorkspaceRoleMap, flatRoleMaps, flatRolePermissionFlagMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
-        'flatRoleMaps',
-        'flatRolePermissionFlagMaps',
-      ]);
+    const {
+      userWorkspaceRoleMap,
+      flatRoleMaps,
+      flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'userWorkspaceRoleMap',
+      'flatRoleMaps',
+      'flatRolePermissionFlagMaps',
+      'flatRoleApplicationMaps',
+    ]);
 
     return (userWorkspaceRoleMap[userWorkspaceId] ?? []).some((roleId) =>
       this.isPermissionFlagGrantedToRole({
@@ -249,6 +270,7 @@ export class SettingPermissionsService {
         permissionFlag: toSystemPermissionFlagReference(permissionFlag),
         flatRoleMaps,
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
       }),
     );
   }
@@ -262,12 +284,17 @@ export class SettingPermissionsService {
     applicationId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const { flatApplicationMaps, flatRoleMaps, flatRolePermissionFlagMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-        'flatRoleMaps',
-        'flatRolePermissionFlagMaps',
-      ]);
+    const {
+      flatApplicationMaps,
+      flatRoleMaps,
+      flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      'flatApplicationMaps',
+      'flatRoleMaps',
+      'flatRolePermissionFlagMaps',
+      'flatRoleApplicationMaps',
+    ]);
     const application = this.findActiveApplication({
       applicationId,
       flatApplicationMaps,
@@ -284,6 +311,7 @@ export class SettingPermissionsService {
       permissionFlag: toSystemPermissionFlagReference(permissionFlag),
       flatRoleMaps,
       flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
     });
   }
 
@@ -293,11 +321,13 @@ export class SettingPermissionsService {
     permissionFlag,
     flatRoleMaps,
     flatRolePermissionFlagMaps,
+    flatRoleApplicationMaps,
   }: {
     roleId: string | undefined;
     permissionFlag: PermissionFlagReference;
     flatRoleMaps: FlatRoleMaps;
     flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
+    flatRoleApplicationMaps: FlatRoleApplicationMaps;
   }): boolean {
     const flatRole = isDefined(roleId)
       ? findFlatEntityByIdInFlatEntityMaps({
@@ -312,6 +342,7 @@ export class SettingPermissionsService {
         flatRole,
         permissionFlag,
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
       })
     );
   }

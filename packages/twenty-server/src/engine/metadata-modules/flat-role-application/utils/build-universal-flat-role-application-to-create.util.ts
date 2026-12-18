@@ -7,11 +7,16 @@ export const buildUniversalFlatRoleApplicationToCreate = ({
   roleUniversalIdentifier,
   roleOwnerApplicationUniversalIdentifier,
   authorizedApplicationUniversalIdentifier,
+  canAccessApplication,
+  canAccessAllPermissionFlags,
 }: {
   roleUniversalIdentifier: string;
   roleOwnerApplicationUniversalIdentifier: string;
   authorizedApplicationUniversalIdentifier: string;
-}): UniversalFlatRoleApplication & { id: string } => {
+} & Pick<
+  UniversalFlatRoleApplication,
+  'canAccessApplication' | 'canAccessAllPermissionFlags'
+>): UniversalFlatRoleApplication & { id: string } => {
   const now = new Date().toISOString();
 
   return {
@@ -24,6 +29,8 @@ export const buildUniversalFlatRoleApplicationToCreate = ({
     applicationUniversalIdentifier: roleOwnerApplicationUniversalIdentifier,
     roleUniversalIdentifier,
     authorizedApplicationUniversalIdentifier,
+    canAccessApplication,
+    canAccessAllPermissionFlags,
     createdAt: now,
     updatedAt: now,
   };

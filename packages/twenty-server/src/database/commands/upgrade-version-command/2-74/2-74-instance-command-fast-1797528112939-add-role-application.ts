@@ -7,7 +7,7 @@ import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interf
 export class AddRoleApplicationFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      'CREATE TABLE "core"."roleApplication" ("workspaceId" uuid NOT NULL, "universalIdentifier" uuid NOT NULL, "applicationId" uuid NOT NULL, "id" uuid NOT NULL DEFAULT uuid_generate_v4(), "roleId" uuid NOT NULL, "authorizedApplicationId" uuid NOT NULL, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "IDX_ROLE_APPLICATION_ROLE_ID_AUTHORIZED_APPLICATION_ID_UNIQUE" UNIQUE ("roleId", "authorizedApplicationId"), CONSTRAINT "PK_923399e395c04736465c36458b3" PRIMARY KEY ("id"))',
+      'CREATE TABLE "core"."roleApplication" ("workspaceId" uuid NOT NULL, "universalIdentifier" uuid NOT NULL, "applicationId" uuid NOT NULL, "id" uuid NOT NULL DEFAULT uuid_generate_v4(), "roleId" uuid NOT NULL, "authorizedApplicationId" uuid NOT NULL, "canAccessApplication" boolean NOT NULL DEFAULT true, "canAccessAllPermissionFlags" boolean NOT NULL DEFAULT true, "createdAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updatedAt" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), CONSTRAINT "IDX_ROLE_APPLICATION_ROLE_ID_AUTHORIZED_APPLICATION_ID_UNIQUE" UNIQUE ("roleId", "authorizedApplicationId"), CONSTRAINT "PK_923399e395c04736465c36458b3" PRIMARY KEY ("id"))',
     );
     await queryRunner.query(
       'CREATE UNIQUE INDEX "IDX_4644d623684618c4b068998578" ON "core"."roleApplication" ("workspaceId", "universalIdentifier") ',

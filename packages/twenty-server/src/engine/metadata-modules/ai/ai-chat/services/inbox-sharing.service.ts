@@ -823,7 +823,12 @@ export class InboxSharingService {
   }): Promise<Set<string>> {
     const [
       roleIdsByMember,
-      { flatWorkspaceMemberMaps, flatRoleMaps, flatRolePermissionFlagMaps },
+      {
+        flatWorkspaceMemberMaps,
+        flatRoleMaps,
+        flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
+      },
     ] = await Promise.all([
       this.rolePermissionsService.findWorkspaceMemberRoleIds({
         workspaceId,
@@ -833,6 +838,7 @@ export class InboxSharingService {
         'flatWorkspaceMemberMaps',
         'flatRoleMaps',
         'flatRolePermissionFlagMaps',
+        'flatRoleApplicationMaps',
       ]),
     ]);
     const activeUserIds = await this.findActiveUserIds({
@@ -865,6 +871,7 @@ export class InboxSharingService {
                   PermissionFlagType.AI,
                 ),
                 flatRolePermissionFlagMaps,
+                flatRoleApplicationMaps,
               })
             );
           })

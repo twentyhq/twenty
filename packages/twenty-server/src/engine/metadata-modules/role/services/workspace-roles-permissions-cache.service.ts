@@ -55,18 +55,28 @@ export class WorkspaceRolesPermissionsCacheService extends WorkspaceCacheProvide
     const permissionsByRoleId: Record<string, RoleRecordsPermissions> = {};
 
     for (const role of roles) {
-      const isPermissionFlagGranted = buildIsPermissionFlagGranted({
-        role,
-        permissionFlagUniversalIdentifiers: (
-          rolePermissionFlags.byRoleId.get(role.id) ?? []
-        ).map((rolePermissionFlagRow) =>
-          this.getRolePermissionFlagUniversalIdentifier({
-            flag: rolePermissionFlagRow.flag,
-            permissionFlag: permissionFlagById.get(
-              rolePermissionFlagRow.permissionFlagId,
-            ),
-          }),
+      const permissionFlagUniversalIdentifiers = new Set(
+        (rolePermissionFlags.byRoleId.get(role.id) ?? []).map(
+          (rolePermissionFlagRow) =>
+            this.getRolePermissionFlagUniversalIdentifier({
+              flag: rolePermissionFlagRow.flag,
+              permissionFlag: permissionFlagById.get(
+                rolePermissionFlagRow.permissionFlagId,
+              ),
+            }),
         ),
+      );
+
+      // records permissions only consult Twenty's own flags, which no application entry affects
+      const isPermissionFlagGranted = buildIsPermissionFlagGranted({
+        canUpdateAllSettings: role.canUpdateAllSettings,
+        canAccessAllTools: role.canAccessAllTools,
+        canAccessAllApplications: role.canAccessAllApplications,
+        hasExplicitPermissionFlag: (permissionFlagUniversalIdentifier) =>
+          permissionFlagUniversalIdentifiers.has(
+            permissionFlagUniversalIdentifier,
+          ),
+        findApplicationPermission: () => undefined,
       });
 
       permissionsByRoleId[role.id] = computeRoleRecordsPermissions({

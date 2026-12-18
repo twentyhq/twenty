@@ -51,8 +51,13 @@ Every limiting role must also allow the channel.
 
 Each role also says which installed apps its holders may use. Apps a role does not allow have their
 functions, MCP servers, front components and menu items refused or hidden. Set
-`canAccessAllApplications` to `true` when your role must call other apps' functions. Your app's own
-token always reaches its own functions, and workspace admins pick specific apps in role settings.
+`canAccessAllApplications` to `true` when your role must call other apps' functions: it gives every
+app with all of its permissions. Your app's own token always reaches its own functions, and workspace
+admins choose each app's access in role settings.
+
+`canUpdateAllSettings` and `canAccessAllTools` cover Twenty's own permission flags only. A permission
+flag an app declares comes with access to that app, or with its universal identifier in
+`permissionFlagUniversalIdentifiers`.
 
 `canAccessAllAgentChatChannels` is deprecated. Use `canAccessAllInboxChannels` in new
 roles. Existing manifests still work. If both names are present, their values must

@@ -3,6 +3,7 @@ import {
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
 
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -159,6 +160,7 @@ const buildInput = ({
       ),
       universalIdentifiersByApplicationId: {},
     },
+    flatRoleApplicationMaps: createEmptyFlatEntityMaps(),
     flatRoleTargetMaps: {
       byUniversalIdentifier: Object.fromEntries(
         roleTargets.map((roleTarget, index) => [

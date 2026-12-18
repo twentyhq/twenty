@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -200,6 +201,18 @@ export class FlatRoleApplicationValidatorService {
         }),
         ...getRoleNotEditableErrors({ flatRole: referencedRole, buildOptions }),
       );
+    }
+
+    // Twenty's own flags follow the role-wide switches, never a per-application entry
+    if (
+      flatRoleApplication.authorizedApplicationUniversalIdentifier ===
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+    ) {
+      errors.push({
+        code: PermissionsExceptionCode.INVALID_ARG,
+        message: t`The Twenty standard application cannot have a role application entry`,
+        userFriendlyMessage: msg`Twenty's own permissions are set on the role itself`,
+      });
     }
 
     const authorizedFlatApplication =

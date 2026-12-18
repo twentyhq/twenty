@@ -6,6 +6,7 @@ import { isInboxChannelOpenToRoles } from 'src/engine/metadata-modules/ai/ai-cha
 import { type FlatInboxChannelRole } from 'src/engine/metadata-modules/flat-inbox-channel-role/types/flat-inbox-channel-role.type';
 import { type FlatInboxChannel } from 'src/engine/metadata-modules/flat-inbox-channel/types/flat-inbox-channel.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
+import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
@@ -14,11 +15,13 @@ import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/uti
 export const findInboxThreadAccessibleChannelIdsByRoles = ({
   rolesByKey,
   flatRolePermissionFlagMaps,
+  flatRoleApplicationMaps,
   flatAgentChatChannelMaps,
   flatAgentChatChannelRoleMaps,
 }: {
   rolesByKey: Map<string, FlatRole[]>;
   flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
+  flatRoleApplicationMaps: FlatRoleApplicationMaps;
   flatAgentChatChannelMaps: FlatEntityMaps<FlatInboxChannel>;
   flatAgentChatChannelRoleMaps: FlatEntityMaps<FlatInboxChannelRole>;
 }): Map<string, string[]> => {
@@ -40,6 +43,7 @@ export const findInboxThreadAccessibleChannelIdsByRoles = ({
             PermissionFlagType.AI,
           ),
           flatRolePermissionFlagMaps,
+          flatRoleApplicationMaps,
         }),
       );
 

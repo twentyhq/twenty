@@ -951,7 +951,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
               },
               applicationGrants: {
                 canAccessAllApplications: false,
-                applicationUniversalIdentifiers: [],
+                applicationPermissions: [],
               },
             }
           : undefined,

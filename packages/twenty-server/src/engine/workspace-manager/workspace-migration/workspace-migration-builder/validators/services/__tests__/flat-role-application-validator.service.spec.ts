@@ -1,3 +1,5 @@
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { type UniversalFlatRole } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role.type';
@@ -61,6 +63,8 @@ const buildFlatRoleApplication = (
   roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
   authorizedApplicationUniversalIdentifier:
     AUTHORIZED_APPLICATION_UNIVERSAL_IDENTIFIER,
+  canAccessApplication: true,
+  canAccessAllPermissionFlags: true,
   createdAt: '2024-01-01T00:00:00.000Z',
   updatedAt: '2024-01-01T00:00:00.000Z',
 });
@@ -184,5 +188,29 @@ describe('FlatRoleApplicationValidatorService', () => {
     expect(errors[0].message).toBe(
       'This application is already authorized for this role',
     );
+  });
+
+  it('rejects an entry for the Twenty standard application', () => {
+    const twentyStandardFlatApplication = {
+      id: 'twenty-standard-application-id',
+      universalIdentifier: TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+      deletedAt: null,
+    } as FlatApplication;
+    const creationArgs = buildCreationArgs({
+      flatApplications: [twentyStandardFlatApplication],
+    });
+
+    const { errors } = validator.validateFlatRoleApplicationCreation({
+      ...creationArgs,
+      flatEntityToValidate: {
+        ...creationArgs.flatEntityToValidate,
+        authorizedApplicationUniversalIdentifier:
+          TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+      },
+    });
+
+    expect(errors.map((error) => error.code)).toEqual([
+      PermissionsExceptionCode.INVALID_ARG,
+    ]);
   });
 });

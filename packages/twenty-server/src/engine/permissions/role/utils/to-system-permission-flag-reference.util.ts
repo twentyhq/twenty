@@ -1,3 +1,4 @@
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import {
   type PermissionFlagType,
   SystemPermissionFlag,
@@ -13,4 +14,6 @@ export const toSystemPermissionFlagReference = (
   permissionType: TOOL_PERMISSION_FLAGS.includes(permissionFlag)
     ? 'tool'
     : 'settings',
+  applicationUniversalIdentifier:
+    TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 });

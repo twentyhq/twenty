@@ -2,6 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
 import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target-maps.type';
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
@@ -13,11 +14,13 @@ export const resolveUserWorkspaceIdsWithPermissionFlag = ({
   permissionFlag,
   flatRoleMaps,
   flatRolePermissionFlagMaps,
+  flatRoleApplicationMaps,
   flatRoleTargetMaps,
 }: {
   permissionFlag: PermissionFlagType;
   flatRoleMaps: FlatRoleMaps;
   flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
+  flatRoleApplicationMaps: FlatRoleApplicationMaps;
   flatRoleTargetMaps: FlatRoleTargetMaps;
 }): string[] => {
   const flatRolesWithPermissionFlag = Object.values(
@@ -29,6 +32,7 @@ export const resolveUserWorkspaceIdsWithPermissionFlag = ({
         flatRole,
         permissionFlag: toSystemPermissionFlagReference(permissionFlag),
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
       }),
     );
 

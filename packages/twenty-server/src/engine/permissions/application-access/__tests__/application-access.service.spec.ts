@@ -30,6 +30,10 @@ const buildRole = (
 const ROLES = [
   buildRole('all-apps-role', { canAccessAllApplications: true }),
   buildRole('exa-role', { roleApplicationIds: ['exa-grant'] }),
+  buildRole('all-apps-but-exa-role', {
+    canAccessAllApplications: true,
+    roleApplicationIds: ['exa-off'],
+  }),
   buildRole('no-app-role', {}),
 ];
 
@@ -39,7 +43,13 @@ const buildRuntimeLimitingRole = (
   ({
     applicationGrants: {
       canAccessAllApplications: false,
-      applicationUniversalIdentifiers,
+      applicationPermissions: applicationUniversalIdentifiers.map(
+        (applicationUniversalIdentifier) => ({
+          applicationUniversalIdentifier,
+          canAccessApplication: true,
+          canAccessAllPermissionFlags: false,
+        }),
+      ),
     },
   }) as unknown as RuntimeLimitingRole;
 
@@ -107,9 +117,22 @@ const buildService = async ({
                 'exa-grant': {
                   id: 'exa-grant',
                   authorizedApplicationId: EXA_APPLICATION_ID,
+                  authorizedApplicationUniversalIdentifier: 'exa',
+                  canAccessApplication: true,
+                  canAccessAllPermissionFlags: false,
+                },
+                'exa-off': {
+                  id: 'exa-off',
+                  authorizedApplicationId: EXA_APPLICATION_ID,
+                  authorizedApplicationUniversalIdentifier: 'exa',
+                  canAccessApplication: false,
+                  canAccessAllPermissionFlags: false,
                 },
               },
-              universalIdentifierById: { 'exa-grant': 'exa-grant' },
+              universalIdentifierById: {
+                'exa-grant': 'exa-grant',
+                'exa-off': 'exa-off',
+              },
             },
           }),
         },
@@ -163,6 +186,16 @@ describe('ApplicationAccessService', () => {
 
   it('withholds an application no role of the caller authorizes', async () => {
     const service = await buildService({ mainRoleIds: ['no-app-role'] });
+
+    await expect(findUnauthorized(service)).resolves.toEqual([
+      EXA_APPLICATION_ID,
+    ]);
+  });
+
+  it('withholds an application whose entry turns it off, despite all applications', async () => {
+    const service = await buildService({
+      mainRoleIds: ['all-apps-but-exa-role'],
+    });
 
     await expect(findUnauthorized(service)).resolves.toEqual([
       EXA_APPLICATION_ID,

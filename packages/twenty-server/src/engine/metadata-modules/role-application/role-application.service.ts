@@ -8,6 +8,7 @@ import { findActiveFlatApplicationById } from 'src/engine/core-modules/applicati
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
+import { type FlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application.type';
 import { buildUniversalFlatRoleApplicationToCreate } from 'src/engine/metadata-modules/flat-role-application/utils/build-universal-flat-role-application-to-create.util';
 import { type UpsertRoleApplicationsInput } from 'src/engine/metadata-modules/role-application/dtos/upsert-role-applications.input';
 import {
@@ -28,13 +29,13 @@ export class RoleApplicationService {
     private readonly applicationService: ApplicationService,
   ) {}
 
-  public async findAuthorizedApplicationIdsByRoleId({
+  public async findFlatRoleApplicationsByRoleId({
     workspaceId,
     roleId,
   }: {
     workspaceId: string;
     roleId: string;
-  }): Promise<string[]> {
+  }): Promise<FlatRoleApplication[]> {
     const { flatRoleMaps, flatRoleApplicationMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -55,7 +56,7 @@ export class RoleApplicationService {
     return findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: flatRole.roleApplicationIds,
       flatEntityMaps: flatRoleApplicationMaps,
-    }).map(({ authorizedApplicationId }) => authorizedApplicationId);
+    });
   }
 
   public async upsertRoleApplications({
@@ -64,7 +65,7 @@ export class RoleApplicationService {
   }: {
     workspaceId: string;
     input: UpsertRoleApplicationsInput;
-  }): Promise<string[]> {
+  }): Promise<FlatRoleApplication[]> {
     const { flatRoleMaps, flatRoleApplicationMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -88,26 +89,38 @@ export class RoleApplicationService {
       );
     }
 
+    const authorizedApplicationIds = input.roleApplications.map(
+      ({ authorizedApplicationId }) => authorizedApplicationId,
+    );
+
+    if (
+      new Set(authorizedApplicationIds).size !== authorizedApplicationIds.length
+    ) {
+      throw new PermissionsException(
+        'An application is listed more than once',
+        PermissionsExceptionCode.INVALID_ARG,
+        {
+          userFriendlyMessage: msg`An application is listed more than once.`,
+        },
+      );
+    }
+
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
       ]);
 
-    const authorizedApplicationIds = [
-      ...new Set(input.authorizedApplicationIds),
-    ];
-
-    const authorizedFlatApplications = authorizedApplicationIds.map(
-      (authorizedApplicationId) => ({
-        authorizedApplicationId,
+    const desiredRoleApplications = input.roleApplications.map(
+      (roleApplication) => ({
+        ...roleApplication,
         authorizedFlatApplication: findActiveFlatApplicationById(
           flatApplicationMaps,
-          authorizedApplicationId,
+          roleApplication.authorizedApplicationId,
         ),
       }),
     );
 
-    const unknownApplicationIds = authorizedFlatApplications
+    const unknownApplicationIds = desiredRoleApplications
       .filter(
         ({ authorizedFlatApplication }) =>
           !isDefined(authorizedFlatApplication),
@@ -124,14 +137,20 @@ export class RoleApplicationService {
       );
     }
 
-    const inputAuthorizedApplicationUniversalIdentifiers = new Set(
-      authorizedFlatApplications
-        .map(
-          ({ authorizedFlatApplication }) =>
-            authorizedFlatApplication?.universalIdentifier,
-        )
-        .filter(isDefined),
-    );
+    const desiredRoleApplicationByAuthorizedApplicationUniversalIdentifier =
+      new Map(
+        desiredRoleApplications.flatMap(
+          ({ authorizedFlatApplication, ...roleApplication }) =>
+            isDefined(authorizedFlatApplication)
+              ? [
+                  [
+                    authorizedFlatApplication.universalIdentifier,
+                    roleApplication,
+                  ] as const,
+                ]
+              : [],
+        ),
+      );
 
     const currentFlatRoleApplications = findManyFlatEntityByIdInFlatEntityMaps({
       flatEntityIds: flatRole.roleApplicationIds,
@@ -146,32 +165,73 @@ export class RoleApplicationService {
     );
 
     const flatEntityToCreate = [
-      ...inputAuthorizedApplicationUniversalIdentifiers,
+      ...desiredRoleApplicationByAuthorizedApplicationUniversalIdentifier,
     ]
       .filter(
-        (authorizedApplicationUniversalIdentifier) =>
+        ([authorizedApplicationUniversalIdentifier]) =>
           !currentAuthorizedApplicationUniversalIdentifiers.has(
             authorizedApplicationUniversalIdentifier,
           ),
       )
-      .map((authorizedApplicationUniversalIdentifier) =>
-        buildUniversalFlatRoleApplicationToCreate({
-          roleUniversalIdentifier: flatRole.universalIdentifier,
-          roleOwnerApplicationUniversalIdentifier:
-            flatRole.applicationUniversalIdentifier,
+      .map(
+        ([
           authorizedApplicationUniversalIdentifier,
-        }),
+          { canAccessApplication, canAccessAllPermissionFlags },
+        ]) =>
+          buildUniversalFlatRoleApplicationToCreate({
+            roleUniversalIdentifier: flatRole.universalIdentifier,
+            roleOwnerApplicationUniversalIdentifier:
+              flatRole.applicationUniversalIdentifier,
+            authorizedApplicationUniversalIdentifier,
+            canAccessApplication,
+            canAccessAllPermissionFlags,
+          }),
       );
+
+    const now = new Date().toISOString();
+
+    const flatEntityToUpdate = currentFlatRoleApplications.flatMap(
+      (currentFlatRoleApplication) => {
+        const desiredRoleApplication =
+          desiredRoleApplicationByAuthorizedApplicationUniversalIdentifier.get(
+            currentFlatRoleApplication.authorizedApplicationUniversalIdentifier,
+          );
+
+        if (
+          !isDefined(desiredRoleApplication) ||
+          (desiredRoleApplication.canAccessApplication ===
+            currentFlatRoleApplication.canAccessApplication &&
+            desiredRoleApplication.canAccessAllPermissionFlags ===
+              currentFlatRoleApplication.canAccessAllPermissionFlags)
+        ) {
+          return [];
+        }
+
+        return [
+          {
+            ...currentFlatRoleApplication,
+            canAccessApplication: desiredRoleApplication.canAccessApplication,
+            canAccessAllPermissionFlags:
+              desiredRoleApplication.canAccessAllPermissionFlags,
+            updatedAt: now,
+          },
+        ];
+      },
+    );
 
     const flatEntityToDelete = currentFlatRoleApplications.filter(
       ({ authorizedApplicationUniversalIdentifier }) =>
-        !inputAuthorizedApplicationUniversalIdentifiers.has(
+        !desiredRoleApplicationByAuthorizedApplicationUniversalIdentifier.has(
           authorizedApplicationUniversalIdentifier,
         ),
     );
 
-    if (flatEntityToCreate.length === 0 && flatEntityToDelete.length === 0) {
-      return authorizedApplicationIds;
+    if (
+      flatEntityToCreate.length === 0 &&
+      flatEntityToUpdate.length === 0 &&
+      flatEntityToDelete.length === 0
+    ) {
+      return currentFlatRoleApplications;
     }
 
     const { workspaceCustomFlatApplication } =
@@ -186,7 +246,7 @@ export class RoleApplicationService {
             roleApplication: {
               flatEntityToCreate,
               flatEntityToDelete,
-              flatEntityToUpdate: [],
+              flatEntityToUpdate,
             },
           },
           workspaceId,
@@ -203,7 +263,7 @@ export class RoleApplicationService {
       );
     }
 
-    return this.findAuthorizedApplicationIdsByRoleId({
+    return this.findFlatRoleApplicationsByRoleId({
       workspaceId,
       roleId: input.roleId,
     });
