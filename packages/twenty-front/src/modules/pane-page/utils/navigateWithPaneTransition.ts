@@ -25,7 +25,7 @@ const canAnimateSplitView = (store: ReturnType<typeof useStore>) =>
     ),
   });
 
-export const navigateWithPaneTransition = ({
+export const navigateWithPaneTransition = async ({
   store,
   navigate,
 }: {
@@ -45,8 +45,7 @@ export const navigateWithPaneTransition = ({
     }) ||
     !canAnimateSplitView(store)
   ) {
-    void navigate();
-    return;
+    return navigate();
   }
 
   const transition = document.startViewTransition({
@@ -63,5 +62,9 @@ export const navigateWithPaneTransition = ({
     },
   });
 
-  void transition.ready.catch(() => transition.finished);
+  try {
+    await transition.ready;
+  } catch {
+    await transition.finished;
+  }
 };

@@ -44,7 +44,7 @@ export const AppNavigatorProvider = ({
 
       onDestinationPageInitialization?.(destinationPageId);
 
-      navigateWithPaneTransition({
+      void navigateWithPaneTransition({
         store,
         navigate: () =>
           router.navigate(to, {
