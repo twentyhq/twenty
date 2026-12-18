@@ -7,6 +7,7 @@ import { v7 } from 'uuid';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
+import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -91,24 +92,10 @@ export class PageLayoutUpdateService {
         },
       );
 
-    const existingPageLayout = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: id,
-      flatEntityMaps: flatPageLayoutMaps,
+    const existingPageLayout = this.findActivePageLayoutOrThrow({
+      id,
+      flatPageLayoutMaps,
     });
-
-    // TODO move in validator
-    if (
-      !isDefined(existingPageLayout) ||
-      isDefined(existingPageLayout.deletedAt)
-    ) {
-      throw new PageLayoutException(
-        generatePageLayoutExceptionMessage(
-          PageLayoutExceptionMessageKey.PAGE_LAYOUT_NOT_FOUND,
-          id,
-        ),
-        PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
-      );
-    }
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -313,23 +300,10 @@ export class PageLayoutUpdateService {
         },
       );
 
-    const existingPageLayout = findFlatEntityByIdInFlatEntityMaps({
-      flatEntityId: id,
-      flatEntityMaps: flatPageLayoutMaps,
+    const existingPageLayout = this.findActivePageLayoutOrThrow({
+      id,
+      flatPageLayoutMaps,
     });
-
-    if (
-      !isDefined(existingPageLayout) ||
-      isDefined(existingPageLayout.deletedAt)
-    ) {
-      throw new PageLayoutException(
-        generatePageLayoutExceptionMessage(
-          PageLayoutExceptionMessageKey.PAGE_LAYOUT_NOT_FOUND,
-          id,
-        ),
-        PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
-      );
-    }
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -384,6 +358,35 @@ export class PageLayoutUpdateService {
       pageLayout: existingPageLayout,
       workspaceId,
     });
+  }
+
+  private findActivePageLayoutOrThrow({
+    id,
+    flatPageLayoutMaps,
+  }: {
+    id: string;
+    flatPageLayoutMaps: FlatEntityMaps<FlatPageLayout>;
+  }): FlatPageLayout {
+    const existingPageLayout = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: id,
+      flatEntityMaps: flatPageLayoutMaps,
+    });
+
+    // TODO move in validator
+    if (
+      !isDefined(existingPageLayout) ||
+      isDefined(existingPageLayout.deletedAt)
+    ) {
+      throw new PageLayoutException(
+        generatePageLayoutExceptionMessage(
+          PageLayoutExceptionMessageKey.PAGE_LAYOUT_NOT_FOUND,
+          id,
+        ),
+        PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
+      );
+    }
+
+    return existingPageLayout;
   }
 
   private async computePageLayoutFilterOperations({
