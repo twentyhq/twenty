@@ -12,6 +12,7 @@ import { CreateCompleteDashboardTool } from 'src/modules/dashboard/tools/create-
 import { DuplicateDashboardTool } from 'src/modules/dashboard/tools/duplicate-dashboard.tool';
 import { GetDashboardTool } from 'src/modules/dashboard/tools/get-dashboard.tool';
 import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.tool';
+import { UpdateDashboardFiltersTool } from 'src/modules/dashboard/tools/update-dashboard-filters.tool';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ListDashboardsTool } from 'src/modules/dashboard/tools/list-dashboards.
     DuplicateDashboardTool,
     GetDashboardTool,
     ListDashboardsTool,
+    UpdateDashboardFiltersTool,
   ],
 })
 export class DashboardToolsModule {}

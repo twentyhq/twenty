@@ -24,6 +24,8 @@ import { type FlatPageLayout } from 'src/engine/metadata-modules/flat-page-layou
 import { reconstructFlatPageLayoutWithTabsAndWidgets } from 'src/engine/metadata-modules/flat-page-layout/utils/reconstruct-flat-page-layout-with-tabs-and-widgets.util';
 import { PageLayoutFilterBindingService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter-binding.service';
 import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
+import { type UpdatePageLayoutFilterInput } from 'src/engine/metadata-modules/page-layout-filter/dtos/inputs/update-page-layout-filter.input';
+import { type PageLayoutFilterDTO } from 'src/engine/metadata-modules/page-layout-filter/dtos/page-layout-filter.dto';
 import { UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
 import { UpdatePageLayoutWidgetWithIdInput } from 'src/engine/metadata-modules/page-layout-widget/dtos/inputs/update-page-layout-widget-with-id.input';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
@@ -296,6 +298,122 @@ export class PageLayoutUpdateService {
         flatPageLayoutWidgetMaps: recomputedFlatPageLayoutWidgetMaps,
       }),
     );
+  }
+
+  async updatePageLayoutFilters({
+    id,
+    workspaceId,
+    filters,
+  }: {
+    id: string;
+    workspaceId: string;
+    filters: UpdatePageLayoutFilterInput[];
+  }): Promise<PageLayoutFilterDTO[]> {
+    const {
+      flatPageLayoutMaps,
+      flatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps,
+      flatFieldMetadataMaps,
+    } =
+      await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: [
+            'flatPageLayoutMaps',
+            'flatPageLayoutTabMaps',
+            'flatPageLayoutWidgetMaps',
+            'flatFieldMetadataMaps',
+          ],
+        },
+      );
+
+    const existingPageLayout = findFlatEntityByIdInFlatEntityMaps({
+      flatEntityId: id,
+      flatEntityMaps: flatPageLayoutMaps,
+    });
+
+    if (
+      !isDefined(existingPageLayout) ||
+      isDefined(existingPageLayout.deletedAt)
+    ) {
+      throw new PageLayoutException(
+        generatePageLayoutExceptionMessage(
+          PageLayoutExceptionMessageKey.PAGE_LAYOUT_NOT_FOUND,
+          id,
+        ),
+        PageLayoutExceptionCode.PAGE_LAYOUT_NOT_FOUND,
+      );
+    }
+
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    const pageLayoutFilterOperations =
+      await this.pageLayoutFilterService.computeOperations({
+        pageLayout: existingPageLayout,
+        workspaceId,
+        workspaceCustomApplication: workspaceCustomFlatApplication,
+        filters,
+      });
+
+    const { tabs } = reconstructFlatPageLayoutWithTabsAndWidgets({
+      layout: existingPageLayout,
+      flatPageLayoutTabMaps,
+      flatPageLayoutWidgetMaps,
+    });
+
+    const pageLayoutFilterBindingOperations =
+      await this.pageLayoutFilterBindingService.computeOperationsOrThrow({
+        workspaceId,
+        workspaceCustomApplication: workspaceCustomFlatApplication,
+        pageLayoutId: id,
+        filters,
+        createdFilters: pageLayoutFilterOperations.flatEntityToCreate,
+        tabs,
+        changedTabs: [],
+        changedWidgets: [],
+        flatPageLayoutTabMaps,
+        flatPageLayoutWidgetMaps,
+        flatFieldMetadataMaps,
+      });
+
+    const validateAndBuildResult =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
+        {
+          allFlatEntityOperationByMetadataName: {
+            pageLayoutFilter: pageLayoutFilterOperations,
+            ...(isDefined(pageLayoutFilterBindingOperations) && {
+              pageLayoutFilterBinding: pageLayoutFilterBindingOperations,
+            }),
+          },
+          workspaceId,
+          isSystemBuild: false,
+          applicationUniversalIdentifier:
+            workspaceCustomFlatApplication.universalIdentifier,
+        },
+      );
+
+    if (validateAndBuildResult.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        validateAndBuildResult,
+        'Multiple validation errors occurred while updating page layout filters',
+      );
+    }
+
+    await this.dashboardSyncService.updateLinkedDashboardsUpdatedAtByPageLayoutId(
+      {
+        pageLayoutId: id,
+        workspaceId,
+        updatedAt: new Date(),
+      },
+    );
+
+    return this.pageLayoutFilterService.findByPageLayout({
+      pageLayout: existingPageLayout,
+      workspaceId,
+    });
   }
 
   private computeTabOperations({

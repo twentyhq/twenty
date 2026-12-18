@@ -16,7 +16,7 @@ import { type WidgetConfigurationInput } from 'src/engine/metadata-modules/page-
 import { type WidgetIdentifiersInput } from 'src/engine/metadata-modules/page-layout/tools/types/widget-identifiers-input.type';
 import { type WidgetWithMetadataIds } from 'src/engine/metadata-modules/page-layout/tools/types/widget-with-metadata-ids.type';
 
-const getFieldMetadataIdOrThrow = (
+export const getFieldMetadataIdOrThrow = (
   {
     fieldMetadataId,
     fieldName,
