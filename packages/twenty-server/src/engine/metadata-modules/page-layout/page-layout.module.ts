@@ -6,6 +6,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
 import { PageLayoutFilterModule } from 'src/engine/metadata-modules/page-layout-filter/page-layout-filter.module';
 import { PageLayoutController } from 'src/engine/metadata-modules/page-layout/controllers/page-layout.controller';
 import { PageLayoutResolver } from 'src/engine/metadata-modules/page-layout/resolvers/page-layout.resolver';
+import { PageLayoutOrphanedViewCleanupService } from 'src/engine/metadata-modules/page-layout/services/page-layout-orphaned-view-cleanup.service';
 import { PageLayoutDuplicationService } from 'src/engine/metadata-modules/page-layout/services/page-layout-duplication.service';
 import { PageLayoutResetService } from 'src/engine/metadata-modules/page-layout/services/page-layout-reset.service';
 import { PageLayoutUpdateService } from 'src/engine/metadata-modules/page-layout/services/page-layout-update.service';
@@ -33,6 +34,7 @@ import { DashboardSyncModule } from 'src/modules/dashboard-sync/dashboard-sync.m
     PageLayoutResolver,
     PageLayoutResetService,
     PageLayoutUpdateService,
+    PageLayoutOrphanedViewCleanupService,
   ],
   exports: [PageLayoutService, PageLayoutDuplicationService],
 })

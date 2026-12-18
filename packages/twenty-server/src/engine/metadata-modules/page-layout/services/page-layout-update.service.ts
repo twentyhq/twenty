@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 import { computeDiffBetweenObjects, isDefined } from 'twenty-shared/utils';
@@ -41,12 +41,13 @@ import { fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto } from 'src/engine/
 import { isCallerOverridingEntity } from 'src/engine/metadata-modules/overrides/utils/is-caller-overriding-entity.util';
 import { resolveEffectiveFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity.util';
 import { sanitizeOverridableEntityInput } from 'src/engine/metadata-modules/overrides/utils/sanitize-overridable-entity-input.util';
-import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 import { DashboardSyncService } from 'src/modules/dashboard-sync/services/dashboard-sync.service';
 import { dispatchIsActiveUpdateToAuthoredOverride } from 'src/engine/metadata-modules/overrides/utils/dispatch-is-active-update-to-authored-override.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { PageLayoutOrphanedViewCleanupService } from 'src/engine/metadata-modules/page-layout/services/page-layout-orphaned-view-cleanup.service';
+import { getFieldsWidgetViewId } from 'src/engine/metadata-modules/page-layout/utils/get-fields-widget-view-id.util';
 
 type UpdatePageLayoutWithTabsParams = {
   id: string;
@@ -56,14 +57,12 @@ type UpdatePageLayoutWithTabsParams = {
 
 @Injectable()
 export class PageLayoutUpdateService {
-  private readonly logger = new Logger(PageLayoutUpdateService.name);
-
   constructor(
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
     private readonly dashboardSyncService: DashboardSyncService,
-    private readonly viewService: ViewService,
+    private readonly pageLayoutOrphanedViewCleanupService: PageLayoutOrphanedViewCleanupService,
     private readonly pageLayoutFilterService: PageLayoutFilterService,
     private readonly pageLayoutFilterBindingService: PageLayoutFilterBindingService,
   ) {}
@@ -284,10 +283,12 @@ export class PageLayoutUpdateService {
       },
     );
 
-    await this.destroyOrphanedFieldsWidgetViews({
-      viewIds: orphanedViewIds,
-      workspaceId,
-    });
+    await this.pageLayoutOrphanedViewCleanupService.destroyOrphanedFieldsWidgetViews(
+      {
+        viewIds: orphanedViewIds,
+        workspaceId,
+      },
+    );
 
     return fromFlatPageLayoutWithTabsAndWidgetsToPageLayoutDto(
       reconstructFlatPageLayoutWithTabsAndWidgets({
@@ -1004,7 +1005,7 @@ export class PageLayoutUpdateService {
 
     for (const widget of widgetsToDelete) {
       directlyRemovedWidgetIds.add(widget.id);
-      const viewId = this.getViewIdFromFieldsWidget(widget);
+      const viewId = getFieldsWidgetViewId(widget);
 
       if (isDefined(viewId)) {
         viewIdsToDelete.add(viewId);
@@ -1050,7 +1051,7 @@ export class PageLayoutUpdateService {
         }) &&
         removedTabIds.has(widget.pageLayoutTabId)
       ) {
-        const viewId = this.getViewIdFromFieldsWidget(widget);
+        const viewId = getFieldsWidgetViewId(widget);
 
         if (isDefined(viewId)) {
           viewIdsToDelete.add(viewId);
@@ -1068,7 +1069,7 @@ export class PageLayoutUpdateService {
         !directlyRemovedWidgetIds.has(widget.id) &&
         !removedTabIds.has(widget.pageLayoutTabId)
       ) {
-        const viewId = this.getViewIdFromFieldsWidget(widget);
+        const viewId = getFieldsWidgetViewId(widget);
 
         if (isDefined(viewId)) {
           viewIdsToDelete.delete(viewId);
@@ -1077,7 +1078,7 @@ export class PageLayoutUpdateService {
     }
 
     for (const widget of widgetsToCreate) {
-      const viewId = this.getViewIdFromFieldsWidget(widget);
+      const viewId = getFieldsWidgetViewId(widget);
 
       if (isDefined(viewId)) {
         viewIdsToDelete.delete(viewId);
@@ -1085,41 +1086,5 @@ export class PageLayoutUpdateService {
     }
 
     return [...viewIdsToDelete];
-  }
-
-  private getViewIdFromFieldsWidget(
-    widget: FlatPageLayoutWidget,
-  ): string | undefined {
-    if (
-      widget.configuration.configurationType !== WidgetConfigurationType.FIELDS
-    ) {
-      return undefined;
-    }
-
-    const viewId = (widget.configuration as { viewId?: string | null }).viewId;
-
-    return typeof viewId === 'string' ? viewId : undefined;
-  }
-
-  private async destroyOrphanedFieldsWidgetViews({
-    viewIds,
-    workspaceId,
-  }: {
-    viewIds: string[];
-    workspaceId: string;
-  }): Promise<void> {
-    for (const viewId of viewIds) {
-      try {
-        await this.viewService.destroyOne({
-          destroyViewInput: { id: viewId },
-          workspaceId,
-          authContext: undefined,
-        });
-      } catch (error) {
-        this.logger.warn(
-          `Failed to destroy view ${viewId} after Fields widget deletion: ${error}`,
-        );
-      }
-    }
   }
 }
