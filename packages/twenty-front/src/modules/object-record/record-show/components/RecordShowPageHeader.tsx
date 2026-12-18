@@ -1,5 +1,5 @@
 import { MessageThreadSidePanelTitle } from '@/activities/emails/components/MessageThreadSidePanelTitle';
-import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
+import { RecordBreadcrumb } from '@/object-record/record-show/components/RecordBreadcrumb';
 import { RecordIdentifierBarTitle } from '@/object-record/record-show/components/RecordIdentifierBarTitle';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { type RecordShowPageHeaderTitleMode } from '@/object-record/record-show/types/RecordShowPageHeaderTitleMode';
@@ -55,7 +55,7 @@ const RecordShowPageMainHeader = ({
   return (
     <PageCardHeader
       breadcrumb={
-        <ObjectRecordShowPageBreadcrumb
+        <RecordBreadcrumb
           objectNameSingular={objectNameSingular}
           objectRecordId={objectRecordId}
         />

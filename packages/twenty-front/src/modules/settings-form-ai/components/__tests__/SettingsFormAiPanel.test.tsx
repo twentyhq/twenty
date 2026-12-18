@@ -41,7 +41,7 @@ const renderPanel = () =>
                 values: {},
                 validationErrors: [],
                 context: {},
-                onUpdate: jest.fn(),
+                onUpdate: () => ({ appliedFieldNames: [] }),
               }}
             />
           </SettingsFormAiComponentInstanceContext.Provider>

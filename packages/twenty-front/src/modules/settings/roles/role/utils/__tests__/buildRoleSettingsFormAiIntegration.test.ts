@@ -107,40 +107,32 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     });
   });
 
-  it('should list what an agent role can do instead of its all access', () => {
+  it('should offer the all access of an agent role only while it is on', () => {
     const { editableFields, values } = buildIntegration({
       role: { canBeAssignedToUsers: false, canBeAssignedToAgents: true },
     });
+    const editableFieldNames = editableFields.map(({ name }) => name);
 
-    expect(editableFields.map(({ name }) => name)).not.toContain(
-      'hasAllLogicPermissions',
-    );
+    expect(editableFieldNames).toContain('hasAllLogicPermissions');
+    expect(editableFieldNames).not.toContain('hasAllLayoutPermissions');
     expect(values).toMatchObject({
+      hasAllLogicPermissions: 'true',
       layoutPermissions: ['ROLES'],
-      logicPermissions: ['IMPORT_CSV'],
+      logicPermissions: [],
     });
   });
 
-  it('should turn all access into its permissions when the role becomes one for agents', () => {
+  it('should keep all access when the role becomes one for agents', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
       assignableTo: ['canBeAssignedToAgents'],
-      hasAllLayoutPermissions: 'true',
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
       canBeAssignedToUsers: false,
       canBeAssignedToAgents: true,
       canBeAssignedToApiKeys: false,
-      canUpdateAllSettings: false,
-      canAccessAllTools: false,
-      permissionFlags: [
-        ROLES_FLAG,
-        HIDDEN_FLAG,
-        expect.objectContaining({ flag: 'WORKSPACE' }),
-        expect.objectContaining({ flag: 'IMPORT_CSV' }),
-      ],
     });
   });
 

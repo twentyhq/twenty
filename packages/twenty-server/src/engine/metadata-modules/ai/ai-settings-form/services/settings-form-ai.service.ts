@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import {
   type SettingsFormAiForm,
   settingsFormAiFormSchema,
+  ToolCategory,
 } from 'twenty-shared/ai';
 
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
@@ -48,7 +49,7 @@ export class SettingsFormAiService {
       input: rawForm,
       label: 'form',
     });
-    const { registryToolCategories, registryToolNames, instructions } =
+    const { registryToolNames, instructions } =
       SETTINGS_FORM_AI_CONFIG_BY_FORM_TYPE[formType];
     const formUpdate: SettingsFormAiForm['values'] = {};
 
@@ -68,7 +69,7 @@ export class SettingsFormAiService {
       },
       toolsetOverride: {
         authorization: 'caller',
-        registryToolCategories,
+        registryToolCategories: [ToolCategory.METADATA],
         registryToolNames,
         extraTools: {
           [UPDATE_FORM_FIELDS_TOOL_NAME]: createUpdateFormFieldsTool({

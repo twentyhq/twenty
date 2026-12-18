@@ -674,6 +674,11 @@ msgstr "Bog‘liq yozuvning bog‘lanishidan filtrlash yoki saralash uchun foyda
 msgid "A relation filter requires an active target object"
 msgstr "Aloqa filtri faol maqsadli obyektni talab qiladi"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "Bekor qilingan"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Qoralama yoki oxirgi nashr etilgan versiyadan boshqasini faollashtirib bo‘lmaydi"
 
@@ -3713,16 +3718,6 @@ msgstr "Ulashish uchun bitta shaxs yoki bitta rolni tanlang."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
 msgstr "Yozuvlar yoki Men-ni tanlang"
-
-#. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
-msgid "Choose the account whose events start the workflow"
-msgstr "Voqealari ish jarayonini boshlaydigan hisobni tanlang"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Ish jarayonini boshlaydigan ilova hodisasini tanlang"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,21 +7055,6 @@ msgstr "Keyingi xat bo‘yicha ko‘rsatmalar"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Bog‘lanish (relation) maydon metama’lumoti uchun yangilashga taqiqlangan xususiyatlar"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Forma amali maydonlarida aniqlangan yorliq va turi bo‘lishi shart"
-
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Forma amali maydonlarining nomlari noyob bo‘lishi kerak"
-
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Forma amali kamida bitta maydonga ega bo‘lishi kerak"
-
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 #: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
@@ -8016,11 +7996,6 @@ msgstr "Kredit miqdori noto‘g‘ri."
 msgid "Invalid data format."
 msgstr "Noto‘g‘ri ma’lumotlar formati."
 
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Kun qiymati yaroqsiz. 1 dan katta butun son bo‘lishi kerak"
-
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
 msgid "Invalid depth parameter."
@@ -8226,17 +8201,6 @@ msgstr "Front komponent manbasi yaroqsiz."
 msgid "Invalid group by parameter."
 msgstr "Noto‘g‘ri group by parametri."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Soat qiymati yaroqsiz. 0 dan 23 gacha bo‘lgan butun son bo‘lishi kerak"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Soat qiymati yaroqsiz. 1 dan katta butun son bo‘lishi kerak"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,18 +8283,6 @@ msgstr "Xabar jildi kiritmasi noto‘g‘ri."
 msgid "Invalid messaging provider input."
 msgstr "Xabar almashish provayderi kiritmasi noto‘g‘ri."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Daqiqa qiymati yaroqsiz. 0 dan 59 gacha bo‘lgan butun son bo‘lishi kerak"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Daqiqa qiymati yaroqsiz. 1 dan katta butun son bo‘lishi kerak"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Invalid morph relation field"
@@ -8360,6 +8312,11 @@ msgstr "\"{widgetTitle}\" fields vidjeti uchun newFieldDefaultVisibility yaroqsi
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Noto‘g‘ri obyekt kiritmasi."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr ""
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8481,6 @@ msgstr "Yaroqsiz qator darajasidagi ruxsat qoidasi maʼlumotlari."
 msgid "Invalid seed project configuration."
 msgstr "Boshlang‘ich loyihaning konfiguratsiyasi yaroqsiz."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Cron trigger’da ko‘rsatilgan sozlama turi yaroqsiz"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8526,6 @@ msgstr "Noto‘g‘ri maqsad URL. Iltimos, yaroqli HTTP yoki HTTPS URL kiriting.
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Vaqt jadvali faoliyati turi uchun kiritilgan ma’lumot noto‘g‘ri."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Ish jarayoni triggerini yoqish uchun trigger turi yaroqsiz"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -10257,11 +10204,6 @@ msgstr "Migratsiyani bajarish muvaffaqiyatsiz tugadi."
 msgid "Min"
 msgstr "Min"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Daqiqalar qiymati 60 dan oshmasligi kerak. 60 daqiqadan katta oraliqlar uchun \"Hours\" trigger turidan yoki maxsus cron ifodasidan foydalaning"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,11 +10517,6 @@ msgstr "Tasniflash modeli sozlanmagan."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "\"{connectedAccountId}\" identifikatoriga ega ulangan hisob topilmadi"
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Ma’lumotlar bazasi hodisa triggerida hodisa nomi ko‘rsatilmagan"
-
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace"
@@ -10589,11 +10526,6 @@ msgstr "Ushbu ish maydonida taqvim sinxronlashiga ega Google, Microsoft yoki Cal
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Qidirish uchun identifikator topilmadi."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Forma bosqichida kiritish (input) taqdim etilmagan"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10616,11 +10548,6 @@ msgstr "Bu roʻyxatdagi hech kim kampaniyani qabul qila olmaydi."
 #: src/modules/messaging/message-outbound-manager/drivers/email-group/services/email-group-message-outbound.service.ts
 msgid "No outbound domain configured for {handleDomain}. Verify it under Outbound Domains to send from {0}."
 msgstr "{handleDomain} uchun chiquvchi domen sozlanmagan. {0} dan yuborish uchun uni Chiquvchi domenlar bo‘limida tasdiqlang."
-
-#. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No pattern provided in CUSTOM cron trigger"
-msgstr "CUSTOM cron triggerida namunasi ko‘rsatilmagan"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -10661,26 +10588,6 @@ msgstr "Ushbu foydalanuvchi uchun ish maydonida birorta ham rol topilmadi."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Foydalanuvchi uchun hech qanday rol topilmadi."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Cron triggerida jadval (schedule) ko‘rsatilmagan"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Cron triggerida sozlama turi ko‘rsatilmagan"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Ish jarayoni versiyasida bosqichlar ko‘rsatilmagan"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Trigger turi ko‘rsatilmagan"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13149,6 +13056,11 @@ msgstr "Bog‘lanish doirasi chegarasi 1 va {QUERY_MAX_RECORDS_FROM_RELATION} or
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
 msgid "Relation scope sort has an invalid direction"
 msgstr "Bog‘lanish doirasini saralashda noto‘g‘ri yo‘nalish mavjud"
+
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
@@ -16541,11 +16453,6 @@ msgstr "Ushbu kampaniya ro‘yxati chiqindilar qutisida. Uni tiklang yoki Kimga 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Bu o‘zgarish qat’iy o‘rinlar limiti ruxsat berganidan ko‘proq a’zoni hisob-kitobga kiritadi."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Bu o‘zgarish ish jarayonini buzadi, shu sababli u saqlanmadi"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17842,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Turi"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18158,11 @@ msgstr "Yangilangan vaqt"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Kim tomonidan yangilangan"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -19043,11 +18950,6 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Ovozli pochta"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Hodisani kutish qadami yaroqli hodisaga ega bo‘lishi kerak"
-
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -19639,11 +19541,6 @@ msgstr "Ish jarayoni versiyasi allaqachon mavjud"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "Ish jarayoni versiyasi o‘zgardi, qayta yuklang va qayta urinib ko‘ring"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Ish jarayoni versiyasida trigger yo‘q"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts

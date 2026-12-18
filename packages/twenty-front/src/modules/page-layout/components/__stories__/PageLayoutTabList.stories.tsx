@@ -665,7 +665,8 @@ export const OverflowClosesOnSwipeFromVisibleTab: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await canvas.findByRole('button', { name: /More/ }));
-    expect(await body.findByRole('dialog', { name: /More/ })).toBeVisible();
+    const overflowDialog = await body.findByRole('dialog', { name: /More/ });
+    await waitFor(() => expect(overflowDialog).toBeVisible());
 
     swipeFromElement(canvas.getByRole('tab', { name: 'Overview' }));
 
@@ -694,7 +695,7 @@ export const OverflowTabSettings: Story = {
       name: 'Edit tab icon',
     });
     expect(editTabIcon).toHaveAttribute('tabindex', '-1');
-    expect(editTabIcon).toBeVisible();
+    await waitFor(() => expect(editTabIcon).toBeVisible());
     const user = userEvent.setup();
     const editIconBounds = editTabIcon.getBoundingClientRect();
     await user.pointer({

@@ -1,26 +1,8 @@
 import { type WebhookFormValues } from '@/settings/developers/validation-schemas/webhookFormSchema';
 import { cleanAndFormatOperations } from './cleanAndFormatOperations';
 
-export const createWebhookCreateInput = (formValues: WebhookFormValues) => {
-  const cleanedOperations = cleanAndFormatOperations(formValues.operations);
-
-  return {
-    targetUrl: formValues.targetUrl.trim(),
-    operations: cleanedOperations,
-    description: formValues.description,
-    secret: formValues.secret,
-    roleId: formValues.roleId,
-  };
-};
-
-export const createWebhookUpdateInput = (formValues: WebhookFormValues) => {
-  const cleanedOperations = cleanAndFormatOperations(formValues.operations);
-
-  return {
-    targetUrl: formValues.targetUrl.trim(),
-    operations: cleanedOperations,
-    description: formValues.description,
-    secret: formValues.secret,
-    roleId: formValues.roleId,
-  };
-};
+export const createWebhookInput = (formValues: WebhookFormValues) => ({
+  ...formValues,
+  targetUrl: formValues.targetUrl.trim(),
+  operations: cleanAndFormatOperations(formValues.operations),
+});
