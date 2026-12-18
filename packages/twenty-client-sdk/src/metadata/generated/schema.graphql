@@ -411,6 +411,7 @@ enum AllMetadataName {
   permissionFlag
   relatedRecordPath
   role
+  roleApplication
   rolePermissionFlag
   roleTarget
   rowLevelPermissionPredicate
@@ -892,6 +893,7 @@ type ApplicationPendingObjectRecordsPermissions {
 
 type ApplicationPendingPermissions {
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canUpdateAllSettings: Boolean!
@@ -2043,6 +2045,7 @@ input CreateRelatedRecordPathInput {
 
 input CreateRoleInput {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
@@ -4127,6 +4130,7 @@ type Mutation {
   upsertFieldsWidget(input: UpsertFieldsWidgetInput!): View!
   upsertObjectPermissions(upsertObjectPermissionsInput: UpsertObjectPermissionsInput!): [ObjectPermission!]!
   upsertPermissionFlags(upsertPermissionFlagsInput: UpsertPermissionFlagsInput!): [RolePermissionFlag!]!
+  upsertRoleApplications(upsertRoleApplicationsInput: UpsertRoleApplicationsInput!): [UUID!]!
   upsertRowLevelPermissionRules(input: UpsertRowLevelPermissionRulesInput!): UpsertRowLevelPermissionRulesResult!
   upsertViewWidget(input: UpsertViewWidgetInput!): View!
   upsertWebPushSubscription(input: UpsertWebPushSubscriptionInput!): Boolean!
@@ -4871,6 +4875,7 @@ type Query {
   getSSOIdentityProviders: [FindAvailableSSOIDP!]!
   getToolIndex: [ToolIndexEntry!]!
   getToolInputSchema(toolName: String!): JSON
+  getToolPermissionFlags: [PermissionFlag!]!
   getUsageAnalytics(input: UsageAnalyticsInput): UsageAnalytics!
   getView(id: String!): View
   getViewField(id: String!): ViewField
@@ -5098,7 +5103,9 @@ type Role {
   apiKeys: [ApiKeyForRole!]!
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
+  authorizedApplicationIds: [UUID!]!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canBeAssignedToAgents: Boolean!
@@ -6186,6 +6193,7 @@ input UpdateRoleInput {
 
 input UpdateRolePayload {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
@@ -6492,6 +6500,11 @@ input UpsertObjectPermissionsInput {
 
 input UpsertPermissionFlagsInput {
   permissionFlagKeys: [String!]!
+  roleId: UUID!
+}
+
+input UpsertRoleApplicationsInput {
+  authorizedApplicationIds: [UUID!]!
   roleId: UUID!
 }
 
@@ -6830,6 +6843,7 @@ type UserWorkspace {
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
+  unauthorizedApplicationIds: [UUID!]
   updatedAt: DateTime!
   user: User!
   userId: UUID!

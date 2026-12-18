@@ -182,6 +182,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
           canAccessAllTools: false,
           canAccessAllInboxChannels: true,
           canAccessAllAgentChatChannels: true,
+          canAccessAllApplications: false,
           permissionFlagUniversalIdentifiers: [],
         },
       },

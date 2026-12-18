@@ -98,6 +98,18 @@ export class FrontComponentResolver {
     authContext: WorkspaceAuthContext;
     applicationId: string;
   }): Promise<void> {
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    if (!isDefined(flatApplicationMaps.byId[applicationId])) {
+      throw new ApplicationException(
+        'Application not found',
+        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      );
+    }
+
     const isAuthorized =
       await this.applicationAccessService.isApplicationAuthorized({
         workspaceId,

@@ -43,6 +43,11 @@ const buildService = async (
           isApplicationAuthorized: jest
             .fn()
             .mockResolvedValue(isApplicationAuthorized),
+          findUnauthorizedApplicationIds: jest
+            .fn()
+            .mockResolvedValue(
+              new Set(isApplicationAuthorized ? [] : [EXA_APPLICATION_ID]),
+            ),
         },
       },
       {
@@ -186,5 +191,35 @@ describe('LogicFunctionPermissionService', () => {
     expect(
       findPermissionFlagUniversalIdentifiersNotGranted,
     ).not.toHaveBeenCalled();
+  });
+
+  it('keeps only the functions the caller can call', async () => {
+    const { service } = await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
+    const openLogicFunction = {
+      applicationId: EXA_APPLICATION_ID,
+      requiredPermissionFlagUniversalIdentifiers: null,
+    };
+
+    await expect(
+      service.findGrantedLogicFunctions({
+        workspaceId: WORKSPACE_ID,
+        authContext: userAuthContext,
+        flatLogicFunctions: [ENRICH_LOGIC_FUNCTION, openLogicFunction],
+      }),
+    ).resolves.toEqual([openLogicFunction]);
+  });
+
+  it('keeps no function of an application the caller is not authorized for', async () => {
+    const { service } = await buildService([], {
+      isApplicationAuthorized: false,
+    });
+
+    await expect(
+      service.findGrantedLogicFunctions({
+        workspaceId: WORKSPACE_ID,
+        authContext: userAuthContext,
+        flatLogicFunctions: [ENRICH_LOGIC_FUNCTION],
+      }),
+    ).resolves.toEqual([]);
   });
 });
