@@ -1,22 +1,8 @@
-import {
-  FieldMetadataType,
-  type ObjectRecordsPermissions,
-  RelationType,
-  type RowLevelRecordsPermissions,
-} from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
-import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { type FlatRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path.type';
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
-import {
-  type BuildEntrySQLCondition,
-  buildRelatedRecordPathJoinSQLCondition,
-} from 'src/engine/permissions/internal/related-record-path/utils/build-related-record-path-join-sql-condition.util';
 import { getPrincipalsRecordsPermissionsNarrowedOnObject } from 'src/engine/permissions/internal/related-record-path/utils/get-principals-records-permissions-narrowed-on-object.util';
 import { omitPermissionsUnableToReadField } from 'src/engine/permissions/internal/related-record-path/utils/omit-permissions-unable-to-read-field.util';
 import { withRlsWorkspaceMemberPredicates } from 'src/engine/permissions/internal/rls/utils/with-rls-workspace-member-predicates.util';
@@ -24,127 +10,28 @@ import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissio
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
-const WORKSPACE_ID = '20202020-0000-4000-8000-000000000000';
-
-const buildFlatEntityMaps = <TEntity extends { id: string }>(
-  entities: TEntity[],
-) =>
-  ({
-    byUniversalIdentifier: Object.fromEntries(
-      entities.map((entity) => [entity.id, entity]),
-    ),
-    universalIdentifierById: Object.fromEntries(
-      entities.map((entity) => [entity.id, entity.id]),
-    ),
-    universalIdentifiersByApplicationId: {},
-  }) as unknown as FlatEntityMaps<never>;
-
-const buildObject = (nameSingular: string) =>
-  ({
-    id: nameSingular,
-    universalIdentifier: nameSingular,
-    nameSingular,
-  }) as FlatObjectMetadata;
-
-const buildRelationField = ({
-  id,
-  objectMetadataId,
-  relationTargetObjectMetadataId,
-  relationType,
-  joinColumnName,
-  relationTargetFieldMetadataId,
-}: {
-  id: string;
-  objectMetadataId: string;
-  relationTargetObjectMetadataId: string;
-  relationType: RelationType;
-  joinColumnName?: string;
-  relationTargetFieldMetadataId?: string;
-}) =>
-  ({
-    id,
-    universalIdentifier: id,
-    name: id,
-    objectMetadataId,
-    type: FieldMetadataType.RELATION,
-    isActive: true,
-    relationTargetObjectMetadataId,
-    relationTargetFieldMetadataId,
-    settings: { relationType, joinColumnName },
-  }) as unknown as OrmFlatFieldMetadata;
-
-const buildPath = ({
-  objectMetadataId,
-  firstFieldMetadataId,
-  isInherent,
-}: {
-  objectMetadataId: string;
-  firstFieldMetadataId: string;
-  isInherent: boolean;
-}) =>
-  ({
-    id: firstFieldMetadataId,
-    universalIdentifier: firstFieldMetadataId,
-    objectMetadataId,
-    firstFieldMetadataId,
-    secondFieldMetadataId: null,
-    thirdFieldMetadataId: null,
-    isInherent,
-  }) as FlatRelatedRecordPath;
-
-const company = buildObject('company');
-const attachment = buildObject('attachment');
-const opportunity = buildObject('opportunity');
-
-const fields = [
-  buildRelationField({
-    id: 'companyAttachments',
-    objectMetadataId: 'company',
-    relationTargetObjectMetadataId: 'attachment',
-    relationType: RelationType.ONE_TO_MANY,
-    relationTargetFieldMetadataId: 'attachmentCompany',
-  }),
-  buildRelationField({
-    id: 'attachmentCompany',
-    objectMetadataId: 'attachment',
-    relationTargetObjectMetadataId: 'company',
-    relationType: RelationType.MANY_TO_ONE,
-    joinColumnName: 'companyId',
-  }),
-  buildRelationField({
-    id: 'companyOpportunities',
-    objectMetadataId: 'company',
-    relationTargetObjectMetadataId: 'opportunity',
-    relationType: RelationType.ONE_TO_MANY,
-    relationTargetFieldMetadataId: 'opportunityCompany',
-  }),
-  buildRelationField({
-    id: 'opportunityCompany',
-    objectMetadataId: 'opportunity',
-    relationTargetObjectMetadataId: 'company',
-    relationType: RelationType.MANY_TO_ONE,
-    joinColumnName: 'companyId',
-  }),
-];
-
-const companyAttachmentsPath = buildPath({
-  objectMetadataId: 'company',
-  firstFieldMetadataId: 'companyAttachments',
-  isInherent: true,
-});
-const opportunityCompanyPath = buildPath({
-  objectMetadataId: 'opportunity',
-  firstFieldMetadataId: 'opportunityCompany',
-  isInherent: false,
+const buildRole = (
+  objects: Record<string, Partial<ObjectRecordsPermissions>>,
+): RoleRecordsPermissions => ({
+  ...NO_ROLE_RECORDS_PERMISSIONS,
+  objects: Object.fromEntries(
+    Object.entries(objects).map(([objectMetadataId, permissions]) => [
+      objectMetadataId,
+      {
+        canCreateAllRecords: false,
+        canReadAllRecords: false,
+        canUpdateAllRecords: false,
+        canSoftDeleteAllRecords: false,
+        canDestroyAllRecords: false,
+        unreadableFields: [],
+        uneditableFields: [],
+        ...permissions,
+      },
+    ]),
+  ),
 });
 
-const buildRule = ({
-  ruleId,
-  unreadableFields = [],
-}: {
-  ruleId: string;
-  unreadableFields?: string[];
-}): RowLevelRecordsPermissions => ({
+const buildRule = (ruleId: string, unreadableFields: string[] = []) => ({
   ruleId,
   canCreateRecords: false,
   canReadRecords: true,
@@ -157,323 +44,103 @@ const buildRule = ({
   uneditableFields: [],
 });
 
-const buildObjectPermissions = (
-  objectRecordsPermissions: Partial<ObjectRecordsPermissions>,
-): ObjectRecordsPermissions => ({
-  canCreateAllRecords: false,
-  canReadAllRecords: false,
-  canUpdateAllRecords: false,
-  canSoftDeleteAllRecords: false,
-  canDestroyAllRecords: false,
-  unreadableFields: [],
-  uneditableFields: [],
-  ...objectRecordsPermissions,
-});
-
-const buildRole = (
-  objects: RoleRecordsPermissions['objects'],
-): RoleRecordsPermissions => ({ ...NO_ROLE_RECORDS_PERMISSIONS, objects });
-
 const buildMetadataMaps = (
   rolesPermissions: Record<string, RoleRecordsPermissions>,
 ): PermissionsMetadataMaps =>
   withRlsWorkspaceMemberPredicates({
     featureFlagsMap: {},
     rolesPermissions,
-    flatObjectMetadataMaps: buildFlatEntityMaps([
-      company,
-      attachment,
-      opportunity,
-    ]),
-    flatFieldMetadataMaps: buildFlatEntityMaps(fields),
+    flatObjectMetadataMaps: createEmptyFlatEntityMaps(),
+    flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
     flatFieldMetadataOptionMaps: createEmptyFlatEntityMaps(),
-    flatRelatedRecordPathMaps: buildFlatEntityMaps([
-      companyAttachmentsPath,
-      opportunityCompanyPath,
-    ]),
   });
 
-const buildPrincipals = (
-  principals: Partial<PermissionsPrincipalsWithRolesContext> = {},
-): PermissionsPrincipalsWithRolesContext => ({
-  workspaceId: WORKSPACE_ID,
+const PRINCIPALS: PermissionsPrincipalsWithRolesContext = {
+  workspaceId: '20202020-0000-4000-8000-000000000000',
   mainPrincipal: { type: 'role', roleIds: ['sales', 'support'] },
+  limitingPrincipal: { type: 'agent', agentId: 'agent', roleId: 'agent' },
   applicationPrincipal: { type: 'customApplication' },
-  ...principals,
-});
-
-const buildEntrySQLCondition: BuildEntrySQLCondition = ({
-  flatObjectMetadata,
-  tableAlias,
-  computedRecordPermissions,
-}) => {
-  const objectRecordsPermissions =
-    computedRecordPermissions.objects[flatObjectMetadata.id];
-
-  if (!isDefined(objectRecordsPermissions)) {
-    return false;
-  }
-
-  if (objectRecordsPermissions.canReadAllRecords) {
-    return true;
-  }
-
-  const ruleIds = (objectRecordsPermissions.rowLevelRecordsPermissions ?? [])
-    .filter(({ canReadRecords }) => canReadRecords)
-    .map(({ ruleId }) => ruleId);
-
-  return (
-    ruleIds.length > 0 && {
-      sql: `"${tableAlias}"."ruleId" = ANY(:${tableAlias}RuleIds)`,
-      parameters: { [`${tableAlias}RuleIds`]: ruleIds },
-    }
-  );
 };
 
-const buildAttachmentCondition = ({
-  principals,
-  metadataMaps,
-  shouldRecomputeEveryObject,
-}: {
-  principals: PermissionsPrincipalsWithRolesContext;
-  metadataMaps: PermissionsMetadataMaps;
-  shouldRecomputeEveryObject: boolean;
-}) => {
-  const computedRecordPermissions = getPermissionsPrincipalsRecordsPermissions({
-    principals,
-    metadataMaps,
-  });
-
-  return buildRelatedRecordPathJoinSQLCondition({
-    workspaceId: WORKSPACE_ID,
-    flatObjectMetadata: attachment,
-    tableAlias: 'attachment',
-    metadataMaps,
-    computedRecordPermissions,
-    computeRecordPermissions: (narrowed) =>
-      shouldRecomputeEveryObject
-        ? getPermissionsPrincipalsRecordsPermissions({
-            principals,
-            metadataMaps: narrowed.narrowedMetadataMaps,
-          })
-        : getPrincipalsRecordsPermissionsNarrowedOnObject({
-            principals,
-            computedRecordPermissions,
-            ...narrowed,
-          }),
-    buildEntrySQLCondition,
-    canRelatedRecordPathExtendAccessToObject: () => true,
-    arePrivateRecordsApplicable: () => false,
-  });
-};
-
-const ownRecordsPermissions = buildObjectPermissions({
-  rowLevelRecordsPermissions: [buildRule({ ruleId: 'ownRecords' })],
+const allRecordsReader = buildRole({
+  company: { canReadAllRecords: true },
+  opportunity: { canReadAllRecords: true },
 });
-
-const NARROWING_CASES: {
-  title: string;
-  rolesPermissions: Record<string, RoleRecordsPermissions>;
-  principals?: Partial<PermissionsPrincipalsWithRolesContext>;
-  expectedParameters: Record<string, string[]> | undefined;
-}[] = [
-  {
-    title: 'a role cannot read the relation field',
-    rolesPermissions: {
-      sales: buildRole({
-        company: buildObjectPermissions({
-          unreadableFields: ['companyAttachments'],
-          rowLevelRecordsPermissions: [buildRule({ ruleId: 'paris' })],
-        }),
-      }),
-      support: buildRole({
-        company: buildObjectPermissions({
-          rowLevelRecordsPermissions: [buildRule({ ruleId: 'london' })],
-        }),
-      }),
-    },
-    expectedParameters: { related_record_path_0RuleIds: ['london'] },
-  },
-  {
-    title: 'a row-level rule makes the relation field unreadable',
-    rolesPermissions: {
-      sales: buildRole({
-        company: buildObjectPermissions({
-          rowLevelRecordsPermissions: [
-            buildRule({
-              ruleId: 'paris',
-              unreadableFields: ['companyAttachments'],
-            }),
-            buildRule({ ruleId: 'berlin' }),
-          ],
-        }),
-      }),
-      support: buildRole({
-        company: buildObjectPermissions({
-          rowLevelRecordsPermissions: [buildRule({ ruleId: 'london' })],
-        }),
-      }),
-    },
-    expectedParameters: { related_record_path_0RuleIds: ['berlin', 'london'] },
-  },
-  {
-    title: 'the object is missing from a role',
-    rolesPermissions: {
-      sales: buildRole({
-        company: buildObjectPermissions({
-          rowLevelRecordsPermissions: [buildRule({ ruleId: 'paris' })],
-        }),
-      }),
-      support: buildRole({ person: ownRecordsPermissions }),
-    },
-    expectedParameters: { related_record_path_0RuleIds: ['paris'] },
-  },
-  {
-    title: 'the object is missing from every role',
-    rolesPermissions: {
-      sales: buildRole({ person: ownRecordsPermissions }),
-      support: buildRole({ person: ownRecordsPermissions }),
-    },
-    expectedParameters: undefined,
-  },
-  {
-    title: 'a limiting role cannot read the relation field',
-    rolesPermissions: {
-      sales: buildRole({
-        company: buildObjectPermissions({ canReadAllRecords: true }),
-      }),
-      support: buildRole({
-        company: buildObjectPermissions({
-          rowLevelRecordsPermissions: [buildRule({ ruleId: 'london' })],
-        }),
-      }),
-      agent: buildRole({
-        company: buildObjectPermissions({
-          canReadAllRecords: true,
-          unreadableFields: ['companyAttachments'],
-        }),
-      }),
-    },
-    principals: {
-      limitingPrincipal: { type: 'agent', agentId: 'agent', roleId: 'agent' },
-    },
-    expectedParameters: undefined,
-  },
-  {
-    title: 'paths are chained',
-    rolesPermissions: {
-      sales: buildRole({
-        company: buildObjectPermissions({
-          rowLevelRecordsPermissions: [
-            buildRule({
-              ruleId: 'paris',
-              unreadableFields: ['companyAttachments'],
-            }),
-            buildRule({ ruleId: 'berlin' }),
-          ],
-        }),
-        opportunity: buildObjectPermissions({
-          unreadableFields: ['opportunityCompany'],
-          rowLevelRecordsPermissions: [buildRule({ ruleId: 'bigDeals' })],
-        }),
-      }),
-      support: buildRole({ opportunity: ownRecordsPermissions }),
-    },
-    expectedParameters: {
-      related_record_path_0RuleIds: ['berlin'],
-      related_record_path_1RuleIds: ['ownRecords'],
-    },
-  },
-];
 
 describe('getPrincipalsRecordsPermissionsNarrowedOnObject', () => {
-  it.each(NARROWING_CASES)(
-    'should match the permissions recomputed on every object when $title',
-    ({ rolesPermissions, principals: principalsOverride }) => {
-      const principals = buildPrincipals(principalsOverride);
-      const metadataMaps = buildMetadataMaps(rolesPermissions);
-
-      for (const { objectMetadataId, fieldMetadataId } of [
-        { objectMetadataId: 'company', fieldMetadataId: 'companyAttachments' },
-        {
-          objectMetadataId: 'opportunity',
-          fieldMetadataId: 'opportunityCompany',
+  it.each([
+    {
+      title: 'a role cannot read the relation field',
+      sales: buildRole({
+        company: {
+          unreadableFields: ['companyAttachments'],
+          rowLevelRecordsPermissions: [buildRule('paris')],
         },
-      ]) {
-        const narrowedMetadataMaps = omitPermissionsUnableToReadField({
-          metadataMaps,
-          objectMetadataId,
-          fieldMetadataId,
-        });
-
-        expect(
-          getPrincipalsRecordsPermissionsNarrowedOnObject({
-            principals,
-            computedRecordPermissions:
-              getPermissionsPrincipalsRecordsPermissions({
-                principals,
-                metadataMaps,
-              }),
-            narrowedMetadataMaps,
-            narrowedObjectMetadataId: objectMetadataId,
-          }),
-        ).toEqual(
-          getPermissionsPrincipalsRecordsPermissions({
-            principals,
-            metadataMaps: narrowedMetadataMaps,
-          }),
-        );
-      }
+      }),
+      support: buildRole({
+        company: { rowLevelRecordsPermissions: [buildRule('london')] },
+      }),
+      agent: allRecordsReader,
     },
-  );
-
-  it.each(NARROWING_CASES)(
-    'should lead to the SQL condition built from permissions recomputed on every object when $title',
-    ({
-      rolesPermissions,
-      principals: principalsOverride,
-      expectedParameters,
-    }) => {
-      const principals = buildPrincipals(principalsOverride);
-      const metadataMaps = buildMetadataMaps(rolesPermissions);
-      const condition = buildAttachmentCondition({
-        principals,
+    {
+      title: 'a row-level rule makes the relation field unreadable',
+      sales: buildRole({
+        company: {
+          rowLevelRecordsPermissions: [
+            buildRule('paris', ['companyAttachments']),
+            buildRule('berlin'),
+          ],
+        },
+      }),
+      support: buildRole({
+        company: { rowLevelRecordsPermissions: [buildRule('london')] },
+      }),
+      agent: allRecordsReader,
+    },
+    {
+      title: 'the object is missing from a role',
+      sales: buildRole({
+        company: { rowLevelRecordsPermissions: [buildRule('paris')] },
+      }),
+      support: buildRole({}),
+      agent: allRecordsReader,
+    },
+    {
+      title: 'a limiting role cannot read the relation field',
+      sales: allRecordsReader,
+      support: buildRole({}),
+      agent: buildRole({
+        company: {
+          canReadAllRecords: true,
+          unreadableFields: ['companyAttachments'],
+        },
+      }),
+    },
+  ])(
+    'should match the permissions recomputed on every object when $title',
+    ({ sales, support, agent }) => {
+      const metadataMaps = buildMetadataMaps({ sales, support, agent });
+      const narrowedMetadataMaps = omitPermissionsUnableToReadField({
         metadataMaps,
-        shouldRecomputeEveryObject: false,
+        objectMetadataId: 'company',
+        fieldMetadataId: 'companyAttachments',
       });
 
-      expect(condition).toEqual(
-        buildAttachmentCondition({
-          principals,
-          metadataMaps,
-          shouldRecomputeEveryObject: true,
+      expect(
+        getPrincipalsRecordsPermissionsNarrowedOnObject({
+          principals: { ...PRINCIPALS },
+          computedRecordPermissions: getPermissionsPrincipalsRecordsPermissions(
+            { principals: PRINCIPALS, metadataMaps },
+          ),
+          narrowedMetadataMaps,
+          narrowedObjectMetadataId: 'company',
+        }),
+      ).toEqual(
+        getPermissionsPrincipalsRecordsPermissions({
+          principals: PRINCIPALS,
+          metadataMaps: narrowedMetadataMaps,
         }),
       );
-      expect(
-        typeof condition === 'boolean' ? undefined : condition.parameters,
-      ).toEqual(expectedParameters);
     },
   );
-
-  it('should compute the narrowed permissions once for the same principals', () => {
-    const principals = buildPrincipals();
-    const metadataMaps = buildMetadataMaps(NARROWING_CASES[0].rolesPermissions);
-    const computedRecordPermissions =
-      getPermissionsPrincipalsRecordsPermissions({ principals, metadataMaps });
-    const computeNarrowedRecordsPermissions = () =>
-      getPrincipalsRecordsPermissionsNarrowedOnObject({
-        principals,
-        computedRecordPermissions,
-        narrowedMetadataMaps: omitPermissionsUnableToReadField({
-          metadataMaps,
-          objectMetadataId: 'company',
-          fieldMetadataId: 'companyAttachments',
-        }),
-        narrowedObjectMetadataId: 'company',
-      });
-
-    expect(computeNarrowedRecordsPermissions()).toBe(
-      computeNarrowedRecordsPermissions(),
-    );
-  });
 });

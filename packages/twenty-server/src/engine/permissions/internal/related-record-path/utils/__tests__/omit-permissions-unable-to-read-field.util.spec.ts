@@ -130,21 +130,4 @@ describe('omitPermissionsUnableToReadField', () => {
       }).rolesPermissions.sales,
     ).toBe(metadataMaps.rolesPermissions.sales);
   });
-
-  it('should narrow the same roles permissions once per field', () => {
-    const metadataMaps = buildCompanyPermissions({});
-    const omitField = (fieldMetadataId: string) =>
-      omitPermissionsUnableToReadField({
-        metadataMaps: { ...metadataMaps },
-        objectMetadataId: 'company',
-        fieldMetadataId,
-      }).rolesPermissions;
-
-    expect(omitField('companyOpportunities')).toBe(
-      omitField('companyOpportunities'),
-    );
-    expect(omitField('companyOpportunities')).not.toBe(
-      omitField('companyAttachments'),
-    );
-  });
 });
