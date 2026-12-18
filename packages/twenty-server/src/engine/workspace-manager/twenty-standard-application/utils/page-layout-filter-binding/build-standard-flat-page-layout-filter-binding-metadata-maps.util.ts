@@ -50,10 +50,10 @@ export const buildStandardFlatPageLayoutFilterBindingMetadataMaps = ({
         opportunityFields.owner.universalIdentifier,
     },
     {
-      filterDefinition: myFirstDashboard.filters.creationDate,
-      fieldMetadataId: opportunityFieldIds.createdAt.id,
+      filterDefinition: myFirstDashboard.filters.closeDate,
+      fieldMetadataId: opportunityFieldIds.closeDate.id,
       fieldMetadataUniversalIdentifier:
-        opportunityFields.createdAt.universalIdentifier,
+        opportunityFields.closeDate.universalIdentifier,
     },
   ];
 

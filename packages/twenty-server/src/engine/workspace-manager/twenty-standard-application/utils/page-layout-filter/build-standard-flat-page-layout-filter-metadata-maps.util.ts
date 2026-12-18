@@ -49,8 +49,8 @@ export const buildStandardFlatPageLayoutFilterMetadataMaps = ({
     },
     {
       universalIdentifier:
-        myFirstDashboard.filters.creationDate.universalIdentifier,
-      label: 'Creation date',
+        myFirstDashboard.filters.closeDate.universalIdentifier,
+      label: 'Close date',
       position: 1,
       type: 'DATE',
       targetObjectMetadataId: null,

@@ -7,6 +7,15 @@ import { version as getUuidVersion } from 'uuid';
 
 import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
 
+const OPPORTUNITY_CHART_TITLES = [
+  'Deals by Company',
+  'Pipeline Value by Stage',
+  'Revenue Timeline',
+  'Opportunities by Owner',
+  'Deals created this month',
+  'Deal value created this month',
+];
+
 describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
   it('allocates UUIDv7 row IDs for standard metadata and nested index fields', () => {
     const { allFlatEntityMaps, idByUniversalIdentifierByMetadataName } =
@@ -35,7 +44,7 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
     }
   });
 
-  it('seeds Owner and Creation date filters on My First Dashboard bound to its opportunity charts', () => {
+  it('seeds Owner and Close date filters on My First Dashboard bound to its opportunity charts', () => {
     const { allFlatEntityMaps } =
       computeTwentyStandardApplicationAllFlatEntityMaps({
         now: '2024-01-01T00:00:00.000Z',
@@ -87,7 +96,7 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
         defaultValue: null,
       },
       {
-        label: 'Creation date',
+        label: 'Close date',
         type: 'DATE',
         pageLayoutId: myFirstDashboard?.id,
         targetObjectMetadataId: null,
@@ -120,30 +129,18 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
         };
       }),
     ).toEqual([
-      ...[
-        'Deals by Company',
-        'Pipeline Value by Stage',
-        'Revenue Timeline',
-        'Opportunities by Owner',
-        'Deals created this month',
-        'Deal value created this month',
-      ].map((widget) => ({
+      ...OPPORTUNITY_CHART_TITLES.map((widget) => ({
         filter: 'Owner',
         widget,
         fieldMetadataId: getFieldId(
           STANDARD_OBJECTS.opportunity.fields.owner.universalIdentifier,
         ),
       })),
-      ...[
-        'Deals by Company',
-        'Pipeline Value by Stage',
-        'Revenue Timeline',
-        'Opportunities by Owner',
-      ].map((widget) => ({
-        filter: 'Creation date',
+      ...OPPORTUNITY_CHART_TITLES.map((widget) => ({
+        filter: 'Close date',
         widget,
         fieldMetadataId: getFieldId(
-          STANDARD_OBJECTS.opportunity.fields.createdAt.universalIdentifier,
+          STANDARD_OBJECTS.opportunity.fields.closeDate.universalIdentifier,
         ),
       })),
     ]);
