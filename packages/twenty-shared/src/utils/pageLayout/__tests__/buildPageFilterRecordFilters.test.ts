@@ -421,5 +421,14 @@ describe('buildPageFilterRecordFilters', () => {
         },
       ]);
     });
+    it('keeps every record when excluding a value without a digit', () => {
+      expect(
+        buildFilters({
+          binding: phonesBinding,
+          operand: ViewFilterOperand.DOES_NOT_CONTAIN,
+          value: 'acme',
+        }),
+      ).toEqual([]);
+    });
   });
 });

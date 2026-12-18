@@ -6,6 +6,7 @@ import { getDashboardFiltersBoundToWidgets } from '@/page-layout/dashboard-filte
 import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageLayoutOrThrow';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
+import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
@@ -20,12 +21,18 @@ const StyledBar = styled.div`
   padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[3]};
 `;
 
+const StyledChipsContainer = styled.div`
+  align-items: center;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: hidden;
+`;
+
 const StyledChips = styled.div`
   align-items: center;
   display: flex;
-  flex-wrap: wrap;
   gap: ${themeCssVariables.spacing[2]};
-  min-width: 0;
 `;
 
 type DashboardFiltersBarProps = {
@@ -55,11 +62,18 @@ export const DashboardFiltersBar = ({
       )}
       {isNonEmptyArray(boundFilters) && (
         <StyledBar aria-label={t`Dashboard filters`} role="group">
-          <StyledChips>
-            {boundFilters.map((filter) => (
-              <DashboardFilterChip key={filter.id} filter={filter} />
-            ))}
-          </StyledChips>
+          <StyledChipsContainer>
+            <ScrollWrapper
+              componentInstanceId={`dashboard-filters-bar-${currentPageLayout.id}`}
+              defaultEnableYScroll={false}
+            >
+              <StyledChips>
+                {boundFilters.map((filter) => (
+                  <DashboardFilterChip key={filter.id} filter={filter} />
+                ))}
+              </StyledChips>
+            </ScrollWrapper>
+          </StyledChipsContainer>
           <DashboardFiltersResetButton
             filterIds={boundFilters.map(({ id }) => id)}
           />

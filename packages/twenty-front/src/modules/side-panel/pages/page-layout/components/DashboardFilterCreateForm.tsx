@@ -70,14 +70,12 @@ export const DashboardFilterCreateForm = ({
     <StyledForm onSubmit={handleSubmit}>
       <Input
         ref={nameInputRef}
-        size="sm"
         aria-label={t`Filter name`}
         value={dashboardFilterNewName}
         onChange={(event) => setDashboardFilterNewName(event.target.value)}
       />
       <Button
         type="submit"
-        size="sm"
         color="accent"
         variant="solid"
         disabled={!isNonEmptyString(label)}

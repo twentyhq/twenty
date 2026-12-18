@@ -20,9 +20,9 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useSetAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentFamilyState';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconFilter } from 'twenty-ui/icon';
+import { IconPlus } from 'twenty-ui/icon';
 
 const DASHBOARD_FILTER_PICKER_SIDE_OFFSET = 4;
 
@@ -75,18 +75,23 @@ export const DashboardFilterPicker = ({
 
   const fieldLabel = fieldTypeAndLabel.label;
   const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterKind.type];
-  const visibleFilters = filters.filter(
-    (filter) =>
-      isDashboardFilterOfKind({ filter, kind: filterKind }) &&
-      (filter.id === selectedFilterId ||
-        !filter.bindings.some(
+  const visibleFilters = filters
+    .filter(
+      (filter) =>
+        isDashboardFilterOfKind({ filter, kind: filterKind }) &&
+        filter.label
+          .toLocaleLowerCase()
+          .includes(search.trim().toLocaleLowerCase()),
+    )
+    .map((filter) => ({
+      ...filter,
+      isUsedOnThisWidget:
+        filter.id !== selectedFilterId &&
+        filter.bindings.some(
           ({ pageLayoutWidgetId }) =>
             pageLayoutWidgetId === pageLayoutEditingWidgetId,
-        )) &&
-      filter.label
-        .toLocaleLowerCase()
-        .includes(search.trim().toLocaleLowerCase()),
-  );
+        ),
+    }));
 
   const handleOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
@@ -122,30 +127,43 @@ export const DashboardFilterPicker = ({
             onValueChange={setSearch}
           />
           <Dropdown.Separator />
-          <Dropdown.Section scrollable>
-            {visibleFilters.map(({ id, label }) => (
-              <Dropdown.OptionItem
-                key={id}
-                selected={id === selectedFilterId}
-                onSelect={() =>
-                  connectDashboardFilter({
-                    dropdownId,
-                    filterId: id,
-                    label,
-                    filterKind,
-                    bindingField,
-                    selectedFilterId,
-                    recordFilterId,
-                  })
-                }
-                startIcon={<FilterTypeIcon />}
-              >
-                {label}
-              </Dropdown.OptionItem>
-            ))}
+          {isNonEmptyArray(visibleFilters) && (
+            <>
+              <Dropdown.Section scrollable>
+                {visibleFilters.map(({ id, label, isUsedOnThisWidget }) => (
+                  <Dropdown.OptionItem
+                    key={id}
+                    selected={id === selectedFilterId}
+                    disabled={isUsedOnThisWidget}
+                    description={
+                      isUsedOnThisWidget ? t`Used on this widget` : undefined
+                    }
+                    descriptionPlacement="end"
+                    onSelect={() =>
+                      connectDashboardFilter({
+                        dropdownId,
+                        filterId: id,
+                        label,
+                        filterKind,
+                        bindingField,
+                        selectedFilterId,
+                        recordFilterId,
+                      })
+                    }
+                    startIcon={<FilterTypeIcon />}
+                  >
+                    {label}
+                  </Dropdown.OptionItem>
+                ))}
+              </Dropdown.Section>
+              <Dropdown.Separator />
+            </>
+          )}
+          <Dropdown.Section>
             <Dropdown.ActionItem
               page="create"
-              startIcon={<IconFilter />}
+              hasSubmenu={false}
+              startIcon={<IconPlus />}
               onClick={() => setDashboardFilterNewName(fieldLabel)}
             >
               {t`New dashboard filter`}

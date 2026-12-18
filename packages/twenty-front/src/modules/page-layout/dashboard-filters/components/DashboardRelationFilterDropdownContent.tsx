@@ -1,3 +1,4 @@
+import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { DashboardRelationFilterRecordPicker } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker';
@@ -7,7 +8,6 @@ import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/Dropdow
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined, isEmptinessOperand } from 'twenty-shared/utils';
-import { Dropdown } from 'twenty-ui/components/navigation';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import {
   type PageLayoutFilter,
@@ -59,10 +59,7 @@ export const DashboardRelationFilterDropdownContent = ({
 
   return (
     <>
-      <Dropdown.Header>
-        <Dropdown.Title>{relationFilter.label}</Dropdown.Title>
-        <Dropdown.Close aria-label={t`Close`} />
-      </Dropdown.Header>
+      <DashboardFilterDropdownHeader label={relationFilter.label} />
       <DropdownMenuInnerSelect
         dropdownId={`dashboard-filter-${relationFilter.id}-operand`}
         aria-label={t`Operand`}
@@ -72,7 +69,7 @@ export const DashboardRelationFilterDropdownContent = ({
         }
         onChange={handleOperandChange}
         options={operandOptions}
-        widthInPixels={GenericDropdownContentWidth.Large}
+        widthInPixels={GenericDropdownContentWidth.ExtraLarge}
       />
       {isRecordPickerVisible && (
         <DashboardRelationFilterRecordPicker

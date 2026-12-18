@@ -1,3 +1,5 @@
+import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
+import { DashboardFilterDropdownValueInput } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownValueInput';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { DASHBOARD_NUMBER_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardNumberFilterOperands';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
@@ -7,7 +9,7 @@ import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/Gene
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { Input, type SelectOption } from 'twenty-ui/primitives/input';
+import { type SelectOption } from 'twenty-ui/primitives/input';
 import {
   type PageLayoutFilter,
   type PageLayoutFilterDefaultValue,
@@ -58,10 +60,7 @@ export const DashboardNumberFilterDropdownContent = ({
 
   return (
     <>
-      <Dropdown.Header>
-        <Dropdown.Title>{numberFilter.label}</Dropdown.Title>
-        <Dropdown.Close aria-label={t`Close`} />
-      </Dropdown.Header>
+      <DashboardFilterDropdownHeader label={numberFilter.label} />
       <DropdownMenuInnerSelect
         dropdownId={`dashboard-filter-${numberFilter.id}-operand`}
         aria-label={t`Operand`}
@@ -71,25 +70,16 @@ export const DashboardNumberFilterDropdownContent = ({
         }
         onChange={handleOperandChange}
         options={operandOptions}
-        widthInPixels={GenericDropdownContentWidth.Large}
+        widthInPixels={GenericDropdownContentWidth.ExtraLarge}
       />
       <Dropdown.Separator />
-      <Dropdown.Section>
-        <Input
-          type="number"
-          size="sm"
-          aria-label={numberFilter.label}
-          placeholder={numberFilter.label}
-          value={filterValue.value}
-          onValueChange={handleValueChange}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              closeDropdown(`dashboard-filter-${numberFilter.id}`);
-            }
-          }}
-          autoFocus
-        />
-      </Dropdown.Section>
+      <DashboardFilterDropdownValueInput
+        type="number"
+        label={numberFilter.label}
+        value={filterValue.value}
+        onValueChange={handleValueChange}
+        onEnter={() => closeDropdown(`dashboard-filter-${numberFilter.id}`)}
+      />
     </>
   );
 };

@@ -1,3 +1,4 @@
+import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
 import { fieldMetadataItemByIdSelector } from '@/object-metadata/states/fieldMetadataItemByIdSelector';
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { filterSelectableFieldOptions } from '@/object-record/record-field/ui/utils/filterSelectableFieldOptions';
@@ -7,6 +8,7 @@ import { DropdownMenuInnerSelect } from '@/ui/layout/dropdown/components/Dropdow
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import {
   arrayOfStringsOrVariablesSchema,
   isDefined,
@@ -15,6 +17,7 @@ import {
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCircleOff } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
+import { normalizeSearchText } from 'twenty-ui/utilities';
 import { type SelectOption } from 'twenty-ui/primitives/input';
 import {
   type PageLayoutFilter,
@@ -45,10 +48,17 @@ export const DashboardSelectFilterDropdownContent = ({
     selectFilter.defaultValue ?? { operand: ViewFilterOperand.IS, value: '' };
   const selectedOptionValues =
     arrayOfStringsOrVariablesSchema.safeParse(filterValue.value).data ?? [];
+  const [searchFilter, setSearchFilter] = useState('');
+  const normalizedSearchFilter = normalizeSearchText(searchFilter);
   const options = filterSelectableFieldOptions({
     options: sourceFieldMetadataItem?.options ?? [],
     selectedValues: selectedOptionValues,
-  });
+  }).filter(({ label }) =>
+    normalizeSearchText(label).includes(normalizedSearchFilter),
+  );
+  const isNoValueOptionVisible = normalizeSearchText(t`No value`).includes(
+    normalizedSearchFilter,
+  );
 
   const operandOptions: SelectOption[] = DASHBOARD_SELECT_FILTER_OPERANDS.map(
     (operand) => ({ label: getOperandLabel(operand), value: operand }),
@@ -89,10 +99,7 @@ export const DashboardSelectFilterDropdownContent = ({
 
   return (
     <>
-      <Dropdown.Header>
-        <Dropdown.Title>{selectFilter.label}</Dropdown.Title>
-        <Dropdown.Close aria-label={t`Close`} />
-      </Dropdown.Header>
+      <DashboardFilterDropdownHeader label={selectFilter.label} />
       <DropdownMenuInnerSelect
         dropdownId={`dashboard-filter-${selectFilter.id}-operand`}
         aria-label={t`Operand`}
@@ -102,7 +109,15 @@ export const DashboardSelectFilterDropdownContent = ({
         }
         onChange={handleOperandChange}
         options={operandOptions}
-        widthInPixels={GenericDropdownContentWidth.Large}
+        widthInPixels={GenericDropdownContentWidth.ExtraLarge}
+      />
+      <Dropdown.Separator />
+      <Dropdown.Search
+        autoFocus
+        value={searchFilter}
+        onValueChange={setSearchFilter}
+        placeholder={t`Search`}
+        aria-label={t`Search ${selectFilter.label} options`}
       />
       <Dropdown.Separator />
       <Dropdown.Section scrollable>
@@ -112,12 +127,14 @@ export const DashboardSelectFilterDropdownContent = ({
           value={selectedOptionValues}
           onValueChange={handleSelectedOptionValuesChange}
         >
-          <Dropdown.OptionItem
-            value={NO_VALUE_OPTION_VALUE}
-            startIcon={<IconCircleOff />}
-          >
-            {t`No value`}
-          </Dropdown.OptionItem>
+          {isNoValueOptionVisible && (
+            <Dropdown.OptionItem
+              value={NO_VALUE_OPTION_VALUE}
+              startIcon={<IconCircleOff />}
+            >
+              {t`No value`}
+            </Dropdown.OptionItem>
+          )}
           {options.map((option) => (
             <Dropdown.OptionItem key={option.id} value={option.value}>
               {isDefined(option.color) ? (
