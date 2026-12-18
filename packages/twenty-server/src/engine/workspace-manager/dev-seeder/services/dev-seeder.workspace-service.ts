@@ -291,13 +291,13 @@ export class DevSeederWorkspaceService {
     appVersion,
     initialCursor,
     seedBilling = true,
-    light = false,
+    light,
   }: {
     workspaceId: SeededWorkspacesIds;
     appVersion: string;
     initialCursor: { name: string; status: UpgradeMigrationStatus };
     seedBilling?: boolean;
-    light?: boolean;
+    light: boolean;
   }): Promise<void> {
     const schemaName = 'core';
     const createWorkspaceStaticInput =
