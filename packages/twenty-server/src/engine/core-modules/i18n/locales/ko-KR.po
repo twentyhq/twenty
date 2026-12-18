@@ -674,6 +674,11 @@ msgstr "관련 레코드의 관계는 필터링하거나 정렬하는 데 사용
 msgid "A relation filter requires an active target object"
 msgstr "관계 필터에는 활성 대상 객체가 필요합니다"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -8361,6 +8366,11 @@ msgstr "필드 위젯 \"{widgetTitle}\"에 대한 newFieldDefaultVisibility가 �
 msgid "Invalid object input."
 msgstr "잘못된 객체 입력입니다."
 
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr ""
+
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13150,6 +13160,11 @@ msgstr "관계 범위 제한은 1에서 {QUERY_MAX_RECORDS_FROM_RELATION} 사이
 msgid "Relation scope sort has an invalid direction"
 msgstr "관계 범위 정렬에 잘못된 방향이 있습니다"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -16541,11 +16556,6 @@ msgstr "이 캠페인의 목록이 휴지통에 있습니다. 복원하거나 �
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "이 변경으로 인해 하드 좌석 한도에서 허용하는 것보다 더 많은 구성원에게 요금이 청구됩니다."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "이 변경으로 인해 워크플로우가 손상될 수 있으므로 저장되지 않았습니다"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17945,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "유형"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "업데이트된 필드는 다형 관계(morph relation)도 일반 관계도 아닙니다"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18261,11 @@ msgstr "업데이트된 날짜"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "업데이트한 구성원"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "업데이트된 필드는 다형 관계 또는 관계가 아닙니다"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

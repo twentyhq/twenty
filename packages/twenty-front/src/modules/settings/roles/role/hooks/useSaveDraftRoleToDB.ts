@@ -16,7 +16,6 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import {
   type FieldPermission,
-  type Role,
   CreateOneRoleDocument,
   GetRolesDocument,
   UpdateOneRoleDocument,
@@ -24,24 +23,9 @@ import {
   UpsertObjectPermissionsDocument,
   UpsertPermissionFlagsDocument,
 } from '~/generated-metadata/graphql';
+import { type RoleValueOutsideTheForm } from '@/settings/roles/role/types/SettingsRoleForm';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 import { getRoleDirtyFields } from '@/settings/roles/role/utils/getRoleDirtyFields';
-
-const ROLE_BASIC_KEYS: Array<keyof RoleWithPartialMembers> = [
-  'label',
-  'description',
-  'icon',
-  'canUpdateAllSettings',
-  'canAccessAllTools',
-  'canAccessAllInboxChannels',
-  'canReadAllObjectRecords',
-  'canUpdateAllObjectRecords',
-  'canSoftDeleteAllObjectRecords',
-  'canDestroyAllObjectRecords',
-  'canBeAssignedToUsers',
-  'canBeAssignedToAgents',
-  'canBeAssignedToApiKeys',
-];
 
 export const useSaveDraftRoleToDB = ({
   roleId,
@@ -140,30 +124,32 @@ export const useSaveDraftRoleToDB = ({
     });
   };
 
-  const inboxChannelPermission = toLegacyInboxChannelPermission({
+  const roleValues: Omit<
+    RoleWithPartialMembers,
+    RoleValueOutsideTheForm | 'permissionFlags'
+  > = {
+    label: draftRole.label,
+    description: draftRole.description,
+    icon: draftRole.icon,
+    canUpdateAllSettings: draftRole.canUpdateAllSettings,
+    canAccessAllTools: draftRole.canAccessAllTools,
     canAccessAllInboxChannels: draftRole.canAccessAllInboxChannels,
-  });
+    canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
+    canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
+    canSoftDeleteAllObjectRecords: draftRole.canSoftDeleteAllObjectRecords,
+    canDestroyAllObjectRecords: draftRole.canDestroyAllObjectRecords,
+    canBeAssignedToUsers: draftRole.canBeAssignedToUsers,
+    canBeAssignedToAgents: draftRole.canBeAssignedToAgents,
+    canBeAssignedToApiKeys: draftRole.canBeAssignedToApiKeys,
+  };
 
   const createNewRole = async () => {
     const { data } = await createRole({
       variables: {
         createRoleInput: {
           id: roleId,
-          label: draftRole.label,
-          description: draftRole.description,
-          icon: draftRole.icon,
-          canUpdateAllSettings: draftRole.canUpdateAllSettings,
-          canAccessAllTools: draftRole.canAccessAllTools,
-          ...inboxChannelPermission,
-          canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
-          canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
-          canSoftDeleteAllObjectRecords:
-            draftRole.canSoftDeleteAllObjectRecords,
-          canDestroyAllObjectRecords: draftRole.canDestroyAllObjectRecords,
-          canBeAssignedToUsers: draftRole.canBeAssignedToUsers,
-          canBeAssignedToAgents: draftRole.canBeAssignedToAgents,
-          canBeAssignedToApiKeys: draftRole.canBeAssignedToApiKeys,
-        } satisfies Partial<Role>,
+          ...toLegacyInboxChannelPermission(roleValues),
+        },
       },
       refetchQueries: [getOperationName(GET_ROLES) ?? ''],
     });
@@ -226,27 +212,12 @@ export const useSaveDraftRoleToDB = ({
       });
     }
 
-    if (ROLE_BASIC_KEYS.some((key) => key in dirtyFields)) {
+    if (Object.keys(roleValues).some((key) => key in dirtyFields)) {
       await updateRole({
         variables: {
           updateRoleInput: {
             id: roleId,
-            update: {
-              label: draftRole.label,
-              description: draftRole.description,
-              icon: draftRole.icon,
-              canUpdateAllSettings: draftRole.canUpdateAllSettings,
-              canAccessAllTools: draftRole.canAccessAllTools,
-              ...inboxChannelPermission,
-              canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
-              canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
-              canSoftDeleteAllObjectRecords:
-                draftRole.canSoftDeleteAllObjectRecords,
-              canDestroyAllObjectRecords: draftRole.canDestroyAllObjectRecords,
-              canBeAssignedToUsers: draftRole.canBeAssignedToUsers,
-              canBeAssignedToAgents: draftRole.canBeAssignedToAgents,
-              canBeAssignedToApiKeys: draftRole.canBeAssignedToApiKeys,
-            },
+            update: toLegacyInboxChannelPermission(roleValues),
           },
         },
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],

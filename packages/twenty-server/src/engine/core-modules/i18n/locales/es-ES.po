@@ -674,6 +674,11 @@ msgstr "No se puede usar la relación de un registro relacionado para filtrar u 
 msgid "A relation filter requires an active target object"
 msgstr "Un filtro de relación requiere un objeto de destino activo"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -8361,6 +8366,11 @@ msgstr "newFieldDefaultVisibility no válido para el widget de campos \"{widgetT
 msgid "Invalid object input."
 msgstr "Entrada de objeto no válida."
 
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr ""
+
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13150,6 +13160,11 @@ msgstr "El límite del ámbito de relación debe ser un número entero entre 1 y
 msgid "Relation scope sort has an invalid direction"
 msgstr "La ordenación del ámbito de relación tiene una dirección no válida"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -16541,11 +16556,6 @@ msgstr "La lista de esta campaña está en la papelera. Restáurala o selecciona
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Este cambio facturaría a más miembros de los que permite el límite máximo estricto de puestos."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Este cambio corrompería el flujo de trabajo, no se guardó"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17945,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Tipo"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "El campo actualizado no es una relación polimórfica ni una relación"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18261,11 @@ msgstr "Actualizado el"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Actualizado por"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "El campo actualizado no es una relación polimórfica ni una relación"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts

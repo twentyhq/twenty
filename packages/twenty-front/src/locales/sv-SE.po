@@ -3888,6 +3888,12 @@ msgstr "All användning"
 msgid "All users"
 msgstr "Alla användare"
 
+#. js-lingui-id: OkVTu6
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+msgid "All views"
+msgstr "Alla vyer"
+
 #. js-lingui-id: qf6r3X
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All workflows"
@@ -5925,7 +5931,7 @@ msgid "Browse the marketplace"
 msgstr "Bläddra på marknadsplatsen"
 
 #. js-lingui-id: GsXRxc
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "BTREE (default, good for sorting and equality)"
 msgstr "BTREE (standard, bra för sortering och likhetsjämförelser)"
 
@@ -15909,7 +15915,7 @@ msgid "Getting started steps"
 msgstr "Kom igång-steg"
 
 #. js-lingui-id: XXtAx5
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "GIN (full-text search and JSONB)"
 msgstr "GIN (fulltextsökning och JSONB)"
 

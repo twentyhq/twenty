@@ -3,7 +3,6 @@ import { msg } from '@lingui/core/macro';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
 import { SETTINGS_FORM_AI_BOOLEAN_FIELD } from '@/settings-form-ai/constants/SettingsFormAiBooleanField';
-import { toTextOrNull } from '@/settings-form-ai/utils/toTextOrNull';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_ICON_CONFIG } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { SETTINGS_ROLE_OBJECT_PERMISSION_KEYS } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionKeys';
 import { getObjectOperationsWithReadDependency } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperationsWithReadDependency';
@@ -19,12 +18,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
   },
   icon: {
     label: msg`Icon`,
-    ai: {
-      type: 'ICON',
-      isNullable: false,
-      toAiValue: toTextOrNull,
-      fromAiValue: (icon) => toTextOrNull(icon) ?? undefined,
-    },
+    ai: { type: 'ICON', isNullable: false },
   },
   description: {
     label: msg`Description`,
@@ -32,8 +26,6 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
       type: 'TEXT',
       isNullable: true,
       description: doNotTranslate('One sentence on who the role is for.'),
-      toAiValue: toTextOrNull,
-      fromAiValue: (description) => toTextOrNull(description) ?? '',
     },
   },
   assignableTo: {
@@ -87,7 +79,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     label: msg`Layout All Access`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllLayoutAccess }) => canSwitchAllLayoutAccess,
     },
   },
   layoutPermissions: {
@@ -100,7 +92,7 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     label: msg`Logic All Access`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
-      isAvailable: ({ canSwitchAllAccess }) => canSwitchAllAccess,
+      isAvailable: ({ canSwitchAllLogicAccess }) => canSwitchAllLogicAccess,
     },
   },
   logicPermissions: {

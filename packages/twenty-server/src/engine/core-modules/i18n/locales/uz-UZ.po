@@ -674,6 +674,11 @@ msgstr "Bog‘liq yozuvning bog‘lanishidan filtrlash yoki saralash uchun foyda
 msgid "A relation filter requires an active target object"
 msgstr "Aloqa filtri faol maqsadli obyektni talab qiladi"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -8361,6 +8366,11 @@ msgstr "\"{widgetTitle}\" fields vidjeti uchun newFieldDefaultVisibility yaroqsi
 msgid "Invalid object input."
 msgstr "Noto‘g‘ri obyekt kiritmasi."
 
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr ""
+
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13150,6 +13160,11 @@ msgstr "Bog‘lanish doirasi chegarasi 1 va {QUERY_MAX_RECORDS_FROM_RELATION} or
 msgid "Relation scope sort has an invalid direction"
 msgstr "Bog‘lanish doirasini saralashda noto‘g‘ri yo‘nalish mavjud"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -16541,11 +16556,6 @@ msgstr "Ushbu kampaniya ro‘yxati chiqindilar qutisida. Uni tiklang yoki Kimga 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Bu o‘zgarish qat’iy o‘rinlar limiti ruxsat berganidan ko‘proq a’zoni hisob-kitobga kiritadi."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Bu o‘zgarish ish jarayonini buzadi, shu sababli u saqlanmadi"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17945,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Turi"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18261,11 @@ msgstr "Yangilangan vaqt"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Kim tomonidan yangilangan"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
