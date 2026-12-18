@@ -1,4 +1,3 @@
-import { useFieldMetadataIdsReadByCommandMenuItemRules } from '@/command-menu-item/hooks/useFieldMetadataIdsReadByCommandMenuItemRules';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useLazyFindManyRecords } from '@/object-record/hooks/useLazyFindManyRecords';
 import { ScopedRelationAliasesContext } from '@/object-record/record-column-scope/contexts/ScopedRelationAliasesContext';
@@ -16,12 +15,8 @@ export const useRecordIndexTableLazyQuery = (objectNameSingular: string) => {
     objectNameSingular,
   });
 
-  const commandMenuItemRuleFieldMetadataIds =
-    useFieldMetadataIdsReadByCommandMenuItemRules(objectMetadataItem);
-
   const recordGqlFields = useRelevantRecordsGqlFields({
     objectMetadataItem,
-    additionalFieldMetadataIds: commandMenuItemRuleFieldMetadataIds,
   });
 
   const scopedRelationAliases = useContext(ScopedRelationAliasesContext);

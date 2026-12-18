@@ -1,7 +1,6 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
-import { useFieldMetadataIdsReadByCommandMenuItemRules } from '@/command-menu-item/hooks/useFieldMetadataIdsReadByCommandMenuItemRules';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useLazyFindManyRecords } from '@/object-record/hooks/useLazyFindManyRecords';
 import { useRelevantRecordsGqlFields } from '@/object-record/record-field/hooks/useRelevantRecordsGqlFields';
@@ -35,12 +34,8 @@ export const useResetVirtualizationBecauseDataChanged = (
 
   const params = useFindManyRecordIndexTableParams(objectNameSingular);
 
-  const commandMenuItemRuleFieldMetadataIds =
-    useFieldMetadataIdsReadByCommandMenuItemRules(objectMetadataItem);
-
   const recordGqlFields = useRelevantRecordsGqlFields({
     objectMetadataItem,
-    additionalFieldMetadataIds: commandMenuItemRuleFieldMetadataIds,
   });
 
   const { findManyRecordsLazy } = useLazyFindManyRecords({

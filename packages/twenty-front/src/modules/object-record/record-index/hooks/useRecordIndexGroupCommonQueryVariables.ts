@@ -1,4 +1,3 @@
-import { useFieldMetadataIdsReadByCommandMenuItemRules } from '@/command-menu-item/hooks/useFieldMetadataIdsReadByCommandMenuItemRules';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/flattenedFieldMetadataItemsSelector';
 import { turnSortsIntoOrderBy } from '@/object-record/object-sort-dropdown/utils/turnSortsIntoOrderBy';
@@ -71,15 +70,9 @@ export const useRecordIndexGroupCommonQueryVariables = () => {
     recordIndexGroupFieldMetadataItemComponentState,
   );
 
-  const commandMenuItemRuleFieldMetadataIds =
-    useFieldMetadataIdsReadByCommandMenuItemRules(objectMetadataItem);
-
   const recordGqlFields = useRelevantRecordsGqlFields({
     objectMetadataItem,
-    additionalFieldMetadataIds: [
-      recordIndexGroupFieldMetadataItem?.id,
-      ...commandMenuItemRuleFieldMetadataIds,
-    ],
+    additionalFieldMetadataIds: [recordIndexGroupFieldMetadataItem?.id],
   });
 
   const recordGroupDefinitions = useAtomComponentSelectorValue(
