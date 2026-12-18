@@ -983,6 +983,11 @@ msgstr "Relacja członka obszaru roboczego wymaga pola do odczytu w powiązanych
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "Wpis na liście blokad obejmującej całą przestrzeń roboczą nie może dotyczyć członka przestrzeni roboczej."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Zaakceptuj zaproszenie, korzystając z linku w wiadomości e-mail, aby dołączyć do tego obszaru roboczego."
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1056,7 +1061,7 @@ msgstr "Konta z dostępem do panelu administracyjnego lub możliwością podszyw
 #. js-lingui-id: B4EqXY
 #: src/engine/core-modules/user-workspace/user-workspace.service.ts
 msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
-msgstr ""
+msgstr "Konta z dostępem do panelu administratora lub możliwością podszywania się nie mogą dołączyć do innego obszaru roboczego na tym serwerze."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -2066,7 +2071,7 @@ msgid "Assigned tasks"
 msgstr "Przydzielone zadania"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Przypisane do mnie"
@@ -5537,6 +5542,7 @@ msgid "Done"
 msgstr "Zrobione"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -6929,6 +6935,21 @@ msgstr "Pole Files nie jest obsługiwane dla pól unikalnych"
 msgid "Filter binding not found"
 msgstr "Nie znaleziono powiązania filtra"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "Grupa filtrów \"{missingParentFilterGroupId}\" nie znajduje się w filterGroups"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "Grupa filtrów \"{reference}\" nie znajduje się w filterGroups"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Grupy filtrów nie mogą zawierać siebie nawzajem"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6962,6 +6983,16 @@ msgstr "Filtr używa opcji wyboru, która nie istnieje"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Wartość filtra jest nieprawidłowa dla tego operandu"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups może mieć tylko jedną grupę bez parentFilterGroupId; zagnieżdź pod nią pozostałe"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups należy wysłać wraz z filtrami, które zawierają"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7046,6 +7077,7 @@ msgstr "Akcja formularza musi zawierać co najmniej jedno pole"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Były członek"
 
@@ -7342,6 +7374,11 @@ msgstr "Pole grupowania musi należeć do obiektu widoku"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Skrót grupy"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups wymaga widoku pogrupowanego według pola (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7866,6 +7903,11 @@ msgstr "Nieprawidłowa Captcha, spróbuj użyć innego urządzenia"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Nieprawidłowa CAPTCHA. Spróbuj ponownie."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Nieprawidłowe kategorie w ustawieniach pola"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8834,7 +8876,7 @@ msgstr "Jest szkicem"
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Is edited"
-msgstr ""
+msgstr "Jest edytowana"
 
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -9677,6 +9719,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Członkowie roli, którzy otrzymują to samo ocenione nadanie"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10451,7 +10494,7 @@ msgid "Needs Action"
 msgstr "Wymaga działania"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Wymaga danych wejściowych"
@@ -10474,6 +10517,7 @@ msgstr "Dla Twojego konta wygenerowano nowe kody zapasowe"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Nowa rozmowa"
 
@@ -11312,6 +11356,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Tylko członek obszaru roboczego, który utworzył ten przepływ pracy, może go usunąć"
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -14402,6 +14447,7 @@ msgid "Snooze time must be in the future."
 msgstr "Czas odroczenia musi przypadać w przyszłości."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -17905,6 +17951,12 @@ msgstr "Nie można uzyskać dostępu do historii AI. Spróbuj ponownie."
 msgid "Unable to retrieve the application package."
 msgstr "Nie udało się pobrać pakietu aplikacji."
 
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "Nieprzypisane"
+
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -18769,6 +18821,11 @@ msgstr "Filtr widoku do zaktualizowania nie znaleziony"
 msgid "View filter with this universal identifier already exists"
 msgstr "Filtr widoku z tym uniwersalnym identyfikatorem już istnieje"
 
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "Grupa widoku \"{unknownFieldValue}\" nie istnieje. Dostępne wartości: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -19296,7 +19353,7 @@ msgstr "Czy uchwyt jest zablokowany dla pojedynczego członka obszaru roboczego 
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
 msgid "Whether the sender edited this message after sending it"
-msgstr ""
+msgstr "Czy nadawca edytował tę wiadomość po jej wysłaniu"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

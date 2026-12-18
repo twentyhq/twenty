@@ -1,8 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { atom, createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { InboxThreadConversationType } from 'twenty-shared/ai';
-import { NavigationMenuItemType } from 'twenty-shared/types';
 
 import { useLoadAiChatThread } from '@/ai-chat/threads/hooks/useLoadAiChatThread';
 import { useLoadInboxThreadList } from '@/inbox/hooks/useLoadInboxThreadList';
@@ -11,12 +9,10 @@ import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamily
 import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { inboxRecentThreadsSelector } from '@/inbox/states/selectors/inboxRecentThreadsSelector';
-import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
 import { aiChatThreadRecordFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadRecordFamilySelector';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
-import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
 const queryMock = jest.fn();
@@ -269,81 +265,6 @@ describe('useLoadInboxThreadList', () => {
     expect(store.get(inboxRecentThreadsSelector.atom)[0]).not.toHaveProperty(
       'participants',
     );
-  });
-
-  it('loads a favorite outside the page without changing the main pagination', async () => {
-    const store = buildStore();
-    const favoriteThread = {
-      ...buildThread('favorite-thread', 'An outdated pair name'),
-      conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
-      directMessageFirstWorkspaceMemberId: 'member-1',
-      directMessageSecondWorkspaceMemberId: 'member-2',
-    };
-
-    store.set(metadataStoreState.atomFamily('navigationMenuItems'), {
-      current: [
-        {
-          id: 'favorite-navigation-item',
-          type: NavigationMenuItemType.RECORD,
-          userWorkspaceId: 'user-workspace-id',
-          targetObjectMetadataId: 'chat-object',
-          targetRecordId: favoriteThread.id,
-          targetRecordIdentifier: {
-            id: favoriteThread.id,
-            labelIdentifier: 'An outdated pair name',
-          },
-          position: 0,
-        },
-      ],
-      draft: [],
-      status: 'up-to-date',
-    });
-    queryMock
-      .mockResolvedValueOnce(
-        buildPage([buildThread('recent-thread', 'Recent chat')], {
-          hasNextPage: true,
-          endCursor: 'recent-page-cursor',
-        }),
-      )
-      .mockResolvedValueOnce(
-        buildPage([favoriteThread], { endCursor: 'favorite-page-cursor' }),
-      );
-    const result = renderRefresh(store);
-
-    await act(async () => {
-      await result.current.refreshInboxThreads();
-    });
-
-    expect(queryMock).toHaveBeenCalledTimes(2);
-    expect(queryMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        variables: expect.objectContaining({
-          filter: expect.objectContaining({
-            and: expect.arrayContaining([{ id: { in: ['favorite-thread'] } }]),
-          }),
-          lastCursor: null,
-        }),
-      }),
-    );
-    expect(
-      store.get(
-        aiChatThreadRecordFamilySelector.selectorFamily('favorite-thread'),
-      ),
-    ).toMatchObject(favoriteThread);
-    expect(store.get(inboxFavoriteThreadsSelector.atom)).toMatchObject([
-      {
-        id: 'favorite-thread',
-        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
-        directMessageFirstWorkspaceMemberId: 'member-1',
-        directMessageSecondWorkspaceMemberId: 'member-2',
-      },
-    ]);
-    expect(store.get(RECENT_THREAD_LIST_ATOM)).toEqual({
-      threadIds: ['recent-thread'],
-      hasNextPage: true,
-      endCursor: 'recent-page-cursor',
-      lastLoadedActivityAt: null,
-    });
   });
 
   it('appends the next page after the loaded chats', async () => {

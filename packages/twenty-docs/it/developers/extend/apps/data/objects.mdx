@@ -137,7 +137,7 @@ L’insieme completo dei valori di `FieldType`, esportati da `twenty-sdk/define`
 | Identificatori e relazioni | `UUID`, `RELATION`, `MORPH_RELATION` (vedi [Relazioni](/it/developers/extend/apps/data/relations))                                                                                                                                                                                                                             |
 | Sistema                    | `TS_VECTOR` (vettore per la ricerca full-text, gestito dal server)                                                                                                                                                                                                                                                          |
 
-I tipi compositi memorizzano più sotto-campi (ad es. `FULL_NAME` = nome + cognome; `CURRENCY` = `amountMicros` + `currencyCode`). `SELECT` e `MULTI_SELECT` richiedono un array `options` come nell’esempio sopra.
+I tipi compositi memorizzano più sotto-campi (ad es. `FULL_NAME` = nome + cognome; `CURRENCY` = `amountMicros` + `currencyCode`). Le opzioni specifiche di un tipo di campo vanno in `universalSettings`, che l'SDK tipizza per tipo di campo, così il tuo editor elenca ciò che ciascun tipo accetta (ad esempio `categories` in `EMAILS` e `PHONES`). `SELECT` e `MULTI_SELECT` richiedono un array `options` come nell’esempio sopra.
 
 ### Seleziona opzioni {#select-options}
 

@@ -1,3 +1,4 @@
+import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { AdvancedFilterSidePanelValueFormInput } from '@/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelValueFormInput';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { DashboardFilterVariablePicker } from '@/side-panel/pages/page-layout/components/DashboardFilterVariablePicker';
@@ -6,12 +7,12 @@ import { useContext } from 'react';
 
 type DashboardFilterValueInputProps = {
   recordFilterId: string;
-  fieldMetadataId: string;
+  bindingField: DashboardFilterBindingField;
 };
 
 export const DashboardFilterValueInput = ({
   recordFilterId,
-  fieldMetadataId,
+  bindingField,
 }: DashboardFilterValueInputProps) => {
   const advancedFilterContext = useContext(AdvancedFilterContext);
 
@@ -23,7 +24,7 @@ export const DashboardFilterValueInput = ({
       }}
     >
       <DashboardFilterVariablePickerProvider
-        value={{ recordFilterId, fieldMetadataId }}
+        value={{ recordFilterId, bindingField }}
       >
         <AdvancedFilterSidePanelValueFormInput
           recordFilterId={recordFilterId}

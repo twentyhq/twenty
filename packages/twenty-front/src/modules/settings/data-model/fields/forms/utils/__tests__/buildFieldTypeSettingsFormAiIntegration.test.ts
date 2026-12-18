@@ -49,6 +49,20 @@ const getFormUpdates = (
   return onUpdate.mock.calls.map(([formUpdate]) => formUpdate);
 };
 
+const getRefusedFieldNames = (
+  fieldType: FieldMetadataType,
+  settings: FieldTypeSettingsFormAiValues['settings'],
+  update: SettingsFormAiForm['values'],
+) => {
+  const appliedFieldNames =
+    buildIntegration(fieldType, { settings })?.onUpdate(update)
+      .appliedFieldNames ?? [];
+
+  return Object.keys(update).filter(
+    (fieldName) => !appliedFieldNames.includes(fieldName),
+  );
+};
+
 describe('buildFieldTypeSettingsFormAiIntegration', () => {
   it('should expose the number type and decimals and turn an update into settings', () => {
     const values = { settings: { type: 'number' as const, decimals: 0 } };
@@ -73,6 +87,64 @@ describe('buildFieldTypeSettingsFormAiIntegration', () => {
         { type: 'shortNumber', decimals: '2' },
       ),
     ).toEqual([{ settings: { type: 'shortNumber', decimals: 0 } }]);
+  });
+
+  it('should refuse decimals while a short number or amount has none', () => {
+    const shortNumber = { type: 'shortNumber' as const };
+    const shortAmount = { format: 'short' as const };
+
+    expect(
+      getRefusedFieldNames(FieldMetadataType.NUMBER, shortNumber, {
+        decimals: '2',
+      }),
+    ).toEqual(['decimals']);
+    expect(
+      getRefusedFieldNames(FieldMetadataType.NUMBER, shortNumber, {
+        decimals: '0',
+      }),
+    ).toEqual([]);
+    expect(
+      getRefusedFieldNames(FieldMetadataType.NUMBER, shortNumber, {
+        type: 'number',
+        decimals: '2',
+      }),
+    ).toEqual([]);
+    expect(
+      getRefusedFieldNames(FieldMetadataType.CURRENCY, shortAmount, {
+        decimals: '2',
+      }),
+    ).toEqual(['decimals']);
+    expect(
+      getRefusedFieldNames(FieldMetadataType.CURRENCY, shortAmount, {
+        format: 'full',
+        decimals: '2',
+      }),
+    ).toEqual([]);
+  });
+
+  it('should refuse a date format that formats nothing, and the display that needs it', () => {
+    const unusableUpdate = {
+      displayFormat: 'CUSTOM',
+      customUnicodeDateFormat: 'DD/MM/YYYY',
+    };
+
+    expect(
+      getRefusedFieldNames(FieldMetadataType.DATE, {}, unusableUpdate),
+    ).toEqual(['displayFormat', 'customUnicodeDateFormat']);
+    expect(
+      getRefusedFieldNames(
+        FieldMetadataType.DATE,
+        { customUnicodeDateFormat: 'd-MMM-y' },
+        unusableUpdate,
+      ),
+    ).toEqual(['customUnicodeDateFormat']);
+    expect(
+      getRefusedFieldNames(
+        FieldMetadataType.DATE,
+        {},
+        { displayFormat: 'CUSTOM', customUnicodeDateFormat: 'dd/MM/yyyy' },
+      ),
+    ).toEqual([]);
   });
 
   it('should ignore number settings outside the allowed values', () => {
@@ -145,7 +217,7 @@ describe('buildFieldTypeSettingsFormAiIntegration', () => {
         { settings: { displayFormat: FieldDateDisplayFormat.USER_SETTINGS } },
         { displayFormat: 'CUSTOM', customUnicodeDateFormat: 'DD/MM/YYYY' },
       ),
-    ).toEqual([{}]);
+    ).toEqual([]);
   });
 
   it('should turn a boolean default value into a boolean', () => {

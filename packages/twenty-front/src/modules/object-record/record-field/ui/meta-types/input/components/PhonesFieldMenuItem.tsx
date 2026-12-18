@@ -1,3 +1,4 @@
+import { type ReactNode } from 'react';
 import { PhoneDisplay } from '@/ui/field/display/components/PhoneDisplay';
 import { MultiItemFieldMenuItem } from './MultiItemFieldMenuItem';
 
@@ -9,6 +10,7 @@ type PhonesFieldMenuItemProps = {
   phone: { number: string; callingCode: string };
   showPrimaryIcon: boolean;
   showSetAsPrimaryButton: boolean;
+  LeftComponent?: ReactNode;
 };
 
 export const PhonesFieldMenuItem = ({
@@ -19,6 +21,7 @@ export const PhonesFieldMenuItem = ({
   phone,
   showPrimaryIcon,
   showSetAsPrimaryButton,
+  LeftComponent,
 }: PhonesFieldMenuItemProps) => {
   return (
     <MultiItemFieldMenuItem
@@ -30,6 +33,7 @@ export const PhonesFieldMenuItem = ({
       DisplayComponent={PhoneDisplay}
       showPrimaryIcon={showPrimaryIcon}
       showSetAsPrimaryButton={showSetAsPrimaryButton}
+      LeftComponent={LeftComponent}
     />
   );
 };

@@ -9,10 +9,12 @@ import { createUnipileHostedAuthLink } from 'src/unipile/utils/create-unipile-ho
 
 export const telegramAuthorizeHandler = async ({
   callbackUrl,
+  reconnectingConnection,
 }: AuthorizeConnectionPayload): Promise<AuthorizeConnectionResult> => ({
   authorizationUrl: await createUnipileHostedAuthLink({
     provider: 'telegram',
     callbackUrl,
+    reconnectingAccountId: reconnectingConnection?.externalAccountId,
   }),
 });
 

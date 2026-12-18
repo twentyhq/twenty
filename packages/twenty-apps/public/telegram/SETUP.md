@@ -34,12 +34,13 @@ The app registers the bot webhook itself, when it is installed or upgraded and e
 
 Open Telegram under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
 
-| Variable                  | Value                                                       |
-| ------------------------- | ----------------------------------------------------------- |
-| `UNIPILE_API_KEY`         | The Unipile account key.                                    |
-| `UNIPILE_WEBHOOK_SECRET`  | The Unipile webhook endpoint's signing secret.              |
-| `TELEGRAM_BOT_TOKEN`      | The token from BotFather, or empty without a bot.           |
-| `TELEGRAM_WEBHOOK_SECRET` | 1 to 256 characters among `A-Z`, `a-z`, `0-9`, `_` and `-`. |
+| Variable                     | Value                                                                                                                                                 |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `UNIPILE_API_KEY`            | The Unipile account key.                                                                                                                              |
+| `UNIPILE_WEBHOOK_SECRET`     | The Unipile webhook endpoint's signing secret.                                                                                                        |
+| `UNIPILE_HOSTED_AUTH_DOMAIN` | Optional. A hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`. |
+| `TELEGRAM_BOT_TOKEN`         | The token from BotFather, or empty without a bot.                                                                                                     |
+| `TELEGRAM_WEBHOOK_SECRET`    | 1 to 256 characters among `A-Z`, `a-z`, `0-9`, `_` and `-`.                                                                                           |
 
 Members connect from **Settings → Apps preferences → Telegram**.
 
