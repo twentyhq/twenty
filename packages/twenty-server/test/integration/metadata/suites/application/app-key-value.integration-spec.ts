@@ -158,14 +158,13 @@ describe('application key-value store (e2e)', () => {
     expect(response.body.data.appKeyValue).toBeNull();
   });
 
-  it('lets only a token without a user write and delete an APPLICATION_PROTECTED_VARIABLE entry', async () => {
+  it('lets only a token without a user write and delete a protected entry', async () => {
     const key = `${KEY_PREFIX}:protected`;
-    const type = 'APPLICATION_PROTECTED_VARIABLE';
 
     const userBoundSetResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
-        variables: { input: { key, value: 0, type } },
+        variables: { input: { key, value: 0, isProtected: true } },
       },
       appToken,
     );
@@ -177,7 +176,9 @@ describe('application key-value store (e2e)', () => {
     const setResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
-        variables: { input: { key, value: { usedMinutes: 42 }, type } },
+        variables: {
+          input: { key, value: { usedMinutes: 42 }, isProtected: true },
+        },
       },
       appTokenWithoutUser,
     );
@@ -194,12 +195,14 @@ describe('application key-value store (e2e)', () => {
       [key],
     );
 
-    expect(storedRows).toEqual([{ type }]);
+    expect(storedRows).toEqual([{ type: 'APPLICATION_PROTECTED_VARIABLE' }]);
 
     const userBoundOverwriteResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
-        variables: { input: { key, value: { usedMinutes: 0 }, type } },
+        variables: {
+          input: { key, value: { usedMinutes: 0 }, isProtected: true },
+        },
       },
       appToken,
     );
@@ -237,26 +240,28 @@ describe('application key-value store (e2e)', () => {
     expect(deleteResponse.body.data.deleteAppKeyValue).toBe(true);
   });
 
-  it('refuses an APPLICATION_VARIABLE write on a key that holds a protected entry', async () => {
-    const key = `${KEY_PREFIX}:protected-against-plain-write`;
+  it('refuses an unprotected write on a key that holds a protected entry', async () => {
+    const key = `${KEY_PREFIX}:protected-against-unprotected-write`;
 
     await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
         variables: {
-          input: { key, value: 42, type: 'APPLICATION_PROTECTED_VARIABLE' },
+          input: { key, value: 42, isProtected: true },
         },
       },
       appTokenWithoutUser,
     );
 
     for (const token of [appToken, appTokenWithoutUser]) {
-      const plainSetResponse = await makeMetadataApiRequest(
+      const unprotectedSetResponse = await makeMetadataApiRequest(
         { query: SET_APP_KEY_VALUE, variables: { input: { key, value: 0 } } },
         token,
       );
 
-      expect(plainSetResponse.body.errors[0].extensions.code).toBe('FORBIDDEN');
+      expect(unprotectedSetResponse.body.errors[0].extensions.code).toBe(
+        'FORBIDDEN',
+      );
     }
 
     const getResponse = await makeMetadataApiRequest(
@@ -267,21 +272,21 @@ describe('application key-value store (e2e)', () => {
     expect(getResponse.body.data.appKeyValue.value).toBe(42);
   });
 
-  it('lets a protected write take over a key first written as APPLICATION_VARIABLE', async () => {
+  it('lets a protected write take over a key first written unprotected', async () => {
     const key = `${KEY_PREFIX}:taken-over`;
 
-    const plainSetResponse = await makeMetadataApiRequest(
+    const unprotectedSetResponse = await makeMetadataApiRequest(
       { query: SET_APP_KEY_VALUE, variables: { input: { key, value: 0 } } },
       appToken,
     );
 
-    expect(plainSetResponse.body.errors).toBeUndefined();
+    expect(unprotectedSetResponse.body.errors).toBeUndefined();
 
     const protectedSetResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
         variables: {
-          input: { key, value: 42, type: 'APPLICATION_PROTECTED_VARIABLE' },
+          input: { key, value: 42, isProtected: true },
         },
       },
       appTokenWithoutUser,
@@ -289,14 +294,14 @@ describe('application key-value store (e2e)', () => {
 
     expect(protectedSetResponse.body.errors).toBeUndefined();
 
-    const plainSetAfterTakeoverResponse = await makeMetadataApiRequest(
+    const unprotectedSetAfterTakeoverResponse = await makeMetadataApiRequest(
       { query: SET_APP_KEY_VALUE, variables: { input: { key, value: 0 } } },
       appToken,
     );
 
-    expect(plainSetAfterTakeoverResponse.body.errors[0].extensions.code).toBe(
-      'FORBIDDEN',
-    );
+    expect(
+      unprotectedSetAfterTakeoverResponse.body.errors[0].extensions.code,
+    ).toBe('FORBIDDEN');
 
     const getResponse = await makeMetadataApiRequest(
       { query: GET_APP_KEY_VALUE, variables: { key } },
@@ -306,31 +311,13 @@ describe('application key-value store (e2e)', () => {
     expect(getResponse.body.data.appKeyValue.value).toBe(42);
   });
 
-  it('rejects a type that is not available to applications, and a protected SERVER entry', async () => {
-    const key = `${KEY_PREFIX}:invalid-type`;
-
-    const featureFlagSetResponse = await makeMetadataApiRequest(
-      {
-        query: SET_APP_KEY_VALUE,
-        variables: { input: { key, value: true, type: 'FEATURE_FLAG' } },
-      },
-      appTokenWithoutUser,
-    );
-
-    expect(featureFlagSetResponse.body.errors[0].extensions.code).toBe(
-      'BAD_USER_INPUT',
-    );
+  it('rejects a protected SERVER entry', async () => {
+    const key = `${KEY_PREFIX}:protected-server`;
 
     const protectedServerSetResponse = await makeMetadataApiRequest(
       {
         query: SET_APP_KEY_VALUE,
-        variables: {
-          input: {
-            key,
-            scope: 'SERVER',
-            type: 'APPLICATION_PROTECTED_VARIABLE',
-          },
-        },
+        variables: { input: { key, scope: 'SERVER', isProtected: true } },
       },
       appTokenWithoutUser,
     );

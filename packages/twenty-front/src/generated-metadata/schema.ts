@@ -3482,15 +3482,6 @@ export type JobStatus = {
   state: JobState;
 };
 
-/** Applications can only set APPLICATION_VARIABLE and APPLICATION_PROTECTED_VARIABLE. An APPLICATION_PROTECTED_VARIABLE entry can only be written or deleted with an application token that is not bound to a user: a logic function can, a front component can only read it. */
-export enum KeyValuePairType {
-  APPLICATION_PROTECTED_VARIABLE = 'APPLICATION_PROTECTED_VARIABLE',
-  APPLICATION_VARIABLE = 'APPLICATION_VARIABLE',
-  CONFIG_VARIABLE = 'CONFIG_VARIABLE',
-  FEATURE_FLAG = 'FEATURE_FLAG',
-  USER_VARIABLE = 'USER_VARIABLE'
-}
-
 export type LineChartConfiguration = {
   __typename?: 'LineChartConfiguration';
   aggregateFieldMetadataId: Scalars['UUID']['output'];
@@ -7975,9 +7966,10 @@ export type Sentry = {
 };
 
 export type SetAppKeyValueInput = {
+  /** A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot. */
+  isProtected?: InputMaybe<Scalars['Boolean']['input']>;
   key: Scalars['String']['input'];
   scope?: InputMaybe<AppKeyValueScope>;
-  type?: InputMaybe<KeyValuePairType>;
   value?: InputMaybe<Scalars['JSON']['input']>;
 };
 

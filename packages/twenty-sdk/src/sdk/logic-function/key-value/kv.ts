@@ -2,7 +2,6 @@ import {
   type AppKeyValue,
   type AppKeyValueScope,
 } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
 
 import { postGraphqlRequest } from '@/sdk/logic-function/utils/post-graphql-request.util';
 
@@ -38,10 +37,8 @@ type KvOptions = {
   scope?: AppKeyValueScope;
 };
 
-type KvPairType = 'APPLICATION_VARIABLE' | 'APPLICATION_PROTECTED_VARIABLE';
-
 type KvSetOptions = KvOptions & {
-  type?: KvPairType;
+  isProtected?: boolean;
 };
 
 export const kv = {
@@ -66,15 +63,13 @@ export const kv = {
     value: TValue,
     options?: KvSetOptions,
   ): Promise<void> {
-    const type = options?.type;
-
     await postGraphqlRequest<
       {
         input: {
           key: string;
           value: TValue;
           scope: AppKeyValueScope;
-          type?: KvPairType;
+          isProtected?: boolean;
         };
       },
       { setAppKeyValue: AppKeyValue }
@@ -85,7 +80,7 @@ export const kv = {
           key,
           value,
           scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE,
-          ...(isDefined(type) ? { type } : {}),
+          ...(options?.isProtected === true ? { isProtected: true } : {}),
         },
       },
       caller: 'kv.set',

@@ -1,10 +1,15 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 import GraphQLJSON from 'graphql-type-json';
 
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
-import { KeyValuePairType } from 'src/engine/core-modules/key-value-pair/key-value-pair.entity';
 
 @InputType('SetAppKeyValueInput')
 export class SetAppKeyValueInput {
@@ -25,11 +30,13 @@ export class SetAppKeyValueInput {
   })
   scope?: AppKeyValueScope;
 
-  @IsEnum(KeyValuePairType)
+  @IsBoolean()
   @IsOptional()
-  @Field(() => KeyValuePairType, {
+  @Field(() => Boolean, {
     nullable: true,
-    defaultValue: KeyValuePairType.APPLICATION_VARIABLE,
+    defaultValue: false,
+    description:
+      'A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot.',
   })
-  type?: KeyValuePairType;
+  isProtected?: boolean;
 }

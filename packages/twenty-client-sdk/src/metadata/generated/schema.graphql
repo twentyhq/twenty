@@ -3301,17 +3301,6 @@ type JobStatus {
   state: JobState!
 }
 
-"""
-Applications can only set APPLICATION_VARIABLE and APPLICATION_PROTECTED_VARIABLE. An APPLICATION_PROTECTED_VARIABLE entry can only be written or deleted with an application token that is not bound to a user: a logic function can, a front component can only read it.
-"""
-enum KeyValuePairType {
-  APPLICATION_PROTECTED_VARIABLE
-  APPLICATION_VARIABLE
-  CONFIG_VARIABLE
-  FEATURE_FLAG
-  USER_VARIABLE
-}
-
 type LineChartConfiguration {
   aggregateFieldMetadataId: UUID!
   aggregateOperation: AggregateOperations!
@@ -5473,9 +5462,12 @@ type Sentry {
 }
 
 input SetAppKeyValueInput {
+  """
+  A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot.
+  """
+  isProtected: Boolean = false
   key: String!
   scope: AppKeyValueScope = WORKSPACE
-  type: KeyValuePairType = APPLICATION_VARIABLE
   value: JSON
 }
 

@@ -111,7 +111,7 @@ describe('kv', () => {
     });
   });
 
-  it('sets a protected entry when a type is given', async () => {
+  it('sets a protected entry when isProtected is true', async () => {
     fetchSpy.mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -127,9 +127,7 @@ describe('kv', () => {
       ),
     );
 
-    await kv.set('free-minutes:used', 42, {
-      type: 'APPLICATION_PROTECTED_VARIABLE',
-    });
+    await kv.set('free-minutes:used', 42, { isProtected: true });
 
     const [, requestInit] = fetchSpy.mock.calls[0];
     const sentBody = JSON.parse(requestInit?.body as string);
@@ -139,7 +137,7 @@ describe('kv', () => {
         key: 'free-minutes:used',
         value: 42,
         scope: 'WORKSPACE',
-        type: 'APPLICATION_PROTECTED_VARIABLE',
+        isProtected: true,
       },
     });
   });

@@ -9,7 +9,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { APP_KEY_VALUE_PAIR_TYPES } from 'src/engine/core-modules/application/application-key-value/constants/app-key-value-pair-types.constant';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
-import { validateAppKeyValuePairTypeOrThrow } from 'src/engine/core-modules/application/application-key-value/utils/validate-app-key-value-pair-type-or-throw.util';
+import { validateAppKeyValueProtectionOrThrow } from 'src/engine/core-modules/application/application-key-value/utils/validate-app-key-value-protection-or-throw.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import {
@@ -79,7 +79,7 @@ export class ApplicationKeyValueService {
     key,
     value,
     scope,
-    type,
+    isProtected,
     isCallerBoundToUser,
   }: {
     application: FlatApplication;
@@ -87,14 +87,22 @@ export class ApplicationKeyValueService {
     key: string;
     value: unknown;
     scope: AppKeyValueScope;
-    type: KeyValuePairType;
+    isProtected: boolean;
     isCallerBoundToUser: boolean;
   }): Promise<AppKeyValue> {
-    validateAppKeyValuePairTypeOrThrow({ type, scope, isCallerBoundToUser });
+    validateAppKeyValueProtectionOrThrow({
+      isProtected,
+      scope,
+      isCallerBoundToUser,
+    });
 
     if (scope === AppKeyValueScope.SERVER) {
       return this.claimServerKey({ application, workspaceId, key });
     }
+
+    const type = isProtected
+      ? KeyValuePairType.APPLICATION_PROTECTED_VARIABLE
+      : KeyValuePairType.APPLICATION_VARIABLE;
 
     const { raw: writtenRows } = await this.keyValuePairRepository
       .createQueryBuilder()
@@ -111,22 +119,22 @@ export class ApplicationKeyValueService {
       .orUpdate(['value', 'type'], ['key', 'applicationId'], {
         indexPredicate:
           '"applicationId" IS NOT NULL AND "workspaceId" IS NOT NULL',
-        ...(type === KeyValuePairType.APPLICATION_VARIABLE
-          ? {
+        ...(isProtected
+          ? {}
+          : {
               overwriteCondition: {
                 where: '"keyValuePair"."type" = :overwritableType',
                 parameters: {
                   overwritableType: KeyValuePairType.APPLICATION_VARIABLE,
                 },
               },
-            }
-          : {}),
+            }),
       })
       .execute();
 
     if (!isNonEmptyArray(writtenRows)) {
       throw new ApplicationException(
-        `Key "${key}" holds an APPLICATION_PROTECTED_VARIABLE entry and cannot be written as APPLICATION_VARIABLE`,
+        `Key "${key}" holds a protected entry and can only be written as protected`,
         ApplicationExceptionCode.FORBIDDEN,
       );
     }

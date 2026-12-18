@@ -2250,10 +2250,6 @@ export interface JobStatus {
     __typename: 'JobStatus'
 }
 
-
-/** Applications can only set APPLICATION_VARIABLE and APPLICATION_PROTECTED_VARIABLE. An APPLICATION_PROTECTED_VARIABLE entry can only be written or deleted with an application token that is not bound to a user: a logic function can, a front component can only read it. */
-export type KeyValuePairType = 'APPLICATION_PROTECTED_VARIABLE' | 'APPLICATION_VARIABLE' | 'CONFIG_VARIABLE' | 'FEATURE_FLAG' | 'USER_VARIABLE'
-
 export interface LineChartConfiguration {
     aggregateFieldMetadataId: Scalars['UUID']
     aggregateOperation: AggregateOperations
@@ -9422,7 +9418,9 @@ export interface SentryGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SetAppKeyValueInput {key: Scalars['String'],scope?: (AppKeyValueScope | null),type?: (KeyValuePairType | null),value?: (Scalars['JSON'] | null)}
+export interface SetAppKeyValueInput {
+/** A protected entry can be read with any token of the application, but only a token that is not bound to a user can write or delete it: a logic function can, a front component cannot. */
+isProtected?: (Scalars['Boolean'] | null),key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
 
 export interface SetInboxAttentionPreferencesInput {preferences: InboxPreferenceInput[]}
 
@@ -14495,14 +14493,6 @@ export const enumJobState = {
    PRIORITIZED: 'PRIORITIZED' as const,
    WAITING: 'WAITING' as const,
    WAITING_CHILDREN: 'WAITING_CHILDREN' as const
-}
-
-export const enumKeyValuePairType = {
-   APPLICATION_PROTECTED_VARIABLE: 'APPLICATION_PROTECTED_VARIABLE' as const,
-   APPLICATION_VARIABLE: 'APPLICATION_VARIABLE' as const,
-   CONFIG_VARIABLE: 'CONFIG_VARIABLE' as const,
-   FEATURE_FLAG: 'FEATURE_FLAG' as const,
-   USER_VARIABLE: 'USER_VARIABLE' as const
 }
 
 export const enumLogicFunctionExecutionMode = {

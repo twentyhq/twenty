@@ -12,7 +12,6 @@ import { AppKeyValueScope } from 'src/engine/core-modules/application/applicatio
 import { ApplicationKeyValueService } from 'src/engine/core-modules/application/application-key-value/services/application-key-value.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
-import { KeyValuePairType } from 'src/engine/core-modules/key-value-pair/key-value-pair.entity';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
@@ -71,7 +70,7 @@ export class ApplicationKeyValueResolver {
       key: input.key,
       value: input.value,
       scope: input.scope ?? AppKeyValueScope.WORKSPACE,
-      type: input.type ?? KeyValuePairType.APPLICATION_VARIABLE,
+      isProtected: input.isProtected ?? false,
       isCallerBoundToUser: isDefined(user),
     });
   }
