@@ -674,6 +674,11 @@ msgstr "Không thể dùng quan hệ của bản ghi liên quan để lọc ho�
 msgid "A relation filter requires an active target object"
 msgstr "Bộ lọc quan hệ yêu cầu một đối tượng đích đang hoạt động"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -8361,6 +8366,11 @@ msgstr "newFieldDefaultVisibility không hợp lệ cho tiện ích trường \"
 msgid "Invalid object input."
 msgstr "Đầu vào đối tượng không hợp lệ."
 
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr ""
+
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13149,6 +13159,11 @@ msgstr "Giới hạn phạm vi quan hệ phải là số nguyên từ 1 đến {
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
 msgid "Relation scope sort has an invalid direction"
 msgstr "Sắp xếp phạm vi quan hệ có hướng không hợp lệ"
+
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
