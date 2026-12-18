@@ -9418,7 +9418,7 @@ export interface SentryGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface SetAppKeyValueInput {isWritableByLogicFunctionsOnly?: (Scalars['Boolean'] | null),key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
+export interface SetAppKeyValueInput {key: Scalars['String'],scope?: (AppKeyValueScope | null),value?: (Scalars['JSON'] | null)}
 
 export interface SetInboxAttentionPreferencesInput {preferences: InboxPreferenceInput[]}
 

@@ -7966,7 +7966,6 @@ export type Sentry = {
 };
 
 export type SetAppKeyValueInput = {
-  isWritableByLogicFunctionsOnly?: InputMaybe<Scalars['Boolean']['input']>;
   key: Scalars['String']['input'];
   scope?: InputMaybe<AppKeyValueScope>;
   value?: InputMaybe<Scalars['JSON']['input']>;

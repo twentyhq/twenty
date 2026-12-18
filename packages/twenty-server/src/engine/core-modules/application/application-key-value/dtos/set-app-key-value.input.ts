@@ -1,12 +1,6 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import {
-  IsBoolean,
-  IsEnum,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import GraphQLJSON from 'graphql-type-json';
 
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
@@ -29,9 +23,4 @@ export class SetAppKeyValueInput {
     defaultValue: AppKeyValueScope.WORKSPACE,
   })
   scope?: AppKeyValueScope;
-
-  @IsBoolean()
-  @IsOptional()
-  @Field(() => Boolean, { nullable: true, defaultValue: false })
-  isWritableByLogicFunctionsOnly?: boolean;
 }

@@ -5462,7 +5462,6 @@ type Sentry {
 }
 
 input SetAppKeyValueInput {
-  isWritableByLogicFunctionsOnly: Boolean = false
   key: String!
   scope: AppKeyValueScope = WORKSPACE
   value: JSON

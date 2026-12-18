@@ -14706,9 +14706,6 @@ export default {
             ]
         },
         "SetAppKeyValueInput": {
-            "isWritableByLogicFunctionsOnly": [
-                1
-            ],
             "key": [
                 4
             ],

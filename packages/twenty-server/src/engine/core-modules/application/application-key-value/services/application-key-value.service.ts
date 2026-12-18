@@ -2,12 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
-import { In, IsNull, Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 
 import { type AppKeyValue } from 'twenty-shared/application';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
-import { APP_KEY_VALUE_PAIR_TYPES } from 'src/engine/core-modules/application/application-key-value/constants/app-key-value-pair-types.constant';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -50,17 +49,16 @@ export class ApplicationKeyValueService {
         ? {
             applicationId: await this.resolveServerApplicationId(application),
             workspaceId: IsNull(),
-            type: KeyValuePairType.APPLICATION_VARIABLE,
           }
         : {
             applicationId: application.id,
             workspaceId,
-            type: In(APP_KEY_VALUE_PAIR_TYPES),
           };
 
     const entry = await this.keyValuePairRepository.findOne({
       where: {
         key,
+        type: KeyValuePairType.APPLICATION_VARIABLE,
         ...scopedWhere,
       },
     });
@@ -78,55 +76,32 @@ export class ApplicationKeyValueService {
     key,
     value,
     scope,
-    type,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     value: unknown;
     scope: AppKeyValueScope;
-    type:
-      | KeyValuePairType.APPLICATION_VARIABLE
-      | KeyValuePairType.APPLICATION_PROTECTED_VARIABLE;
   }): Promise<AppKeyValue> {
     if (scope === AppKeyValueScope.SERVER) {
       return this.claimServerKey({ application, workspaceId, key });
     }
 
-    const { raw: writtenRows } = await this.keyValuePairRepository
-      .createQueryBuilder()
-      .insert()
-      .into(KeyValuePairEntity)
-      .values({
+    await this.keyValuePairRepository.upsert(
+      {
         key,
         value: value as KeyValuePairEntity['value'],
         applicationId: application.id,
         workspaceId,
         userId: null,
-        type,
-      })
-      .orUpdate(['value', 'type'], ['key', 'applicationId'], {
+        type: KeyValuePairType.APPLICATION_VARIABLE,
+      },
+      {
+        conflictPaths: ['key', 'applicationId'],
         indexPredicate:
           '"applicationId" IS NOT NULL AND "workspaceId" IS NOT NULL',
-        overwriteCondition: {
-          where:
-            '"keyValuePair"."type" IN (:overwritableType, EXCLUDED."type")',
-          parameters: {
-            overwritableType: KeyValuePairType.APPLICATION_VARIABLE,
-          },
-        },
-      })
-      .execute();
-
-    if (!isNonEmptyArray(writtenRows)) {
-      throw new ApplicationException(
-        `Key "${key}" is writable by logic functions only: set isWritableByLogicFunctionsOnly to write it`,
-        ApplicationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`This key is writable by logic functions only. Set isWritableByLogicFunctionsOnly to write it.`,
-        },
-      );
-    }
+      },
+    );
 
     return { key, value, scope };
   }
@@ -136,13 +111,11 @@ export class ApplicationKeyValueService {
     workspaceId,
     key,
     scope,
-    canDeleteProtectedEntry,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     scope: AppKeyValueScope;
-    canDeleteProtectedEntry: boolean;
   }): Promise<boolean> {
     if (scope === AppKeyValueScope.SERVER) {
       const result = await this.keyValuePairRepository
@@ -168,37 +141,10 @@ export class ApplicationKeyValueService {
       key,
       applicationId: application.id,
       workspaceId,
-      type: canDeleteProtectedEntry
-        ? In(APP_KEY_VALUE_PAIR_TYPES)
-        : KeyValuePairType.APPLICATION_VARIABLE,
+      type: KeyValuePairType.APPLICATION_VARIABLE,
     });
 
-    if ((result.affected ?? 0) > 0) {
-      return true;
-    }
-
-    if (canDeleteProtectedEntry) {
-      return false;
-    }
-
-    const isProtectedEntry = await this.keyValuePairRepository.existsBy({
-      key,
-      applicationId: application.id,
-      workspaceId,
-      type: KeyValuePairType.APPLICATION_PROTECTED_VARIABLE,
-    });
-
-    if (isProtectedEntry) {
-      throw new ApplicationException(
-        `Key "${key}" is writable by logic functions only and cannot be deleted by this caller`,
-        ApplicationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`This key is writable by logic functions only and cannot be deleted by this caller.`,
-        },
-      );
-    }
-
-    return false;
+    return (result.affected ?? 0) > 0;
   }
 
   // SERVER keys are a claim registry: the stored value is always the caller's

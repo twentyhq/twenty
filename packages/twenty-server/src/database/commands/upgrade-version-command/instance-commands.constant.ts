@@ -401,7 +401,6 @@ import { AddBillingSubscriptionItemStripeProductIdIndexFastInstanceCommand } fro
 import { AddNumberPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797343894148-add-number-page-layout-filter-type';
 import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797354464685-add-text-page-layout-filter-type';
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
-import { AddApplicationProtectedVariableKeyValuePairTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797599089151-add-application-protected-variable-key-value-pair-type';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -805,5 +804,4 @@ export const INSTANCE_COMMANDS = [
   AddNumberPageLayoutFilterTypeFastInstanceCommand,
   AddTextPageLayoutFilterTypeFastInstanceCommand,
   AddBooleanPageLayoutFilterTypeFastInstanceCommand,
-  AddApplicationProtectedVariableKeyValuePairTypeFastInstanceCommand,
 ];

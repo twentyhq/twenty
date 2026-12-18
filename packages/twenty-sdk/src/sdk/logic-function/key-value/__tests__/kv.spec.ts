@@ -111,39 +111,6 @@ describe('kv', () => {
     });
   });
 
-  it('sends isWritableByLogicFunctionsOnly when the option is true', async () => {
-    fetchSpy.mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          data: {
-            setAppKeyValue: {
-              key: 'free-minutes:used',
-              value: 42,
-              scope: 'WORKSPACE',
-            },
-          },
-        }),
-        { status: 200 },
-      ),
-    );
-
-    await kv.set('free-minutes:used', 42, {
-      isWritableByLogicFunctionsOnly: true,
-    });
-
-    const [, requestInit] = fetchSpy.mock.calls[0];
-    const sentBody = JSON.parse(requestInit?.body as string);
-
-    expect(sentBody.variables).toEqual({
-      input: {
-        key: 'free-minutes:used',
-        value: 42,
-        scope: 'WORKSPACE',
-        isWritableByLogicFunctionsOnly: true,
-      },
-    });
-  });
-
   it('deletes a key and returns whether a row was removed', async () => {
     fetchSpy.mockResolvedValue(
       new Response(JSON.stringify({ data: { deleteAppKeyValue: true } }), {

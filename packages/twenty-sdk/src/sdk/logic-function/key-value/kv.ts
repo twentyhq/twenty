@@ -37,10 +37,6 @@ type KvOptions = {
   scope?: AppKeyValueScope;
 };
 
-type KvSetOptions = KvOptions & {
-  isWritableByLogicFunctionsOnly?: boolean;
-};
-
 export const kv = {
   async get<TValue = unknown>(
     key: string,
@@ -61,16 +57,11 @@ export const kv = {
   async set<TValue>(
     key: string,
     value: TValue,
-    options?: KvSetOptions,
+    options?: KvOptions,
   ): Promise<void> {
     await postGraphqlRequest<
       {
-        input: {
-          key: string;
-          value: TValue;
-          scope: AppKeyValueScope;
-          isWritableByLogicFunctionsOnly?: boolean;
-        };
+        input: { key: string; value: TValue; scope: AppKeyValueScope };
       },
       { setAppKeyValue: AppKeyValue }
     >({
@@ -80,9 +71,6 @@ export const kv = {
           key,
           value,
           scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE,
-          ...(options?.isWritableByLogicFunctionsOnly
-            ? { isWritableByLogicFunctionsOnly: true }
-            : {}),
         },
       },
       caller: 'kv.set',
