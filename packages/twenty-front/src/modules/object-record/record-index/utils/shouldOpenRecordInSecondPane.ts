@@ -14,4 +14,5 @@ export const shouldOpenRecordInSecondPane = ({
   openRecordIn === OpenRecordIn.SPLIT_VIEW &&
   !isLayoutCustomizationModeEnabled &&
   !isInSplitView &&
-  pageType === ContextStorePageType.Index;
+  (pageType === ContextStorePageType.Index ||
+    pageType === ContextStorePageType.Record);

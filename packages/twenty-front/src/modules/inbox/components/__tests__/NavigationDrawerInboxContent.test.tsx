@@ -7,7 +7,6 @@ import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { NavigationDrawerInboxContent } from '@/inbox/components/NavigationDrawerInboxContent';
-import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type InboxThreadListItemData } from '@/inbox/types/InboxThreadListItemData';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
@@ -23,9 +22,9 @@ import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-const buildThread = (id: string, title: string): AiChatThreadRecord => ({
+const buildThread = (title: string): AiChatThreadRecord => ({
   __typename: 'InboxThread',
-  id,
+  id: title,
   title,
   deletedAt: null,
   createdAt: '2026-09-30T00:00:00.000Z',
@@ -34,14 +33,8 @@ const buildThread = (id: string, title: string): AiChatThreadRecord => ({
 
 const DIRECT_MESSAGE_PEER_ID = 'peer-member';
 
-const buildDirectMessageThread = (id: string): AiChatThreadRecord => ({
-  ...buildThread(id, 'Direct message'),
-  conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
-  directMessageFirstWorkspaceMemberId: mockedWorkspaceMemberData.id,
-  directMessageSecondWorkspaceMemberId: DIRECT_MESSAGE_PEER_ID,
-});
-
 let mockThreads: AiChatThreadRecord[] = [];
+let mockDirectMessages: AiChatThreadRecord[] = [];
 
 jest.mock('@/settings/roles/hooks/useHasPermissionFlag', () => ({
   useHasPermissionFlag: () => false,
@@ -83,8 +76,20 @@ jest.mock('@/inbox/hooks/useInboxAttention', () => ({
   }),
 }));
 
-jest.mock('@/inbox/hooks/useInboxThreadList', () => ({
-  useInboxThreadList: () => ({ threads: mockThreads, isLoading: false }),
+jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
+  useFindManyRecords: ({
+    filter,
+  }: {
+    filter: { conversationType: { eq: InboxThreadConversationType } };
+  }) => ({
+    records:
+      filter.conversationType.eq === InboxThreadConversationType.DIRECT_MESSAGE
+        ? mockDirectMessages
+        : mockThreads,
+    loading: false,
+    objectMetadataItem: { id: 'threads' },
+    queryIdentifier: 'threads',
+  }),
 }));
 
 jest.mock('@/ai-chat/hooks/useAiChatPageThreadId', () => ({
@@ -102,8 +107,8 @@ jest.mock(
   }),
 );
 
-jest.mock('@/inbox/components/NavigationDrawerInboxTriageSection', () => ({
-  NavigationDrawerInboxTriageSection: () => <nav aria-label="Triage" />,
+jest.mock('@/inbox/components/NavigationDrawerPersonalInboxLink', () => ({
+  NavigationDrawerPersonalInboxLink: () => <button>Inbox</button>,
 }));
 
 jest.mock('@/inbox/components/NavigationDrawerInboxChannelsSection', () => ({
@@ -138,18 +143,19 @@ const renderContent = () =>
 describe('NavigationDrawerInboxContent', () => {
   beforeEach(() => {
     resetJotaiStore();
+    mockDirectMessages = [];
     mockThreads = [];
   });
 
-  it('shows the triage section', () => {
+  it('shows the personal Inbox link', () => {
     const { getByRole } = renderContent();
 
-    expect(getByRole('navigation', { name: 'Triage' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Inbox' })).toBeInTheDocument();
   });
 
   it('shows the first five recent chats', () => {
     mockThreads = Array.from({ length: 8 }, (_, index) =>
-      buildThread(`chat-${index}`, `Chat ${index}`),
+      buildThread(`Chat ${index}`),
     );
     const { getByRole } = renderContent();
 
@@ -160,12 +166,16 @@ describe('NavigationDrawerInboxContent', () => {
     expect(within(recents).queryByText('Chat 5')).toBeNull();
   });
 
-  it('lists direct messages in their own section instead of Recent', () => {
-    mockThreads = [
-      buildThread('chat-1', 'Pipeline review'),
-      buildDirectMessageThread('direct-message'),
+  it('lists direct messages separately from recent chats', () => {
+    mockDirectMessages = [
+      {
+        ...buildThread('Direct message'),
+        conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
+        directMessageFirstWorkspaceMemberId: mockedWorkspaceMemberData.id,
+        directMessageSecondWorkspaceMemberId: DIRECT_MESSAGE_PEER_ID,
+      },
     ];
-    setInboxThreadList(jotaiStore, mockThreads);
+    mockThreads = [buildThread('Pipeline review')];
     jotaiStore.set(currentWorkspaceMemberState.atom, mockedWorkspaceMemberData);
     jotaiStore.set(currentWorkspaceMembersState.atom, [
       mockedWorkspaceMemberData,

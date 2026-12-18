@@ -674,6 +674,11 @@ msgstr "از رابطه یک رکورد مرتبط نمی‌توان برای ف
 msgid "A relation filter requires an active target object"
 msgstr "یک فیلتر رابطه به یک شیء هدف فعال نیاز دارد"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr ""
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "لغوشده"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "نمی‌توان نسخه‌ای را که پیش‌نویس یا آخرین نسخه منتشرشده نیست فعال کرد"
 
@@ -3713,16 +3718,6 @@ msgstr "یک شخص یا یک نقش را برای اشتراک گذاری ان�
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
 msgstr "رکوردها یا من را انتخاب کنید"
-
-#. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
-msgid "Choose the account whose events start the workflow"
-msgstr "حسابی را انتخاب کنید که رویدادهای آن گردش کار را آغاز می‌کنند"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "رویداد برنامه‌ای را انتخاب کنید که گردش کار را آغاز می‌کند"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,21 +7055,6 @@ msgstr "دستورالعمل های پیگیری"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "ویژگی‌های به‌روزرسانی ممنوع برای فراداده فیلد رابطه."
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "فیلدهای اقدام فرم باید برچسب و نوع مشخصی داشته باشند"
-
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "نام فیلدهای اقدام فرم باید یکتا باشد"
-
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "اقدام فرم باید حداقل یک فیلد داشته باشد"
-
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 #: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
@@ -8016,11 +7996,6 @@ msgstr "مقدار اعتبار نامعتبر است."
 msgid "Invalid data format."
 msgstr "قالب داده نامعتبر است."
 
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "مقدار روز نامعتبر است. باید عدد صحیح بزرگ‌تر از 1 باشد"
-
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
 msgid "Invalid depth parameter."
@@ -8226,17 +8201,6 @@ msgstr "منبع مؤلفه جلویی نامعتبر است."
 msgid "Invalid group by parameter."
 msgstr "پارامتر گروه‌بندی نامعتبر است."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "مقدار ساعت نامعتبر است. باید عدد صحیح بین 0 و 23 باشد"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "مقدار ساعت نامعتبر است. باید عدد صحیح بزرگ‌تر از 1 باشد"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,20 +8283,9 @@ msgstr "ورودی پوشه پیام نامعتبر است."
 msgid "Invalid messaging provider input."
 msgstr "ورودی ارائه‌دهنده پیام‌رسانی نامعتبر است."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "مقدار دقیقه نامعتبر است. باید عدد صحیح بین 0 و 59 باشد"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "مقدار دقیقه نامعتبر است. باید عدد صحیح بزرگ‌تر از 1 باشد"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "فیلد رابطه morph نامعتبر است"
 
@@ -8360,6 +8313,11 @@ msgstr "newFieldDefaultVisibility برای ویجت فیلدهای \"{widgetTitl
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "ورودی شیء نامعتبر است."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr ""
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8482,6 @@ msgstr "داده‌های قانون مجوز در سطح ردیف نامعتب�
 msgid "Invalid seed project configuration."
 msgstr "پیکربندی پروژه seed نامعتبر است."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "نوع تنظیم نامعتبری در محرک cron ارائه شده است"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8527,6 @@ msgstr "URL هدف نامعتبر است. لطفاً یک URL معتبر HTTP ی
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "ورودی نوع فعالیت خط زمانی نامعتبر است."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "نوع محرک برای فعال‌سازی محرک گردش کار نامعتبر است"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -10257,11 +10205,6 @@ msgstr "اجرای مهاجرت ناموفق بود."
 msgid "Min"
 msgstr "کمینه"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "مقدار دقیقه نمی‌تواند از 60 بیشتر باشد. برای بازه‌های بیش از 60 دقیقه، از نوع ماشه \"Hours\" یا یک عبارت cron سفارشی استفاده کنید"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,11 +10518,6 @@ msgstr "هیچ مدل طبقه‌بندی پیکربندی نشده است."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "هیچ حساب متصلی با شناسه «{connectedAccountId}» یافت نشد"
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "نام رویدادی در محرک رویداد پایگاه داده ارائه نشده است"
-
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace"
@@ -10589,11 +10527,6 @@ msgstr "هیچ حساب Google، Microsoft یا CalDAV با همگام‌ساز�
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "هیچ شناسه‌ای برای جست‌وجو یافت نشد."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "ورودی‌ای در مرحله فرم ارائه نشده است"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10616,11 +10549,6 @@ msgstr "هیچ‌کس در این فهرست نمی‌تواند کمپین را
 #: src/modules/messaging/message-outbound-manager/drivers/email-group/services/email-group-message-outbound.service.ts
 msgid "No outbound domain configured for {handleDomain}. Verify it under Outbound Domains to send from {0}."
 msgstr "هیچ دامنه خروجی برای {handleDomain} پیکربندی نشده است. برای ارسال از {0}، آن را در بخش دامنه‌های خروجی تأیید کنید."
-
-#. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No pattern provided in CUSTOM cron trigger"
-msgstr "الگویی در محرک cron سفارشی ارائه نشده است"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -10661,26 +10589,6 @@ msgstr "برای این کاربر در فضای کاری نقشی یافت نش
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "نقشی برای کاربر یافت نشد."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "زمان‌بندی‌ای در محرک cron ارائه نشده است"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "نوع تنظیمی در محرک cron ارائه نشده است"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "مرحله‌ای در نسخه گردش کار ارائه نشده است"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "نوع محرکی ارائه نشده است"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13149,6 +13057,11 @@ msgstr "حد دامنه رابطه باید یک عدد صحیح بین 1 و {QU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
 msgid "Relation scope sort has an invalid direction"
 msgstr "مرتب‌سازی دامنه رابطه یک جهت نامعتبر دارد"
+
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr ""
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
@@ -16541,11 +16454,6 @@ msgstr "فهرست این کمپین در زباله‌دان است. آن را 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "این تغییر باعث می‌شود برای اعضای بیشتری نسبت به سقف ثابت تعداد جایگاه‌ها صورتحساب صادر شود."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "این تغییر گردش کار را خراب می‌کند و ذخیره نشد"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -17935,11 +17843,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "نوع"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "فیلد به‌روزرسانی‌شده یک رابطه چندریختی یا رابطه نیست."
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18256,6 +18159,11 @@ msgstr "آخرین به‌روزرسانی"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "به‌روزرسانی‌شده توسط"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "فیلد به‌روزشده یک رابطه مورف یا یک رابطه نیست"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -19043,11 +18951,6 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "پست صوتی"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "مرحله انتظار برای رویداد باید یک رویداد معتبر داشته باشد"
-
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -19639,11 +19542,6 @@ msgstr "نسخه گردش کار از قبل وجود دارد"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "نسخه گردش کار تغییر کرده است، لطفاً بارگیری مجدد کرده و دوباره تلاش کنید"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "نسخه گردش کار شامل محرک نیست"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
