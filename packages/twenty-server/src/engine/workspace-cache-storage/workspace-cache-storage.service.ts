@@ -7,6 +7,7 @@ import { type FeatureFlagMap } from 'src/engine/core-modules/feature-flag/interf
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
+import { WORKSPACE_CACHE_TTL_MS } from 'src/engine/workspace-cache/constants/workspace-cache-ttl-ms.constant';
 
 export const HASH_KEYED_WORKSPACE_CACHE_KEYS = {
   GraphQLTypeDefs: 'graphql:type-defs',
@@ -66,7 +67,7 @@ export class WorkspaceCacheStorageService {
     return this.cacheStorageService.set<string>(
       `${HASH_KEYED_WORKSPACE_CACHE_KEYS.GraphQLTypeDefs}:${workspaceId}:${metadataCacheHash}${applicationSuffix}`,
       typeDefs,
-      TTL_ONE_WEEK,
+      WORKSPACE_CACHE_TTL_MS,
     );
   }
 

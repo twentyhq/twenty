@@ -7,6 +7,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
+import { toLegacyNavigationMenuItemInput } from '@/navigation-menu-item/common/utils/toLegacyNavigationMenuItemInput';
 import { buildOptimisticNavigationMenuItem } from '@/navigation-menu-item/common/utils/buildOptimisticNavigationMenuItem';
 
 export const useCreateManyNavigationMenuItems = () => {
@@ -39,7 +40,7 @@ export const useCreateManyNavigationMenuItems = () => {
 
     try {
       const result = await createManyNavigationMenuItemsMutation({
-        variables: { inputs },
+        variables: { inputs: inputs.map(toLegacyNavigationMenuItemInput) },
       });
 
       const createdItems = result.data?.createManyNavigationMenuItems ?? [];

@@ -10,6 +10,8 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsObjectIndexFieldsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexFieldsForm';
 import { SettingsObjectIndexOptionsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm';
+import { SettingsObjectNewIndexFormAi } from '@/settings/data-model/indexes/forms/components/SettingsObjectNewIndexFormAi';
+import { SETTINGS_OBJECT_INDEX_FORM_DEFINITION } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -174,6 +176,13 @@ export const SettingsObjectNewIndex = () => {
             onSave={formConfig.handleSubmit(handleSave)}
           />
         }
+        floatingContent={
+          <SettingsObjectNewIndexFormAi
+            objectMetadataItem={activeObjectMetadataItem}
+            indexableFields={indexableFields}
+            hasReachedCustomIndexLimit={reachedCap}
+          />
+        }
       >
         <SettingsPageContainer>
           <Section.Root>
@@ -192,7 +201,7 @@ export const SettingsObjectNewIndex = () => {
           </Section.Root>
           <Section.Root>
             <Section.Header
-              title={t`Fields`}
+              title={t(SETTINGS_OBJECT_INDEX_FORM_DEFINITION.fields.label)}
               description={t`Pick one or more fields. The order you select them in becomes the column order in the index — important for composite queries. For composite fields like Address, pick the specific sub-column to index.`}
             />
             <SettingsObjectIndexFieldsForm indexableFields={indexableFields} />

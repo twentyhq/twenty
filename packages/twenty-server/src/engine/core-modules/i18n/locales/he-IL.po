@@ -335,7 +335,7 @@ msgstr "אירעה שגיאה במנהל ה-DNS."
 #. js-lingui-id: A6pqe9
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A field linking to many records can only be filtered by a field of those records"
-msgstr ""
+msgstr "ניתן לסנן שדה המקשר לרשומות רבות רק לפי שדה של רשומות אלה"
 
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
@@ -350,7 +350,7 @@ msgstr "לא ניתן להעביר קישור מסנן למסנן או לווי�
 #. js-lingui-id: /nWgg7
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
-msgstr ""
+msgstr "מסנן יכול להשתמש בשדה רשומה קשורה רק בשדה קשר של רבים-לאחד או אחד-לרבים"
 
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -360,7 +360,7 @@ msgstr "לא ניתן להעביר מסנן לפריסת עמוד אחרת"
 #. js-lingui-id: aR+Nq1
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
-msgstr ""
+msgstr "מסנן אינו יכול להשוות קשר אחד-לרבים: יש לסנן במקום זאת לפי שדה של הרשומות הקשורות"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -695,7 +695,7 @@ msgid "A required field is missing."
 msgstr "שדה חובה חסר."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "שדה נדרש חסר. אנא ספק את כל הערכים הנדרשים ונסה שוב."
 
@@ -803,12 +803,6 @@ msgstr "נוצר עבורך קוד שחזור לאימות דו-שלבי"
 msgid "A user with this email already exists."
 msgstr "משתמש עם כתובת דוא\"ל זו כבר קיים."
 
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "נדרש agentChatChannelUniversalIdentifier תקין עבור סוג AGENT_CHAT_CHANNEL"
-
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -820,6 +814,12 @@ msgstr "נדרש agentUniversalIdentifier תקין עבור סוג AGENT"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "נדרש ‏builtInSectionKey תקין עבור SECTION מובנה"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr "נדרש ערוץ תיבת דואר נכנס תקין עבור פריט ניווט של ערוץ"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -983,6 +983,11 @@ msgstr "לקשר של חבר במרחב העבודה נדרש שדה לקריא�
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "רשומה ברשימת החסימה ברמת סביבת העבודה אינה יכולה לכוון לחבר סביבת עבודה."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "קבלו את ההזמנה מקישור הדוא״ל כדי להצטרף לסביבת העבודה הזו."
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1052,6 +1057,11 @@ msgstr "בעלים של חשבון עבור חברות"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "חשבונות עם גישה ללוח הניהול או להתחזות אינם יכולים להצטרף לסביבת עבודה באמצעות SSO. קבלו את ההזמנה באמצעות שיטת כניסה אחרת."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "חשבונות עם גישה ללוח הניהול או יכולת התחזות אינם יכולים להצטרף למרחב עבודה אחר בשרת זה."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -1123,18 +1133,6 @@ msgstr "יש להוסיף לפחות שדה אחד לעדכון."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "הוסיפו לפחות שדה פלט אחד לתבנית תגובת JSON"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "הוסף בלוק"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "הוסף בלוק"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -2073,7 +2071,7 @@ msgid "Assigned tasks"
 msgstr "משימות שהוקצו"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "מוקצה לי"
@@ -3636,6 +3634,11 @@ msgstr "בחר שדה מספר, מטבע או דירוג."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "בחרו שדה קשר המצביע אל האובייקט של המסנן."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "בחר שדה קשר לסינון לפי רשומה קשורה."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3670,7 +3673,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "בחר שדה פעיל מהאובייקט של הווידג'ט."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "בחר שדה פעיל ברשומה המקושרת."
 
@@ -3765,6 +3768,11 @@ msgstr "בחר את שדה הבחירה שממנו מגיעות אפשרויות
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
 msgstr "בחר את השדה כולו, ולא אחד מחלקיו."
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr "בחרו למי להקצות את הצ'אט הזה."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -5534,6 +5542,7 @@ msgid "Done"
 msgstr "בוצע"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -5796,12 +5805,6 @@ msgstr "כתובת הדוא\"ל לא השתנתה."
 #. js-lingui-id: E8dv/h
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Email Style"
-msgstr "סגנון אימייל"
-
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
 msgid "Email Style"
 msgstr "סגנון אימייל"
 
@@ -6932,6 +6935,21 @@ msgstr "שדה Files אינו נתמך עבור שדות ייחודיים"
 msgid "Filter binding not found"
 msgstr "קישור המסנן לא נמצא"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "קבוצת הסינון \"{missingParentFilterGroupId}\" אינה נמצאת ב-filterGroups"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "קבוצת הסינון \"{reference}\" אינה נמצאת ב-filterGroups"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "קבוצות סינון אינן יכולות להכיל זו את זו"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6962,9 +6980,19 @@ msgstr "המסנן משתמש באפשרות בחירה שאינה קיימת"
 
 #. js-lingui-id: NCkLG1
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "ערך הסינון אינו תקף עבור אופרנד זה"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "ל-filterGroups יכולה להיות רק קבוצה אחת ללא parentFilterGroupId; יש לקנן את האחרות תחתיה"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "יש לשלוח את filterGroups יחד עם המסננים שהן מכילות"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7049,6 +7077,7 @@ msgstr "פעולת הטופס חייבת לכלול לפחות שדה אחד."
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "חבר לשעבר"
 
@@ -7346,6 +7375,11 @@ msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "גיבוב הקבוצה"
 
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups דורש תצוגה המקובצת לפי שדה (mainGroupByFieldName)"
+
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Hand over won deals"
@@ -7622,6 +7656,11 @@ msgstr "נכנסת"
 msgid "Inbox is not enabled for this workspace."
 msgstr "תיבת הדואר הנכנס אינה מופעלת בסביבת עבודה זו."
 
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr "הערכים של inboxChannelId ו-agentChatChannelId חייבים להתאים."
+
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7715,6 +7754,18 @@ msgstr "אסימוני קלט"
 msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "אסימוני קלט"
+
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr "הוספה"
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr "הוספה"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7852,6 +7903,11 @@ msgstr "קפצ'ה לא חוקית, נסה מכשיר אחר"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "קוד ה-CAPTCHA לא תקין. נא לנסות שוב."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "קטגוריות לא חוקיות בהגדרות השדה"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8194,7 +8250,7 @@ msgstr "קלט לא תקין לרישום היישום."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "סופק קלט לא תקין."
 
@@ -8816,6 +8872,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "האם זו טיוטה"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "נערך"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8846,7 +8908,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED הוא false בשרת שלך. נא להוסיף את ENTERPRISE_KEY לקובץ .env באופן ידני."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "ניתן לשתף אותו רק עם חבר אחר או עם תפקיד בסביבת עבודה זו."
 
@@ -9657,6 +9719,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "חברים בתפקיד המקבלים את אותו מענק מוערך"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10431,7 +10494,7 @@ msgid "Needs Action"
 msgstr "נדרשת פעולה"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "נדרש קלט"
@@ -10454,6 +10517,7 @@ msgstr "נוצרו קודי גיבוי חדשים עבור חשבונך"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "צ'אט חדש"
 
@@ -10661,7 +10725,7 @@ msgid "Not found"
 msgstr "לא נמצא"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "לא נמצא."
 
@@ -11069,11 +11133,6 @@ msgstr "עצם עם אותו מזהה אוניברסלי כבר קיים"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId נדרש ליצירת תצוגה."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId נדרש בעת יצירת תצוגה"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11143,7 +11202,7 @@ msgstr "רק שדה המקשר לרשומה אחת יכול להשתמש בשד�
 #. js-lingui-id: S/A6ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Only a relation field can be filtered by a field of the related records"
-msgstr ""
+msgstr "ניתן לסנן רק שדה קשר לפי שדה של הרשומות המקושרות"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -11251,7 +11310,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "מותר וידג'ט אחד בלבד בגובה מלא בכל לשונית"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "ניתן לשתף רק פריטים פרטיים."
 
@@ -11297,6 +11356,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "רק חבר סביבת העבודה שיצר את תהליך העבודה הזה יכול למחוק אותו"
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -12789,7 +12849,7 @@ msgstr "תקציר ההקלטה"
 #. js-lingui-id: u6R571
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "Records cannot be filtered by a deactivated field"
-msgstr ""
+msgstr "לא ניתן לסנן רשומות לפי שדה שהושבת"
 
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
@@ -14387,6 +14447,7 @@ msgid "Snooze time must be in the future."
 msgstr "זמן ההשהיה חייב להיות בעתיד."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -14782,6 +14843,12 @@ msgstr "נעצר"
 msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "בעצירה"
+
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr "סגנון"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -15609,7 +15676,7 @@ msgstr "השדה שהוגדר עבור ווידג׳ט זה לא נמצא."
 #. js-lingui-id: YUJSyF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The field must belong to the object of the view"
-msgstr ""
+msgstr "השדה חייב להשתייך לאובייקט של התצוגה"
 
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
@@ -15658,7 +15725,7 @@ msgstr "העלאת הקובץ לא הושלמה. נא לנסות להעלות ש
 #. js-lingui-id: s+0yXb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 msgid "The filtered field must belong to the view object"
-msgstr ""
+msgstr "השדה המסונן חייב להשתייך לאובייקט התצוגה"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -16106,6 +16173,11 @@ msgstr "ההחלפה של סוג פעילות ציר הזמן אינה תואמ�
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "שדות ההפעלה המשמשים סוג פעילות ציר זמן זה אינם זמינים."
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "שתי ההגדרות לגישה לכל ערוצי תיבת הדואר הנכנס חייבות להיות תואמות."
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16217,12 +16289,12 @@ msgid "The workspace member who last updated the record"
 msgstr "החבר בסביבת העבודה שעדכן לאחרונה את הרשומה"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "לתפקיד שלהם אין גישה לרשומות אלה, ואובייקט זה משותף רק עם תפקידים שיש להם גישה."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "לתפקיד שלהם אין אפשרות לראות רשומה זו, ואובייקט זה משותף רק עם אנשים שיכולים לראות אותה."
 
@@ -16393,6 +16465,11 @@ msgstr "יישום זה נמצא בשדרוג. יש להמתין לסיום הש
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "יישום זה נמצא בשדרוג. יש להמתין לסיום השדרוג לפני ההסרה שלו."
 
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "יישום זה אינו מותקן בסביבת עבודה זו. בקש ממנהל מערכת להתקין אותו תחילה."
+
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
@@ -16463,11 +16540,6 @@ msgstr "רשימת הקמפיין הזה נמצאת באשפה. שחזר אות�
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "שינוי זה יחייב יותר חברים ממספר המקומות המרבי הקשיח המותר."
-
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "שינוי זה ישבש את זרימת העבודה, והוא לא נשמר"
 
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16599,6 +16671,11 @@ msgstr "טיוטה זו מתעדכנת. נסה שוב."
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "טיוטה זו הוחלפה, נשמרה או שייכת לצ'אט אחר. התחילו טיוטה חדשה."
+
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr "לא ניתן להציג תצוגה מקדימה של הודעת דוא״ל זו."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
@@ -16812,6 +16889,11 @@ msgstr "שרת MCP זה אינו זמין לזרימת העבודה הזו."
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "חבר זה אינו יכול להשיב בצ'אט זה, ולכן לא ניתן להקצות אותו לו."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "לא ניתן להסיר חבר זה: לא נותר מנהל מערכת שייקח על עצמו את החשבונות המחוברים, התצוגות הפרטיות ותהליכי העבודה שלו."
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
@@ -16913,7 +16995,7 @@ msgid "This operation is not supported."
 msgstr "פעולה זו אינה נתמכת."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "פעולה זו מתייחסת לרשומה שאינה קיימת או שלא ניתן לשנותה עקב קשרים קיימים."
 
@@ -16969,12 +17051,12 @@ msgid "This public domain is already registered."
 msgstr "דומיין ציבורי זה כבר רשום."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "רישום זה כבר קיים. אנא בדוק את הנתונים שלך ונסה שוב."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "לא ניתן למחוק רשומה זו כיוון שהיא עדיין מיוחסת על ידי רשומות אחרות."
 
@@ -17848,11 +17930,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "סוג"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "השדה המעודכן אינו קשר מסוג morph וגם אינו קשר."
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -17863,6 +17940,12 @@ msgstr "אין אפשרות לגשת להיסטוריית AI. נא לנסות ש
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "לא ניתן לאחזר את חבילת היישום."
+
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "לא מוקצה"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18163,6 +18246,11 @@ msgstr "תאריך עדכון"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "עודכן ע\"י"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "השדה המעודכן אינו קשר מסוג morph וגם אינו קשר"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18473,13 +18561,13 @@ msgstr "כללי אימות דורשים את תוכנית Organization."
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "הערך \"{stringifiedValue}\" אינו תקף עבור האופרנד \"{operand}\" בסוג השדה \"{filterType}\"."
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "הערך \"{stringifiedValue}\" אינו תקף עבור האופרנד \"{operand}\" בסוג השדה \"{filterType}\". {hint}"
 
@@ -18727,6 +18815,11 @@ msgstr "לא נמצא מסנן תצוגה לעדכון"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 msgid "View filter with this universal identifier already exists"
 msgstr "מסנן תצוגה עם מזהה אוניברסלי זה כבר קיים"
+
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "קבוצת התצוגה \"{unknownFieldValue}\" אינה קיימת. ערכים זמינים: {availableFieldValueList}"
 
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
@@ -18991,8 +19084,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "שדות מנוטרים חלים רק על מפעילי אירועי מסד נתונים מסוג \"updated\" ו-\"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "אנו חווים בעיה זמנית עם מסד הנתונים שלנו. אנא נסה שוב מאוחר יותר."
 
@@ -19250,6 +19343,12 @@ msgstr "האם השיחה התקבלה או בוצעה"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "האם המזהה חסום עבור חבר יחיד בסביבת העבודה או עבור סביבת העבודה כולה"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "האם השולח ערך הודעה זו לאחר שליחתה"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -20264,6 +20363,11 @@ msgstr "עליך להזדהות כדי לנהל את רשימת החסימה."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "עליך להזדהות כדי לבצע פעולה זו."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr "החשבון שלך שייך לסביבות עבודה אחרות. במקום זאת, צא/י מסביבת עבודה זו, או התחבר/י באמצעות שיטה אחרת כדי למחוק את החשבון שלך."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

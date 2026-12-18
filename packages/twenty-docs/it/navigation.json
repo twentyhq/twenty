@@ -176,6 +176,9 @@
             "appsGettingStarted": {
               "label": "Per iniziare"
             },
+            "appsGuides": {
+              "label": "Costruire grandi app"
+            },
             "appsTutorial": {
               "label": "Tutorial"
             },

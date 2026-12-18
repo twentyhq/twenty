@@ -163,7 +163,7 @@
     "path-to-regexp": "^8.4.0",
     "pg": "8.12.0",
     "pluralize": "8.0.0",
-    "postal-mime": "^2.6.1",
+    "postal-mime": "^4.2.1",
     "psl": "^1.9.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

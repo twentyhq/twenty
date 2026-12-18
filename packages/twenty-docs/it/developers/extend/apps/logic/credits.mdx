@@ -168,10 +168,31 @@ Quando i crediti non sono disponibili, viene fornito un `reason`: `no-credits`, 
 
 Note:
 
-* Indica se la tua app può spendere in questo spazio di lavoro, non quanto le rimane. La tua app non vede il saldo, il piano o i relativi limiti.
+* Indica se la tua app può spendere in questo spazio di lavoro, non quanto le rimane. La tua app non vede il saldo né i relativi limiti.
 * In caso di errore, consente l'operazione. Se il controllo va in timeout o il server non è raggiungibile, segnala che i crediti sono disponibili, così un problema dell'infrastruttura non interrompe la tua app. Consideralo un suggerimento che vale la pena rispettare, non una decisione di autorizzazione.
 * È un'istantanea. I crediti possono esaurirsi tra il controllo e l'operazione — anche a causa dei tuoi addebiti, poiché ogni addebito che effettui fa avanzare lo stesso contatore letto qui.
 * Il controllo non viene applicato in modo uniforme. Non tutti i percorsi delle email in uscita sono vincolati dai crediti, quindi un valore `false` qui indica che la tua app non dovrebbe spendere in questo momento, anziché prevedere esattamente quali chiamate avranno esito negativo.
+
+## Lettura dell'abbonamento {#reading-the-subscription}
+
+Per definire i tuoi prezzi in base al piano del workspace, ad esempio l'utilizzo gratuito per postazione, consulta il relativo abbonamento. Funziona da una funzione logica e da un componente front-end:
+
+```ts
+import { getBillingSubscription } from 'twenty-sdk/billing';
+
+const subscription = await getBillingSubscription();
+```
+
+Restituisce `null` quando la fatturazione è disattivata o il workspace non ha un abbonamento, altrimenti:
+
+| Campo              | Descrizione                                                                                                                                                                       |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `planKey`          | Il piano, ad esempio `PRO_V2` o `ORGANIZATION_V2`, oppure `null` quando non è noto                                                                                                |
+| `isTrialing`       | Indica se il workspace è nel periodo di prova. `false` non significa che sia a pagamento: un abbonamento scaduto o sospeso restituisce comunque il relativo piano e le postazioni |
+| `posti`            | Le postazioni fatturate dall'abbonamento                                                                                                                                          |
+| `currentPeriodEnd` | La fine del periodo di fatturazione corrente come data ISO. Con un piano annuale, il periodo dura un anno                                                                         |
+
+A differenza degli helper sopra, genera un errore quando non è possibile raggiungere il server o quando non risponde entro 5 secondi, quindi un errore non viene mai interpretato come un workspace senza abbonamento.
 
 ## Informare le persone sui costi {#telling-people-what-it-costs}
 

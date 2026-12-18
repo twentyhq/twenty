@@ -3,10 +3,12 @@ import { createOneOperation } from 'test/integration/graphql/utils/create-one-op
 import { destroyOneOperationFactory } from 'test/integration/graphql/utils/destroy-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { deleteRecordsByIds } from 'test/integration/utils/delete-records-by-ids';
+import { syncChannelVisibilityRules } from 'test/integration/permissions/channel-visibility/utils/sync-channel-visibility-rules.util';
 import {
   grantRoleWideAccessToChannelObjects,
   revokeRoleWideAccessToChannelObjects,
 } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
+import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -197,9 +199,14 @@ describe('searchTimelineThreads (integration)', () => {
         });
       }
     }
+
+    await revokeRoleWideAccessToChannelObjects();
+    await syncChannelVisibilityRules();
+    await waitForAllJobsToFinish();
   });
 
   afterAll(async () => {
+    await grantRoleWideAccessToChannelObjects();
     for (const thread of THREADS) {
       if (isDefined(thread.targetId)) {
         await destroyRecord('messageThreadTarget', thread.targetId);
@@ -220,12 +227,10 @@ describe('searchTimelineThreads (integration)', () => {
     await revokeRoleWideAccessToChannelObjects();
   });
 
-  it('should list the record threads without fallback when there is no search input', async () => {
+  it('should list the record threads the viewer can read without fallback when there is no search input', async () => {
     const { recordThreadIds, otherThreadIds } = await searchTimelineThreads();
 
-    expect(recordThreadIds).toEqual(
-      expect.arrayContaining([COMPANY_THREAD_ID, UNSHARED_COMPANY_THREAD_ID]),
-    );
+    expect(recordThreadIds).toEqual([COMPANY_THREAD_ID]);
     expect(otherThreadIds).toEqual([]);
   });
 

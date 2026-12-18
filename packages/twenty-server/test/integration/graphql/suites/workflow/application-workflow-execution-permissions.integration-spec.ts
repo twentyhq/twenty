@@ -267,7 +267,7 @@ const RUN_CORE_WORKFLOW_VERSION = `
 const UPDATE_WORKFLOW_RUN_STEP = `
   mutation UpdateWorkflowRunStep($input: UpdateWorkflowRunStepInput!) {
     updateWorkflowRunStep(input: $input) {
-      id
+      step
     }
   }
 `;

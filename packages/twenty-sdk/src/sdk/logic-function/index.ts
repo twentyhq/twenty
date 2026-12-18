@@ -139,10 +139,12 @@ export { INBOX_ASSISTANT_MENTION } from '@/sdk/inbox/mentions/inbox-assistant-me
 export { attachRecordToInboxThread } from '@/sdk/inbox/attach-record-to-inbox-thread';
 export { detachRecordFromInboxThread } from '@/sdk/inbox/detach-record-from-inbox-thread';
 export { archiveInboxThread } from '@/sdk/inbox/archive-inbox-thread';
+export { assignInboxThread } from '@/sdk/inbox/assign-inbox-thread';
 export type { SendInboxMessageInput } from '@/sdk/define/common/types/loose-shared-types.type';
 export type { SendInboxMessageResult } from 'twenty-shared/application';
 export type { InboxThreadRecordInput } from 'twenty-shared/application';
 export type { ArchiveInboxThreadInput } from 'twenty-shared/application';
+export type { AssignInboxThreadInput } from 'twenty-shared/application';
 
 export { enqueueJob } from '@/sdk/logic-function/jobs/enqueue-job';
 export { enqueueJobs } from '@/sdk/logic-function/jobs/enqueue-jobs';

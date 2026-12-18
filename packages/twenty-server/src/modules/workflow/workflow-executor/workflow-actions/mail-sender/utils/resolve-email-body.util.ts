@@ -1,7 +1,6 @@
 import {
   type EmailDocument,
-  getFullHtmlEmailIfWholeBody,
-  isDefined,
+  getEmailDocumentMode,
   isEmailDocumentShape,
   parseJson,
 } from 'twenty-shared/utils';
@@ -26,10 +25,9 @@ export const resolveEmailBody = ({
       }),
   );
 
-  const fullHtmlEmail = getFullHtmlEmailIfWholeBody(documentWithVariableValues);
-  const documentFromVariableValue = isDefined(fullHtmlEmail)
-    ? parseJson<unknown>(fullHtmlEmail)
-    : undefined;
+  const mode = getEmailDocumentMode(documentWithVariableValues);
+  const documentFromVariableValue =
+    mode.type === 'html' ? parseJson<unknown>(mode.html) : undefined;
 
   return isEmailDocumentShape(documentFromVariableValue)
     ? parseEmailDocumentOrThrow(documentFromVariableValue)

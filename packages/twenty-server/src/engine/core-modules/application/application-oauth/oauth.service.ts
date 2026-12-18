@@ -14,7 +14,7 @@ import {
 } from 'src/engine/core-modules/app-token/app-token.entity';
 import { ApplicationAuthorizationService } from 'src/engine/core-modules/application/application-authorization/services/application-authorization.service';
 import { isApplicationTokenCoveredByAuthorization } from 'src/engine/core-modules/application/application-authorization/utils/is-application-token-covered-by-authorization.util';
-import { ApplicationInstallService } from 'src/engine/core-modules/application/application-install/application-install.service';
+import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { OAuthClientRegistrationResolverService } from 'src/engine/core-modules/application/application-oauth/oauth-client-registration/oauth-client-registration-resolver.service';
 import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
@@ -50,7 +50,6 @@ export class OAuthService {
     private readonly applicationRegistrationService: ApplicationRegistrationService,
     private readonly oAuthClientRegistrationResolverService: OAuthClientRegistrationResolverService,
     private readonly applicationService: ApplicationService,
-    private readonly applicationInstallService: ApplicationInstallService,
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
@@ -243,10 +242,17 @@ export class OAuthService {
       );
     }
 
-    const application = await this.findOrInstallApplication(
+    const application = await this.findOrCreateOAuthApplication({
       applicationRegistration,
-      authCodeToken.workspaceId,
-    );
+      workspaceId: authCodeToken.workspaceId,
+    });
+
+    if (!isDefined(application)) {
+      return this.errorResponse(
+        'invalid_grant',
+        'This application is not installed in this workspace',
+      );
+    }
 
     const userWorkspace = await this.userWorkspaceRepository.findOne({
       where: {
@@ -829,10 +835,13 @@ export class OAuthService {
     return scope.split(' ').filter((entry) => entry.length > 0);
   }
 
-  private async findOrInstallApplication(
-    applicationRegistration: ApplicationRegistrationEntity,
-    workspaceId: string,
-  ): Promise<ApplicationEntity> {
+  private async findOrCreateOAuthApplication({
+    applicationRegistration,
+    workspaceId,
+  }: {
+    applicationRegistration: ApplicationRegistrationEntity;
+    workspaceId: string;
+  }): Promise<ApplicationEntity | null> {
     const existingApplication = await this.applicationRepository.findOne(
       workspaceId,
       {
@@ -842,37 +851,12 @@ export class OAuthService {
       },
     );
 
-    if (existingApplication) {
+    if (isDefined(existingApplication)) {
       return existingApplication;
     }
 
-    try {
-      await this.applicationInstallService.installApplication({
-        appRegistrationId: applicationRegistration.id,
-        workspaceId,
-      });
-
-      const installedApplication = await this.applicationRepository.findOne(
-        workspaceId,
-        {
-          where: {
-            applicationRegistrationId: applicationRegistration.id,
-          },
-        },
-      );
-
-      if (installedApplication) {
-        return installedApplication;
-      }
-
-      this.logger.warn(
-        `Install succeeded but application not found in workspace, falling back to bare creation`,
-      );
-    } catch (error) {
-      this.logger.warn(
-        `Auto-install failed for ${applicationRegistration.name}, falling back to bare creation`,
-        error,
-      );
+    if (!isOAuthOnlyApplication(applicationRegistration)) {
+      return null;
     }
 
     return this.applicationService.create({

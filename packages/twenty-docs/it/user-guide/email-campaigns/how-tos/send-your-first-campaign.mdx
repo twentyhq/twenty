@@ -19,7 +19,7 @@ Inizia con un elenco di persone che si aspettano di ricevere tue notizie. Scrivi
 
 Prima di iniziare, assicurati di avere:
 
-* **Un dominio di invio verificato.** Consulta [Configura un dominio di invio](/it/user-guide/email-campaigns/how-tos/set-up-a-sending-domain).
+* **Un indirizzo da cui inviare.** Utilizza una casella di posta condivisa su un dominio di invio verificato (vedi [Configurare un dominio di invio](/it/user-guide/email-campaigns/how-tos/set-up-a-sending-domain)), oppure la tua casella di posta Gmail, Outlook o IMAP connessa (vedi [Configurazione di e-mail e calendario](/it/user-guide/calendar-emails/overview)).
 * **Il permesso di Workspac** sul tuo ruolo per testare, programmare e inviare campagne.
 * **Un piano a pagamento** se usi Twenty Cloud. I workspace ancora in una prova gratuita non possono inviare campagne.
 * **Crediti email** se usi Twenty Cloud. Ogni email inviata utilizza crediti. Consulta [Crediti](/it/user-guide/billing/capabilities/credits).
@@ -46,7 +46,7 @@ Puoi anche aggiungere una persona dal suo record usando il campo **Lists**.
 1. Premi `Cmd+K` e scegli **Componi Campagna**, oppure apri **Campagne** e fai clic su **Crea**.
 2. Assegna un nome alla campagna. Solo il tuo team può vedere questo nome.
 3. Apri la scheda **Email** e compila la busta:
-   * **Da**: l'indirizzo che le persone vedono come mittente. Elenca i tuoi canali email.
+   * **Da**: l'indirizzo che le persone vedono come mittente. Elenca le caselle di posta condivise dell'area di lavoro e le tue caselle di posta connesse, contrassegnate con **Casella di posta personale**. Solo il proprietario di una casella di posta personale può inviare da essa.
    * **A**: l'elenco della Parte 1. Puoi anche creare un nuovo elenco qui.
    * **Argomento**: opzionale. Scegli un argomento affinché le persone possano annullare l'iscrizione a questo tipo di email senza uscire da ogni elenco. Questo campo viene visualizzato dopo aver creato un argomento. Consulta [Gestisci disiscrizioni e argomenti](/it/user-guide/email-campaigns/how-tos/manage-unsubscribes-and-topics).
    * **Oggetto**: l'oggetto che le persone vedono nella loro casella di posta.
@@ -117,6 +117,8 @@ Per spostare una campagna programmata, clicca di nuovo su **Invia**, scegli una 
 
 Il tuo spazio di lavoro può inviare fino a 1.000 email di campagne al giorno. Hai bisogno di altro? Contattaci tramite chat per richiedere un limite più alto.
 
+Una casella di posta personale può inviare fino a 500 e-mail della campagna al giorno e 20 al minuto. Il conteggio giornaliero si reimposta a mezzanotte UTC. Twenty non invia una campagna con più destinatari di quanti ne restino alla casella di posta per quel giorno. I rimbalzi da una casella di posta personale non vengono monitorati, quindi usa una casella di posta condivisa per elenchi di grandi dimensioni.
+
 <Note>
   Twenty controlla nuovamente una campagna programmata quando è il momento di inviarla. Se nessuno
   può riceverla o il dominio di invio non è più verificato, torna a
@@ -154,8 +156,8 @@ Fai clic su **Cancel** nella parte superiore della campagna oppure premi `Cmd+K`
 ## Risoluzione dei problemi {#troubleshooting}
 
 <Accordion title="Il campo Da non contiene indirizzi">
-  **From** elenca i tuoi canali email. Crea prima un canale email, quindi verifica
-  il suo dominio. Vedi Configurare un dominio
+  **Da** elenca le caselle di posta condivise e le tue caselle di posta connesse. Connetti la tua
+  casella di posta oppure crea una casella di posta condivisa e verifica il relativo dominio. Vedi Configurare un dominio
   di invio.
 </Accordion>
 

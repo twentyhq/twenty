@@ -1,0 +1,68 @@
+---
+title: Area di testo
+description: Un campo multilinea con un'etichetta, un testo di aiuto e un messaggio di errore.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import TextAreaReference from '/snippets/ui/generated/components/input/text-area.mdx';
+
+## Panoramica {#overview}
+
+Usa `TextArea` per una descrizione, una nota o un messaggio in un modulo. Combina [Campo](/it/ui/primitives/input/field) e [Area di testo](/it/ui/primitives/input/textarea). Usa direttamente la primitiva `Textarea` per un editor senza bordi.
+
+<StoryEmbed storyId="ui-input-text-area--display" title="Descrizione del servizio" height={220} />
+
+## Utilizzo {#usage}
+
+Imposta `rows` sul numero iniziale di righe. Con `autoResize`, il campo si espande man mano che digiti e torna alla sua altezza iniziale quando lo svuoti. Aggiungi `maxRows` per interrompere l'espansione a quel numero di righe; il testo più lungo scorre quindi. Senza `autoResize`, il testo più lungo scorre all'interno del campo.
+
+```tsx
+import { useState } from 'react';
+import { TextArea } from 'twenty-ui/components/input';
+
+export const ServiceDescription = () => {
+  const [description, setDescription] = useState('');
+
+  return (
+    <TextArea
+      label="Description"
+      description="Include the scope and duration of the service."
+      placeholder="What will the client receive?"
+      rows={6}
+      autoResize
+      value={description}
+      onValueChange={setDescription}
+    />
+  );
+};
+```
+
+Per un messaggio più lungo, inizia con più righe. Usa `defaultValue` quando il modulo gestisce il testo.
+
+```tsx
+import { TextArea } from 'twenty-ui/components/input';
+
+export const WelcomeMessage = () => (
+  <TextArea
+    name="message"
+    label="Message"
+    rows={14}
+    autoResize
+    defaultValue="Welcome to the partner program!"
+  />
+);
+```
+
+## Errori {#errors}
+
+Passa `error` per contrassegnare il campo come non valido. L'errore sostituisce il testo di aiuto finché non lo elimini.
+
+<StoryEmbed storyId="ui-input-text-area--with-error" title="Descrizione mancante" height={170} />
+
+## Props
+
+<TextAreaReference />
+
+<PageBanner illustration="page-cover-input" />

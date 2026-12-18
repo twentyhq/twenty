@@ -12,7 +12,7 @@ const getSenderKey = ({ metadata }: GroupableAiChatMessage) =>
     metadata?.senderWorkspaceMemberId ?? null,
     metadata?.senderApplicationId ?? null,
     metadata?.agentId ?? null,
-    metadata?.isBuiltInAssistant === true,
+    metadata?.isBuiltInAssistant ?? false,
   ].join('|');
 
 export const areAiChatMessagesGrouped = ({

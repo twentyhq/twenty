@@ -1,5 +1,4 @@
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
+import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { useDashboardChartTimezone } from '@/page-layout/dashboard-filters/hooks/useDashboardChartTimezone';
 import { getDashboardChartConfiguration } from '@/page-layout/dashboard-filters/utils/getDashboardChartConfiguration';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
@@ -12,21 +11,18 @@ export const useDashboardChartConfiguration = <
   },
 >({
   widgetId,
-  fieldMetadataItems,
+  objectMetadataId,
   configuration,
 }: {
   widgetId: string;
-  fieldMetadataItems: Pick<
-    FieldMetadataItem,
-    'id' | 'isActive' | 'type' | 'options'
-  >[];
+  objectMetadataId: string;
   configuration: TChartConfiguration;
 }): TChartConfiguration => {
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const timezone = useDashboardChartTimezone(configuration.timezone);
-  const dashboardRecordFilters = useDashboardChartRecordFilters({
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
     widgetId,
-    fieldMetadataItems,
+    objectMetadataId,
   });
 
   return getDashboardChartConfiguration({

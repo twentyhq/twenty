@@ -31,7 +31,7 @@ const recordToAttachSchema = z.object({
     ),
 });
 
-const attachConversationToRecordsInputSchema = z.object({
+const attachConversationToRecordsInputSchema = z.strictObject({
   records: z
     .array(recordToAttachSchema)
     .min(1)

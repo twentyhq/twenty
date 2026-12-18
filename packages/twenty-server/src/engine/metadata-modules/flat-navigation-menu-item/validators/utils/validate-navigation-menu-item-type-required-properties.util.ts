@@ -1,6 +1,7 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg, t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import {
   type AssertUnreachable,
   NavigationMenuItemType,
@@ -17,6 +18,7 @@ import {
 import { NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MAX } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-visible-item-limit-max.constant';
 import { NAVIGATION_MENU_ITEM_VISIBLE_ITEM_LIMIT_MIN } from 'src/engine/metadata-modules/navigation-menu-item/constants/navigation-menu-item-visible-item-limit-min.constant';
 import { NavigationMenuItemExceptionCode } from 'src/engine/metadata-modules/navigation-menu-item/navigation-menu-item.exception';
+import { STANDARD_NAVIGATION_MENU_ITEMS } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-navigation-menu-item.constant';
 import { type UniversalFlatNavigationMenuItem } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-navigation-menu-item.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 
@@ -137,7 +139,17 @@ export const validateNavigationMenuItemTypeRequiredProperties = ({
     }
     case NavigationMenuItemType.SECTION: {
       if (isDefined(builtInSectionKey)) {
-        return isBuiltInSectionKey(builtInSectionKey)
+        const legacyFavoriteChats =
+          STANDARD_NAVIGATION_MENU_ITEMS.chatsTabFavoriteChats;
+        const isLegacyFavoriteChatsSection =
+          builtInSectionKey === legacyFavoriteChats.builtInSectionKey &&
+          flatNavigationMenuItem.universalIdentifier ===
+            legacyFavoriteChats.universalIdentifier &&
+          flatNavigationMenuItem.applicationUniversalIdentifier ===
+            TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER;
+
+        return isBuiltInSectionKey(builtInSectionKey) ||
+          isLegacyFavoriteChatsSection
           ? []
           : [
               buildInvalidInputError(
@@ -201,8 +213,8 @@ export const validateNavigationMenuItemTypeRequiredProperties = ({
     case NavigationMenuItemType.AGENT_CHAT_CHANNEL: {
       return validateUuidProperty({
         value: agentChatChannelUniversalIdentifier,
-        message: t`A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type`,
-        userFriendlyMessage: msg`A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type`,
+        message: t`A valid inbox channel is required for a channel navigation item`,
+        userFriendlyMessage: msg`A valid inbox channel is required for a channel navigation item`,
       });
     }
     case NavigationMenuItemType.NATIVE_PAGE: {

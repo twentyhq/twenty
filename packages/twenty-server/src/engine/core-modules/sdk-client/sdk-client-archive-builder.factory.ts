@@ -5,6 +5,7 @@ import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decora
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
 import { LogicFunctionDriverType } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
@@ -25,6 +26,7 @@ export class SdkClientArchiveBuilderFactory extends DriverFactoryBase<SdkClientA
     private readonly cacheLockService: CacheLockService,
     @InjectCacheStorage(CacheStorageNamespace.ModuleApplications)
     private readonly cacheStorageService: CacheStorageService,
+    private readonly lambdaNetworkService: LambdaNetworkService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -43,6 +45,7 @@ export class SdkClientArchiveBuilderFactory extends DriverFactoryBase<SdkClientA
     const lambdaOptions = {
       ...getLambdaConnectionOptions(this.twentyConfigService),
       cacheStorageService: this.cacheStorageService,
+      lambdaNetworkService: this.lambdaNetworkService,
     };
 
     const lambdaToolFunctions = new LambdaToolFunctionsService(

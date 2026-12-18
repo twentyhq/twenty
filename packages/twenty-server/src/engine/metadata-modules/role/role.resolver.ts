@@ -356,6 +356,12 @@ export class RoleResolver {
     return true;
   }
 
+  @ResolveField('canAccessAllInboxChannels', () => Boolean)
+  @UseGuards(NoPermissionGuard)
+  getCanAccessAllInboxChannels(@Parent() role: RoleDTO): boolean {
+    return role.canAccessAllAgentChatChannels;
+  }
+
   // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
   @ResolveField('areRecordPermissionsEditable', () => Boolean)
   @UseGuards(NoPermissionGuard)

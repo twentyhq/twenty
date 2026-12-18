@@ -876,7 +876,7 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
     availabilityType: CommandMenuItemAvailabilityType.GLOBAL,
     conditionalAvailabilityExpression: 'permissionFlags.AI',
     conditionalPinnedExpression:
-      'pageType == "RECORD_PAGE" and objectMetadataItem.nameSingular == "inboxThread" and not isInSidePanel',
+      'objectMetadataItem.nameSingular == "inboxThread" and not isInSidePanel and (pageType == "RECORD_PAGE" or (pageType == "INDEX_PAGE" and numberOfSelectedRecords == 0 and not isSelectAll))',
     availabilityObjectMetadataUniversalIdentifier: null,
     frontComponentUniversalIdentifier: null,
     engineComponentKey: EngineComponentKey.NEW_AI_CHAT,
@@ -1322,13 +1322,13 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
   emailBlockSettings: {
     universalIdentifier: '5c8a2f41-97be-4f3d-9a46-2f18d17f30a2',
     label: i18nLabel(
-      msg({ message: `Add Block`, context: 'commandMenuItem.label' }),
+      msg({ message: `Insert`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconPlus',
     isPinned: true,
     position: 70,
     shortLabel: i18nLabel(
-      msg({ message: `Add Block`, context: 'commandMenuItem.shortLabel' }),
+      msg({ message: `Insert`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:
@@ -1345,10 +1345,10 @@ export const STANDARD_COMMAND_MENU_ITEMS = {
       msg({ message: `Email Style`, context: 'commandMenuItem.label' }),
     ),
     icon: 'IconPaint',
-    isPinned: false,
+    isPinned: true,
     position: 70.5,
     shortLabel: i18nLabel(
-      msg({ message: `Email Style`, context: 'commandMenuItem.shortLabel' }),
+      msg({ message: `Style`, context: 'commandMenuItem.shortLabel' }),
     ),
     availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
     conditionalAvailabilityExpression:

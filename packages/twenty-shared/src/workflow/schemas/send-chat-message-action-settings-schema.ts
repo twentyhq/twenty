@@ -4,13 +4,14 @@ import { workflowConversationSchema } from './workflow-conversation-schema';
 
 export const workflowSendChatMessageActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({
+    input: z.strictObject({
       workspaceMemberId: z.string(),
+      assigneeWorkspaceMemberId: z.string().optional(),
       title: z.string(),
       text: z.string(),
       // a tool call the recipient approves, edits or rejects before the run goes on
       toolCall: z
-        .object({
+        .strictObject({
           toolName: z.string(),
           arguments: z.record(z.string(), z.any()),
         })

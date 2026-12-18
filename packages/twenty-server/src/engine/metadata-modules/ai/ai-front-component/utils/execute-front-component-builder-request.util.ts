@@ -21,6 +21,7 @@ export const executeFrontComponentBuilderRequest = async ({
           packageJson: input.packageJson,
           yarnLock: input.yarnLock,
           yarnEngineDirectory,
+          proxyUrl: input.egressProxyUrl,
         });
       const result = {
         success: true as const,

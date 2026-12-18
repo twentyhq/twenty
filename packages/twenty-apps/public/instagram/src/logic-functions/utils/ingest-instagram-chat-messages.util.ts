@@ -6,6 +6,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import { INGEST_MESSAGES_MAX_BATCH_SIZE } from 'src/constants/instagram-messaging.constant';
+import { type InstagramAttachmentDownloadBudget } from 'src/logic-functions/types/instagram-attachment-download-budget.type';
 import { type InstagramCounterpart } from 'src/logic-functions/types/instagram-counterpart.type';
 import { type InstagramIngestResult } from 'src/logic-functions/types/instagram-ingest-result.type';
 import { type InstagramIngestedMessage } from 'src/logic-functions/types/instagram-ingested-message.type';
@@ -19,6 +20,7 @@ import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 export const ingestInstagramChatMessages = async ({
   unipileAccountId,
   attachmentDeadlineAtMs,
+  attachmentDownloadBudget,
   channel,
   chat,
   counterparts,
@@ -27,6 +29,7 @@ export const ingestInstagramChatMessages = async ({
 }: {
   unipileAccountId: string;
   attachmentDeadlineAtMs: number;
+  attachmentDownloadBudget?: InstagramAttachmentDownloadBudget;
   channel: Pick<AppMessageChannel, 'id' | 'handle'>;
   chat: UnipileChat;
   counterparts: InstagramCounterpart[];
@@ -87,6 +90,7 @@ export const ingestInstagramChatMessages = async ({
       .map(({ message }) => message)
       .filter((message) => messageExternalIdsToAttach.has(message.id)),
     deadlineAtMs: attachmentDeadlineAtMs,
+    downloadBudget: attachmentDownloadBudget,
     onMessageAttachments: async ({ messageExternalId, attachments }) => {
       const ingestMessage = ingestMessagesInput.find(
         (message) => message.externalId === messageExternalId,

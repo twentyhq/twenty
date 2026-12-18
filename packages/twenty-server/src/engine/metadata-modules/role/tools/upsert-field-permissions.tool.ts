@@ -14,7 +14,7 @@ import { MetadataReferenceResolverService } from 'src/engine/core-modules/tool-p
 const restrictionSchema = (description: string) =>
   z.literal(false).nullable().optional().describe(description);
 
-const upsertFieldPermissionsInputSchema = z.object({
+const upsertFieldPermissionsInputSchema = z.strictObject({
   roleId: z.uuid().describe('Id of the role to restrict'),
   fieldPermissions: z
     .array(

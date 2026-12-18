@@ -1,4 +1,4 @@
-import { type DashboardChartFilterValue } from '@/page-layout/dashboard-filters/types/DashboardChartFilterValue';
+import { type DashboardWidgetFilterValue } from '@/page-layout/dashboard-filters/types/DashboardWidgetFilterValue';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 export const getDashboardChartFilterInput = ({
@@ -6,7 +6,7 @@ export const getDashboardChartFilterInput = ({
   chartFilterValues,
 }: {
   widgetId: string;
-  chartFilterValues: DashboardChartFilterValue[];
+  chartFilterValues: DashboardWidgetFilterValue[];
 }) => {
   if (!isNonEmptyArray(chartFilterValues)) {
     return undefined;

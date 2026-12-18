@@ -8,12 +8,16 @@ test.describe.serial('Create Kanban View', () => {
     await page.getByRole('link', { name: 'Opportunities' }).click();
     await expect(page.getByRole('link', { name: 'New Field' })).toBeVisible();
     await page.getByRole('link', { name: 'New Field' }).click();
-    await page.getByRole('link', { name: 'Select', exact: true }).click();
-    await page.getByRole('textbox', { name: 'Employees' }).click();
     await page.getByRole('textbox', { name: 'Employees' }).fill(industryLabel);
-    await page.getByRole('textbox').nth(1).click();
-    await page.getByRole('textbox').nth(1).press('ControlOrMeta+a');
-    await page.getByRole('textbox').nth(1).fill('Food');
+    await page.getByRole('button', { name: /^Type/ }).click();
+    await page
+      .getByRole('dialog', { name: 'Type' })
+      .getByRole('option', { name: 'Select', exact: true })
+      .click();
+    await page
+      .getByRole('button', { name: 'Option 1' })
+      .getByRole('textbox')
+      .fill('Food');
     await page.getByRole('button', { name: 'Add option' }).click();
     await page
       .getByRole('button', { name: 'Option 2' })

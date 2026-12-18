@@ -1,7 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-export const CodeInterpreterInputZodSchema = z.object({
+export const CodeInterpreterInputZodSchema = z.strictObject({
   code: z.string().describe('Python code to execute'),
   files: z
     .array(

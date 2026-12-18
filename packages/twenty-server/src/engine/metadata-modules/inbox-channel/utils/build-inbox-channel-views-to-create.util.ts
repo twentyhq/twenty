@@ -1,6 +1,7 @@
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { ViewFilterOperand, type ViewPresetFilter } from 'twenty-shared/types';
-import { v4 } from 'uuid';
+import { ViewFilterOperand } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
+import { v4, v7 } from 'uuid';
 
 import { INBOX_CHANNEL_VIEW_DEFINITIONS } from 'src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant';
 import { type InboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/types/inbox-channel-views-to-create.type';
@@ -11,11 +12,11 @@ import { INBOX_THREAD_LIST_VIEW_UNIVERSAL_PROPERTIES } from 'src/engine/workspac
 
 export const buildInboxChannelViewsToCreate = ({
   channelId,
-  existingPresetFilters = [],
+  definitions = INBOX_CHANNEL_VIEW_DEFINITIONS,
   applicationUniversalIdentifier,
 }: {
   channelId: string;
-  existingPresetFilters?: (ViewPresetFilter | null)[];
+  definitions?: readonly (typeof INBOX_CHANNEL_VIEW_DEFINITIONS)[number][];
   applicationUniversalIdentifier: string;
 }): InboxChannelViewsToCreate => {
   const viewsToCreate: InboxChannelViewsToCreate['viewsToCreate'] = [];
@@ -25,14 +26,14 @@ export const buildInboxChannelViewsToCreate = ({
     [];
   const viewSortsToCreate: InboxChannelViewsToCreate['viewSortsToCreate'] = [];
 
-  for (const [
-    position,
-    definition,
-  ] of INBOX_CHANNEL_VIEW_DEFINITIONS.entries()) {
-    if (existingPresetFilters.includes(definition.presetFilter)) {
-      continue;
-    }
+  const channelFilter = {
+    fieldMetadataUniversalIdentifier:
+      STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier,
+    operand: ViewFilterOperand.IS,
+    value: JSON.stringify([channelId]),
+  };
 
+  for (const definition of definitions) {
     const view = {
       ...buildBaseUniversalFlatView({
         objectMetadataUniversalIdentifier:
@@ -43,7 +44,7 @@ export const buildInboxChannelViewsToCreate = ({
         key: null,
         icon: definition.icon,
         type: INBOX_THREAD_LIST_VIEW_UNIVERSAL_PROPERTIES.type,
-        position,
+        position: definition.position,
         isSystemSideEffect: false,
       }),
       ...INBOX_THREAD_LIST_VIEW_UNIVERSAL_PROPERTIES,
@@ -68,23 +69,24 @@ export const buildInboxChannelViewsToCreate = ({
       }),
     );
 
-    viewFiltersToCreate.push({
-      id: v4(),
-      universalIdentifier: v4(),
-      applicationUniversalIdentifier,
-      viewUniversalIdentifier: view.universalIdentifier,
-      fieldMetadataUniversalIdentifier:
-        STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier,
-      operand: ViewFilterOperand.IS,
-      value: JSON.stringify([channelId]),
-      subFieldName: null,
-      viewFilterGroupUniversalIdentifier: null,
-      positionInViewFilterGroup: null,
-      relationTargetFieldMetadataUniversalIdentifier: null,
-      createdAt: view.createdAt,
-      updatedAt: view.createdAt,
-      deletedAt: null,
-    });
+    for (const viewFilter of [channelFilter, definition.filter].filter(
+      isDefined,
+    )) {
+      viewFiltersToCreate.push({
+        ...viewFilter,
+        id: v7(),
+        universalIdentifier: v4(),
+        applicationUniversalIdentifier,
+        viewUniversalIdentifier: view.universalIdentifier,
+        subFieldName: null,
+        viewFilterGroupUniversalIdentifier: null,
+        positionInViewFilterGroup: null,
+        relationTargetFieldMetadataUniversalIdentifier: null,
+        createdAt: view.createdAt,
+        updatedAt: view.createdAt,
+        deletedAt: null,
+      });
+    }
   }
 
   return {

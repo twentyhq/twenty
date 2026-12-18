@@ -1,3 +1,4 @@
+import { isDefined } from '@/utils';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -211,13 +212,20 @@ describe('validateWorkflowVariableReferences', () => {
   });
 
   describe('filter conditions', () => {
-    const filterWith = (stepOutputKey: string) => ({
+    const filterWith = ({
+      stepOutputKey,
+      compositeFieldSubFieldName,
+    }: {
+      stepOutputKey: string;
+      compositeFieldSubFieldName?: string;
+    }) => ({
       stepFilterGroups: [{ id: 'group-1', logicalOperator: 'AND' }],
       stepFilters: [
         {
           id: 'filter-1',
           type: 'boolean',
           stepOutputKey,
+          compositeFieldSubFieldName,
           operand: 'IS',
           value: 'true',
           stepFilterGroupId: 'group-1',
@@ -248,7 +256,7 @@ describe('validateWorkflowVariableReferences', () => {
           id: 'condition',
           name: 'Is Google',
           type,
-          settings: { input: filterWith(stepOutputKey) },
+          settings: { input: filterWith({ stepOutputKey }) },
         },
       ],
     });
@@ -306,7 +314,7 @@ describe('validateWorkflowVariableReferences', () => {
         settings: {
           eventName,
           outputSchema: {},
-          filter: filterWith(stepOutputKey),
+          filter: filterWith({ stepOutputKey }),
         },
       },
       steps: [],
@@ -339,6 +347,176 @@ describe('validateWorkflowVariableReferences', () => {
         ]);
       },
     );
+
+    describe('filter conditions on a composite sub-field', () => {
+      const subFieldConditionWorkflow = ({
+        stepOutputKey,
+        compositeFieldSubFieldName,
+      }: {
+        stepOutputKey: string;
+        compositeFieldSubFieldName?: string;
+      }): ValidatableWorkflow => ({
+        trigger: {
+          type: 'DATABASE_EVENT',
+          nextStepIds: ['condition'],
+          settings: { eventName: 'opportunity.created', outputSchema: {} },
+        },
+        steps: [
+          {
+            id: 'condition',
+            name: 'Big deal',
+            type: 'IF_ELSE',
+            settings: {
+              input: filterWith({ stepOutputKey, compositeFieldSubFieldName }),
+            },
+          },
+        ],
+      });
+
+      it('should flag a condition naming a sub-field its variable does not end on', () => {
+        expect(
+          getIssues(
+            subFieldConditionWorkflow({
+              stepOutputKey: '{{trigger.properties.after.amount}}',
+              compositeFieldSubFieldName: 'amountMicros',
+            }),
+          ),
+        ).toEqual([
+          expect.objectContaining({
+            code: 'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+            stepId: 'condition',
+            message: expect.stringContaining(
+              'set stepOutputKey to "{{trigger.properties.after.amount.amountMicros}}"',
+            ),
+          }),
+        ]);
+      });
+
+      it('should accept a condition whose variable ends on the sub-field it names, or names none', () => {
+        expect(
+          getIssues(
+            subFieldConditionWorkflow({
+              stepOutputKey: '{{trigger.properties.after.amount.amountMicros}}',
+              compositeFieldSubFieldName: 'amountMicros',
+            }),
+          ),
+        ).toEqual([]);
+        expect(
+          getIssues(
+            subFieldConditionWorkflow({
+              stepOutputKey: '{{trigger.properties.after.amount}}',
+            }),
+          ),
+        ).toEqual([]);
+      });
+
+      it('should flag the same mismatch in a trigger filter', () => {
+        expect(
+          getCodes({
+            trigger: {
+              type: 'DATABASE_EVENT',
+              nextStepIds: [],
+              settings: {
+                eventName: 'person.created',
+                outputSchema: {},
+                filter: filterWith({
+                  stepOutputKey: '{{trigger.properties.after.createdBy}}',
+                  compositeFieldSubFieldName: 'source',
+                }),
+              },
+            },
+            steps: [],
+          }),
+        ).toEqual(['STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE']);
+      });
+    });
+  });
+
+  describe('filter operands', () => {
+    const triggerConditionWorkflow = (stepFilter: {
+      type: string;
+      operand: string;
+      compositeFieldSubFieldName?: string;
+    }): ValidatableWorkflow => ({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        nextStepIds: [],
+        settings: {
+          eventName: 'opportunity.created',
+          outputSchema: {},
+          filter: {
+            stepFilterGroups: [{ id: 'group-1', logicalOperator: 'AND' }],
+            stepFilters: [
+              {
+                id: 'filter-1',
+                stepOutputKey: isDefined(stepFilter.compositeFieldSubFieldName)
+                  ? `{{trigger.properties.after.field.${stepFilter.compositeFieldSubFieldName}}}`
+                  : '{{trigger.properties.after.field}}',
+                value: '',
+                stepFilterGroupId: 'group-1',
+                ...stepFilter,
+              },
+            ],
+          },
+        },
+      },
+      steps: [],
+    });
+
+    it.each([
+      ['RELATION', 'IS_NOT_NULL'],
+      ['UUID', 'isNotNull'],
+      ['SELECT', 'CONTAINS'],
+      ['TEXT', 'IS_AFTER'],
+      ['EMAILS', 'IS'],
+    ])(
+      'should flag a %s condition compared with %s, which it does not support',
+      (type, operand) => {
+        expect(getIssues(triggerConditionWorkflow({ type, operand }))).toEqual([
+          expect.objectContaining({
+            code: 'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+            stepId: 'trigger',
+            message: expect.stringContaining(
+              `which a ${type} condition does not support: use one of`,
+            ),
+          }),
+        ]);
+      },
+    );
+
+    it.each([
+      ['RELATION', 'IS_NOT_EMPTY', undefined],
+      ['UUID', 'isNotEmpty', undefined],
+      ['EMAILS', 'CONTAINS', undefined],
+      ['CURRENCY', 'GREATER_THAN_OR_EQUAL', 'amountMicros'],
+      ['ACTOR', 'IS', 'source'],
+      ['unknown', 'CONTAINS', undefined],
+    ])(
+      'should accept a %s condition compared with %s',
+      (type, operand, compositeFieldSubFieldName) => {
+        expect(
+          getIssues(
+            triggerConditionWorkflow({
+              type,
+              operand,
+              compositeFieldSubFieldName,
+            }),
+          ),
+        ).toEqual([]);
+      },
+    );
+
+    it('should judge a composite sub-field by its own operands', () => {
+      expect(
+        getCodes(
+          triggerConditionWorkflow({
+            type: 'CURRENCY',
+            operand: 'GREATER_THAN_OR_EQUAL',
+            compositeFieldSubFieldName: 'currencyCode',
+          }),
+        ),
+      ).toEqual(['STEP_FILTER_OPERAND_NOT_SUPPORTED']);
+    });
   });
 
   describe('trigger filter', () => {

@@ -2,9 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
 import groupBy from 'lodash.groupby';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { RelationType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -14,6 +15,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { isRelationUniversalFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-relation-universal-flat-field-metadata-of-type.util';
 import { type FlatPageLayoutFilterBinding } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/types/flat-page-layout-filter-binding.type';
+import { getPageLayoutFilterBindingRelationTargetMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util';
 import { getPageLayoutFilterBindingValidationMessage } from 'src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util';
 import { type FlatPageLayoutTab } from 'src/engine/metadata-modules/flat-page-layout-tab/types/flat-page-layout-tab.type';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
@@ -28,6 +30,7 @@ import {
 import { getActivePageLayoutFilterBindingsWithValidTarget } from 'src/engine/metadata-modules/page-layout-filter/utils/get-active-page-layout-filter-bindings-with-valid-target.util';
 import { getPageLayoutFilterBindings } from 'src/engine/metadata-modules/page-layout-filter/utils/get-page-layout-filter-bindings.util';
 import { type UpdatePageLayoutTabWithWidgetsInput } from 'src/engine/metadata-modules/page-layout-tab/dtos/inputs/update-page-layout-tab-with-widgets.input';
+import { resolveRecordFilterFieldPath } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-record-filter-field-path.util';
 
 @Injectable()
 export class PageLayoutFilterBindingService {
@@ -81,16 +84,25 @@ export class PageLayoutFilterBindingService {
       return undefined;
     }
 
-    const { flatPageLayoutFilterMaps, flatPageLayoutFilterBindingMaps } =
+    const {
+      flatPageLayoutFilterMaps,
+      flatPageLayoutFilterBindingMaps,
+      flatObjectMetadataMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
           flatMapsKeys: [
             'flatPageLayoutFilterMaps',
             'flatPageLayoutFilterBindingMaps',
+            'flatObjectMetadataMaps',
           ],
         },
       );
+    const workspaceMemberObjectMetadataId =
+      flatObjectMetadataMaps.byUniversalIdentifier[
+        STANDARD_OBJECTS.workspaceMember.universalIdentifier
+      ]?.id;
     const filterIds = filtersWithBindings.map(({ id }) => id.toLowerCase());
     const existingBindingsByFilterId = groupBy(
       getPageLayoutFilterBindings({
@@ -174,6 +186,9 @@ export class PageLayoutFilterBindingService {
       for (const binding of bindings) {
         const widgetId = binding.pageLayoutWidgetId.toLowerCase();
         const fieldId = binding.fieldMetadataId.toLowerCase();
+        const relationTargetFieldId =
+          binding.relationTargetFieldMetadataId?.toLowerCase() ?? null;
+        const subFieldName = binding.subFieldName ?? null;
         const existingBinding = existingBindingsByWidgetId.get(widgetId);
 
         existingBindingsByWidgetId.delete(widgetId);
@@ -216,6 +231,9 @@ export class PageLayoutFilterBindingService {
         if (
           isDefined(existingBinding) &&
           existingBinding.fieldMetadataId === fieldId &&
+          existingBinding.relationTargetFieldMetadataId ===
+            relationTargetFieldId &&
+          existingBinding.subFieldName === subFieldName &&
           tab?.pageLayoutId === pageLayoutId &&
           resolveEffectiveFlatEntityProperty({
             metadataName: 'pageLayoutFilterBinding',
@@ -230,30 +248,68 @@ export class PageLayoutFilterBindingService {
           flatEntityId: fieldId,
           flatEntityMaps: flatFieldMetadataMaps,
         });
+        const relationTargetField = isDefined(relationTargetFieldId)
+          ? findFlatEntityByIdInFlatEntityMaps({
+              flatEntityId: relationTargetFieldId,
+              flatEntityMaps: flatFieldMetadataMaps,
+            })
+          : undefined;
+        const relationTargetPath =
+          isDefined(field) && isDefined(relationTargetField)
+            ? resolveRecordFilterFieldPath({
+                flatFieldMetadata: field,
+                objectMetadataUniversalIdentifier:
+                  field.objectMetadataUniversalIdentifier,
+                relationTargetFieldMetadataUniversalIdentifier:
+                  relationTargetField.universalIdentifier,
+                flatFieldMetadataMaps,
+              })
+            : undefined;
+        const filterField = isDefined(relationTargetFieldId)
+          ? relationTargetField
+          : field;
+
+        if (
+          isDefined(field) &&
+          isDefined(relationTargetFieldId) &&
+          (!isDefined(relationTargetPath) ||
+            'failureReason' in relationTargetPath)
+        ) {
+          throw new PageLayoutFilterException({
+            message: 'Invalid page layout filter binding relation target',
+            code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+            userFriendlyMessage:
+              getPageLayoutFilterBindingRelationTargetMessage(
+                relationTargetPath?.failureReason,
+              ),
+          });
+        }
 
         const validationMessage = getPageLayoutFilterBindingValidationMessage({
           filter: { pageLayoutId, type, targetObjectMetadataId },
           widget,
           tab,
-          field: isDefined(field)
-            ? {
-                objectMetadataId: field.objectMetadataId,
-                type: field.type,
-                isActive: resolveEffectiveFlatEntityProperty({
-                  metadataName: 'fieldMetadata',
-                  flatEntity: field,
-                  property: 'isActive',
-                }),
-                isManyToOneRelation: isRelationUniversalFlatFieldMetadataOfType(
-                  {
-                    flatFieldMetadata: field,
-                    relationType: RelationType.MANY_TO_ONE,
-                  },
-                ),
-                relationTargetObjectMetadataId:
-                  field.relationTargetObjectMetadataId,
-              }
-            : undefined,
+          subFieldName,
+          workspaceMemberObjectMetadataId,
+          field:
+            isDefined(field) && isDefined(filterField)
+              ? {
+                  objectMetadataId: field.objectMetadataId,
+                  type: filterField.type,
+                  isActive: resolveEffectiveFlatEntityProperty({
+                    metadataName: 'fieldMetadata',
+                    flatEntity: field,
+                    property: 'isActive',
+                  }),
+                  isManyToOneRelation:
+                    isRelationUniversalFlatFieldMetadataOfType({
+                      flatFieldMetadata: filterField,
+                      relationType: RelationType.MANY_TO_ONE,
+                    }),
+                  relationTargetObjectMetadataId:
+                    filterField.relationTargetObjectMetadataId,
+                }
+              : undefined,
         });
 
         if (
@@ -269,7 +325,7 @@ export class PageLayoutFilterBindingService {
         }
 
         if (!isDefined(existingBinding)) {
-          const bindingId = v4();
+          const bindingId = v7();
 
           flatEntityToCreate.push({
             id: bindingId,
@@ -281,9 +337,10 @@ export class PageLayoutFilterBindingService {
             pageLayoutWidgetUniversalIdentifier: widget.universalIdentifier,
             fieldMetadataId: field.id,
             fieldMetadataUniversalIdentifier: field.universalIdentifier,
-            relationTargetFieldMetadataId: null,
-            relationTargetFieldMetadataUniversalIdentifier: null,
-            subFieldName: null,
+            relationTargetFieldMetadataId: relationTargetField?.id ?? null,
+            relationTargetFieldMetadataUniversalIdentifier:
+              relationTargetField?.universalIdentifier ?? null,
+            subFieldName,
             applicationId,
             applicationUniversalIdentifier,
             createdAt: now,
@@ -297,7 +354,10 @@ export class PageLayoutFilterBindingService {
         }
 
         if (
-          existingBinding.fieldMetadataId !== field.id &&
+          (existingBinding.fieldMetadataId !== field.id ||
+            existingBinding.relationTargetFieldMetadataId !==
+              relationTargetFieldId ||
+            existingBinding.subFieldName !== subFieldName) &&
           existingBinding.applicationUniversalIdentifier !==
             applicationUniversalIdentifier
         ) {
@@ -315,9 +375,10 @@ export class PageLayoutFilterBindingService {
               ...existingBinding,
               fieldMetadataId: field.id,
               fieldMetadataUniversalIdentifier: field.universalIdentifier,
-              relationTargetFieldMetadataId: null,
-              relationTargetFieldMetadataUniversalIdentifier: null,
-              subFieldName: null,
+              relationTargetFieldMetadataId: relationTargetField?.id ?? null,
+              relationTargetFieldMetadataUniversalIdentifier:
+                relationTargetField?.universalIdentifier ?? null,
+              subFieldName,
               updatedAt: now,
             },
             isActive: true,

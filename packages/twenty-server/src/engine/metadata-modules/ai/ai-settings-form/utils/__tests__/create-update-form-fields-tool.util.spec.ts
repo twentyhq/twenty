@@ -73,7 +73,11 @@ describe('createUpdateFormFieldsTool', () => {
 
     expect(
       await tool.execute({ expression: 'true', errorFieldMetadataId: null }),
-    ).toMatchObject({ success: true });
+    ).toEqual({
+      success: true,
+      message:
+        'Sent to the form: Condition, Show on. The person saves it themselves.',
+    });
     expect(onUpdate).toHaveBeenCalledTimes(1);
     expect(onUpdate).toHaveBeenCalledWith({
       expression: 'true',
@@ -81,14 +85,17 @@ describe('createUpdateFormFieldsTool', () => {
     });
   });
 
-  it('should clear a nullable field given an empty value', async () => {
-    const { tool, onUpdate } = buildTool();
+  it('should describe only the options whose label says more than their value', () => {
+    const { tool } = buildTool({
+      errorFieldOptions: [
+        { value: FIELD_ID, label: 'Amount' },
+        { value: 'France', label: 'France' },
+      ],
+    });
 
-    await tool.execute({ errorFieldMetadataId: '' });
-
-    expect(onUpdate).toHaveBeenCalledTimes(1);
-
-    expect(onUpdate).toHaveBeenCalledWith({ errorFieldMetadataId: null });
+    expect(tool.inputSchema.shape.errorFieldMetadataId.description).toBe(
+      `Show on. Options: ${FIELD_ID} (Amount).`,
+    );
   });
 
   it('should tell the model an icon field takes a Tabler icon name', () => {
@@ -133,6 +140,32 @@ describe('createUpdateFormFieldsTool', () => {
     ).toBe(false);
     expect(tool.inputSchema.shape.options.description).toContain(
       'Item colors: green, red.',
+    );
+  });
+
+  it('should accept a selection of the listed options', () => {
+    const tool = createUpdateFormFieldsTool({
+      editableFields: [
+        {
+          name: 'fields',
+          label: 'Fields',
+          type: 'MULTI_SELECT',
+          isNullable: false,
+          options: [
+            { value: 'name', label: 'Name' },
+            { value: 'city', label: 'City' },
+          ],
+        },
+      ],
+      onUpdate: jest.fn(),
+    });
+
+    expect(
+      tool.inputSchema.safeParse({ fields: ['city', 'name'] }).success,
+    ).toBe(true);
+    expect(tool.inputSchema.safeParse({ fields: [] }).success).toBe(true);
+    expect(tool.inputSchema.safeParse({ fields: ['country'] }).success).toBe(
+      false,
     );
   });
 

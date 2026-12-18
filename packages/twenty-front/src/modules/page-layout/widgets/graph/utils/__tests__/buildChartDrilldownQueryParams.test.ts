@@ -18,6 +18,29 @@ const closeDateField = getMockFieldMetadataItemOrThrow({
   objectMetadataItem: opportunity,
   fieldName: 'closeDate',
 });
+const companyField = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: opportunity,
+  fieldName: 'company',
+});
+const company = getMockObjectMetadataItemOrThrow('company');
+const accountOwnerField = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: company,
+  fieldName: 'accountOwner',
+});
+
+const fieldMetadataItemByIdMap = new Map(
+  [...opportunity.fields, ...company.fields].map((fieldMetadataItem) => [
+    fieldMetadataItem.id,
+    fieldMetadataItem,
+  ]),
+);
+
+const companyAccountOwnerIsMe = {
+  fieldMetadataId: companyField.id,
+  relationTargetFieldMetadataId: accountOwnerField.id,
+  operand: ViewFilterOperand.IS,
+  value: '{"isCurrentWorkspaceMemberSelected":true,"selectedRecordIds":[]}',
+};
 
 const closeDateAfterDecemberFifteenth = {
   fieldMetadataId: closeDateField.id,
@@ -51,14 +74,16 @@ const chartFilterWithOrRootGroup = {
 const getRecordListParams = ({
   configuration,
   primaryBucketRawValue,
+  dashboardRecordFilters = [closeDateAfterDecemberFifteenth],
 }: Pick<
   Parameters<typeof buildChartDrilldownQueryParams>[0],
-  'configuration'
+  'configuration' | 'dashboardRecordFilters'
 > & { primaryBucketRawValue: string }) =>
   buildChartDrilldownQueryParams({
     objectMetadataItem: opportunity,
+    fieldMetadataItemByIdMap,
     configuration,
-    dashboardRecordFilters: [closeDateAfterDecemberFifteenth],
+    dashboardRecordFilters,
     clickedData: { primaryBucketRawValue },
     timezone: 'Asia/Kolkata',
     firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
@@ -184,5 +209,56 @@ describe('buildChartDrilldownQueryParams', () => {
     expect(januaryParams.getAll('filter[closeDate][IS_AFTER]')).toEqual([
       '2027-01-01T00:00:00+05:30',
     ]);
+  });
+
+  it('keeps the relation target of a dashboard filter', () => {
+    const params = getRecordListParams({
+      configuration: {
+        ...TEST_BAR_CHART_CONFIGURATION,
+        primaryAxisGroupByFieldMetadataId: stageField.id,
+      },
+      primaryBucketRawValue: 'NEW',
+      dashboardRecordFilters: [companyAccountOwnerIsMe],
+    });
+
+    expect(params.get('filterGroup[filters][0][field]')).toBe('company');
+    expect(params.get('filterGroup[filters][0][relationTargetField]')).toBe(
+      'accountOwner',
+    );
+  });
+
+  it('keeps the relation target of a dashboard filter next to a chart filter group it cannot join', () => {
+    const params = getRecordListParams({
+      configuration: {
+        ...TEST_BAR_CHART_CONFIGURATION,
+        primaryAxisGroupByFieldMetadataId: stageField.id,
+        filter: chartFilterWithOrRootGroup,
+      },
+      primaryBucketRawValue: 'NEW',
+      dashboardRecordFilters: [companyAccountOwnerIsMe],
+    });
+
+    expect(params.get('filter[company.accountOwner][IS]')).toBe(
+      companyAccountOwnerIsMe.value,
+    );
+  });
+
+  it('drops a filter whose relation target is inactive', () => {
+    const params = buildChartDrilldownQueryParams({
+      objectMetadataItem: opportunity,
+      fieldMetadataItemByIdMap: new Map(fieldMetadataItemByIdMap).set(
+        accountOwnerField.id,
+        { ...accountOwnerField, isActive: false },
+      ),
+      configuration: {
+        ...TEST_BAR_CHART_CONFIGURATION,
+        primaryAxisGroupByFieldMetadataId: stageField.id,
+      },
+      dashboardRecordFilters: [companyAccountOwnerIsMe],
+      clickedData: { primaryBucketRawValue: 'NEW' },
+      firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
+    });
+
+    expect(params.get('filterGroup[filters][0][field]')).toBeNull();
   });
 });

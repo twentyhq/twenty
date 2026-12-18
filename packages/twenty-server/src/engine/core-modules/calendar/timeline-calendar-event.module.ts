@@ -6,7 +6,6 @@ import { TimelineCalendarEventResolver } from 'src/engine/core-modules/calendar/
 import { TimelineCalendarEventService } from 'src/engine/core-modules/calendar/timeline-calendar-event.service';
 import { RelatedPersonIdsModule } from 'src/engine/core-modules/related-person-ids/related-person-ids.module';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
-import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { TargetModule } from 'src/engine/core-modules/target/target.module';
 
 @Module({
@@ -14,7 +13,7 @@ import { TargetModule } from 'src/engine/core-modules/target/target.module';
     FileUrlModule,
     RelatedPersonIdsModule,
     TargetModule,
-    TypeOrmModule.forFeature([CalendarChannelEntity, ConnectedAccountEntity]),
+    TypeOrmModule.forFeature([CalendarChannelEntity]),
   ],
   exports: [],
   providers: [TimelineCalendarEventResolver, TimelineCalendarEventService],

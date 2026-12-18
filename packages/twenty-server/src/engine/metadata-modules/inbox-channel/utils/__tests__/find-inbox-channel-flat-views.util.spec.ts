@@ -20,6 +20,7 @@ const buildChannelViewFilter = ({
     STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier,
   operand: ViewFilterOperand.IS,
   value: JSON.stringify(channelIds),
+  relationTargetFieldMetadataId: null,
   viewFilterGroupId,
 });
 

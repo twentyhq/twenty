@@ -35,7 +35,7 @@ export const useUpdateWorkflowVersionStep = (instanceId?: string) => {
         input: { ...stepInput, coreWorkflowVersionId: workflowVersionId },
       },
     });
-    const updatedStep = result?.data?.updateWorkflowVersionStep;
+    const updatedStep = result?.data?.updateWorkflowVersionStep.step;
     if (!isDefined(updatedStep)) {
       return;
     }
@@ -47,7 +47,7 @@ export const useUpdateWorkflowVersionStep = (instanceId?: string) => {
 
     await invalidateCoreWorkflowVersions(apolloCoreClient);
 
-    return result;
+    return updatedStep;
   };
 
   return { updateWorkflowVersionStep };

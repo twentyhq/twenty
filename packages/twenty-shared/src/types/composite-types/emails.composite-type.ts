@@ -17,10 +17,18 @@ export const emailsCompositeType: CompositeType = {
       hidden: false,
       isRequired: false,
     },
+    {
+      name: 'categories',
+      type: FieldMetadataType.RAW_JSON,
+      hidden: false,
+      isRequired: false,
+    },
   ],
 };
 
 export type EmailsMetadata = {
   primaryEmail: string;
   additionalEmails: string[] | null;
+  // Keyed by lowercased email, primary included, so categories survive reorders and promotions
+  categories?: Record<string, string> | null;
 };

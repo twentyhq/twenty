@@ -17,3 +17,14 @@ export const APPROVAL_CARD_PROP_DESCRIPTIONS = {
   ref: 'Ref to the root div, or the element supplied through render.',
   render: 'Element or callback composition for the root.',
 } satisfies Partial<Record<keyof ComponentProps<typeof ApprovalCard>, string>>;
+
+export const APPROVAL_CARD_PART_PROP_DESCRIPTIONS = {
+  HeightLimit: {
+    maxHeight:
+      'CSS length that caps the height of every card inside. A taller card scrolls its content while its header and footer stay in place.',
+    children: 'The cards to cap. They do not have to be direct children.',
+  } satisfies Record<
+    keyof ComponentProps<typeof ApprovalCard.HeightLimit>,
+    string
+  >,
+};

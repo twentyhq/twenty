@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const settingsFormAiListItemSchema = z.object({
   label: z.string(),
+  value: z.string().optional(),
   color: z.string().optional(),
 });
 
@@ -9,7 +10,7 @@ const settingsFormAiEditableFieldSchema = z.object({
   name: z.string().min(1),
   label: z.string().min(1),
   description: z.string().optional(),
-  type: z.enum(['TEXT', 'SELECT', 'ICON', 'LIST']),
+  type: z.enum(['TEXT', 'SELECT', 'MULTI_SELECT', 'ICON', 'LIST']),
   isNullable: z.boolean(),
   options: z
     .array(z.object({ value: z.string(), label: z.string() }))
@@ -23,7 +24,10 @@ export const settingsFormAiFormSchema = z.object({
   values: z.record(
     z.string(),
     z
-      .union([z.string(), z.array(settingsFormAiListItemSchema).max(2000)])
+      .union([
+        z.string(),
+        z.array(z.union([z.string(), settingsFormAiListItemSchema])).max(2000),
+      ])
       .nullable(),
   ),
   validationErrors: z

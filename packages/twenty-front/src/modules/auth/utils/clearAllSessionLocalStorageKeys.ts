@@ -12,8 +12,8 @@ const getMetadataStoreKeys = (): string[] =>
     (key: MetadataEntityKey) => `${METADATA_STORE_KEY_PREFIX}${key}`,
   );
 
-export const clearAllSessionLocalStorageKeys = () => {
+export const clearAllSessionLocalStorageKeys = async () => {
   clearSessionLocalStorageKeys();
-  void clearMetadataStoreStorage();
   safeRemoveLocalStorageItems(getMetadataStoreKeys());
+  await clearMetadataStoreStorage();
 };

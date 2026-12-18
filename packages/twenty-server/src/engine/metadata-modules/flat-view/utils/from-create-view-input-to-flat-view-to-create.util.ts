@@ -4,7 +4,7 @@ import {
   isViewCompactByDefault,
   trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties,
 } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 import { ViewOpenRecordIn, ViewType } from 'twenty-shared/types';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -43,7 +43,7 @@ export const fromCreateViewInputToFlatViewToCreate = ({
   validateViewGroupLoadLimitOrThrow(createViewInput.groupLoadLimit);
 
   const createdAt = new Date().toISOString();
-  const viewId = createViewInput.id ?? v4();
+  const viewId = createViewInput.id ?? v7();
 
   const {
     objectMetadataUniversalIdentifier,

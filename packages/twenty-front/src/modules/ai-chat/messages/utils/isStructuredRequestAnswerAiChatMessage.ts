@@ -6,4 +6,4 @@ export const isStructuredRequestAnswerAiChatMessage = (
   message: ExtendedUIMessage,
 ): boolean =>
   message.role === INBOX_MESSAGE_ROLE.USER &&
-  message.metadata?.isStructuredRequestAnswer === true;
+  (message.metadata?.isStructuredRequestAnswer ?? false);

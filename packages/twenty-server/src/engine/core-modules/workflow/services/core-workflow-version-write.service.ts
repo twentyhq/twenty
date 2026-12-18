@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import isEqual from 'lodash.isequal';
 import { DataSource } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import {
   WorkflowVersionEntity,
@@ -141,7 +141,6 @@ export class CoreWorkflowVersionWriteService {
 
     await this.assertContentIsNotMalformed({
       workspaceId,
-      coreWorkflowVersionId,
       trigger,
       steps: versionedSteps,
     });
@@ -271,7 +270,6 @@ export class CoreWorkflowVersionWriteService {
 
     await this.assertContentIsNotMalformed({
       workspaceId,
-      coreWorkflowVersionId: 'new draft',
       trigger,
       steps: versionedSteps,
     });
@@ -283,7 +281,7 @@ export class CoreWorkflowVersionWriteService {
         workspaceId,
       });
 
-    const coreWorkflowVersionId = uuidv4();
+    const coreWorkflowVersionId = v7();
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -303,7 +301,7 @@ export class CoreWorkflowVersionWriteService {
           flatEntityToCreate: [
             {
               id: coreWorkflowVersionId,
-              universalIdentifier: uuidv4(),
+              universalIdentifier: v4(),
               workflowId: workspaceWorkflowId,
               coreWorkflowUniversalIdentifier,
               triggers: isDefined(trigger) ? [trigger] : null,
@@ -327,12 +325,10 @@ export class CoreWorkflowVersionWriteService {
 
   private async assertContentIsNotMalformed({
     workspaceId,
-    coreWorkflowVersionId,
     trigger,
     steps,
   }: {
     workspaceId: string;
-    coreWorkflowVersionId: string;
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[] | null;
   }): Promise<void> {
@@ -342,22 +338,12 @@ export class CoreWorkflowVersionWriteService {
       objectIdByNameSingular,
     } = await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
 
-    try {
-      assertWorkflowVersionIsNotMalformedOrThrow({
-        trigger,
-        steps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      });
-    } catch (error) {
-      throw new WorkflowQueryValidationException(
-        `Refusing malformed content write on core workflow version '${coreWorkflowVersionId}': ${error instanceof Error ? error.message : String(error)}`,
-        WorkflowQueryValidationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`This change would corrupt the workflow, it was not saved`,
-        },
-      );
-    }
+    assertWorkflowVersionIsNotMalformedOrThrow({
+      trigger,
+      steps,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+      objectIdByNameSingular,
+    });
   }
 }
