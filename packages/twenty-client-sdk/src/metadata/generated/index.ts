@@ -409,8 +409,6 @@ export class MetadataApiClient {
 
     if (token) {
       requestHeaders.set('Authorization', `Bearer ${token}`);
-    } else {
-      requestHeaders.delete('Authorization');
     }
 
     const response = await fetchImplementation.call(globalThis, this.url, {
