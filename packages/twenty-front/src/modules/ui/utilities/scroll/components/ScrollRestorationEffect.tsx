@@ -1,9 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ScrollWrapperComponentInstanceContext } from '@/ui/utilities/scroll/states/contexts/ScrollWrapperComponentInstanceContext';
+import { useGetScrollWrapperElement } from '@/ui/utilities/scroll/hooks/useGetScrollWrapperElement';
 import { restoreScrollTopWhenScrollable } from '@/ui/utilities/scroll/utils/restoreScrollTopWhenScrollable';
-import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
 
 type ScrollRestorationEffectProps = {
   scrollTop: number;
@@ -12,21 +11,17 @@ type ScrollRestorationEffectProps = {
 export const ScrollRestorationEffect = ({
   scrollTop,
 }: ScrollRestorationEffectProps) => {
-  const componentInstanceId = useAvailableComponentInstanceIdOrThrow(
-    ScrollWrapperComponentInstanceContext,
-  );
+  const { getScrollWrapperElement } = useGetScrollWrapperElement();
 
   useLayoutEffect(() => {
-    const scrollWrapperElement = document.getElementById(
-      `scroll-wrapper-${componentInstanceId}`,
-    );
+    const { scrollWrapperElement } = getScrollWrapperElement();
 
     if (!isDefined(scrollWrapperElement)) {
       return;
     }
 
     return restoreScrollTopWhenScrollable({ scrollWrapperElement, scrollTop });
-  }, [componentInstanceId, scrollTop]);
+  }, [getScrollWrapperElement, scrollTop]);
 
   return null;
 };
