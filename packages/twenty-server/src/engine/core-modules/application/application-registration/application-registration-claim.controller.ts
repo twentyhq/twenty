@@ -35,7 +35,7 @@ export class ApplicationRegistrationClaimController {
     @Query('code') code: string | undefined,
     @Query('state') state: string | undefined,
     @Query('error') oauthError: string | undefined,
-    @Req() req: Request,
+    @Req() request: Request,
     @Res() res: Response,
   ) {
     let workspace: WorkspaceEntity | null = null;
@@ -52,22 +52,24 @@ export class ApplicationRegistrationClaimController {
         );
 
       const browserNonce =
-        this.applicationRegistrationClaimService.readBrowserNonceCookie(req);
+        this.applicationRegistrationClaimService.readBrowserNonceCookie(
+          request,
+        );
 
-      if (!isDefined(browserNonce) && isDefined(workspace)) {
-        const workspaceSubdomainCallbackUrl =
-          this.workspaceDomainsService.findWorkspaceHostUrl({
-            request: req,
-            workspace: {
-              subdomain: workspace.subdomain,
-              customDomain: null,
-              isCustomDomainEnabled: false,
-            },
-          });
+      const workspaceSubdomainCallbackUrl =
+        !isDefined(browserNonce) && isDefined(workspace)
+          ? this.workspaceDomainsService.findWorkspaceHostUrl({
+              request,
+              workspace: {
+                subdomain: workspace.subdomain,
+                customDomain: null,
+                isCustomDomainEnabled: false,
+              },
+            })
+          : null;
 
-        if (isDefined(workspaceSubdomainCallbackUrl)) {
-          return res.redirect(workspaceSubdomainCallbackUrl);
-        }
+      if (isDefined(workspaceSubdomainCallbackUrl)) {
+        return res.redirect(workspaceSubdomainCallbackUrl);
       }
 
       if (oauthError !== undefined || code === undefined) {

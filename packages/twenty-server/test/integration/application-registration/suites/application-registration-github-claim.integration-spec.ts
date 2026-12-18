@@ -165,10 +165,13 @@ describe('Application registration GitHub claim (integration)', () => {
     return { state, browserCookie };
   };
 
-  const callback = (
-    query: Record<string, string>,
-    browserCookie: string | undefined,
-  ) =>
+  const callback = ({
+    query,
+    browserCookie,
+  }: {
+    query: Record<string, string>;
+    browserCookie?: string;
+  }) =>
     request(baseUrl)
       .get(CALLBACK_PATH)
       .set('Cookie', browserCookie ?? '')
@@ -184,10 +187,10 @@ describe('Application registration GitHub claim (integration)', () => {
     stubPublisherIsOrgAdmin(sourcePackage);
 
     const { state, browserCookie } = await startClaim(registrationId);
-    const response = await callback(
-      { code: 'github-code', state },
+    const response = await callback({
+      query: { code: 'github-code', state },
       browserCookie,
-    );
+    });
 
     expect(response.status).toBe(302);
     expect(response.headers.location).not.toContain('claimErrorCode');
@@ -210,10 +213,10 @@ describe('Application registration GitHub claim (integration)', () => {
       await startClaim(registrationId);
 
     for (const browserCookie of [undefined, otherBrowserCookie]) {
-      const response = await callback(
-        { code: 'github-code', state },
+      const response = await callback({
+        query: { code: 'github-code', state },
         browserCookie,
-      );
+      });
 
       expect(response.status).toBe(302);
       expect(response.headers.location).toContain(
@@ -299,10 +302,10 @@ describe('Application registration GitHub claim (integration)', () => {
     stubPublisherIsOrgAdmin(sourcePackage);
 
     const { state, browserCookie } = await startClaim(registrationId);
-    const response = await callback(
-      { error: 'access_denied', state },
+    const response = await callback({
+      query: { error: 'access_denied', state },
       browserCookie,
-    );
+    });
 
     expect(response.status).toBe(302);
     expect(response.headers.location).toContain(
@@ -324,12 +327,12 @@ describe('Application registration GitHub claim (integration)', () => {
 
     const { state, browserCookie } = await startClaim(registrationId);
 
-    await callback({ code: 'github-code', state }, browserCookie);
+    await callback({ query: { code: 'github-code', state }, browserCookie });
 
-    const response = await callback(
-      { code: 'github-code', state },
+    const response = await callback({
+      query: { code: 'github-code', state },
       browserCookie,
-    );
+    });
 
     expect(response.headers.location).toContain(
       'claimErrorCode=APPLICATION_REGISTRATION_ALREADY_OWNED',
