@@ -7,4 +7,5 @@ export type BreadcrumbProps = Omit<
   'children'
 > & {
   links: BreadcrumbItem[];
+  truncate?: 'current' | 'all';
 };
