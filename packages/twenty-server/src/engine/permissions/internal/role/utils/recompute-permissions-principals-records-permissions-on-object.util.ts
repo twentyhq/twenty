@@ -7,7 +7,6 @@ import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
-// Roles combine object by object: a change on one object leaves the others as computed
 export const recomputePermissionsPrincipalsRecordsPermissionsOnObject = ({
   principals,
   metadataMaps,
