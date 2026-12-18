@@ -2,15 +2,22 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 
-export const shouldAnimatePaneNavigation = ({
+export const getPaneTransitionType = ({
   currentPanePageIds,
   destinationPanePageIds,
 }: {
   currentPanePageIds: PanePageIds | undefined;
-  destinationPanePageIds: PanePageIds;
+  destinationPanePageIds: PanePageIds | undefined;
 }) => {
-  if (!isDefined(currentPanePageIds)) {
-    return false;
+  if (!isDefined(currentPanePageIds) || !isDefined(destinationPanePageIds)) {
+    return null;
+  }
+
+  const isSecondPageMovingToFirst =
+    currentPanePageIds.second === destinationPanePageIds.first;
+
+  if (isSecondPageMovingToFirst) {
+    return 'promote';
   }
 
   const isSameFirstPage =
@@ -18,8 +25,6 @@ export const shouldAnimatePaneNavigation = ({
   const isSplitViewToggled =
     isDefined(currentPanePageIds.second) !==
     isDefined(destinationPanePageIds.second);
-  const isSecondPageMovingToFirst =
-    currentPanePageIds.second === destinationPanePageIds.first;
 
-  return (isSameFirstPage && isSplitViewToggled) || isSecondPageMovingToFirst;
+  return isSameFirstPage && isSplitViewToggled ? 'toggle' : null;
 };

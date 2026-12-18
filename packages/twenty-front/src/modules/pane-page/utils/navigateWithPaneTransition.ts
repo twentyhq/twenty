@@ -6,7 +6,7 @@ import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
-import { shouldAnimatePaneNavigation } from '@/pane-page/utils/shouldAnimatePaneNavigation';
+import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
 
 export const navigateWithPaneTransition = async ({
   store,
@@ -20,14 +20,12 @@ export const navigateWithPaneTransition = async ({
     store.get(panePageHistoryState.atom),
   )?.panePageIds;
 
-  if (
-    !isDefined(pendingNavigation) ||
-    !shouldAnimatePaneNavigation({
-      currentPanePageIds,
-      destinationPanePageIds: pendingNavigation.destinationPanePageIds,
-    }) ||
-    !canAnimateSplitView(store)
-  ) {
+  const paneTransitionType = getPaneTransitionType({
+    currentPanePageIds,
+    destinationPanePageIds: pendingNavigation?.destinationPanePageIds,
+  });
+
+  if (!isDefined(paneTransitionType) || !canAnimateSplitView(store)) {
     return navigate();
   }
 
@@ -39,6 +37,10 @@ export const navigateWithPaneTransition = async ({
 
       if (isNavigationSuperseded) {
         return;
+      }
+
+      if (paneTransitionType === 'promote') {
+        transition.types.add('promote-second-pane');
       }
 
       return flushSync(navigate);

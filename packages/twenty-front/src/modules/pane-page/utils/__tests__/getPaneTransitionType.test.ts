@@ -1,9 +1,9 @@
-import { shouldAnimatePaneNavigation } from '@/pane-page/utils/shouldAnimatePaneNavigation';
+import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
 
 const COMPANY_LIST = { first: 'companies', second: null };
 const COMPANY_SPLIT_VIEW = { first: 'companies', second: 'acme' };
 
-describe('shouldAnimatePaneNavigation', () => {
+describe('getPaneTransitionType', () => {
   it.each([
     {
       name: 'opening a record beside the list',
@@ -15,6 +15,11 @@ describe('shouldAnimatePaneNavigation', () => {
       currentPanePageIds: COMPANY_SPLIT_VIEW,
       destinationPanePageIds: COMPANY_LIST,
     },
+  ])('toggles split view when $name', (navigation) => {
+    expect(getPaneTransitionType(navigation)).toBe('toggle');
+  });
+
+  it.each([
     {
       name: 'opening a linked record beside the promoted record',
       currentPanePageIds: COMPANY_SPLIT_VIEW,
@@ -25,8 +30,8 @@ describe('shouldAnimatePaneNavigation', () => {
       currentPanePageIds: COMPANY_SPLIT_VIEW,
       destinationPanePageIds: { first: 'acme', second: null },
     },
-  ])('animates $name', (navigation) => {
-    expect(shouldAnimatePaneNavigation(navigation)).toBe(true);
+  ])('promotes the second pane when $name', (navigation) => {
+    expect(getPaneTransitionType(navigation)).toBe('promote');
   });
 
   it.each([
@@ -40,10 +45,10 @@ describe('shouldAnimatePaneNavigation', () => {
     },
   ])('skips animation when $name', ({ destinationPanePageIds }) => {
     expect(
-      shouldAnimatePaneNavigation({
+      getPaneTransitionType({
         currentPanePageIds: COMPANY_SPLIT_VIEW,
         destinationPanePageIds,
       }),
-    ).toBe(false);
+    ).toBeNull();
   });
 });
