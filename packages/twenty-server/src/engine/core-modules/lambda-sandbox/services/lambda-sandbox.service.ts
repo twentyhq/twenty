@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { LAMBDA_SANDBOX_MAX_PAYLOAD_BYTES } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-max-payload-bytes.constant';
 import {
   LambdaSandboxException,
   LambdaSandboxExceptionCode,
@@ -13,7 +14,7 @@ import { buildFrameworkFreeHandlerBundleOrThrow } from 'src/engine/core-modules/
 
 @Injectable()
 export class LambdaSandboxService {
-  private readonly handlerCodePromisesByName = new Map<
+  private readonly handlerCodePromisesByHandlerPath = new Map<
     string,
     Promise<string>
   >();
@@ -48,6 +49,15 @@ export class LambdaSandboxService {
       );
     }
 
+    const payloadByteLength = Buffer.byteLength(JSON.stringify(payload) ?? '');
+
+    if (payloadByteLength > LAMBDA_SANDBOX_MAX_PAYLOAD_BYTES) {
+      throw new LambdaSandboxException(
+        `The input of ${sandboxFunction.name} is ${payloadByteLength} bytes, more than the ${LAMBDA_SANDBOX_MAX_PAYLOAD_BYTES} a sandbox accepts`,
+        LambdaSandboxExceptionCode.PAYLOAD_TOO_LARGE,
+      );
+    }
+
     return driver.invoke({
       sandboxFunction,
       handlerCode: await this.getHandlerCode(sandboxFunction),
@@ -60,16 +70,16 @@ export class LambdaSandboxService {
   private getHandlerCode(
     sandboxFunction: LambdaSandboxFunction,
   ): Promise<string> {
-    const cachedHandlerCodePromise = this.handlerCodePromisesByName.get(
-      sandboxFunction.name,
-    );
+    const handlerPath = sandboxFunction.handlerPathWithoutExtension;
+    const cachedHandlerCodePromise =
+      this.handlerCodePromisesByHandlerPath.get(handlerPath);
 
     if (isDefined(cachedHandlerCodePromise)) {
       return cachedHandlerCodePromise;
     }
 
     const handlerCodePromise = buildFrameworkFreeHandlerBundleOrThrow({
-      entryPathWithoutExtension: sandboxFunction.handlerPathWithoutExtension,
+      entryPathWithoutExtension: handlerPath,
       externalPackages: sandboxFunction.externalPackages,
       createForbiddenInputError: (forbiddenInput) =>
         new LambdaSandboxException(
@@ -77,15 +87,12 @@ export class LambdaSandboxService {
           LambdaSandboxExceptionCode.HANDLER_BUILD_FAILED,
         ),
     }).catch((error: unknown) => {
-      this.handlerCodePromisesByName.delete(sandboxFunction.name);
+      this.handlerCodePromisesByHandlerPath.delete(handlerPath);
 
       throw error;
     });
 
-    this.handlerCodePromisesByName.set(
-      sandboxFunction.name,
-      handlerCodePromise,
-    );
+    this.handlerCodePromisesByHandlerPath.set(handlerPath, handlerCodePromise);
 
     return handlerCodePromise;
   }

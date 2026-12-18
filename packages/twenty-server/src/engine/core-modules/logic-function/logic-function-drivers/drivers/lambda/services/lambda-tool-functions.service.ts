@@ -620,13 +620,15 @@ export class LambdaToolFunctionsService {
       resourceNamePrefix: toolFunction.functionNamePrefix,
       namespace: this.options.resourceNamespace,
       contents: [
-        toolFunction.handlerCode,
-        LOGIC_FUNCTION_RUNTIME,
-        String(toolFunction.memoryMb),
-        String(toolFunction.timeoutSeconds),
-        String(LAMBDA_EPHEMERAL_STORAGE_MB),
-        TenantIsolationMode.PER_TENANT,
-        ...getLambdaVpcNameContents(this.systemFunctionVpcConfig),
+        JSON.stringify([
+          toolFunction.handlerCode,
+          LOGIC_FUNCTION_RUNTIME,
+          toolFunction.memoryMb,
+          toolFunction.timeoutSeconds,
+          LAMBDA_EPHEMERAL_STORAGE_MB,
+          TenantIsolationMode.PER_TENANT,
+          getLambdaVpcNameContents(this.systemFunctionVpcConfig),
+        ]),
       ],
     });
 

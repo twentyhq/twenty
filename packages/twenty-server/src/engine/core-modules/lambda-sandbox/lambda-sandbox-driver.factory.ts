@@ -5,6 +5,7 @@ import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decora
 import { CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { AwsLambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/drivers/aws-lambda-sandbox.driver';
+import { DisabledLambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/drivers/disabled-lambda-sandbox.driver';
 import { LocalLambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/drivers/local-lambda-sandbox.driver';
 import { type LambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-driver.type';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
@@ -31,42 +32,46 @@ export class LambdaSandboxDriverFactory extends DriverFactoryBase<LambdaSandboxD
   }
 
   protected buildConfigKey(): string {
-    return `${this.isLambdaDriver() ? 'lambda' : 'local'}|${this.configGroupHashService.computeHash(ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG)}`;
+    return `${this.twentyConfigService.get('LOGIC_FUNCTION_TYPE')}|${this.configGroupHashService.computeHash(ConfigVariablesGroup.LOGIC_FUNCTION_CONFIG)}`;
   }
 
   protected createDriver(): LambdaSandboxDriver {
-    if (!this.isLambdaDriver()) {
-      return new LocalLambdaSandboxDriver({
-        maxConcurrentExecutions: this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS',
-        ),
-        maxOldSpaceSizeMb: this.twentyConfigService.get(
-          'LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB',
-        ),
-      });
+    const driverType = this.twentyConfigService.get('LOGIC_FUNCTION_TYPE');
+
+    switch (driverType) {
+      case LogicFunctionDriverType.DISABLED:
+        return new DisabledLambdaSandboxDriver();
+
+      case LogicFunctionDriverType.LOCAL:
+        return new LocalLambdaSandboxDriver({
+          maxConcurrentExecutions: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LOCAL_MAX_CONCURRENT_EXECUTIONS',
+          ),
+          maxOldSpaceSizeMb: this.twentyConfigService.get(
+            'LOGIC_FUNCTION_LOCAL_MAX_OLD_SPACE_SIZE_MB',
+          ),
+        });
+
+      case LogicFunctionDriverType.LAMBDA: {
+        const lambdaOptions = {
+          ...getLambdaConnectionOptions(this.twentyConfigService),
+          cacheStorageService: this.cacheStorageService,
+          lambdaNetworkService: this.lambdaNetworkService,
+        };
+
+        return new AwsLambdaSandboxDriver(
+          new LambdaToolFunctionsService(
+            lambdaOptions,
+            new LambdaAwsClientService(lambdaOptions),
+            this.cacheLockService,
+            new LambdaAwsClientService(lambdaOptions, 1),
+          ),
+          this.lambdaNetworkService,
+        );
+      }
+
+      default:
+        return new DisabledLambdaSandboxDriver();
     }
-
-    const lambdaOptions = {
-      ...getLambdaConnectionOptions(this.twentyConfigService),
-      cacheStorageService: this.cacheStorageService,
-      lambdaNetworkService: this.lambdaNetworkService,
-    };
-
-    return new AwsLambdaSandboxDriver(
-      new LambdaToolFunctionsService(
-        lambdaOptions,
-        new LambdaAwsClientService(lambdaOptions),
-        this.cacheLockService,
-        new LambdaAwsClientService(lambdaOptions, 1),
-      ),
-      this.lambdaNetworkService,
-    );
-  }
-
-  private isLambdaDriver(): boolean {
-    return (
-      this.twentyConfigService.get('LOGIC_FUNCTION_TYPE') ===
-      LogicFunctionDriverType.LAMBDA
-    );
   }
 }

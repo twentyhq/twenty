@@ -1,21 +1,32 @@
+import { isNonEmptyString } from '@sniptt/guards';
+
+import { LAMBDA_SANDBOX_AWS_MAX_CONCURRENT_INVOCATIONS } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-aws-max-concurrent-invocations.constant';
 import { LAMBDA_SANDBOX_INVOKE_TIMEOUT_MARGIN_MS } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-invoke-timeout-margin-ms.constant';
-import { LAMBDA_SANDBOX_MAX_INVOKE_PAYLOAD_BYTES } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-max-invoke-payload-bytes.constant';
 import {
   LambdaSandboxException,
   LambdaSandboxExceptionCode,
 } from 'src/engine/core-modules/lambda-sandbox/exceptions/lambda-sandbox.exception';
+import { lambdaSandboxRunOutcomeSchema } from 'src/engine/core-modules/lambda-sandbox/schemas/lambda-sandbox-run-outcome.schema';
 import { type LambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-driver.type';
 import { type LambdaSandboxEgress } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-egress.type';
-import { type LambdaSandboxInvocation } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-invocation.type';
 import { type LambdaSandboxFunction } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-function.type';
+import { type LambdaSandboxInvocation } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-invocation.type';
+import { getLambdaSandboxResultOrThrow } from 'src/engine/core-modules/lambda-sandbox/utils/get-lambda-sandbox-result-or-throw.util';
 import { type LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { type LambdaToolFunctionsService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-tool-functions.service';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import {
+  type ConcurrencyLimiter,
+  createConcurrencyLimiter,
+} from 'src/utils/create-concurrency-limiter.util';
 
 export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
+  private readonly runWithConcurrencyLimit: ConcurrencyLimiter =
+    createConcurrencyLimiter(LAMBDA_SANDBOX_AWS_MAX_CONCURRENT_INVOCATIONS);
+
   constructor(
     private readonly lambdaToolFunctionsService: LambdaToolFunctionsService,
     private readonly lambdaNetworkService: LambdaNetworkService,
@@ -48,17 +59,8 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
       }),
     };
 
-    const invocationByteLength = Buffer.byteLength(JSON.stringify(invocation));
-
-    if (invocationByteLength > LAMBDA_SANDBOX_MAX_INVOKE_PAYLOAD_BYTES) {
-      throw new LambdaSandboxException(
-        `The input of ${sandboxFunction.name} is ${invocationByteLength} bytes, more than the ${LAMBDA_SANDBOX_MAX_INVOKE_PAYLOAD_BYTES} a Lambda accepts`,
-        LambdaSandboxExceptionCode.PAYLOAD_TOO_LARGE,
-      );
-    }
-
-    const resultPayload = await this.lambdaToolFunctionsService
-      .invokeTenantIsolatedToolFunction({
+    const resultPayload = await this.runWithConcurrencyLimit(() =>
+      this.lambdaToolFunctionsService.invokeTenantIsolatedToolFunction({
         toolFunction: {
           functionNamePrefix: sandboxFunction.name,
           handlerCode,
@@ -70,22 +72,36 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
         },
         tenantId: workspaceId,
         payload: invocation,
-      })
-      .catch((error: unknown) => {
-        const isTimeout =
-          error instanceof LogicFunctionException &&
-          error.code ===
-            LogicFunctionExceptionCode.LOGIC_FUNCTION_EXECUTION_TIMEOUT;
+      }),
+    ).catch((error: unknown) => {
+      const isTimeout =
+        error instanceof LogicFunctionException &&
+        error.code ===
+          LogicFunctionExceptionCode.LOGIC_FUNCTION_EXECUTION_TIMEOUT;
 
-        throw new LambdaSandboxException(
-          `${sandboxFunction.name} did not complete in its Lambda`,
-          isTimeout
-            ? LambdaSandboxExceptionCode.TIMED_OUT
-            : LambdaSandboxExceptionCode.INVOKE_FAILED,
-        );
-      });
+      throw new LambdaSandboxException(
+        `${sandboxFunction.name} did not complete in its Lambda`,
+        isTimeout
+          ? LambdaSandboxExceptionCode.TIMED_OUT
+          : LambdaSandboxExceptionCode.INVOKE_FAILED,
+      );
+    });
 
-    return JSON.parse(resultPayload);
+    const parsedOutcome = lambdaSandboxRunOutcomeSchema.safeParse(
+      JSON.parse(resultPayload),
+    );
+
+    if (!parsedOutcome.success) {
+      throw new LambdaSandboxException(
+        `${sandboxFunction.name} returned an invalid outcome from its Lambda`,
+        LambdaSandboxExceptionCode.INVOKE_FAILED,
+      );
+    }
+
+    return getLambdaSandboxResultOrThrow({
+      sandboxFunctionName: sandboxFunction.name,
+      outcome: parsedOutcome.data,
+    });
   }
 
   private async getEgressProxyUrl({
@@ -100,13 +116,24 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
     switch (egress.type) {
       case 'denyAll':
         return undefined;
-      case 'allowlist':
-        return this.lambdaNetworkService.getEgressProxyUrl({
-          workspaceId,
-          logicFunctionId: sandboxFunction.name,
-          allowedOutboundHosts: egress.allowedOutboundHosts,
-          timeoutMs: sandboxFunction.timeoutSeconds * 1_000,
-        });
+      case 'allowlist': {
+        const egressProxyUrl =
+          await this.lambdaNetworkService.getEgressProxyUrl({
+            workspaceId,
+            logicFunctionId: sandboxFunction.name,
+            allowedOutboundHosts: egress.allowedOutboundHosts,
+            timeoutMs: sandboxFunction.timeoutSeconds * 1_000,
+          });
+
+        if (!isNonEmptyString(egressProxyUrl)) {
+          throw new LambdaSandboxException(
+            `${sandboxFunction.name} cannot reach its allowlist without the egress proxy`,
+            LambdaSandboxExceptionCode.EGRESS_NOT_ENFORCEABLE,
+          );
+        }
+
+        return egressProxyUrl;
+      }
     }
   }
 }

@@ -116,8 +116,26 @@ describe('Lambda sandbox on AWS Lambda', () => {
           },
         });
 
-        expect(result).toEqual({ message: 'hello', networkOutcome: 'blocked' });
+        expect(result).toEqual({
+          message: 'hello',
+          networkOutcome: 'unreachable',
+        });
         expect(await getSubnetIdsOfProbeFunctions()).toEqual([SUBNET_IDS]);
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
+      'denies the network inside the Lambda to a handler without egress',
+      async () => {
+        const result = await lambdaSandboxService.invoke({
+          sandboxFunction: NETWORK_PROBE_SANDBOX_FUNCTION,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          payload: { message: 'hello', urlToFetch: egressProxy.url },
+          egress: { type: 'denyAll' },
+        });
+
+        expect(result).toEqual({ message: 'hello', networkOutcome: 'denied' });
       },
       LAMBDA_TEST_TIMEOUT_MS,
     );

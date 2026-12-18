@@ -1,26 +1,19 @@
 import { promises as fs } from 'fs';
 import { join } from 'path';
 
-import { Logger } from '@nestjs/common';
-
-import { LAMBDA_SANDBOX_LOCAL_MAX_LOG_LENGTH } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-local-max-log-length.constant';
-import {
-  LambdaSandboxException,
-  LambdaSandboxExceptionCode,
-} from 'src/engine/core-modules/lambda-sandbox/exceptions/lambda-sandbox.exception';
 import { type LambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-driver.type';
-import { type LambdaSandboxInvocation } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-invocation.type';
 import { type LambdaSandboxEgress } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-egress.type';
 import { type LambdaSandboxFunction } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-function.type';
-import { buildLocalLambdaSandboxNodeFlags } from 'src/engine/core-modules/lambda-sandbox/utils/build-local-lambda-sandbox-node-flags.util';
-import { LOGIC_FUNCTION_TIMEOUT_ERROR_TYPE } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/logic-function-timeout-error-type.constant';
-import { LocalChildProcessRunnerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/services/local-child-process-runner.service';
-import { buildLocalChildProcessEnv } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/utils/build-local-child-process-env.util';
+import { getLambdaSandboxResultOrThrow } from 'src/engine/core-modules/lambda-sandbox/utils/get-lambda-sandbox-result-or-throw.util';
+import { runLambdaSandboxChild } from 'src/engine/core-modules/lambda-sandbox/utils/run-lambda-sandbox-child.util';
 import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
+import {
+  type ConcurrencyLimiter,
+  createConcurrencyLimiter,
+} from 'src/utils/create-concurrency-limiter.util';
 
 export class LocalLambdaSandboxDriver implements LambdaSandboxDriver {
-  private readonly logger = new Logger(LocalLambdaSandboxDriver.name);
-  private readonly childProcessRunner: LocalChildProcessRunnerService;
+  private readonly runWithConcurrencyLimit: ConcurrencyLimiter;
   private readonly maxOldSpaceSizeMb: number;
 
   constructor({
@@ -30,10 +23,9 @@ export class LocalLambdaSandboxDriver implements LambdaSandboxDriver {
     maxConcurrentExecutions: number;
     maxOldSpaceSizeMb: number;
   }) {
-    this.childProcessRunner = new LocalChildProcessRunnerService({
+    this.runWithConcurrencyLimit = createConcurrencyLimiter(
       maxConcurrentExecutions,
-      maxOldSpaceSizeMb,
-    });
+    );
     this.maxOldSpaceSizeMb = maxOldSpaceSizeMb;
   }
 
@@ -58,58 +50,29 @@ export class LocalLambdaSandboxDriver implements LambdaSandboxDriver {
     payload: unknown;
     egress: LambdaSandboxEgress;
   }): Promise<unknown> {
-    const invocation: LambdaSandboxInvocation<unknown> = { payload };
-    const temporaryDirManager = new TemporaryDirManager();
+    const outcome = await this.runWithConcurrencyLimit(async () => {
+      const temporaryDirManager = new TemporaryDirManager();
 
-    try {
-      const { sourceTemporaryDir } = await temporaryDirManager.init();
-      const handlerPath = join(sourceTemporaryDir, 'index.js');
-      const writableDirectory = join(sourceTemporaryDir, 'tmp');
+      try {
+        const { sourceTemporaryDir } = await temporaryDirManager.init();
+        const entryPath = join(sourceTemporaryDir, 'index.js');
 
-      await fs.writeFile(handlerPath, handlerCode);
-      await fs.mkdir(writableDirectory);
+        await fs.writeFile(entryPath, handlerCode);
 
-      const runnerPath = await this.childProcessRunner.writeBootstrapRunner({
-        dir: sourceTemporaryDir,
-        builtFileAbsPath: handlerPath,
-        handlerName: 'handler',
-      });
-
-      const { ok, result, errorType, error } =
-        await this.childProcessRunner.runChild({
-          runnerPath,
-          executionDirectory: sourceTemporaryDir,
-          env: buildLocalChildProcessEnv({
-            hostEnv: process.env,
-            functionEnv: {},
-            temporaryDirectory: writableDirectory,
-          }),
-          nodeFlags: buildLocalLambdaSandboxNodeFlags({
-            executionDirectory: sourceTemporaryDir,
-            writableDirectory,
-            maxOldSpaceSizeMb: this.maxOldSpaceSizeMb,
-          }),
-          payload: invocation,
+        return await runLambdaSandboxChild({
+          entryPath,
+          payload,
           timeoutMs: sandboxFunction.timeoutSeconds * 1_000,
-          maxOutputLength: LAMBDA_SANDBOX_LOCAL_MAX_LOG_LENGTH,
+          maxOldSpaceSizeMb: this.maxOldSpaceSizeMb,
         });
-
-      if (!ok) {
-        this.logger.error(
-          `${sandboxFunction.name} failed in its child process: ${error ?? 'no result'}`,
-        );
-
-        throw new LambdaSandboxException(
-          `${sandboxFunction.name} did not complete in its child process`,
-          errorType === LOGIC_FUNCTION_TIMEOUT_ERROR_TYPE
-            ? LambdaSandboxExceptionCode.TIMED_OUT
-            : LambdaSandboxExceptionCode.INVOKE_FAILED,
-        );
+      } finally {
+        await temporaryDirManager.clean();
       }
+    });
 
-      return result;
-    } finally {
-      await temporaryDirManager.clean();
-    }
+    return getLambdaSandboxResultOrThrow({
+      sandboxFunctionName: sandboxFunction.name,
+      outcome,
+    });
   }
 }
