@@ -959,6 +959,11 @@ msgstr "Ish maydoni a'zosi bog'lanishi bog'liq yozuvlarida o'qish uchun maydonni
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "Ish maydoni bo‘ylab amal qiladigan blok ro‘yxati yozuvi ish maydoni a’zosini nishonga ola olmaydi."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Ushbu ish maydoniga qo‘shilish uchun elektron pochtadagi havola orqali taklifni qabul qiling."
+
 #. js-lingui-id: spjW-Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1028,6 +1033,11 @@ msgstr "Kompaniyalar uchun hisob egasi"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Administrator paneliga yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar SSO orqali ish maydoniga qo‘shila olmaydi. Taklifni boshqa kirish usuli orqali qabul qiling."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Administrator paneli yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar ushbu serverdagi boshqa ish maydoniga qo‘shila olmaydi."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -2019,7 +2029,7 @@ msgid "Assigned tasks"
 msgstr "Biriktirilgan vazifalar"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Menga biriktirilgan"
@@ -5428,6 +5438,7 @@ msgid "Done"
 msgstr "Bajarildi"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -6773,6 +6784,21 @@ msgstr "\"Files\" maydoni yagona (unique) maydonlar uchun qo‘llab-quvvatlanmay
 msgid "Filter binding not found"
 msgstr "Filtr bog‘lanishi topilmadi"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "\"{missingParentFilterGroupId}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "\"{reference}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Filtr guruhlari bir-birini o‘z ichiga ololmaydi"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filter label is required"
@@ -6805,6 +6831,16 @@ msgstr "Filtr mavjud bo‘lmagan tanlov parametridan foydalanmoqda"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Ushbu operand uchun filtr qiymati yaroqsiz"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups parentFilterGroupId qiymatisiz faqat bitta guruhga ega bo‘lishi mumkin; qolganlarini uning ostiga joylashtiring"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups o‘z ichidagi filtrlar bilan birga yuborilishi kerak"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -6888,6 +6924,7 @@ msgstr "Forma amali kamida bitta maydonga ega bo‘lishi kerak"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Sobiq a’zo"
 
@@ -7174,6 +7211,11 @@ msgstr "Guruhlash maydoni ko‘rinish obyektiga tegishli bo‘lishi kerak"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Guruh xeshi"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "guruhlar maydon bo‘yicha guruhlangan ko‘rinishni talab qiladi (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7692,6 +7734,11 @@ msgstr "Noto‘g‘ri Captcha, iltimos, boshqa qurilmadan urinib ko‘ring"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Noto‘g‘ri captcha. Iltimos, qayta urinib ko‘ring."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Maydon sozlamalaridagi toifalar noto‘g‘ri"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8644,6 +8691,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Qoralama"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Tahrirlangan"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8674,7 +8727,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "Serveringizda IS_CONFIG_VARIABLES_IN_DB_ENABLED qiymati false. Iltimos, ENTERPRISE_KEY ni .env faylingizga qo‘lda qo‘shing."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Uni faqat boshqa a’zo yoki ushbu ish maydonining roli bilan ulashish mumkin."
 
@@ -9457,6 +9510,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Bir xil baholangan ruxsatni oladigan rol a’zolari"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10214,7 +10268,7 @@ msgid "Needs Action"
 msgstr "Harakat talab qilinadi"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Kiritish talab qilinadi"
@@ -10237,6 +10291,7 @@ msgstr "Hisobingiz uchun yangi zaxira kodlari yaratildi"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Yangi chat"
 
@@ -10442,7 +10497,7 @@ msgid "Not found"
 msgstr "Topilmadi"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Topilmadi."
 
@@ -11003,7 +11058,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Har bir varaq uchun faqat bitta to‘liq balandlikdagi vidjetga ruxsat beriladi"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Faqat shaxsiy elementlarni ulashish mumkin."
 
@@ -11048,6 +11103,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Bu ish jarayonini faqat uni yaratgan ish maydoni a'zosi o‘chirishi mumkin"
 
 #. js-lingui-id: _Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -14009,6 +14065,7 @@ msgid "Snooze time must be in the future."
 msgstr "Keyinga qoldirish vaqti kelajakda bo‘lishi kerak."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -15827,12 +15884,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Yozuvni oxirgi bo‘lib yangilagan ish maydoni aʼzosi"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Ularning roli ushbu yozuvlarga kira olmaydi va bu obyekt faqat kira oladigan rollar bilan ulashiladi."
 
 #. js-lingui-id: qX_4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Ularning roli ushbu yozuvni ko‘ra olmaydi va bu obyekt faqat ko‘ra oladigan odamlar bilan ulashiladi."
 
@@ -17456,11 +17513,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Turi"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -17471,6 +17523,12 @@ msgstr "AI tarixiga kirib bo‘lmadi. Iltimos, qayta urinib ko‘ring."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "Ilova paketini olib bo‘lmadi."
+
+#. js-lingui-id: vHiFP_
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "Tayinlanmagan"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17767,6 +17825,11 @@ msgstr "Yangilangan vaqt"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Kim tomonidan yangilangan"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr ""
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18294,6 +18357,11 @@ msgstr "Yangilash uchun ko‘rinish filtri topilmadi"
 msgid "View filter with this universal identifier already exists"
 msgstr "Ushbu universal identifikatorli ko‘rinish filtri allaqachon mavjud"
 
+#. js-lingui-id: 9_YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "\"{unknownFieldValue}\" ko‘rinish guruhi mavjud emas. Mavjud qiymatlar: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -18795,6 +18863,12 @@ msgstr "Qo‘ng‘iroq qabul qilinganmi yoki amalga oshirilganmi"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Handle bitta ish joyi a’zosi yoki butun ish joyi uchun bloklanganligini bildiradi"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Jo‘natuvchi bu xabarni yuborgandan keyin tahrirlaganmi"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

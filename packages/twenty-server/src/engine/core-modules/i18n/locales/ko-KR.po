@@ -959,6 +959,11 @@ msgstr "워크스페이스 멤버 관계에는 관련 레코드에서 읽을 필
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "워크스페이스 전체 차단 목록 항목은 워크스페이스 멤버를 대상으로 할 수 없습니다."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "이 작업 공간에 참여하려면 이메일 링크에서 초대를 수락하세요."
+
 #. js-lingui-id: spjW-Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1028,6 +1033,11 @@ msgstr "기업용 계정 소유자"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "관리자 패널 또는 사용자 가장 권한이 있는 계정은 SSO를 통해 워크스페이스에 참여할 수 없습니다. 다른 로그인 방법으로 초대를 수락하세요."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "관리자 패널 또는 사용자 가장 액세스 권한이 있는 계정은 이 서버의 다른 워크스페이스에 참여할 수 없습니다."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -2019,7 +2029,7 @@ msgid "Assigned tasks"
 msgstr "할당된 작업"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "나에게 할당됨"
@@ -5428,6 +5438,7 @@ msgid "Done"
 msgstr "완료"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -6773,6 +6784,21 @@ msgstr "고유 필드에서는 Files 필드를 지원하지 않습니다."
 msgid "Filter binding not found"
 msgstr "필터 바인딩을 찾을 수 없음"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "필터 그룹 \"{missingParentFilterGroupId}\"은 filterGroups에 없습니다"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "필터 그룹 \"{reference}\"은 filterGroups에 없습니다"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "필터 그룹은 서로를 포함할 수 없습니다"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filter label is required"
@@ -6805,6 +6831,16 @@ msgstr "필터가 존재하지 않는 선택 옵션을 사용하고 있습니다
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "이 연산자에 대해 필터 값이 올바르지 않습니다."
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups에는 parentFilterGroupId가 없는 그룹이 하나만 있을 수 있습니다. 나머지는 그 아래에 중첩하세요"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups는 포함된 필터와 함께 전송되어야 합니다"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -6888,6 +6924,7 @@ msgstr "폼 작업에는 적어도 하나의 필드가 있어야 합니다"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "이전 멤버"
 
@@ -7174,6 +7211,11 @@ msgstr "그룹화 기준 필드는 뷰 객체에 속해야 합니다"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "그룹 해시"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups에는 필드(mainGroupByFieldName)로 그룹화된 뷰가 필요합니다"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7692,6 +7734,11 @@ msgstr "잘못된 캡차입니다. 다른 기기에서 다시 시도해 주세�
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "잘못된 캡차입니다. 다시 시도해 주세요."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "필드 설정의 카테고리가 유효하지 않습니다"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8644,6 +8691,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "초안 여부"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "편집됨"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8674,7 +8727,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "서버에서 IS_CONFIG_VARIABLES_IN_DB_ENABLED 값이 false입니다. .env 파일에 ENTERPRISE_KEY를 수동으로 추가해 주세요."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "이 워크스페이스의 다른 멤버 또는 역할과만 공유할 수 있습니다."
 
@@ -9457,6 +9510,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "동일하게 평가된 권한 부여를 받는 역할의 멤버"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10214,7 +10268,7 @@ msgid "Needs Action"
 msgstr "응답 필요"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "입력 필요"
@@ -10237,6 +10291,7 @@ msgstr "계정의 새 백업 코드가 생성되었습니다"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "새 채팅"
 
@@ -10442,7 +10497,7 @@ msgid "Not found"
 msgstr "찾을 수 없음"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "찾을 수 없습니다."
 
@@ -11003,7 +11058,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "탭당 전체 높이 위젯은 하나만 허용됩니다"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "비공개 항목만 공유할 수 있습니다."
 
@@ -11048,6 +11103,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "이 워크플로를 만든 워크스페이스 멤버만 삭제할 수 있습니다"
 
 #. js-lingui-id: _Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -14009,6 +14065,7 @@ msgid "Snooze time must be in the future."
 msgstr "다시 알림 시간은 미래여야 합니다."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -15827,12 +15884,12 @@ msgid "The workspace member who last updated the record"
 msgstr "레코드를 마지막으로 업데이트한 워크스페이스 구성원"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "해당 역할은 이 레코드에 액세스할 수 없으며, 이 객체는 액세스할 수 있는 역할하고만 공유됩니다."
 
 #. js-lingui-id: qX_4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "해당 역할은 이 레코드를 볼 수 없으며, 이 객체는 볼 수 있는 사용자하고만 공유됩니다."
 
@@ -17456,11 +17513,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "유형"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "업데이트된 필드는 다형 관계(morph relation)도 일반 관계도 아닙니다"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -17471,6 +17523,12 @@ msgstr "AI 기록에 액세스할 수 없습니다. 다시 시도해 주세요."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "애플리케이션 패키지를 가져올 수 없습니다."
+
+#. js-lingui-id: vHiFP_
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "미할당"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17767,6 +17825,11 @@ msgstr "업데이트된 날짜"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "업데이트한 구성원"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr ""
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18294,6 +18357,11 @@ msgstr "업데이트할 뷰 필터를 찾을 수 없음"
 msgid "View filter with this universal identifier already exists"
 msgstr "이 범용 식별자를 가진 뷰 필터가 이미 존재합니다"
 
+#. js-lingui-id: 9_YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "뷰 그룹 \"{unknownFieldValue}\"은 존재하지 않습니다. 사용 가능한 값: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -18795,6 +18863,12 @@ msgstr "통화가 수신되었는지 또는 발신되었는지 여부"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "핸들이 단일 작업 공간 구성원에 대해 차단되었는지 또는 전체 작업 공간에 대해 차단되었는지 여부"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "발신자가 이 메시지를 보낸 후 편집했는지 여부"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

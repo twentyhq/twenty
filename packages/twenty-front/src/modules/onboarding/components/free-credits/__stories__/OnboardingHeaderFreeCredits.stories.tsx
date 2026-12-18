@@ -153,11 +153,6 @@ export const EarnedSoFarOnPhone: Story = {
 
     return overrideMediaQueryMatches({ [MOBILE_MEDIA_QUERY]: true });
   },
-  parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
-  },
   play: async ({ canvasElement }) => {
     const pill = await within(canvasElement).findByRole('button', {
       name: /free credit/,
@@ -171,6 +166,7 @@ export const EarnedSoFarOnPhone: Story = {
       freeCreditsLabel.getBoundingClientRect().height,
     ).toBeLessThanOrEqual(1);
   },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const NewlyEarned: Story = {

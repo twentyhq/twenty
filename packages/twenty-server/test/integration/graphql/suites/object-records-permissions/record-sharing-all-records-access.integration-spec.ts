@@ -27,10 +27,9 @@ import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 
-import { type RecordSharePrincipalInput } from 'src/engine/permissions/record-share/dtos/record-sharing.dto';
+import { type RecordSharePrincipalInput } from 'src/engine/permissions/internal/record-share/dtos/record-sharing.dto';
 import { type RecordShareSystemWriteService } from 'src/engine/permissions/record-share/services/record-share-system-write.service';
-import { type RecordPermissionReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-permission-read.repository';
-import { type RecordShareStorageService } from 'src/engine/permissions/internal/record-share/services/record-share-storage.service';
+import { type RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -56,8 +55,7 @@ const SET_PRIVATE = parse(
 
 describe('Access to all records and ownership transfer', () => {
   let objectMetadataId: string;
-  let shares: RecordShareStorageService;
-  let recordPermissionReadRepository: RecordPermissionReadRepository;
+  let recordShareRepository: RecordShareRepository;
 
   const target = (recordId: string) => ({ objectMetadataId, recordId });
 
@@ -113,7 +111,7 @@ describe('Access to all records and ownership transfer', () => {
 
   const findMemberGrants = async (workspaceMemberId: string) =>
     (
-      await recordPermissionReadRepository.findRecordShares({
+      await recordShareRepository.findRecordShares({
         workspaceId,
         objectMetadataId,
         recordIds: [RESTRICTED_RECORD_ID, SHARED_RECORD_ID],
@@ -131,13 +129,9 @@ describe('Access to all records and ownership transfer', () => {
       }));
 
   beforeAll(async () => {
-    shares = getAppProviderByClassName<RecordShareStorageService>(
-      'RecordShareStorageService',
+    recordShareRepository = getAppProviderByClassName<RecordShareRepository>(
+      'RecordShareRepository',
     );
-    recordPermissionReadRepository =
-      getAppProviderByClassName<RecordPermissionReadRepository>(
-        'RecordPermissionReadRepository',
-      );
     const { data } = await createOneObjectMetadata({
       input: {
         nameSingular: OBJECT_NAME,
@@ -169,10 +163,12 @@ describe('Access to all records and ownership transfer', () => {
 
   beforeEach(async () => {
     await makeRecordsPublic();
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds: [RESTRICTED_RECORD_ID, SHARED_RECORD_ID],
+      criteria: {
+        objectMetadataId,
+        recordIds: [RESTRICTED_RECORD_ID, SHARED_RECORD_ID],
+      },
     });
     await makeGraphqlApiRequest(
       destroyManyOperationFactory({
@@ -213,10 +209,12 @@ describe('Access to all records and ownership transfer', () => {
   afterAll(async () => {
     await makeRecordsPublic();
     await setRecordSharingAndPrivateRecordsEnabled(false);
-    await shares.deleteByRecordIds({
+    await recordShareRepository.deleteRecordShares({
       workspaceId,
-      objectMetadataId,
-      recordIds: [RESTRICTED_RECORD_ID, SHARED_RECORD_ID],
+      criteria: {
+        objectMetadataId,
+        recordIds: [RESTRICTED_RECORD_ID, SHARED_RECORD_ID],
+      },
     });
     await updateOneObjectMetadata({
       input: {

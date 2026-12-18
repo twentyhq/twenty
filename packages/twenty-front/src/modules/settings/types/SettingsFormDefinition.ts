@@ -6,6 +6,7 @@ import {
 
 type SettingsFormFieldAiType<TForm> =
   | { type: 'TEXT' | 'ICON' }
+  | { type: 'LIST'; itemColors: readonly string[] }
   | {
       type: 'SELECT' | 'MULTI_SELECT';
       getOptions: (form: TForm) => SettingsFormAiEditableField['options'];
@@ -16,14 +17,20 @@ type SettingsFormFieldAiConversion<TValue> = {
   fromAiValue: (aiValue: SettingsFormAiValue) => TValue | undefined;
 };
 
-type IsPlainText<TValue> = [TValue, string] extends [string | undefined, TValue]
+type IsPlainText<TValue> = [TValue, string] extends [
+  string | null | undefined,
+  TValue,
+]
   ? true
   : false;
 
 export type SettingsFormFieldAi<TValue, TForm> =
   SettingsFormFieldAiType<TForm> &
     Pick<SettingsFormAiEditableField, 'isNullable' | 'description'> &
-    Partial<SettingsFormFieldAiConversion<TValue>>;
+    Partial<SettingsFormFieldAiConversion<TValue>> & {
+      getDescription?: (form: TForm) => string;
+      isAvailable?: (form: TForm) => boolean;
+    };
 
 type SettingsFormFieldAiWithRequiredConversion<TValue, TForm> =
   SettingsFormFieldAi<TValue, TForm> & SettingsFormFieldAiConversion<TValue>;

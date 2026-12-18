@@ -959,6 +959,11 @@ msgstr "Una relazione del membro dello spazio di lavoro richiede il campo da leg
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "Una voce della lista di blocco a livello di spazio di lavoro non può avere come destinazione un membro dello spazio di lavoro."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Accetta l'invito tramite il link nell'email per unirti a questo spazio di lavoro."
+
 #. js-lingui-id: spjW-Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1028,6 +1033,11 @@ msgstr "Proprietario dell'account per le aziende"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Gli account con accesso al pannello di amministrazione o con possibilità di impersonare altri utenti non possono unirsi a uno spazio di lavoro tramite SSO. Accetta l'invito con un altro metodo di accesso."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Gli account con accesso al pannello di amministrazione o alla funzionalità di impersonificazione non possono unirsi a un altro spazio di lavoro su questo server."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -2019,7 +2029,7 @@ msgid "Assigned tasks"
 msgstr "Attività assegnate"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Assegnate a me"
@@ -5428,6 +5438,7 @@ msgid "Done"
 msgstr "Completato"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -6773,6 +6784,21 @@ msgstr "Il campo Files non è supportato per i campi univoci"
 msgid "Filter binding not found"
 msgstr "Associazione di filtri non trovata"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "Il gruppo di filtri \"{missingParentFilterGroupId}\" non è presente in filterGroups"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "Il gruppo di filtri \"{reference}\" non è presente in filterGroups"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "I gruppi di filtri non possono contenersi a vicenda"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "Filter label is required"
@@ -6805,6 +6831,16 @@ msgstr "Il filtro utilizza un'opzione di selezione che non esiste"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Il valore del filtro non è valido per questo operando"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups può avere un solo gruppo senza parentFilterGroupId; annida gli altri al suo interno"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups deve essere inviato con i filtri che contiene"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -6888,6 +6924,7 @@ msgstr "L'azione del modulo deve avere almeno un campo"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Ex membro"
 
@@ -7174,6 +7211,11 @@ msgstr "Il campo di raggruppamento deve appartenere all'oggetto della vista"
 msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Hash del gruppo"
+
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups richiede una vista raggruppata per un campo (mainGroupByFieldName)"
 
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7692,6 +7734,11 @@ msgstr "Captcha non valido, si prega di provare con un altro dispositivo"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Captcha non valido. Per favore riprova."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Categorie non valide nelle impostazioni del campo"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -8644,6 +8691,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "È una bozza"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "È modificato"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8674,7 +8727,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED è impostato su false sul tuo server. Aggiungi manualmente ENTERPRISE_KEY al file .env."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Può essere condiviso solo con un altro membro o un ruolo di questo spazio di lavoro."
 
@@ -9457,6 +9510,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Membri di un ruolo che ricevono la stessa concessione valutata"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10214,7 +10268,7 @@ msgid "Needs Action"
 msgstr "Azione necessaria"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Richiede input"
@@ -10237,6 +10291,7 @@ msgstr "Sono stati generati nuovi codici di backup per il tuo account"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Nuova chat"
 
@@ -10442,7 +10497,7 @@ msgid "Not found"
 msgstr "Non trovato"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Non trovato."
 
@@ -11003,7 +11058,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "È consentito un solo widget a tutta altezza per scheda"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Solo gli elementi privati possono essere condivisi."
 
@@ -11048,6 +11103,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Solo il membro dello spazio di lavoro che ha creato questo workflow può eliminarlo"
 
 #. js-lingui-id: _Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -14009,6 +14065,7 @@ msgid "Snooze time must be in the future."
 msgstr "L'ora del posticipo deve essere nel futuro."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -15827,12 +15884,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Il membro dello spazio di lavoro che ha aggiornato per ultimo il record"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Il suo ruolo non può accedere a questi record e questo oggetto è condiviso solo con ruoli che possono farlo."
 
 #. js-lingui-id: qX_4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Il suo ruolo non può visualizzare questo record e questo oggetto è condiviso solo con persone che possono farlo."
 
@@ -17456,11 +17513,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Tipo"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Il campo aggiornato non è né una relazione polimorfica né una relazione"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -17471,6 +17523,12 @@ msgstr "Impossibile accedere alla cronologia AI. Riprova."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "Impossibile recuperare il pacchetto dell'applicazione."
+
+#. js-lingui-id: vHiFP_
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "Non assegnato"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -17767,6 +17825,11 @@ msgstr "Aggiornato il"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Aggiornato da"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr ""
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18294,6 +18357,11 @@ msgstr "Filtro vista da aggiornare non trovato"
 msgid "View filter with this universal identifier already exists"
 msgstr "Esiste già un filtro della vista con questo identificatore universale"
 
+#. js-lingui-id: 9_YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "Il gruppo della vista \"{unknownFieldValue}\" non esiste. Valori disponibili: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -18795,6 +18863,12 @@ msgstr "Se la chiamata è stata ricevuta o effettuata"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Indica se l'handle è bloccato per un singolo membro dello spazio di lavoro o per l'intero spazio di lavoro"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Indica se il mittente ha modificato questo messaggio dopo averlo inviato"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts

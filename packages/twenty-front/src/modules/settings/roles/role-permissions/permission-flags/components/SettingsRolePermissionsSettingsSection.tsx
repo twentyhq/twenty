@@ -4,6 +4,7 @@ import { SettingsRolePermissionsSettingsTableRow } from '@/settings/roles/role-p
 import { useSettingsRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig';
 import { useRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useRolePermissionFlagConfig';
 import { hasAllAccessSwitches } from '@/settings/roles/role-permissions/permission-flags/utils/hasAllAccessSwitches';
+import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
@@ -62,17 +63,24 @@ export const SettingsRolePermissionsSettingsSection = ({
     standardPermissionsConfig: standardSettingsPermissionsConfig,
   });
 
-  const shouldShowAllAccessToggle = hasAllAccessSwitches(settingsDraftRole);
+  const shouldShowAllAccessToggle =
+    hasAllAccessSwitches(settingsDraftRole) ||
+    settingsDraftRole.canUpdateAllSettings;
 
   return (
     <Section.Root>
-      <Section.Header title={t`Layout`} description={t`Layout permissions`} />
+      <Section.Header
+        title={t`Layout`}
+        description={t(SETTINGS_ROLE_FORM_DEFINITION.layoutPermissions.label)}
+      />
       {shouldShowAllAccessToggle && (
         <StyledCardContainer>
           <Card.Root>
             <SettingsOptionCardContentSwitch
               Icon={IconSettings}
-              title={t`Layout All Access`}
+              title={t(
+                SETTINGS_ROLE_FORM_DEFINITION.hasAllLayoutPermissions.label,
+              )}
               description={t`Full access to layout permissions`}
               checked={settingsDraftRole.canUpdateAllSettings}
               disabled={!isEditable}

@@ -9,6 +9,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { MESSENGER_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS } from 'src/constants/messenger-unipile.constant';
 import { MESSENGER_CALLBACK_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { recordMessengerUnipileAccountLinkedAt } from 'src/logic-functions/utils/messenger-unipile-account-linked-at-kv.util';
 import { UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS } from 'src/unipile/constants/unipile-hosted-auth-link-ttl-milliseconds.constant';
 import { getMessengerProfileHandle } from 'src/logic-functions/utils/get-messenger-profile-handle.util';
 import { getMessengerUserName } from 'src/logic-functions/utils/get-messenger-user-name.util';
@@ -64,7 +65,7 @@ const getAlreadyLinkedMessengerAccountOrThrow = async ({
   throw new Error(`${errorTitle}: ${errorDetail}`);
 };
 
-const getNewlyLinkedMessengerAccountOrThrow = async ({
+const getRedirectedMessengerAccountOrThrow = async ({
   accountId,
   workspaceId,
 }: {
@@ -81,15 +82,6 @@ const getNewlyLinkedMessengerAccountOrThrow = async ({
     throw new Error(`Unipile account ${accountId} is not a Messenger account`);
   }
 
-  if (
-    Date.now() - new Date(account.created_at).getTime() >
-    UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
-  ) {
-    throw new Error(
-      `Unipile account ${accountId} was not created by this sign-in`,
-    );
-  }
-
   const claimingWorkspaceId = await getUnipileAccountClaimingWorkspaceId(
     account.id,
   );
@@ -101,6 +93,17 @@ const getNewlyLinkedMessengerAccountOrThrow = async ({
   ) {
     throw new Error(
       `Unipile account ${account.id} is connected in another workspace`,
+    );
+  }
+
+  // Only an unclaimed account must be new: a reconnect returns one this workspace claimed long ago, which core refuses if it belongs to another connection or member
+  if (
+    !isNonEmptyString(claimingWorkspaceId) &&
+    Date.now() - new Date(account.created_at).getTime() >
+      UNIPILE_HOSTED_AUTH_LINK_TTL_MILLISECONDS
+  ) {
+    throw new Error(
+      `Unipile account ${accountId} was not created by this sign-in`,
     );
   }
 
@@ -126,7 +129,7 @@ const getLinkedMessengerAccountOrThrow = async ({
     });
   }
 
-  return getNewlyLinkedMessengerAccountOrThrow({ accountId, workspaceId });
+  return getRedirectedMessengerAccountOrThrow({ accountId, workspaceId });
 };
 
 export const messengerCallbackHandler = async (
@@ -154,7 +157,6 @@ export const messengerCallbackHandler = async (
     deadlineAtMs,
     Date.now() + MESSENGER_OWNER_NAME_REQUEST_TIMEOUT_MILLISECONDS,
   );
-  // A failed, slow or rate limited profile read falls back to the account name
   const profile =
     profileDeadlineAtMs > Date.now()
       ? await getUnipileUser({
@@ -169,7 +171,11 @@ export const messengerCallbackHandler = async (
 
   // onConnect needs the username to create the message channel, so refuse before the connection is created
   if (!isDefined(handle)) {
-    if (!isNonEmptyString(errorTitle)) {
+    // An account this workspace already claimed belongs to a connection
+    if (
+      !isNonEmptyString(errorTitle) &&
+      !isNonEmptyString(await getUnipileAccountClaimingWorkspaceId(account.id))
+    ) {
       await deleteUnipileAccountOrThrow(account.id).catch(() => undefined);
     }
 
@@ -179,6 +185,7 @@ export const messengerCallbackHandler = async (
   }
 
   await setUnipileAccountWorkspaceId({ accountId: account.id, workspaceId });
+  await recordMessengerUnipileAccountLinkedAt(account.id);
 
   return {
     externalAccountId: account.id,

@@ -190,7 +190,7 @@ export const AiChatMessage = ({
     : AI_CHAT_UNGROUPED_MESSAGE_POSITION;
   const continuationMessages = continuationGroup?.messages ?? [];
   const isActivityStreaming =
-    isLastMessageStreaming || continuationGroup?.isStreaming === true;
+    isLastMessageStreaming || (continuationGroup?.isStreaming ?? false);
   const avatarParts =
     continuationMessages.at(-1)?.parts ?? aiChatMessage?.parts;
   const isAvatarStreaming = isActivityStreaming && !isDefined(error);

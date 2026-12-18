@@ -1,11 +1,8 @@
-import { ToolCategory } from 'twenty-shared/ai';
 import { VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION } from 'twenty-shared/constants';
 
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
-import { FORMULA_EXPRESSION_DESCRIPTION } from 'src/engine/metadata-modules/field-metadata/tools/constants/formula-description.constant';
 
 export const FIELD_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [ToolCategory.METADATA],
   registryToolNames: [
     'list_objects',
     'list_fields',
@@ -25,9 +22,7 @@ When the form has relation fields, the field links records of this object to rec
 
 When the form has a formula field, the field can compute its value from other fields instead of being entered by hand. Write a formula only when the request asks for a computed value, and leave it empty otherwise.
 
-${FORMULA_EXPRESSION_DESCRIPTION}
-
-Formulas use the operators and functions of validation rule conditions. This guide is written for those conditions; only its syntax applies to a formula:
+The expression parameter of validate_formula_expression describes what a formula can read. Formulas use the operators and functions of validation rule conditions. This guide is written for those conditions; only its syntax applies to a formula:
 ${VALIDATION_RULE_EXPRESSION_SYNTAX_DESCRIPTION}
 
 Read a related object's fields with list_objects before using them. Check a formula with validate_formula_expression before you put it in the form: pass the field type from the form context, evaluation STORED for a formula that aggregates related records, and existingFieldName as fieldName when the form context has one.`,

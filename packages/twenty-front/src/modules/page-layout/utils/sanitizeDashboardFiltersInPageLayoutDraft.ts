@@ -1,4 +1,5 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { getDashboardFilterBindingFilteredField } from '@/page-layout/dashboard-filters/utils/getDashboardFilterBindingFilteredField';
 import { type DraftPageLayout } from '@/page-layout/types/DraftPageLayout';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import {
@@ -15,7 +16,7 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
   persistedFilters: Pick<PageLayoutFilter, 'id' | 'bindings'>[];
   fieldMetadataItemsByObjectMetadataId: Map<
     string,
-    Pick<FieldMetadataItem, 'id' | 'isActive'>[]
+    Pick<FieldMetadataItem, 'id' | 'isActive' | 'relation'>[]
   >;
 }): DraftPageLayout => {
   if (!isDefined(pageLayoutDraft.filters)) {
@@ -29,20 +30,32 @@ export const sanitizeDashboardFiltersInPageLayoutDraft = ({
       .map(({ id, objectMetadataId }) => [id, objectMetadataId]),
   );
 
-  const isBindingTargetAvailable = ({
-    pageLayoutWidgetId,
-    fieldMetadataId,
-  }: Pick<
-    PageLayoutFilterBinding,
-    'pageLayoutWidgetId' | 'fieldMetadataId'
-  >) => {
-    const objectMetadataId =
-      objectMetadataIdByActiveWidgetId.get(pageLayoutWidgetId);
+  const fieldMetadataItemByIdMap = new Map(
+    [...fieldMetadataItemsByObjectMetadataId.values()]
+      .flat()
+      .map((fieldMetadataItem) => [fieldMetadataItem.id, fieldMetadataItem]),
+  );
+
+  const isBindingTargetAvailable = (
+    binding: Pick<
+      PageLayoutFilterBinding,
+      'pageLayoutWidgetId' | 'fieldMetadataId' | 'relationTargetFieldMetadataId'
+    >,
+  ) => {
+    const objectMetadataId = objectMetadataIdByActiveWidgetId.get(
+      binding.pageLayoutWidgetId,
+    );
 
     return (
       isDefined(objectMetadataId) &&
       (fieldMetadataItemsByObjectMetadataId.get(objectMetadataId) ?? []).some(
-        ({ id, isActive }) => id === fieldMetadataId && isActive,
+        ({ id }) => id === binding.fieldMetadataId,
+      ) &&
+      isDefined(
+        getDashboardFilterBindingFilteredField({
+          bindingField: binding,
+          fieldMetadataItemByIdMap,
+        }),
       )
     );
   };

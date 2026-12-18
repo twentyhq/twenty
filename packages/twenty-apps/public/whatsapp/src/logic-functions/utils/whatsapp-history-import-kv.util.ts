@@ -14,6 +14,12 @@ const getPlanningKey = ({
 }: WhatsappHistoryImportRun): string =>
   `whatsapp-history-import-planning:${connectedAccountId}:${runId}`;
 
+const getFinishedChatProgressesKey = ({
+  connectedAccountId,
+  runId,
+}: WhatsappHistoryImportRun): string =>
+  `whatsapp-history-import-finished-chats:${connectedAccountId}:${runId}`;
+
 const getChatProgressKey = ({
   connectedAccountId,
   runId,
@@ -58,6 +64,27 @@ const getLegacyKeys = (
   ),
 ];
 
+export const getWhatsappHistoryImportFinishedChatProgresses = async (
+  run: WhatsappHistoryImportRun,
+): Promise<Record<string, WhatsappHistoryImportChatProgress>> =>
+  (await kv.get<Record<string, WhatsappHistoryImportChatProgress>>(
+    getFinishedChatProgressesKey(run),
+  )) ?? {};
+
+export const saveWhatsappHistoryImportFinishedChatProgresses = ({
+  finishedChatProgresses,
+  ...run
+}: WhatsappHistoryImportRun & {
+  finishedChatProgresses: Record<string, WhatsappHistoryImportChatProgress>;
+}): Promise<void> =>
+  kv.set(getFinishedChatProgressesKey(run), finishedChatProgresses);
+
+export const deleteWhatsappHistoryImportFinishedChatProgresses = async (
+  run: WhatsappHistoryImportRun,
+): Promise<void> => {
+  await kv.delete(getFinishedChatProgressesKey(run));
+};
+
 export const deleteWhatsappHistoryImportData = async (
   run: WhatsappHistoryImportRun,
 ): Promise<void> => {
@@ -73,5 +100,6 @@ export const deleteWhatsappHistoryImportData = async (
     ),
     ...getLegacyKeys(run, planning).map((key) => kv.delete(key)),
   ]);
+  await kv.delete(getFinishedChatProgressesKey(run));
   await kv.delete(getPlanningKey(run));
 };
