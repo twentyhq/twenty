@@ -2,6 +2,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { IconInbox } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -15,7 +16,6 @@ import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SidePanelMoveAiChatToChannelItem } from '@/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelItem';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { aiChatThreadIdComponentState } from '@/side-panel/states/aiChatThreadIdComponentState';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';

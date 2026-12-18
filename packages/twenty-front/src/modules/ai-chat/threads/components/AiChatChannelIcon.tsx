@@ -1,6 +1,6 @@
 import { useAiChatChannelIcon } from '@/ai-chat/threads/hooks/useAiChatChannelIcon';
 import { getAiChatChannelColor } from '@/ai-chat/threads/utils/getAiChatChannelColor';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 
 type AiChatChannelIconProps = {

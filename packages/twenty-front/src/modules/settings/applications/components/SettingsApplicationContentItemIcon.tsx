@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme } from 'twenty-ui/theme';
 
@@ -11,7 +12,6 @@ import { type ApplicationContent } from '@/settings/applications/types/Applicati
 import { type ApplicationContentItem } from '@/settings/applications/types/ApplicationContentItem';
 import { type ApplicationContentType } from '@/settings/applications/types/ApplicationContentType';
 import { isNavigationMenuItemType } from '@/settings/applications/utils/isNavigationMenuItemType';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 
 type SettingsApplicationContentItemIconProps = {
   contentType: ApplicationContentType;

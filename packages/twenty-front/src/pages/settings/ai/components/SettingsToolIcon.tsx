@@ -2,8 +2,8 @@ import { styled } from '@linaria/react';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { isDefined } from 'twenty-shared/utils';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import {
   IconEdit,
   IconPlus,

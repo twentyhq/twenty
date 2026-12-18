@@ -1,3 +1,4 @@
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
 import { useHomeNavigationMenuTab } from '@/navigation-menu-item/display/hooks/useHomeNavigationMenuTab';
 import { FOLDER_ICON_DEFAULT } from '@/navigation-menu-item/common/constants/FolderIconDefault';
@@ -16,7 +17,6 @@ import {
   IconTrash,
 } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { useNavigationMenuItemMoveRemove } from '@/navigation-menu-item/edit/hooks/useNavigationMenuItemMoveRemove';
 import { type NavigationMenuItemSection } from '@/navigation-menu-item/common/types/NavigationMenuItemSection';

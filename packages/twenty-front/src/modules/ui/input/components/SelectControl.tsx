@@ -4,7 +4,7 @@ import { getFormFieldBorderColor } from '@/ui/input/utils/getFormFieldBorderColo
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
+import { ColoredIcon } from 'twenty-ui/components/data-display';
 import { IconChevronDown } from 'twenty-ui/icon';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { type SelectOption } from 'twenty-ui/primitives/input';
