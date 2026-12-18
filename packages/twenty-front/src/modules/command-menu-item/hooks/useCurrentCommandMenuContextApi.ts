@@ -2,7 +2,6 @@ import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatTh
 import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
 import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
@@ -25,8 +24,6 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
-import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -204,14 +201,6 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
 
   const isSelectAll = contextStoreTargetedRecordsRule.mode === 'exclusion';
 
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-
-  const featureFlags = getWorkspaceFeatureFlagsMap(
-    currentWorkspace?.featureFlags,
-  );
-
-  const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
-
   const currentUserContext = useConditionalAvailabilityCurrentUserContext();
   const isMobile = useIsMobile();
 
@@ -244,11 +233,8 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
       pageType === ContextStorePageType.Record
         ? (selectedRecords[0] ?? null)
         : null,
-    currentRole: currentUserContext.currentRole,
-    currentWorkspaceMember: currentUserContext.currentWorkspaceMember,
-    device: isMobile || isInSidePanel ? 'MOBILE' : 'DESKTOP',
-    featureFlags,
-    permissionFlags: permissionFlagMap,
+    ...currentUserContext,
+    device: isMobile ? 'MOBILE' : 'DESKTOP',
     targetObjectReadPermissions,
     targetObjectWritePermissions,
     canImpersonate,
