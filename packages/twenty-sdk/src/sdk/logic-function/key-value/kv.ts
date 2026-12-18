@@ -31,19 +31,13 @@ const DELETE_APP_KEY_VALUE_MUTATION = `
   }
 `;
 
-const DELETE_APP_KEY_VALUE_WRITABLE_BY_LOGIC_FUNCTIONS_ONLY_MUTATION = `
-  mutation DeleteAppKeyValue($key: String!, $scope: AppKeyValueScope) {
-    deleteAppKeyValue(key: $key, scope: $scope, isWritableByLogicFunctionsOnly: true)
-  }
-`;
-
 const DEFAULT_APP_KEY_VALUE_SCOPE: AppKeyValueScope = 'WORKSPACE';
 
 type KvOptions = {
   scope?: AppKeyValueScope;
 };
 
-type KvWriteOptions = KvOptions & {
+type KvSetOptions = KvOptions & {
   isWritableByLogicFunctionsOnly?: boolean;
 };
 
@@ -67,7 +61,7 @@ export const kv = {
   async set<TValue>(
     key: string,
     value: TValue,
-    options?: KvWriteOptions,
+    options?: KvSetOptions,
   ): Promise<void> {
     await postGraphqlRequest<
       {
@@ -95,15 +89,12 @@ export const kv = {
     });
   },
 
-  async delete(key: string, options?: KvWriteOptions): Promise<boolean> {
+  async delete(key: string, options?: KvOptions): Promise<boolean> {
     const { deleteAppKeyValue } = await postGraphqlRequest<
       { key: string; scope: AppKeyValueScope },
       { deleteAppKeyValue: boolean }
     >({
-      query:
-        options?.isWritableByLogicFunctionsOnly === true
-          ? DELETE_APP_KEY_VALUE_WRITABLE_BY_LOGIC_FUNCTIONS_ONLY_MUTATION
-          : DELETE_APP_KEY_VALUE_MUTATION,
+      query: DELETE_APP_KEY_VALUE_MUTATION,
       variables: { key, scope: options?.scope ?? DEFAULT_APP_KEY_VALUE_SCOPE },
       caller: 'kv.delete',
     });

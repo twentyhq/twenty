@@ -26,7 +26,7 @@ export const validateAppKeyValueProtectionOrThrow = ({
 
   if (isCallerBoundToUser) {
     throw new ApplicationException(
-      'Key-value entries writable by logic functions only cannot be written or deleted with an application token bound to a user',
+      'Key-value entries writable by logic functions only cannot be written with an application token bound to a user',
       ApplicationExceptionCode.FORBIDDEN,
     );
   }

@@ -4770,7 +4770,6 @@ export type MutationDeleteAgentChatChannelArgs = {
 
 
 export type MutationDeleteAppKeyValueArgs = {
-  isWritableByLogicFunctionsOnly?: InputMaybe<Scalars['Boolean']['input']>;
   key: Scalars['String']['input'];
   scope?: InputMaybe<AppKeyValueScope>;
 };

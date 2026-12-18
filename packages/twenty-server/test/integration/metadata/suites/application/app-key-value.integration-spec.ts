@@ -30,16 +30,8 @@ const SET_APP_KEY_VALUE = gql`
 `;
 
 const DELETE_APP_KEY_VALUE = gql`
-  mutation DeleteAppKeyValue(
-    $key: String!
-    $scope: AppKeyValueScope
-    $isWritableByLogicFunctionsOnly: Boolean
-  ) {
-    deleteAppKeyValue(
-      key: $key
-      scope: $scope
-      isWritableByLogicFunctionsOnly: $isWritableByLogicFunctionsOnly
-    )
+  mutation DeleteAppKeyValue($key: String!, $scope: AppKeyValueScope) {
+    deleteAppKeyValue(key: $key, scope: $scope)
   }
 `;
 
@@ -249,40 +241,8 @@ describe('application key-value store (e2e)', () => {
       scope: 'WORKSPACE',
     });
 
-    const userBoundDeleteWithOptionResponse = await makeMetadataApiRequest(
-      {
-        query: DELETE_APP_KEY_VALUE,
-        variables: { key, isWritableByLogicFunctionsOnly: true },
-      },
-      appToken,
-    );
-
-    expect(
-      userBoundDeleteWithOptionResponse.body.errors[0].extensions.code,
-    ).toBe('FORBIDDEN');
-
-    const deleteWithoutOptionResponse = await makeMetadataApiRequest(
-      { query: DELETE_APP_KEY_VALUE, variables: { key } },
-      appTokenWithoutUser,
-    );
-
-    expect(deleteWithoutOptionResponse.body.errors).toBeUndefined();
-    expect(deleteWithoutOptionResponse.body.data.deleteAppKeyValue).toBe(false);
-
-    const storedRowsAfterRefusedDeletes = await globalThis.testDataSource.query(
-      `SELECT "type" FROM core."keyValuePair" WHERE "key" = $1`,
-      [key],
-    );
-
-    expect(storedRowsAfterRefusedDeletes).toEqual([
-      { type: 'APPLICATION_PROTECTED_VARIABLE' },
-    ]);
-
     const deleteResponse = await makeMetadataApiRequest(
-      {
-        query: DELETE_APP_KEY_VALUE,
-        variables: { key, isWritableByLogicFunctionsOnly: true },
-      },
+      { query: DELETE_APP_KEY_VALUE, variables: { key } },
       appTokenWithoutUser,
     );
 
@@ -375,22 +335,6 @@ describe('application key-value store (e2e)', () => {
     );
 
     expect(protectedServerSetResponse.body.errors[0].extensions.code).toBe(
-      'BAD_USER_INPUT',
-    );
-
-    const protectedServerDeleteResponse = await makeMetadataApiRequest(
-      {
-        query: DELETE_APP_KEY_VALUE,
-        variables: {
-          key,
-          scope: 'SERVER',
-          isWritableByLogicFunctionsOnly: true,
-        },
-      },
-      appTokenWithoutUser,
-    );
-
-    expect(protectedServerDeleteResponse.body.errors[0].extensions.code).toBe(
       'BAD_USER_INPUT',
     );
 
