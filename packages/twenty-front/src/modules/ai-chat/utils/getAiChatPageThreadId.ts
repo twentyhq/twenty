@@ -3,7 +3,7 @@ import { AppPath } from 'twenty-shared/types';
 import { isDefined, isValidUuid } from 'twenty-shared/utils';
 
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
-import { getInboxRoute } from '@/app/routing/utils/getInboxRoute';
+import { getInboxRoute } from '@/ai-chat/utils/getInboxRoute';
 
 export const getAiChatPageThreadId = ({
   pathname,
