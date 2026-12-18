@@ -142,10 +142,13 @@ const buildTool = async () => {
   };
 };
 
-const execute = (
-  tool: UpdateDashboardFiltersTool,
-  filters: z.input<typeof updateDashboardFiltersSchema>['filters'],
-) =>
+const execute = ({
+  tool,
+  filters,
+}: {
+  tool: UpdateDashboardFiltersTool;
+  filters: z.input<typeof updateDashboardFiltersSchema>['filters'];
+}) =>
   tool.execute({
     input: updateDashboardFiltersSchema.parse({
       dashboardId: DASHBOARD_ID,
@@ -158,33 +161,36 @@ describe('update_dashboard_filters tool', () => {
   it('resolves field and object names and sends the full list in order', async () => {
     const { tool, updatePageLayoutFilters } = await buildTool();
 
-    const result = await execute(tool, [
-      {
-        id: EXISTING_FILTER_ID,
-        label: 'Close date',
-        type: 'DATE',
-        bindings: [{ widgetId: WIDGET_ID, fieldName: 'closeDate' }],
-      },
-      {
-        label: 'Stage',
-        type: 'SELECT',
-        sourceObjectName: 'opportunity',
-        sourceFieldName: 'stage',
-        defaultValue: { operand: ViewFilterOperand.IS, value: '["NEW"]' },
-        bindings: [{ widgetId: WIDGET_ID, fieldName: 'stage' }],
-      },
-      {
-        label: 'Company size',
-        type: 'NUMBER',
-        bindings: [
-          {
-            widgetId: WIDGET_ID,
-            fieldName: 'company',
-            relationTargetFieldName: 'employees',
-          },
-        ],
-      },
-    ]);
+    const result = await execute({
+      tool,
+      filters: [
+        {
+          id: EXISTING_FILTER_ID,
+          label: 'Close date',
+          type: 'DATE',
+          bindings: [{ widgetId: WIDGET_ID, fieldName: 'closeDate' }],
+        },
+        {
+          label: 'Stage',
+          type: 'SELECT',
+          sourceObjectName: 'opportunity',
+          sourceFieldName: 'stage',
+          defaultValue: { operand: ViewFilterOperand.IS, value: '["NEW"]' },
+          bindings: [{ widgetId: WIDGET_ID, fieldName: 'stage' }],
+        },
+        {
+          label: 'Company size',
+          type: 'NUMBER',
+          bindings: [
+            {
+              widgetId: WIDGET_ID,
+              fieldName: 'company',
+              relationTargetFieldName: 'employees',
+            },
+          ],
+        },
+      ],
+    });
 
     expect(result.success).toBe(true);
 
@@ -229,14 +235,17 @@ describe('update_dashboard_filters tool', () => {
   it('resolves the target object of a relation filter', async () => {
     const { tool, updatePageLayoutFilters } = await buildTool();
 
-    await execute(tool, [
-      {
-        label: 'Company',
-        type: 'RELATION',
-        targetObjectName: 'company',
-        bindings: [{ widgetId: WIDGET_ID, fieldName: 'company' }],
-      },
-    ]);
+    await execute({
+      tool,
+      filters: [
+        {
+          label: 'Company',
+          type: 'RELATION',
+          targetObjectName: 'company',
+          bindings: [{ widgetId: WIDGET_ID, fieldName: 'company' }],
+        },
+      ],
+    });
 
     expect(updatePageLayoutFilters.mock.calls[0][0].filters[0]).toMatchObject({
       targetObjectMetadataId: COMPANY_OBJECT_ID,
@@ -246,13 +255,16 @@ describe('update_dashboard_filters tool', () => {
   it('reports an unknown field without writing', async () => {
     const { tool, updatePageLayoutFilters } = await buildTool();
 
-    const result = await execute(tool, [
-      {
-        label: 'Amount',
-        type: 'NUMBER',
-        bindings: [{ widgetId: WIDGET_ID, fieldName: 'amount' }],
-      },
-    ]);
+    const result = await execute({
+      tool,
+      filters: [
+        {
+          label: 'Amount',
+          type: 'NUMBER',
+          bindings: [{ widgetId: WIDGET_ID, fieldName: 'amount' }],
+        },
+      ],
+    });
 
     expect(result.success).toBe(false);
     expect(result.error).toContain('Field "amount" not found');
@@ -262,18 +274,21 @@ describe('update_dashboard_filters tool', () => {
   it('lists the dashboard widgets when a widget id is unknown', async () => {
     const { tool, updatePageLayoutFilters } = await buildTool();
 
-    const result = await execute(tool, [
-      {
-        label: 'Close date',
-        type: 'DATE',
-        bindings: [
-          {
-            widgetId: '20202020-9999-4d02-bf25-6aeccf7ea419',
-            fieldName: 'closeDate',
-          },
-        ],
-      },
-    ]);
+    const result = await execute({
+      tool,
+      filters: [
+        {
+          label: 'Close date',
+          type: 'DATE',
+          bindings: [
+            {
+              widgetId: '20202020-9999-4d02-bf25-6aeccf7ea419',
+              fieldName: 'closeDate',
+            },
+          ],
+        },
+      ],
+    });
 
     expect(result.success).toBe(false);
     expect(result.error).toContain(
@@ -296,13 +311,16 @@ describe('update_dashboard_filters tool', () => {
       }),
     );
 
-    const result = await execute(tool, [
-      {
-        label: 'Close date',
-        type: 'DATE',
-        bindings: [{ widgetId: WIDGET_ID, fieldName: 'stage' }],
-      },
-    ]);
+    const result = await execute({
+      tool,
+      filters: [
+        {
+          label: 'Close date',
+          type: 'DATE',
+          bindings: [{ widgetId: WIDGET_ID, fieldName: 'stage' }],
+        },
+      ],
+    });
 
     expect(result.success).toBe(false);
     expect(result.error).toBe(
