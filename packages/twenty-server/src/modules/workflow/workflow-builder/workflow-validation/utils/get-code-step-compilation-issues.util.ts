@@ -1,31 +1,33 @@
 import { Logger } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import { type WorkflowValidationApplicationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
 import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const logger = new Logger('CodeStepCompilationCheck');
 
 export const getCodeStepCompilationIssues = async ({
   step,
-  build,
+  application,
 }: {
   step: Pick<WorkflowCodeAction, 'id' | 'name' | 'settings'>;
-  build: (code: string) => Promise<unknown>;
+  application: Pick<WorkflowValidationApplicationContext, 'buildCode'> | null;
 }): Promise<WorkflowValidationIssue[]> => {
   const { code } = step.settings.input;
 
-  if (!isNonEmptyString(code)) {
+  if (!isNonEmptyString(code) || !isDefined(application?.buildCode)) {
     return [];
   }
 
   try {
-    await build(code);
+    await application.buildCode(code);
 
     return [];
   } catch (error) {

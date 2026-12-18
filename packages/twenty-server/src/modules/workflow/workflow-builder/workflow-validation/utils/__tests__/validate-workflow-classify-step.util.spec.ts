@@ -39,7 +39,9 @@ const buildStep = (
 const codesFor = (
   input: Partial<WorkflowClassifyAction['settings']['input']>,
 ): string[] =>
-  validateWorkflowClassifyStep(buildStep(input)).map((issue) => issue.code);
+  validateWorkflowClassifyStep({ step: buildStep(input) }).map(
+    (issue) => issue.code,
+  );
 
 describe('validateWorkflowClassifyStep', () => {
   it('should pass a fully configured step', () => {
@@ -241,8 +243,8 @@ describe('validateWorkflowClassifyStep', () => {
   });
 
   it('should report a duplicate name even when the first question is also incomplete', () => {
-    const issues = validateWorkflowClassifyStep(
-      buildStep({
+    const issues = validateWorkflowClassifyStep({
+      step: buildStep({
         questions: [
           {
             id: 'q1',
@@ -260,7 +262,7 @@ describe('validateWorkflowClassifyStep', () => {
           },
         ],
       }),
-    );
+    });
 
     expect(issues).toHaveLength(2);
     expect(issues.map(({ message }) => message)).toEqual(
