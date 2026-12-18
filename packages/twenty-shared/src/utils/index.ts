@@ -24,6 +24,8 @@ export { upsertIntoArrayOfObjectsComparingId } from './array/upsertIntoArrayOfOb
 export { upsertPropertiesOfItemIntoArrayOfObjectsComparingId } from './array/upsertPropertiesOfItemIntoArrayOfObjectsComparingId';
 export { assertUnreachable } from './assertUnreachable';
 export { base64UrlEncode } from './base64UrlEncode';
+export type { CreditOneTimeTopUpSubscription } from './billing/isCreditOneTimeTopUpAllowed';
+export { isCreditOneTimeTopUpAllowed } from './billing/isCreditOneTimeTopUpAllowed';
 export { evictLeastRecentlyUsed } from './cache/evictLeastRecentlyUsed';
 export { memoizeLeastRecentlyUsed } from './cache/memoizeLeastRecentlyUsed';
 export { readLruEntry } from './cache/readLruEntry';

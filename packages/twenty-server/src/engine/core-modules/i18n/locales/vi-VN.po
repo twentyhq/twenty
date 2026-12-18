@@ -7077,6 +7077,7 @@ msgstr "Hành động biểu mẫu phải có ít nhất một trường"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Thành viên cũ"
 
@@ -10516,6 +10517,7 @@ msgstr "Các mã dự phòng mới đã được tạo cho tài khoản của b�
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Trò chuyện mới"
 

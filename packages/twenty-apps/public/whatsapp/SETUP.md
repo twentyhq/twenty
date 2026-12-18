@@ -25,6 +25,7 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 2. Open WhatsApp under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
+   - `UNIPILE_HOSTED_AUTH_DOMAIN` (optional): a hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`
 3. Members connect from **Settings → Apps preferences → WhatsApp**.
 
 ## How it works
