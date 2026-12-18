@@ -3,6 +3,7 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
 import { getFormStepIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util';
+import { getPickRecordLoadBalanceIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-pick-record-load-balance-issues.util';
 import { getWaitForEventNameIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util';
 import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
 import { validateWorkflowClassifyStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-classify-step.util';
@@ -36,7 +37,7 @@ export const WORKFLOW_STEP_RULES_BY_TYPE: WorkflowStepRulesByType = {
   [WorkflowActionType.ITERATOR]: [],
   [WorkflowActionType.LOGIC_FUNCTION]: [],
   [WorkflowActionType.MCP_TOOL]: [],
-  [WorkflowActionType.PICK_RECORD]: [],
+  [WorkflowActionType.PICK_RECORD]: [getPickRecordLoadBalanceIssues],
   [WorkflowActionType.SEND_CHAT_MESSAGE]: [validateWorkflowConversationStep],
   [WorkflowActionType.SEND_EMAIL]: [],
   [WorkflowActionType.UPDATE_RECORD]: [],
