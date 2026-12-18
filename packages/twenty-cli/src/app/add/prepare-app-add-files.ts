@@ -274,7 +274,7 @@ export const prepareAppAddFiles = async ({
         const onDelete = await readValue({
           option: 'onDelete',
           label: 'On delete',
-          defaultValue: RelationOnDeleteAction.CASCADE,
+          defaultValue: 'None',
           choices: [...Object.values(RelationOnDeleteAction), 'None'],
         });
 
