@@ -226,8 +226,9 @@ describe('application key-value store (e2e)', () => {
       appToken,
     );
 
-    expect(userBoundDeleteResponse.body.errors).toBeUndefined();
-    expect(userBoundDeleteResponse.body.data.deleteAppKeyValue).toBe(false);
+    expect(userBoundDeleteResponse.body.errors[0].extensions.code).toBe(
+      'FORBIDDEN',
+    );
 
     const userBoundGetResponse = await makeMetadataApiRequest(
       { query: GET_APP_KEY_VALUE, variables: { key } },

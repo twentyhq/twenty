@@ -133,13 +133,13 @@ export class ApplicationKeyValueService {
     workspaceId,
     key,
     scope,
-    types,
+    canDeleteProtectedEntry,
   }: {
     application: FlatApplication;
     workspaceId: string;
     key: string;
     scope: AppKeyValueScope;
-    types: KeyValuePairType[];
+    canDeleteProtectedEntry: boolean;
   }): Promise<boolean> {
     if (scope === AppKeyValueScope.SERVER) {
       const result = await this.keyValuePairRepository
@@ -165,10 +165,34 @@ export class ApplicationKeyValueService {
       key,
       applicationId: application.id,
       workspaceId,
-      type: In(types),
+      type: canDeleteProtectedEntry
+        ? In(APP_KEY_VALUE_PAIR_TYPES)
+        : KeyValuePairType.APPLICATION_VARIABLE,
     });
 
-    return (result.affected ?? 0) > 0;
+    if ((result.affected ?? 0) > 0) {
+      return true;
+    }
+
+    if (canDeleteProtectedEntry) {
+      return false;
+    }
+
+    const isProtectedEntry = await this.keyValuePairRepository.existsBy({
+      key,
+      applicationId: application.id,
+      workspaceId,
+      type: KeyValuePairType.APPLICATION_PROTECTED_VARIABLE,
+    });
+
+    if (isProtectedEntry) {
+      throw new ApplicationException(
+        `Key "${key}" is writable by logic functions only and cannot be deleted by this caller`,
+        ApplicationExceptionCode.FORBIDDEN,
+      );
+    }
+
+    return false;
   }
 
   // SERVER keys are a claim registry: the stored value is always the caller's

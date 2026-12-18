@@ -6,7 +6,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
-import { APP_KEY_VALUE_PAIR_TYPES } from 'src/engine/core-modules/application/application-key-value/constants/app-key-value-pair-types.constant';
 import { AppKeyValueDto } from 'src/engine/core-modules/application/application-key-value/dtos/app-key-value.dto';
 import { SetAppKeyValueInput } from 'src/engine/core-modules/application/application-key-value/dtos/set-app-key-value.input';
 import { AppKeyValueScope } from 'src/engine/core-modules/application/application-key-value/enums/app-key-value-scope.enum';
@@ -107,9 +106,7 @@ export class ApplicationKeyValueResolver {
       workspaceId: workspace.id,
       key,
       scope,
-      types: isDefined(user)
-        ? [KeyValuePairType.APPLICATION_VARIABLE]
-        : APP_KEY_VALUE_PAIR_TYPES,
+      canDeleteProtectedEntry: !isDefined(user),
     });
   }
 }

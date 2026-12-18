@@ -70,7 +70,7 @@ await kv.set('free-minutes:used', usedMinutes, { isWritableByLogicFunctionsOnly:
 
 - **Reading.** `kv.get` returns the entry either way.
 - **Writing.** Pass `isWritableByLogicFunctionsOnly: true` on every write: once a key holds such an entry, `kv.set` without it throws. A write with the option also takes over a key first written without it.
-- **Deleting.** `kv.delete` removes the entry from a logic function. With a front component's token the delete is ignored and returns `false`.
+- **Deleting.** `kv.delete` removes the entry from a logic function. With a front component's token the delete is refused with an error.
 - **From the browser.** To let a member trigger a change, have the front component [call a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function) that validates the request and writes the entry.
 
 `SERVER` entries do not support this option.
