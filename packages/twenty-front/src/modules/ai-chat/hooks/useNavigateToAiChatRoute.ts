@@ -20,8 +20,9 @@ export const useNavigateToAiChatRoute = () => {
     }) => {
       assertIsDefinedOrThrow(appNavigator);
 
-      const navigate =
-        options.replace === true ? appNavigator.replace : appNavigator.push;
+      const navigate = options.replace
+        ? appNavigator.replace
+        : appNavigator.push;
 
       navigate(
         getAiChatPagePath({ isInbox, threadId }),
