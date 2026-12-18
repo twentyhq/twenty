@@ -18250,7 +18250,7 @@ msgstr "Cập nhật bởi"
 #. js-lingui-id: P2pWsr
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
 msgid "Updated field is not a morph relation or a relation"
-msgstr ""
+msgstr "Trường được cập nhật không phải là quan hệ morph hoặc quan hệ"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
