@@ -86,4 +86,31 @@ describe('Gmail Forums mail and group emails (integration)', () => {
       newSubject,
     ]);
   }, 60000);
+
+  it('imports a report to our own security@ group that Google Groups re-sends from the account domain', async () => {
+    const listedMessages = [...inbox];
+    const securityReport = gmailMessage({
+      from: `"'Reporter' via Security" <security@apple.dev>`,
+      to: 'security@apple.dev',
+      labelIds: ['INBOX', 'CATEGORY_FORUMS'],
+      extraHeaders: [
+        { name: 'Reply-To', value: 'reporter@example.com' },
+        { name: 'List-Id', value: 'Security <security.apple.dev>' },
+        { name: 'Precedence', value: 'list' },
+      ],
+    });
+
+    inbox.push(securityReport);
+
+    gmail.serveMessageList(listedMessages);
+    gmail.serveHistory([securityReport]);
+
+    await runMessageChannelSync(channel.channelId);
+
+    const reportSubject = getGmailMessageSubject(securityReport);
+
+    expect(await findImportedMessageSubjects([reportSubject])).toEqual([
+      reportSubject,
+    ]);
+  }, 60000);
 });
