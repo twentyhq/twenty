@@ -35,7 +35,7 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
     }
   });
 
-  it('seeds an Owner filter on My First Dashboard bound to its opportunity charts', () => {
+  it('seeds Owner and Creation date filters on My First Dashboard bound to its opportunity charts', () => {
     const { allFlatEntityMaps } =
       computeTwentyStandardApplicationAllFlatEntityMaps({
         now: '2024-01-01T00:00:00.000Z',
@@ -44,9 +44,6 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
         isWorkspaceCreation: true,
       });
 
-    const [ownerFilter, ...otherFilters] = Object.values(
-      allFlatEntityMaps.flatPageLayoutFilterMaps.byUniversalIdentifier,
-    ).filter(isDefined);
     const myFirstDashboard =
       allFlatEntityMaps.flatPageLayoutMaps.byUniversalIdentifier[
         STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.myFirstDashboard
@@ -56,45 +53,98 @@ describe('computeTwentyStandardApplicationAllFlatEntityMaps', () => {
       allFlatEntityMaps.flatObjectMetadataMaps.byUniversalIdentifier[
         STANDARD_OBJECTS.workspaceMember.universalIdentifier
       ];
-    const opportunityOwnerField =
-      allFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.opportunity.fields.owner.universalIdentifier
-      ];
+    const opportunityFields = allFlatEntityMaps.flatFieldMetadataMaps;
+    const getFieldId = (universalIdentifier: string) =>
+      opportunityFields.byUniversalIdentifier[universalIdentifier]?.id;
 
-    expect(otherFilters).toEqual([]);
-    expect(ownerFilter).toMatchObject({
-      label: 'Owner',
-      type: 'RELATION',
-      pageLayoutId: myFirstDashboard?.id,
-      targetObjectMetadataId: workspaceMemberObject?.id,
-      defaultValue: null,
-    });
+    const filters = Object.values(
+      allFlatEntityMaps.flatPageLayoutFilterMaps.byUniversalIdentifier,
+    ).filter(isDefined);
 
-    const boundWidgetTitles = Object.values(
+    expect(
+      filters.map(
+        ({
+          label,
+          type,
+          pageLayoutId,
+          targetObjectMetadataId,
+          defaultValue,
+        }) => ({
+          label,
+          type,
+          pageLayoutId,
+          targetObjectMetadataId,
+          defaultValue,
+        }),
+      ),
+    ).toEqual([
+      {
+        label: 'Owner',
+        type: 'RELATION',
+        pageLayoutId: myFirstDashboard?.id,
+        targetObjectMetadataId: workspaceMemberObject?.id,
+        defaultValue: null,
+      },
+      {
+        label: 'Creation date',
+        type: 'DATE',
+        pageLayoutId: myFirstDashboard?.id,
+        targetObjectMetadataId: null,
+        defaultValue: null,
+      },
+    ]);
+
+    const bindings = Object.values(
       allFlatEntityMaps.flatPageLayoutFilterBindingMaps.byUniversalIdentifier,
-    )
-      .filter(isDefined)
-      .map((binding) => {
-        expect(binding.pageLayoutFilterId).toBe(ownerFilter.id);
-        expect(binding.fieldMetadataId).toBe(opportunityOwnerField?.id);
+    ).filter(isDefined);
+    const filterLabelById = new Map(
+      filters.map(({ id, label }) => [id, label]),
+    );
+    const widgetMaps = allFlatEntityMaps.flatPageLayoutWidgetMaps;
 
+    expect(
+      bindings.map((binding) => {
         const widget =
-          allFlatEntityMaps.flatPageLayoutWidgetMaps.byUniversalIdentifier[
+          widgetMaps.byUniversalIdentifier[
             binding.pageLayoutWidgetUniversalIdentifier
           ];
 
-        expect(widget?.id).toBe(binding.pageLayoutWidgetId);
-
-        return widget?.title;
-      });
-
-    expect(boundWidgetTitles).toEqual([
-      'Deals by Company',
-      'Pipeline Value by Stage',
-      'Revenue Timeline',
-      'Opportunities by Owner',
-      'Deals created this month',
-      'Deal value created this month',
+        return {
+          filter: filterLabelById.get(binding.pageLayoutFilterId),
+          widget:
+            widget?.id === binding.pageLayoutWidgetId
+              ? widget.title
+              : undefined,
+          fieldMetadataId: binding.fieldMetadataId,
+        };
+      }),
+    ).toEqual([
+      ...[
+        'Deals by Company',
+        'Pipeline Value by Stage',
+        'Revenue Timeline',
+        'Opportunities by Owner',
+        'Deals created this month',
+        'Deal value created this month',
+      ].map((widget) => ({
+        filter: 'Owner',
+        widget,
+        fieldMetadataId: getFieldId(
+          STANDARD_OBJECTS.opportunity.fields.owner.universalIdentifier,
+        ),
+      })),
+      ...[
+        'Deals by Company',
+        'Pipeline Value by Stage',
+        'Revenue Timeline',
+        'Opportunities by Owner',
+      ].map((widget) => ({
+        filter: 'Creation date',
+        widget,
+        fieldMetadataId: getFieldId(
+          STANDARD_OBJECTS.opportunity.fields.createdAt.universalIdentifier,
+        ),
+      })),
     ]);
   });
 });

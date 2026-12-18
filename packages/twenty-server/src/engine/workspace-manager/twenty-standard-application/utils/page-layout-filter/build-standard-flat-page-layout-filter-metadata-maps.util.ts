@@ -28,36 +28,63 @@ export const buildStandardFlatPageLayoutFilterMetadataMaps = ({
   const myFirstDashboard =
     STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.myFirstDashboard;
 
-  const ownerFilter: FlatPageLayoutFilter = {
-    id: v7(),
-    universalIdentifier: myFirstDashboard.filters.owner.universalIdentifier,
-    applicationId: twentyStandardApplicationId,
-    applicationUniversalIdentifier:
-      TWENTY_STANDARD_APPLICATION.universalIdentifier,
-    workspaceId,
-    pageLayoutId:
-      standardPageLayoutMetadataRelatedEntityIds.myFirstDashboard.id,
-    pageLayoutUniversalIdentifier: myFirstDashboard.universalIdentifier,
-    label: 'Owner',
-    icon: null,
-    position: 0,
-    type: 'RELATION',
-    fieldMetadataId: null,
-    fieldMetadataUniversalIdentifier: null,
-    targetObjectMetadataId:
-      standardObjectMetadataRelatedEntityIds.workspaceMember.id,
-    targetObjectMetadataUniversalIdentifier:
-      STANDARD_OBJECTS.workspaceMember.universalIdentifier,
-    defaultValue: null,
-    isActive: true,
-    overrides: null,
-    createdAt: now,
-    updatedAt: now,
-    deletedAt: null,
-  };
+  const filters: Pick<
+    FlatPageLayoutFilter,
+    | 'universalIdentifier'
+    | 'label'
+    | 'position'
+    | 'type'
+    | 'targetObjectMetadataId'
+    | 'targetObjectMetadataUniversalIdentifier'
+  >[] = [
+    {
+      universalIdentifier: myFirstDashboard.filters.owner.universalIdentifier,
+      label: 'Owner',
+      position: 0,
+      type: 'RELATION',
+      targetObjectMetadataId:
+        standardObjectMetadataRelatedEntityIds.workspaceMember.id,
+      targetObjectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+    },
+    {
+      universalIdentifier:
+        myFirstDashboard.filters.creationDate.universalIdentifier,
+      label: 'Creation date',
+      position: 1,
+      type: 'DATE',
+      targetObjectMetadataId: null,
+      targetObjectMetadataUniversalIdentifier: null,
+    },
+  ];
 
-  return addFlatEntityToFlatEntityMapsOrThrow({
-    flatEntity: ownerFilter,
-    flatEntityMaps: createEmptyFlatEntityMaps(),
-  });
+  let flatPageLayoutFilterMaps = createEmptyFlatEntityMaps();
+
+  for (const filter of filters) {
+    flatPageLayoutFilterMaps = addFlatEntityToFlatEntityMapsOrThrow({
+      flatEntity: {
+        ...filter,
+        id: v7(),
+        applicationId: twentyStandardApplicationId,
+        applicationUniversalIdentifier:
+          TWENTY_STANDARD_APPLICATION.universalIdentifier,
+        workspaceId,
+        pageLayoutId:
+          standardPageLayoutMetadataRelatedEntityIds.myFirstDashboard.id,
+        pageLayoutUniversalIdentifier: myFirstDashboard.universalIdentifier,
+        icon: null,
+        fieldMetadataId: null,
+        fieldMetadataUniversalIdentifier: null,
+        defaultValue: null,
+        isActive: true,
+        overrides: null,
+        createdAt: now,
+        updatedAt: now,
+        deletedAt: null,
+      },
+      flatEntityMaps: flatPageLayoutFilterMaps,
+    });
+  }
+
+  return flatPageLayoutFilterMaps;
 };

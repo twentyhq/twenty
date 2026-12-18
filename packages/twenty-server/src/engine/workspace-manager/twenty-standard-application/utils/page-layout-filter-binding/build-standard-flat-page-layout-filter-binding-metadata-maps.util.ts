@@ -33,50 +33,72 @@ export const buildStandardFlatPageLayoutFilterBindingMetadataMaps = ({
 }): FlatEntityMaps<FlatPageLayoutFilterBinding> => {
   const myFirstDashboard =
     STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.myFirstDashboard;
-  const ownerFilterDefinition = myFirstDashboard.filters.owner;
-  const ownerFilter = findFlatEntityByUniversalIdentifierOrThrow({
-    flatEntityMaps: flatPageLayoutFilterMaps,
-    universalIdentifier: ownerFilterDefinition.universalIdentifier,
-  });
+  const opportunityFieldIds =
+    standardObjectMetadataRelatedEntityIds.opportunity.fields;
+  const opportunityFields = STANDARD_OBJECTS.opportunity.fields;
   const widgetIds =
     standardPageLayoutMetadataRelatedEntityIds.myFirstDashboard.tabs.tab1
       .widgets;
   const widgetDefinitions: Record<string, { universalIdentifier: string }> =
     myFirstDashboard.tabs.tab1.widgets;
 
+  const boundFilters = [
+    {
+      filterDefinition: myFirstDashboard.filters.owner,
+      fieldMetadataId: opportunityFieldIds.owner.id,
+      fieldMetadataUniversalIdentifier:
+        opportunityFields.owner.universalIdentifier,
+    },
+    {
+      filterDefinition: myFirstDashboard.filters.creationDate,
+      fieldMetadataId: opportunityFieldIds.createdAt.id,
+      fieldMetadataUniversalIdentifier:
+        opportunityFields.createdAt.universalIdentifier,
+    },
+  ];
+
   let flatPageLayoutFilterBindingMaps = createEmptyFlatEntityMaps();
 
-  for (const [widgetName, bindingDefinition] of Object.entries(
-    ownerFilterDefinition.bindings,
-  )) {
-    flatPageLayoutFilterBindingMaps = addFlatEntityToFlatEntityMapsOrThrow({
-      flatEntity: {
-        id: v7(),
-        universalIdentifier: bindingDefinition.universalIdentifier,
-        applicationId: twentyStandardApplicationId,
-        applicationUniversalIdentifier:
-          TWENTY_STANDARD_APPLICATION.universalIdentifier,
-        workspaceId,
-        pageLayoutFilterId: ownerFilter.id,
-        pageLayoutFilterUniversalIdentifier: ownerFilter.universalIdentifier,
-        pageLayoutWidgetId: widgetIds[widgetName].id,
-        pageLayoutWidgetUniversalIdentifier:
-          widgetDefinitions[widgetName].universalIdentifier,
-        fieldMetadataId:
-          standardObjectMetadataRelatedEntityIds.opportunity.fields.owner.id,
-        fieldMetadataUniversalIdentifier:
-          STANDARD_OBJECTS.opportunity.fields.owner.universalIdentifier,
-        relationTargetFieldMetadataId: null,
-        relationTargetFieldMetadataUniversalIdentifier: null,
-        subFieldName: null,
-        isActive: true,
-        overrides: null,
-        createdAt: now,
-        updatedAt: now,
-        deletedAt: null,
-      },
-      flatEntityMaps: flatPageLayoutFilterBindingMaps,
+  for (const {
+    filterDefinition,
+    fieldMetadataId,
+    fieldMetadataUniversalIdentifier,
+  } of boundFilters) {
+    const filter = findFlatEntityByUniversalIdentifierOrThrow({
+      flatEntityMaps: flatPageLayoutFilterMaps,
+      universalIdentifier: filterDefinition.universalIdentifier,
     });
+
+    for (const [widgetName, bindingDefinition] of Object.entries(
+      filterDefinition.bindings,
+    )) {
+      flatPageLayoutFilterBindingMaps = addFlatEntityToFlatEntityMapsOrThrow({
+        flatEntity: {
+          id: v7(),
+          universalIdentifier: bindingDefinition.universalIdentifier,
+          applicationId: twentyStandardApplicationId,
+          applicationUniversalIdentifier:
+            TWENTY_STANDARD_APPLICATION.universalIdentifier,
+          workspaceId,
+          pageLayoutFilterId: filter.id,
+          pageLayoutFilterUniversalIdentifier: filter.universalIdentifier,
+          pageLayoutWidgetId: widgetIds[widgetName].id,
+          pageLayoutWidgetUniversalIdentifier:
+            widgetDefinitions[widgetName].universalIdentifier,
+          fieldMetadataId,
+          fieldMetadataUniversalIdentifier,
+          relationTargetFieldMetadataId: null,
+          relationTargetFieldMetadataUniversalIdentifier: null,
+          subFieldName: null,
+          isActive: true,
+          overrides: null,
+          createdAt: now,
+          updatedAt: now,
+          deletedAt: null,
+        },
+        flatEntityMaps: flatPageLayoutFilterBindingMaps,
+      });
+    }
   }
 
   return flatPageLayoutFilterBindingMaps;

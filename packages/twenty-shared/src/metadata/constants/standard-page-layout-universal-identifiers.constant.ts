@@ -62,6 +62,23 @@ export const STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS = {
           },
         },
       },
+      creationDate: {
+        universalIdentifier: '20202020-d211-4d11-8d11-da5ab0a21002',
+        bindings: {
+          dealsByCompany: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a32001',
+          },
+          pipelineValueByStage: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a32002',
+          },
+          revenueTimeline: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a32003',
+          },
+          opportunitiesByOwner: {
+            universalIdentifier: '20202020-d311-4d11-8d11-da5ab0a32004',
+          },
+        },
+      },
     },
   },
   workspaceMemberRecordPage: buildStandardObjectRecordPageLayout({
