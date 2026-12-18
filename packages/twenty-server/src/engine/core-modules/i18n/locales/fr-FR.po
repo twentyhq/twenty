@@ -3212,7 +3212,7 @@ msgid "Canceled"
 msgstr "Annulé"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Impossible d'activer une version non-brouillon ou non-dernière publiée"
 
@@ -3718,16 +3718,6 @@ msgstr "Choisissez une personne ou un rôle avec qui partager."
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
 msgid "Choose records or Me"
 msgstr "Choisissez des enregistrements ou Moi"
-
-#. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
-msgid "Choose the account whose events start the workflow"
-msgstr "Choisissez le compte dont les événements démarrent le workflow"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Choisissez l’événement de l’application qui démarre le workflow"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7065,21 +7055,6 @@ msgstr "Instructions de suivi"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Propriétés mises à jour interdites pour les métadonnées de champ de relation"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Les champs d'action du formulaire doivent avoir une étiquette et un type définis"
-
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Les champs d'action du formulaire doivent avoir des noms uniques"
-
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "L'action du formulaire doit avoir au moins un champ"
-
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 #: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
@@ -8021,11 +7996,6 @@ msgstr "Montant de crédit invalide."
 msgid "Invalid data format."
 msgstr "Format de données invalide."
 
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Valeur de jour invalide. Doit être un entier supérieur à 1"
-
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
 msgid "Invalid depth parameter."
@@ -8231,17 +8201,6 @@ msgstr "Source de composant frontal invalide."
 msgid "Invalid group by parameter."
 msgstr "Paramètre GROUP BY invalide."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Valeur d'heure invalide. Doit être un entier entre 0 et 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Valeur d'heure invalide. Doit être un entier supérieur à 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8323,18 +8282,6 @@ msgstr "Entrée de dossier de messages invalide."
 #: src/engine/metadata-modules/messaging-provider/messaging-provider.exception.ts
 msgid "Invalid messaging provider input."
 msgstr "Entrée de fournisseur de messagerie invalide."
-
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Valeur de minute invalide. Doit être un entier entre 0 et 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Valeur de minute invalide. Doit être un entier supérieur à 1"
 
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
@@ -8534,11 +8481,6 @@ msgstr "Données de règle d'autorisation au niveau des lignes non valides."
 msgid "Invalid seed project configuration."
 msgstr "Configuration du projet d'initialisation invalide."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Type de réglage invalide fourni dans le déclencheur cron"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8584,11 +8526,6 @@ msgstr "URL cible invalide. Veuillez fournir une URL HTTP ou HTTPS valide."
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Entrée de type d'activité de chronologie non valide."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Type de déclencheur invalide pour activer le déclencheur de flux de travail"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -10267,11 +10204,6 @@ msgstr "Échec de l'exécution de la migration."
 msgid "Min"
 msgstr "Min"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "La valeur des minutes ne peut pas dépasser 60. Pour des intervalles supérieurs à 60 minutes, utilisez le type de déclencheur \"Heures\" ou une expression cron personnalisée"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10585,11 +10517,6 @@ msgstr "Aucun modèle de classification n'est configuré."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Aucun compte connecté trouvé pour l'identifiant \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Aucun nom d'événement fourni dans le déclencheur d'événement de la base de données"
-
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace"
@@ -10599,11 +10526,6 @@ msgstr "Aucun compte Google, Microsoft ou CalDAV avec synchronisation du calendr
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Aucun identifiant pour la recherche n'a été trouvé."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Aucune entrée fournie dans l'étape de formulaire"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10626,11 +10548,6 @@ msgstr "Personne dans cette liste ne peut recevoir la campagne."
 #: src/modules/messaging/message-outbound-manager/drivers/email-group/services/email-group-message-outbound.service.ts
 msgid "No outbound domain configured for {handleDomain}. Verify it under Outbound Domains to send from {0}."
 msgstr "Aucun domaine sortant configuré pour {handleDomain}. Vérifiez-le dans Domaines sortants pour envoyer depuis {0}."
-
-#. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No pattern provided in CUSTOM cron trigger"
-msgstr "Aucun modèle fourni dans le déclencheur cron PERSONNALISÉ"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -10671,26 +10588,6 @@ msgstr "Aucun rôle trouvé pour cet utilisateur dans l'espace de travail."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Aucun rôle trouvé pour l'utilisateur."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Aucun calendrier fourni dans le déclencheur cron"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Aucun type de réglage fourni dans le déclencheur cron"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Aucune étape fournie dans la version du flux de travail"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Aucun type de déclencheur fourni"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -19053,11 +18950,6 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Messagerie vocale"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "L'étape d'attente d'événement doit avoir un événement valide"
-
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
@@ -19649,11 +19541,6 @@ msgstr "La version de workflow existe déjà"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "La version de workflow a changé, veuillez recharger et réessayer"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "La version du flux de travail ne contient pas de déclencheur"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
