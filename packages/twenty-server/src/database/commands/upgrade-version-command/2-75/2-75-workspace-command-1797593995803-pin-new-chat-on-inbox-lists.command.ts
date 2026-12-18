@@ -5,15 +5,15 @@ import { isDefined } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { buildNewChatPinningUpdate } from 'src/database/commands/upgrade-version-command/2-74/utils/build-new-chat-pinning-update.util';
+import { buildNewChatPinningUpdate } from 'src/database/commands/upgrade-version-command/2-75/utils/build-new-chat-pinning-update.util';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-@RegisteredWorkspaceCommand('2.74.0', 1797588209420)
+@RegisteredWorkspaceCommand('2.75.0', 1797593995803)
 @Command({
-  name: 'upgrade:2-74:pin-new-chat-on-inbox-lists',
+  name: 'upgrade:2-75:pin-new-chat-on-inbox-lists',
   description: 'Pin New chat on Inbox lists when no threads are selected',
 })
 export class PinNewChatOnInboxListsCommand extends ProvisionedWorkspaceCommandRunner {

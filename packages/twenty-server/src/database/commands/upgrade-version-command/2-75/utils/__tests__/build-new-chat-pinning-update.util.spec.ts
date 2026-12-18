@@ -1,6 +1,6 @@
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 
-import { buildNewChatPinningUpdate } from 'src/database/commands/upgrade-version-command/2-74/utils/build-new-chat-pinning-update.util';
+import { buildNewChatPinningUpdate } from 'src/database/commands/upgrade-version-command/2-75/utils/build-new-chat-pinning-update.util';
 import { type FlatCommandMenuItem } from 'src/engine/metadata-modules/flat-command-menu-item/types/flat-command-menu-item.type';
 import { fromCommandMenuItemExpressionsToConditionalRules } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-command-menu-item-expressions-to-conditional-rules.util';
 import { fromFlatCommandMenuItemToCommandMenuItemDto } from 'src/engine/metadata-modules/flat-command-menu-item/utils/from-flat-command-menu-item-to-command-menu-item-dto.util';
