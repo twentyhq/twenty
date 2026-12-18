@@ -2,10 +2,11 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import { MessageFolderImportPolicy } from 'twenty-shared/types';
 import { type MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
+import { MESSAGING_GMAIL_DEFAULT_EXCLUDED_LABELS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-default-excluded-labels.constant';
 import { MESSAGING_GMAIL_EXCLUDED_SYSTEM_LABELS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-excluded-system-labels.constant';
 import { MESSAGING_GMAIL_FOLDERS_WITH_CATEGORY_EXCLUSIONS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-folders-with-category-exclusions.constant';
 import { computeGmailDefaultNotSyncedLabelsSearchFilter } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-default-not-synced-labels-search-filter';
-import { computeGmailExcludedCategoryLabels } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-excluded-category-labels.util';
+import { computeGmailExcludedLabels } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-excluded-labels.util';
 
 export const computeGmailFullSyncListQueries = ({
   messageFolders,
@@ -16,10 +17,10 @@ export const computeGmailFullSyncListQueries = ({
   messageFolderImportPolicy: MessageFolderImportPolicy;
   excludeGroupEmails: boolean;
 }): { labelIds?: string[]; searchFilter: string }[] => {
-  const allExclusions = [
-    ...computeGmailExcludedCategoryLabels(excludeGroupEmails),
-    ...MESSAGING_GMAIL_EXCLUDED_SYSTEM_LABELS,
-  ]
+  const allExclusions = computeGmailExcludedLabels({
+    excludedLabels: MESSAGING_GMAIL_DEFAULT_EXCLUDED_LABELS,
+    excludeGroupEmails,
+  })
     .map(computeGmailDefaultNotSyncedLabelsSearchFilter)
     .join(' ');
 

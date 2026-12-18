@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw';
 
 import { type MswHandler } from 'test/integration/utils/http-mock.util';
 
-// Applies only `in:` and `-category:` terms; label exclusions and labelIds are ignored.
+// labelIds and `-label:` exclusions are ignored.
 const INCLUDED_LABEL_REGEX = /(?:^|\s)in:(\w+)/g;
 const EXCLUDED_CATEGORY_REGEX = /(?:^|\s)-category:(\w+)/g;
 

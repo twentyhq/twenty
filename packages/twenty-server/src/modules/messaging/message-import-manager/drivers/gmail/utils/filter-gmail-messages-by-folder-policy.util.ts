@@ -1,8 +1,9 @@
 import { MessageFolderImportPolicy } from 'twenty-shared/types';
 import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
+import { MESSAGING_GMAIL_EXCLUDED_CATEGORY_LABELS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-excluded-category-labels.constant';
 import { MESSAGING_GMAIL_FOLDERS_WITH_CATEGORY_EXCLUSIONS } from 'src/modules/messaging/message-import-manager/drivers/gmail/constants/messaging-gmail-folders-with-category-exclusions.constant';
-import { computeGmailExcludedCategoryLabels } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-excluded-category-labels.util';
+import { computeGmailExcludedLabels } from 'src/modules/messaging/message-import-manager/drivers/gmail/utils/compute-gmail-excluded-labels.util';
 import { type MessageWithParticipants } from 'src/modules/messaging/message-import-manager/types/message.type';
 
 export const filterGmailMessagesByFolderPolicy = (
@@ -25,8 +26,10 @@ export const filterGmailMessagesByFolderPolicy = (
     .filter((folder) => folder.isSynced && folder.externalId)
     .map((folder) => folder.externalId);
 
-  const excludedCategoryLabels =
-    computeGmailExcludedCategoryLabels(excludeGroupEmails);
+  const excludedCategoryLabels = computeGmailExcludedLabels({
+    excludedLabels: MESSAGING_GMAIL_EXCLUDED_CATEGORY_LABELS,
+    excludeGroupEmails,
+  });
 
   return messages.filter((message) => {
     const messageLabelIds = message.labelIds ?? [];
