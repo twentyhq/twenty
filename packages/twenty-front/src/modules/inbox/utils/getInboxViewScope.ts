@@ -6,20 +6,20 @@ import { getInboxViewChannelId } from '@/inbox/utils/getInboxViewChannelId';
 import { type View } from '@/views/types/View';
 import { ViewPresetFilter } from '~/generated-metadata/graphql';
 
-export const getInboxViewScope = <
-  TView extends Pick<
-    View,
-    'id' | 'isPrivate' | 'presetFilter' | 'viewFilters' | 'anyFieldFilterValue'
-  >,
->({
+type InboxView = Pick<
+  View,
+  'id' | 'isPrivate' | 'presetFilter' | 'viewFilters' | 'anyFieldFilterValue'
+>;
+
+export const getInboxViewScope = ({
   views,
   viewId,
   defaultChannelId,
   channels,
   channelFieldId,
 }: {
-  views: TView[];
-  viewId: string | null;
+  views: InboxView[];
+  viewId?: string | null;
   defaultChannelId?: string;
   channels: Pick<AiChatChannel, 'id' | 'isAccessible'>[] | null;
   channelFieldId?: string;
@@ -28,33 +28,30 @@ export const getInboxViewScope = <
     return;
   }
 
-  const isChannel = isDefined(defaultChannelId);
-  const openPreset = isChannel
+  const isChannelDefault = isDefined(defaultChannelId);
+  const defaultOpenPreset = isChannelDefault
     ? ViewPresetFilter.INBOX_CHANNEL_OPEN
     : ViewPresetFilter.INBOX_OPEN;
 
-  const currentView = views.find((view) => {
+  const inboxView = views.find((view) => {
     if (isDefined(viewId)) {
       return view.id === viewId;
     }
 
     return (
-      view.presetFilter === openPreset &&
+      view.presetFilter === defaultOpenPreset &&
       !view.isPrivate &&
       !isNonEmptyString(view.anyFieldFilterValue) &&
-      view.viewFilters.length === (isChannel ? 1 : 0) &&
+      view.viewFilters.length === (isChannelDefault ? 1 : 0) &&
       getInboxViewChannelId({ view, channelFieldId }) === defaultChannelId
     );
   });
 
-  if (!isDefined(currentView)) {
+  if (!isDefined(inboxView)) {
     return;
   }
 
-  const channelId = getInboxViewChannelId({
-    view: currentView,
-    channelFieldId,
-  });
+  const channelId = getInboxViewChannelId({ view: inboxView, channelFieldId });
 
   if (
     isDefined(channelId) &&
@@ -66,5 +63,15 @@ export const getInboxViewScope = <
     return;
   }
 
-  return { currentView, channelId };
+  const usesSharedChannelStatus =
+    inboxView.presetFilter === ViewPresetFilter.INBOX_CHANNEL_OPEN ||
+    inboxView.presetFilter === ViewPresetFilter.INBOX_CHANNEL_SNOOZED ||
+    inboxView.presetFilter === ViewPresetFilter.INBOX_CHANNEL_DONE;
+
+  return {
+    viewId: inboxView.id,
+    channelId,
+    isChannelAccessPending: isDefined(channelId) && !isDefined(channels),
+    sharedStatusChannelId: usesSharedChannelStatus ? channelId : undefined,
+  };
 };

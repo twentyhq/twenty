@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { INBOX_ATTENTION_LEVEL_LABELS } from '@/inbox/constants/InboxAttentionLevelLabels';
-import { useOpenInboxView } from '@/inbox/hooks/useOpenInboxView';
+import { useNavigateToDefaultInboxView } from '@/inbox/hooks/useNavigateToDefaultInboxView';
 import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 import { StyledNavigationDrawerAttentionDot } from '@/navigation/components/StyledNavigationDrawerAttentionDot';
@@ -13,7 +13,7 @@ import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 import { InboxAttentionLevel } from '~/generated-metadata/graphql';
 
-type NavigationDrawerInboxChannelNavigationProps = {
+type NavigationDrawerInboxChannelLinkProps = {
   channel: AiChatChannel;
   attention?: InboxAttentionCount;
   isActive: boolean;
@@ -22,31 +22,31 @@ type NavigationDrawerInboxChannelNavigationProps = {
   isRightOptionsDropdownOpen?: boolean;
 };
 
-export const NavigationDrawerInboxChannelNavigation = ({
+export const NavigationDrawerInboxChannelLink = ({
   channel,
   attention,
   isActive,
   icon,
   rightOptions,
   isRightOptionsDropdownOpen,
-}: NavigationDrawerInboxChannelNavigationProps) => {
+}: NavigationDrawerInboxChannelLinkProps) => {
   const { t } = useLingui();
-  const { openInboxView } = useOpenInboxView();
+  const { navigateToDefaultInboxView } = useNavigateToDefaultInboxView();
   const isNavigationDrawerContentExpanded =
     useIsNavigationDrawerContentExpanded();
   const isChannelAccessible = channel.isAccessible ?? false;
-  const channelAttentionLevel =
-    isDefined(attention) && attention.count > 0
-      ? attention.level
-      : InboxAttentionLevel.NONE;
+  const hasUnreadThreads = isDefined(attention) && attention.count > 0;
+  const channelAttentionLevel = hasUnreadThreads
+    ? attention.level
+    : InboxAttentionLevel.NONE;
   const hasChannelAttention =
     channelAttentionLevel !== InboxAttentionLevel.NONE;
-  const handleClick = () => void openInboxView(channel.id);
+  const openChannelInbox = () => void navigateToDefaultInboxView(channel.id);
 
   return (
     <>
       {isChannelAccessible && (
-        <NavigationMenuTabFirstItemOpenEffect onOpen={handleClick} />
+        <NavigationMenuTabFirstItemOpenEffect onOpen={openChannelInbox} />
       )}
       <NavigationDrawerItem
         label={channel.name}
@@ -66,9 +66,9 @@ export const NavigationDrawerInboxChannelNavigation = ({
             : undefined
         }
         variant={isChannelAccessible ? 'default' : 'tertiary'}
-        isUnread={isDefined(attention) && attention.count > 0}
+        isUnread={hasUnreadThreads}
         active={isActive}
-        onClick={isChannelAccessible ? handleClick : undefined}
+        onClick={isChannelAccessible ? openChannelInbox : undefined}
         triggerEvent="CLICK"
         trailingIcon={
           hasChannelAttention ? (

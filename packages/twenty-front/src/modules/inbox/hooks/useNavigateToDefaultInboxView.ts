@@ -7,50 +7,41 @@ import { useToast } from 'twenty-ui/components/feedback';
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { inboxViewScopeFamilySelector } from '@/inbox/states/selectors/inboxViewScopeFamilySelector';
-import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
-export const useOpenInboxView = () => {
+export const useNavigateToDefaultInboxView = () => {
   const store = useStore();
-  const navigate = useNavigateApp();
+  const navigateApp = useNavigateApp();
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const { loadObjectViews } = useLoadObjectViews();
 
-  const openInboxView = async (channelId?: string) => {
-    const objectMetadataItem = store.get(
+  const navigateToDefaultInboxView = async (channelId?: string) => {
+    const inboxThreadMetadataId = store.get(
       aiChatThreadObjectMetadataItemSelector.atom,
-    );
-    const destination = inboxViewScopeFamilySelector.selectorFamily({
-      viewId: null,
-      defaultChannelId: channelId,
-    });
-    const areViewsLoaded =
-      isDefined(objectMetadataItem) &&
-      store.get(
-        areMetadataItemRelationsFullyLoadedFamilySelector.selectorFamily({
-          metadataEntityKey: 'objectMetadataItems',
-          id: objectMetadataItem.id,
-        }),
-      );
+    )?.id;
+    const defaultInboxViewScopeAtom =
+      inboxViewScopeFamilySelector.selectorFamily({
+        defaultChannelId: channelId,
+      });
 
     if (
-      isDefined(objectMetadataItem) &&
-      (!areViewsLoaded || !isDefined(store.get(destination)))
+      isDefined(inboxThreadMetadataId) &&
+      !isDefined(store.get(defaultInboxViewScopeAtom))
     ) {
       try {
-        await loadObjectViews(objectMetadataItem.id);
+        await loadObjectViews(inboxThreadMetadataId);
       } catch (error) {
         enqueueToast(getToastOptionsFromError({ error }));
         return;
       }
     }
 
-    const view = store.get(destination)?.currentView;
+    const defaultViewId = store.get(defaultInboxViewScopeAtom)?.viewId;
 
-    if (!isDefined(view)) {
+    if (!isDefined(defaultViewId)) {
       enqueueToast({
         status: 'error',
         children: t`This page isn't available.`,
@@ -58,14 +49,14 @@ export const useOpenInboxView = () => {
       return;
     }
 
-    navigate(
+    navigateApp(
       AppPath.RecordIndexPage,
       {
         objectNamePlural: StandardObjectNamePlural.InboxThread,
       },
-      { viewId: view.id },
+      { viewId: defaultViewId },
     );
   };
 
-  return { openInboxView };
+  return { navigateToDefaultInboxView };
 };

@@ -6,7 +6,7 @@ import { IconButton } from 'twenty-ui/components/input';
 import { IconDotsVertical } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { NavigationDrawerInboxChannelNavigation } from '@/inbox/components/NavigationDrawerInboxChannelNavigation';
+import { NavigationDrawerInboxChannelLink } from '@/inbox/components/NavigationDrawerInboxChannelLink';
 import { NAVIGATION_DRAWER_CONSTRAINTS } from '@/ui/navigation/navigation-drawer/constants/NavigationDrawerConstraints';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -34,7 +34,7 @@ const CHANNEL_OPTIONS = (
 
 const meta = {
   title: 'Modules/AI/NavigationDrawerAiChatChannelNavigation',
-  component: NavigationDrawerInboxChannelNavigation,
+  component: NavigationDrawerInboxChannelLink,
   decorators: [
     (Story) => (
       <MockedProvider>
@@ -66,7 +66,7 @@ const meta = {
     },
     isActive: true,
   },
-} satisfies Meta<typeof NavigationDrawerInboxChannelNavigation>;
+} satisfies Meta<typeof NavigationDrawerInboxChannelLink>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;

@@ -27,6 +27,7 @@ export const InboxThreadChannelIcon = ({
     aiChatChannelFamilySelector,
     thread.channelId,
   );
+
   if (!isDefined(aiChatChannel)) {
     return null;
   }

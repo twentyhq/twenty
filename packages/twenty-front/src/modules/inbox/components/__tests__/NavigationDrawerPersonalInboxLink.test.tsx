@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 
-import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
+import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/NavigationDrawerPersonalInboxLink';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -31,13 +31,13 @@ import {
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-const NO_ATTENTION: InboxAttentionCount = {
+const EMPTY_INBOX_ATTENTION: InboxAttentionCount = {
   count: 0,
   level: InboxAttentionLevel.NONE,
 };
 
-const renderTriage = ({
-  triage = NO_ATTENTION,
+const renderPersonalInboxLink = ({
+  triage = EMPTY_INBOX_ATTENTION,
 }: {
   triage?: InboxAttentionCount;
 } = {}) =>
@@ -74,7 +74,7 @@ const renderTriage = ({
         >
           <MemoryRouter initialEntries={['/inbox']}>
             <ToastProvider>
-              <NavigationDrawerInboxTriageSection />
+              <NavigationDrawerPersonalInboxLink />
             </ToastProvider>
           </MemoryRouter>
         </MockedProvider>
@@ -82,7 +82,7 @@ const renderTriage = ({
     </JotaiProvider>,
   );
 
-describe('NavigationDrawerInboxTriageSection', () => {
+describe('NavigationDrawerPersonalInboxLink', () => {
   beforeEach(() => {
     localStorage.clear();
     resetJotaiStore();
@@ -106,7 +106,7 @@ describe('NavigationDrawerInboxTriageSection', () => {
   ] as const)(
     'counts the chats with %s attention and flags Inbox',
     async (level, expectedBadgeColor) => {
-      renderTriage({ triage: { count: 2, level } });
+      renderPersonalInboxLink({ triage: { count: 2, level } });
 
       expect(await screen.findByText('2')).toHaveAttribute(
         'data-badge-color',
@@ -120,7 +120,7 @@ describe('NavigationDrawerInboxTriageSection', () => {
   );
 
   it('shows Inbox as read without a count when nothing needs attention', async () => {
-    renderTriage();
+    renderPersonalInboxLink();
 
     expect(await screen.findByRole('button', { name: 'Inbox' })).toBeVisible();
     expect(screen.queryByText('0')).not.toBeInTheDocument();

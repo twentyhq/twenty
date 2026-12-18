@@ -4,7 +4,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, within } from 'storybook/test';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
+import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/NavigationDrawerPersonalInboxLink';
 
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -33,7 +33,7 @@ const StyledNavigation = styled.div`
 
 const meta: Meta = {
   title: 'Modules/AI/NavigationDrawerAiChatTriageSection',
-  component: NavigationDrawerInboxTriageSection,
+  component: NavigationDrawerPersonalInboxLink,
   decorators: [
     (Story) => (
       <MockedProvider

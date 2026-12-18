@@ -1,7 +1,6 @@
 import { useApolloClient } from '@apollo/client/react';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { GetAgentChatChannelsDocument } from '~/generated-metadata/graphql';
@@ -25,9 +24,10 @@ export const useRefreshInboxChannels = () => {
 
     const channels = result?.data?.agentChatChannels;
 
-    if (isDefined(channels)) {
-      store.set(aiChatChannelsState.atom, channels);
-    }
+    store.set(
+      aiChatChannelsState.atom,
+      (previousChannels) => channels ?? previousChannels ?? [],
+    );
   }, [apolloClient, store]);
 
   return { refreshInboxChannels };

@@ -9,24 +9,32 @@ import { ContextStoreComponentInstanceContext } from '@/context-store/states/con
 import { inboxViewScopeFamilySelector } from '@/inbox/states/selectors/inboxViewScopeFamilySelector';
 import { createAtomComponentSelector } from '@/ui/utilities/state/jotai/utils/createAtomComponentSelector';
 
-export const activeInboxViewComponentSelector = createAtomComponentSelector({
-  key: 'activeInboxViewComponentSelector',
-  componentInstanceContext: ContextStoreComponentInstanceContext,
-  get:
-    (instance) =>
-    ({ get }) => {
-      const pageType = get(contextStoreCurrentPageTypeComponentState, instance);
-      const viewId = get(contextStoreCurrentViewIdComponentState, instance);
+export const activeInboxViewScopeComponentSelector =
+  createAtomComponentSelector({
+    key: 'activeInboxViewScopeComponentSelector',
+    componentInstanceContext: ContextStoreComponentInstanceContext,
+    get:
+      (instance) =>
+      ({ get }) => {
+        const pageType = get(
+          contextStoreCurrentPageTypeComponentState,
+          instance,
+        );
+        const viewId = get(contextStoreCurrentViewIdComponentState, instance);
+        const currentObjectMetadataItemId = get(
+          contextStoreCurrentObjectMetadataItemIdComponentState,
+          instance,
+        );
 
-      if (
-        pageType !== ContextStorePageType.Index ||
-        !isDefined(viewId) ||
-        get(contextStoreCurrentObjectMetadataItemIdComponentState, instance) !==
-          get(aiChatThreadObjectMetadataItemSelector)?.id
-      ) {
-        return;
-      }
+        if (
+          pageType !== ContextStorePageType.Index ||
+          !isDefined(viewId) ||
+          currentObjectMetadataItemId !==
+            get(aiChatThreadObjectMetadataItemSelector)?.id
+        ) {
+          return;
+        }
 
-      return get(inboxViewScopeFamilySelector, { viewId });
-    },
-});
+        return get(inboxViewScopeFamilySelector, { viewId });
+      },
+  });

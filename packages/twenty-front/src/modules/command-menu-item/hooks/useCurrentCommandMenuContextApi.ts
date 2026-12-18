@@ -1,5 +1,5 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
-import { activeInboxViewComponentSelector } from '@/inbox/states/selectors/activeInboxViewComponentSelector';
+import { activeInboxViewScopeComponentSelector } from '@/inbox/states/selectors/activeInboxViewScopeComponentSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -42,7 +42,6 @@ import {
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
-import { ViewPresetFilter } from '~/generated-metadata/graphql';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
@@ -114,19 +113,14 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     aiChatThreadParticipants.isLoaded
       ? (recordIds ?? [])
       : [];
-  const inboxView = useAtomComponentSelectorValue(
-    activeInboxViewComponentSelector,
+  const activeInboxViewScope = useAtomComponentSelectorValue(
+    activeInboxViewScopeComponentSelector,
   );
-  const preset = inboxView?.currentView.presetFilter;
-  const isChannelPreset =
-    preset === ViewPresetFilter.INBOX_CHANNEL_OPEN ||
-    preset === ViewPresetFilter.INBOX_CHANNEL_SNOOZED ||
-    preset === ViewPresetFilter.INBOX_CHANNEL_DONE;
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
     {
       threadIds: inboxStatusThreadIds,
-      channelId: isChannelPreset ? inboxView?.channelId : null,
+      channelId: activeInboxViewScope?.sharedStatusChannelId,
     },
   );
 

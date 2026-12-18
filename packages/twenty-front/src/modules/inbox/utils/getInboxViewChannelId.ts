@@ -20,15 +20,15 @@ export const getInboxViewChannelId = ({
       continue;
     }
 
-    const value = parseJson<unknown>(filter.value);
+    const selectedChannelIds = parseJson<unknown>(filter.value);
 
     if (
-      isArray(value) &&
-      value.length === 1 &&
-      isString(value[0]) &&
-      isValidUuid(value[0])
+      isArray(selectedChannelIds) &&
+      selectedChannelIds.length === 1 &&
+      isString(selectedChannelIds[0]) &&
+      isValidUuid(selectedChannelIds[0])
     ) {
-      return value[0];
+      return selectedChannelIds[0];
     }
   }
 };

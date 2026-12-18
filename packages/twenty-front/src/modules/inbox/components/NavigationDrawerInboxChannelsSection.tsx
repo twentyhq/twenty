@@ -11,7 +11,8 @@ import { NavigationDrawerInboxChannelItem } from '@/inbox/components/NavigationD
 import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
 import { useCreateInboxChannel } from '@/inbox/hooks/useCreateInboxChannel';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
-import { useOpenInboxView } from '@/inbox/hooks/useOpenInboxView';
+import { useNavigateToDefaultInboxView } from '@/inbox/hooks/useNavigateToDefaultInboxView';
+import { type AiChatChannel } from '@/ai-chat/threads/types/AiChatChannel';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
@@ -38,7 +39,7 @@ export const NavigationDrawerInboxChannelsSection = ({
   const aiChatAccessibleChannels = useAtomStateValue(
     aiChatAccessibleChannelsSelector,
   );
-  const { channels: channelAttentions, getChannelAttention } =
+  const { channels: channelAttentionCounts, getChannelAttention } =
     useInboxAttention();
   const { openNavigationSection } = useNavigationSection(
     INBOX_CHANNELS_NAVIGATION_SECTION_ID,
@@ -47,7 +48,7 @@ export const NavigationDrawerInboxChannelsSection = ({
   const canManageChannels = useHasPermissionFlag(
     PermissionFlagType.AI_SETTINGS,
   );
-  const { openInboxView } = useOpenInboxView();
+  const { navigateToDefaultInboxView } = useNavigateToDefaultInboxView();
   const [newChannelName, setNewChannelName] = useState<string | null>(null);
   const inaccessibleChannels = canManageChannels
     ? (aiChatChannels ?? []).filter(({ isAccessible }) => !isAccessible)
@@ -57,16 +58,7 @@ export const NavigationDrawerInboxChannelsSection = ({
     hiddenItems: hiddenChannels,
     hasHiddenItems,
   } = getNavigationSectionVisibleItems({
-    items: [
-      ...aiChatAccessibleChannels.map((channel) => ({
-        channel,
-        isAccessible: true,
-      })),
-      ...inaccessibleChannels.map((channel) => ({
-        channel,
-        isAccessible: false,
-      })),
-    ],
+    items: [...aiChatAccessibleChannels, ...inaccessibleChannels],
     visibleItemLimit,
   });
 
@@ -74,41 +66,38 @@ export const NavigationDrawerInboxChannelsSection = ({
     return null;
   }
 
-  const renderChannel = ({
-    channel,
-    isAccessible,
-  }: (typeof visibleChannels)[number]) => (
+  const renderChannel = (channel: AiChatChannel) => (
     <NavigationDrawerInboxChannelItem
       key={channel.id}
       channel={channel}
-      attention={isAccessible ? getChannelAttention(channel.id) : undefined}
-      destinationChannels={
-        isAccessible
-          ? aiChatAccessibleChannels.filter(({ id }) => id !== channel.id)
-          : aiChatAccessibleChannels
+      attention={
+        channel.isAccessible ? getChannelAttention(channel.id) : undefined
       }
+      destinationChannels={aiChatAccessibleChannels.filter(
+        ({ id }) => id !== channel.id,
+      )}
       canManage={canManageChannels}
     />
   );
 
-  const startCreate = () => {
+  const startChannelCreation = () => {
     openNavigationSection();
     setNewChannelName('');
   };
 
-  const commitCreate = async (name: string) => {
+  const createChannelAndOpenView = async (name: string) => {
     setNewChannelName(null);
 
-    const trimmedName = name.trim();
+    const trimmedChannelName = name.trim();
 
-    if (!isNonEmptyString(trimmedName)) {
+    if (!isNonEmptyString(trimmedChannelName)) {
       return;
     }
 
-    const channelId = await createInboxChannel(trimmedName);
+    const createdChannelId = await createInboxChannel(trimmedChannelName);
 
-    if (isDefined(channelId)) {
-      await openInboxView(channelId);
+    if (isDefined(createdChannelId)) {
+      await navigateToDefaultInboxView(createdChannelId);
     }
   };
 
@@ -119,7 +108,7 @@ export const NavigationDrawerInboxChannelsSection = ({
       collapsedLabelAccessory={
         <NavigationDrawerInboxSectionAttentionDot
           attentionLevel={getLoudestInboxAttentionLevel(
-            channelAttentions.map(({ level }) => level),
+            channelAttentionCounts.map(({ level }) => level),
           )}
         />
       }
@@ -132,7 +121,7 @@ export const NavigationDrawerInboxChannelsSection = ({
           <LightIconButton
             emphasis="subtle"
             aria-label={t`New channel`}
-            onClick={startCreate}
+            onClick={startChannelCreation}
           >
             <IconPlus />
           </LightIconButton>
@@ -155,9 +144,9 @@ export const NavigationDrawerInboxChannelsSection = ({
           Icon={IconHash}
           value={newChannelName}
           onChange={setNewChannelName}
-          onSubmit={(name) => void commitCreate(name)}
+          onSubmit={(name) => void createChannelAndOpenView(name)}
           onCancel={() => setNewChannelName(null)}
-          onClickOutside={(_event, name) => void commitCreate(name)}
+          onClickOutside={(_event, name) => void createChannelAndOpenView(name)}
           placeholder={t`Channel name`}
         />
       )}

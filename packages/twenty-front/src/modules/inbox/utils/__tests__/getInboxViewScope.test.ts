@@ -3,129 +3,159 @@ import { ViewFilterOperand } from 'twenty-shared/types';
 import { getInboxViewScope } from '@/inbox/utils/getInboxViewScope';
 import { ViewPresetFilter } from '~/generated-metadata/graphql';
 
-const support = {
+const supportChannel = {
   id: '60ad8440-7588-4e8d-9b26-9ffb77d1ad15',
   name: 'Support',
   isAccessible: true,
 };
-const salesId = '022cd0ad-8019-4c48-b27e-6177ad48871b';
+const salesChannelId = '022cd0ad-8019-4c48-b27e-6177ad48871b';
 const channelFilter = {
   id: 'channel',
   fieldMetadataId: 'channelId',
   type: 'UUID' as const,
   label: 'Channel',
-  displayValue: support.name,
+  displayValue: supportChannel.name,
   operand: ViewFilterOperand.IS,
-  value: JSON.stringify([support.id]),
+  value: JSON.stringify([supportChannel.id]),
 };
-const assignment = {
+const assigneeFilter = {
   ...channelFilter,
   id: 'assignment',
   fieldMetadataId: 'assigneeId',
 };
-const custom = {
+const customChannelView = {
   isPrivate: true,
   id: 'custom',
-  viewFilters: [assignment, channelFilter],
+  viewFilters: [assigneeFilter, channelFilter],
 };
-const mentions = {
+const assignedToMeView = {
+  id: 'assigned-to-me',
+  name: 'Open',
+  isPrivate: false,
+  presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
+  viewFilters: [channelFilter, assigneeFilter],
+};
+const channelMentionsView = {
   isPrivate: false,
   id: 'mentions',
   presetFilter: ViewPresetFilter.INBOX_MENTIONS,
   viewFilters: [channelFilter],
 };
-const open = {
+const personalOpenView = {
   isPrivate: false,
   id: 'open',
   presetFilter: ViewPresetFilter.INBOX_OPEN,
   viewFilters: [],
 };
-const sales = {
+const salesView = {
   isPrivate: false,
   id: 'sales',
-  viewFilters: [{ ...channelFilter, value: JSON.stringify([salesId]) }],
+  viewFilters: [{ ...channelFilter, value: JSON.stringify([salesChannelId]) }],
 };
-const options = {
+const inboxViewData = {
   channelFieldId: channelFilter.fieldMetadataId,
-  channels: [support],
-  views: [custom, mentions, sales, open],
+  channels: [supportChannel],
+  views: [
+    customChannelView,
+    assignedToMeView,
+    channelMentionsView,
+    salesView,
+    personalOpenView,
+  ],
 };
 
 describe('getInboxViewScope', () => {
-  it('preserves a direct link to a custom channel view and its saved filters', () => {
-    expect(getInboxViewScope({ ...options, viewId: custom.id })).toEqual({
-      currentView: custom,
-      channelId: support.id,
+  it('preserves a direct link to a custom channel view', () => {
+    expect(
+      getInboxViewScope({ ...inboxViewData, viewId: customChannelView.id }),
+    ).toEqual({
+      viewId: customChannelView.id,
+      sharedStatusChannelId: undefined,
+      isChannelAccessPending: false,
+      channelId: supportChannel.id,
     });
   });
 
   it('opens the plain channel preset even after reordering or renaming views', () => {
-    const channelOpen = {
+    const channelOpenView = {
       isPrivate: false,
       id: 'plain',
       name: 'Team queue',
       presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
       viewFilters: [channelFilter],
     };
-    const scope = getInboxViewScope({
-      ...options,
+    const inboxViewScope = getInboxViewScope({
+      ...inboxViewData,
       views: [
-        ...options.views,
-        {
-          ...channelOpen,
-          id: 'assigned',
-          name: 'Open',
-          viewFilters: [channelFilter, assignment],
-        },
-        { ...channelOpen, id: 'search', anyFieldFilterValue: 'acme' },
-        { ...channelOpen, id: 'mine', isPrivate: true },
-        channelOpen,
+        ...inboxViewData.views,
+        { ...channelOpenView, id: 'search', anyFieldFilterValue: 'acme' },
+        { ...channelOpenView, id: 'mine', isPrivate: true },
+        channelOpenView,
       ],
-      viewId: null,
-      defaultChannelId: support.id,
+      defaultChannelId: supportChannel.id,
     });
 
-    expect(scope?.currentView.id).toBe(channelOpen.id);
-    expect(scope?.channelId).toBe(support.id);
+    expect(inboxViewScope?.viewId).toBe(channelOpenView.id);
+    expect(inboxViewScope?.channelId).toBe(supportChannel.id);
   });
 
   it('does not substitute a different saved view when Open is missing', () => {
     expect(
       getInboxViewScope({
-        ...options,
-        viewId: null,
-        defaultChannelId: support.id,
+        ...inboxViewData,
+        defaultChannelId: supportChannel.id,
       }),
     ).toBeUndefined();
   });
 
   it('opens personal Open before a narrower view with the same preset', () => {
-    const scope = getInboxViewScope({
-      ...options,
+    const inboxViewScope = getInboxViewScope({
+      ...inboxViewData,
       views: [
-        { ...open, id: 'assigned', viewFilters: [assignment] },
-        ...options.views,
+        { ...personalOpenView, id: 'assigned', viewFilters: [assigneeFilter] },
+        ...inboxViewData.views,
       ],
       viewId: null,
     });
 
-    expect(scope?.currentView).toBe(open);
+    expect(inboxViewScope?.viewId).toBe(personalOpenView.id);
+  });
+
+  it('uses shared status for Assigned to me and member status for Mentions in the same channel', () => {
+    expect(
+      getInboxViewScope({ ...inboxViewData, viewId: assignedToMeView.id })
+        ?.sharedStatusChannelId,
+    ).toBe(supportChannel.id);
+    expect(
+      getInboxViewScope({ ...inboxViewData, viewId: channelMentionsView.id }),
+    ).toMatchObject({
+      channelId: supportChannel.id,
+      sharedStatusChannelId: undefined,
+    });
   });
 
   it('distinguishes loading a direct link from a missing view or lost access', () => {
-    const link = { ...options, viewId: mentions.id };
-    expect(getInboxViewScope({ ...link, channels: null })?.channelId).toBe(
-      support.id,
-    );
+    const mentionsLink = { ...inboxViewData, viewId: channelMentionsView.id };
     expect(
-      getInboxViewScope({ ...link, channelFieldId: undefined }),
+      getInboxViewScope({ ...mentionsLink, channels: null })
+        ?.isChannelAccessPending,
+    ).toBe(true);
+    expect(
+      getInboxViewScope({ ...mentionsLink, channels: [] }),
     ).toBeUndefined();
-    expect(getInboxViewScope({ ...link, viewId: 'missing' })).toBeUndefined();
-    expect(getInboxViewScope({ ...link, viewId: sales.id })).toBeUndefined();
+    expect(
+      getInboxViewScope({ ...mentionsLink, channelFieldId: undefined }),
+    ).toBeUndefined();
+    expect(
+      getInboxViewScope({ ...mentionsLink, viewId: 'missing' }),
+    ).toBeUndefined();
+    expect(
+      getInboxViewScope({ ...mentionsLink, viewId: salesView.id }),
+    ).toBeUndefined();
     expect(
       getInboxViewScope({
-        ...link,
-        channels: [{ ...support, isAccessible: false }],
+        ...mentionsLink,
+        channels: [{ ...supportChannel, isAccessible: false }],
       }),
     ).toBeUndefined();
   });

@@ -7,14 +7,14 @@ import { parseThemeColor } from 'twenty-ui/utilities';
 
 import { AiChatChannelIcon } from '@/ai-chat/threads/components/AiChatChannelIcon';
 import { NavigationDrawerInboxChannelActionsDropdown } from '@/inbox/components/NavigationDrawerInboxChannelActionsDropdown';
-import { NavigationDrawerInboxChannelNavigation } from '@/inbox/components/NavigationDrawerInboxChannelNavigation';
+import { NavigationDrawerInboxChannelLink } from '@/inbox/components/NavigationDrawerInboxChannelLink';
 import { useAiChatChannelIcon } from '@/ai-chat/threads/hooks/useAiChatChannelIcon';
 import { getAiChatChannelColor } from '@/ai-chat/threads/utils/getAiChatChannelColor';
 import { useDeleteInboxChannel } from '@/inbox/hooks/useDeleteInboxChannel';
 import { useUpdateInboxChannel } from '@/inbox/hooks/useUpdateInboxChannel';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { activeInboxViewComponentSelector } from '@/inbox/states/selectors/activeInboxViewComponentSelector';
+import { activeInboxViewScopeComponentSelector } from '@/inbox/states/selectors/activeInboxViewScopeComponentSelector';
 import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -52,8 +52,8 @@ export const NavigationDrawerInboxChannelItem = ({
   const iconPickerDropdownId = `ai-chat-channel-icon-${instanceId}`;
   const deleteDialogId = `ai-chat-channel-delete-${instanceId}`;
   const ChannelIcon = useAiChatChannelIcon(channel.icon);
-  const activeInboxView = useAtomComponentSelectorValue(
-    activeInboxViewComponentSelector,
+  const activeInboxViewScope = useAtomComponentSelectorValue(
+    activeInboxViewScopeComponentSelector,
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
   const isDropdownOpen = useAtomComponentStateValue(
@@ -137,11 +137,11 @@ export const NavigationDrawerInboxChannelItem = ({
 
   return (
     <>
-      <NavigationDrawerInboxChannelNavigation
+      <NavigationDrawerInboxChannelLink
         channel={channel}
         attention={attention}
         icon={icon}
-        isActive={activeInboxView?.channelId === channel.id}
+        isActive={activeInboxViewScope?.channelId === channel.id}
         isRightOptionsDropdownOpen={isDropdownOpen}
         rightOptions={
           canManage ? (
