@@ -16541,11 +16541,6 @@ msgstr "이 캠페인의 목록이 휴지통에 있습니다. 복원하거나 �
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "이 변경으로 인해 하드 좌석 한도에서 허용하는 것보다 더 많은 구성원에게 요금이 청구됩니다."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "이 변경으로 인해 워크플로우가 손상될 수 있으므로 저장되지 않았습니다"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

@@ -16541,11 +16541,6 @@ msgstr "此行銷活動的清單位於垃圾桶中。請還原該清單，或在
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "這項變更將對超過硬性席位上限允許數量的成員計費。"
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "此變更會損毀工作流程，因此未儲存"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

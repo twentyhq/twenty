@@ -16541,11 +16541,6 @@ msgstr "Hierdie veldtog se lys is in die asblik. Herstel dit of kies ’n ander 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Hierdie verandering sal meer lede faktureer as wat die harde sitplekbeperking toelaat."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Hierdie verandering sal die werkvloei korrup maak; dit is nie gestoor nie"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

@@ -16536,11 +16536,6 @@ msgstr "This campaign's list is in the trash. Restore it or pick another list in
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "This change would bill more members than the hard seat cap allows."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "This change would corrupt the workflow, it was not saved"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

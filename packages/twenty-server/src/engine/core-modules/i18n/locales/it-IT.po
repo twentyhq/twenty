@@ -16541,11 +16541,6 @@ msgstr "L'elenco di questa campagna si trova nel cestino. Ripristinalo o selezio
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Questa modifica addebiterebbe costi a più membri di quanto consentito dal limite massimo fisso di posti."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Questa modifica danneggerebbe il flusso di lavoro, pertanto non è stata salvata"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

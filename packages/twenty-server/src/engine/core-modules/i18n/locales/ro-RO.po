@@ -16541,11 +16541,6 @@ msgstr "Lista acestei campanii se află în coșul de gunoi. Restaurați-o sau s
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Această modificare ar factura mai mulți membri decât permite limita strictă de locuri."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Această modificare ar corupe fluxul de lucru, nu a fost salvată"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts

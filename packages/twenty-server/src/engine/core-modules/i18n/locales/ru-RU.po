@@ -16541,11 +16541,6 @@ msgstr "Список этой кампании находится в корзи�
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "В результате этого изменения будет выставлен счет за большее число участников, чем допускает жесткий лимит мест."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Это изменение повредит рабочий процесс, поэтому оно не было сохранено"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
