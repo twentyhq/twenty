@@ -29,12 +29,15 @@ import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-reso
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 
+// Braces are ICU syntax, so the example must stay out of the translated message text
+const EXAMPLE_EXPORT_QUERY = '{ companies { edges { node { name } } } }';
+
 const throwInvalidExportQuery = (): never => {
   throw new RecordExportException(
-    'The export query must be a single findMany query, such as { companies { edges { node { name } } } }.',
+    `The export query must be a single findMany query, such as ${EXAMPLE_EXPORT_QUERY}.`,
     'INVALID_QUERY',
     {
-      userFriendlyMessage: msg`The export query must be a single findMany query, such as { companies { edges { node { name } } } }.`,
+      userFriendlyMessage: msg`The export query must be a single findMany query, such as ${EXAMPLE_EXPORT_QUERY}.`,
     },
   );
 };
