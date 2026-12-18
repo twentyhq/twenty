@@ -37,9 +37,9 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
-## Who can write
+## Who can read and write
 
-Only a logic function can write: `kv.set` and `kv.delete` need the application token a logic function runs with. A front component's token is bound to the signed-in member, so it can read an entry but its writes and deletes are refused. To change an entry from a front component, call a logic function that does it.
+Only a logic function can use the store: `kv.get`, `kv.set` and `kv.delete` need the application token a logic function runs with. A front component's token is bound to the signed-in member, so its reads, writes and deletes are refused. To show or change an entry from a front component, call a logic function that does it, for example through an [HTTP route](/developers/extend/apps/logic/logic-functions) with `isAuthRequired: true`.
 
 ## Scopes
 
