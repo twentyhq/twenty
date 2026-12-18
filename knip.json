@@ -38,6 +38,7 @@
         "**/*.spec.ts",
         "**/*.integration-spec.ts",
         "test/integration/graphql/codegen/index.ts",
+        "test/integration/isolated-function/fixtures/network-probe.handler.ts",
         "src/database/typeorm/core/legacy-typeorm-migrations-do-not-add/**/*.ts"
       ],
       "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
