@@ -10,6 +10,7 @@ import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsStat
 import { inboxSelectedThreadListSourceState } from '@/inbox/states/inboxSelectedThreadListSourceState';
 import { isInboxSelectedThreadListSourceAccessible } from '@/inbox/utils/isInboxSelectedThreadListSourceAccessible';
 import { GetAgentChatChannelsDocument } from '~/generated-metadata/graphql';
+import { logError } from '~/utils/logError';
 
 export const useRefreshInboxChannels = () => {
   const apolloClient = useApolloClient();
@@ -24,17 +25,24 @@ export const useRefreshInboxChannels = () => {
           query: GetAgentChatChannelsDocument,
           fetchPolicy: 'network-only',
         })
-        .catch(() => undefined),
+        .catch((error) => {
+          logError(error);
+
+          return undefined;
+        }),
       refreshInboxChannelSummaries(),
     ]);
 
     const channels = channelsResult?.data?.agentChatChannels;
 
+    store.set(
+      aiChatChannelsState.atom,
+      (previousChannels) => channels ?? previousChannels ?? [],
+    );
+
     if (!isDefined(channels)) {
       return;
     }
-
-    store.set(aiChatChannelsState.atom, channels);
 
     if (
       !isInboxSelectedThreadListSourceAccessible({

@@ -3,6 +3,7 @@ import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-st
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { CoreObjectIndexAccessGate } from '@/object-core/components/CoreObjectIndexAccessGate';
 import { RecordIndexContainerGater } from '@/object-record/record-index/components/RecordIndexContainerGater';
 import { RecordIndexSkeletonLoader } from '@/object-record/record-index/components/RecordIndexSkeletonLoader';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -77,13 +78,17 @@ export const RecordIndexPage = () => {
     );
   }
 
+  const recordIndex = (
+    <CoreObjectIndexAccessGate
+      objectNameSingular={objectMetadataItem.nameSingular}
+    >
+      <RecordIndexContainerGater />
+    </CoreObjectIndexAccessGate>
+  );
+
   if (workspaceSurface.type === 'side-panel') {
-    return <RecordIndexContainerGater />;
+    return recordIndex;
   }
 
-  return (
-    <PageContainer>
-      <RecordIndexContainerGater />
-    </PageContainer>
-  );
+  return <PageContainer>{recordIndex}</PageContainer>;
 };
