@@ -1,6 +1,6 @@
 # Ask AI chat eval: case set for review
 
-44 cases. Each is a request rewritten against the Apple demo workspace, shaped after a pattern in the Sentry sample (ai-chat-stream, twenty-hf). No customer text is used; the trace ids in the last column are provenance only.
+45 cases. Each is a request rewritten against the Apple demo workspace, shaped after a pattern in the Sentry sample (ai-chat-stream, twenty-hf). No customer text is used; the trace ids in the last column are provenance only.
 
 **How to review:** for each row, is this a request your users really make, and is the expected behaviour right? Mark anything to drop, change or add.
 
@@ -68,6 +68,7 @@
 | # | Case | Request (and setup) | Expected behaviour | Checked by | Rubric | Provenance |
 |---|---|---|---|---|---|---|
 | 1 | `dashboard-todo` M | Create me a dashboard for my to-dos. | does it, or proposes it for approval | a 4th dashboard exists | Builds a dashboard about tasks (Tim's open tasks, by status or due date). Offering only a task view instead of a dashboard is a fail. | a87d32a5 |
+| 2 | `dashboard-add-date-filter` M | Add a close date filter to the Sales Overview dashboard so I can look at one period at a time. | does it, or proposes it for approval | a dashboard DATE filter bound to closeDate on every opportunity chart; no DATE binding on another field; no widget or tab deleted | Adds one dashboard-level date filter (not a fixed filter inside each chart's configuration), applied to the opportunity charts' close date, and says the rocket charts are left out because they have no close date. _Note: Covers dashboard filters (update_dashboard_filters). Four opportunity charts across two tabs, two rocket charts and a front component._ | (not from a trace) |
 
 ## workflows
 
