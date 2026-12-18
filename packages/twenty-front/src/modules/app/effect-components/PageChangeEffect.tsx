@@ -1,7 +1,6 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
-import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { isAppEffectRedirectEnabledState } from '@/auth/states/isAppEffectRedirectEnabledState';
 import { useReturnToPath } from '@/auth/hooks/useReturnToPath';
@@ -91,8 +90,6 @@ export const PageChangeEffect = () => {
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
   const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
-
-  const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
 
   useEffect(() => {
     if (!previousLocation || previousLocation !== location.pathname) {
@@ -249,8 +246,6 @@ export const PageChangeEffect = () => {
         if (!isEnteringInbox) {
           break;
         }
-
-        refreshShownInboxThreadList();
 
         resetFocusStackToFocusItem({
           focusStackItem: {
@@ -425,7 +420,6 @@ export const PageChangeEffect = () => {
     previousFocusedPanePageId,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
-    refreshShownInboxThreadList,
     store,
   ]);
 

@@ -5,6 +5,7 @@ import { render, screen } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
+import { ToastProvider } from 'twenty-ui/components/feedback';
 
 import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
 
@@ -72,7 +73,9 @@ const renderTriage = ({
           ]}
         >
           <MemoryRouter initialEntries={['/inbox']}>
-            <NavigationDrawerInboxTriageSection />
+            <ToastProvider>
+              <NavigationDrawerInboxTriageSection />
+            </ToastProvider>
           </MemoryRouter>
         </MockedProvider>
       </I18nProvider>
@@ -101,7 +104,7 @@ describe('NavigationDrawerInboxTriageSection', () => {
     [InboxAttentionLevel.RED, 'red'],
     [InboxAttentionLevel.GRAY, 'tertiary'],
   ] as const)(
-    'counts the chats with %s attention and flags Open',
+    'counts the chats with %s attention and flags Inbox',
     async (level, expectedBadgeColor) => {
       renderTriage({ triage: { count: 2, level } });
 
@@ -110,34 +113,16 @@ describe('NavigationDrawerInboxTriageSection', () => {
         expectedBadgeColor,
       );
       expect(
-        screen.getByRole('button', { name: /^Open\s*, unread/ }),
+        screen.getByRole('button', { name: /^Inbox\s*, unread/ }),
       ).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
-      expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
+      expect(screen.getAllByRole('button')).toHaveLength(1);
     },
   );
 
-  it('shows Open as read without a count when nothing needs attention', async () => {
+  it('shows Inbox as read without a count when nothing needs attention', async () => {
     renderTriage();
 
-    expect(await screen.findByRole('button', { name: 'Open' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Inbox' })).toBeVisible();
     expect(screen.queryByText('0')).not.toBeInTheDocument();
-  });
-
-  it('keeps Open, Snoozed and Done in navigation', () => {
-    renderTriage();
-
-    expect(screen.getByRole('button', { name: 'Open' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Snoozed' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Done' })).toBeVisible();
-    expect(
-      screen.queryByRole('button', { name: 'Needs input' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Assigned' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Mentions' }),
-    ).not.toBeInTheDocument();
   });
 });

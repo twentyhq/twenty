@@ -3,7 +3,6 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
-import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
@@ -24,7 +23,6 @@ jest.mock('@/ai-chat/threads/hooks/useLoadAiChatThread', () => ({
 }));
 
 const REMOVED_CHAT_ID = '20202020-0000-4000-8000-0000000000aa';
-const OLDER_CHAT_ID = '20202020-0000-4000-8000-0000000000bb';
 const RECENT_CHAT_ID = '20202020-0000-4000-8000-0000000000cc';
 const NEW_CHAT_ID = '20202020-0000-4000-8000-0000000000dd';
 
@@ -35,19 +33,6 @@ const buildChat = (id: string, updatedAt: string): AiChatThreadRecord => ({
   updatedAt,
   createdAt: updatedAt,
   deletedAt: null,
-});
-
-const buildFollowedParticipant = (threadId: string) => ({
-  __typename: 'AgentChatThreadParticipant' as const,
-  id: `participant-${threadId}`,
-  threadId,
-  lastReadAt: null,
-  archivedAt: null,
-  snoozedUntil: null,
-  isSubscribed: true,
-  lastMentionedAt: null,
-  mentionsResolvedAt: null,
-  updatedAt: '2026-09-20T00:00:00.000Z',
 });
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
@@ -71,28 +56,10 @@ describe('useLeaveRemovedInboxThread', () => {
     window.history.pushState(null, '', `/inbox/${REMOVED_CHAT_ID}`);
   });
 
-  it('moves to the most recent chat when the current one is gone', async () => {
+  it('opens a new chat when the current chat was removed', async () => {
     setInboxThreadList(jotaiStore, [
-      buildChat(OLDER_CHAT_ID, '2026-09-01T00:00:00.000Z'),
       buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z'),
     ]);
-    jotaiStore.set(aiChatThreadParticipantsState.atom, {
-      isLoaded: true,
-      rowsByThreadId: Object.fromEntries(
-        [OLDER_CHAT_ID, RECENT_CHAT_ID].map((threadId) => [
-          threadId,
-          buildFollowedParticipant(threadId),
-        ]),
-      ),
-    });
-
-    await leave();
-
-    expect(projectAiChatThreadToUrl).toHaveBeenCalledWith(RECENT_CHAT_ID);
-  });
-
-  it('opens a new chat when no chat is left', async () => {
-    setInboxThreadList(jotaiStore, []);
 
     await leave();
 

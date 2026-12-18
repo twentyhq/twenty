@@ -21,7 +21,7 @@ describe('useProjectAiChatThreadToUrl', () => {
   });
 
   it('keeps the inbox route when selecting a draft', () => {
-    window.history.pushState(null, '', `/inbox/${THREAD_A}`);
+    window.history.pushState(null, '', `/object/inboxThread/${THREAD_A}`);
 
     const { result } = renderHook(() => useProjectAiChatThreadToUrl());
 
@@ -112,8 +112,8 @@ describe('useProjectAiChatThreadToUrl', () => {
     );
   });
 
-  it('opens a new chat from the closed inbox in a new history entry', () => {
-    window.history.pushState(null, '', '/inbox');
+  it('opens a new chat from a saved inbox view in a new history entry', () => {
+    window.history.pushState(null, '', '/objects/inboxThreads?viewId=open');
 
     const { result } = renderHook(() => useProjectAiChatThreadToUrl());
 

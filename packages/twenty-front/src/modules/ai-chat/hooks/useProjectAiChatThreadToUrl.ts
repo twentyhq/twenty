@@ -1,15 +1,14 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { AppPath } from 'twenty-shared/types';
-import { getAppPath } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
+import { getCurrentAiChatPageThreadId } from '@/ai-chat/utils/getCurrentAiChatPageThreadId';
 import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { getCurrentHistoryEntryState } from '~/utils/getCurrentHistoryEntryState';
 import { isInboxPath } from '~/utils/isInboxPath';
 import { isAiModePath } from '~/utils/isAiModePath';
-import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
 export const useProjectAiChatThreadToUrl = () => {
   const navigateApp = useNavigateApp();
@@ -18,11 +17,6 @@ export const useProjectAiChatThreadToUrl = () => {
   const projectAiChatThreadToUrl = useCallback(
     (threadId: string) => {
       const pathname = window.location.pathname;
-      const isOnInboxPage = isInboxPath(pathname);
-      const isInboxClosed = isMatchingPathname(
-        pathname,
-        getAppPath(AppPath.AiChatInbox, { threadId: null }),
-      );
 
       if (!isAiModePath(pathname)) {
         return;
@@ -30,7 +24,7 @@ export const useProjectAiChatThreadToUrl = () => {
 
       const isNewChat = threadId === store.get(newAiChatThreadIdState.atom);
       const aiChatPageRoute = getAiChatPageRoute({
-        isInbox: isOnInboxPage,
+        isInbox: isInboxPath(pathname),
         threadId: isNewChat ? null : threadId,
       });
 
@@ -38,7 +32,10 @@ export const useProjectAiChatThreadToUrl = () => {
         aiChatPageRoute.appPath,
         { threadId: aiChatPageRoute.threadId },
         undefined,
-        { replace: !isInboxClosed, state: getCurrentHistoryEntryState() },
+        {
+          replace: isDefined(getCurrentAiChatPageThreadId(store)),
+          state: getCurrentHistoryEntryState(),
+        },
       );
     },
     [navigateApp, store],

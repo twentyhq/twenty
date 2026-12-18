@@ -1,3 +1,5 @@
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+import { InboxRecordIndex } from '@/inbox/components/InboxRecordIndex';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { areMetadataItemRelationsFullyLoadedFamilySelector } from '@/metadata-store/states/areMetadataItemRelationsFullyLoadedFamilySelector';
 import { WorkspaceRouteUnavailable } from '@/ui/layout/page/components/WorkspaceRouteUnavailable';
@@ -77,13 +79,17 @@ export const RecordIndexPage = () => {
     );
   }
 
+  const recordIndex =
+    objectMetadataItem.nameSingular ===
+    StandardObjectNameSingular.InboxThread ? (
+      <InboxRecordIndex />
+    ) : (
+      <RecordIndexContainerGater />
+    );
+
   if (workspaceSurface.type === 'side-panel') {
-    return <RecordIndexContainerGater />;
+    return recordIndex;
   }
 
-  return (
-    <PageContainer>
-      <RecordIndexContainerGater />
-    </PageContainer>
-  );
+  return <PageContainer>{recordIndex}</PageContainer>;
 };

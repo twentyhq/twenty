@@ -1,5 +1,5 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
+import { activeInboxViewComponentSelector } from '@/inbox/states/selectors/activeInboxViewComponentSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -42,15 +42,12 @@ import {
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
-import { useLocation } from 'react-router-dom';
-
-import { isInboxPath } from '~/utils/isInboxPath';
+import { ViewPresetFilter } from '~/generated-metadata/graphql';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
-  const location = useLocation();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
@@ -117,18 +114,19 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     aiChatThreadParticipants.isLoaded
       ? (recordIds ?? [])
       : [];
-  const inboxSelectedChannelView = useAtomStateValue(
-    inboxSelectedChannelViewSelector,
+  const inboxView = useAtomComponentSelectorValue(
+    activeInboxViewComponentSelector,
   );
+  const preset = inboxView?.currentView.presetFilter;
+  const isChannelPreset =
+    preset === ViewPresetFilter.INBOX_CHANNEL_OPEN ||
+    preset === ViewPresetFilter.INBOX_CHANNEL_SNOOZED ||
+    preset === ViewPresetFilter.INBOX_CHANNEL_DONE;
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
     {
       threadIds: inboxStatusThreadIds,
-      // Every menu on the inbox page, the open chat's included, files the
-      // chats of the channel on screen for the channel
-      channelId: isInboxPath(location.pathname)
-        ? (inboxSelectedChannelView?.channelId ?? null)
-        : null,
+      channelId: isChannelPreset ? inboxView?.channelId : null,
     },
   );
 

@@ -8,18 +8,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { InboxThreadListItem } from '@/inbox/components/InboxThreadListItem';
-import { setInboxSelectedChannelView } from '@/inbox/testing/setInboxSelectedChannelView';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
 import { messages } from '~/locales/generated/en';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
@@ -146,20 +140,6 @@ describe('InboxThreadListItem', () => {
     jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
 
     renderListItem({ thread: buildThread({ channelId: null }) });
-
-    expect(screen.queryByTitle('Sales')).not.toBeInTheDocument();
-  });
-
-  it('shows no channel while viewing that channel', () => {
-    jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
-    setInboxSelectedChannelView(jotaiStore, {
-      channelId: SALES_CHANNEL.id,
-      channelStatus: AgentChatChannelThreadStatus.OPEN,
-      assignment: AgentChatChannelAssignmentFilter.ANY,
-      filter: AgentChatChannelThreadFilter.ANY,
-    });
-
-    renderListItem({ thread: buildThread({ channelId: SALES_CHANNEL.id }) });
 
     expect(screen.queryByTitle('Sales')).not.toBeInTheDocument();
   });
