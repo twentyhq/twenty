@@ -3,8 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { getAiChatPageThreadId } from '@/ai-chat/utils/getAiChatPageThreadId';
 import { isAiChatHandoffSkipped } from '@/ai-chat/utils/isAiChatHandoffSkipped';
-import { isAiChatPath } from '~/utils/isAiChatPath';
-import { isInboxPath } from '~/utils/isInboxPath';
+import { isAiModePath } from '~/utils/isAiModePath';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 
 type AiChatPageSidePanelContinuation =
@@ -25,18 +24,21 @@ export const getAiChatPageSidePanelContinuation = ({
   newAiChatThreadId: string;
   isNewAiChatThreadReplySending: boolean;
 }): AiChatPageSidePanelContinuation => {
+  if (
+    isMobile ||
+    !isAiModePath(previousPathname) ||
+    isAiModePath(location.pathname) ||
+    isAiChatHandoffSkipped(location.state)
+  ) {
+    return { type: 'none' };
+  }
+
   const threadId = getAiChatPageThreadId({
     pathname: previousPathname,
     newAiChatThreadId,
   });
 
-  if (
-    !isDefined(threadId) ||
-    isMobile ||
-    isAiChatPath(location.pathname) ||
-    isInboxPath(location.pathname) ||
-    isAiChatHandoffSkipped(location.state)
-  ) {
+  if (!isDefined(threadId)) {
     return { type: 'none' };
   }
 
