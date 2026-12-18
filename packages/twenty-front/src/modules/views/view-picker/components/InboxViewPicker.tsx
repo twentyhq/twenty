@@ -63,7 +63,7 @@ export const InboxViewPicker = ({ isOpen }: InboxViewPickerProps) => {
   const { currentView, visibleViews } = useViewPickerVisibleViews();
   const { changeView } = useChangeView();
   const { toggleDropdown } = useToggleDropdown();
-  const { handleClose } = useViewPickerClose(isOpen);
+  const { handleClose } = useViewPickerClose();
 
   const handleViewClick = async (viewId?: string) => {
     const shouldChangeView = isDefined(viewId) && viewId !== currentView?.id;

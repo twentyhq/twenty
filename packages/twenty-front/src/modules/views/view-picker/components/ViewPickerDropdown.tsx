@@ -12,6 +12,7 @@ import { ViewPickerContentEditMode } from '@/views/view-picker/components/ViewPi
 import { ViewPickerContentEffect } from '@/views/view-picker/components/ViewPickerContentEffect';
 import { ViewPickerListContent } from '@/views/view-picker/components/ViewPickerListContent';
 import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose';
+import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
 import { getViewPickerDropdownId } from '@/views/view-picker/utils/getViewPickerDropdownId';
 import { styled } from '@linaria/react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -88,7 +89,8 @@ export const ViewPickerDropdown = () => {
     dropdownId,
   );
 
-  const { viewPickerMode, handleClose } = useViewPickerClose(isDropdownOpen);
+  const { viewPickerMode } = useViewPickerMode();
+  const { handleClose } = useViewPickerClose();
 
   return (
     <Dropdown

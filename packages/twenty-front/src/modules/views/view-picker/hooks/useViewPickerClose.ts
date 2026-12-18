@@ -1,17 +1,24 @@
+import { useStore } from 'jotai';
+import { useCallback } from 'react';
+
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useUpdateViewFromCurrentState } from '@/views/view-picker/hooks/useUpdateViewFromCurrentState';
-import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
+import { viewPickerModeComponentState } from '@/views/view-picker/states/viewPickerModeComponentState';
 
-export const useViewPickerClose = (isOpen: boolean) => {
+export const useViewPickerClose = () => {
+  const store = useStore();
+  const viewPickerModeCallbackState = useAtomComponentStateCallbackState(
+    viewPickerModeComponentState,
+  );
   const { updateViewFromCurrentState } = useUpdateViewFromCurrentState();
-  const { viewPickerMode, setViewPickerMode } = useViewPickerMode();
 
-  const handleClose = async () => {
-    if (isOpen && viewPickerMode === 'edit') {
-      await updateViewFromCurrentState();
+  const handleClose = useCallback(async () => {
+    if (store.get(viewPickerModeCallbackState) === 'edit') {
+      return updateViewFromCurrentState();
     }
 
-    setViewPickerMode('list');
-  };
+    store.set(viewPickerModeCallbackState, 'list');
+  }, [store, updateViewFromCurrentState, viewPickerModeCallbackState]);
 
-  return { viewPickerMode, handleClose };
+  return { handleClose };
 };
