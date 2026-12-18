@@ -1,9 +1,10 @@
 import { renderHook } from '@testing-library/react';
-import { createStore, Provider } from 'jotai';
 
 import { dispatchMetadataOperationBrowserEvent } from '@/browser-event/utils/dispatchMetadataOperationBrowserEvent';
 import { useOnFrontComponentUpdated } from '@/front-components/hooks/useOnFrontComponentUpdated';
-import { requiredQueryListenersState } from '@/sse-db-event/states/requiredQueryListenersState';
+import { useListenToEventsForQuery } from '@/sse-db-event/hooks/useListenToEventsForQuery';
+
+jest.mock('@/sse-db-event/hooks/useListenToEventsForQuery');
 
 const mockUpdateQuery = jest.fn();
 
@@ -13,28 +14,18 @@ jest.mock('@apollo/client/react', () => ({
 }));
 
 describe('useOnFrontComponentUpdated', () => {
-  it('updates the matching component from a broadcast without registering a stream query', () => {
-    const store = createStore();
-
-    renderHook(
-      () => {
-        useOnFrontComponentUpdated({ frontComponentId: 'first' });
-        useOnFrontComponentUpdated({ frontComponentId: 'second' });
-      },
-      {
-        wrapper: ({ children }) => (
-          <Provider store={store}>{children}</Provider>
-        ),
-      },
-    );
-
-    expect(store.get(requiredQueryListenersState.atom)).toEqual([]);
+  it('updates only the matching component without registering a stream query', () => {
+    renderHook(() => {
+      useOnFrontComponentUpdated({ frontComponentId: 'first' });
+      useOnFrontComponentUpdated({ frontComponentId: 'second' });
+    });
 
     dispatchMetadataOperationBrowserEvent({
       metadataName: 'frontComponent',
       operation: { type: 'update', updatedRecord: { id: 'second' } },
     });
 
+    expect(useListenToEventsForQuery).not.toHaveBeenCalled();
     expect(mockUpdateQuery).toHaveBeenCalledTimes(1);
     expect(mockUpdateQuery).toHaveBeenCalledWith(
       expect.objectContaining({ variables: { id: 'second' } }),

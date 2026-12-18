@@ -22,7 +22,7 @@ import { EVENT_STREAM_TTL_MS } from 'src/engine/subscriptions/constants/event-st
 import { AddQuerySubscriptionInput } from 'src/engine/subscriptions/dtos/add-query-subscription.input';
 import { EventSubscriptionDTO } from 'src/engine/subscriptions/dtos/event-subscription.dto';
 import { RemoveQueryFromEventStreamInput } from 'src/engine/subscriptions/dtos/remove-query-subscription.input';
-import { UpdateEventStreamQueriesInput } from 'src/engine/subscriptions/dtos/update-event-stream-queries.input';
+import { WorkspaceEventStreamQueryChangesInput } from 'src/engine/subscriptions/dtos/workspace-event-stream-query-changes.input';
 import { EventStreamExceptionFilter } from 'src/engine/subscriptions/event-stream-exception.filter';
 import {
   EventStreamException,
@@ -195,7 +195,7 @@ export class EventStreamResolver {
 
   @Mutation(() => Boolean)
   async updateEventStreamQueries(
-    @Args('input') input: UpdateEventStreamQueriesInput,
+    @Args('input') input: WorkspaceEventStreamQueryChangesInput,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthSerializableContext() authContext: SerializableAuthContext,
   ): Promise<boolean> {

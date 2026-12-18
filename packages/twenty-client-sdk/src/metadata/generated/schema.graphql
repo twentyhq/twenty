@@ -4068,7 +4068,7 @@ type Mutation {
   updateCalendarChannel(input: UpdateCalendarChannelInput!): CalendarChannel!
   updateCommandMenuItem(input: UpdateCommandMenuItemInput!): CommandMenuItem!
   updateEmailGroupChannel(input: UpdateEmailGroupChannelInput!): MessageChannel!
-  updateEventStreamQueries(input: UpdateEventStreamQueriesInput!): Boolean!
+  updateEventStreamQueries(input: WorkspaceEventStreamQueryChangesInput!): Boolean!
   updateFrontComponent(input: UpdateFrontComponentInput!): FrontComponent!
   updateGettingStarted(input: UpdateGettingStartedInput!): GettingStartedProgress!
   updateInboxNotificationSettings(input: UpdateInboxNotificationSettingsInput!): UserWorkspace!
@@ -5923,17 +5923,6 @@ input UpdateEmailGroupChannelInput {
   id: UUID!
 }
 
-input UpdateEventStreamQueriesInput {
-  eventStreamId: String!
-  queriesToAdd: [UpdateEventStreamQueryInput!]!
-  queryIdsToRemove: [String!]!
-}
-
-input UpdateEventStreamQueryInput {
-  operationSignature: JSON!
-  queryId: String!
-}
-
 input UpdateFieldInput {
   defaultValue: JSON
   description: String
@@ -7373,6 +7362,17 @@ enum WorkspaceDiscoverability {
   HIDDEN
   MEMBERS_AND_INVITEES
   PUBLIC
+}
+
+input WorkspaceEventStreamQueryChangesInput {
+  eventStreamId: String!
+  queriesToAdd: [WorkspaceEventStreamQueryInput!]!
+  queryIdsToRemove: [String!]!
+}
+
+input WorkspaceEventStreamQueryInput {
+  operationSignature: JSON!
+  queryId: String!
 }
 
 type WorkspaceFromInviteHash {

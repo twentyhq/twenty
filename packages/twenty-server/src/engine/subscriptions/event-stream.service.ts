@@ -9,7 +9,7 @@ import { CacheStorageService } from 'src/engine/core-modules/cache-storage/servi
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { EVENT_STREAM_TTL_MS } from 'src/engine/subscriptions/constants/event-stream-ttl.constant';
-import { type UpdateEventStreamQueryInput } from 'src/engine/subscriptions/dtos/update-event-stream-queries.input';
+import { type WorkspaceEventStreamQueryInput } from 'src/engine/subscriptions/dtos/workspace-event-stream-query-changes.input';
 import {
   EventStreamException,
   EventStreamExceptionCode,
@@ -198,7 +198,7 @@ export class EventStreamService implements OnModuleInit {
     workspaceId: string;
     eventStreamChannelId: string;
     authContext: SerializableAuthContext;
-    queriesToAdd: UpdateEventStreamQueryInput[];
+    queriesToAdd: WorkspaceEventStreamQueryInput[];
     queryIdsToRemove: string[];
   }): Promise<boolean> {
     const key = this.getEventStreamKey(workspaceId, eventStreamChannelId);
@@ -215,30 +215,26 @@ export class EventStreamService implements OnModuleInit {
       );
     }
 
-    if (
-      queriesToAdd.length === 0 &&
-      !queryIdsToRemove.some((queryId) =>
-        isDefined(streamData.queries[queryId]),
-      )
-    ) {
+    const queries = new Map(Object.entries(streamData.queries));
+    const previousSize = queries.size;
+
+    for (const queryId of queryIdsToRemove) {
+      queries.delete(queryId);
+    }
+
+    if (queriesToAdd.length === 0 && queries.size === previousSize) {
       return true;
     }
 
-    for (const queryId of queryIdsToRemove) {
-      delete streamData.queries[queryId];
+    for (const { queryId, operationSignature } of queriesToAdd) {
+      queries.set(queryId, operationSignature);
     }
 
-    streamData.queries = {
-      ...streamData.queries,
-      ...Object.fromEntries(
-        queriesToAdd.map(({ queryId, operationSignature }) => [
-          queryId,
-          operationSignature,
-        ]),
-      ),
-    };
-
-    await this.cacheStorageService.set(key, streamData, EVENT_STREAM_TTL_MS);
+    await this.cacheStorageService.set(
+      key,
+      { ...streamData, queries: Object.fromEntries(queries) },
+      EVENT_STREAM_TTL_MS,
+    );
 
     return true;
   }

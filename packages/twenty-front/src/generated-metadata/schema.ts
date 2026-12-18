@@ -5649,7 +5649,7 @@ export type MutationUpdateEmailGroupChannelArgs = {
 
 
 export type MutationUpdateEventStreamQueriesArgs = {
-  input: UpdateEventStreamQueriesInput;
+  input: WorkspaceEventStreamQueryChangesInput;
 };
 
 
@@ -8499,17 +8499,6 @@ export type UpdateEmailGroupChannelInput = {
   id: Scalars['UUID']['input'];
 };
 
-export type UpdateEventStreamQueriesInput = {
-  eventStreamId: Scalars['String']['input'];
-  queriesToAdd: Array<UpdateEventStreamQueryInput>;
-  queryIdsToRemove: Array<Scalars['String']['input']>;
-};
-
-export type UpdateEventStreamQueryInput = {
-  operationSignature: Scalars['JSON']['input'];
-  queryId: Scalars['String']['input'];
-};
-
 export type UpdateFieldInput = {
   defaultValue?: InputMaybe<Scalars['JSON']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
@@ -9954,6 +9943,17 @@ export enum WorkspaceDiscoverability {
   MEMBERS_AND_INVITEES = 'MEMBERS_AND_INVITEES',
   PUBLIC = 'PUBLIC'
 }
+
+export type WorkspaceEventStreamQueryChangesInput = {
+  eventStreamId: Scalars['String']['input'];
+  queriesToAdd: Array<WorkspaceEventStreamQueryInput>;
+  queryIdsToRemove: Array<Scalars['String']['input']>;
+};
+
+export type WorkspaceEventStreamQueryInput = {
+  operationSignature: Scalars['JSON']['input'];
+  queryId: Scalars['String']['input'];
+};
 
 export type WorkspaceFromInviteHash = {
   __typename?: 'WorkspaceFromInviteHash';
