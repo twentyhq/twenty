@@ -31,7 +31,13 @@ const buildRole = (
   ),
 });
 
-const buildRule = (ruleId: string, unreadableFields: string[] = []) => ({
+const buildRule = ({
+  ruleId,
+  unreadableFields = [],
+}: {
+  ruleId: string;
+  unreadableFields?: string[];
+}) => ({
   ruleId,
   canCreateRecords: false,
   canReadRecords: true,
@@ -74,11 +80,13 @@ describe('getPrincipalsRecordsPermissionsNarrowedOnObject', () => {
       sales: buildRole({
         company: {
           unreadableFields: ['companyAttachments'],
-          rowLevelRecordsPermissions: [buildRule('paris')],
+          rowLevelRecordsPermissions: [buildRule({ ruleId: 'paris' })],
         },
       }),
       support: buildRole({
-        company: { rowLevelRecordsPermissions: [buildRule('london')] },
+        company: {
+          rowLevelRecordsPermissions: [buildRule({ ruleId: 'london' })],
+        },
       }),
       agent: allRecordsReader,
     },
@@ -87,20 +95,27 @@ describe('getPrincipalsRecordsPermissionsNarrowedOnObject', () => {
       sales: buildRole({
         company: {
           rowLevelRecordsPermissions: [
-            buildRule('paris', ['companyAttachments']),
-            buildRule('berlin'),
+            buildRule({
+              ruleId: 'paris',
+              unreadableFields: ['companyAttachments'],
+            }),
+            buildRule({ ruleId: 'berlin' }),
           ],
         },
       }),
       support: buildRole({
-        company: { rowLevelRecordsPermissions: [buildRule('london')] },
+        company: {
+          rowLevelRecordsPermissions: [buildRule({ ruleId: 'london' })],
+        },
       }),
       agent: allRecordsReader,
     },
     {
       title: 'the object is missing from a role',
       sales: buildRole({
-        company: { rowLevelRecordsPermissions: [buildRule('paris')] },
+        company: {
+          rowLevelRecordsPermissions: [buildRule({ ruleId: 'paris' })],
+        },
       }),
       support: buildRole({}),
       agent: allRecordsReader,

@@ -60,8 +60,6 @@ const pickObjectFromRolesPermissions = ({
   return pickedRolesPermissions;
 };
 
-// Roles combine object by object, so narrowing one object only changes that object's
-// records permissions: the others are taken from the already computed ones
 export const getPrincipalsRecordsPermissionsNarrowedOnObject = ({
   principals,
   computedRecordPermissions,
@@ -99,15 +97,18 @@ export const getPrincipalsRecordsPermissionsNarrowedOnObject = ({
         }),
       },
     }).objects[narrowedObjectMetadataId];
-  const recordsPermissions = isDefined(narrowedObjectRecordsPermissions)
-    ? {
-        ...computedRecordPermissions,
-        objects: {
-          ...computedRecordPermissions.objects,
-          [narrowedObjectMetadataId]: narrowedObjectRecordsPermissions,
-        },
-      }
-    : computedRecordPermissions;
+
+  if (!isDefined(narrowedObjectRecordsPermissions)) {
+    return computedRecordPermissions;
+  }
+
+  const recordsPermissions = {
+    ...computedRecordPermissions,
+    objects: {
+      ...computedRecordPermissions.objects,
+      [narrowedObjectMetadataId]: narrowedObjectRecordsPermissions,
+    },
+  };
 
   recordsPermissionsByObject.set(narrowedObjectMetadataId, recordsPermissions);
   recordsPermissionsByRolesPermissions.set(

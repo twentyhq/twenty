@@ -109,7 +109,6 @@ const omitRolesPermissionsUnableToReadField = ({
   return narrowedRolesPermissions;
 };
 
-// Narrowed once per roles permissions snapshot: every read query asks for each path
 export const omitPermissionsUnableToReadField = <
   TMetadataMaps extends Pick<PermissionsMetadataMaps, 'rolesPermissions'>,
 >({
