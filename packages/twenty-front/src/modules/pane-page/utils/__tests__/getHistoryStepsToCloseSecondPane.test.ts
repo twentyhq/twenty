@@ -1,7 +1,7 @@
 import { resolvePath } from 'react-router-dom';
 
 import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
-import { getHistoryDeltaToSplitViewOrigin } from '@/pane-page/utils/getHistoryDeltaToSplitViewOrigin';
+import { getHistoryStepsToCloseSecondPane } from '@/pane-page/utils/getHistoryStepsToCloseSecondPane';
 
 const COMPANIES_PATH = '/objects/companies?viewId=customers';
 const ACME_PATH = '/object/company/acme';
@@ -34,10 +34,10 @@ const recordNavigationEntries = [
   ACME_WITH_TASK_PATH,
 ].map(createHistoryEntry);
 
-describe('getHistoryDeltaToSplitViewOrigin', () => {
+describe('getHistoryStepsToCloseSecondPane', () => {
   it('closes directly to the index split after several related records', () => {
     expect(
-      getHistoryDeltaToSplitViewOrigin({
+      getHistoryStepsToCloseSecondPane({
         entries: recordNavigationEntries,
         currentEntryIndex: 5,
       }),
@@ -46,7 +46,7 @@ describe('getHistoryDeltaToSplitViewOrigin', () => {
 
   it('ignores forward entries when closing from a record tab', () => {
     expect(
-      getHistoryDeltaToSplitViewOrigin({
+      getHistoryStepsToCloseSecondPane({
         entries: recordNavigationEntries,
         currentEntryIndex: 3,
       }),
@@ -60,7 +60,7 @@ describe('getHistoryDeltaToSplitViewOrigin', () => {
     ].map(createHistoryEntry);
 
     expect(
-      getHistoryDeltaToSplitViewOrigin({ entries, currentEntryIndex: 1 }),
+      getHistoryStepsToCloseSecondPane({ entries, currentEntryIndex: 1 }),
     ).toBe(-1);
   });
 
@@ -71,7 +71,7 @@ describe('getHistoryDeltaToSplitViewOrigin', () => {
     ].map(createHistoryEntry);
 
     expect(
-      getHistoryDeltaToSplitViewOrigin({ entries, currentEntryIndex: 1 }),
+      getHistoryStepsToCloseSecondPane({ entries, currentEntryIndex: 1 }),
     ).toBeNull();
   });
 
@@ -84,13 +84,13 @@ describe('getHistoryDeltaToSplitViewOrigin', () => {
     ].map(createHistoryEntry);
 
     expect(
-      getHistoryDeltaToSplitViewOrigin({ entries, currentEntryIndex: 3 }),
+      getHistoryStepsToCloseSecondPane({ entries, currentEntryIndex: 3 }),
     ).toBe(-2);
   });
 
   it('falls back to the first pane for a direct split link', () => {
     expect(
-      getHistoryDeltaToSplitViewOrigin({
+      getHistoryStepsToCloseSecondPane({
         entries: [createHistoryEntry(ACME_WITH_TASK_PATH)],
         currentEntryIndex: 0,
       }),

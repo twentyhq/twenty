@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
-import { getHistoryDeltaToSplitViewOrigin } from '@/pane-page/utils/getHistoryDeltaToSplitViewOrigin';
+import { getHistoryStepsToCloseSecondPane } from '@/pane-page/utils/getHistoryStepsToCloseSecondPane';
 
 export const useReturnToSplitViewOrigin = (
   parentAppNavigator: AppNavigator,
@@ -15,12 +15,12 @@ export const useReturnToSplitViewOrigin = (
 
   const returnToSplitViewOrigin = useCallback(
     (firstPaneLocation: Path) => {
-      const historyDeltaToSplitViewOrigin = getHistoryDeltaToSplitViewOrigin(
+      const historyStepsToCloseSecondPane = getHistoryStepsToCloseSecondPane(
         store.get(panePageHistoryState.atom),
       );
 
-      if (isDefined(historyDeltaToSplitViewOrigin)) {
-        void navigate(historyDeltaToSplitViewOrigin);
+      if (isDefined(historyStepsToCloseSecondPane)) {
+        void navigate(historyStepsToCloseSecondPane);
         return;
       }
 

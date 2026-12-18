@@ -8,7 +8,7 @@ import { getSecondPaneHistoryStartIndex } from '@/pane-page/utils/getSecondPaneH
 import { isRecordPromotedFromIndexSplit } from '@/pane-page/utils/isRecordPromotedFromIndexSplit';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
-export const getHistoryDeltaToSplitViewOrigin = (
+export const getHistoryStepsToCloseSecondPane = (
   panePageHistory: PanePageHistory,
 ) => {
   const currentEntry = getCurrentPanePageHistoryEntry(panePageHistory);
