@@ -1,11 +1,12 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { type Location, useNavigate } from 'react-router-dom';
+import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
-import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
+import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { getAiChatPageThreadId } from '@/ai-chat/utils/getAiChatPageThreadId';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
 import { hasOpenedWorkspaceSetupChatSidePanelState } from '@/onboarding/states/hasOpenedWorkspaceSetupChatSidePanelState';
@@ -33,16 +34,15 @@ export const useOpenWorkspaceSetupChatInSidePanel = () => {
       }
 
       if (isSettingsPath(pathname)) {
-        const newAiChatPageRoute = getAiChatPageRoute({
-          isInbox: isAiChatInboxEnabled,
-          threadId: null,
-        });
+        const newChatPath = isAiChatInboxEnabled
+          ? getAppPath(AppPath.AiChatInbox, {
+              threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT,
+            })
+          : getAppPath(AppPath.AiChat, { threadId: null });
 
         navigate(
           isSettingsPath(defaultHomePagePath)
-            ? getAppPath(newAiChatPageRoute.appPath, {
-                threadId: newAiChatPageRoute.threadId,
-              })
+            ? newChatPath
             : defaultHomePagePath,
           { replace: true },
         );

@@ -94,7 +94,6 @@ export const ChatThreadsCardContent = ({
     <StyledThreadsContainer>
       <InboxThreadList
         threads={threads}
-        variant="compact"
         selectedThreadIds={
           isDefined(sidePanelThreadId) ? [sidePanelThreadId] : []
         }

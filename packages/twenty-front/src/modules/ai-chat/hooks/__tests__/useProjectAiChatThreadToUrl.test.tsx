@@ -20,8 +20,8 @@ describe('useProjectAiChatThreadToUrl', () => {
     window.history.pushState(null, '', '/');
   });
 
-  it('keeps the inbox route when selecting a draft', () => {
-    window.history.pushState(null, '', `/inbox/${THREAD_A}`);
+  it('keeps the composer open when selecting a draft', () => {
+    window.history.pushState(null, '', '/inbox/new');
 
     const { result } = renderHook(() => useProjectAiChatThreadToUrl());
 
@@ -39,7 +39,7 @@ describe('useProjectAiChatThreadToUrl', () => {
     );
   });
 
-  it('keeps the inbox route after the first message creates a thread', () => {
+  it('replaces the composer with the thread record after the first message', () => {
     window.history.pushState(
       { usr: { returnLocation: '/objects/people' } },
       '',
@@ -53,8 +53,8 @@ describe('useProjectAiChatThreadToUrl', () => {
     });
 
     expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: THREAD_A },
+      AppPath.RecordShowPage,
+      { objectNameSingular: 'inboxThread', objectRecordId: THREAD_A },
       undefined,
       { replace: true, state: { returnLocation: '/objects/people' } },
     );
@@ -93,41 +93,5 @@ describe('useProjectAiChatThreadToUrl', () => {
     });
 
     expect(navigateAppMock).not.toHaveBeenCalled();
-  });
-
-  it('opens an explicitly selected chat from the closed inbox in a new history entry', () => {
-    window.history.pushState(null, '', '/inbox');
-
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
-
-    act(() => {
-      result.current.projectAiChatThreadToUrl(THREAD_A);
-    });
-
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: THREAD_A },
-      undefined,
-      { replace: false, state: null },
-    );
-  });
-
-  it('opens a new chat from the closed inbox in a new history entry', () => {
-    window.history.pushState(null, '', '/inbox');
-
-    const { result } = renderHook(() => useProjectAiChatThreadToUrl());
-
-    act(() => {
-      result.current.projectAiChatThreadToUrl(
-        getDefaultStore().get(newAiChatThreadIdState.atom),
-      );
-    });
-
-    expect(navigateAppMock).toHaveBeenCalledWith(
-      AppPath.AiChatInbox,
-      { threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT },
-      undefined,
-      { replace: false, state: null },
-    );
   });
 });
