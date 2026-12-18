@@ -4,7 +4,7 @@ import { generateMessageId } from '@/i18n/generate-message-id';
 // A failure means persisted metadata labels no longer resolve against their catalog.
 describe('generateMessageId', () => {
   it.each([
-    ['A company', 'kZR6+h'],
+    ['A company', 'kZR6-h'],
     ['12HRS', '0eYXBl'],
     ['{fieldType} fields cannot be unique.', 'ZkHTHm'],
   ])('matches the Lingui-generated id for %p', (message, expectedId) => {

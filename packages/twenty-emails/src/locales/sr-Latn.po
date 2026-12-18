@@ -372,7 +372,6 @@ msgstr "Korisničko uputstvo"
 
 #. js-lingui-explicit-id
 #: src/emails/validate-approved-access-domain.email.tsx
-#: src/emails/validate-approved-access-domain.email.tsx
 msgid "Validate domain"
 msgstr "Potvrdite domen"
 

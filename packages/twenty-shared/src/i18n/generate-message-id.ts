@@ -12,10 +12,13 @@ const MAX_CACHED_MESSAGE_IDS = 50_000;
 
 const messageIdByCacheKey = new Map<string, string>();
 
-const toBase64 = (bytes: Uint8Array): string =>
+const toBase64Url = (bytes: Uint8Array): string =>
   typeof Buffer !== 'undefined'
-    ? Buffer.from(bytes).toString('base64')
-    : btoa(String.fromCharCode(...bytes));
+    ? Buffer.from(bytes).toString('base64url')
+    : btoa(String.fromCharCode(...bytes))
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
 
 export const generateMessageId = (message: string, context = ''): string => {
   const cacheKey = message + UNIT_SEPARATOR + (context || '');
@@ -25,7 +28,7 @@ export const generateMessageId = (message: string, context = ''): string => {
     return cachedMessageId;
   }
 
-  const messageId = toBase64(sha256(utf8ToBytes(cacheKey))).slice(0, 6);
+  const messageId = toBase64Url(sha256(utf8ToBytes(cacheKey))).slice(0, 6);
 
   if (messageIdByCacheKey.size >= MAX_CACHED_MESSAGE_IDS) {
     messageIdByCacheKey.clear();
