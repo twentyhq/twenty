@@ -118,4 +118,33 @@ describe('omitPermissionsUnableToReadField', () => {
       rowLevelRecordsPermissions: [],
     });
   });
+
+  it('should not copy a role that has no permissions on the object', () => {
+    const metadataMaps = buildCompanyPermissions({});
+
+    expect(
+      omitPermissionsUnableToReadField({
+        metadataMaps,
+        objectMetadataId: 'person',
+        fieldMetadataId: 'personCompany',
+      }).rolesPermissions.sales,
+    ).toBe(metadataMaps.rolesPermissions.sales);
+  });
+
+  it('should narrow the same roles permissions once per field', () => {
+    const metadataMaps = buildCompanyPermissions({});
+    const omitField = (fieldMetadataId: string) =>
+      omitPermissionsUnableToReadField({
+        metadataMaps: { ...metadataMaps },
+        objectMetadataId: 'company',
+        fieldMetadataId,
+      }).rolesPermissions;
+
+    expect(omitField('companyOpportunities')).toBe(
+      omitField('companyOpportunities'),
+    );
+    expect(omitField('companyOpportunities')).not.toBe(
+      omitField('companyAttachments'),
+    );
+  });
 });

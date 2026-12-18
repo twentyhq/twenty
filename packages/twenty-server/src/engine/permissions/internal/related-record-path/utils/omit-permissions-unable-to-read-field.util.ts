@@ -66,6 +66,50 @@ const omitObjectRecordsIfFieldUnreadable = ({
   };
 };
 
+const rolesPermissionsByReadFieldCache = new WeakMap<
+  Record<string, RoleRecordsPermissions>,
+  Map<string, Record<string, RoleRecordsPermissions>>
+>();
+
+const omitRolesPermissionsUnableToReadField = ({
+  rolesPermissions,
+  objectMetadataId,
+  fieldMetadataId,
+}: {
+  rolesPermissions: Record<string, RoleRecordsPermissions>;
+  objectMetadataId: string;
+  fieldMetadataId: string;
+}): Record<string, RoleRecordsPermissions> => {
+  const rolesPermissionsByReadField =
+    rolesPermissionsByReadFieldCache.get(rolesPermissions) ??
+    new Map<string, Record<string, RoleRecordsPermissions>>();
+  const readFieldKey = `${objectMetadataId}:${fieldMetadataId}`;
+  const cachedRolesPermissions = rolesPermissionsByReadField.get(readFieldKey);
+
+  if (isDefined(cachedRolesPermissions)) {
+    return cachedRolesPermissions;
+  }
+
+  const narrowedRolesPermissions: Record<string, RoleRecordsPermissions> = {};
+
+  for (const roleId in rolesPermissions) {
+    narrowedRolesPermissions[roleId] = omitObjectRecordsIfFieldUnreadable({
+      roleRecordsPermissions: rolesPermissions[roleId],
+      objectMetadataId,
+      fieldMetadataId,
+    });
+  }
+
+  rolesPermissionsByReadField.set(readFieldKey, narrowedRolesPermissions);
+  rolesPermissionsByReadFieldCache.set(
+    rolesPermissions,
+    rolesPermissionsByReadField,
+  );
+
+  return narrowedRolesPermissions;
+};
+
+// Narrowed once per roles permissions snapshot: every read query asks for each path
 export const omitPermissionsUnableToReadField = <
   TMetadataMaps extends Pick<PermissionsMetadataMaps, 'rolesPermissions'>,
 >({
@@ -78,16 +122,9 @@ export const omitPermissionsUnableToReadField = <
   fieldMetadataId: string;
 }): TMetadataMaps => ({
   ...metadataMaps,
-  rolesPermissions: Object.fromEntries(
-    Object.entries(metadataMaps.rolesPermissions).map(
-      ([roleId, roleRecordsPermissions]) => [
-        roleId,
-        omitObjectRecordsIfFieldUnreadable({
-          roleRecordsPermissions,
-          objectMetadataId,
-          fieldMetadataId,
-        }),
-      ],
-    ),
-  ),
+  rolesPermissions: omitRolesPermissionsUnableToReadField({
+    rolesPermissions: metadataMaps.rolesPermissions,
+    objectMetadataId,
+    fieldMetadataId,
+  }),
 });

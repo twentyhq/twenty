@@ -439,9 +439,10 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
       .find(({ flatObjectMetadata }) => flatObjectMetadata === company);
 
     expect(companyEntry?.metadataMaps).not.toBe(metadataMaps);
-    expect(computeRecordPermissions).toHaveBeenCalledWith(
-      companyEntry?.metadataMaps,
-    );
+    expect(computeRecordPermissions).toHaveBeenCalledWith({
+      narrowedMetadataMaps: companyEntry?.metadataMaps,
+      narrowedObjectMetadataId: 'company',
+    });
     expect(companyEntry?.computedRecordPermissions).toBe(
       narrowedRecordPermissions,
     );

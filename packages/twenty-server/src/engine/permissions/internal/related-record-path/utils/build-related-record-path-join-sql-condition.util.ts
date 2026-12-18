@@ -38,9 +38,10 @@ export const buildRelatedRecordPathJoinSQLCondition = ({
   tableAlias: string;
   metadataMaps: PermissionsMetadataMaps;
   computedRecordPermissions: RoleRecordsPermissions;
-  computeRecordPermissions: (
-    metadataMaps: PermissionsMetadataMaps,
-  ) => RoleRecordsPermissions;
+  computeRecordPermissions: (args: {
+    narrowedMetadataMaps: PermissionsMetadataMaps;
+    narrowedObjectMetadataId: string;
+  }) => RoleRecordsPermissions;
   buildEntrySQLCondition: BuildEntrySQLCondition;
   canRelatedRecordPathExtendAccessToObject: (
     flatObjectMetadata: FlatObjectMetadata,
@@ -69,8 +70,10 @@ export const buildRelatedRecordPathJoinSQLCondition = ({
       objectMetadataId: resolvedPath.sourceFlatObjectMetadata.id,
       fieldMetadataId: resolvedPath.hops[0].relationFieldMetadataId,
     });
-    const sourceComputedRecordPermissions =
-      computeRecordPermissions(sourceMetadataMaps);
+    const sourceComputedRecordPermissions = computeRecordPermissions({
+      narrowedMetadataMaps: sourceMetadataMaps,
+      narrowedObjectMetadataId: resolvedPath.sourceFlatObjectMetadata.id,
+    });
     const hopTableAliases = resolvedPath.hops.map(buildNextTableAlias);
     const sourceTableAlias = hopTableAliases[0];
     const sourceSQLCondition = resolvedPath.isInherent

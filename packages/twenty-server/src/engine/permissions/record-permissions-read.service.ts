@@ -24,6 +24,7 @@ import { AccessGroupReadService } from 'src/engine/permissions/internal/access-g
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
+import { getPrincipalsRecordsPermissionsNarrowedOnObject } from 'src/engine/permissions/internal/related-record-path/utils/get-principals-records-permissions-narrowed-on-object.util';
 import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { arePrivateRecordsApplicable } from 'src/engine/permissions/internal/private-record/utils/are-private-records-applicable.util';
@@ -927,10 +928,11 @@ export class RecordPermissionsReadService {
       tableAlias,
       metadataMaps,
       computedRecordPermissions,
-      computeRecordPermissions: (narrowedMetadataMaps) =>
-        getPermissionsPrincipalsRecordsPermissions({
+      computeRecordPermissions: (narrowed) =>
+        getPrincipalsRecordsPermissionsNarrowedOnObject({
           principals,
-          metadataMaps: narrowedMetadataMaps,
+          computedRecordPermissions,
+          ...narrowed,
         }),
       buildEntrySQLCondition,
       isUncorrelated,
