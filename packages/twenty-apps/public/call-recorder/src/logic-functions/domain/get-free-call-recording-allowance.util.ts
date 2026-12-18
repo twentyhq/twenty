@@ -11,7 +11,10 @@ export const getFreeCallRecordingAllowance = ({
   subscription,
   now,
 }: {
-  subscription: BillingSubscriptionSummary | null;
+  subscription: Pick<
+    BillingSubscriptionSummary,
+    'isTrialing' | 'planKey' | 'seats'
+  > | null;
   now: Date;
 }): FreeCallRecordingAllowance | undefined => {
   if (isNull(subscription)) {
