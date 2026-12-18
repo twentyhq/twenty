@@ -40,16 +40,20 @@ export const NavigationDrawerPersonalInboxLink = ({
         active={isPersonalInboxActive}
         onClick={openPersonalInbox}
         triggerEvent="CLICK"
-        trailingIcon={
+        rightOptions={
           hasUnreadThreads ? (
-            <NavigationDrawerInboxCountBadge
-              count={personalInboxAttention.count}
-              attentionLevel={personalInboxAttention.level}
-            />
-          ) : undefined
+            <>
+              <NavigationDrawerInboxCountBadge
+                count={personalInboxAttention.count}
+                attentionLevel={personalInboxAttention.level}
+              />
+              {headerAction}
+            </>
+          ) : (
+            headerAction
+          )
         }
-        rightOptions={headerAction}
-        alwaysShowRightOptions={isDefined(headerAction)}
+        alwaysShowRightOptions
       />
     </>
   );
