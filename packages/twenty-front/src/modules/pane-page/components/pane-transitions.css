@@ -40,6 +40,19 @@
   object-position: left top;
 }
 
+:root:active-view-transition-type(promote-second-pane)::view-transition-group(
+    second-pane
+  ) {
+  overflow: visible;
+}
+
+:root:active-view-transition-type(promote-second-pane)::view-transition-old(
+    second-pane
+  ) {
+  inset-inline: 0 auto;
+  width: auto;
+}
+
 ::view-transition-group(.first-pane) {
   --pane-offset: -100%;
 }

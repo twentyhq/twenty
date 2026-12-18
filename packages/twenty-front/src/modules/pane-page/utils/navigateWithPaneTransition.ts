@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
+import { animatePromotedPaneWithoutResizing } from '@/pane-page/utils/animatePromotedPaneWithoutResizing';
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
@@ -51,5 +52,10 @@ export const navigateWithPaneTransition = async ({
     await transition.ready;
   } catch {
     await transition.finished;
+    return;
+  }
+
+  if (paneTransitionType === 'promote') {
+    animatePromotedPaneWithoutResizing();
   }
 };
