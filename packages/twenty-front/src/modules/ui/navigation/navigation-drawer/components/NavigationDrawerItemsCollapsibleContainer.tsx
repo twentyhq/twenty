@@ -30,15 +30,15 @@ const StyledAnimationGroupContainer = motion.create(
   StyledAnimationGroupContainerBase,
 );
 
-type NavigationDrawerItemsCollapsableContainerProps = {
+type NavigationDrawerItemsCollapsibleContainerProps = {
   isGroup?: boolean;
   children: ReactNode;
 };
 
-export const NavigationDrawerItemsCollapsableContainer = ({
+export const NavigationDrawerItemsCollapsibleContainer = ({
   isGroup = false,
   children,
-}: NavigationDrawerItemsCollapsableContainerProps) => {
+}: NavigationDrawerItemsCollapsibleContainerProps) => {
   const theme = useTheme();
   const isExpanded = useIsNavigationDrawerContentExpanded();
 

@@ -21,10 +21,10 @@ export const getPeriodStart = (
         ? getFirstDayOfTheWeekAsISONumber(firstDayOfTheWeek)
         : FIRST_DAY_OF_WEEK_ISO_8601_MONDAY;
 
-      const daysOffsetToSutract =
+      const daysOffsetToSubtract =
         (dateTime.dayOfWeek - firstDayOfTheWeekAsISONumber + 7) % 7;
 
-      return dateTime.startOfDay().subtract({ days: daysOffsetToSutract });
+      return dateTime.startOfDay().subtract({ days: daysOffsetToSubtract });
     }
     case 'QUARTER': {
       const firstMonthOfTheQuarter = Math.floor((dateTime.month - 1) / 3);

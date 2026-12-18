@@ -52,10 +52,10 @@ const objectMetadataItemWithPositionField: EnrichedObjectMetadataItem = {
   isLabelSyncedWithName: true,
 };
 
-type PartialFieldMetadaItemWithRequiredId = Pick<FieldMetadataItem, 'id'> &
+type PartialFieldMetadataItemWithRequiredId = Pick<FieldMetadataItem, 'id'> &
   Partial<Omit<FieldMetadataItem, 'id'>>;
 const getMockFieldMetadataItem = (
-  overrides: PartialFieldMetadaItemWithRequiredId,
+  overrides: PartialFieldMetadataItemWithRequiredId,
 ): FieldMetadataItem => ({
   name: 'name',
   universalIdentifier: overrides.id,
@@ -67,7 +67,7 @@ const getMockFieldMetadataItem = (
 });
 
 type TurnSortsIntoOrderTestContext = EachTestingContext<{
-  fields: PartialFieldMetadaItemWithRequiredId[];
+  fields: PartialFieldMetadataItemWithRequiredId[];
   expected: RecordGqlOperationOrderBy;
   sort: RecordSort[];
   objectMetadataItemOverrides?: Partial<
