@@ -1,81 +1,81 @@
-import { SCROLL_RESTORATION_TOP_THRESHOLD_PX } from '@/ui/utilities/scroll/constants/ScrollRestorationTopThreshold';
-import { scrollWrapperScrollTopComponentState } from '@/ui/utilities/scroll/states/scrollWrapperScrollTopComponentState';
-import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useStore } from 'jotai';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
-export const useScrollRestoration = (componentInstanceId: string) => {
-  const location = useLocation();
-  const storageKey = `scroll-${location.pathname}-${componentInstanceId}`;
-  const [isRestoring, setIsRestoring] = useState(false);
+import { SCROLL_RESTORATION_TOP_THRESHOLD_PX } from '@/ui/utilities/scroll/constants/ScrollRestorationTopThreshold';
+import { useScrollWrapperHTMLElement } from '@/ui/utilities/scroll/hooks/useScrollWrapperHTMLElement';
+import { ScrollWrapperComponentInstanceContext } from '@/ui/utilities/scroll/states/contexts/ScrollWrapperComponentInstanceContext';
+import { scrollWrapperScrollLeftComponentState } from '@/ui/utilities/scroll/states/scrollWrapperScrollLeftComponentState';
+import { scrollWrapperScrollTopComponentState } from '@/ui/utilities/scroll/states/scrollWrapperScrollTopComponentState';
+import { restoreScrollTopWhenScrollable } from '@/ui/utilities/scroll/utils/restoreScrollTopWhenScrollable';
+import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/component-state/hooks/useAvailableComponentInstanceIdOrThrow';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 
-  const scrollWrapperScrollTop = useAtomComponentStateValue(
+export const useScrollRestoration = (sessionStoragePathname?: string) => {
+  const store = useStore();
+  const componentInstanceId = useAvailableComponentInstanceIdOrThrow(
+    ScrollWrapperComponentInstanceContext,
+  );
+  const { getScrollWrapperElement } = useScrollWrapperHTMLElement();
+  const scrollTopAtom = useAtomComponentStateCallbackState(
     scrollWrapperScrollTopComponentState,
-    componentInstanceId,
   );
-
-  const restoreScrollPosition = useCallback(
-    (position: number, elementId: string) => {
-      const attemptRestore = () => {
-        const element = document.getElementById(elementId);
-
-        if (!isDefined(element)) {
-          requestAnimationFrame(attemptRestore);
-          return;
-        }
-
-        const isScrollable = element.scrollHeight > element.clientHeight;
-        if (!isScrollable) {
-          requestAnimationFrame(attemptRestore);
-          return;
-        }
-
-        element.scrollTo({ top: position });
-
-        requestAnimationFrame(() => {
-          setIsRestoring(false);
-        });
-      };
-
-      requestAnimationFrame(attemptRestore);
-    },
-    [],
+  const scrollLeftAtom = useAtomComponentStateCallbackState(
+    scrollWrapperScrollLeftComponentState,
   );
+  const storageKey = isDefined(sessionStoragePathname)
+    ? `scroll-${sessionStoragePathname}-${componentInstanceId}`
+    : undefined;
 
-  useEffect(() => {
-    if (isRestoring) {
+  const restoreScrollPosition = useCallback(() => {
+    const { scrollWrapperElement } = getScrollWrapperElement();
+
+    if (!isDefined(scrollWrapperElement)) {
       return;
     }
 
-    if (scrollWrapperScrollTop <= SCROLL_RESTORATION_TOP_THRESHOLD_PX) {
-      sessionStorage.removeItem(storageKey);
+    if (!isDefined(storageKey)) {
+      scrollWrapperElement.scrollTo({
+        top: store.get(scrollTopAtom),
+        left: store.get(scrollLeftAtom),
+      });
       return;
     }
 
-    sessionStorage.setItem(storageKey, scrollWrapperScrollTop.toString());
-  }, [scrollWrapperScrollTop, storageKey, isRestoring]);
+    const savedScrollTop = Number(sessionStorage.getItem(storageKey));
 
-  useEffect(() => {
-    const savedPosition = sessionStorage.getItem(storageKey);
-    const expectedElementId = `scroll-wrapper-${componentInstanceId}`;
-
-    if (!isDefined(savedPosition)) {
+    if (!Number.isFinite(savedScrollTop) || savedScrollTop <= 0) {
       return;
     }
 
-    const position = parseInt(savedPosition, 10);
-
-    if (position <= 0) {
-      return;
-    }
-
-    setIsRestoring(true);
-    restoreScrollPosition(position, expectedElementId);
+    return restoreScrollTopWhenScrollable({
+      scrollWrapperElement,
+      scrollTop: savedScrollTop,
+    });
   }, [
-    location.pathname,
+    getScrollWrapperElement,
+    scrollLeftAtom,
+    scrollTopAtom,
     storageKey,
-    componentInstanceId,
-    restoreScrollPosition,
+    store,
   ]);
+
+  const subscribeToScrollPosition = useCallback(() => {
+    if (!isDefined(storageKey)) {
+      return;
+    }
+
+    return store.sub(scrollTopAtom, () => {
+      const scrollTop = store.get(scrollTopAtom);
+
+      if (scrollTop <= SCROLL_RESTORATION_TOP_THRESHOLD_PX) {
+        sessionStorage.removeItem(storageKey);
+        return;
+      }
+
+      sessionStorage.setItem(storageKey, scrollTop.toString());
+    });
+  }, [scrollTopAtom, storageKey, store]);
+
+  return { restoreScrollPosition, subscribeToScrollPosition };
 };

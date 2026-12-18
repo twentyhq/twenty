@@ -2,8 +2,8 @@ import { SETTINGS_CONTENT_MAX_WIDTH } from '@/settings/constants/SettingsContent
 import { useIsMobile } from 'twenty-ui/utilities';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { ScrollRestorationEffect } from '@/ui/utilities/scroll/components/ScrollRestorationEffect';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
-import { useScrollRestoration } from '@/ui/utilities/scroll/hooks/useScrollRestoration';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
@@ -74,8 +74,6 @@ export const SettingsPageContainer = ({
     `scroll-wrapper-settings-page-container-${settingsPath}`,
   );
 
-  useScrollRestoration(componentInstanceId);
-
   return (
     <ScrollWrapper componentInstanceId={componentInstanceId}>
       <StyledSettingsPageContainer
@@ -85,6 +83,10 @@ export const SettingsPageContainer = ({
       >
         {children}
       </StyledSettingsPageContainer>
+      <ScrollRestorationEffect
+        source="session-storage"
+        pathname={location.pathname}
+      />
     </ScrollWrapper>
   );
 };
