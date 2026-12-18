@@ -227,7 +227,7 @@ export class AuthResolver {
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  private runThrottledPasswordCheck<TResult>({
+  private throttlePasswordSignIn<TResult>({
     email,
     request,
     checkPassword,
@@ -332,7 +332,7 @@ export class AuthResolver {
       ),
     );
 
-    const user = await this.runThrottledPasswordCheck({
+    const user = await this.throttlePasswordSignIn({
       email: getLoginTokenFromCredentialsInput.email,
       request: context.req,
       checkPassword: () =>
@@ -360,7 +360,7 @@ export class AuthResolver {
     userCredentials: UserCredentialsInput,
     @Context() context: { req: Request },
   ): Promise<AvailableWorkspacesAndAccessTokensDTO> {
-    const user = await this.runThrottledPasswordCheck({
+    const user = await this.throttlePasswordSignIn({
       email: userCredentials.email,
       request: context.req,
       checkPassword: () =>
@@ -670,7 +670,7 @@ export class AuthResolver {
     @Args() signUpInput: SignUpInput,
     @Context() context: { req: Request },
   ): Promise<SignUpDTO> {
-    return this.runThrottledPasswordCheck({
+    return this.throttlePasswordSignIn({
       email: signUpInput.email,
       request: context.req,
       checkPassword: () => this.signUpOrSignInInWorkspace(signUpInput),

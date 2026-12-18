@@ -197,6 +197,7 @@ describe('AuthResolver', () => {
           provide: ThrottlerService,
           useValue: {
             tokenBucketThrottleOrThrow: jest.fn(),
+            tryConsumeTokenBuckets: jest.fn().mockResolvedValue([1, 0, 0]),
             tokenBucketRefund: jest.fn(),
           },
         },
