@@ -39,7 +39,7 @@ export const SessionStorage: StoryObj<typeof ScrollRestorationEffect> = {
         <StyledSection>Profile</StyledSection>
         <StyledSection>Preferences</StyledSection>
         <StyledSection>Security</StyledSection>
-        <ScrollRestorationEffect source="session-storage" pathname={PATHNAME} />
+        <ScrollRestorationEffect pathname={PATHNAME} />
       </ScrollWrapper>
     </StyledViewport>
   ),

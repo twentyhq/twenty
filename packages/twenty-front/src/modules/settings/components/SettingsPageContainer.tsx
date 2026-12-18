@@ -83,10 +83,7 @@ export const SettingsPageContainer = ({
       >
         {children}
       </StyledSettingsPageContainer>
-      <ScrollRestorationEffect
-        source="session-storage"
-        pathname={location.pathname}
-      />
+      <ScrollRestorationEffect pathname={location.pathname} />
     </ScrollWrapper>
   );
 };
