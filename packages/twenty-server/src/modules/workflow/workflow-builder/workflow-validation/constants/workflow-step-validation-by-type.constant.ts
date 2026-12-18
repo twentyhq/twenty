@@ -56,7 +56,14 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
   [WorkflowActionType.EMPTY]: NO_VALIDATION,
   [WorkflowActionType.FILTER]: NO_VALIDATION,
   [WorkflowActionType.FIND_RECORDS]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    settings: [
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
+      {
+        kind: 'RECORD_FILTER',
+        inputKey: 'filter',
+        objectInputKey: 'objectName',
+      },
+    ],
     rules: [],
   },
   [WorkflowActionType.FORM]: {
