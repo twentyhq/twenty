@@ -27,6 +27,26 @@ const StyledPane = styled.div`
       );
   }
 
+  :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
+    view-transition-class: split-pane first-pane;
+    view-transition-name: first-pane;
+  }
+
+  :root:active-view-transition-type(split-view) &[data-pane-position='second'] {
+    view-transition-class: split-pane second-pane;
+    view-transition-name: second-pane;
+  }
+
+  :root:active-view-transition-type(promote-second-pane)
+    &[data-pane-position='first'] {
+    view-transition-name: second-pane;
+  }
+
+  :root:active-view-transition-type(promote-second-pane)
+    &[data-pane-position='second'] {
+    view-transition-name: incoming-pane;
+  }
+
   @media print {
     display: block;
     min-height: auto;
