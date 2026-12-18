@@ -1,5 +1,6 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { activeInboxViewScopeComponentSelector } from '@/inbox/states/selectors/activeInboxViewScopeComponentSelector';
+import { inboxListPaneViewScopeSelector } from '@/inbox/states/selectors/inboxListPaneViewScopeSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -116,11 +117,15 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const activeInboxViewScope = useAtomComponentSelectorValue(
     activeInboxViewScopeComponentSelector,
   );
+  const inboxListPaneViewScope = useAtomStateValue(
+    inboxListPaneViewScopeSelector,
+  );
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
     {
       threadIds: inboxStatusThreadIds,
-      channelId: activeInboxViewScope?.sharedStatusChannelId,
+      channelId: (activeInboxViewScope ?? inboxListPaneViewScope)
+        ?.sharedStatusChannelId,
     },
   );
 

@@ -6,13 +6,14 @@ import { IconButton } from 'twenty-ui/components/input';
 import { IconHome } from 'twenty-ui/icon';
 
 import { AiChatCloseButton } from '@/ai-chat/components/AiChatCloseButton';
+import { getInboxListLocationFromHistoryState } from '@/ai-chat/utils/getInboxListLocationFromHistoryState';
 import { useDefaultHomePagePath } from '@/navigation/hooks/useDefaultHomePagePath';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const AiChatNewThreadPageActions = () => {
   const { t } = useLingui();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const { defaultHomePagePath } = useDefaultHomePagePath();
 
   return (
@@ -29,7 +30,8 @@ export const AiChatNewThreadPageActions = () => {
       <AiChatCloseButton
         destinationPath={
           isInboxPath(pathname)
-            ? getAppPath(AppPath.AiChatInbox, { threadId: null })
+            ? (getInboxListLocationFromHistoryState(state) ??
+              getAppPath(AppPath.AiChatInbox, { threadId: null }))
             : undefined
         }
       />

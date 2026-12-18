@@ -1,18 +1,36 @@
 import { act, renderHook } from '@testing-library/react';
 import { getDefaultStore } from 'jotai';
+import { type ReactNode } from 'react';
 import { AppPath } from 'twenty-shared/types';
 
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { useProjectAiChatThreadToUrl } from '@/ai-chat/hooks/useProjectAiChatThreadToUrl';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 
 const navigateAppMock = jest.fn();
+const appNavigator = { push: jest.fn(), replace: jest.fn() };
+
+const Wrapper = ({ children }: { children: ReactNode }) => (
+  <WorkspaceRouteObjectsContext.Provider
+    value={[
+      { path: AppPath.RecordIndexPage },
+      { path: AppPath.RecordShowPage },
+    ]}
+  >
+    <AppNavigatorContext.Provider value={appNavigator}>
+      {children}
+    </AppNavigatorContext.Provider>
+  </WorkspaceRouteObjectsContext.Provider>
+);
 
 jest.mock('~/hooks/useNavigateApp', () => ({
   useNavigateApp: () => navigateAppMock,
 }));
 
 const THREAD_A = '11111111-1111-4111-8111-111111111111';
+const THREAD_B = '22222222-2222-4222-8222-222222222222';
 
 describe('useProjectAiChatThreadToUrl', () => {
   beforeEach(() => {
@@ -127,7 +145,31 @@ describe('useProjectAiChatThreadToUrl', () => {
       AppPath.AiChatInbox,
       { threadId: AI_CHAT_NEW_THREAD_PATH_SEGMENT },
       undefined,
-      { replace: false, state: null },
+      {
+        replace: false,
+        state: { inboxListLocation: '/objects/inboxThreads?viewId=open' },
+      },
     );
+  });
+
+  it('opens a chat beside the inbox list in a new history entry', () => {
+    window.history.pushState(
+      null,
+      '',
+      `/objects/inboxThreads/split/object/inboxThread/${THREAD_A}?viewId=open`,
+    );
+
+    const { result } = renderHook(() => useProjectAiChatThreadToUrl(), {
+      wrapper: Wrapper,
+    });
+
+    act(() => {
+      result.current.projectAiChatThreadToUrl(THREAD_B);
+    });
+
+    expect(appNavigator.push).toHaveBeenCalledWith(
+      `/objects/inboxThreads/split/object/inboxThread/${THREAD_B}?viewId=open`,
+    );
+    expect(navigateAppMock).not.toHaveBeenCalled();
   });
 });

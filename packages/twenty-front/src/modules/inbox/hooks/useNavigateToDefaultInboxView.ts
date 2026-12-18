@@ -6,6 +6,7 @@ import { useToast } from 'twenty-ui/components/feedback';
 
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+import { inboxDefaultViewNavigationRequestIdState } from '@/inbox/states/inboxDefaultViewNavigationRequestIdState';
 import { inboxViewScopeFamilySelector } from '@/inbox/states/selectors/inboxViewScopeFamilySelector';
 import { StandardObjectNamePlural } from '@/object-metadata/types/StandardObjectNamePlural';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
@@ -19,6 +20,14 @@ export const useNavigateToDefaultInboxView = () => {
   const { loadObjectViews } = useLoadObjectViews();
 
   const navigateToDefaultInboxView = async (channelId?: string) => {
+    const navigationRequestId =
+      store.get(inboxDefaultViewNavigationRequestIdState.atom) + 1;
+
+    store.set(
+      inboxDefaultViewNavigationRequestIdState.atom,
+      navigationRequestId,
+    );
+
     const inboxThreadMetadataId = store.get(
       aiChatThreadObjectMetadataItemSelector.atom,
     )?.id;
@@ -37,6 +46,13 @@ export const useNavigateToDefaultInboxView = () => {
         enqueueToast(getToastOptionsFromError({ error }));
         return;
       }
+    }
+
+    if (
+      store.get(inboxDefaultViewNavigationRequestIdState.atom) !==
+      navigationRequestId
+    ) {
+      return;
     }
 
     const defaultViewId = store.get(defaultInboxViewScopeAtom)?.viewId;

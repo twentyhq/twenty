@@ -6,9 +6,8 @@ import { IconInbox } from 'twenty-ui/icon';
 import { NavigationDrawerInboxCountBadge } from '@/inbox/components/NavigationDrawerInboxCountBadge';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { useNavigateToDefaultInboxView } from '@/inbox/hooks/useNavigateToDefaultInboxView';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { activeInboxViewScopeComponentSelector } from '@/inbox/states/selectors/activeInboxViewScopeComponentSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { inboxListPaneViewScopeSelector } from '@/inbox/states/selectors/inboxListPaneViewScopeSelector';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 
@@ -23,17 +22,16 @@ export const NavigationDrawerPersonalInboxLink = ({
 }: NavigationDrawerPersonalInboxLinkProps) => {
   const { t } = useLingui();
   const { triage: personalInboxAttention } = useInboxAttention();
-  const activeInboxViewScope = useAtomComponentSelectorValue(
-    activeInboxViewScopeComponentSelector,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  const inboxListPaneViewScope = useAtomStateValue(
+    inboxListPaneViewScopeSelector,
   );
   const { navigateToDefaultInboxView } = useNavigateToDefaultInboxView();
   const openPersonalInbox = () => void navigateToDefaultInboxView();
   const hasUnreadThreads = personalInboxAttention.count > 0;
 
   const isPersonalInboxActive =
-    isDefined(activeInboxViewScope) &&
-    !isDefined(activeInboxViewScope.channelId);
+    isDefined(inboxListPaneViewScope) &&
+    !isDefined(inboxListPaneViewScope.channelId);
 
   return (
     <>

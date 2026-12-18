@@ -12,9 +12,8 @@ import { useAiChatChannelIcon } from '@/ai-chat/threads/hooks/useAiChatChannelIc
 import { getAiChatChannelColor } from '@/ai-chat/threads/utils/getAiChatChannelColor';
 import { useDeleteInboxChannel } from '@/inbox/hooks/useDeleteInboxChannel';
 import { useUpdateInboxChannel } from '@/inbox/hooks/useUpdateInboxChannel';
-import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
-import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
-import { activeInboxViewScopeComponentSelector } from '@/inbox/states/selectors/activeInboxViewScopeComponentSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { inboxListPaneViewScopeSelector } from '@/inbox/states/selectors/inboxListPaneViewScopeSelector';
 import { type InboxAttentionCount } from '@/inbox/types/InboxAttentionCount';
 import { IconPicker } from '@/ui/input/components/IconPicker';
 import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDialog';
@@ -52,9 +51,8 @@ export const NavigationDrawerInboxChannelItem = ({
   const iconPickerDropdownId = `ai-chat-channel-icon-${instanceId}`;
   const deleteDialogId = `ai-chat-channel-delete-${instanceId}`;
   const ChannelIcon = useAiChatChannelIcon(channel.icon);
-  const activeInboxViewScope = useAtomComponentSelectorValue(
-    activeInboxViewScopeComponentSelector,
-    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  const inboxListPaneViewScope = useAtomStateValue(
+    inboxListPaneViewScopeSelector,
   );
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
@@ -141,7 +139,7 @@ export const NavigationDrawerInboxChannelItem = ({
         channel={channel}
         attention={attention}
         icon={icon}
-        isActive={activeInboxViewScope?.channelId === channel.id}
+        isActive={inboxListPaneViewScope?.channelId === channel.id}
         isRightOptionsDropdownOpen={isDropdownOpen}
         rightOptions={
           canManage ? (

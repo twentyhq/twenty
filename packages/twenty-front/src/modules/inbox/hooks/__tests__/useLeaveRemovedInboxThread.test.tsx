@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 
 import { useLeaveRemovedInboxThread } from '@/inbox/hooks/useLeaveRemovedInboxThread';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { setInboxThreadList } from '@/inbox/testing/setInboxThreadList';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import {
@@ -13,6 +14,7 @@ import {
 
 const projectAiChatThreadToUrl = jest.fn();
 const loadAiChatThread = jest.fn();
+const appNavigator = { push: jest.fn(), replace: jest.fn() };
 
 jest.mock('@/ai-chat/hooks/useProjectAiChatThreadToUrl', () => ({
   useProjectAiChatThreadToUrl: () => ({ projectAiChatThreadToUrl }),
@@ -36,7 +38,11 @@ const buildChat = (id: string, updatedAt: string): AiChatThreadRecord => ({
 });
 
 const Wrapper = ({ children }: { children: ReactNode }) => (
-  <JotaiProvider store={jotaiStore}>{children}</JotaiProvider>
+  <JotaiProvider store={jotaiStore}>
+    <AppNavigatorContext.Provider value={appNavigator}>
+      {children}
+    </AppNavigatorContext.Provider>
+  </JotaiProvider>
 );
 
 const leave = async () => {
@@ -60,11 +66,28 @@ describe('useLeaveRemovedInboxThread', () => {
     );
   });
 
-  it('opens a new chat when the current chat was removed', async () => {
+  it('closes the removed chat beside the inbox list', async () => {
     setInboxThreadList({
       store: jotaiStore,
       threads: [buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z')],
     });
+
+    await leave();
+
+    expect(appNavigator.replace).toHaveBeenCalledWith('/objects/inboxThreads');
+    expect(projectAiChatThreadToUrl).not.toHaveBeenCalled();
+  });
+
+  it('opens a new chat when the removed chat was open on its own', async () => {
+    setInboxThreadList({
+      store: jotaiStore,
+      threads: [buildChat(RECENT_CHAT_ID, '2026-09-20T00:00:00.000Z')],
+    });
+    window.history.pushState(
+      null,
+      '',
+      `/object/inboxThread/${REMOVED_CHAT_ID}`,
+    );
 
     await leave();
 
