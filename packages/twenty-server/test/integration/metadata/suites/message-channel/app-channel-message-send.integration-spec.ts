@@ -482,7 +482,7 @@ describe('sendAppChannelMessage (e2e)', () => {
         to: CONTACT_EMAIL,
         cc: 'grace@example.com',
         subject: 'Re: Next week',
-        body: serializeEmailBody({ type: 'text', text: 'Tuesday works' }),
+        body: serializeEmailBody('Tuesday works'),
         inReplyTo: `app:${applicationDbId}:${messageChannelId}:inbound-1`,
       },
     });
@@ -536,7 +536,7 @@ describe('sendAppChannelMessage (e2e)', () => {
       email: {
         to: CONTACT_EMAIL,
         subject: 'Re: Next week',
-        body: serializeEmailBody({ type: 'text', text: '' }),
+        body: serializeEmailBody(''),
       },
     });
 
@@ -561,7 +561,7 @@ describe('sendAppChannelMessage (e2e)', () => {
       email: {
         to: `${CONTACT_EMAIL}, not-an-email`,
         subject: 'Re: Next week',
-        body: serializeEmailBody({ type: 'text', text: 'Tuesday works' }),
+        body: serializeEmailBody('Tuesday works'),
       },
     });
 
@@ -582,7 +582,7 @@ describe('sendAppChannelMessage (e2e)', () => {
       email: {
         to: CONTACT_EMAIL,
         subject: 'Re: Next week',
-        body: serializeEmailBody({ type: 'text', text: 'Hi' }),
+        body: serializeEmailBody('Hi'),
       },
     });
 
@@ -618,10 +618,7 @@ describe('sendAppChannelMessage (e2e)', () => {
       email: {
         to: CONTACT_EMAIL,
         subject: 'Re: Next week',
-        body: serializeEmailBody({
-          type: 'text',
-          text: 'a'.repeat(MAX_APP_MESSAGE_TEXT_LENGTH + 1),
-        }),
+        body: serializeEmailBody('a'.repeat(MAX_APP_MESSAGE_TEXT_LENGTH + 1)),
       },
     });
 
@@ -659,7 +656,7 @@ describe('sendAppChannelMessage (e2e)', () => {
       email: {
         to: CONTACT_EMAIL,
         subject: 'Re: Next week',
-        body: serializeEmailBody({ type: 'text', text: 'Hi' }),
+        body: serializeEmailBody('Hi'),
       },
     });
 

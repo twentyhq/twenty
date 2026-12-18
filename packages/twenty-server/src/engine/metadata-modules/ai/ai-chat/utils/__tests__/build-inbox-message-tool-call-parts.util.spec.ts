@@ -33,7 +33,9 @@ const buildEmailCall = (subject: string) => ({
     arguments: {
       recipients: { to: 'team@acme.com', cc: '', bcc: '' },
       subject,
-      body: { type: 'text', text: 'Thanks for your time today.' },
+      body: {
+        blocks: [{ type: 'text', markdown: 'Thanks for your time today.' }],
+      },
     },
     summary: subject,
   },

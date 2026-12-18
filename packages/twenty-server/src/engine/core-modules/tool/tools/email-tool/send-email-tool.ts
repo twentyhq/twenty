@@ -1,12 +1,14 @@
 import { EmailOperation } from 'twenty-shared/types';
-import { convertEmailBodyInputToEmailDocument } from 'twenty-shared/utils';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { EmailComposerService } from 'src/engine/core-modules/tool/tools/email-tool/email-composer.service';
-import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
+import {
+  ApprovedEmailToolInputZodSchema,
+  EmailToolInputZodSchema,
+} from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { EmailToolException } from 'src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception';
 import { isInsufficientPermissionsError } from 'src/engine/core-modules/tool/tools/email-tool/utils/is-insufficient-permissions-error.util';
 import { type EmailToolInput } from 'src/engine/core-modules/tool/tools/email-tool/types/email-tool-input.type';
@@ -22,6 +24,7 @@ export class SendEmailTool implements Tool {
   description =
     'Send an email using a connected account. Requires SEND_EMAIL_TOOL permission.';
   inputSchema = EmailToolInputZodSchema;
+  approvedInputSchema = ApprovedEmailToolInputZodSchema;
   isOpenWorld = true;
 
   constructor(
@@ -36,10 +39,7 @@ export class SendEmailTool implements Tool {
   ): Promise<ToolOutput> {
     try {
       const result = await this.emailComposerService.composeEmail({
-        parameters: {
-          ...parameters,
-          body: convertEmailBodyInputToEmailDocument(parameters.body),
-        },
+        parameters,
         context,
         operation: EmailOperation.SEND,
       });

@@ -12,7 +12,7 @@ import {
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
+import { ApprovedEmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { definePausingTool } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/define-pausing-tool.util';
 import { readRecordFieldValues } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/read-record-field-values.util';
 import { recheckApplicationProposal } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/recheck-application-proposal.util';
@@ -257,7 +257,7 @@ export const PROPOSE_TOOL_CALL_PAUSING_TOOL = definePausingTool<
     // approved calls skip the tool's input validation, and an edit can drop the body
     const parsedEmailArguments =
       approvedProposal.template === 'email'
-        ? EmailToolInputZodSchema.safeParse(approvedProposal.arguments)
+        ? ApprovedEmailToolInputZodSchema.safeParse(approvedProposal.arguments)
         : null;
 
     if (isDefined(parsedEmailArguments) && !parsedEmailArguments.success) {
