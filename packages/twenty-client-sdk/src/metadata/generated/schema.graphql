@@ -3894,7 +3894,7 @@ type Mutation {
   createWebhook(input: CreateWebhookInput!): Webhook!
   deactivateSkill(id: UUID!): Skill!
   deleteAgentChatChannel(channelId: UUID!, destinationChannelId: UUID): Boolean!
-  deleteAppKeyValue(key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
+  deleteAppKeyValue(isWritableByLogicFunctionsOnly: Boolean = false, key: String!, scope: AppKeyValueScope = WORKSPACE): Boolean!
   deleteAppMessageChannel(id: UUID!): MessageChannel!
   deleteApplicationRegistration(id: String!): Boolean!
   deleteApprovedAccessDomain(input: DeleteApprovedAccessDomainInput!): Boolean!

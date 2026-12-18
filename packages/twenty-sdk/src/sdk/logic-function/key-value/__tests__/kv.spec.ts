@@ -159,6 +159,28 @@ describe('kv', () => {
     const sentBody = JSON.parse(requestInit?.body as string);
 
     expect(sentBody.variables).toEqual({ key: 'my-key', scope: 'WORKSPACE' });
+    expect(sentBody.query).not.toContain('isWritableByLogicFunctionsOnly');
+  });
+
+  it('sends isWritableByLogicFunctionsOnly on delete when the option is true', async () => {
+    fetchSpy.mockResolvedValue(
+      new Response(JSON.stringify({ data: { deleteAppKeyValue: true } }), {
+        status: 200,
+      }),
+    );
+
+    await kv.delete('free-minutes:used', {
+      isWritableByLogicFunctionsOnly: true,
+    });
+
+    const [, requestInit] = fetchSpy.mock.calls[0];
+    const sentBody = JSON.parse(requestInit?.body as string);
+
+    expect(sentBody.variables).toEqual({
+      key: 'free-minutes:used',
+      scope: 'WORKSPACE',
+    });
+    expect(sentBody.query).toContain('isWritableByLogicFunctionsOnly: true');
   });
 
   it('surfaces GraphQL errors as a regular Error', async () => {

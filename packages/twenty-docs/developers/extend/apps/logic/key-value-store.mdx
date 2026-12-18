@@ -62,15 +62,16 @@ Because a server key can only be claimed for the caller's own workspace and neve
 
 By default any token of your app can write an entry, including the one a [front component](/developers/extend/apps/layout/front-components) holds. That token is bound to the member who opened the component, so a member can change the entry from their browser.
 
-For state a member must not be able to alter, such as a usage counter or a quota, pass `isWritableByLogicFunctionsOnly: true` on `kv.set`. Only a logic function can then write or delete the entry. A front component can still read it.
+For state a member must not be able to alter, such as a usage counter or a quota, pass `isWritableByLogicFunctionsOnly: true` on `kv.set` and `kv.delete`. Only a logic function can then write or delete the entry. A front component can still read it.
 
 ```ts
 await kv.set('free-minutes:used', usedMinutes, { isWritableByLogicFunctionsOnly: true });
+await kv.delete('free-minutes:used', { isWritableByLogicFunctionsOnly: true });
 ```
 
 - **Reading.** `kv.get` returns the entry either way.
 - **Writing.** Pass `isWritableByLogicFunctionsOnly: true` on every write: once a key holds such an entry, `kv.set` without it throws. A write with the option also takes over a key first written without it.
-- **Deleting.** `kv.delete` removes the entry from a logic function. With a front component's token the delete is ignored and returns `false`.
+- **Deleting.** Pass `isWritableByLogicFunctionsOnly: true` on `kv.delete` too: without it the entry is left in place and `kv.delete` returns `false`. With a front component's token the option is refused.
 - **From the browser.** To let a member trigger a change, have the front component [call a logic function](/developers/extend/apps/layout/front-components#calling-a-logic-function) that validates the request and writes the entry.
 
 `SERVER` entries do not support this option.

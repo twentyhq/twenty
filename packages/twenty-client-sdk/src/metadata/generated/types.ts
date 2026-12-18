@@ -8633,6 +8633,9 @@ export default {
             "deleteAppKeyValue": [
                 1,
                 {
+                    "isWritableByLogicFunctionsOnly": [
+                        1
+                    ],
                     "key": [
                         4,
                         "String!"
