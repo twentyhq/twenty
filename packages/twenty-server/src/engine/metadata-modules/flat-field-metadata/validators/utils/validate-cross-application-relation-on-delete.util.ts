@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import { RelationType } from 'twenty-shared/types';
+import { RelationOnDeleteAction, RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
@@ -9,7 +9,6 @@ import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
-import { computeForeignKeyOnDelete } from 'src/engine/workspace-manager/workspace-migration/utils/compute-foreign-key-on-delete.util';
 
 type CrossApplicationRelationFieldMetadata = Pick<
   UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>,
@@ -22,8 +21,8 @@ const isCascading = ({
   universalSettings,
 }: Pick<CrossApplicationRelationFieldMetadata, 'universalSettings'>) =>
   universalSettings?.relationType === RelationType.MANY_TO_ONE &&
-  computeForeignKeyOnDelete({ onDelete: universalSettings.onDelete }) ===
-    'CASCADE';
+  (!isDefined(universalSettings.onDelete) ||
+    universalSettings.onDelete === RelationOnDeleteAction.CASCADE);
 
 export const validateCrossApplicationRelationOnDelete = ({
   universalFlatFieldMetadata,

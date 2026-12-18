@@ -1,5 +1,5 @@
 import { msg } from '@lingui/core/macro';
-import { RelationType } from 'twenty-shared/types';
+import { RelationOnDeleteAction, RelationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
@@ -10,12 +10,27 @@ import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/wo
 export const validateMorphOrRelationFlatFieldOnDelete = ({
   universalFlatFieldMetadata,
 }: {
-  universalFlatFieldMetadata: UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>;
+  universalFlatFieldMetadata: Pick<
+    UniversalFlatFieldMetadata<MorphOrRelationFieldMetadataType>,
+    'universalSettings'
+  >;
 }): FlatFieldMetadataValidationError[] => {
   const errors: FlatFieldMetadataValidationError[] = [];
 
   if (!isDefined(universalFlatFieldMetadata.universalSettings?.relationType)) {
     return errors;
+  }
+
+  const { onDelete } = universalFlatFieldMetadata.universalSettings;
+  const onDeleteActions = Object.values(RelationOnDeleteAction);
+
+  if (isDefined(onDelete) && !onDeleteActions.includes(onDelete)) {
+    errors.push({
+      code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+      message: `Invalid on delete action ${onDelete}, expected one of ${onDeleteActions.join(', ')}`,
+      userFriendlyMessage: msg`Invalid on delete action`,
+      value: onDelete,
+    });
   }
 
   if (
