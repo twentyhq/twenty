@@ -3,6 +3,7 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { type FirstDayOfTheWeek } from '@/types/FirstDayOfTheWeek';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
+import { getRelativeDateFilterStringified } from '@/utils/filter/dates/utils/getRelativeDateFilterStringified';
 import { relativeDateFilterStringifiedSchema } from '@/utils/filter/dates/utils/relativeDateFilterStringifiedSchema';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
 import { isExpectedSubFieldName } from '@/utils/filter/utils/isExpectedSubFieldName';
@@ -98,9 +99,11 @@ const getViewerRelativeDateValue = ({
     return value;
   }
 
-  const { direction, amount, unit } = relativeDateFilter;
-
-  return `${direction}_${amount ?? 1}_${unit};;${timeZone};;${firstDayOfTheWeek};;`;
+  return getRelativeDateFilterStringified({
+    ...relativeDateFilter,
+    timezone: timeZone,
+    firstDayOfTheWeek,
+  });
 };
 
 const buildSelectPageFilterRecordFilters = ({
