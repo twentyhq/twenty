@@ -3,8 +3,11 @@ import { useStore } from 'jotai';
 import { useCallback, useState } from 'react';
 import { v4 } from 'uuid';
 
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
+import { objectMetadataItemsByNameSingularMapSelector } from '@/object-metadata/states/objectMetadataItemsByNameSingularMapSelector';
+import { objectPermissionsByObjectMetadataIdSelector } from '@/object-metadata/states/objectPermissionsByObjectMetadataIdSelector';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectTypename } from '@/object-record/cache/utils/getObjectTypename';
 import { useCreateOneRecord } from '@/object-record/hooks/useCreateOneRecord';
@@ -16,7 +19,9 @@ import { useRecordCreationForm } from '@/object-record/record-form/hooks/useReco
 import { type RecordPickerPickableMorphItem } from '@/object-record/record-picker/types/RecordPickerPickableMorphItem';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { buildRecordLabelPayload } from '@/object-record/utils/buildRecordLabelPayload';
+import { getRLSPrefill } from '@/object-record/utils/getRLSPrefill';
 import { sanitizeRecordInput } from '@/object-record/utils/sanitizeRecordInput';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
@@ -118,12 +123,28 @@ export const useCreateJunctionRecordWithNestedTarget = ({
       setIsCreatePending(true);
 
       try {
+        const { buildRecordInput } = getRLSPrefill({
+          objectMetadataItem: targetObjectMetadataItem,
+          objectPermissionsByObjectMetadataId: store.get(
+            objectPermissionsByObjectMetadataIdSelector.atom,
+          ),
+          readableMemberFields:
+            store
+              .get(objectMetadataItemsByNameSingularMapSelector.atom)
+              .get(StandardObjectNameSingular.WorkspaceMember)
+              ?.readableFields ?? [],
+          currentWorkspaceMember: store.get(currentWorkspaceMemberState.atom),
+        });
+
         const targetRecord = await requestRecordCreation({
           objectMetadataItem: targetObjectMetadataItem,
-          initialDraftRecord: buildRecordLabelPayload({
-            searchInput,
-            objectMetadataItem: targetObjectMetadataItem,
-          }),
+          initialDraftRecord: {
+            ...buildRecordInput(),
+            ...buildRecordLabelPayload({
+              searchInput,
+              objectMetadataItem: targetObjectMetadataItem,
+            }),
+          },
           createRecord,
         });
 
