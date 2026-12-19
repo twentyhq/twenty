@@ -50,7 +50,7 @@ const StyledInputContainer = styled.div`
   width: 100%;
 
   &:not(:first-of-type) {
-    padding: ${themeCssVariables.spacing[1]};
+    padding: ${themeCssVariables.spacing[0.5]} ${themeCssVariables.spacing[1]};
   }
 `;
 

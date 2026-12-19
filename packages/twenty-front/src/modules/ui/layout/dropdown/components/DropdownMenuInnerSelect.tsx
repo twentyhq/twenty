@@ -20,7 +20,7 @@ const StyledDropdownMenuInnerSelectDropdownButton = styled.div`
 
   font-weight: ${themeCssVariables.font.weight.medium};
 
-  height: ${themeCssVariables.spacing[7]};
+  height: ${themeCssVariables.spacing[8]};
   justify-content: space-between;
   padding-left: ${themeCssVariables.spacing[2]};
 
