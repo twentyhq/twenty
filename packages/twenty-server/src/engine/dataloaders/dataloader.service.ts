@@ -35,8 +35,7 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
-import { resolveFlatFieldMetadataOptions } from 'src/engine/metadata-modules/flat-field-metadata-option/utils/resolve-flat-field-metadata-options.util';
-import { fromFlatFieldMetadataToFieldMetadataDto } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-flat-field-metadata-to-field-metadata-dto.util';
+import { fromFlatFieldMetadataToTranslatedFieldMetadataDto } from 'src/engine/metadata-modules/flat-field-metadata/utils/from-flat-field-metadata-to-translated-field-metadata-dto.util';
 import { type ApplicationAuthorIdentifiers } from 'src/engine/metadata-modules/application-translation-catalog/types/application-author-identifiers.type';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { isMorphRelationTargetFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-relation-target-flat-field-metadata.util';
@@ -56,7 +55,6 @@ import { ObjectMetadataDTO } from 'src/engine/metadata-modules/object-metadata/d
 import { type ObjectMetadataEntity } from 'src/engine/metadata-modules/object-metadata/object-metadata.entity';
 import { type SearchFieldMetadataDTO } from 'src/engine/metadata-modules/search-field-metadata/dtos/search-field-metadata.dto';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
-import { resolveEffectiveTranslatedFlatEntity } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-translated-flat-entity.util';
 import { type AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
 import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { fromFlatRowLevelPermissionPredicateGroupToDto } from 'src/engine/metadata-modules/flat-row-level-permission-predicate/utils/from-flat-row-level-permission-predicate-group-to-dto.util';
@@ -619,35 +617,20 @@ export class DataloaderService {
             },
           );
 
-        const fieldMetadataCollection = objectFlatFieldMetadatasList.map(
-          (objectFlatFieldMetadatas) => {
-            const overriddenFieldMetadataEntities =
-              objectFlatFieldMetadatas.map((flatFieldMetadata) =>
-                resolveEffectiveTranslatedFlatEntity({
-                  metadataName: 'fieldMetadata',
-                  flatEntity: flatFieldMetadata,
-                  i18nContext: getI18nContext(flatFieldMetadata.applicationId),
-                }),
-              );
-
-            return overriddenFieldMetadataEntities
-              .filter(
-                (flatFieldMetadata) =>
-                  !isMorphRelationTargetFlatFieldMetadata(flatFieldMetadata),
-              )
-              .map((flatFieldMetadata) =>
-                fromFlatFieldMetadataToFieldMetadataDto({
-                  ...flatFieldMetadata,
-                  options: resolveFlatFieldMetadataOptions({
-                    flatFieldMetadata,
-                    flatFieldMetadataOptionMaps,
-                  }),
-                }),
-              );
-          },
+        return objectFlatFieldMetadatasList.map((objectFlatFieldMetadatas) =>
+          objectFlatFieldMetadatas
+            .filter(
+              (flatFieldMetadata) =>
+                !isMorphRelationTargetFlatFieldMetadata(flatFieldMetadata),
+            )
+            .map((flatFieldMetadata) =>
+              fromFlatFieldMetadataToTranslatedFieldMetadataDto({
+                flatFieldMetadata,
+                flatFieldMetadataOptionMaps,
+                i18nContext: getI18nContext(flatFieldMetadata.applicationId),
+              }),
+            ),
         );
-
-        return fieldMetadataCollection;
       },
     );
   }
