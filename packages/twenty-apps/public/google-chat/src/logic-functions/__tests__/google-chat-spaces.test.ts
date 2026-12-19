@@ -2,7 +2,11 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createKvFake } from 'src/__tests__/utils/create-kv-fake';
 import { createServiceAccountKey } from 'src/__tests__/utils/create-service-account-key';
-import { buildAddedToSpaceEvent } from 'src/__tests__/utils/google-chat-event-fixtures';
+import {
+  buildAddedToSpaceEvent,
+  buildMentionEvent,
+  buildRemovedFromSpaceEvent,
+} from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { GOOGLE_CHAT_CONNECTED_DOMAINS_KV_KEY } from 'src/logic-functions/constants/google-chat-connected-domains-kv-key';
 import { googleChatEventHandler } from 'src/logic-functions/google-chat-event-handler';
@@ -71,6 +75,26 @@ describe('Google Chat spaces a workspace can reach', () => {
 
     await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
       spaces: [],
+    });
+  });
+
+  it('stops listing a space the app was removed from', async () => {
+    await expect(
+      googleChatEventHandler({ event: buildRemovedFromSpaceEvent() }),
+    ).resolves.toEqual({ outcome: 'SPACE_FORGOTTEN' });
+
+    await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
+      spaces: [],
+      count: 0,
+    });
+  });
+
+  it('lists a space again once the app is mentioned there after a removal', async () => {
+    await googleChatEventHandler({ event: buildRemovedFromSpaceEvent() });
+    await googleChatEventHandler({ event: buildMentionEvent('help') });
+
+    await expect(googleChatListSpacesHandler()).resolves.toMatchObject({
+      spaces: [{ spaceName: SPACE_NAME, displayName: SPACE_DISPLAY_NAME }],
     });
   });
 

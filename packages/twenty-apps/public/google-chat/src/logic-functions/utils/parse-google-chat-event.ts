@@ -85,5 +85,17 @@ export const parseGoogleChatEvent = (
     };
   }
 
+  const removedFromSpace = event?.chat?.removedFromSpacePayload?.space;
+
+  if (isNonEmptyString(removedFromSpace?.name)) {
+    return {
+      kind: 'REMOVED_FROM_SPACE',
+      sender,
+      replyTarget: { spaceName: removedFromSpace.name, threadName: undefined },
+      spaceDisplayName: toOptionalString(removedFromSpace.displayName),
+      isDirectMessage: isDirectMessageSpace(removedFromSpace),
+    };
+  }
+
   return undefined;
 };
