@@ -138,9 +138,8 @@ function usage() {
 // Change detector, not a security boundary: sha256 over this file, the flow's runner, the lockfile and
 // `_state.json.harness_paths`. A mismatch refuses to run until a person passes
 // --approve-harness, so an edited harness never reaches an unattended run unreviewed.
-function checkHarness(statePath, st, approve, runnerPath) {
+export function harnessDigest(runnerPath, listed = [], strict = false) {
   const self = fileURLToPath(import.meta.url);
-  const listed = Array.isArray(st.harness_paths) ? st.harness_paths.map(String) : [];
   const lockfiles = [...new Set([dirname(self), process.cwd()].flatMap(d =>
     ['package-lock.json', 'bun.lock', 'bun.lockb', 'yarn.lock', 'pnpm-lock.yaml'].map(f => join(d, f))))]
     .filter(f => existsSync(f));
@@ -151,14 +150,19 @@ function checkHarness(statePath, st, approve, runnerPath) {
     let buf;
     try { buf = readFileSync(p); }
     catch (e) {
-      if (p === self || p === runnerPath) { throw e; }
+      if (strict || p === self || p === runnerPath) { throw e; }
       eprint(`warning: harness path '${relative(process.cwd(), p)}' not readable (${e?.code || 'error'}) - skipped`);
       continue;
     }
     h.update(relative(process.cwd(), p)).update('\0').update(buf).update('\0');
     hashed.push(relative(process.cwd(), p));
   }
-  const sha = h.digest('hex');
+  return { sha: h.digest('hex'), hashed, lockfiles };
+}
+
+function checkHarness(statePath, st, approve, runnerPath) {
+  const listed = Array.isArray(st.harness_paths) ? st.harness_paths.map(String) : [];
+  const { sha, hashed, lockfiles } = harnessDigest(runnerPath, listed);
   if (st.harness_sha === sha) { return; }
   // Said only here, where a person is about to approve or is being refused.
   if (!lockfiles.length) { eprint('note: no lockfile beside the runner or in the current directory - dependency changes are outside the harness sha'); }
@@ -231,7 +235,7 @@ function withTimeout(promise, seconds, label) {
 // so rows, trace filenames, and frozen refs all carry the same path-safe id.
 // When sanitization changes the id, a short content hash keeps distinct ids
 // distinct ('case/1' vs 'case_1'); the original rides in meta.original_id.
-function pathSafeId(id) {
+export function pathSafeId(id) {
   const raw = String(id);
   const cleaned = raw.replace(/[^\w.-]/g, '_');
   // Idempotent by construction: anything already path-safe and within the
