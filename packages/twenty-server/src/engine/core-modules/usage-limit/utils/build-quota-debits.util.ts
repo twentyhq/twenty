@@ -4,7 +4,6 @@ import {
   computeQuotaConsumed,
   type QuotaConsumptionScope,
 } from 'src/engine/core-modules/usage-limit/utils/compute-quota-consumed.util';
-import { isWorkspaceCreditLimitCounter } from 'src/engine/core-modules/usage-limit/utils/is-workspace-credit-limit-counter.util';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
@@ -24,8 +23,7 @@ const findDebitSplit = (counter: QuotaCounter): QuotaDebit['split'] => {
     return { kind: 'userCredits', limitValue: counter.limitValue };
   }
 
-  return counter.kind === 'workspaceAllowance' ||
-    isWorkspaceCreditLimitCounter(counter)
+  return counter.unit === UsageUnit.CREDIT
     ? { kind: 'workspaceCredits' }
     : null;
 };
