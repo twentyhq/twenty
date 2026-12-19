@@ -12,7 +12,7 @@ import { MessageFolderPendingSyncAction } from 'twenty-shared/types';
 import { Status } from 'twenty-ui/primitives/data-display';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Checkbox } from 'twenty-ui/primitives/input';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { IconChevronExpand } from 'twenty-ui/icon';
 
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -189,11 +189,7 @@ export const SettingsMessageFoldersTreeItem = ({
                   }
                   onClick={handleExpandToggle}
                 >
-                  {isExpanded ? (
-                    <IconChevronUp size={16} />
-                  ) : (
-                    <IconChevronDown size={16} />
-                  )}
+                  <IconChevronExpand isExpanded={isExpanded} size={16} />
                 </Collapsible.Trigger>
               </>
             )}
