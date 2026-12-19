@@ -364,6 +364,7 @@
       "IconCheckbox": "icon/components/TablerIcons",
       "IconChecks": "icon/components/TablerIcons",
       "IconChevronDown": "icon/components/TablerIcons",
+      "IconChevronExpand": "icon/components/IconChevronExpand",
       "IconChevronLeft": "icon/components/TablerIcons",
       "IconChevronRight": "icon/components/TablerIcons",
       "IconChevronRightPipe": "icon/components/TablerIcons",
