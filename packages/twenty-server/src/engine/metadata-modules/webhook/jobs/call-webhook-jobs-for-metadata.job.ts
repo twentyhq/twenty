@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString, isNull } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -138,6 +138,12 @@ export class CallWebhookJobsForMetadataJob {
 
         return isDefined(parentFlatView) && parentFlatView.isPrivate === false;
       });
+    }
+
+    if (metadataName === 'navigationMenuItem') {
+      return events.filter((event) =>
+        isNull(getWebhookEventRecord(event)?.userWorkspaceId),
+      );
     }
 
     if (metadataName === 'agent') {

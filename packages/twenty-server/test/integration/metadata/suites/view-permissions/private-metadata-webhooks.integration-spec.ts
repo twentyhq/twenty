@@ -102,6 +102,23 @@ describe('private metadata webhooks (integration)', () => {
     },
   );
 
+  it('should only send workspace navigation menu items', async () => {
+    const workspaceItemId = randomUUID();
+
+    expect(
+      await findSentRecordIds({
+        metadataName: 'navigationMenuItem',
+        record: { id: randomUUID(), userWorkspaceId: randomUUID() },
+      }),
+    ).toEqual([]);
+    expect(
+      await findSentRecordIds({
+        metadataName: 'navigationMenuItem',
+        record: { id: workspaceItemId, userWorkspaceId: null },
+      }),
+    ).toEqual([workspaceItemId]);
+  });
+
   it('should only send a workspace workflow', async () => {
     const workspaceWorkflowId = randomUUID();
 
