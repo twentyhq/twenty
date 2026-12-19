@@ -11,6 +11,24 @@
     --tw-button-size: var(--t-spacing-5);
   }
 
+  &[data-emphasis] {
+    --tw-icon-button-icon-size: var(--t-icon-size-sm);
+
+    &[data-size='md'] {
+      --tw-icon-button-icon-size: var(--t-icon-size-md);
+    }
+
+    &[data-disabled][data-color='neutral'][data-variant='ghost'] {
+      --tw-button-color: var(--t-font-color-extra-light);
+
+      opacity: 1;
+    }
+  }
+
+  &[data-emphasis='subtle'][data-color='neutral']:not([data-variant='solid']) {
+    --tw-button-color: var(--t-font-color-tertiary);
+  }
+
   &[data-shape='round'] {
     border-radius: 50%;
     corner-shape: round;

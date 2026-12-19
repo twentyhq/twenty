@@ -3098,6 +3098,13 @@
         "description": "Adds a shadow and backdrop blur. Neutral outline buttons also use elevated surface colors."
       },
       {
+        "name": "emphasis",
+        "type": "\"light\" | \"standard\" | \"subtle\"",
+        "required": false,
+        "defaultValue": "standard",
+        "description": "`standard` keeps the default icon. `light` uses a 14px icon below `md` and a faint disabled icon on ghost buttons. `subtle` is `light` with tertiary neutral text."
+      },
+      {
         "name": "focusableWhenDisabled",
         "type": "boolean",
         "required": false,

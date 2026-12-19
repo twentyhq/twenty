@@ -30,6 +30,7 @@ export type { EmojiPickerProps } from './EmojiPicker/types/EmojiPickerProps';
 export { FormFieldRow } from './FormFieldRow/FormFieldRow';
 export type { FormFieldRowProps } from './FormFieldRow/types/FormFieldRowProps';
 export { IconButton } from './IconButton/IconButton';
+export type { IconButtonEmphasis } from './IconButton/types/IconButtonEmphasis';
 export type { IconButtonProps } from './IconButton/types/IconButtonProps';
 export type { IconButtonSize } from './IconButton/types/IconButtonSize';
 export { ImageInput } from './ImageInput/ImageInput';

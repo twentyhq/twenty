@@ -5,7 +5,7 @@ import { runComponentConformance } from '@test-utilities/conformance/runComponen
 import { IconSearch } from '@ui/icon';
 
 import { LightIconButton } from '../LightIconButton';
-import styles from '../LightIconButton.module.scss';
+import styles from '@ui/components/input/IconButton/IconButton.module.scss';
 
 runComponentConformance({
   name: 'LightIconButton',

@@ -5,6 +5,8 @@ export const ICON_BUTTON_PROP_DESCRIPTIONS = {
   ...BUTTON_PROP_DESCRIPTIONS,
   size: 'Button size: `xs` (20px), `sm` (24px), or `md` (32px).',
   shape: 'Square or round icon control.',
+  emphasis:
+    '`standard` keeps the default icon. `light` uses a 14px icon below `md` and a faint disabled icon on ghost buttons. `subtle` is `light` with tertiary neutral text.',
   children: 'Icon content. Decorative and hidden from assistive technology.',
   tooltip: 'Text displayed when hovering or focusing the button.',
   tooltipPlace: 'Preferred placement of the tooltip relative to the button.',

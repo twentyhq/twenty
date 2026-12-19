@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react';
 
+import { type IconButtonEmphasis } from './IconButtonEmphasis';
 import { type IconButtonSize } from './IconButtonSize';
 
 import { type ButtonProps } from '@ui/primitives/input/Button/types/ButtonProps';
@@ -20,6 +21,7 @@ export type IconButtonProps = Omit<
 > & {
   size?: IconButtonSize;
   shape?: 'square' | 'round';
+  emphasis?: IconButtonEmphasis;
   children: ReactNode;
   tooltip?: string;
   tooltipPlace?: TooltipSide;

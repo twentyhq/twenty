@@ -175,6 +175,7 @@
       "DatePickerProps": "components/input/DatePicker/types/DatePickerProps",
       "EmojiPickerProps": "components/input/EmojiPicker/types/EmojiPickerProps",
       "FormFieldRowProps": "components/input/FormFieldRow/types/FormFieldRowProps",
+      "IconButtonEmphasis": "components/input/IconButton/types/IconButtonEmphasis",
       "IconButtonProps": "components/input/IconButton/types/IconButtonProps",
       "IconButtonSize": "components/input/IconButton/types/IconButtonSize",
       "ImageInputProps": "components/input/ImageInput/types/ImageInputProps",

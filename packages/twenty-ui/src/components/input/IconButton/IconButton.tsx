@@ -14,6 +14,7 @@ export const IconButton = ({
   children,
   size,
   shape = 'square',
+  emphasis = 'standard',
   className,
   tooltip,
   tooltipPlace = 'bottom',
@@ -33,6 +34,7 @@ export const IconButton = ({
       size={resolvedSize === 'xs' ? 'sm' : resolvedSize}
       data-icon-size={resolvedSize}
       data-shape={shape}
+      data-emphasis={emphasis === 'standard' ? undefined : emphasis}
       disabled={disabled}
       loading={loading}
       startIcon={<span className={styles.icon}>{children}</span>}
