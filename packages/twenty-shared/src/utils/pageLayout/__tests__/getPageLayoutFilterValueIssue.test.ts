@@ -27,7 +27,18 @@ describe('getPageLayoutFilterValueIssue', () => {
       operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
       value: '1000',
     },
+    {
+      type: 'DATE',
+      operand: ViewFilterOperand.IS_RELATIVE,
+      value: 'PAST_30_DAY',
+    },
     { type: 'TEXT', operand: ViewFilterOperand.CONTAINS, value: 'ipad' },
+    {
+      type: 'TEXT',
+      operand: ViewFilterOperand.DOES_NOT_CONTAIN,
+      value: 'ipad',
+    },
+    { type: 'TEXT', operand: ViewFilterOperand.IS_EMPTY, value: '' },
     { type: 'BOOLEAN', operand: ViewFilterOperand.IS, value: '' },
   ] as const)(
     'should accept $type $operand $value',
@@ -41,8 +52,8 @@ describe('getPageLayoutFilterValueIssue', () => {
   it('should reject an operand the filter type does not offer', () => {
     expect(
       getPageLayoutFilterValueIssue({
-        type: 'DATE',
-        filterValue: { operand: ViewFilterOperand.IS_RELATIVE, value: '' },
+        type: 'TEXT',
+        filterValue: { operand: ViewFilterOperand.IS, value: 'acme' },
       }),
     ).toMatchObject({ code: 'UNSUPPORTED_OPERAND' });
   });
