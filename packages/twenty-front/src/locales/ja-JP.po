@@ -3409,7 +3409,7 @@ msgstr "エージェントのウェブ検索"
 #: src/pages/object-core/AgentCoreIndexPage.tsx
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "Agents"
-msgstr "エージェントたち"
+msgstr "エージェント"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
