@@ -4,7 +4,13 @@ import {
   PageLayoutTabLayoutMode,
 } from 'twenty-shared/types';
 
+import { Test } from '@nestjs/testing';
+
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
 import { WidgetConfigurationType } from 'src/engine/metadata-modules/page-layout-widget/enums/widget-configuration-type.type';
+import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { GetDashboardTool } from 'src/modules/dashboard/tools/get-dashboard.tool';
 
 const WORKSPACE_ID = '20202020-aaaa-4d02-bf25-6aeccf7ea419';
@@ -120,6 +126,28 @@ describe('get_dashboard tool', () => {
       ],
     };
 
+    const filters = [
+      {
+        id: 'filter-1',
+        label: 'Owner',
+        type: 'RELATION',
+        position: 0,
+        icon: null,
+        fieldMetadataId: OWNER_FIELD_ID,
+        targetObjectMetadataId: PERSON_OBJECT_ID,
+        defaultValue: null,
+        bindings: [
+          {
+            id: 'binding-1',
+            pageLayoutWidgetId: 'widget-1',
+            fieldMetadataId: OWNER_FIELD_ID,
+            relationTargetFieldMetadataId: null,
+            subFieldName: null,
+          },
+        ],
+      },
+    ];
+
     const deps = {
       pageLayoutService: {
         findByIdOrThrow: jest.fn().mockResolvedValue(pageLayout),
@@ -137,13 +165,27 @@ describe('get_dashboard tool', () => {
           flatFieldMetadataMaps,
         }),
       },
+      pageLayoutFilterService: {
+        findByPageLayout: jest.fn().mockResolvedValue(filters),
+      },
     };
 
-    const tool = new GetDashboardTool(
-      deps.pageLayoutService as never,
-      deps.workspaceOrmManager as never,
-      deps.flatEntityMapsCacheService as never,
-    );
+    const module = await Test.createTestingModule({
+      providers: [
+        GetDashboardTool,
+        { provide: PageLayoutService, useValue: deps.pageLayoutService },
+        { provide: WorkspaceOrmManager, useValue: deps.workspaceOrmManager },
+        {
+          provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
+          useValue: deps.flatEntityMapsCacheService,
+        },
+        {
+          provide: PageLayoutFilterService,
+          useValue: deps.pageLayoutFilterService,
+        },
+      ],
+    }).compile();
+    const tool = module.get(GetDashboardTool);
 
     const result = await tool.execute({
       input: { id: dashboard.id },
@@ -151,7 +193,7 @@ describe('get_dashboard tool', () => {
     });
 
     expect(result).toMatchObject({
-      result: { layout: { tabs: [{ isActive: true }] } },
+      result: { layout: { tabs: [{ isActive: true }], filters } },
     });
     expect(result.success).toBe(true);
     const widgets =

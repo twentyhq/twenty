@@ -12,6 +12,7 @@ import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { PageLayoutFilterService } from 'src/engine/metadata-modules/page-layout-filter/services/page-layout-filter.service';
 import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/services/page-layout.service';
 import { PAGE_LAYOUT_TOOL_ACCESS_POLICY } from 'src/engine/metadata-modules/page-layout/tools/constants/page-layout-tool-access-policy.constant';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -24,7 +25,7 @@ const getDashboardSchema = z.strictObject({
 
 @DefineTool({
   name: 'get_dashboard',
-  description: `Get a dashboard with its full layout structure including tabs and widgets.`,
+  description: `Get a dashboard with its full layout structure including tabs, widgets and dashboard filters (each with the widget fields it is bound to).`,
   category: ToolCategory.PAGE_LAYOUT,
   accessPolicy: PAGE_LAYOUT_TOOL_ACCESS_POLICY,
   icon: 'IconAppWindow',
@@ -37,6 +38,7 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
     private readonly pageLayoutService: PageLayoutService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly pageLayoutFilterService: PageLayoutFilterService,
   ) {
     super();
   }
@@ -213,6 +215,11 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
             }) ?? [],
         })) ?? [];
 
+      const filters = await this.pageLayoutFilterService.findByPageLayout({
+        pageLayout,
+        workspaceId: context.workspaceId,
+      });
+
       return {
         success: true,
         message: `Retrieved dashboard "${dashboard.title}" with ${tabs.length} tab(s)`,
@@ -224,7 +231,7 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
             createdAt: dashboard.createdAt,
             updatedAt: dashboard.updatedAt,
           },
-          layout: { id: pageLayout.id, name: pageLayout.name, tabs },
+          layout: { id: pageLayout.id, name: pageLayout.name, tabs, filters },
         },
       };
     } catch (error) {
