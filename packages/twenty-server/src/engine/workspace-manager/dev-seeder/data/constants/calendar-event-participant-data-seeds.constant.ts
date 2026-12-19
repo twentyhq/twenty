@@ -310,10 +310,10 @@ const GENERATE_CALENDAR_EVENT_PARTICIPANT_SEEDS = ({
 
 export const getCalendarEventParticipantDataSeeds = ({
   workspaceId,
-  light = false,
+  light,
 }: {
   workspaceId: string;
-  light?: boolean;
+  light: boolean;
 }): CalendarEventParticipantDataSeed[] => {
   return GENERATE_CALENDAR_EVENT_PARTICIPANT_SEEDS({ workspaceId, light });
 };

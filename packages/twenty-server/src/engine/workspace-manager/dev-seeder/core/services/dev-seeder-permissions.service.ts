@@ -54,12 +54,12 @@ export class DevSeederPermissionsService {
     twentyStandardFlatApplication,
     workspaceCustomFlatApplication,
     workspaceId,
-    light = false,
+    light,
   }: {
     workspaceId: string;
     twentyStandardFlatApplication: FlatApplication;
     workspaceCustomFlatApplication: FlatApplication;
-    light?: boolean;
+    light: boolean;
   }) {
     const adminRoleId =
       await this.workspaceActivationRoleService.findOrCreateAdminRoleOrThrow({
