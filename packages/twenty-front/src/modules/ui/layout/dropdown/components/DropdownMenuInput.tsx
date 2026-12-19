@@ -32,7 +32,7 @@ const StyledInput = styled.input<{
     font-weight: ${themeCssVariables.font.weight.medium};
   }
 
-  height: 32px;
+  height: ${themeCssVariables.spacing[7]};
   outline: none;
   padding: ${themeCssVariables.spacing[0]} ${themeCssVariables.spacing[2]};
   padding-left: ${themeCssVariables.spacing[1]};
@@ -50,7 +50,7 @@ const StyledInputContainer = styled.div`
   width: 100%;
 
   &:not(:first-of-type) {
-    padding: ${themeCssVariables.spacing[0.5]} ${themeCssVariables.spacing[1]};
+    padding: ${themeCssVariables.spacing[1]};
   }
 `;
 
