@@ -144,7 +144,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
   } = application;
 
   const permissionItems = useMemo(() => {
-    if (action !== 'install') {
+    if (action !== 'install' && action !== 'approvePermissions') {
       return [];
     }
 
@@ -159,6 +159,20 @@ export const AiChatToolCallApprovalApplicationDetails = ({
       ]),
     ]);
 
+    const rolePermissionItems = isDefined(role)
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole: role,
+          objectLabelsByUniversalIdentifier,
+          appObjectUniversalIdentifiers: new Set(
+            objects.map(({ universalIdentifier }) => universalIdentifier),
+          ),
+        })
+      : [];
+
+    if (action === 'approvePermissions') {
+      return rolePermissionItems;
+    }
+
     return [
       ...buildApplicationBillingSummary({
         billsCredits,
@@ -169,15 +183,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
             minimumDecimals: 2,
           })}`,
       }),
-      ...(isDefined(role)
-        ? buildPermissionSummaryFromRoleManifest({
-            defaultRole: role,
-            objectLabelsByUniversalIdentifier,
-            appObjectUniversalIdentifiers: new Set(
-              objects.map(({ universalIdentifier }) => universalIdentifier),
-            ),
-          })
-        : []),
+      ...rolePermissionItems,
       ...buildApplicationCapabilitySummary(requestedCapabilities),
       ...buildApplicationIframeMediaPermissionSummary(
         requestedIframeMediaPermissions,
@@ -247,15 +253,21 @@ export const AiChatToolCallApprovalApplicationDetails = ({
         </StyledHeaderText>
       </StyledHeader>
 
-      {action === 'install' && isNonEmptyArray(permissionItems) && (
+      {isNonEmptyArray(permissionItems) && (
         <StyledSection>
-          <StyledSectionTitle>{t`${name} will be able to`}</StyledSectionTitle>
+          <StyledSectionTitle>
+            {action === 'approvePermissions'
+              ? t`${name} also asks to`
+              : t`${name} will be able to`}
+          </StyledSectionTitle>
           {permissionItems.map((item) => (
             <StyledRow key={item.label}>
               <StyledRowIcon>
                 <item.Icon size={theme.icon.size.md} aria-hidden />
               </StyledRowIcon>
-              {item.label}
+              {isDefined(item.details)
+                ? `${item.label} · ${item.details.items.join(', ')}`
+                : item.label}
             </StyledRow>
           ))}
         </StyledSection>
