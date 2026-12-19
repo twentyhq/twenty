@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Restores $EVAL_DB (default) from the $EVAL_TEMPLATE_DB (eval_seed_template) snapshot and flushes Redis; run-eval.mjs calls it with the app stopped.
 set -euo pipefail
+if [[ -n "${EVAL_SANDBOX+x}" || "${EVAL_DB:-}" == eval_run ]]; then
+  echo 'Managed resets must go through the sandbox owner' >&2
+  exit 2
+fi
 export PGPASSWORD=postgres
 DB="${EVAL_DB:-default}"
 TEMPLATE_DB="${EVAL_TEMPLATE_DB:-eval_seed_template}"

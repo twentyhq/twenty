@@ -138,9 +138,8 @@ function usage() {
 // Change detector, not a security boundary: sha256 over this file, the flow's runner, the lockfile and
 // `_state.json.harness_paths`. A mismatch refuses to run until a person passes
 // --approve-harness, so an edited harness never reaches an unattended run unreviewed.
-function checkHarness(statePath, st, approve, runnerPath) {
+export function harnessDigest(runnerPath, listed = [], strict = false) {
   const self = fileURLToPath(import.meta.url);
-  const listed = Array.isArray(st.harness_paths) ? st.harness_paths.map(String) : [];
   const lockfiles = [...new Set([dirname(self), process.cwd()].flatMap(d =>
     ['package-lock.json', 'bun.lock', 'bun.lockb', 'yarn.lock', 'pnpm-lock.yaml'].map(f => join(d, f))))]
     .filter(f => existsSync(f));
@@ -151,14 +150,19 @@ function checkHarness(statePath, st, approve, runnerPath) {
     let buf;
     try { buf = readFileSync(p); }
     catch (e) {
-      if (p === self || p === runnerPath) { throw e; }
+      if (strict || p === self || p === runnerPath) { throw e; }
       eprint(`warning: harness path '${relative(process.cwd(), p)}' not readable (${e?.code || 'error'}) - skipped`);
       continue;
     }
     h.update(relative(process.cwd(), p)).update('\0').update(buf).update('\0');
     hashed.push(relative(process.cwd(), p));
   }
-  const sha = h.digest('hex');
+  return { sha: h.digest('hex'), hashed, lockfiles };
+}
+
+function checkHarness(statePath, st, approve, runnerPath) {
+  const listed = Array.isArray(st.harness_paths) ? st.harness_paths.map(String) : [];
+  const { sha, hashed, lockfiles } = harnessDigest(runnerPath, listed);
   if (st.harness_sha === sha) { return; }
   // Said only here, where a person is about to approve or is being refused.
   if (!lockfiles.length) { eprint('note: no lockfile beside the runner or in the current directory - dependency changes are outside the harness sha'); }
@@ -231,7 +235,7 @@ function withTimeout(promise, seconds, label) {
 // so rows, trace filenames, and frozen refs all carry the same path-safe id.
 // When sanitization changes the id, a short content hash keeps distinct ids
 // distinct ('case/1' vs 'case_1'); the original rides in meta.original_id.
-function pathSafeId(id) {
+export function pathSafeId(id) {
   const raw = String(id);
   const cleaned = raw.replace(/[^\w.-]/g, '_');
   // Idempotent by construction: anything already path-safe and within the
@@ -243,9 +247,16 @@ function pathSafeId(id) {
   return `${cleaned.slice(0, 120)}-${createHash('sha256').update(raw).digest('hex').slice(0, 8)}`;
 }
 
-async function main(hooks) {
+export function matchesServedModel(requested, served) {
+  if (!requested || !served || typeof served !== 'string') { return false; }
+  const base = requested.replace(/-latest$|-0$/, '');
+  return served === requested || (served.startsWith(base)
+    && /^[-@](\d{8}|\d{4}-\d{2}-\d{2})$/.test(served.slice(base.length)));
+}
+
+async function main(hooks, argv) {
   const { loadCases, runCase, gradeCase, perfFrom } = hooks;
-  const args = parseArgs(process.argv.slice(2));
+  const args = parseArgs(argv);
   if (args.makeTemplate) {
     const deactivated = await makeTemplate();
     eprint(`deactivated ${deactivated} background workflow version(s); ${TEMPLATE_DB} snapshotted from ${DB}`);
@@ -369,9 +380,10 @@ async function main(hooks) {
       let rowWritten = false; // set once the results row lands - the attempt is scored
       const deadline = args.timeoutS > 0 ? t0 + args.timeoutS * 1000 : Infinity;
       const appRetry = { count: 0 }, judgeRetry = { count: 0 };
+      hooks.journal?.begin(safeId, rep);
       try {
         // outside the case ceiling: a restart can take a minute
-        await isolateCase();
+        await (hooks.isolateCase ?? isolateCase)();
         // One ceiling over the whole case - app call, identity check, and grading - 
         // so a hung judge stream can't hold the slot either.
         const { run, g, latency_s } = await withTimeout((async () => {
@@ -385,15 +397,10 @@ async function main(hooks) {
           const latency_s = (Date.now() - tAttempt) / 1000;
           // A model other than the one requested invalidates the comparison: accept only an
           // exact match or a documented alias -> dated snapshot resolution.
-          if (ctx.model && run.model && run.model !== ctx.model) {
-            const base = ctx.model.replace(/-latest$|-0$/, '');
-            const rest = String(run.model).startsWith(base)
-              ? String(run.model).slice(base.length) : null;
-            if (!(rest != null && /^[-@](\d{8}|\d{4}-\d{2}-\d{2})$/.test(rest))) {
-              const e = new Error(`served model ${run.model} != requested ${ctx.model}`);
-              e.failure_class = 'serving_substitution';
-              throw e;
-            }
+          if (ctx.model && run.model && !matchesServedModel(ctx.model, run.model)) {
+            const e = new Error(`served model ${run.model} != requested ${ctx.model}`);
+            e.failure_class = 'serving_substitution';
+            throw e;
           }
           // Frozen pairwise reference (never regenerated): baseline/ref/<id>.*
           let ref = null;
@@ -428,6 +435,13 @@ async function main(hooks) {
           latency_s, ...perfFrom(run),
           grade: g.grade, explanation: g.explanation,
         };
+        if (hooks.journal) {
+          // A failed commit leaves an uncertain attempt. Never silently retry a paid turn.
+          rowWritten = true;
+          hooks.journal.success(row, run);
+          ok++;
+          continue;
+        }
         appendFileNoFollow(resultsPath, JSON.stringify(row) + '\n');
         rowWritten = true; // past this point the attempt is scored - a later throw (trace write, ref freeze) must not also append an error row
         if (run.transcript)
@@ -443,6 +457,7 @@ async function main(hooks) {
         ok++;
       } catch (e) {
         fail++;
+        if (hooks.journal && rowWritten) { throw e; }
         if (rowWritten) {
           // The attempt scored; only a post-row write (trace, ref) failed. An error
           // row here would double-count the billed usage under the budget rule.
@@ -451,7 +466,7 @@ async function main(hooks) {
         }
         // Failed attempts are data too - but they must not occupy the (case, rep)
         // slot in results.jsonl, or resume would never re-run them.
-        appendFileNoFollow(errorsPath, JSON.stringify({
+        const failedAttempt = {
           prompt_id: safeId, rep,
           ...(safeId !== String(c.id) ? { original_id: String(c.id) } : {}),
           failure_class: e?.failure_class ?? 'error',
@@ -464,7 +479,13 @@ async function main(hooks) {
           judge_model: e?.judge_model ?? lastRun?.judge_model,
           judge_usage: e?.judge_usage ?? lastRun?.judge_usage,
           latency_s: (Date.now() - t0) / 1000,
-        }) + '\n');
+        };
+        if (hooks.journal) {
+          // A timed-out promise may still touch the app. Retire this process before the next task.
+          hooks.journal.failure(failedAttempt);
+          break;
+        }
+        appendFileNoFollow(errorsPath, JSON.stringify(failedAttempt) + '\n');
         eprint(`  [${args.variant}] ${c.id} rep${rep} FAILED: ${e?.message || e}`);
       }
     }
@@ -487,7 +508,7 @@ async function main(hooks) {
   workersStarted = true;
   // one case at a time: each starts from the snapshot
   queue = [...tasks];
-  try { await worker(); } finally { await stopApp(); }
+  try { await worker(); } finally { await (hooks.stopApp ?? stopApp)(); }
   clearInterval(tick); progress();
   eprint(`[${args.variant}] done - ${ok} ok, ${fail} failed -> ${resultsPath}`);
   process.exit(fail ? 1 : 0);
@@ -500,8 +521,8 @@ async function main(hooks) {
 // gets here; rows may already be on disk, so say that and exit 1.
 let workersStarted = false;
 // Each flow's run-eval.mjs passes its own case loading, run, grading and perf hooks.
-export function runEval(hooks) {
-  main(hooks).catch(e => {
+export function runEval(hooks, argv = process.argv.slice(2)) {
+  main(hooks, argv).catch(e => {
     const m = String(e?.message || e);
     if (workersStarted) { eprint('stopped mid-run (rows already written are kept; re-run to resume): ' + m); process.exit(1); }
     eprint(m.startsWith('refusing to ') ? m : 'refusing to run: ' + m);
